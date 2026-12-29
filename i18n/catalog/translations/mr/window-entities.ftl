@@ -90,7 +90,7 @@ journal.window.chrome.console.action.show.details = तपशील दाखव
 
 journal.window.chrome.console.detail.location.label = स्थान
 
-journal.window.chrome.console.detail.message.label = मेसेज
+journal.window.chrome.console.detail.message.label = संदेश
 
 journal.window.chrome.console.detail.stack.label = स्टॅक
 
@@ -114,7 +114,7 @@ journal.window.chrome.console.tab.errors = त्रुटी
 
 journal.window.chrome.console.tab.info = माहिती
 
-journal.window.chrome.console.tab.warnings = चेतावणी
+journal.window.chrome.console.tab.warnings = चेतावण्या
 
 journal.window.chrome.day.zones.all = या दिवसाच्या वेळा { $zones } नुसार आहेत
 
@@ -224,13 +224,13 @@ journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
 
 journal.window.entities.connections.came.up.word = त्याच नोंदींमध्ये
 
-journal.window.entities.connections.came.up.you = तुमच्याच नोंदींमध्ये
+journal.window.entities.connections.came.up.you = तुमच्यासोबत त्याच नोंदींमध्ये
 
 journal.window.entities.connections.direct.heading = थेट पुरावा ({ $count })
 
 journal.window.entities.connections.events.disclosure = { $events_quantity ->
-    [one] फक्त शेअर केलेल्या इव्हेंटवरून { $events }
-   *[other] फक्त शेअर केलेल्या इव्हेंटवरून { $events }
+    [one] { $events } फक्त शेअर केलेल्या इव्हेंटवरून
+   *[other] { $events } फक्त शेअर केलेल्या इव्हेंटवरून
 }
 
 journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
@@ -300,7 +300,7 @@ journal.window.entities.connections.you.entries = { $entries_quantity ->
    *[other] { $entries } नोंदी · शेवटचे: { $day }
 }
 
-journal.window.entities.copy.cards.empty = या पैलूमध्ये अजून घटक नाहीत. तुम्हाला ठेवायचे असलेले कोणतेही घटक खाली स्टार करा किंवा स्वतः एक जोडा.
+journal.window.entities.copy.cards.empty = या पैलूमध्ये अजून घटक नाहीत. तुम्हाला ठेवायचे असलेल्या कोणत्याही घटकाला खाली स्टार द्या किंवा स्वतः एक जोडा.
 
 journal.window.entities.copy.conn.ambiguous = हे एकापेक्षा जास्त घटकांशी जुळू शकते.
 
@@ -318,9 +318,9 @@ journal.window.entities.copy.conn.evidence.more = { $slot2 } पैकी { $slo
 
 journal.window.entities.copy.conn.evidence.view.entity = घटक पहा →
 
-journal.window.entities.copy.conn.horizon = एकाच ठिकाणी घालवलेल्या वेळेतील संबंध फक्त { $slot1 } पर्यंतच आहेत. आधीचे { $slot2 } दिवस अजूनही तुमच्या जर्नलमध्ये आहेत; ते संबंध अजून तयार झालेले नाहीत.
+journal.window.entities.copy.conn.horizon = एकाच ठिकाणी घालवलेल्या वेळेतील संबंध फक्त { $slot1 } पर्यंतच मागे जातात. आधीचे { $slot2 } दिवस अजूनही तुमच्या जर्नलमध्ये आहेत; ते संबंध अजून तयार झालेले नाहीत.
 
-journal.window.entities.copy.conn.horizon.one = एकाच ठिकाणी घालवलेल्या वेळेतील संबंध फक्त { $slot1 } पर्यंतच आहेत. आधीचा 1 दिवस अजूनही तुमच्या जर्नलमध्ये आहे; ते संबंध अजून तयार झालेले नाहीत.
+journal.window.entities.copy.conn.horizon.one = एकाच ठिकाणी घालवलेल्या वेळेतील संबंध फक्त { $slot1 } पर्यंतच मागे जातात. आधीचा 1 दिवस अजूनही तुमच्या जर्नलमध्ये आहे; ते संबंध अजून तयार झालेले नाहीत.
 
 journal.window.entities.copy.conn.index.action = सिस्टमची स्थिती तपासा →
 
@@ -332,15 +332,15 @@ journal.window.entities.copy.conn.kind.chip.words.mentioned = उल्लेख
 
 journal.window.entities.copy.conn.kind.words.attended.with = इव्हेंट
 
-journal.window.entities.copy.conn.kind.words.co.present = जवळपास एकत्र
+journal.window.entities.copy.conn.kind.words.co.present = एकत्र उपस्थित
 
 journal.window.entities.copy.conn.kind.words.created = तयार केले
 
 journal.window.entities.copy.conn.kind.words.family.of = कुटुंब
 
-journal.window.entities.copy.conn.kind.words.knows = ओळखते
+journal.window.entities.copy.conn.kind.words.knows = ओळखतात
 
-journal.window.entities.copy.conn.kind.words.mentioned = उल्लेख केलेला
+journal.window.entities.copy.conn.kind.words.mentioned = उल्लेख झाला
 
 journal.window.entities.copy.conn.kind.words.messaged.with = मेसेज केले
 
@@ -354,7 +354,7 @@ journal.window.entities.copy.conn.kind.words.scheduled.with = नियोजि
 
 journal.window.entities.copy.conn.kind.words.spoke.with = बोलणे झाले
 
-journal.window.entities.copy.conn.kind.words.uses = वापरते
+journal.window.entities.copy.conn.kind.words.uses = वापरतात
 
 journal.window.entities.copy.conn.kind.words.works.at = येथे काम करतात
 
@@ -384,7 +384,7 @@ journal.window.entities.copy.conn.source.words.co.presence = एकत्र घ
 
 journal.window.entities.copy.conn.source.words.document = दस्तऐवज
 
-journal.window.entities.copy.conn.source.words.event.legacy = जुने कॅलेंडरमधील इव्हेंट
+journal.window.entities.copy.conn.source.words.event.legacy = कॅलेंडरमधील जुने इव्हेंट
 
 journal.window.entities.copy.conn.source.words.mention = संभाषण
 
@@ -440,7 +440,7 @@ journal.window.entities.copy.detected.hide.done.detail = हे नाव कि
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } लपवता आले नाही. काहीही बदलले नाही.
 
-journal.window.entities.copy.detected.hide.no.search = शोध आणि कनेक्ट केलेल्या एजंटांना या पैलूमध्ये या नावाच्या नोंदी अजूनही सापडू शकतात.
+journal.window.entities.copy.detected.hide.no.search = शोधात आणि कनेक्ट केलेल्या एजंटांना या पैलूत या नावाच्या आढळलेल्या नोंदी अजूनही सापडू शकतात.
 
 journal.window.entities.copy.detected.hide.try.again = पुन्हा प्रयत्न करा
 
@@ -460,13 +460,13 @@ journal.window.entities.copy.faces.change = प्रोफाइल फोट�
 
 journal.window.entities.copy.faces.changed = हे पेज लोड झाल्यापासून यात बदल झाला आहे, त्यामुळे ते पूर्ववत केले गेले नाही.
 
-journal.window.entities.copy.faces.chosen.alt = { $slot1 } चा प्रोफाइल फोटो
+journal.window.entities.copy.faces.chosen.alt = { $slot1 } यांचा प्रोफाइल फोटो
 
 journal.window.entities.copy.faces.confirmed.lede = तुम्ही { $slot1 } साठी हा प्रोफाइल फोटो निवडला आहे.
 
-journal.window.entities.copy.faces.disabled = प्रोफाइल फोटोच्या सूचना बंद आहेत, त्यामुळे काहीही बदलले नाही.
+journal.window.entities.copy.faces.disabled = प्रोफाइल फोटो सुचवणे बंद आहे, त्यामुळे काहीही बदलले नाही.
 
-journal.window.entities.copy.faces.dismissed.lede = तुम्ही { $slot1 } साठी कोणताही प्रोफाइल फोटो निवडलेला नाही. { $slot2 } असू शकतील असे इतर चेहरे आढळल्यास ते येथे दिसू शकतात.
+journal.window.entities.copy.faces.dismissed.lede = तुम्ही { $slot1 } साठी प्रोफाइल फोटो न ठेवण्याचे निवडले आहे. { $slot2 } असू शकतील असे इतर चेहरे आढळल्यास ते येथे दिसू शकतात.
 
 journal.window.entities.copy.faces.done.chosen = { $slot1 } साठी प्रोफाइल फोटो सेव्ह केला.
 
@@ -480,7 +480,7 @@ journal.window.entities.copy.faces.facet.hint = { $slot1 } साठी प्�
 
 journal.window.entities.copy.faces.failed = ते सेव्ह झाले नाही.
 
-journal.window.entities.copy.faces.from.day = { $slot1 } रोजीच्या मीटिंगमधील
+journal.window.entities.copy.faces.from.day = { $slot1 } रोजीच्या मीटिंगमधून
 
 journal.window.entities.copy.faces.gone = तो चेहरा आता उपलब्ध नाही.
 
@@ -492,7 +492,7 @@ journal.window.entities.copy.faces.merge.reason = तुमच्या मी�
 
 journal.window.entities.copy.faces.none = यापैकी कोणीही नाही
 
-journal.window.entities.copy.faces.not.them = { $slot1 } नाही
+journal.window.entities.copy.faces.not.them = हे { $slot1 } नाहीत
 
 journal.window.entities.copy.faces.possible.lede = तुमच्या मीटिंगमधील हे चेहरे { $slot1 } यांचे असू शकतात. तुम्ही एक निवडल्याशिवाय कोणताही वापरला जात नाही.
 
@@ -514,13 +514,13 @@ journal.window.entities.copy.faces.source.anchored = त्यांच्या
 
 journal.window.entities.copy.faces.source.box = त्यांच्या व्हिडिओ टाइलमध्ये
 
-journal.window.entities.copy.faces.stale = हे पेज लोड झाल्यापासून यात बदल झाला आहे, त्यामुळे काहीही सेव्ह केले नाही.
+journal.window.entities.copy.faces.stale = हे पेज लोड झाल्यापासून यात बदल झाला आहे, त्यामुळे काहीही सेव्ह झाले नाही.
 
 journal.window.entities.copy.faces.suggested.badge = सुचवलेले
 
-journal.window.entities.copy.faces.suggested.lede = तुमच्या जर्नलने तुमच्या मीटिंगच्या रेकॉर्डिंगमधून हा चेहरा निवडला आहे. तुम्ही हो म्हणेपर्यंत ही फक्त एक सूचना आहे.
+journal.window.entities.copy.faces.suggested.lede = तुमच्या जर्नलने तुमच्या मीटिंगच्या रेकॉर्डिंगमधून हा चेहरा निवडला आहे. तुम्ही हो म्हणेपर्यंत हा फक्त सुचवलेला चेहरा आहे.
 
-journal.window.entities.copy.faces.suggested.lede.photos = तुमच्या जर्नलने तुमच्या मीटिंगमधून हा प्रोफाइल फोटो निवडला आहे. तुम्ही हो म्हणेपर्यंत ही फक्त एक सूचना आहे.
+journal.window.entities.copy.faces.suggested.lede.photos = तुमच्या जर्नलने तुमच्या मीटिंगमधून हा प्रोफाइल फोटो निवडला आहे. तुम्ही हो म्हणेपर्यंत हा फक्त सुचवलेला फोटो आहे.
 
 journal.window.entities.copy.faces.suggested.title = हे { $slot1 } आहेत का?
 
@@ -620,9 +620,9 @@ journal.window.entities.copy.trust.restore.confirm = या आवृत्त�
 
 journal.window.entities.copy.trust.suggestion.summary = { $slot1 } → { $slot2 } · { $slot3 }
 
-journal.window.entities.copy.trust.suggestions.empty = या घटकाशी संबंधित कोणतीही उघडी एकत्र करण्याची सूचना नाही.
+journal.window.entities.copy.trust.suggestions.empty = या घटकाशी संबंधित कोणतेही सुचवलेले एकत्रीकरण बाकी नाही.
 
-journal.window.entities.copy.trust.suggestions.heading = एकत्र करण्याच्या उघड्या सूचना
+journal.window.entities.copy.trust.suggestions.heading = बाकी असलेली सुचवलेली एकत्रीकरणे
 
 journal.window.entities.copy.voice.changed = त्या नमुन्यात बदल झाला आहे. काढून टाकण्यापूर्वी सूची रिफ्रेश करा.
 
@@ -688,7 +688,7 @@ journal.window.entities.curation.facets.clue.pill = { $facet_name } साठी
 
 journal.window.entities.curation.facets.clues.link = धाग्यांची सूची
 
-journal.window.entities.curation.facets.context.placeholder = { $entity_name } या पैलूशी कसे जोडलेले आहे याबद्दल पर्यायी नोट
+journal.window.entities.curation.facets.context.placeholder = { $entity_name } या पैलूशी कसे जोडलेले आहे याबद्दल ऐच्छिक नोट
 
 journal.window.entities.curation.facets.edit.context = संदर्भ संपादित करा
 
@@ -696,15 +696,15 @@ journal.window.entities.curation.facets.keep.out = वगळा
 
 journal.window.entities.curation.facets.kept.out.label = यातून वगळलेले:
 
-journal.window.entities.curation.facets.move = येथे हलवा…
+journal.window.entities.curation.facets.move = पैलूत हलवा…
 
 journal.window.entities.curation.facets.none.active = सध्या कोणत्याही पैलूमध्ये नाही.
 
-journal.window.entities.curation.facets.subtitle = तुमच्या जर्नलमध्ये { $entity_name } कुठे आहे. एखादा पैलू { $entity_name } चा त्याच्या शीर्ष 20 धाग्यांपैकी एक म्हणून वापर करत असल्यास ते खाली खूण करून दाखवले आहे.
+journal.window.entities.curation.facets.subtitle = तुमच्या जर्नलमध्ये { $entity_name } कुठे आहे. एखादा पैलू { $entity_name } हे नाव त्याच्या शीर्ष 20 धाग्यांपैकी एक म्हणून वापरत असल्यास तो पैलू खाली खूण करून दाखवला आहे.
 
 journal.window.entities.curation.lifecycle.delete.button = हटवा
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } आणि सर्व सेव्ह केलेल्या नोट्स ट्रॅशमध्ये हलवते, जिथून त्या मिटवण्यापूर्वी तुम्ही रिकव्हर करू शकता. हे नाव पुढील दिवसांत पुन्हा आल्यास तुमचे जर्नल ते पुन्हा शोधू शकते. ते थांबवण्यासाठी त्याऐवजी लपवा वापरा.
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } आणि सर्व सेव्ह केलेल्या नोट्स ट्रॅशमध्ये हलवते, जिथून ते मिटवले जाईपर्यंत तुम्ही रिकव्हर करू शकता. हे नाव पुढील दिवसांत पुन्हा आल्यास तुमचे जर्नल ते पुन्हा शोधू शकते. ते थांबवण्यासाठी त्याऐवजी लपवा वापरा.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = त्याऐवजी लपवा
 
@@ -712,17 +712,17 @@ journal.window.entities.curation.lifecycle.delete.title = ट्रॅशमध�
 
 journal.window.entities.curation.lifecycle.heading = लपवा किंवा हटवा
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } हे नाव लपवले आहे. तुम्ही { $entity_name } पुन्हा दाखवेपर्यंत याबद्दलच्या सेव्ह केलेल्या नोट्स आणि पैलूंमधील या नावाच्या आढळलेल्या नोंदी शोध, धागे आणि कनेक्ट केलेल्या एजंटांपासून दूर राहतात.
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } हे नाव लपवले आहे. तुम्ही { $entity_name } पुन्हा दाखवेपर्यंत याबद्दलच्या सेव्ह केलेल्या नोट्स आणि पैलूंमधील या नावाच्या आढळलेल्या नोंदी शोध, धागे आणि कनेक्ट केलेले एजंट यांपासून दूर राहतात.
 
 journal.window.entities.curation.lifecycle.hide.button = लपवा
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } हे नाव सर्व पैलू आणि धाग्यांमधून काढून टाकते. त्याबद्दलच्या सेव्ह केलेल्या नोट्स आणि पैलूंमधील या नावाच्या आढळलेल्या नोंदी शोध आणि कनेक्ट केलेल्या एजंटांमधून निघून जातात आणि तुमचे जर्नल हे नाव पुन्हा आणणार नाही किंवा त्या पैलूंमध्ये दाखवणार नाही. तुम्ही { $entity_name } "लपवलेले" मधून कधीही पुन्हा दाखवू शकता.
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } हे नाव सर्व पैलूंमधून आणि धाग्यांमधून काढून टाकते. त्याबद्दलच्या सेव्ह केलेल्या नोट्स आणि पैलूंमधील या नावाच्या आढळलेल्या नोंदी शोध आणि कनेक्ट केलेले एजंट यांमधून निघून जातात आणि तुमचे जर्नल हे नाव पुन्हा आणणार नाही किंवा त्या पैलूंमध्ये दाखवणार नाही. तुम्ही { $entity_name } "लपवलेले" मधून कधीही पुन्हा दाखवू शकता.
 
 journal.window.entities.curation.lifecycle.hide.title = तुमच्या जर्नलमधून लपवा
 
 journal.window.entities.curation.lifecycle.unhide.button = पुन्हा दाखवा
 
-journal.window.entities.curation.notes.add.facet.label = मध्ये
+journal.window.entities.curation.notes.add.facet.label = पैलू
 
 journal.window.entities.curation.notes.add.placeholder = { $entity_name } बद्दल तुमच्या जर्नलने लक्षात ठेवण्यासाठी एक नोट लिहा
 
@@ -757,7 +757,7 @@ journal.window.entities.curation.notes.hidden.summary = { $quantity ->
    *[other] { $count } लपवलेल्या नोट्स
 }
 
-journal.window.entities.curation.notes.hide.toast = नोट नोट्स, शोध आणि धाग्यांमधून लपवली.
+journal.window.entities.curation.notes.hide.toast = नोट्स, शोध आणि धागे यांमधून ही नोट लपवली.
 
 journal.window.entities.curation.notes.hide.toast.multi = { $facets } मधून नोट लपवली.
 
@@ -779,11 +779,11 @@ journal.window.entities.curation.notes.menu.keep = एका पैलूमध�
 
 journal.window.entities.curation.notes.menu.label = नोटवरील क्रिया
 
-journal.window.entities.curation.notes.menu.move = येथे हलवा…
+journal.window.entities.curation.notes.menu.move = पैलूत हलवा…
 
 journal.window.entities.curation.notes.move.effect = ही नोट { $to_facet } मध्ये हलवते. { $entity_name } अजून { $to_facet } मध्ये नसल्यास हे नाव तेथेही जोडले जाते.
 
-journal.window.entities.curation.notes.move.heading = ही नोट येथे हलवा
+journal.window.entities.curation.notes.move.heading = ही नोट कुठे हलवायची
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
     [one] येथे सूचीमध्ये आता नाही.
@@ -794,7 +794,7 @@ journal.window.entities.delete.couldn.t.erase.that = तो घटक मिट�
 
 journal.window.entities.delete.couldn.t.recover.that = तो घटक रिकव्हर करता आला नाही
 
-journal.window.entities.delete.detail.action.help = { $action_start }हटवा{ $action_end } { $description_start }हा घटक ट्रॅशमध्ये हलवते, जिथून तो मिटवण्यापूर्वी तुम्ही रिकव्हर करू शकता.{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }हटवा{ $action_end } { $description_start }हा घटक ट्रॅशमध्ये हलवते, जिथून तो मिटवला जाईपर्यंत तुम्ही रिकव्हर करू शकता.{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     [one] तुमच्या जर्नलमधून { $total } घटक मिटवला
@@ -932,7 +932,7 @@ journal.window.entities.detail.aliases.more = { $more_quantity ->
    *[other] आणि आणखी { $more }
 }
 
-journal.window.entities.detail.aliases.other.names = यालाच असेही म्हणतात: { $aliases }
+journal.window.entities.detail.aliases.other.names = इतर नावे: { $aliases }
 
 journal.window.entities.detail.aliases.show.fewer = कमी दाखवा
 
@@ -943,7 +943,7 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
 
 journal.window.entities.detail.hero.clue.badge = पैलूचा धागा
 
-journal.window.entities.detail.hero.clue.title = हे नाव { $facet } मध्ये क्षण वर्गवारी करण्यास मदत करते.
+journal.window.entities.detail.hero.clue.title = हे नाव क्षणांची { $facet } मध्ये वर्गवारी करण्यास मदत करते.
 
 journal.window.entities.detail.hero.duplicate.review = एकत्र करण्याची तपासणी करा
 
@@ -1035,11 +1035,11 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = हा घटक आता तुमच्या जर्नलमध्ये नाही.
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक अनम्यूट केलेला पैलू हवा आहे.
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक म्यूट न केलेला पैलू हवा आहे.
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = यामुळे या घटकाचे पुढील मिटवले जाते:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = यामुळे या घटकाच्या स्वतःच्या या गोष्टी मिटवल्या जातात:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = यामुळे या घटकाचे पुढील हलवले जाते:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = यामुळे या घटकाच्या स्वतःच्या या गोष्टी हलवल्या जातात:
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ट्रॅशमध्ये हलवा
 
@@ -1049,19 +1049,19 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = हे हलवले गेले नाही. पुन्हा प्रयत्न करा.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = यामुळे प्रत्येकाचे स्वतःचे तपशील, आवृत्तीचा इतिहास, प्रत्येक पैलूमधील स्थान आणि नोट्स, तसेच त्यांच्या आवाजाबद्दल तुमच्या जर्नलने काही ठेवले असल्यास ते मिटवले जाते.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = यामुळे प्रत्येकाच्या स्वतःच्या गोष्टी मिटवल्या जातात: तपशील, आवृत्तीचा इतिहास, प्रत्येक पैलूमधील स्थान आणि नोट्स, आणि जर्नलने त्यांच्या आवाजाबद्दल काही ठेवले असल्यास तेही.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = यामुळे प्रत्येकाचे स्वतःचे तपशील, आवृत्तीचा इतिहास, प्रत्येक पैलूमधील स्थान आणि नोट्स, तसेच त्यांच्या आवाजाबद्दल तुमच्या जर्नलने काही ठेवले असल्यास ते हलवले जाते.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = यामुळे प्रत्येकाच्या स्वतःच्या गोष्टी हलवल्या जातात: तपशील, आवृत्तीचा इतिहास, प्रत्येक पैलूमधील स्थान आणि नोट्स, आणि जर्नलने त्यांच्या आवाजाबद्दल काही ठेवले असल्यास तेही.
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = हा तुम्हीच आहात आणि तुमचा स्वतःचा घटक हटवता येत नाही.
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = हे तुम्हीच आहात आणि तुमचा स्वतःचा घटक हटवता येत नाही.
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = हा घटक आता तुमच्या जर्नलमधून काढून टाकला जातो आणि परत मिळवता येत नाही.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = हा घटक आता तुमच्या जर्नलमधून काढून टाकला जातो आणि मिटवला जाईपर्यंत ट्रॅशमध्ये प्रतीक्षा करतो. तोपर्यंत तुम्ही हा घटक रिकव्हर करू शकता.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = हा घटक आता तुमच्या जर्नलमधून काढून टाकला जातो आणि मिटवला जाईपर्यंत ट्रॅशमध्ये राहतो. तोपर्यंत तुम्ही हा घटक रिकव्हर करू शकता.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि परत मिळवता येत नाहीत.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये प्रतीक्षा करतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक घटक रिकव्हर करू शकता.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये राहतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक घटक रिकव्हर करू शकता.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = तुमच्या जर्नलला घटकांची नोंद अपडेट करता आली नाही. काहीही हलवले नाही.
 
@@ -1091,11 +1091,11 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = सेव्ह केलेला आवाज
 
-journal.window.entities.faces.chosen.alt = { $entity_name } चा प्रोफाइल फोटो
+journal.window.entities.faces.chosen.alt = { $entity_name } यांचा प्रोफाइल फोटो
 
 journal.window.entities.faces.confirmed.lede = तुम्ही { $entity_name } साठी हा प्रोफाइल फोटो निवडला आहे.
 
-journal.window.entities.faces.dismissed.lede = तुम्ही { $entity_name } साठी कोणताही प्रोफाइल फोटो निवडलेला नाही. { $entity_name } असू शकतील असे इतर चेहरे आढळल्यास ते येथे दिसू शकतात.
+journal.window.entities.faces.dismissed.lede = तुम्ही { $entity_name } साठी प्रोफाइल फोटो न ठेवण्याचे निवडले आहे. { $entity_name } असू शकतील असे इतर चेहरे आढळल्यास ते येथे दिसू शकतात.
 
 journal.window.entities.faces.done.chosen = { $entity_name } साठी प्रोफाइल फोटो सेव्ह केला.
 
@@ -1107,13 +1107,13 @@ journal.window.entities.faces.face.alt = { $day } रोजीच्या म�
 
 journal.window.entities.faces.facet.hint = { $entity_name } साठी प्रोफाइल फोटो निवडा
 
-journal.window.entities.faces.from.day = { $day } रोजीच्या मीटिंगमधील
+journal.window.entities.faces.from.day = { $day } रोजीच्या मीटिंगमधून
 
-journal.window.entities.faces.from.photo.day = { $day } रोजीच्या फोटोमधील
+journal.window.entities.faces.from.photo.day = { $day } रोजीच्या फोटोमधून
 
 journal.window.entities.faces.meeting.alt.photos = { $day } रोजीच्या मीटिंगमधील प्रोफाइल फोटो जो { $entity_name } असू शकतो
 
-journal.window.entities.faces.not.them = { $entity_name } नाही
+journal.window.entities.faces.not.them = हे { $entity_name } नाहीत
 
 journal.window.entities.faces.photo.alt = { $day } रोजीच्या फोटोमधील प्रोफाइल फोटो जो { $entity_name } असू शकतो
 
@@ -1127,7 +1127,7 @@ journal.window.entities.faces.self.chosen.alt = तुमचा प्रोफ�
 
 journal.window.entities.faces.self.confirmed.lede = तुम्ही तुमचा प्रोफाइल फोटो म्हणून हा निवडला आहे.
 
-journal.window.entities.faces.self.dismissed.lede = तुम्ही स्वतःसाठी कोणताही प्रोफाइल फोटो निवडलेला नाही. तुम्ही असू शकाल असे इतर प्रोफाइल फोटो आढळल्यास ते येथे दिसू शकतात.
+journal.window.entities.faces.self.dismissed.lede = तुम्ही स्वतःसाठी कोणताही प्रोफाइल फोटो न ठेवण्याचे निवडले आहे. तुम्ही असू शकाल असे इतर प्रोफाइल फोटो आढळल्यास ते येथे दिसू शकतात.
 
 journal.window.entities.faces.self.done.chosen = तुमचा प्रोफाइल फोटो सेव्ह केला.
 
@@ -1137,11 +1137,11 @@ journal.window.entities.faces.self.done.rejected = ठीक आहे, तो �
 
 journal.window.entities.faces.self.facet.hint = तुमचा प्रोफाइल फोटो निवडा
 
-journal.window.entities.faces.self.meeting.alt = { $day } रोजीच्या मीटिंगमधील प्रोफाइल फोटो जो तुम्ही असू शकता
+journal.window.entities.faces.self.meeting.alt = { $day } रोजीच्या मीटिंगमधील प्रोफाइल फोटो जो तुमचा असू शकतो
 
 journal.window.entities.faces.self.not.them = मी नाही
 
-journal.window.entities.faces.self.photo.alt = { $day } रोजीच्या फोटोमधील प्रोफाइल फोटो जो तुम्ही असू शकता
+journal.window.entities.faces.self.photo.alt = { $day } रोजीच्या फोटोमधील प्रोफाइल फोटो जो तुमचा असू शकतो
 
 journal.window.entities.faces.self.possible.lede = तुमच्या मीटिंगमधील हे प्रोफाइल फोटो तुमचे असू शकतात. तुम्ही एक निवडल्याशिवाय कोणताही वापरला जात नाही.
 
@@ -1250,8 +1250,8 @@ journal.window.entities.heading.that.search.couldn.t.be.run = ती शोध �
 journal.window.entities.heading.this.entity.couldn.t.be.loaded = हा घटक लोड करता आला नाही
 
 journal.window.entities.hide.already.absent.count = { $existing_quantity ->
-    [one] 1 आधीच लपवलेला होता किंवा निघून गेला होता.
-   *[other] { $existing } आधीच लपवलेले होते किंवा निघून गेले होते.
+    [one] 1 आधीच लपवलेला होता किंवा आता नव्हता.
+   *[other] { $existing } आधीच लपवलेले होते किंवा आता नव्हते.
 }
 
 journal.window.entities.hide.detail.action.help = { $action_start }लपवा{ $action_end } { $description_start }हा घटक लपवलेल्यांमध्ये हलवते, जिथून तुम्ही तो पुन्हा दाखवू शकता. सेव्ह केलेल्या नोट्स आणि पैलूंमधील या नावाच्या आढळलेल्या नोंदी शोधामधून काढून टाकल्या जातात आणि कनेक्ट केलेले एजंट त्यांच्यापर्यंत पोहोचू शकत नाहीत.{ $description_end }
@@ -1268,7 +1268,7 @@ journal.window.entities.hide.partial = { $remaining_quantity ->
     } पैकी { $hidden_quantity ->
         [one] { $hidden }
        *[other] { $hidden }
-    } लपवले. उरलेले लपवले गेले नाही.
+    } लपवले. उरलेला लपवला गेला नाही.
    *[other] { $total_quantity ->
         [one] { $total }
        *[other] { $total }
@@ -1589,8 +1589,8 @@ journal.window.entities.notes.none = कोणत्याही नोट्स
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
     [one] { $days_quantity ->
-        [one] { $days } दिवसातील { $observations } नोंद
-       *[other] { $days } दिवसांतील { $observations } नोंद
+        [one] { $days } दिवसातील { $observations } नोट
+       *[other] { $days } दिवसांतील { $observations } नोट
     }
    *[other] { $days_quantity ->
         [one] { $days } दिवसातील { $observations } नोट्स
@@ -1649,7 +1649,7 @@ journal.window.entities.response.candidate.facet.facet.creation.failed = पै�
 
 journal.window.entities.response.candidate.facet.facet.lookup.failed = पैलू शोधता आला नाही
 
-journal.window.entities.response.candidate.facet.slug.invalid = अवैध पैलूचे नाव '{ $facet }': ते लहान अक्षरांत असावे, अक्षराने सुरू व्हावे आणि त्यात फक्त अक्षरे, अंक, हायफन किंवा अंडरस्कोर असावेत
+journal.window.entities.response.candidate.facet.slug.invalid = पैलूचे अवैध नाव '{ $facet }': ते लहान अक्षरांत असावे, अक्षराने सुरू व्हावे आणि त्यात फक्त अक्षरे, अंक, हायफन किंवा अंडरस्कोर असावेत
 
 journal.window.entities.response.candidate.not.found = सुचवलेला घटक आढळला नाही
 
@@ -1675,7 +1675,7 @@ journal.window.entities.response.delete.refusal.link.unreadable = पैलू�
 
 journal.window.entities.response.delete.refusal.principal = तुम्ही स्वतःला हटवू शकत नाही
 
-journal.window.entities.response.delete.refusal.record.damaged = हटवलेल्या घटकांची तुमच्या जर्नलची नोंद अपडेट करता आली नाही
+journal.window.entities.response.delete.refusal.record.damaged = तुमच्या जर्नलमधील हटवलेल्या घटकांची नोंद अपडेट करता आली नाही
 
 journal.window.entities.response.detail.access.denied = ॲक्सेस नाकारला
 
@@ -1717,7 +1717,7 @@ journal.window.entities.response.detail.description.is.required = वर्ण�
 
 journal.window.entities.response.detail.detected.entity.activity.is.unavailable = आढळलेल्या घटकाची ॲक्टिव्हिटी उपलब्ध नाही
 
-journal.window.entities.response.detail.detected.entity.not.found = आढळलेला घटक आढळला नाही
+journal.window.entities.response.detail.detected.entity.not.found = आढळलेला घटक सापडला नाही
 
 journal.window.entities.response.detail.detected.entity.save.failed = आढळलेला घटक सेव्ह करता आला नाही
 
@@ -1795,7 +1795,7 @@ journal.window.entities.response.detail.history.read.failed = इतिहास
 
 journal.window.entities.response.detail.history.version.was.not.found = इतिहासातील आवृत्ती आढळली नाही
 
-journal.window.entities.response.detail.ids.elements.must.be.strings = ids मधील घटक स्ट्रिंग असले पाहिजेत
+journal.window.entities.response.detail.ids.elements.must.be.strings = ids मधील प्रत्येक आयटम स्ट्रिंग असला पाहिजे
 
 journal.window.entities.response.detail.ids.is.required = ids आवश्यक आहेत
 
@@ -1837,9 +1837,9 @@ journal.window.entities.response.detail.name.is.required = नाव आवश�
 
 journal.window.entities.response.detail.no.data.provided = कोणताही डेटा दिलेला नाही
 
-journal.window.entities.response.detail.observation.content.cannot.be.empty = नोटीचा मजकूर रिकामा असू शकत नाही
+journal.window.entities.response.detail.observation.content.cannot.be.empty = नोटचा मजकूर रिकामा असू शकत नाही
 
-journal.window.entities.response.detail.observation.entity.lookup.failed = नोटीचा घटक शोधता आला नाही
+journal.window.entities.response.detail.observation.entity.lookup.failed = नोटचा घटक शोधता आला नाही
 
 journal.window.entities.response.detail.offset.must.be.a.non.negative.integer = ऑफसेट ऋण नसलेला पूर्णांक असला पाहिजे
 
@@ -1959,9 +1959,9 @@ journal.window.entities.response.photo.face.not.found = तो फोटो आ�
 
 journal.window.entities.response.photo.faces.busy = चेहऱ्याचा डेटा व्यस्त आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
-journal.window.entities.response.photo.faces.disabled = प्रोफाइल फोटो बदलण्यापूर्वी प्रोफाइल फोटोच्या सूचना चालू करा.
+journal.window.entities.response.photo.faces.disabled = प्रोफाइल फोटो बदलण्यापूर्वी प्रोफाइल फोटो सुचवणे चालू करा.
 
-journal.window.entities.response.photo.faces.enabled = चेहऱ्याचा डेटा मिटवण्यापूर्वी प्रोफाइल फोटोच्या सूचना बंद करा.
+journal.window.entities.response.photo.faces.enabled = चेहऱ्याचा डेटा मिटवण्यापूर्वी प्रोफाइल फोटो सुचवणे बंद करा.
 
 journal.window.entities.response.photo.faces.read.failed = ते फोटो वाचता आले नाहीत. पुन्हा प्रयत्न करा.
 
@@ -2085,9 +2085,9 @@ journal.window.entities.trust.merge.cancel = वेगळे ठेवा
 
 journal.window.entities.trust.merge.confirm = { $source_name } हे { $target_name } मध्ये एकत्र करायचे का? एकत्र केलेले पूर्ववत करता येत नाही.
 
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" हे "{ $target_name }" मध्ये एकत्र करायचे का? हे पूर्ववत करता येत नाही आणि "{ $target_name }" हेच नाव राहते. नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो "{ $target_name }" खाली एकत्र येतात आणि "{ $source_name }" हे दुसरे नाव म्हणून ठेवले जाते.
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" हे "{ $target_name }" मध्ये एकत्र करायचे का? हे पूर्ववत करता येत नाही आणि "{ $target_name }" हेच नाव राहते. नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो "{ $target_name }" या नावाखाली एकत्र येतात आणि "{ $source_name }" हे दुसरे नाव म्हणून ठेवले जाते.
 
-journal.window.entities.trust.merge.preview.also.joins = नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो "{ $target_name }" खाली एकत्र येतात आणि "{ $source_name }" हे दुसरे नाव म्हणून ठेवले जाते.
+journal.window.entities.trust.merge.preview.also.joins = नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो "{ $target_name }" या नावाखाली एकत्र येतात आणि "{ $source_name }" हे दुसरे नाव म्हणून ठेवले जाते.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
     [one] आवाजाचे जोडलेले नमुने: { $voice_samples } · एकत्र केल्यानंतरचे नमुने: { $voice_total_quantity ->
@@ -2167,7 +2167,7 @@ journal.window.entities.trust.merge.swap.direction = त्याऐवजी "{
 
 journal.window.entities.unhide.done = { $entity_name } पुन्हा दाखवले.
 
-journal.window.entities.visible.text.attach.to = याला जोडा
+journal.window.entities.visible.text.attach.to = या पैलूला जोडा:
 
 journal.window.entities.visible.text.attach.to.facet = पैलूला जोडा
 
@@ -2227,7 +2227,7 @@ journal.window.entities.visible.text.more.about.hidden = लपवलेल्�
 
 journal.window.entities.visible.text.name.is.required = नाव आवश्यक आहे
 
-journal.window.entities.visible.text.names.shaped.like.codes.file.names = कोड, फाइलची नावे किंवा विनंती क्रमांकांसारखी दिसणारी नावे. कोणाचीही नोट नाही.
+journal.window.entities.visible.text.names.shaped.like.codes.file.names = कोड, फाइलची नावे किंवा विनंती क्रमांक यांसारखी दिसणारी नावे. त्यांपैकी कोणत्याचीही नोट नाही.
 
 journal.window.entities.visible.text.no.description.click.to.add = वर्णन नाही. जोडण्यासाठी क्लिक करा…
 
@@ -2298,9 +2298,9 @@ journal.window.entities.voice.remove.body = { $name } यांच्या स�
 
 journal.window.entities.voice.remove.body.unnamed = या व्यक्तीच्या सेव्ह केलेल्या आवाजातून हा नमुना कायमचा काढून टाकते. आधीची वक्त्यांची लेबले तशीच राहतात; पुढील रेकॉर्डिंग या व्यक्तीशी जुळवण्यासाठी याचा वापर करणार नाहीत.
 
-journal.window.entities.voice.remove.last.body = { $name } यांचा शेवटचा आवाजाचा नमुना कायमचा काढून टाकते. तुम्ही त्यांचा आवाज पुन्हा नाव देईपर्यंत { $name } साठी आपोआप होणारी आवाज जुळणी थांबते. आधीची वक्त्यांची लेबले तशीच राहतात.
+journal.window.entities.voice.remove.last.body = { $name } यांचा शेवटचा आवाजाचा नमुना कायमचा काढून टाकते. तुम्ही त्यांच्या आवाजाला पुन्हा नाव देईपर्यंत { $name } साठी आपोआप होणारी आवाज जुळणी थांबते. आधीची वक्त्यांची लेबले तशीच राहतात.
 
-journal.window.entities.voice.remove.last.body.unnamed = या व्यक्तीचा शेवटचा आवाजाचा नमुना कायमचा काढून टाकते. तुम्ही त्यांचा आवाज पुन्हा नाव देईपर्यंत या व्यक्तीसाठी आपोआप होणारी आवाज जुळणी थांबते. आधीची वक्त्यांची लेबले तशीच राहतात.
+journal.window.entities.voice.remove.last.body.unnamed = या व्यक्तीचा शेवटचा आवाजाचा नमुना कायमचा काढून टाकते. तुम्ही त्यांच्या आवाजाला पुन्हा नाव देईपर्यंत या व्यक्तीसाठी आपोआप होणारी आवाज जुळणी थांबते. आधीची वक्त्यांची लेबले तशीच राहतात.
 
 journal.window.entities.voice.remove.last.title = { $name } यांचा शेवटचा आवाजाचा नमुना काढून टाकायचा का?
 
@@ -2314,19 +2314,19 @@ journal.window.entities.voice.subtitle = तुम्ही नमुना व�
 
 journal.window.entities.voice.subtitle.unnamed = तुम्ही नमुना वाजवता तेव्हा ऑडिओ लोड होतो. येथे संबंधित नसलेला कोणताही नमुना काढून टाका.
 
-journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = तो वेगळा ठेवता आला नाही. तो अजूनही सूचीमध्ये आहे.
+journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = ती जोडी वेगळी ठेवता आली नाही. ती अजूनही सूचीमध्ये आहे.
 
-journal.window.entities.window.explanation.couldn.t.keep.them.separate.they = ते वेगळे ठेवता आले नाहीत. ते अजूनही सूचीमध्ये आहेत.
+journal.window.entities.window.explanation.couldn.t.keep.them.separate.they = त्या जोड्या वेगळ्या ठेवता आल्या नाहीत. त्या अजूनही सूचीमध्ये आहेत.
 
-journal.window.entities.window.explanation.couldn.t.merge.it.it.s = तो एकत्र करता आला नाही. तो अजूनही सूचीमध्ये आहे.
+journal.window.entities.window.explanation.couldn.t.merge.it.it.s = ती जोडी एकत्र करता आली नाही. ती अजूनही सूचीमध्ये आहे.
 
-journal.window.entities.window.explanation.couldn.t.merge.them.they.re = ते एकत्र करता आले नाहीत. ते अजूनही सूचीमध्ये आहेत.
+journal.window.entities.window.explanation.couldn.t.merge.them.they.re = त्या जोड्या एकत्र करता आल्या नाहीत. त्या अजूनही सूचीमध्ये आहेत.
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = एकत्र करण्यासाठी लक्ष्य शोधता आले नाही.
 
 journal.window.entities.window.explanation.failed.to.load.observations = या नोट्स लोड करता आल्या नाहीत
 
-journal.window.entities.window.explanation.look.like.an.id = ID सारखे दिसते
+journal.window.entities.window.explanation.look.like.an.id = ID सारखी दिसणारी
 
 journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = हा घटक लोड करता आला नाही, त्यामुळे त्यात बदल करता येत नाही.
 
@@ -2420,7 +2420,7 @@ journal.window.network.computer.step.one = खालील पेअरिंग
 
 journal.window.network.computer.step.two = "solstone ॲपमध्ये उघडा" निवडा किंवा solstone ॲपमध्ये लिंक मागितली जाते तिथे ती पेस्ट करा
 
-journal.window.network.connection.line.labels.connected.connected.now = आत्ता कनेक्ट झाले
+journal.window.network.connection.line.labels.connected.connected.now = आत्ता कनेक्ट आहे
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = आत्ता कनेक्ट झालेले नाही
 
@@ -2470,7 +2470,7 @@ journal.window.network.device.delivery.attention.source = { $source }: तुम
 
 journal.window.network.device.details.heading = तपशील
 
-journal.window.network.device.empty.body = कुठूनही तुमचे जर्नल वाचण्यासाठी डिव्हाइस पेअर करा.
+journal.window.network.device.empty.body = जाता-येता तुमचे जर्नल वाचण्यासाठी डिव्हाइस पेअर करा.
 
 journal.window.network.device.empty.title = अजून कोणतीही डिव्हाइस कनेक्ट केलेली नाहीत
 
@@ -2500,7 +2500,7 @@ journal.window.network.device.refusal.that.device.couldn.t.be.removed = ते �
 
 journal.window.network.device.remove.heading = तुमच्या जर्नलमधून काढून टाका
 
-journal.window.network.device.security.body = { $device } वरील solstone ॲपमध्ये { $installed } आवृत्ती सुरू आहे, ज्यात एक सुरक्षा दुरुस्ती नाही. ती { $fixed_in } किंवा त्यानंतरच्या आवृत्तीवर अपडेट करा.
+journal.window.network.device.security.body = { $device } वरील solstone ॲपमध्ये { $installed } आवृत्ती सुरू आहे, ज्यात एक सुरक्षा दुरुस्ती नाही. ते { $fixed_in } किंवा त्यानंतरच्या आवृत्तीवर अपडेट करा.
 
 journal.window.network.device.security.body.no.version = { $device } वरील solstone ॲपमध्ये एक सुरक्षा दुरुस्ती नाही. ते { $fixed_in } किंवा त्यानंतरच्या आवृत्तीवर अपडेट करा.
 
@@ -2597,9 +2597,9 @@ journal.window.network.free.cancelled.headline = खाजगी नेटवर
 
 journal.window.network.free.contact.support = सपोर्टशी संपर्क साधा
 
-journal.window.network.free.detail.p1 = { $slot1 } हा रिले { $slot2 } वर चालवते आणि त्यासाठी जबाबदार आहे. रिले फक्त त्याला वाचता न येणारे एन्क्रिप्टेड बाइट्स पुढे पाठवतो. { $slot3 } आणि { $slot4 } यांना नेटवर्क पत्ते, वेळा आणि किती एन्क्रिप्टेड डेटा गेला ते दिसू शकते, आतील काहीही नाही. खाजगी नेटवर्कसाठी साइन-इनची गरज नाही.
+journal.window.network.free.detail.p1 = { $slot1 } हा रिले { $slot2 } वर चालवते आणि त्यासाठी जबाबदार आहे. रिले त्याला वाचता न येणारे एन्क्रिप्टेड बाइट्स पुढे पाठवतो. { $slot3 } आणि { $slot4 } यांना नेटवर्क पत्ते, वेळा आणि किती एन्क्रिप्टेड डेटा गेला ते दिसू शकते, आतील काहीही नाही. खाजगी नेटवर्कसाठी साइन-इनची गरज नाही.
 
-journal.window.network.free.detail.p2 = तुम्ही बाहेर असताना डिव्हाइसना त्यापर्यंत पोहोचता यावे यासाठी तुमचे जर्नल चालवणारा कॉम्प्युटर सुरू असणे अजूनही आवश्यक आहे.
+journal.window.network.free.detail.p2 = तुम्ही बाहेर असताना डिव्हाइसना त्यापर्यंत पोहोचता यावे यासाठी तुमचे जर्नल चालवणारा कॉम्प्युटर जागा असणे अजूनही आवश्यक आहे.
 
 journal.window.network.free.detail.p3 = काही काळ { $slot1 } च्या सेवांशी संपर्क न झाल्यास त्या परत येईपर्यंत बाहेरून पोहोचणे पॉज होऊ शकते. लोकल नेटवर्क आणि VPN ॲक्सेसवर याचा परिणाम होत नाही.
 
@@ -2637,7 +2637,7 @@ journal.window.network.free.pending.detail = तुमच्या जर्न�
 
 journal.window.network.free.pending.headline = खाजगी नेटवर्क चालू होण्याच्या प्रतीक्षेत…
 
-journal.window.network.free.relay.sees = { $company } ला फक्त एन्क्रिप्टेड कनेक्शन झाल्याचे दिसते.
+journal.window.network.free.relay.sees = { $company } ला एन्क्रिप्टेड कनेक्शन झाल्याचे दिसते.
 
 journal.window.network.free.selector.hint = तुमची निवड, कधीही बदला. कसेही असले तरी तुमच्या डिव्हाइस आणि जर्नलमधील कनेक्शन एंड-टू-एंड एन्क्रिप्टेड असते; मधील कोणीही ते वाचू शकत नाही.
 
@@ -2699,7 +2699,7 @@ journal.window.network.local.network.paired.closed.note = तुमचे खा
 
 journal.window.network.local.network.this.pc = तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद
 
-journal.window.network.local.network.this.pc.note = या कॉम्प्युटरवरील solstone ॲप अजूनही "डिव्हाइस पेअर करा" मधून पेअर करू शकते आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसही करू शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करण्यासाठी त्यासाठी तुमचे जर्नल उघडा.
+journal.window.network.local.network.this.pc.note = या कॉम्प्युटरवरील solstone ॲप अजूनही "डिव्हाइस पेअर करा" मधून पेअर करू शकते आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसही करू शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करण्यासाठी तुमचे जर्नल त्याच्यासाठी उघडा.
 
 journal.window.network.local.network.windows.asks.note = त्यानंतर Windows कदाचित journal नेटवर्क वापरू शकते का असे विचारेल आणि सामान्य खात्यावर ॲडमिनिस्ट्रेटरला त्याला अनुमती द्यावी लागेल.
 
@@ -2963,7 +2963,7 @@ journal.window.network.unpair.action = डिव्हाइस अनपेअ�
 
 journal.window.network.unpair.body = या डिव्हाइसचा ॲक्सेस लगेच जातो आणि तुम्ही पुन्हा पेअर करेपर्यंत त्यासाठीचे कोणतेही फोटो लायब्ररी सिंक किंवा नोटिफिकेशन थांबतात. डिव्हाइसवरील जे काही अजून तुमच्या जर्नलपर्यंत पोहोचलेले नाही ते फक्त डिव्हाइसवरच राहते. तुमच्या जर्नलमध्ये आधीच असलेल्या आठवणी सुरक्षित राहतात.
 
-journal.window.network.unpair.body.named = { $device_name } चा ॲक्सेस लगेच जातो आणि तुम्ही पुन्हा पेअर करेपर्यंत त्यासाठीचे कोणतेही फोटो लायब्ररी सिंक किंवा नोटिफिकेशन थांबतात. डिव्हाइसवरील जे काही अजून तुमच्या जर्नलपर्यंत पोहोचलेले नाही ते फक्त डिव्हाइसवरच राहते. तुमच्या जर्नलमध्ये आधीच असलेल्या आठवणी सुरक्षित राहतात.
+journal.window.network.unpair.body.named = { $device_name } या डिव्हाइसचा ॲक्सेस लगेच जातो आणि तुम्ही पुन्हा पेअर करेपर्यंत त्यासाठीचे कोणतेही फोटो लायब्ररी सिंक किंवा नोटिफिकेशन थांबतात. डिव्हाइसवरील जे काही अजून तुमच्या जर्नलपर्यंत पोहोचलेले नाही ते फक्त डिव्हाइसवरच राहते. तुमच्या जर्नलमध्ये आधीच असलेल्या आठवणी सुरक्षित राहतात.
 
 journal.window.network.unpair.cancel = पेअर केलेले ठेवा
 
@@ -3063,7 +3063,7 @@ journal.window.stored.body.summary.activities.refreshed = { $quantity ->
    *[other] या इंपोर्टमध्ये { $count } वर्कआउट, झोपेच्या रात्री आणि माइंडफुल सेशनच्या वेळा किंवा प्रकार बदलले आणि आता नवीन दिसतात.
 }
 
-journal.window.stored.body.summary.activities.refused = काही वर्कआउट, झोपेच्या रात्री किंवा माइंडफुल सेशन { $facets } अंतर्गत दाखवता आले नाहीत. पुढील इंपोर्ट पुन्हा प्रयत्न करतो.
+journal.window.stored.body.summary.activities.refused = काही वर्कआउट, झोपेच्या रात्री किंवा माइंडफुल सेशन या ठिकाणी दाखवता आले नाहीत: { $facets }. पुढील इंपोर्ट पुन्हा प्रयत्न करतो.
 
 journal.window.stored.body.summary.activities.shown = { $quantity ->
     [one] 1 वर्कआउट, झोपेची रात्र किंवा माइंडफुल सेशन आता त्याच्या दिवशी दिसते.
@@ -3135,8 +3135,8 @@ journal.window.stored.body.summary.kept.facet = { $quantity ->
 journal.window.stored.body.summary.kept.unfiled = काही आधीच्या नोंदी पैलूशिवाय राहिल्या. फक्त तुमचे संपूर्ण जर्नल वाचू शकणारा एजंट त्या वाचू शकतो.
 
 journal.window.stored.body.summary.listed.moved = { $quantity ->
-    [one] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेली 1 नोंद { $facets } मधून या इंपोर्टच्या पैलूमध्ये हलवली.
-   *[other] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेल्या { $count } नोंदी { $facets } मधून या इंपोर्टच्या पैलूमध्ये हलवल्या.
+    [one] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेली 1 नोंद या इंपोर्टच्या पैलूमध्ये हलवली. ती आधी येथे होती: { $facets }.
+   *[other] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेल्या { $count } नोंदी या इंपोर्टच्या पैलूमध्ये हलवल्या. त्या आधी येथे होत्या: { $facets }.
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
@@ -3161,7 +3161,7 @@ journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
 
 journal.window.stored.body.summary.metric.daily.activity = दैनंदिन ॲक्टिव्हिटी
 
-journal.window.stored.body.summary.metric.daily.cardiovascular.age = हृदय व रक्तवाहिन्यांचे वय
+journal.window.stored.body.summary.metric.daily.cardiovascular.age = हृदय आणि रक्तवाहिन्यांचे वय
 
 journal.window.stored.body.summary.metric.daily.readiness = सज्जता
 
@@ -3219,9 +3219,9 @@ journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
    *[other] - { $endpoint }: वाचले: { $days } साठी { $count } मोजमापे
 }
 
-journal.window.stored.body.summary.oura.refusal.documented = यासाठी "{ $scope }" परवानगी आवश्यक आहे; हे आणण्यासाठी Oura पुन्हा कनेक्ट करा आणि तिला अनुमती द्या
+journal.window.stored.body.summary.oura.refusal.documented = यासाठी "{ $scope }" परवानगी आवश्यक आहे; हे आणण्यासाठी Oura पुन्हा कनेक्ट करा आणि ती परवानगी द्या
 
-journal.window.stored.body.summary.oura.refusal.named = Oura म्हणते यासाठी { $scopes } परवानगी आवश्यक आहे; हे आणण्यासाठी Oura पुन्हा कनेक्ट करा आणि तिला अनुमती द्या
+journal.window.stored.body.summary.oura.refusal.named = Oura म्हणते यासाठी { $scopes } परवानगी आवश्यक आहे; हे आणण्यासाठी Oura पुन्हा कनेक्ट करा आणि ती परवानगी द्या
 
 journal.window.stored.body.summary.oura.refusal.not.named = यासाठी कोणती परवानगी हवी हे Oura ने सांगितले नाही
 
@@ -3233,7 +3233,7 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: म�
 
 journal.window.stored.body.summary.oura.through.day = Oura चा दिवस { $day }
 
-journal.window.stored.body.summary.overlapping.nights = { $count } Oura च्या रात्री या इंपोर्टमध्ये एकमेकींवर ओव्हरलॅप होतात. प्रत्येक रात्र Oura ने दिली तशीच ठेवली जाते, त्यामुळे बदललेली रात्र Oura ने नवीन म्हणून फाइल केली असल्यास दोन्ही दिसतात.
+journal.window.stored.body.summary.overlapping.nights = या इंपोर्टमधील Oura च्या { $count } रात्री एकमेकींवर ओव्हरलॅप होतात. प्रत्येक रात्र Oura ने दिली तशीच ठेवली जाते, त्यामुळे बदललेली रात्र Oura ने नवीन म्हणून फाइल केली असल्यास दोन्ही दिसतात.
 
 journal.window.stored.body.summary.placed.zone = दिवस आणि वेळा { $zone } वापरून ठेवल्या आहेत.
 
@@ -3245,8 +3245,8 @@ journal.window.stored.body.summary.refiled = { $quantity ->
 journal.window.stored.body.summary.replaced = हा इंपोर्ट पूर्ण होण्याआधीच नंतरच्या एका इंपोर्टने त्याची जागा घेतली.
 
 journal.window.stored.body.summary.retained.revisions = { $quantity ->
-    [one] 1 अपडेट केलेली नोंद आधीच ठेवलेली होती तिथे { $facets } अंतर्गत राहिली.
-   *[other] { $count } अपडेट केलेल्या नोंदी आधीच ठेवलेल्या होत्या तिथे { $facets } अंतर्गत राहिल्या.
+    [one] 1 अपडेट केलेली नोंद आधीच ठेवलेली होती तिथेच राहिली: { $facets }.
+   *[other] { $count } अपडेट केलेल्या नोंदी आधीच ठेवलेल्या होत्या तिथेच राहिल्या: { $facets }.
 }
 
 journal.window.stored.body.summary.retained.unfiled = { $quantity ->
@@ -3305,8 +3305,8 @@ journal.window.stored.body.summary.strava.added.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
-    [one] 1 नोंद अजून हलवून पूर्ण करता आली नाही. तुमचे जर्नल पुढच्या वेळी सुरू झाल्यावर पुन्हा प्रयत्न करते आणि त्यानंतर तुम्ही ती संपादित करू शकता.
-   *[other] { $count } नोंदी अजून हलवून पूर्ण करता आल्या नाहीत. तुमचे जर्नल पुढच्या वेळी सुरू झाल्यावर पुन्हा प्रयत्न करते आणि त्यानंतर तुम्ही त्या संपादित करू शकता.
+    [one] 1 नोंद हलवणे अजून पूर्ण झाले नाही. तुमचे जर्नल पुढच्या वेळी सुरू झाल्यावर पुन्हा प्रयत्न करते आणि त्यानंतर तुम्ही ती संपादित करू शकता.
+   *[other] { $count } नोंदी हलवणे अजून पूर्ण झाले नाही. तुमचे जर्नल पुढच्या वेळी सुरू झाल्यावर पुन्हा प्रयत्न करते आणि त्यानंतर तुम्ही त्या संपादित करू शकता.
 }
 
 journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
@@ -3318,27 +3318,27 @@ journal.window.stored.body.summary.strava.conversion.waiting = काही आ�
 
 journal.window.stored.body.summary.strava.facet.chosen = तुम्ही या इंपोर्टसाठी { $facet } पैलू निवडला आहे.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = तुम्ही या इंपोर्टसाठी कोणताही पैलू निवडलेला नाही: पैलू नसलेला वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केला जात नाही, त्यातून कोणतेही लोक किंवा गोष्टी येत नाहीत आणि काही पैलूंसाठी मर्यादित असलेले एजंट तो पाहणार नाहीत. शोध आणि शरीर व्ह्यू अजूनही तो दाखवतात.
+journal.window.stored.body.summary.strava.facet.chosen.none = तुम्ही या इंपोर्टसाठी कोणताही पैलू न ठेवण्याचे निवडले आहे: पैलू नसलेला वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केला जात नाही, त्यातून कोणतेही लोक किंवा गोष्टी येत नाहीत आणि काही पैलूंसाठी मर्यादित असलेले एजंट तो पाहणार नाहीत. शोध आणि शरीर व्ह्यू अजूनही तो दाखवतात.
 
 journal.window.stored.body.summary.strava.facet.default = नवीन वर्कआउट तुम्ही Strava इंपोर्टसाठी निवडलेल्या { $facet } पैलूखाली ठेवले जातात.
 
-journal.window.stored.body.summary.strava.facet.unset = नवीन वर्कआउटना कोणताही पैलू नाही, कारण या इंपोर्टसाठी कोणी निवडलेला नाही आणि Strava इंपोर्टसाठी सेट केलेला नाही, किंवा सेट केलेला पैलू म्यूट किंवा निघून गेला आहे: पैलू नसलेला वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केला जात नाही, त्यातून कोणतेही लोक किंवा गोष्टी येत नाहीत आणि काही पैलूंसाठी मर्यादित असलेले एजंट तो पाहणार नाहीत. शोध आणि शरीर व्ह्यू अजूनही तो दाखवतात.
+journal.window.stored.body.summary.strava.facet.unset = नवीन वर्कआउटना कोणताही पैलू नाही, कारण या इंपोर्टसाठी कोणताही निवडलेला नाही आणि Strava इंपोर्टसाठी सेट केलेला नाही, किंवा सेट केलेला पैलू म्यूट केलेला आहे किंवा आता नाही: पैलू नसलेला वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केला जात नाही, त्यातून कोणतेही लोक किंवा गोष्टी येत नाहीत आणि काही पैलूंसाठी मर्यादित असलेले एजंट तो पाहणार नाहीत. शोध आणि शरीर व्ह्यू अजूनही तो दाखवतात.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
-    [one] 1 वर्कआउट आता { $facet } खाली ठेवला आहे.
-   *[other] { $count } वर्कआउट आता { $facet } खाली ठेवले आहेत.
+    [one] 1 वर्कआउट आता { $facet } पैलूखाली ठेवला आहे.
+   *[other] { $count } वर्कआउट आता { $facet } पैलूखाली ठेवले आहेत.
 }
 
-journal.window.stored.body.summary.strava.filed.one.moved = 1 वर्कआउट आता { $facet } खाली ठेवला आहे. तो दुसऱ्या पैलूमधून हलवला गेला.
+journal.window.stored.body.summary.strava.filed.one.moved = 1 वर्कआउट आता { $facet } पैलूखाली ठेवला आहे. तो दुसऱ्या पैलूमधून हलवला गेला.
 
 journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
-    [one] 1 वर्कआउट आता { $facet } खाली ठेवला आहे. त्यातील { $moved } दुसऱ्या पैलूमधून हलवले.
-   *[other] { $count } वर्कआउट आता { $facet } खाली ठेवले आहेत. त्यातील { $moved } दुसऱ्या पैलूमधून हलवले.
+    [one] 1 वर्कआउट आता { $facet } पैलूखाली ठेवला आहे. त्यातील { $moved } दुसऱ्या पैलूमधून हलवले.
+   *[other] { $count } वर्कआउट आता { $facet } पैलूखाली ठेवले आहेत. त्यातील { $moved } दुसऱ्या पैलूमधून हलवले.
 }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
-    [one] 1 वर्कआउट आधीच ठेवला होता तिथे { $facet } खालीच राहिला.
-   *[other] { $count } वर्कआउट आधीच ठेवले होते तिथे { $facet } खालीच राहिले.
+    [one] 1 वर्कआउट आधीच ठेवला होता तिथे { $facet } पैलूखालीच राहिला.
+   *[other] { $count } वर्कआउट आधीच ठेवले होते तिथे { $facet } पैलूखालीच राहिले.
 }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
@@ -3357,8 +3357,8 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
-    [one] 1 वर्कआउट { $facets } मधून या इंपोर्टच्या पैलूमध्ये हलवला.
-   *[other] { $count } वर्कआउट { $facets } मधून या इंपोर्टच्या पैलूमध्ये हलवले.
+    [one] 1 वर्कआउट या इंपोर्टच्या पैलूमध्ये हलवला. तो आधी येथे होता: { $facets }.
+   *[other] { $count } वर्कआउट या इंपोर्टच्या पैलूमध्ये हलवले. ते आधी येथे होते: { $facets }.
 }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
@@ -3396,16 +3396,16 @@ journal.window.stored.body.summary.strava.names.none.created = या वेळ�
 journal.window.stored.body.summary.strava.names.promotion.unavailable = या वेळी कोणतेही लोक किंवा गोष्टी जोडता आल्या नाहीत, कारण तुमच्या जर्नलला तुमचे पैलू वाचता आले नाहीत. पुन्हा इंपोर्ट केल्याने आणखी एकदा प्रयत्न होतो.
 
 journal.window.stored.body.summary.strava.names.read = { $quantity ->
-    [one] 1 वर्कआउटचे स्वतःचे शब्द त्यात असलेल्या लोक आणि साहित्यासाठी वाचले.
-   *[other] { $count } वर्कआउटचे स्वतःचे शब्द त्यांत असलेल्या लोक आणि साहित्यासाठी वाचले.
+    [one] 1 वर्कआउटचे स्वतःचे शब्द त्यात नमूद केलेल्या लोक आणि साहित्यासाठी वाचले.
+   *[other] { $count } वर्कआउटचे स्वतःचे शब्द त्यांत नमूद केलेल्या लोक आणि साहित्यासाठी वाचले.
 }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    [one] 1 वर्कआउटचे शब्द वाचले गेले नाहीत, कारण तो म्यूट किंवा निघून गेलेल्या पैलूखाली ठेवला आहे. तो पैलू पुन्हा चालू झाल्यावर किंवा एखाद्या इंपोर्टने ते दुसऱ्या पैलूखाली ठेवल्यावर ते वाचले जातात.
-   *[other] { $count } वर्कआउटचे शब्द वाचले गेले नाहीत, कारण ते म्यूट किंवा निघून गेलेल्या पैलूखाली ठेवले आहेत. तो पैलू पुन्हा चालू झाल्यावर किंवा एखाद्या इंपोर्टने ते दुसऱ्या पैलूखाली ठेवल्यावर ते वाचले जातात.
+    [one] 1 वर्कआउटचे शब्द वाचले गेले नाहीत, कारण तो म्यूट केलेल्या किंवा आता नसलेल्या पैलूखाली ठेवला आहे. तो पैलू पुन्हा चालू झाल्यावर किंवा एखाद्या इंपोर्टने ते दुसऱ्या पैलूखाली ठेवल्यावर ते वाचले जातात.
+   *[other] { $count } वर्कआउटचे शब्द वाचले गेले नाहीत, कारण ते म्यूट केलेल्या किंवा आता नसलेल्या पैलूखाली ठेवले आहेत. तो पैलू पुन्हा चालू झाल्यावर किंवा एखाद्या इंपोर्टने ते दुसऱ्या पैलूखाली ठेवल्यावर ते वाचले जातात.
 }
 
-journal.window.stored.body.summary.strava.names.store.unavailable = तुमच्या जर्नलला तुमच्या वर्कआउटमधील नोंदी उघडता किंवा सेव्ह करता आल्या नाहीत, त्यामुळे त्यातील प्रत्येक व्यक्ती किंवा साहित्य या वेळी वाचले किंवा जोडले गेले नाही. पुन्हा इंपोर्ट केल्याने आणखी एकदा प्रयत्न होतो.
+journal.window.stored.body.summary.strava.names.store.unavailable = तुमच्या जर्नलला तुमच्या वर्कआउटमधून टिपलेली माहिती उघडता किंवा सेव्ह करता आली नाही, त्यामुळे या वेळी त्यातील काही व्यक्ती किंवा साहित्य वाचले किंवा जोडले गेले नाही. पुन्हा इंपोर्ट केल्याने आणखी एकदा प्रयत्न होतो.
 
 journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
     [one] 1 वर्कआउटचे शब्द या वेळी वाचले गेले नाहीत: ते वाचू शकेल अशी कोणतीही विचारप्रक्रिया सेट अप केलेली नाही, त्यामुळे ती सेट अप झाल्यावर आणि तुम्ही पुन्हा इंपोर्ट केल्यावर ते वाचले जातात.
@@ -3437,7 +3437,7 @@ journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
    *[other] { $count } वर्कआउटना कोणताही पैलू नाही, त्यामुळे ते ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध नाहीत.
 }
 
-journal.window.stored.body.summary.strava.records.refused = या वेळी प्रत्येक वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध करता आला नाही. पुन्हा इंपोर्ट केल्याने आणखी एकदा प्रयत्न होतो.
+journal.window.stored.body.summary.strava.records.refused = या वेळी काही वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध करता आले नाहीत. पुन्हा इंपोर्ट केल्याने आणखी एकदा प्रयत्न होतो.
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
     [one] 1 वर्कआउट त्याच्या दिवसाच्या ॲक्टिव्हिटी व्ह्यूवर नव्याने सूचीबद्ध केला आहे.
@@ -3461,8 +3461,8 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-    [one] तुमच्या जर्नलच्या 1 भागाने Oura ने त्यात हलवलेल्या नोंदीचा पैलू घेतला, त्यामुळे त्यातील मजकूर त्या पैलूखाली वाचता येतो.
-   *[other] तुमच्या जर्नलच्या { $count } भागांनी प्रत्येकाने Oura ने त्यात हलवलेल्या नोंदीचा पैलू घेतला, त्यामुळे त्यांतील मजकूर त्या पैलूखाली वाचता येतो.
+    [one] तुमच्या जर्नलच्या 1 भागाने Oura ने त्यात हलवलेल्या नोंदीचा पैलू घेतला, त्यामुळे त्यात जे काही आहे ते त्या पैलूखाली वाचता येते.
+   *[other] तुमच्या जर्नलच्या { $count } भागांनी प्रत्येकाने Oura ने त्यात हलवलेल्या नोंदीचा पैलू घेतला, त्यामुळे त्यांत जे काही आहे ते त्या पैलूखाली वाचता येते.
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
@@ -3490,9 +3490,9 @@ journal.window.stored.document.date = **तारीख:** { $date } ({ $source 
 
 journal.window.stored.document.engine.unknown = अज्ञात
 
-journal.window.stored.document.extraction = **मजकूर काढणे:** { $engine }: { $text_layer } मजकुराचा स्तर, { $model_extracted } मॉडेलने काढलेले, { $pages } पैकी { $unavailable } उपलब्ध नाहीत; { $image_described } इमेजचे वर्णन; { $model_calls }
+journal.window.stored.document.extraction = **मजकूर काढणे:** { $engine }: { $text_layer } मजकूर स्तरातून, { $model_extracted } मॉडेलने काढलेले, { $pages } पैकी { $unavailable } उपलब्ध नाहीत; { $image_described } इमेजचे वर्णन केलेले; { $model_calls }
 
-journal.window.stored.document.extraction.recognized = **मजकूर काढणे:** { $engine }: { $text_layer } मजकुराचा स्तर, { $recognized } मजकूर ओळखलेला, { $model_extracted } मॉडेलने काढलेले, { $pages } पैकी { $unavailable } उपलब्ध नाहीत; { $image_described } इमेजचे वर्णन; { $model_calls }
+journal.window.stored.document.extraction.recognized = **मजकूर काढणे:** { $engine }: { $text_layer } मजकूर स्तरातून, { $recognized } मजकूर ओळखलेला, { $model_extracted } मॉडेलने काढलेले, { $pages } पैकी { $unavailable } उपलब्ध नाहीत; { $image_described } इमेजचे वर्णन केलेले; { $model_calls }
 
 journal.window.stored.document.marker.image.description = > [इमेजचे वर्णन: मॉडेलने तयार केलेले]
 
@@ -3525,7 +3525,7 @@ journal.window.stored.document.pages.count = { $quantity ->
 
 journal.window.stored.document.type = **प्रकार:** दस्तऐवज
 
-journal.window.stored.document.worker.warnings = **वर्कर चेतावणी:**
+journal.window.stored.document.worker.warnings = **वर्कर चेतावण्या:**
 
 journal.window.stored.event.all.day.multi = { $quantity ->
     [one] **{ $date }** ({ $days } दिवस)
@@ -3762,7 +3762,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = आपोआप पुन्हा प्रयत्न होण्याच्या प्रतीक्षेत. अजून काही करण्याची गरज नाही
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = तुमच्या AI प्रदात्याने तुमची की नाकारली. ती विचारप्रक्रिया पेजवर तपासा
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = तुमच्या AI प्रदात्याने तुमची API की नाकारली. ती विचारप्रक्रिया पेजवर तपासा
 
 journal.window.system.health.backlog.verdict.age.unknown = शेवटच्या स्थिती अपडेटची विश्वासार्ह वेळ नसल्याने तुमचे जर्नल अद्ययावत आहे की नाही हे सांगू शकत नाही.
 
@@ -3824,9 +3824,9 @@ journal.window.system.health.index.failed.deletions = काही काढू�
 
 journal.window.system.health.index.failed.files = काही जर्नल अपडेट शोधामध्ये जोडता आले नाहीत.
 
-journal.window.system.health.index.newer.generation = solstone च्या नवीन आवृत्तीने शेवटचे शोध अपडेट केले होते, त्यामुळे ही आवृत्ती त्यात नवीन बदल जोडणार नाही.
+journal.window.system.health.index.newer.generation = शोध शेवटचा solstone च्या नवीन आवृत्तीने अपडेट केला होता, त्यामुळे ही आवृत्ती त्यात नवीन बदल जोडणार नाही.
 
-journal.window.system.health.index.ok = शोध तुमच्या जर्नलशी अद्ययावत आहे.
+journal.window.system.health.index.ok = शोध तुमच्या जर्नलनुसार अद्ययावत आहे.
 
 journal.window.system.health.index.queued.unavailable = शोध आत्ता रांगेतील अपडेट तपासू शकत नाही.
 
@@ -3860,31 +3860,31 @@ journal.window.system.health.unfinished.template.many.one.day = { $slot2 } म�
 journal.window.system.health.unfinished.template.one = { $slot1 } मधील 1 ॲक्टिव्हिटी प्रोसेस करून पूर्ण करता आली नाही
 
 journal.window.time.duration.day.count = { $quantity ->
-    [one] 1 दिवस
+    [one] { $count } दिवस
    *[other] { $count } दिवस
 }
 
 journal.window.time.duration.hour.count = { $quantity ->
-    [one] 1 तास
+    [one] { $count } तास
    *[other] { $count } तास
 }
 
 journal.window.time.duration.minute.count = { $quantity ->
-    [one] 1 मिनिट
+    [one] { $count } मिनिट
    *[other] { $count } मिनिटे
 }
 
 journal.window.time.duration.month.count = { $quantity ->
-    [one] 1 महिना
+    [one] { $count } महिना
    *[other] { $count } महिने
 }
 
 journal.window.time.duration.second.count = { $quantity ->
-    [one] 1 सेकंद
+    [one] { $count } सेकंद
    *[other] { $count } सेकंद
 }
 
 journal.window.time.duration.week.count = { $quantity ->
-    [one] 1 आठवडा
+    [one] { $count } आठवडा
    *[other] { $count } आठवडे
 }
