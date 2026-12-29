@@ -3618,3 +3618,13 @@ journal.window.talent.story.speech.numbered = ジャーナルが特定してい�
 journal.window.talent.story.speech.owner = 自分の発言: 「{ $quote }」
 
 journal.window.talent.story.speech.unknown = 未特定の話者の発言: 「{ $quote }」
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+   *[other] ジャーナルは{ $days }日分の録音や画面収録の一部を、以前のストレージにバックアップしました。そのストレージは残しておいてください。保存先をそのストレージに戻せる場合は、そこからの復元を試せます。
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+   *[other] { $days }日分の録音や画面収録の一部がどのバックアップにあるか、ジャーナルが判別できません。わかるまで、以前のバックアップのストレージはすべて残しておいてください。
+}
+
+journal.window.items.notice.degraded.days = { $days }の一部の項目を読み取れなかったため、この一覧は不完全な可能性があります。

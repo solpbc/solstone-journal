@@ -1832,7 +1832,7 @@ journal.window.import.journal.archive.start.merge = 統合を開始
 
 journal.window.import.keep.description = Google TakeoutのエクスポートからGoogle Keepのメモ、チェックリスト、添付ファイル、Bloggerのブログを取り込みます
 
-journal.window.import.keep.guide = Google TakeoutでKeepを選び、ZIPとしてエクスポートします。そのZIPをここで選びます。取り込むメモを確認し、添付ファイルのコピーを残すかどうかも選べます。
+journal.window.import.keep.guide = Google TakeoutでKeep、Blogger、またはその両方を選び、ZIPとしてエクスポートします。そのZIPをここで選ぶと、取り込む内容を確認できます。Keepのメモについては、添付ファイルのコピーを残すかどうかも選べます。
 
 journal.window.import.keep.name = Google Takeout
 
@@ -3643,3 +3643,9 @@ journal.window.security.notice.device.unnamed.title = お使いのデバイス�
 journal.window.security.notice.journal.title = ジャーナルのセキュリティアップデートがあります
 
 journal.window.security.notice.restart.title = セキュリティアップデートを完了するため再起動してください
+
+journal.window.notifications.security.original = 元のお知らせ: { $title }
+
+journal.window.notifications.security.resolved = セキュリティアップデートのお知らせは解決済み
+
+journal.window.notifications.security.withdrawn = セキュリティアップデートのお知らせは取り下げ済み

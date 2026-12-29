@@ -3343,3 +3343,9 @@ journal.cli.talent.work.key = 無効なWorkソースの区間: { $segment }
 journal.cli.talent.work.read = Work区間の結果を読み取れませんでした: { $error }
 
 journal.cli.talent.work.unavailable = Workソースの区間が利用できません: { $day }/{ $segment }
+
+journal.cli.host.experiences.list.facet.failed = 分野{ $facet }の体験を一覧表示できませんでした: { $error }
+
+journal.cli.host.experiences.list.facets.failed = 分野を一覧表示できませんでした: { $error }
+
+journal.cli.host.experiences.list.failed = 体験を一覧表示できませんでした: { $error }

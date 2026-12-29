@@ -595,3 +595,7 @@ journal.windows.updates.week = 毎週
 journal.windows.what.happened = 起きたこと
 
 journal.windows.your.devices = デバイス
+
+journal.windows.open.page.again = ページをもう一度開いてみる
+
+journal.windows.page.unopened = ジャーナルのページは、まだブラウザで開いていません。空白のタブが表示されている場合は、閉じてかまいません。

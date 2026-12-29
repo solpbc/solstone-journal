@@ -2318,7 +2318,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 不明�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }ジャーナル経由でメディアをインポートする{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }`にはジャーナルのホストが必要です。ジャーナルのホスト上で`{ $solstone_journal_importer }`を実行してください。
+journal.cli.sol.import.host.option = `{ $option }`は、ジャーナルがある場所で`{ $solstone_journal_importer }`を使う場合にのみ機能します。
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: ジャーナルに接続できませんでした。'{ $solstone_journal_up }'で起動して再試行してください。{ $line_break }
 
@@ -3662,3 +3662,27 @@ journal.cli.top.waiting.services = (サービスを待っています)
 journal.cli.top.waiting.status = (状態を待っています)
 
 journal.cli.top.waiting.think = (思考を待っています)
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+   *[other] ジャーナルは{ $days }日分の録音や画面収録の一部を、以前のストレージにバックアップしました。そのストレージは残しておいてください。保存先をそのストレージに戻せる場合は、そこからの復元を試せます。
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+   *[other] { $days }日分の録音や画面収録の一部がどのバックアップにあるか、ジャーナルが判別できません。わかるまで、以前のバックアップのストレージはすべて残しておいてください。
+}
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }`には対応していません。代わりに`{ $timestamp }`を使ってください。
+
+journal.cli.sol.journal.retention.older = 実行中のジャーナルはこのコマンドより古いバージョンのため、何も変更されませんでした。ジャーナルが動作しているコンピューターでジャーナルを再起動してから、もう一度お試しください。もう一度これが表示された場合は、そのコンピューターのバージョンも古いため、そこで{ $brand }をアップデートし、ジャーナルをもう一度再起動してください。
+
+journal.cli.sol.skills.setup.warning.fix = { $brand }のものをそこに置く場合は、{ $paths }を別の場所に移動してから、{ $command }を実行してください
+
+journal.cli.sol.skills.setup.warning.message = { $paths }にすでにあったものを残しました
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } 競合
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } 古くなっています
+
+journal.cli.sol.skills.warning.conflict = 警告 { $agent } { $skill } -> { $path } (既存のリンクは保たれています。代わりに{ $brand }のものを使う場合は、{ $path }を別の場所に移動してから、{ $command }を実行してください)
+
+journal.cli.sol.skills.warning.uninstall.conflict = 警告 { $agent } { $skill } -> { $path } (別の場所を指しています。そのまま残しました)

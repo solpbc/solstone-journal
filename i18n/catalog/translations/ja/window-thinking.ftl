@@ -1287,7 +1287,7 @@ journal.window.speakers.visible.text.unknown.speaker = 名前のない声
 journal.window.speakers.voice.analysis.error = 声のパターンを分析できませんでした: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-       *[other] この声はジャーナルに残っている{ $count }件の会話に現れました。誰なのかを指定すると、今後はその人として認識されます。
+       *[other] この声は{ $count }件の会話に出てきました。名前を付けると、ジャーナルがこの声を再び認識しやすくなります。
     }
 
 journal.window.speakers.who.create.named.person = 「{ $person_name }」を新しい人として追加
@@ -3437,3 +3437,13 @@ journal.window.thinking.window.state.text.tool.calls = ツール呼び出し
 journal.window.thinking.window.state.text.under = 1%未満
 
 journal.window.thinking.window.state.text.your.endpoint = エンドポイント
+
+journal.window.thinking.runs.all.day = { $day }の実行
+
+journal.window.thinking.runs.find.experiences = 分野内の体験の検出
+
+journal.window.thinking.runs.quoted.task = 「{ $task }」
+
+journal.window.thinking.runs.review.experiences = 重なっている体験の確認
+
+journal.window.thinking.runs.suggest.facts = エンティティの事実の提案

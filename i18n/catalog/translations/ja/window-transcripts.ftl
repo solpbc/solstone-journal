@@ -777,7 +777,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = 端に向かって薄くなるバーは、到着時刻または出発時刻が欠けています。
 
-journal.window.map.month.strip.visits.and.stays = 塗りつぶされたバーはスマートフォンが報告した訪問、枠線のバーはジャーナルが算出した滞在です。
+journal.window.map.month.strip.visits.and.stays = 塗りつぶされたバーは、報告された立ち寄り先を示します。枠線のバーは、ジャーナルが算出した滞在を示します。
 
 journal.window.map.month.time.all.day = 終日
 
@@ -929,11 +929,11 @@ journal.window.map.visible.text.days.here = ここでの日数
 
 journal.window.map.visible.text.days.with.a.stop = 立ち寄り先のある日数
 
-journal.window.map.visible.text.each.area.is.about.across = 各エリアは幅約{ $distance }で、その中にある立ち寄り先（スマートフォンが報告した訪問と、ジャーナルが算出した滞在）を含みます。
+journal.window.map.visible.text.each.area.is.about.across = 各エリアは幅約{ $distance }です。報告された立ち寄り先と、ジャーナルが算出した滞在があればそれも含みます。
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上の各項目は記憶画面で開けます。ほかの項目と同じように区間を削除できます。削除した区間は地図画面と検索から消えます。
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = 塗りつぶされたバーはスマートフォンが報告した訪問、枠線のバーはジャーナルが算出した滞在です。すべての位置の読み取りは各日のページにあります。
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = 塗りつぶされたバーは、報告された立ち寄り先を示します。枠線のバーは、ジャーナルが算出した滞在を示します。日を選ぶと、その日の位置の読み取りを確認できます。
 
 journal.window.map.visible.text.for.readings.the.times.are.the = 位置の読み取りの場合、時刻はその行の最初と最後の読み取りの時刻です。そこにどれくらいいたかを示すものではありません。
 
@@ -973,7 +973,7 @@ journal.window.map.visible.text.one.stop.one.row = 複数のデバイスが同�
 
 journal.window.map.visible.text.saved = 保存しました。
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = 色の濃さは、いちばん薄い1日から、2～3日、4～7日、8～14日を経て、いちばん濃い15日以上までの5段階です。
+journal.window.map.visible.text.shades.run.from.day.lightest.through = 5段階の色の濃さは、ここに立ち寄った日数を示します。範囲は、1日、2～3日、4～7日、8～14日、15日以上です。
 
 journal.window.map.visible.text.show.fewer = 表示を減らす
 
@@ -1039,7 +1039,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = カレン�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = 地図またはリストからエリアを選ぶか、カレンダーで日を選んでください。
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = 各バーは、スマートフォンが報告した訪問を表します。
+journal.window.map.window.explanation.each.bar.is.a.visit.your = 各バーは、報告された立ち寄り先を示します。
 
 journal.window.map.window.explanation.from.a.checkin = チェックインから
 
@@ -1395,7 +1395,7 @@ journal.window.search.entry.close = 項目を閉じる
 
 journal.window.search.entry.loading = 項目を読み込んでいます…
 
-journal.window.search.entry.open = 一致した項目を読む
+journal.window.search.entry.open = 続きを読む
 
 journal.window.search.entry.reindexed = 検索後にこのファイルがもう一度索引化されたため、結果と一致しない可能性があります
 
@@ -3054,9 +3054,9 @@ journal.window.transcripts.speech.wait.failed.body = ジャーナルのコンピ
 
 journal.window.transcripts.speech.wait.failed.heading = { $language }の音声認識ファイルを準備できませんでした
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = コンフィデンシャル処理は{ $language }を文字起こししないため、この録音ファイルはジャーナルに残り、外部には送信されていません。{ $language }のローカル試験版を試すには、思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えてください。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = この録音ファイルはジャーナルに残り、外部には送信されません。{ $language }をジャーナルのコンピューターで文字起こしするには、思考画面で「サービス上で音声を文字起こし」をオフにしてください。
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = コンフィデンシャル処理では{ $language }を文字起こしできないため、この録音ファイルはジャーナルに残り、外部には送信されていません。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = コンフィデンシャル処理では{ $language }を文字起こしできないため、この録音ファイルはジャーナルに残り、外部には送信されません。
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = コンフィデンシャル処理では{ $language }の文字起こしに対応していません
 
@@ -3106,7 +3106,7 @@ journal.window.transcripts.speech.wait.unknown.body = ジャーナルのコン�
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language }の音声認識ファイルを確認できませんでした
 
-journal.window.transcripts.speech.wait.unsupported.language.body = この録音ファイルはジャーナルに残り、外部には送信されていません。下でこの録音ファイル用に別の言語を選べます。
+journal.window.transcripts.speech.wait.unsupported.language.body = この録音ファイルはジャーナルに残り、外部には送信されません。下でこの録音ファイル用に別の言語を選べます。
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language }の文字起こしは利用できません
 
@@ -3509,3 +3509,47 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = 写真とボタン操作
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = この区間には位置情報のみが入っています。
+
+journal.window.map.place.reload = この場所を再読み込み
+
+journal.window.map.place.saved.unavailable = 保存しました。ジャーナルはこの場所をもう一度開けませんでした。
+
+journal.window.map.response.places.unavailable = ジャーナルが場所の一覧を読み取れなかったため、どの場所を非表示にしたかを地図が判別できません。
+
+journal.window.search.hit.also = ほかに{ $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+   *[other] さらに{ $count }件
+}
+
+journal.window.search.status.none.transactions = 一致する取引はありませんでした。
+
+journal.window.search.transactions.everything = すべてを検索
+
+journal.window.transcripts.folder.group.all = すべて{ $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+   *[other] ファイル{ $files }個
+}
+
+journal.window.transcripts.folder.group.mostly = 主に{ $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+   *[other] { $from }から{ $folder }へファイル{ $files }個
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+   *[other] { $folder }のファイル{ $files }個
+}
+
+journal.window.transcripts.folder.group.show = ファイルを表示
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+   *[other] { $folders }、ほかフォルダ{ $more }個
+}
+
+journal.window.transcripts.folder.verb.lastchanged = 最終変更
+
+journal.window.transcripts.folder.verb.moved = 移動
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWindの記事

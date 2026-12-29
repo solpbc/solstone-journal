@@ -236,7 +236,7 @@ journal.window.sources.bluesky.activity.like = { $account }が{ $subject }の投
 
 journal.window.sources.bluesky.activity.repost = { $account }が{ $subject }の投稿をリポストしました。
 
-journal.window.sources.bluesky.catalog.desc = BlueskyとAtmosphereアカウントの公開投稿、返信、リアクション、Standard.siteの記事
+journal.window.sources.bluesky.catalog.desc = BlueskyとAtmosphereアカウントの公開投稿、返信、リアクション、Standard.siteとWhiteWindの記事
 
 journal.window.sources.bluesky.confirm.action.cancel = 追加せずにキャンセル
 
@@ -386,7 +386,7 @@ journal.window.sources.bluesky.footer.edits = ジャーナルにすでにある�
 
 journal.window.sources.bluesky.footer.trash = 投稿、記事、アクションをジャーナルから削除するには、記憶画面で該当する日からその項目を開き、ゴミ箱へ移動してください。削除した項目は今後の同期では戻りません。
 
-journal.window.sources.bluesky.kind.article = Standard.siteの記事
+journal.window.sources.bluesky.kind.article = 記事
 
 journal.window.sources.bluesky.kind.like = いいね
 
@@ -398,11 +398,11 @@ journal.window.sources.bluesky.kind.repost = リポスト
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = 管理しているアカウントの公開投稿、返信、引用、リアクション、Standard.siteの記事をジャーナルに取り込みます。
+journal.window.sources.bluesky.page.lede = 管理しているアカウントの公開投稿、返信、引用、リアクション、Standard.siteとWhiteWindの記事をジャーナルに取り込みます。
 
 journal.window.sources.bluesky.page.title = BlueskyとAtmosphere
 
-journal.window.sources.bluesky.prog.col.article = Standard.siteの記事を読み込んでいます
+journal.window.sources.bluesky.prog.col.article = 記事を読み込んでいます
 
 journal.window.sources.bluesky.prog.col.like = いいねを読み込んでいます
 
@@ -3311,3 +3311,7 @@ journal.window.tiles.update.receipt.dismissed = { $name }の新しいバージ�
 journal.window.tiles.update.wasm.hint = この新しいバージョンはWebAssemblyを使っているようですが、solstoneアプリのタイル表示では対応していません。
 
 journal.window.tiles.wasm.hint = WebAssemblyを使っているようですが、solstoneアプリのタイル表示では対応していません。
+
+journal.window.sources.bluesky.activity.article.untitled = { $account }が無題の記事を公開しました。
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account }が無題の記事（著者: { $writer }）を公開しました。

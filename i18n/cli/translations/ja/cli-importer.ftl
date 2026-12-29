@@ -1643,7 +1643,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }シングルス�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }保存前にサイズを表示します; --dry-runは何も保存しません。
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         検出されたタイムスタンプを採用する; AUTOはガイドでありファイルパスではない
+journal.cli.importer.help.opt.auto = { $indent }--auto                検出されたタイムスタンプを使う
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            同期可能なインポーターのサービスを一覧表示する
 
@@ -3460,3 +3460,17 @@ journal.cli.think.validation.work.intent = { $work_intent_flag }には最初か�
 journal.cli.think.wait.cortex = cortexの待機に失敗しました: { $error }
 
 journal.cli.think.wait.failed = 待機に失敗しました: { $error }
+
+journal.cli.doctor.skill.state.conflict.fix = { $brand }のものをそこに置く場合は、{ $paths }を別の場所に移動してから、{ $command }を実行してください
+
+journal.cli.doctor.skill.state.install.project = { $command }を実行してください
+
+journal.cli.doctor.skill.state.link.outdated = { $path }の{ $skill }は古くなっています
+
+journal.cli.doctor.skill.state.mixed.fix = { $command }を実行して残りを更新してください; { $brand }のものをそこに置く場合は、先に{ $paths }を別の場所に移動してください
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name }の警告: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+   *[other] まだもう一度文字起こしできない文字起こしを{ $count }件残しました。何を待っているかは、文字起こし設定で確認できます。準備ができたら、もう一度実行してください
+}
