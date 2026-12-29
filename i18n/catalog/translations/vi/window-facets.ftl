@@ -12,7 +12,7 @@ journal.setup.cancel.identity = danh tính của trình cài đặt không có s
 
 journal.setup.cancel.owner = không có sẵn chủ thể sở hữu của trình cài đặt
 
-journal.setup.cleanup.legacy.log = dọn dẹp tên khác của log cũ không thành công: { $error }
+journal.setup.cleanup.legacy.log = dọn dẹp bí danh log cũ không thành công: { $error }
 
 journal.setup.cleanup.retired.support = dọn dẹp trạng thái trang hỗ trợ đã ngừng dùng không thành công: { $error }
 
@@ -50,7 +50,7 @@ journal.setup.recovery.stop = dừng khôi phục
 
 journal.setup.recovery.stop.unread = không đọc được kết quả dừng. kiểm tra trạng thái khôi phục.
 
-journal.setup.recovery.unavailable = không dùng được bản ghi của lần khôi phục này nên nhật ký của bạn chưa sẵn sàng. hãy nhờ trợ giúp và giữ nguyên bản sao lưu cho đến lúc đó: trong đó có thể đang giữ bản sao duy nhất của nhật ký.
+journal.setup.recovery.unavailable = không dùng được bản ghi của lần khôi phục này nên nhật ký của bạn chưa sẵn sàng. hãy nhờ trợ giúp và giữ nguyên bản sao lưu cho đến lúc đó: trong đó có thể có bản sao duy nhất của nhật ký.
 
 journal.setup.recovery.unfinished = lần khôi phục chưa hoàn tất. nhập khóa khôi phục của bạn để tiếp tục.
 
@@ -74,7 +74,7 @@ journal.window.atmosphere.backup.restore.title = khôi phục sang máy tính m�
 
 journal.window.atmosphere.backup.snapshot.cta = lưu bản sao lưu được mã hóa
 
-journal.window.atmosphere.backup.snapshot.desc = lưu bản sao được mã hóa gồm kho mã Atmosphere, tệp phương tiện, Spaces và khóa máy chủ trực tuyến của bạn, bảo vệ bằng khóa khôi phục của nhật ký. tách biệt với bản sao lưu nhật ký.
+journal.window.atmosphere.backup.snapshot.desc = lưu bản sao được mã hóa gồm kho dữ liệu Atmosphere, tệp phương tiện, Spaces và khóa máy chủ trực tuyến của bạn, bảo vệ bằng khóa khôi phục của nhật ký. tách biệt với bản sao lưu nhật ký.
 
 journal.window.atmosphere.backup.snapshot.pause.note = khi lưu bản sao lưu, việc phục vụ Atmosphere tạm dừng vài giây để bản sao nhất quán, rồi tự khởi động lại.
 
@@ -94,13 +94,13 @@ journal.window.atmosphere.checked = kết nối lần cuối qua địa chỉ c�
 
 journal.window.atmosphere.cleanup = tên của bạn đã ngừng dùng. việc gỡ DNS vẫn đang thực hiện.
 
-journal.window.atmosphere.confirm.ack.endpoint = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và mã định danh vĩnh viễn trong thư mục Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.default = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn trong thư mục Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.default = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn trong thư mục Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và mã định danh vĩnh viễn trong thư mục Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
 
 journal.window.atmosphere.confirm.ack.handle.custom.create = tôi đồng ý bắt đầu với @{ $server_host } rồi chuyển sang @{ $handle } khi bản ghi DNS TXT, mã định danh vĩnh viễn và địa chỉ máy chủ khớp nhau theo cả hai chiều.
 
@@ -112,19 +112,19 @@ journal.window.atmosphere.confirm.card1.body = nhật ký của bạn luôn riê
 
 journal.window.atmosphere.confirm.card1.title = những gì luôn riêng tư
 
-journal.window.atmosphere.confirm.card2.body.custom.create = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn được ghi vào thư mục Atmosphere công khai, DNS và log chứng chỉ trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.create = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn được ghi vào thư mục Atmosphere công khai trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn được ghi vào danh bạ Atmosphere công khai trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào thư mục Atmosphere công khai, DNS và log chứng chỉ, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.migrate = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào thư mục Atmosphere công khai, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào danh bạ Atmosphere công khai, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.default = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn của bạn được ghi vào thư mục Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.default = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn của bạn được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.default.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn của bạn được ghi vào thư mục Atmosphere công khai. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.default.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn của bạn được ghi vào danh bạ Atmosphere công khai. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.managed = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), mã định danh vĩnh viễn và tên handle bạn chọn (@{ $handle }) được ghi vào thư mục Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, từ bỏ tên, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác. từ bỏ @{ $handle } về sau là quyết định cuối cùng và không ai có thể lấy lại, kể cả bạn.
+journal.window.atmosphere.confirm.card2.body.managed = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), mã định danh vĩnh viễn và tên handle bạn chọn (@{ $handle }) được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, từ bỏ tên, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác. từ bỏ @{ $handle } về sau là quyết định cuối cùng và không ai có thể lấy lại, kể cả bạn.
 
 journal.window.atmosphere.confirm.card2.title = những gì sẽ công khai và có thể còn lại
 
@@ -136,9 +136,9 @@ journal.window.atmosphere.confirm.card3.title.offline = khi nhật ký của b�
 
 journal.window.atmosphere.confirm.card4.details.p1 = trên solstone.me, sol pbc vận hành máy chủ chuyển tiếp và vùng DNS. máy chủ chuyển tiếp thấy địa chỉ mạng, thời điểm, dung lượng truyền tải và tên máy chủ, và không thể đọc lưu lượng HTTPS đã mã hóa đi qua.
 
-journal.window.atmosphere.confirm.card4.details.p2 = sol pbc đăng công khai ghim DNS để khóa việc cấp chứng chỉ cho địa chỉ máy chủ được tạo vào khóa tài khoản Let's Encrypt của nhật ký. quyền kiểm soát vùng DNS solstone.me vẫn có thể đổi ghim đó và lấy chứng chỉ khác, và chứng chỉ công khai để lại mục vĩnh viễn trong log minh bạch chứng chỉ.
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbc đăng công khai ghim DNS để chỉ khi dùng khóa tài khoản Let's Encrypt của nhật ký mới được cấp chứng chỉ cho địa chỉ máy chủ được tạo cho bạn. quyền kiểm soát vùng DNS solstone.me vẫn có thể đổi ghim đó và lấy chứng chỉ khác, và chứng chỉ công khai để lại mục vĩnh viễn trong log minh bạch chứng chỉ.
 
-journal.window.atmosphere.confirm.card4.details.p3 = với tên handle @name.solstone.me đã chọn, sol pbc đăng công khai bản ghi DNS TXT liên kết tên đó với mã định danh vĩnh viễn của bạn. sol pbc chỉ thu hồi tên handle solstone.me khi vi phạm quy tắc đặt tên, lạm dụng, lừa dối hoặc xâm phạm đã được xác minh, hoặc theo yêu cầu pháp lý, có thông báo và quyền khiếu nại ở nơi pháp luật cho phép, và không bao giờ chuyển tên đó cho người khác. với tên miền riêng, bạn tự thêm và gỡ bản ghi TXT đó tại nhà cung cấp DNS.
+journal.window.atmosphere.confirm.card4.details.p3 = với tên handle @name.solstone.me đã chọn, sol pbc đăng công khai bản ghi DNS TXT liên kết tên đó với mã định danh vĩnh viễn của bạn. sol pbc chỉ thu hồi tên handle solstone.me khi có vi phạm quy tắc đặt tên, lạm dụng, lừa dối hoặc xâm phạm đã được xác minh, hoặc theo yêu cầu pháp lý, có thông báo và quyền khiếu nại ở nơi pháp luật cho phép, và không bao giờ chuyển tên đó cho người khác. với tên miền riêng, bạn tự thêm và gỡ bản ghi TXT đó tại nhà cung cấp DNS.
 
 journal.window.atmosphere.confirm.card4.details.p4 = máy chủ dữ liệu cá nhân chạy trong nhật ký như một tiến trình được quản lý riêng biệt với bộ lưu trữ và khóa riêng. ký ức thông thường của nhật ký luôn tách biệt và máy chủ đó không truy cập được. các máy chủ tham gia nhận được Spaces riêng tư có thể đọc nội dung bên trong.
 
@@ -260,7 +260,7 @@ journal.window.atmosphere.handle.input.sme.label = tên đã chọn
 
 journal.window.atmosphere.handle.lead = tên handle là cách mọi người tìm thấy bạn và cách bạn đăng nhập trên các ứng dụng Atmosphere. bạn có thể đổi bất cứ lúc nào mà không mất mã định danh vĩnh viễn.
 
-journal.window.atmosphere.handle.opt.default.desc = không cần thêm tên mới. phản hồi khi nhật ký trực tuyến; bạn có thể chuyển sang tên handle tùy chỉnh bất cứ lúc nào sau để phân giải trong DNS cả khi ngoại tuyến.
+journal.window.atmosphere.handle.opt.default.desc = không cần thêm tên mới. phản hồi khi nhật ký trực tuyến; bạn có thể chuyển sang tên handle tùy chỉnh bất cứ lúc nào sau này để phân giải trong DNS cả khi ngoại tuyến.
 
 journal.window.atmosphere.handle.opt.default.title = giữ @{ $default_handle }
 
@@ -298,7 +298,7 @@ journal.window.atmosphere.migrate.in.awaiting.activation = lượt chuyển sang
 
 journal.window.atmosphere.migrate.in.complete = chuyển xong. mã định danh vĩnh viễn giữ nguyên. đăng nhập lại tại https://{ $server_host } trong Bluesky và các ứng dụng Atmosphere khác, rồi thiết lập mật khẩu ứng dụng hoặc passkey nếu cần (không chuyển từ máy chủ cũ sang).
 
-journal.window.atmosphere.migrate.in.cta.activate = hoàn tất chuyển sang
+journal.window.atmosphere.migrate.in.cta.activate = hoàn tất việc chuyển
 
 journal.window.atmosphere.migrate.in.cta.resume = tiếp tục chuyển
 
@@ -306,7 +306,7 @@ journal.window.atmosphere.migrate.in.leg.blobs = đang sao chép tệp phương 
 
 journal.window.atmosphere.migrate.in.leg.plc = đang xác nhận lượt chuyển đã ký với máy chủ cũ
 
-journal.window.atmosphere.migrate.in.leg.repo = đang sao chép bản ghi trong kho mã
+journal.window.atmosphere.migrate.in.leg.repo = đang sao chép bản ghi trong kho dữ liệu
 
 journal.window.atmosphere.migrate.in.safe = trước bước chuyển cuối có chữ ký, máy chủ cũ vẫn hoạt động và bạn có thể hủy bất cứ lúc nào.
 
@@ -346,11 +346,11 @@ journal.window.atmosphere.overview.handle.verified.cached.detail = xác minh l�
 
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = xác minh lần cuối { $last_verified_at }. tên handle mặc định phản hồi khi nhật ký trực tuyến; bạn có thể chuyển sang tên handle tùy chỉnh bất cứ lúc nào để phân giải trong DNS khi ngoại tuyến.
 
-journal.window.atmosphere.page.lede = một danh tính di động dùng trên Bluesky, Spaces riêng tư và các ứng dụng Atmosphere mở. nhật ký chính là máy chủ dữ liệu cá nhân của bạn, nên bài đăng và danh tính xã hội nằm trên máy tính của bạn thay vì đám mây của người khác.
+journal.window.atmosphere.page.lede = một danh tính mang theo được, dùng trên Bluesky, Spaces riêng tư và các ứng dụng Atmosphere mở. nhật ký chính là máy chủ dữ liệu cá nhân của bạn, nên bài đăng và danh tính xã hội nằm trên máy tính của bạn thay vì đám mây của người khác.
 
 journal.window.atmosphere.page.primer.p1.body = đăng nhập Bluesky, chia sẻ Spaces riêng tư từ nhật ký và dùng các ứng dụng Atmosphere khác bằng một tên handle. nếu đã dùng Bluesky, bạn đã có tài khoản Atmosphere.
 
-journal.window.atmosphere.page.primer.p1.title = một danh tính trên mọi ứng dụng
+journal.window.atmosphere.page.primer.p1.title = một danh tính trên các ứng dụng
 
 journal.window.atmosphere.page.primer.p2.body = thay vì giữ tài khoản xã hội trên máy chủ của người khác, nhật ký giữ tài khoản đó trên máy tính của bạn. ký ức nhật ký thông thường luôn riêng tư và không bao giờ vào máy chủ dữ liệu cá nhân trừ khi bạn đăng công khai hoặc chia sẻ.
 
@@ -474,7 +474,7 @@ journal.window.atmosphere.wait = bước này đang mất thêm một chút th�
 
 journal.window.atmosphere.withdraw.name.button = từ bỏ @{ $handle }
 
-journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc gỡ bản ghi DNS TXT công khai cho @{ $handle } và ngừng dùng tên này vĩnh viễn nên không ai có thể lấy lại, kể cả bạn. các bản ghi công khai trước đây trong thư mục Atmosphere, bộ nhớ đệm và máy chủ chuyển tiếp vẫn có thể tồn tại.
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc gỡ bản ghi DNS TXT công khai cho @{ $handle } và ngừng dùng tên này vĩnh viễn nên không ai có thể lấy lại, kể cả bạn. các bản ghi công khai trước đây trong danh bạ Atmosphere, bộ nhớ đệm và máy chủ chuyển tiếp vẫn có thể tồn tại.
 
 journal.window.atmosphere.withdraw.name.confirm.commit = từ bỏ @{ $handle }
 
@@ -644,7 +644,7 @@ journal.window.facets.activities.copy.state.removed = đã gỡ
 
 journal.window.facets.activities.copy.state.removed.by.you = bạn đã gỡ
 
-journal.window.facets.activities.copy.stop.showing.hidden = ẩn mục đã ẩn
+journal.window.facets.activities.copy.stop.showing.hidden = ngừng hiện mục đã ẩn
 
 journal.window.facets.activities.copy.unhide = hiện lại
 
@@ -916,13 +916,13 @@ journal.window.facets.activities.people.recorded.two = cùng { $first_person } v
 
 journal.window.facets.activities.place.device.then = { $device_name } khi đó: { $place }
 
-journal.window.facets.activities.response.detail.disallowed.fields = bản vá có các trường không được phép: { $field_list }
+journal.window.facets.activities.response.detail.disallowed.fields = patch có các trường không được phép: { $field_list }
 
 journal.window.facets.activities.response.detail.previous.answer.unreadable = không đọc được câu trả lời mà chỉnh sửa này thay thế: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } không phải là đoạn của hoạt động này
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = chưa cập nhật được hoạt động ngay lúc này vì đang bận. thử lại sau lát nữa.
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = chưa cập nhật được hoạt động ngay lúc này vì đang bận. thử lại sau một lát.
 
 journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = ngày không được sau hôm nay
 
@@ -958,7 +958,7 @@ journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kin
 
 journal.window.facets.activities.response.error.detail.title.must.not.be.empty = tiêu đề không được để trống
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = chưa cập nhật được hoạt động ngay lúc này vì đang bận. thử lại sau lát nữa.
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = chưa cập nhật được hoạt động ngay lúc này vì đang bận. thử lại sau một lát.
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = chỉ bạn mới gỡ được phần sửa.
 
@@ -978,7 +978,7 @@ journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.re
 
 journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = không dùng được tháng đó.
 
-journal.window.facets.activities.response.error.message.that.request.didn.t.finish = yêu cầu đó chưa hoàn tất.
+journal.window.facets.activities.response.error.message.that.request.didn.t.finish = yêu cầu đó không hoàn tất.
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = mục này không nằm chung nhóm với mục nào.
 
@@ -1034,9 +1034,9 @@ journal.window.facets.activities.window.explanation.changed.with.the.solstone.co
 
 journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = không tải được mọi người trong nhật ký của bạn.
 
-journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = không gỡ được mục đó. thử lại sau lát nữa.
+journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = không gỡ được mục đó. thử lại sau một lát.
 
-journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = không lưu được mục đó. thử lại sau lát nữa.
+journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = không lưu được mục đó. thử lại sau một lát.
 
 journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = không lưu được. phần bạn sửa vẫn còn đây nên bạn có thể thử lại.
 
@@ -1068,11 +1068,11 @@ journal.window.facets.activities.window.explanation.other.facets.have.activities
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = đã gỡ một phần
 
-journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = chọn một hoạt động để xem phần căn cứ bên trong.
+journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = chọn một hoạt động để xem căn cứ.
 
 journal.window.facets.activities.window.explanation.say.it.the.way.you.d = kể lại như nói với người bạn: ai đã làm gì, quyết định ra sao, việc gì còn dở dang.
 
-journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = đã thấy là bị hủy hoặc từ chối
+journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = được ghi nhận là đã hủy hoặc bị từ chối
 
 journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = một số dòng đó không thuộc hoạt động này.
 
@@ -1086,7 +1086,7 @@ journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen 
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = nhật ký thêm hoạt động khi xử lý những gì bạn đã chia sẻ.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = không trả lời được ai đã nói các dòng này. thay vào đó, bạn có thể kể cho nhật ký biết điều đã xảy ra.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = không ghi được câu trả lời về người nói cho các dòng này. thay vào đó, bạn có thể kể cho nhật ký biết điều đã xảy ra.
 
 journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = các dòng này đã thay đổi từ lúc hiển thị. quay lại và mở lại.
 
@@ -1116,7 +1116,7 @@ journal.window.facets.activities.window.explanation.your.earlier.answers.about.w
 
 journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = nhật ký chưa biết ai là bạn nên chưa thể đánh dấu dòng nào là của bạn.
 
-journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = nhật ký sẽ suy nghĩ lại xem đây là nội dung bạn đã xem hoặc nghe, không có ai khác tham gia.
+journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = nhật ký sẽ suy nghĩ lại, coi đây là nội dung bạn đã xem hoặc nghe, không có ai khác tham gia.
 
 journal.window.facets.awareness.response.detail.multiple.import.answers = chỉ cung cấp đúng một trong { $slot1 }; đã nhận { $answer_list }
 
@@ -1138,7 +1138,7 @@ journal.window.facets.awareness.response.error.message.that.json.request.couldn.
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = không tìm thấy phần đó trong nhật ký của bạn.
 
-journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = yêu cầu đó chưa hoàn tất.
+journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = yêu cầu đó không hoàn tất.
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = yêu cầu đó không có dữ liệu.
 
@@ -1172,9 +1172,9 @@ journal.window.facets.curation.ambiguity.resolved.receipt =
             *[other] đã lưu { $resolved } lựa chọn là { $candidate_name }.
         }
 
-journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }" có cùng là { $candidate_name } không?
+journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }" và { $candidate_name } có phải là một không?
 
-journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" có cùng là một người với { $candidate_name } không?
+journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }" và { $candidate_name } có phải cùng một người không?
 
 journal.window.facets.curation.ambiguity.unticked = nếu bạn chỉ chọn một số mục, phần còn lại sẽ để lại cho lần sau.
 
@@ -1215,11 +1215,11 @@ journal.window.facets.curation.facet.additional.names = cũng xuất hiện dư�
 
 journal.window.facets.curation.facet.create.question = tạo khía cạnh "{ $facet_name }"?
 
-journal.window.facets.curation.facet.create.scope = có một phần trong nhật ký chưa hợp với các khía cạnh hiện tại. khía cạnh mới bắt đầu trống và sẽ tự lấp từ những ngày tới. hoạt động cũ vẫn ở nguyên chỗ cũ, và bạn vẫn tạo được sau trong cài đặt.
+journal.window.facets.curation.facet.create.scope = có một phần trong nhật ký chưa hợp với các khía cạnh hiện tại. khía cạnh mới bắt đầu trống và sẽ đầy dần từ những ngày tới. hoạt động trước đây vẫn ở nguyên chỗ, và sau này bạn vẫn có thể tạo khía cạnh trong cài đặt.
 
 journal.window.facets.curation.facet.dismissed.receipt = đã bỏ qua "{ $facet_name }". sẽ không đề xuất lại.
 
-journal.window.facets.curation.gone = đề xuất này đã được trả lời hoặc không còn được đề xuất.
+journal.window.facets.curation.gone = mục này đã được trả lời hoặc không còn được đề xuất.
 
 journal.window.facets.curation.gone.typed = những gì bạn đã nhập ở đây: { $text }
 
@@ -1303,13 +1303,13 @@ journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }
 
 journal.window.facets.curation.response.candidate.preview.status = không xem trước được đề xuất ở trạng thái{ $slot1 }{ $status }
 
-journal.window.facets.curation.response.copy.action.failed = thao tác chưa thực hiện được. thử lại.
+journal.window.facets.curation.response.copy.action.failed = không thực hiện được thao tác. thử lại.
 
 journal.window.facets.curation.response.copy.ambiguity.body = mục nào khớp với "{ $slot1 }"?
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = chọn { $slot1 }
 
-journal.window.facets.curation.response.copy.ambiguity.dismiss.action = không có mục nào
+journal.window.facets.curation.response.copy.ambiguity.dismiss.action = không mục nào đúng
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = thấy trong
 
@@ -1391,7 +1391,7 @@ journal.window.facets.curation.response.copy.preview.voiceprints.label = mẫu g
 
 journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slot2 }
 
-journal.window.facets.curation.response.copy.review.restore.action = đưa lại vào lượt xem lại
+journal.window.facets.curation.response.copy.review.restore.action = khôi phục để xem lại
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" và "{ $slot2 }" có thể là cùng một người nói. gộp lại?
 
@@ -1455,7 +1455,7 @@ journal.window.facets.curation.set.aside.subtitle = đã xử lý hoặc để r
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" và "{ $target_name }" có thể là cùng một người nói. gộp lại?
 
-journal.window.facets.curation.status.text.restore.to.review = đưa lại vào lượt xem lại
+journal.window.facets.curation.status.text.restore.to.review = khôi phục để xem lại
 
 journal.window.facets.curation.suggestion.display.text.another.change.is.in.progress.try = đang có thay đổi khác. thử lại sau ít phút.
 
@@ -1483,9 +1483,9 @@ journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_
 
 journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } nói biết trực tiếp điều này
 
-journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } nói tìm thấy bên ngoài nhật ký của bạn
+journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } nói đã tìm thấy điều này bên ngoài nhật ký của bạn
 
-journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name } nói bạn đã kể
+journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_name } nói bạn đã kể điều này
 
 journal.window.facets.curation.suggestions.cancel = hủy
 
@@ -1574,7 +1574,7 @@ journal.window.facets.curation.suggestions.receipt.accepted.alias = đã chấp 
 
 journal.window.facets.curation.suggestions.receipt.accepted.ask = đã chấp nhận đề xuất của { $agent_name }. nhật ký sẽ suy nghĩ lại về điều này.
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = đã chấp nhận và lưu đề xuất của { $agent_name }, nhưng nhật ký chưa xác nhận được sẽ suy nghĩ lại về điều này.
+journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = đã chấp nhận và lưu đề xuất của { $agent_name }, nhưng nhật ký chưa xác nhận được là sẽ suy nghĩ lại về điều này.
 
 journal.window.facets.curation.suggestions.receipt.accepted.merged.people = đã chấp nhận đề xuất của { $agent_name }. { $merged_name } và { $kept_name } giờ là cùng một người, tên là { $kept_name }.
 
@@ -1604,7 +1604,7 @@ journal.window.facets.curation.suggestions.stale.chip = đã thay đổi
 
 journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $first_name } hoặc { $second_name } đã thay đổi sau khi { $agent_name } đề xuất nên không còn gì để chấp nhận.
 
-journal.window.facets.curation.suggestions.stale.pair.journal.candidate = nhật ký đang hỏi sẵn { $first_name } và { $second_name } có phải cùng một người không. bạn có thể trả lời trong mục có thể trùng.
+journal.window.facets.curation.suggestions.stale.pair.journal.candidate = nhật ký vốn đang hỏi { $first_name } và { $second_name } có phải cùng một người không. bạn có thể trả lời trong mục có thể trùng.
 
 journal.window.facets.curation.suggestions.stale.pair.journal.question = nhật ký đang có câu hỏi riêng về { $first_name } và { $second_name }, nên không còn gì để chấp nhận ở đây.
 
@@ -1653,7 +1653,7 @@ journal.window.facets.curation.visible.text.stream = luồng dữ liệu:
 
 journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = đã tự động chọn một tên gần giống về chính tả
 
-journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = không chấp nhận được mục đó nên chưa có gì thay đổi. thử lại sau lát nữa.
+journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = không chấp nhận được mục đó nên chưa có gì thay đổi. thử lại sau một lát.
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = không tải được đề xuất từ tác nhân của bạn.
 
@@ -1667,7 +1667,7 @@ journal.window.facets.curation.window.explanation.possible.duplicate.speaker.nam
 
 journal.window.facets.curation.window.explanation.saved.for.some.activities = đã lưu cho một số hoạt động
 
-journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = thao tác chưa thực hiện được. thử lại.
+journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = không thực hiện được thao tác. thử lại.
 
 journal.window.facets.curation.window.explanation.the.names.have.little.in.common = hai tên có rất ít điểm giống nhau
 
@@ -1679,7 +1679,7 @@ journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right =
 
 journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = đây là bản ghi âm hoặc video đang phát
 
-journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = đã hoàn tác, nhưng nhật ký chưa xác nhận được sẽ suy nghĩ lại về điều này.
+journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = đã hoàn tác, nhưng nhật ký chưa xác nhận được là sẽ suy nghĩ lại về điều này.
 
 journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = đã hoàn tác. nhật ký sẽ suy nghĩ lại mà không có thay đổi đó.
 
@@ -1695,7 +1695,7 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so 
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = nhật ký chưa phản hồi nên có thể đã chấp nhận xong. thử lại sẽ không chấp nhận hai lần.
 
-journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = nhật ký sẽ suy nghĩ lại xem đây là nội dung bạn đã xem hoặc nghe, không có ai khác tham gia.
+journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = nhật ký sẽ suy nghĩ lại, coi đây là nội dung bạn đã xem hoặc nghe, không có ai khác tham gia.
 
 journal.window.facets.experiences.action.add = thêm
 
@@ -1715,7 +1715,7 @@ journal.window.facets.experiences.action.load.more = tải trải nghiệm cũ h
 
 journal.window.facets.experiences.action.new = trải nghiệm mới
 
-journal.window.facets.experiences.action.open.in.activities = mở trong hoạt động
+journal.window.facets.experiences.action.open.in.activities = mở trong mục hoạt động
 
 journal.window.facets.experiences.action.open.photo = mở ảnh
 
@@ -1729,7 +1729,7 @@ journal.window.facets.experiences.action.share = chia sẻ
 
 journal.window.facets.experiences.action.show.hidden = hiện mục đã ẩn
 
-journal.window.facets.experiences.action.stop.showing.hidden = ẩn mục đã ẩn
+journal.window.facets.experiences.action.stop.showing.hidden = ngừng hiện mục đã ẩn
 
 journal.window.facets.experiences.action.undo = hoàn tác
 
@@ -1814,7 +1814,7 @@ journal.window.facets.experiences.empty.day.none.body = khi có hoạt động c
 
 journal.window.facets.experiences.empty.day.none.heading = ngày này không có trải nghiệm hay hoạt động nào
 
-journal.window.facets.experiences.empty.day.today = những chuyện đáng chú ý hôm nay sẽ hiện sau khi ngày khép lại, hoặc bạn có thể tự bắt đầu.
+journal.window.facets.experiences.empty.day.today = những chuyện đáng chú ý hôm nay sẽ hiện sau khi ngày khép lại, hoặc bạn có thể tự bắt đầu một trải nghiệm.
 
 journal.window.facets.experiences.empty.day.today.heading = hôm nay chưa có trải nghiệm nào
 
@@ -1822,7 +1822,7 @@ journal.window.facets.experiences.empty.day.view.activities = xem hoạt động
 
 journal.window.facets.experiences.empty.day.with.activities =
     { $quantity ->
-            *[other] { $count } hoạt động vẫn ở mục hoạt động. nhật ký chỉ chuyển những chuyện đáng chú ý thành trải nghiệm, hoặc bạn có thể tự bắt đầu.
+            *[other] { $count } hoạt động vẫn ở mục hoạt động. nhật ký chỉ chuyển những chuyện đáng chú ý thành trải nghiệm, hoặc bạn có thể tự bắt đầu một trải nghiệm.
         }
 
 journal.window.facets.experiences.empty.facet.body = khía cạnh khác có trải nghiệm để bạn xem.
@@ -1831,7 +1831,7 @@ journal.window.facets.experiences.empty.facet.heading = không có trải nghi�
 
 journal.window.facets.experiences.empty.facet.show.all = hiện tất cả khía cạnh
 
-journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = đã gỡ quyền truy cập của người đó. nhật ký chưa xác nhận được ký ức được chia sẻ đã ra khỏi nhóm. chọn gỡ lần nữa để hoàn tất.
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = đã gỡ quyền truy cập của người đó. nhật ký chưa xác nhận được ký ức người đó chia sẻ đã ra khỏi nhóm. chọn gỡ lần nữa để hoàn tất.
 
 journal.window.facets.experiences.error.account.cant.make.change.space = tài khoản này không thay đổi được điều đó trong không gian này.
 
@@ -1861,7 +1861,7 @@ journal.window.facets.experiences.error.confirm.change.account.host = nhật ký
 
 journal.window.facets.experiences.error.confirm.photo.reached.account.host = nhật ký chưa xác nhận được ảnh đã tới máy chủ tài khoản.
 
-journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = nhật ký chưa xác nhận được ký ức được chia sẻ đã bị gỡ. liên kết vẫn còn đây.
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = nhật ký chưa xác nhận được ký ức bạn chia sẻ đã được gỡ. liên kết vẫn còn đây.
 
 journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = nhật ký chưa xác nhận được không gian đã được tạo hay chưa. thử lại để hoàn tất liên kết.
 
@@ -1997,9 +1997,9 @@ journal.window.facets.experiences.group.name.help = mọi người trong nhóm �
 
 journal.window.facets.experiences.group.roster.note = mọi người trong nhóm đều thấy những thành viên khác, và có thể chia sẻ trải nghiệm của mình ở đây.
 
-journal.window.facets.experiences.group.submit = bắt đầu nhóm
+journal.window.facets.experiences.group.submit = tạo nhóm
 
-journal.window.facets.experiences.group.title = bắt đầu một nhóm
+journal.window.facets.experiences.group.title = tạo một nhóm
 
 journal.window.facets.experiences.heading = trải nghiệm
 
@@ -2111,7 +2111,7 @@ journal.window.facets.experiences.link.close.group.body = mọi thứ bạn đã
 
 journal.window.facets.experiences.link.handle = tên handle Atmosphere của người đó
 
-journal.window.facets.experiences.link.handle.help = hỏi họ tên này. trông giống một địa chỉ trang web.
+journal.window.facets.experiences.link.handle.help = hãy hỏi người đó tên handle. tên này trông giống một địa chỉ trang web.
 
 journal.window.facets.experiences.link.handle.placeholder = ví dụ: rosaline.verona.example
 
@@ -2199,7 +2199,7 @@ journal.window.facets.experiences.people.account.none = việc chia sẻ dùng t
 
 journal.window.facets.experiences.people.account.renew = đăng nhập lại trước { $date } để tiếp tục chia sẻ.
 
-journal.window.facets.experiences.people.account.signed = đã đăng nhập là { $handle }
+journal.window.facets.experiences.people.account.signed = đã đăng nhập bằng { $handle }
 
 journal.window.facets.experiences.people.account.signin = đăng nhập bằng Atmosphere
 
@@ -2207,7 +2207,7 @@ journal.window.facets.experiences.people.account.signout = đăng xuất
 
 journal.window.facets.experiences.people.detail.placeholder = chọn một người hoặc nhóm để xem những gì bạn chia sẻ.
 
-journal.window.facets.experiences.people.empty.detail = sau khi liên kết với ai đó hoặc bắt đầu một nhóm, những gì bạn chia sẻ sẽ hiện ở đây.
+journal.window.facets.experiences.people.empty.detail = sau khi liên kết với ai đó hoặc tạo một nhóm, những gì bạn chia sẻ sẽ hiện ở đây.
 
 journal.window.facets.experiences.people.empty.groups = chưa có nhóm nào.
 
@@ -2237,9 +2237,9 @@ journal.window.facets.experiences.people.row.counts.members =
 
 journal.window.facets.experiences.people.row.invited = đã mời { $date }
 
-journal.window.facets.experiences.people.signin.required = đăng nhập bằng Atmosphere ở trên để liên kết với ai đó hoặc bắt đầu nhóm.
+journal.window.facets.experiences.people.signin.required = đăng nhập bằng Atmosphere ở trên để liên kết với ai đó hoặc tạo nhóm.
 
-journal.window.facets.experiences.people.start.group = bắt đầu một nhóm
+journal.window.facets.experiences.people.start.group = tạo một nhóm
 
 journal.window.facets.experiences.people.unbuilt = bản dựng này chưa có mục mọi người và nhóm.
 
@@ -2296,7 +2296,7 @@ journal.window.facets.experiences.received.lost = bạn không còn ở trong kh
 
 journal.window.facets.experiences.received.made.from.help = { $name } chỉ chia sẻ thời điểm diễn ra, không chia sẻ nội dung bên trong.
 
-journal.window.facets.experiences.received.no.reshare = không thể chia sẻ tiếp từ nhật ký các trải nghiệm được chia sẻ với bạn.
+journal.window.facets.experiences.received.no.reshare = trải nghiệm được chia sẻ với bạn thì không chia sẻ tiếp được từ nhật ký của bạn.
 
 journal.window.facets.experiences.received.private = mục này không trộn vào trải nghiệm của riêng bạn.
 
@@ -2419,7 +2419,7 @@ journal.window.facets.experiences.sheet.custody.hosts = không gian không đư�
 
 journal.window.facets.experiences.sheet.custody.more = cách hoạt động
 
-journal.window.facets.experiences.sheet.custody.signed = nhật ký tự tạo bản ghi đó với tư cách bạn đang đăng nhập. không có gì đi qua sol pbc trên đường gửi.
+journal.window.facets.experiences.sheet.custody.signed = nhật ký tự tạo bản ghi đó, đăng nhập với tư cách của bạn. không có gì đi qua sol pbc trên đường gửi.
 
 journal.window.facets.experiences.sheet.custody.unshare = khi bạn ngừng chia sẻ, bản ghi được gỡ khỏi không gian và ứng dụng của họ sẽ bỏ bản đó ở lần kiểm tra tiếp theo. bản sao người khác đã có vẫn có thể ở lại với họ.
 
@@ -2429,7 +2429,7 @@ journal.window.facets.experiences.sheet.deleted.title = tiêu đề luôn đư�
 
 journal.window.facets.experiences.sheet.deleted.why = có thứ tạo nên trải nghiệm này đã bị xóa.
 
-journal.window.facets.experiences.sheet.edit.words = muốn đổi cách diễn đạt? { $edit_start }sửa trải nghiệm{ $edit_end }. thay đổi sẽ tới tất cả người đang được chia sẻ.
+journal.window.facets.experiences.sheet.edit.words = muốn đổi cách diễn đạt? { $edit_start }sửa trải nghiệm{ $edit_end }. thay đổi sẽ tới tất cả những người được chia sẻ trải nghiệm này.
 
 journal.window.facets.experiences.sheet.error.send = chưa xác nhận được thay đổi đã tới tài khoản Atmosphere của bạn chưa. lựa chọn của bạn vẫn còn đây. thử lại.
 
@@ -2535,7 +2535,7 @@ journal.window.facets.experiences.sheet.with = với
 
 journal.window.facets.experiences.sheet.with.already = đã chia sẻ
 
-journal.window.facets.experiences.sheet.with.empty = bạn chưa liên kết với ai. liên kết với một người hoặc bắt đầu một nhóm rồi chia sẻ tại đây.
+journal.window.facets.experiences.sheet.with.empty = bạn chưa liên kết với ai. liên kết với một người hoặc tạo một nhóm rồi chia sẻ tại đây.
 
 journal.window.facets.experiences.sheet.with.link = liên kết với ai đó
 
@@ -2559,7 +2559,7 @@ journal.window.facets.experiences.signin.where.help = không bắt buộc. để
 
 journal.window.facets.experiences.signin.where.label = tên handle hoặc máy chủ của bạn
 
-journal.window.facets.experiences.social.error = không kết nối được tới tài khoản Atmosphere. thử lại sau lát nữa.
+journal.window.facets.experiences.social.error = không kết nối được tới tài khoản Atmosphere. thử lại sau một lát.
 
 journal.window.facets.experiences.source.unknown = nguồn không rõ
 
@@ -2658,7 +2658,7 @@ journal.window.shared.api.authentication.required = cần xác thực
 
 journal.window.shared.api.malformed.response = phản hồi máy chủ sai định dạng
 
-journal.window.shared.api.request.failed = thao tác chưa được. thử lại sau lát nữa.
+journal.window.shared.api.request.failed = không thực hiện được thao tác. thử lại sau một lát.
 
 journal.window.shared.api.request.failed.http = yêu cầu thất bại (HTTP{ $slot1 }{ $http_status })
 
@@ -2676,7 +2676,7 @@ journal.window.shared.app.notification.segments = { $count }{ $slot1 }đoạn
 
 journal.window.shared.app.notification.title = thông báo
 
-journal.window.shared.app.request.failed = thao tác chưa được. thử lại sau lát nữa.
+journal.window.shared.app.request.failed = không thực hiện được thao tác. thử lại sau một lát.
 
 journal.window.shared.app.timeout.stalled = phản hồi đã bắt đầu nhưng không nhận thêm gì trong { $seconds } giây.
 
@@ -3127,7 +3127,7 @@ journal.window.shared.question.visible.text.cancel = hủy
 
 journal.window.shared.question.visible.text.name = tên
 
-journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
+journal.window.shared.report.error.journal.version = nhật ký{ $slot1 }{ $version }
 
 journal.window.shared.report.error.status.text.your.versions = phiên bản của bạn
 
@@ -3195,7 +3195,7 @@ journal.window.shared.status.pane.automatic.decline = không, cảm ơn
 
 journal.window.shared.status.pane.automatic.enable = bật
 
-journal.window.shared.status.pane.automatic.held = bản cập nhật đang tạm giữ
+journal.window.shared.status.pane.automatic.held = bản cập nhật đang được giữ lại
 
 journal.window.shared.status.pane.automatic.installs = tự động cài
 
@@ -3207,7 +3207,7 @@ journal.window.shared.status.pane.automatic.updates = tự động cập nhật
 
 journal.window.shared.status.pane.capture.device.attention = { $device } cần bạn xem
 
-journal.window.shared.status.pane.capture.last.reached.day = nội dung thêm từ thiết bị chưa tới nhật ký từ { $since_day }.
+journal.window.shared.status.pane.capture.last.reached.day = nội dung thiết bị thêm vào chưa tới được nhật ký kể từ { $since_day }.
 
 journal.window.shared.status.pane.capture.more.need.attention =
     { $quantity ->
@@ -3349,7 +3349,7 @@ journal.window.shared.status.pane.version.unknown.up.to.date = không rõ phiên
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }có bản cập nhật (v{ $available_version }){ $notice_end }
 
-journal.window.shared.status.pane.version.update.installed = v{ $current_version } · đã cài v{ $installed_version }, sẽ chạy ở lần mở nhật ký tiếp theo
+journal.window.shared.status.pane.version.update.installed = v{ $current_version } · đã cài v{ $installed_version }, sẽ chạy từ lần nhật ký khởi động tiếp theo
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = đã cài bản cập nhật bảo mật. khởi động lại nhật ký để hoàn tất.
 
@@ -3357,13 +3357,13 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = hiện chưa xem được trạng thái thiết bị.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = các thiết bị đang thêm vào nhật ký của bạn
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = các thiết bị đang thêm nội dung vào nhật ký của bạn
 
 journal.window.shared.status.pane.visible.text.hide.details = ẩn chi tiết
 
 journal.window.shared.status.pane.visible.text.just.now = vừa xong
 
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = chưa thiết bị nào chạy ứng dụng solstone. thiết lập một thiết bị để bắt đầu.
+journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = chưa thiết bị nào chạy ứng dụng solstone. thiết lập một thiết bị để bắt đầu nhật ký của bạn.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = chưa có thông báo nào
 
@@ -3371,7 +3371,7 @@ journal.window.shared.status.pane.visible.text.no.notifications.held.back = khô
 
 journal.window.shared.status.pane.visible.text.no.notifications.yet = chưa có thông báo nào
 
-journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = không giữ lại gì, không có gì mới
+journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = không có gì bị giữ lại, không có gì mới
 
 journal.window.shared.status.pane.visible.text.show.details = hiện chi tiết
 
@@ -3387,7 +3387,7 @@ journal.window.shared.status.pane.visible.text.view.device.health = xem tình tr
 
 journal.window.shared.status.pane.visible.text.view.device.status = xem trạng thái thiết bị →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = có thiết bị gần đây chưa thêm vào nhật ký.
+journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = có thiết bị gần đây chưa thêm gì vào nhật ký.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = có thiết bị cần bạn xem
 
@@ -3401,7 +3401,7 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = tự động cập nhật nhật ký của bạn?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = nội dung thêm từ thiết bị chưa tới được nhật ký.
+journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = nội dung thiết bị thêm vào chưa tới được nhật ký.
 
 journal.window.shared.typed.discard = bỏ phần bạn đã nhập
 
@@ -3437,7 +3437,7 @@ journal.window.shared.websocket.modal.action.try.now = thử ngay
 
 journal.window.shared.websocket.modal.action.trying = đang thử…
 
-journal.window.shared.websocket.modal.helper.long = vẫn đang thử. kiểm tra xem nhật ký đang chạy và mạng có kết nối không.
+journal.window.shared.websocket.modal.helper.long = vẫn đang thử. kiểm tra xem nhật ký có đang chạy và mạng có kết nối không.
 
 journal.window.shared.websocket.modal.offline.helper = sẽ tự động thử lại khi có mạng.
 
@@ -3472,9 +3472,9 @@ journal.window.shared.write.again.action = thực hiện thay đổi mới
 
 journal.window.shared.write.again.question = một thay đổi trước đó ở đây có thể đã hoàn tất, hoặc vẫn có thể chạy. bạn vẫn muốn thực hiện thay đổi mới?
 
-journal.window.shared.write.not.sent = thay đổi bạn vừa tạo chưa được lưu. thử lại.
+journal.window.shared.write.not.sent = thay đổi bạn vừa thực hiện chưa được lưu. thử lại.
 
-journal.window.shared.write.unconfirmed = không xác nhận được thay đổi bạn vừa tạo. có thể đã xong nên hãy kiểm tra trước khi thử lại.
+journal.window.shared.write.unconfirmed = không xác nhận được thay đổi bạn vừa thực hiện. có thể đã xong nên hãy kiểm tra trước khi thử lại.
 
 journal.window.year.copy.days.days = ngày
 
@@ -3490,7 +3490,7 @@ journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = 
 
 journal.window.year.copy.empty.nothing.here.yet = chưa có gì ở đây.
 
-journal.window.year.copy.error.this.didn.t.load = chưa tải được mục này.
+journal.window.year.copy.error.this.didn.t.load = không tải được mục này.
 
 journal.window.year.copy.find.find.a.place.or.a.name = tìm địa điểm hoặc tên
 
@@ -3510,7 +3510,7 @@ journal.window.year.copy.retry.try.again = thử lại
 
 journal.window.year.copy.step.label.other.years = năm khác
 
-journal.window.year.copy.switch.label.how.to.see.this.year = cách xem năm nay
+journal.window.year.copy.switch.label.how.to.see.this.year = cách xem năm này
 
 journal.window.year.copy.threads.lede.each.row.is.a.place.or = mỗi hàng là một địa điểm hoặc tên mà nhật ký tìm thấy, nhiều ngày nhất đứng trước. mỗi thanh là một tuần, tô màu theo số ngày có địa điểm hoặc tên đó.
 
