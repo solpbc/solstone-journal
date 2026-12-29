@@ -5071,11 +5071,15 @@ impl QueryConnection {
             if let Some((place, beside, at)) = &said
                 && let Some(row) = read.shown[*place]
             {
+                // A repeated time links to the source too. Its heading can
+                // have moved since the words were indexed.
+                if !current(&hit) {
+                    continue;
+                }
                 if !beside {
-                    // Only its time is shown, so its text needs no check.
                     let said_at = read.found.said_at.entry(row).or_default();
                     said_at.extend(at.clone());
-                } else if current(&hit) {
+                } else {
                     read.found
                         .beside
                         .entry(row)

@@ -3644,7 +3644,7 @@ mod facet_reader_tests {
             q: Some("kiln".into()),
             ..Default::default()
         };
-        let shown = body_to_json(search_response(root.to_path_buf(), query)).await;
+        let shown = body_to_json(search_response(root.to_path_buf(), query.clone())).await;
         let results = shown["days"][0]["results"].as_array().unwrap();
         assert_eq!(results.len(), 1, "{shown}");
         let hit = &results[0];
@@ -3660,6 +3660,18 @@ mod facet_reader_tests {
                     .contains(&format!("/{}0000_", &time[..2]))
             );
         }
+
+        // One of the other recordings changed after it was indexed.
+        let stale = also[0]["path"].as_str().unwrap();
+        let file = root
+            .join("chronicle")
+            .join(stale.trim_start_matches("chronicle/"));
+        assert!(file.is_file());
+        std::fs::write(file, "## 00:20 · editor\n- Different text.\n").unwrap();
+        let refreshed = body_to_json(search_response(root.to_path_buf(), query)).await;
+        let current = &refreshed["days"][0]["results"][0];
+        assert_eq!(current["path"], hit["path"]);
+        assert_eq!(current["also"], json!([also[1]]));
     }
 
     #[tokio::test]
