@@ -1657,7 +1657,7 @@ journal.window.health.service.names.think.background.analysis = पार्श�
 
 journal.window.health.speech.packs.explanation.failed = पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = प्रतीक्षेत असलेला ऑडिओ तुमच्या जर्नलमध्येच राहतो आणि बाहेर पाठवला जात नाही. { $language } ची लोकल प्रायोगिक आवृत्ती वापरून पाहण्यासाठी विचारप्रक्रियेमध्ये ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर बदला.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = प्रतीक्षेत असलेला ऑडिओ तुमच्या जर्नलमध्येच राहतो आणि बाहेर पाठवला जात नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = प्रतीक्षेत असलेला ऑडिओ तुमच्या जर्नलमध्येच राहतो आणि बाहेर पाठवला जात नाही.
 
@@ -2876,6 +2876,8 @@ journal.window.home.integrity.not.checked.yet = अजून कोणतीह�
 journal.window.home.integrity.unavailable = शेवटची अखंडता तपासणी वाचता आली नाही.
 
 journal.window.home.languages.hosted.unavailable.action = विचारप्रक्रिया उघडा
+
+journal.window.home.languages.hosted.unavailable.body = { $language } वर सेट केलेला ऑडिओ तुमच्या जर्नलमध्येच प्रतीक्षेत राहतो आणि बाहेर पाठवला जात नाही. तो तुमच्या जर्नलच्या कॉम्प्युटरवर ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
 journal.window.home.languages.hosted.unavailable.heading = { $language } स्पीच गोपनीय प्रोसेसिंगवर उपलब्ध नाही
 
