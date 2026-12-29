@@ -4840,6 +4840,120 @@ fn a_terminal_preview_leads_with_what_was_printed() {
     assert_eq!(preview(&[nothing, printed]), is("the line snapped", 1));
 }
 
+/// A screen can be saved while a line is typed. The finished line is what the
+/// entry shows, and a line that was whole stays as it is.
+#[test]
+fn a_terminal_preview_shows_the_line_a_half_typed_one_became() {
+    // Each screen is its window's id and name, its active pane's id, and its text.
+    let preview = |screens: &[(&str, &str, &str, &str)], max_lines| {
+        let temporary = TempDir::new().unwrap();
+        let path = temporary.path().join("tmux_0_screen.jsonl");
+        let rows = screens
+            .iter()
+            .enumerate()
+            .map(|(second, (window, name, pane, text))| {
+                json!({"timestamp": second, "content": {"tmux": {
+                    "window": {"id": window, "name": name},
+                    "panes": [{"id": pane, "active": true,
+                        "content": format!("kites 40%\n{text}")}]}}})
+                .to_string()
+            });
+        write_file(&path, rows.collect::<Vec<_>>().join("\n"));
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            temporary.path(),
+            None,
+            &[path],
+            0,
+            max_lines,
+            &mut lines,
+            &mut false,
+        );
+        lines.into_iter().map(|line| line.text).collect::<Vec<_>>()
+    };
+    let half = "> fly the kite over the h";
+    let more = "> fly the kite over the hill and";
+    let whole = "> fly the kite over the hill and back";
+
+    // The longest, under the window's name, and no step of it beside it.
+    let typed = [
+        ("@0", "sail", "%0", ">"),
+        ("@0", "sail", "%0", half),
+        ("@0", "sail", "%0", more),
+        ("@0", "sail", "%0", whole),
+        (
+            "@0",
+            "sail",
+            "%0",
+            "> fly the kite over the hill and back\nlanded",
+        ),
+    ];
+    assert_eq!(preview(&typed, 1), [format!("sail: {whole}")]);
+    assert_eq!(
+        preview(&typed, 3),
+        [
+            format!("sail: {whole}"),
+            "sail: landed".to_owned(),
+            "sail: kites 40%".to_owned(),
+        ]
+    );
+
+    // An entry that opens on the half-typed line, with nothing above it, and
+    // one from a source that names its windows but gives nothing an id.
+    for (window, pane) in [(json!("@0"), json!("%0")), (Value::Null, Value::Null)] {
+        let temporary = TempDir::new().unwrap();
+        let path = temporary.path().join("tmux_0_screen.jsonl");
+        let rows = [half, whole].map(|text| {
+            json!({"timestamp": 0, "content": {"tmux": {
+                "window": {"id": window, "name": "sail"},
+                "panes": [{"id": pane, "active": true, "content": text}]}}})
+            .to_string()
+        });
+        write_file(&path, rows.join("\n"));
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            temporary.path(),
+            None,
+            &[path],
+            0,
+            1,
+            &mut lines,
+            &mut false,
+        );
+        let lines: Vec<_> = lines.into_iter().map(|line| line.text).collect();
+        assert_eq!(lines, [format!("sail: {whole}")], "{window}");
+    }
+
+    // Another window's line, or another pane's, isn't how this one ended.
+    for elsewhere in [("@1", "sail", "%1", whole), ("@0", "sail", "%2", whole)] {
+        let screens = [
+            ("@0", "sail", "%0", ">"),
+            ("@0", "sail", "%0", half),
+            elsewhere,
+        ];
+        assert_eq!(preview(&screens, 1), [format!("sail: {half}")]);
+    }
+
+    // A prompt, a word or two after one, and a whole line that a longer one
+    // stands beside all begin a later line without becoming it.
+    let below = format!("{half}\n{whole}");
+    for (line, later) in [
+        (
+            "ada@kite ~/long/winding path $",
+            "ada@kite ~/long/winding path $ fly now",
+        ),
+        ("$ fly home", "$ fly home before the rain"),
+        (half, below.as_str()),
+    ] {
+        let screens = [
+            ("@0", "", "%0", ""),
+            ("@0", "", "%0", line),
+            ("@0", "", "%0", later),
+        ];
+        assert_eq!(preview(&screens, 1), [line]);
+    }
+}
+
 /// The marks that dress saved screen text are not words. What only looks like
 /// one is.
 #[test]

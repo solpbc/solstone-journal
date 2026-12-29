@@ -1396,7 +1396,8 @@ pub(super) fn extract_screen_preview<'p>(
             continue;
         };
         *damaged |= file_damaged;
-        for (row, text) in new_terminal_lines(&rows, max_lines) {
+        let screens = rows.iter().map(TerminalScreen::read).collect::<Vec<_>>();
+        for (row, text) in new_terminal_lines(&rows, &screens, max_lines) {
             let Some((offset_sec, clock)) = screen_moment(row, seg_start_sec) else {
                 continue;
             };
@@ -1413,23 +1414,24 @@ pub(super) fn extract_screen_preview<'p>(
                 },
             );
         }
-        sessions.insert(*path, rows);
+        sessions.insert(*path, (rows, screens));
     }
 
     for path in analyses {
         if lines.len() >= max_lines {
             break;
         }
-        let rows = if let Some(rows) = sessions.remove(path) {
-            rows
+        let (rows, screens) = if let Some(session) = sessions.remove(path) {
+            session
         } else {
             let Some((rows, file_damaged)) = parse_bounded_jsonl(path) else {
                 continue;
             };
             *damaged |= file_damaged;
-            rows
+            let screens = rows.iter().map(TerminalScreen::read).collect();
+            (rows, screens)
         };
-        for row in &rows {
+        for (at, row) in rows.iter().enumerate() {
             if lines.len() >= max_lines {
                 break;
             }
@@ -1437,7 +1439,7 @@ pub(super) fn extract_screen_preview<'p>(
                 continue;
             };
 
-            if let Some(extracted) = extract_screen_content_line(row) {
+            if let Some(extracted) = extract_screen_content_line(row, &screens, at) {
                 push_unique_line(
                     lines,
                     max_lines,
@@ -1667,8 +1669,8 @@ struct TerminalScreen {
 }
 
 impl TerminalScreen {
-    fn read(content: &Map<String, Value>) -> Option<Self> {
-        let tmux = content.get("tmux")?.as_object()?;
+    fn read(row: &Map<String, Value>) -> Option<Self> {
+        let tmux = row.get("content")?.get("tmux")?.as_object()?;
         let window = tmux
             .get("window")
             .and_then(Value::as_object)
@@ -1706,6 +1708,13 @@ impl TerminalScreen {
         })
     }
 
+    /// Whether both show the same pane. A saved screen without ids goes by its
+    /// window's name.
+    fn is_beside(&self, other: &Self) -> bool {
+        self.place == other.place
+            && (self.place.iter().all(Option::is_some) || self.window == other.window)
+    }
+
     /// `line` with the window it is in, unless it already says so.
     fn named(&self, line: &str) -> String {
         match &self.window {
@@ -1724,24 +1733,65 @@ fn terminal_words(line: &str) -> impl Iterator<Item = &str> {
         .filter(|word| !word.is_empty())
 }
 
+/// Whether `line` holds enough to tell that a longer one goes on from it. A bare
+/// prompt, or a word or two after one, begins many lines that have nothing to
+/// do with each other.
+fn may_be_half_typed(line: &str) -> bool {
+    const PROMPT_ENDS: [char; 8] = [
+        '$', '#', '%', '>', '\u{276f}', '\u{279c}', '\u{3bb}', '\u{bb}',
+    ];
+    let typed = line
+        .match_indices(PROMPT_ENDS)
+        .map(|(at, mark)| &line[at + mark.len()..])
+        .find(|rest| rest.is_empty() || rest.starts_with(' '))
+        .unwrap_or(line);
+    solstone_core_format::unspaced::has_three_words(typed)
+}
+
+/// `line` of `screens[at]` as the entry shows it. A line caught while it was
+/// typed gives way to the longest later one in its pane that begins with all of
+/// it. One that still stands by itself beside the longer line was whole.
+fn typed_out(screens: &[Option<TerminalScreen>], at: usize, line: &str) -> Option<String> {
+    let screen = screens.get(at)?.as_ref()?;
+    let mut longest: Option<(&TerminalScreen, &String)> = None;
+    if may_be_half_typed(line) {
+        for later in screens[at + 1..].iter().flatten() {
+            if !later.is_beside(screen) {
+                continue;
+            }
+            for grown in &later.lines {
+                if grown.len() > line.len()
+                    && grown.starts_with(line)
+                    && longest.is_none_or(|(_, kept)| grown.len() > kept.len())
+                {
+                    longest = Some((later, grown));
+                }
+            }
+            if longest.is_some() && later.lines.iter().any(|kept| kept == line) {
+                longest = None;
+                break;
+            }
+        }
+    }
+    let (shown, line) = longest.map_or((screen, line), |(later, grown)| (later, grown.as_str()));
+    Some(shown.named(line))
+}
+
 /// For up to `max_lines` terminal screens, the first line with a word that the
 /// screen before it in the same pane didn't have. Most of a terminal stays as
 /// it was, and what it opens with can be the same all day.
-fn new_terminal_lines(
-    rows: &[Map<String, Value>],
+fn new_terminal_lines<'r>(
+    rows: &'r [Map<String, Value>],
+    screens: &[Option<TerminalScreen>],
     max_lines: usize,
-) -> Vec<(&Map<String, Value>, String)> {
+) -> Vec<(&'r Map<String, Value>, String)> {
     let mut before = BTreeMap::<[Option<String>; 2], BTreeSet<String>>::new();
-    let mut found = Vec::new();
-    for row in rows {
+    let mut found = Vec::<(&Map<String, Value>, String)>::new();
+    for (at, (row, screen)) in rows.iter().zip(screens).enumerate() {
         if found.len() >= max_lines {
             break;
         }
-        let Some(screen) = row
-            .get("content")
-            .and_then(Value::as_object)
-            .and_then(TerminalScreen::read)
-        else {
+        let Some(screen) = screen else {
             continue;
         };
         let words = screen
@@ -1751,28 +1801,35 @@ fn new_terminal_lines(
             .map(str::to_owned)
             .collect();
         if let Some(seen) = before.insert(screen.place.clone(), words)
-            && let Some(line) = screen
+            && let Some(text) = screen
                 .lines
                 .iter()
                 .find(|line| terminal_words(line).any(|word| !seen.contains(word)))
+                .and_then(|line| typed_out(screens, at, line))
+            // Every step of a line being typed shows as the one it became.
+            && !found.iter().any(|(_, shown)| *shown == text)
         {
-            found.push((row, screen.named(line)));
+            found.push((row, text));
         }
     }
     found
 }
 
-fn extract_screen_content_line(row: &Map<String, Value>) -> Option<String> {
+fn extract_screen_content_line(
+    row: &Map<String, Value>,
+    screens: &[Option<TerminalScreen>],
+    at: usize,
+) -> Option<String> {
     let content = row.get("content")?.as_object()?;
     if content.is_empty() {
         return None;
     }
-    if let Some(screen) = TerminalScreen::read(content) {
+    if let Some(screen) = &screens[at] {
         if let Some(line) = screen.lines.first() {
-            return Some(screen.named(line));
+            return typed_out(screens, at, line);
         }
         if screen.window.is_some() {
-            return screen.window;
+            return screen.window.clone();
         }
     }
     // Generic extracted fields inside content categories (also redacted inline).
