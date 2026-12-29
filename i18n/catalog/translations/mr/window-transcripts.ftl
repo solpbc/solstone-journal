@@ -26,9 +26,9 @@ journal.setup.identity.mark.asset.invalid = अवैध खूण फाइल:
 
 journal.setup.identity.mark.jid.invalid = अवैध जर्नल ID: { $detail }
 
-journal.setup.identity.no.candidate = कोणतीही तयार ठेवलेली लिंक ओळख उमेदवार नाही
+journal.setup.identity.no.candidate = तयार ठेवलेली कोणतीही प्रस्तावित लिंक ओळख नाही
 
-journal.setup.identity.program.folder = पुन्हा इंस्टॉल किंवा अनइंस्टॉल केल्यावर हे प्रोग्राम फोल्डर काढून टाकले जाते. याच्या बाहेरचे जर्नल ठिकाण निवडा. तुमचे जर्नल आधीच तिथे असेल तर journal ॲप बंद करा. सेटअप पूर्ण झाले असेल तर `solstone journal service stop` चालवा, मग `solstone journal service uninstall` चालवून ते यशस्वी होईपर्यंत थांबा. पुन्हा इंस्टॉल किंवा अनइंस्टॉल करण्यापूर्वी संपूर्ण जर्नल फोल्डर प्रोग्राम फोल्डरबाहेर हलवा, आणि नंतर `solstone journal setup --accept-existing-journal --journal "D:\journal"` चालवून (D:\journal च्या जागी नवीन ठिकाण वापरून) त्याचे नवीन ठिकाण निवडा.
+journal.setup.identity.program.folder = पुन्हा इंस्टॉल किंवा अनइंस्टॉल केल्यावर हे प्रोग्राम फोल्डर काढून टाकले जाते. याच्या बाहेरचे जर्नल ठिकाण निवडा. तुमचे जर्नल आधीच तिथे असेल तर journal ॲप बंद करा. सेटअप पूर्ण झाला असेल तर `solstone journal service stop` चालवा, मग `solstone journal service uninstall` चालवून ते यशस्वी होईपर्यंत थांबा. पुन्हा इंस्टॉल किंवा अनइंस्टॉल करण्यापूर्वी संपूर्ण जर्नल फोल्डर प्रोग्राम फोल्डरबाहेर हलवा, आणि नंतर `solstone journal setup --accept-existing-journal --journal "D:\journal"` चालवून (D:\journal च्या जागी नवीन ठिकाण वापरून) त्याचे नवीन ठिकाण निवडा.
 
 journal.setup.identity.recover = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $paragraph }तपशील: { $error }{ $paragraph }रिकव्हर करण्यासाठी सर्व्हिस थांबवा, या इंस्टॉलेशनच्या सेटअप फाइल काढून टाका आणि `{ $setup }` पुन्हा चालवा:{ $stop_service }{ $steps }{ $paragraph }तुमच्या जर्नलला काहीही झालेले नाही. यापैकी कोणत्याही फाइलमध्ये तुमच्या आठवणी नाहीत.
 
@@ -36,11 +36,11 @@ journal.setup.identity.spki.invalid = अवैध जर्नल SPKI: { $deta
 
 journal.setup.identity.state.ca.bundle.is.not.a.directory = अवैध लोकल लिंक स्थिती: CA बंडल डिरेक्टरी नाही
 
-journal.setup.identity.state.candidate.ca.is.not.a.directory = अवैध लोकल लिंक स्थिती: उमेदवार CA डिरेक्टरी नाही
+journal.setup.identity.state.candidate.ca.is.not.a.directory = अवैध लोकल लिंक स्थिती: प्रस्तावित CA डिरेक्टरी नाही
 
 journal.setup.identity.state.candidate.cert.pem = अवैध लोकल लिंक स्थिती: { $candidate_cert }: { $error }
 
-journal.setup.identity.state.candidate.directory = अवैध लोकल लिंक स्थिती: उमेदवार डिरेक्टरी: { $error }
+journal.setup.identity.state.candidate.directory = अवैध लोकल लिंक स्थिती: प्रस्तावित डिरेक्टरी: { $error }
 
 journal.setup.identity.state.candidate.private.pem = अवैध लोकल लिंक स्थिती: { $candidate_key }: { $error }
 
@@ -60,7 +60,7 @@ journal.setup.identity.state.state.json.locked.at.is.missing = अवैध ल�
 
 journal.setup.identity.state.state.json.must.be.an.object = अवैध लोकल लिंक स्थिती: { $state_file } ऑब्जेक्ट असले पाहिजे
 
-journal.setup.identity.uncertain = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $paragraph }तपशील: { $error }{ $paragraph }कमांड लाइन टूल्स किंवा बॅकग्राउंड सपोर्ट कोणत्या इंस्टॉलेशनचे आहेत हे सेटअप ठरवू शकले नाही. ते आहे तिथेच राहू द्या आणि सपोर्ट विनंतीमध्ये हे तपशील जोडा.
+journal.setup.identity.uncertain = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $paragraph }तपशील: { $error }{ $paragraph }कमांड लाइन टूल्स किंवा बॅकग्राउंड सपोर्ट कोणत्या इंस्टॉलेशनचे आहेत हे सेटअप ठरवू शकला नाही. ते आहे तिथेच राहू द्या आणि सपोर्ट विनंतीमध्ये हे तपशील जोडा.
 
 journal.setup.identity.windows = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $paragraph }तपशील: { $error }{ $paragraph }रिकव्हर करण्यासाठी आधी `{ $uninstall }` चालवा. ते अयशस्वी झाले तर इथेच थांबा आणि सपोर्ट विनंतीमध्ये हे तपशील जोडा. ते यशस्वी झाले तर { $shell } मध्ये या कमांड चालवा, आणि मग `{ $setup }` पुन्हा चालवा:{ $commands }{ $paragraph }तुमच्या जर्नलला काहीही झालेले नाही. यापैकी कोणत्याही फाइलमध्ये तुमच्या आठवणी नाहीत.
 
@@ -80,7 +80,7 @@ journal.setup.thinking.size.unknown = डाउनलोडचा आकार �
 
 journal.window.dashboard.lock.delete = काढा
 
-journal.window.dashboard.lock.demo = हा डॅशबोर्ड जागी ठेवण्यासाठी, PIN नसलेली वेगळी जर्नल कॉपी तयार करा.
+journal.window.dashboard.lock.demo = हा डॅशबोर्ड सार्वजनिक करण्यासाठी, PIN नसलेली वेगळी जर्नल कॉपी तयार करा.
 
 journal.window.dashboard.lock.enter = उघडा
 
@@ -102,7 +102,7 @@ journal.window.dashboard.lock.prompt = तुमच्या जर्नलच�
 
 journal.window.dashboard.lock.prompt.switched = या जर्नलचा PIN टाका
 
-journal.window.dashboard.lock.recover = तुमचे जर्नल ज्या डिव्हाइसवर आहे त्यावर journal ॲपमध्ये "clear dashboard PIN" निवडा. तुमचे जर्नल कॉम्प्युटरवर असेल तर तुम्ही तिथे ही कमांड चालवू शकता.
+journal.window.dashboard.lock.recover = तुमचे जर्नल ज्या डिव्हाइसवर आहे त्यावर journal ॲपमध्ये "डॅशबोर्ड PIN काढून टाका" निवडा. तुमचे जर्नल कॉम्प्युटरवर असेल तर तुम्ही तिथे ही कमांड चालवू शकता.
 
 journal.window.dashboard.lock.retry = पुन्हा प्रयत्न करा
 
@@ -154,19 +154,19 @@ journal.window.map.accessible.name.zoom.out = झूम आउट करा
 
 journal.window.map.accuracy.download.button = { $size } डाउनलोड करा
 
-journal.window.map.accuracy.download.explanation = हे{ $slot1 }{ $size }{ $slot2 }आकाराचे डाउनलोड { $slot3 } वरून येते. हे सर्वांसाठी एकसारखे आहे, त्यामुळे ते घेतल्याने तुम्ही कुठे गेला होता हे कोणालाही कळत नाही. नावे तुमच्या कॉम्प्युटरवरच शोधली जातात.
+journal.window.map.accuracy.download.explanation = हे{ $slot1 }{ $size }{ $slot2 }आकाराचे डाउनलोड { $slot3 } वरून येते. हे सर्वांसाठी एकसारखे आहे, त्यामुळे ते डाउनलोड केल्याने तुम्ही कुठे होतात याबद्दल काहीही कळत नाही. नावे तुमच्या कॉम्प्युटरवरच शोधली जातात.
 
 journal.window.map.accuracy.download.progress = स्थानाची अचूकता डाउनलोड होत आहे:{ $slot1 }{ $total } पैकी{ $slot2 }{ $received }.{ $slot3 }डाउनलोड सुरू असतानाही तुम्ही तुमचे जर्नल वापरत राहू शकता.
 
-journal.window.map.accuracy.explanation.names = तुमच्या फोनने कळवलेली भेट, फोनच्या चुकीच्या शक्यतेच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } जवळ".
+journal.window.map.accuracy.explanation.names = तुमच्या फोनने कळवलेली भेट, फोनच्या संभाव्य त्रुटीच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } जवळ".
 
-journal.window.map.accuracy.explanation.outlines = तुमच्या फोनने कळवलेली भेट ज्या इमारतीत, उद्यानात किंवा परिसरात होती त्यावरून आणि फोनच्या चुकीच्या शक्यतेच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } येथे", "{ $slot2 } जवळ".
+journal.window.map.accuracy.explanation.outlines = तुमच्या फोनने कळवलेली भेट ज्या इमारतीत, उद्यानात किंवा परिसरात होती त्यावरून आणि फोनच्या संभाव्य त्रुटीच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } येथे", "{ $slot2 } जवळ".
 
-journal.window.map.accuracy.offered.names = स्थानाच्या अचूकतेमुळे, तुमच्या फोनने कळवलेली भेट फोनच्या चुकीच्या शक्यतेच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } जवळ".
+journal.window.map.accuracy.offered.names = स्थानाच्या अचूकतेमुळे, तुमच्या फोनने कळवलेली भेट फोनच्या संभाव्य त्रुटीच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } जवळ".
 
-journal.window.map.accuracy.offered.outlines = स्थानाच्या अचूकतेमुळे, तुमच्या फोनने कळवलेली भेट ज्या इमारतीत, उद्यानात किंवा परिसरात होती त्यावरून आणि फोनच्या चुकीच्या शक्यतेच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } येथे", "{ $slot2 } जवळ".
+journal.window.map.accuracy.offered.outlines = स्थानाच्या अचूकतेमुळे, तुमच्या फोनने कळवलेली भेट ज्या इमारतीत, उद्यानात किंवा परिसरात होती त्यावरून आणि फोनच्या संभाव्य त्रुटीच्या मर्यादेत असलेल्या ठिकाणांवरून ओळखली जाते: "{ $slot1 } येथे", "{ $slot2 } जवळ".
 
-journal.window.map.accuracy.remove.effect = { $storage } जागा मोकळी होते; नावे पुन्हा जवळच्या शहरावर जातात.
+journal.window.map.accuracy.remove.effect = { $storage } जागा मोकळी होते; नावे पुन्हा जवळच्या शहरावरून ठरतात.
 
 journal.window.map.accuracy.status.verification.unavailable = इंस्टॉल केलेल्या अचूकता पॅकची पडताळणी करता आली नाही
 
@@ -198,7 +198,7 @@ journal.window.map.button.label.clear = साफ करा
 
 journal.window.map.button.label.download.again = पुन्हा डाउनलोड करा
 
-journal.window.map.button.label.fit = बसवा
+journal.window.map.button.label.fit = फिट करा
 
 journal.window.map.button.label.remove.location.accuracy = स्थानाची अचूकता काढून टाका
 
@@ -228,7 +228,7 @@ journal.window.map.calendar.day.name.selected = { $state ->
    *[unknown] { $date }, { $state_label }, निवडलेल्या परिसरात थांबा आहे
 }
 
-journal.window.map.calendar.group.accessible.name = { $month }{ $slot1 }चे दिवस. दिवसांमधून फिरण्यासाठी ॲरो की वापरा.
+journal.window.map.calendar.group.accessible.name = { $month }चे{ $slot1 }दिवस. दिवसांमधून फिरण्यासाठी ॲरो की वापरा.
 
 journal.window.map.calendar.location.kept = स्थान ठेवलेले
 
@@ -261,8 +261,8 @@ journal.window.map.count.photo = { $quantity ->
 }
 
 journal.window.map.count.photo.over = { $quantity ->
-    [one] { $duration } मधील { $count } फोटो
-   *[other] { $duration } मधील { $count } फोटो
+    [one] { $duration } कालावधीतील { $count } फोटो
+   *[other] { $duration } कालावधीतील { $count } फोटो
 }
 
 journal.window.map.count.reading = { $quantity ->
@@ -294,7 +294,7 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }ते{ $slot2 }{ $last }
 
-journal.window.map.day.location.none = तुमच्या जर्नलमध्ये { $date } चे कोणतेही स्थान नाही. स्थान पॉज केलेले किंवा बंद असू शकते, किंवा फोन तुमच्या जर्नलपर्यंत पोहोचला नसेल. यापैकी नेमके काय झाले हे तुमच्या जर्नलला सांगता येत नाही.
+journal.window.map.day.location.none = तुमच्या जर्नलमध्ये { $date } या दिवसाचे कोणतेही स्थान नाही. स्थान पॉज केलेले किंवा बंद असू शकते, किंवा फोन तुमच्या जर्नलपर्यंत पोहोचला नसेल. यापैकी नेमके काय झाले हे तुमच्या जर्नलला सांगता येत नाही.
 
 journal.window.map.device.android.phone = { $slot1 } फोन
 
@@ -308,9 +308,9 @@ journal.window.map.device.detail.tier.light = solstone ॲपमधील तप
 
 journal.window.map.device.from = { $device }{ $slot1 }कडून
 
-journal.window.map.device.from.android.phone = तुमच्या android फोनकडून
+journal.window.map.device.from.android.phone = तुमच्या android फोनवरून
 
-journal.window.map.device.from.android.phone.named = तुमच्या android फोनकडून ({ $device_name })
+journal.window.map.device.from.android.phone.named = तुमच्या android फोनवरून ({ $device_name })
 
 journal.window.map.device.from.android.tablet = तुमच्या android टॅबलेटवरून
 
@@ -486,7 +486,7 @@ journal.window.map.disclosure.label.how.nights.are.counted = रात्री 
 
 journal.window.map.disclosure.label.how.places.are.worked.out = ठिकाणे कशी ठरवली जातात
 
-journal.window.map.disclosure.label.how.the.month.is.drawn = महिना कसा काढला जातो
+journal.window.map.disclosure.label.how.the.month.is.drawn = महिना कसा रेखाटला जातो
 
 journal.window.map.disclosure.label.how.this.is.drawn = हे कसे काढले जाते
 
@@ -498,13 +498,13 @@ journal.window.map.entry.area.town.away.reason = { $town } हे या पर�
 
 journal.window.map.entry.checkin.margin.too.wide = या चेक-इनचे ठिकाण संपूर्ण शहर किंवा परिसर असू शकते; इमारत किंवा जवळची ठिकाणे सांगण्यासाठी हे क्षेत्र खूप मोठे आहे.
 
-journal.window.map.entry.checkin.within = या चेक-इनचे स्थान, त्याच्या चुकीच्या शक्यतेच्या मर्यादेसह, { $area } मध्ये आहे.
+journal.window.map.entry.checkin.within = या चेक-इनचे स्थान, त्याच्या संभाव्य त्रुटीच्या मर्यादेसह, { $area } मध्ये आहे.
 
-journal.window.map.entry.checkin.within.inside.place = या चेक-इनचे स्थान { $margin } च्या आत आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
+journal.window.map.entry.checkin.within.inside.place = या चेक-इनचे स्थान { $margin } इतक्या अंतरात आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
 
-journal.window.map.entry.checkin.within.near.place = { $place } येथून { $distance } दूर आहे; चेक-इनचे स्थान { $margin } च्या आत आहे.
+journal.window.map.entry.checkin.within.near.place = { $place } येथून { $distance } दूर आहे; चेक-इनचे स्थान { $margin } इतक्या अंतरात आहे.
 
-journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; चेक-इनचे स्थान { $margin } च्या आत आहे.
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; चेक-इनचे स्थान { $margin } इतक्या अंतरात आहे.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] तुमच्या जर्नलला वाचता न आलेली { $count } ओळ
@@ -517,41 +517,41 @@ journal.window.map.entry.open.arrival = { $departure } पर्यंत, य�
 
 journal.window.map.entry.open.departure = { $arrival } पासून, निघण्याची वेळ कळवलेली नाही
 
-journal.window.map.entry.photo.within = या फोटोचे स्थान, त्याच्या चुकीच्या शक्यतेच्या मर्यादेसह, { $area } मध्ये आहे.
+journal.window.map.entry.photo.within = या फोटोचे स्थान, त्याच्या संभाव्य त्रुटीच्या मर्यादेसह, { $area } मध्ये आहे.
 
-journal.window.map.entry.photo.within.inside.place = या फोटोचे स्थान { $margin } च्या आत आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
+journal.window.map.entry.photo.within.inside.place = या फोटोचे स्थान { $margin } इतक्या अंतरात आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
 
-journal.window.map.entry.photo.within.near.place = { $place } येथून { $distance } दूर आहे; फोटोचे स्थान { $margin } च्या आत आहे.
+journal.window.map.entry.photo.within.near.place = { $place } येथून { $distance } दूर आहे; फोटोचे स्थान { $margin } इतक्या अंतरात आहे.
 
-journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; फोटोचे स्थान { $margin } च्या आत आहे.
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; फोटोचे स्थान { $margin } इतक्या अंतरात आहे.
 
-journal.window.map.entry.photo.within.too.wide = या फोटोचे स्थान { $margin } च्या आत आहे; इमारत किंवा जवळची ठिकाणे सांगण्यासाठी हे क्षेत्र खूप मोठे आहे.
+journal.window.map.entry.photo.within.too.wide = या फोटोचे स्थान { $margin } इतक्या अंतरात आहे; इमारत किंवा जवळची ठिकाणे सांगण्यासाठी हे क्षेत्र खूप मोठे आहे.
 
 journal.window.map.entry.precision.approximate = अंदाजे
 
 journal.window.map.entry.readings.rough = { $quantity ->
-    [one] { $count } वाचन ढोबळ आहे, चुकीच्या शक्यतेची मर्यादा { $distance } किंवा अधिक
-   *[other] { $count } वाचने ढोबळ आहेत, प्रत्येकी चुकीच्या शक्यतेची मर्यादा { $distance } किंवा अधिक
+    [one] { $count } वाचन ढोबळ आहे, संभाव्य त्रुटीची मर्यादा { $distance } किंवा अधिक
+   *[other] { $count } वाचने ढोबळ आहेत, प्रत्येकी संभाव्य त्रुटीची मर्यादा { $distance } किंवा अधिक
 }
 
-journal.window.map.entry.readings.within = येथील प्रत्येक वाचन, त्याच्या चुकीच्या शक्यतेच्या मर्यादेसह, { $area } मध्ये आहे.
+journal.window.map.entry.readings.within = येथील प्रत्येक वाचन, त्याच्या संभाव्य त्रुटीच्या मर्यादेसह, { $area } मध्ये आहे.
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }ने{ $slot2 }कळवलेली भेट
 
 journal.window.map.entry.stay.precise.within.reason = { $quantity ->
     [one] या मुक्कामासाठी { $count } अचूक वाचन सूचीत आहे.
-   *[other] पहिल्या वाचनापासून किमान 5 मिनिटे { $distance } च्या आत राहिलेल्या { $count } अचूक वाचनांवरून तुमच्या जर्नलने हा मुक्काम काढला. त्याच्या वेळा पहिल्या आणि शेवटच्या वाचनाच्या आहेत.
+   *[other] पहिल्या वाचनापासून किमान 5 मिनिटे { $distance } इतक्या अंतरात राहिलेल्या { $count } अचूक वाचनांवरून तुमच्या जर्नलने हा मुक्काम काढला. त्याच्या वेळा पहिल्या आणि शेवटच्या वाचनाच्या आहेत.
 }
 
 journal.window.map.entry.stay.recorded.device = { $device } कडील वाचनांवरून तुमच्या जर्नलने काढलेला मुक्काम
 
-journal.window.map.entry.stay.within = ही वाचने, त्यांच्या चुकीच्या शक्यतेच्या मर्यादांसह, सर्व { $area } मध्ये आहेत.
+journal.window.map.entry.stay.within = ही वाचने, त्यांच्या संभाव्य त्रुटीच्या मर्यादांसह, सर्व { $area } मध्ये आहेत.
 
-journal.window.map.entry.stay.within.inside.place = ही वाचने, त्यांच्या चुकीच्या शक्यतेच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } च्या आत आहेत, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
+journal.window.map.entry.stay.within.inside.place = ही वाचने, त्यांच्या संभाव्य त्रुटीच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } इतक्या अंतरात आहेत, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
 
-journal.window.map.entry.stay.within.near.place = { $place } येथून { $distance } दूर आहे; ही वाचने, त्यांच्या चुकीच्या शक्यतेच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } च्या आत आहेत.
+journal.window.map.entry.stay.within.near.place = { $place } येथून { $distance } दूर आहे; ही वाचने, त्यांच्या संभाव्य त्रुटीच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } इतक्या अंतरात आहेत.
 
-journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; ही वाचने, त्यांच्या चुकीच्या शक्यतेच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } च्या आत आहेत.
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; ही वाचने, त्यांच्या संभाव्य त्रुटीच्या मर्यादांसह, त्यांच्या केंद्रापासून { $margin } इतक्या अंतरात आहेत.
 
 journal.window.map.entry.time.arrival = { $time }{ $slot1 }वाजता पोहोचले
 
@@ -566,15 +566,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] आठवणींमध्ये उघडा: { $count } भाग
 }
 
-journal.window.map.entry.visit.within = तुमच्या डिव्हाइसचे स्थान, त्याच्या चुकीच्या शक्यतेच्या मर्यादेसह, { $area } मध्ये आहे.
+journal.window.map.entry.visit.within = तुमच्या डिव्हाइसचे स्थान, त्याच्या संभाव्य त्रुटीच्या मर्यादेसह, { $area } मध्ये आहे.
 
-journal.window.map.entry.visit.within.inside.place = तुमच्या डिव्हाइसने तुम्हाला { $margin } च्या आत दाखवले आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
+journal.window.map.entry.visit.within.inside.place = तुमच्या डिव्हाइसने तुम्हाला { $margin } इतक्या अंतरात दाखवले आहे, आणि ते संपूर्ण क्षेत्र { $place } मध्ये आहे.
 
-journal.window.map.entry.visit.within.near.place = { $place } येथून { $distance } दूर आहे; तुमच्या डिव्हाइसने तुम्हाला { $margin } च्या आत दाखवले आहे.
+journal.window.map.entry.visit.within.near.place = { $place } येथून { $distance } दूर आहे; तुमच्या डिव्हाइसने तुम्हाला { $margin } इतक्या अंतरात दाखवले आहे.
 
-journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; तुमच्या डिव्हाइसने तुम्हाला { $margin } च्या आत दाखवले आहे.
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) येथून { $distance } दूर आहे; तुमच्या डिव्हाइसने तुम्हाला { $margin } इतक्या अंतरात दाखवले आहे.
 
-journal.window.map.entry.visit.within.too.wide = तुमच्या डिव्हाइसने तुम्हाला { $margin } च्या आत दाखवले आहे; इमारत किंवा जवळची ठिकाणे सांगण्यासाठी हे क्षेत्र खूप मोठे आहे.
+journal.window.map.entry.visit.within.too.wide = तुमच्या डिव्हाइसने तुम्हाला { $margin } इतक्या अंतरात दाखवले आहे; इमारत किंवा जवळची ठिकाणे सांगण्यासाठी हे क्षेत्र खूप मोठे आहे.
 
 journal.window.map.field.label.call.it = याला म्हणा
 
@@ -618,7 +618,7 @@ journal.window.map.link.label.this.week = हा आठवडा
 
 journal.window.map.month.area.around = { $name }{ $slot1 }च्या आसपास
 
-journal.window.map.month.area.clipped = फक्त { $month } मधील भाग मोजला जातो.
+journal.window.map.month.area.clipped = फक्त { $month }मधील भाग मोजला जातो.
 
 journal.window.map.month.area.days.in.month = { $quantity ->
     [one] या महिन्यात { $count } दिवस
@@ -644,25 +644,25 @@ journal.window.map.month.area.distance.first = { $direction ->
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-   *[east] सर्वाधिक थांबे असलेल्या भागाच्या पूर्वेस { $distance }
-    [north-east] सर्वाधिक थांबे असलेल्या भागाच्या ईशान्येस { $distance }
-    [north] सर्वाधिक थांबे असलेल्या भागाच्या उत्तरेस { $distance }
-    [north-west] सर्वाधिक थांबे असलेल्या भागाच्या वायव्येस { $distance }
-    [west] सर्वाधिक थांबे असलेल्या भागाच्या पश्चिमेस { $distance }
-    [south-west] सर्वाधिक थांबे असलेल्या भागाच्या नैऋत्येस { $distance }
-    [south] सर्वाधिक थांबे असलेल्या भागाच्या दक्षिणेस { $distance }
-    [south-east] सर्वाधिक थांबे असलेल्या भागाच्या आग्नेयेस { $distance }
+   *[east] सर्वाधिक दिवस असलेल्या परिसराच्या पूर्वेस { $distance }
+    [north-east] सर्वाधिक दिवस असलेल्या परिसराच्या ईशान्येस { $distance }
+    [north] सर्वाधिक दिवस असलेल्या परिसराच्या उत्तरेस { $distance }
+    [north-west] सर्वाधिक दिवस असलेल्या परिसराच्या वायव्येस { $distance }
+    [west] सर्वाधिक दिवस असलेल्या परिसराच्या पश्चिमेस { $distance }
+    [south-west] सर्वाधिक दिवस असलेल्या परिसराच्या नैऋत्येस { $distance }
+    [south] सर्वाधिक दिवस असलेल्या परिसराच्या दक्षिणेस { $distance }
+    [south-east] सर्वाधिक दिवस असलेल्या परिसराच्या आग्नेयेस { $distance }
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-   *[east] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या पूर्वेस { $distance }
-    [north-east] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या ईशान्येस { $distance }
-    [north] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या उत्तरेस { $distance }
-    [north-west] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या वायव्येस { $distance }
-    [west] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या पश्चिमेस { $distance }
-    [south-west] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या नैऋत्येस { $distance }
-    [south] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या दक्षिणेस { $distance }
-    [south-east] या सहलीतील सर्वाधिक थांबे असलेल्या भागाच्या आग्नेयेस { $distance }
+   *[east] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या पूर्वेस { $distance }
+    [north-east] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या ईशान्येस { $distance }
+    [north] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या उत्तरेस { $distance }
+    [north-west] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या वायव्येस { $distance }
+    [west] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या पश्चिमेस { $distance }
+    [south-west] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या नैऋत्येस { $distance }
+    [south] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या दक्षिणेस { $distance }
+    [south-east] या सहलीतील सर्वाधिक दिवस असलेल्या परिसराच्या आग्नेयेस { $distance }
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -671,40 +671,40 @@ journal.window.map.month.area.live.days = { $quantity ->
 }
 
 journal.window.map.month.area.open.stops = { $quantity ->
-    [one] 1 भेटीमध्ये येण्याची किंवा निघण्याची वेळ नाही, त्यामुळे तिचा वेळ तासांमध्ये किंवा रात्रींमध्ये नाही. तिचा दिवस तरीही मोजला जातो.
-   *[other] { $count } भेटींमध्ये येण्याची किंवा निघण्याची वेळ नाही, त्यामुळे त्यांचा वेळ तासांमध्ये किंवा रात्रींमध्ये नाही. त्यांचे दिवस तरीही मोजले जातात.
+    [one] 1 भेटीमध्ये येण्याची किंवा निघण्याची वेळ नाही, त्यामुळे तिचा वेळ तासांच्या किंवा रात्रींच्या मोजणीत धरलेला नाही. तिचा दिवस तरीही मोजला जातो.
+   *[other] { $count } भेटींमध्ये येण्याची किंवा निघण्याची वेळ नाही, त्यामुळे त्यांचा वेळ तासांच्या किंवा रात्रींच्या मोजणीत धरलेला नाही. त्यांचे दिवस तरीही मोजले जातात.
 }
 
 journal.window.map.month.area.size = { $size } रुंदीचा परिसर
 
 journal.window.map.month.areas.list.region = { $quantity ->
-    [one] { $area } येथील { $count } परिसर, सर्वाधिक दिवस आधी.
-   *[other] { $area } येथील { $count } परिसर, सर्वाधिक दिवस आधी.
+    [one] { $area } येथील { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
+   *[other] { $area } येथील { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.list.region.home = { $quantity ->
-    [one] { $area } च्या आसपास { $count } परिसर, सर्वाधिक दिवस आधी.
-   *[other] { $area } च्या आसपास { $count } परिसर, सर्वाधिक दिवस आधी.
+    [one] { $area } च्या आसपास { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
+   *[other] { $area } च्या आसपास { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.list.region.shared = { $quantity ->
-    [one] { $area } येथील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
-   *[other] { $area } येथील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
+    [one] { $area } येथील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
+   *[other] { $area } येथील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.list.region.shared.home = { $quantity ->
-    [one] { $area } च्या आसपास { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
-   *[other] { $area } च्या आसपास { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
+    [one] { $area } च्या आसपास { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
+   *[other] { $area } च्या आसपास { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.list.trip = { $quantity ->
-    [one] { $date } च्या सहलीतील { $count } परिसर, सर्वाधिक दिवस आधी.
-   *[other] { $date } च्या सहलीतील { $count } परिसर, सर्वाधिक दिवस आधी.
+    [one] सहल ({ $date }): { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
+   *[other] सहल ({ $date }): { $count } परिसर, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.list.trip.shared = { $quantity ->
-    [one] { $date } च्या सहलीतील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
-   *[other] { $date } च्या सहलीतील { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस आधी.
+    [one] सहल ({ $date }): { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
+   *[other] सहल ({ $date }): { $count } परिसर, सर्व { $region } मध्ये, सर्वाधिक दिवस असलेले आधी.
 }
 
 journal.window.map.month.areas.live.zoom = { $quantity ->
@@ -727,9 +727,9 @@ journal.window.map.month.areas.show.all = { $quantity ->
    *[other] सर्व { $count } परिसर दाखवा
 }
 
-journal.window.map.month.choice.trip.dates = सहल ({ $date }) वर
+journal.window.map.month.choice.trip.dates = सहलीत ({ $date })
 
-journal.window.map.month.day.location.none = तुमच्या जर्नलमध्ये { $slot1 }{ $date } चे कोणतेही स्थान नाही. स्थान पॉज केलेले किंवा बंद असू शकते, किंवा फोन तुमच्या जर्नलपर्यंत पोहोचला नसेल. यापैकी नेमके काय झाले हे तुमच्या जर्नलला सांगता येत नाही.
+journal.window.map.month.day.location.none = तुमच्या जर्नलमध्ये{ $slot1 }{ $date } या दिवसाचे कोणतेही स्थान नाही. स्थान पॉज केलेले किंवा बंद असू शकते, किंवा फोन तुमच्या जर्नलपर्यंत पोहोचला नसेल. यापैकी नेमके काय झाले हे तुमच्या जर्नलला सांगता येत नाही.
 
 journal.window.map.month.day.stay.readings = { $quantity ->
     [one] या मुक्कामासाठी तुमच्या फोनवरील { $count } वाचन सूचीत आहे
@@ -738,7 +738,7 @@ journal.window.map.month.day.stay.readings = { $quantity ->
 
 journal.window.map.month.days.show.fewer = कमी दिवस दाखवा
 
-journal.window.map.month.explanation.midnight = फक्त{ $slot1 }{ $month }{ $slot2 }मधील वेळ मोजली जाते. { $previous }{ $slot3 }{ $day }{ $slot4 }रोजी सुरू झालेली भेट मध्यरात्रीपासून{ $slot5 }मोजली जाते.
+journal.window.map.month.explanation.midnight = फक्त{ $slot1 }{ $month }मधील{ $slot2 }वेळ मोजली जाते.{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }रोजी सुरू झालेली भेट मध्यरात्रीपासून मोजली जाते.
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
@@ -746,7 +746,7 @@ journal.window.map.month.live.areas.all = सर्व परिसर दाख
 
 journal.window.map.month.live.choice.none = काहीही निवडलेले नाही
 
-journal.window.map.month.live.fit = नकाशा बसवला
+journal.window.map.month.live.fit = नकाशा फिट केला
 
 journal.window.map.month.live.showing.choice = { $name }{ $slot1 }दाखवत आहे
 
@@ -819,11 +819,11 @@ journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
     [one] { $days_in_month } पैकी { $days_with_stops } { $stops_quantity ->
         [one] दिवसात
        *[other] दिवसांत
-    } थांबे आहेत: { $home_area } च्या आसपास { $home_days }, आणि { $distance } पेक्षा जास्त दूर { $trips } सहल.
+    } थांबे आहेत: { $home_area } च्या आसपास { $home_days }, आणि { $distance } इतक्या अंतरापेक्षा जास्त दूर { $trips } सहल.
    *[other] { $days_in_month } पैकी { $days_with_stops } { $stops_quantity ->
         [one] दिवसात
        *[other] दिवसांत
-    } थांबे आहेत: { $home_area } च्या आसपास { $home_days }, आणि { $distance } पेक्षा जास्त दूर { $trips } सहली.
+    } थांबे आहेत: { $home_area } च्या आसपास { $home_days }, आणि { $distance } इतक्या अंतरापेक्षा जास्त दूर { $trips } सहली.
 }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
@@ -832,8 +832,8 @@ journal.window.map.month.stops.undrawn.hidden = { $quantity ->
 }
 
 journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
-    [one] { $margin } पेक्षा जास्त चुकीच्या शक्यतेची मर्यादा असलेला किंवा न कळवलेला { $count } थांबा
-   *[other] { $margin } पेक्षा जास्त चुकीच्या शक्यतेची मर्यादा असलेले किंवा न कळवलेले { $count } थांबे
+    [one] { $count } थांबा, ज्याची संभाव्य त्रुटीची मर्यादा { $margin } इतक्या अंतरापेक्षा जास्त आहे किंवा कळवलेलीच नाही
+   *[other] { $count } थांबे, ज्यांची संभाव्य त्रुटीची मर्यादा { $margin } इतक्या अंतरापेक्षा जास्त आहे किंवा कळवलेलीच नाही
 }
 
 journal.window.map.month.strip.faded.bar = फिकट होत जाणाऱ्या पट्टीमध्ये येण्याची किंवा निघण्याची वेळ नाही.
@@ -872,7 +872,7 @@ journal.window.map.months.label.october = ऑक्टोबर
 
 journal.window.map.months.label.september = सप्टेंबर
 
-journal.window.map.navigation.go.day = { $date } वर जा
+journal.window.map.navigation.go.day = { $date } या दिवसावर जा
 
 journal.window.map.navigation.go.month = { $month } { $year } वर जा
 
@@ -900,7 +900,7 @@ journal.window.map.response.accuracy.busy.detail = डाउनलोड सु�
 
 journal.window.map.response.accuracy.download.failed = स्थानाची अचूकता डाउनलोड करता आली नाही.
 
-journal.window.map.response.accuracy.not.offered = तुमच्या जर्नलच्या या आवृत्तीत स्थानाची अचूकता डाउनलोड उपलब्ध नाही.
+journal.window.map.response.accuracy.not.offered = तुमच्या जर्नलच्या या आवृत्तीत स्थानाच्या अचूकतेचे डाउनलोड उपलब्ध नाही.
 
 journal.window.map.response.accuracy.not.offered.detail = काहीही उपलब्ध नाही
 
@@ -914,7 +914,7 @@ journal.window.map.response.day.invalid.detail = दिवस सापडला
 
 journal.window.map.response.edit.alias = { $slot1 } चे मूल्य { $slot2 }, { $slot3 } किंवा { $slot4 } असले पाहिजे
 
-journal.window.map.response.edit.body = मजकूर { $slot1 } ऑब्जेक्ट असला पाहिजे
+journal.window.map.response.edit.body = विनंतीचा मजकूर { $slot1 } ऑब्जेक्ट असला पाहिजे
 
 journal.window.map.response.edit.failed = तो बदल सेव्ह करता आला नाही.
 
@@ -934,7 +934,7 @@ journal.window.map.response.place.unknown.detail = ठिकाण सापड�
 
 journal.window.map.section.heading.areas.this.month = या महिन्यातील परिसर
 
-journal.window.map.section.heading.day.by.day = दिवसेंदिवस
+journal.window.map.section.heading.day.by.day = दिवसानुसार
 
 journal.window.map.section.heading.deleting.any.of.this = यापैकी काहीही हटवणे
 
@@ -946,7 +946,7 @@ journal.window.map.section.heading.the.day.in.order = दिवस, क्रम
 
 journal.window.map.section.heading.the.map = नकाशा
 
-journal.window.map.section.heading.the.month.at.a.glance = महिना एका दृष्टीक्षेपात
+journal.window.map.section.heading.the.month.at.a.glance = महिना एका दृष्टिक्षेपात
 
 journal.window.map.section.heading.visits.and.stays.here = येथील भेटी आणि मुक्काम
 
@@ -974,13 +974,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = ठिकाण म्�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = ज्या भागावरून ठिकाण तयार झाले तो भाग असेपर्यंतच ते राहते. आठवणी व्ह्यूमध्ये ते भाग हटवले की ठिकाण आणि त्याचे नावही निघून जाते.
 
-journal.window.map.visible.text.a.place.starts.from.visits.within = दोन किंवा अधिक तारखांवरील भेटी किंवा मुक्काम एकमेकांपासून { $near } च्या आत आणि इतर कोणत्याही ठिकाणापासून { $apart } पेक्षा जास्त दूर असतील तर ठिकाण तयार होते. नंतरच्या { $near } च्या आतल्या भेटी किंवा मुक्काम त्यात जोडले जातात. { $near } पेक्षा जास्त चुकीच्या शक्यतेची मर्यादा असलेल्या भेटी किंवा मुक्कामामुळे कधीही ठिकाण तयार होत नाही किंवा जोडले जात नाही.
+journal.window.map.visible.text.a.place.starts.from.visits.within = दोन किंवा अधिक तारखांवरील भेटी किंवा मुक्काम एकमेकांपासून { $near } इतक्या अंतरात आणि इतर कोणत्याही ठिकाणापासून { $apart } इतक्या अंतरापेक्षा जास्त दूर असतील तर ठिकाण तयार होते. नंतरच्या { $near } इतक्या अंतरातल्या भेटी किंवा मुक्काम त्यात जोडले जातात. { $near } इतक्या अंतरापेक्षा जास्त संभाव्य त्रुटीची मर्यादा असलेल्या भेटी किंवा मुक्कामामुळे कधीही ठिकाण तयार होत नाही किंवा जोडले जात नाही.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = तुम्ही लपवलेले ठिकाण नकाशावर काढले जात नाही. त्याच्या भेटी अजूनही प्रत्येक दिवसाच्या सूचीमध्ये दिसतात.
 
-journal.window.map.visible.text.a.stay.is.worked.out.within = ज्या अचूक वाचनांमध्ये 5 मिनिटांपेक्षा जास्त अंतर नाही आणि जी पहिल्या वाचनापासून किमान 5 मिनिटे { $distance } च्या आत राहिली, त्यांवरून मुक्काम काढला जातो. अंदाजे वाचनांवरून कधीही मुक्काम तयार होत नाही. त्याच्या वेळा पहिल्या आणि शेवटच्या वाचनाच्या आहेत.
+journal.window.map.visible.text.a.stay.is.worked.out.within = ज्या अचूक वाचनांमध्ये 5 मिनिटांपेक्षा जास्त अंतर नाही आणि जी पहिल्या वाचनापासून किमान 5 मिनिटे { $distance } इतक्या अंतरात राहिली, त्यांवरून मुक्काम काढला जातो. अंदाजे वाचनांवरून कधीही मुक्काम तयार होत नाही. त्याच्या वेळा पहिल्या आणि शेवटच्या वाचनाच्या आहेत.
 
-journal.window.map.visible.text.a.stop.at.one.of.your.places = तुमच्या एका ठिकाणचा थांबा ते ठिकाण जिथे आहे तिथेच काढला जातो, त्यामुळे कोणतेही ठिकाण दोन परिसरांत विभागले जात नाही. ज्या थांब्याच्या चुकीच्या शक्यतेची मर्यादा कळवलेली नाही किंवा { $margin } पेक्षा जास्त आहे, तो काढला जात नाही, आणि थांब्यांमधील वेळही काढला जात नाही.
+journal.window.map.visible.text.a.stop.at.one.of.your.places = तुमच्या एका ठिकाणचा थांबा ते ठिकाण जिथे आहे तिथेच काढला जातो, त्यामुळे कोणतेही ठिकाण दोन परिसरांत विभागले जात नाही. ज्या थांब्याच्या संभाव्य त्रुटीची मर्यादा कळवलेली नाही किंवा { $margin } इतक्या अंतरापेक्षा जास्त आहे, तो काढला जात नाही, आणि थांब्यांमधील वेळही काढला जात नाही.
 
 journal.window.map.visible.text.also.in.this.area = या परिसरात हेही आहे
 
@@ -1054,21 +1054,21 @@ journal.window.map.visible.text.there.s.no.street.map.the = येथे रस�
 
 journal.window.map.visible.text.to.remove.a.visit.or.stay = भेट किंवा मुक्काम काढून टाकण्यासाठी त्याचा दिवस उघडा आणि आठवणी व्ह्यूमध्ये त्याच्या नोंदी हटवा. ठिकाण तिथली भेट किंवा मुक्काम असेपर्यंतच राहते.
 
-journal.window.map.visible.text.what.you.call.a.place.a = तुम्ही ठिकाणाला जे म्हणता, जसे की नाव, घर किंवा काम, ते शोधामध्ये आणि तुमच्या जर्नलच्या स्वतःच्या विचारप्रक्रियेत वापरले जाते, आणि ज्या एजंटला तुमच्या संपूर्ण जर्नलमधील transcripts पाहता येतात तो ते वाचू शकतो.
+journal.window.map.visible.text.what.you.call.a.place.a = तुम्ही ठिकाणाला जे म्हणता, जसे की नाव, घर किंवा काम, ते शोधामध्ये आणि तुमच्या जर्नलच्या स्वतःच्या विचारप्रक्रियेत वापरले जाते, आणि ज्या एजंटला तुमच्या संपूर्ण जर्नलमधील ट्रान्सक्रिप्ट पाहता येतात तो ते वाचू शकतो.
 
 journal.window.map.visible.text.where = कुठे
 
-journal.window.map.visible.text.where.starts.around.the.area.within = "कुठे" हे सर्वाधिक दिवस असलेल्या परिसराच्या आसपासपासून सुरू होते: त्याच्या { $distance } च्या आतला प्रत्येक थांबा. त्यापेक्षा दूर थांबा असलेल्या सलग दिवसांचा गट म्हणजे सहल, जी तिच्या तारखांनी ओळखली जाते.
+journal.window.map.visible.text.where.starts.around.the.area.within = "कुठे" ची सुरुवात सर्वाधिक दिवस असलेल्या परिसराच्या आसपासच्या थांब्यांपासून होते: त्याच्यापासून { $distance } इतक्या अंतरातला प्रत्येक थांबा. त्यापेक्षा दूर थांबा असलेल्या सलग दिवसांचा गट म्हणजे सहल, जी तिच्या तारखांनी ओळखली जाते.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = स्थानाच्या अचूकतेमुळे, भेट फोनच्या चुकीच्या शक्यतेच्या मर्यादेत असलेल्या ठिकाणांच्या "जवळ" आहे असे दाखवू शकते. प्रत्येक नोंद ती तशी का वाचली जाते हे सांगते.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = स्थानाच्या अचूकतेमुळे, भेट फोनच्या संभाव्य त्रुटीच्या मर्यादेत असलेल्या ठिकाणांच्या "जवळ" आहे असे दाखवू शकते. प्रत्येक नोंद ती तशी का लिहिलेली आहे हे सांगते.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = स्थानाच्या अचूकतेमुळे, तुमच्या फोनची संपूर्ण चुकीच्या शक्यतेची मर्यादा एखाद्या ठिकाणाच्या बाह्यरेषेच्या आत असल्यास भेट त्या ठिकाणाच्या "येथे" दाखवू शकते, आणि त्या मर्यादेतील ठिकाणांच्या "जवळ" दाखवू शकते. "मध्ये" म्हणजे संपूर्ण मर्यादा एका मोठ्या बाह्यरेषेच्या, म्हणजे वस्तीच्या किंवा शहराच्या आत आहे. प्रत्येक नोंद ती तशी का वाचली जाते हे सांगते.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = स्थानाच्या अचूकतेमुळे, तुमच्या फोनची संपूर्ण संभाव्य त्रुटीची मर्यादा एखाद्या ठिकाणाच्या बाह्यरेषेच्या आत असल्यास भेट त्या ठिकाणाच्या "येथे" दाखवू शकते, आणि त्या मर्यादेतील ठिकाणांच्या "जवळ" दाखवू शकते. "मध्ये" म्हणजे संपूर्ण मर्यादा एका मोठ्या बाह्यरेषेच्या, म्हणजे वस्तीच्या किंवा शहराच्या आत आहे. प्रत्येक नोंद ती तशी का लिहिलेली आहे हे सांगते.
 
 journal.window.map.visible.text.without.it.a.visit.is.named = त्याशिवाय, भेट जवळच्या शहराच्या नावाने ओळखली जाते.
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = स्थानाच्या अचूकतेशिवाय, प्रत्येक वाचन त्याच्या परिसराचे सर्वोत्तम प्रतिनिधित्व करणाऱ्या शहराच्या नावाने ओळखले जाते, जे नेहमी तुम्ही होता तेच शहर नसते. म्हणून तिथे "जवळ" लिहिलेले असते.
 
-journal.window.map.visible.text.you.can.name.a.place.hiding.within = तुम्ही ठिकाणाला नाव देऊ शकता, त्याला घर किंवा काम म्हणू शकता, किंवा ते लपवू शकता. लपवल्यावर त्याच्या { $distance } च्या आतले सर्व काही नकाशावरून काढले जाते, आणि तुम्ही दररोज कुठे होता याबद्दल तुमचे जर्नल जे लिहिते त्यातून ते वगळले जाते. येथील दिवसाच्या सूचीमध्ये ते अजूनही दिसते.
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = तुम्ही ठिकाणाला नाव देऊ शकता, त्याला घर किंवा काम म्हणू शकता, किंवा ते लपवू शकता. लपवल्यावर त्याच्यापासून { $distance } इतक्या अंतरातले सर्व काही नकाशावरून काढले जाते, आणि तुम्ही दररोज कुठे होता याबद्दल तुमचे जर्नल जे लिहिते त्यातून ते वगळले जाते. येथील दिवसाच्या सूचीमध्ये ते अजूनही दिसते.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = या दिवसासाठी ठेवलेले स्थान तुमच्या जर्नलला वाचता आले नाही.
 
@@ -1076,7 +1076,7 @@ journal.window.map.visible.text.your.journal.draws.this.from.the = तुमच�
 
 journal.window.map.visible.text.your.phone.often.reports.an.arrival = तुमचा फोन अनेकदा आधी येण्याची वेळ आणि नंतर संपूर्ण भेट कळवतो. ते दोन्ही अहवाल एकच भेट आहेत.
 
-journal.window.map.week.heading = { $date }{ $slot1 }चा आठवडा
+journal.window.map.week.heading = { $date }चा{ $slot1 }आठवडा
 
 journal.window.map.week.readings.without.stops = { $quantity ->
     [one] { $count } वाचन, भेटी किंवा मुक्काम नाहीत
@@ -1093,9 +1093,9 @@ journal.window.map.window.explanation.a.visit.your.device.reported = तुम�
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = तुमच्या फोनने कळवलेली भेट
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = अंदाजे स्थान: प्रत्येक वाचन फक्त काही किलोमीटरच्या आत अचूक असते, जे शहर सांगण्यासाठी पुरेसे आहे, इमारत नाही.
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = अंदाजे स्थान: प्रत्येक वाचन फक्त काही किलोमीटरच्या आत अचूक असते, त्यावरून शहर सांगता येते, पण इमारत नाही.
 
-journal.window.map.window.explanation.approximate.location.miles = अंदाजे स्थान: प्रत्येक वाचन फक्त काही मैलांच्या आत अचूक असते, जे शहर सांगण्यासाठी पुरेसे आहे, इमारत नाही.
+journal.window.map.window.explanation.approximate.location.miles = अंदाजे स्थान: प्रत्येक वाचन फक्त काही मैलांच्या आत अचूक असते, त्यावरून शहर सांगता येते, पण इमारत नाही.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = कॅलेंडरमधील एखादा दिवस निवडा.
 
@@ -1117,13 +1117,13 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = स�
 
 journal.window.map.window.explanation.location.accuracy.failed.its.file.check = स्थानाची अचूकता फाइल तपासणीत अयशस्वी झाली. वापरण्यापूर्वी ती पुन्हा डाउनलोड करा.
 
-journal.window.map.window.explanation.location.comes.from.the.solstone.app = तुम्ही तिथे चालू केल्यावर तुमच्या फोनवरील solstone ॲपमधून स्थान येते. ते जे काही घेते ते तुमच्या जर्नलमध्ये जाते आणि इथे दिवसेंदिवस दिसते.
+journal.window.map.window.explanation.location.comes.from.the.solstone.app = तुम्ही तिथे चालू केल्यावर तुमच्या फोनवरील solstone ॲपमधून स्थान येते. ते जे काही घेते ते तुमच्या जर्नलमध्ये जाते आणि इथे दिवसानुसार दिसते.
 
 journal.window.map.window.explanation.location.couldn.t.be.read = स्थान वाचता आले नाही
 
-journal.window.map.window.explanation.map.fitted.to.these.areas = या परिसरांनुसार नकाशा बसवला
+journal.window.map.window.explanation.map.fitted.to.these.areas = या परिसरांनुसार नकाशा फिट केला
 
-journal.window.map.window.explanation.margin.of.error.over.or = चुकीच्या शक्यतेची मर्यादा { $margin } पेक्षा जास्त किंवा कळवलेली नाही
+journal.window.map.window.explanation.margin.of.error.over.or = संभाव्य त्रुटीची मर्यादा { $margin } इतक्या अंतरापेक्षा जास्त किंवा कळवलेली नाही
 
 journal.window.map.window.explanation.no.named.town.nearby = जवळ कोणतेही नाव असलेले शहर नाही
 
@@ -1131,13 +1131,13 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = हे प
 
 journal.window.map.window.explanation.the.area.with.the.most.days = सर्वाधिक दिवस असलेला परिसर
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = या सहलीतील सर्वाधिक थांबे असलेला भाग
+journal.window.map.window.explanation.this.trip.s.busiest.area = या सहलीतील सर्वाधिक दिवस असलेला परिसर
 
-journal.window.map.window.explanation.this.version.of.your.journal.has = तुमच्या जर्नलच्या या आवृत्तीत स्थानाची अचूकता डाउनलोड उपलब्ध नाही.
+journal.window.map.window.explanation.this.version.of.your.journal.has = तुमच्या जर्नलच्या या आवृत्तीत स्थानाच्या अचूकतेचे डाउनलोड उपलब्ध नाही.
 
 journal.window.map.window.explanation.tied.for.the.most.days = सर्वाधिक दिवसांसाठी बरोबरीत
 
-journal.window.map.window.explanation.where.two.reports.cover.the.same = जिथे दोन अहवाल एकाच वेळेसाठी असतात, तिथे तास ती वेळ एकदाच मोजतात.
+journal.window.map.window.explanation.where.two.reports.cover.the.same = जिथे दोन अहवाल एकाच वेळेसाठी असतात, तिथे तासांमध्ये ती वेळ एकदाच मोजली जाते.
 
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = या दिवसाच्या स्थानाचा काही भाग तुमच्या जर्नलला वाचता आला नाही.
 
@@ -1213,7 +1213,7 @@ journal.window.oauth.error.unavailable = अधिकृतता तात्�
 
 journal.window.oauth.facets.all.detail = वर्गीकरण न केलेल्या नोंदी आणि तुम्ही नंतर जोडलेले कोणतेही पैलू धरून तुमचे संपूर्ण जर्नल यात येते. हा एजंट फक्त ठराविक पैलूंपुरता मर्यादित ठेवण्यासाठी टिक काढा.
 
-journal.window.oauth.facets.choose.for = { $client_name } कोणते पैलू पाहू शकतो ते निवडा
+journal.window.oauth.facets.choose.for = { $client_name } कोणते पैलू पाहू शकते ते निवडा
 
 journal.window.oauth.facets.empty = तुमच्या जर्नलमध्ये अजून कोणतेही पैलू नाहीत.
 
@@ -1223,7 +1223,7 @@ journal.window.oauth.preset.custom = सानुकूल
 
 journal.window.oauth.preset.everyday = रोजचे
 
-journal.window.oauth.preset.everything = सर्वकाही
+journal.window.oauth.preset.everything = सर्व काही
 
 journal.window.oauth.preset.label = ॲक्सेसची पातळी
 
@@ -1303,13 +1303,13 @@ journal.window.oauth.scope.facets = फक्त तुम्ही निवड
 
 journal.window.oauth.scope.heading = { $client_name } काय पाहू शकते
 
-journal.window.oauth.scope.kinds = कोणत्या प्रकारचा मजकूर
+journal.window.oauth.scope.kinds = कोणत्या प्रकारची माहिती
 
-journal.window.oauth.scope.required.after.code = तुमच्या जर्नलचे सर्व पैलू निवडलेले ठेवा किंवा किमान एक पैलू निवडा, आणि किमान एक प्रकारचा मजकूर निवडा.
+journal.window.oauth.scope.required.after.code = तुमच्या जर्नलचे सर्व पैलू निवडलेले ठेवा किंवा किमान एक पैलू निवडा, आणि किमान एक प्रकारची माहिती निवडा.
 
-journal.window.oauth.scope.required.after.code.tiles = किमान एक प्रकारचा मजकूर निवडा, किंवा "टाइल पहा आणि सुचवा" निवडा. तुम्ही मजकुराचे प्रकार निवडल्यास, तुमच्या जर्नलचे सर्व पैलू निवडलेले ठेवा किंवा किमान एक पैलू निवडा.
+journal.window.oauth.scope.required.after.code.tiles = किमान एक प्रकारची माहिती निवडा, किंवा "टाइल वाचा आणि सुचवा" निवडा. तुम्ही माहितीचे प्रकार निवडल्यास, तुमच्या जर्नलचे सर्व पैलू निवडलेले ठेवा किंवा किमान एक पैलू निवडा.
 
-journal.window.oauth.scope.required.before.code = तुमचे संपूर्ण जर्नल किंवा फक्त तुम्ही निवडलेले पैलू निवडा, आणि किमान एक प्रकारचा मजकूर निवडा. तुमचा कोड वापरला गेलेला नाही, त्यामुळे तो खाली पुन्हा टाका.
+journal.window.oauth.scope.required.before.code = तुमचे संपूर्ण जर्नल किंवा फक्त तुम्ही निवडलेले पैलू निवडा, आणि किमान एक प्रकारची माहिती निवडा. तुमचा कोड वापरला गेलेला नाही, त्यामुळे तो खाली पुन्हा टाका.
 
 journal.window.oauth.scope.whole = तुमचे संपूर्ण जर्नल
 
@@ -1339,13 +1339,13 @@ journal.window.search.agent.browser = ब्राउझर
 
 journal.window.search.agent.calendar = कॅलेंडर
 
-journal.window.search.agent.conversation.transcript = संभाषणाचे ट्रान्सक्रिप्ट
+journal.window.search.agent.conversation.transcript = संभाषणाचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.describe = वर्णन
 
 journal.window.search.agent.desktop.activity = डेस्कटॉपवरील ॲक्टिव्हिटी
 
-journal.window.search.agent.document.transcript = दस्तऐवजाचे ट्रान्सक्रिप्ट
+journal.window.search.agent.document.transcript = दस्तऐवजाचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.documents = दस्तऐवज
 
@@ -1355,13 +1355,13 @@ journal.window.search.agent.entity.detected = तुमच्या जर्न
 
 journal.window.search.agent.event = इव्हेंट
 
-journal.window.search.agent.event.transcript = इव्हेंटचे ट्रान्सक्रिप्ट
+journal.window.search.agent.event.transcript = इव्हेंटचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.flow = ओघ
 
 journal.window.search.agent.granola = Granola
 
-journal.window.search.agent.image.transcript = इमेजचे ट्रान्सक्रिप्ट
+journal.window.search.agent.image.transcript = इमेजचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.import = इंपोर्ट
 
@@ -1373,7 +1373,7 @@ journal.window.search.agent.memory = स्मृती
 
 journal.window.search.agent.morning.briefing = सकाळचा गोषवारा
 
-journal.window.search.agent.note.transcript = नोटचे ट्रान्सक्रिप्ट
+journal.window.search.agent.note.transcript = नोटचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.objects = वस्तू
 
@@ -1391,7 +1391,7 @@ journal.window.search.agent.screen = स्क्रीन
 
 journal.window.search.agent.screen.text = स्क्रीनवरील मजकूर
 
-journal.window.search.agent.screenshot.transcript = स्क्रीनशॉटचे ट्रान्सक्रिप्ट
+journal.window.search.agent.screenshot.transcript = स्क्रीनशॉटचा ट्रान्सक्रिप्ट
 
 journal.window.search.agent.sense = भागाचा आढावा
 
@@ -1408,7 +1408,7 @@ journal.window.search.banner.absent.waiting = { $waiting_quantity ->
        *[other] तुमच्या जर्नलने अजून शोध निर्देशिका तयार केलेली नाही ({ $waiting } नोंदी प्रतीक्षेत).
     }
 
-journal.window.search.banner.behind = शोध अजून तुमच्या जर्नलशी अद्ययावत नाही, त्यामुळे काही निकाल जुने असू शकतात.
+journal.window.search.banner.behind = शोध अजून तुमच्या जर्नलनुसार अद्ययावत नाही, त्यामुळे काही निकाल जुने असू शकतात.
 
 journal.window.search.banner.behind.changes = { $changes_quantity ->
         [one] शोध 1 बदलाशी जुळवून घेत आहे, त्यामुळे काही निकाल अजून अद्ययावत नसतील.
@@ -1460,13 +1460,13 @@ journal.window.search.count.results.shown.for.day = { $match_quantity ->
     }
 }
 
-journal.window.search.date.from = यापासून
+journal.window.search.date.from = पासून
 
-journal.window.search.date.invalid = सुरुवातीच्या तारखेची किंवा त्यानंतरची अंतिम तारीख निवडा.
+journal.window.search.date.invalid = सुरुवातीच्या तारखेइतकी किंवा त्यानंतरची अंतिम तारीख निवडा.
 
 journal.window.search.date.range = तारखांची श्रेणी
 
-journal.window.search.date.through = यापर्यंत
+journal.window.search.date.through = पर्यंत
 
 journal.window.search.entry.close = नोंद बंद करा
 
@@ -1517,7 +1517,7 @@ journal.window.search.message.assistant = सहाय्यक
 
 journal.window.search.message.everyone = सर्वजण
 
-journal.window.search.message.meta = { $sender } कडून { $recipients } ना
+journal.window.search.message.meta = प्रेषक: { $sender } · प्राप्तकर्ते: { $recipients }
 
 journal.window.search.message.meta.subject = { $base } · { $subject }
 
@@ -1537,7 +1537,7 @@ journal.window.search.paging.newer = अलीकडचे जुळणारे
 
 journal.window.search.paging.older = जुने जुळणारे दिवस
 
-journal.window.search.query.label = शब्द किंवा वाक्यप्रचार
+journal.window.search.query.label = शब्द किंवा शब्दसमूह
 
 journal.window.search.query.placeholder = तुम्हाला काय शोधायचे आहे?
 
@@ -1611,7 +1611,7 @@ journal.window.search.status.changed.no.words = हा शोध चालल्
 
 journal.window.search.status.details = तपशील
 
-journal.window.search.status.empty.query = तुमच्या जर्नलमध्ये शोधण्यासाठी शब्द किंवा वाक्यप्रचार टाइप करा.
+journal.window.search.status.empty.query = तुमच्या जर्नलमध्ये शोधण्यासाठी शब्द किंवा शब्दसमूह टाइप करा.
 
 journal.window.search.status.entry.failed = ही नोंद उघडता आली नाही.{ $slot1 }{ $detail }
 
@@ -1631,21 +1631,21 @@ journal.window.search.status.failure.index.unreadable = तुमच्या �
 
 journal.window.search.status.failure.retry = तुमच्या जर्नलमध्ये शोधता आले नाही. पुन्हा प्रयत्न करा.
 
-journal.window.search.status.index.rebuilding = शोध पुन्हा तयार होत आहे, त्यामुळे जुने दिवस सध्या दिसणार नाहीत.
+journal.window.search.status.index.rebuilding = शोध पुन्हा तयार होत आहे, त्यामुळे जुने दिवस सध्या कदाचित दिसणार नाहीत.
 
-journal.window.search.status.initial = तुमच्या संपूर्ण जर्नलमध्ये शोधा. "अचूक वाक्यप्रचार" अवतरणचिन्हात टाका, किंवा जलद निकालांसाठी वर तारखांची श्रेणी निवडा.
+journal.window.search.status.initial = तुमच्या संपूर्ण जर्नलमध्ये शोधा. "अचूक शब्दसमूह" अवतरणचिन्हांत टाका, किंवा जलद निकालांसाठी वर तारखांची श्रेणी निवडा.
 
 journal.window.search.status.loading = तुमच्या जर्नलमध्ये शोधत आहे…
 
 journal.window.search.status.narrow = या जुळण्या कमी करण्यासाठी आणखी शब्द जोडा.
 
-journal.window.search.status.none = जुळण्या नाहीत. कमी शब्द किंवा मोठी तारखांची श्रेणी वापरून पहा.
+journal.window.search.status.none = जुळण्या नाहीत. कमी शब्द किंवा तारखांची मोठी श्रेणी वापरून पहा.
 
 journal.window.search.status.none.transactions = कोणतेही व्यवहार जुळले नाहीत.
 
 journal.window.search.status.progress = अजून शोधत आहे…{ $slot1 }{ $seconds }{ $slot2 }सेकंद.
 
-journal.window.search.status.progress.all.days = अजून शोधत आहे…{ $slot1 }{ $seconds }{ $slot2 }सेकंद. एकच दिवस सहसा खूप जलद असतो.
+journal.window.search.status.progress.all.days = अजून शोधत आहे…{ $slot1 }{ $seconds }{ $slot2 }सेकंद. फक्त एका दिवसातील शोध सहसा खूप जलद होतो.
 
 journal.window.search.status.relaxed = तुमच्या अचूक शोधाशी काहीही जुळले नाही, त्यामुळे या अधिक व्यापक जुळण्या आहेत.
 
@@ -1653,13 +1653,13 @@ journal.window.search.status.retry = पुन्हा प्रयत्न �
 
 journal.window.search.status.search.failed.other = तुमच्या जर्नलमध्ये शोधता आले नाही.{ $slot1 }{ $detail }
 
-journal.window.search.transactions.everything = सर्वकाही शोधा
+journal.window.search.transactions.everything = सर्व काही शोधा
 
 journal.window.search.transactions.only = फक्त व्यवहार
 
 journal.window.transcripts.accessible.label.current.time = सध्याची वेळ
 
-journal.window.transcripts.accessible.label.screenshot.viewer = स्क्रीनशॉट दर्शक
+journal.window.transcripts.accessible.label.screenshot.viewer = स्क्रीनशॉट व्ह्यूअर
 
 journal.window.transcripts.accessible.name.body.context.events = शरीराविषयीच्या संदर्भातील इव्हेंट
 
@@ -1771,8 +1771,8 @@ journal.window.transcripts.body.hours.remaining = { $hours_quantity ->
     }
 
 journal.window.transcripts.body.panel.more.count = { $quantity ->
-    [one] शरीरात आणखी +{ $count }
-   *[other] शरीरात आणखी +{ $count }
+    [one] शरीर विभागात आणखी +{ $count }
+   *[other] शरीर विभागात आणखी +{ $count }
 }
 
 journal.window.transcripts.body.section.brief = गोषवारा
@@ -1840,7 +1840,7 @@ journal.window.transcripts.browse.filtered = इथे या स्रोता
 
 journal.window.transcripts.browse.four = 4 तास
 
-journal.window.transcripts.browse.future = पुढील { $time } वाजता
+journal.window.transcripts.browse.future = पुढे { $time } वाजता
 
 journal.window.transcripts.browse.gap = या वेळेत नोंदी नाहीत
 
@@ -1889,7 +1889,7 @@ journal.window.transcripts.browse.partial.region = अपूर्ण दिव�
 
 journal.window.transcripts.browse.partial.resolved = या दिवसाच्या सर्व नोंदी लोड झाल्या.
 
-journal.window.transcripts.browse.past = आधीचे { $time } वाजता
+journal.window.transcripts.browse.past = आधी { $time } वाजता
 
 journal.window.transcripts.browse.photos = फोटो
 
@@ -1917,7 +1917,7 @@ journal.window.transcripts.browse.start.invite = एखाद्या डिव
 
 journal.window.transcripts.browse.start.waiting = solstone ॲप पेअर केले आहे. ते जे घेते ते तुमच्या जर्नलमध्ये जाते, आणि तुम्हाला ते इथे दिसेल.
 
-journal.window.transcripts.browse.time = वेळेवर जा
+journal.window.transcripts.browse.time = वेळेकडे जा
 
 journal.window.transcripts.browse.unknown = स्रोत अज्ञात
 
@@ -1969,7 +1969,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = त्यापासून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक, जे मिटवले जात नाहीत आणि त्यात कदाचित अजूनही याचा उल्लेख असेल
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = त्यापासून तयार झालेल्या ॲक्टिव्हिटी ते आता काढून टाकतात, आणि त्याच्या दिवस आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते. आढळलेले घटकही ते काढून टाकतात, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = त्यापासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्याचा संदर्भ काढून टाकला जातो, आणि त्याच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते. आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = तुमच्या एजंटांनी त्या वेळेबद्दल सेव्ह केलेल्या आठवणी
 
@@ -1983,7 +1983,7 @@ journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal
 
 journal.window.transcripts.consent.stretch.copy.screen.screen = स्क्रीन
 
-journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = हे तुमच्या जर्नलमध्ये राहते:
+journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = या गोष्टी तुमच्या जर्नलमध्ये राहतात:
 
 journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = एखादा काळ हटवायचा का?
 
@@ -1991,11 +1991,11 @@ journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time
 
 journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = यामध्ये पूर्णपणे न येणाऱ्या दिवसासाठी संपूर्ण दिवसाचा शरीराचा डेटा, जसे की दिवसाचा झोपेचा किंवा तयारीचा स्कोअर
 
-journal.window.transcripts.consent.stretch.erase.range = हे { $start_time } पासून { $end_time } पर्यंतच्या तुमच्या जर्नलमधील सर्व काही मिटवते.
+journal.window.transcripts.consent.stretch.erase.range = हे तुमच्या जर्नलमधील { $start_time } पासून { $end_time } पर्यंतचे सर्व काही मिटवते.
 
 journal.window.transcripts.consent.stretch.journal.zone = वेळा तुमच्या जर्नलच्या टाइम झोनमध्ये ({ $journal_zone }) आहेत.
 
-journal.window.transcripts.consent.stretch.move.range = हे { $start_time } पासून { $end_time } पर्यंतच्या तुमच्या जर्नलमधील सर्व काही हलवते.
+journal.window.transcripts.consent.stretch.move.range = हे तुमच्या जर्नलमधील { $start_time } पासून { $end_time } पर्यंतचे सर्व काही हलवते.
 
 journal.window.transcripts.consent.trash.copy.analysis.analysis.stored.with.it = त्यासोबत साठवलेला आढावा
 
@@ -2007,7 +2007,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = यामध्ये एखाद्या इंपोर्टमधील शेवटचे भाग समाविष्ट असतील, तर तो इंपोर्ट, त्याने ठेवलेली कोणतीही फाइल आणि ट्रॅशमधील त्याचे कोणतेही भाग यांच्यासोबत मिटवले जातात.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = आढळलेले घटकही त्यांना काढून टाकतात, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = हे प्रत्येक भागाचे स्वतःचे पुढील सर्व मिटवते:
 
@@ -2015,11 +2015,11 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = आता म
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि परत मिळवता येत नाहीत.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटी त्यांना आता काढून टाकतात, आणि त्यांच्या दिवस आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = आढळलेले घटकही ते काढून टाकतात, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = आढळलेले घटकही ते काढून टाकतात, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.imported.content = इंपोर्ट केलेला मजकूर
 
@@ -2041,13 +2041,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = यामध्ये एखाद्या इंपोर्टमधील शेवटचे भाग समाविष्ट असतील, तर तो इंपोर्ट आणि त्याने ठेवलेली कोणतीही फाइल यांच्यासोबत ट्रॅशमध्ये जातात.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = आढळलेले घटकही त्यांना काढून टाकतात, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = हे प्रत्येक भागाचे स्वतःचे पुढील सर्व हलवते:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये प्रतीक्षा करतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक भाग रिकव्हर करू शकता.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटी त्यांना आता काढून टाकतात, आणि त्यांच्या दिवस आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ट्रॅशमध्ये हलवा
 
@@ -2061,7 +2061,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 इंपोर्टने ठेवलेली फाइल तुमच्या जर्नलमध्येच राहते, कारण इतर भाग अजूनही त्यातून येतात. ती काढून टाकण्यासाठी, इंपोर्ट व्ह्यूवर इंपोर्ट हटवा.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = ती ज्या फाइलमधून आली ती तुमच्या जर्नलमध्येच राहते, कारण इतर भाग अजूनही त्यातून येतात. ती काढून टाकण्यासाठी, इंपोर्ट हटवा.
+journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = हे ज्या फाइलमधून आले ती तुमच्या जर्नलमध्येच राहते, कारण इतर भाग अजूनही त्यातून येतात. ती काढून टाकण्यासाठी, इंपोर्ट हटवा.
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = ट्रॅशमधील त्या इंपोर्टचा इतर भागही यासोबत मिटवला जातो.
 
@@ -2087,7 +2087,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = स्क�
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = स्क्रीनशॉट
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = त्यापासून तयार झालेल्या ॲक्टिव्हिटी ते आता काढून टाकतात, आणि त्याच्या दिवस आणि आठवड्याचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = त्यापासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्याचा संदर्भ काढून टाकला जातो, आणि त्याच्या दिवसाचे आणि आठवड्याचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = भाग हटवायचा का?
 
@@ -2302,9 +2302,9 @@ journal.window.transcripts.date.years = वर्षे
 
 journal.window.transcripts.date.yesterday = काल
 
-journal.window.transcripts.day.latest = { $device } कडून शेवटचे { $time } वाजता
+journal.window.transcripts.day.latest = शेवटची नोंद { $time } वाजता · { $device }
 
-journal.window.transcripts.day.load.error.status = दिवसाचा डेटा अयशस्वी:{ $slot1 }{ $status }
+journal.window.transcripts.day.load.error.status = दिवसाचा डेटा लोड करता आला नाही:{ $slot1 }{ $status }
 
 journal.window.transcripts.day.load.retry = पुन्हा प्रयत्न करा
 
@@ -2334,11 +2334,11 @@ journal.window.transcripts.entries.shown = { $shown_quantity ->
         [one] ट्रान्सक्रिप्ट नोंदी, { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } पैकी { $shown } दाखवले
+    } पैकी { $shown } दाखवल्या
        *[other] ट्रान्सक्रिप्ट नोंदी, { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } पैकी { $shown } दाखवले
+    } पैकी { $shown } दाखवल्या
     }
 
 journal.window.transcripts.entry.play.from.time = { $time } पासून वाजवा
@@ -2362,7 +2362,7 @@ journal.window.transcripts.folder.group.files = { $files_quantity ->
        *[other] { $files } फाइल
     }
 
-journal.window.transcripts.folder.group.mostly = बहुधा { $extensions }
+journal.window.transcripts.folder.group.mostly = बहुतांश { $extensions }
 
 journal.window.transcripts.folder.group.moved = { $files_quantity ->
         [one] { $from } मधून { $folder } मध्ये { $files } फाइल
@@ -2387,7 +2387,7 @@ journal.window.transcripts.folder.rail.label = फोल्डर
 
 journal.window.transcripts.folder.revision = सुधारणा
 
-journal.window.transcripts.folder.summary.all.content = { $count } फाइल · सर्व मजकुरासह
+journal.window.transcripts.folder.summary.all.content = { $count } फाइल · सर्वांमध्ये मजकूर आहे
 
 journal.window.transcripts.folder.summary.all.details = { $count } फाइल · फक्त तपशील
 
@@ -2415,7 +2415,7 @@ journal.window.transcripts.glow.audio.clip.at = व्हॉइस क्लि�
 
 journal.window.transcripts.glow.audio.expired = मूळ ऑडिओ उपलब्ध नाही
 
-journal.window.transcripts.glow.delete.erase.learning.note.both = हा ग्लो मिटवल्यावर त्याने तुमच्या जर्नलला तुमचा आवाज आणि चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते.
+journal.window.transcripts.glow.delete.erase.learning.note.both = हा ग्लो मिटवल्यावर त्याने तुमच्या जर्नलला तुमच्या आवाजाबद्दल आणि चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते.
 
 journal.window.transcripts.glow.delete.erase.learning.note.face = हा ग्लो मिटवल्यावर त्याने तुमच्या जर्नलला तुमच्या चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते.
 
@@ -2423,7 +2423,7 @@ journal.window.transcripts.glow.delete.erase.learning.note.voice = हा ग्
 
 journal.window.transcripts.glow.delete.erase.title = हा ग्लो आता मिटवा
 
-journal.window.transcripts.glow.delete.learning.note.both = हा ग्लो ट्रॅशमध्ये हलवल्यावर त्याने तुमच्या जर्नलला तुमचा आवाज आणि चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते. रिस्टोअर केल्यावर सर्व काही परत येते.
+journal.window.transcripts.glow.delete.learning.note.both = हा ग्लो ट्रॅशमध्ये हलवल्यावर त्याने तुमच्या जर्नलला तुमच्या आवाजाबद्दल आणि चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते. रिस्टोअर केल्यावर सर्व काही परत येते.
 
 journal.window.transcripts.glow.delete.learning.note.face = हा ग्लो ट्रॅशमध्ये हलवल्यावर त्याने तुमच्या जर्नलला तुमच्या चेहऱ्याबद्दल जे शिकवले तेही काढून टाकले जाते. रिस्टोअर केल्यावर सर्व काही परत येते.
 
@@ -2457,7 +2457,7 @@ journal.window.transcripts.glow.frame.pending = कॅमेरा फ्रे�
 
 journal.window.transcripts.glow.frame.rear = मागचा कॅमेरा
 
-journal.window.transcripts.glow.frame.viewer.label = कॅमेरा फ्रेम दर्शक
+journal.window.transcripts.glow.frame.viewer.label = कॅमेरा फ्रेम व्ह्यूअर
 
 journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
         [one] मूळ कॅमेरा फ्रेम उपलब्ध नाही
@@ -2488,7 +2488,7 @@ journal.window.transcripts.granola.copy.calendar.calendar.event = कॅले�
 
 journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = या मीटिंगवरील { $slot1 } च्या नोट्स
 
-journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } कडे या मीटिंगचे ट्रान्सक्रिप्ट नाही.
+journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } कडे या मीटिंगचा ट्रान्सक्रिप्ट नाही.
 
 journal.window.transcripts.granola.copy.open.open.in.granola = { $slot1 } मध्ये उघडा
 
@@ -2512,7 +2512,7 @@ journal.window.transcripts.kind.photos = फोटो
 
 journal.window.transcripts.legend.failed = प्रोसेस करता आले नाही
 
-journal.window.transcripts.link.label.open.full.body.day = संपूर्ण शरीराचा दिवस उघडा
+journal.window.transcripts.link.label.open.full.body.day = शरीराचा संपूर्ण दिवस उघडा
 
 journal.window.transcripts.link.label.open.in.map = नकाशावर उघडा
 
@@ -2566,13 +2566,13 @@ journal.window.transcripts.media.removal.missing.unrecorded.audio = या भ�
 
 journal.window.transcripts.media.removal.missing.unrecorded.screen = या भागाचा मूळ स्क्रीन मीडिया गायब आहे आणि हटवल्याची कोणतीही नोंद नाही.
 
-journal.window.transcripts.media.removal.offload = तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही{ $slot1 }{ $what }{ $slot2 }हटवले
+journal.window.transcripts.media.removal.offload = तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही{ $slot1 }{ $what }{ $slot2 }हटवला
 
-journal.window.transcripts.media.removal.owner = तुम्ही{ $slot1 }{ $what } हटवले
+journal.window.transcripts.media.removal.owner = तुम्ही{ $slot1 }{ $what } हटवला
 
-journal.window.transcripts.media.removal.owner.voice = तुमचे शब्द सेव्ह केल्यानंतर तुमच्या जर्नलने{ $slot1 }{ $what }{ $slot2 }हटवले
+journal.window.transcripts.media.removal.owner.voice = तुमचे शब्द सेव्ह केल्यानंतर तुमच्या जर्नलने{ $slot1 }{ $what }{ $slot2 }हटवला
 
-journal.window.transcripts.media.removal.policy = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनुसार चिन्हांकित झाल्यानंतर तुम्ही{ $slot1 }{ $what }{ $slot2 }हटवले
+journal.window.transcripts.media.removal.policy = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनुसार चिन्हांकित झाल्यानंतर तुम्ही{ $slot1 }{ $what }{ $slot2 }हटवला
 
 journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }आता तुमच्या जर्नलमध्ये नाही
 
@@ -2612,13 +2612,13 @@ journal.window.transcripts.message.reply.to.undated = { $author } यांन�
 
 journal.window.transcripts.message.show.from.start = सुरुवातीपासून दाखवा
 
-journal.window.transcripts.message.to = { $recipients } ना
+journal.window.transcripts.message.to = प्राप्तकर्ते: { $recipients }
 
-journal.window.transcripts.message.to.cc = { $recipients } ना · cc { $cc }
+journal.window.transcripts.message.to.cc = प्राप्तकर्ते: { $recipients } · cc { $cc }
 
 journal.window.transcripts.message.to.everyone = सर्वांना
 
-journal.window.transcripts.message.to.only = फक्त { $recipient } ना
+journal.window.transcripts.message.to.only = प्राप्तकर्ते: फक्त { $recipient }
 
 journal.window.transcripts.message.truncated = या मेसेजचा पुढील भाग ठेवलेला नाही.
 
@@ -2677,7 +2677,7 @@ journal.window.transcripts.owner.desc.something.went.wrong.decoding.the.screen =
 
 journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcript = ट्रान्सक्रिप्ट लोड करताना काहीतरी चुकले. भाग पुन्हा निवडून पहा, किंवा पेज रिफ्रेश करा.
 
-journal.window.transcripts.owner.desc.this.segment.has.no.audio.content = या भागात ऑडिओ मजकूर नाही
+journal.window.transcripts.owner.desc.this.segment.has.no.audio.content = या भागात ऑडिओ नाही
 
 journal.window.transcripts.owner.desc.this.segment.has.no.imported.mentra = या भागात कोणतीही इंपोर्ट केलेली { $slot1 } टेलिमेट्री नाही
 
@@ -2713,11 +2713,11 @@ journal.window.transcripts.owner.heading.nothing.here = येथे काह�
 
 journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded = ट्रान्सक्रिप्ट लोड करता आले नाहीत.
 
-journal.window.transcripts.owner.heading.your.day.at.a.glance = तुमचा दिवस एका दृष्टीक्षेपात
+journal.window.transcripts.owner.heading.your.day.at.a.glance = तुमचा दिवस एका दृष्टिक्षेपात
 
 journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id = स्ट्रीम ID कॉपी करता आला नाही
 
-journal.window.transcripts.owner.status.or.action.stream.id.copied = स्ट्रीम ID कॉपी केले
+journal.window.transcripts.owner.status.or.action.stream.id.copied = स्ट्रीम ID कॉपी केला
 
 journal.window.transcripts.photo.copy.captionlabel.your.note = तुमची नोट
 
@@ -2729,13 +2729,13 @@ journal.window.transcripts.photo.copy.noprocessing.thinking.isn.t.set.up.yet = �
 
 journal.window.transcripts.photo.copy.noprocessingaction.set.up.thinking = विचारप्रक्रिया सेट अप करा
 
-journal.window.transcripts.photo.copy.pending = या फोटोचे अजून वर्णन झालेले नाही. आजचे फोटो आधी येतात, नंतर आधीचे.
+journal.window.transcripts.photo.copy.pending = या फोटोचे अजून वर्णन झालेले नाही. आजचे फोटो प्रथम येतात, नंतर त्याआधीचे.
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = या फोटोचे वर्णन करता आले नाही. फोटो तुमच्या जर्नलमध्येच राहतो.
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = फोटोमध्ये तारीख नाही · इंपोर्टच्या वेळेवर ठेवला
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = फोटोमध्ये तारीख नाही · इंपोर्टच्या वेळेनुसार ठेवला
 
-journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = फोटो दर्शक
+journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = फोटो व्ह्यूअर
 
 journal.window.transcripts.preview.unavailable = ही आठवण उघडता आली नाही. तिथे काय आहे ते पाहण्यासाठी तो दिवस तपासा.
 
@@ -2765,7 +2765,7 @@ journal.window.transcripts.response.detail.invalid.segment.path = अवैध �
 
 journal.window.transcripts.response.detail.invalid.stream.format = अवैध स्ट्रीम स्वरूप
 
-journal.window.transcripts.response.detail.invalid.stretch.body = कालावधीचा मजकूर अवैध आहे
+journal.window.transcripts.response.detail.invalid.stretch.body = कालावधीच्या विनंतीचा मजकूर अवैध आहे
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = प्रकार { $slot1 } असला पाहिजे
 
@@ -2839,7 +2839,7 @@ journal.window.transcripts.response.error.your.journal.couldn.t.move.that = त�
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = तुमच्या जर्नलला ते ट्रॅशमध्ये हलवता आले नाही.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.read.what = त्या हटवण्याने काय घेतले जाईल हे तुमच्या जर्नलला वाचता आले नाही.
+journal.window.transcripts.response.error.your.journal.couldn.t.read.what = त्या हटवण्याने काय काढून टाकले जाईल हे तुमच्या जर्नलला वाचता आले नाही.
 
 journal.window.transcripts.response.set.member.failed = तुमच्या जर्नलला ते ट्रॅशमध्ये हलवता आले नाही.
 
@@ -2849,7 +2849,7 @@ journal.window.transcripts.response.set.member.missing = तो भाग तु
 
 journal.window.transcripts.screenshot.copy.j1.screenshot = स्क्रीनशॉट
 
-journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn = या स्क्रीनशॉटमधील मजकूर अजून शोधण्याजोगा नाही. आजचे स्क्रीनशॉट आधी येतात, नंतर आधीचे.
+journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn = या स्क्रीनशॉटमधील मजकूर अजून शोधण्याजोगा नाही. आजचे स्क्रीनशॉट प्रथम येतात, नंतर त्याआधीचे.
 
 journal.window.transcripts.screenshot.copy.j4.screenshots = स्क्रीनशॉट
 
@@ -2872,13 +2872,13 @@ journal.window.transcripts.segment.range.entries = { $entries_quantity ->
        *[other] { $range } · { $entries } आयटम
     }
 
-journal.window.transcripts.show.everything = सर्वकाही
+journal.window.transcripts.show.everything = सर्व काही
 
 journal.window.transcripts.show.label = दाखवा
 
 journal.window.transcripts.show.left.out = { $conversations_quantity ->
-        [one] { $conversations } संभाषण फक्त { $everything_start }सर्वकाही{ $everything_end } मध्ये दिसते: ते बोललेले होते की लिहिलेले हे तुमच्या जर्नलला सांगता येत नाही.
-       *[other] { $conversations } संभाषणे फक्त { $everything_start }सर्वकाही{ $everything_end } मध्ये दिसतात: ती बोललेली होती की लिहिलेली हे तुमच्या जर्नलला सांगता येत नाही.
+        [one] { $conversations } संभाषण फक्त { $everything_start }सर्व काही{ $everything_end } मध्ये दिसते: ते बोललेले होते की लिहिलेले हे तुमच्या जर्नलला सांगता येत नाही.
+       *[other] { $conversations } संभाषणे फक्त { $everything_start }सर्व काही{ $everything_end } मध्ये दिसतात: ती बोललेली होती की लिहिलेली हे तुमच्या जर्नलला सांगता येत नाही.
     }
 
 journal.window.transcripts.show.messages = मेसेज
@@ -3027,7 +3027,7 @@ journal.window.transcripts.social.trash.note = Bluesky वर किंवा �
 
 journal.window.transcripts.social.unliked.upstream = नंतर Bluesky वरून लाइक काढले गेले; तुमच्या जर्नलने ही नोंद ठेवली आहे.
 
-journal.window.transcripts.social.unreposted.upstream = नंतर Bluesky वरून रीपोस्ट काढून टाकला गेला; तुमच्या जर्नलने ही नोंद ठेवली आहे.
+journal.window.transcripts.social.unreposted.upstream = नंतर Bluesky वरून रीपोस्ट काढून टाकली गेली; तुमच्या जर्नलने ही नोंद ठेवली आहे.
 
 journal.window.transcripts.social.written.by = लेखक: { $byline }
 
@@ -3065,17 +3065,17 @@ journal.window.transcripts.speaker.copy.line.changed = ही ओळ दाख�
 
 journal.window.transcripts.speaker.copy.line.only = फक्त ही ओळ
 
-journal.window.transcripts.speaker.copy.line.only.body = तुमचे उत्तर या ओळीसाठी आहे, तिच्या आवाजासाठी नाही. तुमच्या जर्नलला आवाज शिकवण्यासाठी किंवा ओळखीचे आवाज व्यवस्थित करण्यासाठी { $slot1 } वर जा.
+journal.window.transcripts.speaker.copy.line.only.body = तुमचे उत्तर या ओळीसाठी आहे, तिच्या आवाजासाठी नाही. तुमच्या जर्नलला आवाज शिकवण्यासाठी किंवा ओळखीचे आवाज व्यवस्थित करण्यासाठी { $slot1 } या पेजवर जा.
 
 journal.window.transcripts.speaker.copy.line.only.link = वक्ते
 
-journal.window.transcripts.speaker.copy.line.owner = तुमच्या जर्नलला अजून माहीत नाही की तुम्ही कोणती व्यक्ती आहात, त्यामुळे ते ओळी तुमच्या म्हणून खूण करू शकत नाही.
+journal.window.transcripts.speaker.copy.line.owner = तुमच्या जर्नलला अजून माहीत नाही की तुम्ही कोणती व्यक्ती आहात, त्यामुळे ते ओळींवर त्या तुमच्या असल्याची खूण करू शकत नाही.
 
 journal.window.transcripts.speaker.copy.line.person = ती व्यक्ती निवडता येत नाही. दुसरी कोणतीतरी व्यक्ती किंवा तुमच्या ओळखीची नसलेली व्यक्ती निवडा.
 
 journal.window.transcripts.speaker.copy.line.refused = ते उत्तर सेव्ह करता आले नाही
 
-journal.window.transcripts.speaker.copy.line.source = ही ओळ कोणी म्हटली याचे उत्तर घेऊ शकत नाही
+journal.window.transcripts.speaker.copy.line.source = या ओळीसाठी ती कोणी म्हटली याचे उत्तर घेता येत नाही
 
 journal.window.transcripts.speaker.copy.line.unreadable = इथे कोण बोलले याबद्दलची तुमची आधीची उत्तरे वाचता येत नाहीत, त्यामुळे हे सेव्ह केले गेले नाही
 
@@ -3129,14 +3129,14 @@ journal.window.transcripts.speaker.copy.voice.scope = हा आवाज जि
 
 journal.window.transcripts.speaker.copy.voice.scope.note = पूर्ववत करता येत नाही
 
-journal.window.transcripts.speaker.line.only.help = तुमचे उत्तर या ओळीसाठी आहे, तिच्या आवाजासाठी नाही. तुमच्या जर्नलला आवाज शिकवण्यासाठी किंवा ओळखीचे आवाज व्यवस्थित करण्यासाठी { $link_start }वक्ते{ $link_end } वर जा.
+journal.window.transcripts.speaker.line.only.help = तुमचे उत्तर या ओळीसाठी आहे, तिच्या आवाजासाठी नाही. तुमच्या जर्नलला आवाज शिकवण्यासाठी किंवा ओळखीचे आवाज व्यवस्थित करण्यासाठी { $link_start }वक्ते{ $link_end } या पेजवर जा.
 
 journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
         [one] 1 वाक्यात आता हे नाव दिसते
        *[other] { $sentences } वाक्यांमध्ये आता हे नाव दिसते
     }
 
-journal.window.transcripts.speaker.offer.action.counted = सर्व { $count } ना "{ $person_name }" नाव द्या
+journal.window.transcripts.speaker.offer.action.counted = सर्व { $count } ओळींना "{ $person_name }" नाव द्या
 
 journal.window.transcripts.speaker.offer.action.one = याला "{ $person_name }" नाव द्या
 
@@ -3197,7 +3197,7 @@ journal.window.transcripts.speaker.warning.unreadable = कोण बोलल�
 
 journal.window.transcripts.speech.bound.language = बोललेली भाषा: { $language }
 
-journal.window.transcripts.speech.origin.override = या रेकॉर्डिंगसाठी बदलले
+journal.window.transcripts.speech.origin.override = या रेकॉर्डिंगसाठी बदलली
 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } बोलण्यातील इंग्रजी शब्द उच्चारानुसार देवनागरी लिपीत दिसतात.
 
@@ -3205,15 +3205,15 @@ journal.window.transcripts.speech.provenance.language = बोललेली �
 
 journal.window.transcripts.speech.provenance.summary = ट्रान्सक्रिप्शन तपशील
 
-journal.window.transcripts.speech.provenance.timing.segment = प्लेबॅक या रेकॉर्डिंगच्या सुरुवातीवर जातो.
+journal.window.transcripts.speech.provenance.timing.segment = प्लेबॅक या रेकॉर्डिंगच्या सुरुवातीला जातो.
 
-journal.window.transcripts.speech.provenance.timing.token.starts = प्लेबॅक प्रत्येक बोललेल्या विधानाच्या सुरुवातीवर जातो.
+journal.window.transcripts.speech.provenance.timing.token.starts = प्लेबॅक प्रत्येक बोललेल्या विधानाच्या सुरुवातीला जातो.
 
 journal.window.transcripts.speech.provenance.timing.word.bounds = प्लेबॅक प्रत्येक बोललेल्या विधानावर जातो, आणि प्रत्येक शब्दाची वेळ सेव्ह केलेली असते.
 
 journal.window.transcripts.speech.retarget.cancel = { $current_language } ठेवा
 
-journal.window.transcripts.speech.retarget.error.already.analyzed = तुमचा बदल येण्यापूर्वीच या रेकॉर्डिंगचे ट्रान्सक्रिप्शन पूर्ण झाले, त्यामुळे त्याचे ट्रान्सक्रिप्ट जसे होते तसेच राहिले.
+journal.window.transcripts.speech.retarget.error.already.analyzed = तुमचा बदल येण्यापूर्वीच या रेकॉर्डिंगचे ट्रान्सक्रिप्शन पूर्ण झाले, त्यामुळे त्याचा ट्रान्सक्रिप्ट जसा होता तसाच राहिला.
 
 journal.window.transcripts.speech.retarget.error.changed = तुम्ही संपादित करत असताना हे रेकॉर्डिंग बदलले. ताज्या स्थितीसह रिफ्रेश केले.
 
@@ -3229,15 +3229,15 @@ journal.window.transcripts.speech.retarget.lane.local = ऑडिओ ट्र�
 
 journal.window.transcripts.speech.retarget.language.label = या रेकॉर्डिंगसाठी भाषा
 
-journal.window.transcripts.speech.retarget.saved = हे रेकॉर्डिंग { $language } वर अपडेट केले. तुमच्या जर्नलचा डीफॉल्ट बदललेला नाही.
+journal.window.transcripts.speech.retarget.saved = हे रेकॉर्डिंग { $language } भाषेवर अपडेट केले. तुमच्या जर्नलचा डीफॉल्ट बदललेला नाही.
 
 journal.window.transcripts.speech.retarget.scope = फक्त हे रेकॉर्डिंग बदलते. तुमच्या जर्नलचा डीफॉल्ट { $default_language } राहतो.
 
 journal.window.transcripts.speech.retarget.scope.generic = फक्त हे रेकॉर्डिंग बदलते. तुमच्या जर्नलचा डीफॉल्ट बदललेला नाही.
 
-journal.window.transcripts.speech.retarget.size.note.model.only = { $language } अजून इंस्टॉल नसेल आणि { $language } साठी आपोआप डाउनलोडला परवानगी असेल, तर तुमच्या जर्नलचा कॉम्प्युटर सुमारे { $model_size } आकाराच्या मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करतो.
+journal.window.transcripts.speech.retarget.size.note.model.only = { $language } भाषा अजून इंस्टॉल नसेल आणि { $language } भाषेसाठी आपोआप डाउनलोडला परवानगी असेल, तर तुमच्या जर्नलचा कॉम्प्युटर सुमारे { $model_size } आकाराच्या मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करतो.
 
-journal.window.transcripts.speech.retarget.size.note.total = { $language } अजून इंस्टॉल नसेल आणि { $language } साठी आपोआप डाउनलोडला परवानगी असेल, तर तुमच्या जर्नलचा कॉम्प्युटर सुमारे { $total_size } आकाराच्या स्पीच फाइल डाउनलोड करतो.
+journal.window.transcripts.speech.retarget.size.note.total = { $language } भाषा अजून इंस्टॉल नसेल आणि { $language } भाषेसाठी आपोआप डाउनलोडला परवानगी असेल, तर तुमच्या जर्नलचा कॉम्प्युटर सुमारे { $total_size } आकाराच्या स्पीच फाइल डाउनलोड करतो.
 
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } तुमच्या जर्नलच्या कॉम्प्युटरवर आधीच असलेल्या स्पीच फाइल वापरते; कोणतेही अतिरिक्त डाउनलोड नाही.
 
@@ -3255,11 +3255,11 @@ journal.window.transcripts.speech.wait.downloading.preparing = तुमच्�
 
 journal.window.transcripts.speech.wait.downloading.received.only = तुमच्या जर्नलचा कॉम्प्युटर { $language } स्पीच फाइल डाउनलोड करत आहे ({ $received } डाउनलोड झाले). तुमचे रेकॉर्डिंग वर ऐकता येते आणि तयार झाल्यावर आपोआप ट्रान्सक्राइब होईल.
 
-journal.window.transcripts.speech.wait.failed.body = तुमच्या जर्नलच्या कॉम्प्युटरवर कशामुळे तरी { $language } सेटअप थांबले. पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
+journal.window.transcripts.speech.wait.failed.body = तुमच्या जर्नलच्या कॉम्प्युटरवर कशामुळे तरी { $language } सेटअप थांबला. पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
 
 journal.window.transcripts.speech.wait.failed.heading = { $language } स्पीच फाइल तयार करता आल्या नाहीत
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया पेजवर "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करू शकत नाही, त्यामुळे हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही.
 
@@ -3299,15 +3299,15 @@ journal.window.transcripts.speech.wait.offline.body.zero.saved = तुमच्
 
 journal.window.transcripts.speech.wait.offline.heading = { $language } डाउनलोड पुन्हा प्रयत्न करण्याच्या प्रतीक्षेत
 
-journal.window.transcripts.speech.wait.suppressed.body = या जर्नलसाठी { $language } काढून टाकले किंवा रद्द केले होते. हे रेकॉर्डिंग ट्रान्सक्राइब करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्जमध्ये ते इंस्टॉल करा, किंवा या रेकॉर्डिंगसाठी खाली दुसरी भाषा निवडा.
+journal.window.transcripts.speech.wait.suppressed.body = या जर्नलसाठी { $language } भाषा काढून टाकली किंवा रद्द केली होती. हे रेकॉर्डिंग ट्रान्सक्राइब करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्जमध्ये ती इंस्टॉल करा, किंवा या रेकॉर्डिंगसाठी खाली दुसरी भाषा निवडा.
 
 journal.window.transcripts.speech.wait.suppressed.heading = या जर्नलसाठी { $language } स्पीच फाइल बंद आहेत
 
 journal.window.transcripts.speech.wait.target.unsupported.body = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते. तुम्ही या रेकॉर्डिंगसाठी खाली दुसरी भाषा निवडू शकता किंवा तुमचे जर्नल सपोर्ट असलेल्या कॉम्प्युटरवर हलवू शकता.
 
-journal.window.transcripts.speech.wait.target.unsupported.heading = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकल ट्रान्सक्राइब करू शकत नाही
+journal.window.transcripts.speech.wait.target.unsupported.heading = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकल पद्धतीने ट्रान्सक्राइब करू शकत नाही
 
-journal.window.transcripts.speech.wait.unknown.body = { $language } ची लोकल स्थिती आत्ता तुमच्या जर्नलच्या कॉम्प्युटरवर वाचता आली नाही. स्थिती तपासता येईपर्यंत हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते.
+journal.window.transcripts.speech.wait.unknown.body = { $language } भाषेची लोकल स्थिती आत्ता तुमच्या जर्नलच्या कॉम्प्युटरवर वाचता आली नाही. स्थिती तपासता येईपर्यंत हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते.
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language } स्पीच फाइल तपासता आल्या नाहीत
 
@@ -3361,21 +3361,21 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = श�
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = एखादा काळ हटवा
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = तेव्हापासून तुमच्या जर्नलमध्ये काय आहे ते तपासत आहे…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = त्या वेळेचे तुमच्या जर्नलमध्ये काय आहे ते तपासत आहे…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = त्या वेळेतील काहीही ट्रॅशमध्ये जाऊ शकत नाही.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = त्या वेळेतील काहीही तुमच्या जर्नलमध्ये नाही.
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = तेव्हापासून तुमच्या जर्नलमध्ये काय आहे ते तपासता आले नाही.
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = त्या वेळेचे तुमच्या जर्नलमध्ये काय आहे ते तपासता आले नाही.
 
-journal.window.transcripts.stretch.copy.from.from = यापासून
+journal.window.transcripts.stretch.copy.from.from = पासून
 
 journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash = हा भाग ट्रॅशमध्ये आहे
 
 journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = ते तुमच्या जर्नलमध्ये परत आले आहे.
 
-journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = ते अजूनही ट्रॅशमध्ये हलत आहे. पूर्ण झाल्यावर तिथून पुन्हा प्रयत्न करा.
+journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = ते अजूनही ट्रॅशमध्ये हलवले जात आहे. पूर्ण झाल्यावर तिथून पुन्हा प्रयत्न करा.
 
 journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = त्या वेळेतील काहीही ट्रॅशमध्ये जाऊ शकले नाही.
 
@@ -3391,13 +3391,13 @@ journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet = ते
 
 journal.window.transcripts.stretch.copy.title.nothing.was.moved = काहीही हलवले गेले नाही
 
-journal.window.transcripts.stretch.copy.to.to = यापर्यंत
+journal.window.transcripts.stretch.copy.to.to = पर्यंत
 
 journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31 दिवस किंवा त्यापेक्षा कमी निवडा.
 
 journal.window.transcripts.stretch.copy.waits.rest = एखादा इंपोर्ट किंवा दुसरे हटवण्याचे काम सुरू असल्याने त्यातील काही भाग अजूनही तुमच्या जर्नलमध्ये आहे. ते पूर्ण झाल्यावर हा काळ पुन्हा हटवा.
 
-journal.window.transcripts.stretch.delete.start.label = { $day } पासून सुरू होणारा काळ हटवा
+journal.window.transcripts.stretch.delete.start.label = एखादा काळ हटवा, सुरुवात: { $day }
 
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } तुमच्या जर्नलमधून मिटवले
 
@@ -3733,10 +3733,10 @@ journal.window.transcripts.window.explanation.body.during.this.hour = या त
 
 journal.window.transcripts.window.explanation.body.during.this.segment = या भागादरम्यान शरीर
 
-journal.window.transcripts.window.explanation.failed.to.fetch.ranges = श्रेणी आणण्यात अयशस्वी
+journal.window.transcripts.window.explanation.failed.to.fetch.ranges = श्रेणी आणता आल्या नाहीत
 
 journal.window.transcripts.window.explanation.no.compact.body.context.in.this = या दिवसाच्या टप्प्यात संक्षिप्त शरीराविषयीचा संदर्भ नाही.
 
-journal.window.transcripts.window.explanation.photos.and.button.presses = फोटो आणि बटणांचे दाब
+journal.window.transcripts.window.explanation.photos.and.button.presses = फोटो आणि बटण दाबल्याच्या नोंदी
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = या भागात फक्त स्थान आहे.
