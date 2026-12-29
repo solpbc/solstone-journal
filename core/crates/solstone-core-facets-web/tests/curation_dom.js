@@ -1268,6 +1268,17 @@ const [ALEX, OTHER] = [{ id: 'alex-smith', name: 'Alex Smith', type: 'Person' },
 // The answers on a card that no fold hides.
 const inSight = (card, name) => card.querySelectorAll(`[data-action="${name}"]`).filter((button) => button.closest('.curation-origin-details') === null);
 
+asyncTest('names with different eligible matches are answered separately with the original revision', async () => {
+  const state = clarify([ALEX, { ...OTHER, excluded_members: ['a1'] }], [['a1', 'alex'], ['a2', 'al']]);
+  const root = await renderWorkspace(state);
+  const card = itemOf(root, 'ambiguity_group');
+  assert.strictEqual(inSight(card, 'ambiguity-group-resolve').length, 1);
+  assert.strictEqual(card.querySelectorAll('a[data-look="person"]').length, 1);
+  await press(root, act(card, 'ambiguity-group-resolve'));
+  assert.deepStrictEqual(root.journal.sent[0].body, { entity_id: ALEX.id, member_ids: ['a1'], revision: 'r1' });
+  assert.strictEqual(inSight(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve').length, 2);
+});
+
 asyncTest('when all matches are gone, only the ticked names are dismissed', async () => {
   const state = clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'al']]);
   state.ambiguity_groups[0].candidates = [];

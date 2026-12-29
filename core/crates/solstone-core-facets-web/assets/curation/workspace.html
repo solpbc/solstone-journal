@@ -667,10 +667,19 @@
   }
 
   function ambiguityGroupHtml(group) {
-    const candidates = group.candidates || [];
+    // The same saved choices can now differ by facet or by whether a
+    // speaker is being named. Ask only about names with the same options.
+    const choicesFor = (m) => (group.candidates || []).filter((c) => !c.excluded_members?.includes(m.ambiguity_id));
+    const candidates = choicesFor(group.members?.[0] || {});
     const families = new Map();
+    const later = new Set();
     (group.members || []).forEach((m) => {
       const q = m.normalized_query || '';
+      const available = choicesFor(m);
+      if (available.length !== candidates.length || available.some((c, i) => c !== candidates[i])) {
+        later.add(q);
+        return;
+      }
       if (!families.has(q)) families.set(q, []);
       families.get(q).push(m);
     });
@@ -678,7 +687,7 @@
     // A long list is asked a few names at a time, and every answer is about
     // the ones on the card. The rest wait for the card's next turn.
     const names = everyName.slice(0, NAMES_ASKED);
-    const waiting = everyName.length - names.length;
+    const waiting = later.size + everyName.length - names.length;
     const only = candidates.length === 1 ? candidates[0] : null;
     const several = names.length > 1;
     const match = ['candidate_name', String(only?.name ?? '')];
@@ -727,8 +736,8 @@
         ${several ? `<div class="curation-names" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${names.map(({name, members}) => `<label class="curation-select"><span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" ${memberIds(members)}></span><span class="curation-body">${escapeHtml(name)}</span></label>`).join('')}
         </div>
-        ${waiting ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.waiting', curationCount(waiting, undefined, 'waiting'))}</p>` : ''}
         <p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.unticked')}</p>` : ''}
+        ${waiting ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.waiting', curationCount(waiting, undefined, 'waiting'))}</p>` : ''}
         <div class="curation-actions${only && !several ? ' curation-actions--even' : ''}" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${choices}
         </div>

@@ -3,6 +3,7 @@
 
 //! Native owner-facing curation routes.
 
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use axum::{
@@ -632,44 +633,118 @@ fn title_moments(root: &Path, locale: &str, items: &mut Value) {
     }
 }
 
-/// Keep the original candidate_ids and revision for answering. A missing
-/// directory alone proves nothing (an entity's id can differ from it). Only
-/// scan beyond the page when a match needs checking, and then at most once.
+// Match the facet side of group resolution without rereading every journal
+// identity for each name. Link directories need not be named after their id.
+fn attached_ids(
+    root: &Path,
+    facet: &str,
+) -> Result<HashSet<String>, solstone_core_facets::FacetStoreError> {
+    let mut ids = HashSet::new();
+    for dir in solstone_core_facets::list_facet_entity_directories(root, facet)? {
+        if let Some(link) = solstone_core_facets::read_facet_entity_link(root, facet, &dir)?
+            && link.value().get("detached") != Some(&Value::Bool(true))
+        {
+            ids.insert(link.entity_id().to_owned());
+        }
+    }
+    Ok(ids)
+}
+
+/// Keep the original candidate_ids and revision for answering. Members of a
+/// group can come from different facets and only some may require a person.
 fn prepare_candidates(root: &Path, groups: &mut Value) {
-    let census = std::cell::OnceCell::new();
-    for candidates in groups
-        .as_array_mut()
-        .into_iter()
-        .flatten()
-        .filter_map(|group| group.get_mut("candidates").and_then(Value::as_array_mut))
-    {
-        candidates.retain_mut(|candidate| {
-            let Some(id) = candidate.get("id").and_then(Value::as_str) else {
-                return true;
-            };
-            if let Ok(Some(identity)) = read_entity_identity(root, id)
-                && identity.entity_id() == id
-                && identity.value().get("blocked").is_none_or(|v| v == false)
-            {
-                if let Some(kind) = identity.value().get("type") {
+    let Some(groups) = groups.as_array_mut().filter(|groups| !groups.is_empty()) else {
+        return;
+    };
+    let scan = solstone_core_entity::scan_identity_census(root);
+    let Some(census) = scan.as_ref().ok().filter(|scan| scan.complete) else {
+        log::debug!("Keeping suggested matches because the identity census was incomplete");
+        // Keep the question, including any type we can still verify.
+        for group in groups {
+            for candidate in group["candidates"].as_array_mut().into_iter().flatten() {
+                if let Some(id) = candidate["id"].as_str()
+                    && let Ok(Some(identity)) = read_entity_identity(root, id)
+                    && identity.entity_id() == id
+                    && let Some(kind) = identity.value().get("type")
+                {
                     candidate["type"] = kind.clone();
                 }
-                return true;
             }
-            let Some(census) = census.get_or_init(|| {
-                solstone_core_entity::scan_identity_census(root)
-                    .ok()
-                    .filter(|scan| scan.complete)
-            }) else {
-                return true;
+        }
+        return;
+    };
+    let mut facets = HashMap::new();
+    for group in groups {
+        let mut checks = Vec::new();
+        for member in group["members"].as_array().into_iter().flatten() {
+            let scope = &member["scope"];
+            let facet = if scope["kind"] == "journal" {
+                None
+            } else {
+                let Some(name) = scope["facet"].as_str() else {
+                    break;
+                };
+                let ids = facets.entry(name.to_owned()).or_insert_with(|| {
+                    attached_ids(root, name).map_err(|_| {
+                        log::debug!(
+                            "Keeping suggested matches because facet links could not be read"
+                        );
+                    })
+                });
+                if ids.is_err() {
+                    break;
+                }
+                Some(name.to_owned())
             };
-            let Some(entity) = census.get_entity(id) else {
+            let person = member["origins"].as_array().is_some_and(|origins| {
+                !origins.is_empty()
+                    && origins.iter().all(|origin| {
+                        matches!(
+                            origin["lane"].as_str(),
+                            Some("apps.speakers.attribution" | "talent.speaker_attribution")
+                        )
+                    })
+            });
+            checks.push((member["ambiguity_id"].clone(), facet, person));
+        }
+        if checks.is_empty() || checks.len() != group["members"].as_array().map_or(0, Vec::len) {
+            continue;
+        }
+        let Some(candidates) = group["candidates"].as_array_mut() else {
+            continue;
+        };
+        candidates.retain_mut(|candidate| {
+            let Some(entity) = candidate["id"]
+                .as_str()
+                .and_then(|id| census.get_entity(id))
+            else {
                 return false;
             };
+            if entity.blocked {
+                return false;
+            }
+            let excluded: Vec<_> = checks
+                .iter()
+                .filter_map(|(member, facet, person)| {
+                    let linked = facet.as_ref().is_none_or(|name| {
+                        facets[name]
+                            .as_ref()
+                            .is_ok_and(|ids| ids.contains(&entity.id))
+                    });
+                    (!linked || (*person && entity.entity_type.as_deref() != Some("Person")))
+                        .then_some(member)
+                })
+                .collect();
+            if excluded.len() == checks.len() {
+                return false;
+            }
+            if !excluded.is_empty() {
+                candidate["excluded_members"] = json!(excluded);
+            }
             if let Some(kind) = &entity.entity_type {
                 candidate["type"] = Value::String(kind.clone());
             }
-            !entity.blocked
+            true
         });
     }
 }
@@ -2573,6 +2648,38 @@ mod tests {
         assert_eq!(names, ["near", "between", "far"]);
     }
 
+    #[test]
+    fn name_choices_follow_the_facet_and_speaker_requirement_of_each_member() {
+        let root = crate::test_support::phase_root("populated");
+        let root = root.path();
+        for (dir, id) in [("kept", "jordan-vance"), ("old", "jordan-vancey")] {
+            solstone_core_facets::save_facet_entity_link(root, "work", dir, id, &Map::new())
+                .unwrap();
+        }
+        solstone_core_facets::set_facet_entity_link_detached(root, "work", "old", true, None)
+            .unwrap();
+        crate::test_support::write(
+            &root.join("entities/jordan-vancey/entity.json"),
+            r#"{"id":"jordan-vancey","type":"Company"}"#,
+        );
+        let mut groups = json!([{
+            "members": [
+                {"ambiguity_id":"a","scope":{"kind":"facet","facet":"work"}},
+                {"ambiguity_id":"b","scope":{"kind":"journal"},"origins":[{"lane":"apps.speakers.attribution"}]},
+                {"ambiguity_id":"c","scope":{"kind":"journal"}}
+            ],
+            "candidates": [{"id":"jordan-vance"},{"id":"jordan-vancey"},{"id":"missing"}]
+        }]);
+        prepare_candidates(root, &mut groups);
+        assert_eq!(
+            groups[0]["candidates"],
+            json!([
+                {"id":"jordan-vance","type":"Person"},
+                {"id":"jordan-vancey","type":"Company","excluded_members":["a","b"]}
+            ])
+        );
+    }
+
     #[tokio::test]
     async fn a_name_to_clarify_carries_the_type_its_match_is_recorded_with() {
         let root = crate::test_support::phase_root("populated");
@@ -2580,6 +2687,10 @@ mod tests {
             &root.path().join("entities/jordan-vance/entity.json"),
             r#"{"id":"jordan-vance","name":"Jordan Vance","type":"Person"}"#,
         );
+        for id in ["jordan-vance", "jordan-vancey"] {
+            solstone_core_facets::save_facet_entity_link(root.path(), "work", id, id, &Map::new())
+                .unwrap();
+        }
         for (record, second, keep) in [
             (
                 r#"{"id":"jordan-vancey","type":"Company"}"#,
