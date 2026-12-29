@@ -13,7 +13,9 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 use solstone_core_format::content::kinds::PlacesPrecision;
-use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments};
+use solstone_core_journal_io::{
+    DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments, path_lexists,
+};
 use solstone_core_location::accuracy::StopWords;
 use solstone_core_location::area::AreaName;
 use solstone_core_location::day::{DayLocation, Entry, LocalTime, Point};
@@ -517,6 +519,14 @@ fn day_has_live_location_segment(journal: &Path, day: &str) -> bool {
         return false;
     };
     segments.into_iter().any(|segment| {
+        // Most segments have no readings. Only skip known misses. A candidate
+        // still needs a live marker and a bounded, contained read after it.
+        if matches!(
+            path_lexists(&segment.path().join("location.jsonl")),
+            Ok(false)
+        ) {
+            return false;
+        }
         let Ok(identity) = segment.record_identity() else {
             return false;
         };
@@ -540,6 +550,63 @@ fn day_has_live_location_segment(journal: &Path, day: &str) -> bool {
             identity.name,
         ) && crate::activity_admit::read_contained_source(journal, &rel_path).is_some()
     })
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[test]
+fn roster_skips_missing_sources_and_rechecks_live_candidates_after_sampling() {
+    use crate::source_freeze_barrier::{FreezePoint, run_with_source_freeze_barrier};
+    use std::fs;
+
+    for dir in ["090000_60", "phone/090000_60"] {
+        let journal = tempfile::tempdir().unwrap();
+        let segment = journal.path().join("chronicle/20250101").join(dir);
+        fs::create_dir_all(&segment).unwrap();
+        let source = segment.join("location.jsonl");
+        let live = || day_has_live_location_segment(journal.path(), "20250101");
+        let sample = FreezePoint::MarkerSampled;
+        assert_eq!(
+            run_with_source_freeze_barrier(sample, 1, || {}, live),
+            (false, false)
+        );
+        fs::write(&source, "{}").unwrap();
+        assert_eq!(
+            run_with_source_freeze_barrier(sample, 1, || {}, live),
+            (true, true)
+        );
+        let removed = source.clone();
+        assert_eq!(
+            run_with_source_freeze_barrier(
+                sample,
+                1,
+                move || fs::remove_file(removed).unwrap(),
+                live
+            ),
+            (false, true)
+        );
+        fs::File::create(&source)
+            .unwrap()
+            .set_len(crate::activity_admit::ACTIVITY_SOURCE_BUDGET + 1)
+            .unwrap();
+        assert!(!live());
+
+        #[cfg(unix)]
+        {
+            fs::remove_file(&source).unwrap();
+            let outside = tempfile::tempdir().unwrap();
+            let target = outside.path().join("location.jsonl");
+            fs::write(&target, "{}").unwrap();
+            std::os::unix::fs::symlink(&target, &source).unwrap();
+            assert!(!live());
+            // A dangling link is a candidate too. Its target should never
+            // influence the negative lookup before the live check.
+            fs::remove_file(target).unwrap();
+            assert_eq!(
+                run_with_source_freeze_barrier(sample, 1, || {}, live),
+                (false, true)
+            );
+        }
+    }
 }
 
 fn place_matches_filters(

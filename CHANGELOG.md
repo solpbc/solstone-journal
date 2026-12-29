@@ -30,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - some questions about a name in suggestions had nothing to choose, because the name they suggested had been deleted, hidden or taken out of the facet the question was about. your journal now moves those to automatic review by itself, overnight. you can still bring one back.
 - when your retention settings marked everything on the originals view, it now says so at the top, with a link to those settings.
 - when a security notice about one of your devices is resolved or withdrawn, its heading now names the device.
+- when you ask an agent about the places you visited over a whole year, your journal returns the first results faster.
 
 ### Fixed
 
