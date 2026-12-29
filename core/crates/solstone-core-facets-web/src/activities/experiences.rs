@@ -21,9 +21,9 @@ use solstone_core_facets::{
     ExperienceStoreError, FacetDeclarationSnapshot, HydratedExperience, PlacedRecord,
     ShareDetailPolicy, create_owner_experience, experience_needs_composition, get_experience,
     hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
-    list_experiences_in_range, load_activity_records_readable, load_experiences,
-    load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
-    place_activity_records, project_experience_for_share, set_experience_hidden,
+    list_experiences_in_range, load_experiences, load_experiences_overlapping_day,
+    mutate_experience_activities, observe_facet_declaration, place_activity_records,
+    project_experience_for_share, resolve_default_stream, set_experience_hidden,
     update_experience_direct,
 };
 use solstone_core_journal_io::is_day_key;
@@ -691,39 +691,14 @@ pub(super) async fn create(
     let now_iso = utc_z(clock.now().timestamp(), Precision::Secs);
     let initial_locations = payload.locations;
     let initial_note = payload.note;
-    let normalized_activities: Vec<ActivityRef> = payload
-        .activities
-        .into_iter()
-        .map(|mut act_ref| {
-            let eff_facet = act_ref.effective_facet(primary_facet).to_owned();
-            if (act_ref.stream == "default" || act_ref.stream == "_default")
-                && let Ok(rows) =
-                    load_activity_records_readable(&root, &eff_facet, &act_ref.day, true)
-            {
-                let has_exact = rows.iter().any(|row| {
-                    row.get("id").and_then(Value::as_str) == Some(act_ref.id.as_str())
-                        && row.get("stream").and_then(Value::as_str).unwrap_or("")
-                            == act_ref.stream.as_str()
-                });
-                let has_empty = rows.iter().any(|row| {
-                    row.get("id").and_then(Value::as_str) == Some(act_ref.id.as_str())
-                        && row
-                            .get("stream")
-                            .and_then(Value::as_str)
-                            .unwrap_or("")
-                            .is_empty()
-                });
-                if !has_exact && has_empty {
-                    act_ref.stream.clear();
-                }
-            }
-            act_ref
-        })
-        .collect();
+    let mut activities = payload.activities;
+    for act_ref in &mut activities {
+        resolve_default_stream(&root, primary_facet, act_ref);
+    }
     match create_owner_experience(
         &root,
         primary_facet,
-        normalized_activities,
+        activities,
         payload.title,
         payload.summary,
         &actor,
@@ -1549,6 +1524,42 @@ mod tests {
                 assert_eq!(body["experiences"].as_array().unwrap().len(), 1);
                 assert_eq!(body["experiences"][0]["primary_facet"], "quiet");
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn create_leaves_a_default_stream_out_only_when_one_activity_can_be_meant() {
+        const PLAIN: &str = r#"{"id":"a","title":"Dinner"}"#;
+        for (rows, stream, missing) in [
+            (PLAIN.to_owned(), "", false),
+            (
+                format!("{PLAIN}\n{{\"id\":\"a\",\"stream\":\"watch\"}}"),
+                "default",
+                true,
+            ),
+            (format!("{PLAIN}\n{{\"id\":"), "default", true),
+        ] {
+            let dir = TempDir::new().unwrap();
+            create_facet(dir.path(), "personal", "Personal", "", "#6366f1", "", None).unwrap();
+            let folder = dir.path().join("facets/personal/activities");
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("20260304.jsonl"), &rows).unwrap();
+            let app = super::super::routes(dir.path().to_path_buf(), Clock::owner(dir.path()));
+            let body = json!({
+                "primary_facet": "personal",
+                "activities": [{"day": "20260304", "stream": "default", "id": "a"}],
+            });
+            let (status, created) =
+                call(&app, "POST", "/app/activities/api/experiences/create", body).await;
+            assert_eq!(status, StatusCode::CREATED, "{created}");
+            let made = &created["experience"];
+            assert_eq!(made["activities"][0]["stream"], stream, "{rows}");
+            let found = &made["hydrated"]["activities"][0];
+            assert_eq!(
+                found["missing"].as_bool().unwrap_or(false),
+                missing,
+                "{rows}"
+            );
         }
     }
 

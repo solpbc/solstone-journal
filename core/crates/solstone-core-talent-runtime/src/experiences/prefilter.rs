@@ -1512,6 +1512,54 @@ mod tests {
         assert_eq!(ids, ["kept-20260703", "kept-20260704"].into());
     }
 
+    /// The owner named them with a word for "no stream". One was recorded straight into the
+    /// day's folder and one's recording is somewhere else.
+    #[test]
+    fn an_activity_the_owner_grouped_by_the_word_default_is_not_offered_again() {
+        use solstone_core_facets::{
+            ActivityRef, create_facet, create_owner_experience, resolve_default_stream,
+        };
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let activities = root.join("facets/work/activities");
+        create_facet(root, "work", "Work", "", "#6366f1", "", None).unwrap();
+        fs::create_dir_all(&activities).unwrap();
+        let mut lines = String::new();
+        for (id, segment) in [
+            ("in-day", "120000_60"),
+            ("in-day-ungrouped", "121000_60"),
+            ("elsewhere", "122000_60"),
+            ("elsewhere-ungrouped", "123000_60"),
+        ] {
+            let row = json!({"id": id, "activity": "call", "segments": [segment]});
+            lines.push_str(&format!("{row}\n"));
+            if id.starts_with("in-day") {
+                fs::create_dir_all(root.join("chronicle/20260704").join(segment)).unwrap();
+            }
+        }
+        fs::write(activities.join("20260704.jsonl"), lines).unwrap();
+        let offered = || {
+            let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+            let ids = pool.items.into_iter().map(|item| item.id);
+            ids.collect::<BTreeSet<String>>()
+        };
+        assert_eq!(offered().len(), 4);
+        let mut acts = ["in-day", "elsewhere"].map(|id| ActivityRef {
+            day: "20260704".to_owned(),
+            stream: "default".to_owned(),
+            id: id.to_owned(),
+            facet: None,
+        });
+        for act in &mut acts {
+            resolve_default_stream(root, "work", act);
+        }
+        let now = "2026-07-04T21:00:00Z";
+        create_owner_experience(root, "work", acts.into(), None, None, "owner", now).unwrap();
+        let left = ["elsewhere-ungrouped", "in-day-ungrouped"].map(str::to_owned);
+        assert_eq!(offered(), left.into());
+    }
+
     #[test]
     fn daily_pool_identity_reads_are_independent_of_participation_count() {
         use solstone_core_entity::{identity_read_count, reset_test_counters};

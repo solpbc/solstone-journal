@@ -118,11 +118,12 @@ pub use experiences::{
     day_holds_oversized_auto_experience, deterministic_experience_id, drop_unwritten_words,
     experience_composition_inputs, experience_needs_composition, get_experience,
     list_experience_day_stems, list_experiences_in_range, load_experiences,
-    load_experiences_overlapping_day, moment_taken_out, mutate_experience_activities,
-    read_experience_file, restore_experiences_snapshot, retire_regrouped_auto_experiences,
-    save_moved_experiences, scrub_experience_edit_befores, set_experience_hidden,
-    taken_from_kept_experiences, update_experience_direct, upsert_detected_experience,
-    upsert_detected_experience_outcome, write_experience_file,
+    load_experiences_overlapping_day, match_default_stream, moment_taken_out,
+    mutate_experience_activities, read_experience_file, resolve_default_stream,
+    restore_experiences_snapshot, retire_regrouped_auto_experiences, save_moved_experiences,
+    scrub_experience_edit_befores, set_experience_hidden, taken_from_kept_experiences,
+    update_experience_direct, upsert_detected_experience, upsert_detected_experience_outcome,
+    write_experience_file,
 };
 pub use facet_entities::{
     FacetEntityAttachResult, FacetEntityCreateOutcome, FacetEntityEnsureOutcome,

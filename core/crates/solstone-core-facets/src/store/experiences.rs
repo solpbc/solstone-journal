@@ -25,6 +25,7 @@ use solstone_core_segment::{GoneSegments, effective_activity_stream};
 
 use super::activity_records::{
     EDIT_BEFORE, EDIT_SET, load_activity_records, load_activity_records_readable,
+    load_activity_records_strict,
 };
 use super::declaration::{
     FacetIdentityError, observe_facet_write_identity, require_observed_facet_write_identity,
@@ -918,6 +919,74 @@ fn activities_span(
     let stamp =
         |(day, sec): (String, u32)| format!("{}T{}:00", format_iso_day(&day), format_hm(sec));
     Some((stamp(min_bound?), stamp(max_bound?)))
+}
+
+/// `default` and `_default` are how a command or a page can name an activity that has no
+/// stream of its own. A saved Experience needs the name every reader gives it: `_default`
+/// when it was recorded straight into the day's folder, and otherwise no stream at all.
+/// The word is kept as given when more than one activity on the day has that id, when the
+/// one that does has a stream, and when any of the day can't be read.
+pub fn resolve_default_stream(root: &Path, primary_facet: &str, act: &mut ActivityRef) {
+    if !matches!(act.stream.as_str(), "default" | "_default") {
+        return;
+    }
+    let facet = act.effective_facet(primary_facet);
+    let Ok(rows) = load_activity_records_strict(root, facet, &act.day, true) else {
+        return;
+    };
+    let mut same_id = rows.iter().filter(|row| text(row, "id") == act.id);
+    if let (Some(row), None) = (same_id.next(), same_id.next())
+        && text(row, "stream").is_empty()
+    {
+        let name = effective_activity_stream(root, &act.day, row).unwrap_or_default();
+        act.stream = name.to_owned();
+    }
+}
+
+/// [`resolve_default_stream`] for adding to or removing from a saved Experience, which may
+/// already hold the activity. The name saved there is the one meant: as given first, then
+/// either name for an activity with no stream, unless another activity really has one of
+/// those words as its stream.
+pub fn match_default_stream(
+    root: &Path,
+    experience: &ExperienceRecord,
+    act: &mut ActivityRef,
+    adding: bool,
+) {
+    if !matches!(act.stream.as_str(), "default" | "_default") {
+        return;
+    }
+    let primary_facet = &experience.primary_facet;
+    let saved = [act.stream.as_str(), "_default", ""]
+        .into_iter()
+        .find(|stream| {
+            let mut wanted = act.clone();
+            wanted.stream = (*stream).to_owned();
+            let key = owned_key(primary_facet, &wanted);
+            let mut held = experience.activities.iter();
+            held.any(|held| owned_key(primary_facet, held) == key)
+        })
+        .map(str::to_owned);
+    match saved {
+        Some(stream) if stream == act.stream => {}
+        Some(stream) => {
+            let facet = act.effective_facet(primary_facet);
+            let rows =
+                load_activity_records_readable(root, facet, &act.day, true).unwrap_or_default();
+            let taken = rows.iter().any(|row| {
+                text(row, "id") == act.id && matches!(text(row, "stream"), "default" | "_default")
+            });
+            if !taken {
+                act.stream = stream;
+            }
+        }
+        None if adding => resolve_default_stream(root, primary_facet, act),
+        None => {}
+    }
+}
+
+fn text<'a>(row: &'a Map<String, Value>, field: &str) -> &'a str {
+    row.get(field).and_then(Value::as_str).unwrap_or_default()
 }
 
 /// Create a manual owner Experience from `1..N` activities (supports explicit cross-facet refs).
@@ -3131,6 +3200,175 @@ mod tests {
         expected.summary = "By the creek, at dusk.".to_owned();
         assert_eq!(back.moments, [expected]);
         assert!(back.owner_holds.moment_ids.contains("m1"));
+    }
+
+    /// Write a day file as it is given, one record or damaged line to each entry.
+    fn write_lines(root: &Path, facet: &str, day: &str, lines: &[&str]) {
+        let folder = root.join("facets").join(facet).join("activities");
+        std::fs::create_dir_all(&folder).expect("activities folder");
+        std::fs::write(folder.join(format!("{day}.jsonl")), lines.join("\n")).expect("day file");
+    }
+
+    fn at_stream(stream: &str) -> ActivityRef {
+        ActivityRef {
+            day: "20260304".to_owned(),
+            stream: stream.to_owned(),
+            id: "a".to_owned(),
+            facet: None,
+        }
+    }
+
+    #[test]
+    fn default_stands_for_no_stream_only_when_one_activity_can_be_meant() {
+        const PLAIN: &str = r#"{"id":"a","title":"Dinner"}"#;
+        const HIDDEN: &str = r#"{"id":"a","title":"Dinner","hidden":true}"#;
+        const WATCH: &str = r#"{"id":"a","stream":"watch"}"#;
+        const HIDDEN_WATCH: &str = r#"{"id":"a","stream":"watch","hidden":true}"#;
+        const NAMED: &str = r#"{"id":"a","stream":"default"}"#;
+        const NAMED_UNDER: &str = r#"{"id":"a","stream":"_default"}"#;
+        const OTHER: &str = r#"{"id":"b"}"#;
+        const DAMAGED: &str = r#"{"id":"#;
+        let cases: [(&[&str], bool); 14] = [
+            (&[PLAIN], true),
+            (&[OTHER, PLAIN], true),
+            (&[HIDDEN], true),
+            (&[WATCH], false),
+            (&[NAMED, NAMED_UNDER], false),
+            (&[NAMED, NAMED_UNDER, PLAIN], false),
+            (&[PLAIN, NAMED, NAMED_UNDER], false),
+            (&[PLAIN, WATCH], false),
+            (&[WATCH, PLAIN], false),
+            (&[PLAIN, HIDDEN_WATCH], false),
+            (&[PLAIN, DAMAGED], false),
+            (&[DAMAGED, PLAIN], false),
+            (&[OTHER], false),
+            (&[], false),
+        ];
+        for (rows, left_out) in cases {
+            for given in ["default", "_default"] {
+                let dir = test_journal();
+                write_lines(dir.path(), "personal", "20260304", rows);
+                let mut act = at_stream(given);
+                resolve_default_stream(dir.path(), "personal", &mut act);
+                let expected = if left_out { "" } else { given };
+                assert_eq!(act, at_stream(expected), "{given} {rows:?}");
+            }
+        }
+
+        let dir = test_journal();
+        // No file for the day, then one only in the facet the reference names.
+        for (facet, expected) in [(None, "default"), (Some("work"), "")] {
+            write_lines(dir.path(), "work", "20260304", &[PLAIN]);
+            let mut act = at_stream("default");
+            act.facet = facet.map(str::to_owned);
+            resolve_default_stream(dir.path(), "personal", &mut act);
+            assert_eq!(act.stream, expected, "{facet:?}");
+        }
+        write_lines(dir.path(), "personal", "20260304", &[PLAIN]);
+        for given in ["watch", ""] {
+            let mut act = at_stream(given);
+            resolve_default_stream(dir.path(), "personal", &mut act);
+            assert_eq!(act, at_stream(given));
+        }
+    }
+
+    /// An activity recorded straight into the day's folder, which other readers name
+    /// `_default`.
+    const IN_DAY_FOLDER: &str = r#"{"id":"a","title":"Dinner","segments":["180000_600"]}"#;
+
+    fn record_in_day_folder(root: &Path) {
+        let folder = root.join("chronicle/20260304/180000_600");
+        std::fs::create_dir_all(folder).expect("recording folder");
+    }
+
+    #[test]
+    fn an_activity_recorded_in_the_day_folder_gets_the_name_other_readers_use() {
+        let dir = test_journal();
+        record_in_day_folder(dir.path());
+        write_lines(dir.path(), "personal", "20260304", &[IN_DAY_FOLDER]);
+        for given in ["default", "_default"] {
+            let mut act = at_stream(given);
+            resolve_default_stream(dir.path(), "personal", &mut act);
+            assert_eq!(act, at_stream("_default"));
+        }
+        // The same activity with its recording somewhere else.
+        std::fs::rename(
+            dir.path().join("chronicle/20260304/180000_600"),
+            dir.path().join("elsewhere"),
+        )
+        .expect("move the recording");
+        let mut act = at_stream("default");
+        resolve_default_stream(dir.path(), "personal", &mut act);
+        assert_eq!(act, at_stream(""));
+    }
+
+    #[test]
+    fn default_matches_the_reference_already_saved() {
+        const PLAIN: &str = r#"{"id":"a","title":"Dinner"}"#;
+        const NAMED: &str = r#"{"id":"a","stream":"default"}"#;
+        const WATCH: &str = r#"{"id":"a","stream":"watch"}"#;
+        // The rows, the stream saved, and what `default` means to add and to remove.
+        let cases: [(&[&str], &str, &str, &str); 11] = [
+            (&[PLAIN], "", "", ""),
+            (&[PLAIN], "default", "default", "default"),
+            (&[PLAIN], "watch", "", "default"),
+            (&[PLAIN, WATCH], "", "", ""),
+            (&[PLAIN, NAMED], "", "default", "default"),
+            (&[NAMED, PLAIN], "", "default", "default"),
+            (&[NAMED], "default", "default", "default"),
+            (&[], "", "", ""),
+            (&[IN_DAY_FOLDER], "_default", "_default", "_default"),
+            (&[IN_DAY_FOLDER], "", "", ""),
+            (&[IN_DAY_FOLDER], "watch", "_default", "default"),
+        ];
+        for (rows, saved, add, remove) in cases {
+            let dir = test_journal();
+            record_in_day_folder(dir.path());
+            write_lines(dir.path(), "personal", "20260304", rows);
+            let experience = create_owner_experience(
+                dir.path(),
+                "personal",
+                vec![at_stream(saved)],
+                None,
+                None,
+                "owner",
+                "2026-03-04T21:00:00Z",
+            )
+            .expect("create");
+            assert_eq!(experience.activities, [at_stream(saved)]);
+            let meant = |experience: &ExperienceRecord, adding| {
+                let mut act = at_stream("default");
+                match_default_stream(dir.path(), experience, &mut act, adding);
+                act
+            };
+            let label = format!("{rows:?} saved as {saved:?}");
+            assert_eq!(meant(&experience, true), at_stream(add), "{label}");
+            assert_eq!(meant(&experience, false), at_stream(remove), "{label}");
+        }
+    }
+
+    /// An Experience made before `default` was understood holds the word itself. Once the
+    /// owner adds the activity again, the word still means the one to take out. With both
+    /// taken out, adding by the word brings back the one that can be found.
+    #[test]
+    fn default_means_the_reference_saved_as_default_first() {
+        let dir = test_journal();
+        write_lines(dir.path(), "personal", "20260304", &[r#"{"id":"a"}"#]);
+        let both = vec![at_stream(""), at_stream("default")];
+        let now = "2026-03-04T21:00:00Z";
+        let mut experience =
+            create_owner_experience(dir.path(), "personal", both, None, None, "owner", now)
+                .expect("create");
+        assert_eq!(experience.activities.len(), 2);
+        let meant = |experience: &ExperienceRecord, adding| {
+            let mut act = at_stream("default");
+            match_default_stream(dir.path(), experience, &mut act, adding);
+            act
+        };
+        assert_eq!(meant(&experience, true), at_stream("default"));
+        assert_eq!(meant(&experience, false), at_stream("default"));
+        experience.owner_holds.excluded_activities = std::mem::take(&mut experience.activities);
+        assert_eq!(meant(&experience, true), at_stream(""));
     }
 
     #[test]

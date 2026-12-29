@@ -14,8 +14,9 @@ use solstone_core_facets::{
     ActivityRef, ExperienceActivitiesMutation, ExperienceDirectPatch, ExperienceMoment,
     ExperienceRecord, ShareDetailPolicy, create_owner_experience, get_experience,
     hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experiences_in_range,
-    load_experiences_overlapping_day, mutate_experience_activities, project_experience_for_share,
-    set_experience_hidden, update_experience_direct,
+    load_experiences_overlapping_day, match_default_stream, mutate_experience_activities,
+    project_experience_for_share, resolve_default_stream, set_experience_hidden,
+    update_experience_direct,
 };
 use solstone_core_generate::GenerateExecutor;
 use solstone_core_journal_io::is_day_key;
@@ -965,12 +966,15 @@ pub fn execute(
         }
         ExperiencesCmd::Create {
             facet,
-            activities,
+            mut activities,
             title,
             summary,
             json: as_json,
             ..
         } => {
+            for activity in &mut activities {
+                resolve_default_stream(journal, &facet, activity);
+            }
             let now = now_utc();
             let created = match create_owner_experience(
                 journal, &facet, activities, title, summary, "owner", &now,
@@ -1064,11 +1068,14 @@ pub fn execute(
             day,
             facet,
             id,
-            activity,
+            mut activity,
             note,
             json: as_json,
             ..
         } => {
+            if let Ok(Some(saved)) = get_experience(journal, &facet, &day, &id) {
+                match_default_stream(journal, &saved, &mut activity, true);
+            }
             let now = now_utc();
             let mutation = ExperienceActivitiesMutation {
                 add: vec![activity],
@@ -1106,11 +1113,14 @@ pub fn execute(
             day,
             facet,
             id,
-            activity,
+            mut activity,
             note,
             json: as_json,
             ..
         } => {
+            if let Ok(Some(saved)) = get_experience(journal, &facet, &day, &id) {
+                match_default_stream(journal, &saved, &mut activity, false);
+            }
             let now = now_utc();
             let mutation = ExperienceActivitiesMutation {
                 add: Vec::new(),
@@ -1295,6 +1305,93 @@ mod tests {
         let run = execute(bad, Path::new(""), None, None);
         assert_eq!(run.exit_code, 2);
         assert!(run.stderr.starts_with(EXPERIENCES_USAGE));
+    }
+
+    #[test]
+    fn an_activity_with_no_stream_is_found_again_by_the_name_that_made_it() {
+        let dir = TempDir::new().unwrap();
+        create_facet(dir.path(), "garden", "Garden", "", "#6366f1", "", None).unwrap();
+        // The walk was recorded straight into the day's folder, which readers call `_default`.
+        std::fs::create_dir_all(dir.path().join("chronicle/20260304/180000_600")).unwrap();
+        for (id, title, segments) in [
+            ("dinner", "Dinner", json!([])),
+            ("walk", "Walk", json!(["180000_600"])),
+        ] {
+            let row = json!({"id": id, "activity": "social", "title": title, "segments": segments});
+            let row = row.as_object().unwrap().clone();
+            let _ = append_activity_record(dir.path(), "garden", "20260304", row).unwrap();
+        }
+        let experiences = |args: &[&str]| -> Value {
+            let run = execute(parse(&os(args)), dir.path(), None, None);
+            assert_eq!(run.exit_code, 0, "{args:?}: {}", run.stderr);
+            serde_json::from_str(&run.stdout).unwrap()
+        };
+        let created = experiences(&[
+            "create",
+            "--facet",
+            "garden",
+            "--activity",
+            "20260304:default:dinner",
+            "--activity",
+            "20260304:default:walk",
+            "--json",
+        ]);
+        let id = created["experience"]["id"].as_str().unwrap();
+        let named = |acts: &[ActivityRef]| -> Vec<(String, String)> {
+            let name = |act: &ActivityRef| (act.id.clone(), act.stream.clone());
+            acts.iter().map(name).collect()
+        };
+        let own = |id: &str, stream: &str| (id.to_owned(), stream.to_owned());
+        let (dinner, walk) = (own("dinner", ""), own("walk", "_default"));
+        // What is saved and left out, once a fresh read finds a title for everything saved.
+        let saved = || {
+            let shown = experiences(&[
+                "show", "--day", "20260304", "--facet", "garden", "--id", id, "--json",
+            ]);
+            for found in shown["experience"]["hydrated"]["activities"]
+                .as_array()
+                .unwrap()
+            {
+                assert_ne!(found["missing"], true, "{shown}");
+                assert_ne!(found["title"], "", "{shown}");
+            }
+            let saved = get_experience(dir.path(), "garden", "20260304", id);
+            let saved = saved.unwrap().unwrap();
+            let excluded = named(&saved.owner_holds.excluded_activities);
+            (named(&saved.activities), excluded)
+        };
+        assert_eq!(saved(), (vec![dinner.clone(), walk.clone()], vec![]));
+        let change = |verb: &str, act: &(String, String)| {
+            let token = format!("20260304:default:{}", act.0);
+            experiences(&[
+                verb,
+                "--day",
+                "20260304",
+                "--facet",
+                "garden",
+                "--id",
+                id,
+                "--activity",
+                &token,
+                "--json",
+            ]);
+            let (mut held, excluded) = saved();
+            held.sort();
+            (held, excluded)
+        };
+        let both = vec![dinner.clone(), walk.clone()];
+        for (act, other) in [(&dinner, &walk), (&walk, &dinner)] {
+            assert_eq!(change("add-activity", act), (both.clone(), vec![]));
+            let removed = (vec![other.clone()], vec![act.clone()]);
+            assert_eq!(change("remove-activity", act), removed);
+            assert_eq!(change("add-activity", act), (both.clone(), vec![]));
+        }
+        // Removing one that is already gone doesn't stop it coming back.
+        for (act, other) in [(&dinner, &walk), (&walk, &dinner)] {
+            change("remove-activity", act);
+            assert_eq!(change("remove-activity", act).0, vec![other.clone()]);
+            assert_eq!(change("add-activity", act).0, both);
+        }
     }
 
     #[test]
