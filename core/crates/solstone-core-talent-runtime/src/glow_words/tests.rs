@@ -18,9 +18,10 @@ use solstone_core_generate::{
     RefusedResponse,
 };
 use solstone_core_generate_wire::PRIVATE_GLOW_WORDS_CONTEXT;
+use solstone_core_location::glow::clean_location_label;
 
 use super::context::{
-    EntityCatalog, MAX_CONTEXT_BYTES, OwnerContext, clean_location_label, gather_day_context,
+    EntityCatalog, MAX_CONTEXT_BYTES, OwnerContext, gather_day_context,
     gather_fallback_location_places, load_entity_catalog,
 };
 use super::decay::{
@@ -1954,12 +1955,71 @@ fn creative_moments_non_personal_social_included_and_meetings_excluded() {
 }
 
 #[test]
+fn place_catalog_keeps_display_names_separate_from_exclusions() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let owner = OwnerContext::load(root);
+    let read = || load_entity_catalog(root, &owner);
+    let missing = read();
+    assert!(!missing.hidden_places_damaged && missing.hidden_or_work_places.is_empty());
+
+    let path = solstone_core_location::places::store_path(root);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let write = |places: Value| {
+        fs::write(&path, json!({"version": 1, "places": places}).to_string()).unwrap();
+        read()
+    };
+    let catalog = write(json!([
+        {"id":"a","latitude":1,"longitude":1,"name":" Cedar Mill, Hill ","alias":"work"},
+        {"id":"b","latitude":2,"longitude":2,"name":"White Bay, Hill"},
+        {"id":"c","latitude":3,"longitude":3,"name":"Sun Lake","dormant":true}
+    ]));
+    assert_eq!(
+        catalog.hidden_or_work_places,
+        BTreeSet::from(["cedar mill".into(), "cedar mill, hill".into()])
+    );
+    let names = catalog.entity_display_names;
+    assert_eq!(names["white bay"], "White Bay");
+    assert_eq!(names["white bay, hill"], "White Bay, Hill");
+    assert!(!names.contains_key("cedar mill") && !names.contains_key("sun lake"));
+
+    let catalog = write(json!([
+        {"id":"d","latitude":4,"longitude":4,"alias":"work"},
+        {"id":"e","latitude":5,"longitude":5,"alias":"home","hidden":true},
+        {"id":"f","latitude":6,"longitude":6,"name":"Near Zürich, CH","hidden":true,"dormant":true}
+    ]));
+    assert_eq!(
+        catalog.hidden_or_work_places,
+        BTreeSet::from([
+            "work".into(),
+            "home".into(),
+            "near zürich, ch".into(),
+            "zürich".into()
+        ])
+    );
+}
+
+#[test]
 fn unicode_location_cleaning_handles_case_length_changes() {
     assert_eq!(
         clean_location_label("Near İstanbul, Turkey"),
         Some("İstanbul".to_owned())
     );
     assert_eq!(clean_location_label("Near İİİİİİ"), None);
+    assert_eq!(clean_location_label("Near one two three four, CA"), None);
+    assert_eq!(
+        clean_location_label("  山 川 海, JP "),
+        Some("山 川 海".into())
+    );
+    let long = "山".repeat(33);
+    assert_eq!(
+        clean_location_label(&"山".repeat(32)),
+        Some("山".repeat(32))
+    );
+    assert_eq!(clean_location_label(&long), None);
+    for label in [format!("{long}, JP"), format!("nEaR {long}, JP")] {
+        assert_eq!(clean_location_label(&label).as_ref(), Some(&long));
+    }
     assert_eq!(
         clean_location_label("near Zürich, Switzerland"),
         Some("Zürich".to_owned())

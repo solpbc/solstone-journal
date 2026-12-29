@@ -26,7 +26,8 @@ use solstone_core_entity::{
 use solstone_core_facets::{
     list_scoped_facet_entities_tolerant_with_resolved_ids, observe_declared_facet_inventory,
 };
-use solstone_core_location::places::{Alias as PlaceAlias, PlaceStore};
+use solstone_core_location::glow::excluded_keys;
+use solstone_core_location::places::PlaceStore;
 
 use super::{Failure, Result};
 
@@ -157,35 +158,6 @@ fn is_all_caps_shouting(text: &str) -> bool {
         }
     }
     alpha > 1 && !has_lower
-}
-
-fn clean_location_label(raw: &str) -> Option<String> {
-    let s = raw.trim();
-    if s.is_empty() {
-        return None;
-    }
-    if s.get(..5)
-        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("near "))
-    {
-        let rest = s[5..].trim();
-        if let Some((city, _)) = rest.split_once(',') {
-            let city = city.trim();
-            if !city.is_empty() && city.split_whitespace().count() <= 3 {
-                return Some(city.to_owned());
-            }
-        }
-        return None;
-    }
-    if let Some((head, _)) = s.split_once(',') {
-        let head = head.trim();
-        if !head.is_empty() && head.split_whitespace().count() <= 3 {
-            return Some(head.to_owned());
-        }
-    }
-    if s.split_whitespace().count() <= 3 && s.chars().count() <= 32 {
-        return Some(s.to_owned());
-    }
-    None
 }
 
 fn read_typed(path: &Path) -> Result<Vec<StoredEntry>> {
@@ -655,31 +627,10 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
         }
     }
 
-    let mut places_damaged = false;
-    let mut hidden_or_work_places = HashSet::new();
-    match PlaceStore::read_strict(root) {
-        Ok(store) => {
-            for place in &store.places {
-                if place.hidden || place.alias == Some(PlaceAlias::Work) {
-                    for raw in [place.name.as_deref(), place.owner_name().as_deref()]
-                        .into_iter()
-                        .flatten()
-                    {
-                        let trimmed = raw.trim();
-                        if !trimmed.is_empty() {
-                            hidden_or_work_places.insert(trimmed.to_lowercase());
-                            if let Some(cl) = clean_location_label(trimmed) {
-                                hidden_or_work_places.insert(cl.to_lowercase());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Err(_) => {
-            places_damaged = true;
-        }
-    }
+    let (hidden_or_work_places, places_damaged) = match PlaceStore::read_strict(root) {
+        Ok(store) => (excluded_keys(&store).collect(), false),
+        Err(_) => (HashSet::new(), true),
+    };
 
     let mut entities_damaged = false;
     let mut entities_by_id: HashMap<String, (String, JournalEntity)> = HashMap::new();

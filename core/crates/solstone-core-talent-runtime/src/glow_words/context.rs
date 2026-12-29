@@ -21,7 +21,8 @@ use solstone_core_format::content::{is_body_record, is_strava_reading};
 use solstone_core_location::accuracy::margin_m;
 use solstone_core_location::body_records::{ComposedBody, Face, day_faces, face_still_there};
 use solstone_core_location::day::Entry as LocationEntry;
-use solstone_core_location::places::{Alias as PlaceAlias, PlaceStore};
+use solstone_core_location::glow::{clean_location_label, excluded, excluded_keys};
+use solstone_core_location::places::PlaceStore;
 use solstone_core_location::projection::{Reach, hidden_reach};
 use solstone_core_segment::{effective_activity_stream, list_segments, owner_deleted};
 
@@ -322,35 +323,6 @@ fn truncate_chars_ellipsis(text: &str, max_chars: usize) -> String {
     format!("{}...", trimmed[..cut].trim_end())
 }
 
-pub(crate) fn clean_location_label(raw: &str) -> Option<String> {
-    let s = raw.trim();
-    if s.is_empty() {
-        return None;
-    }
-    if s.get(..5)
-        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("near "))
-    {
-        let rest_orig = s[5..].trim();
-        if let Some((city, _)) = rest_orig.split_once(',') {
-            let city = city.trim();
-            if !city.is_empty() && city.split_whitespace().count() <= 3 {
-                return Some(city.to_owned());
-            }
-        }
-        return None;
-    }
-    if let Some((head, _)) = s.split_once(',') {
-        let head = head.trim();
-        if !head.is_empty() && head.split_whitespace().count() <= 3 {
-            return Some(head.to_owned());
-        }
-    }
-    if s.split_whitespace().count() <= 3 && s.chars().count() <= 32 {
-        return Some(s.to_owned());
-    }
-    None
-}
-
 fn is_safe_typo_alias(alias: &str, canon: &str, etype: &str) -> bool {
     if etype == "Person" {
         return false;
@@ -509,21 +481,10 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
 
     match PlaceStore::read_strict(journal) {
         Ok(store) => {
+            catalog.hidden_or_work_places.extend(excluded_keys(&store));
             for place in &store.places {
-                if place.hidden || place.alias == Some(PlaceAlias::Work) {
-                    for raw in [place.name.as_deref(), place.owner_name().as_deref()]
-                        .into_iter()
-                        .flatten()
-                    {
-                        let trimmed = raw.trim();
-                        if !trimmed.is_empty() {
-                            catalog.hidden_or_work_places.insert(trimmed.to_lowercase());
-                            if let Some(cl) = clean_location_label(trimmed) {
-                                catalog.hidden_or_work_places.insert(cl.to_lowercase());
-                            }
-                        }
-                    }
-                } else if !place.dormant
+                if !excluded(place)
+                    && !place.dormant
                     && let Some(name) = place.name.as_deref()
                 {
                     let trimmed = name.trim();
@@ -1146,7 +1107,7 @@ pub(crate) fn extract_fallback_location_places(
                 if let Some(owner_place) = margin_m(point.accuracy_m)
                     .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
                 {
-                    if owner_place.hidden || owner_place.alias == Some(PlaceAlias::Work) {
+                    if excluded(owner_place) {
                         continue;
                     }
                     if !owner_place.dormant

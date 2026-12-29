@@ -25,6 +25,7 @@ mod cache;
 pub mod day;
 mod day_display;
 pub mod fingerprint;
+pub mod glow;
 pub mod h3_cell;
 pub mod install;
 pub mod lately;

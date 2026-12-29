@@ -2607,7 +2607,7 @@ mod enabled {
                 true,
             );
         }
-        write_place(dir.path(), "Old Mill", false);
+        write_place(dir.path(), "Old Mill, Riverside", false);
         publish_words(
             dir.path(),
             json!(["maya", "old mill", "omar", "santa fe", "coffee"]),
@@ -2627,7 +2627,7 @@ mod enabled {
         assert_eq!(bundle_words(&app).await, all);
         assert_eq!(typed_words(&app).await, all);
 
-        write_place(dir.path(), "Old Mill", true);
+        write_place(dir.path(), "Old Mill, Riverside", true);
         let without_place = ["maya", "omar", "santa fe", "coffee"];
         assert_eq!(bundle_words(&app).await, without_place);
         assert_eq!(typed_words(&app).await, without_place);
