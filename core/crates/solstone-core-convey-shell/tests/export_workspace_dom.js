@@ -73,7 +73,7 @@ function makeNode(tag) {
 }
 
 function createHarness(opts) {
-  const root = makeNode('main');
+  const root = opts.root || makeNode('main');
   root.setAttribute('id', 'export-root');
   const winListeners = {};
   const timers = [];
@@ -1199,6 +1199,109 @@ async function run(name, fn) {
     return h;
   }
   const failed = (h) => Boolean(h.root.querySelector('[data-export-error]'));
+
+  const copyButton = '#exportCopyShaBtn';
+  const archive = (id, sha) => {
+    const state = readyState('full', id);
+    state.ready.sha256 = sha.repeat(64);
+    return state;
+  };
+  const checkCopy = (h, key) => assert.strictEqual(h.root.querySelector(copyButton).textContent,
+    h.sandbox.JournalI18n.render('journal.window.export.ready.checksum.' + key));
+
+  await run('a copied checksum belongs to both the ready archive and its digest', async () => {
+    const j = exportJournal(archive('exp_a', 'a'));
+    const h = await open(j);
+    for (const next of [archive('exp_b', 'b'), archive('exp_c', 'b'), archive('exp_c', 'c')]) {
+      await h.press(copyButton);
+      checkCopy(h, 'copied');
+      j.state.ready.expires_in_seconds = 90;
+      await h.poll().fn();
+      checkCopy(h, 'copied');
+      j.state = next;
+      await h.poll().fn();
+      checkCopy(h, 'copy');
+    }
+    assert.deepStrictEqual(h.clipboardWrites, ['a', 'b', 'b'].map(c => c.repeat(64)));
+    h.dispose();
+  });
+
+  await run('a failed retry clears the visible confirmation while the next archive loads', async () => {
+    const j = exportJournal(archive('exp_a', 'a'));
+    j.estimate.status = 'measuring';
+    const h = await open(j);
+    await h.press(copyButton);
+    checkCopy(h, 'copied');
+    let release;
+    j.state = archive('exp_b', 'b');
+    h.sandbox.fetch = (url, init) => url.includes('/estimate')
+      ? new Promise(resolve => { release = () => resolve(jsonResp(200, j.estimate)); })
+      : j.fetch(url, init);
+    const poll = h.poll().fn();
+    await flush();
+    assert.ok(release);
+    checkCopy(h, 'copied');
+    h.sandbox.navigator.clipboard.writeText = text => {
+      h.clipboardWrites.push(text);
+      return Promise.reject(new Error('denied'));
+    };
+    await h.press(copyButton);
+    assert.deepStrictEqual(h.clipboardWrites, ['a'.repeat(64), 'a'.repeat(64)]);
+    checkCopy(h, 'copy');
+    release();
+    await poll;
+    assert.strictEqual(h.root.querySelector('#exportPrimaryDownloadLink').getAttribute('href'), '/d/exp_b');
+    checkCopy(h, 'copy');
+    h.dispose();
+  });
+
+  for (const change of ['switch', 'remount', 'retry']) {
+    await run(`a late clipboard success cannot redraw after a ${change}`, async () => {
+      const j = exportJournal(archive('exp_a', 'a'));
+      let h = await open(j);
+      let finish;
+      h.sandbox.navigator.clipboard.writeText = text => {
+        assert.strictEqual(text, j.state.ready.sha256);
+        return new Promise(resolve => { finish = resolve; });
+      };
+      await h.press(copyButton);
+      assert.ok(finish);
+      if (change === 'switch') {
+        j.state = archive('exp_b', 'b');
+        await h.poll().fn();
+      } else if (change === 'remount') {
+        h.dispose();
+        h = await open(j, { root: h.root });
+      } else {
+        h.sandbox.navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+        await h.press(copyButton);
+      }
+      const current = h.root.querySelector(copyButton);
+      finish();
+      await flush();
+      checkCopy(h, 'copy');
+      assert.ok(h.root.querySelector(copyButton) === current, 'no late redraw');
+      h.dispose();
+    });
+  }
+
+  await run('a pending copy survives an expiry refresh but a failed retry clears success', async () => {
+    const j = exportJournal(archive('exp_a', 'a'));
+    const h = await open(j);
+    let finish;
+    h.sandbox.navigator.clipboard.writeText = () => new Promise(resolve => { finish = resolve; });
+    await h.press(copyButton);
+    j.state.ready.expires_in_seconds = 60;
+    await h.poll().fn();
+    checkCopy(h, 'copy');
+    finish();
+    await flush();
+    checkCopy(h, 'copied');
+    h.sandbox.navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+    await h.press(copyButton);
+    checkCopy(h, 'copy');
+    h.dispose();
+  });
 
   for (const mode of ['commit-500', 'commit-503', 'commit-cut', 'commit-lost']) {
     await run(`a start, ${mode}: shown under way, sent once`, async () => {

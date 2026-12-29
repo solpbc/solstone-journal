@@ -1237,8 +1237,8 @@
               id: 'exportCopyShaBtn',
               focusKey: 'copy-sha',
               variant: 'is-small',
-              label: t(ui.copiedChecksum ? 'journal.window.export.ready.checksum.copied' : 'journal.window.export.ready.checksum.copy'),
-              onClick: () => actions.copyChecksum(ready.sha256),
+              label: t(ui.checksumCopy?.copied ? 'journal.window.export.ready.checksum.copied' : 'journal.window.export.ready.checksum.copy'),
+              onClick: () => actions.copyChecksum(ready, copyBtn),
             });
             body.appendChild(createCodeLine(doc, `SHA-256: ${ready.sha256}`, copyBtn));
           }
@@ -1655,7 +1655,7 @@
       confirmDiscard: false,
       discardConflict: false,
       discardedBytes: null,
-      copiedChecksum: false,
+      checksumCopy: null,
       dismissedTerminal: false,
       dismissedSavedCleanup: false,
       startError: null,
@@ -1849,6 +1849,16 @@
       return readNow(API_STATE);
     }
 
+    function currentChecksum({ export_id, sha256 }) {
+      return ui.state?.status === 'ready' && ui.state.ready?.export_id === export_id
+        && ui.state.ready.sha256 === sha256;
+    }
+
+    function setState(state) {
+      ui.state = state;
+      if (ui.checksumCopy && !currentChecksum(ui.checksumCopy)) ui.checksumCopy = null;
+    }
+
     function loadState(opts) {
       const seq = ++stateReqSeq;
       if (!changesOut) owed.state = false;
@@ -1864,7 +1874,7 @@
           const prevReadyId = ui.state && ui.state.ready && ui.state.ready.export_id;
           const nextReadyId = data.ready && data.ready.export_id;
           const newJob = ui.state?.active_job?.job_id !== data.active_job?.job_id;
-          ui.state = data;
+          setState(data);
           ui.stateUnread = false;
           if (data.status !== 'preparing' || newJob) ui.cancellingPrep = false;
           if (prevStatus !== data.status || prevReadyId !== nextReadyId || newJob) {
@@ -2035,9 +2045,9 @@
             if (result.state === 'saved') {
               // Under way whatever becomes of the next read.
               if (result.value?.status === 'preparing') {
-                ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
+                setState({ ...ui.state, status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
               } else if (read && shown(read) && !shown(ui.state)) {
-                ui.state = read;
+                setState(read);
               }
             } else if (result.state !== 'refused') {
               ui.notice = unsaved(result);
@@ -2143,7 +2153,7 @@
             }
             // Gone whatever becomes of the next read.
             if (ui.state?.ready?.export_id === targetId) {
-              ui.state = Object.assign({}, ui.state, { status: 'idle', active_job: null, ready: null });
+              setState({ ...ui.state, status: 'idle', active_job: null, ready: null });
             }
             await reload(loadState({ authoritative: true }), loadEstimate({ authoritative: true }));
           },
@@ -2203,15 +2213,20 @@
         ui.dismissedTerminal = true;
         return draw();
       },
-      copyChecksum(sha) {
-        if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
-          Promise.resolve(global.navigator.clipboard.writeText(sha))
-            .then(() => {
-              ui.copiedChecksum = true;
-              draw();
-            })
-            .catch(() => {});
+      async copyChecksum({ export_id, sha256 }, button) {
+        if (ctx.disposed) return;
+        // A poll can have accepted the next archive while this button is still visible.
+        button.textContent = t('journal.window.export.ready.checksum.copy');
+        const attempt = { export_id, sha256, copied: false };
+        ui.checksumCopy = currentChecksum(attempt) ? attempt : null;
+        try {
+          await global.navigator.clipboard.writeText(sha256);
+        } catch {
+          return;
         }
+        if (ctx.disposed || ui.checksumCopy !== attempt) return;
+        attempt.copied = true;
+        draw();
       },
       clearError() {
         ui.startError = null;
