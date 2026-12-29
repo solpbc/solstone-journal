@@ -556,7 +556,7 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
   outline: none;
 }
 /* These scripts put marks above and below their letters, so wrapped lines need more room. */
-#firstrun[data-phase] .setup-lead h1:is(:lang(hi), :lang(mr), :lang(te), :lang(th)) { line-height: 1.35; }
+#firstrun[data-phase] .setup-lead h1:is(:lang(hi), :lang(mr), :lang(te), :lang(th), :lang(vi)) { line-height: 1.35; }
 #firstrun[data-phase] .setup-lead h1:lang(my) { line-height: 1.65; }
 #firstrun[data-phase] .setup-lead p {
   font-size: 16px;

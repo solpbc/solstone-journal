@@ -46,6 +46,7 @@ const AUTHORIZE_CSS: &str = r#"
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
 main{max-width:580px;margin:36px auto;background:var(--cream-bright);border:1px solid var(--hairline-2);border-radius:var(--radius);padding:26px 24px}
 h1{font:700 26px/1.18 var(--font-display);margin:0 0 8px;color:var(--ink)}
+:root:lang(vi) h1{line-height:1.35}
 h2{font:700 15px/1.3 var(--font-body);margin:18px 0 8px;color:var(--ink)}
 .sub{margin:0 0 16px;font-size:15px;color:var(--ink-soft)}
 .sub strong{color:var(--ink);font-weight:600}

@@ -355,10 +355,14 @@ body.has-managed-dialog .workspace {
   line-height: 1.65;
 }
 
-/* Hindi, Marathi, Telugu and Thai have marks above and below their letters too,
+/* Names set in the heading typeface aren't all headings, and its own line is too short for
+   Vietnamese letters with two marks. */
+:root:lang(vi) body { line-height: 1.35; }
+
+/* Hindi, Marathi, Telugu, Thai and Vietnamese have marks above and below their letters too,
    shorter than Burmese ones. Any tighter than this, the lines of a wrapped
    heading can touch. */
-:root:is(:lang(hi), :lang(mr), :lang(te), :lang(th)) :is(h1, h2, h3, h4, h5, h6) {
+:root:is(:lang(hi), :lang(mr), :lang(te), :lang(th), :lang(vi)) :is(h1, h2, h3, h4, h5, h6) {
   line-height: 1.35;
 }
 
@@ -1662,7 +1666,7 @@ a.notification-card:active {
   line-height: 1.3;
 }
 .notification-title:lang(my) { line-height: 1.65; }
-.notification-title:is(:lang(hi), :lang(mr), :lang(te), :lang(th)) { line-height: 1.35; }
+.notification-title:is(:lang(hi), :lang(mr), :lang(te), :lang(th), :lang(vi)) { line-height: 1.35; }
 
 .notification-message {
   font-size: 13px;

@@ -37,6 +37,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - files that come in together from a folder you chose, when they're too long for the local model to read whole, are now read from their beginning and end, plus the opening lines of some parts in between. short files beside them are read whole. long notes and long files attached to an email are read the same way. before, only the last part was read, so a summary could miss what a long file was about. a model with room for all of it still reads everything.
 - when two to five documents came in together from a folder you chose, the summary could mention only the first. your journal now asks the model to name each document by title or subject.
 - descriptions of pictures with a lot in them, such as a photo of a page full of text, could stop in the middle of a sentence. they now have room to finish. descriptions your journal already saved stay as they are.
+- in your journal's headings, some letters in Vietnamese names and words, like the "Đ" in "Đặng", could show in a different typeface from the rest of the word. now the whole word matches.
 
 ## [2.0.125] - 2026-12-29
 

@@ -10,6 +10,8 @@
   <style>
     /* Korean is written with spaces, so a line ends at one and never inside a word. */
     :root:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+    /* The heading typeface's own line is too short for Vietnamese letters with two marks. */
+    :root:lang(vi) body { line-height: 1.35; }
     body {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       font-family: var(--font-body); margin: 0; padding: 1em; background: var(--paper); color: var(--ink);
