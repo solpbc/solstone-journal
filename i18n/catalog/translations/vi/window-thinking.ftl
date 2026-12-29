@@ -1526,7 +1526,7 @@ journal.window.stats.chart.other = khác
 
 journal.window.stats.day.state.unknown = trạng thái không có sẵn
 
-journal.window.stats.empty.processing.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra trạng thái xử lý trong { $health_start }tình trạng{ $health_end }.
+journal.window.stats.empty.processing.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra việc xử lý trong { $health_start }trạng thái{ $health_end }.
 
 journal.window.stats.empty.processing.status.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra việc xử lý trong { $health_start }trạng thái{ $health_end }.
 
@@ -2406,13 +2406,13 @@ journal.window.thinking.endpoint.model.schema.not.followed = đã lưu điểm c
 
 journal.window.thinking.error.confidential.platform = xử lý bảo mật chưa có trên máy giữ nhật ký của bạn.
 
-journal.window.thinking.error.generic = đã xảy ra sự cố. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.error.generic = đã xảy ra sự cố. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.error.save = không lưu được các cài đặt đó. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.error.save = không lưu được các cài đặt đó. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.error.status.generic = đã xảy ra sự cố. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.error.status.generic = đã xảy ra sự cố. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.error.status.save = không lưu được các cài đặt đó. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.error.status.save = không lưu được các cài đặt đó. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = việc đọc tốc độ suy nghĩ đã dừng trước khi hoàn tất
 
@@ -2700,7 +2700,7 @@ journal.window.thinking.pressure.local.primary = đặt lịch ngoài giờ
 
 journal.window.thinking.pressure.local.secondary = xem tùy chọn bên ngoài máy
 
-journal.window.thinking.pressure.local.tertiary = dùng máy tính không dùng đến
+journal.window.thinking.pressure.local.tertiary = tận dụng máy tính không dùng đến
 
 journal.window.thinking.pressure.stt.body.fallback = việc nhận dạng lời nói trên máy đã tạm dừng để chờ bộ nhớ trống. bản ghi âm của bạn vẫn an toàn và sẽ được xử lý tiếp khi có thêm bộ nhớ, hoặc bạn có thể mở xử lý bảo mật để chép lời bên ngoài máy của bạn.
 
@@ -2714,13 +2714,13 @@ journal.window.thinking.pressure.stt.secondary = chuyển nhật ký sang máy t
 
 journal.window.thinking.provider.local = Trên máy
 
-journal.window.thinking.response.error.confidential.off.status = không tắt được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.response.error.confidential.off.status = không tắt được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.response.error.confidential.on.status = không bật được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.response.error.confidential.on.status = không bật được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.response.error.key.check.status = không kiểm tra được khóa của bạn. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.response.error.key.check.status = không kiểm tra được khóa của bạn. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.response.error.log.unconfirmed.status = đã lưu thay đổi, nhưng nhật ký không xác nhận được dòng log của thay đổi đó. kiểm tra tình trạng nhật ký.
+journal.window.thinking.response.error.log.unconfirmed.status = đã lưu thay đổi, nhưng nhật ký không xác nhận được dòng log của thay đổi đó. kiểm tra trạng thái nhật ký.
 
 journal.window.thinking.run.read.activities = { $quantity ->
    *[other] lần chạy này đã đọc { $count } hoạt động ngày { $day }.
@@ -2944,7 +2944,7 @@ journal.window.thinking.section.heading.your.journal.s.computer.can.t = máy tí
 
 journal.window.thinking.setup.spare.body = bạn cũng có thể chạy nhật ký trên máy tính để bàn không dùng đến hoặc máy luôn bật và kết nối từ máy này qua mạng của bạn. hoàn tất thiết lập ở đây trước, hoặc cài solstone trực tiếp trên máy kia.
 
-journal.window.thinking.setup.spare.summary = dùng máy tính không dùng đến cho nhật ký?
+journal.window.thinking.setup.spare.summary = thay vào đó, dành máy tính không dùng đến cho nhật ký?
 
 journal.window.thinking.spare.footer.link = chạy nhật ký trên máy tính không dùng đến →
 
@@ -3174,9 +3174,9 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = chọn mô hình dùng với khóa của bạn trước.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = không tắt được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = không tắt được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = không bật được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = không bật được xử lý bảo mật. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = đang bật xử lý bảo mật. bật xong trong trang quản lý dịch vụ.
 
@@ -3214,9 +3214,9 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = giá trị không được để trống
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = đã lưu thay đổi, nhưng nhật ký không xác nhận được dòng log của thay đổi đó. kiểm tra tình trạng nhật ký.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = đã lưu thay đổi, nhưng nhật ký không xác nhận được dòng log của thay đổi đó. kiểm tra trạng thái nhật ký.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = không kiểm tra được khóa của bạn. thử lại, nếu vẫn xảy ra thì kiểm tra tình trạng nhật ký.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = không kiểm tra được khóa của bạn. thử lại, nếu vẫn xảy ra thì kiểm tra trạng thái nhật ký.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = cài đặt đang bận. thử lại.
 
