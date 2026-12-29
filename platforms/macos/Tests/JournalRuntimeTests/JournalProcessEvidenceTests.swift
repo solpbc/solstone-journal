@@ -144,7 +144,8 @@ struct JournalProcessEvidenceTests {
         #expect(recorder.snapshot().isEmpty)
     }
 
-    @Test func rootedSweepSignalsOnlyClaimedVerifiedPID() async throws {
+    @Test(arguments: [false, true])
+    func rootedSweepSignalsOnlyClaimedVerifiedPID(survivesTerm: Bool) async throws {
         let root = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         try writeClaim(root: root, pid: 101, startTime: 1_000.0)
@@ -159,7 +160,9 @@ struct JournalProcessEvidenceTests {
             runner: FakeSubprocessRunner(),
             evidenceReader: reader,
             launchdPIDProvider: { .known(nil) },
-            pidExists: { _ in false },
+            pidExists: { pid in
+                pid == 101 && survivesTerm && recorder.snapshot().contains { $0.signal == SIGTERM }
+            },
             terminate: { pid, signal in
                 recorder.append(pid: pid, signal: signal)
                 return 0
@@ -169,7 +172,9 @@ struct JournalProcessEvidenceTests {
         )
 
         #expect(failure == nil)
-        #expect(recorder.snapshot() == [.init(pid: 101, signal: SIGTERM)])
+        var expected = [Termination(pid: 101, signal: SIGTERM)]
+        if survivesTerm { expected.append(Termination(pid: 101, signal: SIGKILL)) }
+        #expect(recorder.snapshot() == expected)
     }
 
     @Test func rootedSweepBlocksWithoutSignalWhenRecheckChanges() async throws {
