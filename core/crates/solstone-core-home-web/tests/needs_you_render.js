@@ -148,11 +148,12 @@ const shapeRows = html => (html.match(/<li class="pulse-shape-row/g) || []).leng
   assert(order.every(index => index > 0), fullShape);
   assert.deepStrictEqual(order, [...order].sort((a, b) => a - b), fullShape);
   // Suggestions are said without a number. The other rows keep theirs.
-  const curationRow = fullShape.split('</li>').find(row => row.includes('href="/app/curation/"'));
+  const rowTo = href => fullShape.split('<li ').find(row => row.includes('href="' + href + '"'));
+  const curationRow = rowTo('/app/curation/');
   assert(curationRow.includes(window.JournalI18n.renderHtml('journal.window.home.shape.suggestions.review')), curationRow);
   assert(!/[0-9]/.test(curationRow), curationRow);
-  assert(fullShape.includes('2'), fullShape);
-  assert(fullShape.includes('47'), fullShape);
+  assert(rowTo('/app/entities/?folder=duplicates').includes('2'), fullShape);
+  assert(rowTo('/app/home/originals/').includes('47'), fullShape);
   assert.strictEqual(faultRows(ui.rendered().vitals), 0, ui.rendered().vitals);
 
   // Zero counts hide ready-to-shape completely.
