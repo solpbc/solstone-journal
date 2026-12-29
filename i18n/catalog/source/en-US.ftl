@@ -13165,6 +13165,8 @@ journal.window.search.hit.also.more = { $quantity ->
    *[other] { $count } more
 }
 
+journal.window.search.hit.also.matched = also matched here: { $kinds }
+
 journal.window.search.hit.names = names
 
 journal.window.search.link.agents = open in agents
@@ -23759,7 +23761,7 @@ journal.window.search.agent.possible.names = possible names
 
 journal.window.search.agent.protected.video = protected video
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = summary
 
 journal.window.search.agent.reflection = reflection
 

@@ -1,0 +1,21 @@
+{
+  "description": "What else matched the search in the moment a result is from, folded into its card: \"also matched here: topics, names\". The kinds are the labels results have, already written as a list in the reader's language.",
+  "context": "Journal window, search view. The end of the line above a result's words, after its time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kinds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4cc5184a61f8e2f4a566e8ddec36ea448169566f104c3cb93ddbbf55198ed30a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

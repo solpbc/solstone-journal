@@ -1,12 +1,12 @@
 {
-  "description": "Search result chip label for pulse entries.",
-  "context": "Search result chip label for pulse entries.",
+  "description": "What a search result is, on its card: a summary the journal wrote. Used for the account of a day so far, and in a list of the kinds that matched for the summary of one moment.",
+  "context": "Journal window, search view. The first words of a result's line, or one item of the list in journal.window.search.hit.also.matched. Lower case.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "9c97e56302f69b866a78f051b45c9ccd7f21c38466dc06d6182be84d07ad1410",
+  "source_revision": "1fa1e8e51d6fe54296ef8076b386fcdd41668e75406870c32b22d955b9f30f55",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,
