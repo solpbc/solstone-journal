@@ -16,11 +16,11 @@ journal.setup.installer.job.cleanup = không dọn được Job của trình cà
 
 journal.setup.installer.lease.busy = quyền giữ tạm của trình cài đặt đang bận
 
-journal.setup.installer.process.identity.invalid = danh tính tiến trình trình cài đặt không hợp lệ
+journal.setup.installer.process.identity.invalid = danh tính tiến trình của trình cài đặt không hợp lệ
 
-journal.setup.installer.process.identity.unavailable = danh tính tiến trình trình cài đặt không có sẵn
+journal.setup.installer.process.identity.unavailable = danh tính tiến trình của trình cài đặt không có sẵn
 
-journal.setup.installer.process.observation.unavailable = ghi nhận tiến trình trình cài đặt không có sẵn
+journal.setup.installer.process.observation.unavailable = ghi nhận tiến trình của trình cài đặt không có sẵn
 
 journal.setup.installer.registry.unavailable = sổ đăng ký trình cài đặt không có sẵn
 
@@ -32,7 +32,7 @@ journal.setup.installer.timed.out = hết thời gian chờ cho phép trình cà
 
 journal.setup.installer.tree.not.reaped = chưa dọn được cây tiến trình: { $reason }; còn lại={ $survivors }
 
-journal.setup.service.failed = khởi động dịch vụ thất bại (mã thoát { $status })
+journal.setup.service.failed = không khởi động được dịch vụ (mã thoát { $status })
 
 journal.setup.step.exit = bước { $step } đã thoát với mã { $status }
 
@@ -44,7 +44,7 @@ journal.setup.step.warning = cảnh báo ở bước thiết lập
 
 journal.setup.welcome.body = ứng dụng { $platform_name } nhận những gì bạn chia sẻ với ứng dụng, và tất cả đi vào nhật ký của bạn.
 
-journal.setup.welcome.speech.waits = chưa chuyển được lời nói { $language } thành văn bản nên các bản ghi âm của bạn đang chờ trong nhật ký. nhật ký sẽ tự động chép lời khi tính năng này sẵn sàng cho nhật ký của bạn.
+journal.setup.welcome.speech.waits = chưa chuyển được lời nói bằng { $language } thành văn bản thành văn bản nên các bản ghi âm của bạn đang chờ trong nhật ký. nhật ký sẽ tự động chép lời khi tính năng này sẵn sàng cho nhật ký của bạn.
 
 journal.setup.welcome.title = chào mừng bạn đến với { $platform_name }.
 
@@ -64,7 +64,7 @@ journal.window.location.day.area.unnamed = không có thị trấn có tên nào
 
 journal.window.location.day.checkin = một lượt check-in { $location }, đăng { $time }.
 
-journal.window.location.day.empty = đã giữ lại vị trí, nhưng không có điểm vị trí nào xác định được tên.
+journal.window.location.day.empty = đã giữ lại vị trí, nhưng không xác định được tên cho điểm vị trí nào.
 
 journal.window.location.day.heading = vị trí ngày { $date }
 
@@ -114,7 +114,7 @@ journal.window.mcp.owner.diagnostic.label.ascii.control = không cho phép byte 
 
 journal.window.mcp.owner.diagnostic.label.boundary = nhãn phải bắt đầu và kết thúc bằng ký tự chữ hoặc số
 
-journal.window.mcp.owner.diagnostic.label.disallowed.byte = chỉ cho phép chữ cái, chữ số { $literal_ascii }, dấu cách, ".", "_" và "-"
+journal.window.mcp.owner.diagnostic.label.disallowed.byte = chỉ cho phép chữ cái và chữ số { $literal_ascii }, dấu cách, ".", "_" và "-"
 
 journal.window.mcp.owner.diagnostic.label.empty = nhãn không được để trống
 
@@ -148,7 +148,7 @@ journal.window.mcp.owner.diagnostic.oauth.permission = không lưu trữ đượ
 
 journal.window.mcp.owner.diagnostic.oauth.quota = kho { $literal_oauth } đã đạt hạn mức
 
-journal.window.mcp.owner.diagnostic.oauth.randomness = không lấy đủ dữ liệu ngẫu nhiên { $literal_oauth }
+journal.window.mcp.owner.diagnostic.oauth.randomness = không lấy được đủ dữ liệu ngẫu nhiên { $literal_oauth }
 
 journal.window.mcp.owner.diagnostic.oauth.read = không đọc được kho { $literal_mcp } { $literal_oauth }
 
@@ -198,7 +198,7 @@ journal.window.mcp.owner.diagnostic.token.malformed = kho token { $literal_mcp }
 
 journal.window.mcp.owner.diagnostic.token.not.found = không có bearer token nào cho nhãn { $label }
 
-journal.window.mcp.owner.diagnostic.token.randomness = không lấy đủ dữ liệu ngẫu nhiên cho bearer token
+journal.window.mcp.owner.diagnostic.token.randomness = không lấy được đủ dữ liệu ngẫu nhiên cho bearer token
 
 journal.window.mcp.owner.diagnostic.token.read = không đọc được { $path }: { $error }
 
@@ -212,7 +212,7 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.start = từ { $date }
 
-journal.window.more.dock.pins = thanh dưới cùng hiện hai mục được ghim trước.
+journal.window.more.dock.pins = thanh dưới cùng hiện hai mục được ghim đầu tiên.
 
 journal.window.more.entities.count = { $quantity ->
    *[other] { $count } đã giữ
@@ -243,12 +243,12 @@ journal.window.more.pin.status.action.pin = { $view ->
     [body] ghim cơ thể lên thanh bên
     [curation] ghim đề xuất lên thanh bên
     [entities] ghim thực thể lên thanh bên
-    [health] ghim tình trạng lên thanh bên
-    [home] ghim hôm nay lên thanh bên
-    [import] ghim nhập lên thanh bên
+    [health] ghim trạng thái lên thanh bên
+    [home] ghim mục "hôm nay" lên thanh bên
+    [import] ghim mục "nhập" lên thanh bên
     [map] ghim bản đồ lên thanh bên
-    [more] ghim thêm lên thanh bên
-    [network] ghim mạng lên thanh bên
+    [more] ghim mục "thêm" lên thanh bên
+    [network] ghim kết nối mạng lên thanh bên
     [search] ghim tìm kiếm lên thanh bên
     [settings] ghim cài đặt lên thanh bên
     [sources] ghim nguồn lên thanh bên
@@ -257,7 +257,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [support] ghim hỗ trợ lên thanh bên
     [thinking] ghim suy nghĩ lên thanh bên
     [transcripts] ghim bản chép lời lên thanh bên
-    [year] ghim năm lên thanh bên
+    [year] ghim mục "năm" lên thanh bên
    *[other] ghim { $view_name } lên thanh bên
 }
 
@@ -268,12 +268,12 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [body] bỏ ghim cơ thể khỏi thanh bên
     [curation] bỏ ghim đề xuất khỏi thanh bên
     [entities] bỏ ghim thực thể khỏi thanh bên
-    [health] bỏ ghim tình trạng khỏi thanh bên
-    [home] bỏ ghim hôm nay khỏi thanh bên
-    [import] bỏ ghim nhập khỏi thanh bên
+    [health] bỏ ghim trạng thái khỏi thanh bên
+    [home] bỏ ghim mục "hôm nay" khỏi thanh bên
+    [import] bỏ ghim mục "nhập" khỏi thanh bên
     [map] bỏ ghim bản đồ khỏi thanh bên
-    [more] bỏ ghim thêm khỏi thanh bên
-    [network] bỏ ghim mạng khỏi thanh bên
+    [more] bỏ ghim mục "thêm" khỏi thanh bên
+    [network] bỏ ghim kết nối mạng khỏi thanh bên
     [search] bỏ ghim tìm kiếm khỏi thanh bên
     [settings] bỏ ghim cài đặt khỏi thanh bên
     [sources] bỏ ghim nguồn khỏi thanh bên
@@ -282,7 +282,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [support] bỏ ghim hỗ trợ khỏi thanh bên
     [thinking] bỏ ghim suy nghĩ khỏi thanh bên
     [transcripts] bỏ ghim bản chép lời khỏi thanh bên
-    [year] bỏ ghim năm khỏi thanh bên
+    [year] bỏ ghim mục "năm" khỏi thanh bên
    *[other] bỏ ghim { $view_name } khỏi thanh bên
 }
 
@@ -410,7 +410,7 @@ journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.us
 
 journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be = không đọc được yêu cầu JSON đó.
 
-journal.window.speakers.attribution.attribution.response.that.request.didn.t.finish = yêu cầu đó chưa hoàn tất.
+journal.window.speakers.attribution.attribution.response.that.request.didn.t.finish = yêu cầu đó không hoàn tất.
 
 journal.window.speakers.attribution.attribution.response.that.request.had.no.data.in = yêu cầu đó không có dữ liệu.
 
@@ -418,11 +418,11 @@ journal.window.speakers.attribution.attribution.response.that.segment.or.stream.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = không tìm thấy câu đó. thử tải lại trang.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = chưa chạy được lệnh người nói đó cho đến khi giọng nói của chủ của nhật ký được thiết lập.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = chưa chạy được lệnh người nói đó cho đến khi giọng nói của bạn được thiết lập.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = không chạy được lệnh người nói đó vì danh tính chủ của nhật ký cần bạn xem.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.didn.t.finish = lệnh người nói đó chưa hoàn tất.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.didn.t.finish = lệnh người nói đó không hoàn tất.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.couldn.t.be.found = không tìm thấy người nói đó.
 
@@ -434,11 +434,11 @@ journal.window.speakers.attribution.attribution.response.that.speaker.review.cou
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = không lưu được giọng nói đó vì quá giống giọng nói của bạn.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = không lưu được giọng nói đó vì mẫu giọng nói của chủ của nhật ký cần bạn xem.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = không lưu được giọng nói đó vì mẫu giọng nói của bạn cần bạn xem.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = không cập nhật được giọng nói đó lúc này vì đang bận. thử lại sau một lát.
 
-journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = không cập nhật được các gán người nói đó lúc này vì đang bận. thử lại sau một lát.
+journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = không cập nhật được các lượt gán người nói đó lúc này vì đang bận. thử lại sau một lát.
 
 journal.window.speakers.button.label.all = tất cả
 
@@ -462,7 +462,7 @@ journal.window.speakers.cli.suggest.empty = không tìm thấy đề xuất ch�
 
 journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
    *[other]
-        sẵn sàng liên kết: { $name } ({ $entity_id }), có nhắc trong { $meetings } cuộc họp
+        sẵn sàng liên kết: { $name } ({ $entity_id }), được nhắc đến trong { $meetings } cuộc họp
           ngày: { $days }
 }
 
@@ -528,7 +528,7 @@ journal.window.speakers.copy.not.person.off.list.done = đã hiểu, không ph�
 
 journal.window.speakers.copy.off.list.done = giọng nói này đã ra khỏi danh sách và sẽ quay lại nếu xuất hiện thêm nhiều lần.
 
-journal.window.speakers.copy.overview.card.last.heard.prefix = có trong nhật ký lần cuối
+journal.window.speakers.copy.overview.card.last.heard.prefix = lần cuối có trong nhật ký
 
 journal.window.speakers.copy.overview.card.samples.label = mẫu
 
@@ -574,7 +574,7 @@ journal.window.speakers.copy.overview.owner.cohesion.label = độ nhất quán
 
 journal.window.speakers.copy.overview.owner.help.label = dạy nhận giọng nói
 
-journal.window.speakers.copy.overview.owner.progress.unknown = không có tiến độ học
+journal.window.speakers.copy.overview.owner.progress.unknown = tiến độ học không có sẵn
 
 journal.window.speakers.copy.overview.owner.refreshed.prefix = đã làm mới
 
@@ -612,7 +612,7 @@ journal.window.speakers.copy.overview.your.voice.learning = chưa xác nhận
 
 journal.window.speakers.copy.owner.build.failed = không lưu được giọng nói của bạn. thử lại sau một lát.
 
-journal.window.speakers.copy.owner.candidate.effect = nếu là bạn, các cuộc trò chuyện trước sẽ hiện lời của bạn là "bạn". hoạt động từ hôm nay và 7 ngày qua sẽ viết lại người và lời kể cho khớp; các hoạt động cũ hơn giữ nguyên như đã viết.
+journal.window.speakers.copy.owner.candidate.effect = nếu là bạn, các cuộc trò chuyện trước sẽ hiện lời của bạn là "bạn". người và lời kể trong các hoạt động từ hôm nay và 7 ngày qua sẽ được viết lại cho khớp; các hoạt động cũ hơn giữ nguyên như đã viết.
 
 journal.window.speakers.copy.owner.candidate.title = đây có phải giọng nói của bạn?
 
@@ -634,37 +634,37 @@ journal.window.speakers.copy.owner.redo.body = đánh dấu các câu nói dài 
 
 journal.window.speakers.copy.owner.redo.done = đã cập nhật giọng nói của bạn
 
-journal.window.speakers.copy.owner.redo.label = dạy lại giọng nói của tôi
+journal.window.speakers.copy.owner.redo.label = dạy nhận lại giọng nói của tôi
 
 journal.window.speakers.copy.owner.redo.not.enough = dạy thêm vài câu nói dài hơn, rồi cập nhật giọng nói của bạn.
 
 journal.window.speakers.copy.owner.redo.refused = các câu bạn dạy chưa khớp đủ sát với giọng nói đã lưu nên nhật ký vẫn giữ nguyên bản cũ. nếu đã lưu nhầm giọng nói của người khác hoặc giọng nói của bạn thay đổi, gỡ giọng nói đã lưu trước rồi dạy lại.
 
-journal.window.speakers.copy.owner.redo.refused.quality = các câu bạn dạy chưa đạt kiểm tra chất lượng để thay thế giọng nói đã lưu nên nhật ký vẫn giữ nguyên bản cũ. thử lại với nhiều câu dài hơn chỉ có mình bạn nói.
+journal.window.speakers.copy.owner.redo.refused.quality = các câu bạn dạy không đạt kiểm tra chất lượng để thay thế giọng nói đã lưu nên nhật ký vẫn giữ nguyên bản cũ. thử lại với nhiều câu dài hơn chỉ có mình bạn nói.
 
 journal.window.speakers.copy.owner.redo.refused.title = giọng nói đã lưu không thay đổi
 
 journal.window.speakers.copy.owner.redo.save.label = cập nhật giọng nói của tôi
 
-journal.window.speakers.copy.owner.redo.title = dạy lại giọng nói của bạn
+journal.window.speakers.copy.owner.redo.title = dạy nhận lại giọng nói của bạn
 
 journal.window.speakers.copy.owner.redo.unchanged = giọng nói của bạn đã khớp với những gì bạn dạy nên không có gì thay đổi.
 
-journal.window.speakers.copy.owner.refine.desc = dạy lại giúp nhận giọng nói sắc hơn. giọng nói đã lưu chỉ đổi nếu những gì bạn dạy khớp đủ sát và qua kiểm tra chất lượng.
+journal.window.speakers.copy.owner.refine.desc = dạy lại giúp nhận giọng nói chính xác hơn. giọng nói đã lưu chỉ đổi nếu những gì bạn dạy khớp đủ sát và qua kiểm tra chất lượng.
 
 journal.window.speakers.copy.owner.refine.title = giọng nói đã lưu đúng là bạn, chỉ hay bị sót
 
 journal.window.speakers.copy.owner.reject.label = không, không phải tôi
 
-journal.window.speakers.copy.owner.relabel.done = các cuộc trò chuyện trước giờ đã hiện rõ câu nào là của bạn.
+journal.window.speakers.copy.owner.relabel.done = giờ các cuộc trò chuyện trước đã hiện rõ câu nào là của bạn.
 
-journal.window.speakers.copy.owner.relabel.scope = hoạt động từ hôm nay và 7 ngày qua sẽ viết lại người và lời kể cho khớp; các hoạt động cũ hơn giữ nguyên như đã viết. từ giờ, các cuộc trò chuyện mới hiện lời của bạn là "bạn".
+journal.window.speakers.copy.owner.relabel.scope = người và lời kể trong các hoạt động từ hôm nay và 7 ngày qua sẽ được viết lại cho khớp; các hoạt động cũ hơn giữ nguyên như đã viết. từ giờ, các cuộc trò chuyện mới hiện lời của bạn là "bạn".
 
 journal.window.speakers.copy.owner.relabel.started = đã lưu giọng nói của bạn. nhật ký đang gắn nhãn lại các cuộc trò chuyện trước qua mọi tháng, và bạn có thể rời trang này.
 
 journal.window.speakers.copy.owner.relabel.waiting = các cuộc trò chuyện trước sẽ cập nhật trong vòng một ngày.
 
-journal.window.speakers.copy.owner.replace.desc = gỡ giọng nói đã lưu trước, rồi dạy giọng nói của bạn. nhãn người nói tự động sẽ tạm xóa cho đến khi bạn dạy giọng nói mới.
+journal.window.speakers.copy.owner.replace.desc = gỡ giọng nói đã lưu trước, rồi dạy nhận giọng nói của bạn. nhãn người nói tự động sẽ tạm xóa cho đến khi bạn dạy nhận giọng nói mới.
 
 journal.window.speakers.copy.owner.replace.title = đã lưu nhầm giọng nói người khác, hoặc muốn làm lại từ đầu
 
@@ -682,7 +682,7 @@ journal.window.speakers.copy.owner.teach.exhausted.title = tạm thế là hết
 
 journal.window.speakers.copy.owner.teach.failed = không hoàn tất cập nhật giọng nói; thử câu khác sau một lát
 
-journal.window.speakers.copy.owner.teach.instead.label = dạy nhận giọng nói thay thế
+journal.window.speakers.copy.owner.teach.instead.label = thay vào đó, dạy nhận giọng nói của tôi
 
 journal.window.speakers.copy.owner.teach.loading = đang tìm các câu nói có thể dạy…
 
@@ -690,7 +690,7 @@ journal.window.speakers.copy.owner.teach.mine.label = đó là tôi
 
 journal.window.speakers.copy.owner.teach.not.me.label = không phải tôi
 
-journal.window.speakers.copy.owner.teach.not.me.response = ok, chuyển tiếp
+journal.window.speakers.copy.owner.teach.not.me.response = ok, sang câu tiếp theo
 
 journal.window.speakers.copy.owner.teach.partial = không đưa được một số bản ghi âm gần đây vào
 
@@ -708,11 +708,11 @@ journal.window.speakers.copy.owner.teach.title = dạy nhận giọng nói của
 
 journal.window.speakers.copy.owner.undo.cancel.label = giữ giọng nói đã lưu
 
-journal.window.speakers.copy.owner.undo.confirm.body = thao tác này gỡ vĩnh viễn giọng nói đã lưu và xóa nhãn người nói tự động trong các cuộc trò chuyện trước, kể cả của người khác, cho đến khi bạn dạy giọng nói mới.
+journal.window.speakers.copy.owner.undo.confirm.body = thao tác này gỡ vĩnh viễn giọng nói đã lưu và xóa nhãn người nói tự động trong các cuộc trò chuyện trước, kể cả của người khác, cho đến khi bạn dạy nhận giọng nói mới.
 
 journal.window.speakers.copy.owner.undo.confirm.label = gỡ giọng nói đã lưu
 
-journal.window.speakers.copy.owner.undo.confirm.safe = bản ghi âm, nhãn bạn tự đặt và giọng nói đã lưu của người khác vẫn còn nguyên vẹn. lần dạy giọng nói tiếp theo sẽ tự động gắn nhãn lại các dòng khớp giọng nói qua mọi tháng.
+journal.window.speakers.copy.owner.undo.confirm.safe = bản ghi âm, nhãn bạn tự đặt và giọng nói đã lưu của người khác vẫn còn nguyên vẹn. lần dạy nhận giọng nói tiếp theo sẽ tự động gắn nhãn lại các dòng khớp giọng nói qua mọi tháng.
 
 journal.window.speakers.copy.owner.undo.confirm.title = gỡ giọng nói đã lưu của bạn?
 
@@ -764,7 +764,7 @@ journal.window.speakers.copy.shelf.no.evidence = không có ai khác quanh giọ
 
 journal.window.speakers.copy.this.is.me = đây là tôi
 
-journal.window.speakers.copy.this.is.me.guidance = giọng nói của bạn được dạy trong thẻ "giọng nói của bạn" trên trang này, tách riêng với giọng nói của người khác.
+journal.window.speakers.copy.this.is.me.guidance = bạn dạy nhận giọng nói của bạn trong thẻ "giọng nói của bạn" trên trang này, tách riêng với giọng nói của người khác.
 
 journal.window.speakers.copy.this.is.me.jump = đi tới giọng nói của bạn
 
@@ -779,7 +779,7 @@ journal.window.speakers.day.discovery.more = { $count_quantity ->
 }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
-   *[other] có { $count } mẫu giọng nói lặp lại chưa khớp với ai bạn đã đặt tên. nghe vài mẫu rồi đặt tên.
+   *[other] có { $count } giọng nói lặp lại chưa khớp với ai bạn đã đặt tên. nghe vài mẫu rồi đặt tên.
 }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
@@ -826,7 +826,7 @@ journal.window.speakers.discovery.voice.principal = giọng nói của bạn đ�
 
 journal.window.speakers.discovery.voiceprint.busy = không cập nhật được giọng nói đó vì đang có bản cập nhật khác chạy.
 
-journal.window.speakers.error.attribution.owner.identity.invalid = không thay đổi được gán người nói đó vì danh tính chủ của nhật ký cần bạn xem.
+journal.window.speakers.error.attribution.owner.identity.invalid = không thay đổi được việc gán người nói đó vì danh tính chủ của nhật ký cần bạn xem.
 
 journal.window.speakers.error.change.conflict = không chạy được thay đổi người nói đó lúc này.
 
@@ -878,9 +878,9 @@ journal.window.speakers.error.that.month.couldn.t.be.used = không dùng đượ
 
 journal.window.speakers.error.that.request.couldn.t.be.used = không dùng được yêu cầu đó.
 
-journal.window.speakers.error.that.request.didn.t.finish = yêu cầu đó chưa hoàn tất.
+journal.window.speakers.error.that.request.didn.t.finish = yêu cầu đó không hoàn tất.
 
-journal.window.speakers.error.that.speaker.command.didn.t.finish = lệnh người nói đó chưa hoàn tất.
+journal.window.speakers.error.that.speaker.command.didn.t.finish = lệnh người nói đó không hoàn tất.
 
 journal.window.speakers.error.that.speaker.review.couldn.t.be.loaded = không tải được lượt xem lại người nói đó.
 
@@ -1084,7 +1084,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = trạng thái awareness không phải là đề xuất
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = phiên bản đề xuất không khớp hoặc bản cài đã cũ
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = phiên bản đề xuất không khớp hoặc đề xuất đã cũ
 
 journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = danh tính chủ của nhật ký chưa được cho phép
 
@@ -1130,7 +1130,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = không chạy được lệnh người nói đó vì danh tính chủ của nhật ký cần bạn xem.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish = lệnh người nói đó chưa hoàn tất.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish = lệnh người nói đó không hoàn tất.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be = không tải được lượt xem lại người nói đó.
 
@@ -1274,7 +1274,7 @@ journal.window.speakers.visible.text.no.sentences.match.this.filter = không có
 
 journal.window.speakers.visible.text.not.yet.identified = chưa xác định
 
-journal.window.speakers.visible.text.owner.voiceprint = mẫu giọng nói của chủ của nhật ký
+journal.window.speakers.visible.text.owner.voiceprint = mẫu giọng nói của bạn
 
 journal.window.speakers.visible.text.select.a.segment.from.the.list = chọn một đoạn trong danh sách để xem lại việc gán người nói
 
@@ -1297,12 +1297,12 @@ journal.window.speakers.who.evidence.meeting.notes = { $count_quantity ->
 }
 
 journal.window.speakers.who.evidence.on.screen = { $count_quantity ->
-   *[other] trên màn hình trong { $count } cuộc trò chuyện này
+   *[other] trên màn hình trong { $count } cuộc trò chuyện trong số này
 }
 
 journal.window.speakers.who.identify.confirm.first.name = đúng, đây là { $first_name }
 
-journal.window.speakers.who.identify.preview.existing.voice = { $person_name } đã có giọng nói trong nhật ký của bạn. giọng nói này sẽ được giữ là một cách khác mà { $person_name } phát âm.
+journal.window.speakers.who.identify.preview.existing.voice = { $person_name } đã có giọng nói trong nhật ký của bạn. giọng nói này sẽ được giữ làm một kiểu giọng khác của { $person_name }.
 
 journal.window.speakers.who.identify.preview.heading = giọng nói này trở thành { $person_name }
 
@@ -1408,7 +1408,7 @@ journal.window.stats.activities.accessible = số lượng hoạt động theo l
 
 journal.window.stats.activities.empty = chưa có dữ liệu hoạt động
 
-journal.window.stats.backlog.action.contrast = xử lý ngay hoàn tất công việc đang chờ; làm lại bài tổng hợp viết lại bản tóm tắt của ngày đó.
+journal.window.stats.backlog.action.contrast = "xử lý ngay" hoàn tất công việc đang chờ; "làm lại bài tổng hợp" viết lại bản tóm tắt của ngày đó.
 
 journal.window.stats.backlog.automatic = đang tự động xử lý tiếp, ngày mới nhất trước.
 
@@ -1428,7 +1428,7 @@ journal.window.stats.backlog.older.waiting.count = { $quantity ->
 
 journal.window.stats.backlog.process.now = xử lý ngay
 
-journal.window.stats.backlog.queued = đang xếp hàng, bắt đầu xử lý ngay
+journal.window.stats.backlog.queued = đã xếp hàng, đang xử lý ngay bây giờ
 
 journal.window.stats.backlog.reason.context.window = bản tóm tắt quá dài để mô hình đọc một lần
 
@@ -1450,22 +1450,22 @@ journal.window.stats.backlog.remaining.count = { $quantity ->
    *[other] còn { $count } bước
 }
 
-journal.window.stats.backlog.repair.fallback = một bước xử lý liên tục thất bại. thử lại
+journal.window.stats.backlog.repair.fallback = một bước xử lý liên tục không chạy được. thử lại
 
 journal.window.stats.backlog.scope = 30 ngày qua
 
 journal.window.stats.backlog.stuck.badge = bị kẹt
 
-journal.window.stats.backlog.stuck.description = những ngày này không tự xong được. mỗi ngày đều hiện trạng thái hiện tại.
+journal.window.stats.backlog.stuck.description = những ngày này không tự xong được. mỗi ngày đều cho biết trạng thái hiện tại.
 
 journal.window.stats.backlog.stuck.heading = những ngày cần giúp
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
-   *[other] { $count } hoạt động chưa xử lý xong. cũ nhất: { $oldest_day } →
+   *[other] { $count } hoạt động không xử lý xong được. cũ nhất: { $oldest_day } →
 }
 
 journal.window.stats.backlog.unfinished.one.day = { $quantity ->
-   *[other] { $count } hoạt động ngày { $oldest_day } chưa xử lý xong →
+   *[other] { $count } hoạt động ngày { $oldest_day } không xử lý xong được →
 }
 
 journal.window.stats.backlog.unknown = chưa rõ nhật ký của bạn hiện đã xử lý xong chưa.
@@ -1528,7 +1528,7 @@ journal.window.stats.day.state.unknown = trạng thái không có sẵn
 
 journal.window.stats.empty.processing.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra trạng thái xử lý trong { $health_start }tình trạng{ $health_end }.
 
-journal.window.stats.empty.processing.status.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra việc xử lý trong { $health_start }tình trạng{ $health_end }.
+journal.window.stats.empty.processing.status.link = { $heading_start }chưa có thống kê. { $heading_end }kiểm tra việc xử lý trong { $health_start }trạng thái{ $health_end }.
 
 journal.window.stats.facets.accessible = số lượng hoạt động theo khía cạnh trong 30 ngày gần nhất có hoạt động
 
@@ -1600,7 +1600,7 @@ journal.window.stats.response.read.stats.detail = không đọc được dữ li
 
 journal.window.stats.response.read.token.detail = không đọc được dữ liệu token
 
-journal.window.stats.schema.regeneration.admin = các thống kê này được tạo theo định dạng cũ. mở terminal quyền quản trị từ menu journal của ứng dụng journal trên máy Mac chạy nhật ký của bạn và chạy { $command } để dựng lại.
+journal.window.stats.schema.regeneration.admin = các thống kê này được tạo theo định dạng cũ. mở terminal quyền quản trị từ menu journal của ứng dụng journal trên máy mac chạy nhật ký của bạn và chạy { $command } để dựng lại.
 
 journal.window.stats.schema.regeneration.terminal = các thống kê này được tạo theo định dạng cũ. chạy { $command } để dựng lại.
 
@@ -1726,7 +1726,7 @@ journal.window.thinking.brain.cant.run.local = máy tính chạy nhật ký khô
 
 journal.window.thinking.brain.register.mismatch = số đo của dịch vụ{ $slot1 }{ $register }{ $slot2 }không khớp với giá trị đã công bố
 
-journal.window.thinking.brain.unsupported = xử lý bảo mật chưa có trên Windows
+journal.window.thinking.brain.unsupported = xử lý bảo mật chưa có trên windows
 
 journal.window.thinking.budget.choice.tokens = { $token_budget } token
 
@@ -1798,13 +1798,13 @@ journal.window.thinking.chatgpt.signout.confirm.action = đăng xuất
 
 journal.window.thinking.chatgpt.signout.confirm.body = tạm dừng suy nghĩ cho đến khi bạn đăng nhập lại hoặc chọn thiết lập khác. liên kết ChatGPT vẫn sẵn sàng để đăng nhập lại, và mọi thứ đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.thinking.chatgpt.signout.confirm.cancel = tiếp tục đăng nhập
+journal.window.thinking.chatgpt.signout.confirm.cancel = giữ đăng nhập
 
 journal.window.thinking.chatgpt.signout.confirm.title = đăng xuất khỏi ChatGPT?
 
-journal.window.thinking.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập ChatGPT. tải lại trang này để thử lại. nếu vẫn xảy ra, kiểm tra xem kho khóa trên máy tính chạy nhật ký (chẳng hạn chùm chìa khóa trên Linux) có đang chạy và đã mở khóa không.
+journal.window.thinking.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập ChatGPT. tải lại trang này để thử lại. nếu vẫn xảy ra, kiểm tra xem kho khóa trên máy tính chạy nhật ký (chẳng hạn chùm chìa khóa trên linux) có đang chạy và đã mở khóa không.
 
-journal.window.thinking.chatgpt.training = trên gói ChatGPT cá nhân, OpenAI có thể dùng những gì nhật ký của bạn gửi để huấn luyện AI. bạn có thể tắt "Cải thiện mô hình cho mọi người" trong { $controls_start }Quản lý dữ liệu của ChatGPT{ $controls_end }, tuy OpenAI không nói rõ cài đặt đó có áp dụng cho các ứng dụng như ứng dụng này hay không.
+journal.window.thinking.chatgpt.training = trên gói ChatGPT cá nhân, OpenAI có thể dùng những gì nhật ký của bạn gửi để huấn luyện AI. bạn có thể tắt "Cải thiện mô hình cho mọi người" trong { $controls_start }Kiểm soát dữ liệu của ChatGPT{ $controls_end }, tuy OpenAI không nói rõ cài đặt đó có áp dụng cho các ứng dụng như ứng dụng này hay không.
 
 journal.window.thinking.chatgpt.unlink.confirm.action = bỏ liên kết tài khoản
 
@@ -1878,7 +1878,7 @@ journal.window.thinking.confidential.off.confirm.action.pause = tắt và tạm 
 
 journal.window.thinking.confidential.off.confirm.action.provider = tắt và dùng { $provider }
 
-journal.window.thinking.confidential.off.confirm.keep = giữ nguyên trạng thái bật
+journal.window.thinking.confidential.off.confirm.keep = giữ bật
 
 journal.window.thinking.confidential.off.confirm.title = tắt xử lý bảo mật?
 
@@ -1896,7 +1896,7 @@ journal.window.thinking.confidential.off.speech.clause.manual = việc chép l�
 
 journal.window.thinking.confidential.off.speech.clause.metered = việc chép lời { $language } sẽ chờ trong khi máy tính chạy nhật ký đang dùng kết nối có giới hạn dữ liệu, hoặc bạn có thể bắt đầu tải xuống trong cài đặt chép lời.
 
-journal.window.thinking.confidential.off.speech.clause.needs.setup = bản ghi âm đặt ở { $language } sẽ chờ cho đến khi bạn thiết lập xong nhận dạng lời nói { $language } trong cài đặt chép lời.
+journal.window.thinking.confidential.off.speech.clause.needs.setup = bản ghi âm đặt là { $language } sẽ chờ cho đến khi bạn thiết lập xong nhận dạng lời nói { $language } trong cài đặt chép lời.
 
 journal.window.thinking.confidential.off.speech.clause.ready = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn.
 
@@ -1904,19 +1904,19 @@ journal.window.thinking.confidential.off.speech.clause.ready.predecessor = việ
 
 journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn với các tệp nhận dạng lời nói { $language } đã cài. một bản cập nhật không hoàn tất được; mở cài đặt chép lời để thử lại.
 
-journal.window.thinking.confidential.off.speech.clause.suppressed = bản ghi âm đặt ở { $language } sẽ chờ vì các tệp nhận dạng lời nói đó đã bị tắt cho nhật ký này.
+journal.window.thinking.confidential.off.speech.clause.suppressed = bản ghi âm đặt là { $language } sẽ chờ vì các tệp nhận dạng lời nói đó đã bị tắt cho nhật ký này.
 
-journal.window.thinking.confidential.off.speech.clause.unknown = không xác nhận được các tệp nhận dạng lời nói { $language } trên máy có sẵn sàng trên máy tính chạy nhật ký hay không, nên bản ghi âm đặt ở { $language } có thể chờ cho đến khi kiểm tra xong.
+journal.window.thinking.confidential.off.speech.clause.unknown = không xác nhận được các tệp nhận dạng lời nói { $language } có sẵn sàng trên máy tính chạy nhật ký hay không, nên bản ghi âm đặt là { $language } có thể chờ cho đến khi kiểm tra xong.
 
-journal.window.thinking.confidential.off.speech.clause.unknown.generic = không xác nhận được các tệp nhận dạng lời nói trên máy có sẵn sàng trên máy tính chạy nhật ký hay không, nên bản ghi âm có thể chờ cho đến khi kiểm tra xong.
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = không xác nhận được các tệp nhận dạng lời nói có sẵn sàng trên máy tính chạy nhật ký hay không, nên bản ghi âm có thể chờ cho đến khi kiểm tra xong.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.host = bản ghi âm đặt ở { $language } sẽ chờ vì máy tính chạy nhật ký không chép lời { $language } trên máy được.
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = bản ghi âm đặt là { $language } sẽ chờ vì máy tính chạy nhật ký không chép lời { $language } trên máy được.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language = hiện không có nhận dạng lời nói { $language } nên bản ghi âm đặt ở { $language } sẽ chờ.
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = hiện không có nhận dạng lời nói { $language } nên bản ghi âm đặt là { $language } sẽ chờ.
 
-journal.window.thinking.confidential.off.speech.clause.will.download.model.only = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn và sẽ tải khoảng { $model_size } tệp mô hình { $language } cùng trình trợ giúp lời nói trên máy cho bản ghi âm đang chờ hoặc bản ghi âm mới đặt ở { $language }.
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn và sẽ tải khoảng { $model_size } tệp mô hình { $language } cùng trình trợ giúp lời nói trên máy cho bản ghi âm đang chờ hoặc bản ghi âm mới đặt là { $language }.
 
-journal.window.thinking.confidential.off.speech.clause.will.download.total = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn và sẽ tải khoảng { $total_size } tệp nhận dạng lời nói { $language } cho bản ghi âm đang chờ hoặc bản ghi âm mới đặt ở { $language }.
+journal.window.thinking.confidential.off.speech.clause.will.download.total = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn và sẽ tải khoảng { $total_size } tệp nhận dạng lời nói { $language } cho bản ghi âm đang chờ hoặc bản ghi âm mới đặt là { $language }.
 
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = việc chép lời âm thanh quay về máy tính chạy nhật ký của bạn, và { $language } sẽ dùng các tệp nhận dạng lời nói đã có sẵn ở đó, không cần tải thêm.
 
@@ -1946,7 +1946,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = bất kỳ 
 
 journal.window.thinking.copy.available = có sẵn
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = dùng mô hình của riêng bạn. { $slot1 } không bao giờ nằm ở giữa. khóa hay đăng nhập ở lại trong nhật ký.
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = dùng mô hình của riêng bạn. { $slot1 } không bao giờ nằm ở giữa. khóa hay phiên đăng nhập của bạn ở lại trong nhật ký.
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = hiện không kết nối được với xử lý bảo mật. không gửi gì cả.
 
@@ -2086,7 +2086,7 @@ journal.window.thinking.copy.local = trên máy
 
 journal.window.thinking.copy.local.couldn.t.finish.changing.state = không đổi xong trạng thái trên máy
 
-journal.window.thinking.copy.local.setup.didn.t.finish = thiết lập trên máy chưa hoàn tất
+journal.window.thinking.copy.local.setup.didn.t.finish = thiết lập trên máy không hoàn tất
 
 journal.window.thinking.copy.local.setup.stopped.before.it.finished = thiết lập trên máy đã dừng trước khi hoàn tất.
 
@@ -2128,7 +2128,7 @@ journal.window.thinking.copy.needs.attention = cần bạn xem
 
 journal.window.thinking.copy.no.content.is.retained.no.human = không giữ lại nội dung · không có người xem lại · không dùng nội dung nào để huấn luyện
 
-journal.window.thinking.copy.not.on.your.journal.s.computer = không đang ở trên máy tính chạy nhật ký?
+journal.window.thinking.copy.not.on.your.journal.s.computer = bạn không dùng máy tính chạy nhật ký?
 
 journal.window.thinking.copy.not.ready = chưa sẵn sàng
 
@@ -2186,7 +2186,7 @@ journal.window.thinking.copy.setting.up = đang thiết lập
 
 journal.window.thinking.copy.sign.in.didn.t.finish.continue = chưa đăng nhập xong. tiếp tục với ChatGPT để thử lại.
 
-journal.window.thinking.copy.sign.in.didn.t.finish.in = chưa đăng nhập xong kịp thời gian. tiếp tục với ChatGPT để thử lại.
+journal.window.thinking.copy.sign.in.didn.t.finish.in = đăng nhập chưa xong thì đã hết thời gian. tiếp tục với ChatGPT để thử lại.
 
 journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = đã đăng nhập xong, nhưng chưa cho phép solstone dùng ChatGPT. tiếp tục với ChatGPT lần nữa và cho phép khi ChatGPT hỏi.
 
@@ -2206,9 +2206,9 @@ journal.window.thinking.copy.signed.out.on.this.journal.to = đã đăng xuất 
 
 journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } tự chạy mô hình trên GPU bảo mật tại Microsoft Azure. ranh giới phần cứng giữ máy chủ đám mây ở ngoài những gì được xử lý. không có nhà cung cấp AI bên thứ ba nào trong luồng xử lý.
 
-journal.window.thinking.copy.some.files.needed.for.local.thinking = thiếu một số tệp cần cho suy nghĩ trên máy. cập nhật ứng dụng journal rồi thử thiết lập lại.
+journal.window.thinking.copy.some.files.needed.for.local.thinking = thiếu một số tệp cần cho suy nghĩ trên máy. cập nhật nhật ký rồi thử thiết lập lại.
 
-journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = không xác minh được một số tệp cần cho suy nghĩ trên máy. cập nhật ứng dụng journal rồi thử thiết lập lại.
+journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = không xác minh được một số tệp cần cho suy nghĩ trên máy. cập nhật nhật ký rồi thử thiết lập lại.
 
 journal.window.thinking.copy.something.went.wrong = đã xảy ra sự cố
 
@@ -2320,7 +2320,7 @@ journal.window.thinking.copy.waiting = đang chờ
 
 journal.window.thinking.copy.waiting.for.chatgpt = đang chờ ChatGPT…
 
-journal.window.thinking.copy.waiting.for.current.local.work.to = đang chờ công việc trên máy hiện tại hoàn tất.
+journal.window.thinking.copy.waiting.for.current.local.work.to = đang chờ công việc hiện tại trên máy hoàn tất.
 
 journal.window.thinking.copy.waiting.on = đang chờ
 
@@ -2380,7 +2380,7 @@ journal.window.thinking.disclosure.label.show.the.numbers = hiện các con số
 
 journal.window.thinking.endpoint.clear.confirm.action = xóa điểm cuối
 
-journal.window.thinking.endpoint.clear.confirm.body = gỡ cài đặt điểm cuối và chuyển suy nghĩ về mô hình trên máy, hoặc tạm dừng nếu chưa thiết lập mô hình trên máy. mọi thứ đã có trong nhật ký vẫn giữ nguyên.
+journal.window.thinking.endpoint.clear.confirm.body = gỡ thiết lập điểm cuối và chuyển suy nghĩ về mô hình trên máy, hoặc tạm dừng nếu chưa thiết lập mô hình trên máy. mọi thứ đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.thinking.endpoint.clear.confirm.cancel = giữ điểm cuối
 
@@ -2388,7 +2388,7 @@ journal.window.thinking.endpoint.clear.confirm.title = xóa điểm cuối tùy 
 
 journal.window.thinking.endpoint.model.image.checking = đang kiểm tra xem { $model_name } có đọc hình ảnh không…
 
-journal.window.thinking.endpoint.model.image.not.read = đã lưu điểm cuối, nhưng { $model_name } không nêu đúng màu của ảnh thử, nên mô tả màn hình và ảnh có thể lỗi hoặc sai. nếu mô hình này đọc hình ảnh được, thử mô hình khác rồi lưu lại.
+journal.window.thinking.endpoint.model.image.not.read = đã lưu điểm cuối, nhưng { $model_name } không nêu đúng màu của ảnh thử, nên mô tả màn hình và ảnh có thể lỗi hoặc sai. nếu cần mô hình đọc được hình ảnh, thử mô hình khác rồi lưu lại.
 
 journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
     [unreachable] đã lưu điểm cuối. không kiểm tra được xem { $model_name } có đọc hình ảnh không: không kết nối được với điểm cuối.
@@ -2402,7 +2402,7 @@ journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
 
 journal.window.thinking.endpoint.model.image.unchecked.legacy = đã lưu điểm cuối. không kiểm tra được xem { $model_name } có đọc hình ảnh không: { $failure_reason }.
 
-journal.window.thinking.endpoint.model.schema.not.followed = đã lưu điểm cuối, nhưng { $model_name } không trả lời theo dạng có cấu trúc mà quá trình xử lý yêu cầu, nên phần lớn xử lý sẽ thất bại. một số máy chủ không làm được với mọi mô hình: thử mô hình hoặc máy chủ khác rồi lưu lại.
+journal.window.thinking.endpoint.model.schema.not.followed = đã lưu điểm cuối, nhưng { $model_name } không trả lời theo dạng có cấu trúc mà quá trình xử lý yêu cầu, nên phần lớn việc xử lý sẽ không chạy được. một số máy chủ không làm được với mọi mô hình: thử mô hình hoặc máy chủ khác rồi lưu lại.
 
 journal.window.thinking.error.confidential.platform = xử lý bảo mật chưa có trên máy giữ nhật ký của bạn.
 
@@ -2690,7 +2690,7 @@ journal.window.thinking.pace.unfinished.share = { $share } số lượt nhật k
 
 journal.window.thinking.pressure.dismiss = bỏ qua
 
-journal.window.thinking.pressure.local.body = vài lượt suy nghĩ trên máy gần đây chưa hoàn tất. bạn có thể chuyển xử lý sang ngoài giờ, chuyển sang tùy chọn bên ngoài máy của bạn, hoặc chạy nhật ký trên máy tính không dùng đến.
+journal.window.thinking.pressure.local.body = vài lượt suy nghĩ trên máy gần đây không hoàn tất. bạn có thể chuyển xử lý sang ngoài giờ, chuyển sang tùy chọn bên ngoài máy của bạn, hoặc chạy nhật ký trên máy tính không dùng đến.
 
 journal.window.thinking.pressure.local.body.gpu = GPU không còn đủ bộ nhớ trống để khởi động mô hình trên máy. bạn có thể chuyển xử lý sang ngoài giờ, chuyển sang tùy chọn bên ngoài máy của bạn, hoặc chạy nhật ký trên máy tính không dùng đến.
 
@@ -2702,9 +2702,9 @@ journal.window.thinking.pressure.local.secondary = xem tùy chọn bên ngoài m
 
 journal.window.thinking.pressure.local.tertiary = dùng máy tính không dùng đến
 
-journal.window.thinking.pressure.stt.body.fallback = việc nhận dạng lời nói trên máy đã tạm dừng để chờ bộ nhớ trống. bản ghi âm của bạn vẫn an toàn và sẽ tiếp tục xử lý khi có thêm bộ nhớ, hoặc bạn có thể mở xử lý bảo mật để chép lời bên ngoài máy của bạn.
+journal.window.thinking.pressure.stt.body.fallback = việc nhận dạng lời nói trên máy đã tạm dừng để chờ bộ nhớ trống. bản ghi âm của bạn vẫn an toàn và sẽ được xử lý tiếp khi có thêm bộ nhớ, hoặc bạn có thể mở xử lý bảo mật để chép lời bên ngoài máy của bạn.
 
-journal.window.thinking.pressure.stt.body.measured = việc nhận dạng lời nói trên máy đã tạm dừng vì bộ nhớ trống tụt xuống dưới { $floor } GB (còn { $available } GB trống). bản ghi âm của bạn vẫn an toàn và sẽ tiếp tục xử lý khi có thêm bộ nhớ, hoặc bạn có thể mở xử lý bảo mật để chép lời bên ngoài máy của bạn.
+journal.window.thinking.pressure.stt.body.measured = việc nhận dạng lời nói trên máy đã tạm dừng vì bộ nhớ trống tụt xuống dưới { $floor } GB (còn { $available } GB trống). bản ghi âm của bạn vẫn an toàn và sẽ được xử lý tiếp khi có thêm bộ nhớ, hoặc bạn có thể mở xử lý bảo mật để chép lời bên ngoài máy của bạn.
 
 journal.window.thinking.pressure.stt.heading = việc chép lời nói đang chờ bộ nhớ
 
@@ -2741,7 +2741,7 @@ journal.window.thinking.run.read.entries = { $quantity ->
 journal.window.thinking.run.read.incomplete = lần chạy này không đọc được mọi thứ của ngày đó.
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
-   *[other] đã hoàn tất cả { $runs_count } lần chạy trong ngày này.
+   *[other] mọi lần chạy trong ngày này ({ $runs_count }) đã hoàn tất.
 }
 
 journal.window.thinking.runs.all.day = lần chạy ngày { $day }
@@ -2769,7 +2769,7 @@ journal.window.thinking.runs.day.none.in.facet = { $runs_quantity ->
 }
 
 journal.window.thinking.runs.facet.all.completed = { $runs_quantity ->
-   *[other] đã hoàn tất cả { $runs_count } lần chạy ở { $facet_name } trong ngày này.
+   *[other] mọi lần chạy ở { $facet_name } trong ngày này ({ $runs_count }) đã hoàn tất.
 }
 
 journal.window.thinking.runs.failed.total = { $failed_quantity ->
@@ -2874,9 +2874,9 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
    *[other] { $year } · { $count } ngày
 }
 
-journal.window.thinking.schedule.awake.mac.desktop = nhật ký của bạn chỉ xử lý trong khung giờ này khi máy Mac đang thức. mở Cài đặt hệ thống, chọn Năng lượng, rồi bật "Không cho phép tự động ngủ khi màn hình tắt". nhật ký sẽ tạm giữ công việc của mô hình trong các lần thức ngắn chạy nền.
+journal.window.thinking.schedule.awake.mac.desktop = nhật ký của bạn chỉ xử lý trong khung giờ này khi máy mac đang thức. mở Cài đặt hệ thống, chọn Năng lượng, rồi bật "Không cho phép tự động ngủ khi màn hình tắt". nhật ký sẽ tạm giữ công việc của mô hình trong các lần thức ngắn chạy nền.
 
-journal.window.thinking.schedule.awake.mac.laptop = nhật ký của bạn chỉ xử lý trong khung giờ này khi máy Mac đang thức. mở Cài đặt hệ thống, chọn Pin, rồi Tùy chọn…, và bật "Khi sử dụng bộ tiếp hợp nguồn, không cho phép tự động ngủ khi màn hình tắt" (hoạt động khi cắm nguồn và mở nắp máy). nhật ký sẽ tạm giữ công việc của mô hình trong các lần thức ngắn chạy nền.
+journal.window.thinking.schedule.awake.mac.laptop = nhật ký của bạn chỉ xử lý trong khung giờ này khi máy mac đang thức. mở Cài đặt hệ thống, chọn Pin, rồi Tùy chọn…, và bật "Khi sử dụng bộ tiếp hợp nguồn, không cho phép tự động ngủ khi màn hình tắt" (hoạt động khi cắm nguồn và mở nắp máy). nhật ký sẽ tạm giữ công việc của mô hình trong các lần thức ngắn chạy nền.
 
 journal.window.thinking.schedule.awake.other = nhật ký của bạn chỉ xử lý trong khung giờ này khi máy tính chạy nhật ký vẫn thức.
 
@@ -2888,7 +2888,7 @@ journal.window.thinking.schedule.display.label = khi màn hình đang ngủ
 
 journal.window.thinking.schedule.display.sub = chờ 2 phút sau khi màn hình tắt rồi mới bắt đầu.
 
-journal.window.thinking.schedule.display.windows = tính năng nhận diện màn hình ngủ chưa có trên Windows.
+journal.window.thinking.schedule.display.windows = tính năng nhận diện màn hình ngủ chưa có trên windows.
 
 journal.window.thinking.schedule.heading = thời điểm nhật ký xử lý
 
@@ -2896,7 +2896,7 @@ journal.window.thinking.schedule.intro = giữ cho máy tính chạy nhật ký 
 
 journal.window.thinking.schedule.mode.deferred.label = chỉ ngoài giờ
 
-journal.window.thinking.schedule.mode.deferred.sub = tạm giữ xử lý cho đến khi một quy tắc bên dưới đúng.
+journal.window.thinking.schedule.mode.deferred.sub = tạm giữ xử lý cho đến khi đáp ứng một trong các quy tắc bên dưới.
 
 journal.window.thinking.schedule.mode.realtime.label = ngay lập tức
 
@@ -2966,7 +2966,7 @@ journal.window.thinking.spare.step2.body = cài solstone trên máy tính không
 
 journal.window.thinking.spare.step2.heading = 2. cài solstone trên máy tính không dùng đến
 
-journal.window.thinking.spare.step3.body = khi máy tính không dùng đến đã chạy, mở trang mạng trên máy đó để ghép nối máy tính dùng hàng ngày, giúp bạn đọc, tìm kiếm và chia sẻ với nhật ký qua mạng của bạn.
+journal.window.thinking.spare.step3.body = khi máy tính không dùng đến đã chạy, mở trang kết nối mạng trên máy đó để ghép nối máy tính dùng hàng ngày, giúp bạn đọc, tìm kiếm và chia sẻ với nhật ký qua mạng của bạn.
 
 journal.window.thinking.spare.step3.heading = 3. ghép nối máy tính dùng hàng ngày
 
@@ -3036,7 +3036,7 @@ journal.window.thinking.status.text.you.can.switch.back.anytime = bạn có th�
 
 journal.window.thinking.status.text.you.re.pointed.at.your.own = bạn đang trỏ tới điểm cuối riêng. xóa điểm cuối đó để chạy mô hình đi kèm
 
-journal.window.thinking.status.text.your.journal.hasn.t.finished.any = nhật ký của bạn chưa suy nghĩ xong lượt nào trong 30 ngày qua. khi có xong, tốc độ sẽ hiện ở đây.
+journal.window.thinking.status.text.your.journal.hasn.t.finished.any = nhật ký của bạn chưa suy nghĩ xong lượt nào trong 30 ngày qua. khi có lượt hoàn tất, tốc độ sẽ hiện ở đây.
 
 journal.window.thinking.sub.bundled.local.thinking.isn.t.available = suy nghĩ trên máy đi kèm chưa có trên máy giữ nhật ký của bạn.
 
@@ -3100,7 +3100,7 @@ journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider =
 
 journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = không kết nối được với dịch vụ để xác minh
 
-journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = không có xác minh phần cứng
+journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = xác minh phần cứng không có sẵn
 
 journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = cần phần cứng được hỗ trợ
 
@@ -3124,7 +3124,7 @@ journal.window.thinking.thinking.brain.reason.the.key.was.refused = khóa đã b
 
 journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = không đọc được lần kiểm tra gần nhất
 
-journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = lần kiểm tra gần nhất chưa hoàn tất
+journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = lần kiểm tra gần nhất không hoàn tất
 
 journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of = lần kiểm tra gần nhất đã cũ
 
@@ -3232,7 +3232,7 @@ journal.window.thinking.visible.text.busiest.hour = giờ bận nhất
 
 journal.window.thinking.visible.text.catching.up = đang xử lý phần còn chờ
 
-journal.window.thinking.visible.text.check.back.soon = kiểm tra lại sớm.
+journal.window.thinking.visible.text.check.back.soon = kiểm tra lại sau một lát.
 
 journal.window.thinking.visible.text.checking = đang kiểm tra
 
@@ -3246,7 +3246,7 @@ journal.window.thinking.visible.text.couldn.t.load.that.run = không tải đư�
 
 journal.window.thinking.visible.text.couldn.t.load.the.current.template = không tải được mẫu hiện tại
 
-journal.window.thinking.visible.text.didn.t.finish = chưa hoàn tất
+journal.window.thinking.visible.text.didn.t.finish = không hoàn tất
 
 journal.window.thinking.visible.text.each.thought.is.one.run.your = mỗi lượt suy nghĩ là một lần chạy nhật ký đã hoàn tất, tính vào giờ hoàn tất.
 
@@ -3268,15 +3268,15 @@ journal.window.thinking.visible.text.minimum.requirements = yêu cầu tối thi
 
 journal.window.thinking.visible.text.no.failed.runs.match.this.view = không có lần chạy thất bại nào khớp màn hình này
 
-journal.window.thinking.visible.text.no.request.text.was.saved.for = không lưu văn bản yêu cầu nào cho lần chạy này.
+journal.window.thinking.visible.text.no.request.text.was.saved.for = không có văn bản yêu cầu nào được lưu cho lần chạy này.
 
-journal.window.thinking.visible.text.no.runs.in.this.facet.on = không có lần chạy nào trong khía cạnh này ngày này
+journal.window.thinking.visible.text.no.runs.in.this.facet.on = không có lần chạy nào thuộc khía cạnh này trong ngày này
 
-journal.window.thinking.visible.text.no.runs.of.this.kind.on = không có lần chạy loại này ngày này
+journal.window.thinking.visible.text.no.runs.of.this.kind.on = không có lần chạy nào thuộc loại này trong ngày này
 
 journal.window.thinking.visible.text.no.runs.on.this.day = không có lần chạy nào trong ngày này
 
-journal.window.thinking.visible.text.no.runs.on.this.day.match = không có lần chạy nào trong ngày này khớp màn hình hiện tại. thử mọi lần chạy hoặc ngày khác.
+journal.window.thinking.visible.text.no.runs.on.this.day.match = không có lần chạy nào trong ngày này khớp màn hình hiện tại. thử xem tất cả lần chạy hoặc ngày khác.
 
 journal.window.thinking.visible.text.off = đang tắt
 
@@ -3376,7 +3376,7 @@ journal.window.thinking.window.explanation.local.setup.is.already.running.check 
 
 journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = không bật được suy nghĩ trên máy. thử lại sau một lát.
 
-journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = suy nghĩ trên máy đang sẵn sàng dần. nhật ký của bạn giữ mọi thứ cho đến lúc đó.
+journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = suy nghĩ trên máy đang được chuẩn bị. nhật ký của bạn giữ mọi thứ cho đến lúc đó.
 
 journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = suy nghĩ trên máy không có trên máy giữ nhật ký của bạn
 
@@ -3394,7 +3394,7 @@ journal.window.thinking.window.explanation.some.run.details.aren.t.available = m
 
 journal.window.thinking.window.explanation.that.run.isn.t.available = lần chạy đó không có sẵn.
 
-journal.window.thinking.window.explanation.tool.call.did.not.complete = lần gọi công cụ chưa hoàn tất
+journal.window.thinking.window.explanation.tool.call.did.not.complete = lần gọi công cụ không hoàn tất
 
 journal.window.thinking.window.explanation.your.journal.s.computer.can.t = máy tính chạy nhật ký không chạy được suy nghĩ trên máy
 
@@ -3412,7 +3412,7 @@ journal.window.thinking.window.state.text.continue.in.browser = tiếp tục tro
 
 journal.window.thinking.window.state.text.couldn.t.check = không kiểm tra được
 
-journal.window.thinking.window.state.text.did.not.complete = chưa hoàn tất
+journal.window.thinking.window.state.text.did.not.complete = không hoàn tất
 
 journal.window.thinking.window.state.text.endpoint.cleared = đã xóa điểm cuối
 
