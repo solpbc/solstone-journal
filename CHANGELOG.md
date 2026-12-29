@@ -18,6 +18,16 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the experiences view, loading experiences is faster on large journals.
 - if your journal is in a language other than English, more of its numbers and dates now follow that language, even when your browser is set to another one.
 - on the status view, checking whether recordings are still waiting to be processed is faster on large journals.
+- in search, entries from the same moment, such as its audio, topics and summary, now show as one result. the best match leads, and the result says what else matched there. messages, posts, purchases, documents and lines from longer recordings still show on their own.
+- in search, the summary from the today view is now labelled "summary" instead of "pulse".
+- on the today view, connections now show the last-mentioned day that each one's own page shows, newest first. the link under them says "all entities", because that's the list it opens.
+- on the today view, when a day holds more activities than its summary was written from, "what this summary covers", under the summary, now says so: "written from 16 of today's 25 activities, the longest and the latest."
+- on the today view, "suggestions to review" no longer shows a total.
+- in "your week", each day's link to its briefing now says "open the briefing".
+- when your journal doesn't know who was speaking, an activity now says "Someone said" once for everything said in a row, instead of "An unidentified speaker said" before every quote. its title keeps only the first two quotes of a longer run. speakers your journal has numbered still read as before, and so do activities it already saved.
+- some questions about a name in suggestions had nothing to choose, because the name they suggested had been deleted, hidden or taken out of the facet the question was about. your journal now moves those to automatic review by itself, overnight. you can still bring one back.
+- when your retention settings marked everything on the originals view, it now says so at the top, with a link to those settings.
+- when a security notice about one of your devices is resolved or withdrawn, its heading now names the device.
 
 ### Fixed
 
@@ -42,6 +52,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - summaries of imported plain-text notes and documents could treat them as transcripts. your journal now tells the model they're notes or documents. summaries your journal already saved stay as they are.
 - descriptions of pictures with a lot in them, such as a photo of a page full of text, could stop in the middle of a sentence. they now have room to finish. descriptions your journal already saved stay as they are.
 - in your journal's headings, some letters in Vietnamese names and words, like the "Đ" in "Đặng", could show in a different typeface from the rest of the word. now the whole word matches.
+- in search, an activity result could show its field names and say its sentence twice. it now shows the sentence once, with the activity's time in the heading and a link that opens it.
+- in search, times in place results always used a 24-hour clock. they now use the same clock as other times in your journal.
+- in search, some older screen entries showed codes such as `\n` where line breaks and bullets belonged. they now read as ordinary text.
+- on the today view, yesterday's activities came in no clear order. they're now newest first, with how many there were.
+- an activity for something you liked or reposted on Bluesky could show account codes in place of a name. it now says "you liked a post" or "you reposted a post", with the author's handle if that account is connected to your journal too. activities already saved read this way in search and on the today, activities and suggestions views, without a handle.
+- on the memories view, a terminal preview could show a line you were still typing. it now shows the finished line when the entry has one.
 
 ## [2.0.125] - 2026-12-29
 
