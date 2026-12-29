@@ -236,7 +236,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = không rõ tác vụ bảo trì: { $id }. chạy `{ $command }` để xem các tác vụ có sẵn.
 
-journal.cli.maintenance.schedule.error = lỗi đọc/cập nhật { $path }: { $error } (nguyên nhân: { $error })
+journal.cli.maintenance.schedule.error = lỗi đọc/cập nhật { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = lỗi i/o lịch chạy: { $detail }
 
