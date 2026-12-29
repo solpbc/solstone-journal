@@ -423,42 +423,42 @@ journal.cli.doctor.durability.action.restored.v2 = रिस्टोअरल�
 journal.cli.doctor.durability.action.unreadable = 'तपासता आले नाही' खालील पाथ तपासा; परत मिळवलेल्या कोणत्याही नोंदी मूळ नोंदींच्या शेजारीच राहतात आणि येथे सूचीत दिल्या आहेत
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
-    [exited] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, संपला
-    [escalated] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
-    [retired] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला
-    [unacknowledged] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
-    [unidentified] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, ओळख पटली नाही
-    [rejected] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, नाकारून साफ केला
-   *[reused] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, संपला
+    [escalated] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
+    [retired] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, थांबवला
+    [unacknowledged] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
+    [unidentified] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, ओळख पटली नाही
+    [rejected] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, नाकारून साफ केला
+   *[reused] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
-    [exited] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, संपली
-    [escalated] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
-    [retired] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली
-    [unacknowledged] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
-    [unidentified] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
-    [rejected] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
-   *[reused] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, संपली
+    [escalated] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
+    [retired] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, थांबवली
+    [unacknowledged] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
+    [unidentified] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
+    [rejected] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
+   *[reused] फेरी क्रमांक { $generation }, प्रोग्राम { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.clean = कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) सुरू केलेले आणि अजून संपल्याची नोंद नसलेले प्रोग्राम: { $launches }
+   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) सुरू केलेले आणि अजून संपल्याची नोंद नसलेले प्रोग्राम: { $launches }
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
-   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
+    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. प्रोग्राम: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
+   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. प्रोग्राम: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
-   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
+    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. प्रोग्राम: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; फेरी क्रमांक { $generation } सुरू झाल्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
+   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. प्रोग्राम: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; फेरी क्रमांक { $generation } सुरू झाल्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
 }
 
 journal.cli.doctor.durability.heading.aside = बाजूला ठेवलेल्या अंतर्गत फाइल ({ $count }):
@@ -476,8 +476,8 @@ journal.cli.doctor.durability.heading.unresolved = नीट न थांबल
 journal.cli.doctor.durability.more = ... आणि आणखी { $count }
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-    [one] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) सुरू केलेले आणि अजून संपल्याची नोंद नसलेले प्रोग्राम: { $launches }
+   *[other] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) सुरू केलेले आणि अजून संपल्याची नोंद नसलेले प्रोग्राम: { $launches }
 }
 
 journal.cli.doctor.durability.refusal.restart = फेरी क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; कॉम्प्युटर रीस्टार्ट झाल्यावर हे सुटेल

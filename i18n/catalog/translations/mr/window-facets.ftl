@@ -1310,17 +1310,17 @@ journal.window.facets.curation.preview.voice.samples = { $added_quantity ->
         }
     }
 
-journal.window.facets.curation.response.batch.candidate.identity.missing = सुचवलेल्या नावात facet, source_slug किंवा target_slug नाही
+journal.window.facets.curation.response.batch.candidate.identity.missing = सुचवलेल्या एकत्रीकरणात facet, source_slug किंवा target_slug नाही
 
-journal.window.facets.curation.response.candidate.absent = सुचवलेले नाव सापडले नाही
+journal.window.facets.curation.response.candidate.absent = सुचवलेला पर्याय सापडला नाही
 
-journal.window.facets.curation.response.candidate.accept.status = { $status } स्थिती असलेले सुचवलेले नाव स्वीकारता येत नाही{ $slot1 }
+journal.window.facets.curation.response.candidate.accept.status = सुचवलेले एकत्रीकरण स्वीकारता येत नाही. स्थिती:{ $slot1 }{ $status }
 
-journal.window.facets.curation.response.candidate.dismiss.status = { $status } स्थिती असलेले सुचवलेले नाव डिसमिस करता येत नाही{ $slot1 }
+journal.window.facets.curation.response.candidate.dismiss.status = सुचवलेले एकत्रीकरण डिसमिस करता येत नाही. स्थिती:{ $slot1 }{ $status }
 
 journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" हे नाव न ठेवता आधीच "{ $kept }" मध्ये एकत्र केले आहे. घटक पेजवर "{ $kept }" च्या इतर नावांमध्ये "{ $name }" जोडा, नंतर पुन्हा स्वीकारा.
 
-journal.window.facets.curation.response.candidate.preview.status = { $status } स्थितीत सुचवलेल्या नावाचा प्रीव्ह्यू पाहता येत नाही{ $slot1 }
+journal.window.facets.curation.response.candidate.preview.status = सुचवलेल्या एकत्रीकरणाचा प्रीव्ह्यू पाहता येत नाही. स्थिती:{ $slot1 }{ $status }
 
 journal.window.facets.curation.response.copy.action.failed = ते पूर्ण झाले नाही. पुन्हा प्रयत्न करा.
 
@@ -1438,7 +1438,7 @@ journal.window.facets.curation.response.detail.unknown.group = अज्ञा�
 
 journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } मधील तुमची सेटिंग्ज फाइल वाचता आली नाही. तुमच्या सेटिंग्जमध्ये बदल केलेला नाही. फाइल दुरुस्त करा किंवा बॅकअपमधून { $slot3 } रिस्टोअर करा, नंतर पुन्हा प्रयत्न करा.
 
-journal.window.facets.curation.response.entity.busy.detail = घटक एकत्र करण्यासाठी सुचवलेली नावे व्यस्त आहेत; पुन्हा प्रयत्न करा
+journal.window.facets.curation.response.entity.busy.detail = घटकांची सुचवलेली एकत्रीकरणे सध्या व्यस्त आहेत; पुन्हा प्रयत्न करा
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = की { $slot1 } शी जुळत नाही
 
@@ -1466,7 +1466,7 @@ journal.window.facets.curation.response.pair.below.threshold = सुचवल�
 
 journal.window.facets.curation.response.pair.rejected = नाकारलेला सुचवलेला आवाज एकत्र करता येत नाही
 
-journal.window.facets.curation.response.speaker.busy.detail = वक्त्याबद्दलची सुचवलेली नावे व्यस्त आहेत; पुन्हा प्रयत्न करा
+journal.window.facets.curation.response.speaker.busy.detail = वक्त्यांबद्दलचे सुचवलेले बदल सध्या व्यस्त आहेत; पुन्हा प्रयत्न करा
 
 journal.window.facets.curation.review.lead = तुमच्या जर्नलने सुचवलेल्या सर्वात खात्रीशीर गोष्टी आधी दिसतात. बाकीच्या वाट पाहू शकतात, आणि तुम्ही त्यांना कधीही उत्तर दिले नाही तरी काही बिघडत नाही.
 

@@ -1651,15 +1651,15 @@ journal.window.entities.response.candidate.facet.facet.lookup.failed = पैल
 
 journal.window.entities.response.candidate.facet.slug.invalid = पैलूचे अवैध नाव '{ $facet }': ते लहान अक्षरांत असावे, अक्षराने सुरू व्हावे आणि त्यात फक्त अक्षरे, अंक, हायफन किंवा अंडरस्कोर असावेत
 
-journal.window.entities.response.candidate.not.found = सुचवलेला घटक आढळला नाही
+journal.window.entities.response.candidate.not.found = सुचवलेला बदल आढळला नाही
 
-journal.window.entities.response.candidate.record.missing = एकत्र करण्यासाठी सुचवलेल्या घटकाशी जुळणारी कोणतीही सक्रिय नोंद नाही
+journal.window.entities.response.candidate.record.missing = सुचवलेल्या एकत्रीकरणाशी जुळणारी कोणतीही सक्रिय नोंद नाही
 
-journal.window.entities.response.candidate.status.accept = स्थिती{ $slot1 }{ $status } असलेला सुचवलेला घटक स्वीकारता येत नाही
+journal.window.entities.response.candidate.status.accept = सुचवलेला बदल स्वीकारता येत नाही. स्थिती:{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.dismiss = स्थिती{ $slot1 }{ $status } असलेला सुचवलेला घटक डिसमिस करता येत नाही
+journal.window.entities.response.candidate.status.dismiss = सुचवलेला बदल डिसमिस करता येत नाही. स्थिती:{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.preview = स्थिती{ $slot1 }{ $status } असलेल्या सुचवलेल्या घटकाचा प्रीव्ह्यू पाहता येत नाही
+journal.window.entities.response.candidate.status.preview = सुचवलेल्या एकत्रीकरणाचा प्रीव्ह्यू पाहता येत नाही. स्थिती:{ $slot1 }{ $status }
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = तुमच्या जर्नलच्या संदिग्धतेच्या नोंदी वाचता आल्या नाहीत
 
@@ -1703,7 +1703,7 @@ journal.window.entities.response.detail.body.is.not.valid.json = विनंत
 
 journal.window.entities.response.detail.body.must.be.a.json.object = विनंतीचा मजकूर { $slot1 } ऑब्जेक्ट असला पाहिजे
 
-journal.window.entities.response.detail.candidate.read.failed = सुचवलेला घटक वाचता आला नाही
+journal.window.entities.response.detail.candidate.read.failed = सुचवलेला बदल वाचता आला नाही
 
 journal.window.entities.response.detail.content.is.required = मजकूर आवश्यक आहे
 
@@ -1821,11 +1821,11 @@ journal.window.entities.response.detail.member.ids.must.contain.only.strings = {
 
 journal.window.entities.response.detail.member.ids.must.not.be.empty = { $slot1 } रिकामे नसावे
 
-journal.window.entities.response.detail.merge.candidate.accept.failed = एकत्र करण्यासाठी सुचवलेला घटक स्वीकारता आला नाही
+journal.window.entities.response.detail.merge.candidate.accept.failed = सुचवलेले एकत्रीकरण स्वीकारता आले नाही
 
-journal.window.entities.response.detail.merge.candidate.dismiss.failed = एकत्र करण्यासाठी सुचवलेला घटक डिसमिस करता आला नाही
+journal.window.entities.response.detail.merge.candidate.dismiss.failed = सुचवलेले एकत्रीकरण डिसमिस करता आले नाही
 
-journal.window.entities.response.detail.merge.candidate.record.failed = एकत्र करण्यासाठी सुचवलेल्या घटकाची नोंद करता आली नाही
+journal.window.entities.response.detail.merge.candidate.record.failed = सुचवलेल्या एकत्रीकरणाची नोंद करता आली नाही
 
 journal.window.entities.response.detail.merge.commit.failed = एकत्र करणे पूर्ण करता आले नाही
 
