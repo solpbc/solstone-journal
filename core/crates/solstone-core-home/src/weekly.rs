@@ -1258,21 +1258,21 @@ pub fn page_model_in(
                 let mem_date = week_day(&mem.day).unwrap_or(start_date);
                 let day_label = short_day_label(mem_date, locale);
 
-                let (peek_ref, peek_label) = mem
-                    .source
-                    .refs
-                    .iter()
-                    .find(|r| is_moment(r.as_str()))
-                    .map(|r| {
+                let moment = mem.source.refs.iter().find(|r| is_moment(r.as_str()));
+                let (peek_ref, peek_label) = moment.map_or_else(
+                    || {
+                        (
+                            mem.source.uri.as_str(),
+                            text(locale, "journal.window.home.week.peek.open.briefing"),
+                        )
+                    },
+                    |r| {
                         (
                             r.as_str(),
                             text(locale, "journal.window.home.week.peek.moment"),
                         )
-                    })
-                    .unwrap_or((
-                        mem.source.uri.as_str(),
-                        text(locale, "journal.window.home.week.peek.thinking"),
-                    ));
+                    },
+                );
 
                 let about = memory_activity(journal, mem);
                 // A moment opens on its activity, where "that's not right" is.
@@ -1297,12 +1297,24 @@ pub fn page_model_in(
                     .as_deref()
                     .and_then(week_day)
                     .unwrap_or(mem_date);
-                // Dated by the day the briefing covers, as home dates it.
-                let peek_caption = strings(
-                    locale,
-                    "journal.window.home.week.peek.briefing",
-                    [("day", &short_day_label(briefing_date, locale))],
-                );
+                // Dated by the day the briefing covers, as home dates it. A link
+                // that opens the briefing of the card's own day needs no caption:
+                // the heading shows the day, and the link's name says it.
+                let briefing_label = short_day_label(briefing_date, locale);
+                let dated = |message| strings(locale, message, [("day", &briefing_label)]);
+                let (peek_caption, peek_name) = if moment.is_none() && briefing_date == mem_date {
+                    (
+                        Value::Null,
+                        Value::String(dated(
+                            "journal.window.home.week.peek.open.briefing.accessible.name",
+                        )),
+                    )
+                } else {
+                    (
+                        Value::String(dated("journal.window.home.week.peek.briefing")),
+                        Value::Null,
+                    )
+                };
 
                 rows.push(json!({
                     "key": mem.key,
@@ -1312,6 +1324,7 @@ pub fn page_model_in(
                     "peek_href": peek_href,
                     "peek_label": peek_label,
                     "peek_caption": peek_caption,
+                    "peek_name": peek_name,
                     "menu_href": menu_href,
                     "left_out": false,
                 }));
@@ -1708,6 +1721,7 @@ fn walk_week_activities(
                 "peek_href": peek_href,
                 "peek_label": peek_label,
                 "peek_caption": Value::Null,
+                "peek_name": Value::Null,
                 "menu_href": activity_href(&facet, &d, &id, true),
                 "left_out": false,
             }));

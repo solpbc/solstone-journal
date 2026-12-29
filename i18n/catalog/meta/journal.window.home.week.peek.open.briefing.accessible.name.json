@@ -1,0 +1,21 @@
+{
+  "description": "What a screen reader says for the link that opens a daily briefing from the week page.",
+  "context": "Journal window, home view, week page. Never shown. The link itself reads \"open the briefing →\". The day is a short one, such as \"sun 8\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "88b392ddc1056f2cad466bec45f08267f6afdbe3852d42a04dd94b49b727a4a1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

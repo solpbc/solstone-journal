@@ -968,17 +968,42 @@ async fn week_peek_moment_and_caption_resolution() {
         "/app/activities/20260309?facet=work&correct=1#work/act1"
     );
 
-    // 3. Fallback when refs is empty -> fallback to source.uri
-    assert_eq!(rows[2]["peek_label"], "open it in thinking →");
+    // 3. Fallback when refs is empty -> the briefing itself. The card's heading
+    // shows the day, so only the link's name repeats it.
+    let words = |message| solstone_core_convey_http::window_catalog::text("en-US", message);
+    assert_eq!(
+        rows[2]["peek_label"],
+        words("journal.window.home.week.peek.open.briefing")
+    );
     assert_eq!(
         rows[2]["peek_href"],
         "/source?ref=sol%3A%2F%2Fchronicle%2F20260310%2Ftalents%2Fmorning_briefing"
     );
-    assert_eq!(
-        rows[2]["peek_caption"],
-        "from the daily briefing for tue 10"
-    );
+    assert_eq!(rows[2]["peek_caption"], Value::Null);
+    assert_eq!(rows[2]["day_label"], "tue 10");
+    assert!(rows[2]["peek_name"].as_str().unwrap().contains("tue 10"));
     assert_eq!(rows[2]["menu_href"], "/app/activities/20260310");
+    // A link that says the day in its own words needs no other name.
+    assert_eq!(rows[0]["peek_name"], Value::Null);
+    assert_eq!(rows[1]["peek_name"], Value::Null);
+
+    // A briefing of another day than the card's keeps saying which day it was.
+    let other_day = json_str.replace(
+        r#""briefing_day": "20260310""#,
+        r#""briefing_day": "20260309""#,
+    );
+    fs::write(weekly_dir.join("20260308.json"), other_day).unwrap();
+    let model = solstone_core_home::weekly::page_model(
+        temp.path(),
+        "20260308",
+        2026,
+        &solstone_core_convey_shell::source_link::reference_is_moment,
+    )
+    .unwrap();
+    let row = &model["rows"][2];
+    assert_eq!(row["day_label"], "tue 10");
+    assert!(row["peek_caption"].as_str().unwrap().contains("mon 9"));
+    assert_eq!(row["peek_name"], Value::Null);
 }
 
 /// A week whose memories are a briefing bullet citing a moment inside an

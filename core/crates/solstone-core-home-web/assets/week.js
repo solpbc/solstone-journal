@@ -309,7 +309,10 @@
         if (r.peek_caption) {
           html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_caption) + ' · ' + esc(r.peek_label) + '</a></div>';
         } else if (r.peek_href && r.peek_label) {
-          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_label) + '</a></div>';
+          // The card's heading shows the day. The link's own name says it too,
+          // for a list of links read without their headings.
+          const name = r.peek_name ? ' aria-label="' + esc(r.peek_name) + '"' : '';
+          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + name + '>' + esc(r.peek_label) + '</a></div>';
         }
         html += '</div>'; // week-row
       }

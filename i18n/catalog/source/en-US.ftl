@@ -12294,6 +12294,10 @@ journal.window.home.week.peek.briefing = from the daily briefing for{ $slot1 }{ 
 
 journal.window.home.week.peek.moment = open that moment →
 
+journal.window.home.week.peek.open.briefing = open the briefing →
+
+journal.window.home.week.peek.open.briefing.accessible.name = open the briefing for { $day }
+
 journal.window.home.week.peek.thinking = open it in thinking →
 
 journal.window.home.week.said.heading = said by you

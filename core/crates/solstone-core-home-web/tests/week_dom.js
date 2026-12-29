@@ -1533,6 +1533,12 @@ async function runTests() {
     const saidIdx = dash.findIndex((child) => child.classList.contains('week-said'));
     const endIdx = dash.findIndex((child) => child.classList.contains('week-end-line'));
     assert.ok(rowsIdx !== -1 && saidIdx !== -1 && endIdx !== -1 && rowsIdx < saidIdx && saidIdx < endIdx);
+    // This memory's link opens its day's briefing: the words don't repeat the
+    // day the card shows, and the link's own name says it.
+    const briefing = surface.querySelector('.week-row-peek a');
+    assert.strictEqual(briefing.textContent, saidModel.rows[0].peek_label);
+    assert.ok(saidModel.rows[0].peek_name.includes(saidModel.rows[0].day_label));
+    assert.strictEqual(briefing.getAttribute('aria-label'), saidModel.rows[0].peek_name);
     const heading = surface.querySelector('.week-said-heading');
     assert.strictEqual(heading.tagName, 'H2');
     assert.strictEqual(heading.textContent, saidModel.said.heading);
@@ -1589,7 +1595,10 @@ async function runTests() {
     const { surface } = render(model);
     const items = surface.querySelector('.week-row .week-menu-dropdown').children;
     assert.strictEqual(items[1].getAttribute('href'), model.rows[0].menu_href);
-    assert.strictEqual(surface.querySelector('.week-row-peek a').getAttribute('href'), model.rows[0].peek_href);
+    const peek = surface.querySelector('.week-row-peek a');
+    assert.strictEqual(peek.getAttribute('href'), model.rows[0].peek_href);
+    assert.ok(peek.textContent.includes(model.rows[0].peek_caption), 'a caption that is there is shown');
+    assert.strictEqual(peek.getAttribute('aria-label'), null, 'and names the link by itself');
   }
 
   // A quote row is left out and brought back the same way a memory row is, on
