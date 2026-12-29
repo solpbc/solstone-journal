@@ -265,11 +265,8 @@ fn append_array_field(
     let Value::Array(items) = value else {
         return;
     };
-    let joined = items
-        .iter()
-        .map(display_value)
-        .collect::<Vec<_>>()
-        .join(", ");
+    let items = items.iter().map(display_value).collect::<Vec<_>>();
+    let joined = solstone_core_window_catalog::list(locale, &items);
     lines.push(strings(locale, message_id, [("items", joined.as_str())]));
 }
 
@@ -350,5 +347,65 @@ mod tests {
     fn a_link_with_no_activity_is_indexed_without_a_time() {
         let chunk = render_record(&record(json!({"name":"Alice"})), None, ENGLISH);
         assert_eq!(chunk.occurrence_time_ms, None);
+    }
+
+    #[test]
+    fn array_fields_use_locale_list_separators() {
+        let row = record(json!({
+            "type": "Person",
+            "name": "Ada Reyes",
+            "description": "Met at the studio.",
+            "tags": ["Home", "Work, personal", "Urgent"],
+            "aka": ["Ada", "A. Reyes"],
+            "segments": ["s1", "s2"],
+        }));
+        let english = render_record(&row, Some("20260401"), ENGLISH).content;
+        assert!(english.contains("**Tags:** Home, Work, personal, Urgent"));
+        assert!(english.contains("**Also known as:** Ada, A. Reyes"));
+        assert!(english.contains("**Segments:** s1, s2"));
+
+        for locale in ["ja", "zh-Hans", "my", "th"] {
+            let expected_tags =
+                solstone_core_window_catalog::list(locale, &["Home", "Work, personal", "Urgent"]);
+            let expected_aka = solstone_core_window_catalog::list(locale, &["Ada", "A. Reyes"]);
+            let localized = render_record(&row, Some("20260401"), locale).content;
+            assert!(
+                localized.contains(&expected_tags),
+                "{locale}: expected tags \"{expected_tags}\" in:\n{localized}"
+            );
+            assert!(
+                localized.contains(&expected_aka),
+                "{locale}: expected aka \"{expected_aka}\" in:\n{localized}"
+            );
+            assert!(
+                !localized.contains("Home, Work, personal"),
+                "{locale}: tags must not fall back to English separator:\n{localized}"
+            );
+            assert!(
+                localized.contains("**Segments:** s1, s2"),
+                "{locale}: non-owner extra array field stays unchanged:\n{localized}"
+            );
+
+            let owner_text = owner_facet_entity_text(localized.trim(), locale);
+            let owner_excerpt = owner_facet_entity_excerpt(localized.trim(), locale);
+            assert!(
+                owner_text.contains(&expected_tags),
+                "{locale}: {owner_text}"
+            );
+            assert!(owner_text.contains(&expected_aka), "{locale}: {owner_text}");
+            assert!(!owner_text.contains("Segments"), "{locale}: {owner_text}");
+            assert!(
+                owner_excerpt.contains(&expected_tags),
+                "{locale}: {owner_excerpt}"
+            );
+            assert!(
+                owner_excerpt.contains(&expected_aka),
+                "{locale}: {owner_excerpt}"
+            );
+            assert!(
+                !owner_excerpt.contains("Segments"),
+                "{locale}: {owner_excerpt}"
+            );
+        }
     }
 }

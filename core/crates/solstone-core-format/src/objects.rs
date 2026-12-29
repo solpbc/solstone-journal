@@ -114,7 +114,7 @@ pub fn objects_summary(objects: &[QualifiedObject]) -> Option<String> {
 pub fn objects_summary_for_locale(objects: &[QualifiedObject], locale: &str) -> Option<String> {
     let counts = object_counts(objects);
     (!counts.is_empty()).then(|| {
-        counts
+        let parts = counts
             .iter()
             .map(|(name, count)| {
                 let localized = class_label(name, locale);
@@ -128,8 +128,8 @@ pub fn objects_summary_for_locale(objects: &[QualifiedObject], locale: &str) -> 
                     )
                 }
             })
-            .collect::<Vec<_>>()
-            .join(", ")
+            .collect::<Vec<_>>();
+        solstone_core_window_catalog::list(locale, &parts)
     })
 }
 
@@ -270,5 +270,123 @@ mod tests {
                 "items": [{"label": "person", "score": 0.8, "bbox": [10.0, 20.0, 110.0, 220.0]}]
             }))
         );
+    }
+
+    #[test]
+    fn objects_summary_and_callers_use_locale_list_separators() {
+        let still_detections = block(
+            "still",
+            json!([
+                {"class_name": "person", "score": 0.9},
+                {"class_name": "person", "score": 0.7},
+                {"class_name": "car", "score": 0.8},
+                {"class_name": "laptop", "score": 0.75}
+            ]),
+        );
+        let screen_detections = block(
+            "screen",
+            json!([
+                {"class_name": "person", "score": 0.9},
+                {"class_name": "person", "score": 0.7},
+                {"class_name": "car", "score": 0.8},
+                {"class_name": "cup", "score": 0.75}
+            ]),
+        );
+        let still_qualified = qualified_objects(&still_detections);
+        assert_eq!(
+            objects_summary(&still_qualified).as_deref(),
+            Some("person ×2, car, laptop")
+        );
+        assert_eq!(
+            objects_line(&still_detections).as_deref(),
+            Some("**Objects:** person ×2, car, laptop")
+        );
+
+        let photo_jsonl = format!(
+            "{}\n{}\n",
+            json!({"kind": "image", "raw": "photo.jpg"}),
+            json!({"start": "00:00:00", "text": "Street corner.", "detections": still_detections})
+        );
+        let screen_jsonl = format!(
+            "{}\n",
+            json!({
+                "timestamp": 0.0,
+                "analysis": {"primary": "media", "visual_description": "Live feed."},
+                "detections": screen_detections
+            })
+        );
+
+        for locale in ["ja", "zh-Hans", "my", "th"] {
+            let person_two = strings(
+                locale,
+                "journal.window.content.objects.count",
+                [
+                    ("name", class_label("person", locale).as_str()),
+                    ("count", "2"),
+                ],
+            );
+            let expected_still = solstone_core_window_catalog::list(
+                locale,
+                &[
+                    person_two.as_str(),
+                    class_label("car", locale).as_str(),
+                    class_label("laptop", locale).as_str(),
+                ],
+            );
+            assert_eq!(
+                objects_summary_for_locale(&still_qualified, locale).as_deref(),
+                Some(expected_still.as_str()),
+                "{locale}: objects_summary_for_locale"
+            );
+            let expected_still_line = strings(
+                locale,
+                "journal.window.content.objects.line",
+                [("summary", expected_still.as_str())],
+            );
+            assert_eq!(
+                objects_line_for_locale(&still_detections, locale).as_deref(),
+                Some(expected_still_line.as_str()),
+                "{locale}: objects_line_for_locale"
+            );
+
+            let photo = crate::content::format_file(
+                crate::content::FileFormat::PhotoDescription,
+                "20260401/camera/120000_1/photo.jsonl",
+                &photo_jsonl,
+                crate::content::FormatterView::Localized(locale),
+            );
+            assert_eq!(photo.chunks.len(), 1);
+            assert!(
+                photo.chunks[0].content.contains(&expected_still_line),
+                "{locale}: PhotoDescription missing \"{expected_still_line}\" in:\n{}",
+                photo.chunks[0].content
+            );
+
+            let expected_screen = solstone_core_window_catalog::list(
+                locale,
+                &[
+                    person_two.as_str(),
+                    class_label("car", locale).as_str(),
+                    class_label("cup", locale).as_str(),
+                ],
+            );
+            let expected_screen_line = strings(
+                locale,
+                "journal.window.content.objects.line",
+                [("summary", expected_screen.as_str())],
+            );
+            let raw_screen = crate::content::format_file(
+                crate::content::FileFormat::Raw(crate::content::RawPerceptFamily::RawScreen),
+                "20260401/workstation/090000_300/screen.jsonl",
+                &screen_jsonl,
+                crate::content::FormatterView::Localized(locale),
+            );
+            assert_eq!(raw_screen.chunks.len(), 1);
+            assert!(
+                raw_screen.chunks[0].content.contains(&expected_screen_line),
+                "{locale}: RawScreen missing \"{expected_screen_line}\" in:\n{}",
+                raw_screen.chunks[0].content
+            );
+        }
     }
 }

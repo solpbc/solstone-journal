@@ -263,7 +263,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     if (!hasValue(value)) return null;
     if (Array.isArray(value)) {
       if (!value.length) return null;
-      return value.join(', ');
+      return window.JournalI18n.list(value);
     }
     const num = numberValue(value);
     if (num !== null) {
@@ -1172,7 +1172,8 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       };
     }
 
-    const ready = size.recordings > 0 || (other && other[1] > 0) || Boolean(size.listed_moves?.count);
+    const hasListedMoves = Boolean(size.listed_moves?.count && Array.isArray(size.listed_moves.from) && size.listed_moves.from.length);
+    const ready = size.recordings > 0 || (other && other[1] > 0) || hasListedMoves;
     const recordings = window.JournalI18n.render('journal.window.import.detail.preview.recordings', [
       ...quantityArgs(size.recordings, 'recordings', 'recording_quantity'), ...quantityArgs(size.days, 'days', 'day_quantity'),
     ]);
@@ -1183,7 +1184,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       ]));
     }
     const extraLines = [];
-    if (size.listed_moves?.count && Array.isArray(size.listed_moves.from)) {
+    if (hasListedMoves) {
       extraLines.push(window.JournalI18n.render('journal.window.import.preview.workouts.move.listed', [
         ...quantityArgs(size.listed_moves.count), ['sources', window.JournalI18n.list(size.listed_moves.from)],
       ]));

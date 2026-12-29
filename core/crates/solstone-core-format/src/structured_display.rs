@@ -135,4 +135,58 @@ mod tests {
             assert!(loaded.get(0, "wrong english").is_none());
         }
     }
+
+    #[test]
+    fn facet_entity_projects_locale_list_separators_end_to_end() {
+        let dir = tempfile::tempdir().unwrap();
+        let rel = "facets/work/entities/20260401.jsonl";
+        let path = dir.path().join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let bytes = br#"{"type":"Person","name":"Ada Reyes","description":"Met at the studio.","tags":["Home","Work, personal","Urgent"],"aka":["Ada","A. Reyes"],"segments":["s1","s2"]}"#;
+        std::fs::write(&path, bytes).unwrap();
+        let stamp = index_stamp(rel, bytes).unwrap();
+        let english = produce_chunks(
+            Family::FacetEntity,
+            rel,
+            std::str::from_utf8(bytes).unwrap(),
+        )
+        .chunks[0]
+            .content
+            .trim()
+            .to_owned();
+        assert!(english.contains("**Tags:** Home, Work, personal, Urgent"));
+        assert!(english.contains("**Also known as:** Ada, A. Reyes"));
+
+        for locale in ["ja", "zh-Hans", "my", "th"] {
+            let expected_tags =
+                solstone_core_window_catalog::list(locale, &["Home", "Work, personal", "Urgent"]);
+            let expected_aka = solstone_core_window_catalog::list(locale, &["Ada", "A. Reyes"]);
+            let loaded = load(dir.path(), rel, &stamp, locale).expect("localized facet entity");
+            let shown = loaded.get(0, &english).expect("matching english chunk");
+            assert!(shown.contains(&expected_tags), "{locale}: {shown}");
+            assert!(shown.contains(&expected_aka), "{locale}: {shown}");
+            assert!(!shown.contains("Home, Work, personal"), "{locale}: {shown}");
+
+            let owner_text = crate::content::owner_facet_entity_text(shown, locale);
+            let owner_excerpt = crate::content::owner_facet_entity_excerpt(shown, locale);
+            assert!(
+                owner_text.contains(&expected_tags),
+                "{locale}: {owner_text}"
+            );
+            assert!(owner_text.contains(&expected_aka), "{locale}: {owner_text}");
+            assert!(!owner_text.contains("Segments"), "{locale}: {owner_text}");
+            assert!(
+                owner_excerpt.contains(&expected_tags),
+                "{locale}: {owner_excerpt}"
+            );
+            assert!(
+                owner_excerpt.contains(&expected_aka),
+                "{locale}: {owner_excerpt}"
+            );
+            assert!(
+                !owner_excerpt.contains("Segments"),
+                "{locale}: {owner_excerpt}"
+            );
+        }
+    }
 }

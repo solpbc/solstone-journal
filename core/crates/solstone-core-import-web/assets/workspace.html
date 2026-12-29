@@ -8971,7 +8971,8 @@ async function prepareImportPreview(kind, payload, setting, button, sourceName =
     restoreImportButton(kind, button);
     return null;
   }
-  const ready = size.recordings > 0 || Boolean(size.other_units?.[1]) || Boolean(size.listed_moves?.count);
+  const hasListedMoves = Boolean(size.listed_moves?.count && Array.isArray(size.listed_moves.from) && size.listed_moves.from.length);
+  const ready = size.recordings > 0 || Boolean(size.other_units?.[1]) || hasListedMoves;
   importPreviews[kind] = { key, token: data.preview_token, ready, days: size.days };
   const panel = document.getElementById(`${kind}SizePreview`);
   if (panel) {
@@ -8982,8 +8983,8 @@ async function prepareImportPreview(kind, payload, setting, button, sourceName =
       ['count', String(size.other_units[1])], ['unit', String(size.other_units[0])],
     ]));
     if (size.skipped) parts.push(window.JournalI18n.render('journal.window.import.preview.skipped', quantityArgs(size.skipped)));
-    if (size.listed_moves) parts.push(window.JournalI18n.render('journal.window.import.preview.workouts.move.listed', [
-      ...quantityArgs(size.listed_moves.count), ['sources', String(size.listed_moves.from.join(', '))],
+    if (hasListedMoves) parts.push(window.JournalI18n.render('journal.window.import.preview.workouts.move.listed', [
+      ...quantityArgs(size.listed_moves.count), ['sources', window.JournalI18n.list(size.listed_moves.from)],
     ]));
     if (data.force_notice) parts.push(String(data.force_notice));
     if (!ready) parts.push(window.JournalI18n.render('journal.window.import.strings.nothing.to.import.nothing.to.import'));
@@ -10206,10 +10207,10 @@ function renderContentItems(items) {
           ${item.meta?.message_count ? contentCount('journal.window.import.detail.content.messages', item.meta.message_count) : ''}
           ${item.meta?.highlight_count ? contentCount('journal.window.import.detail.content.highlights', item.meta.highlight_count) : ''}
           ${item.meta?.time_range ? `${escapeContentHtml(item.meta.time_range)}` : (item.meta?.duration_minutes ? window.JournalI18n.renderHtml('journal.window.import.detail.content.duration.minutes', [['minutes', String(item.meta.duration_minutes)]]) : '')}
-          ${item.meta?.attendee_names?.length ? ` · ${item.meta.attendee_names.map(n => escapeContentHtml(n)).join(', ')}` : (item.meta?.attendee_count ? ` · ${contentCount('journal.window.import.detail.content.attendees', item.meta.attendee_count)}` : '')}
+          ${item.meta?.attendee_names?.length ? ` · ${escapeContentHtml(window.JournalI18n.list(item.meta.attendee_names))}` : (item.meta?.attendee_count ? ` · ${contentCount('journal.window.import.detail.content.attendees', item.meta.attendee_count)}` : '')}
           ${item.meta?.location ? ` · ${escapeContentHtml(item.meta.location)}` : ''}
           ${item.meta?.author ? `· ${escapeContentHtml(item.meta.author)}` : ''}
-          ${item.meta?.tags?.length ? `· ${item.meta.tags.map(t => escapeContentHtml(t)).join(', ')}` : ''}
+          ${item.meta?.tags?.length ? `· ${escapeContentHtml(window.JournalI18n.list(item.meta.tags))}` : ''}
         </div>
         ${item.preview ? `<div class="import-content-item-preview">${escapeContentHtml(stripMarkdown(item.preview))}</div>` : ''}
         <div class="import-content-item-body"><div class="no-data">${window.JournalI18n.renderHtml('journal.window.import.visible.text.loading')}</div></div>

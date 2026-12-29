@@ -298,20 +298,28 @@ fn sense_text(record: &JsonObject, locale: &str) -> SenseText {
     if json_truthy(record.get("meeting_detected"))
         && let Some(Value::Array(speakers)) = record.get("speakers")
     {
-        let names = speakers
+        let speaker_names = speakers
             .iter()
             .map(|s| display_value(s).trim().to_owned())
             .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>()
-            .join(", ");
-        if !names.is_empty() {
-            text.section();
-            text.message(
-                locale,
+            .collect::<Vec<_>>();
+        if !speaker_names.is_empty() {
+            let english_names = speaker_names.join(", ");
+            let english = render_for(
+                ENGLISH,
                 "journal.cli.think.markdown.sense.speakers",
-                &[("names", Argument::String(&names))],
-                false,
+                &[("names", Argument::String(&english_names))],
             );
+            let translated = (locale != ENGLISH).then(|| {
+                let localized_names = solstone_core_window_catalog::list(locale, &speaker_names);
+                render_for(
+                    locale,
+                    "journal.cli.think.markdown.sense.speakers",
+                    &[("names", Argument::String(&localized_names))],
+                )
+            });
+            text.section();
+            text.field(&english, translated, false);
         }
     }
     text
@@ -475,10 +483,11 @@ mod tests {
             "meeting_detected":true, "speakers":[2,"Speaker 2"]});
         let (_, _, owner) =
             sense_presentations(&serde_json::to_vec(&record).unwrap(), "en-XA").unwrap();
+        let expected_names = solstone_core_window_catalog::list("en-XA", &["2", "Speaker 2"]);
         let speakers = render_for(
             "en-XA",
             "journal.cli.think.markdown.sense.speakers",
-            &[("names", Argument::String("2, Speaker 2"))],
+            &[("names", Argument::String(&expected_names))],
         );
         assert_eq!(
             owner.unwrap(),
@@ -530,5 +539,80 @@ mod tests {
         let produced = render_one("[]");
         assert_eq!(produced.agent_override.as_deref(), Some("sense"));
         assert!(produced.chunks.is_empty());
+    }
+
+    #[test]
+    fn sense_presentations_and_indexed_display_localize_speaker_list_separators() {
+        let record = serde_json::json!({
+            "content_type": "meeting",
+            "activity_summary": "Reviewed timeline.",
+            "meeting_detected": true,
+            "speakers": ["Alice", "Doe, Jane", "Bob"],
+        });
+        let raw = serde_json::to_string(&record).unwrap();
+        let indexed = render_one(&raw).chunks.remove(0).content;
+        assert!(indexed.contains("**Speakers:** Alice, Doe, Jane, Bob"));
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "20260401/default/090000_60/talents/sense.json";
+        let path = root.path().join("chronicle").join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, raw.as_bytes()).unwrap();
+        let stamp = crate::stored_markdown::index_stamp(root.path(), &path, &raw).unwrap();
+
+        for locale in ["ja", "zh-Hans", "my", "th"] {
+            let expected_names =
+                solstone_core_window_catalog::list(locale, &["Alice", "Doe, Jane", "Bob"]);
+            let (source, full, owner) =
+                sense_presentations(raw.as_bytes(), locale).expect("sense presentations");
+            assert_eq!(
+                source, indexed,
+                "{locale}: English source stays byte-identical"
+            );
+            assert!(
+                full.contains(&expected_names),
+                "{locale}: full expected \"{expected_names}\" in:\n{full}"
+            );
+            assert!(
+                !full.contains("Alice, Doe, Jane, Bob"),
+                "{locale}: full must not emit English separator:\n{full}"
+            );
+            let owner = owner.expect("meeting content_type produces owner excerpt");
+            assert!(
+                owner.contains(&expected_names),
+                "{locale}: owner expected \"{expected_names}\" in:\n{owner}"
+            );
+            assert!(
+                !owner.contains("Alice, Doe, Jane, Bob"),
+                "{locale}: owner must not emit English separator:\n{owner}"
+            );
+
+            for (label, usage, expected_body) in [
+                (
+                    "Record",
+                    crate::stored_markdown::DisplayUse::Record,
+                    full.as_str(),
+                ),
+                (
+                    "SearchExcerpt",
+                    crate::stored_markdown::DisplayUse::SearchExcerpt,
+                    owner.as_str(),
+                ),
+            ] {
+                let loaded = crate::stored_markdown::IndexedDisplay::load(
+                    root.path(),
+                    rel,
+                    &stamp,
+                    locale,
+                    usage,
+                )
+                .expect("IndexedDisplay::load on sense.json");
+                let shown = loaded
+                    .get(0, indexed.trim())
+                    .expect("matching english sense chunk");
+                assert_eq!(shown, expected_body, "{locale} ({label})");
+                assert!(shown.contains(&expected_names), "{locale} ({label})");
+            }
+        }
     }
 }

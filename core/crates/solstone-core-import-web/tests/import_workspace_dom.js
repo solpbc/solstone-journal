@@ -244,8 +244,15 @@ function detailSource() {
 // import_detail.js is an IIFE that hangs its renderer off window, so the whole
 // shipped file runs and the tests call the real thing. The drawer chrome is the
 // shell's; the body it is handed is what this crate renders.
-function loadImportDetailModule() {
-  const context = makeContext({ console });
+function loadImportDetailModule(locale) {
+  const context = makeContext({
+    console,
+    document: {
+      ...(locale ? { documentElement: { lang: locale } } : {}),
+      getElementById: () => null,
+      addEventListener: () => {},
+    },
+  });
   context.window = {
     JournalFormat: {
       day: (value) => String(value), timestamp: (value) => `at ${new Date(value).toISOString()}`,
@@ -6066,6 +6073,220 @@ function runLiveSseOutcomeStatusAndRetryTransitions() {
   cases += 1;
 }
 
+async function runContentItemsAndPreviewListSeparatorsLocalized() {
+  const locales = [
+    ['en-US', ', '],
+    ['ja', '、'],
+    ['zh-Hans', '、'],
+    ['my', '၊ '],
+    ['th', ' '],
+  ];
+
+  for (const [locale, sep] of locales) {
+    // 1. renderContentItems: attendee_names & tags use locale list separators, preserve inner commas,
+    // escape HTML, and leave item.preview untouched.
+    const contentItems = new Element();
+    const contentCtx = makeContext({
+      console,
+      document: {
+        documentElement: { lang: locale },
+        getElementById: (id) => (id === 'contentItems' ? contentItems : null),
+        addEventListener: () => {},
+      },
+    });
+    contentCtx.window = {
+      JournalFormat: {
+        day: (value) => value,
+        segmentTime: (segment) => segment,
+      },
+    };
+    vm.runInContext(functionSource(contentPaneScript, 'contentCount'), contentCtx);
+    vm.runInContext(functionSource(contentPaneScript, 'escapeContentHtml'), contentCtx);
+    vm.runInContext(functionSource(contentPaneScript, 'stripMarkdown'), contentCtx);
+    vm.runInContext(functionSource(contentPaneScript, 'renderContentItems'), contentCtx);
+
+    const previewLine = 'Alice、Doe, Jane';
+    vm.runInContext(
+      `renderContentItems([
+        {
+          id: 'ev-1',
+          title: 'Sync',
+          date: '20260401',
+          type: 'event',
+          preview: ${JSON.stringify(previewLine)},
+          meta: {
+            time_range: '09:00–09:30',
+            attendee_names: ['Alice', 'Doe, Jane', '<b>Bob</b>'],
+          },
+          segments: [],
+        },
+        {
+          id: 'note-1',
+          title: 'Plan',
+          date: '20260401',
+          type: 'note',
+          meta: {
+            tags: ['Home', 'Work, personal', '<tag>'],
+          },
+          segments: [],
+        },
+      ]);`,
+      contentCtx
+    );
+    const expectedAttendees = `Alice${sep}Doe, Jane${sep}&lt;b&gt;Bob&lt;/b&gt;`;
+    const expectedTags = `Home${sep}Work, personal${sep}&lt;tag&gt;`;
+    assert.ok(
+      contentItems.innerHTML.includes(expectedAttendees),
+      `${locale}: attendee_names meta strip expected "${expectedAttendees}" in: ${contentItems.innerHTML}`
+    );
+    assert.ok(
+      !contentItems.innerHTML.includes('<b>Bob</b>'),
+      `${locale}: attendee HTML must stay escaped`
+    );
+    assert.ok(
+      contentItems.innerHTML.includes(`<div class="import-content-item-preview">${previewLine}</div>`),
+      `${locale}: item.preview must stay untouched`
+    );
+    assert.ok(
+      contentItems.innerHTML.includes(expectedTags),
+      `${locale}: tags meta strip expected "${expectedTags}" in: ${contentItems.innerHTML}`
+    );
+    assert.ok(
+      !contentItems.innerHTML.includes('<tag>'),
+      `${locale}: tag HTML must stay escaped`
+    );
+
+    // 2. prepareImportPreview & ImportDetail.previewSummary: localized listed_moves.from + unified guard.
+    const ImportDetail = loadImportDetailModule(locale);
+    const previewPanel = new Element();
+    const previewBtn = new Element();
+    const makePreviewContext = (sizePayload) => {
+      const ctx = makeContext({
+        console,
+        document: {
+          documentElement: { lang: locale },
+          getElementById: (id) => {
+            if (id === 'guidedSizePreview') return previewPanel;
+            if (id === 'guidedStartBtn') return previewBtn;
+            return null;
+          },
+          addEventListener: () => {},
+        },
+        fetch: async () => ({
+          ok: true,
+          json: async () => ({ preview_token: 'tok-1', size: sizePayload }),
+        }),
+      });
+      return ctx;
+    };
+
+    const positiveSize = {
+      recordings: 0,
+      days: 0,
+      other_units: null,
+      listed_moves: { count: 2, from: ['Work', 'Health'] },
+    };
+    const posCtx = makePreviewContext(positiveSize);
+    await vm.runInContext("prepareImportPreview('guided', { source_type: 'strava' }, 'k-pos', document.getElementById('guidedStartBtn'))", posCtx);
+    const expectedSources = `Work${sep}Health`;
+    assert.strictEqual(
+      vm.runInContext('importPreviews.guided.ready', posCtx),
+      true,
+      `${locale}: prepareImportPreview ready=true when listed_moves has count and sources`
+    );
+    assert.ok(
+      previewPanel.textContent.includes(expectedSources),
+      `${locale}: prepareImportPreview expected "${expectedSources}" in "${previewPanel.textContent}"`
+    );
+    if (sep !== ', ') {
+      assert.ok(
+        !previewPanel.textContent.includes('Work, Health'),
+        `${locale}: prepareImportPreview must not emit English ", "`
+      );
+    }
+
+    const posDetail = ImportDetail.previewSummary({ size: positiveSize });
+    assert.strictEqual(posDetail.ready, true, `${locale}: previewSummary ready=true`);
+    assert.strictEqual(posDetail.extraLines.length, 1, `${locale}: previewSummary emits one move line`);
+    assert.ok(
+      posDetail.extraLines[0].includes(expectedSources),
+      `${locale}: previewSummary expected "${expectedSources}" in "${posDetail.extraLines[0]}"`
+    );
+
+    const baselineSize = { recordings: 0, days: 0, other_units: null };
+    const baseCtx = makePreviewContext(baselineSize);
+    await vm.runInContext("prepareImportPreview('guided', { source_type: 'strava' }, 'k-base', document.getElementById('guidedStartBtn'))", baseCtx);
+    const baselineText = previewPanel.textContent;
+    assert.strictEqual(vm.runInContext('importPreviews.guided.ready', baseCtx), false);
+
+    for (const [label, badMoves] of [
+      ['missing from', { count: 2 }],
+      ['empty from', { count: 2, from: [] }],
+      ['zero count', { count: 0, from: ['Work'] }],
+    ]) {
+      const negSize = { recordings: 0, days: 0, other_units: null, listed_moves: badMoves };
+      const negCtx = makePreviewContext(negSize);
+      await vm.runInContext("prepareImportPreview('guided', { source_type: 'strava' }, 'k-neg', document.getElementById('guidedStartBtn'))", negCtx);
+      assert.strictEqual(
+        vm.runInContext('importPreviews.guided.ready', negCtx),
+        false,
+        `${locale} (${label}): prepareImportPreview ready must be false`
+      );
+      assert.strictEqual(
+        previewPanel.textContent,
+        baselineText,
+        `${locale} (${label}): prepareImportPreview must match no-move baseline`
+      );
+
+      const negDetail = ImportDetail.previewSummary({ size: negSize });
+      assert.strictEqual(negDetail.ready, false, `${locale} (${label}): previewSummary ready must be false`);
+      assert.strictEqual(negDetail.extraLines.length, 0, `${locale} (${label}): previewSummary extraLines must be empty`);
+    }
+
+    // 3. ImportDetail.renderDetail (processingFacts -> formatUnavailablePages): array vs numeric unavailable_pages.
+    const arrayHtml = ImportDetail.renderDetail({
+      status: 'success',
+      import_json: {},
+      imported_json: {},
+      unavailable_pages: [2, 5, 9],
+    });
+    assert.ok(
+      arrayHtml.includes(`<dd>2${sep}5${sep}9</dd>`),
+      `${locale}: renderDetail unavailable_pages array expected "<dd>2${sep}5${sep}9</dd>" in: ${arrayHtml}`
+    );
+    if (sep !== ', ') {
+      assert.ok(
+        !arrayHtml.includes('<dd>2, 5, 9</dd>'),
+        `${locale}: renderDetail unavailable_pages must not emit English ", "`
+      );
+    }
+
+    const singleHtml = ImportDetail.renderDetail({
+      status: 'success',
+      import_json: {},
+      imported_json: {},
+      unavailable_pages: [2],
+    });
+    assert.ok(
+      singleHtml.includes('<dd>2</dd>'),
+      `${locale}: single-element unavailable_pages renders without separator`
+    );
+
+    const numericHtml = ImportDetail.renderDetail({
+      status: 'success',
+      import_json: {},
+      imported_json: {},
+      unavailable_pages: 2,
+    });
+    assert.ok(
+      !numericHtml.includes('<dd>2</dd>'),
+      `${locale}: numeric unavailable_pages is omitted from processingFacts kvRow`
+    );
+  }
+
+  cases += 1;
+}
+
 Promise.resolve()
   .then(runArchivePreviewUsesMemberMetrics)
   .then(runArchiveCountsKeepSavedAndProcessedDistinct)
@@ -6166,6 +6387,7 @@ Promise.resolve()
   .then(runLeadsCardBrowseByKindLinkRules)
   .then(runOutcomeStagesAndDetailCards)
   .then(runLiveSseOutcomeStatusAndRetryTransitions)
+  .then(runContentItemsAndPreviewListSeparatorsLocalized)
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((error) => {
     console.error(error.stack || error);

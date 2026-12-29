@@ -1456,20 +1456,24 @@ impl IndexedDisplay {
         let mut tagged = String::with_capacity(source.len());
         let mut fields = Vec::new();
         let mut end = 0;
-        for (i, span) in receipt.spans.iter().enumerate() {
+        for span in &receipt.spans {
             let field = source.get(span.start..span.end)?;
             if !span.copy.wrote(field) {
                 return None;
             }
-            let (offset, letter) = field.char_indices().find(|(_, c)| c.is_alphanumeric())?;
-            let mark = MARK.checked_add(u32::try_from(i).ok()?)?;
+            let Some((offset, letter)) = find_mark_anchor(field) else {
+                continue;
+            };
+            let id = u32::try_from(fields.len()).ok()?;
+            let mark = MARK.checked_add(id)?;
             if mark > 0xffffd {
                 return None;
             }
+            let mark_char = char::from_u32(mark)?;
             tagged.push_str(source.get(end..span.start + offset)?);
-            tagged.push(char::from_u32(mark)?);
+            tagged.push(mark_char);
             end = span.start + offset + letter.len_utf8();
-            fields.push((offset, letter, field, &span.copy));
+            fields.push((offset, letter, mark_char, field, &span.copy));
         }
         tagged.push_str(source.get(end..)?);
         let original = crate::chunker::format_markdown(source).chunks;
@@ -1484,13 +1488,18 @@ impl IndexedDisplay {
                 let mut restored = String::new();
                 let mut substitutions = Vec::new();
                 for ch in marked.markdown.chars() {
-                    if let Some((offset, first, field, copy)) = (ch as u32)
+                    if let Some((offset, first, mark_char, field, copy)) = (ch as u32)
                         .checked_sub(MARK)
                         .and_then(|id| fields.get(id as usize))
                     {
-                        if let Some(start) = restored.len().checked_sub(*offset) {
-                            substitutions.push((start, *field, *copy));
-                        }
+                        substitutions.push((
+                            restored.len(),
+                            *offset,
+                            *first,
+                            *mark_char,
+                            *field,
+                            *copy,
+                        ));
                         restored.push(*first);
                     } else {
                         restored.push(ch)
@@ -1504,52 +1513,86 @@ impl IndexedDisplay {
                     && path.file_name().is_some_and(|n| n == "sense.md")
                     && substitutions
                         .iter()
-                        .any(|(_, _, m)| m.owner_entity().is_some());
+                        .any(|(_, _, _, _, _, m)| m.owner_entity().is_some());
                 let mut next = restored.len();
-                for (start, field, copy) in substitutions.into_iter().rev() {
+                for (mark_pos, raw_offset, letter, mark_char, field, copy) in
+                    substitutions.into_iter().rev()
+                {
                     let mut display = if names { copy.owner_entity() } else { None }
                         .unwrap_or_else(|| copy.render(locale));
-                    let mut indexed_field = std::borrow::Cow::Borrowed(field);
-                    if matches!(
+                    let strip_isolates = !field.contains(['\u{2068}', '\u{2069}']);
+                    let raw_match = mark_pos.checked_sub(raw_offset).and_then(|start| {
+                        let end = start.checked_add(field.len())?;
+                        (end <= next && restored.get(start..end) == Some(field))
+                            .then_some((start, end))
+                    });
+                    let (start, end) = if let Some((start, end)) = raw_match {
+                        if field.starts_with('#')
+                            && display.starts_with('\u{2068}')
+                            && strip_isolates
+                        {
+                            display = strip_fluent_isolates(&display);
+                        }
+                        (start, end)
+                    } else if matches!(
                         copy,
                         Message::Entity { .. }
                             | Message::LocationDay { .. }
                             | Message::BodyDay { .. }
                             | Message::BodySummary { .. }
+                            | Message::Imported { .. }
                             | Message::NoteSource { .. }
                             | Message::NoteRenamed { .. }
-                    ) && !restored
-                        .get(start..next)
-                        .is_some_and(|part| part.starts_with(field))
-                    {
+                    ) {
                         // Indexing interprets Markdown in the original source slots.
-                        // Apply the same parsing to this writer-identified field.
-                        let normalize = |text: &str| {
-                            let line = if matches!(
-                                copy,
-                                Message::Entity { .. }
-                                    | Message::BodyDay { .. }
-                                    | Message::LocationDay { .. }
-                            ) {
-                                format!("- {text}")
-                            } else {
-                                text.to_owned()
-                            };
-                            let mut chunks = crate::chunker::format_markdown(&line).chunks;
-                            (chunks.len() == 1).then(|| chunks.pop().unwrap().markdown)
+                        // Apply the same parsing to this writer-identified field and
+                        // locate the span's normalized bounds relative to its mark.
+                        let mut tagged_field = String::with_capacity(field.len() + 4);
+                        tagged_field.push_str(field.get(..raw_offset).unwrap_or_default());
+                        tagged_field.push(mark_char);
+                        tagged_field.push_str(
+                            field
+                                .get(raw_offset + letter.len_utf8()..)
+                                .unwrap_or_default(),
+                        );
+                        let clean_display = if strip_isolates {
+                            std::borrow::Cow::Owned(strip_fluent_isolates(&display))
+                        } else {
+                            std::borrow::Cow::Borrowed(display.as_str())
                         };
-                        let Some((normalized, normalized_display)) =
-                            normalize(field).zip(normalize(&display))
+                        let Some((normalized_tagged, normalized_display)) =
+                            normalize_for_index(copy, &tagged_field)
+                                .zip(normalize_for_index(copy, clean_display.as_ref()))
                         else {
                             return (english, None);
                         };
-                        indexed_field = std::borrow::Cow::Owned(normalized);
+                        let mut marks = normalized_tagged.match_indices(mark_char);
+                        let Some((norm_offset, _)) = marks.next() else {
+                            return (english, None);
+                        };
+                        if marks.next().is_some() {
+                            return (english, None);
+                        }
+                        let mut normalized_field = String::with_capacity(normalized_tagged.len());
+                        normalized_field.push_str(&normalized_tagged[..norm_offset]);
+                        normalized_field.push(letter);
+                        normalized_field
+                            .push_str(&normalized_tagged[norm_offset + mark_char.len_utf8()..]);
+                        let Some(start) = mark_pos.checked_sub(norm_offset) else {
+                            return (english, None);
+                        };
+                        let Some(end) = start.checked_add(normalized_field.len()) else {
+                            return (english, None);
+                        };
+                        if end > next || restored.get(start..end) != Some(normalized_field.as_str())
+                        {
+                            return (english, None);
+                        }
                         display = normalized_display;
-                    }
-                    let end = start + indexed_field.len();
-                    if end > next || restored.get(start..end) != Some(indexed_field.as_ref()) {
+                        (start, end)
+                    } else {
                         return (english, None);
-                    }
+                    };
                     if names
                         && matches!(copy, Message::Entities)
                         && restored.get(..start) == Some("# ")
@@ -1564,6 +1607,108 @@ impl IndexedDisplay {
             })
             .collect();
         Some(Self(result))
+    }
+}
+
+fn strip_leading_block_markers(mut s: &str) -> usize {
+    let orig_len = s.len();
+    loop {
+        let indent = s.bytes().take_while(|&b| b == b' ').count().min(3);
+        let rest = &s[indent..];
+        let bytes = rest.as_bytes();
+        if bytes.first() == Some(&b'>') {
+            let after = &rest[1..];
+            let after = after
+                .strip_prefix(' ')
+                .or_else(|| after.strip_prefix('\t'))
+                .unwrap_or(after);
+            let trimmed_spaces = after.trim_start_matches([' ', '\t']);
+            s = if trimmed_spaces.starts_with(['\n', '\r']) {
+                trimmed_spaces.trim_start_matches([' ', '\t', '\n', '\r'])
+            } else {
+                after
+            };
+            continue;
+        }
+        if matches!(bytes.first(), Some(b'-' | b'*' | b'+')) {
+            let after = &rest[1..];
+            if after.is_empty() || after.starts_with([' ', '\t', '\n', '\r']) {
+                s = after.trim_start_matches([' ', '\t', '\n', '\r']);
+                continue;
+            }
+        }
+        let digits = bytes.iter().take_while(|b| b.is_ascii_digit()).count();
+        if (1..=9).contains(&digits) && matches!(bytes.get(digits), Some(b'.' | b')')) {
+            let after = &rest[digits + 1..];
+            if after.is_empty() || after.starts_with([' ', '\t', '\n', '\r']) {
+                s = after.trim_start_matches([' ', '\t', '\n', '\r']);
+                continue;
+            }
+        }
+        break;
+    }
+    orig_len - s.len()
+}
+
+fn html_entity_len(s: &str) -> Option<usize> {
+    let rest = s.strip_prefix('&')?;
+    let semi = rest.find(';')?;
+    let body = &rest[..semi];
+    let valid = if let Some(num) = body.strip_prefix('#') {
+        if let Some(hex) = num.strip_prefix(['x', 'X']) {
+            (1..=6).contains(&hex.len()) && hex.bytes().all(|b| b.is_ascii_hexdigit())
+        } else {
+            (1..=7).contains(&num.len()) && num.bytes().all(|b| b.is_ascii_digit())
+        }
+    } else {
+        (2..=32).contains(&body.len()) && body.bytes().all(|b| b.is_ascii_alphanumeric())
+    };
+    valid.then_some(1 + semi + 1)
+}
+
+fn find_mark_anchor(field: &str) -> Option<(usize, char)> {
+    let mut i = strip_leading_block_markers(field);
+    while i < field.len() {
+        let rest = &field[i..];
+        if let Some(len) = html_entity_len(rest) {
+            i += len;
+            continue;
+        }
+        let ch = rest.chars().next()?;
+        if ch.is_alphanumeric() {
+            return Some((i, ch));
+        }
+        i += ch.len_utf8();
+    }
+    None
+}
+
+fn strip_fluent_isolates(text: &str) -> String {
+    text.chars()
+        .filter(|&c| !matches!(c, '\u{2068}' | '\u{2069}'))
+        .collect()
+}
+
+fn normalize_for_index(copy: &Message, text: &str) -> Option<String> {
+    let (line, strip_prefix) = match copy {
+        Message::Entity { .. } | Message::BodyDay { .. } | Message::LocationDay { .. } => {
+            (format!("- {text}"), None)
+        }
+        Message::Imported { copy }
+            if matches!(copy.as_ref(), imported::Copy::EvernoteTaskDue { .. }) =>
+        {
+            (format!("- [ ] {text}"), Some("[ ] "))
+        }
+        _ => (text.to_owned(), None),
+    };
+    let mut chunks = crate::chunker::format_markdown(&line).chunks;
+    if chunks.len() != 1 {
+        return None;
+    }
+    let normalized = chunks.pop().unwrap().markdown;
+    match strip_prefix {
+        Some(prefix) => normalized.strip_prefix(prefix).map(str::to_owned),
+        None => Some(normalized),
     }
 }
 
@@ -3094,6 +3239,904 @@ mod tests {
                     {"start": 0, "end": half},
                     {"start": 0, "end": half}
                 ]),
+            );
+        }
+    }
+
+    const IMPORTED_TEST_LOCALES: &[&str] = &["ja", "zh-Hans", "my", "th", "fr"];
+
+    fn write_imported_doc(root: &Path, rel: &str, doc: &Document) -> (std::path::PathBuf, String) {
+        let path = root.join("chronicle").join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, doc.as_bytes()).unwrap();
+        doc.save_display_receipt_private(&path).unwrap();
+        let stamp = index_stamp(root, &path, doc).unwrap();
+        (path, stamp)
+    }
+
+    #[test]
+    fn indexed_display_localizes_ics_timed_and_all_day_imported_chunks() {
+        use imported::{Copy as ImportedCopy, EventRecurrence, RecurrenceFrequency, WeekdayToken};
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "20260401/import.ics/090000_60/event_transcript.md";
+        let mut doc = Document::plain("## Weekly Sync\n".into());
+        doc.push_imported(ImportedCopy::EventTimedDuration {
+            when: "2026-04-01 09:00 AM – 09:45 AM".into(),
+            minutes: 45,
+        });
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::EventRepeats {
+            recurrence: EventRecurrence {
+                frequency: RecurrenceFrequency::Weekly,
+                interval: 1,
+                by_day: vec![WeekdayToken::Mon, WeekdayToken::Wed],
+                by_nth_day: Vec::new(),
+                by_month_day: None,
+                by_month: Vec::new(),
+                count: None,
+                until: None,
+            },
+        });
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::EventWhere {
+            location: "**Room 4B** &amp; Hall".into(),
+        });
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::EventWith {
+            names: TextList::from_items(vec!["Alice".into(), "Doe, Jane".into(), "Bob".into()])
+                .unwrap(),
+        });
+        doc.push_str("\n\nDiscuss Q2 roadmap.\n\n## Offsite\n");
+        doc.push_imported(ImportedCopy::EventAllDay {
+            date: "2026-04-02".into(),
+            days: 1,
+        });
+        doc.push_str("\n\n## Conference\n");
+        doc.push_imported(ImportedCopy::EventAllDay {
+            date: "2026-04-10".into(),
+            days: 3,
+        });
+        doc.push_str("\n");
+
+        let (_path, stamp) = write_imported_doc(root.path(), rel, &doc);
+        let chunks = crate::chunker::format_markdown(&doc).chunks;
+        assert_eq!(
+            chunks.len(),
+            4,
+            "expected metadata, body, all-day, multi-day chunks"
+        );
+
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(root.path(), rel, &stamp, locale, DisplayUse::Record)
+                .unwrap_or_else(|| panic!("{locale}: IndexedDisplay::load returned None"));
+            let meta = loaded.get(0, &chunks[0].markdown).unwrap_or_else(|| {
+                panic!("{locale}: timed event metadata chunk fell back to None")
+            });
+            let expected_with =
+                solstone_core_window_catalog::list(locale, &["Alice", "Doe, Jane", "Bob"]);
+            assert!(meta.contains(&expected_with), "{locale}: {meta}");
+            assert!(meta.contains("Room 4B & Hall"), "{locale}: {meta}");
+            assert!(
+                !meta.contains("**"),
+                "{locale}: leaked bold syntax in {meta}"
+            );
+            assert!(
+                !meta.contains("Where:"),
+                "{locale}: English label remained in {meta}"
+            );
+
+            // Pure owner body paragraph has no receipt spans, so None is expected.
+            assert!(
+                loaded.get(1, &chunks[1].markdown).is_none(),
+                "{locale}: plain body"
+            );
+
+            let all_day = loaded
+                .get(2, &chunks[2].markdown)
+                .unwrap_or_else(|| panic!("{locale}: all-day chunk fell back to None"));
+            assert!(all_day.contains("2026-04-02"), "{locale}: {all_day}");
+            assert!(!all_day.contains("(all day)"), "{locale}: {all_day}");
+            assert!(!all_day.contains("**"), "{locale}: {all_day}");
+
+            let multi_day = loaded
+                .get(3, &chunks[3].markdown)
+                .unwrap_or_else(|| panic!("{locale}: multi-day chunk fell back to None"));
+            assert!(multi_day.contains("2026-04-10"), "{locale}: {multi_day}");
+            assert!(!multi_day.contains("(3 days)"), "{locale}: {multi_day}");
+            assert!(!multi_day.contains("**"), "{locale}: {multi_day}");
+        }
+    }
+
+    #[test]
+    fn indexed_display_localizes_pdf_imported_chunks_and_blockquotes_at_chunk_start() {
+        use imported::{Copy as ImportedCopy, RasterNote};
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "20260401/import.pdf/100000_60/document_transcript.md";
+        let mut doc = Document::plain("# Quarterly Report\n\n".into());
+        doc.push_imported(ImportedCopy::DocumentType);
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::DocumentPages { count: 3 });
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::DocumentDate {
+            date: "2026-04-01".into(),
+            source: "metadata".into(),
+        });
+        doc.push_str("\n");
+        doc.push_imported(ImportedCopy::DocumentExtraction {
+            engine: Some("local".into()),
+            text_layer: 1,
+            recognized: Some(0),
+            model_extracted: 1,
+            unavailable: 1,
+            pages: 3,
+            image_described: 1,
+            model_calls: 2,
+        });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DocumentWorkerWarnings);
+        doc.push_str("\n- slow page 2\n- trimmed scan\n\n---\n\n");
+        doc.push_imported(ImportedCopy::DocumentPageHeading { page: 1 });
+        doc.push_str("\n\nText layer body.\n\n");
+        doc.push_imported(ImportedCopy::DocumentImageDescription {
+            page: 1,
+            keep_raster: true,
+        });
+        doc.push_str("\n> Bar chart of quarterly totals.\n\n");
+        doc.push_imported(ImportedCopy::DocumentPageHeading { page: 2 });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DocumentModelExtracted {
+            page: 2,
+            keep_raster: false,
+        });
+        doc.push_str("\n> Extracted scan text.\n\n");
+        doc.push_imported(ImportedCopy::DocumentPageHeading { page: 3 });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DocumentPageTextUnavailable {
+            reason: "encrypted".into(),
+            raster: RasterNote::Preserved { page: 3 },
+        });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DocumentImageDescriptionUnavailable {
+            reason: "skipped".into(),
+            raster: RasterNote::Stripped,
+        });
+        doc.push_str("\n");
+
+        let (_path, stamp) = write_imported_doc(root.path(), rel, &doc);
+        let chunks = crate::chunker::format_markdown(&doc).chunks;
+        assert_eq!(chunks.len(), 8);
+
+        // Also test a blockquote span right at chunk start (mark_pos < raw_offset) with no heading.
+        let bare_rel = "20260401/import.pdf/100500_60/document_transcript.md";
+        let mut bare = Document::default();
+        bare.push_imported(ImportedCopy::DocumentModelExtracted {
+            page: 1,
+            keep_raster: false,
+        });
+        bare.push_str("\n> Standalone extracted line.\n");
+        let (_bare_path, bare_stamp) = write_imported_doc(root.path(), bare_rel, &bare);
+        let bare_chunks = crate::chunker::format_markdown(&bare).chunks;
+        assert_eq!(bare_chunks.len(), 1);
+
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(root.path(), rel, &stamp, locale, DisplayUse::Record)
+                .unwrap_or_else(|| panic!("{locale}: PDF IndexedDisplay::load returned None"));
+            for (i, chunk) in chunks.iter().enumerate() {
+                let shown = loaded.get(i as i64, &chunk.markdown).unwrap_or_else(|| {
+                    panic!(
+                        "{locale}: PDF chunk {i} fell back to None:\n{}",
+                        chunk.markdown
+                    )
+                });
+                assert_ne!(
+                    shown,
+                    chunk.markdown.trim(),
+                    "{locale}: chunk {i} did not localize"
+                );
+                assert!(
+                    !shown.contains("**"),
+                    "{locale}: chunk {i} leaked bold syntax: {shown}"
+                );
+                assert!(
+                    !shown.contains("Type: Document"),
+                    "{locale}: chunk {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains("Worker warnings:"),
+                    "{locale}: chunk {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains("model-extracted from page image"),
+                    "{locale}: chunk {i}"
+                );
+                assert!(
+                    !shown.contains("image description — model-generated"),
+                    "{locale}: chunk {i}"
+                );
+                assert!(
+                    !shown.contains("page text unavailable"),
+                    "{locale}: chunk {i}"
+                );
+                assert!(
+                    !shown.contains("image description unavailable"),
+                    "{locale}: chunk {i}"
+                );
+            }
+            assert!(
+                loaded
+                    .get(1, &chunks[1].markdown)
+                    .unwrap()
+                    .contains("slow page 2")
+            );
+            assert!(
+                loaded
+                    .get(2, &chunks[2].markdown)
+                    .unwrap()
+                    .contains("trimmed scan")
+            );
+            assert!(
+                loaded
+                    .get(3, &chunks[3].markdown)
+                    .unwrap()
+                    .contains("Text layer body.")
+            );
+            assert!(
+                loaded
+                    .get(4, &chunks[4].markdown)
+                    .unwrap()
+                    .contains("Bar chart of quarterly totals.")
+            );
+            assert!(
+                loaded
+                    .get(5, &chunks[5].markdown)
+                    .unwrap()
+                    .contains("Extracted scan text.")
+            );
+
+            let bare_loaded = IndexedDisplay::load(
+                root.path(),
+                bare_rel,
+                &bare_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("{locale}: bare blockquote load returned None"));
+            let bare_shown = bare_loaded
+                .get(0, &bare_chunks[0].markdown)
+                .unwrap_or_else(|| panic!("{locale}: bare blockquote chunk fell back to None"));
+            assert!(
+                bare_shown.contains("Standalone extracted line."),
+                "{locale}: {bare_shown}"
+            );
+            assert!(
+                !bare_shown.contains("model-extracted from page image"),
+                "{locale}: {bare_shown}"
+            );
+        }
+    }
+
+    #[test]
+    fn indexed_display_localizes_image_imported_chunks_including_empty_and_escaped_reason() {
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+        for (idx, reason) in ["", "model &lt;busy&gt;"].iter().enumerate() {
+            let rel = format!("20260401/import.image/110{idx}00_60/image_transcript.md");
+            let mut doc = Document::plain("# Desk Photo\n\n".into());
+            doc.push_imported(ImportedCopy::ImageType);
+            doc.push_str("\n");
+            doc.push_imported(ImportedCopy::ImageFormat {
+                format: "PNG".into(),
+            });
+            doc.push_str("\n");
+            doc.push_imported(ImportedCopy::ImageDimensions {
+                width: 1920,
+                height: 1080,
+            });
+            doc.push_str("\n");
+            doc.push_imported(ImportedCopy::ImageDate {
+                date: "2026-04-01".into(),
+            });
+            doc.push_str("\n\n");
+            doc.push_imported(ImportedCopy::ImageCaption);
+            doc.push_str("\nMorning desk setup.\n\n---\n\n");
+            doc.push_imported(ImportedCopy::ImageDescriptionHeader);
+            doc.push_str("\n");
+            doc.push_imported(ImportedCopy::ImageDescriptionUnavailable {
+                reason: (*reason).into(),
+            });
+            doc.push_str("\n");
+
+            let (_path, stamp) = write_imported_doc(root.path(), &rel, &doc);
+            let chunks = crate::chunker::format_markdown(&doc).chunks;
+            assert_eq!(
+                chunks.len(),
+                3,
+                "metadata, caption, unavailable description"
+            );
+
+            for &locale in IMPORTED_TEST_LOCALES {
+                let loaded =
+                    IndexedDisplay::load(root.path(), &rel, &stamp, locale, DisplayUse::Record)
+                        .unwrap_or_else(|| panic!("{locale}: Image load returned None"));
+                for (i, chunk) in chunks.iter().enumerate() {
+                    let shown = loaded.get(i as i64, &chunk.markdown).unwrap_or_else(|| {
+                        panic!("{locale} (reason={reason:?}): chunk {i} fell back to None")
+                    });
+                    assert_ne!(shown, chunk.markdown.trim(), "{locale}: chunk {i}");
+                    assert!(!shown.contains("**"), "{locale}: chunk {i}: {shown}");
+                }
+                let caption = loaded.get(1, &chunks[1].markdown).unwrap();
+                assert!(
+                    caption.contains("Morning desk setup."),
+                    "{locale}: {caption}"
+                );
+                let desc = loaded.get(2, &chunks[2].markdown).unwrap();
+                assert!(
+                    !desc.contains("image description — model-derived"),
+                    "{locale}: {desc}"
+                );
+                assert!(!desc.contains("unavailable —"), "{locale}: {desc}");
+                if !reason.is_empty() {
+                    assert!(desc.contains("model < busy >"), "{locale}: {desc}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn indexed_display_localizes_evernote_imported_chunks_with_entities_and_inline_markdown() {
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "20260401/import.evernote/120000_60/note_transcript.md";
+        let mut doc = Document::plain("Project notes.\n\n".into());
+        doc.push_imported(ImportedCopy::EvernoteTags {
+            tags: TextList::from_items(vec!["`x".into(), "<c>".into(), "y`".into()]).unwrap(),
+        });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::EvernoteAuthor {
+            author: "Ada &amp; Bob".into(),
+        });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::EvernoteUrl {
+            url: "https://example.test/a&amp;b".into(),
+        });
+        doc.push_str("\n\n- [ ] ");
+        doc.push_imported(ImportedCopy::EvernoteTaskDue {
+            title: "&lt;fix&gt; parser".into(),
+            due: "2026-04-05".into(),
+        });
+        doc.push_str("\n\n- [x] ");
+        doc.push_imported(ImportedCopy::EvernoteTaskDue {
+            title: "**Urgent:** check".into(),
+            due: "2026-04-06".into(),
+        });
+        doc.push_str("\n\n- [ ] ");
+        doc.push_imported(ImportedCopy::EvernoteTaskDue {
+            title: "**(urgent)**".into(),
+            due: "2026-04-07".into(),
+        });
+        doc.push_str("\n\n- [ ] ");
+        doc.push_imported(ImportedCopy::EvernoteTaskDue {
+            title: "1. **Buy** milk".into(),
+            due: "2026-04-08".into(),
+        });
+        doc.push_str("\n\n- [x] ");
+        doc.push_imported(ImportedCopy::EvernoteTaskDue {
+            title: "- **item** check".into(),
+            due: "2026-04-09".into(),
+        });
+        doc.push_str("\n");
+
+        let (_path, stamp) = write_imported_doc(root.path(), rel, &doc);
+        let chunks = crate::chunker::format_markdown(&doc).chunks;
+        assert_eq!(
+            chunks.len(),
+            8,
+            "body, tags, author, and 5 task items (with URL repeated as intro)"
+        );
+
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(root.path(), rel, &stamp, locale, DisplayUse::Record)
+                .unwrap_or_else(|| panic!("{locale}: Evernote load returned None"));
+            assert!(
+                loaded.get(0, &chunks[0].markdown).is_none(),
+                "{locale}: plain note body"
+            );
+
+            let tags_chunk = loaded
+                .get(1, &chunks[1].markdown)
+                .unwrap_or_else(|| panic!("{locale}: Evernote tags chunk fell back to None"));
+            let expected_tags = solstone_core_window_catalog::list(locale, &["x", "<c>", "y"]);
+            assert_ne!(
+                tags_chunk,
+                chunks[1].markdown.trim(),
+                "{locale}: {tags_chunk}"
+            );
+            assert!(!tags_chunk.contains("tags:"), "{locale}: {tags_chunk}");
+            assert!(
+                tags_chunk.contains(&expected_tags),
+                "{locale}: expected tags \"{expected_tags}\" in: {tags_chunk}"
+            );
+
+            let author_chunk = loaded
+                .get(2, &chunks[2].markdown)
+                .unwrap_or_else(|| panic!("{locale}: Evernote author chunk fell back to None"));
+            assert_ne!(
+                author_chunk,
+                chunks[2].markdown.trim(),
+                "{locale}: {author_chunk}"
+            );
+            assert!(
+                !author_chunk.contains("author:"),
+                "{locale}: {author_chunk}"
+            );
+            assert!(
+                author_chunk.contains("Ada & Bob"),
+                "{locale}: {author_chunk}"
+            );
+
+            for (i, chunk) in chunks.iter().enumerate().take(8).skip(3) {
+                let shown = loaded.get(i as i64, &chunk.markdown).unwrap_or_else(|| {
+                    panic!(
+                        "{locale}: Evernote task chunk {i} fell back to None:\n{}",
+                        chunk.markdown
+                    )
+                });
+                assert!(
+                    shown.contains("https://example.test/a & b"),
+                    "{locale}: task {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains(", due 2026-04-"),
+                    "{locale}: task {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains("**"),
+                    "{locale}: task {i} leaked bold syntax: {shown}"
+                );
+                assert!(
+                    !shown.contains('\u{2068}') && !shown.contains('\u{2069}'),
+                    "{locale}: task {i} leaked Fluent isolates: {shown:?}"
+                );
+            }
+            let entity_task = loaded.get(3, &chunks[3].markdown).unwrap();
+            assert!(
+                entity_task.contains("< fix > parser"),
+                "{locale}: {entity_task}"
+            );
+            let urgent_task = loaded.get(4, &chunks[4].markdown).unwrap();
+            assert!(
+                urgent_task.contains("Urgent: check"),
+                "{locale}: {urgent_task}"
+            );
+            assert!(
+                !urgent_task.contains("  Urgent:"),
+                "{locale}: stray double space in {urgent_task:?}"
+            );
+            let paren_task = loaded.get(5, &chunks[5].markdown).unwrap();
+            assert!(paren_task.contains("(urgent)"), "{locale}: {paren_task}");
+            let numbered_task = loaded.get(6, &chunks[6].markdown).unwrap();
+            assert!(
+                numbered_task.contains("1. Buy milk"),
+                "{locale}: {numbered_task}"
+            );
+            let dashed_task = loaded.get(7, &chunks[7].markdown).unwrap();
+            assert!(
+                dashed_task.contains("- item check"),
+                "{locale}: {dashed_task}"
+            );
+        }
+    }
+
+    #[test]
+    fn indexed_display_localizes_daylio_fields_nested_markers_headings_and_unanchorable_spans() {
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "20260401/import.daylio/130000_60/note_transcript.md";
+        let mut doc = Document::default();
+        doc.push_imported(ImportedCopy::DaylioMood {
+            mood: "great".into(),
+        });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DaylioActivities {
+            activities: "walk, tea".into(),
+        });
+        doc.push_str("\n\n");
+        for (sep, name, value) in [
+            ("\n\n", "Sleep", "8h"),
+            ("\n\n---\n\n", "&lt;a&gt;", "&lt;b&gt;"),
+            ("\n\n---\n\n", "1. Goal", "Walk"),
+            ("\n\n", "- 1. Goal", "Stretch"),
+            ("\n\n", "> 1. Goal", "Read"),
+            ("\n\n", "1.\nGoal", "Journal"),
+            ("\n\n", "&lt;&gt;", "&lt;&gt;"),
+        ] {
+            doc.push_imported(ImportedCopy::DaylioField {
+                name: name.into(),
+                value: value.into(),
+            });
+            doc.push_str(sep);
+        }
+        // Anchored heading followed by an un-anchorable DaylioField in the same chunk.
+        doc.push_imported(ImportedCopy::DocumentPageHeading { page: 9 });
+        doc.push_str("\n\n");
+        doc.push_imported(ImportedCopy::DaylioField {
+            name: "&lt;&gt;".into(),
+            value: "&lt;&gt;".into(),
+        });
+        doc.push_str("\n\n");
+        // Raw heading DaylioField followed by a body paragraph.
+        doc.push_imported(ImportedCopy::DaylioField {
+            name: "# A".into(),
+            value: "b".into(),
+        });
+        doc.push_str("\n\nPlain follow-up.\n\n");
+        // Bold heading DaylioField followed by a body paragraph: must fail closed cleanly.
+        doc.push_imported(ImportedCopy::DaylioField {
+            name: "# **A**".into(),
+            value: "b".into(),
+        });
+        doc.push_str("\n\nAfter bold heading.\n");
+
+        let (_path, stamp) = write_imported_doc(root.path(), rel, &doc);
+        let chunks = crate::chunker::format_markdown(&doc).chunks;
+        assert_eq!(chunks.len(), 12);
+
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(root.path(), rel, &stamp, locale, DisplayUse::Record)
+                .unwrap_or_else(|| panic!("{locale}: Daylio load returned None"));
+
+            // Chunks 0..=7: Mood, Activities, Sleep, &lt;a&gt;, 1. Goal, - 1. Goal, > 1. Goal, 1.\nGoal
+            for (i, chunk) in chunks.iter().enumerate().take(8) {
+                let shown = loaded.get(i as i64, &chunk.markdown).unwrap_or_else(|| {
+                    panic!(
+                        "{locale}: Daylio chunk {i} fell back to None:\n{}",
+                        chunk.markdown
+                    )
+                });
+                if i >= 3 {
+                    assert!(
+                        !shown.contains('\u{2068}') && !shown.contains('\u{2069}'),
+                        "{locale}: normalized chunk {i} leaked isolates: {shown:?}"
+                    );
+                }
+            }
+            let mood_chunk = loaded.get(0, &chunks[0].markdown).unwrap();
+            assert_ne!(
+                mood_chunk,
+                chunks[0].markdown.trim(),
+                "{locale}: {mood_chunk}"
+            );
+            assert!(
+                !mood_chunk.contains("mood in Daylio"),
+                "{locale}: {mood_chunk}"
+            );
+            let activities_chunk = loaded.get(1, &chunks[1].markdown).unwrap();
+            assert_ne!(
+                activities_chunk,
+                chunks[1].markdown.trim(),
+                "{locale}: {activities_chunk}"
+            );
+            assert!(
+                !activities_chunk.contains("activities in Daylio"),
+                "{locale}: {activities_chunk}"
+            );
+            assert!(
+                loaded
+                    .get(3, &chunks[3].markdown)
+                    .unwrap()
+                    .contains("< a >"),
+                "{locale}"
+            );
+            assert!(
+                loaded
+                    .get(3, &chunks[3].markdown)
+                    .unwrap()
+                    .contains("< b >"),
+                "{locale}"
+            );
+            assert!(
+                loaded.get(4, &chunks[4].markdown).unwrap().contains("Goal"),
+                "{locale}"
+            );
+            assert!(
+                loaded
+                    .get(5, &chunks[5].markdown)
+                    .unwrap()
+                    .contains("Stretch"),
+                "{locale}"
+            );
+            assert!(
+                loaded.get(6, &chunks[6].markdown).unwrap().contains("Read"),
+                "{locale}"
+            );
+            assert!(
+                loaded
+                    .get(7, &chunks[7].markdown)
+                    .unwrap()
+                    .contains("Journal"),
+                "{locale}"
+            );
+
+            // Chunk 8: standalone un-anchorable DaylioField "&lt;&gt;: &lt;&gt;" returns None without aborting file.
+            assert!(
+                loaded.get(8, &chunks[8].markdown).is_none(),
+                "{locale}: standalone un-anchorable chunk should return None"
+            );
+
+            // Chunk 9: anchored heading + un-anchorable DaylioField localizes heading while keeping "< >: < >" verbatim.
+            let mixed = loaded.get(9, &chunks[9].markdown).unwrap_or_else(|| {
+                panic!("{locale}: heading + un-anchorable chunk fell back to None")
+            });
+            assert!(
+                !mixed.contains("## Page 9"),
+                "{locale}: heading did not localize: {mixed}"
+            );
+            assert!(
+                mixed.contains("< > : < >"),
+                "{locale}: un-anchorable body must stay verbatim: {mixed}"
+            );
+
+            // Chunk 10: raw heading "# A: b" followed by paragraph localizes cleanly without leading \u{2068}.
+            let raw_heading = loaded
+                .get(10, &chunks[10].markdown)
+                .unwrap_or_else(|| panic!("{locale}: raw heading chunk fell back to None"));
+            assert!(
+                raw_heading.starts_with("# A"),
+                "{locale}: raw heading must start with \"# A\" (no leading isolate): {raw_heading:?}"
+            );
+            assert!(
+                raw_heading.contains("Plain follow-up."),
+                "{locale}: {raw_heading}"
+            );
+
+            // Chunk 11: bold heading "# **A**: b" fails closed to None without aborting sibling chunks.
+            assert!(
+                loaded.get(11, &chunks[11].markdown).is_none(),
+                "{locale}: bold heading chunk must fail closed to None"
+            );
+        }
+    }
+
+    #[test]
+    fn indexed_display_localizes_body_summary_bullet_spans() {
+        use body_summary::{
+            Copy as SummaryCopy, KnownMetric, KnownStage, MetricLabel, OuraHoleKind,
+            OuraRefusalCopy, StageLabel,
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let rel = "imports/20260401_140000/summary.md";
+        let path = root.path().join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+
+        let mut doc = Document::default();
+        doc.push_body_summary(SummaryCopy::Heading {
+            source: "Oura".into(),
+        });
+        doc.push_str("\n\n");
+        doc.push_body_summary(SummaryCopy::SectionFromOura);
+        doc.push_str("\n\n");
+        doc.push_body_summary(SummaryCopy::MetricCountBullet {
+            metric: MetricLabel::Known {
+                metric: KnownMetric::DailySleep,
+            },
+            count: 5,
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::StageCountBullet {
+            metric: Some(MetricLabel::Known {
+                metric: KnownMetric::Heartrate,
+            }),
+            stage: StageLabel::Known {
+                stage: KnownStage::Time,
+            },
+            count: 2,
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::UnsureBullet {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::DailyReadiness,
+            },
+            count: 2,
+            days: "2026-03-01, 2026-03-02 and 2026-03-04".into(),
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraHoleLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::DailyActivity,
+            },
+            place: "2026-03-05".into(),
+            reason: OuraHoleKind::Deferred,
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraReadLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::DailySleep,
+            },
+            heartrate: false,
+            count: 3,
+            from: "2026-03-01".into(),
+            to: "2026-03-03".into(),
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraEmptyLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::DailySpo2,
+            },
+            heartrate: false,
+            from: "2026-03-01".into(),
+            to: "2026-03-03".into(),
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraRefusedLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::Tags,
+            },
+            why: OuraRefusalCopy::Named {
+                scopes: "\"daily\" and \"tag\"".into(),
+            },
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraRefusedPartWayLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::Session,
+            },
+            heartrate: false,
+            through: "2026-03-02".into(),
+            why: OuraRefusalCopy::NotNamed,
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraFailedLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::Workout,
+            },
+            error: "timeout".into(),
+        });
+        doc.push_str("\n");
+        doc.push_body_summary(SummaryCopy::OuraFailedPartWayLine {
+            endpoint: MetricLabel::Known {
+                metric: KnownMetric::Heartrate,
+            },
+            heartrate: true,
+            through: "2026-03-02T12:00:00Z".into(),
+            error: "reset".into(),
+        });
+        doc.push_str("\n");
+
+        std::fs::write(&path, doc.as_bytes()).unwrap();
+        doc.save_display_receipt_private(&path).unwrap();
+        let stamp = index_stamp(root.path(), &path, &doc).unwrap();
+        let chunks = crate::chunker::format_markdown(&doc).chunks;
+        assert_eq!(chunks.len(), 10, "10 bullet items under heading");
+
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(root.path(), rel, &stamp, locale, DisplayUse::Record)
+                .unwrap_or_else(|| panic!("{locale}: body_summary load returned None"));
+            for (i, chunk) in chunks.iter().enumerate() {
+                let shown = loaded.get(i as i64, &chunk.markdown).unwrap_or_else(|| {
+                    panic!(
+                        "{locale}: body_summary bullet chunk {i} fell back to None:\n{}",
+                        chunk.markdown
+                    )
+                });
+                assert_ne!(
+                    shown,
+                    chunk.markdown.trim(),
+                    "{locale}: bullet {i} unchanged"
+                );
+                assert!(
+                    !shown.contains("## From Oura"),
+                    "{locale}: bullet {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains("empty: nothing for"),
+                    "{locale}: bullet {i}: {shown}"
+                );
+                assert!(
+                    !shown.contains("Oura moved this to the other side"),
+                    "{locale}: bullet {i}: {shown}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn indexed_display_imported_preserves_literal_twins_rejects_tamper_and_isolates_oversized_split_chunks()
+     {
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+        // 1. Literal twin preservation & tamper rejection.
+        let twin_rel = "20260401/import.pdf/150000_60/document_transcript.md";
+        let mut twin = Document::plain("# Twin Test\n\n".into());
+        twin.push_imported(ImportedCopy::DocumentType);
+        twin.push_str("\nType: Document\n");
+        let (twin_path, twin_stamp) = write_imported_doc(root.path(), twin_rel, &twin);
+        let twin_chunks = crate::chunker::format_markdown(&twin).chunks;
+        assert_eq!(twin_chunks.len(), 1);
+
+        let loaded =
+            IndexedDisplay::load(root.path(), twin_rel, &twin_stamp, "ja", DisplayUse::Record)
+                .expect("twin load");
+        let shown = loaded.get(0, &twin_chunks[0].markdown).expect("twin chunk");
+        assert!(
+            shown.ends_with("\nType: Document"),
+            "literal twin must stay English: {shown}"
+        );
+        assert!(
+            !shown.starts_with("# Twin Test\n\nType: Document\n"),
+            "receipt-owned span must localize: {shown}"
+        );
+
+        let sibling = display_receipt_path(&twin_path);
+        let orig_receipt = std::fs::read(&sibling).unwrap();
+        let mut tampered: serde_json::Value = serde_json::from_slice(&orig_receipt).unwrap();
+        tampered["spans"][0]["end"] = 1u64.into();
+        std::fs::write(&sibling, serde_json::to_vec(&tampered).unwrap()).unwrap();
+        assert!(
+            IndexedDisplay::load(root.path(), twin_rel, &twin_stamp, "ja", DisplayUse::Record)
+                .is_none(),
+            "tampered receipt must fail closed"
+        );
+
+        // 2. Oversized span (>4096 chars) splits into two chunks: BOTH fail closed while sibling localizes.
+        let split_rel = "20260401/import.daylio/151000_60/note_transcript.md";
+        let long_value = std::iter::repeat_n("word", 1050)
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(long_value.chars().count() > 4096);
+        let mut split_doc = Document::default();
+        split_doc.push_imported(ImportedCopy::DaylioField {
+            name: "Journal".into(),
+            value: long_value,
+        });
+        split_doc.push_str("\n\n");
+        split_doc.push_imported(ImportedCopy::DaylioMood {
+            mood: "calm".into(),
+        });
+        split_doc.push_str("\n");
+
+        let (_split_path, split_stamp) = write_imported_doc(root.path(), split_rel, &split_doc);
+        let split_chunks = crate::chunker::format_markdown(&split_doc).chunks;
+        assert_eq!(
+            split_chunks.len(),
+            3,
+            "oversized span splits into 2 chunks plus 1 sibling chunk"
+        );
+        for &locale in IMPORTED_TEST_LOCALES {
+            let loaded = IndexedDisplay::load(
+                root.path(),
+                split_rel,
+                &split_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("{locale}: split file load returned None"));
+            assert!(
+                loaded.get(0, &split_chunks[0].markdown).is_none(),
+                "{locale}: first half of oversized split span must fail closed"
+            );
+            assert!(
+                loaded.get(1, &split_chunks[1].markdown).is_none(),
+                "{locale}: second half of oversized split span must fail closed"
+            );
+            let sibling_chunk = loaded
+                .get(2, &split_chunks[2].markdown)
+                .unwrap_or_else(|| panic!("{locale}: unaffected sibling chunk must localize"));
+            assert_ne!(
+                sibling_chunk,
+                split_chunks[2].markdown.trim(),
+                "{locale}: {sibling_chunk}"
+            );
+            assert!(
+                sibling_chunk.contains("calm") && !sibling_chunk.contains("mood in Daylio"),
+                "{locale}: {sibling_chunk}"
             );
         }
     }
