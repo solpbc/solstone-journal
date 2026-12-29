@@ -20,7 +20,14 @@ struct JournalFirstRunView: View {
         Group {
             if model.route.showsSetupWindow {
                 SetupWindow(appLabel: JournalFirstRunCopy.yourJournal, windowTitle: JournalFirstRunCopy.setUpSolstone, background: background) {
-                    rootContent
+                    VStack(spacing: 0) {
+                        if let notice = model.skillNotice {
+                            SkillNoticeView(notice: notice, dismiss: model.dismissSkillNotice)
+                                .padding(.horizontal, 20)
+                                .padding(.top, 12)
+                        }
+                        rootContent
+                    }
                 }
                 .frame(minWidth: minSize.width, minHeight: minSize.height)
             } else {
@@ -1082,5 +1089,37 @@ private struct ThinkingChoiceIdentifier: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+struct SkillNoticeView: View {
+    let notice: JournalSkillNotice
+    let dismiss: () -> Void
+
+    var body: some View {
+        GroupBox {
+            HStack(alignment: .top, spacing: 12) {
+                ViewThatFits(in: .vertical) {
+                    message
+                    ScrollView { message }
+                }
+                .frame(maxHeight: 100)
+                Button(JournalCopy.devicesClose(), action: dismiss)
+                    .fixedSize()
+            }
+            .padding(6)
+        }
+    }
+
+    private var message: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(JournalCopy.setupSkills()).font(.headline)
+            Text(verbatim: notice.text)
+            Text(verbatim: notice.fixHint)
+                .font(.callout)
+        }
+        .textSelection(.enabled)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

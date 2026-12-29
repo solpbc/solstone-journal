@@ -32,34 +32,16 @@ protocol JournalSetupRunning: Sendable {
         journalRoot: URL,
         skipService: Bool,
         skipModelInstall: Bool,
+        force: Bool,
         progress: @escaping @Sendable (JournalSetupProgressEvent) async -> Void
     ) async throws -> JournalSetupResult
-
-    /// Binds this mac's installation to the journal in `journalRoot`. One installation keeps one
-    /// journal: switching to a journal set up before needs setup to run again, every step.
-    func bindInstallation(to journalRoot: URL) async throws
 }
 
-extension JournalSetupRunning {
-    func bindInstallation(to journalRoot: URL) async throws {}
-}
+extension JournalSetupRunner: JournalSetupRunning {}
 
-extension JournalSetupRunner: JournalSetupRunning {
-    func run(
-        journalRoot: URL,
-        skipService: Bool,
-        skipModelInstall: Bool,
-        progress: @escaping @Sendable (JournalSetupProgressEvent) async -> Void
-    ) async throws -> JournalSetupResult {
-        try await run(
-            journalRoot: journalRoot, skipService: skipService,
-            skipModelInstall: skipModelInstall, force: false, progress: progress
-        )
-    }
-
-    func bindInstallation(to journalRoot: URL) async throws {
-        _ = try await run(journalRoot: journalRoot, skipService: true, skipModelInstall: true, force: true)
-    }
+struct JournalSkillNotice: Equatable {
+    let text: String
+    let fixHint: String
 }
 
 protocol JournalInitClienting: Sendable {
@@ -109,7 +91,8 @@ final class JournalFirstRunModel {
     var journalRoot: URL {
         didSet { noteSelectedRootChange(from: oldValue) }
     }
-    var setupEvents: [JournalSetupProgressEvent] = []
+    private(set) var skillNotice: JournalSkillNotice?
+    @ObservationIgnored private var pendingSkillNotice: JournalSkillNotice?
     var setupRenderedLog = ""
     var currentStep: String?
     var adoptMessage: String?
@@ -411,6 +394,7 @@ final class JournalFirstRunModel {
 
     private func noteSelectedRootChange(from oldValue: URL) {
         guard journalRoot.standardizedFileURL.path != oldValue.standardizedFileURL.path else { return }
+        clearSetupProgress()
         guard !suppressRootEpoch else { return }
         draftThinkingChoice = nil
         ownerNameInput = ""
@@ -664,39 +648,20 @@ final class JournalFirstRunModel {
 
     /// Stops this journal, leaves its folder as it is, and starts setup for a new one.
     func startNewJournal() async {
-        guard route == .home, canChangeJournal, let current = config.journalRoot else { return }
-        await leaveJournal(current)
-        config.journalRoot = nil
-        await reconcileActivation()
+        guard route == .home, canChangeJournal, config.journalRoot != nil else { return }
+        await changeJournal(to: nil)
     }
 
     /// Stops the journal kept now, if any, and keeps the one in `root` instead.
     func switchToJournal(_ root: URL) async {
         let target = root.standardizedFileURL
         guard canChangeJournal, config.journalRoot?.standardizedFileURL.path != target.path else { return }
-        if let current = config.journalRoot {
-            await leaveJournal(current)
-        } else {
-            await leaveUnsavedSetup()
-        }
-        config.journalRoot = target
-        // Setting up the other journal moved this installation to it. Without this, the journal
-        // switched to refuses to start ("the saved installation binding is for a different
-        // journal"), and the start path's own setup skips the steps that would move it back.
-        do {
-            try await setupRunner.bindInstallation(to: target)
-        } catch {
-            Logger.journalApp.error("journal switch could not bind the installation: \(String(describing: error), privacy: .public)")
-        }
-        await reconcileActivation()
+        await changeJournal(to: target)
     }
 
-    private func leaveJournal(_ root: URL) async {
-        config.rememberJournalRoot(root)
-        await leaveUnsavedSetup()
-    }
-
-    private func leaveUnsavedSetup() async {
+    private func changeJournal(to target: URL?) async {
+        if let current = config.journalRoot { config.rememberJournalRoot(current) }
+        clearSetupProgress()
         wholeOperationDepth += 1
         userOperationInFlight = true
         epoch &+= 1
@@ -720,7 +685,20 @@ final class JournalFirstRunModel {
         nativeFolderSetup = false
         keepsChosenRootOnReturn = false
         route = .deciding
+        config.journalRoot = target
+        if let target {
+            assignRoot(target)
+            // Move the installation binding before any activation can start the other journal.
+            do {
+                try await runSetup(at: target, skipModelInstall: true, force: true)
+            } catch {
+                Logger.journalApp.error("journal switch could not bind the installation: \(String(describing: error), privacy: .public)")
+            }
+        }
+        // The activation below also serves any reopen queued during the switch.
+        activationFollowUp = false
         finishWholeOperation()
+        await reconcileActivation()
     }
 
     func beginCreate() {
@@ -789,26 +767,39 @@ final class JournalFirstRunModel {
         }
     }
 
-    private func runSetup(at journalRoot: URL, skipModelInstall: Bool) async throws {
-        guard !isTerminating, setupTask == nil else { throw CancellationError() }
-        try Task.checkCancellation()
-        if supervisorIsLive(journalRoot) || externalSupervisorIsLive(journalRoot) { return }
-        setupEvents = []
+    func dismissSkillNotice() {
+        skillNotice = nil
+    }
+
+    private func clearSetupProgress() {
+        skillNotice = nil
         setupRenderedLog = ""
         currentStep = nil
+    }
+
+    private func runSetup(at journalRoot: URL, skipModelInstall: Bool, force: Bool = false) async throws {
+        guard !isTerminating, setupTask == nil else { throw CancellationError() }
+        try Task.checkCancellation()
+        if !force, supervisorIsLive(journalRoot) || externalSupervisorIsLive(journalRoot) { return }
+        clearSetupProgress()
+        let captured = epoch
 
         let task = Task { [setupRunner, weak self] in
             try await setupRunner.run(
                 journalRoot: journalRoot,
                 skipService: true,
                 skipModelInstall: skipModelInstall,
+                force: force,
                 progress: { [weak self] event in
-                    await MainActor.run { self?.applySetupEvent(event) }
+                    await self?.applySetupEvent(event, captured: captured)
                 }
             )
         }
         setupTask = task
-        defer { setupTask = nil }
+        defer {
+            setupTask = nil
+            pendingSkillNotice = nil
+        }
         let result = try await withTaskCancellationHandler {
             try await task.value
         } onCancel: {
@@ -816,7 +807,11 @@ final class JournalFirstRunModel {
         }
         try Task.checkCancellation()
         guard !isTerminating, !task.isCancelled else { throw CancellationError() }
-        setupRenderedLog = result.renderedLog
+        guard stillCurrent(captured),
+              self.journalRoot.standardizedFileURL.path == journalRoot.standardizedFileURL.path else { return }
+        skillNotice = pendingSkillNotice
+        // The log collapses spaces in paths. Show only the original remedy for a conflict.
+        if !force, skillNotice == nil { setupRenderedLog = result.renderedLog }
     }
 
     func resumeConfiguredRoot(_ root: URL) async {
@@ -1006,8 +1001,8 @@ final class JournalFirstRunModel {
         }
     }
 
-    private func applySetupEvent(_ event: JournalSetupProgressEvent) {
-        setupEvents.append(event)
+    private func applySetupEvent(_ event: JournalSetupProgressEvent, captured: UInt64) {
+        guard stillCurrent(captured), setupTask != nil else { return }
         switch event {
         case .stepStarted(let step, _, _):
             currentStep = step
@@ -1015,6 +1010,10 @@ final class JournalFirstRunModel {
             // The runner reports the failure after draining output. A step's
             // message can itself be a system error, even when it has a code.
             currentStep = step
+        case .warning("skills_journal", let text, let hint?):
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  !hint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            pendingSkillNotice = JournalSkillNotice(text: text, fixHint: hint)
         case .warning, .completed:
             break
         }
@@ -1775,15 +1774,12 @@ final class JournalFirstRunModel {
         if config.journalRoot?.standardizedFileURL.path != root.path {
             config.journalRoot = root
         }
-        let live = await journalIsKept(root)
-        if !live {
-            guard await startSupervisor(root) else {
-                errorMessage = supervisorFailureMessage()
-                handoffError = nil
-                failedOperationToken(.setup)
-                route = .ritual(.setupProgress)
-                return
-            }
+        guard await ensureSupervisor(root) else {
+            errorMessage = supervisorFailureMessage()
+            handoffError = nil
+            failedOperationToken(.setup)
+            route = .ritual(.setupProgress)
+            return
         }
         guard stillCurrent(captured) else { return }
         let probe: JournalInitSetupProbe
@@ -1866,14 +1862,11 @@ final class JournalFirstRunModel {
             return
         }
         assignRoot(root)
-        let live = await journalIsKept(root)
-        if !live {
-            guard await startSupervisor(root) else {
-                errorMessage = supervisorFailureMessage()
-                failedOperationToken(.setup)
-                route = .ritual(.setupProgress)
-                return
-            }
+        guard await ensureSupervisor(root) else {
+            errorMessage = supervisorFailureMessage()
+            failedOperationToken(.setup)
+            route = .ritual(.setupProgress)
+            return
         }
         guard stillCurrent(captured) else { return }
         let probe: JournalInitSetupProbe
@@ -1972,14 +1965,11 @@ final class JournalFirstRunModel {
                 if actionOpen { _ = endUserAction(captured) }
                 return
             }
-            let live = await journalIsKept(root)
-            if !live {
-                guard await startSupervisor(root) else {
-                    let ok = stillCurrent(captured)
-                    if actionOpen { _ = failUserAction(captured, operation: .setup) }
-                    if ok { errorMessage = supervisorFailureMessage() }
-                    return
-                }
+            guard await ensureSupervisor(root) else {
+                let ok = stillCurrent(captured)
+                if actionOpen { _ = failUserAction(captured, operation: .setup) }
+                if ok { errorMessage = supervisorFailureMessage() }
+                return
             }
             guard stillCurrent(captured) else {
                 if actionOpen { _ = endUserAction(captured) }

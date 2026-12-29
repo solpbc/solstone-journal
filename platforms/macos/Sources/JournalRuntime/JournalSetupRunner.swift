@@ -228,7 +228,7 @@ private final class JournalSetupOutputCollector: @unchecked Sendable {
     private let lock = NSLock()
     private var stdout = Data()
     private var stderr = Data()
-    private var lineBuffer = ""
+    private var lineBuffer = Data()
     private var renderer = EventRenderer()
     private var setupCompletedStatus: String?
     private var duplicateSetupCompleted = false
@@ -237,7 +237,7 @@ private final class JournalSetupOutputCollector: @unchecked Sendable {
     func appendStdout(_ data: Data) -> [JournalSetupProgressEvent] {
         lock.withLock {
             stdout.append(data)
-            lineBuffer += String(decoding: data, as: UTF8.self)
+            lineBuffer.append(data)
             return parseCompleteBufferedLines()
         }
     }
@@ -251,8 +251,8 @@ private final class JournalSetupOutputCollector: @unchecked Sendable {
     func finishParsing() -> [JournalSetupProgressEvent] {
         lock.withLock {
             guard !lineBuffer.isEmpty else { return [] }
-            let line = lineBuffer
-            lineBuffer = ""
+            let line = String(decoding: lineBuffer, as: UTF8.self)
+            lineBuffer.removeAll()
             return parse(line: line)
         }
     }
@@ -273,8 +273,9 @@ private final class JournalSetupOutputCollector: @unchecked Sendable {
 
     private func parseCompleteBufferedLines() -> [JournalSetupProgressEvent] {
         var events: [JournalSetupProgressEvent] = []
-        while let newline = lineBuffer.firstIndex(of: "\n") {
-            let line = String(lineBuffer[..<newline])
+        // A read can end inside a UTF-8 character in a folder name.
+        while let newline = lineBuffer.firstIndex(of: 0x0A) {
+            let line = String(decoding: lineBuffer[..<newline], as: UTF8.self)
             lineBuffer.removeSubrange(...newline)
             events.append(contentsOf: parse(line: line))
         }

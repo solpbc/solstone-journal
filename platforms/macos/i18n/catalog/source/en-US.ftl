@@ -525,3 +525,5 @@ journal.mac.setup.directory.failed = couldn't prepare the folders the journal ap
 journal.mac.setup.location.invalid = your journal can't run here. choose a different folder on a mac-formatted drive.
 
 journal.mac.setup.identity.refused = the journal app couldn't confirm that it can use this journal. get help before trying again.
+
+journal.mac.setup.skills = journal skills

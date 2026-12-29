@@ -14,6 +14,69 @@ import Testing
 @MainActor
 extension JournalFirstRunModelTests {
     @Test(arguments: [false, true])
+    func qualifiedSetupSkipsALiveJournalAndTakesOverOnlyItsTerminalService(terminal: Bool) async throws {
+        let world = try makeSetupWorld(terminalService: terminal, startResults: [false, true], probes: [.complete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        await model.reconcileActivation()
+        model.journalRoot = world.root
+        await model.continueFromFolder()
+        if terminal {
+            #expect(model.operationError == .setup)
+            #expect(model.pendingOperation == .none)
+            #expect(model.errorMessage != nil)
+            await model.retrySetup()
+        }
+        #expect(world.fixture.setupRunner.calls == 0)
+        #expect(await supervisorCount(world.trace) == (terminal ? 2 : 0))
+        #expect(model.route == .home)
+        #expect(model.errorMessage == nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func switchBindsBeforeReopenAndShowsOnlyTheDestinationSkillNotice() async throws {
+        let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true,
+                                       startResults: [true], probes: [.complete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        let runner = world.fixture.setupRunner
+        await model.reconcileActivation()
+        let target = world.root.deletingLastPathComponent().appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let gate = PerformGate()
+        defer { gate.release() }
+        runner.warnings = [.warning(step: "skills_journal", text: "kept", fixHint: target.path)]
+        runner.beforeReturn = { await gate.enterAndWait() }
+        let switching = Task { await model.switchToJournal(target) }
+        await gate.waitUntilEntered()
+        world.live.value = false
+        let (entered, signal) = AsyncStream<Void>.makeStream()
+        let reopen = Task { @MainActor in
+            signal.yield()
+            await model.reconcileForReopen()
+        }
+        // The same actor cannot resume this test until the reopen suspends.
+        for await _ in entered { break }
+        #expect(await supervisorCount(world.trace) == 0)
+        #expect(model.route == .deciding)
+        #expect(model.userOperationInFlight)
+        #expect(model.skillNotice == nil)
+        gate.release()
+        await switching.value
+        await reopen.value
+        #expect(model.route == .home)
+        #expect(model.skillNotice?.fixHint == target.path)
+        #expect(runner.rootsSnapshot == [target.standardizedFileURL])
+        #expect(await supervisorCount(world.trace) == 1)
+        world.live.value = true
+        runner.beforeReturn = nil
+        runner.warnings = []
+        await model.switchToJournal(world.root)
+        #expect(model.route == .home)
+        #expect(model.skillNotice == nil)
+        #expect(model.setupRenderedLog.isEmpty)
+    }
+
+    @Test(arguments: [false, true])
     func endUnclaimedHandoff(local: Bool) async throws {
         let world = try makeSetupWorld(configureRoot: true, done: true, supervisorLive: true, probes: [.complete])
         defer { world.refresh.release() }
@@ -2325,7 +2388,7 @@ extension JournalFirstRunModelTests {
         #expect(!world.fixture.model.ownerNameTouched)
         #expect(world.fixture.model.nameFailure == nil)
 
-        // Switching journals (via leaveUnsavedSetup) also resets ownerNameInput, ownerNameTouched, and nameFailure.
+        // Switching journals also resets ownerNameInput, ownerNameTouched, and nameFailure.
         let switcher = try makeSetupWorld(configureRoot: false, done: true, probes: [.complete])
         defer { switcher.refresh.release() }
         switcher.fixture.model.updateOwnerNameInput("Ada")
@@ -2887,6 +2950,7 @@ private func makeSetupWorld(
     thinkingAttempt: String? = nil,
     proposalID: String = "proposal-1",
     supervisorLive: Bool = false,
+    terminalService: Bool? = nil,
     startResults: [Bool] = [],
     probes: [JournalInitSetupProbe] = [.incomplete, .complete],
     attachWindow: Bool = true,
@@ -2982,7 +3046,8 @@ private func makeSetupWorld(
         continuation: continuation,
         supervisorIsLive: { _ in live.value },
         onStopSupervisor: onStopSupervisor,
-        externalSupervisorIsLive: { _ in false },
+        externalSupervisorIsLive: { _ in terminalService != nil },
+        terminalServiceRunsJournal: { _ in terminalService == true },
         refreshSleep: { await refresh.sleep() },
         attachWindow: attachWindow
     )

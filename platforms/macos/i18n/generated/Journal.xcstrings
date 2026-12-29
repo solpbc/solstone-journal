@@ -21845,6 +21845,100 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e736b696c6c73": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal skills"
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e73746172742e6175746f6d61746963616c6c792e68656c70": {
       "localizations": {
         "de": {

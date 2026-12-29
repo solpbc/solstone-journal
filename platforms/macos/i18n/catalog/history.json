@@ -3386,6 +3386,18 @@
       "selector": null
     },
     {
+      "id": "journal.mac.setup.skills",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e736b696c6c73",
+      "namespace": "journal.mac.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.setup.start.automatically.help",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e73746172742e6175746f6d61746963616c6c792e68656c70",
       "namespace": "journal.mac.setup.start.automatically",

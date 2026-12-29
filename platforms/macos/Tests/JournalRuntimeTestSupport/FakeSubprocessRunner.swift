@@ -18,6 +18,7 @@ public struct SubprocessInvocation: Sendable, Equatable {
 public final class FakeSubprocessRunner: SubprocessRunning, @unchecked Sendable {
     public struct Response: Sendable {
         public var stdout: Data = Data()
+        public var stdoutPrefix = Data()
         public var stderr: Data = Data()
         public var exitCode: Int32 = 0
         public var delay: Duration = .zero
@@ -95,6 +96,7 @@ public final class FakeSubprocessRunner: SubprocessRunning, @unchecked Sendable 
         if let message = response.throwMessage {
             throw FakeRunError(message: message)
         }
+        if !response.stdoutPrefix.isEmpty { stdoutHandler(response.stdoutPrefix) }
         if !response.stdout.isEmpty {
             stdoutHandler(response.stdout)
         }

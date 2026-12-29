@@ -918,6 +918,10 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e73657475702e7469746c65", [])
     }
 
+    public static func setupSkills() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e736b696c6c73", [])
+    }
+
     public static func setupStartAutomaticallyHelp() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e73746172742e6175746f6d61746963616c6c792e68656c70", [])
     }

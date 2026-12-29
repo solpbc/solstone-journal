@@ -1,0 +1,16 @@
+{
+  "description": "Heading for a notice about journal skills.",
+  "context": "Setup preserved personal files or links where agent skills would go. The notice includes the paths and optional installation instructions.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "8109e49848ace6f31b0a784720211165e4ee00ddaa8e2e75c44e50a687588240",
+  "risk": "routine",
+  "auto_merge": true
+}

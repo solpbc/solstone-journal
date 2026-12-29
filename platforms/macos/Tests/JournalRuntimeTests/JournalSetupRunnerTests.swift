@@ -191,7 +191,11 @@ struct JournalSetupRunnerTests {
         let runtime = try makeRuntime()
         defer { try? FileManager.default.removeItem(at: runtime.layout.rootURL) }
         let subprocess = FakeSubprocessRunner()
-        subprocess.enqueue("setup", .success(stdout: Data(Self.progressSetupJSONL.utf8)))
+        let bytes = Data(Self.progressSetupJSONL.utf8)
+        let split = try #require(bytes.lastIndex(of: 0xC3)) + 1
+        var response = FakeSubprocessRunner.Response.success(stdout: bytes.suffix(from: split))
+        response.stdoutPrefix = bytes.prefix(split)
+        subprocess.enqueue("setup", response)
         let events = EventRecorder()
         let runner = JournalSetupRunner(
             subprocessRunner: subprocess,
@@ -206,6 +210,7 @@ struct JournalSetupRunnerTests {
         #expect(await events.snapshot() == [
             .stepStarted(step: "doctor", index: 1, total: 2),
             .warning(step: "doctor", text: "port looks busy", fixHint: "try again"),
+            .warning(step: "skills_journal", text: "conservé", fixHint: "relancer '/café  du jour'"),
             .completed(status: "ok"),
         ])
         #expect(result.runtime.key == runtime.key)
@@ -370,6 +375,7 @@ struct JournalSetupRunnerTests {
     private static let progressSetupJSONL = """
     {"event":"step.started","step":"doctor","index":1,"total":2}
     {"event":"step.warning","step":"doctor","text":"port looks busy","fix_hint":"try again"}
+    {"event":"step.warning","step":"skills_journal","text":"conservé","fix_hint":"relancer '/café  du jour'"}
     {"event":"setup.completed","status":"ok","duration_ms":10}
 
     """

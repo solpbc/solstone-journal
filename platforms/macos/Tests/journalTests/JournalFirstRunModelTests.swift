@@ -15,6 +15,57 @@ import Testing
 @Suite("JournalFirstRunModel")
 struct JournalFirstRunModelTests {
     @Test(arguments: [false, true])
+    func skillNoticeSurvivesSetupAndAdoptionUntilDismissed(adopting: Bool) async throws {
+        let root = try makeTemporaryDirectory()
+        let store = FakeFirstRunHandoffStore(handoff: adopting ? migrationHandoff(root: root) : nil)
+        let fixture = makeModel(startResults: [true], probeResults: [.complete], handoffStore: store)
+        let hint = "relancer '/café  du jour'"
+        fixture.setupRunner.warnings = [
+            .warning(step: "skills_journal", text: "conservé", fixHint: hint),
+            .warning(step: "skills_user", text: "other", fixHint: "skip"),
+        ]
+        let model = fixture.model
+        model.journalRoot = root
+        if adopting { await model.adoptFromHandoff() }
+        else { await model.continueFromNameLocation() }
+        #expect(model.route == .home)
+        #expect(model.skillNotice == JournalSkillNotice(text: "conservé", fixHint: hint))
+        model.dismissSkillNotice()
+        await model.reconcileForReopen()
+        #expect(model.skillNotice == nil)
+    }
+
+    @Test(arguments: ["clean", "other", "failed", "superseded", "changed"])
+    func skillNoticeRequiresCurrentSuccessfulConflict(_ scenario: String) async throws {
+        let fixture = makeModel(startResults: [true], probeResults: [.complete])
+        let model = fixture.model
+        let next = try makeTemporaryDirectory()
+        if scenario == "other" {
+            fixture.setupRunner.warnings = [
+                .warning(step: "doctor", text: "other", fixHint: "skip"),
+                .warning(step: "skills_journal", text: "missing", fixHint: nil),
+                .warning(step: "skills_journal", text: "empty", fixHint: "  "),
+            ]
+        } else if scenario != "clean" {
+            fixture.setupRunner.warnings = [.warning(step: "skills_journal", text: "old", fixHint: "private")]
+            fixture.setupRunner.beforeReturn = { [weak model] in
+                #expect(model?.skillNotice == nil)
+                if scenario == "failed" { throw JournalSetupRunnerError.duplicateCompletion }
+                if scenario == "changed" { model?.journalRoot = next }
+                else { model?.advanceEpoch() }
+            }
+        }
+        await model.continueFromNameLocation()
+        #expect(model.skillNotice == nil)
+        if scenario == "clean" || scenario == "other" {
+            #expect(model.route == .home)
+            #expect(!model.setupRenderedLog.isEmpty)
+        } else {
+            #expect(model.setupRenderedLog.isEmpty)
+        }
+    }
+
+    @Test(arguments: [false, true])
     func legacyRetryAfterProbeFailureReusesTheRunningSupervisor(adopting: Bool) async throws {
         let trace = FirstRunTrace()
         let root = try makeTemporaryDirectory()
@@ -994,6 +1045,8 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
     private let lock = NSLock()
     private var roots: [URL] = []
     private var skipFlags: [Bool] = []
+    @MainActor var warnings: [JournalSetupProgressEvent] = []
+    @MainActor var beforeReturn: (@MainActor @Sendable () async throws -> Void)?
     @MainActor var afterFailureEvent: (@MainActor @Sendable () -> Void)?
 
     var calls: Int { lock.withLock { roots.count } }
@@ -1009,6 +1062,7 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
         journalRoot: URL,
         skipService: Bool,
         skipModelInstall: Bool,
+        force: Bool,
         progress: @escaping @Sendable (JournalSetupProgressEvent) async -> Void
     ) async throws -> JournalSetupResult {
         _ = skipService
@@ -1016,7 +1070,12 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
             roots.append(journalRoot.standardizedFileURL)
             skipFlags.append(skipModelInstall)
         }
-        await trace.append("setup")
+        if force {
+            #expect(skipService && skipModelInstall)
+            await trace.append("bind:" + journalRoot.standardizedFileURL.lastPathComponent)
+        } else {
+            await trace.append("setup")
+        }
         if let error, calls == 1 {
             if case .setupFailed(let code, let message, _) = error as? JournalSetupRunnerError {
                 await progress(.stepFailed(step: "prepare", errorCode: code, message: message))
@@ -1025,11 +1084,10 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
             throw error
         }
         await progress(.stepStarted(step: "prepare", index: 1, total: 1))
+        for event in await warnings { await progress(event) }
         await progress(.completed(status: "ok"))
+        try await beforeReturn?()
         return try JournalSetupResult(runtime: makeRuntime(), stdoutTail: "", renderedLog: "setup ok")
-    }
-    func bindInstallation(to journalRoot: URL) async throws {
-        await trace.append("bind:" + journalRoot.standardizedFileURL.lastPathComponent)
     }
 }
 
@@ -1199,6 +1257,7 @@ private actor CancellationAwareSetupRunner: JournalSetupRunning {
         journalRoot: URL,
         skipService: Bool,
         skipModelInstall: Bool,
+        force: Bool,
         progress: @escaping @Sendable (JournalSetupProgressEvent) async -> Void
     ) async throws -> JournalSetupResult {
         _ = skipModelInstall

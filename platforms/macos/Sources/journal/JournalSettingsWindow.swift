@@ -92,6 +92,9 @@ struct JournalSettingsWindow: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
+                    if let firstRunModel, let notice = firstRunModel.skillNotice {
+                        SkillNoticeView(notice: notice, dismiss: firstRunModel.dismissSkillNotice)
+                    }
                     detailContent
                 }
                 .padding(20)
