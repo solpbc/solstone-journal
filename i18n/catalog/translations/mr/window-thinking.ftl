@@ -1390,8 +1390,8 @@ journal.window.speakers.visible.text.unknown.speaker = नाव न दिल�
 journal.window.speakers.voice.analysis.error = आवाजाचे पॅटर्न तपासता आले नाहीत: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-    [one] हा आवाज तुमच्या जर्नलमध्ये असलेल्या 1 संभाषणात आढळला आहे. हे कोण आहेत ते सांगा आणि यापुढे त्यांना ओळखले जाईल.
-   *[other] हा आवाज तुमच्या जर्नलमध्ये असलेल्या { $count } संभाषणांमध्ये आढळला आहे. हे कोण आहेत ते सांगा आणि यापुढे त्यांना ओळखले जाईल.
+    [one] हा आवाज 1 संभाषणात आला आहे. त्याला नाव दिल्याने तुमच्या जर्नलला तो पुन्हा ओळखायला मदत होते.
+   *[other] हा आवाज { $count } संभाषणांमध्ये आला आहे. त्याला नाव दिल्याने तुमच्या जर्नलला तो पुन्हा ओळखायला मदत होते.
 }
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" यांना नवीन व्यक्ती म्हणून जोडा
@@ -2901,6 +2901,8 @@ journal.window.thinking.runs.all.completed = { $runs_quantity ->
    *[other] या दिवशीच्या सर्व { $runs_count } फेऱ्या पूर्ण झाल्या.
 }
 
+journal.window.thinking.runs.all.day = फेऱ्या: { $day }
+
 journal.window.thinking.runs.answer.truncated = उत्तर पूर्ण करण्यापूर्वीच मॉडेलची मर्यादा संपली.
 
 journal.window.thinking.runs.column.facet = पैलू
@@ -2935,6 +2937,8 @@ journal.window.thinking.runs.failed.total = { $failed_quantity ->
 }
 
 journal.window.thinking.runs.filter.failed.only = फक्त अयशस्वी फेऱ्या
+
+journal.window.thinking.runs.find.experiences = पैलूमध्ये अनुभव शोधणे
 
 journal.window.thinking.runs.group.completed = { $runs_quantity ->
     [one] { $talent_name } ची { $runs_count } फेरी पूर्ण झाली.
@@ -3011,6 +3015,10 @@ journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
 
 journal.window.thinking.runs.none.for.facet = या दिवशी कोणत्याही फेरीत { $facet_name } नाही.
 
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = ओव्हरलॅप होणारे अनुभव तपासणे
+
 journal.window.thinking.runs.show.more = { $next_quantity ->
     [one] आणखी { $next_count } फेरी दाखवा · { $remaining_quantity ->
         [one] { $remaining_count }
@@ -3029,6 +3037,8 @@ journal.window.thinking.runs.status.failed = अयशस्वी
 journal.window.thinking.runs.status.running = सुरू आहे
 
 journal.window.thinking.runs.status.unknown = अज्ञात
+
+journal.window.thinking.runs.suggest.facts = घटकांबद्दल तथ्ये सुचवणे
 
 journal.window.thinking.runs.talent.exact.id = अचूक ID: { $talent_id }
 

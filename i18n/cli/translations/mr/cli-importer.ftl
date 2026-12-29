@@ -2687,7 +2687,7 @@ journal.cli.setup.identity.guarded.no.record = आधीच्या रॅप�
 
 journal.cli.setup.identity.home.unset = HOME सेट केलेले नाही
 
-journal.cli.setup.identity.io.create.home = सेटअप होम डिरेक्टरी तयार करा: { $error }
+journal.cli.setup.identity.io.create.home = सेटअप होम डिरेक्टरी तयार करणे: { $error }
 
 journal.cli.setup.identity.legacy.manifest.invalid = जुन्या मॅनिफेस्टचा पुरावा चुकीच्या स्वरूपात आहे किंवा वाचता येत नाही
 
@@ -3501,6 +3501,11 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
 journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
     [one] "इतरांचे आवाज वगळा" चालू असताना बनवलेली { $count } आउटपुट फाइल ठेवली: ती पुन्हा प्रोसेस केली जात नाही
    *[other] "इतरांचे आवाज वगळा" चालू असताना बनवलेल्या { $count } आउटपुट फाइल ठेवल्या: त्या पुन्हा प्रोसेस केल्या जात नाहीत
+}
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] अजून पुन्हा ट्रान्सक्राइब करता येत नाही असे { $count } ट्रान्सक्रिप्ट ठेवले. ते कशाच्या प्रतीक्षेत आहे हे ट्रान्सक्रिप्शन सेटिंग्जमध्ये दिसेल. ते तयार झाल्यावर ही कमांड पुन्हा चालवा
+   *[other] अजून पुन्हा ट्रान्सक्राइब करता येत नाहीत अशी { $count } ट्रान्सक्रिप्ट ठेवली. ती कशाच्या प्रतीक्षेत आहेत हे ट्रान्सक्रिप्शन सेटिंग्जमध्ये दिसेल. ती तयार झाल्यावर ही कमांड पुन्हा चालवा
 }
 
 journal.cli.think.sense.retry.changed = नेटिव्ह पुन्हा प्रयत्नाची इनपुट बदलली

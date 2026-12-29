@@ -2081,7 +2081,7 @@ journal.window.import.journal.archive.start.merge = एकत्र करणे
 
 journal.window.import.keep.description = Google Takeout एक्सपोर्टमधून तुमच्या Google Keep नोट्स, चेकलिस्ट, अटॅचमेंट आणि Blogger ब्लॉग आणा
 
-journal.window.import.keep.guide = Google Takeout मध्ये, Keep निवडा आणि तो ZIP म्हणून एक्सपोर्ट करा. ती ZIP येथे निवडा. कोणत्या नोट्स येतील ते तुम्ही तपासू शकता आणि त्यांच्या अटॅचमेंटच्या प्रती ठेवायच्या की नाही ते निवडू शकता.
+journal.window.import.keep.guide = Google Takeout मध्ये Keep, Blogger किंवा दोन्ही निवडा आणि ZIP म्हणून एक्सपोर्ट करा. काय येते ते तपासण्यासाठी ती ZIP येथे निवडा. Keep नोट्ससाठी, तुम्ही अटॅचमेंटच्या प्रती ठेवायच्या की नाही हेही निवडू शकता.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -3883,6 +3883,12 @@ journal.window.notifications.remove.short = काढून टाका
 journal.window.notifications.remove.warning = हे फक्त तुमच्या सूचीतून नोटिफिकेशन काढून टाकते. समस्या सुटेपर्यंत चेतावणी सक्रियच राहते.
 
 journal.window.notifications.retry = पुन्हा प्रयत्न करा
+
+journal.window.notifications.security.original = मूळ सूचना: { $title }
+
+journal.window.notifications.security.resolved = सुरक्षा अपडेटची सूचना सुटली
+
+journal.window.notifications.security.withdrawn = सुरक्षा अपडेटची सूचना मागे घेतली
 
 journal.window.notifications.settings.browser.default = या ब्राउझरमध्ये जर्नल टॅब उघडा असताना सिस्टमचे बॅनर दाखवा.
 

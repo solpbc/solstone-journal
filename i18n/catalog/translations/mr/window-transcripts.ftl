@@ -838,7 +838,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = फिकट होत जाणाऱ्या पट्टीमध्ये येण्याची किंवा निघण्याची वेळ नाही.
 
-journal.window.map.month.strip.visits.and.stays = भरलेल्या पट्ट्या तुमच्या फोनने कळवलेल्या भेटी आहेत; बाह्यरेषा असलेल्या पट्ट्या तुमच्या जर्नलने काढलेले मुक्काम आहेत.
+journal.window.map.month.strip.visits.and.stays = भरलेल्या पट्ट्या कळवलेले थांबे दाखवतात. बाह्यरेषा असलेल्या पट्ट्या तुमच्या जर्नलने काढलेले मुक्काम दाखवतात.
 
 journal.window.map.month.time.all.day = दिवसभर
 
@@ -990,11 +990,11 @@ journal.window.map.visible.text.days.here = येथील दिवस
 
 journal.window.map.visible.text.days.with.a.stop = थांबा असलेले दिवस
 
-journal.window.map.visible.text.each.area.is.about.across = प्रत्येक परिसर सुमारे { $distance } रुंदीचा आहे आणि त्यात त्या परिसरातील थांबे असतात: तुमच्या फोनने कळवलेल्या भेटी आणि तुमच्या जर्नलने काढलेले मुक्काम.
+journal.window.map.visible.text.each.area.is.about.across = प्रत्येक परिसर सुमारे { $distance } रुंदीचा आहे. त्यात कळवलेले थांबे आणि तुमच्या जर्नलने काढलेले कोणतेही मुक्काम असतात.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = वरील प्रत्येक नोंद आठवणी व्ह्यूमध्ये उघडते, जिथे तुम्ही इतर कोणत्याही नोंदीप्रमाणे तिचे भाग हटवू शकता. हटवलेला भाग नकाशा व्ह्यू आणि शोधामधून निघून जातो.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरलेल्या पट्ट्या तुमच्या फोनने कळवलेल्या भेटी आहेत; बाह्यरेषा असलेल्या पट्ट्या तुमच्या जर्नलने काढलेले मुक्काम आहेत. प्रत्येक वाचन प्रत्येक दिवसाच्या पेजवर आहे.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरलेल्या पट्ट्या कळवलेले थांबे दाखवतात. बाह्यरेषा असलेल्या पट्ट्या तुमच्या जर्नलने काढलेले मुक्काम दाखवतात. त्या दिवसाची वाचने पाहण्यासाठी दिवस निवडा.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = वाचनांसाठी, वेळा या त्या ओळीतील पहिल्या आणि शेवटच्या वाचनाच्या आहेत. तुम्ही कुठेही किती वेळ होता हे त्यावरून कळत नाही.
 
@@ -1034,7 +1034,7 @@ journal.window.map.visible.text.one.stop.one.row = एका थांब्य�
 
 journal.window.map.visible.text.saved = सेव्ह केले.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = रंगांच्या छटा 1 दिवसापासून (सर्वात फिकट), 2 ते 3, 4 ते 7 आणि 8 ते 14 दिवसांमधून 15 किंवा अधिक दिवसांपर्यंत (सर्वात गडद) जातात.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = या पाच छटा तुम्ही येथे किती दिवस थांबलात हे दाखवतात. या श्रेणी अशा आहेत: 1 दिवस, 2 ते 3 दिवस, 4 ते 7 दिवस, 8 ते 14 दिवस आणि 15 किंवा अधिक दिवस.
 
 journal.window.map.visible.text.show.fewer = कमी दाखवा
 
@@ -1101,7 +1101,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = कॅल�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = नकाशावर किंवा सूचीमधील परिसर निवडा, किंवा कॅलेंडरमधील दिवस निवडा.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = प्रत्येक पट्टी तुमच्या फोनने कळवलेली भेट आहे.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = प्रत्येक पट्टी कळवलेला थांबा दाखवते.
 
 journal.window.map.window.explanation.from.a.checkin = एका चेक-इनमधून
 
@@ -3259,9 +3259,9 @@ journal.window.transcripts.speech.wait.failed.body = तुमच्या ज�
 
 journal.window.transcripts.speech.wait.failed.heading = { $language } स्पीच फाइल तयार करता आल्या नाहीत
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही, त्यामुळे हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवलेले नाही. लोकल { $language } प्रायोगिक आवृत्ती वापरून पाहण्यासाठी विचारप्रक्रियेमध्ये ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर बदला.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया पेजवर "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करू शकत नाही, त्यामुळे हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवलेले नाही.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करू शकत नाही, त्यामुळे हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही
 
@@ -3311,7 +3311,7 @@ journal.window.transcripts.speech.wait.unknown.body = { $language } ची ल�
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language } स्पीच फाइल तपासता आल्या नाहीत
 
-journal.window.transcripts.speech.wait.unsupported.language.body = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवलेले नाही. तुम्ही या रेकॉर्डिंगसाठी खाली दुसरी भाषा निवडू शकता.
+journal.window.transcripts.speech.wait.unsupported.language.body = हे रेकॉर्डिंग तुमच्या जर्नलमध्येच राहते आणि बाहेर पाठवले जात नाही. तुम्ही या रेकॉर्डिंगसाठी खाली दुसरी भाषा निवडू शकता.
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } ट्रान्सक्रिप्शन उपलब्ध नाही
 
