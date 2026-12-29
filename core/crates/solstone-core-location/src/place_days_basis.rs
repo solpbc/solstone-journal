@@ -120,9 +120,13 @@ mod tests {
     const NORTH: f64 = 39.7727;
 
     fn visit(root: &Path, day: &str, latitude: f64) {
+        visit_at(root, day, latitude, -105.0001, 20);
+    }
+
+    fn visit_at(root: &Path, day: &str, latitude: f64, longitude: f64, accuracy: u32) {
         let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..]);
         let visit = format!(
-            r#"{{"arrival":"{iso}T18:02:00Z","departure":"{iso}T20:40:00Z","h_acc":20,"lat":{latitude},"lon":-105.0001,"schema":"solstone.location.visit/1"}}"#
+            r#"{{"arrival":"{iso}T18:02:00Z","departure":"{iso}T20:40:00Z","h_acc":{accuracy},"lat":{latitude},"lon":{longitude},"schema":"solstone.location.visit/1"}}"#
         );
         let lines = format!("{}\n{visit}\n", iphone_header("full", "full"));
         write(root, day, "phone_location", "150000_300", &lines);
@@ -130,6 +134,85 @@ mod tests {
 
     fn reconcile(root: &Path) {
         reconcile_journal(root, &mut Reconciler::default()).unwrap();
+    }
+
+    #[test]
+    fn map_and_year_name_the_same_place_across_years() {
+        use crate::places::Alias::Home;
+        use solstone_core_window_catalog::{strings, text};
+
+        let venues = &["venues.slpk"][..];
+        let both = &["venues.slpk", "containment.slpk"][..];
+        let boundaries = &["containment.slpk"][..];
+        for (lat, lon, files, name, alias) in [
+            (DENVER, -105.0003, both, Some("home"), Some(Home)),
+            (DENVER, -105.0003, both, None, Some(Home)),
+            (DENVER, -105.0003, both, None, None),
+            (DENVER, -105.0003, venues, None, None),
+            (DENVER, -105.0003, &[], None, None),
+            (NORTH, -105.0001, boundaries, None, None),
+            (30.0, -40.0, boundaries, None, None),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            fs::create_dir(root.join("config")).unwrap();
+            fs::write(
+                root.join("config/journal.json"),
+                r#"{"identity":{"timezone":"UTC"}}"#,
+            )
+            .unwrap();
+            // At the plaza the older visit is 40 m west. Its wider margin
+            // reaches several venues from the centre. The recent one alone
+            // reaches none.
+            visit_at(root, "20240301", lat, lon - 0.000468, 50);
+            visit_at(root, "20251001", lat, lon, 20);
+            reconcile(root);
+            if !files.is_empty() {
+                crate::day::tests::install_accuracy(root, files);
+            }
+            PlaceStore::update(root, |store| {
+                store.places[0].name = name.map(str::to_owned);
+                store.places[0].alias = alias;
+            })
+            .unwrap();
+            let store = PlaceStore::read_strict(root).unwrap();
+            let now = "2025-11-01T00:00:00Z".parse().unwrap();
+            let map = crate::read_places(root, now).unwrap().pop().unwrap();
+            assert_eq!(map.stays.len(), 2);
+            if files == both || files == venues {
+                let words = map.words.as_ref().unwrap();
+                assert!((69.0..71.0).contains(&words.margin_m));
+                assert!(words.near.len() >= 2);
+                assert_eq!(words.at.is_some(), files == both);
+            } else {
+                assert!(map.words.is_none());
+            }
+            assert_eq!(map.area.within.is_some(), files == both || lat == NORTH);
+            for locale in [ENGLISH, "fr"] {
+                let expected = match (name, alias, files) {
+                    (Some(name), _, _) => name.to_owned(),
+                    (_, Some(Home), _) => text(locale, "journal.window.map.option.label.home"),
+                    (_, _, ["venues.slpk", _]) => strings(
+                        locale,
+                        "journal.window.map.area.label.at.place",
+                        [("name", "Invented Plaza")],
+                    ),
+                    (_, _, ["venues.slpk"]) => strings(
+                        locale,
+                        "journal.window.map.area.label.near.place",
+                        [("name", "Invented Diner")],
+                    ),
+                    _ if lat == 30.0 => text(locale, "journal.window.map.area.no.town"),
+                    _ => map.area.label_in(locale).unwrap(),
+                };
+                let (year, basis) =
+                    place_days_with_basis(root, &store, "20251001", "20251001", locale).unwrap();
+                assert_eq!(map.label_in(locale), expected);
+                assert_eq!(year[0].label, expected);
+                assert_eq!(year[0].days, BTreeSet::from(["20251001".to_owned()]));
+                assert_eq!(basis.standing(root), Standing::Same);
+            }
+        }
     }
 
     /// Two days at each of two places, which is what makes them places,

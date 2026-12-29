@@ -48,6 +48,7 @@ mod unreadable_tests;
 pub use fingerprint::daily_location_fingerprint;
 
 use solstone_core_window_catalog::{ENGLISH, strings, text};
+use std::borrow::Borrow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -398,28 +399,9 @@ impl PlaceView {
     }
 
     pub fn label_in(&self, locale: &str) -> String {
-        if let Some(name) = self.place.owner_name_in(locale) {
-            return name;
-        }
-        if let Some(words) = &self.words {
-            if let Some(at) = &words.at {
-                return strings(
-                    locale,
-                    "journal.window.map.area.label.at.place",
-                    [("name", &at.name)],
-                );
-            }
-            if let Some(near) = words.near.first() {
-                return strings(
-                    locale,
-                    "journal.window.map.area.label.near.place",
-                    [("name", &near.name)],
-                );
-            }
-        }
-        self.area
-            .label_in(locale)
-            .unwrap_or_else(|| text(locale, "journal.window.map.area.no.town"))
+        place_label_in(&self.place, locale, || {
+            (self.words.as_ref(), || self.area.label_in(locale))
+        })
     }
 }
 
@@ -498,33 +480,13 @@ pub struct PlaceDays {
     pub days: BTreeSet<String>,
 }
 
-/// The places [`read_places`] shows that have a stay on a day from `from` to
-/// `to`, with those days and the same label, in no set order. Only the build
-/// records that can hold a stay of those days are opened
-/// ([`projection::stays_through`]). With the
-/// location-accuracy download installed, the words for a spot weigh every stay
-/// it rests on, so every day's are read.
-pub fn read_place_days_between(
-    journal: &Path,
-    from: &str,
-    to: &str,
-) -> Result<Vec<PlaceDays>, area::AreaTierError> {
-    read_place_days_between_in(journal, from, to, ENGLISH)
-}
-
-/// [`read_place_days_between`] with generated place labels in `locale`.
-pub fn read_place_days_between_in(
-    journal: &Path,
-    from: &str,
-    to: &str,
-    locale: &str,
-) -> Result<Vec<PlaceDays>, area::AreaTierError> {
-    let store = places::PlaceStore::read(journal);
-    place_days_with_basis(journal, &store, from, to, locale).map(|(places, _)| places)
-}
-
-/// [`read_place_days_between_in`] by the places in `store`, as they were just
-/// read, and what tells later whether they may still be shown.
+/// Places in `store` with stays from `from` through `to` inclusive, their days
+/// in that range and the same labels as [`read_places`] in `locale`. The basis
+/// tells Year whether the visible places can still be shown.
+///
+/// Only build records that can contribute stays to the range are read, unless
+/// accuracy packs are installed. Then the lookup radius includes every stay, even
+/// those outside the range.
 pub fn place_days_with_basis(
     journal: &Path,
     store: &places::PlaceStore,
@@ -558,7 +520,16 @@ pub fn place_days_with_basis(
             if days.is_empty() {
                 return None;
             }
-            let label = place_label_in(place, &members, tier, packs.as_deref(), locale);
+            let label = place_label_in(place, locale, || {
+                let (within, words) = place_stop(place, &members, packs.as_deref()).unzip();
+                (words, || {
+                    let mut area = tier.name_point(place.latitude, place.longitude);
+                    if let Some(within) = within.flatten() {
+                        area.within = Some(within);
+                    }
+                    area.label_in(locale)
+                })
+            });
             Some(PlaceDays {
                 label,
                 place: place.clone(),
@@ -576,61 +547,56 @@ pub fn place_days_with_basis(
     Ok((found, basis))
 }
 
-/// Resolve only the display label for a place, skipping stay descriptions,
-/// wall-clock formatting, and location-pack/area lookups whenever the owner
-/// already named the place (or when a pack match supplies `at`/`near`).
-fn place_label_in(
+/// The circle must contain every stay with its own margin for "at" to hold.
+fn place_stop(
     place: &places::Place,
     members: &[places::StayRecord],
-    tier: &AreaTier,
     packs: Option<&accuracy::Packs>,
+) -> Option<(Option<accuracy::Within>, accuracy::StopWords)> {
+    let packs = packs?;
+    let radius = members
+        .iter()
+        .map(|stay| {
+            pack::distance_m(
+                place.latitude,
+                place.longitude,
+                stay.latitude,
+                stay.longitude,
+            ) + stay.margin_m
+        })
+        .fold(accuracy::MARGIN_FLOOR_M, f64::max);
+    packs.stop(place.latitude, place.longitude, Some(radius))
+}
+
+/// Map already has both answers. Year can skip the pack lookup for an owner
+/// name, and the area lookup for a venue.
+fn place_label_in<W: Borrow<accuracy::StopWords>, A: FnOnce() -> Option<String>>(
+    place: &places::Place,
     locale: &str,
+    spot: impl FnOnce() -> (Option<W>, A),
 ) -> String {
     if let Some(name) = place.owner_name_in(locale) {
         return name;
     }
-    let mut pack_within = None;
-    if let Some((within, found)) = packs.and_then(|packs| {
-        packs.stop(
-            place.latitude,
-            place.longitude,
-            Some(
-                members
-                    .iter()
-                    .map(|stay| {
-                        pack::distance_m(
-                            place.latitude,
-                            place.longitude,
-                            stay.latitude,
-                            stay.longitude,
-                        ) + stay.margin_m
-                    })
-                    .fold(accuracy::MARGIN_FLOOR_M, f64::max),
-            ),
-        )
-    }) {
-        if let Some(at) = &found.at {
+    let (words, area) = spot();
+    if let Some(words) = words {
+        let words = words.borrow();
+        if let Some(at) = &words.at {
             return strings(
                 locale,
                 "journal.window.map.area.label.at.place",
                 [("name", &at.name)],
             );
         }
-        if let Some(near) = found.near.first() {
+        if let Some(near) = words.near.first() {
             return strings(
                 locale,
                 "journal.window.map.area.label.near.place",
                 [("name", &near.name)],
             );
         }
-        pack_within = within;
     }
-    let mut area = tier.name_point(place.latitude, place.longitude);
-    if pack_within.is_some() {
-        area.within = pack_within;
-    }
-    area.label_in(locale)
-        .unwrap_or_else(|| text(locale, "journal.window.map.area.no.town"))
+    area().unwrap_or_else(|| text(locale, "journal.window.map.area.no.town"))
 }
 
 /// `f` over each place and its stays, run in an order that keeps neighbouring
@@ -745,37 +711,16 @@ fn place_view(
         })
         .collect();
     let mut area = tier.name_point(place.latitude, place.longitude);
-    let mut words = None;
-    if let Some((within, found)) = packs.and_then(|packs| {
-        packs.stop(
-            place.latitude,
-            place.longitude,
-            // A circle from the centre that holds every stay with its
-            // own margin, so "at" holds for each of them.
-            Some(
-                members
-                    .iter()
-                    .map(|stay| {
-                        pack::distance_m(
-                            place.latitude,
-                            place.longitude,
-                            stay.latitude,
-                            stay.longitude,
-                        ) + stay.margin_m
-                    })
-                    .fold(accuracy::MARGIN_FLOOR_M, f64::max),
-            ),
-        )
-    }) {
+    let (within, words) = place_stop(place, &members, packs).unzip();
+    if let Some(within) = within {
         area.within = within;
-        words = Some(found).filter(|found| !found.is_empty());
     }
     PlaceView {
         place: place.clone(),
         stays,
         description,
         area,
-        words,
+        words: words.filter(|words| !words.is_empty()),
     }
 }
 

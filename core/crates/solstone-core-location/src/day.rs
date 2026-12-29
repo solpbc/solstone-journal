@@ -2384,19 +2384,16 @@ pub(crate) mod tests {
         assert!(phrases.contains(&"your iphone".to_owned()));
     }
 
-    #[test]
-    fn unnamed_readings_skips_non_stay_naming_and_lookahead_while_preserving_visit_and_pack_names()
-    {
+    pub(crate) fn install_accuracy(root: &Path, files: &[&str]) {
         use sha2::{Digest, Sha256};
 
-        let root = tempfile::tempdir().unwrap();
         // Install fixture accuracy packs (venues + containment around 39.7527, -105.0003).
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/accuracy");
         let installed = crate::accuracy::Installed {
             version: "fixture-unnamed".to_owned(),
             folder: String::new(),
             cache_generation: None,
-            files: ["venues.slpk", "containment.slpk"]
+            files: files
                 .iter()
                 .map(|name| {
                     let bytes = fs::read(source.join(name)).unwrap();
@@ -2408,16 +2405,23 @@ pub(crate) mod tests {
                 })
                 .collect(),
         };
-        let pack_dir = installed.directory(root.path());
+        let pack_dir = installed.directory(root);
         fs::create_dir_all(&pack_dir).unwrap();
         for f in &installed.files {
             fs::copy(source.join(&f.file), pack_dir.join(&f.file)).unwrap();
         }
         fs::write(
-            root.path().join("cache/location/accuracy/installed.json"),
+            root.join("cache/location/accuracy/installed.json"),
             serde_json::to_vec(&installed).unwrap(),
         )
         .unwrap();
+    }
+
+    #[test]
+    fn unnamed_readings_skips_non_stay_naming_and_lookahead_while_preserving_visit_and_pack_names()
+    {
+        let root = tempfile::tempdir().unwrap();
+        install_accuracy(root.path(), &["venues.slpk", "containment.slpk"]);
         let packs = crate::accuracy::installed_packs(root.path()).expect("installed packs");
         assert!(packs.has_venues() && packs.has_containment());
 
