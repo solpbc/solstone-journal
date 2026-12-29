@@ -3176,7 +3176,7 @@ journal.window.transcripts.speech.wait.failed.body = 내 저널이 있는 컴퓨
 
 journal.window.transcripts.speech.wait.failed.heading = { $language } 음성 인식 파일을 준비하지 못했습니다
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 { $language } 음성을 전사하려면 생각 화면에서 "서비스에서 오디오 전사" 스위치를 끄세요.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 { $language } 음성을 전사하려면 생각 페이지에서 "서비스에서 오디오 전사" 스위치를 끄세요.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사할 수 없으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다.
 

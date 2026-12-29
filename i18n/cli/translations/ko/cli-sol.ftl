@@ -3675,7 +3675,7 @@ journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
 
 journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` 형식은 지원하지 않습니다. 대신 `{ $timestamp }` 옵션을 사용하세요.
 
-journal.cli.sol.journal.retention.older = 실행 중인 내 저널이 이 명령보다 이전 버전이므로 아무것도 변경되지 않았습니다. 저널이 실행되는 컴퓨터에서 저널을 다시 시작한 다음 다시 시도하세요. 이 메시지가 다시 표시되면 그 컴퓨터에 설치된 버전도 이전 버전이므로, 거기서 { $brand }도 업데이트하고 저널을 한 번 더 다시 시작하세요.
+journal.cli.sol.journal.retention.older = 실행 중인 내 저널이 이 명령보다 이전 버전이므로 아무것도 변경되지 않았습니다. 저널이 실행되는 컴퓨터에서 저널을 다시 시작한 다음 다시 시도하세요. 이 메시지가 다시 표시되면 그 컴퓨터에 설치된 버전도 이전 버전이므로, 거기서 { $brand }을 업데이트하고 저널을 한 번 더 다시 시작하세요.
 
 journal.cli.sol.skills.setup.warning.fix = 그 자리에 { $brand } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
 
