@@ -1782,7 +1782,7 @@ test('a week and a month of days start on sunday', async () => {
     assert.ok(title.includes(on.slice(0, 4)), title);
     const links = elements['map-view-root'].querySelectorAll('.map-page-head a').map((link) => link.getAttribute('href'));
     assert.deepStrictEqual(links.filter((href) => href.includes('/week/')), [before, after].map((day) => `/app/map/week/${day}`), on);
-    assert.ok(links.includes(`/app/map/month/${start.slice(0, 6)}`), on);
+    assert.ok(links.includes(`/app/map/month/${on.slice(0, 6)}`), on);
   }
   const month = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': makeMonth({ '20261001': { items: [] } }) } });
   const cells = month.elements['map-view-root'].querySelector('[data-map-month-cal]').children.filter((node) => node.nodeType !== 3);
