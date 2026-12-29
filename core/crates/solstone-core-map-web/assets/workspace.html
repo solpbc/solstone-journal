@@ -3053,9 +3053,8 @@ button.map-month-row:hover { background: var(--cream); }
     return out;
   }
 
-  function unionMinutes(intervals, totalMin) {
+  function unionMinutes(intervals) {
     const xs = intervals
-      .map(([a, b]) => [Math.max(a, 0), Math.min(b, totalMin)])
       .filter(([a, b]) => b > a)
       .sort((p, q) => p[0] - q[0]);
     let total = 0, cur = null;
@@ -3137,24 +3136,26 @@ button.map-month-row:hover { background: var(--cream); }
   function dayInArea(es, d) {
     const dNum = parseInt(d.slice(6, 8), 10);
     const lo = (dNum - 1) * 1440, hi = dNum * 1440;
+    // Stops join by when they really were, and read as their own clocks said.
+    // One joins only on a clock the stop before it was keeping: a time from
+    // each of two clocks is not a range.
     const known = es
-      .filter((s) => s.start != null && s.end != null)
-      .map((s) => [Math.max(s.start, lo), Math.min(s.end, hi)])
-      .filter(([a, b]) => b > a)
-      .sort((p, q) => p[0] - q[0]);
+      .filter((s) => s.to > s.from)
+      .map((s) => ({ from: s.from, to: s.to, a: Math.max(s.start, lo), b: Math.min(s.end, hi), clocks: [s.start - s.from, s.end - s.to] }))
+      .sort((p, q) => p.from - q.from);
     const mergedIntervals = [];
-    for (const [a, b] of known) {
-      const prev = mergedIntervals[mergedIntervals.length - 1];
-      if (prev && a <= prev[1]) prev[1] = Math.max(prev[1], b);
-      else mergedIntervals.push([a, b]);
+    for (const s of known) {
+      const prev = mergedIntervals.find((m) => s.from <= m.to && m.clocks.includes(s.clocks[0]));
+      if (!prev) mergedIntervals.push(s);
+      else if (s.to > prev.to) Object.assign(prev, { to: s.to, b: s.b, clocks: s.clocks });
     }
     const clockStr = (m) => {
       const min = ((m % 1440) + 1440) % 1440;
       const hhmm = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
       return formatClock(hhmm);
     };
-    const parts = mergedIntervals.map(([a, b]) => {
-      if (a === lo && b === hi) return window.JournalI18n.render('journal.window.map.month.time.all.day');
+    const allDay = mergedIntervals.some(({ a, b }) => a === lo && b === hi);
+    const parts = allDay ? [window.JournalI18n.render('journal.window.map.month.time.all.day')] : mergedIntervals.map(({ a, b }) => {
       if (a === lo) return window.JournalI18n.render('journal.window.map.month.time.until', [['time', String(clockStr(b))]]);
       if (b === hi) return window.JournalI18n.render('journal.window.map.month.time.from', [['time', String(clockStr(a))]]);
       return window.JournalFormat.clockSpan(clockStr(a), clockStr(b));
@@ -3173,7 +3174,9 @@ button.map-month-row:hover { background: var(--cream); }
       const a = s.start == null ? null : Math.max(s.start, lo);
       const b = s.end == null ? null : Math.min(s.end, hi);
       const start = a ?? Math.max(lo, b - 45);
-      const end = b ?? Math.min(hi, a + 45);
+      // Clocks set back can end a stop no later than it began. Its bar is as
+      // long as the stop was.
+      const end = b == null ? Math.min(hi, a + 45) : b > start ? b : Math.min(hi, start + s.to - s.from);
       const open = a == null ? " open from-end" : b == null ? " open" : "";
       return `<span class="${escapeHtml(s.kind)}${open}" style="left:${((start - lo) / 14.4).toFixed(2)}%;width:${((end - start) / 14.4).toFixed(2)}%"></span>`;
     }).join("");
@@ -3191,6 +3194,8 @@ button.map-month-row:hover { background: var(--cream); }
     const previousMonthName = MONTHS[prevDate.getMonth()] || "";
     const previousMonthLastDay = `${prevDate.getFullYear()}${String(prevDate.getMonth() + 1).padStart(2, "0")}${String(prevDate.getDate()).padStart(2, "0")}`;
     const totalDaysInMonth = new Date(year, monthNum, 0).getDate();
+    const nextDate = new Date(year, monthNum, 1);
+    const nextMonthFirstDay = `${nextDate.getFullYear()}${String(nextDate.getMonth() + 1).padStart(2, "0")}01`;
     const effToday = String(today || data.today || "");
 
     const rawItems = [];
@@ -3249,6 +3254,7 @@ button.map-month-row:hover { background: var(--cream); }
     }
 
     const monthMinutes = totalDaysInMonth * 1440;
+    const utcMinute = (ms) => Math.floor(ms / 60000);
     const kept = [];
 
     for (const raw of merged) {
@@ -3257,14 +3263,28 @@ button.map-month-row:hover { background: var(--cream); }
       const endObj = it.kind === "stay" ? it.last : it.departure;
       const sMin = localMinute(startObj);
       const eMin = localMinute(endObj);
+      // Days and labels go by the clock. How long a stop lasted doesn't: a
+      // clock change can make its end read earlier than its start.
+      const bothEnds = sMin != null && eMin != null;
+      const from = bothEnds ? utcMinute(Date.parse(startObj.utc)) : null;
+      const to = bothEnds ? utcMinute(Date.parse(endObj.utc)) : null;
+      if (bothEnds && to < from) continue;
+      // When this stop's clock read a month edge. If the clock changed during
+      // the stop its two ends disagree, and the end is right only when the
+      // change came before the edge.
+      const edge = (minute, day) => {
+        const [byStart, byEnd] = [from + minute - sMin, to + minute - eMin];
+        return byStart !== byEnd && utcMinute(window.JournalClock?.dayStart?.(day)) === byEnd ? byEnd : byStart;
+      };
       const openEnded = sMin == null || eMin == null;
       const clipped = sMin != null && eMin != null && (sMin < 0 || eMin > monthMinutes);
 
       const touched = [];
-      if (sMin != null && eMin != null) {
+      if (bothEnds) {
         const a = Math.max(sMin, 0);
-        // A photo or check-in is one moment: it still touches its day.
-        const b = Math.min(sMin === eMin ? eMin + 1 : eMin, monthMinutes) - 1;
+        // A photo or check-in is one moment: it still touches its day. So does
+        // a stop whose clock was set back past its start.
+        const b = Math.min(Math.max(sMin, eMin - 1), monthMinutes - 1);
         if (b >= a) {
           const d1 = Math.floor(a / 1440) + 1;
           const d2 = Math.floor(b / 1440) + 1;
@@ -3294,6 +3314,12 @@ button.map-month-row:hover { background: var(--cream); }
         deviceKey: raw.deviceKey,
         startMin: sMin,
         endMin: eMin,
+        from,
+        to,
+        inMonth: bothEnds ? [
+          sMin < 0 ? edge(0, `${month}01`) : from,
+          eMin > monthMinutes ? edge(monthMinutes, nextMonthFirstDay) : to,
+        ] : null,
         openEnded,
         clipped,
         days: touched,
@@ -3364,6 +3390,10 @@ button.map-month-row:hover { background: var(--cream); }
         y,
         start: s.startMin,
         end: s.endMin,
+        // The same two ends in whole UTC minutes, and the part in this month.
+        from: s.from,
+        to: s.to,
+        inMonth: s.inMonth,
         // internal helpers
         drawnX,
         drawnY,
@@ -3493,7 +3523,7 @@ button.map-month-row:hover { background: var(--cream); }
         for (const c of cellMap.values()) {
           const daysSet = new Set(c.entries.flatMap((s) => s.days));
           const knownEntries = c.entries.filter((s) => s.start != null && s.end != null);
-          const knownMinutes = unionMinutes(knownEntries.map((s) => [s.start, s.end]), monthMinutes);
+          const knownMinutes = unionMinutes(knownEntries.map((s) => s.inMonth));
           const openEnded = c.entries.filter((s) => s.openEnded).length;
 
           const nightDays = new Set();
@@ -3527,7 +3557,7 @@ button.map-month-row:hover { background: var(--cream); }
           const ownerNamed = topStop.ownerNamed;
           const label = topStop.label;
 
-          const overlap = knownEntries.reduce((sum, s) => sum + Math.min(s.end, monthMinutes) - Math.max(s.start, 0), 0) > knownMinutes + 1;
+          const overlap = knownEntries.reduce((sum, s) => sum + s.inMonth[1] - s.inMonth[0], 0) > knownMinutes + 1;
           const clipped = c.entries.some((s) => s.clipped);
 
           areasList.push({

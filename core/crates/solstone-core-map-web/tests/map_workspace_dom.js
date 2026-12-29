@@ -23,6 +23,7 @@ const SOL_FOCUS = require(path.join(crateDir, '../solstone-core-convey-shell/ass
 const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.js');
 const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
 const { writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
+const clockScript = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/journal_clock.js'), 'utf8'));
 const dateFormat = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8'));
 
 let focusDocument = null;
@@ -1847,9 +1848,16 @@ test('a week stops at the present', async () => {
 });
 
 function makeMonth(itemsByDay = {}, opts = {}) {
+  const month = opts.month || '202610';
+  const [year, number] = [Number(month.slice(0, 4)), Number(month.slice(4))];
+  const count = new Date(year, number, 0).getDate();
+  const beside = (step) => {
+    const at = new Date(year, number - 1 + step, 1);
+    return `${at.getFullYear()}${String(at.getMonth() + 1).padStart(2, '0')}`;
+  };
   const days = [];
-  for (let d = 1; d <= 31; d++) {
-    const dStr = `202610${String(d).padStart(2, '0')}`;
+  for (let d = 1; d <= count; d++) {
+    const dStr = `${month}${String(d).padStart(2, '0')}`;
     const dayData = itemsByDay[dStr];
     if (dayData) {
       days.push({
@@ -1869,11 +1877,11 @@ function makeMonth(itemsByDay = {}, opts = {}) {
     }
   }
   return {
-    month: '202610',
-    previous: '202609',
-    next: '202611',
+    month,
+    previous: beside(-1),
+    next: beside(1),
     journal_has_location: opts.journal_has_location !== undefined ? opts.journal_has_location : true,
-    today: opts.today || '20261031',
+    today: opts.today || `${month}${count}`,
     before: opts.before || null,
     after: opts.after || null,
     places: opts.places || {},
@@ -1881,6 +1889,187 @@ function makeMonth(itemsByDay = {}, opts = {}) {
     days,
   };
 }
+
+// The journal's own clock script, set to a zone.
+function clockIn(zone) {
+  const window = {};
+  clockScript.runInContext(vm.createContext({ window, Intl, Date, Map }));
+  window.JournalClock.seed({ tz: zone });
+  return window.JournalClock;
+}
+
+// An instant as the server sends it: UTC, with the day and clock of the zone
+// the device was keeping.
+function stamped(utc, zone) {
+  const p = clockIn(zone).parts(utc);
+  return { utc, clock: `${p.hour}:${p.minute}`, day: `${p.year}${p.month}${p.day}` };
+}
+
+function visitIn(zone, from, to, device = 0) {
+  return { kind: 'visit', device, arrival: stamped(from, zone), departure: stamped(to, zone), point: [39.75, -105.0, 40] };
+}
+
+const TWO_DEVICES = [
+  { key: 'iphone', word: 'iphone', phrase: 'your iphone', platform: 'ios', readings: 1 },
+  { key: 'watch', word: 'watch', phrase: 'your watch', platform: 'watchos', readings: 1 },
+];
+
+// A month opened on one day of its only area: the model, the area's row for
+// that day, the day's bars and its rows, and the area's facts and notes.
+async function openedMonth(zone, month, day, items, opts = {}) {
+  const data = makeMonth({ [day]: { items, devices: TWO_DEVICES } }, { month, ...opts });
+  const { workspace, elements } = await run({
+    pathname: `/app/map/month/${month}`,
+    responses: { [`/app/map/api/month/${month}`]: data },
+    journalClock: clockIn(zone),
+  });
+  const model = workspace.monthModel(data);
+  const view = elements['map-view-root'];
+  const text = (node) => spaced(node.textContent).replaceAll('\u200b', '');
+  const seen = { model, stops: model.stops, area: model.choices[0]?.areas[0], bars: [], rows: [], areaRow: null, notes: '' };
+  const hex = view.querySelector('[data-map-month-svg] [data-cell]');
+  if (hex) {
+    hex.click();
+    const detail = view.querySelector('[data-map-month-detail]');
+    const row = detail.querySelector(`.map-month-row[data-day="${day}"] .what`);
+    seen.areaRow = row && text(row);
+    seen.notes = text(detail.querySelector('.map-month-notes'));
+    view.querySelector('[data-map-month-clear]').click();
+  }
+  view.querySelector(`[data-map-month-cal] [data-day="${day}"]`).click();
+  const detail = view.querySelector('[data-map-month-detail]');
+  seen.bars = detail.querySelectorAll('.map-month-strip span').map((bar) => bar.getAttribute('style'));
+  seen.rows = detail.querySelectorAll('.map-month-row .when').map(text);
+  return seen;
+}
+
+const OVERLAP_NOTE = 'where two reports cover the same time';
+
+test('a stop that ends on an earlier clock, after the clocks went back, keeps its day and its minutes', async () => {
+  const seen = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T07:50:00Z', '2026-11-01T08:10:00Z'),
+  ]);
+  assert.deepStrictEqual(Array.from(seen.stops, (s) => Array.from(s.days)), [['20261101']]);
+  assert.strictEqual(seen.area.knownMinutes, 20);
+  assert.strictEqual(seen.area.overlap, false);
+  assert.strictEqual(seen.areaRow, '1:50–1:10 AM');
+  assert.deepStrictEqual(seen.rows, ['1:50–1:10 AM']);
+  assert.deepStrictEqual(seen.bars, ['left:7.64%;width:1.39%'], 'from 1:50, 20 minutes long');
+});
+
+test('a stop across the hour that repeats counts that hour', async () => {
+  const across = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T07:10:00Z', '2026-11-01T08:50:00Z'),
+  ]);
+  assert.strictEqual(across.area.knownMinutes, 100);
+  assert.strictEqual(across.areaRow, '1:10–1:50 AM');
+  assert.deepStrictEqual(across.bars, ['left:4.86%;width:2.78%']);
+  // In at 1:30 and out at the next 1:30.
+  const hour = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T07:30:00Z', '2026-11-01T08:30:00Z'),
+  ]);
+  assert.strictEqual(hour.area.knownMinutes, 60);
+  assert.strictEqual(hour.areaRow, '1:30 AM');
+  assert.deepStrictEqual(hour.bars, ['left:6.25%;width:4.17%']);
+});
+
+test('a stop across the hour that is skipped does not count it', async () => {
+  const seen = await openedMonth('America/Denver', '202603', '20260308', [
+    visitIn('America/Denver', '2026-03-08T08:30:00Z', '2026-03-08T09:30:00Z'),
+  ]);
+  assert.strictEqual(seen.area.knownMinutes, 60);
+  assert.strictEqual(seen.areaRow, '1:30–3:30 AM');
+  assert.deepStrictEqual(seen.bars, ['left:6.25%;width:8.33%']);
+});
+
+test('two devices across a clock change count the time they share once', async () => {
+  // 12:50 to the second 1:50, and 1:55 before the change to 2:30 after it.
+  const shared = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T06:50:00Z', '2026-11-01T08:50:00Z'),
+    visitIn('America/Denver', '2026-11-01T07:55:00Z', '2026-11-01T09:30:00Z', 1),
+  ]);
+  assert.strictEqual(shared.area.knownMinutes, 160);
+  assert.strictEqual(shared.areaRow, '12:50–2:30 AM');
+  assert.ok(shared.notes.toLowerCase().includes(OVERLAP_NOTE), shared.notes);
+  // 1:05 to 1:25, and the next 1:10 to 1:40: never at the same time.
+  const apart = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T07:05:00Z', '2026-11-01T07:25:00Z'),
+    visitIn('America/Denver', '2026-11-01T08:10:00Z', '2026-11-01T08:40:00Z', 1),
+  ]);
+  assert.strictEqual(apart.area.knownMinutes, 50);
+  assert.strictEqual(apart.areaRow, '1:05–1:25 AM · 1:10–1:40 AM');
+  assert.ok(!apart.notes.toLowerCase().includes(OVERLAP_NOTE), apart.notes);
+});
+
+test('stops that follow on across a clock change read as one', async () => {
+  // Only the first was there on both clocks: 11 PM to 6:00, then one inside it, then the second 1:10 to 7:00.
+  const seen = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T05:00:00Z', '2026-11-01T13:00:00Z'),
+    visitIn('America/Denver', '2026-11-01T07:20:00Z', '2026-11-01T07:40:00Z', 1),
+    visitIn('America/Denver', '2026-11-01T08:10:00Z', '2026-11-01T14:00:00Z', 1),
+  ]);
+  assert.strictEqual(seen.areaRow, 'until 7:00 AM');
+  assert.strictEqual(seen.area.knownMinutes, 480, 'from the start of the month');
+});
+
+test('devices on different clocks keep their own times in a row, and shared time counts once', async () => {
+  // 10:00 to 11:00 in Denver, and 10:30 to 11:30 there on a watch still on New York time.
+  const seen = await openedMonth('America/Denver', '202610', '20261014', [
+    visitIn('America/Denver', '2026-10-14T16:00:00Z', '2026-10-14T17:00:00Z'),
+    visitIn('America/New_York', '2026-10-14T16:30:00Z', '2026-10-14T17:30:00Z', 1),
+  ]);
+  assert.strictEqual(seen.area.knownMinutes, 90);
+  assert.strictEqual(seen.areaRow, '10:00–11:00 AM · 12:30–1:30 PM');
+  assert.ok(seen.notes.toLowerCase().includes(OVERLAP_NOTE), seen.notes);
+  // A whole day is one on any clock, and so is anything within it.
+  const whole = await openedMonth('America/Denver', '202610', '20261014', [
+    visitIn('America/Denver', '2026-10-13T20:00:00Z', '2026-10-15T20:00:00Z'),
+    visitIn('America/New_York', '2026-10-13T21:00:00Z', '2026-10-15T21:00:00Z', 1),
+    visitIn('America/Los_Angeles', '2026-10-14T16:00:00Z', '2026-10-14T17:00:00Z', 1),
+  ]);
+  assert.strictEqual(whole.areaRow, 'all day');
+});
+
+test('a stop over a month edge near a clock change is split where the month turns', async () => {
+  const minutes = async (zone, month, item) => {
+    const { workspace } = await run({ pathname: `/app/map/month/${month}`, responses: {}, journalClock: clockIn(zone) });
+    const [area] = workspace.monthModel(makeMonth({}, { month, before: { items: [item], devices: TWO_DEVICES } })).choices[0].areas;
+    return [area.knownMinutes, area.clipped];
+  };
+  // Clocks go back two hours into November.
+  const denver = visitIn('America/Denver', '2026-11-01T04:00:00Z', '2026-11-01T14:00:00Z');
+  assert.deepStrictEqual(await minutes('America/Denver', '202610', denver), [120, true]);
+  assert.deepStrictEqual(await minutes('America/Denver', '202611', denver), [480, true]);
+  // Clocks go back on October's last day.
+  const berlin = visitIn('Europe/Berlin', '2027-10-30T20:00:00Z', '2027-11-01T08:00:00Z');
+  assert.deepStrictEqual(await minutes('Europe/Berlin', '202710', berlin), [27 * 60, true]);
+  assert.deepStrictEqual(await minutes('Europe/Berlin', '202711', berlin), [9 * 60, true]);
+  // One that ends before the month does isn't split, whatever clock the journal keeps.
+  const inside = visitIn('Europe/Berlin', '2027-10-30T23:30:00Z', '2027-10-31T22:59:00Z');
+  assert.deepStrictEqual(await minutes('America/Denver', '202710', inside), [1409, false]);
+});
+
+test('an ordinary night keeps its days, hours, night and labels', async () => {
+  const night = visitIn('America/Denver', '2026-10-15T04:00:00Z', '2026-10-15T13:00:00Z');
+  const seen = await openedMonth('America/Denver', '202610', '20261014', [night]);
+  assert.deepStrictEqual(Array.from(seen.stops[0].days), ['20261014', '20261015']);
+  assert.strictEqual(seen.area.knownMinutes, 540);
+  assert.deepStrictEqual(Array.from(seen.area.nightDays), ['20261014']);
+  assert.strictEqual(seen.areaRow, 'from 10:00 PM');
+  assert.deepStrictEqual(seen.bars, ['left:91.67%;width:8.33%']);
+});
+
+test('a visit that ends before it begins is still left out', async () => {
+  const seen = await openedMonth('America/Denver', '202610', '20261014', [
+    visitIn('America/Denver', '2026-10-14T17:00:00Z', '2026-10-14T16:00:00Z'),
+  ]);
+  assert.strictEqual(seen.stops.length, 0);
+  // On the night the clocks go back, its two clocks can look the right way round.
+  const looksRight = await openedMonth('America/Denver', '202611', '20261101', [
+    visitIn('America/Denver', '2026-11-01T08:10:00Z', '2026-11-01T07:50:00Z'),
+  ]);
+  assert.strictEqual(looksRight.stops.length, 0);
+});
 
 test('arrival-only plus completed visit merge', async () => {
   const { workspace } = await run({ pathname: '/app/map/month/202610', responses: {} });

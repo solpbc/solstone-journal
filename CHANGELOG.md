@@ -66,6 +66,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in a folder you added, your journal could describe somebody else's letter as one you wrote, or a call you weren't on as one you were. now it says who wrote the letter, if it's signed. if the call's transcript gives everyone's full name, your journal says who was talking. without those, it can still get this wrong. days already in your journal stay as they are.
 - on windows, your browser could sometimes open a blank tab instead of your journal, and nothing told you. now, if the page hasn't opened after a minute, the journal app says so and gives you a button to try again.
 - in the journal app on windows, when a setup heading took two lines in Hindi, Telugu or Thai, its letters could touch the line above or below. the lines now have more room.
+- on the map's month view, a stop on the night the clocks change could go missing, or its area could show the wrong number of hours. now it's there, and the area's hours are right. on any day, if two of your devices were set to different time zones, the hours they shared could count twice, and now count once.
 
 ## [2.0.124] - 2026-12-28
 
