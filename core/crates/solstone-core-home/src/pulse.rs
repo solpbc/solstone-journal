@@ -2414,7 +2414,7 @@ mod tests {
 
     #[test]
     fn a_journal_whose_recordings_wait_is_not_asked_to_teach_a_voice() {
-        for (language, asked) in [("te", true), ("ja", true), ("mr", false)] {
+        for (language, asked) in [("te", true), ("ja", true), ("mr", false), ("vi", false)] {
             let root = TempDir::new().unwrap();
             seed_principal(root.path());
             fs::create_dir_all(root.path().join("config")).unwrap();

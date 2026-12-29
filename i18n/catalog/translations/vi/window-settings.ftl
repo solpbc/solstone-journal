@@ -3634,6 +3634,8 @@ journal.window.settings.transcribe.language.name.te = tiếng Telugu
 
 journal.window.settings.transcribe.language.name.th = tiếng Thái
 
+journal.window.settings.transcribe.language.name.vi = tiếng Việt
+
 journal.window.settings.transcribe.language.name.zh.hans = tiếng Quan thoại (Trung giản thể)
 
 journal.window.settings.transcribe.languages.body = chép lời hoạt động với tiếng Anh và 24 ngôn ngữ châu Âu khác. sol pbc đang thêm các ngôn ngữ khác. lời nói bằng ngôn ngữ khác chưa có bản chép lời đọc được.

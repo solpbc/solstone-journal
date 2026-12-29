@@ -7105,7 +7105,8 @@ mod tests {
                     ReleaseCatalog::dark()
                         .with_language_pack("ko", "ko-family", "ko-family-r1-ko")
                         .with_language_pack("ja", "ja-family", "ja-family-r1-ja")
-                        .with_language_pack("mr", "mr-family", "mr-family-r1-mr"),
+                        .with_language_pack("mr", "mr-family", "mr-family-r1-mr")
+                        .with_language_pack("vi", "vi-family", "vi-family-r1-vi"),
                 ),
             ];
             for (name, catalog) in &catalogs {
@@ -7117,6 +7118,8 @@ mod tests {
                         ("ja-JP", "ja"),
                         ("mr", "mr"),
                         ("mr-IN", "mr"),
+                        ("vi", "vi"),
+                        ("vi-VN", "vi"),
                     ] {
                         let label = format!("{name}, confidential {confidential}, {language}");
                         let tmp = tempfile::tempdir().unwrap();

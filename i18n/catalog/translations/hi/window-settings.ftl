@@ -6312,6 +6312,8 @@ journal.window.settings.transcribe.language.name.id = इंडोनेशि�
 journal.window.settings.transcribe.language.name.ja = जापानी
 
 journal.window.settings.transcribe.language.name.mr = मराठी
+
+journal.window.settings.transcribe.language.name.vi = वियतनामी
 journal.window.settings.transcribe.language.name.ko = कोरियाई
 
 journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है: Parakeet अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं को संभालता है, और जब आप कोई दूसरी समर्थित भाषा चुनते हैं तो वैकल्पिक स्थानीय बोली पैक CPU पर चलते हैं।

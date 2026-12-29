@@ -2369,7 +2369,9 @@ mod tests {
                 "{language}"
             );
         }
-        assert_eq!(card("mr"), (json!("none"), Value::Null));
+        for language in ["mr", "vi"] {
+            assert_eq!(card(language), (json!("none"), Value::Null), "{language}");
+        }
     }
 
     #[test]

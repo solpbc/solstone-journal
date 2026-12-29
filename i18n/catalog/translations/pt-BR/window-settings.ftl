@@ -3701,6 +3701,8 @@ journal.window.settings.transcribe.language.name.id = Indonésio
 journal.window.settings.transcribe.language.name.ja = Japonês
 
 journal.window.settings.transcribe.language.name.mr = Marati
+
+journal.window.settings.transcribe.language.name.vi = Vietnamita
 journal.window.settings.transcribe.language.name.ko = Coreano
 
 journal.window.settings.transcribe.language.name.te = Télugo

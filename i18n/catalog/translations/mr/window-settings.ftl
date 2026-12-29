@@ -3634,6 +3634,8 @@ journal.window.settings.transcribe.language.name.ko = कोरियन
 
 journal.window.settings.transcribe.language.name.mr = मराठी
 
+journal.window.settings.transcribe.language.name.vi = व्हिएतनामी
+
 journal.window.settings.transcribe.language.name.my = बर्मी
 
 journal.window.settings.transcribe.language.name.te = तेलुगू

@@ -2351,6 +2351,7 @@ mod tests {
             assert_eq!(setup_speech_that_waits(locale), None, "{locale}");
         }
         assert_eq!(setup_speech_that_waits("mr"), Some("मराठी"));
+        assert_eq!(setup_speech_that_waits("vi"), Some("Tiếng Việt"));
 
         let mut facts = current_setup_facts();
         facts.platform = "linux";

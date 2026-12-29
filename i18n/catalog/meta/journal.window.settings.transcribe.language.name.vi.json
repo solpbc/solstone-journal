@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe language name vi.",
+  "context": "Journal window, settings view. transcribe language name vi.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "42859d99521861fcb315158973c95df9f7c06913af9dd039588010b0a9265fc2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

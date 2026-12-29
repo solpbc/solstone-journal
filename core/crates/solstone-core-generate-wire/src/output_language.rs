@@ -37,13 +37,14 @@ pub(crate) const TIGHT_OUTPUT_BUDGET_CEILING: u64 = 512;
 /// English, European Latin, and Simplified Chinese stay at `1/1` (unchanged);
 /// Japanese (`ja`) and Korean (`ko`) share Thai's `3/2` ceiling (`1.31x–1.54x`
 /// measured Qwen3.5-4B BPE expansion across the tight shapes and technical prose).
+/// Vietnamese (`vi`) takes `3/2` too: `1.32x` over 149 parallel sentences.
 /// Marathi (`mr`) takes `3/1`: `2.29x` over 349 parallel sentences, where Hindi measures `2.00x`.
 /// Burmese (`my`) is included in the table so headroom applies automatically if it
 /// leaves `ENGLISH_ONLY_OUTPUT_LOCALES`; end-to-end dispatch still holds `my` back
 /// while it remains in `ENGLISH_ONLY_OUTPUT_LOCALES`.
 pub(crate) fn output_budget_multiplier(tag: &str) -> (u64, u64) {
     match tag {
-        "th" | "ja" | "ko" => (3, 2),
+        "th" | "ja" | "ko" | "vi" => (3, 2),
         "hi" => (5, 2),
         "mr" => (3, 1),
         "te" => (7, 2),
@@ -515,6 +516,7 @@ mod tests {
             ("ja", 288, 384, 768),
             ("ko", 288, 384, 768),
             ("th", 288, 384, 768),
+            ("vi", 288, 384, 768),
             ("hi", 480, 640, 1280),
             ("mr", 576, 768, 1536),
             ("te", 672, 896, 1792),

@@ -3526,6 +3526,8 @@ journal.window.settings.transcribe.language.name.id = 인도네시아어
 journal.window.settings.transcribe.language.name.ja = 일본어
 
 journal.window.settings.transcribe.language.name.mr = 마라티어
+
+journal.window.settings.transcribe.language.name.vi = 베트남어
 journal.window.settings.transcribe.language.name.ko = 한국어
 
 journal.window.settings.transcribe.language.name.my = 버마어

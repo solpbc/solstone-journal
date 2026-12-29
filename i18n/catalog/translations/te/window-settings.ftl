@@ -6843,6 +6843,8 @@ journal.window.settings.transcribe.language.name.id = ఇండోనేషి�
 journal.window.settings.transcribe.language.name.ja = జపనీస్
 
 journal.window.settings.transcribe.language.name.mr = మరాఠీ
+
+journal.window.settings.transcribe.language.name.vi = వియత్నామీస్
 journal.window.settings.transcribe.language.name.ko = కొరియన్
 
 journal.window.settings.transcribe.backend.description.local.multilingual = మీ జర్నల్ కంప్యూటర్‌లో నడుస్తుంది: Parakeet ఇంగ్లీష్ మరియు మరో 24 యూరోపియన్ భాషలను నిర్వహిస్తుంది. మీరు మద్దతు ఉన్న మరో భాషను ఎంచుకున్నప్పుడు ఐచ్ఛిక లోకల్ మాటల ప్యాక్‌లు CPUపై నడుస్తాయి.

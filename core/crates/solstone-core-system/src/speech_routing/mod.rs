@@ -1899,7 +1899,7 @@ mod tests {
                 .to_vec()
         };
         let with_not_offered = |mut waits: WaitedFor| {
-            waits.push(("mr", State::NotOfferedYet));
+            waits.extend([("mr", State::NotOfferedYet), ("vi", State::NotOfferedYet)]);
             waits.sort_by_key(|(tag, _)| *tag);
             waits
         };
@@ -3717,7 +3717,7 @@ mod tests {
                     )
                 };
 
-                for tag in ["ko", "ja", "mr"] {
+                for tag in ["ko", "ja", "mr", "vi"] {
                     let waits = journal(tag);
                     let shown = settings(&waits);
                     let spoken = shown.speech_language.expect("its own line");
@@ -4406,9 +4406,13 @@ mod tests {
             ("mr", Some("मराठी")),
             ("mr-IN", Some("मराठी")),
             ("mr-Deva", Some("मराठी")),
+            ("vi", Some("Tiếng Việt")),
+            ("vi-VN", Some("Tiếng Việt")),
+            ("vi-Latn", Some("Tiếng Việt")),
             ("ko-Latn", None),
             ("ja-Latn", None),
             ("mr-Latn", None),
+            ("vi-Hani", None),
         ] {
             let cfg = json!({
                 "identity": { "language": raw },

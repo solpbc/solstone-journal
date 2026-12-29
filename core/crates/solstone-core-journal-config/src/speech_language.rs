@@ -549,12 +549,13 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 ];
 
 /// Additional cataloged non-European languages, in canonical display order.
-pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 9] =
-    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "mr"];
+pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 10] = [
+    "zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "mr", "vi",
+];
 
 /// Languages whose recordings wait until their own speech is offered to the journal. The other
 /// additional languages go to the baseline recognizer until then.
-pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr"];
+pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr", "vi"];
 
 /// Additional languages whose speech is on for every journal. A language joins this list once its
 /// model has met its accuracy bar, its licence is cleared and its first use has passed.
@@ -953,6 +954,11 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
                 raw: trimmed.to_owned(),
             },
         },
+        "vi" if matches!(script.as_deref(), None | Some("latn")) => CanonicalizeOutcome::Known {
+            canonical: "vi",
+            autonym: "Tiếng Việt",
+            is_baseline: false,
+        },
         "my" => match script.as_deref() {
             None | Some("mymr") => CanonicalizeOutcome::Known {
                 canonical: "my",
@@ -1191,6 +1197,17 @@ impl ReleaseCatalog {
             LanguageOffer {
                 tag: "mr",
                 autonym: "मराठी",
+                release_state: ReleaseOfferState::Dark,
+                family_id: None,
+                profile_id: "",
+                model_bytes: None,
+                timing_precision: SpeechTimingPrecision::Segment,
+                supports_desktop_local: true,
+                qualified_local_targets: None,
+            },
+            LanguageOffer {
+                tag: "vi",
+                autonym: "Tiếng Việt",
                 release_state: ReleaseOfferState::Dark,
                 family_id: None,
                 profile_id: "",
@@ -1861,7 +1878,7 @@ mod tests {
 
         // A language the catalog doesn't list is transcribed as before, whatever else is offered.
         for catalog in [&dark, &default] {
-            for raw in ["zh-Hant", "zh-TW", "vi", "ar-EG"] {
+            for raw in ["zh-Hant", "zh-TW", "tr", "ar-EG"] {
                 assert!(catalog.keeps_legacy_dark_follow_mode(&follow(raw)), "{raw}");
                 assert!(
                     !catalog.keeps_legacy_dark_follow_mode(&explicit(raw)),
@@ -1872,11 +1889,12 @@ mod tests {
     }
 
     #[test]
-    fn only_korean_japanese_and_marathi_wait_and_only_until_they_are_offered() {
+    fn only_the_listed_languages_wait_and_only_until_they_are_offered() {
         for (tag, forms) in [
             ("ko", ["ko", "ko-KR", "ko-Kore-KR", "ko-Hang"]),
             ("ja", ["ja", "ja-JP", "ja-Jpan-JP", "ja-Jpan"]),
             ("mr", ["mr", "mr-IN", "mr-Deva-IN", "mr-Deva"]),
+            ("vi", ["vi", "vi-VN", "vi-Latn-VN", "vi-Latn"]),
         ] {
             let registered = ReleaseCatalog::dark().with_language_pack(tag, "family", "profile");
             for (name, catalog, waits) in [
@@ -1926,7 +1944,9 @@ mod tests {
             }
         }
         let default = ReleaseCatalog::default();
-        assert!(default.waits_until_offered("mr"));
+        for tag in ["mr", "vi"] {
+            assert!(default.waits_until_offered(tag), "{tag}");
+        }
         for tag in OFFERED_LANGUAGE_TAGS
             .into_iter()
             .chain(["en-US", "de", "zh-Hant"])
