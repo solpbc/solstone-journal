@@ -8962,9 +8962,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e72657
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e617661696c61626c65 = { "prune-logs" } : impossible d’élaguer les logs : { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }erreur : impossible de déterminer la date de conservation de l’élément : impossible de déterminer la date de conservation de l’élément
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }error: the entry's retention date could not be determined
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }erreur : { $detail } : { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = les services de maintenance du journal sont indisponibles.
 
@@ -9018,7 +9018,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e696d706c656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e6b6e6f776e = Tâche de maintenance inconnue : { $id }. Exécute `{ "solstone journal maintenance list" }` pour voir les tâches disponibles.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = Erreur de lecture ou de mise à jour de { $path } : { $error } (cause : { $error })
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = error reading/updating { $path }: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e696f = échec des entrées-sorties de planification : { $detail }
 

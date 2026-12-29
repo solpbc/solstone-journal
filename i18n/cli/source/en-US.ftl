@@ -11896,9 +11896,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: could not prune logs: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }error: the entry's retention date could not be determined: the entry's retention date could not be determined
+journal.cli.maintenance.health.prune.undateable = { $indent }error: the entry's retention date could not be determined
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }
 
 journal.cli.maintenance.health.unavailable = the journal's maintenance services are unavailable.
 
@@ -11955,7 +11955,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Unknown maintenance routine: { $id }. Run `{ $command }` to see available routines.
 
-journal.cli.maintenance.schedule.error = Error reading/updating { $path }: { $error } (cause: { $error })
+journal.cli.maintenance.schedule.error = error reading/updating { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = schedule I/O failed: { $detail }
 
