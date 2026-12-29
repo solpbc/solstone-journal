@@ -1239,10 +1239,7 @@
       const curationCount = Number.isFinite(badges?.curation) ? Math.max(0, Math.floor(badges.curation)) : 0;
       if (curationCount > 0) {
         shapeRows.push({
-          text: window.JournalI18n.render('journal.window.home.shape.suggestions.count', [
-            ['quantity', window.JournalI18n.cardinalQuantity(curationCount)],
-            ['count', fmtCount(curationCount)],
-          ]),
+          text: window.JournalI18n.render('journal.window.home.shape.suggestions.review'),
           href: '/app/curation/',
         });
       }

@@ -126,7 +126,7 @@ const shapeRows = html => (html.match(/<li class="pulse-shape-row/g) || []).leng
 
   // Suggestions (from solShellBadges.curation), possible duplicates, originals, and voice
   // stand in order inside ready-to-shape without touching status faults.
-  window.solShellBadges = { curation: 5 };
+  window.solShellBadges = { curation: 12441 };
   const pulseWith = (total, duplicates = 0, items = []) => ({
     health_glance: calm,
     needs_you_items: items,
@@ -147,7 +147,10 @@ const shapeRows = html => (html.match(/<li class="pulse-shape-row/g) || []).leng
   ].map(href => fullShape.indexOf('href="' + href + '"'));
   assert(order.every(index => index > 0), fullShape);
   assert.deepStrictEqual(order, [...order].sort((a, b) => a - b), fullShape);
-  assert(fullShape.includes('5'), fullShape);
+  // Suggestions are said without a number. The other rows keep theirs.
+  const curationRow = fullShape.split('</li>').find(row => row.includes('href="/app/curation/"'));
+  assert(curationRow.includes(window.JournalI18n.renderHtml('journal.window.home.shape.suggestions.review')), curationRow);
+  assert(!/[0-9]/.test(curationRow), curationRow);
   assert(fullShape.includes('2'), fullShape);
   assert(fullShape.includes('47'), fullShape);
   assert.strictEqual(faultRows(ui.rendered().vitals), 0, ui.rendered().vitals);

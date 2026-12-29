@@ -1,0 +1,16 @@
+{
+  "description": "Row in Home ready-to-shape card for suggestions waiting for owner review. Shown whenever there are any, without how many.",
+  "context": "Journal window, Home view. A link in the ready-to-shape card that opens the curation view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2115902b2c6320b151ef3feef588ec1b355a5a1e0ad75f4b69341e1aae0c9fa5",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

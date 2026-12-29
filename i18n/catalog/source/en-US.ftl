@@ -25283,6 +25283,8 @@ journal.window.home.shape.suggestions.count = { $quantity ->
        *[other] { $count } suggestions to review
     }
 
+journal.window.home.shape.suggestions.review = suggestions to review
+
 journal.window.home.shape.duplicates.count = { $quantity ->
         [one] 1 possible duplicate
        *[other] { $count } possible duplicates
