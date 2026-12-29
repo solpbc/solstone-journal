@@ -333,6 +333,10 @@
     let yesterdayActivitiesInFlight = null;
     let yesterdayActivitiesStale = false;
     let mentionsOpen = false;
+    // The day each connection was last mentioned, for the journal day it was
+    // read on, and what the days were last asked for.
+    let connectionDays = { today: '', of: new Map() };
+    let connectionDaysAsked = null;
 
     let firstMinutesPayload = null;
     let firstMinutesClosed = false;
@@ -1015,6 +1019,7 @@
         return;
       }
       cards.push(renderAccountHtml(data));
+      syncConnectionDays(data);
       cards.push(renderPairHtml(data));
       setSurfaceHtml(cards.join(''));
       openMentions();
@@ -2969,15 +2974,66 @@
       return '<span class="pulse-connections-chip-list">' + chips.join('') + '</span>';
     }
 
+    const lastMentionedOn = neighbor => connectionDays.of.get(neighbor.entity_id) || '';
+
     // A bare four-digit count reads as authoritative without saying what it
-    // covers. The count carries its unit and a thousands separator, and the day
-    // beside it says which end of the window it is. G1-102.
+    // covers. The count carries its unit and a thousands separator. Beside it is
+    // the day the connection's own page gives, once that is known. G1-102.
     function connectionRowMeta(neighbor) {
       const count = Number(neighbor.count || 0);
-      const day = formatConnectionDay(neighbor.last_seen);
+      const moments = window.JournalI18n.render('journal.window.home.connections.moments.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString(window.JournalI18n.formatLocale)]]);
+      const day = lastMentionedOn(neighbor);
       return day
-        ? window.JournalI18n.render('journal.window.home.connections.moments.recent.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString(window.JournalI18n.formatLocale)], ['day', midSentenceDay(day)]])
-        : window.JournalI18n.render('journal.window.home.connections.moments.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString(window.JournalI18n.formatLocale)]]);
+        ? moments + ' · ' + window.JournalI18n.render('journal.window.entities.list.last.mentioned.short.day', [['day', midSentenceDay(formatConnectionDay(day))]])
+        : moments;
+    }
+
+    // The connections with a row of their own: the ones the journal knows by
+    // more than a mention, and the ones it only saw mentioned.
+    function connectionRows(connections) {
+      const neighbors = connections.neighbors.filter(isPlainObject);
+      const mentionOnly = neighbor => Array.isArray(neighbor.kinds) && neighbor.kinds.length > 0 && neighbor.kinds.every(item => item.kind === 'mentioned');
+      return {
+        relationship: neighbors
+          .filter(function (neighbor) { return neighbor.evidence_class !== 'attendance' && neighbor.evidence_class !== 'scheduled' && !mentionOnly(neighbor); })
+          .slice(0, 6),
+        mention: neighbors.filter(mentionOnly).slice(0, 6),
+      };
+    }
+
+    // Newest first. One with no day known keeps its place after those.
+    function newestMentionFirst(rows) {
+      return rows.slice().sort((left, right) => Number(lastMentionedOn(right)) - Number(lastMentionedOn(left)));
+    }
+
+    // Finding the days takes the journal a while, so they are read apart from
+    // pulse, after the card is drawn: once for these connections on this day,
+    // whatever came of it. Until they arrive, and if they never do, the card
+    // says the counts.
+    function syncConnectionDays(pulse) {
+      const today = String(pulse?.today || '');
+      if (connectionDays.today !== today) connectionDays = { today, of: new Map() };
+      const connections = pulse?.connections;
+      if (connections?.state !== 'ok' || !Array.isArray(connections.neighbors)) return;
+      const rows = connectionRows(connections);
+      const ids = rows.relationship.concat(rows.mention).map(neighbor => neighbor.entity_id)
+        .filter(id => typeof id === 'string' && id).sort();
+      const asked = JSON.stringify([today, ids]);
+      if (!ids.length || asked === connectionDaysAsked || typeof ctx?.read !== 'function') return;
+      connectionDaysAsked = asked;
+      const url = '/app/entities/api/journal/last-mentioned?' + ids.map(id => 'entity=' + encodeURIComponent(id)).join('&');
+      ctx.read(url, { noAuthRedirect: true, fresh: true })
+        .then(function (data) {
+          if (asked !== connectionDaysAsked) return;
+          if (!isPlainObject(data?.days)) throw new Error('invalid last mentioned payload');
+          connectionDays.of = new Map(ids
+            .map(id => [id, data.days[id]])
+            .filter(([, day]) => /^\d{8}$/.test(day) && day <= today));
+          renderPair(lastPulse);
+        })
+        .catch(function (error) {
+          if (asked === connectionDaysAsked) logError(error, 'home: syncConnectionDays failed');
+        });
     }
 
     // The evidence line repeated the name back under itself on every row but one,
@@ -3042,11 +3098,9 @@
       if (connections.state !== 'ok' || !Array.isArray(connections.neighbors)) return '';
 
       const neighbors = connections.neighbors.filter(isPlainObject);
-      const mentionOnly = neighbor => Array.isArray(neighbor.kinds) && neighbor.kinds.length > 0 && neighbor.kinds.every(item => item.kind === 'mentioned');
-      const mentionRows = neighbors.filter(mentionOnly).slice(0, 6);
-      const relationshipRows = neighbors
-        .filter(function (neighbor) { return neighbor.evidence_class !== 'attendance' && neighbor.evidence_class !== 'scheduled' && !mentionOnly(neighbor); })
-        .slice(0, 6);
+      const rows = connectionRows(connections);
+      const mentionRows = newestMentionFirst(rows.mention);
+      const relationshipRows = newestMentionFirst(rows.relationship);
       const attendanceRows = neighbors
         .filter(function (neighbor) { return neighbor.evidence_class === 'attendance'; })
         .slice(0, 8);
@@ -3121,7 +3175,16 @@
     // The welcome page has no pair: a live refresh must not add one to it.
     function renderPair(pulse) {
       if (lastPulse?.home_state === 'welcome') return;
+      syncConnectionDays(pulse);
+      const pair = () => surface?.querySelector?.('[data-home-surface="pair"]');
+      const focused = document.activeElement;
+      const held = focused && pair()?.contains?.(focused) ? focused : null;
+      const alike = () => Array.from(pair()?.querySelectorAll?.(held.tagName) || [])
+        .filter(item => item.getAttribute('href') === held.getAttribute('href'));
+      const at = held ? alike().indexOf(held) : -1;
       replaceHomeSurface('pair', renderPairHtml(pulse), predecessors('pair'));
+      // Drawn again, focus stays on the link it was on, wherever that is now.
+      if (at >= 0 && !held.isConnected) alike()[at]?.focus?.({ preventScroll: true });
     }
 
     function normalizeBriefingFromPulse(pulse) {

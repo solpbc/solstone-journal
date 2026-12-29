@@ -95,6 +95,35 @@ fn scoped_activity_ts(
     solstone_core_entity::journal_day_start_ms(best_day, zone)
 }
 
+/// When an entity was last active anywhere in the journal: its latest day in a
+/// facet that still holds it, or the last day its own record was seen.
+fn entity_activity_ts(
+    facet_activity_ts: Option<i64>,
+    identity: &Value,
+    today: &str,
+    zone: &solstone_core_journal_config::TimeZone,
+) -> Option<i64> {
+    let last_seen_ts = valid_last_seen_day(identity)
+        .filter(|&day| day <= today)
+        .and_then(|day| solstone_core_entity::journal_day_start_ms(day, zone));
+    facet_activity_ts.max(last_seen_ts)
+}
+
+/// A facet link as the detected-mention lookup asks about it.
+fn detected_link_ref<'a>(
+    scoped: &'a solstone_core_facets::ScopedFacetEntity,
+    observations: Option<&'a solstone_core_facets::ObservationSummary>,
+    today: &str,
+) -> solstone_core_facets::DetectedLinkRef<'a> {
+    solstone_core_facets::DetectedLinkRef {
+        relationship_dir: &scoped.relationship_dir,
+        entity_dir: &scoped.entity_dir,
+        entity_id: &scoped.entity_id,
+        entity_type: scoped.identity.get("type").and_then(Value::as_str),
+        established_day: link_established_day(&scoped.relationship, observations, today),
+    }
+}
+
 /// Fields a facet link holds about its entity in that facet.
 const LINK_FIELDS: [&str; 6] = [
     "description",
@@ -164,6 +193,10 @@ fn api_router_from_state(state: Arc<RouterState>) -> Router {
         .route(
             "/app/entities/api/journal/summary",
             get(journal_summary_route),
+        )
+        .route(
+            "/app/entities/api/journal/last-mentioned",
+            get(journal_last_mentioned_route),
         )
         .route(
             "/app/entities/api/journal/tidy-up",
@@ -3044,14 +3077,8 @@ impl ProjectedEntity {
     ) -> (Value, JournalNotes, Option<DetailActiveLinks>) {
         self.facets
             .sort_by_key(|facet| std::cmp::Reverse(facet["last_active_ts"].as_i64().unwrap_or(0)));
-        let identity_last_seen_ts = valid_last_seen_day(identity)
-            .filter(|&day| day <= ctx.today.as_str())
-            .and_then(|day| solstone_core_entity::journal_day_start_ms(day, &ctx.zone));
-        let activity_ts = self
-            .facet_activity_ts
-            .into_iter()
-            .chain(identity_last_seen_ts)
-            .max();
+        let activity_ts =
+            entity_activity_ts(self.facet_activity_ts, identity, &ctx.today, &ctx.zone);
         let mut record = json!({
             "id": entity_dir,
             "entity_id": winning_entity_id.map(|id| Value::String(id.to_owned())).unwrap_or(Value::Null),
@@ -3139,20 +3166,7 @@ fn project_journal_entity_facets(
         let link_refs: Vec<_> = scoped_entities
             .iter()
             .zip(&summaries)
-            .map(|(scoped, summary)| {
-                let established_day =
-                    link_established_day(&scoped.relationship, summary.as_ref(), &ctx.today);
-                solstone_core_facets::DetectedLinkRef {
-                    relationship_dir: &scoped.relationship_dir,
-                    entity_dir: &scoped.entity_dir,
-                    entity_id: &scoped.entity_id,
-                    entity_type: scoped
-                        .identity
-                        .get("type")
-                        .and_then(serde_json::Value::as_str),
-                    established_day,
-                }
-            })
+            .map(|(scoped, summary)| detected_link_ref(scoped, summary.as_ref(), &ctx.today))
             .collect();
         let detected_days = solstone_core_facets::load_detected_link_days(
             ctx.root, &facet_dir, &link_refs, &ctx.today,
@@ -3222,6 +3236,158 @@ fn project_journal_entity_facets(
         }
     }
     Ok(())
+}
+
+/// How many entities one read of last-mentioned days answers for.
+const LAST_MENTIONED_MAX: usize = 12;
+
+/// The day each of `ids` was last mentioned, by the rule its own page's read
+/// follows ([`read_single_journal_entity_payload_at`]), or `None` where that
+/// page has no day to show. The facets are gone through once for all of them.
+/// Only the identity map says which folder an id shared by two resolves to, and
+/// only that one has the id's links, so it is read once too.
+pub(crate) fn last_mentioned_days_at(
+    root: &Path,
+    ids: BTreeSet<String>,
+    now: Timestamp,
+) -> Result<BTreeMap<String, Option<String>>, String> {
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let today = solstone_core_time::day_key(now.to_zoned_datetime(zone.clone()).date());
+    let resolved = solstone_core_entity::read_identity_map(root)
+        .map_err(|error| error.to_string())?
+        .resolved;
+    let mut identities = BTreeMap::new();
+    let mut linked = solstone_core_entity::ResolvedEntityIdentities::new();
+    for id in &ids {
+        if !is_safe_entity_id_component(id) {
+            continue;
+        }
+        let Some(identity) = solstone_core_entity::read_entity_identity(root, id)
+            .ok()
+            .flatten()
+        else {
+            continue;
+        };
+        if resolved.get(identity.entity_id()) == Some(id) {
+            linked.insert(
+                identity.entity_id().to_owned(),
+                (id.clone(), identity.value().clone()),
+            );
+        }
+        identities.insert(id.as_str(), identity);
+    }
+
+    let mut facet_activity_ts: HashMap<String, Option<i64>> = HashMap::new();
+    if !linked.is_empty() {
+        for facet_dir in
+            solstone_core_facets::list_facet_directories(root).map_err(|error| error.to_string())?
+        {
+            if !matches!(
+                solstone_core_facets::read_facet_declaration(root, &facet_dir),
+                Ok(Some(_))
+            ) {
+                continue;
+            }
+            // A link the facet let go of doesn't date its entity.
+            let links = solstone_core_facets::list_scoped_facet_entities_tolerant_with_identities(
+                root, &facet_dir, false, true, &linked,
+            )
+            .map_err(|error| error.to_string())?;
+            let summaries: Vec<_> = links
+                .iter()
+                .map(|scoped| {
+                    solstone_core_facets::read_parsed_observations(
+                        root,
+                        &facet_dir,
+                        &scoped.relationship_dir,
+                    )
+                    .ok()
+                    .map(|rows| rows.summary(&zone))
+                })
+                .collect();
+            // A detected name can be one entity's or another's. Each page asks
+            // for its own entity alone, so each is asked for alone here.
+            let mut sets: BTreeMap<&str, Vec<_>> = BTreeMap::new();
+            for (scoped, summary) in links.iter().zip(&summaries) {
+                sets.entry(&scoped.entity_dir)
+                    .or_default()
+                    .push(detected_link_ref(scoped, summary.as_ref(), &today));
+            }
+            let sets: Vec<_> = sets.values().map(Vec::as_slice).collect();
+            let detected: HashMap<_, _> = solstone_core_facets::load_detected_link_days_by_set(
+                root, &facet_dir, &sets, &today,
+            )
+            .map_err(|error| error.to_string())?
+            .into_iter()
+            .flatten()
+            .collect();
+            for (scoped, summary) in links.iter().zip(&summaries) {
+                let activity_ts = scoped_activity_ts(
+                    &scoped.relationship,
+                    summary.as_ref(),
+                    detected.get(&scoped.relationship_dir).map(String::as_str),
+                    &today,
+                    &zone,
+                );
+                let latest = facet_activity_ts
+                    .entry(scoped.entity_dir.clone())
+                    .or_default();
+                *latest = (*latest).max(activity_ts);
+            }
+        }
+    }
+
+    let days: BTreeMap<String, Option<String>> = ids
+        .iter()
+        .map(|id| {
+            let day = identities.get(id.as_str()).and_then(|identity| {
+                let in_facets = facet_activity_ts.get(id).copied().flatten();
+                let activity_ts = entity_activity_ts(in_facets, identity.value(), &today, &zone)?;
+                solstone_core_entity::last_active_day_for_ts(activity_ts, &zone)
+            });
+            (id.clone(), day)
+        })
+        .collect();
+    Ok(days)
+}
+
+/// The last-mentioned day of each `entity` named in the query, for a page that
+/// lists a few entities and has no other need of their pages' reads.
+async fn journal_last_mentioned_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    RawQuery(raw): RawQuery,
+) -> Response {
+    if let Some(r) = admitted(&b) {
+        return r;
+    }
+    let ids: BTreeSet<String> = raw
+        .as_deref()
+        .unwrap_or_default()
+        .split('&')
+        .filter_map(|pair| pair.strip_prefix("entity="))
+        .map(percent_decode_query_component)
+        .collect();
+    if ids.is_empty() || ids.len() > LAST_MENTIONED_MAX {
+        return refusal(
+            ReasonCode::InvalidRequestValue,
+            RefusalDetail::Formatted(
+                "journal.window.entities.response.ids.count.invalid",
+                vec![("id_count", ids.len().to_string())],
+            ),
+        );
+    }
+    match solstone_core_serving::seam::run_blocking(move || {
+        last_mentioned_days_at(&root, ids, Timestamp::now())
+    })
+    .await
+    {
+        Ok(Ok(days)) => Json(json!({"days": days})).into_response(),
+        _ => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.read.failed"),
+        ),
+    }
 }
 
 pub(crate) fn assemble_journal_entity_records(

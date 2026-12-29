@@ -4841,6 +4841,189 @@ async fn last_mentioned_uses_the_later_detected_file_and_three_id_equalities() {
 }
 
 #[tokio::test]
+async fn last_mentioned_days_are_the_ones_the_entity_pages_give() {
+    let j = Journal::new();
+    let root = j.path();
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let now = jiff::Timestamp::now().to_zoned_datetime(zone);
+    let future_day =
+        solstone_core_time::day_key(now.date().checked_add(jiff::Span::new().days(30)).unwrap());
+
+    write(root, "facets/work/facet.json", json!({"title": "Work"}));
+    write(
+        root,
+        "facets/quiet/facet.json",
+        json!({"title": "Quiet", "muted": true}),
+    );
+    let entity = |id: &str, kind: &str, rest: Value| {
+        let mut identity = json!({"id": id, "name": id, "type": kind});
+        identity
+            .as_object_mut()
+            .unwrap()
+            .extend(rest.as_object().unwrap().clone());
+        write(root, &format!("entities/{id}/entity.json"), identity);
+    };
+    let link = |facet: &str, id: &str, rest: Value| {
+        let mut link = json!({"entity_id": id});
+        link.as_object_mut()
+            .unwrap()
+            .extend(rest.as_object().unwrap().clone());
+        write(
+            root,
+            &format!("facets/{facet}/entities/{id}/entity.json"),
+            link,
+        );
+    };
+
+    entity("seen", "Person", json!({}));
+    link("work", "seen", json!({"last_seen": "20260601"}));
+    entity("noted", "Person", json!({}));
+    link("work", "noted", json!({}));
+    write_raw(
+        root,
+        "facets/work/entities/noted/observations.jsonl",
+        b"{\"id\":1,\"content\":\"seen\",\"source_day\":\"20260701\"}\n",
+    );
+    entity("detected", "Person", json!({}));
+    link("work", "detected", json!({"last_seen": "20260301"}));
+    // Known only in a muted facet, which its page still dates it by.
+    entity("muted", "Person", json!({}));
+    link("quiet", "muted", json!({}));
+    // A day still to come never counts, nor hides an earlier one.
+    entity("ahead", "Person", json!({}));
+    link("work", "ahead", json!({"last_seen": future_day}));
+    entity("only_ahead", "Person", json!({"last_seen": future_day}));
+    link("work", "only_ahead", json!({"last_seen": future_day}));
+    // A facet that let go of it doesn't date it.
+    entity("let_go", "Person", json!({}));
+    link(
+        "work",
+        "let_go",
+        json!({"detached": true, "last_seen": "20260102"}),
+    );
+    entity("own_record", "Person", json!({"last_seen": "20260901"}));
+    entity("hidden", "Person", json!({"blocked": true}));
+    link("work", "hidden", json!({"last_seen": "20260505"}));
+    // A company's row under a name two entities here have: each page asks for
+    // its own alone.
+    entity("austin", "Person", json!({}));
+    link("work", "austin", json!({}));
+    entity("austin__place", "Place", json!({}));
+    link("work", "austin__place", json!({}));
+    // A second folder with an id another holds has none of its links.
+    write(
+        root,
+        "entities/zz_copy/entity.json",
+        json!({"id": "seen", "name": "seen", "type": "Person"}),
+    );
+
+    let detected = |facet: &str, day: &str, rows: &[Value]| {
+        seed_search_detected(root, facet, day, rows);
+    };
+    detected(
+        "work",
+        "20260801",
+        &[json!({"id": "detected", "name": "detected", "type": "Person"})],
+    );
+    detected(
+        "work",
+        "20260715",
+        &[
+            json!({"id": "ahead", "name": "ahead", "type": "Person"}),
+            json!({"id": "austin", "name": "austin", "type": "Company"}),
+        ],
+    );
+    detected(
+        "quiet",
+        "20260820",
+        &[json!({"id": "muted", "name": "muted", "type": "Person"})],
+    );
+
+    let ids = [
+        "seen",
+        "noted",
+        "detected",
+        "muted",
+        "ahead",
+        "only_ahead",
+        "let_go",
+        "own_record",
+        "hidden",
+        "austin",
+        "austin__place",
+        "zz_copy",
+    ];
+    let asked = |ids: &[&str]| {
+        let named: Vec<_> = ids.iter().map(|id| format!("entity={id}")).collect();
+        format!(
+            "/app/entities/api/journal/last-mentioned?{}",
+            named.join("&")
+        )
+    };
+    let (status, answer) = call(root, &asked(&ids)).await;
+    assert_eq!(status, 200);
+    assert_eq!(answer["days"].as_object().unwrap().len(), ids.len());
+    for id in ids {
+        let (status, page) = call(root, &format!("/app/entities/api/journal/entity/{id}")).await;
+        assert_eq!(status, 200, "{id}");
+        assert_eq!(
+            answer["days"][id], page["entity"]["last_active_day"],
+            "{id}"
+        );
+    }
+    // And they are the days these were made to have.
+    for (id, day) in [
+        ("seen", json!("20260601")),
+        ("noted", json!("20260701")),
+        ("detected", json!("20260801")),
+        ("muted", json!("20260820")),
+        ("ahead", json!("20260715")),
+        ("only_ahead", Value::Null),
+        ("let_go", Value::Null),
+        ("own_record", json!("20260901")),
+        ("hidden", json!("20260505")),
+        ("austin", json!("20260715")),
+        ("austin__place", json!("20260715")),
+        ("zz_copy", Value::Null),
+    ] {
+        assert_eq!(answer["days"][id], day, "{id}");
+    }
+
+    // One the journal doesn't hold, or whose name can't be a folder, has no
+    // day, and the others keep theirs.
+    let (status, answer) = call(root, &asked(&["seen", "nobody", "..%2Fseen"])).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        answer["days"],
+        json!({"seen": "20260601", "nobody": null, "../seen": null})
+    );
+}
+
+#[tokio::test]
+async fn last_mentioned_days_are_asked_for_a_few_at_a_time_and_only_by_the_owner() {
+    let j = Journal::new();
+    let root = j.path();
+    let uri = "/app/entities/api/journal/last-mentioned";
+    let many: Vec<_> = (0..13).map(|n| format!("entity=e{n}")).collect();
+    for asked in [uri.to_owned(), format!("{uri}?{}", many.join("&"))] {
+        let (status, response) = call(root, &asked).await;
+        assert_eq!(status, 400, "{asked}");
+        assert_eq!(response["reason_code"], "invalid_request_value");
+    }
+    let (status, _) = call(root, &format!("{uri}?{}", many[..12].join("&"))).await;
+    assert_eq!(status, 200);
+
+    let mut request = Request::get(format!("{uri}?entity=e1"))
+        .body(Body::empty())
+        .unwrap();
+    request.extensions_mut().insert(AccessBasis::PairingPeer {
+        carrier: Carrier::Direct,
+    });
+    let response = crate::router(root).oneshot(request).await.unwrap();
+    assert_eq!(response.status().as_u16(), 503);
+}
+
+#[tokio::test]
 async fn last_mentioned_does_not_cross_facets() {
     let j = Journal::new();
     let root = j.path();

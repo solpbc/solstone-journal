@@ -2935,6 +2935,70 @@ async function dayCardOverTime() {
   await open('names', 'pop', named('Someone Else'));
   assert.strictEqual(shelf().open, true, 'back: the opened shelf');
 
+  // Connections say their counts at once. The day each was last mentioned is
+  // read apart from pulse, and the newest come first once the days are known.
+  const DAYS_URL = '/app/entities/api/journal/last-mentioned?';
+  const everythingElse = apiResolver;
+  const asks = [];
+  apiResolver = url => url.startsWith(DAYS_URL)
+    ? new Promise((resolve, reject) => { asks.push({ of: url.slice(DAYS_URL.length).split('&').sort(), resolve, reject }); })
+    : everythingElse(url);
+  const people = (ids, count, extra) => ({ ...evening, ...extra, connections: { state: 'ok', neighbors: ids.map(id => ({ name: id, entity_id: id,
+    count, last_seen: '20261015', evidence_class: 'semantic', kinds: [{ kind: 'works-with', count }] })) } });
+  const said = () => surface.querySelectorAll('.pulse-connections-row').map(entry => [
+    entry.querySelector('a').getAttribute('href').split('#')[1], entry.querySelector('.pulse-connections-meta').innerHTML]);
+  const saying = (count, on) => win.JournalI18n.render('journal.window.home.connections.moments.count', [['quantity', win.JournalI18n.cardinalQuantity(count)], ['count', String(count)]])
+    + (on ? ' · ' + win.JournalI18n.render('journal.window.entities.list.last.mentioned.short.day', [['day', on]]) : '');
+  await open('people', null, people(['ada', 'ben', 'cy', 'dee'], 3));
+  assert.deepStrictEqual(said(), [['ada', saying(3)], ['ben', saying(3)], ['cy', saying(3)], ['dee', saying(3)]], 'the counts, before any day');
+  assert.deepStrictEqual(asks.map(ask => ask.of), [['entity=ada', 'entity=ben', 'entity=cy', 'entity=dee']], 'one read for all of them');
+  const cy = one('[href="/app/entities#cy"]');
+  cy.focus();
+  asks[0].resolve({ days: { ada: '20261001', ben: null, cy: '20261016', dee: '20261016' } });
+  await settle();
+  const known = count => [['cy', saying(count, '20261016')], ['dee', saying(count, '20261016')], ['ada', saying(count, '20261001')], ['ben', saying(count)]];
+  assert.deepStrictEqual(said(), known(3), 'newest first, then the one with no day');
+  assert.notStrictEqual(doc.activeElement, cy, 'the card was drawn again');
+  assert.strictEqual(doc.activeElement, one('[href="/app/entities#cy"]'), 'and focus is on the same link');
+  assert.strictEqual(doc.activeElement.lastFocusOptions.preventScroll, true);
+  // The page's own refreshes use the days it has.
+  await refresh(people(['dee', 'cy', 'ben', 'ada'], 4));
+  assert.deepStrictEqual(said().map(([id]) => id), ['dee', 'cy', 'ada', 'ben'], 'the same ones in another order');
+  await refresh(people(['ada', 'ben', 'cy', 'dee'], 5));
+  assert.deepStrictEqual(said(), known(5));
+  assert.strictEqual(asks.length, 1, 'nothing is asked again for them');
+  // Other connections are asked for, and what is known stands meanwhile.
+  await refresh(people(['ada', 'ben', 'cy', 'eve'], 5));
+  assert.strictEqual(asks.length, 2);
+  const partly = [['cy', saying(5, '20261016')], ['ada', saying(5, '20261001')], ['ben', saying(5)], ['eve', saying(5)]];
+  assert.deepStrictEqual(said(), partly);
+  // A read that brings nothing changes nothing, and isn't repeated.
+  asks[1].reject(new Error('no answer'));
+  await settle();
+  assert.deepStrictEqual(said(), partly);
+  await refresh(people(['ada', 'ben', 'cy', 'eve'], 5));
+  assert.deepStrictEqual([said(), asks.length], [partly, 2]);
+  // On a new day the days are asked for again, and none is later than it.
+  await refresh(people(['ada', 'ben'], 6, { today: '20261018', briefing_analysis_day: '20261017' }));
+  assert.deepStrictEqual([said(), asks.length], [[['ada', saying(6)], ['ben', saying(6)]], 3]);
+  asks[2].resolve({ days: { ada: '20261019', ben: '20261018' } });
+  await settle();
+  assert.deepStrictEqual(said(), [['ben', saying(6, '20261018')], ['ada', saying(6)]]);
+  // A first read that fails leaves the counts as they were.
+  await open('people again', null, people(['ada', 'ben'], 7));
+  assert.strictEqual(asks.length, 4, 'a page opened anew asks anew');
+  asks[3].reject(new Error('no answer'));
+  await settle();
+  assert.deepStrictEqual(said(), [['ada', saying(7)], ['ben', saying(7)]]);
+  // An answer to a page that was left draws nothing on the next one.
+  await open('people left', null, people(['ada', 'ben'], 8));
+  await open('people next', null, people(['ada', 'ben'], 8));
+  assert.strictEqual(asks.length, 6);
+  asks[4].resolve({ days: { ada: '20261001', ben: '20261016' } });
+  await settle();
+  assert.deepStrictEqual(said(), [['ada', saying(8)], ['ben', saying(8)]]);
+  apiResolver = everythingElse;
+
   // A new day starts the card over, and inside a day the side never moves.
   await open('third', null, evening);
   await press(one('[data-activities-show-all]'));

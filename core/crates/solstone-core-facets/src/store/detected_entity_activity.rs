@@ -3,6 +3,7 @@
 
 //! Read models derived from day-scoped detected-entity records.
 
+use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
@@ -582,52 +583,40 @@ pub fn load_detected_link_days(
     links: &[DetectedLinkRef<'_>],
     today: &str,
 ) -> Result<HashMap<String, String>, FacetEntityWriteError> {
-    if links.is_empty() {
-        return Ok(HashMap::new());
+    let mut found = load_detected_link_days_by_set(journal_root, facet_dir, &[links], today)?;
+    Ok(found.pop().unwrap_or_default())
+}
+
+/// [`load_detected_link_days`] for several sets of links in one facet, each
+/// answered as if it were asked for alone, reading a day's file at most once.
+pub fn load_detected_link_days_by_set(
+    journal_root: &Path,
+    facet_dir: &str,
+    sets: &[&[DetectedLinkRef<'_>]],
+    today: &str,
+) -> Result<Vec<HashMap<String, String>>, FacetEntityWriteError> {
+    if sets.iter().all(|links| links.is_empty()) {
+        return Ok(vec![HashMap::new(); sets.len()]);
     }
 
     let days = detected_days(journal_root, facet_dir)?;
     if days.is_empty() {
-        return Ok(HashMap::new());
+        return Ok(vec![HashMap::new(); sets.len()]);
     }
 
-    // Any of the names can refer to more than one relationship. A row's id is
-    // its name's slug, which a place's own id only starts with.
-    // Visit each name's matches only on its newest day.
-    let numbered: Vec<_> = links
+    let mut sets: Vec<_> = sets
         .iter()
-        .map(|link| slug_behind_number(journal_root, link))
+        .map(|links| DetectedLinkDays::new(journal_root, links))
         .collect();
-    let mut by_id: HashMap<&str, Vec<&DetectedLinkRef<'_>>> = HashMap::new();
-    for (link, slug) in links.iter().zip(&numbered) {
-        let mut keys = BTreeSet::from([
-            link.relationship_dir,
-            link.entity_dir,
-            link.entity_id,
-            solstone_core_entity_matching::id_name_slug(link.entity_id),
-        ]);
-        keys.extend(slug.as_deref());
-        for key in keys {
-            by_id.entry(key).or_default().push(link);
-        }
-    }
-    let mut detected: HashMap<String, String> = HashMap::new();
-    let mut pending = links;
     for stem in days.iter().rev() {
         if stem.as_str() > today {
             continue;
         }
 
-        // A link settled for this day is settled for every older day too.
-        // This only stops the scan. A file opened for another link still
-        // contributes matches for links with an established day.
-        while let Some((link, rest)) = pending.split_first()
-            && (detected.contains_key(link.relationship_dir)
-                || link.established_day.is_some_and(|est| est >= stem.as_str()))
-        {
-            pending = rest;
+        for set in &mut sets {
+            set.settle(stem);
         }
-        if pending.is_empty() {
+        if sets.iter().all(|set| set.pending.is_empty()) {
             break;
         }
 
@@ -641,11 +630,65 @@ pub fn load_detected_link_days(
             }
         };
 
-        for row in &rows {
+        for set in sets.iter_mut().filter(|set| !set.pending.is_empty()) {
+            set.count(&rows, stem);
+        }
+    }
+
+    Ok(sets.into_iter().map(|set| set.detected).collect())
+}
+
+/// One set of links while a facet's days are read, newest first.
+struct DetectedLinkDays<'a> {
+    by_id: HashMap<Cow<'a, str>, Vec<&'a DetectedLinkRef<'a>>>,
+    detected: HashMap<String, String>,
+    pending: &'a [DetectedLinkRef<'a>],
+}
+
+impl<'a> DetectedLinkDays<'a> {
+    fn new(journal_root: &Path, links: &'a [DetectedLinkRef<'a>]) -> Self {
+        // Any of the names can refer to more than one relationship. A row's id is
+        // its name's slug, which a place's own id only starts with.
+        // Visit each name's matches only on its newest day.
+        let mut by_id: HashMap<Cow<'a, str>, Vec<&'a DetectedLinkRef<'a>>> = HashMap::new();
+        for link in links {
+            let mut keys = BTreeSet::from([
+                Cow::Borrowed(link.relationship_dir),
+                Cow::Borrowed(link.entity_dir),
+                Cow::Borrowed(link.entity_id),
+                Cow::Borrowed(solstone_core_entity_matching::id_name_slug(link.entity_id)),
+            ]);
+            keys.extend(slug_behind_number(journal_root, link).map(Cow::Owned));
+            for key in keys {
+                by_id.entry(key).or_default().push(link);
+            }
+        }
+        Self {
+            by_id,
+            detected: HashMap::new(),
+            pending: links,
+        }
+    }
+
+    /// Pass over the links a day this old can't change. A link settled for
+    /// this day is settled for every older day too. This only stops the scan.
+    /// A file opened for another link of the set still contributes matches for
+    /// links with an established day.
+    fn settle(&mut self, stem: &str) {
+        while let Some((link, rest)) = self.pending.split_first()
+            && (self.detected.contains_key(link.relationship_dir)
+                || link.established_day.is_some_and(|est| est >= stem))
+        {
+            self.pending = rest;
+        }
+    }
+
+    fn count(&mut self, rows: &[Value], stem: &str) {
+        for row in rows {
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
             };
-            let Some((id, named)) = by_id.remove_entry(id) else {
+            let Some((id, named)) = self.by_id.remove_entry(id) else {
                 continue;
             };
             let row_type = row.get("type").and_then(Value::as_str);
@@ -662,17 +705,15 @@ pub fn load_detected_link_days(
                 distance(link).is_some_and(|d| !place_here || Some(d) == nearest)
             });
             for link in found {
-                detected
+                self.detected
                     .entry(link.relationship_dir.to_owned())
-                    .or_insert_with(|| stem.clone());
+                    .or_insert_with(|| stem.to_owned());
             }
             if !left.is_empty() {
-                by_id.insert(id, left);
+                self.by_id.insert(id, left);
             }
         }
     }
-
-    Ok(detected)
 }
 
 fn string_values(value: Option<&Value>) -> Vec<String> {
@@ -904,6 +945,48 @@ mod suppression_tests {
     }
 
     #[test]
+    fn sets_of_links_read_together_answer_as_each_does_alone() {
+        use super::{DetectedLinkRef, load_detected_link_days, load_detected_link_days_by_set};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("facets/team/entities");
+        std::fs::create_dir_all(&dir).unwrap();
+        for (day, row) in [
+            ("20260101", r#"{"id":"ada","type":"Person"}"#),
+            ("20260102", r#"{"id":"austin","type":"Company"}"#),
+            ("20260103", r#"{"id":"ada","type":"Person"}"#),
+        ] {
+            std::fs::write(dir.join(format!("{day}.jsonl")), row).unwrap();
+        }
+        let link = |id, entity_type, established_day| {
+            [DetectedLinkRef {
+                relationship_dir: id,
+                entity_dir: id,
+                entity_id: id,
+                entity_type: Some(entity_type),
+                established_day,
+            }]
+        };
+        // The person and the place both answer to the company's row, but only
+        // the place would if they were asked for as one set.
+        let person = link("austin", "Person", None);
+        let place = link("austin__place", "Place", None);
+        let ada = link("ada", "Person", Some("20260102"));
+        let sets: [&[_]; 4] = [&person, &place, &ada, &[]];
+        let together =
+            load_detected_link_days_by_set(tmp.path(), "team", &sets, "20260103").unwrap();
+        let alone: Vec<_> = sets
+            .iter()
+            .map(|links| load_detected_link_days(tmp.path(), "team", links, "20260103").unwrap())
+            .collect();
+        assert_eq!(together, alone);
+        assert_eq!(together[0]["austin"], "20260102");
+        assert_eq!(together[1]["austin__place"], "20260102");
+        assert_eq!(together[2]["ada"], "20260103");
+        assert!(together[3].is_empty());
+    }
+
+    #[test]
     fn load_detected_link_days_warns_once_for_an_unreadable_file() {
         use std::sync::Mutex;
         use std::sync::Once;
@@ -969,6 +1052,20 @@ mod suppression_tests {
             .filter(|msg| msg.contains(facet) && msg.contains(bad_day))
             .count();
         assert_eq!(matching_warns, 1);
+        drop(msgs);
+
+        // Several sets of links share one read of the file.
+        WARN_MESSAGES.lock().unwrap().clear();
+        let sets: [&[_]; 2] = [&links, &links];
+        let results = super::load_detected_link_days_by_set(root, facet, &sets, today).unwrap();
+        assert_eq!(results[0], result);
+        assert_eq!(results[1], result);
+        let msgs = WARN_MESSAGES.lock().unwrap();
+        let shared_warns = msgs
+            .iter()
+            .filter(|msg| msg.contains(facet) && msg.contains(bad_day))
+            .count();
+        assert_eq!(shared_warns, 1);
     }
 
     #[test]
