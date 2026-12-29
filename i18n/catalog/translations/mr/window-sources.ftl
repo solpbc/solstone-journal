@@ -4,7 +4,7 @@ journal.setup.downloads.cancelled = रद्द केले
 
 journal.setup.downloads.complete = तयार
 
-journal.setup.downloads.error = डाउनलोड अयशस्वी. पुन्हा प्रयत्न करा.
+journal.setup.downloads.error = डाउनलोड करता आले नाही. पुन्हा प्रयत्न करा.
 
 journal.setup.downloads.idle = सुरू झालेले नाही
 
@@ -16,13 +16,13 @@ journal.setup.downloads.speech = स्पीच रेकग्निशन
 
 journal.setup.downloads.thinking = लोकल विचारप्रक्रिया
 
-journal.setup.drive.unsupported = या ड्राइव्हवर तुमचे जर्नल चालणार नाही, कारण जर्नलला जशी गरज आहे तशा फाइल हा ड्राइव्ह सेव्ह करू शकत नाही. तुमच्या जर्नलसाठी Mac-फॉरमॅट केलेला ड्राइव्ह वापरा.
+journal.setup.drive.unsupported = हा ड्राइव्ह तुमच्या जर्नलला आवश्यक त्या पद्धतीने फाइल सेव्ह करू शकत नाही, त्यामुळे तुमचे जर्नल या ड्राइव्हवर चालू शकत नाही. तुमच्या जर्नलसाठी mac फॉरमॅट केलेला ड्राइव्ह वापरा.
 
 journal.setup.name.error.invalid = तुमचे नाव साध्या मजकुरात लिहा.
 
-journal.setup.name.error.path = फाइल पाथ नाही, नाव लिहा.
+journal.setup.name.error.path = फाइलचा पाथ नाही, तर नाव लिहा.
 
-journal.setup.name.error.placeholder = सामान्य लेबल नाही, तुम्हाला ज्या नावाने ओळखले जाते ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
+journal.setup.name.error.placeholder = सामान्य लेबल नाही, तर तुम्हाला ज्या नावाने ओळखतात ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
 
 journal.setup.name.error.required = तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा.
 
@@ -30,7 +30,7 @@ journal.setup.name.help = तुमचे जर्नल हे नाव स�
 
 journal.setup.name.label = तुमचे नाव
 
-journal.setup.name.placeholder = तुमचे नाव, किंवा तुम्हाला ज्या नावाने ओळखतात ते
+journal.setup.name.placeholder = नाव, किंवा तुम्हाला ज्या नावाने ओळखतात ते
 
 journal.setup.speech.cannot.start = स्पीच इंस्टॉलेशन सुरू करता आले नाही
 
@@ -58,7 +58,7 @@ journal.window.handoff.sme.outcome.guidance.network.error = services.solstone.ap
 
 journal.window.handoff.sme.outcome.guidance.revoked = तुम्ही तयार असाल तेव्हा पुन्हा प्रयत्न करा.
 
-journal.window.handoff.spl.outcome.guidance.expired = ही चालू करण्याची लिंक आता सुरू नाही. पुन्हा चालू करण्याची नवीन प्रक्रिया सुरू करा.
+journal.window.handoff.spl.outcome.guidance.expired = चालू करण्याची ही लिंक आता चालत नाही. चालू करण्याची नवीन प्रक्रिया सुरू करा.
 
 journal.window.handoff.spl.outcome.guidance.local.error = लोकल सेवेची स्थिती सेव्ह करता आली नाही. जर्नलच्या परवानग्या तपासा आणि पुन्हा प्रयत्न करा.
 
@@ -82,9 +82,9 @@ journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = स
 
 journal.window.handoff.spl.relay.rejected.with.status = रिले तुमच्या खाजगी नेटवर्कचा सेटअप पूर्ण करू शकला नाही (त्रुटी { $http_status }).
 
-journal.window.handoff.spp.expired = गोपनीय प्रोसेसिंग चालू नाही. तुम्ही ब्राउझरमध्ये पूर्ण करण्यापूर्वीच ते चालू करण्याची लिंक कालबाह्य झाली. नव्याने सुरू करण्यासाठी पुन्हा चालू करा.
+journal.window.handoff.spp.expired = गोपनीय प्रोसेसिंग चालू नाही. तुम्ही ब्राउझरमध्ये पूर्ण करण्यापूर्वीच ते चालू करण्याच्या लिंकची मुदत संपली. नव्याने सुरू करण्यासाठी पुन्हा चालू करा.
 
-journal.window.handoff.spp.local.error = गोपनीय प्रोसेसिंग चालू नाही. तुमच्या जर्नलला ही सेटिंग सेव्ह करता आली नाही. पुन्हा चालू करा.
+journal.window.handoff.spp.local.error = गोपनीय प्रोसेसिंग चालू नाही. तुमच्या जर्नलला हे सेटिंग सेव्ह करता आले नाही. पुन्हा चालू करा.
 
 journal.window.handoff.spp.malformed = गोपनीय प्रोसेसिंग चालू नाही. सेवा पोर्टलने असे उत्तर पाठवले जे तुमच्या जर्नलला वाचता आले नाही. पुन्हा चालू करा. असे वारंवार होत राहिल्यास, तुमचे जर्नल अपडेट करा.
 
@@ -102,7 +102,7 @@ journal.window.host.disk.low.message = त्यावर थोडी जाग
 
 journal.window.host.disk.low.title = तुमच्या जर्नलच्या डिस्कवरील जागा कमी होत आहे
 
-journal.window.shell.badge.attention = ({ $count } गोष्टींकडे लक्ष देण्याची गरज आहे)
+journal.window.shell.badge.attention = (लक्ष देण्याची गरज: { $count })
 
 journal.window.shell.badge.review = ({ $count } तपासणीसाठी बाकी)
 
@@ -132,15 +132,15 @@ journal.window.shell.guard.authorization.revoked.detail = पेअर केल
 
 journal.window.shell.guard.authorization.unavailable.detail = पेअर केलेल्या डिव्हाइसची पडताळणी उपलब्ध नाही
 
-journal.window.shell.guard.authorization.unavailable.mac = कोणती डिव्हाइस पेअर केली आहेत हे तुमच्या जर्नलला तपासता आले नाही. असे वारंवार होत राहिल्यास, तुमचे जर्नल ज्या Mac वर चालते त्यावरील journal ॲपच्या journal मेनूमधून ॲडमिन टर्मिनल उघडा आणि `{ $slot1 }` चालवा.
+journal.window.shell.guard.authorization.unavailable.mac = कोणती डिव्हाइस पेअर केली आहेत हे तुमच्या जर्नलला तपासता आले नाही. असे वारंवार होत राहिल्यास, तुमचे जर्नल ज्या mac वर चालते त्यावरील journal ॲपच्या journal मेनूमधून ॲडमिन टर्मिनल उघडा आणि `{ $slot1 }` चालवा.
 
 journal.window.shell.guard.authorization.unavailable.other = कोणती डिव्हाइस पेअर केली आहेत हे तुमच्या जर्नलला तपासता आले नाही. असे वारंवार होत राहिल्यास, तुमचे जर्नल ज्या कॉम्प्युटरवर चालते त्यावर `{ $slot1 }` चालवा.
 
-journal.window.shell.guard.form.denied = ही विनंती तुमच्या जर्नलच्या स्वतःच्या पेजेसवरून आली नसल्याने जर्नलने ती नाकारली.
+journal.window.shell.guard.form.denied = ही विनंती तुमच्या जर्नलच्या स्वतःच्या पेजवरून आली नसल्याने जर्नलने ती नाकारली.
 
 journal.window.shell.guard.form.detail = स्थिती बदलणाऱ्या विनंत्यांसाठी { $slot1 } आवश्यक आहे
 
-journal.window.shell.guard.host.denied = तुमचे जर्नल ज्या कॉम्प्युटरवर चालते त्यावरच त्याचे वेब ॲप फक्त { $slot1 }, { $slot2 } किंवा { $slot3 } वर उघडता येते.
+journal.window.shell.guard.host.denied = तुमच्या जर्नलचे वेब ॲप फक्त ते ज्या कॉम्प्युटरवर चालते त्यावर { $slot1 }, { $slot2 } किंवा { $slot3 } येथे उघडता येते.
 
 journal.window.shell.guard.host.detail = होस्टला अनुमती नाही
 
@@ -164,7 +164,7 @@ journal.window.shell.notifications.label = नोटिफिकेशन
 
 journal.window.shell.notifications.quiet = आवाज न करणारी नोटिफिकेशन
 
-journal.window.shell.notifications.quiet.explanation = पार्श्वभूमीतील सर्व्हिसमधील ज्या त्रुटी नोटिफिकेशन म्हणून दाखवल्या गेल्या नाहीत.
+journal.window.shell.notifications.quiet.explanation = पार्श्वभूमीतील सर्व्हिसच्या, नोटिफिकेशन म्हणून न दाखवलेल्या त्रुटी.
 
 journal.window.shell.notifications.recent = अलीकडची नोटिफिकेशन
 
@@ -249,13 +249,13 @@ journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
    *[other] खाते जोडा आणि { $count } आयटम आणा
 }
 
-journal.window.sources.bluesky.confirm.count.found = { $count } आढळले
+journal.window.sources.bluesky.confirm.count.found = आढळलेले: { $count }
 
 journal.window.sources.bluesky.confirm.count.unknown = पहिल्या वाचनानंतर संख्या उपलब्ध होईल
 
-journal.window.sources.bluesky.confirm.est.gloss = जुना इतिहास नवीनतमपासून पुढे प्रोसेस होतो आणि आजच्या जर्नल कामांना प्राधान्य दिले जाते. तुम्ही तो स्थिती पेजवर पॉज करू शकता.
+journal.window.sources.bluesky.confirm.est.gloss = जुना इतिहास सर्वात नवीनपासून सुरू करून प्रोसेस होतो आणि आजच्या जर्नल कामांना प्राधान्य दिले जाते. तुम्ही तो स्थिती पेजवर पॉज करू शकता.
 
-journal.window.sources.bluesky.confirm.est.gloss.before = जुना इतिहास नवीनतमपासून पुढे प्रोसेस होतो आणि आजच्या जर्नल कामांना प्राधान्य दिले जाते. तुम्ही तो येथे पॉज करू शकता:
+journal.window.sources.bluesky.confirm.est.gloss.before = जुना इतिहास सर्वात नवीनपासून सुरू करून प्रोसेस होतो आणि आजच्या जर्नल कामांना प्राधान्य दिले जाते. तुम्ही तो येथे पॉज करू शकता:
 
 journal.window.sources.bluesky.confirm.est.heading = या निवडीमुळे काय प्रोसेस होईल
 
@@ -269,9 +269,9 @@ journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
    *[other] { $count } विचार
 }
 
-journal.window.sources.bluesky.confirm.est.unknown.before = खात्याचा इतिहास वाचताना तुमचे जर्नल भाग, दिवस आणि विचार मोजेल. जुन्या इतिहासाला आजच्या कामापेक्षा नंतर प्राधान्य दिले जाते आणि तुम्ही तो येथे पॉज करू शकता:
+journal.window.sources.bluesky.confirm.est.unknown.before = खात्याचा इतिहास वाचताना तुमचे जर्नल भाग, दिवस आणि विचार मोजेल. आजच्या कामाला जुन्या इतिहासापेक्षा प्राधान्य दिले जाते. जुना इतिहास तुम्ही येथे पॉज करू शकता:
 
-journal.window.sources.bluesky.confirm.est.unknown.gloss = खात्याचा इतिहास वाचताना तुमचे जर्नल भाग, दिवस आणि विचार मोजेल. जुन्या इतिहासाला आजच्या कामापेक्षा नंतर प्राधान्य दिले जाते आणि तुम्ही तो स्थिती पेजवर पॉज करू शकता.
+journal.window.sources.bluesky.confirm.est.unknown.gloss = खात्याचा इतिहास वाचताना तुमचे जर्नल भाग, दिवस आणि विचार मोजेल. आजच्या कामाला जुन्या इतिहासापेक्षा प्राधान्य दिले जाते. जुना इतिहास तुम्ही स्थिती पेजवर पॉज करू शकता.
 
 journal.window.sources.bluesky.confirm.est.unknown.title = अंदाज अजून अज्ञात आहे
 
@@ -329,7 +329,7 @@ journal.window.sources.bluesky.connect.heading.first = खाते कनेक
 
 journal.window.sources.bluesky.disc.cancel = कनेक्ट ठेवा
 
-journal.window.sources.bluesky.disc.changes = तुमचे जर्नल नवीन पोस्ट, लेख आणि प्रतिक्रिया पाहण्यासाठी { $account } तपासणे थांबवेल. अनुभवांचे शेअरिंग वेगळे आहे आणि त्यावर काहीही परिणाम होणार नाही.
+journal.window.sources.bluesky.disc.changes = तुमचे जर्नल नवीन पोस्ट, लेख आणि प्रतिक्रियांसाठी { $account } तपासणे थांबवेल. अनुभवांचे शेअरिंग वेगळे आहे आणि त्यावर काहीही परिणाम होणार नाही.
 
 journal.window.sources.bluesky.disc.confirm = { $account } डिस्कनेक्ट करा
 
@@ -388,7 +388,7 @@ journal.window.sources.bluesky.fact.since = { $date } पासून
 
 journal.window.sources.bluesky.footer.edits = तुमच्या जर्नलमध्ये आधीच असलेल्या पोस्ट किंवा लेखात केलेले बदल येथेही अपडेट होतात. एकदा जर्नलमध्ये आणलेले आयटम Bluesky वर किंवा तुमच्या खात्याच्या होस्टवर हटवले किंवा पूर्ववत केले, तरी ते तुमच्या जर्नलमध्ये राहतात.
 
-journal.window.sources.bluesky.footer.trash = तुमच्या जर्नलमधून पोस्ट, लेख किंवा कृती हटवण्यासाठी, आठवणी व्ह्यूमध्ये ती त्या दिवसावर उघडा आणि ट्रॅशमध्ये हलवा. हटवलेले आयटम पुढच्या सिंकमध्ये परत येणार नाहीत.
+journal.window.sources.bluesky.footer.trash = तुमच्या जर्नलमधून पोस्ट, लेख किंवा कृती हटवण्यासाठी, आठवणी व्ह्यूमध्ये ती गोष्ट तिच्या दिवसावर उघडा आणि ट्रॅशमध्ये हलवा. हटवलेले आयटम पुढच्या सिंकमध्ये परत येणार नाहीत.
 
 journal.window.sources.bluesky.kind.article = Standard.site लेख
 
@@ -396,7 +396,7 @@ journal.window.sources.bluesky.kind.like = लाइक
 
 journal.window.sources.bluesky.kind.post = पोस्ट, उत्तरे आणि कोट्स
 
-journal.window.sources.bluesky.kind.reaction.note = मूळ लेखकापेक्षा वेगळे, तुमची कृती म्हणून ठेवले जाते.
+journal.window.sources.bluesky.kind.reaction.note = मूळ लेखकापासून वेगळे, तुमची कृती म्हणून ठेवले जाते.
 
 journal.window.sources.bluesky.kind.repost = रीपोस्ट
 
@@ -421,7 +421,7 @@ journal.window.sources.bluesky.prog.of.count = { $quantity ->
 
 journal.window.sources.bluesky.prog.open = आयटम आणत आहे (आतापर्यंत { $fetched })
 
-journal.window.sources.bluesky.prog.separate = येथे फक्त माहिती आणली जाते; जुन्या इतिहासाची प्रोसेसिंग वेगळी चालते आणि ती { $status_start }स्थिती{ $status_end } पेजवर पॉज करता येते. जुनी प्रोसेसिंग पॉज असली, तरी आजचे नवीन आयटम येत राहतात.
+journal.window.sources.bluesky.prog.separate = येथे माहिती आणली जाते; जुन्या इतिहासाची प्रोसेसिंग वेगळी चालते आणि ती { $status_start }स्थिती{ $status_end } पेजवर पॉज करता येते. जुनी प्रोसेसिंग पॉज असली, तरी आजचे नवीन आयटम येत राहतात.
 
 journal.window.sources.bluesky.row.action.choose = काय येते ते निवडा
 
@@ -458,8 +458,8 @@ journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
 }
 
 journal.window.sources.bluesky.row.syncing.count = { $quantity ->
-    [one] { $account }: आतापर्यंत { $count } आयटम आणला आहे.
-   *[other] { $account }: आतापर्यंत { $count } आयटम आणले आहेत.
+    [one] { $account }: आयटम आणत आहे (आतापर्यंत { $count }).
+   *[other] { $account }: आयटम आणत आहे (आतापर्यंत { $count }).
 }
 
 journal.window.sources.bluesky.row.syncing.link = जुना इतिहास स्थिती पेजवर पहा
@@ -469,7 +469,7 @@ journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
    *[other] { $account }: { $total } पैकी { $done } आयटम आणत आहे.
 }
 
-journal.window.sources.bluesky.state.attn.account = { $account } च्या होस्टवरून सार्वजनिक नोंदी वाचता आल्या नाहीत. खाते सध्याच्या होस्टवर सुरू आणि संपर्क करण्यायोग्य आहे का ते तपासा, किंवा खाते पुन्हा पडताळा. तुमच्या जर्नलमध्ये आधीच असलेले आयटम तसेच राहतात.
+journal.window.sources.bluesky.state.attn.account = { $account } च्या होस्टवरून सार्वजनिक नोंदी वाचता आल्या नाहीत. खाते सध्याच्या होस्टवर सुरू आहे आणि त्याच्याशी संपर्क होतो का ते तपासा, किंवा खाते पुन्हा पडताळा. तुमच्या जर्नलमध्ये आधीच असलेले आयटम तसेच राहतात.
 
 journal.window.sources.bluesky.state.attn.account.short = { $account } च्या होस्टवरून सार्वजनिक नोंदी वाचता आल्या नाहीत.
 
@@ -519,11 +519,11 @@ journal.window.sources.bluesky.trust.b2 = पोस्ट करण्यास�
 
 journal.window.sources.bluesky.trust.b3 = पडताळणी झाल्यावर तुमचे जर्नल खात्याच्या कायमच्या ID चा वापर करून थेट तुमच्या खात्याच्या होस्टवरून सार्वजनिक नोंदी वाचते, त्यामुळे हँडल बदलले किंवा होस्ट बदलला तरी तुमचा इतिहास एकत्र राहतो.
 
-journal.window.sources.bluesky.trust.b4 = तुमचे जर्नल तुमच्या खात्याच्या होस्टला ज्या सार्वजनिक विनंत्या करते, त्या होस्टला दिसतात. आणलेले सर्व काही तुमच्या जर्नलमध्ये राहते, आणि तुम्ही निवडलेल्या मॉडेलने तुमचे जर्नल त्याचा सारांश तयार करते.
+journal.window.sources.bluesky.trust.b4 = तुमचे जर्नल तुमच्या खात्याच्या होस्टला ज्या सार्वजनिक विनंत्या करते, त्या होस्टला दिसतात. आणलेले सर्व काही तुमच्या जर्नलमध्ये राहते, आणि तुम्ही निवडलेल्या मॉडेलचा वापर करून तुमचे जर्नल त्याचा सारांश तयार करते.
 
 journal.window.sources.bluesky.trust.summary = हे कसे काम करते
 
-journal.window.sources.bluesky.trust.surface = साइन इन केल्याने फक्त या खात्यावर तुमचे नियंत्रण आहे हे सिद्ध होते. तुमचे जर्नल थेट तुमच्या खात्याच्या होस्टवरून सार्वजनिक पोस्ट, लेख आणि कृती वाचते आणि तुमच्या खात्यावर कधीही पोस्ट करत नाही, लाइक करत नाही किंवा काहीही बदलत नाही. साइन-इन आणि सिंकमध्ये sol pbc सहभागी नाही.
+journal.window.sources.bluesky.trust.surface = साइन इन केल्याने या खात्यावर तुमचे नियंत्रण आहे, एवढेच सिद्ध होते. तुमचे जर्नल थेट तुमच्या खात्याच्या होस्टवरून सार्वजनिक पोस्ट, लेख आणि कृती वाचते आणि तुमच्या खात्यावर कधीही पोस्ट करत नाही, लाइक करत नाही किंवा काहीही बदलत नाही. साइन-इन आणि सिंकमध्ये sol pbc सहभागी नाही.
 
 journal.window.sources.bluesky.waiting.body = तुमच्या ब्राउझरमध्ये { $handle } साठी साइन इन पूर्ण करा, मग येथे परत या. तुम्ही तुमच्या निवडीची पुष्टी करेपर्यंत काहीही सेव्ह होत नाही.
 
@@ -569,7 +569,7 @@ journal.window.sources.catalog.category.popular = लोकप्रिय
 
 journal.window.sources.catalog.device.audio.desc = मायक्रोफोनचा ऑडिओ, आणि windows वर कॉम्प्युटरचा आवाज (linux वर स्क्रीनसोबत समाविष्ट)
 
-journal.window.sources.catalog.device.browsers.desc = solstone एक्सटेंशनसह तुम्ही निवडलेल्या साइटवरील पेजेस
+journal.window.sources.catalog.device.browsers.desc = solstone एक्सटेंशनसह तुम्ही निवडलेल्या साइटवरील पेज
 
 journal.window.sources.catalog.device.calendar.desc = तुमच्या डिव्हाइसवरील कॅलेंडरमधील इव्हेंट
 
@@ -585,7 +585,7 @@ journal.window.sources.catalog.device.location.desc = तुम्ही भे�
 
 journal.window.sources.catalog.device.obsidian.desc = तुमच्या Obsidian vault मधील नोट्स
 
-journal.window.sources.catalog.device.safari.desc = Safari मध्ये तुम्ही निवडलेल्या साइटवरील पेजेस
+journal.window.sources.catalog.device.safari.desc = Safari मध्ये तुम्ही निवडलेल्या साइटवरील पेज
 
 journal.window.sources.catalog.device.safari.name = Safari
 
@@ -726,7 +726,7 @@ journal.window.sources.discovery.reset = सर्व काही दाखव�
 
 journal.window.sources.discovery.search.aria = जोडण्यासाठी स्रोत शोधा
 
-journal.window.sources.email.attention.password.alert = Gmail ने हा ॲप पासवर्ड स्वीकारणे थांबवले आहे. तुमचा Google पासवर्ड बदलल्यावर ॲप पासवर्ड आपोआप रद्द होतात. सिंक पुन्हा सुरू करण्यासाठी Google मध्ये नवीन ॲप पासवर्ड तयार करा आणि येथे सेव्ह करा; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात.
+journal.window.sources.email.attention.password.alert = Gmail ने हा ॲप पासवर्ड स्वीकारणे थांबवले आहे. तुमचा Google पासवर्ड बदलल्यावर ॲप पासवर्डचा ॲक्सेस आपोआप काढून घेतला जातो. सिंक पुन्हा सुरू करण्यासाठी Google मध्ये नवीन ॲप पासवर्ड तयार करा आणि येथे सेव्ह करा; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात.
 
 journal.window.sources.email.attention.password.field = नवीन ॲप पासवर्ड
 
@@ -741,9 +741,9 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = जवळजवळ एकाच वेळी पाठवलेले मेसेज एकाच भागात येतात.
 
-journal.window.sources.email.choose.estimate.gloss2 = जुने मेल आजच्या ॲक्टिव्हिटीनंतर नवीनतमपासून पुढे प्रोसेस होतात. तुम्ही ते स्थिती पेजवर कधीही पॉज किंवा पुन्हा सुरू करू शकता.
+journal.window.sources.email.choose.estimate.gloss2 = जुने मेल सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि आजच्या ॲक्टिव्हिटीला प्राधान्य दिले जाते. तुम्ही ते स्थिती पेजवर कधीही पॉज किंवा पुन्हा सुरू करू शकता.
 
-journal.window.sources.email.choose.estimate.zero = 0 जुने भाग · 0 मागील दिवस · पूर्ण करण्यासाठी 0 विचार
+journal.window.sources.email.choose.estimate.zero = 0 जुने भाग · 0 मागील दिवस · 0 विचार बाकी
 
 journal.window.sources.email.choose.folder.cap = Gmail ने अगदी गोल संख्या परत दिली आहे, जी IMAP फोल्डर मर्यादेमुळे असू शकते. जुने पाठवलेले मेल गहाळ वाटत असल्यास Gmail सेटिंग्जमध्ये Forwarding and POP/IMAP तपासा.
 
@@ -751,7 +751,7 @@ journal.window.sources.email.choose.heading = काय येते ते न�
 
 journal.window.sources.email.choose.left.out.note = हे आपोआप वगळले जातात आणि त्यांचा कोणताही मेसेज मजकूर ठेवला जात नाही.
 
-journal.window.sources.email.choose.left.out.summary = { $count } आपोआप वगळले
+journal.window.sources.email.choose.left.out.summary = आपोआप वगळलेले: { $count }
 
 journal.window.sources.email.choose.range.count = { $quantity ->
     [one] 1 मेसेज
@@ -767,7 +767,7 @@ journal.window.sources.email.choose.range.helper = सुरू केल्य�
 
 journal.window.sources.email.choose.range.none.count = 0 जुने मेसेज
 
-journal.window.sources.email.choose.summary = तुमच्या मेलबॉक्समधील { $scanned } मेसेज स्कॅन केले. { $earliest } पासून आजपर्यंतचे { $eligible } पाठवलेले मेसेज येऊ शकतात आणि { $left_out } वगळले आहेत.
+journal.window.sources.email.choose.summary = तुमच्या मेलबॉक्समधील { $scanned } मेसेज स्कॅन केले. { $earliest } पासून आजपर्यंतचे { $eligible } पाठवलेले मेसेज येऊ शकतात. याशिवाय वगळलेले: { $left_out }.
 
 journal.window.sources.email.choose.summary.no.leftout = तुमच्या मेलबॉक्समधील { $scanned } मेसेज स्कॅन केले. { $earliest } पासून आजपर्यंतचे { $eligible } पाठवलेले मेसेज येऊ शकतात.
 
@@ -783,21 +783,21 @@ journal.window.sources.email.connect.field.password = ॲप पासवर्�
 
 journal.window.sources.email.connect.guide.heading = Google ॲप पासवर्ड तयार करा
 
-journal.window.sources.email.connect.guide.step1.link = Google ॲप पासवर्ड उघडा
+journal.window.sources.email.connect.guide.step1.link = Google ॲप पासवर्ड पेज उघडा
 
-journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google ॲप पासवर्ड उघडा{ $link_end } आणि तुमच्या Google खात्यात साइन इन करा.
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google ॲप पासवर्ड पेज उघडा{ $link_end } आणि तुमच्या Google खात्यात साइन इन करा.
 
-journal.window.sources.email.connect.guide.step2 = "solstone" असे नाव लिहा आणि तयार करा निवडा.
+journal.window.sources.email.connect.guide.step2 = "solstone" असे नाव लिहा आणि "तयार करा" निवडा.
 
 journal.window.sources.email.connect.guide.step3 = 16 अक्षरांचा पासवर्ड कॉपी करा आणि खाली पेस्ट करा. स्पेस असल्या तरी चालेल.
 
-journal.window.sources.email.connect.help.body = ॲप पासवर्ड तयार करण्यापूर्वी Google साठी 2-Step Verification आवश्यक आहे. फक्त सुरक्षा की वापरणारी खाती, Advanced Protection मध्ये नावनोंदणी केलेली खाती आणि Google Workspace ने व्यवस्थापित काही कामाची किंवा शाळेची खाती यांच्यासाठीही Google ॲप पासवर्ड बंद करते. IMAP वरून Gmail कनेक्ट करण्यासाठी ॲप पासवर्ड लागतो.
+journal.window.sources.email.connect.help.body = ॲप पासवर्ड तयार करण्यापूर्वी Google साठी 2-Step Verification आवश्यक आहे. फक्त सुरक्षा की वापरणारी खाती, Advanced Protection मध्ये नावनोंदणी केलेली खाती आणि Google Workspace ने व्यवस्थापित केलेली काही कामाची किंवा शाळेची खाती यांच्यासाठीही Google ॲप पासवर्ड बंद करते. IMAP वरून Gmail कनेक्ट करण्यासाठी ॲप पासवर्ड लागतो.
 
-journal.window.sources.email.connect.help.body.offer = ॲप पासवर्ड तयार करण्यापूर्वी Google साठी 2-Step Verification आवश्यक आहे. फक्त सुरक्षा की वापरणारी खाती, Advanced Protection मध्ये नावनोंदणी केलेली खाती आणि Google Workspace ने व्यवस्थापित काही कामाची किंवा शाळेची खाती यांच्यासाठीही Google ॲप पासवर्ड बंद करते. IMAP वरून कनेक्ट करण्यासाठी ॲप पासवर्ड लागतो; त्याऐवजी वरील Google सह साइन इन वापरून पहा (Advanced Protection आणि काही Google Workspace खाती अजूनही तृतीय पक्ष ॲप्स ब्लॉक करू शकतात).
+journal.window.sources.email.connect.help.body.offer = ॲप पासवर्ड तयार करण्यापूर्वी Google साठी 2-Step Verification आवश्यक आहे. फक्त सुरक्षा की वापरणारी खाती, Advanced Protection मध्ये नावनोंदणी केलेली खाती आणि Google Workspace ने व्यवस्थापित केलेली काही कामाची किंवा शाळेची खाती यांच्यासाठीही Google ॲप पासवर्ड बंद करते. IMAP वरून कनेक्ट करण्यासाठी ॲप पासवर्ड लागतो; त्याऐवजी वरील Google सह साइन इन वापरून पहा (Advanced Protection आणि काही Google Workspace खाती अजूनही तृतीय पक्ष ॲप्स ब्लॉक करू शकतात).
 
 journal.window.sources.email.connect.help.summary = Google मध्ये ॲप पासवर्ड दिसत नाहीत का?
 
-journal.window.sources.email.connect.imap.advanced.summary = पर्यायी सर्व्हर सेटिंग्ज
+journal.window.sources.email.connect.imap.advanced.summary = ऐच्छिक सर्व्हर सेटिंग्ज
 
 journal.window.sources.email.connect.imap.cert.fingerprint = सर्टिफिकेट SHA-256: { $fingerprint }
 
@@ -837,17 +837,17 @@ journal.window.sources.email.connect.imap.tls.implicit = TLS (पोर्ट 99
 
 journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (पोर्ट 143)
 
-journal.window.sources.email.connect.imap.trust.bullet1 = तुमचे जर्नल आधी तुमच्या मेल फोल्डरमधील हेडर स्कॅन करण्यासाठी फक्त वाचता येणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
+journal.window.sources.email.connect.imap.trust.bullet1 = तुमचे जर्नल आधी तुमच्या मेल फोल्डरमधील हेडर स्कॅन करण्यासाठी फक्त वाचणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
 
 journal.window.sources.email.connect.imap.trust.bullet2 = ते ड्राफ्ट, ट्रॅश आणि जंक फोल्डर आपोआप वगळते. ते तुम्ही लिहिलेले शब्द, ज्या मेसेजला उत्तर दिले तो मेसेज, तुम्ही फॉरवर्ड केलेल्या मेसेजचा मजकूर (प्रत्येक एका आकार मर्यादेपर्यंत) आणि सोबतच्या फाइलची नावे ठेवते, तसेच तुम्ही जर्नलमध्ये आणण्यासाठी निवडलेल्या जोडलेल्या फाइलमधून जे वाचते ते ठेवते (आणि मूळ फाइल फक्त तुम्ही ते चालू केल्यासच).
 
 journal.window.sources.email.connect.imap.trust.bullet3 = स्कॅन जलद राहावेत म्हणून तुमचे जर्नल लोकल हेडर निर्देशिका ठेवते. डिस्कनेक्ट केल्याने सिंक थांबते आणि तुमचा सेव्ह केलेला पासवर्ड व हेडर निर्देशिका काढून टाकल्या जातात; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात.
 
-journal.window.sources.email.connect.imap.trust.bullet4 = जर तुमचा प्रदाता ॲप पासवर्डला सपोर्ट करत असेल, तर तुमच्या जर्नलसाठी स्वतंत्र पासवर्ड तयार करा म्हणजे तुम्ही तो मेल प्रदात्याच्या खाते सेटिंग्जमधून कधीही काढून घेऊ शकता.
+journal.window.sources.email.connect.imap.trust.bullet4 = जर तुमचा प्रदाता ॲप पासवर्डला सपोर्ट करत असेल, तर तुमच्या जर्नलसाठी स्वतंत्र पासवर्ड तयार करा म्हणजे तुम्ही त्याचा ॲक्सेस मेल प्रदात्याच्या खाते सेटिंग्जमधून कधीही काढून घेऊ शकता.
 
 journal.window.sources.email.connect.imap.trust.surface = IMAP पासवर्ड किंवा ॲप पासवर्डमुळे सामान्यतः तुमच्या मेलबॉक्सचा पूर्ण ॲक्सेस मिळतो, ज्यात मेल पाठवणे आणि हटवणे समाविष्ट असते. तुमचे जर्नल फक्त वाचते आणि कधीही मेल पाठवत नाही, वाचलेले म्हणून खूण करत नाही, हलवत नाही किंवा हटवत नाही. तुमचे जर्नल थेट तुमच्या मेल सर्व्हरशी कनेक्ट होते आणि साइन-इन व सिंकमध्ये sol pbc सहभागी नाही.
 
-journal.window.sources.email.connect.lede = तुम्ही लिहिलेले ईमेल आणि प्रत्येक उत्तराने ज्या मेसेजला उत्तर दिले तो मेसेज आणा. काहीही सिंक होण्यापूर्वी तुमचे जर्नल आधी तुमचा मेलबॉक्स स्कॅन करते आणि नंतर काय आणायचे ते तुम्हाला निवडू देते.
+journal.window.sources.email.connect.lede = तुम्ही लिहिलेले ईमेल आणि तुम्ही ज्या मेसेजना उत्तर दिले ते मेसेज आणा. काहीही सिंक होण्यापूर्वी तुमचे जर्नल आधी तुमचा मेलबॉक्स स्कॅन करते आणि नंतर काय आणायचे ते तुम्हाला निवडू देते.
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -865,26 +865,26 @@ journal.window.sources.email.connect.submit = कनेक्ट करा आ�
 
 journal.window.sources.email.connect.submitting = कनेक्ट होत आहे…
 
-journal.window.sources.email.connect.trust.bullet1 = तुमचे जर्नल आधी हेडर स्कॅन करण्यासाठी फक्त वाचता येणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
+journal.window.sources.email.connect.trust.bullet1 = तुमचे जर्नल आधी हेडर स्कॅन करण्यासाठी फक्त वाचणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
 
 journal.window.sources.email.connect.trust.bullet2 = ते तुम्ही लिहिलेले शब्द, ज्या मेसेजला उत्तर दिले तो मेसेज, तुम्ही फॉरवर्ड केलेल्या मेसेजचा मजकूर (प्रत्येक एका आकार मर्यादेपर्यंत) आणि सोबतच्या फाइलची नावे ठेवते, तसेच तुम्ही जर्नलमध्ये आणण्यासाठी निवडलेल्या जोडलेल्या फाइलमधून जे वाचते ते ठेवते (आणि मूळ फाइल फक्त तुम्ही ते चालू केल्यासच). ते मूळ मेसेज, पूर्ण हेडर किंवा HTML ठेवत नाही.
 
 journal.window.sources.email.connect.trust.bullet3 = स्कॅन जलद राहावेत म्हणून तुमचे जर्नल लोकल हेडर निर्देशिका ठेवते. डिस्कनेक्ट केल्याने सिंक थांबते आणि तुमचा ॲप पासवर्ड व हेडर निर्देशिका काढून टाकल्या जातात; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात.
 
-journal.window.sources.email.connect.trust.bullet4 = तुम्ही हा ॲप पासवर्ड तुमच्या Google खात्यात कधीही काढून घेऊ शकता. तुमचा Google पासवर्ड बदलल्यावर सर्व ॲप पासवर्ड आपोआप रद्द होतात.
+journal.window.sources.email.connect.trust.bullet4 = तुम्ही तुमच्या Google खात्यात या ॲप पासवर्डचा ॲक्सेस कधीही काढून घेऊ शकता. तुमचा Google पासवर्ड बदलल्यावर सर्व ॲप पासवर्डचा ॲक्सेस आपोआप काढून घेतला जातो.
 
-journal.window.sources.email.connect.trust.summary = हे कसे काम करते आणि ते कसे काढून घ्यावे
+journal.window.sources.email.connect.trust.summary = हे कसे काम करते आणि ॲक्सेस कसा काढून घ्यावा
 
 journal.window.sources.email.connect.trust.surface = Google ॲप पासवर्डमुळे एखाद्या ॲपला मेल पाठवणे आणि हटवणेही शक्य होते. तुमचे जर्नल फक्त वाचते आणि कधीही मेल पाठवत नाही, वाचलेले म्हणून खूण करत नाही, लेबल लावत नाही, हलवत नाही किंवा हटवत नाही. तुमचे जर्नल थेट Google शी कनेक्ट होते आणि साइन-इन व सिंकमध्ये sol pbc सहभागी नाही.
 
-journal.window.sources.email.connect.use.surface = तुम्ही आणलेले मेल तुमचे जर्नल शोधासाठी वापरते आणि तुम्ही निवडलेल्या मॉडेलने त्यांची मांडणी व सारांश तयार करते. तुम्ही फक्त जिथे ॲक्सेस द्याल तिथेच एजंट ते वाचू शकतात. तुम्ही तुमच्या संपूर्ण जर्नलसाठी ज्या पर्यायी सेवा चालू करता, त्या ईमेललाही जर्नलमधील इतर गोष्टींप्रमाणेच हाताळतात.
+journal.window.sources.email.connect.use.surface = तुम्ही आणलेले मेल तुमचे जर्नल शोधासाठी वापरते आणि तुम्ही निवडलेल्या मॉडेलने त्यांची मांडणी व सारांश तयार करते. तुम्ही जिथे ॲक्सेस द्याल तिथेच एजंट ते वाचू शकतात. तुम्ही तुमच्या संपूर्ण जर्नलसाठी ज्या ऐच्छिक सेवा चालू करता, त्या ईमेललाही जर्नलमधील इतर गोष्टींप्रमाणेच हाताळतात.
 
 journal.window.sources.email.disconnect.modal.body = यामुळे तुमचा ॲप पासवर्ड काढून टाकला जातो आणि नवीन ईमेल सिंक होणे थांबते. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. तुमचे जर्नल त्याची हेडर निर्देशिका आणि तुमची सेव्ह केलेली निवडही काढून टाकते, त्यामुळे नंतर पुन्हा कनेक्ट करताना तुमचा मेलबॉक्स पुन्हा स्कॅन करून काय आणायचे ते निवडावे लागेल.
 
 journal.window.sources.email.disconnect.modal.title = Gmail डिस्कनेक्ट करायचे का?
 
 journal.window.sources.email.disconnected.note = { $quantity ->
-    [one] Gmail डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसेच राहतो.
+    [one] Gmail डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसाच राहतो.
    *[other] Gmail डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेले { $count } मेसेज तसेच राहतात.
 }
 
@@ -922,7 +922,7 @@ journal.window.sources.email.discover.hint.comcast.split = काही comcast.
 
 journal.window.sources.email.discover.hint.comcast.xfinity = Xfinity Email सेटिंग्जमध्ये तृतीय पक्ष ॲक्सेस चालू करा, मग तुमच्या पूर्ण comcast.net पत्त्याने आणि Xfinity पासवर्डने साइन इन करा.
 
-journal.window.sources.email.discover.hint.fastmail.custom = खाली थेट Fastmail सह साइन इन करा. त्याऐवजी तुम्ही ॲप पासवर्ड वापरत असल्यास, पर्यायी सर्व्हर सेटिंग्जमधील IMAP लॉग-इनच्या नावामध्ये तुमचा मुख्य Fastmail खाते ईमेल लिहा.
+journal.window.sources.email.discover.hint.fastmail.custom = खाली थेट Fastmail सह साइन इन करा. त्याऐवजी तुम्ही ॲप पासवर्ड वापरत असल्यास, ऐच्छिक सर्व्हर सेटिंग्जमधील IMAP लॉग-इनच्या नावामध्ये तुमचा मुख्य Fastmail खाते ईमेल लिहा.
 
 journal.window.sources.email.discover.hint.fastmail.plan = खाली थेट Fastmail सह साइन इन करा किंवा Fastmail ॲप पासवर्ड वापरा. Fastmail Basic मध्ये तृतीय पक्ष IMAP समाविष्ट नाही.
 
@@ -934,9 +934,9 @@ journal.window.sources.email.discover.hint.generic.app.pw = तुमच्य�
 
 journal.window.sources.email.discover.hint.gmx.webde = आधी तुमच्या प्रदात्याच्या मेल सेटिंग्जमध्ये POP3 आणि IMAP ॲक्सेस चालू करा. तुम्ही 2FA वापरत असल्यास, ॲपसाठीचा खास पासवर्ड वापरा.
 
-journal.window.sources.email.discover.hint.icloud.app.password = तुमच्या Apple खाते सेटिंग्जमधील साइन इन व सुरक्षा खाली ॲपसाठीचा खास पासवर्ड तयार करा आणि खाली पेस्ट करा.
+journal.window.sources.email.discover.hint.icloud.app.password = तुमच्या Apple खाते सेटिंग्जमधील साइन इन व सुरक्षा विभागात ॲपसाठीचा खास पासवर्ड तयार करा आणि खाली पेस्ट करा.
 
-journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ कस्टम डोमेन तुमच्या मुख्य @icloud.com पत्त्याने आणि Apple ॲपसाठीच्या खास पासवर्डने IMAP मध्ये साइन इन करतात. खालील IMAP लॉग-इनच्या नावामध्ये तुमचा मुख्य @icloud.com पत्ता लिहा.
+journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ कस्टम डोमेन तुमच्या मुख्य @icloud.com पत्त्याने आणि Apple च्या ॲपसाठीच्या खास पासवर्डने IMAP मध्ये साइन इन करतात. खालील IMAP लॉग-इनच्या नावामध्ये तुमचा मुख्य @icloud.com पत्ता लिहा.
 
 journal.window.sources.email.discover.hint.imap.toggle.app.pw = तुमच्या वेबमेल सेटिंग्जमध्ये IMAP चालू करा आणि नेहमीच्या पासवर्डऐवजी ॲप पासवर्ड किंवा ऑथोरायझेशन कोड वापरा.
 
@@ -988,11 +988,11 @@ journal.window.sources.email.error.action = सध्या ते पूर्�
 
 journal.window.sources.email.error.app.password.required = या प्रदात्याला IMAP साठी तुमच्या नेहमीच्या खाते पासवर्डऐवजी ॲपसाठीचा खास पासवर्ड लागतो. तुमच्या मेल प्रदात्याच्या सेटिंग्जमध्ये तो तयार करा आणि पुन्हा प्रयत्न करा.
 
-journal.window.sources.email.error.auth = Gmail ने हा ईमेल आणि ॲप पासवर्ड स्वीकारला नाही. तुम्ही तुमच्या नेहमीच्या Google पासवर्डऐवजी 16 अक्षरांचा ॲप पासवर्ड वापरला आहे का ते तपासा आणि पुन्हा प्रयत्न करा.
+journal.window.sources.email.error.auth = Gmail ने हा ईमेल पत्ता आणि ॲप पासवर्ड स्वीकारला नाही. तुम्ही तुमच्या नेहमीच्या Google पासवर्डऐवजी 16 अक्षरांचा ॲप पासवर्ड वापरला आहे का ते तपासा आणि पुन्हा प्रयत्न करा.
 
 journal.window.sources.email.error.busy = ईमेल स्कॅन किंवा सिंक आधीच सुरू आहे. क्षणभर थांबा आणि पुन्हा प्रयत्न करा.
 
-journal.window.sources.email.error.imap = IMAP वरून All Mail वाचता आले नाही. Gmail सेटिंग्जमध्ये Labels खाली All Mail साठी "Show in IMAP" चालू करा, किंवा IMAP बंद असल्यास तुमच्या Google Workspace ॲडमिनशी तपासा, मग पुन्हा प्रयत्न करा.
+journal.window.sources.email.error.imap = IMAP वरून All Mail वाचता आले नाही. Gmail सेटिंग्जमध्ये Labels विभागात All Mail साठी "Show in IMAP" चालू करा, किंवा IMAP बंद असल्यास तुमच्या Google Workspace ॲडमिनशी तपासा, मग पुन्हा प्रयत्न करा.
 
 journal.window.sources.email.error.imap.auth = तुमच्या मेल सर्व्हरने हे साइन-इन स्वीकारले नाही. तुमचा पत्ता, लॉग-इनचे नाव आणि पासवर्ड किंवा ॲप पासवर्ड तपासा, मग पुन्हा प्रयत्न करा.
 
@@ -1034,7 +1034,7 @@ journal.window.sources.email.error.unreachable = सध्या Gmail शी �
 
 journal.window.sources.email.error.web.login.required = IMAP ॲक्सेस देण्यापूर्वी तुमच्या मेल प्रदात्याने वेबवर साइन इन करण्यास सांगितले आहे. तेथे साइन इन करा, मग पुन्हा प्रयत्न करा.
 
-journal.window.sources.email.fetch.explanation = तुमचे जर्नल निवडलेले मेसेज नवीनतमपासून आधी आणते आणि जुने दिवस आजच्या ॲक्टिव्हिटीनंतर प्रोसेस करते.
+journal.window.sources.email.fetch.explanation = तुमचे जर्नल निवडलेल्या मेसेजपैकी सर्वात नवीन आधी आणते आणि जुने दिवस आजच्या ॲक्टिव्हिटीनंतर प्रोसेस करते.
 
 journal.window.sources.email.fetch.heading = तुम्ही निवडलेले मेसेज आणत आहे
 
@@ -1076,7 +1076,7 @@ journal.window.sources.email.file.state.too.large = आपोआप आणण्
 
 journal.window.sources.email.file.state.unavailable = तुमच्या मेलबॉक्समध्ये आता नाही
 
-journal.window.sources.email.file.state.unsupported = तुमचे जर्नल न वाचणारा फाइलचा प्रकार
+journal.window.sources.email.file.state.unsupported = तुमचे जर्नल वाचत नाही अशा प्रकारची फाइल
 
 journal.window.sources.email.files.already.synced = या सर्व फाइलपैकी, जर्नलमध्ये आधीच असलेल्या मेलवरील
 
@@ -1087,7 +1087,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
    *[other] ~{ $count } फाइल
 }
 
-journal.window.sources.email.files.estimate.gloss = सिंकदरम्यान फाइल सेव्ह केल्या जातात आणि पार्श्वभूमीत वाचल्या जातात. वरील मेसेजपेक्षा वेगळे, फोटो आणि इतर इमेजसाठी प्रत्येकी एक विचार लागू शकतो. स्क्रीनशॉट आणि स्कॅन केलेल्या PDF पानांमधील मजकूर तुमचे जर्नल विचारांशिवाय शोधण्यायोग्य बनवते.
+journal.window.sources.email.files.estimate.gloss = सिंकदरम्यान फाइल सेव्ह केल्या जातात आणि पार्श्वभूमीत वाचल्या जातात. वरील मेसेज व्यतिरिक्त, फोटो आणि इतर इमेजसाठी प्रत्येकी एक विचार लागू शकतो. स्क्रीनशॉट आणि स्कॅन केलेल्या PDF पानांमधील मजकूर तुमचे जर्नल विचार न वापरता शोधण्यायोग्य बनवते.
 
 journal.window.sources.email.files.estimate.heading = फाइलमुळे काय जोडले जाईल
 
@@ -1106,9 +1106,9 @@ journal.window.sources.email.files.names.too.large = फक्त नाव: आ
 
 journal.window.sources.email.files.names.uncertain = मेसेजमधीलच फाइल, काही सजावटीच्या असू शकतात
 
-journal.window.sources.email.files.names.unsupported = फक्त नाव: तुमचे जर्नल न वाचणारे फाइलचे प्रकार
+journal.window.sources.email.files.names.unsupported = फक्त नाव: तुमचे जर्नल वाचत नाही असे फाइलचे प्रकार
 
-journal.window.sources.email.files.narrow.note = तुमच्या जर्नलमध्ये आधीच असलेल्या फाइल तसेच राहतात. अजून न आणलेल्या फाइल तुमच्या नवीन निवडीचे पालन करतात.
+journal.window.sources.email.files.narrow.note = तुमच्या जर्नलमध्ये आधीच असलेल्या फाइल तशाच राहतात. अजून न आणलेल्या फाइलना तुमची नवीन निवड लागू होते.
 
 journal.window.sources.email.files.option.both = दोन्ही बाजूंच्या फाइल
 
@@ -1165,7 +1165,7 @@ journal.window.sources.email.gmail.needed.alert = सिंक पुन्ह�
 
 journal.window.sources.email.gmail.needed.alert.nooffer = सिंक पुन्हा सुरू करण्यासाठी Google ॲप पासवर्डने कनेक्ट करा. तुमच्या जर्नलमध्ये आधीच असलेले मेल तसेच राहतात.
 
-journal.window.sources.email.gmail.needed.memory.password.intro = ॲप पासवर्ड तुमच्या जर्नलच्या सेटिंग्जमध्ये सेव्ह केला जातो, त्यामुळे रीस्टार्टनंतरही तो काम करत राहतो. तुमचे मेसेज आणि निवड जशी आहे तशीच राहते.
+journal.window.sources.email.gmail.needed.memory.password.intro = ॲप पासवर्ड तुमच्या जर्नलच्या सेटिंग्जमध्ये सेव्ह केला जातो, त्यामुळे रीस्टार्टनंतरही तो काम करत राहतो. तुमचे मेसेज आणि निवड यांत काहीही बदल होत नाही.
 
 journal.window.sources.email.gmail.needed.row = सिंक पुन्हा सुरू करण्यासाठी Google सह पुन्हा साइन इन करा.
 
@@ -1173,11 +1173,11 @@ journal.window.sources.email.gmail.needed.row.nooffer = सिंक पुन�
 
 journal.window.sources.email.gmail.password.fold.index = स्कॅन जलद राहावेत म्हणून तुमचे जर्नल लोकल हेडर निर्देशिका ठेवते. Gmail मध्ये ईमेल हटवल्याने तुमचा मेलबॉक्स सिंक होताच तो तुमच्या जर्नलमधून काढून टाकला जातो; तुम्ही डिस्कनेक्ट केल्यास किंवा ॲप पासवर्ड काम करत नसल्यास, तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. डिस्कनेक्ट केल्याने हेडर निर्देशिकाही काढून टाकली जाते.
 
-journal.window.sources.email.gmail.password.fold.revoke = डिस्कनेक्ट केल्याने तुमचा ॲप पासवर्ड काढून टाकला जातो आणि सिंक थांबते. तुम्ही हा ॲप पासवर्ड तुमच्या Google खात्यात कधीही काढून घेऊ शकता; तुमचा Google पासवर्ड बदलल्यावर सर्व ॲप पासवर्ड आपोआप रद्द होतात.
+journal.window.sources.email.gmail.password.fold.revoke = डिस्कनेक्ट केल्याने तुमचा ॲप पासवर्ड काढून टाकला जातो आणि सिंक थांबते. तुम्ही तुमच्या Google खात्यात या ॲप पासवर्डचा ॲक्सेस कधीही काढून घेऊ शकता; तुमचा Google पासवर्ड बदलल्यावर सर्व ॲप पासवर्डचा ॲक्सेस आपोआप काढून घेतला जातो.
 
-journal.window.sources.email.gmail.password.fold.scan = तुमचे जर्नल आधी हेडर स्कॅन करण्यासाठी फक्त वाचता येणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
+journal.window.sources.email.gmail.password.fold.scan = तुमचे जर्नल आधी हेडर स्कॅन करण्यासाठी फक्त वाचणाऱ्या IMAP कमांड वापरते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचते.
 
-journal.window.sources.email.gmail.password.fold.summary = ॲप पासवर्ड कसा काम करतो आणि तो कसा काढून घ्यावा
+journal.window.sources.email.gmail.password.fold.summary = ॲप पासवर्ड कसा काम करतो आणि त्याचा ॲक्सेस कसा काढून घ्यावा
 
 journal.window.sources.email.gmail.password.route = त्याऐवजी Google ॲप पासवर्ड वापरा
 
@@ -1191,9 +1191,9 @@ journal.window.sources.email.gmail.recover.heading = किंवा Google ॲ�
 
 journal.window.sources.email.gmail.recover.heading.nooffer = Google ॲप पासवर्डने कनेक्ट करा
 
-journal.window.sources.email.gmail.recover.intro = Google ने तुम्हाला साइन इन करू दिले नाही, तर तुम्ही ॲप पासवर्डने सिंक पुन्हा सुरू करू शकता. तुमचे मेसेज आणि निवड जशी आहे तशीच राहते.
+journal.window.sources.email.gmail.recover.intro = Google ने तुम्हाला साइन इन करू दिले नाही, तर तुम्ही ॲप पासवर्डने सिंक पुन्हा सुरू करू शकता. तुमचे मेसेज आणि निवड यांत काहीही बदल होत नाही.
 
-journal.window.sources.email.gmail.recover.intro.nooffer = तुमचे मेसेज आणि निवड जशी आहे तशीच राहते.
+journal.window.sources.email.gmail.recover.intro.nooffer = तुमचे मेसेज आणि निवड यांत काहीही बदल होत नाही.
 
 journal.window.sources.email.gmail.recover.saved = ॲप पासवर्डने कनेक्ट झाले.
 
@@ -1209,19 +1209,19 @@ journal.window.sources.email.gmail.signin.starting = Google साइन-इन 
 
 journal.window.sources.email.gmail.signout.warning = शक्य असते तेव्हा तुमचे जर्नल Google ला या मेलबॉक्सवरील solstone चा ॲक्सेस काढून टाकण्यास सांगते.
 
-journal.window.sources.email.gmail.stopped.alert = हे Google साइन-इन काम करणे थांबले आहे. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. सिंक पुन्हा सुरू करण्यासाठी पुन्हा साइन इन करा.
+journal.window.sources.email.gmail.stopped.alert = हे Google साइन-इन काम करेनासे झाले आहे. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. सिंक पुन्हा सुरू करण्यासाठी पुन्हा साइन इन करा.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = हे Google साइन-इन काम करणे थांबले आहे, त्यामुळे नवीन काहीही येत नाही. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. सिंक पुन्हा सुरू करण्यासाठी खाली Google ॲप पासवर्डने कनेक्ट करा.
+journal.window.sources.email.gmail.stopped.alert.nooffer = हे Google साइन-इन काम करेनासे झाले आहे, त्यामुळे नवीन काहीही येत नाही. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. सिंक पुन्हा सुरू करण्यासाठी खाली Google ॲप पासवर्डने कनेक्ट करा.
 
-journal.window.sources.email.gmail.stopped.row = हे Google साइन-इन काम करणे थांबले आहे. नवीन काहीही येत नाही; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. पुन्हा साइन इन करा किंवा ॲप पासवर्ड वापरा.
+journal.window.sources.email.gmail.stopped.row = हे Google साइन-इन काम करेनासे झाले आहे. नवीन काहीही येत नाही; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. पुन्हा साइन इन करा किंवा ॲप पासवर्ड वापरा.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = हे Google साइन-इन काम करणे थांबले आहे. नवीन काहीही येत नाही; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. ॲप पासवर्डने कनेक्ट करा.
+journal.window.sources.email.gmail.stopped.row.nooffer = हे Google साइन-इन काम करेनासे झाले आहे. नवीन काहीही येत नाही; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. ॲप पासवर्डने कनेक्ट करा.
 
 journal.window.sources.email.gmail.stopped.signin = Google सह पुन्हा साइन इन करा
 
 journal.window.sources.email.gmail.switch.action = Google सह साइन इनवर स्विच करा
 
-journal.window.sources.email.gmail.switch.body = { $account } ला ॲप पासवर्डवरून फक्त पाहता येणाऱ्या Google साइन-इनवर स्विच करा. तुमचे जर्नल सेव्ह केलेला ॲप पासवर्ड काढून टाकते, आणि तुमच्या जर्नलमध्ये आधीच असलेले मेसेज व तुमची सध्याची निवड जशी आहे तशीच राहते.
+journal.window.sources.email.gmail.switch.body = { $account } ला ॲप पासवर्डवरून फक्त पाहण्याची परवानगी असलेल्या Google साइन-इनवर स्विच करा. तुमचे जर्नल सेव्ह केलेला ॲप पासवर्ड काढून टाकते, आणि तुमच्या जर्नलमध्ये आधीच असलेले मेसेज व तुमची सध्याची निवड यांत काहीही बदल होत नाही.
 
 journal.window.sources.email.gmail.switch.error.account = तुम्ही { $actual } मध्ये साइन इन केले आहे. हा मेलबॉक्स स्विच करण्यासाठी { $expected } ने साइन इन करा.
 
@@ -1233,7 +1233,7 @@ journal.window.sources.email.gmail.switch.error.scope = तुमच्या �
 
 journal.window.sources.email.gmail.switch.heading = Google सह साइन इनवर स्विच करा
 
-journal.window.sources.email.gmail.switch.receipt = Google सह साइन इनवर स्विच केले. तुमचा ॲप पासवर्ड तुमच्या जर्नलमधून काढून टाकला आहे, आणि तुमचे मेल व निवड जशी होती तशीच राहिली आहे. तुम्हाला आता गरज नसेल तर तुम्ही Google मध्ये जुना ॲप पासवर्ड हटवू शकता.
+journal.window.sources.email.gmail.switch.receipt = Google सह साइन इनवर स्विच केले. तुमचा ॲप पासवर्ड तुमच्या जर्नलमधून काढून टाकला आहे, आणि तुमचे मेल व निवड यांत काहीही बदल झालेला नाही. तुम्हाला आता गरज नसेल तर तुम्ही Google मध्ये जुना ॲप पासवर्ड हटवू शकता.
 
 journal.window.sources.email.gmail.trust.surface = तुमचे जर्नल Google कडे फक्त तुमचे ईमेल मेसेज आणि सेटिंग्ज पाहण्याची परवानगी मागते, आणि Gmail मध्ये कधीही काहीही पाठवत नाही, बदलत नाही किंवा हटवत नाही. तुमचे जर्नल थेट Google शी कनेक्ट होते आणि साइन-इन व सिंकमध्ये sol pbc सहभागी नाही.
 
@@ -1248,7 +1248,7 @@ journal.window.sources.email.imap.disconnect.modal.body = यामुळे त
 journal.window.sources.email.imap.disconnect.modal.title = ईमेल डिस्कनेक्ट करायचे का?
 
 journal.window.sources.email.imap.disconnected.note = { $quantity ->
-    [one] ईमेल डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसेच राहतो.
+    [one] ईमेल डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसाच राहतो.
    *[other] ईमेल डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेले { $count } मेसेज तसेच राहतात.
 }
 
@@ -1273,7 +1273,7 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
    *[other] यामुळे { $date } च्या सिंकमधील { $count } ईमेल मेसेज तुमच्या जर्नलच्या ट्रॅशमध्ये हलवले जातात. तुमच्या मेल सर्व्हरवर काहीही बदलत नाही. मेसेज मिटवले जाईपर्यंत ट्रॅशमध्ये राहतात आणि तोपर्यंत तुम्ही ते परत मिळवू शकता. हटवलेले मेसेज पुढच्या सिंकमध्ये परत येत नाहीत.
 }
 
-journal.window.sources.email.imap.steady.boundary.fold.body = तुम्ही उत्तर दिलेला एखादा ईमेल जेव्हा तुमचे जर्नल काढून टाकते, तेव्हा तुमचे उत्तर मूळ मेसेजशिवाय तसेच राहते. फक्त काढून टाकलेल्या ईमेलशी संबंधित जोडलेल्या फाइल त्याच्यासोबत निघून जातात. आवृत्ती 2.0.120 पूर्वी सेव्ह केलेल्या ईमेलसाठी तुमचे जर्नल जोडलेल्या फाइल आणू शकत नाही किंवा पुन्हा प्रयत्न करू शकत नाही.
+journal.window.sources.email.imap.steady.boundary.fold.body = तुम्ही उत्तर दिलेला एखादा ईमेल जेव्हा तुमचे जर्नल काढून टाकते, तेव्हा तुमचे उत्तर मूळ मेसेजशिवाय तसेच राहते. फक्त काढून टाकलेल्या ईमेलशी संबंधित जोडलेल्या फाइल त्याच्यासोबत काढून टाकल्या जातात. आवृत्ती 2.0.120 पूर्वी सेव्ह केलेल्या ईमेलसाठी तुमचे जर्नल जोडलेल्या फाइल आणू शकत नाही किंवा पुन्हा प्रयत्न करू शकत नाही.
 
 journal.window.sources.email.imap.steady.boundary1 = तुम्ही तुमच्या मेल सर्व्हरवर ईमेल हटवता तेव्हा तुमचे जर्नल तुमचा मेलबॉक्स सिंक होताच तो तुमच्या जर्नलचा ट्रॅश वगळून काढून टाकते. आवृत्ती 2.0.120 पूर्वी तुमच्या जर्नलने सेव्ह केलेले ईमेल तसेच राहतात. काढून टाकलेला ईमेल परत आणण्यासाठी, तो सर्व्हरवर असेपर्यंत तेथून रिस्टोअर करा.
 
@@ -1321,7 +1321,7 @@ journal.window.sources.email.microsoft.disconnect.modal.body = यामुळ�
 journal.window.sources.email.microsoft.disconnect.modal.title = Outlook डिस्कनेक्ट करायचे का?
 
 journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
-    [one] Outlook डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसेच राहतो.
+    [one] Outlook डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसाच राहतो.
    *[other] Outlook डिस्कनेक्ट केले आहे. तुमच्या जर्नलमध्ये आधीच असलेले { $count } मेसेज तसेच राहतात.
 }
 
@@ -1343,7 +1343,7 @@ journal.window.sources.email.microsoft.error.no.mailbox = या Microsoft ख�
 
 journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } मध्ये Outlook.com मेलबॉक्स नाही. मेल असलेल्या वैयक्तिक Outlook.com, Hotmail, Live किंवा MSN खात्याने साइन इन करा.
 
-journal.window.sources.email.microsoft.error.scope = Microsoft ने फक्त वाचता येणाऱ्या मेलपेक्षा वेगळी परवानगी दिली, त्यामुळे तुमच्या जर्नलने साइन-इन ठेवले नाही. पुन्हा प्रयत्न करा आणि तुमचे मेल वाचण्यास अनुमती द्या.
+journal.window.sources.email.microsoft.error.scope = Microsoft ने फक्त मेल वाचण्यापेक्षा वेगळी परवानगी दिली, त्यामुळे तुमच्या जर्नलने साइन-इन ठेवले नाही. पुन्हा प्रयत्न करा आणि तुमचे मेल वाचण्यास अनुमती द्या.
 
 journal.window.sources.email.microsoft.error.unavailable = हे जर्नल सध्या Microsoft साइन-इन ठेवत नाही.
 
@@ -1355,9 +1355,9 @@ journal.window.sources.email.microsoft.fold.provider = तुम्ही तु
 
 journal.window.sources.email.microsoft.fold.revoke = डिस्कनेक्ट केल्याने तुमचे सेव्ह केलेले Microsoft साइन-इन काढून टाकले जाते आणि सिंक थांबते. तुम्ही तुमच्या Microsoft खात्याच्या ॲप परवानग्यांमधूनही (account.live.com/consent/Manage) solstone कधीही काढून टाकू शकता.
 
-journal.window.sources.email.microsoft.fold.scan = आधी हेडर वाचण्यासाठी तुमचे जर्नल Microsoft च्या मेल इंटरफेसमधून तपासते आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचून सेव्ह करते. तुम्ही निवड करेपर्यंत तुमच्या जर्नलमध्ये काहीही येत नाही.
+journal.window.sources.email.microsoft.fold.scan = तुमचे जर्नल Microsoft च्या मेल इंटरफेसमधून आधी हेडर वाचते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचून सेव्ह करते. तुम्ही निवड करेपर्यंत तुमच्या जर्नलमध्ये काहीही येत नाही.
 
-journal.window.sources.email.microsoft.fold.services = तुम्ही sol pbc चालवत असलेल्या पर्यायी सेवा चालू केल्यास, तुम्ही आणलेले मेल प्रत्येक सेवेच्या नियमांचे पालन करतात. एन्क्रिप्टेड बॅकअप एक एन्क्रिप्टेड कॉपी ठेवतो जी फक्त तुम्हीच वाचू शकता. गोपनीय प्रोसेसिंग sol pbc चालवत असलेले गोपनीय हार्डवेअर वापरते; सेवा कोणताही मजकूर ठेवत नाही, कोणतीही व्यक्ती तो तपासत नाही, आणि प्रशिक्षणासाठी काहीही वापरले जात नाही. खाजगी नेटवर्क तुमची डिव्हाइस आणि तुमचे जर्नल यांना आतील मजकूर न पाहू शकणाऱ्या रिलेवरून जोडते. solstone.me हा एजंट ॲपमध्ये तुम्ही ॲक्सेस दिलेल्या एजंटसाठीचा एक पत्ता आणि आतील मजकूर न पाहू शकणारा रिले आहे.
+journal.window.sources.email.microsoft.fold.services = तुम्ही sol pbc चालवत असलेल्या ऐच्छिक सेवा चालू केल्यास, तुम्ही आणलेल्या मेलला प्रत्येक सेवेचे नियम लागू होतात. एन्क्रिप्टेड बॅकअप एक एन्क्रिप्टेड कॉपी ठेवतो जी फक्त तुम्हीच वाचू शकता. गोपनीय प्रोसेसिंग sol pbc चालवत असलेले गोपनीय हार्डवेअर वापरते; सेवा कोणताही कंटेंट ठेवत नाही, कोणतीही व्यक्ती तो तपासत नाही, आणि प्रशिक्षणासाठी काहीही वापरले जात नाही. खाजगी नेटवर्क तुमची डिव्हाइस आणि तुमचे जर्नल यांना आतील मजकूर न पाहू शकणाऱ्या रिलेवरून जोडते. solstone.me हा एजंट ॲपमध्ये तुम्ही ॲक्सेस दिलेल्या एजंटसाठीचा एक पत्ता आणि आतील मजकूर न पाहू शकणारा रिले आहे.
 
 journal.window.sources.email.microsoft.fold.storage.hardware = तुमचे Microsoft साइन-इन तुमचे जर्नल चालवणाऱ्या कॉम्प्युटरमध्ये असलेल्या कीने सुरक्षित केलेले असते, त्यामुळे ते फक्त तिथेच उघडते आणि बॅकअपमधून वगळले जाते. तुम्ही तुमचे जर्नल हलवले किंवा रिस्टोअर केले, तर जर्नलमध्ये आधीच असलेले मेल न गमावता तुम्हाला पुन्हा साइन इन करावे लागेल.
 
@@ -1390,7 +1390,7 @@ journal.window.sources.email.microsoft.sign.in = Microsoft सह साइन �
 
 journal.window.sources.email.microsoft.signin.starting = Microsoft साइन-इन उघडत आहे…
 
-journal.window.sources.email.microsoft.steady.boundary1 = Outlook मध्ये असा ईमेल हटवल्याने जो आधीच तुमच्या जर्नलमध्ये आहे, तो जर्नलचा ट्रॅश न वापरता मेलबॉक्स सिंक होताच काढून टाकला जातो. तो परत आणण्यासाठी Outlook मध्ये असेपर्यंत तेथून रिस्टोअर करा.
+journal.window.sources.email.microsoft.steady.boundary1 = जर्नलमध्ये आधीच असलेला ईमेल Outlook मध्ये हटवल्यास, मेलबॉक्स सिंक होताच तो जर्नलचा ट्रॅश न वापरता काढून टाकला जातो. तो परत आणण्यासाठी, तो Outlook मध्ये असेपर्यंत तेथून रिस्टोअर करा.
 
 journal.window.sources.email.microsoft.steady.check.started = नवीन मेसेजसाठी Outlook तपासत आहे.
 
@@ -1398,7 +1398,7 @@ journal.window.sources.email.microsoft.stopped.alert = Microsoft ने हे �
 
 journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft ने हे साइन-इन थांबवले आहे, त्यामुळे नवीन काहीही येत नाही. तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. तुमच्या जर्नलच्या या आवृत्तीमध्ये Microsoft साइन-इन उपलब्ध नाही; तुम्ही तुमच्या जर्नलमध्ये जे आहे ते ठेवू शकता किंवा दुसरा मेलबॉक्स कनेक्ट करण्यासाठी डिस्कनेक्ट करू शकता.
 
-journal.window.sources.email.microsoft.stopped.hint = तुम्ही पुन्हा साइन इन केल्यावर तुमचे मेसेज आणि निवड जशी आहे तशीच राहते.
+journal.window.sources.email.microsoft.stopped.hint = तुम्ही पुन्हा साइन इन केल्यावर तुमचे मेसेज आणि निवड यांत काहीही बदल होत नाही.
 
 journal.window.sources.email.microsoft.stopped.row = Microsoft ने हे साइन-इन थांबवले आहे. नवीन काहीही येत नाही; तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. पुन्हा साइन इन करा.
 
@@ -1408,13 +1408,13 @@ journal.window.sources.email.microsoft.stopped.signin = Microsoft सह पु�
 
 journal.window.sources.email.microsoft.switch.disconnected.note = तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात. तुम्ही नंतर { $account } पुन्हा कनेक्ट केल्यास, तुमचे जर्नल ते पुन्हा स्कॅन करते आणि काय आणायचे ते तुम्ही निवडता.
 
-journal.window.sources.email.microsoft.switch.modal.change = तुमचे जर्नल एका वेळी एकाच मेलबॉक्सचे पालन करते. Outlook कनेक्ट केल्याने { $current } सिंक होणे थांबते आणि त्याचे सेव्ह केलेले साइन-इन, हेडर निर्देशिका व सेव्ह केलेली निवड काढून टाकली जाते.
+journal.window.sources.email.microsoft.switch.modal.change = तुमचे जर्नल एका वेळी एकच मेलबॉक्स सिंक करते. Outlook कनेक्ट केल्याने { $current } सिंक होणे थांबते आणि त्याचे सेव्ह केलेले साइन-इन, हेडर निर्देशिका व सेव्ह केलेली निवड हे सर्व काढून टाकले जाते.
 
 journal.window.sources.email.microsoft.switch.modal.confirm = Microsoft साइन-इनकडे पुढे जा
 
-journal.window.sources.email.microsoft.switch.modal.keep = { $current } मधील तुमच्या जर्नलमध्ये आधीच असलेले मेसेज तसेच राहतात.
+journal.window.sources.email.microsoft.switch.modal.keep = तुमच्या जर्नलमध्ये आधीच असलेले { $current } मधील मेसेज तसेच राहतात.
 
-journal.window.sources.email.microsoft.switch.modal.reverse = नंतर पुन्हा { $current } वर परत जाण्यासाठी ते कनेक्ट करणे, हेडर स्कॅन करणे आणि काय आणायचे ते पुन्हा निवडणे लागेल. तुम्ही Microsoft साइन-इन रद्द केल्यास, { $current } जसे आहे तसेच राहते.
+journal.window.sources.email.microsoft.switch.modal.reverse = नंतर { $current } वर परत जाण्यासाठी ते कनेक्ट करावे लागेल, हेडर स्कॅन करावे लागतील आणि काय आणायचे ते पुन्हा निवडावे लागेल. तुम्ही Microsoft साइन-इन रद्द केल्यास, { $current } जसे आहे तसेच राहते.
 
 journal.window.sources.email.microsoft.switch.modal.title = { $current } वरून Outlook वर स्विच करायचे का?
 
@@ -1505,7 +1505,7 @@ journal.window.sources.email.row.choose = काय येते ते नि�
 journal.window.sources.email.row.connect = ईमेल कनेक्ट करा
 
 journal.window.sources.email.row.disconnected = { $quantity ->
-    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसेच राहतो.
+    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेला 1 मेसेज तसाच राहतो.
    *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेले { $count } मेसेज तसेच राहतात.
 }
 
@@ -1519,7 +1519,7 @@ journal.window.sources.email.row.in.journal = तुमच्या जर्न
 
 journal.window.sources.email.row.left.out.note = वगळलेल्या मेलचा कोणताही मेसेज मजकूर ठेवला जात नाही.
 
-journal.window.sources.email.row.left.out.summary = { $count } वगळले
+journal.window.sources.email.row.left.out.summary = वगळलेले: { $count }
 
 journal.window.sources.email.row.manage = ईमेल व्यवस्थापित करा
 
@@ -1579,7 +1579,7 @@ journal.window.sources.email.scan.reassurance = स्कॅन सुरू अ
 
 journal.window.sources.email.scan.resume = स्कॅन पुन्हा सुरू करा
 
-journal.window.sources.email.scan.stat.bodies = वाचलेले मुख्य मेसेज
+journal.window.sources.email.scan.stat.bodies = मुख्य मजकूर वाचलेले मेसेज
 
 journal.window.sources.email.scan.stat.earliest = आतापर्यंत सापडलेला सर्वात जुना पाठवलेला मेसेज
 
@@ -1607,7 +1607,7 @@ journal.window.sources.email.steady.check.started = नवीन मेसेज
 
 journal.window.sources.email.steady.fact.choice = निवड
 
-journal.window.sources.email.steady.fact.connected = कनेक्ट केलेले माध्यम
+journal.window.sources.email.steady.fact.connected = कनेक्ट करण्याची पद्धत
 
 journal.window.sources.email.steady.fact.connected.google = Google सह साइन इन
 
@@ -1661,7 +1661,7 @@ journal.window.sources.email.storage.current = तुमचे जर्नल �
 
 journal.window.sources.email.storage.details = तुमचे साइन-इन कसे ठेवले जाते
 
-journal.window.sources.email.storage.file = तुमचे जर्नल हे साइन-इन { $system } वरील अनएन्क्रिप्टेड फाइलमध्ये सेव्ह करते. तुमच्या जर्नलच्या खात्याअंतर्गत चालणारे ॲडमिनिस्ट्रेटर आणि प्रोग्राम ते वाचू शकतात. तुमचे जर्नल ते बॅकअपमधून वगळते.
+journal.window.sources.email.storage.file = तुमचे जर्नल हे साइन-इन { $system } वरील अनएन्क्रिप्टेड फाइलमध्ये सेव्ह करते. ॲडमिनिस्ट्रेटर आणि तुमच्या जर्नलच्या खात्याअंतर्गत चालणारे प्रोग्राम ते वाचू शकतात. तुमचे जर्नल ते बॅकअपमधून वगळते.
 
 journal.window.sources.email.storage.google = { $system } वर संरक्षित स्टोरेज उपलब्ध नाही. सुरक्षितपणे सेव्ह करता येण्यापूर्वी तुमचे जर्नल रीस्टार्ट झाल्यास, तुम्हाला पुन्हा साइन इन करावे लागेल.
 
@@ -1669,7 +1669,7 @@ journal.window.sources.email.storage.help = रीस्टार्टनंत
 
 journal.window.sources.email.storage.locked = तुमचे Google साइन-इन ठेवण्यासाठी { $system } वरील कीरिंग अनलॉक करा. तुमचे जर्नल रीस्टार्ट होईपर्यंत ते लॉक राहिल्यास, तुम्हाला पुन्हा साइन इन करावे लागेल.
 
-journal.window.sources.email.storage.lost = तुमचे जर्नल रीस्टार्ट झाल्यावर तुमचे Google साइन-इन संपले. तुमचे जर्नल ते सुरक्षितपणे सेव्ह करू शकले नाही. तुमच्या जर्नलमध्ये आधीच असलेले मेल तसेच राहतात.
+journal.window.sources.email.storage.lost = तुमचे जर्नल रीस्टार्ट झाल्यावर तुमचे Google साइन-इन संपले. तुमच्या जर्नलला ते सुरक्षितपणे सेव्ह करता आले नाही. तुमच्या जर्नलमध्ये आधीच असलेले मेल तसेच राहतात.
 
 journal.window.sources.email.storage.lost.row = तुमचे जर्नल रीस्टार्ट झाल्यावर तुमचे Google साइन-इन संपले. सिंक पुन्हा सुरू करण्यासाठी पुन्हा साइन इन करा.
 
@@ -1677,7 +1677,7 @@ journal.window.sources.email.storage.unlock = साइन इन करण्�
 
 journal.window.sources.email.storage.wait = तुमचे जर्नल सध्या { $system } वर साइन-इन सेव्ह करू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
-journal.window.sources.email.switch.banner = सध्याचा मेलबॉक्स: { $account }. तुम्ही नवीन मेलबॉक्स कनेक्ट करणे पूर्ण केल्यावरच स्विच होऊन तो बदलतो.
+journal.window.sources.email.switch.banner = सध्याचा मेलबॉक्स: { $account }. तुम्ही नवीन मेलबॉक्स कनेक्ट करणे पूर्ण केल्यावरच हा मेलबॉक्स बदलला जातो.
 
 journal.window.sources.email.switch.banner.back = { $account } ठेवा
 
@@ -1749,7 +1749,7 @@ journal.window.sources.folders.photos.action.widen = कालावधी व�
 
 journal.window.sources.folders.photos.ambiguous.action = स्रोतांकडे परत जा
 
-journal.window.sources.folders.photos.ambiguous.body = कोणत्या डिव्हाइसचे फोल्डर उघडायचे हे या लिंकमध्ये सांगितलेले नव्हते. त्याची फोटो सेटिंग्ज उघडण्यासाठी स्रोतांमधून फोल्डर निवडा.
+journal.window.sources.folders.photos.ambiguous.body = कोणत्या डिव्हाइसचे फोल्डर उघडायचे हे या लिंकमध्ये सांगितलेले नव्हते. त्याच्या फोटो सेटिंग्ज उघडण्यासाठी स्रोतांमधून फोल्डर निवडा.
 
 journal.window.sources.folders.photos.attn.access.limited = { $device } वरील solstone ॲपला या फोल्डरचा फक्त मर्यादित ॲक्सेस आहे. पूर्ण फोल्डर ॲक्सेस मिळेपर्यंत कोणतेही नवीन फोटो येऊ शकत नाहीत. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात. फोल्डर ॲक्सेस अपडेट करण्यासाठी { $device } वरील solstone ॲप उघडा.
 
@@ -1771,13 +1771,13 @@ journal.window.sources.folders.photos.attn.volume.offline = हे फोल्�
 
 journal.window.sources.folders.photos.attn.volume.offline.nodevice = हे फोल्डर असलेला ड्राइव्ह कनेक्ट केलेला नाही. ड्राइव्ह परत येईपर्यंत फोटो प्रतीक्षेत राहतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात. ड्राइव्ह पुन्हा कनेक्ट करा आणि तुमच्या डिव्हाइसवरील solstone ॲप उघडा.
 
-journal.window.sources.folders.photos.avail.cloud.only = { $count } फक्त क्लाउडवर (डिव्हाइसवर डाउनलोड केलेले नाहीत)
+journal.window.sources.folders.photos.avail.cloud.only = फक्त क्लाउडवर, डिव्हाइसवर डाउनलोड नाही: { $count }
 
 journal.window.sources.folders.photos.avail.cloud.waiting = { $count } क्लाउड डाउनलोडच्या प्रतीक्षेत
 
 journal.window.sources.folders.photos.avail.offline = { $count } ऑफलाइन ड्राइव्हवर
 
-journal.window.sources.folders.photos.avail.unavailable = { $count } डिव्हाइसवर वाचता आले नाहीत
+journal.window.sources.folders.photos.avail.unavailable = डिव्हाइसवर वाचता न येणारे: { $count }
 
 journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
     [one] 1 मूळ फाइलला सपोर्ट नाही (64 MB पेक्षा मोठी किंवा सपोर्ट नसलेला प्रकार)
@@ -1787,13 +1787,13 @@ journal.window.sources.folders.photos.avail.unsupported.original = { $quantity -
 journal.window.sources.folders.photos.bringing.heading = तुम्ही निवडलेले फोटो आणत आहे
 
 journal.window.sources.folders.photos.bringing.offline = { $quantity ->
-    [one] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
-   *[other] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
+    [one] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
+   *[other] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
 }
 
 journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
-    [one] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
-   *[other] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
+    [one] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
+   *[other] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
 }
 
 journal.window.sources.folders.photos.bringing.progress = { $quantity ->
@@ -1841,11 +1841,11 @@ journal.window.sources.folders.photos.error.restore = संपूर्ण ज�
 
 journal.window.sources.folders.photos.estimate.gloss.one = प्रत्येक फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकाल. मूळ फाइल तुमच्या फोल्डरमध्येच राहतात.
 
-journal.window.sources.folders.photos.estimate.gloss.two = जुने दिवस अलीकडच्या दिवसांनंतर नवीनतमपासून आधी प्रोसेस होतात. तुम्ही स्थिती पेजवर जुना इतिहास कधीही पॉज किंवा पुन्हा सुरू करू शकता.
+journal.window.sources.folders.photos.estimate.gloss.two = जुने दिवस सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि अलीकडच्या दिवसांना प्राधान्य दिले जाते. तुम्ही स्थिती पेजवर जुना इतिहास कधीही पॉज किंवा पुन्हा सुरू करू शकता.
 
 journal.window.sources.folders.photos.estimate.gloss.two.after = .
 
-journal.window.sources.folders.photos.estimate.gloss.two.before = जुने दिवस अलीकडच्या दिवसांनंतर नवीनतमपासून आधी प्रोसेस होतात. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
+journal.window.sources.folders.photos.estimate.gloss.two.before = जुने दिवस सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि अलीकडच्या दिवसांना प्राधान्य दिले जाते. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
 
 journal.window.sources.folders.photos.estimate.gloss.two.link = स्थिती
 
@@ -1867,7 +1867,7 @@ journal.window.sources.folders.photos.estimate.zero.photos = 0 जुने फ�
 
 journal.window.sources.folders.photos.estimate.zero.segments = 0 भाग
 
-journal.window.sources.folders.photos.estimate.zero.thoughts = पूर्ण करण्यासाठी 0 विचार
+journal.window.sources.folders.photos.estimate.zero.thoughts = 0 विचार बाकी
 
 journal.window.sources.folders.photos.export.generic = हे फोल्डर एक्सपोर्ट केलेल्या फोटो लायब्ररीसारखे दिसते. येथील फोटो नेहमीच्या फोल्डर फोटोंप्रमाणे हाताळले जातात आणि तारीख किंवा कॅप्शनसाठी एक्सपोर्टमधील सोबतच्या फाइल वाचल्या जात नाहीत.
 
@@ -1937,9 +1937,9 @@ journal.window.sources.folders.photos.kind.modal.title = फोल्डरच�
 
 journal.window.sources.folders.photos.kind.modal.to.mixed = मिश्र फोल्डरवर स्विच केल्याने तुमच्या जर्नलमध्ये अजून नसलेल्या फोटोंसाठी अधिक कडक नियम लागू होतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
 
-journal.window.sources.folders.photos.kind.modal.to.personal = वैयक्तिक फोटो संग्रहावर स्विच केल्याने तुमच्या निवडलेल्या श्रेणीतील अधिक तारीख असलेले फोटो समाविष्ट होतील आणि { $device } वरून अतिरिक्त फोटो येऊ शकतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
+journal.window.sources.folders.photos.kind.modal.to.personal = वैयक्तिक फोटो संग्रहावर स्विच केल्याने तुमच्या निवडलेल्या श्रेणीतील तारीख असलेले अधिक फोटो समाविष्ट होतील आणि { $device } वरून अतिरिक्त फोटो येऊ शकतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
 
-journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = वैयक्तिक फोटो संग्रहावर स्विच केल्याने तुमच्या निवडलेल्या श्रेणीतील अधिक तारीख असलेले फोटो समाविष्ट होतील आणि तुमच्या डिव्हाइसवरून अतिरिक्त फोटो येऊ शकतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = वैयक्तिक फोटो संग्रहावर स्विच केल्याने तुमच्या निवडलेल्या श्रेणीतील तारीख असलेले अधिक फोटो समाविष्ट होतील आणि तुमच्या डिव्हाइसवरून अतिरिक्त फोटो येऊ शकतात. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
 
 journal.window.sources.folders.photos.kind.personal.desc = कॅमेरा बॅकअप किंवा प्रवासाच्या फोल्डरप्रमाणे प्रामुख्याने तुमचे स्वतःचे फोटो. तारीख असलेले फोटो येतात, तर स्क्रीनशॉट, व्हिडिओ आणि जवळजवळ सारखे फोटो बाहेर राहतात.
 
@@ -1947,7 +1947,7 @@ journal.window.sources.folders.photos.kind.personal.title = वैयक्त�
 
 journal.window.sources.folders.photos.kind.updating = संख्या अपडेट होत आहे…
 
-journal.window.sources.folders.photos.leftout.note = वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही. तपासणीसाठी बाजूला ठेवलेले फोटो खाली सूचीत असल्यास समाविष्ट करता येतात.
+journal.window.sources.folders.photos.leftout.note = वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही. तपासणीसाठी बाजूला ठेवलेले फोटो खाली सूचीत असल्यास समाविष्ट करता येतात.
 
 journal.window.sources.folders.photos.leftout.summary = { $quantity ->
     [one] 1 आयटम वगळला
@@ -2035,9 +2035,9 @@ journal.window.sources.folders.photos.review.heading = तपासणीसा�
 
 journal.window.sources.folders.photos.review.included.active = तुमच्या निवडीत जोडले.
 
-journal.window.sources.folders.photos.review.included.choose = तुमच्या निवडीत समाविष्ट केले. तुम्ही वर पुष्टी केल्यावर ते येईल.
+journal.window.sources.folders.photos.review.included.choose = तुमच्या निवडीत समाविष्ट केले. तुम्ही वर पुष्टी केल्यावर तो येईल.
 
-journal.window.sources.folders.photos.review.included.paused = तुमच्या निवडीत जोडले. तुम्ही पुन्हा सुरू केल्यावर ते येईल.
+journal.window.sources.folders.photos.review.included.paused = तुमच्या निवडीत जोडले. तुम्ही पुन्हा सुरू केल्यावर तो येईल.
 
 journal.window.sources.folders.photos.review.lede = हे फोटो आपोआप बाहेर राहिले, जसे की काढल्याची तारीख नसलेले किंवा मिश्र फोल्डरमध्ये खूण नसलेले फोटो. तुम्हाला जर्नलमध्ये हवे असलेले कोणतेही फोटो समाविष्ट करा.
 
@@ -2135,7 +2135,7 @@ journal.window.sources.folders.photos.scan.heading = फोटोंचे त�
 
 journal.window.sources.folders.photos.scan.note.fresh = सध्या फक्त फोटोंचे तपशील तपासले जात आहेत. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
 
-journal.window.sources.folders.photos.scan.note.rescan = नवीन जोडलेले किंवा बदललेले फोटो तपासत आहे. तुमचे सध्याचे फोटो आणि निवडी जशा आहेत तशाच राहतात.
+journal.window.sources.folders.photos.scan.note.rescan = नवीन जोडलेले किंवा बदललेले फोटो तपासत आहे. तुमच्या सध्याच्या फोटोंमध्ये आणि निवडींमध्ये काहीही बदल होत नाही.
 
 journal.window.sources.folders.photos.scan.paused = { $device } वर स्कॅन पॉज केले. त्या डिव्हाइसवरील solstone मध्ये पुन्हा सुरू करा.
 
@@ -2153,7 +2153,7 @@ journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
 
 journal.window.sources.folders.photos.scan.progress.empty = फोटो स्कॅन सुरू होत आहे…
 
-journal.window.sources.folders.photos.steady.boundary = या फोल्डरमधून फोटो हटवला, तरी तुमच्या जर्नलमध्ये आधीच असलेला फोटो तसेच राहतो.
+journal.window.sources.folders.photos.steady.boundary = या फोल्डरमधून फोटो हटवला, तरी तुमच्या जर्नलमध्ये आधीच असलेला फोटो तसाच राहतो.
 
 journal.window.sources.folders.photos.steady.boundary.small.copy = तुमचे जर्नल प्रत्येक फोटोची लहान कॉपी ठेवते. या फोल्डरमधून मूळ फोटो हटवल्यास, फक्त लहान कॉपी शिल्लक राहते.
 
@@ -2203,7 +2203,7 @@ journal.window.sources.garmin.expires.note = तुम्ही { $garmin_connec
 journal.window.sources.garmin.load.failed = { $garmin } स्थिती लोड करता आली नाही. पुन्हा प्रयत्न करा.
 
 journal.window.sources.garmin.row.off = { $quantity ->
-    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेला { $garmin } डेटाचा 1 दिवस तसेच राहतो.
+    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेला { $garmin } डेटाचा 1 दिवस तसाच राहतो.
    *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेले { $garmin } डेटाचे { $count } दिवस तसेच राहतात.
 }
 
@@ -2213,15 +2213,15 @@ journal.window.sources.garmin.row.ready = तुमच्या जर्नल�
 
 journal.window.sources.garmin.runs.preview.failed = या सिंकच्या फेरीने काय जोडले ते लोड करता आले नाही. पुन्हा प्रयत्न करा.
 
-journal.window.sources.granola.disconnect.modal.body = यामुळे तुमची { $granola } API की काढून टाकली जाते आणि पुढच्या तपासण्या थांबतात. तुमच्या जर्नलमध्ये आधीच असलेल्या मीटिंग तसेच राहतात.
+journal.window.sources.granola.disconnect.modal.body = यामुळे तुमची { $granola } API की काढून टाकली जाते आणि पुढच्या तपासण्या थांबतात. तुमच्या जर्नलमध्ये आधीच असलेल्या मीटिंग तशाच राहतात.
 
 journal.window.sources.granola.disconnect.modal.title = { $granola } डिस्कनेक्ट करायचे का?
 
 journal.window.sources.granola.load.failed = { $granola } स्थिती लोड करता आली नाही. पुन्हा प्रयत्न करा.
 
 journal.window.sources.granola.row.off = { $quantity ->
-    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेली 1 मीटिंग तसेच राहते.
-   *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेल्या { $count } मीटिंग तसेच राहतात.
+    [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेली 1 मीटिंग तशीच राहते.
+   *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेल्या { $count } मीटिंग तशाच राहतात.
 }
 
 journal.window.sources.granola.row.ready = तुमच्या जर्नलमध्ये मीटिंग आणण्यासाठी { $granola } वैयक्तिक API कीने कनेक्ट करा.
@@ -2244,9 +2244,9 @@ journal.window.sources.ha.confirm = सिंक सुरू करा
 
 journal.window.sources.ha.connect = Home Assistant मध्ये साइन इन करा
 
-journal.window.sources.ha.date = सुरू होण्याची तारीख (पर्यायी)
+journal.window.sources.ha.date = सुरू होण्याची तारीख (ऐच्छिक)
 
-journal.window.sources.ha.description = ये-जा, दरवाजा आणि लॉकधील बदल, डोरबेल वाजणे, अलार्म आणि विजेतील बदल तुमच्या जर्नलमध्ये आणा.
+journal.window.sources.ha.description = ये-जा, दरवाजा आणि लॉकमधील बदल, डोरबेल वाजणे, अलार्म आणि विजेतील बदल तुमच्या जर्नलमध्ये आणा.
 
 journal.window.sources.ha.disconnect = डिस्कनेक्ट करा
 
@@ -2298,7 +2298,7 @@ journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = अजून एकही नाही
 
-journal.window.sources.ha.no.devices = अजून सपोर्ट असलेले डिव्हाइस नाहीत. कनेक्ट झाल्यावर तुमचे जर्नल नवीन डिव्हाइस आपोआप तपासते.
+journal.window.sources.ha.no.devices = अजून सपोर्ट असलेले डिव्हाइस नाहीत. कनेक्ट झाल्यावर नवीन डिव्हाइस आहेत का ते तुमचे जर्नल आपोआप तपासते.
 
 journal.window.sources.ha.off = डिस्कनेक्ट झाले
 
@@ -2322,7 +2322,7 @@ journal.window.sources.ha.resume = पुन्हा सुरू करा
 
 journal.window.sources.ha.retry = पुन्हा प्रयत्न करा
 
-journal.window.sources.ha.revoke = तुमच्या जर्नलने साइन-इन काढून टाकले आहे. तुमचे Home Assistant प्रोफाइल उघडा आणि सुरक्षेखाली ॲक्सेस काढून घ्या.
+journal.window.sources.ha.revoke = तुमच्या जर्नलने साइन-इन काढून टाकले आहे. तुमचे Home Assistant प्रोफाइल उघडा आणि सुरक्षा विभागात ॲक्सेस काढून घ्या.
 
 journal.window.sources.ha.since = तपासणीची सुरुवात
 
@@ -2381,16 +2381,16 @@ journal.window.sources.lunchmoney.estimate.count = { $quantity ->
    *[other] { $count } व्यवहार
 }
 
-journal.window.sources.lunchmoney.estimate.gloss = जुने व्यवहार आजच्या ॲक्टिव्हिटीनंतर नवीनतमपासून आधी प्रोसेस केले जातात. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
+journal.window.sources.lunchmoney.estimate.gloss = जुने व्यवहार सर्वात नवीनपासून सुरू करून प्रोसेस केले जातात आणि आजच्या ॲक्टिव्हिटीला प्राधान्य दिले जाते. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
 
-journal.window.sources.lunchmoney.estimate.gloss.plain = जुने व्यवहार आजच्या ॲक्टिव्हिटीनंतर नवीनतमपासून आधी प्रोसेस केले जातात. तुम्ही जुना इतिहास स्थिती पेजवर कधीही पॉज किंवा पुन्हा सुरू करू शकता.
+journal.window.sources.lunchmoney.estimate.gloss.plain = जुने व्यवहार सर्वात नवीनपासून सुरू करून प्रोसेस केले जातात आणि आजच्या ॲक्टिव्हिटीला प्राधान्य दिले जाते. तुम्ही जुना इतिहास स्थिती पेजवर कधीही पॉज किंवा पुन्हा सुरू करू शकता.
 
 journal.window.sources.lunchmoney.estimate.span = { $quantity ->
     [one] 1 व्यवहार ({ $oldest } ते { $newest })
    *[other] { $count } व्यवहार ({ $oldest } ते { $newest })
 }
 
-journal.window.sources.lunchmoney.estimate.unknown = हे बजेट इतके मोठे आहे की नमुन्यावरून तुमच्या जर्नलला या निवडीचा अंदाज लावता आला नाही. तुम्ही तरीही सिंक सुरू करू शकता, आणि तुमचे जर्नल नवीनतमपासून आधी इतिहास आणेल.
+journal.window.sources.lunchmoney.estimate.unknown = हे बजेट इतके मोठे आहे की नमुन्यावरून तुमच्या जर्नलला या निवडीचा अंदाज लावता आला नाही. तुम्ही तरीही सिंक सुरू करू शकता, आणि तुमचे जर्नल सर्वात नवीन इतिहास आधी आणेल.
 
 journal.window.sources.lunchmoney.estimate.zero = या खात्यांमधून आणण्यासारखे नवीन काही नाही.
 
@@ -2401,7 +2401,7 @@ journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
    *[other] { $year } तपासत आहे… आतापर्यंत { $count } व्यवहार आढळले
 }
 
-journal.window.sources.lunchmoney.history = तुम्ही निवडलेल्या खात्यांचा पूर्ण व्यवहारांचा इतिहास नवीनतमपासून आधी तुमच्या जर्नलमध्ये जातो. त्यानंतर तुमचे जर्नल दर तासाला तपासते. तुम्ही Lunch Money मध्ये हटवलेले व्यवहार तुमच्या जर्नलमध्ये राहू शकतात.
+journal.window.sources.lunchmoney.history = तुम्ही निवडलेल्या खात्यांचा पूर्ण व्यवहारांचा इतिहास, सर्वात नवीन आधी, तुमच्या जर्नलमध्ये येतो. त्यानंतर तुमचे जर्नल दर तासाला तपासते. तुम्ही Lunch Money मध्ये हटवलेले व्यवहार तुमच्या जर्नलमध्ये राहू शकतात.
 
 journal.window.sources.lunchmoney.inactive = निष्क्रिय
 
@@ -2466,7 +2466,7 @@ journal.window.sources.oura.declined = Oura ने साइन-इन पूर
 
 journal.window.sources.oura.description = तुमचे Oura खाते तुमच्या जर्नलशी कनेक्ट करा.
 
-journal.window.sources.oura.disconnect = Oura डिस्कनेक्ट करायचे का? तुमचे जर्नल त्याचे साइन-इन आणि ॲप तपशील विसरून जाईल. तुमच्या जर्नलमध्ये आधीच असलेला डेटा तसेच राहतो.
+journal.window.sources.oura.disconnect = Oura डिस्कनेक्ट करायचे का? तुमचे जर्नल त्याचे साइन-इन आणि ॲप तपशील विसरून जाईल. तुमच्या जर्नलमध्ये आधीच असलेला डेटा तसाच राहतो.
 
 journal.window.sources.oura.expired = हे साइन-इन संपले आहे. पुन्हा सुरू करण्यासाठी साइन इन करा.
 
@@ -2535,13 +2535,13 @@ journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
 }
 
 journal.window.sources.photos.bringing.offline = { $quantity ->
-    [one] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
-   *[other] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
+    [one] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
+   *[other] { $device } पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
 }
 
 journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
-    [one] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
-   *[other] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा करत आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
+    [one] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून 1 फोटो प्रतीक्षेत आहे.
+   *[other] तुमचे डिव्हाइस पुन्हा कनेक्ट होण्याची प्रतीक्षा आहे. तिथे अजून { $waiting } फोटो प्रतीक्षेत आहेत.
 }
 
 journal.window.sources.photos.bringing.pause.caption = पॉज केल्याने तुम्ही पुन्हा सुरू करेपर्यंत { $device } कडून फोटो मागणे थांबते. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
@@ -2562,11 +2562,11 @@ journal.window.sources.photos.bringing.status.active = जुन्या दि
 
 journal.window.sources.photos.bringing.status.active.link = जुना इतिहास स्थिती पेजवर पहा किंवा पॉज करा
 
-journal.window.sources.photos.bringing.status.paused = स्थिती पेजवर जुन्या इतिहासाची प्रोसेसिंग पॉज केली आहे. { $device } वर आज काढलेल्या फोटोंचे वर्णन अजूनही होते; जुने फोटो पुन्हा सुरू होईपर्यंत प्रतीक्षेत राहतात.
+journal.window.sources.photos.bringing.status.paused = स्थिती पेजवर जुन्या इतिहासाची प्रोसेसिंग पॉज केली आहे. { $device } वर आज काढलेल्या फोटोंचे वर्णन अजूनही होते; प्रोसेसिंग पुन्हा सुरू होईपर्यंत जुने फोटो प्रतीक्षेत राहतात.
 
 journal.window.sources.photos.bringing.status.paused.link = स्थिती उघडा
 
-journal.window.sources.photos.bringing.status.paused.nodevice = स्थिती पेजवर जुन्या इतिहासाची प्रोसेसिंग पॉज केली आहे. आज काढलेल्या फोटोंचे वर्णन अजूनही होते; जुने फोटो पुन्हा सुरू होईपर्यंत प्रतीक्षेत राहतात.
+journal.window.sources.photos.bringing.status.paused.nodevice = स्थिती पेजवर जुन्या इतिहासाची प्रोसेसिंग पॉज केली आहे. आज काढलेल्या फोटोंचे वर्णन अजूनही होते; प्रोसेसिंग पुन्हा सुरू होईपर्यंत जुने फोटो प्रतीक्षेत राहतात.
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
     [one] 1 फोटो आणा
@@ -2590,11 +2590,11 @@ journal.window.sources.photos.choose.rules = तुमचे जर्नल त
 
 journal.window.sources.photos.choose.rules.imports = कॅमेरा किंवा मेमरी कार्डमधून इंपोर्ट केलेले फोटो तुम्ही त्यांना खूण केल्यावर (जसे की आवडते, एडिट किंवा तुमचा स्वतःचा अल्बम) येतात.
 
-journal.window.sources.photos.choose.summary = { $device } वरील { $earliest } पर्यंतचे { $total } आयटम स्कॅन केले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
+journal.window.sources.photos.choose.summary = { $device } वरील { $earliest } पासूनचे { $total } आयटम स्कॅन केले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
 
 journal.window.sources.photos.choose.summary.bare = स्कॅन पूर्ण झाले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
 
-journal.window.sources.photos.choose.summary.nodevice = { $earliest } पर्यंतचे { $total } आयटम स्कॅन केले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
+journal.window.sources.photos.choose.summary.nodevice = { $earliest } पासूनचे { $total } आयटम स्कॅन केले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
 
 journal.window.sources.photos.choose.summary.noearliest = { $device } वरील { $total } आयटम स्कॅन केले. तुम्ही निवडेपर्यंत कोणतेही फोटो येत नाहीत.
 
@@ -2606,11 +2606,11 @@ journal.window.sources.photos.error.load = हे लोड झाले ना�
 
 journal.window.sources.photos.estimate.gloss1 = प्रत्येक फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकाल.
 
-journal.window.sources.photos.estimate.gloss2 = जुने दिवस अलीकडच्या दिवसांनंतर नवीनतमपासून आधी प्रोसेस होतात. तुम्ही स्थिती पेजवर जुना इतिहास कधीही पॉज किंवा पुन्हा सुरू करू शकता.
+journal.window.sources.photos.estimate.gloss2 = जुने दिवस सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि अलीकडच्या दिवसांना प्राधान्य दिले जाते. तुम्ही स्थिती पेजवर जुना इतिहास कधीही पॉज किंवा पुन्हा सुरू करू शकता.
 
 journal.window.sources.photos.estimate.gloss2.after = .
 
-journal.window.sources.photos.estimate.gloss2.before = जुने दिवस अलीकडच्या दिवसांनंतर नवीनतमपासून आधी प्रोसेस होतात. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
+journal.window.sources.photos.estimate.gloss2.before = जुने दिवस सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि अलीकडच्या दिवसांना प्राधान्य दिले जाते. तुम्ही जुना इतिहास कधीही येथे पॉज किंवा पुन्हा सुरू करू शकता:
 
 journal.window.sources.photos.estimate.gloss2.link = स्थिती
 
@@ -2630,7 +2630,7 @@ journal.window.sources.photos.estimate.zero.days = 0 मागील दिव�
 
 journal.window.sources.photos.estimate.zero.photos = 0 जुने फोटो
 
-journal.window.sources.photos.estimate.zero.thoughts = पूर्ण करण्यासाठी 0 विचार
+journal.window.sources.photos.estimate.zero.thoughts = 0 विचार बाकी
 
 journal.window.sources.photos.fact.device = डिव्हाइस
 
@@ -2656,8 +2656,8 @@ journal.window.sources.photos.fact.range.today = तुम्ही सुरू
 journal.window.sources.photos.fact.trashed = तुम्ही ट्रॅशमध्ये हलवलेले
 
 journal.window.sources.photos.leftout.choose.summary = { $quantity ->
-    [one] { $range } मधील 1 आयटम वगळला
-   *[other] { $range } मधील { $count } आयटम वगळले
+    [one] { $range }: 1 आयटम वगळला
+   *[other] { $range }: { $count } आयटम वगळले
 }
 
 journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
@@ -2669,17 +2669,17 @@ journal.window.sources.photos.leftout.none.body.faces = हे आपोआप �
 
 journal.window.sources.photos.leftout.none.body.nofaces = हे आपोआप वगळले जातात: व्हिडिओ, स्क्रीनशॉट, जवळजवळ सारखे फोटो, गडबडीच्या क्षणांमधील अतिरिक्त फोटो आणि तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज.
 
-journal.window.sources.photos.leftout.none.footer = लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही.
+journal.window.sources.photos.leftout.none.footer = लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही.
 
 journal.window.sources.photos.leftout.none.summary = आपोआप काय वगळले जाते
 
-journal.window.sources.photos.leftout.note.choose.faces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज (तुमच्या क्षणांजवळच्या इमेज तुम्ही सुरू केल्यावर तपासल्या जातात आणि त्यात मीटिंगमधून जर्नल ओळखत असलेले लोक दिसल्यासच ठेवल्या जातात). स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही.
+journal.window.sources.photos.leftout.note.choose.faces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज (तुमच्या क्षणांजवळच्या इमेज तुम्ही सुरू केल्यावर तपासल्या जातात आणि त्यात मीटिंगमधून जर्नल ओळखत असलेले लोक दिसल्यासच ठेवल्या जातात). स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही.
 
-journal.window.sources.photos.leftout.note.choose.nofaces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही.
+journal.window.sources.photos.leftout.note.choose.nofaces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. लपवलेले फोटो कधीही वाचले जात नाहीत. वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही.
 
-journal.window.sources.photos.leftout.note.steady.faces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या अशा सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज ज्यात तुमच्या क्षणांजवळ मीटिंगमधून जर्नल ओळखत असलेले लोक दिसत नाहीत. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. गोंगाट म्हणून वगळले: वर्णन करताना वगळलेले धूसर, चुकून काढलेले किंवा कोरे फोटो. वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही. लपवलेले फोटो कधीही वाचले जात नाहीत.
+journal.window.sources.photos.leftout.note.steady.faces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या अशा सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज ज्यात तुमच्या क्षणांजवळ मीटिंगमधून जर्नल ओळखत असलेले लोक दिसत नाहीत. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. गोंगाट म्हणून वगळले: वर्णन करताना वगळलेले धूसर, चुकून काढलेले किंवा कोरे फोटो. वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही. लपवलेले फोटो कधीही वाचले जात नाहीत.
 
-journal.window.sources.photos.leftout.note.steady.nofaces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. गोंगाट म्हणून वगळले: वर्णन करताना वगळलेले धूसर, चुकून काढलेले किंवा कोरे फोटो. वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही. लपवलेले फोटो कधीही वाचले जात नाहीत.
+journal.window.sources.photos.leftout.note.steady.nofaces = सेव्ह केलेल्या आणि शेअर केलेल्या इमेज: तुम्ही खूण न केलेल्या सेव्ह केलेल्या किंवा शेअर केलेल्या इमेज. स्क्रीनशॉट: स्क्रीनशॉटचा स्वतःचा स्रोत आहे. गोंगाट म्हणून वगळले: वर्णन करताना वगळलेले धूसर, चुकून काढलेले किंवा कोरे फोटो. वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही. लपवलेले फोटो कधीही वाचले जात नाहीत.
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
     [one] 1 आयटम वगळला
@@ -2689,7 +2689,7 @@ journal.window.sources.photos.leftout.steady.summary = { $quantity ->
 journal.window.sources.photos.off.note.none = फोटो बंद आहे आणि त्याचे स्कॅन केलेले लायब्ररी तपशील काढून टाकले आहेत.
 
 journal.window.sources.photos.off.note.stay = { $quantity ->
-    [one] फोटो बंद आहे आणि त्याचे स्कॅन केलेले लायब्ररी तपशील काढून टाकले आहेत. तुमच्या जर्नलमध्ये आधीच असलेला 1 फोटो तसेच राहतो.
+    [one] फोटो बंद आहे आणि त्याचे स्कॅन केलेले लायब्ररी तपशील काढून टाकले आहेत. तुमच्या जर्नलमध्ये आधीच असलेला 1 फोटो तसाच राहतो.
    *[other] फोटो बंद आहे आणि त्याचे स्कॅन केलेले लायब्ररी तपशील काढून टाकले आहेत. तुमच्या जर्नलमध्ये आधीच असलेले { $count } फोटो तसेच राहतात.
 }
 
@@ -2715,7 +2715,7 @@ journal.window.sources.photos.picker.bar.move = { $quantity ->
    *[other] { $count } फोटो ट्रॅशमध्ये हलवा
 }
 
-journal.window.sources.photos.picker.bar.selected = { $count } निवडले
+journal.window.sources.photos.picker.bar.selected = निवडलेले: { $count }
 
 journal.window.sources.photos.picker.empty = या महिन्यात कोणतेही फोटो नाहीत.
 
@@ -2731,7 +2731,7 @@ journal.window.sources.photos.picker.month.label = महिना
 
 journal.window.sources.photos.picker.open.day = दिवस उघडा
 
-journal.window.sources.photos.picker.select.aria = { $when } मधील फोटो निवडा
+journal.window.sources.photos.picker.select.aria = फोटो निवडा: { $when }
 
 journal.window.sources.photos.ready.lede = तुमची लायब्ररी स्कॅन करण्यासाठी iphone, ipad किंवा mac वरील solstone ॲपमध्ये फोटो चालू करा. तुम्ही येथे परत येऊन किती मागच्या दिवसांपर्यंतचे फोटो घ्यायचे हे निवडेपर्यंत तुमच्या लायब्ररीमधील कोणतेही फोटो येत नाहीत.
 
@@ -2775,16 +2775,16 @@ journal.window.sources.photos.row.in.journal = { $quantity ->
 
 journal.window.sources.photos.row.last.scan = शेवटचे स्कॅन: { $when }
 
-journal.window.sources.photos.row.left.out.note = वगळलेल्या कशाचाही फोटो मजकूर ठेवला जात नाही.
+journal.window.sources.photos.row.left.out.note = वगळलेल्या कशाचाही फोटो कंटेंट ठेवला जात नाही.
 
-journal.window.sources.photos.row.left.out.summary = { $count } वगळले
+journal.window.sources.photos.row.left.out.summary = वगळलेले: { $count }
 
 journal.window.sources.photos.row.manage = फोटो व्यवस्थापित करा
 
 journal.window.sources.photos.row.off.none = बंद.
 
 journal.window.sources.photos.row.off.stay = { $quantity ->
-    [one] बंद. तुमच्या जर्नलमध्ये आधीच असलेला 1 फोटो तसेच राहतो.
+    [one] बंद. तुमच्या जर्नलमध्ये आधीच असलेला 1 फोटो तसाच राहतो.
    *[other] बंद. तुमच्या जर्नलमध्ये आधीच असलेले { $count } फोटो तसेच राहतात.
 }
 
@@ -2859,8 +2859,8 @@ journal.window.sources.photos.transfer.pending = तुमच्या जर्
 journal.window.sources.photos.transfer.received = निवडलेल्या तारखांसाठी तुमच्या जर्नलला मिळालेल्या कॉपी
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-    [one] तो आत्ता तुमच्या जर्नलमधून बाहेर जातो आणि ट्रॅशमध्ये प्रतीक्षा करतो, नंतर मिटवला जातो. तोपर्यंत तुम्ही तो परत मिळवू शकता. तुमच्या फोटो लायब्ररीमध्ये काहीही बदलत नाही.
-   *[other] ते आत्ता तुमच्या जर्नलमधून बाहेर जातात आणि ट्रॅशमध्ये प्रतीक्षा करतात, नंतर मिटवले जातात. तोपर्यंत तुम्ही ते परत मिळवू शकता. तुमच्या फोटो लायब्ररीमध्ये काहीही बदलत नाही.
+    [one] तो आत्ता तुमच्या जर्नलमधून बाहेर जातो आणि ट्रॅशमध्ये राहतो, नंतर मिटवला जातो. तोपर्यंत तुम्ही तो परत मिळवू शकता. तुमच्या फोटो लायब्ररीमध्ये काहीही बदलत नाही.
+   *[other] ते आत्ता तुमच्या जर्नलमधून बाहेर जातात आणि ट्रॅशमध्ये राहतात, नंतर मिटवले जातात. तोपर्यंत तुम्ही ते परत मिळवू शकता. तुमच्या फोटो लायब्ररीमध्ये काहीही बदलत नाही.
 }
 
 journal.window.sources.photos.trash.modal.confirm = ट्रॅशमध्ये हलवा
@@ -2868,8 +2868,8 @@ journal.window.sources.photos.trash.modal.confirm = ट्रॅशमध्य�
 journal.window.sources.photos.trash.modal.more = इतर काय बदलते
 
 journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-    [one] यामुळे फोटो, त्याचा आढावा आणि स्थान असल्यास ते हलवले जाते. त्यावरून तयार झालेल्या ॲक्टिव्हिटी आता तो वगळतात, आणि त्याच्या दिवसाचे व आठवड्याचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्याचा उल्लेख राहू शकतो. हटवलेला फोटो पुढच्या सिंकमध्ये परत येत नाही.
-   *[other] यामुळे प्रत्येक फोटो, त्याचा आढावा आणि स्थान असल्यास ते हलवले जाते. त्यांच्यावरून तयार झालेल्या ॲक्टिव्हिटी आता ते वगळतात, आणि त्यांच्या दिवसांचे व आठवड्यांचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्यांचा उल्लेख राहू शकतो. हटवलेले फोटो पुढच्या सिंकमध्ये परत येत नाहीत.
+    [one] यामुळे फोटो, त्याचा आढावा आणि, असल्यास, त्याचे स्थान हलवले जातात. त्यावरून तयार झालेल्या ॲक्टिव्हिटी आता तो वगळतात, आणि त्याच्या दिवसाचे व आठवड्याचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्याचा उल्लेख राहू शकतो. हटवलेला फोटो पुढच्या सिंकमध्ये परत येत नाही.
+   *[other] यामुळे प्रत्येक फोटो, त्याचा आढावा आणि, असल्यास, त्याचे स्थान हलवले जातात. त्यांच्यावरून तयार झालेल्या ॲक्टिव्हिटी आता ते वगळतात, आणि त्यांच्या दिवसांचे व आठवड्यांचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्यांचा उल्लेख राहू शकतो. हटवलेले फोटो पुढच्या सिंकमध्ये परत येत नाहीत.
 }
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
@@ -2902,7 +2902,7 @@ journal.window.sources.photos.widen.delta = { $quantity ->
    *[other] +{ $count } अधिक फोटो
 }
 
-journal.window.sources.photos.widen.estimate.gloss = प्रत्येक फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकाल. जुने दिवस अलीकडच्या दिवसांनंतर नवीनतमपासून आधी प्रोसेस होतात.
+journal.window.sources.photos.widen.estimate.gloss = प्रत्येक फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकाल. जुने दिवस सर्वात नवीनपासून सुरू करून प्रोसेस होतात आणि अलीकडच्या दिवसांना प्राधान्य दिले जाते.
 
 journal.window.sources.photos.widen.estimate.heading = वाढवलेल्या श्रेणीमुळे काय प्रोसेस होईल
 
@@ -2912,7 +2912,7 @@ journal.window.sources.photos.widen.intro = तुमच्या लायब�
 
 journal.window.sources.photos.widen.total = एकूण { $count }
 
-journal.window.sources.plaud.disconnect.modal.body = यामुळे तुमचे { $plaud } साइन-इन साफ होते आणि पुढच्या तपासण्या थांबतात. तुमच्या जर्नलमध्ये आधीच असलेली रेकॉर्डिंग तसेच राहतात.
+journal.window.sources.plaud.disconnect.modal.body = यामुळे तुमचे { $plaud } साइन-इन साफ होते आणि पुढच्या तपासण्या थांबतात. तुमच्या जर्नलमध्ये आधीच असलेली रेकॉर्डिंग तशीच राहतात.
 
 journal.window.sources.plaud.disconnect.modal.title = { $plaud } डिस्कनेक्ट करायचे का?
 
@@ -2920,7 +2920,7 @@ journal.window.sources.plaud.load.failed = { $plaud } स्थिती लो�
 
 journal.window.sources.plaud.row.off = { $quantity ->
     [one] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेले 1 रेकॉर्डिंग तसेच राहते.
-   *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेली { $count } रेकॉर्डिंग तसेच राहतात.
+   *[other] डिस्कनेक्ट झाले. तुमच्या जर्नलमध्ये आधीच असलेली { $count } रेकॉर्डिंग तशीच राहतात.
 }
 
 journal.window.sources.plaud.row.ready = तुमच्या जर्नलमध्ये रेकॉर्डिंग आणण्यासाठी { $plaud } सह साइन इन करा.
@@ -3076,7 +3076,7 @@ journal.window.sources.syncs.provider.granola = { $provider }
 
 journal.window.sources.syncs.provider.plaud = { $provider }
 
-journal.window.sources.syncs.state.paused = तासाभराने होणारे सिंक बंद
+journal.window.sources.syncs.state.paused = दर तासाला होणारे सिंक बंद
 
 journal.window.sources.syncs.state.syncing = सिंक होत आहे
 
@@ -3169,7 +3169,7 @@ journal.window.tiles.add.address.submit = आणा आणि जोडा
 
 journal.window.tiles.add.address.submitting = आणत आहे…
 
-journal.window.tiles.add.duplicate.jump = असलेली टाइल दाखवा
+journal.window.tiles.add.duplicate.jump = आधीच असलेली टाइल दाखवा
 
 journal.window.tiles.add.error.heading = ही टाइल जोडता आली नाही.
 
@@ -3230,7 +3230,7 @@ journal.window.tiles.err.blobsizemismatch = या टाइलमधील ए�
 
 journal.window.tiles.err.cidmismatch = ही टाइल तिच्या चेकसमशी जुळली नाही, त्यामुळे ती जोडली नाही.
 
-journal.window.tiles.err.didresolutionfailed = त्या टाइल पत्त्यासाठी प्रकाशकाला शोधता आले नाही.
+journal.window.tiles.err.didresolutionfailed = तुमच्या जर्नलला त्या टाइल पत्त्याचा प्रकाशक शोधता आला नाही.
 
 journal.window.tiles.err.duplicatetile = ही टाइल आधीच तुमच्या जर्नलमध्ये आहे.
 
@@ -3322,11 +3322,11 @@ journal.window.tiles.placeholder.offline.body = सध्या तुमच्�
 
 journal.window.tiles.placeholder.remove = टाइल काढून टाका
 
-journal.window.tiles.placeholder.unavailable.body = solstone ॲपला आत्ता टाइल व्ह्यू उघडता आला नाही. पुन्हा प्रयत्न करा किंवा ही टाइल येथे व्यवस्थापित करत रहा.
+journal.window.tiles.placeholder.unavailable.body = solstone ॲपला आत्ता टाइल व्ह्यू उघडता आला नाही. पुन्हा प्रयत्न करा किंवा ही टाइल येथे व्यवस्थापित करत राहा.
 
 journal.window.tiles.placeholder.unavailable.heading = सध्या { $name } उघडता आले नाही.
 
-journal.window.tiles.placeholder.unsupported.body = या डिव्हाइसवर किंवा ॲप आवृत्तीवर अजून सुरक्षित केलेला टाइल व्ह्यू नाही. तुम्ही { $name } येथे अजूनही पिन, अपडेट किंवा काढून टाकू शकता.
+journal.window.tiles.placeholder.unsupported.body = या डिव्हाइसवर किंवा ॲप आवृत्तीवर अजून सुरक्षित केलेला टाइल व्ह्यू नाही. तुम्ही { $name } येथे अजूनही पिन करू, अपडेट करू किंवा काढून टाकू शकता.
 
 journal.window.tiles.placeholder.unsupported.heading = हे डिव्हाइस किंवा ॲप आवृत्ती अजून टाइल उघडू शकत नाही.
 
@@ -3395,9 +3395,9 @@ journal.window.tiles.update.action.apply = अपडेट करा
 
 journal.window.tiles.update.action.dismiss = डिसमिस करा
 
-journal.window.tiles.update.banner = नवीन आवृत्ती उपलब्ध आहे. तुम्ही अपडेट करेपर्यंत काहीही बदलत नाही. तुमच्या सेव्ह केलेल्या सेटिंग्ज तसेच राहतात.
+journal.window.tiles.update.banner = नवीन आवृत्ती उपलब्ध आहे. तुम्ही अपडेट करेपर्यंत काहीही बदलत नाही. तुमच्या सेव्ह केलेल्या सेटिंग्ज तशाच राहतात.
 
-journal.window.tiles.update.file.loaded = { $name } ची नवीन आवृत्ती लोड केली. तुम्ही तयार असाल तेव्हा अपडेट निवडा.
+journal.window.tiles.update.file.loaded = { $name } ची नवीन आवृत्ती लोड केली. तुम्ही तयार असाल तेव्हा "अपडेट करा" निवडा.
 
 journal.window.tiles.update.meta.agent = { $agent } ने पाठवलेली · आवृत्ती { $cid }
 
