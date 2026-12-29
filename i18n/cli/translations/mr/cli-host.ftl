@@ -1304,7 +1304,7 @@ journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_jou
 
 journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: अज्ञात टूल { $value }
 
-journal.cli.host.mcp.activity.bytes = { $space_4 }बाइट:{ $space_3 }{ $byte_count }
+journal.cli.host.mcp.activity.bytes = { $space_4 }बाइट: { $space_3 }{ $byte_count }
 
 journal.cli.host.mcp.activity.created = { $space_4 }निर्मिती: { $created }
 
@@ -1317,33 +1317,33 @@ journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = नोंद असलेली कोणतीही { $literal_mcp } ॲक्टिव्हिटी जुळत नाही.
 
-journal.cli.host.mcp.activity.origin = { $space_4 }मूळ:   { $space_2 }{ $origin }
+journal.cli.host.mcp.activity.origin = { $space_4 }मूळ:    { $space_2 }{ $origin }
 
 journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = अधिक पाहण्यासाठी { $literal_limit } वाढवा किंवा { $literal_day_from }/{ $literal_day_to } ची श्रेणी कमी करा.
 
-journal.cli.host.mcp.activity.reason = { $space_4 }कारण: { $space_2 }{ $reason }
+journal.cli.host.mcp.activity.reason = { $space_4 }कारण:  { $space_2 }{ $reason }
 
-journal.cli.host.mcp.activity.record = { $space_4 }नोंद:  { $space_2 }{ $day }/{ $segment }
+journal.cli.host.mcp.activity.record = { $space_4 }नोंद:   { $space_2 }{ $day }/{ $segment }
 
-journal.cli.host.mcp.activity.request = { $space_4 }विनंती:  { $rendered }
+journal.cli.host.mcp.activity.request = { $space_4 }विनंती:   { $rendered }
 
-journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }विनंती:  (आर्ग्युमेंट नोंदीच्या मर्यादेपेक्षा मोठी होती आणि साठवली गेली नाहीत)
+journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }विनंती:   (आर्ग्युमेंट नोंदीच्या मर्यादेपेक्षा मोठी होती आणि साठवली गेली नाहीत)
 
-journal.cli.host.mcp.activity.request.legacy = { $space_4 }विनंती:  (स्कीमा 1: नोंद नाही)
+journal.cli.host.mcp.activity.request.legacy = { $space_4 }विनंती:   (स्कीमा 1: नोंद नाही)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-    [one] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }
-   *[other] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }
+    [one] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }
+   *[other] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }
 }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-    [one] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }
-   *[other] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }
+    [one] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }
+   *[other] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }
 }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-    [one] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }, ...
-   *[other] { $space_4 }निकाल:{ $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }, ...
+    [one] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }, ...
+   *[other] { $space_4 }निकाल: { $space_2 }{ $count } निकाल, हॅश { $digest }, लक्ष्य { $targets }, ...
 }
 
 journal.cli.host.mcp.activity.schema.connection = (स्कीमा 1: कनेक्शनची नोंद नाही)
