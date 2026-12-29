@@ -402,6 +402,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "folder_segments",
+        include_str!("../../../solstone-core-convey-shell/src/folder_segments.rs"),
+    ),
+    (
+        "convey",
         "folders_source",
         include_str!("../../../solstone-core-convey-shell/src/folders_source.rs"),
     ),

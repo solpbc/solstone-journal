@@ -29,7 +29,6 @@ use solstone_core_photos_library::{
     folder_photos_enabled, list_folder_collection_snapshots, list_folder_collection_statuses,
     list_folder_review_candidates, read_only_photo_receipt_store,
 };
-use solstone_core_segment::is_activity_only_folder_dir;
 
 use crate::JournalRoot;
 
@@ -246,7 +245,7 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
     let (segments_by_id, backfill_by_id) = if states.is_empty() {
         (BTreeMap::new(), BTreeSet::new())
     } else {
-        scan_folder_segments(journal)
+        crate::folder_segments::scan_folder_segments(journal)
     };
     let mut folders = Vec::with_capacity(states.len() + photo_snapshots_by_key.len());
     for state in states {
@@ -1096,71 +1095,6 @@ fn resolve_device_and_state(
 ) -> (String, Option<String>, &'static str) {
     let (device_id, last_added_at) = primary_device_and_time(folder);
     (device_id, last_added_at, "on")
-}
-
-/// Count live folder segments per `folder_id` and report which folders still
-/// have content-bearing past-day segments waiting on Band 4.
-fn scan_folder_segments(journal: &Path) -> (BTreeMap<String, u64>, BTreeSet<String>) {
-    let mut counts: BTreeMap<String, u64> = BTreeMap::new();
-    let mut backfill: BTreeSet<String> = BTreeSet::new();
-    let today_key = solstone_core_journal_config::owner_day(journal, jiff::Timestamp::now());
-    let days = solstone_core_journal_io::day_dirs(journal).unwrap_or_default();
-    // Older journals may have no binding for a stream. Keep reading those,
-    // but avoid walking every recording segment on each sources-page visit.
-    let other_streams: BTreeSet<_> = solstone_core_segment::list_stream_bindings(journal)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|record| !solstone_core_format::folder::is_folder_source_name(&record.source))
-        .map(|record| record.name)
-        .collect();
-    for (day_name, day_path) in days {
-        let is_past = day_name.as_str() < today_key.as_str();
-        let Ok(entries) = std::fs::read_dir(&day_path) else {
-            continue;
-        };
-        for stream_entry in entries.flatten() {
-            let stream_path = stream_entry.path();
-            let name = stream_entry.file_name();
-            if !stream_path.is_dir()
-                || name
-                    .to_str()
-                    .is_some_and(|s| s == "health" || other_streams.contains(s))
-            {
-                continue;
-            }
-            let Ok(segs) = std::fs::read_dir(&stream_path) else {
-                continue;
-            };
-            for seg_entry in segs.flatten() {
-                let seg_path = seg_entry.path();
-                if !seg_path.is_dir() {
-                    continue;
-                }
-                let activity_path = seg_path.join("talents/folder_activity.json");
-                if !activity_path.is_file() {
-                    continue;
-                }
-                let Ok(raw) = std::fs::read_to_string(&activity_path) else {
-                    continue;
-                };
-                let Ok(value) = serde_json::from_str::<Value>(&raw) else {
-                    continue;
-                };
-                let Some(folder_id) = value.get("folder_id").and_then(Value::as_str) else {
-                    continue;
-                };
-                *counts.entry(folder_id.to_owned()).or_insert(0) += 1;
-                if is_past
-                    && !is_activity_only_folder_dir(&seg_path)
-                    && !seg_path.join("talents/sense.json").is_file()
-                    && !seg_path.join("talents/sense.md").is_file()
-                {
-                    backfill.insert(folder_id.to_owned());
-                }
-            }
-        }
-    }
-    (counts, backfill)
 }
 
 #[cfg(test)]

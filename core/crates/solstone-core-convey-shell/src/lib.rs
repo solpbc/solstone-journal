@@ -315,6 +315,7 @@ pub use setup_host::PackagedSpeechSetup;
 #[cfg(feature = "host")]
 #[cfg(all(test, feature = "full-tests"))]
 mod backup_answer_places_tests;
+mod folder_segments;
 mod folders_source;
 pub mod open_link;
 mod photos_library;

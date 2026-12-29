@@ -365,6 +365,12 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         ),
         // reviewed display-only consumer
         ("solstone-core-home/src/provenance.rs", "load_stream_labels"),
+        // reviewed read-only skip-set filter excluding known non-folder streams
+        // during folder segment traversal; never binds identity or routes writes
+        (
+            "solstone-core-convey-shell/src/folder_segments.rs",
+            "scan_folder_segments",
+        ),
         // reviewed read-only getting-started derivation; binds a stream to a
         // paired client by the record's cid, never by its name
         (
