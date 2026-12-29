@@ -1,0 +1,25 @@
+{
+  "description": "Journal command-line text for skills status conflict.",
+  "context": "Journal command-line text for skills status conflict.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    },
+    {
+      "name": "skill",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "62d59603b620e339ad60f1dda5ea03c6bd07ab2da147c4b98cb1d14bf4678ade",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

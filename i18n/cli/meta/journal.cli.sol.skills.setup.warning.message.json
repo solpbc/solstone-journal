@@ -1,0 +1,21 @@
+{
+  "description": "Setup warning summary when journal project skills preserved existing conflicting entries.",
+  "context": "Setup warning summary when journal project skills preserved existing conflicting entries.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "paths",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fdd60828132cf4427e0b48ae706aa4f1a2923390847be771ec48dfee8d1e522c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

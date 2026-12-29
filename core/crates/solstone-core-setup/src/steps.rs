@@ -568,6 +568,13 @@ pub struct WrapperWarning {
     pub fix_hint: SetupText,
 }
 
+/// Project skill collision warnings share the same manifest shape as wrapper warnings.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SkillsWarning {
+    pub message: SetupText,
+    pub fix_hint: SetupText,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct BrainWarning {
     pub code: ErrorCode,
@@ -583,6 +590,7 @@ pub struct BrainWarning {
 pub enum StepErrorPayload {
     Failure(StepError),
     WrapperWarning(WrapperWarning),
+    SkillsWarning(SkillsWarning),
     BrainWarning(BrainWarning),
 }
 
@@ -591,6 +599,7 @@ impl StepErrorPayload {
         match self {
             Self::Failure(error) => Some(error.exit_code),
             Self::WrapperWarning(_) => None,
+            Self::SkillsWarning(_) => None,
             Self::BrainWarning(_) => None,
         }
     }
@@ -639,6 +648,17 @@ impl StepResult {
         let mut result = Self::new(name, StepStatus::Warning, Vec::new(), now);
         result.error = Some(StepErrorPayload::BrainWarning(warning));
         result.reason = Some(SkipReason::LocalBootstrapDidNotStart.as_str().to_owned());
+        result
+    }
+
+    fn skills_warning(
+        name: StepName,
+        paths: Vec<PathBuf>,
+        now: String,
+        warning: SkillsWarning,
+    ) -> Self {
+        let mut result = Self::new(name, StepStatus::Warning, paths, now);
+        result.error = Some(StepErrorPayload::SkillsWarning(warning));
         result
     }
 }
@@ -1294,6 +1314,26 @@ fn narrate_prior_run(context: &SetupContext<'_>, previous: Option<&SetupManifest
     );
 }
 
+fn skills_warning_narration_lines(result: &StepResult, locale: &str) -> Vec<String> {
+    if result.status != StepStatus::Warning {
+        return Vec::new();
+    }
+    let Some(StepErrorPayload::SkillsWarning(warning)) = result.error.as_ref() else {
+        return Vec::new();
+    };
+    let message = warning.message.render(locale);
+    let fix_hint = warning.fix_hint.render(locale);
+    let mut lines = vec![solstone_core_cli_copy::display_for(
+        locale,
+        "journal.cli.setup.narrate.step.warning",
+        [("name", &result.name.as_str()), ("message", &message)],
+    )];
+    if !fix_hint.is_empty() {
+        lines.push(fix_hint);
+    }
+    lines
+}
+
 fn narrate_step_result(context: &SetupContext<'_>, index: usize, result: &StepResult) {
     if result.status == StepStatus::Skipped {
         let reason = result.reason.as_deref().unwrap_or("skipped");
@@ -1321,6 +1361,13 @@ fn narrate_step_result(context: &SetupContext<'_>, index: usize, result: &StepRe
                 [("name", &result.name.as_str()), ("message", &message)],
             ),
         );
+    } else if result.status == StepStatus::Warning {
+        for line in skills_warning_narration_lines(result, cli_locale()) {
+            narrate(context, &line);
+        }
+        for note in &result.notes {
+            narrate(context, note);
+        }
     } else {
         for note in &result.notes {
             narrate(context, note);
@@ -1672,6 +1719,15 @@ fn command_for_step(context: &SetupContext<'_>, name: StepName) -> Option<Vec<St
 }
 
 fn emit_step_result(context: &mut SetupContext<'_>, result: &StepResult, duration_ms: u128) {
+    emit_step_result_for_locale(context, result, duration_ms, cli_locale());
+}
+
+fn emit_step_result_for_locale(
+    context: &mut SetupContext<'_>,
+    result: &StepResult,
+    duration_ms: u128,
+    locale: &str,
+) {
     let outcome = if result.status == StepStatus::Skipped {
         "skipped"
     } else {
@@ -1682,8 +1738,8 @@ fn emit_step_result(context: &mut SetupContext<'_>, result: &StepResult, duratio
             let error = result.error.as_ref().expect("failed result has an error");
             let mut fields = serde_json::to_value(error).expect("error serializable");
             if let StepErrorPayload::Failure(failure) = error {
-                fields["message"] = json!(failure.message.render(cli_locale()));
-                fields["details"] = json!(failure.details.render(cli_locale()));
+                fields["message"] = json!(failure.message.render(locale));
+                fields["details"] = json!(failure.details.render(locale));
             }
             context.emit(
                 EventType::StepFailed,
@@ -1707,17 +1763,18 @@ fn emit_step_result(context: &mut SetupContext<'_>, result: &StepResult, duratio
             if result.status == StepStatus::Warning {
                 let (text, fix_hint) = match result.error.as_ref() {
                     Some(StepErrorPayload::WrapperWarning(warning)) => (
-                        warning.message.render(cli_locale()),
-                        warning.fix_hint.render(cli_locale()),
+                        warning.message.render(locale),
+                        warning.fix_hint.render(locale),
+                    ),
+                    Some(StepErrorPayload::SkillsWarning(warning)) => (
+                        warning.message.render(locale),
+                        warning.fix_hint.render(locale),
                     ),
                     Some(StepErrorPayload::BrainWarning(warning)) => (
-                        warning.message.render(cli_locale()),
-                        warning.fix_hint.render(cli_locale()),
+                        warning.message.render(locale),
+                        warning.fix_hint.render(locale),
                     ),
-                    _ => (
-                        text(cli_locale(), "journal.setup.step.warning"),
-                        String::new(),
-                    ),
+                    _ => (text(locale, "journal.setup.step.warning"), String::new()),
                 };
                 context.emit(
                     EventType::StepWarning,
@@ -3026,12 +3083,21 @@ fn run_skill_step(
     paths: Vec<PathBuf>,
     args: Vec<String>,
 ) -> Result<StepResult, StepExecutionError> {
+    run_skill_step_for_locale(context, name, paths, args, cli_locale())
+}
+
+fn run_skill_step_for_locale(
+    context: &mut SetupContext<'_>,
+    name: StepName,
+    paths: Vec<PathBuf>,
+    args: Vec<String>,
+    locale: &str,
+) -> Result<StepResult, StepExecutionError> {
     if context.args.skip_skills {
         let mut result = StepResult::new(name, StepStatus::Skipped, Vec::new(), (context.now)());
         result.reason = Some(SkipReason::SkipSkills.as_str().to_owned());
         return Ok(result);
     }
-    let locale = cli_locale();
     let output = context
         .runner
         .run(&CommandRequest {
@@ -3077,6 +3143,28 @@ fn run_skill_step(
             };
         }
         return Ok(result);
+    }
+    if name == StepName::SkillsJournal
+        && let Some(warning) =
+            solstone_core_skill_state::setup_failure::decode_warning(&output.stdout)
+    {
+        return Ok(StepResult::skills_warning(
+            name,
+            paths,
+            now,
+            SkillsWarning {
+                message: SetupText::ChildDisplay {
+                    source: warning.skills_warning_v1,
+                    locale: warning.locale.clone(),
+                    display: warning.display_message,
+                },
+                fix_hint: SetupText::ChildDisplay {
+                    source: warning.fix_hint,
+                    locale: warning.locale,
+                    display: warning.display_fix_hint,
+                },
+            },
+        ));
     }
     Ok(StepResult::new(name, StepStatus::Ok, paths, now))
 }
@@ -7618,6 +7706,305 @@ mod tests {
             runner.requests[0].args,
             vec!["skills", "install", "--agent", "all"]
         );
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn skills_journal_collision_warning_surfaces_localized_and_keeps_setup_ok() {
+        use solstone_core_skill_state::setup_failure::{
+            DISPLAY_LOCALE_ENV, SetupSkillWarning, encode_warning,
+        };
+
+        let (args, resolved, root, home) = fixture("skills-journal-warning", &["--jsonl"]);
+        let conflict_path = resolved.journal_path.join(".claude/skills/journal");
+        let en_message = format!("kept what was already at {}", conflict_path.display());
+        let en_fix = format!(
+            "move {} aside if you want solstone's there, then run {}",
+            conflict_path.display(),
+            solstone_core_skill_state::project_install_command(&resolved.journal_path)
+        );
+        let fr_message = format!("entrées conservées à {}", conflict_path.display());
+        let fr_fix = format!(
+            "déplacez {} de côté puis exécutez {}",
+            conflict_path.display(),
+            solstone_core_skill_state::project_install_command(&resolved.journal_path)
+        );
+        let receipt = encode_warning(&SetupSkillWarning {
+            skills_warning_v1: en_message.clone(),
+            fix_hint: en_fix.clone(),
+            locale: "fr".into(),
+            display_message: fr_message.clone(),
+            display_fix_hint: fr_fix.clone(),
+        });
+
+        let mut runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 0,
+            stdout: receipt.clone(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt = Prompt(false);
+        let mut recorder = FieldRecorder::default();
+        let mut setup = context(
+            &args,
+            &resolved,
+            &root,
+            &home,
+            &mut runner,
+            &mut prompt,
+            Some(&mut recorder),
+        );
+        let result = run_skill_step_for_locale(
+            &mut setup,
+            StepName::SkillsJournal,
+            vec![
+                resolved.journal_path.join(".claude/skills"),
+                resolved.journal_path.join(".agents/skills"),
+            ],
+            vec![
+                "skills".into(),
+                "install".into(),
+                "--project".into(),
+                resolved.journal_path.to_string_lossy().into_owned(),
+                "--agent".into(),
+                "all".into(),
+            ],
+            "fr",
+        )
+        .expect("skills_journal warning step runs");
+        assert_eq!(result.status, StepStatus::Warning);
+        assert!(matches!(
+            result.error,
+            Some(StepErrorPayload::SkillsWarning(_))
+        ));
+
+        // Serialized manifest record stays in English and prevents skipping on future runs.
+        let serialized = serde_json::to_value(&result).expect("manifest entry serializes");
+        assert_eq!(serialized["status"], "warning");
+        assert_eq!(serialized["error"]["message"], en_message);
+        assert_eq!(serialized["error"]["fix_hint"], en_fix);
+        assert!(!can_skip(serialized.as_object()));
+
+        // French JSONL event and terminal narration use the localized child display strings.
+        emit_step_result_for_locale(&mut setup, &result, 12, "fr");
+        drop(setup);
+        assert_eq!(
+            runner.requests[0].env,
+            vec![
+                (
+                    "SOLSTONE_LOCALE".to_owned(),
+                    solstone_core_window_catalog::ENGLISH.to_owned(),
+                ),
+                (DISPLAY_LOCALE_ENV.to_owned(), "fr".to_owned()),
+            ]
+        );
+        let events = recorder.0.borrow();
+        assert!(events.iter().any(|(event, fields)| {
+            *event == EventType::StepCompleted
+                && fields["step"] == "skills_journal"
+                && fields["outcome"] == "ok"
+        }));
+        assert!(events.iter().any(|(event, fields)| {
+            *event == EventType::StepWarning
+                && fields["step"] == "skills_journal"
+                && fields["text"] == fr_message
+                && fields["fix_hint"] == fr_fix
+        }));
+        drop(events);
+        let narrated = skills_warning_narration_lines(&result, "fr");
+        assert_eq!(narrated.len(), 2);
+        assert!(narrated[0].contains(&fr_message), "{narrated:?}");
+        assert_eq!(narrated[1], fr_fix);
+
+        // Locale mismatch fails open to English source while remaining StepStatus::Warning.
+        let mut mismatch_recorder = FieldRecorder::default();
+        {
+            let mut mismatch_setup = context(
+                &args,
+                &resolved,
+                &root,
+                &home,
+                &mut runner,
+                &mut prompt,
+                Some(&mut mismatch_recorder),
+            );
+            emit_step_result_for_locale(&mut mismatch_setup, &result, 12, "de");
+        }
+        let mismatch_events = mismatch_recorder.0.borrow();
+        assert!(mismatch_events.iter().any(|(event, fields)| {
+            *event == EventType::StepWarning
+                && fields["step"] == "skills_journal"
+                && fields["text"] == en_message
+                && fields["fix_hint"] == en_fix
+        }));
+        drop(mismatch_events);
+
+        // Full run_setup with skills_journal warning completes ok with exit 0.
+        let mut run_runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 0,
+            stdout: receipt,
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut run_recorder = FieldRecorder::default();
+        let specs = [StepSpec {
+            name: StepName::SkillsJournal,
+            executor: Some(step_skills_journal),
+            plan: plan_skills_journal,
+        }];
+        let outcome = {
+            let mut run_setup_ctx = context(
+                &args,
+                &resolved,
+                &root,
+                &home,
+                &mut run_runner,
+                &mut prompt,
+                Some(&mut run_recorder),
+            );
+            run_setup(&mut run_setup_ctx, &specs)
+        };
+        assert_eq!(outcome.exit_code, 0);
+        let run_events = run_recorder.0.borrow();
+        assert!(run_events.iter().any(|(event, fields)| {
+            *event == EventType::StepWarning && fields["step"] == "skills_journal"
+        }));
+        assert!(run_events.iter().any(|(event, fields)| {
+            *event == EventType::SetupCompleted && fields["status"] == "ok"
+        }));
+        drop(run_events);
+
+        // Genuine failure control: nonzero exit still fails skills_journal and setup.
+        let mut fail_runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: String::new(),
+            stderr: "install failed on blocked .agents\n".into(),
+            timed_out: false,
+        })]);
+        let mut fail_recorder = FieldRecorder::default();
+        let fail_outcome = {
+            let mut fail_ctx = context(
+                &args,
+                &resolved,
+                &root,
+                &home,
+                &mut fail_runner,
+                &mut prompt,
+                Some(&mut fail_recorder),
+            );
+            run_setup(&mut fail_ctx, &specs)
+        };
+        assert_eq!(fail_outcome.exit_code, 1);
+        let fail_events = fail_recorder.0.borrow();
+        assert!(fail_events.iter().any(|(event, fields)| {
+            *event == EventType::StepFailed && fields["step"] == "skills_journal"
+        }));
+        assert!(fail_events.iter().any(|(event, fields)| {
+            *event == EventType::SetupCompleted && fields["status"] == "failed"
+        }));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn repair_step_reruns_skills_journal_past_prior_ok_manifest_and_honors_skip_skills() {
+        let (args, resolved, root, home) = fixture("repair-skills-journal", &["--skip-service"]);
+        let claude = resolved.journal_path.join(".claude/skills");
+        let agents = resolved.journal_path.join(".agents/skills");
+        let user_skill = home.join(".claude/skills/solstone/SKILL.md");
+        fs::create_dir_all(&claude).unwrap();
+        fs::create_dir_all(&agents).unwrap();
+        fs::create_dir_all(user_skill.parent().unwrap()).unwrap();
+        fs::write(&user_skill, "# solstone\n").unwrap();
+
+        let mut prior = SetupManifest::initial(now(), "non_interactive".into(), Map::new());
+        prior.steps.push(json!({
+            "name": "skills_user",
+            "status": "ok",
+            "paths": [user_skill],
+        }));
+        prior.steps.push(json!({
+            "name": "skills_journal",
+            "status": "ok",
+            "paths": [&claude, &agents],
+        }));
+        write_manifest(&manifest_path(&resolved.journal_path), &prior);
+
+        let mut runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 0,
+            stdout: String::new(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt = Prompt(false);
+        let mut setup = context(
+            &args,
+            &resolved,
+            &root,
+            &home,
+            &mut runner,
+            &mut prompt,
+            None,
+        );
+        setup.identity_guard_repair_steps = vec![
+            StepName::Wrapper,
+            StepName::Service,
+            StepName::SkillsJournal,
+        ];
+        let specs = [
+            StepSpec {
+                name: StepName::SkillsUser,
+                executor: Some(step_skills_user),
+                plan: plan_skills_user,
+            },
+            StepSpec {
+                name: StepName::SkillsJournal,
+                executor: Some(step_skills_journal),
+                plan: plan_skills_journal,
+            },
+        ];
+        let outcome = run_setup(&mut setup, &specs);
+        assert_eq!(outcome.exit_code, 0);
+        // Only `skills_journal` invoked the subprocess; `skills_user` stayed skipped via prior OK.
+        assert_eq!(runner.requests.len(), 1);
+        assert!(
+            runner.requests[0].args.iter().any(|arg| arg == "--project"),
+            "{:?}",
+            runner.requests[0].args
+        );
+
+        // `--skip-skills` still skips `skills_journal` even when forced by wrapper drift.
+        let (skip_args, skip_resolved, skip_root, skip_home) = fixture(
+            "repair-skills-journal-skip",
+            &["--skip-service", "--skip-skills"],
+        );
+        let skip_claude = skip_resolved.journal_path.join(".claude/skills");
+        let skip_agents = skip_resolved.journal_path.join(".agents/skills");
+        fs::create_dir_all(&skip_claude).unwrap();
+        fs::create_dir_all(&skip_agents).unwrap();
+        let mut skip_prior = SetupManifest::initial(now(), "non_interactive".into(), Map::new());
+        skip_prior.steps.push(json!({
+            "name": "skills_journal",
+            "status": "ok",
+            "paths": [&skip_claude, &skip_agents],
+        }));
+        write_manifest(&manifest_path(&skip_resolved.journal_path), &skip_prior);
+        let mut skip_runner = FakeRunner::new(Vec::new());
+        let mut skip_setup = context(
+            &skip_args,
+            &skip_resolved,
+            &skip_root,
+            &skip_home,
+            &mut skip_runner,
+            &mut prompt,
+            None,
+        );
+        skip_setup.identity_guard_repair_steps = vec![StepName::SkillsJournal];
+        let skip_outcome = run_setup(&mut skip_setup, &specs[1..]);
+        assert_eq!(skip_outcome.exit_code, 0);
+        assert!(skip_runner.requests.is_empty());
+        let manifest = read_manifest(&manifest_path(&skip_resolved.journal_path)).unwrap();
+        assert_eq!(manifest.steps[0]["status"], "skipped");
+        assert_eq!(manifest.steps[0]["reason"], SkipReason::SkipSkills.as_str());
     }
 }
 

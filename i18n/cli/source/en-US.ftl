@@ -14565,3 +14565,25 @@ journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
     }
 
 journal.cli.backup.offload.restore.storage.skipped = some recordings your journal backed up to earlier storage didn't come back.
+
+journal.cli.sol.skills.warning.conflict = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { $brand }'s instead, then run { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } outdated
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } conflict
+
+journal.cli.sol.skills.setup.warning.message = kept what was already at { $paths }
+
+journal.cli.sol.skills.setup.warning.fix = move { $paths } aside if you want { $brand }'s there, then run { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $skill } outdated at { $path }
+
+journal.cli.doctor.skill.state.install.project = run { $command }
+
+journal.cli.doctor.skill.state.conflict.fix = move { $paths } aside if you want { $brand }'s there, then run { $command }
+
+journal.cli.doctor.skill.state.mixed.fix = run { $command } to update the rest; move { $paths } aside first if you want { $brand }'s there
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } warning: { $message }

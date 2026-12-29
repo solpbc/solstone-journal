@@ -61,6 +61,11 @@ fn main() -> ExitCode {
             },
         );
     }
+    if argv.first().is_some_and(|argument| argument == "skills")
+        && env::var_os("SETUP_FIXTURE_REAL_SKILLS").is_some()
+    {
+        return solstone_core_sol::process_main();
+    }
     fake_sibling(&argv)
 }
 

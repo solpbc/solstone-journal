@@ -2918,17 +2918,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = o estado da skill roteadora só está disponível a partir de uma árvore de trabalho do código-fonte
 
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = os diretórios da skill roteadora estão indisponíveis
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = execute { "solstone skills install --project ." }
+
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $skill } aponta para outro lugar em { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $skill } ausente em { $path }
 
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = link desatualizado da skill roteadora em { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = as skills roteadoras { "solstone" }, journal estão instaladas e atualizadas
+
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = padrão
 
@@ -10188,6 +10196,8 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [etapa { $index }/{ $total }] { $name } foi pulada: { $reason }
 
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = não foi possível determinar o diretório atual: { $error }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e706174682e656d707479 = { "--journal" } não pode estar vazia
@@ -12302,6 +12312,10 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = re
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = substituída: { $agent } { $skill } -> { $path }
 
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = ignorada: { $agent } { $skill } (nada a remover)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616c6c = nenhum diretório de configuração de agente de programação com IA encontrado — pulando o registro das skills
@@ -12310,9 +12324,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = ignorado
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } não instalada
 
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = agente     skill                estado
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } instalada
+
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: erro: subcomando desconhecido { $command_name }
 
@@ -12336,11 +12354,15 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = entrad
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = Uso: { "solstone skills <install|uninstall|list> [args...]" }
 
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = aviso { $agent } { $skill } -> { $path } (o conteúdo que já existia no destino foi preservado)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = aviso { $agent } { $skill } -> { $path } (não corresponde à skill { "sol" } descontinuada; o conteúdo que já existia em { $path } foi preservado)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = aviso { $agent } { $skill } -> { $path } (o conteúdo que já existia no destino desatualizado foi preservado)
+
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = Avisos:
 

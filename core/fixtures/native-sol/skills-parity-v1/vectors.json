@@ -363,34 +363,82 @@
         "skills",
         "install",
         "--project",
-        "${TEMP_ROOT}/p_link_changed",
+        "${TEMP_ROOT}/p_link_conflict",
         "--agent",
         "all"
       ],
       "cwd": "${PROJECT_ROOT}",
       "expected": {
         "exit": 0,
+        "links": [
+          {
+            "path": "${TEMP_ROOT}/p_link_conflict/.claude/skills/solstone",
+            "target": "bogus-target"
+          }
+        ],
         "stderr": "",
-        "stdout": "replaced claude solstone -> ${TEMP_ROOT}/p_link_changed/.claude/skills/solstone\n"
+        "stdout": "Warnings:\nwarning claude solstone -> ${TEMP_ROOT}/p_link_conflict/.claude/skills/solstone (existing link preserved; move ${TEMP_ROOT}/p_link_conflict/.claude/skills/solstone aside if you want solstone's instead, then run solstone skills install --project ${TEMP_ROOT}/p_link_conflict)\n"
       },
-      "home": "${TEMP_ROOT}/p_home_link_changed",
-      "id": "project_link_target_changed",
+      "home": "${TEMP_ROOT}/p_home_link_conflict",
+      "id": "project_foreign_link_preserved",
       "mode": "project",
       "project_root": "${PROJECT_ROOT}",
       "setup": [
         {
           "agent": "all",
           "op": "project_links",
-          "path": "${TEMP_ROOT}/p_link_changed"
+          "path": "${TEMP_ROOT}/p_link_conflict"
         },
         {
           "op": "remove",
-          "path": "${TEMP_ROOT}/p_link_changed/.claude/skills/solstone"
+          "path": "${TEMP_ROOT}/p_link_conflict/.claude/skills/solstone"
         },
         {
           "op": "symlink",
-          "path": "${TEMP_ROOT}/p_link_changed/.claude/skills/solstone",
+          "path": "${TEMP_ROOT}/p_link_conflict/.claude/skills/solstone",
           "target": "bogus-target"
+        }
+      ]
+    },
+    {
+      "argv": [
+        "skills",
+        "install",
+        "--project",
+        "${TEMP_ROOT}/p_link_upgrade",
+        "--agent",
+        "all"
+      ],
+      "cwd": "${PROJECT_ROOT}",
+      "expected": {
+        "exit": 0,
+        "links": [
+          {
+            "expected_project_skill": "solstone",
+            "path": "${TEMP_ROOT}/p_link_upgrade/.claude/skills/solstone"
+          }
+        ],
+        "stderr": "",
+        "stdout": "replaced claude solstone -> ${TEMP_ROOT}/p_link_upgrade/.claude/skills/solstone\n"
+      },
+      "home": "${TEMP_ROOT}/p_home_link_upgrade",
+      "id": "project_owned_outdated_link_upgraded",
+      "mode": "project",
+      "project_root": "${PROJECT_ROOT}",
+      "setup": [
+        {
+          "agent": "all",
+          "op": "project_links",
+          "path": "${TEMP_ROOT}/p_link_upgrade"
+        },
+        {
+          "op": "remove",
+          "path": "${TEMP_ROOT}/p_link_upgrade/.claude/skills/solstone"
+        },
+        {
+          "op": "symlink",
+          "path": "${TEMP_ROOT}/p_link_upgrade/.claude/skills/solstone",
+          "target": "../../../solstone/talent/solstone"
         }
       ]
     },

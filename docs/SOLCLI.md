@@ -652,6 +652,16 @@ owner CLI requests to `solstone --help`, `solstone journal --help`, and
 `solstone call <app> --help`), and `journal/SKILL.md` covers `solstone journal`
 and `solstone call journal`.
 
+### Project skill conflicts
+
+On mac and linux, `solstone skills install --project <dir>` and `solstone skills uninstall --project <dir>` leave existing files or directories and foreign or uncertain symlinks named `solstone` or `journal` in place under `<dir>/.claude/skills/` and `<dir>/.agents/skills/`. Existing symlinks are updated or removed only when they match the current payload or point to a recognized earlier solstone installation or checkout; other links are preserved with a warning (on `uninstall --project`, a non-symlink entry is preserved with an error and exits `1`), and remaining router skills are still installed or removed.
+
+When automatic setup (`solstone journal setup`) encounters a preserved entry on mac or linux, it completes and shows a warning naming the kept path. `solstone skills list --project <dir>` marks those slots `conflict` (and recognized earlier links `outdated`), and `solstone journal doctor` reports the same conflict paths for your journal with recovery advice.
+
+To replace a conflicting entry with the bundled skill:
+1. Move the reported path aside so you keep your own skill or link.
+2. Run `solstone skills install --project <dir>` (quoting `<dir>` if it contains spaces).
+
 ### Keeping skills in sync
 
 When you add or change a `solstone call` command, update the native authority,

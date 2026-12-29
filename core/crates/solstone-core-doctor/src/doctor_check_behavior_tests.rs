@@ -2363,19 +2363,35 @@ fn skill_state_fixture_branches() {
     symlink("elsewhere", claude.join("health")).unwrap();
     assert_eq!(result("skill_state", &installed).status, Status::Ok);
 
-    let broken = installed.clone();
+    // A different-depth symlinked journal path agrees with canonicalized expected link targets
+    // (purely lexical comparison would see extra parent hops and misclassify as Foreign).
+    let mut symlinked = installed.clone();
+    let linked_journal = installed
+        .journal_path
+        .parent()
+        .unwrap()
+        .join("nested/deeper/linked-journal");
+    fs::create_dir_all(linked_journal.parent().unwrap()).unwrap();
+    symlink(&installed.journal_path, &linked_journal).unwrap();
+    symlinked.journal_path = linked_journal;
+    assert_eq!(result("skill_state", &symlinked).status, Status::Ok);
+
+    // Installable-only (missing + outdated + retired stale) -> targets the journal path explicitly.
+    let installable = installed.clone();
     fs::remove_file(claude.join("solstone")).unwrap();
     fs::remove_file(claude.join("journal")).unwrap();
-    symlink("foreign", claude.join("journal")).unwrap();
+    symlink("../../../solstone/talent/journal", claude.join("journal")).unwrap();
     symlink(
         "../../../solstone/apps/entities/talent/entities",
         claude.join("entities"),
     )
     .unwrap();
-    let row = result("skill_state", &broken);
+    let expected_cmd =
+        solstone_core_skill_state::project_install_command(&installable.journal_path);
+    let row = result("skill_state", &installable);
     assert_eq!(row.status, Status::Warn);
-    assert!(row.detail.contains("solstone missing at"));
-    assert!(row.detail.contains("journal points elsewhere at"));
+    assert!(row.detail.contains("solstone missing at"), "{}", row.detail);
+    assert!(row.detail.contains("journal outdated at"), "{}", row.detail);
     assert_eq!(row.detail.matches("stale router skill link at").count(), 1);
     assert!(row.detail.contains(&format!(
         "stale router skill link at {}",
@@ -2383,8 +2399,105 @@ fn skill_state_fixture_branches() {
     )));
     assert_eq!(
         row.fix.as_deref(),
-        Some("run solstone skills install --project .")
+        Some(format!("run {expected_cmd}").as_str())
     );
+
+    // Mixed (installable + foreign conflict) -> mixed advice naming the conflict path and journal retry.
+    fs::remove_file(claude.join("journal")).unwrap();
+    symlink("foreign", claude.join("journal")).unwrap();
+    let row = result("skill_state", &installable);
+    assert_eq!(row.status, Status::Warn);
+    assert!(row.detail.contains("solstone missing at"), "{}", row.detail);
+    assert!(
+        row.detail.contains("journal points elsewhere at"),
+        "{}",
+        row.detail
+    );
+    let fix = row.fix.as_deref().expect("mixed fix");
+    assert!(fix.contains(&expected_cmd), "{fix}");
+    assert!(
+        fix.contains(&claude.join("journal").display().to_string()),
+        "{fix}"
+    );
+    assert!(fix.contains("aside"), "{fix}");
+    assert_ne!(fix, "run solstone skills install --project .");
+
+    // Conflict-only (foreign symlink + regular file) -> move-aside advice with both paths and retry.
+    fs::remove_file(claude.join("entities")).unwrap();
+    fs::write(claude.join("solstone"), "owner file").unwrap();
+    let row = result("skill_state", &installable);
+    assert_eq!(row.status, Status::Warn);
+    let fix = row.fix.as_deref().expect("conflict fix");
+    assert!(
+        fix.contains(&claude.join("journal").display().to_string()),
+        "{fix}"
+    );
+    assert!(
+        fix.contains(&claude.join("solstone").display().to_string()),
+        "{fix}"
+    );
+    assert!(fix.contains("aside"), "{fix}");
+    assert!(fix.contains(&expected_cmd), "{fix}");
+    assert!(!fix.contains("update the rest"), "{fix}");
+
+    // Non-directory parent still reports a directory-read warning with fix: None.
+    let mut blocked = fixture();
+    blocked.payload_root = Some(root.clone());
+    fs::create_dir_all(blocked.journal_path.join(".claude")).unwrap();
+    fs::write(blocked.journal_path.join(".claude/skills"), "not a dir").unwrap();
+    let row = result("skill_state", &blocked);
+    assert_eq!(row.status, Status::Warn);
+    assert!(row.fix.is_none(), "{:?}", row.fix);
+
+    // Installed Linux/macOS layout resolves payload from install_bin_dir without checkout_root,
+    // while Windows preserves Status::Skip.
+    let mut packaged = fixture();
+    let version_dir = packaged
+        .journal_path
+        .parent()
+        .unwrap()
+        .join("prefix/versions/2.0.124-bbbbbbbbbbbb");
+    let share = version_dir.join("share");
+    for name in ["solstone", "journal"] {
+        let dir = share.join("solstone/talent").join(name);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("SKILL.md"), format!("# {name}\n")).unwrap();
+    }
+    for anchor in solstone_core_skill_state::PAYLOAD_LAYOUT_ANCHORS {
+        let path = share.join(anchor);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "{}\n").unwrap();
+    }
+    let bin_dir = version_dir.join("bin");
+    fs::create_dir_all(&bin_dir).unwrap();
+    packaged.install_bin_dir = bin_dir;
+    packaged.checkout_root = None;
+    packaged.payload_root = None;
+    fs::create_dir_all(packaged.journal_path.join(".claude/skills")).unwrap();
+    symlink(
+        "foreign-target",
+        packaged.journal_path.join(".claude/skills/journal"),
+    )
+    .unwrap();
+    for platform in [Platform::Linux, Platform::Darwin] {
+        packaged.platform = platform;
+        let row = result("skill_state", &packaged);
+        assert_eq!(row.status, Status::Warn, "{platform:?}");
+        assert!(
+            row.detail.contains("journal points elsewhere at"),
+            "{}",
+            row.detail
+        );
+        let fix = row.fix.as_deref().expect("packaged fix");
+        assert!(
+            fix.contains(&solstone_core_skill_state::project_install_command(
+                &packaged.journal_path
+            )),
+            "{fix}"
+        );
+    }
+    packaged.platform = Platform::Windows;
+    assert_eq!(result("skill_state", &packaged).status, Status::Skip);
 
     let no_root = fixture();
     assert_eq!(result("skill_state", &no_root).status, Status::Skip);

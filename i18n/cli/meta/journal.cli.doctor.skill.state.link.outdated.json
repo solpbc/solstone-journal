@@ -1,0 +1,25 @@
+{
+  "description": "Journal doctor detail when a recognized project router skill symlink is outdated.",
+  "context": "Journal doctor detail when a recognized project router skill symlink is outdated.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "skill",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3c69e2f83ab854475d2b097952df87d18c2c0e3fca9e48f2fcf4fe68d8316ad4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

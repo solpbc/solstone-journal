@@ -1,0 +1,25 @@
+{
+  "description": "Journal command-line text for skills status outdated.",
+  "context": "Journal command-line text for skills status outdated.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    },
+    {
+      "name": "skill",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5efae590eeec01fb3758c65ff0f09b7a7e836dde0b9554919593fc381bad5aa2",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

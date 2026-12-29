@@ -130,6 +130,8 @@ enum Action {
     RemovedStale,
     WarningRetired,
     WarningExisting,
+    WarningConflict,
+    WarningUninstallConflict,
     WarningStale,
 }
 
@@ -163,11 +165,19 @@ impl InstallReport {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum StatusState {
+    Installed,
+    NotInstalled,
+    Outdated,
+    Conflict,
+}
+
 #[derive(Debug)]
 struct StatusRow {
     agent: String,
     skill: String,
-    installed: bool,
+    state: StatusState,
 }
 
 pub(crate) fn run(args: &[OsString]) -> CommandOutput {
@@ -186,37 +196,67 @@ pub(crate) fn run(args: &[OsString]) -> CommandOutput {
 }
 
 fn run_with_context(command: SkillsCommand, context: &RuntimeContext) -> CommandOutput {
-    match execute(command, context) {
+    let display_locale = env_setup_display_locale();
+    run_with_context_and_display_locale(command, context, display_locale.as_deref())
+}
+
+fn run_with_context_and_display_locale(
+    command: SkillsCommand,
+    context: &RuntimeContext,
+    setup_display_locale: Option<&str>,
+) -> CommandOutput {
+    match execute(command, context, setup_display_locale) {
         Ok(output) => output,
-        Err(detail) => failure_output(&detail, 1),
+        Err(detail) => failure_output_with_locale(&detail, 1, setup_display_locale),
     }
 }
 
 fn execute(
     command: SkillsCommand,
     context: &RuntimeContext,
+    setup_display_locale: Option<&str>,
 ) -> Result<CommandOutput, MessageDetail> {
     match command {
         SkillsCommand::Install(args) => {
             if let Some(project) = args.project {
                 let target = resolve_project_target(&project, &context.cwd, &context.home);
                 let report = install_project(&context.project_root, &target, args.agent)?;
-                Ok(report_output(report, "install"))
+                Ok(report_output_with_options(
+                    report,
+                    "install",
+                    Some(&target),
+                    setup_display_locale,
+                ))
             } else {
                 let skill_dir = resolve_user_skill(&context.project_root)?;
                 let report = install_user(&skill_dir, &context.home, args.agent);
-                Ok(report_output(report, "install"))
+                Ok(report_output_with_options(
+                    report,
+                    "install",
+                    None,
+                    setup_display_locale,
+                ))
             }
         }
         SkillsCommand::Uninstall(args) => {
             if let Some(project) = args.project {
                 let target = resolve_project_target(&project, &context.cwd, &context.home);
                 let report = uninstall_project(&context.project_root, &target, args.agent)?;
-                Ok(report_output(report, "uninstall"))
+                Ok(report_output_with_options(
+                    report,
+                    "uninstall",
+                    Some(&target),
+                    setup_display_locale,
+                ))
             } else {
                 let skill_dir = resolve_user_skill(&context.project_root)?;
                 let report = uninstall_user(&skill_dir, &context.home, args.agent);
-                Ok(report_output(report, "uninstall"))
+                Ok(report_output_with_options(
+                    report,
+                    "uninstall",
+                    None,
+                    setup_display_locale,
+                ))
             }
         }
         SkillsCommand::List(args) => {
@@ -874,7 +914,7 @@ fn install_project(
             continue;
         }
         for source in &sources {
-            install_project_source(agent, source, &link_parent, &mut report);
+            install_project_source(agent, project_root, source, &link_parent, &mut report);
         }
         remove_stale_project_links(agent, &link_parent, &source_names, &mut report);
     }
@@ -883,59 +923,76 @@ fn install_project(
 
 fn install_project_source(
     agent: &str,
+    project_root: &Path,
     source: &Path,
     link_parent: &Path,
     report: &mut InstallReport,
 ) {
+    use solstone_core_skill_state::ProjectRouterEntry;
+
     let name = source
         .file_name()
         .and_then(OsStr::to_str)
         .unwrap_or_default();
     let link = link_parent.join(name);
-    let target = solstone_core_skill_state::expected_link_target(source, link_parent);
-    match fs::symlink_metadata(&link) {
-        Ok(metadata) if metadata.file_type().is_symlink() => match fs::read_link(&link) {
-            Ok(existing) if existing == Path::new(&target) => {
-                report.rows.push(ActionRow {
-                    agent: agent.to_string(),
-                    skill: name.to_string(),
-                    action: Action::Noop,
-                    path: link,
-                });
+    let classified = match solstone_core_skill_state::classify_project_router_entry(
+        project_root,
+        link_parent,
+        name,
+    ) {
+        Ok(classified) => classified,
+        Err(error) => {
+            append_error(&mut report.rows, agent, name, &link, error);
+            return;
+        }
+    };
+    match classified.entry {
+        ProjectRouterEntry::CurrentLink => report.rows.push(ActionRow {
+            agent: agent.to_string(),
+            skill: name.to_string(),
+            action: Action::Noop,
+            path: classified.link,
+        }),
+        ProjectRouterEntry::OwnedOutdatedLink { .. } => {
+            if let Err(error) =
+                replace_symlink(Path::new(&classified.expected_target), &classified.link)
+            {
+                append_error(&mut report.rows, agent, name, &classified.link, error);
+                return;
             }
-            Ok(_) => {
-                if let Err(error) = replace_symlink(Path::new(&target), &link) {
-                    append_error(&mut report.rows, agent, name, &link, error);
-                    return;
-                }
-                report.rows.push(ActionRow {
-                    agent: agent.to_string(),
-                    skill: name.to_string(),
-                    action: Action::Replaced,
-                    path: link,
-                });
-            }
-            Err(error) => append_error(&mut report.rows, agent, name, &link, error),
-        },
-        Ok(_) => report.rows.push(ActionRow {
+            report.rows.push(ActionRow {
+                agent: agent.to_string(),
+                skill: name.to_string(),
+                action: Action::Replaced,
+                path: classified.link,
+            });
+        }
+        ProjectRouterEntry::ForeignLink { .. } => report.rows.push(ActionRow {
+            agent: agent.to_string(),
+            skill: name.to_string(),
+            action: Action::WarningConflict,
+            path: classified.link,
+        }),
+        ProjectRouterEntry::NonSymlink => report.rows.push(ActionRow {
             agent: agent.to_string(),
             skill: name.to_string(),
             action: Action::WarningExisting,
-            path: link,
+            path: classified.link,
         }),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            if let Err(error) = create_symlink(Path::new(&target), &link) {
-                append_error(&mut report.rows, agent, name, &link, error);
+        ProjectRouterEntry::Missing => {
+            if let Err(error) =
+                create_symlink(Path::new(&classified.expected_target), &classified.link)
+            {
+                append_error(&mut report.rows, agent, name, &classified.link, error);
                 return;
             }
             report.rows.push(ActionRow {
                 agent: agent.to_string(),
                 skill: name.to_string(),
                 action: Action::Installed,
-                path: link,
+                path: classified.link,
             });
         }
-        Err(error) => append_error(&mut report.rows, agent, name, &link, error),
     }
 }
 
@@ -996,6 +1053,8 @@ fn uninstall_project(
     target: &Path,
     selection: AgentSelection,
 ) -> Result<InstallReport, MessageDetail> {
+    use solstone_core_skill_state::ProjectRouterEntry;
+
     let sources = solstone_core_skill_state::discover_project_sources_checked(project_root)
         .map_err(project_skill_error)?;
     let mut report = InstallReport::default();
@@ -1006,37 +1065,49 @@ fn uninstall_project(
                 .and_then(OsStr::to_str)
                 .unwrap_or_default();
             let link = link_parent.join(name);
-            match fs::symlink_metadata(&link) {
-                Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                    report.rows.push(ActionRow {
-                        agent: agent.to_string(),
-                        skill: name.to_string(),
-                        action: Action::SkippedNothing,
-                        path: link,
-                    });
+            let classified = match solstone_core_skill_state::classify_project_router_entry(
+                project_root,
+                &link_parent,
+                name,
+            ) {
+                Ok(classified) => classified,
+                Err(error) => {
+                    append_error(&mut report.rows, agent, name, &link, error);
+                    continue;
                 }
-                Err(error) => append_error(&mut report.rows, agent, name, &link, error),
-                Ok(metadata) if !metadata.file_type().is_symlink() => {
-                    report.rows.push(ActionRow {
-                        agent: agent.to_string(),
-                        skill: name.to_string(),
-                        action: Action::Error(MessageDetail::message(
-                            "journal.cli.sol.skills.remove.symlink",
-                            [],
-                        )),
-                        path: link,
-                    });
-                }
-                Ok(_) => {
-                    if let Err(error) = fs::remove_file(&link) {
-                        append_error(&mut report.rows, agent, name, &link, error);
+            };
+            match classified.entry {
+                ProjectRouterEntry::Missing => report.rows.push(ActionRow {
+                    agent: agent.to_string(),
+                    skill: name.to_string(),
+                    action: Action::SkippedNothing,
+                    path: classified.link,
+                }),
+                ProjectRouterEntry::NonSymlink => report.rows.push(ActionRow {
+                    agent: agent.to_string(),
+                    skill: name.to_string(),
+                    action: Action::Error(MessageDetail::message(
+                        "journal.cli.sol.skills.remove.symlink",
+                        [],
+                    )),
+                    path: classified.link,
+                }),
+                ProjectRouterEntry::ForeignLink { .. } => report.rows.push(ActionRow {
+                    agent: agent.to_string(),
+                    skill: name.to_string(),
+                    action: Action::WarningUninstallConflict,
+                    path: classified.link,
+                }),
+                ProjectRouterEntry::CurrentLink | ProjectRouterEntry::OwnedOutdatedLink { .. } => {
+                    if let Err(error) = fs::remove_file(&classified.link) {
+                        append_error(&mut report.rows, agent, name, &classified.link, error);
                         continue;
                     }
                     report.rows.push(ActionRow {
                         agent: agent.to_string(),
                         skill: name.to_string(),
                         action: Action::Removed,
-                        path: link,
+                        path: classified.link,
                     });
                 }
             }
@@ -1055,11 +1126,15 @@ fn list_user_status(skill_dir: &Path, home: &Path) -> Vec<StatusRow> {
                     .file_name()
                     .unwrap_or_else(|| OsStr::new(USER_SKILL_NAME)),
             );
-            let installed = target.join("SKILL.md").is_file();
+            let state = if target.join("SKILL.md").is_file() {
+                StatusState::Installed
+            } else {
+                StatusState::NotInstalled
+            };
             StatusRow {
                 agent: spec.name.to_string(),
                 skill: USER_SKILL_NAME.to_string(),
-                installed,
+                state,
             }
         })
         .collect()
@@ -1069,6 +1144,8 @@ fn list_project_status(
     project_root: &Path,
     target: &Path,
 ) -> Result<Vec<StatusRow>, MessageDetail> {
+    use solstone_core_skill_state::RouterSkillLinkState;
+
     let mut rows = Vec::new();
     for (agent, link_parent) in project_targets(target, AgentSelection::All)? {
         for link in solstone_core_skill_state::inspect_router_skill_links_checked(
@@ -1077,44 +1154,117 @@ fn list_project_status(
         )
         .map_err(project_skill_error)?
         {
-            let installed =
-                link.state == solstone_core_skill_state::RouterSkillLinkState::Installed;
+            let state = match link.state {
+                RouterSkillLinkState::Installed => StatusState::Installed,
+                RouterSkillLinkState::Outdated => StatusState::Outdated,
+                RouterSkillLinkState::Missing => StatusState::NotInstalled,
+                RouterSkillLinkState::Foreign => StatusState::Conflict,
+            };
             rows.push(StatusRow {
                 agent: agent.to_string(),
                 skill: link.name,
-                installed,
+                state,
             });
         }
     }
     Ok(rows)
 }
 
-fn setup_failure_receipt(detail: &MessageDetail) -> Option<String> {
-    use solstone_core_skill_state::setup_failure::{DISPLAY_LOCALE_ENV, encode};
-    let locale = std::env::var(DISPLAY_LOCALE_ENV).ok()?;
+fn env_setup_display_locale() -> Option<String> {
+    std::env::var(solstone_core_skill_state::setup_failure::DISPLAY_LOCALE_ENV).ok()
+}
+
+fn setup_failure_receipt(detail: &MessageDetail, display_locale: Option<&str>) -> Option<String> {
+    use solstone_core_skill_state::setup_failure::encode;
+    let locale = display_locale?;
     if locale.is_empty() || locale == ENGLISH || cli_locale() != ENGLISH {
         return None;
     }
     Some(encode(
         detail.to_string(),
-        locale.clone(),
-        detail.render(&locale),
+        locale.to_owned(),
+        detail.render(locale),
     ))
 }
 
+fn setup_warning_receipt(
+    conflict_paths: &[PathBuf],
+    project: &Path,
+    display_locale: Option<&str>,
+) -> Option<String> {
+    use solstone_core_cli_copy::display_for;
+    use solstone_core_skill_state::setup_failure::{SetupSkillWarning, encode_warning};
+
+    let locale = display_locale?;
+    if locale.is_empty() || cli_locale() != ENGLISH || conflict_paths.is_empty() {
+        return None;
+    }
+    let paths = conflict_paths
+        .iter()
+        .map(|path| path.display().to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let command = solstone_core_skill_state::project_install_command(project);
+    let source_message = display_for(
+        ENGLISH,
+        "journal.cli.sol.skills.setup.warning.message",
+        [("paths", &paths)],
+    );
+    let source_fix_hint = display_for(
+        ENGLISH,
+        "journal.cli.sol.skills.setup.warning.fix",
+        [("paths", &paths), ("command", &command)],
+    );
+    let display_message = display_for(
+        locale,
+        "journal.cli.sol.skills.setup.warning.message",
+        [("paths", &paths)],
+    );
+    let display_fix_hint = display_for(
+        locale,
+        "journal.cli.sol.skills.setup.warning.fix",
+        [("paths", &paths), ("command", &command)],
+    );
+    Some(encode_warning(&SetupSkillWarning {
+        skills_warning_v1: source_message,
+        fix_hint: source_fix_hint,
+        locale: locale.to_owned(),
+        display_message,
+        display_fix_hint,
+    }))
+}
+
 fn failure_output(detail: &MessageDetail, exit: i32) -> CommandOutput {
+    let display_locale = env_setup_display_locale();
+    failure_output_with_locale(detail, exit, display_locale.as_deref())
+}
+
+fn failure_output_with_locale(
+    detail: &MessageDetail,
+    exit: i32,
+    display_locale: Option<&str>,
+) -> CommandOutput {
     CommandOutput {
-        stdout: setup_failure_receipt(detail).unwrap_or_default(),
+        stdout: setup_failure_receipt(detail, display_locale).unwrap_or_default(),
         stderr: format!("{}\n", detail.render(cli_locale())),
         exit,
     }
 }
 
-fn report_output(report: InstallReport, operation: &str) -> CommandOutput {
+fn report_output_with_options(
+    report: InstallReport,
+    operation: &str,
+    project_target: Option<&Path>,
+    setup_display_locale: Option<&str>,
+) -> CommandOutput {
     let mut stdout = String::new();
     let mut stderr = String::new();
     let mut warnings = Vec::new();
     let mut setup_receipt = None;
+    let mut project_conflict_paths = Vec::new();
+    let retry_command = project_target
+        .map(solstone_core_skill_state::project_install_command)
+        .unwrap_or_else(|| "solstone skills install --project .".to_owned());
     for row in &report.rows {
         let line = match &row.action {
             Action::Noop => continue,
@@ -1124,7 +1274,7 @@ fn report_output(report: InstallReport, operation: &str) -> CommandOutput {
                     [("operation", &operation), ("path", &row.path.display())],
                 );
                 if stderr.is_empty() {
-                    setup_receipt = setup_failure_receipt(&line);
+                    setup_receipt = setup_failure_receipt(&line, setup_display_locale);
                 }
                 writeln!(stderr, "{}", line.render(cli_locale())).unwrap();
                 continue;
@@ -1189,8 +1339,37 @@ fn report_output(report: InstallReport, operation: &str) -> CommandOutput {
                 continue;
             }
             Action::WarningExisting => {
+                if project_target.is_some() && operation == "install" {
+                    project_conflict_paths.push(row.path.clone());
+                }
                 warnings.push(display(
                     "journal.cli.sol.skills.warning.existing",
+                    [
+                        ("agent", &(row.agent)),
+                        ("skill", &(row.skill)),
+                        ("path", &(row.path.display())),
+                    ],
+                ));
+                continue;
+            }
+            Action::WarningConflict => {
+                if project_target.is_some() && operation == "install" {
+                    project_conflict_paths.push(row.path.clone());
+                }
+                warnings.push(display(
+                    "journal.cli.sol.skills.warning.conflict",
+                    [
+                        ("agent", &(row.agent)),
+                        ("skill", &(row.skill)),
+                        ("path", &(row.path.display())),
+                        ("command", &retry_command),
+                    ],
+                ));
+                continue;
+            }
+            Action::WarningUninstallConflict => {
+                warnings.push(display(
+                    "journal.cli.sol.skills.warning.uninstall.conflict",
                     [
                         ("agent", &(row.agent)),
                         ("skill", &(row.skill)),
@@ -1222,6 +1401,14 @@ fn report_output(report: InstallReport, operation: &str) -> CommandOutput {
     if report.all_skipped() {
         writeln!(stdout, "{}", text("journal.cli.sol.skills.skip.all")).unwrap();
     }
+    if report.error_count() == 0
+        && operation == "install"
+        && let Some(project) = project_target
+        && !project_conflict_paths.is_empty()
+    {
+        setup_receipt =
+            setup_warning_receipt(&project_conflict_paths, project, setup_display_locale);
+    }
     CommandOutput {
         stdout: setup_receipt.unwrap_or(stdout),
         stderr,
@@ -1234,17 +1421,13 @@ fn status_output(rows: &[StatusRow]) -> String {
     for row in rows {
         let agent = format!("{:<10}", row.agent);
         let skill = format!("{:<20}", row.skill);
-        let line = if row.installed {
-            display(
-                "journal.cli.sol.skills.status.installed",
-                [("agent", &(agent)), ("skill", &(skill))],
-            )
-        } else {
-            display(
-                "journal.cli.sol.skills.status.absent",
-                [("agent", &(agent)), ("skill", &(skill))],
-            )
+        let key = match row.state {
+            StatusState::Installed => "journal.cli.sol.skills.status.installed",
+            StatusState::NotInstalled => "journal.cli.sol.skills.status.absent",
+            StatusState::Outdated => "journal.cli.sol.skills.status.outdated",
+            StatusState::Conflict => "journal.cli.sol.skills.status.conflict",
         };
+        let line = display(key, [("agent", &(agent)), ("skill", &(skill))]);
         writeln!(output, "{line}").unwrap();
     }
     output
@@ -1497,7 +1680,7 @@ mod tests {
         let vectors = fixture["vectors"]
             .as_array()
             .expect("vectors should be array");
-        assert_eq!(vectors.len(), 30);
+        assert_eq!(vectors.len(), 31);
 
         for vector in vectors {
             let id = vector["id"].as_str().expect("vector id");
@@ -1545,13 +1728,14 @@ mod tests {
                 .map(|item| OsString::from(subst(item.as_str().expect("argv item"), &values)))
                 .collect::<Vec<_>>();
             let output = match parse_command(&args) {
-                Ok(command) => run_with_context(
+                Ok(command) => run_with_context_and_display_locale(
                     command,
                     &RuntimeContext {
                         home: home.clone(),
                         cwd: cwd.clone(),
-                        project_root,
+                        project_root: project_root.clone(),
                     },
+                    None,
                 ),
                 Err(message) => usage_error(message),
             };
@@ -1576,6 +1760,41 @@ mod tests {
                     subst(expected["stderr"].as_str().expect("stderr"), &values),
                     "{id} stderr"
                 );
+            }
+            if let Some(links) = expected.get("links").and_then(Value::as_array) {
+                for check in links {
+                    let link_path = PathBuf::from(subst(
+                        check["path"].as_str().expect("expected link path"),
+                        &values,
+                    ));
+                    let actual = fs::read_link(&link_path).unwrap_or_else(|error| {
+                        panic!("{id} read_link {}: {error}", link_path.display())
+                    });
+                    if let Some(target) = check.get("target").and_then(Value::as_str) {
+                        assert_eq!(
+                            actual,
+                            PathBuf::from(subst(target, &values)),
+                            "{id} link target at {}",
+                            link_path.display()
+                        );
+                    } else if let Some(skill) =
+                        check.get("expected_project_skill").and_then(Value::as_str)
+                    {
+                        let link_parent = link_path.parent().expect("link parent");
+                        let classified = solstone_core_skill_state::classify_project_router_entry(
+                            &project_root,
+                            link_parent,
+                            skill,
+                        )
+                        .expect("classify expected project skill");
+                        assert_eq!(
+                            actual,
+                            PathBuf::from(classified.expected_target),
+                            "{id} upgraded link target at {}",
+                            link_path.display()
+                        );
+                    }
+                }
             }
         }
     }
@@ -2004,7 +2223,7 @@ mod tests {
             .expect("expected one structural error row");
         assert_eq!(error.agent, "claude");
         assert_eq!(error.path, claude_skills_root);
-        let output = report_output(report, "install");
+        let output = report_output_with_options(report, "install", None, None);
         assert_eq!(output.exit, 1);
         assert!(home.join(".codex/skills/solstone/SKILL.md").is_file());
     }
@@ -2657,5 +2876,462 @@ mod tests {
         let report = uninstall_user(&skill_dir, &home, AgentSelection::One(Agent::Claude));
         assert_eq!(report.error_count(), 1);
         assert_eq!(fs::read(&marker).expect("marker intact"), b"keep-journal");
+    }
+
+    #[test]
+    fn payload_layout_anchors_match_journal_constants() {
+        assert_eq!(
+            solstone_core_skill_state::PAYLOAD_LAYOUT_ANCHORS,
+            [
+                solstone_core_journal::LAYOUT_BUNDLE_ANCHOR,
+                solstone_core_journal::LAYOUT_LAYOUT_ANCHOR,
+                solstone_core_journal::LAYOUT_TEMPLATE_ANCHOR,
+            ]
+        );
+    }
+
+    #[cfg(unix)]
+    fn write_versioned_payload(root: &Path) {
+        for name in solstone_core_skill_state::ROUTER_SKILL_NAMES {
+            let dir = root.join("solstone/talent").join(name);
+            fs::create_dir_all(&dir).expect("router skill dir");
+            fs::write(dir.join("SKILL.md"), format!("# {name}\n")).expect("router skill md");
+        }
+        for anchor in solstone_core_skill_state::PAYLOAD_LAYOUT_ANCHORS {
+            let path = root.join(anchor);
+            fs::create_dir_all(path.parent().unwrap()).expect("anchor parent");
+            fs::write(path, "{}\n").expect("anchor file");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn project_install_and_uninstall_protect_foreign_links_and_upgrade_versioned_roots() {
+        let temp = unique_temp("project-collisions-and-upgrades");
+        let home = temp.path().join("home");
+        fs::create_dir_all(&home).expect("home");
+
+        let prefix = temp.path().join("prefix");
+        let v1_root = prefix.join("versions/2.0.123-aaaaaaaaaaaa/share");
+        let v2_root = prefix.join("versions/2.0.124-bbbbbbbbbbbb/share");
+        write_versioned_payload(&v1_root);
+        write_versioned_payload(&v2_root);
+
+        let project = temp.path().join("my journal");
+        let claude = project.join(PROJECT_CLAUDE_SKILLS_REL);
+        let agents = project.join(PROJECT_AGENTS_SKILLS_REL);
+        fs::create_dir_all(&claude).expect("claude skills");
+        fs::create_dir_all(&agents).expect("agents skills");
+
+        // Foreign entries across both agent trees + a retired stale link.
+        let elsewhere = temp.path().join("elsewhere/skill");
+        fs::create_dir_all(&elsewhere).expect("elsewhere");
+        create_symlink(&elsewhere, &claude.join("journal")).expect("foreign live journal");
+        create_symlink(Path::new("dangling-foreign"), &agents.join("journal"))
+            .expect("foreign dangling journal");
+        create_symlink(
+            Path::new("../../../solstone/apps/entities/talent/entities"),
+            &claude.join("entities"),
+        )
+        .expect("retired stale link");
+
+        // Install from v1: foreign `journal` links survive in both agent trees, `solstone` installs,
+        // retired `entities` link is removed, exit is 0 with move-aside + quoted retry guidance.
+        let v1_ctx = RuntimeContext {
+            home: home.clone(),
+            cwd: temp.path().to_path_buf(),
+            project_root: canonicalize_project_root_for_skills(v1_root.clone()),
+        };
+        let first = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+            ])
+            .expect("parse install"),
+            &v1_ctx,
+            None,
+        );
+        assert_eq!(first.exit, 0, "stderr: {}", first.stderr);
+        assert!(first.stdout.contains("Warnings:"), "{}", first.stdout);
+        assert!(first.stdout.contains("aside"), "{}", first.stdout);
+        assert!(
+            first
+                .stdout
+                .contains(&solstone_core_skill_state::project_install_command(
+                    &resolve_project_target(project.as_os_str(), temp.path(), &home)
+                )),
+            "{}",
+            first.stdout
+        );
+        assert_eq!(fs::read_link(claude.join("journal")).unwrap(), elsewhere);
+        assert_eq!(
+            fs::read_link(agents.join("journal")).unwrap(),
+            Path::new("dangling-foreign")
+        );
+        assert!(!claude.join("entities").exists());
+        assert!(
+            fs::read_link(claude.join("solstone"))
+                .unwrap()
+                .to_string_lossy()
+                .contains("2.0.123-aaaaaaaaaaaa/share/solstone/talent/solstone")
+        );
+        assert!(
+            fs::read_link(agents.join("solstone"))
+                .unwrap()
+                .to_string_lossy()
+                .contains("2.0.123-aaaaaaaaaaaa/share/solstone/talent/solstone")
+        );
+
+        // Repeat install is idempotent and keeps foreign links untouched.
+        let repeat = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+            ])
+            .expect("parse repeat install"),
+            &v1_ctx,
+            None,
+        );
+        assert_eq!(repeat.exit, 0);
+        assert!(!repeat.stdout.contains("installed "), "{}", repeat.stdout);
+        assert!(!repeat.stdout.contains("replaced "), "{}", repeat.stdout);
+        assert_eq!(fs::read_link(claude.join("journal")).unwrap(), elsewhere);
+        assert_eq!(
+            fs::read_link(agents.join("journal")).unwrap(),
+            Path::new("dangling-foreign")
+        );
+
+        // Switch to v2 while v1 is still live: owned `solstone` upgrades in claude (P1),
+        // foreign `journal` survives.
+        let v2_ctx = RuntimeContext {
+            home: home.clone(),
+            cwd: temp.path().to_path_buf(),
+            project_root: canonicalize_project_root_for_skills(v2_root.clone()),
+        };
+        let upgrade_live = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+                OsString::from("--agent"),
+                OsString::from("claude"),
+            ])
+            .expect("parse claude upgrade"),
+            &v2_ctx,
+            None,
+        );
+        assert_eq!(upgrade_live.exit, 0, "stderr: {}", upgrade_live.stderr);
+        assert!(
+            upgrade_live.stdout.contains("replaced claude solstone ->"),
+            "{}",
+            upgrade_live.stdout
+        );
+        assert!(
+            fs::read_link(claude.join("solstone"))
+                .unwrap()
+                .to_string_lossy()
+                .contains("2.0.124-bbbbbbbbbbbb/share/solstone/talent/solstone")
+        );
+
+        // Now prune v1 so agents/solstone is genuinely dangling, and upgrade agents via P2.
+        fs::remove_dir_all(prefix.join("versions/2.0.123-aaaaaaaaaaaa")).expect("prune v1");
+        let list_before = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("list"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+            ])
+            .expect("parse list"),
+            &v2_ctx,
+            None,
+        );
+        assert_eq!(list_before.exit, 0);
+        assert!(
+            list_before
+                .stdout
+                .contains("claude     journal              conflict"),
+            "{}",
+            list_before.stdout
+        );
+        assert!(
+            list_before
+                .stdout
+                .contains("claude     solstone             installed"),
+            "{}",
+            list_before.stdout
+        );
+        assert!(
+            list_before
+                .stdout
+                .contains("agents     journal              conflict"),
+            "{}",
+            list_before.stdout
+        );
+        assert!(
+            list_before
+                .stdout
+                .contains("agents     solstone             outdated"),
+            "{}",
+            list_before.stdout
+        );
+
+        let upgrade_pruned = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+                OsString::from("--agent"),
+                OsString::from("agents"),
+            ])
+            .expect("parse agents upgrade"),
+            &v2_ctx,
+            None,
+        );
+        assert_eq!(upgrade_pruned.exit, 0, "stderr: {}", upgrade_pruned.stderr);
+        assert!(
+            upgrade_pruned
+                .stdout
+                .contains("replaced agents solstone ->"),
+            "{}",
+            upgrade_pruned.stdout
+        );
+        assert!(
+            fs::read_link(agents.join("solstone"))
+                .unwrap()
+                .to_string_lossy()
+                .contains("2.0.124-bbbbbbbbbbbb/share/solstone/talent/solstone")
+        );
+
+        // Uninstall removes owned links (both current and owned outdated) and preserves foreign links with warning + exit 0.
+        fs::remove_file(agents.join("solstone")).unwrap();
+        create_symlink(
+            Path::new(&solstone_core_skill_state::expected_link_target(
+                &v1_root.join("solstone/talent/solstone"),
+                &agents,
+            )),
+            &agents.join("solstone"),
+        )
+        .expect("dangling v1 link for uninstall");
+        let uninstall = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("uninstall"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+            ])
+            .expect("parse uninstall"),
+            &v2_ctx,
+            None,
+        );
+        assert_eq!(uninstall.exit, 0, "stderr: {}", uninstall.stderr);
+        assert!(
+            uninstall.stdout.contains("removed claude solstone ->"),
+            "{}",
+            uninstall.stdout
+        );
+        assert!(
+            uninstall.stdout.contains("removed agents solstone ->"),
+            "{}",
+            uninstall.stdout
+        );
+        assert!(
+            uninstall.stdout.contains("Warnings:"),
+            "{}",
+            uninstall.stdout
+        );
+        assert!(
+            uninstall.stdout.contains("points elsewhere; kept"),
+            "{}",
+            uninstall.stdout
+        );
+        assert!(!claude.join("solstone").exists());
+        assert!(!agents.join("solstone").exists());
+        assert_eq!(fs::read_link(claude.join("journal")).unwrap(), elsewhere);
+        assert_eq!(
+            fs::read_link(agents.join("journal")).unwrap(),
+            Path::new("dangling-foreign")
+        );
+
+        // Non-symlink on uninstall still errors with exit 1.
+        fs::write(claude.join("solstone"), "owner file").expect("non-symlink");
+        let uninstall_nonlink = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("uninstall"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+                OsString::from("--agent"),
+                OsString::from("claude"),
+            ])
+            .expect("parse uninstall nonlink"),
+            &v2_ctx,
+            None,
+        );
+        assert_eq!(uninstall_nonlink.exit, 1);
+        assert!(
+            uninstall_nonlink
+                .stderr
+                .contains("refusing to remove non-symlink")
+        );
+        assert_eq!(
+            fs::read_to_string(claude.join("solstone")).unwrap(),
+            "owner file"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn project_setup_warning_receipt_surfaces_conflicts_and_excludes_stale_and_errors() {
+        let temp = unique_temp("setup-warning-receipt");
+        let home = temp.path().join("home");
+        fs::create_dir_all(&home).expect("home");
+        let context = RuntimeContext {
+            home: home.clone(),
+            cwd: temp.path().to_path_buf(),
+            project_root: source_root(),
+        };
+
+        // 1. Conflicting symlink -> emits skills_warning_v1 with requested locale, path, and retry; sibling installed.
+        let conflict_project = temp.path().join("conflict");
+        fs::create_dir_all(conflict_project.join(PROJECT_CLAUDE_SKILLS_REL)).unwrap();
+        create_symlink(
+            Path::new("owner-target"),
+            &conflict_project
+                .join(PROJECT_CLAUDE_SKILLS_REL)
+                .join("journal"),
+        )
+        .unwrap();
+        let output = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(conflict_project.as_os_str()),
+            ])
+            .unwrap(),
+            &context,
+            Some("fr"),
+        );
+        assert_eq!(output.exit, 0, "stderr: {}", output.stderr);
+        let warning = solstone_core_skill_state::setup_failure::decode_warning(&output.stdout)
+            .expect("expected skills_warning_v1 receipt");
+        assert_eq!(warning.locale, "fr");
+        let resolved_conflict =
+            resolve_project_target(conflict_project.as_os_str(), temp.path(), &home);
+        let expected_path = resolved_conflict
+            .join(PROJECT_CLAUDE_SKILLS_REL)
+            .join("journal")
+            .display()
+            .to_string();
+        assert!(
+            warning.skills_warning_v1.contains(&expected_path),
+            "{warning:?}"
+        );
+        assert!(warning.fix_hint.contains(&expected_path), "{warning:?}");
+        assert!(
+            warning
+                .fix_hint
+                .contains(&solstone_core_skill_state::project_install_command(
+                    &resolved_conflict
+                )),
+            "{warning:?}"
+        );
+        assert!(
+            conflict_project
+                .join(PROJECT_CLAUDE_SKILLS_REL)
+                .join("solstone")
+                .is_symlink()
+        );
+        assert_eq!(
+            fs::read_link(
+                conflict_project
+                    .join(PROJECT_CLAUDE_SKILLS_REL)
+                    .join("journal")
+            )
+            .unwrap(),
+            Path::new("owner-target")
+        );
+
+        // 2. NonSymlink positive control -> also emits skills_warning_v1.
+        let file_project = temp.path().join("file-conflict");
+        fs::create_dir_all(file_project.join(PROJECT_CLAUDE_SKILLS_REL)).unwrap();
+        fs::write(
+            file_project.join(PROJECT_CLAUDE_SKILLS_REL).join("journal"),
+            "owner note",
+        )
+        .unwrap();
+        let file_out = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(file_project.as_os_str()),
+            ])
+            .unwrap(),
+            &context,
+            Some("en-US"),
+        );
+        assert_eq!(file_out.exit, 0);
+        let file_warning =
+            solstone_core_skill_state::setup_failure::decode_warning(&file_out.stdout)
+                .expect("NonSymlink conflict emits skills_warning_v1");
+        assert_eq!(file_warning.locale, "en-US");
+        assert!(file_warning.skills_warning_v1.contains("journal"));
+
+        // 3. WarningStale negative control: owner's non-router directory and file do NOT emit skills_warning_v1.
+        let stale_project = temp.path().join("owner-note");
+        let custom_skill_dir = stale_project
+            .join(PROJECT_CLAUDE_SKILLS_REL)
+            .join("my-custom-skill");
+        fs::create_dir_all(&custom_skill_dir).unwrap();
+        fs::write(custom_skill_dir.join("SKILL.md"), "# custom\n").unwrap();
+        fs::write(
+            stale_project
+                .join(PROJECT_CLAUDE_SKILLS_REL)
+                .join("my-own-note"),
+            "notes",
+        )
+        .unwrap();
+        let stale_out = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(stale_project.as_os_str()),
+            ])
+            .unwrap(),
+            &context,
+            Some("fr"),
+        );
+        assert_eq!(stale_out.exit, 0);
+        assert!(
+            solstone_core_skill_state::setup_failure::decode_warning(&stale_out.stdout).is_none(),
+            "WarningStale must not emit skills_warning_v1: {}",
+            stale_out.stdout
+        );
+
+        // 4. Genuine error alongside conflict: exit 1 and no skills_warning_v1 receipt.
+        let error_project = temp.path().join("blocked-agents");
+        fs::create_dir_all(error_project.join(PROJECT_CLAUDE_SKILLS_REL)).unwrap();
+        create_symlink(
+            Path::new("owner-target"),
+            &error_project
+                .join(PROJECT_CLAUDE_SKILLS_REL)
+                .join("journal"),
+        )
+        .unwrap();
+        fs::write(error_project.join(".agents"), "file blocking agents dir").unwrap();
+        let err_out = run_with_context_and_display_locale(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(error_project.as_os_str()),
+            ])
+            .unwrap(),
+            &context,
+            Some("en-US"),
+        );
+        assert_eq!(err_out.exit, 1);
+        assert!(
+            solstone_core_skill_state::setup_failure::decode_warning(&err_out.stdout).is_none()
+        );
+        assert!(!err_out.stderr.is_empty());
     }
 }

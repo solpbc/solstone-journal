@@ -703,10 +703,15 @@ fn admit_setup_identity(
     if wrapper_targets_drifted(home_dir, executable_dir) {
         // A version swap since the last setup run: the wrapper's own
         // `SOL_BIN=` still names the old build even though identity admission
-        // above found nothing wrong (same namespace, same guard). Force both
-        // steps so the owner ends up on the build they just installed instead
-        // of a wrapper and service silently left pointed at the old one.
-        for step in [StepName::Wrapper, StepName::Service] {
+        // above found nothing wrong (same namespace, same guard). Force the
+        // wrapper, service, and project skills steps so the owner ends up on
+        // the build they just installed instead of wrappers, service, or
+        // journal skill links silently left pointed at the old one.
+        for step in [
+            StepName::Wrapper,
+            StepName::Service,
+            StepName::SkillsJournal,
+        ] {
             if !repair_steps.contains(&step) {
                 repair_steps.push(step);
             }
@@ -2328,6 +2333,72 @@ mod tests {
         ));
         fs::remove_file(&path).unwrap();
         admit_setup_identity(&home, &executable_dir, &root, &resolved, true, false).unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_wrapper_drift_forces_skills_journal_without_home_skills() {
+        use std::os::unix::fs::symlink;
+
+        let root = root("wrapper-drift-skills-journal");
+        let home = root.join("home");
+        let journal = root.join("journal");
+        let prefix = root.join("prefix");
+        let old_dir = prefix.join("versions/2.0.123-aaaaaaaaaaaa");
+        let new_dir = prefix.join("versions/2.0.124-bbbbbbbbbbbb");
+        let old_bin = old_dir.join("bin");
+        let new_bin = new_dir.join("bin");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+        fs::create_dir_all(&old_bin).unwrap();
+        fs::create_dir_all(&new_bin).unwrap();
+        symlink(&old_dir, prefix.join("current")).unwrap();
+
+        let args = parsed(
+            &[
+                "--yes".into(),
+                "--journal".into(),
+                journal.display().to_string(),
+            ],
+            &root,
+        );
+        let resolution = ResolutionContext {
+            home_dir: home.clone(),
+            current_dir: root.to_path_buf(),
+            journal_env: None,
+            journal_variant_env: None,
+            is_source_checkout: false,
+        };
+        let resolved = resolve_setup(&args, &resolution);
+        let first = admit_setup_identity(&home, &old_bin, &old_dir, &resolved, true, false)
+            .expect("first version admitted");
+        let binding = first.admission.binding().clone();
+        drop(first);
+
+        let guard = GuardFields::from_binding(&binding);
+        let wrapper_path = home.join(".local/bin/solstone");
+        fs::create_dir_all(wrapper_path.parent().unwrap()).unwrap();
+        fs::write(
+            &wrapper_path,
+            crate::wrapper::render_wrapper(
+                crate::wrapper::WrapperCommand::Solstone,
+                &journal,
+                &old_bin.join("solstone"),
+                &guard,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Flip `current` to the new version and re-run setup identity admission.
+        fs::remove_file(prefix.join("current")).unwrap();
+        symlink(&new_dir, prefix.join("current")).unwrap();
+        let upgraded = admit_setup_identity(&home, &new_bin, &new_dir, &resolved, true, false)
+            .expect("upgraded version admitted");
+        assert!(upgraded.repair_steps.contains(&StepName::Wrapper));
+        assert!(upgraded.repair_steps.contains(&StepName::Service));
+        assert!(upgraded.repair_steps.contains(&StepName::SkillsJournal));
+        assert!(!upgraded.repair_steps.contains(&StepName::SkillsUser));
     }
 
     /// 🔴 The remedy must never tell an owner to remove the owner-wide registry.

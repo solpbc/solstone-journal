@@ -17,6 +17,15 @@ pub mod setup_failure;
 pub const ROUTER_SKILL_NAMES: [&str; 2] = ["solstone", "journal"];
 pub const USER_SKILL_NAME: &str = "solstone";
 
+/// Canonical payload anchors that identify a live 2.x solstone payload root.
+/// Verified against `solstone_core_journal::LAYOUT_*_ANCHOR` by tests in
+/// `solstone-core-sol` without widening this crate's dependency graph.
+pub const PAYLOAD_LAYOUT_ANCHORS: [&str; 3] = [
+    "solstone/talent/journal/contract/bundle.json",
+    "solstone/think/contract/layout.json",
+    "solstone/think/templates/segment_preamble.md",
+];
+
 /// Project skills that earlier releases linked and none links now, with the
 /// place each had inside the `solstone` package.
 const RETIRED_PROJECT_SKILLS: [(&str, &str); 10] = [
@@ -91,8 +100,25 @@ pub fn user_skills_lock_path(home: &Path) -> PathBuf {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RouterSkillLinkState {
     Installed,
+    Outdated,
     Missing,
     Foreign,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProjectRouterEntry {
+    Missing,
+    CurrentLink,
+    OwnedOutdatedLink { target: PathBuf },
+    ForeignLink { target: PathBuf },
+    NonSymlink,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProjectRouterClassification {
+    pub link: PathBuf,
+    pub expected_target: String,
+    pub entry: ProjectRouterEntry,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -140,6 +166,83 @@ pub fn expected_link_target(source: &Path, link_parent: &Path) -> String {
     lexical_relpath(source, link_parent)
 }
 
+/// Format `solstone skills install --project <path>` with minimal POSIX shell
+/// quoting when `project` contains whitespace or shell metacharacters.
+pub fn project_install_command(project: &Path) -> String {
+    format!(
+        "solstone skills install --project {}",
+        shell_quote_arg(&project.display().to_string())
+    )
+}
+
+fn shell_quote_arg(value: &str) -> String {
+    if !value.is_empty()
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric()
+                || matches!(byte, b'/' | b'.' | b'_' | b'-' | b'+' | b':' | b'@')
+        })
+    {
+        return value.to_owned();
+    }
+    format!("'{}'", value.replace('\'', "'\"'\"'"))
+}
+
+/// Classify a single router-skill slot under `link_parent` against the current
+/// `project_root`.
+///
+/// This is the single ownership authority shared across project skill install,
+/// uninstall, list, and doctor checks. It preserves foreign or uncertain links
+/// and only marks a differing symlink as `OwnedOutdatedLink` when grounded
+/// evidence proves an earlier solstone release created it.
+pub fn classify_project_router_entry(
+    project_root: &Path,
+    link_parent: &Path,
+    name: &str,
+) -> io::Result<ProjectRouterClassification> {
+    let norm_project_root = normalize_existing_ancestors(project_root);
+    let norm_parent = normalize_existing_ancestors(link_parent);
+    let norm_source = norm_project_root.join("solstone").join("talent").join(name);
+    let expected_target = expected_link_target(&norm_source, &norm_parent);
+    let link = link_parent.join(name);
+    let metadata = match fs::symlink_metadata(&link) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Ok(ProjectRouterClassification {
+                link,
+                expected_target,
+                entry: ProjectRouterEntry::Missing,
+            });
+        }
+        Err(error) => return Err(error),
+    };
+    if !metadata.file_type().is_symlink() {
+        return Ok(ProjectRouterClassification {
+            link,
+            expected_target,
+            entry: ProjectRouterEntry::NonSymlink,
+        });
+    }
+    let raw_target = fs::read_link(&link)?;
+    let entry = if raw_target == Path::new(&expected_target) {
+        ProjectRouterEntry::CurrentLink
+    } else if is_owned_outdated_project_skill_target(
+        &norm_project_root,
+        &norm_parent,
+        &link,
+        name,
+        &raw_target,
+    ) {
+        ProjectRouterEntry::OwnedOutdatedLink { target: raw_target }
+    } else {
+        ProjectRouterEntry::ForeignLink { target: raw_target }
+    };
+    Ok(ProjectRouterClassification {
+        link,
+        expected_target,
+        entry,
+    })
+}
+
 /// Inspect each expected router-skill link without modifying the project.
 pub fn inspect_router_skill_links(
     project_root: &Path,
@@ -159,6 +262,8 @@ pub fn inspect_router_skill_links_checked(
     link_parent: &Path,
 ) -> Result<Vec<RouterSkillLink>, PathBuf> {
     discover_project_sources_checked(project_root).map(|sources| {
+        let norm_project_root = normalize_existing_ancestors(project_root);
+        let norm_parent = normalize_existing_ancestors(link_parent);
         sources
             .into_iter()
             .map(|source| {
@@ -167,29 +272,395 @@ pub fn inspect_router_skill_links_checked(
                     .and_then(|name| name.to_str())
                     .unwrap_or_default()
                     .to_owned();
-                let link = link_parent.join(&name);
-                let expected_target = expected_link_target(&source, link_parent);
-                let state = if fs::symlink_metadata(&link)
-                    .is_ok_and(|metadata| metadata.file_type().is_symlink())
-                    && fs::read_link(&link)
-                        .is_ok_and(|target| target == Path::new(&expected_target))
-                {
-                    RouterSkillLinkState::Installed
-                } else if link.exists() || fs::symlink_metadata(&link).is_ok() {
-                    RouterSkillLinkState::Foreign
-                } else {
-                    RouterSkillLinkState::Missing
-                };
-                RouterSkillLink {
-                    name,
-                    source,
-                    link,
-                    expected_target,
-                    state,
+                match classify_project_router_entry(project_root, link_parent, &name) {
+                    Ok(classified) => {
+                        let state = match classified.entry {
+                            ProjectRouterEntry::CurrentLink => RouterSkillLinkState::Installed,
+                            ProjectRouterEntry::OwnedOutdatedLink { .. } => {
+                                RouterSkillLinkState::Outdated
+                            }
+                            ProjectRouterEntry::Missing => RouterSkillLinkState::Missing,
+                            ProjectRouterEntry::ForeignLink { .. }
+                            | ProjectRouterEntry::NonSymlink => RouterSkillLinkState::Foreign,
+                        };
+                        RouterSkillLink {
+                            name,
+                            source,
+                            link: classified.link,
+                            expected_target: classified.expected_target,
+                            state,
+                        }
+                    }
+                    Err(_) => {
+                        let link = link_parent.join(&name);
+                        let norm_source = norm_project_root
+                            .join("solstone")
+                            .join("talent")
+                            .join(&name);
+                        let expected_target = expected_link_target(&norm_source, &norm_parent);
+                        // Preserve `Missing` when no evidence shows the entry exists
+                        // (e.g. unreadable or non-directory parent, which `doctor`
+                        // surfaces through `stale_router_skill_links`). Map only an
+                        // existing unreadable link entry to `Foreign`.
+                        let state = if link.exists() || fs::symlink_metadata(&link).is_ok() {
+                            RouterSkillLinkState::Foreign
+                        } else {
+                            RouterSkillLinkState::Missing
+                        };
+                        RouterSkillLink {
+                            name,
+                            source,
+                            link,
+                            expected_target,
+                            state,
+                        }
+                    }
                 }
             })
             .collect()
     })
+}
+
+fn is_owned_outdated_project_skill_target(
+    norm_project_root: &Path,
+    norm_parent: &Path,
+    link: &Path,
+    name: &str,
+    raw_target: &Path,
+) -> bool {
+    if !ROUTER_SKILL_NAMES.contains(&name) {
+        return false;
+    }
+    let Some(root_segments) = parse_relative_router_skill_root_segments(raw_target, name) else {
+        return false;
+    };
+    let raw_root = PathBuf::from(root_segments.join("/"));
+    let target_path = norm_parent.join(raw_target);
+    let live_root = norm_parent.join(&raw_root);
+
+    let target_meta = fs::symlink_metadata(&target_path);
+    let link_follow = fs::metadata(link);
+
+    // Live target branch: never falls through to dangling-link exceptions.
+    if target_meta.is_ok() {
+        return is_live_payload_root(&live_root, name)
+            || is_live_python_package_root(&root_segments, &live_root, name)
+            || is_live_historical_checkout_root(
+                &root_segments,
+                norm_project_root,
+                norm_parent,
+                &raw_root,
+                &live_root,
+                name,
+            );
+    }
+
+    // Dangling branch: both direct target stat and kernel link follow must be
+    // genuinely NotFound (never ELOOP, PermissionDenied, or NotADirectory).
+    let genuinely_dangling = matches!(&target_meta, Err(error) if error.kind() == io::ErrorKind::NotFound)
+        && matches!(&link_follow, Err(error) if error.kind() == io::ErrorKind::NotFound);
+    if !genuinely_dangling {
+        return false;
+    }
+
+    is_same_versioned_install_prefix(norm_project_root, norm_parent, &raw_root)
+        || matches_python_package_root(&root_segments)
+        || matches_dangling_historical_checkout_root(
+            &root_segments,
+            norm_project_root,
+            norm_parent,
+            &raw_root,
+        )
+}
+
+/// Parse a relative project-skill symlink target strictly:
+/// - UTF-8, no empty segments (no leading `/`, trailing `/`, or `//`)
+/// - no `.` (`CurDir`) segments
+/// - at least two leading `..` segments, and no `..` after the leading run
+/// - ends with exact `solstone/talent/<name>`
+fn parse_relative_router_skill_root_segments<'a>(
+    raw_target: &'a Path,
+    name: &str,
+) -> Option<Vec<&'a str>> {
+    let raw = raw_target.to_str()?;
+    if raw.is_empty() || raw.contains('\\') {
+        return None;
+    }
+    let segments: Vec<&str> = raw.split('/').collect();
+    if segments.len() < 5 {
+        return None;
+    }
+    if segments
+        .iter()
+        .any(|segment| segment.is_empty() || *segment == ".")
+    {
+        return None;
+    }
+    if segments[0] != ".." || segments[1] != ".." {
+        return None;
+    }
+    let parent_count = segments
+        .iter()
+        .take_while(|segment| **segment == "..")
+        .count();
+    if segments[parent_count..].contains(&"..") {
+        return None;
+    }
+    let tail_start = segments.len() - 3;
+    if segments[tail_start..] != ["solstone", "talent", name] {
+        return None;
+    }
+    Some(segments[..tail_start].to_vec())
+}
+
+fn is_regular_file_without_inner_symlinks(root: &Path, relative: &str) -> bool {
+    let mut current = root.to_path_buf();
+    let mut components = relative.split('/').peekable();
+    while let Some(part) = components.next() {
+        current.push(part);
+        let Ok(metadata) = fs::symlink_metadata(&current) else {
+            return false;
+        };
+        if metadata.file_type().is_symlink() {
+            return false;
+        }
+        if components.peek().is_some() {
+            if !metadata.is_dir() {
+                return false;
+            }
+        } else if !metadata.is_file() {
+            return false;
+        }
+    }
+    true
+}
+
+fn is_live_payload_root(live_root: &Path, name: &str) -> bool {
+    if !fs::metadata(live_root).is_ok_and(|metadata| metadata.is_dir()) {
+        return false;
+    }
+    let skill_rel = format!("solstone/talent/{name}/SKILL.md");
+    is_regular_file_without_inner_symlinks(live_root, &skill_rel)
+        && PAYLOAD_LAYOUT_ANCHORS
+            .iter()
+            .all(|anchor| is_regular_file_without_inner_symlinks(live_root, anchor))
+}
+
+fn matches_python_package_root(root_segments: &[&str]) -> bool {
+    let len = root_segments.len();
+    len >= 5
+        && matches!(root_segments[len - 1], "site-packages" | "dist-packages")
+        && root_segments[len - 2].starts_with("python")
+        && matches!(root_segments[len - 3], "lib" | "lib64")
+}
+
+fn is_live_python_package_root(root_segments: &[&str], live_root: &Path, name: &str) -> bool {
+    if !matches_python_package_root(root_segments)
+        || !fs::metadata(live_root).is_ok_and(|metadata| metadata.is_dir())
+    {
+        return false;
+    }
+    let skill_rel = format!("solstone/talent/{name}/SKILL.md");
+    is_regular_file_without_inner_symlinks(live_root, "solstone/__init__.py")
+        && is_regular_file_without_inner_symlinks(live_root, &skill_rel)
+}
+
+fn checkout_root_of_payload(payload_root: &Path) -> Option<PathBuf> {
+    if payload_root.file_name() != Some(OsStr::new("payload")) {
+        return None;
+    }
+    let core = payload_root.parent()?;
+    if core.file_name() != Some(OsStr::new("core")) {
+        return None;
+    }
+    Some(core.parent()?.to_path_buf())
+}
+
+fn is_live_historical_checkout_root(
+    root_segments: &[&str],
+    norm_project_root: &Path,
+    norm_parent: &Path,
+    raw_root: &Path,
+    live_root: &Path,
+    name: &str,
+) -> bool {
+    let shape_matches = root_segments == ["..", "..", ".."]
+        || checkout_root_of_payload(norm_project_root).is_some_and(|checkout_root| {
+            normalize_existing_ancestors(&lexical_normalize(&norm_parent.join(raw_root)))
+                == checkout_root
+        });
+    if !shape_matches || !fs::metadata(live_root).is_ok_and(|metadata| metadata.is_dir()) {
+        return false;
+    }
+    let skill_rel = format!("solstone/talent/{name}/SKILL.md");
+    is_regular_file_without_inner_symlinks(live_root, "pyproject.toml")
+        && pyproject_declares_solstone(&live_root.join("pyproject.toml"))
+        && is_regular_file_without_inner_symlinks(live_root, "solstone/__init__.py")
+        && is_regular_file_without_inner_symlinks(live_root, &skill_rel)
+}
+
+/// Bounded check that a historical checkout's `pyproject.toml` declares the
+/// `solstone` package under `[project]`, avoiding independent checkout-root
+/// probing while rejecting unrelated Python projects.
+fn pyproject_declares_solstone(path: &Path) -> bool {
+    use std::io::Read as _;
+
+    let Ok(file) = fs::File::open(path) else {
+        return false;
+    };
+    let mut text = String::new();
+    if file.take(16 * 1024).read_to_string(&mut text).is_err() {
+        return false;
+    }
+    let mut in_project = false;
+    for raw_line in text.lines() {
+        let line = raw_line.split('#').next().unwrap_or("").trim();
+        if line.is_empty() {
+            continue;
+        }
+        if line.starts_with('[') {
+            in_project = line == "[project]";
+            continue;
+        }
+        if in_project
+            && let Some((key, value)) = line.split_once('=')
+            && key.trim() == "name"
+            && matches!(value.trim(), "\"solstone\"" | "'solstone'")
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn matches_dangling_historical_checkout_root(
+    root_segments: &[&str],
+    norm_project_root: &Path,
+    norm_parent: &Path,
+    raw_root: &Path,
+) -> bool {
+    if root_segments == ["..", "..", ".."] || root_segments == ["..", "..", "..", "core", "payload"]
+    {
+        return true;
+    }
+    checkout_root_of_payload(norm_project_root).is_some_and(|checkout_root| {
+        normalize_existing_ancestors(&lexical_normalize(&norm_parent.join(raw_root)))
+            == checkout_root
+    })
+}
+
+fn is_version_digest12_dir(name: &str) -> bool {
+    let Some((version, digest)) = name.split_once('-') else {
+        return false;
+    };
+    let mut parts = version.split('.');
+    let valid_version = matches!(
+        (parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some(major), Some(minor), Some(patch), None)
+            if !major.is_empty()
+                && major.bytes().all(|byte| byte.is_ascii_digit())
+                && !minor.is_empty()
+                && minor.bytes().all(|byte| byte.is_ascii_digit())
+                && !patch.is_empty()
+                && patch.bytes().all(|byte| byte.is_ascii_digit())
+    );
+    let valid_digest = digest.len() == 12
+        && digest
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+    valid_version && valid_digest
+}
+
+fn versioned_install_prefix(payload_root: &Path) -> Option<PathBuf> {
+    if payload_root.file_name() != Some(OsStr::new("share")) {
+        return None;
+    }
+    let parent = payload_root.parent()?;
+    let parent_name = parent.file_name()?.to_str()?;
+    if parent_name == "current" {
+        return Some(parent.parent()?.to_path_buf());
+    }
+    if is_version_digest12_dir(parent_name) {
+        let versions = parent.parent()?;
+        if versions.file_name() == Some(OsStr::new("versions")) {
+            return Some(versions.parent()?.to_path_buf());
+        }
+    }
+    None
+}
+
+fn is_same_versioned_install_prefix(
+    norm_project_root: &Path,
+    norm_parent: &Path,
+    raw_root: &Path,
+) -> bool {
+    let Some(current_prefix) = versioned_install_prefix(norm_project_root) else {
+        return false;
+    };
+    let lexical_old_root =
+        normalize_existing_ancestors(&lexical_normalize(&norm_parent.join(raw_root)));
+    versioned_install_prefix(&lexical_old_root)
+        .is_some_and(|old_prefix| old_prefix == current_prefix)
+}
+
+fn lexical_normalize(path: &Path) -> PathBuf {
+    let mut prefix: Option<OsString> = None;
+    let mut rooted = false;
+    let mut parts: Vec<OsString> = Vec::new();
+    for component in path.components() {
+        match component {
+            Component::Prefix(value) => prefix = Some(value.as_os_str().to_os_string()),
+            Component::RootDir => rooted = true,
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if parts.last().is_some_and(|part| part != "..") {
+                    parts.pop();
+                } else if !rooted {
+                    parts.push(OsString::from(".."));
+                }
+            }
+            Component::Normal(part) => parts.push(part.to_os_string()),
+        }
+    }
+    let mut out = PathBuf::new();
+    if let Some(prefix) = prefix {
+        out.push(prefix);
+    }
+    if rooted {
+        out.push(std::path::MAIN_SEPARATOR_STR);
+    }
+    for part in parts {
+        out.push(part);
+    }
+    out
+}
+
+fn normalize_existing_ancestors(path: &Path) -> PathBuf {
+    let absolute = if path.is_absolute() {
+        path.to_path_buf()
+    } else if let Ok(cwd) = std::env::current_dir() {
+        cwd.join(path)
+    } else {
+        path.to_path_buf()
+    };
+    let lexical = lexical_normalize(&absolute);
+    let mut cursor = lexical;
+    let mut missing = Vec::new();
+    while !cursor.exists() {
+        let Some(name) = cursor.file_name().map(OsString::from) else {
+            break;
+        };
+        missing.push(name);
+        let Some(parent) = cursor.parent() else {
+            break;
+        };
+        cursor = parent.to_path_buf();
+    }
+    let mut resolved = fs::canonicalize(&cursor).unwrap_or(cursor);
+    for name in missing.iter().rev() {
+        resolved.push(name);
+    }
+    resolved
 }
 
 /// Whether a symlink is a project skill link that an earlier release made and
@@ -515,6 +986,383 @@ mod tests {
             path.ends_with(Path::new("solstone").join("talent").join("journal")),
             "{target}"
         );
+    }
+
+    #[test]
+    fn project_install_command_quotes_only_when_needed() {
+        assert_eq!(
+            project_install_command(Path::new("/home/alice/journal")),
+            "solstone skills install --project /home/alice/journal"
+        );
+        assert_eq!(
+            project_install_command(Path::new("/Users/alice/My Journal")),
+            "solstone skills install --project '/Users/alice/My Journal'"
+        );
+        assert_eq!(
+            project_install_command(Path::new("/tmp/alice's journal")),
+            "solstone skills install --project '/tmp/alice'\"'\"'s journal'"
+        );
+    }
+
+    #[cfg(unix)]
+    fn write_full_payload_root(root: &Path) {
+        for name in ROUTER_SKILL_NAMES {
+            let dir = root.join("solstone/talent").join(name);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("SKILL.md"), format!("# {name}\n")).unwrap();
+        }
+        for anchor in PAYLOAD_LAYOUT_ANCHORS {
+            let path = root.join(anchor);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, "{}\n").unwrap();
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn classifies_live_dangling_versioned_python_checkout_and_foreign_links() {
+        use std::os::unix::fs::symlink;
+
+        let base =
+            std::env::temp_dir().join(format!("skill-state-classifier-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let prefix = base.join("prefix");
+        let v1_root = prefix.join("versions/2.0.123-aaaaaaaaaaaa/share");
+        let v2_root = prefix.join("versions/2.0.124-bbbbbbbbbbbb/share");
+        write_full_payload_root(&v1_root);
+        write_full_payload_root(&v2_root);
+        symlink(
+            prefix.join("versions/2.0.124-bbbbbbbbbbbb"),
+            prefix.join("current"),
+        )
+        .unwrap();
+
+        let journal = base.join("journal");
+        let links = journal.join(".claude/skills");
+        fs::create_dir_all(&links).unwrap();
+
+        // Missing
+        assert_eq!(
+            classify_project_router_entry(&v2_root, &links, "solstone")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::Missing
+        );
+
+        // Exact current match, including through a different-depth symlinked journal path
+        // (mirroring macOS /var -> /private/var depth skew) and symlinked current root.
+        let expected_v2 = expected_link_target(&v2_root.join("solstone/talent/solstone"), &links);
+        symlink(&expected_v2, links.join("solstone")).unwrap();
+        assert_eq!(
+            classify_project_router_entry(&v2_root, &links, "solstone")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::CurrentLink
+        );
+        let linked_journal = base.join("nested/deeper/linked-journal");
+        fs::create_dir_all(linked_journal.parent().unwrap()).unwrap();
+        symlink(&journal, &linked_journal).unwrap();
+        assert_eq!(
+            classify_project_router_entry(
+                &v2_root,
+                &linked_journal.join(".claude/skills"),
+                "solstone"
+            )
+            .unwrap()
+            .entry,
+            ProjectRouterEntry::CurrentLink
+        );
+        assert_eq!(
+            classify_project_router_entry(
+                &prefix.join("current/share"),
+                &linked_journal.join(".claude/skills"),
+                "solstone"
+            )
+            .unwrap()
+            .entry,
+            ProjectRouterEntry::CurrentLink
+        );
+
+        // P1: live earlier 2.x payload root -> OwnedOutdatedLink
+        let v1_target = expected_link_target(&v1_root.join("solstone/talent/journal"), &links);
+        symlink(&v1_target, links.join("journal")).unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // P1 through `current/share` symlink while live -> OwnedOutdatedLink
+        fs::remove_file(links.join("journal")).unwrap();
+        let current_target = expected_link_target(
+            &prefix.join("current/share/solstone/talent/journal"),
+            &links,
+        );
+        symlink(&current_target, links.join("journal")).unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // P1 rejects inner symlinks inside an otherwise anchored tree
+        let inner_symlink_root = base.join("inner-symlink/share");
+        write_full_payload_root(&inner_symlink_root);
+        let outside = base.join("outside-bundle.json");
+        fs::write(&outside, "{}\n").unwrap();
+        fs::remove_file(inner_symlink_root.join(PAYLOAD_LAYOUT_ANCHORS[0])).unwrap();
+        symlink(&outside, inner_symlink_root.join(PAYLOAD_LAYOUT_ANCHORS[0])).unwrap();
+        fs::remove_file(links.join("journal")).unwrap();
+        symlink(
+            expected_link_target(&inner_symlink_root.join("solstone/talent/journal"), &links),
+            links.join("journal"),
+        )
+        .unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::ForeignLink { .. }
+        ));
+
+        // P2: same versioned prefix AFTER pruning old version (genuinely dangling)
+        fs::remove_dir_all(prefix.join("versions/2.0.123-aaaaaaaaaaaa")).unwrap();
+        fs::remove_file(links.join("journal")).unwrap();
+        symlink(&v1_target, links.join("journal")).unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // Live unrelated tree at a pruned versioned path WITHOUT anchors MUST NOT qualify via P2
+        let fake_v1_skill = v1_root.join("solstone/talent/journal");
+        fs::create_dir_all(&fake_v1_skill).unwrap();
+        fs::write(fake_v1_skill.join("SKILL.md"), "my custom skill\n").unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::ForeignLink { .. }
+        ));
+        fs::remove_dir_all(prefix.join("versions/2.0.123-aaaaaaaaaaaa")).unwrap();
+
+        // P2 rejects non-VERSION-DIGEST12 folder names and different-prefix versions
+        for rejected in [
+            expected_link_target(
+                &prefix.join("versions/old/share/solstone/talent/journal"),
+                &links,
+            ),
+            expected_link_target(
+                &prefix.join("versions/2.0.123-short/share/solstone/talent/journal"),
+                &links,
+            ),
+            expected_link_target(
+                &prefix.join("versions/2.0.123-AAAAAAAAAAAA/share/solstone/talent/journal"),
+                &links,
+            ),
+            expected_link_target(
+                &base.join(
+                    "other-prefix/versions/2.0.123-aaaaaaaaaaaa/share/solstone/talent/journal",
+                ),
+                &links,
+            ),
+            // Dangling generic app bundle / FHS / .local/solstone-journal suffix -> Foreign
+            "../../../../Applications/Journal.app/Contents/Resources/solstone/talent/journal"
+                .to_owned(),
+            "../../../../usr/share/solstone/solstone/talent/journal".to_owned(),
+            "../../../.local/solstone-journal/share/solstone/talent/journal".to_owned(),
+        ] {
+            fs::remove_file(links.join("journal")).unwrap();
+            symlink(&rejected, links.join("journal")).unwrap();
+            assert!(
+                matches!(
+                    classify_project_router_entry(&v2_root, &links, "journal")
+                        .unwrap()
+                        .entry,
+                    ProjectRouterEntry::ForeignLink { .. }
+                ),
+                "expected foreign for {rejected}"
+            );
+        }
+
+        // P2 dangling `current/share` under same prefix -> OwnedOutdatedLink
+        fs::remove_file(prefix.join("current")).unwrap();
+        symlink(
+            prefix.join("versions/2.0.999-cccccccccccc"),
+            prefix.join("current"),
+        )
+        .unwrap();
+        fs::remove_file(links.join("journal")).unwrap();
+        symlink(&current_target, links.join("journal")).unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // P6 dangling and live Python site-packages / dist-packages
+        for py_target in [
+            "../../../.local/share/uv/tools/solstone/lib/python3.12/site-packages/solstone/talent/journal",
+            "../../.venv/lib64/python3.12/site-packages/solstone/talent/journal",
+            "../../../../../usr/lib/python3/dist-packages/solstone/talent/journal",
+        ] {
+            fs::remove_file(links.join("journal")).unwrap();
+            symlink(py_target, links.join("journal")).unwrap();
+            assert!(
+                matches!(
+                    classify_project_router_entry(&v2_root, &links, "journal")
+                        .unwrap()
+                        .entry,
+                    ProjectRouterEntry::OwnedOutdatedLink { .. }
+                ),
+                "expected owned outdated for dangling {py_target}"
+            );
+        }
+        let live_py_root = journal.join(".venv/lib/python3.12/site-packages");
+        let live_py_skill = live_py_root.join("solstone/talent/journal");
+        fs::create_dir_all(&live_py_skill).unwrap();
+        fs::write(live_py_skill.join("SKILL.md"), "# journal\n").unwrap();
+        fs::remove_file(links.join("journal")).unwrap();
+        symlink(
+            "../../.venv/lib/python3.12/site-packages/solstone/talent/journal",
+            links.join("journal"),
+        )
+        .unwrap();
+        // Live without solstone/__init__.py -> Foreign
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::ForeignLink { .. }
+        ));
+        // Add solstone/__init__.py -> OwnedOutdatedLink
+        fs::write(live_py_root.join("solstone/__init__.py"), "").unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // P7 historical checkout (dangling and live) including exact 2-parent checkout migration
+        let checkout = base.join("checkout");
+        let checkout_payload = checkout.join("core/payload");
+        write_full_payload_root(&checkout_payload);
+        let checkout_links = checkout.join(".claude/skills");
+        fs::create_dir_all(&checkout_links).unwrap();
+        symlink(
+            "../../solstone/talent/journal",
+            checkout_links.join("journal"),
+        )
+        .unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+        // Live checkout tree without solstone pyproject markers -> Foreign; with `[project] name = "solstone"` + `__init__.py` -> OwnedOutdatedLink
+        let old_checkout_skill = checkout.join("solstone/talent/journal");
+        fs::create_dir_all(&old_checkout_skill).unwrap();
+        fs::write(old_checkout_skill.join("SKILL.md"), "# journal\n").unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::ForeignLink { .. }
+        ));
+        fs::write(
+            checkout.join("pyproject.toml"),
+            "[project]\nname = \"unrelated\"\n",
+        )
+        .unwrap();
+        fs::write(checkout.join("solstone/__init__.py"), "").unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::ForeignLink { .. }
+        ));
+        fs::write(
+            checkout.join("pyproject.toml"),
+            "[project]\nname = \"solstone\"\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::OwnedOutdatedLink { .. }
+        ));
+
+        // Exact 3-parent historical dangling checkout shapes
+        for hist in [
+            "../../../solstone/talent/journal",
+            "../../../core/payload/solstone/talent/journal",
+        ] {
+            fs::remove_file(links.join("journal")).unwrap();
+            symlink(hist, links.join("journal")).unwrap();
+            assert!(
+                matches!(
+                    classify_project_router_entry(&v2_root, &links, "journal")
+                        .unwrap()
+                        .entry,
+                    ProjectRouterEntry::OwnedOutdatedLink { .. }
+                ),
+                "expected owned outdated for {hist}"
+            );
+        }
+
+        // Strict grammar & negative cases -> ForeignLink
+        for bad in [
+            "bogus-target",
+            "/abs/solstone/talent/journal",
+            "../../../solstone/talent/journal/",
+            "../.././solstone/talent/journal",
+            "../../../foo/../solstone/talent/journal",
+            "../../../solstone/talent/solstone",
+            "../../../solstone/talent/journal/extra",
+            "../../lib/other/site-packages/solstone/talent/journal",
+            "../../vendor/python3.12/site-packages/solstone/talent/journal",
+        ] {
+            fs::remove_file(links.join("journal")).unwrap();
+            symlink(bad, links.join("journal")).unwrap();
+            assert!(
+                matches!(
+                    classify_project_router_entry(&v2_root, &links, "journal")
+                        .unwrap()
+                        .entry,
+                    ProjectRouterEntry::ForeignLink { .. }
+                ),
+                "expected foreign for {bad}"
+            );
+        }
+
+        // NonSymlink and non-directory parent error preservation
+        fs::remove_file(links.join("journal")).unwrap();
+        fs::write(links.join("journal"), "plain file").unwrap();
+        assert_eq!(
+            classify_project_router_entry(&v2_root, &links, "journal")
+                .unwrap()
+                .entry,
+            ProjectRouterEntry::NonSymlink
+        );
+        let file_parent = base.join("not-a-dir");
+        fs::write(&file_parent, "file").unwrap();
+        assert!(classify_project_router_entry(&v2_root, &file_parent, "journal").is_err());
+        let rows = inspect_router_skill_links(&v2_root, &file_parent).unwrap();
+        assert!(
+            rows.iter()
+                .all(|row| row.state == RouterSkillLinkState::Missing),
+            "non-directory parent must not fabricate Foreign/conflict"
+        );
+
+        fs::remove_dir_all(base).unwrap();
     }
 }
 

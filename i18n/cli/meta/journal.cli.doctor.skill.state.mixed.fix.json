@@ -1,0 +1,32 @@
+{
+  "description": "Journal doctor fix advice when project router skills have both installable updates and conflicting entries.",
+  "context": "Journal doctor fix advice when project router skills have both installable updates and conflicting entries.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "paths",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7ad77b1e43eafdad31687acfee8a8a586beab1662597ddf755121fe00413b6bc",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "brand",
+      "kind": "mark-word",
+      "value": "solstone"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Journal command-line warning when project skill uninstall preserves a foreign or uncertain symlink.",
+  "context": "Journal command-line warning when project skill uninstall preserves a foreign or uncertain symlink.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    },
+    {
+      "name": "skill",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a64e4fa0a390a3a7f00056ab47db5a3addc2e379787f487dd82c7b434fd892a1",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
