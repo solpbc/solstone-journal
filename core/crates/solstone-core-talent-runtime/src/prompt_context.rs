@@ -3,12 +3,13 @@
 
 //! Request-time prompt variables preserved from the Python talent runtime.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
 use jiff::civil::Date;
 use serde_json::{Map, Value};
+use solstone_core_format::content::AdmittedCategory;
 use solstone_core_format::content::segment_items::{
     chat_stream, linkedin_chat_stream, messenger_stream, whatsapp_stream,
 };
@@ -21,6 +22,7 @@ pub(crate) fn build(
     journal: &Path,
     config: &Map<String, Value>,
     binding: Option<&Map<String, Value>>,
+    input_kinds: Option<&BTreeSet<AdmittedCategory>>,
 ) -> BTreeMap<String, String> {
     let mut context = BTreeMap::new();
     let Some(day) = config
@@ -69,7 +71,7 @@ pub(crate) fn build(
     };
     context.insert(
         "content_description".to_owned(),
-        stream_content_description(stream.as_deref(), source, kind),
+        stream_content_description(stream.as_deref(), source, kind, input_kinds),
     );
     context.insert(
         "import_guidance".to_owned(),
@@ -519,6 +521,7 @@ fn stream_content_description(
     stream: Option<&str>,
     source: Option<&str>,
     kind: Option<&str>,
+    input_kinds: Option<&BTreeSet<AdmittedCategory>>,
 ) -> String {
     if is_browser_route(stream, source, kind) {
         return "semantic page text and change updates from browser web apps such as Gmail or Slack"
@@ -549,6 +552,19 @@ fn stream_content_description(
             "import.daylio" => return "an imported entry from Daylio".to_owned(),
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
+            "import.text" => {
+                if let Some(kinds) = input_kinds
+                    && kinds.len() == 1
+                {
+                    if kinds.contains(&AdmittedCategory::Notes) {
+                        return "an imported note".to_owned();
+                    }
+                    if kinds.contains(&AdmittedCategory::Documents) {
+                        return "an imported document".to_owned();
+                    }
+                }
+                return "imported text".to_owned();
+            }
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),
             _ if solstone_core_format::content::segment_items::instagram_chat_stream(stream) => {
                 return "messages from one imported Instagram chat".to_owned();
@@ -760,9 +776,36 @@ mod tests {
     #[test]
     fn whatsapp_is_described_as_a_written_chat() {
         assert_eq!(
-            stream_content_description(Some("import.whatsapp.0123456789ab"), None, None),
+            stream_content_description(Some("import.whatsapp.0123456789ab"), None, None, None),
             "messages from one imported WhatsApp chat"
         );
+    }
+
+    #[test]
+    fn import_text_description_follows_single_loaded_kind() {
+        use AdmittedCategory::{Documents, Messages, Notes, Transcripts};
+        let only = |kind| BTreeSet::from([kind]);
+        assert_eq!(
+            stream_content_description(Some("import.text"), None, None, Some(&only(Notes))),
+            "an imported note"
+        );
+        assert_eq!(
+            stream_content_description(Some("import.text"), None, None, Some(&only(Documents))),
+            "an imported document"
+        );
+        for kinds in [
+            None,
+            Some(BTreeSet::new()),
+            Some(only(Transcripts)),
+            Some(BTreeSet::from([Notes, Documents])),
+            Some(BTreeSet::from([Notes, Messages])),
+        ] {
+            assert_eq!(
+                stream_content_description(Some("import.text"), None, None, kinds.as_ref()),
+                "imported text",
+                "{kinds:?}"
+            );
+        }
     }
 
     #[test]
@@ -805,14 +848,19 @@ mod tests {
 
         for (start, end, days) in expected_days {
             let config = json!({"day":start, "schedule":"weekly"});
-            let context = build(root.path(), config.as_object().unwrap(), None);
+            let context = build(root.path(), config.as_object().unwrap(), None, None);
             assert_eq!(context["day_YYYYMMDD"], start);
             assert_eq!(context["week_end_YYYYMMDD"], end);
             assert_eq!(context["week_days_YYYYMMDD"], days);
         }
 
         let non_weekly_config = json!({"day":"20260830", "schedule":"daily"});
-        let non_weekly_context = build(root.path(), non_weekly_config.as_object().unwrap(), None);
+        let non_weekly_context = build(
+            root.path(),
+            non_weekly_config.as_object().unwrap(),
+            None,
+            None,
+        );
         assert!(!non_weekly_context.contains_key("week_days_YYYYMMDD"));
     }
 
@@ -833,7 +881,7 @@ mod tests {
                 "segments":["235000_7200", "090000_30"]
             }
         });
-        let context = build(root.path(), config.as_object().expect("object"), None);
+        let context = build(root.path(), config.as_object().expect("object"), None, None);
         assert_eq!(context["day"], "Thursday, January 01, 2026");
         assert_eq!(context["segment_start"], "9:00 AM");
         assert_eq!(context["segment_end"], "11:59 PM");
@@ -857,7 +905,7 @@ mod tests {
         let read = |activity: Value| {
             let config =
                 json!({"day":"20260101","span":["090000_60"],"facet":"work","activity":activity});
-            build(root.path(), config.as_object().expect("object"), None)
+            build(root.path(), config.as_object().expect("object"), None, None)
         };
         let told = read(json!({"id":"a","activity":"reading","description":"Read a paper."}));
         assert_eq!(told["activity_description"], "Read a paper.");
@@ -887,16 +935,17 @@ mod tests {
                 "segments":["090000_60"]
             }
         });
-        let context = build(root.path(), config.as_object().expect("object"), None);
+        let context = build(root.path(), config.as_object().expect("object"), None, None);
         assert!(!context.contains_key("activity_level"));
         assert!(!context["activity_context"].contains("Last engaged segment level"));
     }
 
     #[test]
     fn browser_stream_context_routes_by_name_and_binding() {
-        let browser_description = stream_content_description(None, Some("browser"), None);
+        let browser_description = stream_content_description(None, Some("browser"), None, None);
         let browser_guidance = stream_import_guidance(None, Some("browser"), None);
-        let ordinary_description = stream_content_description(Some("ordinary_stream"), None, None);
+        let ordinary_description =
+            stream_content_description(Some("ordinary_stream"), None, None, None);
         assert!(!browser_description.is_empty());
         assert!(!browser_guidance.is_empty());
         assert_ne!(browser_description, ordinary_description);
@@ -913,7 +962,7 @@ mod tests {
             ("my_feed", Some("import"), None, false),
         ] {
             assert_eq!(is_browser_route(Some(stream), source, kind), browser);
-            let description = stream_content_description(Some(stream), source, kind);
+            let description = stream_content_description(Some(stream), source, kind, None);
             let guidance = stream_import_guidance(Some(stream), source, kind);
             if browser {
                 assert_eq!(description, browser_description);
@@ -924,14 +973,14 @@ mod tests {
             }
         }
 
-        let imported = stream_content_description(Some("import.custom"), None, None);
+        let imported = stream_content_description(Some("import.custom"), None, None, None);
         assert!(!imported.is_empty());
         assert_ne!(imported, ordinary_description);
         assert_ne!(imported, browser_description);
         assert!(!stream_import_guidance(Some("import.custom"), None, None).is_empty());
         assert_eq!(
-            stream_content_description(Some("archon"), None, None),
-            stream_content_description(None, None, None)
+            stream_content_description(Some("archon"), None, None, None),
+            stream_content_description(None, None, None, None)
         );
         assert!(!stream_import_guidance(Some("archon"), None, None).is_empty());
     }
@@ -967,7 +1016,7 @@ mod tests {
     #[test]
     fn an_imported_evernote_note_reads_as_a_note() {
         assert_eq!(
-            stream_content_description(Some("import.evernote"), None, None),
+            stream_content_description(Some("import.evernote"), None, None, None),
             "an imported note from Evernote"
         );
         assert_eq!(
@@ -979,8 +1028,12 @@ mod tests {
 
     #[test]
     fn a_note_from_a_vault_reads_as_the_owners_own_writing() {
-        let description =
-            stream_content_description(Some("mac_obsidian"), Some("obsidian"), Some("observer"));
+        let description = stream_content_description(
+            Some("mac_obsidian"),
+            Some("obsidian"),
+            Some("observer"),
+            None,
+        );
         assert!(
             description.contains("their own notes in Obsidian"),
             "{description}"

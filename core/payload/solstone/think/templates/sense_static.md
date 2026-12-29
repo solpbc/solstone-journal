@@ -6,6 +6,9 @@ $segment_preamble
 
 Read this historical or static segment and return ONE JSON object covering `density`, `content_type`, `activity_summary`, `facets`, `speculative_facet`, `entities`, `places`, and `topics`.
 
+## Language of the write-up
+Use the language named in the output_language instruction for `activity_summary`, every `facets[].activity`, every `entities[].context`, every `places[].context`, and any `speculative_facet` name. Use natural word order and gender-neutral phrasing for the owner in the requested language. Where there is no output_language instruction, write that prose in English. Copy proper names, quoted words, and search terms from the source, and keep field names, enum values, and facet IDs as specified.
+
 ## Field Instructions
 
 ### density
@@ -18,7 +21,8 @@ Pick the single best match from the schema enum (`email`, `messaging`, `ai_conve
 - Written threads/emails -> `email` or `messaging`; AI chats (ChatGPT, Claude, Gemini) -> `ai_conversation`; markdown/vault notes -> `writing`; reference docs/PDFs/newsletters -> `reading`; owner photos and imported images -> `media` (or `social`/`design`/`reading`/`writing` when clearly depicting that activity, never `idle`).
 
 ### activity_summary
-- Start with a **past-tense verb**, with **no subject/name/pronoun before the verb** when the owner acted (e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`).
+- Write a concise action sentence with **no subject, owner name, or pronoun** when the owner acted (in English, start with a past-tense verb, e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`; in other languages, use natural word order and gender-neutral verb forms).
+- Describe only what appears in the segment above — never add unstated details, times, creators, or people, and never copy or paraphrase Available Facets descriptions or entities as activity. Keep a one-line note brief and faithful to only what it says.
 $chat_rule- Preserve who did what: if someone else acted or sent a message the owner received/read, name them accurately (`"Received Dev Kapoor's forwarded cloud storage quote for Q2 budget review."`).
 - A document, forward, quote, receipt, or image establishes its contents; **never infer** that the owner paid an invoice, signed a contract, or executed a plan unless explicitly stated.
 - When working with an AI assistant, say what the owner asked or decided, never attribute the assistant's generated explanation as the owner's own work.
@@ -28,7 +32,7 @@ $chat_rule- Preserve who did what: if someone else acted or sent a message the o
 Classify into the owner's configured facets (`minItems: 1`). **List each facet slug at most once. At most ONE facet may be `level: "high"`.**
 **Default to ONE facet (`level: "high"`).** Add a second facet at `level: "medium"` ONLY when the segment contains a distinct, substantial second thread that independently belongs to that facet. Do NOT add a second facet at `level: "medium"` merely because a specific project or topic sits under a broader company, work, or personal umbrella facet (pick the more specific facet at `"high"`, and omit the umbrella facet or mark it `"low"`), or because a shared tool, contact, app, or passing reference appears.
 - `facet`: MUST be one of the configured facet slugs listed above. Never invent a slug here.
-- `activity`: 1-sentence past-tense summary for that facet (same rules as `activity_summary`).
+- `activity`: 1-sentence summary for that facet in the write-up language (same rules as `activity_summary`).
 - `level`: `"high"` (primary focus), `"medium"` (distinct, substantial second thread), or `"low"` (loose fallback match when no configured facet truly fits, or umbrella overlap). For a real photo or image the owner took or saved, file it in its closest matching configured facet (such as personal/life or the relevant work/project facet) at `level: "high"` — do NOT mark all facets `"low"` merely because a photo shows an everyday scene, meal, place, pet, or moment rather than a formal project. Reserve all-`"low"` + `speculative_facet` for genuine out-of-scope historical records (such as a distinct unconfigured hobby, former company, or separate life area outside every facet's stated scope).
 
 ### speculative_facet
@@ -39,7 +43,7 @@ Classify into the owner's configured facets (`minItems: 1`). **List each facet s
 Extract named `Person`, `Company`, `Project`, and `Tool` entities grounded in the segment (`$preferred` is the journal owner; **NEVER list `$preferred` or `$name` as an entity**, including when a chat, email, or interface marks the owner's own messages with a self-label).
 - A `Person` is any being with a name of its own. Four kinds count: a human being; a pet or other animal; a character in a story, show, film or game; an AI agent someone has given its own name and talks with as someone. An age or physical description alone never names anyone.
 - A `Company` is any organized group people form and name: a business, agency, school, charity, club, team, band or community.
-- Prefer full natural names; when a given name or surname matches a known entity in `$facets` above, use that entity; otherwise skip a human's bare first name when nothing shows who they are. A pet, a character or a named agent often has only one name: list it by that name. For `Person`, skip pronouns (in any language — first, second, or third person), family or relationship words without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), and job titles, offices, or role words standing in for someone unless the segment gives their actual proper name. Skip URLs, file paths, branch names, and raw ticket IDs. An AI product called by its product name (ChatGPT, Claude, Gemini) is a `Tool`.
+- Prefer full natural names; when a given name or surname matches a known entity in Available Facets above, use that entity; otherwise skip a human's bare first name when nothing shows who they are. A pet, a character or a named agent often has only one name: list it by that name. For `Person`, skip pronouns (in any language — first, second, or third person), family or relationship words without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), and job titles, offices, or role words standing in for someone unless the segment gives their actual proper name. Skip URLs, file paths, branch names, and raw ticket IDs. An AI product called by its product name (ChatGPT, Claude, Gemini) is a `Tool`.
 - `role`: `"mentioned"` (default for written/static items; `"attendee"` is only for live calls).
 - `context`: 1 concrete phrase of what it did or how it was involved **in this segment** (not a generic bio).
 - `level`: `"high"` (central), `"medium"` (meaningfully involved), or `"low"` (peripheral/passing).

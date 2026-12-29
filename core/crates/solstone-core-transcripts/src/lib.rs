@@ -403,7 +403,10 @@ impl From<SourceCounts> for Value {
     }
 }
 
-pub const MIN_INPUT_CHARS: usize = 50;
+/// Minimum trimmed rendered length for a non-empty segment: one segment heading
+/// plus `### Note\n` (44 bytes) and at least one body byte, keeping bare
+/// `### Note` / `### Email` headings below the threshold.
+pub const MIN_INPUT_CHARS: usize = 45;
 
 /// Whether a segment file is a speech transcript.
 ///
@@ -2934,7 +2937,12 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
             match entry.prefix {
                 "transcript" => lines.push(format!(
                     "### {}",
-                    transcript_header(entry.stream.as_deref(), entry.input_kind)
+                    transcript_header(
+                        entry.stream.as_deref(),
+                        (!entry.additional_messages)
+                            .then_some(entry.input_kind)
+                            .flatten(),
+                    )
                 )),
                 "memory_original" => {
                     lines.push("### agent memory original".into());
@@ -3382,12 +3390,17 @@ fn transcript_header(stream: Option<&str>, kind: Option<AdmittedCategory>) -> &'
         | Some("import.daylio") => "Note",
         Some("import.kindle") => "Highlights",
         Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => "Note",
-        // One folder segment can hold several kinds, so each file is named by its own.
-        Some(stream) if solstone_core_format::folder::is_folder_stream_name(stream) => match kind {
-            Some(AdmittedCategory::Notes) => "Note",
-            Some(AdmittedCategory::Documents) => "Document",
-            _ => "Transcript",
-        },
+        // A folder segment or a plain-text import can hold several kinds, so each file is named by its own.
+        Some(stream)
+            if stream == "import.text"
+                || solstone_core_format::folder::is_folder_stream_name(stream) =>
+        {
+            match kind {
+                Some(AdmittedCategory::Notes) => "Note",
+                Some(AdmittedCategory::Documents) => "Document",
+                _ => "Transcript",
+            }
+        }
         _ => "Transcript",
     }
 }
@@ -3667,6 +3680,62 @@ mod tests {
         }
         for stream in [None, Some("laptop"), Some("laptop_folder_nothex123456")] {
             assert_eq!(transcript_header(stream, Some(Notes)), "Transcript");
+        }
+    }
+
+    #[test]
+    fn import_text_uses_kind_headings_keeps_short_notes_and_leaves_legacy_markdown_as_transcript() {
+        use AdmittedCategory::{Documents, Notes, Photos, Transcripts};
+        assert_eq!(transcript_header(Some("import.text"), Some(Notes)), "Note");
+        assert_eq!(
+            transcript_header(Some("import.text"), Some(Documents)),
+            "Document"
+        );
+        for kind in [Some(Transcripts), Some(Photos), None] {
+            assert_eq!(
+                transcript_header(Some("import.text"), kind),
+                "Transcript",
+                "{kind:?}"
+            );
+        }
+
+        let everything = sources(true, true, TalentSource::All);
+        for (seg_key, file, body, expected_heading) in [
+            ("160000_300", "note_transcript.md", "A", "### Note\n"),
+            ("160500_300", "note_transcript.md", "Done.", "### Note\n"),
+            (
+                "161000_300",
+                "document_transcript.md",
+                "A",
+                "### Document\n",
+            ),
+            (
+                "161500_300",
+                "saved_transcript.md",
+                "Sam: meeting at noon",
+                "### Transcript\n",
+            ),
+        ] {
+            let root = TempDir::new().unwrap();
+            let dir = root
+                .path()
+                .join("chronicle")
+                .join(DAY)
+                .join("import.text")
+                .join(seg_key);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(file), body).unwrap();
+            let (segment, counts) =
+                cluster_period(root.path(), DAY, seg_key, &everything, Some("import.text"));
+            assert!(
+                segment.contains(expected_heading),
+                "{file}: expected {expected_heading:?} in {segment:?}"
+            );
+            assert!(segment.contains(body), "{file}: {segment:?}");
+            assert!(
+                !is_no_input(&segment, &counts),
+                "{file} ({body:?}) was wrongly treated as no_input: {segment:?}"
+            );
         }
     }
 

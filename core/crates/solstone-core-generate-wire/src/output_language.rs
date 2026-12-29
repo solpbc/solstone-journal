@@ -119,8 +119,14 @@ pub(crate) fn scaled_output_budget_for_request(request: &GenerateRequest, lang: 
 
 pub(crate) fn instruction_block(tag: &str) -> String {
     let label = solstone_core_journal_config::format_language_label(tag);
+    let locale_note = match tag {
+        "te" => {
+            " In Telugu, use respectful gender-neutral -ారు verb endings (రాశారు, చేశారు, పేర్కొన్నారు) for the owner."
+        }
+        _ => "",
+    };
     format!(
-        "# output_language\nWrite all generated prose in {label}. Keep verbatim quotes, source excerpts, visible text transcriptions, and proper names in their original language and script. Keep JSON keys, field names, enum values, and machine-parsed syntax in English."
+        "# output_language\nWrite all generated prose in {label}. Do not assume the owner's gender or infer it from their name; use gender-neutral forms for the owner.{locale_note} Keep verbatim quotes, source excerpts, visible text transcriptions, and proper names in their original language and script. Keep JSON keys, field names, enum values, and machine-parsed syntax in English."
     )
 }
 
@@ -639,6 +645,54 @@ mod tests {
             let r = req_with_budget(ctx, None, base);
             let applied = apply_for(&r, &te, ALL_TEN);
             assert_eq!(applied.max_output_tokens, base, "large {ctx}");
+        }
+    }
+
+    #[test]
+    fn active_non_english_locales_carry_gender_neutral_guidance_and_telugu_gets_respectful_endings()
+    {
+        let mut request = req("sense", Some("existing"));
+        request.overflow_text = Some("compact body".into());
+
+        for &tag in solstone_core_journal_config::packaged_locales() {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            if solstone_core_journal_config::output_language_from_config(&cfg(Some(json!(tag))))
+                .is_none()
+            {
+                assert!(matches!(applied, Cow::Borrowed(_)), "{tag}");
+                assert_eq!(applied.as_ref(), &request, "{tag}");
+                continue;
+            }
+            assert!(matches!(applied, Cow::Owned(_)), "{tag}");
+            let sys = applied.system_instruction.as_deref().unwrap();
+            let ContentPart::Text { text: user } = applied.contents.last().unwrap() else {
+                panic!("expected trailing text part");
+            };
+            let overflow = applied.overflow_text.as_deref().unwrap();
+            for surface in [sys, user.as_str(), overflow] {
+                assert!(surface.contains("gender-neutral"), "{tag}: {surface:?}");
+                if tag == "te" {
+                    assert!(surface.contains("-ారు"), "{tag}: {surface:?}");
+                } else {
+                    assert!(!surface.contains("-ారు"), "{tag}: {surface:?}");
+                }
+            }
+        }
+
+        // Regional Telugu tag negotiates to `te` and carries the Telugu clause on all surfaces.
+        let te_in = apply(&request, &cfg(Some(json!("te-IN"))));
+        assert!(matches!(te_in, Cow::Owned(_)));
+        for surface in [
+            te_in.system_instruction.as_deref().unwrap(),
+            match te_in.contents.last().unwrap() {
+                ContentPart::Text { text } => text.as_str(),
+                _ => panic!("expected trailing text part"),
+            },
+            te_in.overflow_text.as_deref().unwrap(),
+        ] {
+            assert!(surface.contains("Telugu (te)"), "{surface:?}");
+            assert!(surface.contains("gender-neutral"), "{surface:?}");
+            assert!(surface.contains("-ారు"), "{surface:?}");
         }
     }
 

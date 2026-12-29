@@ -345,6 +345,7 @@ pub(crate) fn prepare_in(
     }
     let sources = composed.get("sources").and_then(Value::as_object).cloned();
     let mut entry_sources = Vec::new();
+    let mut loaded_input_kinds = None;
     let mut topic_input_kinds = None;
     let mut glow_channels = std::collections::BTreeSet::new();
     let mut speaker_count = None;
@@ -374,8 +375,9 @@ pub(crate) fn prepare_in(
         let mut transcript = loaded.text;
         let counts = loaded.counts;
         entry_sources = loaded.sources;
+        loaded_input_kinds = loaded.input_kinds;
         if name == "sense" {
-            topic_input_kinds = loaded.input_kinds;
+            topic_input_kinds = loaded_input_kinds.clone();
             glow_channels = loaded.glow_channels;
         }
         entry_layout = loaded.layout;
@@ -511,8 +513,12 @@ pub(crate) fn prepare_in(
                 None
             }
         });
-        let mut prompt_context =
-            crate::prompt_context::build(&context.journal, &composed, binding.as_ref());
+        let mut prompt_context = crate::prompt_context::build(
+            &context.journal,
+            &composed,
+            binding.as_ref(),
+            loaded_input_kinds.as_ref(),
+        );
         let focused_facet_owned = composed
             .get("facet")
             .and_then(Value::as_str)
@@ -3004,6 +3010,181 @@ mod tests {
                 && instruction.ends_with("\nEnd."),
             "{instruction}"
         );
+    }
+
+    #[test]
+    fn import_text_sense_and_non_sense_prepare_use_loaded_kinds_and_keep_short_notes() {
+        use solstone_core_format::content::AdmittedCategory;
+        use std::collections::BTreeSet;
+
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let run = |talent: &str, seg_key: &str, files: &[(&str, &str)]| -> PreparedTalent {
+            let root = tempfile::tempdir().expect("tempdir");
+            let journal = root.path().join("journal");
+            let talent_root = root.path().join("talent");
+            let apps_root = root.path().join("apps");
+            let segment = journal.join("chronicle/20260101/import.text").join(seg_key);
+            for dir in [&talent_root, &apps_root, &journal.join("config"), &segment] {
+                fs::create_dir_all(dir).expect("fixture directory");
+            }
+            fs::write(
+                journal.join("config/journal.json"),
+                r#"{"identity":{"preferred":"Robin","name":"Robin Vale"},"providers":{"active":{"provider":"none"}}}"#,
+            )
+            .expect("journal config");
+            let facet_dir = journal.join("facets/personal");
+            fs::create_dir_all(&facet_dir).expect("facet dir");
+            fs::write(
+                facet_dir.join("facet.json"),
+                r#"{"title":"Personal","description":"Personal notes"}"#,
+            )
+            .expect("facet");
+            for &(name, body) in files {
+                fs::write(segment.join(name), body).expect("segment input");
+            }
+            for name in ["sense.md", "sense.schema.json", "sense_static.schema.json"] {
+                fs::copy(payload.join("talent").join(name), talent_root.join(name))
+                    .expect("copy sense");
+            }
+            fs::write(
+                talent_root.join("custom_note_reader.md"),
+                "{\n\"type\":\"generate\",\"max_output_tokens\":512,\"load\":{\"transcripts\":true,\"percepts\":false,\"talents\":false}\n}\n$segment_preamble\nRead this.",
+            )
+            .expect("custom talent");
+
+            prepare(
+                json!({
+                    "name": talent,
+                    "day": "20260101",
+                    "segment": seg_key,
+                    "stream": "import.text",
+                })
+                .as_object()
+                .expect("request object")
+                .clone(),
+                &RuntimePaths {
+                    talent_root,
+                    apps_root,
+                    templates_dir: payload.join("think/templates"),
+                },
+                &ExecutionContext { journal },
+                PrepareMode::Preview,
+            )
+            .expect("prepare")
+        };
+
+        // 1. Short 5-byte raw note: not skipped, static sense, ### Note, "an imported note", single $facets expansion.
+        let note = run("sense", "090000_300", &[("note_transcript.md", "Done.")]);
+        assert!(
+            note.config.get("skip_reason").is_none(),
+            "short note skipped: {:?}",
+            note.config.get("skip_reason")
+        );
+        assert_eq!(note.config.get("_sense_static"), Some(&Value::Bool(true)));
+        let note_tx = note.config["transcript"].as_str().unwrap();
+        assert!(note_tx.contains("### Note\n"), "{note_tx}");
+        assert!(!note_tx.contains("### Transcript\n"), "{note_tx}");
+        let note_inst = note.config["user_instruction"].as_str().unwrap();
+        assert!(
+            note_inst.contains("This segment contains an imported note."),
+            "{note_inst}"
+        );
+        assert_eq!(
+            note_inst.matches("## Available Facets").count(),
+            1,
+            "expected single Available Facets expansion: {note_inst}"
+        );
+        assert!(!note_inst.contains("$facets"), "{note_inst}");
+        assert_eq!(
+            note.topic_input_kinds,
+            Some(BTreeSet::from([AdmittedCategory::Notes]))
+        );
+
+        // 2. Document in import.text: ### Document and "an imported document".
+        let doc = run(
+            "sense",
+            "090500_300",
+            &[("document_transcript.md", "Lease renewal notice.")],
+        );
+        assert_eq!(doc.config.get("_sense_static"), Some(&Value::Bool(true)));
+        assert!(
+            doc.config["transcript"]
+                .as_str()
+                .unwrap()
+                .contains("### Document\n")
+        );
+        assert!(
+            doc.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("This segment contains an imported document.")
+        );
+
+        // 3. Mixed note+document, conversation jsonl, and legacy unresolved markdown fall back to "imported text".
+        let mixed = run(
+            "sense",
+            "091000_300",
+            &[
+                ("note_transcript.md", "Short note."),
+                ("document_transcript.md", "Attached document."),
+            ],
+        );
+        assert!(
+            mixed.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("This segment contains imported text.")
+        );
+
+        let conv = run(
+            "sense",
+            "091500_300",
+            &[(
+                "conversation_transcript.jsonl",
+                "{\"imported\":{\"id\":\"1\"}}\n{\"start\":\"00:00:01\",\"speaker\":\"Sam\",\"text\":\"Shall we meet at three?\"}\n",
+            )],
+        );
+        assert!(
+            conv.config["transcript"]
+                .as_str()
+                .unwrap()
+                .contains("### Imported Conversation")
+        );
+        assert!(
+            conv.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("This segment contains imported text.")
+        );
+
+        let legacy = run(
+            "sense",
+            "092000_300",
+            &[("saved_transcript.md", "Sam: meeting moved to Friday.")],
+        );
+        let legacy_tx = legacy.config["transcript"].as_str().unwrap();
+        assert!(legacy_tx.contains("### Transcript\n"), "{legacy_tx}");
+        assert!(!legacy_tx.contains("### Note\n"), "{legacy_tx}");
+        assert!(
+            legacy.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("This segment contains imported text.")
+        );
+
+        // 4. Non-sense talent still receives "an imported note" while keeping topic_input_kinds None.
+        let other = run(
+            "custom_note_reader",
+            "092500_300",
+            &[("note_transcript.md", "Done.")],
+        );
+        assert!(
+            other.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("This segment contains an imported note.")
+        );
+        assert!(other.topic_input_kinds.is_none());
     }
 
     #[test]
