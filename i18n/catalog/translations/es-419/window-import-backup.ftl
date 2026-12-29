@@ -2367,8 +2367,6 @@ journal.window.import.guide.apple.health.line9 = si la exportación termina casi
 
 journal.window.import.guide.chatgpt.line1 = exporta tu historial de { $slot1 }
 
-journal.window.import.guide.chatgpt.line10 = sube aquí el archivo { $slot1 }
-
 journal.window.import.guide.chatgpt.line3 = abre [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = haz clic en el ícono de tu perfil, en la esquina inferior izquierda
@@ -2384,8 +2382,6 @@ journal.window.import.guide.chatgpt.line8 = vas a recibir un correo electrónico
 journal.window.import.guide.chatgpt.line9 = descarga el archivo { $slot1 } del correo electrónico
 
 journal.window.import.guide.claude.line1 = exporta tu historial de { $slot1 }
-
-journal.window.import.guide.claude.line10 = sube aquí el archivo { $slot1 }
 
 journal.window.import.guide.claude.line3 = abre [{ $slot1 }]({ $slot2 })
 
@@ -2404,8 +2400,6 @@ journal.window.import.guide.claude.line9 = descarga el archivo { $slot1 } del co
 journal.window.import.guide.gemini.line1 = exporta tu historial de { $slot1 }
 
 journal.window.import.guide.gemini.line10 = descarga el archivo { $slot1 } cuando esté listo
-
-journal.window.import.guide.gemini.line11 = sube aquí el archivo { $slot1 }
 
 journal.window.import.guide.gemini.line3 = ve a [{ $slot1 }]({ $slot2 })
 

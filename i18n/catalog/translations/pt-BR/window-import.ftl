@@ -1653,8 +1653,6 @@ journal.window.import.guide.apple.journal.line9 = esta importação lê suas ent
 
 journal.window.import.guide.chatgpt.line1 = exporte seu histórico do { $slot1 }
 
-journal.window.import.guide.chatgpt.line10 = envie o arquivo { $slot1 } aqui
-
 journal.window.import.guide.chatgpt.line3 = abra o [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = clique no ícone do seu perfil no canto inferior esquerdo
@@ -1670,8 +1668,6 @@ journal.window.import.guide.chatgpt.line8 = você vai receber um e-mail com um l
 journal.window.import.guide.chatgpt.line9 = baixe o arquivo { $slot1 } do e-mail
 
 journal.window.import.guide.claude.line1 = exporte seu histórico do { $slot1 }
-
-journal.window.import.guide.claude.line10 = envie o arquivo { $slot1 } aqui
 
 journal.window.import.guide.claude.line3 = abra o [{ $slot1 }]({ $slot2 })
 
@@ -1718,8 +1714,6 @@ journal.window.import.guide.facebook.sign.in = seu diário não guarda o { $slot
 journal.window.import.guide.gemini.line1 = exporte seu histórico do { $slot1 }
 
 journal.window.import.guide.gemini.line10 = baixe o arquivo { $slot1 } quando estiver pronto
-
-journal.window.import.guide.gemini.line11 = envie o arquivo { $slot1 } aqui
 
 journal.window.import.guide.gemini.line3 = acesse o [{ $slot1 }]({ $slot2 })
 

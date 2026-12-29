@@ -2543,6 +2543,10 @@ button:focus:not(:focus-visible) {
   padding: 0.18rem 0.65rem;
   white-space: nowrap;
 }
+.clues-overview-card-head .clues-meta-pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .clues-overview-desc {
   margin: 0;
   font-size: 0.88em;
@@ -2557,7 +2561,14 @@ button:focus:not(:focus-visible) {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+.clues-preview-more {
+  align-self: center;
+  color: var(--ink-soft);
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
 .clues-chip {
+  overflow-wrap: anywhere;
   font-size: 0.82em;
   padding: 0.18rem 0.6rem;
   border-radius: 999px;
@@ -8956,9 +8967,15 @@ function renderFacetsCluesOverview(roster) {
 
     if (listedCount > 0) {
       const chips = cluesEl('div', 'clues-chips');
-      (facet.listed || []).slice(0, 4).forEach(entry => {
+      const preview = facet.listed.slice(0, 4);
+      preview.forEach(entry => {
         chips.appendChild(cluesEl('span', 'clues-chip', entry.name));
       });
+      if (listedCount > preview.length) {
+        chips.appendChild(cluesEl('span', 'clues-preview-more', cluesT('journal.window.settings.clues.card.more', [
+          ['count', String(listedCount - preview.length)],
+        ])));
+      }
       card.appendChild(chips);
     }
 

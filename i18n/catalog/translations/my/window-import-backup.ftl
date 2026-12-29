@@ -2172,8 +2172,6 @@ journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်း
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
-journal.window.import.guide.chatgpt.line10 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
-
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
 
 journal.window.import.guide.chatgpt.line4 = ဘယ်ဘက်အောက်ထောင့်ရှိ ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
@@ -2189,8 +2187,6 @@ journal.window.import.guide.chatgpt.line8 = ဒေါင်းလုဒ်လင
 journal.window.import.guide.chatgpt.line9 = အီးမေးလ်ထဲမှ { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
 
 journal.window.import.guide.claude.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
-
-journal.window.import.guide.claude.line10 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
 
@@ -2237,8 +2233,6 @@ journal.window.import.guide.facebook.sign.in = ထည့်သွင်းပြ
 journal.window.import.guide.gemini.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
 journal.window.import.guide.gemini.line10 = ရပြီဆိုလျှင် { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
-
-journal.window.import.guide.gemini.line11 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) သို့ သွားပါ
 

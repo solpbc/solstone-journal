@@ -7,4 +7,3 @@
 5. {{journal.window.import.guide.claude.line7}}
 6. {{journal.window.import.guide.claude.line8}}
 7. {{journal.window.import.guide.claude.line9}}
-8. {{journal.window.import.guide.claude.line10}}

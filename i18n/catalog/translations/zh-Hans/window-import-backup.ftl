@@ -2163,8 +2163,6 @@ journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条
 
 journal.window.import.guide.chatgpt.line1 = 导出你的 { $slot1 } 历史
 
-journal.window.import.guide.chatgpt.line10 = 在这里上传 { $slot1 } 文件
-
 journal.window.import.guide.chatgpt.line3 = 打开 [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = 点按左下角的头像图标
@@ -2180,8 +2178,6 @@ journal.window.import.guide.chatgpt.line8 = 你会收到一封带下载链接的
 journal.window.import.guide.chatgpt.line9 = 从电子邮件里下载 { $slot1 } 文件
 
 journal.window.import.guide.claude.line1 = 导出你的 { $slot1 } 历史
-
-journal.window.import.guide.claude.line10 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.claude.line3 = 打开 [{ $slot1 }]({ $slot2 })
 
@@ -2228,8 +2224,6 @@ journal.window.import.guide.facebook.sign.in = 导入后，你的 journal 不会
 journal.window.import.guide.gemini.line1 = 导出你的 { $slot1 } 历史
 
 journal.window.import.guide.gemini.line10 = 准备好后下载 { $slot1 } 文件
-
-journal.window.import.guide.gemini.line11 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.gemini.line3 = 前往 [{ $slot1 }]({ $slot2 })
 

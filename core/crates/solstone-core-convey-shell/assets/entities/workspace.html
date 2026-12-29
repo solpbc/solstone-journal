@@ -2161,6 +2161,17 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-browse { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25em; align-items: start; }
 .journal-folder-filter { position: sticky; top: calc(var(--window-top, 0px) + 0.5em); }
 .journal-folders { display: flex; flex-direction: column; gap: 2px; }
+@media (width > 768px) {
+  .journal-folders {
+    position: relative;
+    max-height: calc(100vh - var(--window-top, 0px) - 1em);
+    max-height: calc(100dvh - var(--window-top, 0px) - 1em);
+    overflow-y: auto;
+  }
+  .journal-folders > * { flex-shrink: 0; }
+  .journal-folders .journal-folder:focus-visible { outline-offset: -2px; }
+  #journal-entities-view { scroll-margin-top: calc(var(--window-top, 0px) + 0.5em); }
+}
 .journal-folder-toggle { display: none; }
 .journal-folder-toggle, .journal-folder { overflow-wrap: anywhere; }
 .journal-folder { display: flex; justify-content: space-between; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.4em 0.6em; border: 0; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -13018,6 +13029,9 @@ function selectJournalFolder(folder) {
   // The folders are drawn again, so focus goes to the one chosen.
   // Where they open under one button, choosing closes them and leaves that button.
   setJournalFoldersOpen(false);
+  if (!journalFoldersFold.matches) {
+    document.getElementById('journal-entities-view')?.scrollIntoView({block: 'start'});
+  }
   const chosen = () => (journalFoldersFold.matches ? document.getElementById('journal-folder-toggle')
     : Array.from(document.querySelectorAll('#journal-folders .journal-folder'))
       .find((button) => button.dataset.folder === folder)) || null;
@@ -13079,7 +13093,27 @@ function renderJournalFolderToggle(label, count) {
 function renderJournalFolders() {
   const nav = document.getElementById('journal-folders');
   if (!nav) return;
+  // History and explicit changes have their own focus targets.
+  const sameFolder = nav.querySelector('[aria-current="true"]')?.dataset.folder === journalFolder;
+  const focused = sameFolder && nav.contains(document.activeElement) ? document.activeElement : null;
   placeJournalFolders();
+  fillJournalFolders(nav);
+  const replacement = focused && (focused.id === 'journal-labels-more'
+    ? document.getElementById('journal-labels-more')
+    : Array.from(nav.children).find(button => button.dataset.folder === focused.dataset.folder));
+  replacement?.focus({preventScroll: true});
+  // A late count can redraw the folders while the owner is reading a row.
+  // Reveal the folder inside its own list without scrolling the page.
+  const target = replacement || nav.querySelector('[aria-current="true"]');
+  if (!journalFoldersFold.matches && target && nav.clientHeight) {
+    if (target.offsetTop < nav.scrollTop) nav.scrollTop = target.offsetTop;
+    else if (target.offsetTop + target.offsetHeight > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = target.offsetTop + target.offsetHeight - nav.clientHeight;
+    }
+  }
+}
+
+function fillJournalFolders(nav) {
   nav.replaceChildren();
   const folderButton = (key, label, count) => {
     if (journalFolder === key) renderJournalFolderToggle(label, count);
@@ -13131,8 +13165,12 @@ function renderJournalFolders() {
     : window.JournalI18n.render('journal.window.entities.folder.labels.show.all', [['count', groupedCount(labels.length)]]);
   more.onclick = () => {
     journalLabelsOpen = !journalLabelsOpen;
-    renderJournalFolders();
-    document.getElementById('journal-labels-more')?.focus();
+    const firstExtra = labels.slice(JOURNAL_LABELS_SHOWN).find(({key}) => key !== journalFolder);
+    fillJournalFolders(nav);
+    const next = journalLabelsOpen && firstExtra
+      ? Array.from(nav.children).find(button => button.dataset.folder === firstExtra.key)
+      : document.getElementById('journal-labels-more');
+    next?.focus();
   };
   nav.append(more);
 }

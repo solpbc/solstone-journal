@@ -3097,7 +3097,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
         const label = u.searchParams.get('label');
         const q = u.searchParams.get('q');
         return {
-          items: [{ id: 'p1', name: 'Pepper', type: 'Person', label: 'Kind 9', facets: [], total_observation_count: 0, ...(q ? { label_matched: true } : {}) }],
+          items: [{ id: 'p1', name: label === 'kind 9' ? 'Pepper' : 'Mint', type: 'Person', label: 'Kind 9', facets: [], total_observation_count: 0, ...(q ? { label_matched: true } : {}) }],
           total: 1, entity_total: 200, offset: 0,
           folder_counts: { all: 200, people: 200, companies: 0, projects: 0, tools: 0, other: 0, hidden: 0 },
           label_counts: label ? labelCounts.map((one) => (one.key === label ? { ...one, count: 1 } : one)) : labelCounts,
@@ -3113,9 +3113,12 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(last.id, 'journal-labels-more');
     last.click();
     assert.strictEqual(folders().length, 10);
+    assert.strictEqual(labelled.doc.activeElement.dataset.folder, 'label:kind 8');
     labelled.byId('journal-folders').querySelector('[data-folder="label:kind 9"]').click();
     await settle();
     assert.strictEqual(new URLSearchParams(labelled.location.search).get('folder'), 'label:kind 9');
+    assert.strictEqual(labelled.byId('journal-entity-cards-content').querySelector('.journal-row-name').textContent, 'Pepper');
+    assert.strictEqual(labelled.doc.activeElement.dataset.folder, 'label:kind 9');
     const asked = new URL(labelled.reads('/app/entities/api/journal/summary').at(-1).url, ORIGIN).searchParams;
     assert.deepStrictEqual([asked.get('label'), asked.get('type')], ['kind 9', null]);
     labelled.byId('journal-folders').querySelector('[data-folder="label:medico"]').click();
@@ -3125,6 +3128,13 @@ module.exports = async function entitiesContractCases(manifestDir) {
     await settle();
     labelled.byId('journal-labels-more').click();
     assert.strictEqual(folders().at(-1), 'label:kind 9', 'the filter being looked at stays when the rest fold away');
+    assert.strictEqual(labelled.doc.activeElement.id, 'journal-labels-more');
+    labelled.byId('journal-labels-more').click();
+    labelled.byId('journal-folders').querySelector('[data-folder="label:kind 8"]').click();
+    await settle();
+    labelled.byId('journal-labels-more').click();
+    labelled.byId('journal-labels-more').click();
+    assert.strictEqual(labelled.doc.activeElement.dataset.folder, 'label:kind 9', 'skip the already visible selection');
     const searched = await boot(env, '/app/entities/?q=kind', { answers: (url, opts) => {
       const u = new URL(url, ORIGIN);
       if (u.pathname !== '/app/entities/api/journal/summary') return serve(url, opts);

@@ -8,4 +8,3 @@
 6. {{journal.window.import.guide.gemini.line8}}
 7. {{journal.window.import.guide.gemini.line9}}
 8. {{journal.window.import.guide.gemini.line10}}
-9. {{journal.window.import.guide.gemini.line11}}

@@ -2291,8 +2291,6 @@ journal.window.import.guide.apple.journal.line9 = ఈ దిగుమతి మ�
 
 journal.window.import.guide.chatgpt.line1 = మీ { $slot1 } చరిత్రను ఎగుమతి చేయండి
 
-journal.window.import.guide.chatgpt.line10 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
-
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) తెరవండి
 
 journal.window.import.guide.chatgpt.line4 = కింది ఎడమ మూలలో ఉన్న మీ ప్రొఫైల్ ఐకాన్‌ను క్లిక్ చేయండి
@@ -2308,8 +2306,6 @@ journal.window.import.guide.chatgpt.line8 = మీకు డౌన్‌లో�
 journal.window.import.guide.chatgpt.line9 = ఈమెయిల్ నుండి { $slot1 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
 
 journal.window.import.guide.claude.line1 = మీ { $slot1 } చరిత్రను ఎగుమతి చేయండి
-
-journal.window.import.guide.claude.line10 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) తెరవండి
 
@@ -2356,8 +2352,6 @@ journal.window.import.guide.facebook.sign.in = దిగుమతి తర్�
 journal.window.import.guide.gemini.line1 = మీ { $slot1 } చరిత్రను ఎగుమతి చేయండి
 
 journal.window.import.guide.gemini.line10 = సిద్ధమైనప్పుడు { $slot1 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
-
-journal.window.import.guide.gemini.line11 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) కు వెళ్ళండి
 

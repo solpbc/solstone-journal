@@ -1518,8 +1518,6 @@ journal.window.import.guide.apple.journal.line9 = 이 가져오기는 항목, �
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 } 기록 내보내기
 
-journal.window.import.guide.chatgpt.line10 = 여기에 { $slot1 } 파일을 업로드하세요
-
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) 사이트를 여세요
 
 journal.window.import.guide.chatgpt.line4 = 왼쪽 아래 모서리의 프로필 아이콘을 클릭하세요
@@ -1535,8 +1533,6 @@ journal.window.import.guide.chatgpt.line8 = 다운로드 링크가 담긴 이메
 journal.window.import.guide.chatgpt.line9 = 이메일에서 { $slot1 } 파일을 다운로드하세요
 
 journal.window.import.guide.claude.line1 = { $slot1 } 기록 내보내기
-
-journal.window.import.guide.claude.line10 = 여기에 { $slot1 } 파일을 업로드하세요
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) 사이트를 여세요
 
@@ -1583,8 +1579,6 @@ journal.window.import.guide.facebook.sign.in = 내 저널은 가져온 뒤에 { 
 journal.window.import.guide.gemini.line1 = { $slot1 } 기록 내보내기
 
 journal.window.import.guide.gemini.line10 = 준비되면 { $slot1 } 파일을 다운로드하세요
-
-journal.window.import.guide.gemini.line11 = 여기에 { $slot1 } 파일을 업로드하세요
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) 사이트로 이동하세요
 

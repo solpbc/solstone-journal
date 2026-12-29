@@ -1634,8 +1634,6 @@ journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट �
 
 journal.window.import.guide.chatgpt.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
 
-journal.window.import.guide.chatgpt.line10 = { $slot1 } फाइल येथे अपलोड करा
-
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) उघडा
 
 journal.window.import.guide.chatgpt.line4 = खालच्या डाव्या कोपऱ्यातील तुमच्या प्रोफाइल आयकनवर क्लिक करा
@@ -1651,8 +1649,6 @@ journal.window.import.guide.chatgpt.line8 = तुम्हाला डाउ�
 journal.window.import.guide.chatgpt.line9 = ईमेलमधून { $slot1 } फाइल डाउनलोड करा
 
 journal.window.import.guide.claude.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
-
-journal.window.import.guide.claude.line10 = { $slot1 } फाइल येथे अपलोड करा
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) उघडा
 
@@ -1699,8 +1695,6 @@ journal.window.import.guide.facebook.sign.in = इंपोर्टनंतर
 journal.window.import.guide.gemini.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
 
 journal.window.import.guide.gemini.line10 = तयार झाल्यावर { $slot1 } फाइल डाउनलोड करा
-
-journal.window.import.guide.gemini.line11 = { $slot1 } फाइल येथे अपलोड करा
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) वर जा
 

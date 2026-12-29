@@ -13,6 +13,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in the settings view, "telling facets apart" now shows how many more clues your journal uses beyond the names you see, and how many fall outside the limit.
+- the ChatGPT, Claude and Gemini import guides now ask you to upload your file just once.
 - search now finds Vietnamese words you type without their marks. type do mai and you'll find Đỗ Mai. if you do type the marks and nothing matches, search looks again without them, because text read from a screen can lose some.
 - on the sources view, loading your folders is faster on large journals.
 - on the experiences view, loading experiences is faster on large journals.
@@ -35,6 +37,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in memories, when you compare the same time all week, you can open each day as soon as it loads. if one day doesn't load, you can try just that day again.
 - memories could ask you to retry previews while it was still loading the day. it now waits for the day to load.
 - in your week, each activity in a day's list now has more room to tap on a tablet.
+- in the entities view on a wide screen, choosing a label near the end of a long list could leave the matching names off screen. the labels now scroll separately, so you can see your choice and the matches together.
 - when a day was waiting to retry automatically, the today view could show "a journal day needs a hand." while the status view counted it as needing a hand and flagged it to try again under set-aside work, even as it said no action was needed yet, and the stats view listed it under days that need a hand. now the today view no longer flags a day waiting to retry on its own as needing a hand, the status and stats views count it as still catching up, and `solstone journal doctor` lists it as pending instead of stuck. days that do need your help, like when your provider turns down your key, you're signed out of ChatGPT, confidential processing isn't active, or a processing step keeps failing, still show up and explain what to check.
 - in Burmese, dates and counts in Google Takeout photo review, dates and times like "3 days ago" in the journal app on windows, and many dates and counts across journal views could show Myanmar digits instead of the 0-9 digits used in the surrounding text. they now use 0-9 digits.
 - in languages other than English, connection counts on the today view and attachment sizes in email setup always used English number grouping and decimal marks. in the terminal, the same was true for large counts in Apple Health import previews, limit numbers in calendar import summaries, and byte counts in truncated transcript notices. they now follow your language.

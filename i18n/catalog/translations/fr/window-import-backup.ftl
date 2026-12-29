@@ -2291,8 +2291,6 @@ journal.window.import.guide.apple.journal.line9 = cette importation lit tes entr
 
 journal.window.import.guide.chatgpt.line1 = exporte ton historique { $slot1 }
 
-journal.window.import.guide.chatgpt.line10 = téléverse le fichier { $slot1 } ici
-
 journal.window.import.guide.chatgpt.line3 = ouvre [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = clique sur ton icône de profil en bas à gauche
@@ -2308,8 +2306,6 @@ journal.window.import.guide.chatgpt.line8 = tu recevras un e-mail avec un lien d
 journal.window.import.guide.chatgpt.line9 = télécharge le fichier { $slot1 } depuis l’e-mail
 
 journal.window.import.guide.claude.line1 = exporte ton historique { $slot1 }
-
-journal.window.import.guide.claude.line10 = téléverse le fichier { $slot1 } ici
 
 journal.window.import.guide.claude.line3 = ouvre [{ $slot1 }]({ $slot2 })
 
@@ -2356,8 +2352,6 @@ journal.window.import.guide.facebook.sign.in = ton journal ne garde pas le { $sl
 journal.window.import.guide.gemini.line1 = exporte ton historique { $slot1 }
 
 journal.window.import.guide.gemini.line10 = télécharge le fichier { $slot1 } quand il est prêt
-
-journal.window.import.guide.gemini.line11 = téléverse le fichier { $slot1 } ici
 
 journal.window.import.guide.gemini.line3 = va sur [{ $slot1 }]({ $slot2 })
 

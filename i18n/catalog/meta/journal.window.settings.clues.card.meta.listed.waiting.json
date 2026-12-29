@@ -1,6 +1,6 @@
 {
-  "description": "Journal window, settings view. facet clues: card meta listed waiting.",
-  "context": "Journal window, settings view. Visible text.",
+  "description": "Clues used to place moments in a facet and names beyond the current limit.",
+  "context": "Settings, telling facets apart. Shown on a facet overview card.",
   "bundles": [
     "journal-window"
   ],
@@ -19,7 +19,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "172cd8af17392333ade4de02ba5fd71cc0d9d672cd2eff0ae613564aafcb404a",
+  "source_revision": "fd10082b77e595270356e5abf449e9bc5460bb477cc865b1a4edcda5dbba65c0",
   "max_length": 104,
   "risk": "routine",
   "auto_merge": true,

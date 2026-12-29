@@ -20783,8 +20783,6 @@ journal.window.import.guide.apple.health.line9 = if the export finishes almost a
 
 journal.window.import.guide.chatgpt.line1 = export your { $slot1 } history
 
-journal.window.import.guide.chatgpt.line10 = upload the { $slot1 } file here
-
 journal.window.import.guide.chatgpt.line3 = open [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = click your profile icon in the bottom-left corner
@@ -20800,8 +20798,6 @@ journal.window.import.guide.chatgpt.line8 = you'll receive an email with a downl
 journal.window.import.guide.chatgpt.line9 = download the { $slot1 } file from the email
 
 journal.window.import.guide.claude.line1 = export your { $slot1 } history
-
-journal.window.import.guide.claude.line10 = upload the { $slot1 } file here
 
 journal.window.import.guide.claude.line3 = open [{ $slot1 }]({ $slot2 })
 
@@ -20820,8 +20816,6 @@ journal.window.import.guide.claude.line9 = download the { $slot1 } file from the
 journal.window.import.guide.gemini.line1 = export your { $slot1 } history
 
 journal.window.import.guide.gemini.line10 = download the { $slot1 } file when ready
-
-journal.window.import.guide.gemini.line11 = upload the { $slot1 } file here
 
 journal.window.import.guide.gemini.line3 = go to [{ $slot1 }]({ $slot2 })
 
@@ -28855,7 +28849,9 @@ journal.window.settings.clues.rules.actions = moving or keeping a name out: movi
 
 journal.window.settings.clues.rules.mute = done with a facet for new days? muting it keeps its history intact, stops new moments from being placed there, and stops its notes from holding back shared names in your other active facets.
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } of { $cap } clues · { $waiting } waiting
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } of { $cap } clues in use · { $waiting } outside the limit
+
+journal.window.settings.clues.card.more = { $count } more in use
 
 journal.window.settings.clues.card.meta.listed = { $quantity ->
         [one] 1 of { $cap } clues

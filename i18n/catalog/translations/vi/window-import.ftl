@@ -1623,8 +1623,6 @@ journal.window.import.guide.apple.journal.line9 = bản nhập này đọc các 
 
 journal.window.import.guide.chatgpt.line1 = xuất lịch sử { $slot1 } của bạn
 
-journal.window.import.guide.chatgpt.line10 = tải tệp { $slot1 } lên ở đây
-
 journal.window.import.guide.chatgpt.line3 = mở [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = nhấp biểu tượng hồ sơ của bạn ở góc dưới bên trái
@@ -1640,8 +1638,6 @@ journal.window.import.guide.chatgpt.line8 = bạn sẽ nhận email có liên k�
 journal.window.import.guide.chatgpt.line9 = tải tệp { $slot1 } từ email xuống
 
 journal.window.import.guide.claude.line1 = xuất lịch sử { $slot1 } của bạn
-
-journal.window.import.guide.claude.line10 = tải tệp { $slot1 } lên ở đây
 
 journal.window.import.guide.claude.line3 = mở [{ $slot1 }]({ $slot2 })
 
@@ -1688,8 +1684,6 @@ journal.window.import.guide.facebook.sign.in = nhật ký của bạn không gi�
 journal.window.import.guide.gemini.line1 = xuất lịch sử { $slot1 } của bạn
 
 journal.window.import.guide.gemini.line10 = tải tệp { $slot1 } xuống khi sẵn sàng
-
-journal.window.import.guide.gemini.line11 = tải tệp { $slot1 } lên ở đây
 
 journal.window.import.guide.gemini.line3 = truy cập [{ $slot1 }]({ $slot2 })
 

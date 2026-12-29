@@ -1675,8 +1675,6 @@ journal.window.import.guide.apple.health.line9 = se l'esportazione finisce quasi
 
 journal.window.import.guide.chatgpt.line1 = esporta la tua cronologia { $slot1 }
 
-journal.window.import.guide.chatgpt.line10 = carica qui il file { $slot1 }
-
 journal.window.import.guide.chatgpt.line3 = apri [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = fai clic sull'icona del profilo nell'angolo in basso a sinistra
@@ -1692,8 +1690,6 @@ journal.window.import.guide.chatgpt.line8 = riceverai un'email con un link per i
 journal.window.import.guide.chatgpt.line9 = scarica il file { $slot1 } dall'email
 
 journal.window.import.guide.claude.line1 = esporta la tua cronologia { $slot1 }
-
-journal.window.import.guide.claude.line10 = carica qui il file { $slot1 }
 
 journal.window.import.guide.claude.line3 = apri [{ $slot1 }]({ $slot2 })
 
@@ -1726,8 +1722,6 @@ journal.window.import.guide.facebook.sign.in = il tuo diario non conserva il fil
 journal.window.import.guide.gemini.line1 = esporta la tua cronologia { $slot1 }
 
 journal.window.import.guide.gemini.line10 = scarica il file { $slot1 } quando è pronto
-
-journal.window.import.guide.gemini.line11 = carica qui il file { $slot1 }
 
 journal.window.import.guide.gemini.line3 = vai a [{ $slot1 }]({ $slot2 })
 

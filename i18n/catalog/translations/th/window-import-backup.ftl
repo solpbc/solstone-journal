@@ -2163,8 +2163,6 @@ journal.window.import.guide.apple.journal.line9 = การนำเข้าน
 
 journal.window.import.guide.chatgpt.line1 = ส่งออกประวัติจาก { $slot1 }
 
-journal.window.import.guide.chatgpt.line10 = อัปโหลดไฟล์ { $slot1 } ที่นี่
-
 journal.window.import.guide.chatgpt.line3 = เปิด [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = คลิกไอคอนโปรไฟล์ที่มุมซ้ายล่าง
@@ -2180,8 +2178,6 @@ journal.window.import.guide.chatgpt.line8 = คุณจะได้รับอ
 journal.window.import.guide.chatgpt.line9 = ดาวน์โหลดไฟล์ { $slot1 } จากอีเมล
 
 journal.window.import.guide.claude.line1 = ส่งออกประวัติจาก { $slot1 }
-
-journal.window.import.guide.claude.line10 = อัปโหลดไฟล์ { $slot1 } ที่นี่
 
 journal.window.import.guide.claude.line3 = เปิด [{ $slot1 }]({ $slot2 })
 
@@ -2228,8 +2224,6 @@ journal.window.import.guide.facebook.sign.in = journal ของคุณไม�
 journal.window.import.guide.gemini.line1 = ส่งออกประวัติจาก { $slot1 }
 
 journal.window.import.guide.gemini.line10 = ดาวน์โหลดไฟล์ { $slot1 } เมื่อพร้อม
-
-journal.window.import.guide.gemini.line11 = อัปโหลดไฟล์ { $slot1 } ที่นี่
 
 journal.window.import.guide.gemini.line3 = ไปที่ [{ $slot1 }]({ $slot2 })
 

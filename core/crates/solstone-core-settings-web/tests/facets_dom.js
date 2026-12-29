@@ -2213,6 +2213,20 @@ async function testCase(name, fn) {
     assert.strictEqual(h.document.getElementById('facetsPanelClues').hidden, false);
     assert.strictEqual(h.document.querySelectorAll('#facetsPanelClues .clues-overview-card').length, 2);
 
+    for (const listed of [4, 5, 20]) {
+      await run(h, `renderFacetsCluesOverview({cap: 20, facets: [{
+        name: 'work', listed: Array.from({length: ${listed}}, (_, i) => ({name: 'Name ' + i})),
+        waiting: ${listed === 20 ? '[{}, {}]' : '[]'}, shared: [{}],
+      }]})`);
+      const panel = h.document.getElementById('facetsPanelClues');
+      assert.strictEqual(panel.querySelectorAll('.clues-chip').length, 4);
+      const more = panel.querySelector('.clues-preview-more');
+      if (listed === 4) assert.ok(!more);
+      else assert.strictEqual(more.textContent, h.window.JournalI18n.render(
+        'journal.window.settings.clues.card.more', [['count', String(listed - 4)]]));
+    }
+    await run(h, 'renderFacetsCluesOverview(facetCluesRoster)');
+
     // 2. Ripple simulation predicts Alice entering Zeta Project when kept out of Work Life.
     const sim = await run(h, `simulateCluesRosterAction(facetCluesRoster, { kind: 'keep_out', fromFacet: 'work-life', items: [{ entity_id: 'alice', name: 'Alice', notes: 5 }] })`);
     assert.deepStrictEqual(Array.from(sim.leavesSourceTop20), ['Alice']);

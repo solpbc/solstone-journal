@@ -1396,8 +1396,6 @@ journal.window.import.guide.apple.journal.line9 = impor ini membaca entri, perta
 
 journal.window.import.guide.chatgpt.line1 = ekspor riwayat { $slot1 } Anda
 
-journal.window.import.guide.chatgpt.line10 = unggah file { $slot1 } di sini
-
 journal.window.import.guide.chatgpt.line3 = buka [{ $slot1 }]({ $slot2 })
 
 journal.window.import.guide.chatgpt.line4 = klik ikon profil Anda di sudut kiri bawah
@@ -1413,8 +1411,6 @@ journal.window.import.guide.chatgpt.line8 = Anda akan menerima email berisi taut
 journal.window.import.guide.chatgpt.line9 = unduh file { $slot1 } dari email
 
 journal.window.import.guide.claude.line1 = ekspor riwayat { $slot1 } Anda
-
-journal.window.import.guide.claude.line10 = unggah file { $slot1 } di sini
 
 journal.window.import.guide.claude.line3 = buka [{ $slot1 }]({ $slot2 })
 
@@ -1461,8 +1457,6 @@ journal.window.import.guide.facebook.sign.in = jurnal Anda tidak menyimpan { $sl
 journal.window.import.guide.gemini.line1 = ekspor riwayat { $slot1 } Anda
 
 journal.window.import.guide.gemini.line10 = unduh file { $slot1 } saat sudah siap
-
-journal.window.import.guide.gemini.line11 = unggah file { $slot1 } di sini
 
 journal.window.import.guide.gemini.line3 = buka [{ $slot1 }]({ $slot2 })
 

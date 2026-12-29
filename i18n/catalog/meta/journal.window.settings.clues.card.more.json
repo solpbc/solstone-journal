@@ -1,0 +1,21 @@
+{
+  "description": "Additional clues used to place moments in this facet beyond the names shown in the preview.",
+  "context": "Settings, telling facets apart. Shown on a facet overview card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "edcc351a3203a114d075246db0f499b02ea438f2a80d9bdf777d8d8e8e04f3e2",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

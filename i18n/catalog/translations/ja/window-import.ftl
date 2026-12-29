@@ -1404,8 +1404,6 @@ journal.window.import.guide.apple.journal.line9 = このインポートは、項
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 }の履歴をエクスポート
 
-journal.window.import.guide.chatgpt.line10 = ここに{ $slot1 }ファイルをアップロードします
-
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 })を開きます
 
 journal.window.import.guide.chatgpt.line4 = 左下のプロフィールアイコンをクリックします
@@ -1421,8 +1419,6 @@ journal.window.import.guide.chatgpt.line8 = ダウンロードリンク付きの
 journal.window.import.guide.chatgpt.line9 = メールから{ $slot1 }ファイルをダウンロードします
 
 journal.window.import.guide.claude.line1 = { $slot1 }の履歴をエクスポート
-
-journal.window.import.guide.claude.line10 = ここに{ $slot1 }ファイルをアップロードします
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 })を開きます
 
@@ -1469,8 +1465,6 @@ journal.window.import.guide.facebook.sign.in = ジャーナルはインポート
 journal.window.import.guide.gemini.line1 = { $slot1 }の履歴をエクスポート
 
 journal.window.import.guide.gemini.line10 = 準備ができたら{ $slot1 }ファイルをダウンロードします
-
-journal.window.import.guide.gemini.line11 = ここに{ $slot1 }ファイルをアップロードします
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 })を開きます
 

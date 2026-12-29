@@ -7,4 +7,3 @@
 5. {{journal.window.import.guide.chatgpt.line7}}
 6. {{journal.window.import.guide.chatgpt.line8}}
 7. {{journal.window.import.guide.chatgpt.line9}}
-8. {{journal.window.import.guide.chatgpt.line10}}
