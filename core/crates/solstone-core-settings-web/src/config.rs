@@ -2401,7 +2401,7 @@ mod tests {
             ("ko", false),
             ("ja", false),
             ("mr", true),
-            ("vi", true),
+            ("vi", false),
             ("en-US", false),
             ("de", false),
             ("te", false),

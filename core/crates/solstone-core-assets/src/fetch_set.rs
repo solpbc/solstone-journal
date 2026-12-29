@@ -80,6 +80,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-nara-sar-ext2"
         | "speech-perkutut-0.6b-ext2"
         | "speech-ko-nano-ext"
+        | "speech-vi-nano-ext"
         | "speech-ja-haas"
         | "speech-worker"
         | "speech-worker-ko"
@@ -109,6 +110,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2" => "speech-perkutut-0.6b-ext2",
             "speech-ko-nano-ext" => "speech-ko-nano-ext",
+            "speech-vi-nano-ext" => "speech-vi-nano-ext",
             "speech-ja-haas" => "speech-ja-haas",
             "speech-worker" => "speech-worker",
             "speech-worker-ko" => "speech-worker-ko",
@@ -245,6 +247,7 @@ const SPEECH_PACK_UNITS: &[&str] = &[
     "speech-nara-sar-ext2",
     "speech-perkutut-0.6b-ext2",
     "speech-ko-nano-ext",
+    "speech-vi-nano-ext",
     "speech-ja-haas",
 ];
 
@@ -781,6 +784,12 @@ mod tests {
         "assets/speech-ko-nano-ext/r1/encoder.onnx",
         "assets/speech-ko-nano-ext/r1/model.weights",
         "assets/speech-ko-nano-ext/r1/tokens.txt",
+        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        "assets/speech-vi-nano-ext/r1/alignment.json",
+        "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        "assets/speech-vi-nano-ext/r1/model.weights",
+        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -854,6 +863,12 @@ mod tests {
         "assets/speech-ko-nano-ext/r1/encoder.onnx",
         "assets/speech-ko-nano-ext/r1/model.weights",
         "assets/speech-ko-nano-ext/r1/tokens.txt",
+        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        "assets/speech-vi-nano-ext/r1/alignment.json",
+        "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        "assets/speech-vi-nano-ext/r1/model.weights",
+        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -947,6 +962,12 @@ mod tests {
         "assets/speech-ko-nano-ext/r1/encoder.onnx",
         "assets/speech-ko-nano-ext/r1/model.weights",
         "assets/speech-ko-nano-ext/r1/tokens.txt",
+        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        "assets/speech-vi-nano-ext/r1/alignment.json",
+        "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        "assets/speech-vi-nano-ext/r1/model.weights",
+        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -1019,6 +1040,12 @@ mod tests {
         "assets/speech-ko-nano-ext/r1/encoder.onnx",
         "assets/speech-ko-nano-ext/r1/model.weights",
         "assets/speech-ko-nano-ext/r1/tokens.txt",
+        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        "assets/speech-vi-nano-ext/r1/alignment.json",
+        "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        "assets/speech-vi-nano-ext/r1/model.weights",
+        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -1091,6 +1118,12 @@ mod tests {
         "assets/speech-ko-nano-ext/r1/encoder.onnx",
         "assets/speech-ko-nano-ext/r1/model.weights",
         "assets/speech-ko-nano-ext/r1/tokens.txt",
+        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        "assets/speech-vi-nano-ext/r1/alignment.json",
+        "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        "assets/speech-vi-nano-ext/r1/model.weights",
+        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -1234,6 +1267,7 @@ mod tests {
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
             "speech-ko-nano-ext",
+            "speech-vi-nano-ext",
             "speech-ja-haas",
             "speech-worker",
             "speech-worker-ko",
@@ -1304,6 +1338,7 @@ mod tests {
             ("speech-nara-sar-ext2", 4usize),
             ("speech-perkutut-0.6b-ext2", 6usize),
             ("speech-ko-nano-ext", 6usize),
+            ("speech-vi-nano-ext", 6usize),
             ("speech-ja-haas", 6usize),
         ];
         for qualified in [

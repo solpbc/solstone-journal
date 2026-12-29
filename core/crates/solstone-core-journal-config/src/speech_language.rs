@@ -87,6 +87,10 @@ pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
 pub const KO_NANO_EXT_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
 /// Model and tokenizer bytes, excluding the notice.
 pub const KO_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
+pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
+pub const VI_NANO_EXT_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
+/// Model and tokenizer bytes, excluding the notice.
+pub const VI_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
 pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
 pub const JA_HAAS_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
 /// Model and tokenizer bytes, excluding the notice.
@@ -559,7 +563,8 @@ pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr", "vi"];
 
 /// Additional languages whose speech is on for every journal. A language joins this list once its
 /// model has met its accuracy bar, its licence is cleared and its first use has passed.
-pub const OFFERED_LANGUAGE_TAGS: [&str; 8] = ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja"];
+pub const OFFERED_LANGUAGE_TAGS: [&str; 9] =
+    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "vi"];
 
 /// Desktop targets on which every offered language's speech pack is qualified.
 pub const SPEECH_PACK_QUALIFIED_TARGETS: &[&str] = &[
@@ -956,7 +961,7 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
         },
         "vi" if matches!(script.as_deref(), None | Some("latn")) => CanonicalizeOutcome::Known {
             canonical: "vi",
-            autonym: "Tiếng Việt",
+            autonym: "tiếng Việt",
             is_baseline: false,
         },
         "my" => match script.as_deref() {
@@ -1207,12 +1212,12 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "vi",
-                autonym: "Tiếng Việt",
+                autonym: "tiếng Việt",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "",
-                model_bytes: None,
-                timing_precision: SpeechTimingPrecision::Segment,
+                family_id: Some(VI_NANO_EXT_FAMILY_ID),
+                profile_id: VI_NANO_EXT_VI_PROFILE_ID,
+                model_bytes: Some(VI_NANO_EXT_MODEL_BYTES),
+                timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
                 qualified_local_targets: None,
             },
@@ -1944,9 +1949,7 @@ mod tests {
             }
         }
         let default = ReleaseCatalog::default();
-        for tag in ["mr", "vi"] {
-            assert!(default.waits_until_offered(tag), "{tag}");
-        }
+        assert!(default.waits_until_offered("mr"));
         for tag in OFFERED_LANGUAGE_TAGS
             .into_iter()
             .chain(["en-US", "de", "zh-Hant"])

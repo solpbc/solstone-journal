@@ -1,0 +1,60 @@
+schema = 1
+unit = "speech-vi-nano-ext"
+family_id = "vi-nano-ext"
+revision = "r1"
+upstream_repo = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
+upstream_revision = "d99838e261282b5198596c33d7a106ca66230ff0"
+adapter = "sherpa-cohere-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 14965
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "vi-nano-ext-r1-vi"
+language_tag = "vi"
+graph_member = "encoder.onnx"
+decoder_member = "decoder.onnx"
+
+[[members]]
+filename = "encoder.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-vi-nano-ext/r1/encoder.onnx"
+size_bytes = 7529384
+sha256 = "437c6ba204c81ebe835f00068abdcb8923339e5587f9eef00f529cba8795caa4"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-vi-nano-ext/r1/decoder.onnx"
+size_bytes = 708678
+sha256 = "a3b91754c919559b0c961073636b7a910b9c06f0a5c1dd0c26af9f869665c9ba"
+
+[[members]]
+filename = "model.weights"
+role = "weights"
+origin_key = "assets/speech-vi-nano-ext/r1/model.weights"
+size_bytes = 999522304
+sha256 = "98335e2e6039e376c54d62128a52436b141274b10fa3f8433a3c42efb5393c5f"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-vi-nano-ext/r1/tokens.txt"
+size_bytes = 207432
+sha256 = "3e321387c9f0de513e1d46d4e43812c42ddb888ccff9f4ea9bd375bb2a5565d0"
+
+[[members]]
+filename = "alignment.json"
+role = "alignment"
+origin_key = "assets/speech-vi-nano-ext/r1/alignment.json"
+size_bytes = 1639617
+sha256 = "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-vi-nano-ext/r1/NOTICE.txt"
+size_bytes = 13181
+sha256 = "d22b5744594582e38eb010bafbbe522e4ba0fedda7ab09a915938e5ce33ab0a7"

@@ -276,6 +276,12 @@ fn catalog_validation_rejects_unsafe_filenames_digests_roles_and_unknown_fields(
     let mut bad_key = base.clone();
     bad_key.members[0].origin_key = "other/path/weights.bin".to_owned();
     assert!(bad_key.validate().is_err());
+
+    // This model's helper can't be told the language, so only packs made for it are admitted.
+    let mut other_language =
+        FamilyDescriptor::from_toml_str(crate::VI_NANO_EXT_R1_RECIPE_TOML).expect("vi");
+    other_language.profiles[0].language_tag = "tr".to_owned();
+    assert!(other_language.validate().is_err());
 }
 
 #[test]
@@ -424,6 +430,7 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
         NARA_SAR_EXT2_FAMILY_ID,
         crate::PERKUTUT_0_6B_EXT2_FAMILY_ID,
         crate::KO_NANO_EXT_FAMILY_ID,
+        crate::VI_NANO_EXT_FAMILY_ID,
         crate::JA_HAAS_FAMILY_ID,
     ] {
         let family = catalog

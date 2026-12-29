@@ -1970,6 +1970,87 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
+    // Optional Vietnamese pack (`r1`): the Korean pack's model files with the two
+    // language labels in tokens.txt exchanged, from
+    // `core/distribution/speech-packs/vi-nano-ext-r1/recipe.toml`.
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "encoder.onnx",
+        sha256: "437c6ba204c81ebe835f00068abdcb8923339e5587f9eef00f529cba8795caa4",
+        size_bytes: 7529384,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/encoder.onnx",
+        origin_key: "assets/speech-vi-nano-ext/r1/encoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "a3b91754c919559b0c961073636b7a910b9c06f0a5c1dd0c26af9f869665c9ba",
+        size_bytes: 708678,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/decoder.onnx",
+        origin_key: "assets/speech-vi-nano-ext/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "model.weights",
+        sha256: "98335e2e6039e376c54d62128a52436b141274b10fa3f8433a3c42efb5393c5f",
+        size_bytes: 999522304,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/model.weights",
+        origin_key: "assets/speech-vi-nano-ext/r1/model.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "3e321387c9f0de513e1d46d4e43812c42ddb888ccff9f4ea9bd375bb2a5565d0",
+        size_bytes: 207432,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/tokens.txt",
+        origin_key: "assets/speech-vi-nano-ext/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "alignment.json",
+        sha256: "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587",
+        size_bytes: 1639617,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/alignment.json",
+        origin_key: "assets/speech-vi-nano-ext/r1/alignment.json",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-vi-nano-ext",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "d22b5744594582e38eb010bafbbe522e4ba0fedda7ab09a915938e5ce33ab0a7",
+        size_bytes: 13181,
+        upstream_url: "https://updates.solstone.app/assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        origin_key: "assets/speech-vi-nano-ext/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
     Artifact {
         unit: "speech-worker-ko",
         version: "6629a3550250896aee236a5bbd535ce4277af5ec3d64bd858964cb4d9a33c8c5",
@@ -2519,7 +2600,7 @@ mod tests {
     /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
     #[test]
     fn speech_pack_rows_match_recipe_and_exclude_unqualified_targets() {
-        let packs: [(&str, usize, &str); 7] = [
+        let packs: [(&str, usize, &str); 8] = [
             (
                 "speech-indic-600m-ext2",
                 5,
@@ -2553,6 +2634,11 @@ mod tests {
                 "speech-ko-nano-ext",
                 6,
                 include_str!("../../../distribution/speech-packs/ko-nano-ext-r1/recipe.toml"),
+            ),
+            (
+                "speech-vi-nano-ext",
+                6,
+                include_str!("../../../distribution/speech-packs/vi-nano-ext-r1/recipe.toml"),
             ),
             (
                 "speech-ja-haas",

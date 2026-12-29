@@ -82,6 +82,12 @@ pub const KO_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/ko-nano-ext-r1/NOTICE.txt");
 pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
 pub const KO_NANO_EXT_R1_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
+pub const VI_NANO_EXT_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/vi-nano-ext-r1/recipe.toml");
+pub const VI_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/vi-nano-ext-r1/NOTICE.txt");
+pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
+pub const VI_NANO_EXT_R1_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
 pub const JA_HAAS_R1_RECIPE_TOML: &str =
     include_str!("../../../distribution/speech-packs/ja-haas-r1/recipe.toml");
 pub const JA_HAAS_R1_NOTICE_BYTES: &[u8] =
@@ -445,7 +451,11 @@ impl FamilyDescriptor {
             }
             match self.adapter {
                 AdapterKind::SherpaCohereV1 => {
-                    if profile.language_tag != "ko"
+                    // The languages with a published pack for this adapter. The released helper
+                    // always asks for `<|ko|>`, and the Vietnamese pack's token file puts
+                    // `<|vi|>` there. It's a hint. The model can write either language with
+                    // either label.
+                    if !["ko", "vi"].contains(&profile.language_tag.as_str())
                         || !encoder_graphs.contains(profile.graph_member.as_str())
                         || !profile
                             .decoder_member
@@ -649,8 +659,11 @@ impl SpeechPackCatalog {
         let japanese = FamilyDescriptor::from_toml_str(JA_HAAS_R1_RECIPE_TOML)?;
         verify_notice(&japanese, JA_HAAS_R1_NOTICE_BYTES)?;
 
+        let vietnamese = FamilyDescriptor::from_toml_str(VI_NANO_EXT_R1_RECIPE_TOML)?;
+        verify_notice(&vietnamese, VI_NANO_EXT_R1_NOTICE_BYTES)?;
+
         Self::from_families(vec![
-            indic, pathumma, x_asr_zh, nara, perkutut, korean, japanese,
+            indic, pathumma, x_asr_zh, nara, perkutut, korean, japanese, vietnamese,
         ])
     }
 
@@ -665,6 +678,7 @@ impl SpeechPackCatalog {
             NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
             PERKUTUT_0_6B_EXT2_FAMILY_ID => Some(PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES),
             KO_NANO_EXT_FAMILY_ID => Some(KO_NANO_EXT_R1_NOTICE_BYTES),
+            VI_NANO_EXT_FAMILY_ID => Some(VI_NANO_EXT_R1_NOTICE_BYTES),
             JA_HAAS_FAMILY_ID => Some(JA_HAAS_R1_NOTICE_BYTES),
             _ => None,
         }

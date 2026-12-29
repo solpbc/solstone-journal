@@ -361,7 +361,7 @@ impl SpeechComponentPins {
 
     #[must_use]
     pub fn for_family(&self, family_id: &str) -> Option<&SpeechComponentPin> {
-        if family_id == sp::KO_NANO_EXT_FAMILY_ID {
+        if [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID].contains(&family_id) {
             self.cohere.as_ref()
         } else {
             self.standard.as_ref()
@@ -1621,9 +1621,11 @@ sha256 = "{}"
                     solstone_core_journal_config::speech_language::ReleaseCatalog::default();
                 let ko = catalog.offer_for("ko").unwrap().family_id.unwrap();
                 assert_eq!(ko, sp::KO_NANO_EXT_FAMILY_ID);
+                let vi = catalog.offer_for("vi").unwrap().family_id.unwrap();
+                assert_eq!(vi, sp::VI_NANO_EXT_FAMILY_ID);
                 for family in sp::SpeechPackCatalog::compiled().unwrap().families() {
                     let selected = probe.pin_for_family(&family.family_id).unwrap();
-                    if family.family_id == ko {
+                    if [ko, vi].contains(&family.family_id.as_str()) {
                         assert_eq!(selected.fetch_handle().unwrap().unit(), "speech-worker-ko");
                         assert_eq!(
                             selected.manifest().component_id,

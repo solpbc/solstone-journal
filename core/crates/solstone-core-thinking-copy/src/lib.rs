@@ -2347,11 +2347,10 @@ mod tests {
 
     #[test]
     fn setup_says_which_recordings_wait_only_in_a_language_that_waits() {
-        for locale in ["en-US", "de", "id", "th", "ko", "ja", "zh-Hant"] {
+        for locale in ["en-US", "de", "id", "th", "ko", "ja", "vi", "zh-Hant"] {
             assert_eq!(setup_speech_that_waits(locale), None, "{locale}");
         }
         assert_eq!(setup_speech_that_waits("mr"), Some("मराठी"));
-        assert_eq!(setup_speech_that_waits("vi"), Some("Tiếng Việt"));
 
         let mut facts = current_setup_facts();
         facts.platform = "linux";

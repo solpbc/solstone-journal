@@ -1899,7 +1899,7 @@ mod tests {
                 .to_vec()
         };
         let with_not_offered = |mut waits: WaitedFor| {
-            waits.extend([("mr", State::NotOfferedYet), ("vi", State::NotOfferedYet)]);
+            waits.push(("mr", State::NotOfferedYet));
             waits.sort_by_key(|(tag, _)| *tag);
             waits
         };
@@ -1958,12 +1958,12 @@ mod tests {
             )),
             with_not_offered(offered(State::NotInstalledManual)),
         );
-        // A journal moved to a device these languages aren't offered on. Korean and Japanese say
-        // so themselves.
+        // A journal moved to a device these languages aren't offered on. Korean, Japanese and
+        // Vietnamese say so themselves.
         let not_offered_there = |state: State| {
             let mut waits = with_not_offered(offered(state));
             for (tag, state) in &mut waits {
-                if ["ko", "ja"].contains(tag) {
+                if ["ko", "ja", "vi"].contains(tag) {
                     *state = State::NotOfferedYet;
                 }
             }
@@ -4406,9 +4406,9 @@ mod tests {
             ("mr", Some("मराठी")),
             ("mr-IN", Some("मराठी")),
             ("mr-Deva", Some("मराठी")),
-            ("vi", Some("Tiếng Việt")),
-            ("vi-VN", Some("Tiếng Việt")),
-            ("vi-Latn", Some("Tiếng Việt")),
+            ("vi", Some("tiếng Việt")),
+            ("vi-VN", Some("tiếng Việt")),
+            ("vi-Latn", Some("tiếng Việt")),
             ("ko-Latn", None),
             ("ja-Latn", None),
             ("mr-Latn", None),

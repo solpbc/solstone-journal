@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- transcription now works in Vietnamese on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to Vietnamese wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
 - your journal now comes in Marathi. on a device set to Marathi, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Marathi. your journal is in Marathi too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 
 ### Changed

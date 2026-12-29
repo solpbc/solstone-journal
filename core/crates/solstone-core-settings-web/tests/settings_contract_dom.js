@@ -5380,7 +5380,7 @@ module.exports = async function settingsContractCases(crateDir) {
       { raw: 'ko', autonym: null, expected: '한국어', label: 'bare ko fallback' },
       { raw: 'ja', autonym: null, expected: '日本語', label: 'bare ja fallback' },
       { raw: 'mr', autonym: null, expected: 'मराठी', label: 'bare mr fallback' },
-      { raw: 'vi', autonym: null, expected: 'Tiếng Việt', label: 'bare vi fallback' },
+      { raw: 'vi', autonym: null, expected: 'tiếng Việt', label: 'bare vi fallback' },
       { raw: 'ko-KR', autonym: '한국어', expected: '한국어', label: 'regional ko-KR from server' },
       { raw: 'ja-JP', autonym: '日本語', expected: '日本語', label: 'regional ja-JP from server' },
       { raw: 'mr-IN', autonym: 'मराठी', expected: 'मराठी', label: 'regional mr-IN from server' },
