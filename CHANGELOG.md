@@ -6,20 +6,22 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.125] - 2026-12-29
+
 ### Added
 
 - the Bluesky and Atmosphere source now brings in your public WhiteWind articles alongside Standard.site articles. if your account is already connected with articles on, your journal picks them up on the next check.
-- transcription now works in Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, and Japanese on your journal's computer, on linux, windows, and macs with apple silicon. choose yours as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to these languages wait in your journal and aren't sent. settings says how to change that.
+- transcription now works in Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, and Japanese on your journal's computer, on linux, windows, and macs with apple silicon. choose yours as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to these languages wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
 - on the items view, you can now choose the first and last day to look at, with the same "from" and "through" dates search has. every tab and its count follow them.
 
 ### Changed
 
+- an agent that can read your summaries but not your places can now find an experience by the name of a place it happened at. before, search left that experience out, even when the rest of the search matched. the agent still doesn't get the experience's list of places, though the experience's own text may mention one.
 - when a chat covers part of a page or slide in a screen recording, your journal now asks the model to copy only the visible words from the page or slide and leave out the chat.
 - in a screen recording, your journal can now read details from a second window even when another window covers part of it.
-- an agent that can read your summaries but not your places can now find an experience by the name of a place it happened at. before, search left that experience out, even when the rest of the search matched. the agent still doesn't get the experience's list of places, though its own words may mention one.
 - search now reads vowel signs in Hindi and Telugu, so काम no longer brings up कुमार, and పాట no longer brings up పేట. a word is also found with its common endings: ఇల్లు finds ఇంట్లో. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
 - search now finds a large number when its digits are grouped the Indian way. type 1234567 and you'll also find 12,34,567.
-- in search, when the same text comes up more than once in a day from the same source, it now shows once, with the other times beside it: "1:05 PM · also 1:20 PM and 1:45 PM". each time opens its own moment. one repeated line no longer fills a day's first five results.
+- in search, apart from imports, when the same text comes up more than once in a day from the same source, it now shows once, with the other times beside it: "1:05 PM · also 1:20 PM and 1:45 PM". each time opens its own moment. one repeated line no longer fills a day's first five results.
 - in search, "read matched entry" is now "read more", and it appears only when there's more to read than the result already shows. it and the link beside it take one line, even on a phone.
 - in search, when "only transactions" is ticked and nothing matches, a button now searches everything for the same words and dates.
 - on the memories view, the "copy stream id" button is now under "technical details", at the end of the entry.
@@ -29,7 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - in photos, when you change months, you can no longer select a photo from the previous month while the next one loads. before, that photo could end up in your selection for the new month.
-- in the sources view, keyboard focus now stays on the same folder's link when the list refreshes. choosing "try again" could bring back the email prompt to unlock a keyring you'd already unlocked.
+- in the sources view, keyboard focus now stays on the same folder's link when the list refreshes. choosing "try again" no longer brings back the email prompt to unlock a keyring you'd already unlocked.
 - a workout could be missing beside an activity because your journal counted only the first five minutes of a ten-minute recording. it now uses the recording's full length to match them.
 - when your journal matches a photo to an activity, the model it asks is no longer told where the photo was taken if you've hidden that place on the map. the photo can still be matched by its time, your caption and what's in it. matches already made stay as they are.
 - when you search your journal in another language, imported PDFs, images, calendar events, Evernote notes, Daylio notes, and body import summary lists now appear in your language just as they do when you open them, instead of falling back to English.
@@ -37,39 +39,39 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone call thinking clear-local-endpoint` and `solstone call thinking confidential disable` ignored anything you typed after them, so adding `--dry-run` made the change instead of previewing it. now, if you add an option or a word they don't take, they stop with an error and change nothing. if you tried either one with `--dry-run`, check your setup on the thinking view.
 - on mac and linux, setting up your journal could delete links you'd added to the `.claude/skills` and `.agents/skills` folders inside it. so could updating it on linux, or switching to another journal in the journal app on mac. in the terminal, `solstone skills install --project` could do the same in a project's folder. now they leave your links alone, unless one is named `solstone` or `journal`, which solstone replaces with its own. if a link of yours is missing, add it again.
 - in the terminal, setting how long to keep one stream's originals with `solstone call journal retention config --stream` could undo a change made to another stream at the same moment. now it changes only the stream you name. if the journal that's running is older than the command, it stops with an error and changes nothing. restart your journal on the computer it runs on, then try again. if you see the same error, the version on that computer is older too, so update solstone there and restart your journal once more.
-- in the terminal, `solstone journal experiences create` could lose track of an activity that has no stream, which you name as `default`. the experience said "couldn't find this activity on this day" in its place. now it shows the activity. adding it to an experience or taking it out now works in the terminal too. an experience made before this update stays as it is. to fix one, open it and choose "add or remove activities". add the activity from the nearby ones, then remove the one your journal couldn't find. if there's no "remove" beside it, remove it in the terminal.
+- in the terminal, `solstone journal experiences create` could lose track of an activity that has no stream, which you name as `default`. the experience said "couldn't find this activity on this day" in its place. now it shows the activity. adding it to an experience or taking it out now works in the terminal too. an experience made before this update stays as it is. to fix one, open it and choose "add or remove activities". if the activity is listed with the nearby ones, add it, then remove the one your journal couldn't find. if there's no "remove" beside it, remove it in the terminal. some activities, such as workouts and planned events, aren't listed with the nearby ones.
 - if part of your location accuracy download went missing, choosing "download again" on the map could fail. you can now get the missing part back without restarting your journal.
 - newly imported calendar events, Evernote notes, body import summaries, and new body days now use your language's own separator for lists when you read them in Japanese, Chinese, Burmese, or Thai. commas inside a name, tag, or facet stay intact. entries already saved in your journal stay as they are.
 - in the experiences view, you can now choose a facet with the arrow keys and Enter. if the story you're reading falls outside that facet, the first match opens on a wide screen.
 - when you open an experience from your week on a wide screen, its card now scrolls into view. moving the pointer over another card no longer gives it the same highlight.
 - older experiences now name the source of an activity when all its recordings point to one source.
-- when an activity's summary repeats its title word for word, you now see it once.
+- in the activities view, when an activity's summary repeats its title word for word, you now see it once.
 - in the year view on a touch screen, the date could disappear as soon as you tapped a day. it now stays up so you can tap "open" or tap the day again.
 - on the map, "this month" now takes you to the month containing the day you picked, even when the week started in the previous month.
 - the map no longer credits your phone for every filled bar in the week and month views. a photo can mark a stop too.
 - in dark mode, matched words stand out in search results, and places you stopped on just one day are easier to see on the month map.
 - when suggestions asks which name you meant, it now leaves out names it can confirm are missing from your journal.
-- in speakers, "who is this?" now tells you when voice samples are loading. it explains how naming a voice helps your journal recognize it again. the sample count takes you straight to that person's voice samples.
+- in speakers, "who is this?" now tells you when voice samples are loading. it explains how naming a voice helps your journal recognize it again. on a known voice, the sample link now takes you straight to that person's voice samples.
 - the Google Takeout guide now covers Blogger as well as Keep. you can bring either or both into your journal.
 - in settings on a phone, the tabs for a facet now wrap so you can read both "activities" and "activity log" in full.
 - in the notifications view, a resolved or withdrawn security notice now says so in the heading. open it to see the original notice title.
 - in the thinking view, the link back from a run now names the day it worked on, even if it ran the next morning. the list also says when your journal looked for experiences, checked for overlap or suggested facts about entities.
-- on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day.
+- on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day, unless more than three days are affected.
 - on a phone, a picture opened from the memories view used to be squeezed between the arrows, with the page behind it showing through. it now fills the width, on a solid dark background. the arrows are on its edges, and the close button is easier to hit.
 - on an entity's page on a phone, the buttons in a note's menu could open under the bar at the bottom. the page now moves just enough to show them.
 - on the year view, a long name in the list of threads now gets a second line before it's cut off.
 - on the memories view on a phone, each hour and its count now stay on one line.
 - on the memories view on a phone, a long word in an hour's box could split in the middle. hours now sit three across, so there's more room.
 - in storage settings, a long stream name could run under the menu beside it. it now wraps, so you can read all of it.
-- in Japanese, Korean and Telugu, the map's month view could say the areas in its list were all in "near England". it now names just the region, and the list says "near" where it should.
+- in Japanese, Korean and Telugu, the map's month view could say the areas in its list were all in "near England". it now names just the region, and each area's name in the list gets its "near" back.
 - on your journal's views in Hindi, Telugu and Thai, a heading that takes more than one line now has more room between its lines. before, the marks under one line could touch the letters below.
 - on the year view, the outline around today is no longer cut off at the right edge.
-- in Japanese, Chinese, Burmese and Thai, lists of facets and other names on the entities view were joined the English way. they now use your language's own separator.
+- in Japanese, Chinese, Burmese and Thai, some lists of facets and other names on the entities view were joined the English way. they now use your language's own separator.
 - in the terminal, when media offload stopped because there wasn't enough free space, the sizes had a decimal point even in languages that use a decimal comma. they now use your language's decimal mark.
 - when recordings from four or more days were in earlier or unknown backup storage, the backup view, the export view and the command line could read "from 12 days", and for up to three days the command line showed dates like 20261201. those notices now say how many different days are affected (for example, "from 12 different days"), and the command line formats those dates as 2026-12-01.
-- files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". some files you added later will say it too, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
+- on the memories view, files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". on days already in your journal, files you added later say "last changed" too. from now on only some will, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.
-- in a folder you added, your journal could describe somebody else's letter as one you wrote, or a call you weren't on as one you were. now it says who wrote the letter, if it's signed. if the call's transcript gives everyone's full name, your journal says who was talking. without those, it can still get this wrong. days already in your journal stay as they are.
+- in a folder you added, your journal could describe somebody else's letter as one you wrote, or a call you weren't on as one you were. now it says who wrote the letter, if it's signed. if the call's transcript gives everyone's full name, your journal says who was talking. without those, it can still get this wrong, as it can with most .txt and .md files. days already in your journal stay as they are.
 - on windows, your browser could sometimes open a blank tab instead of your journal, and nothing told you. now, if the page hasn't opened after a minute, the journal app says so and gives you a button to try again.
 - in the journal app on windows, when a setup heading took two lines in Hindi, Telugu or Thai, its letters could touch the line above or below. the lines now have more room.
 - on the map's month view, a stop on the night the clocks change could go missing, or its area could show the wrong number of hours. now it's there, and the area's hours are right. on any day, if two of your devices were set to different time zones, the hours they shared could count twice, and now count once.
