@@ -13,8 +13,6 @@
   const SYNC_API = '/app/settings/api/granola/sync';
   const POLL_SYNCING_MS = 2000;
   const POLL_SETUP_MS = 30000;
-  // How long the look right before a change may hold it up.
-  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
   // What a key is refused with before anything is changed.
   const KEY_REFUSALS = ['invalid_key', 'key', 'access', 'busy'];
 
@@ -102,12 +100,11 @@
       statusSeq: 0,
       activeModal: null,
     };
-    // Changes nothing has confirmed yet, by subject. A later read can.
-    const unconfirmed = new Map();
-    // Changes on their way, and whether a return came meanwhile. It is read for
-    // when they have ended, unless the page has read again by itself since.
-    let changing = 0;
-    let owed = false;
+    const changes = frame.keySourceChanges(ctx, {
+      state, readStatus, fetchStatus, repaint,
+      release: closeModal, follow: schedulePollIfNeeded,
+    });
+    const { send, confirmFrom, readAgain, actionNotice } = changes;
 
     function reportReady(kind) {
       // Content after a first load that failed: the view hasn't failed any more.
@@ -142,7 +139,7 @@
 
     // Reads the status and keeps it, unless a newer read has been asked for.
     async function readStatus(fresh, from = ctx, options = {}) {
-      owed = false;
+      changes.reading();
       state.statusSeq += 1;
       const asked = state.statusSeq;
       const read = await from.read(GRANOLA_API, { fresh, ...options });
@@ -152,85 +149,8 @@
       state.data = read;
       state.loadFailed = false;
       if (wasSyncing && !read.syncing) frame.notifyBadgesRefresh();
-      unconfirmed.forEach((change, subject) => {
-        if (!change.shown || !change.shown(read)) return;
-        unconfirmed.delete(subject);
-        global.SolWrites.settled(ctx, subject);
-        change.saved();
-      });
+      confirmFrom(readStatus, read);
       return read;
-    }
-
-    // What is so right before a change goes, which can be newer than what is
-    // drawn. It answers also when the page has gone, so the change can end.
-    const readBefore = () => readStatus(true, global.SolWrites.page(),
-      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
-
-    // Sends one change. The journal can make it and then lose the reply or
-    // answer with an error, so where the status can tell, it does. `shown` gets
-    // what was so before the change if it is `compared` with that, or null when
-    // no read said so, and with `anew` each press is a change of its own.
-    async function make(change) {
-      const { subject } = change;
-      let shown = null;
-      async function take(result, focusIds) {
-        if (ended() || result.state === 'dropped') return;
-        let saved = result.state === 'saved';
-        if (result.state === 'refused' && change.already && change.already(result.error)) {
-          saved = await readStatus(true).then(shown, () => false);
-        }
-        if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, shown });
-        else if (result.state !== 'not_sent') unconfirmed.delete(subject);
-        if (saved) {
-          change.saved();
-          if (!shown || !shown(state.data)) {
-            state.statusSeq += 1;
-            state.data = { ...state.data, ...change.becomes };
-            // It is made, whatever becomes of this read.
-            await readStatus(true).catch(() => {});
-          }
-        } else {
-          const reason = result.error && result.error.payload && result.error.payload.error;
-          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
-        }
-        repaint(focusIds && focusIds[saved ? 'saved' : 'failed']);
-        schedulePollIfNeeded();
-      }
-      const settle = () => {
-        let before = null;
-        shown = change.shown && ((data) => change.shown(data, before));
-        return global.SolWrites.settle(ctx, {
-          subject,
-          intent: change.intent,
-          kind: change.kind,
-          refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
-          ...(change.compared ? { first: async (end) => {
-            // A doubt about an earlier one must not settle this one.
-            unconfirmed.delete(subject);
-            before = await readBefore();
-            if (ended()) end({ state: 'not_sent' });
-          } } : {}),
-          send: () => {
-            unconfirmed.delete(subject);
-            return ctx.read(change.url, { ...change.request, noAuthRedirect: true });
-          },
-          ...(shown ? { check: () => readStatus(true), shown } : {}),
-          late: (answer) => take(answer),
-        });
-      };
-      let result = await settle();
-      // The one before was made after all, and this press asks for one of its own.
-      if (change.anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
-      if (ended()) return;
-      state.busy = false;
-      closeModal();
-      await take(result, change.focus || {});
-    }
-
-    async function send(change) {
-      changing += 1;
-      try { await make(change); } finally { changing -= 1; }
-      if (owed && !changing) await readAgain();
     }
 
     function captureFocus() {
@@ -262,11 +182,6 @@
       }
     }
 
-    async function readAgain(fresh = false) {
-      if (changing) owed = true;
-      else if (!ended()) await fetchStatus(true, fresh || owed);
-    }
-
     async function fetchStatus(fromPoll, fresh = !fromPoll) {
       try {
         await readStatus(fresh);
@@ -295,7 +210,7 @@
       const wasReplacing = state.replacing;
       state.busy = 'connect';
       state.keyError = '';
-      state.actionError = '';
+      actionNotice();
       paint();
       await send({
         subject: 'granola',
@@ -341,7 +256,7 @@
     async function checkNow() {
       if (state.busy || (state.data && state.data.syncing)) return;
       state.busy = 'check';
-      state.actionError = '';
+      const notice = actionNotice();
       paint();
       await send({
         subject: 'granola check',
@@ -356,9 +271,9 @@
         anew: true,
         shown: (read, before) => Boolean(read.syncing) || Boolean(before && read.last_sync !== before.last_sync),
         becomes: { syncing: true },
-        saved() { state.actionError = ''; },
+        saved() { notice(); },
         failure: t('journal.window.settings.granola.response.unavailable'),
-        say(text) { state.actionError = text; },
+        say: notice,
       });
     }
 
@@ -381,7 +296,7 @@
         },
         onConfirm: () => {
           state.busy = 'disconnect';
-          state.actionError = '';
+          const notice = actionNotice();
           return send({
             subject: 'granola',
             intent: 'disconnect',
@@ -394,11 +309,11 @@
             becomes: { connected: false, syncing: false, attention: null, attention_code: null },
             saved() {
               state.replacing = false;
-              state.actionError = '';
+              notice();
               frame.notifyBadgesRefresh();
             },
             failure: t('journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again'),
-            say(text) { state.actionError = text; },
+            say: notice,
           });
         },
       });

@@ -68,7 +68,7 @@ async function plaudPage(dir, status, opts) {
       attempt.state = 'signed_in';
       h.status = { ...h.status, connected: true, enabled: true, account_label: 'Alex Rivera', attention: null, attention_code: null };
       return { body: { success: true, account_label: 'Alex Rivera' } };
-    } else if (url.startsWith(PLAUD_SIGNIN)) return { body: { state: attempt.state, account_label: null, error: attempt.error || null } };
+    } else if (url.startsWith(PLAUD_SIGNIN)) return { body: { state: attempt.state, reason: attempt.reason, account_label: null, error: attempt.error || null } };
     else if (method === 'DELETE') h.status = { ...h.status, connected: false, enabled: false, syncing: false, account_label: null };
     else {
       const pending = attempt && attempt.state === 'pending'
@@ -830,6 +830,60 @@ module.exports = async function plaudSourceCases(manifestDir) {
     await h.settle();
     return h;
   };
+  for (const phase of ['authorizing', 'callback', 'finishing']) {
+    await test(`an unconfirmed cancel while ${phase} follows the same sign-in without a return`, async () => {
+      const h = await inSteps();
+      await h.getReady();
+      if (phase === 'finishing') {
+        h.mode = { refuse: true, hold: true, status: 400, body: { code: 'callback_invalid' } };
+        await h.comeBack();
+        assert.strictEqual(h.held.length, 1);
+      }
+      h.mode = 'never';
+      act(h, 'cancel-sign-in').click();
+      await h.settle();
+      assert.ok(waiting(h));
+      assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+      assert.ok(!h.root.textContent.includes(h.t('journal.window.settings.plaud.signin.waiting')));
+      if (phase === 'callback') await h.comeBack();
+      assert.ok(waiting(h));
+      const before = h.calls.length;
+      const cancelled = h.t('journal.window.settings.plaud.signin.cancelled');
+      if (phase === 'authorizing') {
+        h.attempt.state = 'signed_in';
+        h.status = CONNECTED;
+      } else Object.assign(h.attempt, { state: 'failed', reason: 'cancelled', error: cancelled });
+      await h.advance(1500);
+      assert.deepStrictEqual(h.calls.slice(before).filter(c => c.url.startsWith(PLAUD_SIGNIN))
+        .map(c => [c.method, c.url]), [['GET', PLAUD_SIGNIN + '/att-1']]);
+      assert.ok(!waiting(h));
+      assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+      assert.strictEqual(Boolean(signedIn(h)), phase === 'authorizing');
+      if (phase !== 'authorizing') assert.ok(h.root.textContent.includes(cancelled));
+      assert.deepStrictEqual(h.sent.map(c => c.method), phase === 'finishing'
+        ? ['POST', 'POST', 'DELETE'] : ['POST', 'DELETE']);
+      const reads = attemptReads(h);
+      if (phase === 'authorizing') await h.comeBack();
+      // Even the delayed read and final timeout of a held finish can't revive it.
+      await h.advance(121000);
+      assert.strictEqual(attemptReads(h), reads);
+      assert.strictEqual(h.finishes().length, phase === 'finishing' ? 1 : 0);
+      h.nowhere();
+      if (phase === 'finishing') {
+        h.mode = 'ok';
+        h.win.solstoneJournalHost = undefined;
+        act(h, 'sign-in').click();
+        await h.settle();
+        assert.ok(waiting(h));
+        h.held.shift()();
+        await h.settle();
+        assert.ok(waiting(h));
+        h.nowhere();
+      }
+      h.dispose();
+    });
+  }
+
   const APP_CALLBACK = 'http://127.0.0.1:49999/auth/callback?code=c&state=st-1';
   const relock = async (h) => {
     h.lock();

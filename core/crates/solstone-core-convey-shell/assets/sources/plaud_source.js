@@ -367,8 +367,11 @@
     // ended, or, while it goes on, with what to say. `late` gets the same once
     // more if the answer comes after that.
     async function finishAttempt(attemptId, callbackUrl, late, still) {
+      const current = () => state.pending?.attemptId === attemptId && !state.pending.cancelPending;
       let seen = null;
       const look = async () => {
+        // This write can outlive the observer that settled a cancellation.
+        if (!current()) return { state: 'cancelled' };
         seen = await readAttempt(attemptId);
         return seen;
       };
@@ -376,7 +379,7 @@
         if (result.state === 'saved') return { ...result.value, state: 'signed_in' };
         if (result.state === 'refused') await look().catch(() => {});
         if (seen && seen.state && seen.state !== 'pending') return seen;
-        if (result.state === 'denied') forgetReturn();
+        if (result.state === 'denied' && current()) forgetReturn();
         return {
           state: 'pending',
           lost: result.state === 'unconfirmed',
@@ -403,6 +406,7 @@
         limitMs: FINISH_LIMIT_MS,
         late: async (answer) => late(await ending(answer)),
       });
+      if (!current()) return { state: 'cancelled' };
       state.pasteUnsent = result.state === 'not_sent';
       if (state.pasteHeld && !state.pasteUnsent) forgetReturn();
       return ending(result);
@@ -676,7 +680,18 @@
           return;
         }
         // It may still be cancelled.
-        if (result.state === 'unconfirmed') state.pending.follow();
+        if (result.state === 'unconfirmed') {
+          if (state.pending.mode === 'native' && !state.pending.cancelPending) {
+            // Stop accepting the browser's reply. Only the journal can tell
+            // whether this attempt ended before the cancellation reached it.
+            leaveSignIn();
+            state.signInController = null;
+            forgetReturn();
+            awaitAttempt({ mode: 'native', attemptId }).then(afterSignIn);
+            state.pending.cancelPending = true;
+          }
+          state.pending.follow();
+        }
         state.actionError = global.SolWrites.unsettledText(result.state)
           || reasonOf(result) || t('journal.window.settings.plaud.signin.failed');
         paint();
@@ -785,12 +800,15 @@
             };
           },
           finish: async ({ attemptId, callbackUrl, started, signal }) => {
+            if (state.signInCancellation) await state.signInCancellation;
             if (ended() || signal.aborted) return { state: 'cancelled' };
             let took = null;
             state.pasteDraft = callbackUrl;
             state.pasteHanded = state.pasteUnsent = true;
             state.pasteHeld = !still();
-            outcome = await during(() => finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer), still));
+            // Native sign-in already defers reads until it has an observer.
+            // A lost cancellation must be able to check even while finish waits.
+            outcome = await finishAttempt(attemptId, callbackUrl, (answer) => took && took(answer), still);
             if (outcome.state === 'pending' && outcome.ours && !ended() && !signal.aborted) {
               // Its attempt is still open, so the address can be sent from here.
               const waiting = awaitAttempt({
@@ -822,6 +840,7 @@
         outcome = { state: 'failed', error: error.serverMessage, looked: error.message === 'unconfirmed' };
       }
       if (state.signInCancellation) await state.signInCancellation;
+      if (state.signInController !== controller) return;
       state.signInController = null;
       await afterSignIn(controller.signal.aborted ? { state: 'cancelled' } : outcome);
     }
@@ -1030,7 +1049,7 @@
       if (showPending) {
         const pending = state.pending;
         const panel = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-plaud-pending': 'true' });
-        if (pending.mode !== 'paste') {
+        if (pending.mode !== 'paste' && !pending.cancelPending) {
           panel.appendChild(frame.text(doc, 'p', null, t('journal.window.settings.plaud.signin.waiting'), { role: 'status', 'aria-live': 'polite' }));
         }
         const waitActions = frame.el(doc, 'div', 'ss-act-row');

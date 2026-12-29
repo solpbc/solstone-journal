@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a Plaud sign-in could still connect your journal after you cancelled it. your journal now checks that the sign-in is still open before saving the connection. if the sources view gets no answer when you cancel, it keeps checking how that sign-in ended.
+- if your journal couldn't confirm that Garmin or Granola disconnected, a late reply to an earlier check could clear the warning. the warning now stays until you hear back about the disconnect or take another action.
 - in the terminal, `solstone journal importer --json` printed plain text instead of JSON when importing a text file, skipping a file, or listing backends with `--backends`. it now prints JSON for each of those, and the help for `--auto` no longer lists an extra argument the importer ignores.
 - if you have settings open in two windows, changing how many days to keep operational logs in one no longer turns log removal back on after you switched it off in the other. switching it off also leaves the days you chose alone.
 - when you clear a name you're looking up in a facet's clues, matches for that name no longer come back after the box is empty.

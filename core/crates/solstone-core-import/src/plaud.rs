@@ -575,31 +575,6 @@ fn prune_expired_active(map: &mut BTreeMap<PathBuf, ActiveAttemptEntry>) {
     map.retain(|_, entry| !entry.attempt.is_expired());
 }
 
-fn clear_active_if_same(attempt_id: &str) {
-    if let Ok(mut guard) = ACTIVE_ATTEMPTS.lock() {
-        prune_expired_active(&mut guard);
-        guard.retain(|_, entry| entry.attempt.attempt_id != attempt_id);
-    }
-}
-
-fn record_finished(
-    attempt: &PlaudSignInAttempt,
-    outcome: PlaudSignInOutcome,
-    account_label: Option<String>,
-) {
-    let meta = ACTIVE_ATTEMPTS.lock().ok().and_then(|guard| {
-        guard.iter().find_map(|(k, entry)| {
-            if entry.attempt.attempt_id == attempt.attempt_id {
-                Some((k.clone(), entry.owner.clone()))
-            } else {
-                None
-            }
-        })
-    });
-    let (rk, owner) = meta.unwrap_or_else(|| (PathBuf::new(), None));
-    record_finished_with_meta(rk, owner, attempt, outcome, account_label);
-}
-
 fn record_finished_with_meta(
     root_key: PathBuf,
     owner: Option<String>,
@@ -621,13 +596,45 @@ fn record_finished_with_meta(
     }
 }
 
-fn finish_and_clear(
+// Claiming a callback stops other callbacks, but the owner can still cancel,
+// replace or disconnect during the exchange. Order the local save and its
+// terminal status together against those actions. Never wait for the network
+// or the credential lock while holding the attempts lock.
+fn complete_attempt(
+    journal_root: &Path,
     attempt: &PlaudSignInAttempt,
-    outcome: PlaudSignInOutcome,
-    account_label: Option<String>,
-) {
-    record_finished(attempt, outcome, account_label);
-    clear_active_if_same(&attempt.attempt_id);
+    finish: impl FnOnce() -> Result<PlaudSignInFinished, PlaudSignInOutcome>,
+) -> Result<PlaudSignInFinished, PlaudSignInOutcome> {
+    let key = root_key(journal_root);
+    let mut active = ACTIVE_ATTEMPTS
+        .lock()
+        .map_err(|_| PlaudSignInOutcome::Storage)?;
+    // begin_sign_in_with uses the legacy unscoped slot.
+    let entry = [key, PathBuf::new()].into_iter().find_map(|key| {
+        if active.get(&key)?.attempt.attempt_id != attempt.attempt_id {
+            return None;
+        }
+        active.remove_entry(&key)
+    });
+    let Some((key, entry)) = entry else {
+        return Err(if attempt.is_expired() {
+            PlaudSignInOutcome::Expired
+        } else {
+            PlaudSignInOutcome::Cancelled
+        });
+    };
+    let result = if entry.attempt.is_expired() {
+        Err(PlaudSignInOutcome::Expired)
+    } else {
+        finish()
+    };
+    let (outcome, label) = match &result {
+        Ok(done) => (done.outcome, done.account_label.clone()),
+        Err(reason) => (*reason, None),
+    };
+    record_finished_with_meta(key, entry.owner, attempt, outcome, label);
+    drop(active);
+    result
 }
 
 fn finished_outcome(attempt_id: &str) -> Option<(u64, PlaudSignInOutcome, Option<String>)> {
@@ -1126,9 +1133,9 @@ pub fn finish_sign_in_with_callback_copy(
     timeout: Duration,
     copy: &CallbackCopy,
 ) -> Result<PlaudSignInFinished, PlaudSignInOutcome> {
+    let fail = |reason| complete_attempt(journal_root, attempt, || Err(reason));
     if attempt.is_expired() {
-        finish_and_clear(attempt, PlaudSignInOutcome::Expired, None);
-        return Err(PlaudSignInOutcome::Expired);
+        return fail(PlaudSignInOutcome::Expired);
     }
 
     let policy = CallbackPolicy::new(&attempt.expected_state, &attempt.redirect_uri)
@@ -1153,8 +1160,7 @@ pub fn finish_sign_in_with_callback_copy(
                 ),
                 Err(CallbackError::Cancelled) => return Err(PlaudSignInOutcome::Cancelled),
                 Err(CallbackError::Timeout) => {
-                    finish_and_clear(attempt, PlaudSignInOutcome::Expired, None);
-                    return Err(PlaudSignInOutcome::Expired);
+                    return fail(PlaudSignInOutcome::Expired);
                 }
                 Err(_) => return Err(PlaudSignInOutcome::CallbackInvalid),
             }
@@ -1174,24 +1180,28 @@ pub fn finish_sign_in_with_callback_copy(
             } else {
                 PlaudSignInOutcome::ExchangeFailed
             };
-            if matches!(
+            let result = if matches!(
                 attempt.gate.try_claim(claim_source, now_unix_secs()),
                 ClaimResult::Claimed
             ) {
-                finish_and_clear(attempt, failure_outcome, None);
-            }
+                fail(failure_outcome)
+            } else {
+                Err(failure_outcome)
+            };
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(failure_outcome);
+            return result;
         }
         CallbackOutcome::InvalidForAttempt(_) => {
-            if matches!(
+            let result = if matches!(
                 attempt.gate.try_claim(claim_source, now_unix_secs()),
                 ClaimResult::Claimed
             ) {
-                finish_and_clear(attempt, PlaudSignInOutcome::CallbackInvalid, None);
-            }
+                fail(PlaudSignInOutcome::CallbackInvalid)
+            } else {
+                Err(PlaudSignInOutcome::CallbackInvalid)
+            };
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::CallbackInvalid);
+            return result;
         }
     };
 
@@ -1202,9 +1212,9 @@ pub fn finish_sign_in_with_callback_copy(
             return Err(PlaudSignInOutcome::Cancelled);
         }
         ClaimResult::Expired => {
-            finish_and_clear(attempt, PlaudSignInOutcome::Expired, None);
+            let result = fail(PlaudSignInOutcome::Expired);
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::Expired);
+            return result;
         }
         ClaimResult::AlreadyClaimed { .. } => {
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
@@ -1230,9 +1240,9 @@ pub fn finish_sign_in_with_callback_copy(
     let tokens = match token_res {
         Ok(tokens) => tokens,
         Err(_) => {
-            finish_and_clear(attempt, PlaudSignInOutcome::ExchangeFailed, None);
+            let result = fail(PlaudSignInOutcome::ExchangeFailed);
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::ExchangeFailed);
+            return result;
         }
     };
 
@@ -1243,9 +1253,9 @@ pub fn finish_sign_in_with_callback_copy(
     let user = match fetch_current_user_with_header(http, mcp_url, &auth_header) {
         Ok(user) => Some(user),
         Err(PlaudFailureKind::TokenRefused) => {
-            finish_and_clear(attempt, PlaudSignInOutcome::ExchangeFailed, None);
+            let result = fail(PlaudSignInOutcome::ExchangeFailed);
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::ExchangeFailed);
+            return result;
         }
         Err(_) => None,
     };
@@ -1257,23 +1267,14 @@ pub fn finish_sign_in_with_callback_copy(
     let _lock = match acquire_credential_lock(journal_root, &service, Duration::from_secs(45)) {
         Ok(lock) => lock,
         Err(LockError::Timeout(_)) => {
-            finish_and_clear(attempt, PlaudSignInOutcome::Busy, None);
+            let result = fail(PlaudSignInOutcome::Busy);
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::Busy);
+            return result;
         }
         Err(_) => {
-            finish_and_clear(attempt, PlaudSignInOutcome::Storage, None);
+            let result = fail(PlaudSignInOutcome::Storage);
             respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-            return Err(PlaudSignInOutcome::Storage);
-        }
-    };
-
-    let next_epoch = match load_credential_file(journal_root, &service) {
-        LoadResult::Present(existing) => existing.epoch.saturating_add(1),
-        LoadResult::Absent => 1,
-        LoadResult::Unreadable => {
-            let _ = rotate_unreadable_credential_file(journal_root, &service);
-            1
+            return result;
         }
     };
 
@@ -1281,7 +1282,6 @@ pub fn finish_sign_in_with_callback_copy(
         .expires_in
         .map(|secs| now_unix_secs().saturating_add(secs));
     let mut doc = OAuthCredentialDoc::new(&service, &attempt.token_endpoint);
-    doc.epoch = next_epoch;
     doc.issuer = Some(attempt.issuer.clone());
     doc.resource = Some(attempt.resource.clone());
     doc.revocation_endpoint = attempt.revocation_endpoint.clone();
@@ -1301,21 +1301,29 @@ pub fn finish_sign_in_with_callback_copy(
         scopes: tokens.scopes,
     });
 
-    if save_credential_file(journal_root, &service, &doc).is_err() {
-        finish_and_clear(attempt, PlaudSignInOutcome::Storage, None);
-        respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
-        return Err(PlaudSignInOutcome::Storage);
-    }
+    let result = complete_attempt(journal_root, attempt, || {
+        doc.epoch = match load_credential_file(journal_root, &service) {
+            LoadResult::Present(existing) => existing.epoch.saturating_add(1),
+            LoadResult::Absent => 1,
+            LoadResult::Unreadable => {
+                let _ = rotate_unreadable_credential_file(journal_root, &service);
+                1
+            }
+        };
+
+        save_credential_file(journal_root, &service, &doc)
+            .map_err(|_| PlaudSignInOutcome::Storage)?;
+        Ok(PlaudSignInFinished {
+            outcome: PlaudSignInOutcome::SignedIn,
+            account_label,
+        })
+    });
     drop(_lock);
-
-    record_sync_attention(journal_root, None);
-    finish_and_clear(attempt, PlaudSignInOutcome::SignedIn, account_label.clone());
-    respond_to_callback_stream_with_copy(response_stream.as_mut(), true, copy);
-
-    Ok(PlaudSignInFinished {
-        outcome: PlaudSignInOutcome::SignedIn,
-        account_label,
-    })
+    if result.is_ok() {
+        record_sync_attention(journal_root, None);
+    }
+    respond_to_callback_stream_with_copy(response_stream.as_mut(), result.is_ok(), copy);
+    result
 }
 
 /// Outcome of disconnecting Plaud.
@@ -2146,10 +2154,8 @@ mod tests {
         );
     }
 
-    #[test]
-    fn full_sign_in_uses_discovery_fresh_dcr_bearer_normalization_and_nickname() {
-        let root = tempfile::tempdir().unwrap();
-        let http = MockHttp::new(|req| {
+    fn sign_in_http(at_exchange: impl Fn() + Send + Sync + 'static, fail: bool) -> MockHttp {
+        MockHttp::new(move |req| {
             if req.url == "https://mcp.plaud.ai/.well-known/oauth-protected-resource/mcp" {
                 return Ok(json_resp(
                     200,
@@ -2188,6 +2194,10 @@ mod tests {
                 ));
             }
             if req.url == "https://mcp.plaud.ai/token" {
+                at_exchange();
+                if fail {
+                    return Ok(json_resp(400, json!({"error": "invalid_grant"})));
+                }
                 return Ok(json_resp(
                     200,
                     json!({
@@ -2238,8 +2248,146 @@ mod tests {
                 }
             }
             panic!("unexpected request: {} {}", req.method.as_str(), req.url);
-        });
+        })
+    }
 
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn sign_in_checks_the_active_attempt_after_exchange() {
+        use PlaudSignInOutcome::{Cancelled, Expired, SignedIn};
+        let owner = Some("first");
+        let begin = move |root: &Path| {
+            begin_sign_in_with_for(
+                root,
+                owner,
+                &sign_in_http(|| {}, false),
+                PLAUD_MCP_URL,
+                Some("solstone://oauth/callback"),
+            )
+            .unwrap()
+        };
+        let finish = |root: &Path, attempt: &PlaudSignInAttempt, http: &MockHttp| {
+            let callback = format!(
+                "solstone://oauth/callback?code=test&state={}",
+                attempt.expected_state
+            );
+            finish_sign_in_with(
+                root,
+                http,
+                PLAUD_MCP_URL,
+                attempt,
+                Some(&callback),
+                Duration::from_secs(1),
+            )
+        };
+        for case in [
+            "cancel",
+            "cancel-error",
+            "replace",
+            "reconnected",
+            "disconnect",
+            "expire",
+            "other-owner",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            let attempt = begin(root);
+            let path = root.to_owned();
+            let claimed = attempt.gate.clone();
+            // The exchange cannot answer until the competing action has completed.
+            let http = sign_in_http(
+                move || {
+                    assert!(claimed.is_claimed());
+                    match case {
+                        "cancel" | "cancel-error" => {
+                            assert_eq!(cancel_active_attempt_for(&path, owner), Ok(true))
+                        }
+                        "replace" => {
+                            begin(&path);
+                        }
+                        "reconnected" => {
+                            let next = begin(&path);
+                            finish(&path, &next, &sign_in_http(|| {}, false)).unwrap();
+                        }
+                        "disconnect" => {
+                            disconnect_with(&path, Arc::new(sign_in_http(|| {}, false))).unwrap();
+                        }
+                        "expire" => {
+                            let mut active = ACTIVE_ATTEMPTS.lock().unwrap();
+                            let entry = active.get_mut(&root_key(&path)).unwrap();
+                            entry.attempt.gate = AttemptGate::new(0, 0);
+                        }
+                        "other-owner" => assert_eq!(
+                            cancel_active_attempt_for(&path, Some("second")),
+                            Err(PlaudAttemptLookupError::OwnerMismatch)
+                        ),
+                        _ => unreachable!(),
+                    }
+                },
+                case == "cancel-error",
+            );
+            let result = finish(root, &attempt, &http);
+            let expected = match case {
+                "other-owner" => SignedIn,
+                "expire" => Expired,
+                _ => Cancelled,
+            };
+            let seen = attempt_status_for(root, owner, &attempt.attempt_id).unwrap();
+            assert_eq!(seen.reason, Some(expected), "{case}");
+            assert_eq!(
+                is_connected(root),
+                expected == SignedIn || case == "reconnected",
+                "{case} {seen:?}"
+            );
+            assert_eq!(
+                result.map(|ok| ok.outcome).unwrap_or_else(|err| err),
+                expected,
+                "{case}"
+            );
+            if expected == SignedIn {
+                assert_eq!(seen.account_label, status(root, false).account_label);
+                assert_eq!(cancel_active_attempt_for(root, owner), Ok(false));
+                assert!(is_connected(root));
+            } else if case == "reconnected" {
+                assert!(
+                    matches!(load_credential_file(root, &service_id()), LoadResult::Present(doc) if doc.epoch == 1)
+                );
+            } else {
+                assert!(matches!(
+                    load_credential_file(root, &service_id()),
+                    LoadResult::Absent
+                ));
+            }
+            if case == "replace" {
+                let pending = active_pending_for(root, owner).unwrap();
+                let next = active_attempt_named_for(root, owner, &pending.attempt_id).unwrap();
+                assert_ne!(next.attempt_id, attempt.attempt_id);
+                finish(root, &next, &sign_in_http(|| {}, false)).unwrap();
+                assert!(is_connected(root));
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let attempt = begin(root);
+        let failure = PlaudSignInOutcome::Storage;
+        assert_eq!(
+            complete_attempt(root, &attempt, || Err(failure)),
+            Err(failure)
+        );
+        assert_eq!(
+            attempt_status_for(root, owner, &attempt.attempt_id)
+                .unwrap()
+                .reason,
+            Some(failure)
+        );
+        assert!(!is_connected(root));
+        assert_eq!(cancel_active_attempt_for(root, owner), Ok(false));
+    }
+
+    #[test]
+    fn full_sign_in_uses_discovery_fresh_dcr_bearer_normalization_and_nickname() {
+        let root = tempfile::tempdir().unwrap();
+        let http = sign_in_http(|| {}, false);
         let attempt = begin_sign_in_with(&http, PLAUD_MCP_URL, Some("solstone://oauth/callback"))
             .expect("begin succeeds");
         assert_eq!(attempt.redirect_uri, "solstone://oauth/callback");
@@ -2734,7 +2882,7 @@ mod tests {
         );
         assert!(has_active_attempt(root_a.path()));
 
-        // In-flight claimed exchange (between try_claim and finish_and_clear) still blocks Owner B
+        // In-flight claimed exchange (between try_claim and complete_attempt) still blocks Owner B
         // with Busy instead of letting Owner B overwrite Owner A's attempt or record Cancelled.
         assert_eq!(
             att1.gate.try_claim(ClaimSource::Loopback, now_unix_secs()),

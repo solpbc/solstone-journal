@@ -467,6 +467,41 @@ module.exports = async function garminSourceCases(manifestDir) {
     },
   };
   await harness.lostReplies(test, CHANGES);
+  await harness.lateBeforeDisconnect(test, CHANGES);
+  await harness.lateBeforeDisconnect(test, CHANGES, 'use a facet');
+
+  await test('a failed facet answer leaves a disconnect free to clear its own notice', async () => {
+    const facet = CHANGES['use a facet'];
+    const h = await facet.open();
+    h.mode = 'slow';
+    CHANGES.disconnect.press(h);
+    await h.advance(61000);
+    h.mode = { refuse: true, status: 400, body: { error: 'no facet' } };
+    facet.press(h);
+    await h.settle();
+    assert.ok(h.alerts().includes('no facet'));
+    assert.ok(h.alerts().includes(h.unsettled('unconfirmed')));
+    h.held.shift()();
+    await h.settle();
+    assert.ok(CHANGES.disconnect.done(h));
+    assert.strictEqual(h.alerts(), '');
+    h.dispose();
+  });
+
+  await test('a newer key and expiry stay typed when the previous key is saved', async () => {
+    const h = await CHANGES.connect.open();
+    h.mode = 'hold';
+    CHANGES.connect.press(h);
+    await h.settle();
+    h.type('#garminKeyInput', 'key_two');
+    h.type('#garminExpiresInput', '2027-06-01');
+    h.held.shift()();
+    await h.settle();
+    assert.deepStrictEqual(h.keys, ['key_one']);
+    assert.strictEqual(h.root.querySelector('#garminKeyInput').value, 'key_two');
+    assert.strictEqual(h.root.querySelector('#garminExpiresInput').value, '2027-06-01');
+    h.dispose();
+  });
   const eleven = { elsewhere: (h) => { h.status = { ...h.status, days_covered: 11 }; }, current: (h) => h.root.textContent.includes('11') };
   await harness.throughLock(test, {
     'a connected account': { open: from(CONNECTED), ...eleven },

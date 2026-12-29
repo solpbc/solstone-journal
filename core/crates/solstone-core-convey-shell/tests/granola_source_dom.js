@@ -242,6 +242,7 @@ module.exports = async function granolaSourceCases(manifestDir) {
     },
   };
   await harness.lostReplies(test, CHANGES);
+  await harness.lateBeforeDisconnect(test, CHANGES);
   const page = (status) => async () => {
     const h = granolaPage(manifestDir, { ...status });
     await h.settle();

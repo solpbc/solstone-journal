@@ -19,8 +19,6 @@
   const GARMIN_TOKEN_URL = 'https://connect.garmin.com/app/settings/personalApiToken';
   const POLL_SYNCING_MS = 2000;
   const POLL_SETUP_MS = 30000;
-  // How long the look right before a change may hold it up.
-  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
   // What a key is refused with before anything is changed.
   const KEY_REFUSALS = ['unavailable_on_mobile', 'invalid_key', 'invalid_expiry', 'key', 'access', 'busy'];
   const JSON_TYPE = { 'Content-Type': 'application/json' };
@@ -108,12 +106,15 @@
       facetSeq: 0,
       activeModal: null,
     };
-    // Changes nothing has confirmed yet, by subject. A later read can.
-    const unconfirmed = new Map();
-    // Changes on their way, and whether a return came meanwhile. It is read for
-    // when they have ended, unless the page has read again by itself since.
-    let changing = 0;
-    let owed = false;
+    const changes = frame.keySourceChanges(ctx, {
+      state, readStatus, fetchStatus, repaint,
+      release() { state.trashingRun = null; closeModal(); },
+      follow(result) {
+        if (result === 'unconfirmed') schedulePollIfNeeded();
+        else followUp();
+      },
+    });
+    const { send, confirmFrom, readAgain, actionNotice } = changes;
 
     function reportReady(kind) {
       // Content after a first load that failed: the view hasn't failed any more.
@@ -220,7 +221,7 @@
 
     // Reads the status and keeps it, unless a newer read has been asked for.
     async function readStatus(fresh, from = ctx, options = {}) {
-      owed = false;
+      changes.reading();
       state.statusSeq += 1;
       const asked = state.statusSeq;
       const read = await from.read(GARMIN_API, { fresh, ...options });
@@ -246,91 +247,6 @@
       state.facetOffer = read && read.offer ? read : null;
       confirmFrom(readFacet, read);
       return read;
-    }
-
-    function confirmFrom(source, read) {
-      unconfirmed.forEach((change, subject) => {
-        if (change.read !== source || !change.shown || !change.shown(read)) return;
-        unconfirmed.delete(subject);
-        global.SolWrites.settled(ctx, subject);
-        change.saved();
-      });
-    }
-
-    // What is so right before a change goes, which can be newer than what is
-    // drawn. It answers also when the page has gone, so the change can end.
-    const readBefore = () => readStatus(true, global.SolWrites.page(),
-      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
-
-    // Sends one change. The journal can make it and then lose the reply or
-    // answer with an error, so where a read can tell, it does. `shown` gets
-    // what was so before the change if it is `compared` with that, or null when
-    // no read said so, and with `anew` each press is a change of its own.
-    async function make(change) {
-      const { subject, read } = change;
-      let shown = null;
-      async function take(result, focusIds) {
-        if (ended() || result.state === 'dropped') return;
-        let saved = result.state === 'saved';
-        // An answer that it is already so, or that only part was done.
-        const doubt = saved ? change.partly && result.value && change.partly(result.value)
-          : result.state === 'refused' && change.already && change.already(result.error);
-        if (doubt) saved = await read(true).then(shown, () => false);
-        if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, shown });
-        else if (result.state !== 'not_sent') unconfirmed.delete(subject);
-        if (saved) {
-          change.saved(result.value, result.error);
-          if (read === readStatus && (!shown || !shown(state.data))) {
-            state.statusSeq += 1;
-            state.data = { ...state.data, ...change.becomes };
-            // It is made, whatever becomes of this read.
-            await readStatus(true).catch(() => {});
-          }
-        } else {
-          const reason = result.error && result.error.payload && result.error.payload.error;
-          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
-        }
-        repaint(focusIds && focusIds[saved ? 'saved' : 'failed']);
-        // It has just been looked for.
-        if (result.state === 'unconfirmed') schedulePollIfNeeded();
-        else followUp();
-      }
-      const settle = () => {
-        let before = null;
-        shown = change.shown && ((data) => change.shown(data, before));
-        return global.SolWrites.settle(ctx, {
-          subject,
-          intent: change.intent,
-          kind: change.kind,
-          refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
-          ...(change.compared ? { first: async (end) => {
-            // A doubt about an earlier one must not settle this one.
-            unconfirmed.delete(subject);
-            before = await readBefore();
-            if (ended()) end({ state: 'not_sent' });
-          } } : {}),
-          send: () => {
-            unconfirmed.delete(subject);
-            return ctx.read(change.url, { ...change.request, noAuthRedirect: true });
-          },
-          ...(shown ? { check: () => read(true), shown } : {}),
-          late: (answer) => take(answer),
-        });
-      };
-      let result = await settle();
-      // The one before was made after all, and this press asks for one of its own.
-      if (change.anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
-      if (ended()) return;
-      state.busy = false;
-      state.trashingRun = null;
-      closeModal();
-      await take(result, change.focus || {});
-    }
-
-    async function send(change) {
-      changing += 1;
-      try { await make(change); } finally { changing -= 1; }
-      if (owed && !changing) await readAgain();
     }
 
     function captureFocus() {
@@ -387,6 +303,7 @@
     async function answerFacet(answer) {
       if (state.busy || !(state.facetOffer && state.facetOffer.offer)) return;
       const { offer, copy } = state.facetOffer;
+      const notice = actionNotice({ clear: false });
       const answered = answer === 'yes' ? 'chosen' : 'declined';
       state.busy = answer === 'yes' ? 'facet-yes' : 'facet-no';
       state.facetError = '';
@@ -409,21 +326,16 @@
             state.facetOffer = value.offer ? value : null;
           }
           state.facetError = '';
-          state.actionError = '';
+          notice();
         },
         failure: (copy && copy.answer_failed) || t('journal.window.import.body.facet.shared.answer.failed'),
         say(text) {
           // Answered somewhere else, the question isn't there to say it at.
           if (renderedFacetOffer(state.facetOffer)) state.facetError = text;
-          else state.actionError = text;
+          else notice(text);
         },
         focus: { saved: ['garmin-check', 'garmin-replace'] },
       });
-    }
-
-    async function readAgain(fresh = false) {
-      if (changing) owed = true;
-      else if (!ended()) await fetchStatus(true, fresh || owed);
     }
 
     async function fetchStatus(fromPoll, fresh = !fromPoll) {
@@ -446,7 +358,7 @@
     // What a status calls for next.
     function followUp() {
       if (state.data.available !== false && state.data.connected
-          && (!state.facetLoadedForConnect || unconfirmed.has('garmin facet'))) {
+          && (!state.facetLoadedForConnect || changes.pending('garmin facet'))) {
         state.facetLoadedForConnect = true;
         loadFacetOffer();
       }
@@ -469,7 +381,7 @@
       const tells = (before) => !before.connected || Boolean(expiresOn && expiresOn !== before.key_expires_on);
       state.busy = 'connect';
       state.keyError = '';
-      state.actionError = '';
+      actionNotice();
       paint();
       await send({
         subject: 'garmin',
@@ -484,7 +396,6 @@
           return KEY_REFUSALS.includes(code) && (code !== 'busy' || Boolean(before && (tells(before) || before.syncing)));
         },
         already: (error) => error.payload.code === 'busy',
-        read: readStatus,
         compared: true,
         shown: (read, before) => Boolean(before) && read.connected
           && (!before.connected || (tells(before) && read.key_expires_on === expiresOn)),
@@ -518,7 +429,7 @@
     async function checkNow() {
       if (state.busy || (state.data && state.data.syncing)) return;
       state.busy = 'check';
-      state.actionError = '';
+      const notice = actionNotice();
       paint();
       await send({
         subject: 'garmin check',
@@ -529,14 +440,13 @@
         // Every error it answers with comes before the check starts.
         refused: (error) => Boolean(error.payload && error.payload.code),
         already: (error) => error.payload.code === 'busy',
-        read: readStatus,
         compared: true,
         anew: true,
         shown: (read, before) => Boolean(read.syncing) || Boolean(before && read.last_sync !== before.last_sync),
         becomes: { syncing: true },
-        saved() { state.actionError = ''; },
+        saved() { notice(); },
         failure: t('journal.window.settings.garmin.response.unavailable'),
-        say(text) { state.actionError = text; },
+        say: notice,
       });
     }
 
@@ -565,7 +475,7 @@
         },
         onConfirm: () => {
           state.busy = 'disconnect';
-          state.actionError = '';
+          const notice = actionNotice();
           return send({
             subject: 'garmin',
             intent: 'disconnect',
@@ -574,18 +484,17 @@
             request: { method: 'DELETE' },
             // The key goes first, so an error can still follow it.
             refused: [],
-            read: readStatus,
             shown: (read) => !read.connected,
             becomes: { connected: false, syncing: false, attention: null, attention_code: null },
             saved() {
               state.replacing = false;
               state.facetOffer = null;
               state.facetLoadedForConnect = false;
-              state.actionError = '';
+              notice();
               frame.notifyBadgesRefresh();
             },
             failure: t('journal.window.settings.garmin.disconnect.failed'),
-            say(text) { state.actionError = text; },
+            say: notice,
           });
         },
       });
@@ -619,7 +528,7 @@
       if (state.busy || (state.data && state.data.syncing) || !run || !run.id) return;
       state.busy = 'preview-run';
       state.trashingRun = run.id;
-      state.actionError = '';
+      actionNotice();
       paint();
       let preview = null;
       let reason = '';
@@ -668,7 +577,6 @@
             // Its other 409s can follow part of the move.
             refused: (error) => [400, 404].includes(error.status) || Boolean(error.payload && ['importing', 'source_importing'].includes(error.payload.code)),
             already: (error) => error.status !== 400,
-            read: readStatus,
             shown: (read) => Array.isArray(read.runs) && !read.runs.some((one) => one.id === run.id),
             becomes: { runs: (state.data.runs || []).filter((one) => one.id !== run.id) },
             saved(value, error) {
@@ -709,7 +617,6 @@
         refused: [400],
         // It answers with what came back and what didn't.
         partly: (value) => !(Array.isArray(value.done) && value.done.includes(trashId)),
-        read: readStatus,
         shown: (read) => Array.isArray(read.runs) && read.runs.some((one) => one.id === run.id),
         becomes: { runs: [run, ...(state.data.runs || [])] },
         saved() {

@@ -638,6 +638,124 @@
     }, ms);
   }
 
+  // Key-based sources can still send when the comparison read fails.
+  function keySourceChanges(ctx, { state, readStatus, fetchStatus, repaint, release, follow }) {
+    const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+    const unconfirmed = new Map();
+    let changing = 0;
+    let owed = false;
+    let nextAction = 0;
+    let noticeOwner = 0;
+
+    function confirmFrom(source, read) {
+      unconfirmed.forEach((change, subject) => {
+        if (change.read !== source || !change.shown || !change.shown(read)) return;
+        unconfirmed.delete(subject);
+        global.SolWrites.settled(ctx, subject);
+        change.saved();
+      });
+    }
+
+    function actionNotice({ clear = true } = {}) {
+      const action = ++nextAction;
+      // A facet normally has its own message. It takes over the shared
+      // notice only if it actually needs to use it.
+      if (clear) {
+        noticeOwner = action;
+        state.actionError = '';
+      }
+      return (text = '') => {
+        if (action < noticeOwner || (!text && action !== noticeOwner)) return;
+        noticeOwner = action;
+        state.actionError = text;
+      };
+    }
+
+    async function readAgain(fresh = false) {
+      if (changing) owed = true;
+      else if (!ctx.disposed) await fetchStatus(true, fresh || owed);
+    }
+
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+
+    // Sends one change. The journal can make it and then lose the reply or
+    // answer with an error, so where a read can tell, it does. `shown` gets
+    // what was so before the change if it is `compared` with that, or null when
+    // no read said so, and with `anew` each press is a change of its own.
+    async function make(change) {
+      const { subject, read = readStatus } = change;
+      let shown = null;
+      async function take(result, focusIds) {
+        if (ctx.disposed || result.state === 'dropped') return;
+        let saved = result.state === 'saved';
+        // An answer that it is already so, or that only part was done.
+        const doubt = saved ? change.partly && result.value && change.partly(result.value)
+          : result.state === 'refused' && change.already && change.already(result.error);
+        if (doubt) saved = await read(true).then(shown, () => false);
+        if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, read, shown });
+        else if (result.state !== 'not_sent') unconfirmed.delete(subject);
+        if (saved) {
+          change.saved(result.value, result.error);
+          if (read === readStatus && (!shown || !shown(state.data))) {
+            state.statusSeq += 1;
+            state.data = { ...state.data, ...change.becomes };
+            // It is made, whatever becomes of this read.
+            await readStatus(true).catch(() => {});
+          }
+        } else {
+          const reason = result.error && result.error.payload && result.error.payload.error;
+          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
+        }
+        repaint(focusIds && focusIds[saved ? 'saved' : 'failed']);
+        follow(result.state);
+      }
+      const settle = () => {
+        let before = null;
+        shown = change.shown && ((data) => change.shown(data, before));
+        return global.SolWrites.settle(ctx, {
+          subject,
+          intent: change.intent,
+          kind: change.kind,
+          refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
+          ...(change.compared ? { first: async (end) => {
+            // A doubt about an earlier one must not settle this one.
+            unconfirmed.delete(subject);
+            before = await readBefore();
+            if (ctx.disposed) end({ state: 'not_sent' });
+          } } : {}),
+          send: () => {
+            unconfirmed.delete(subject);
+            return ctx.read(change.url, { ...change.request, noAuthRedirect: true });
+          },
+          ...(shown ? { check: () => read(true), shown } : {}),
+          late: (answer) => take(answer),
+        });
+      };
+      let result = await settle();
+      // The one before was made after all, and this press asks for one of its own.
+      if (change.anew && result.earlier && !ctx.disposed && !state.data.syncing) result = await settle();
+      if (ctx.disposed) return;
+      state.busy = false;
+      release();
+      await take(result, change.focus || {});
+    }
+
+    async function send(change) {
+      changing += 1;
+      try { await make(change); } finally { changing -= 1; }
+      if (owed && !changing) await readAgain();
+    }
+
+    return {
+      send, confirmFrom, readAgain, actionNotice,
+      reading() { owed = false; },
+      pending: (subject) => unconfirmed.has(subject),
+    };
+  }
+
   // The changes a source's page makes. The journal can make one and then lose
   // the reply, or answer with an error, so none is called failed before the
   // saved state has been read. `readSaved` reads what the page draws from.
@@ -972,6 +1090,7 @@
     holdFocus,
     pollWith,
     sourceChanges,
+    keySourceChanges,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = frameApi;

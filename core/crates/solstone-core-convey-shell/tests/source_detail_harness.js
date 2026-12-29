@@ -1036,3 +1036,28 @@ module.exports.addressAfterLock = async function addressAfterLock(test, { inApp,
     h.dispose();
   });
 };
+
+module.exports.lateBeforeDisconnect = async function lateBeforeDisconnect(test, changes, name = 'check now') {
+  await test(`a late answer to ${name} cannot clear a newer disconnect notice`, async () => {
+    const check = changes[name];
+    const h = await check.open();
+    h.mode = 'slow';
+    check.press(h);
+    await h.advance(61000);
+    h.mode = 'slow';
+    changes.disconnect.press(h);
+    await h.advance(61000);
+    assert.deepStrictEqual(h.sent.map(c => c.method), ['POST', 'DELETE']);
+    assert.ok(h.alerts().includes(h.unsettled('unconfirmed')));
+    h.held.shift()();
+    await h.settle();
+    assert.ok(check.done(h));
+    assert.strictEqual(h.alerts(), h.unsettled('unconfirmed'));
+    h.held.shift()();
+    await h.settle();
+    assert.ok(changes.disconnect.done(h));
+    assert.strictEqual(h.alerts(), '');
+    assert.strictEqual(h.sent.length, 2);
+    h.dispose();
+  });
+};
