@@ -1294,9 +1294,9 @@ journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_jou
 
 journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: không rõ công cụ { $value }
 
-journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }{ $byte_count }
+journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }    { $byte_count }
 
-journal.cli.host.mcp.activity.created = { $space_4 }đã tạo: { $created }
+journal.cli.host.mcp.activity.created = { $space_4 }đã tạo:     { $created }
 
 journal.cli.host.mcp.activity.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }hiện những gì các kết nối đã yêu cầu và kết quả của từng yêu cầu.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }chỉ kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }chỉ kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }chỉ yêu cầu tới công cụ này{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }chỉ yêu cầu kết thúc như thế này{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }từ ngày này{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }đến hết ngày này{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }tối đa N yêu cầu, từ 1 đến 1.000 (mặc định: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }in { $term_25 }{ $line_break }
 
@@ -1310,26 +1310,26 @@ journal.cli.host.mcp.activity.origin = { $space_4 }nguồn gốc:{ $space_2 }{ $
 
 journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = tăng { $literal_limit } hoặc thu hẹp { $literal_day_from }/{ $literal_day_to } để xem thêm.
 
-journal.cli.host.mcp.activity.reason = { $space_4 }lý do:{ $space_2 }{ $reason }
+journal.cli.host.mcp.activity.reason = { $space_4 }lý do:{ $space_2 }    { $reason }
 
-journal.cli.host.mcp.activity.record = { $space_4 }bản ghi:{ $space_2 }{ $day }/{ $segment }
+journal.cli.host.mcp.activity.record = { $space_4 }bản ghi:{ $space_2 }  { $day }/{ $segment }
 
-journal.cli.host.mcp.activity.request = { $space_4 }yêu cầu: { $rendered }
+journal.cli.host.mcp.activity.request = { $space_4 }yêu cầu:    { $rendered }
 
-journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }yêu cầu: (đối số vượt quá giới hạn bản ghi nên không được lưu trữ)
+journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }yêu cầu:    (đối số vượt quá giới hạn bản ghi nên không được lưu trữ)
 
-journal.cli.host.mcp.activity.request.legacy = { $space_4 }yêu cầu: (lược đồ 1: không có ghi nhận)
+journal.cli.host.mcp.activity.request.legacy = { $space_4 }yêu cầu:    (lược đồ 1: không có ghi nhận)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-    *[other] { $space_4 }kết quả:{ $space_2 }{ $count } kết quả, mã băm { $digest }
+    *[other] { $space_4 }kết quả:{ $space_2 }  { $count } kết quả, mã băm { $digest }
 }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-    *[other] { $space_4 }kết quả:{ $space_2 }{ $count } kết quả, mã băm { $digest }, đích { $targets }
+    *[other] { $space_4 }kết quả:{ $space_2 }  { $count } kết quả, mã băm { $digest }, đích { $targets }
 }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-    *[other] { $space_4 }kết quả:{ $space_2 }{ $count } kết quả, mã băm { $digest }, đích { $targets }, ...
+    *[other] { $space_4 }kết quả:{ $space_2 }  { $count } kết quả, mã băm { $digest }, đích { $targets }, ...
 }
 
 journal.cli.host.mcp.activity.schema.connection = (lược đồ 1: không có ghi nhận kết nối)
@@ -1436,13 +1436,13 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hủy mã ghép nối hiện tại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.mcp.permission.categories = loại dữ liệu: { $categories }
+journal.cli.host.mcp.permission.categories = loại dữ liệu:       { $categories }
 
 journal.cli.host.mcp.permission.clear.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }xóa quyền của một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = đã xóa quyền cho kết nối { $connection }.
 
-journal.cli.host.mcp.permission.connection = kết nối: { $connection }
+journal.cli.host.mcp.permission.connection = kết nối:            { $connection }
 
 journal.cli.host.mcp.permission.generation = số phiên bản quyền: { $generation }
 
@@ -1484,7 +1484,7 @@ journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_m
 
 journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = tính năng quản lý { $command_solstone_journal_mcp_permission } chưa được biên dịch vào bản dựng này
 
-journal.cli.host.mcp.permission.permission.no.permission.configured = quyền: chưa cấu hình quyền nào
+journal.cli.host.mcp.permission.permission.no.permission.configured = quyền:              chưa cấu hình quyền nào
 
 journal.cli.host.mcp.permission.permission.set = { $command_solstone_journal_mcp_permission_set }: { $error }
 
@@ -1498,11 +1498,11 @@ journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mc
 
 journal.cli.host.mcp.permission.places.precision = chi tiết địa điểm: { $precision }
 
-journal.cli.host.mcp.permission.read.no.read.permission.configured = đọc:{ $space_7 }chưa cấu hình quyền đọc
+journal.cli.host.mcp.permission.read.no.read.permission.configured = đọc:{ $space_7 }         chưa cấu hình quyền đọc
 
-journal.cli.host.mcp.permission.scope.facets = phạm vi đọc: khía cạnh ({ $facets })
+journal.cli.host.mcp.permission.scope.facets = phạm vi đọc:        khía cạnh ({ $facets })
 
-journal.cli.host.mcp.permission.scope.whole = phạm vi đọc: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = phạm vi đọc:        { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet } cần { $flag_preset } hoặc ít nhất một { $flag_category }
 
