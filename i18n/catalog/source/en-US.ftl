@@ -11928,7 +11928,7 @@ journal.window.home.health.unavailable.headline = your devices' status is unclea
 
 journal.window.home.health.unnamed.idle.issue = the solstone app on one of your devices hasn't added anything to your journal recently.
 
-journal.window.home.link.label.all.connections = all connections →
+journal.window.home.link.label.all.connections = all entities →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = cancel on the thinking page →
 
