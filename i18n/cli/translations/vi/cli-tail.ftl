@@ -4,13 +4,13 @@ journal.cli.backfill.day.missing = không tìm thấy ngày { $day } trong nhậ
 
 journal.cli.backfill.days = không liệt kê được các ngày trong chronicle: { $error }
 
-journal.cli.backfill.flags.conflict = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: lỗi: đối số { $flag }: không dùng cùng đối số { $previous }
+journal.cli.backfill.flags.conflict = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: lỗi: đối số { $flag }: không được dùng cùng đối số { $previous }
 
 journal.cli.backfill.flags.missing = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: lỗi: đối số { $day_flag }: cần một đối số
 
 journal.cli.backfill.flags.unknown = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: lỗi: đối số không nhận diện được: { $argument }
 
-journal.cli.backfill.help = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }xử lý bù bản ghi xử lý trống vào các đầu ra gốc chỉ có header bị kẹt{ $line_break }{ $handlers }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }ngày theo định dạng { $date_format }; mặc định là mọi ngày{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }ghi lại các header { $jsonl_format } đủ điều kiện với bản ghi xử lý trống{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }xem trước các đầu ra đủ điều kiện mà không ghi thay đổi{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }bật log gỡ lỗi
+journal.cli.backfill.help = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }xử lý bù: thêm bản ghi xử lý trống vào các đầu ra gốc bị kẹt chỉ có header{ $line_break }của { $handlers }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }ngày theo định dạng { $date_format }; mặc định là mọi ngày{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }viết lại các header { $jsonl_format } đủ điều kiện với bản ghi xử lý trống{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }xem trước các đầu ra đủ điều kiện mà không ghi thay đổi{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }bật log gỡ lỗi
 
 journal.cli.backfill.identity.ambiguous = thư mục luồng dữ liệu có tên "{ $default_stream }" không biểu diễn được thành mã định danh bản ghi: { $path }
 
@@ -20,7 +20,7 @@ journal.cli.backfill.identity.encoding = đường dẫn đoạn không biểu d
 
 journal.cli.backfill.invalid.day = cần ngày theo định dạng { $date_format }
 
-journal.cli.backfill.marker = đã đóng dấu { $path }, nhưng không đánh dấu ngày { $day } đã cập nhật được: { $error }
+journal.cli.backfill.marker = đã đóng dấu { $path }, nhưng không đánh dấu được ngày { $day } là đã cập nhật: { $error }
 
 journal.cli.backfill.preview = chạy thử (không ghi thay đổi)
 
@@ -32,17 +32,17 @@ journal.cli.backfill.stamp.changed = không đóng dấu được { $path }: t�
 
 journal.cli.backfill.stamp.read = không đóng dấu được { $path }: không đọc lại được tệp: { $error }
 
-journal.cli.backfill.stamp.write = không đóng dấu được { $path }: ghi thất bại: { $error }
+journal.cli.backfill.stamp.write = không đóng dấu được { $path }: không ghi được: { $error }
 
 journal.cli.backfill.stream.directory = không liệt kê được thư mục luồng dữ liệu { $path }: không phải thư mục
 
 journal.cli.backfill.stream.encoding = luồng dữ liệu của đoạn không biểu diễn được bằng { $encoding }: { $path }
 
-journal.cli.maintenance.backup.erase = xóa khỏi bản sao lưu: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending }
+journal.cli.maintenance.backup.erase = xóa hẳn khỏi bản sao lưu: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending }
 
-journal.cli.maintenance.backup.erase.error.detail = xóa khỏi bản sao lưu: lỗi { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.erase.error.detail = xóa hẳn khỏi bản sao lưu: lỗi { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.erase.reason = xóa khỏi bản sao lưu: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
+journal.cli.maintenance.backup.erase.reason = xóa hẳn khỏi bản sao lưu: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
 journal.cli.maintenance.backup.error = sao lưu: lỗi { $reason_field }{ $reason }
 
@@ -66,7 +66,7 @@ journal.cli.maintenance.backup.prune.skipped.reason = dọn bớt bản sao lưu
 
 journal.cli.maintenance.backup.skipped = sao lưu: đã bỏ qua
 
-journal.cli.maintenance.backup.taken.over = sao lưu: bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa, nên tính năng này đang tắt ở đây. nhận trợ giúp trước khi thiết lập lại sao lưu: { $support_link }
+journal.cli.maintenance.backup.taken.over = sao lưu: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa, nên tính năng này đang tắt ở đây. nhận trợ giúp trước khi thiết lập lại sao lưu: { $support_link }
 
 journal.cli.maintenance.backup.unavailable = dịch vụ bảo trì sao lưu không có sẵn.
 
@@ -84,7 +84,7 @@ journal.cli.maintenance.backup.verify.paused = xác minh bản sao lưu: đã b�
 
 journal.cli.maintenance.backup.verify.skipped = xác minh bản sao lưu: đã bỏ qua
 
-journal.cli.maintenance.description.backup.erase = gỡ cả những gì bạn đã xóa hẳn khỏi bản sao lưu khi bạn chọn tùy chọn đó.
+journal.cli.maintenance.description.backup.erase = gỡ cả khỏi bản sao lưu những gì bạn đã xóa hẳn, nếu bạn đã chọn như vậy.
 
 journal.cli.maintenance.description.backup.offload = chuyển tệp phương tiện gốc đã xác minh sang bản sao lưu sau khi sao lưu.
 
@@ -110,19 +110,19 @@ journal.cli.maintenance.description.speakers.candidate.pair.suggestions = tìm c
 
 journal.cli.maintenance.description.speakers.consolidate.pool = gộp các giọng nói chưa đặt tên nghe giống cùng một người.
 
-journal.cli.maintenance.description.speakers.discover.voices = làm mới bộ nhớ đệm tìm giọng nói định kỳ.
+journal.cli.maintenance.description.speakers.discover.voices = làm mới bộ nhớ đệm tìm giọng nói lặp lại.
 
 journal.cli.maintenance.description.speakers.name.variants = tìm các biến thể tên người nói cho màn hình đề xuất.
 
 journal.cli.maintenance.description.trash.erase = hoàn tất các bước trong thùng rác bị gián đoạn do dừng và xóa hẳn những mục đã hết số ngày chờ.
 
-journal.cli.maintenance.face.generation = lần chạy xử lý bù khuôn mặt không được cho chạy
+journal.cli.maintenance.face.generation = đợt xử lý bù khuôn mặt không được cho chạy
 
-journal.cli.maintenance.face.log.cache = chưa lưu bộ nhớ đệm quét xử lý bù khuôn mặt: { $detail }
+journal.cli.maintenance.face.log.cache = không lưu được bộ nhớ đệm quét xử lý bù khuôn mặt: { $detail }
 
-journal.cli.maintenance.face.log.deferred = đã để lại sau bước khôi phục sự tham gia của khuôn mặt: { $detail }
+journal.cli.maintenance.face.log.deferred = đã để bước khôi phục sự tham gia của khuôn mặt lại sau: { $detail }
 
-journal.cli.maintenance.face.log.failed = xử lý bù khuôn mặt thất bại: { $detail }
+journal.cli.maintenance.face.log.failed = không xử lý bù được khuôn mặt: { $detail }
 
 journal.cli.maintenance.face.priority = mức ưu tiên lịch sử khuôn mặt không có sẵn: { $error }
 
@@ -248,21 +248,21 @@ journal.cli.maintenance.schedule.shape = { $path }: cấu hình lịch chạy ph
 
 journal.cli.maintenance.schedule.state.shape = trạng thái lịch chạy tại { $path } phải là đối tượng JSON
 
-journal.cli.maintenance.speakers.discovery.helper = trình trợ giúp tìm giọng nói thất bại ở { $stage }: { $reason }
+journal.cli.maintenance.speakers.discovery.helper = trình trợ giúp tìm giọng nói gặp lỗi ở { $stage }: { $reason }
 
-journal.cli.maintenance.speakers.discovery.input = tìm giọng nói thất bại: { $detail }
+journal.cli.maintenance.speakers.discovery.input = lỗi khi tìm giọng nói: { $detail }
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = tìm giọng nói của bạn thất bại: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = lỗi khi tìm giọng nói của bạn: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = gộp đề xuất người nói thất bại: { $error }
+journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = không gộp được đề xuất người nói: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = làm mới cặp đề xuất người nói thất bại: { $error }
+journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = không làm mới được cặp đề xuất người nói: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = xử lý bù nhãn người nói thất bại: { $error }
+journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = không xử lý bù được nhãn người nói: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = làm mới biến thể tên người nói thất bại: { $error }
+journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = không làm mới được biến thể tên người nói: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = lần chạy tìm giọng nói không được cho chạy khi bắt đầu bảo trì
+journal.cli.maintenance.speakers.not.admitted = đợt tìm giọng nói không được cho chạy khi bắt đầu bảo trì
 
 journal.cli.maintenance.speakers.usage.backfill.labels = cách dùng: { $command }
 
@@ -316,23 +316,23 @@ journal.cli.reprocess.facet.classification = { $path }: phân loại khía cạn
 
 journal.cli.reprocess.facet.utf8 = khía cạnh không phải { $encoding }
 
-journal.cli.reprocess.help = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }gửi một ngày đã qua trong nhật ký để xử lý lại{ $line_break }{ $line_break }đối số vị trí:{ $line_break }{ $day_column }ngày đã qua theo định dạng { $date_format }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }ngày kết thúc gồm cả ngày đó, theo định dạng { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }thử lại một bước xử lý theo ngày bị lỗi{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }khía cạnh của mục đó; bắt buộc khi mục có khía cạnh{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }buộc chạy lại cả ngày từ đầu, giữ nguyên tệp đánh dấu (không{ $line_break }                     đánh dấu ngày là đã cập nhật){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }đánh dấu ngày có dữ liệu gốc mới để xử lý theo ngày xếp{ $line_break }                     hàng lại, rồi thúc đẩy xả hết hàng chờ{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }liệt kê các đầu ra theo ngày còn phải làm trong ngày hoặc khoảng{ $line_break }                     ngày và lý do, mà không gửi gì{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }dùng cùng { $owed_flag }, báo từng ngày dưới dạng trạng thái và số lượng:{ $line_break }                     tệp đánh dấu, phạm vi dữ liệu, số đầu ra theo ngày hiện có và{ $line_break }                     số đầu ra còn phải làm theo nguyên nhân{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }bật log gỡ lỗi
+journal.cli.reprocess.help = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }gửi một ngày đã qua trong nhật ký để xử lý lại{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $day_column }ngày đã qua theo định dạng { $date_format }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }ngày kết thúc gồm cả ngày đó, theo định dạng { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }yêu cầu thử lại một bước xử lý theo ngày bị lỗi{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }khía cạnh của bước đó; bắt buộc khi bước đó có khía cạnh{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }buộc chạy lại cả ngày từ đầu, giữ nguyên tệp đánh dấu (không{ $line_break }                     đánh dấu ngày là đã cập nhật){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }đánh dấu ngày có dữ liệu gốc mới để xử lý theo ngày xếp{ $line_break }                     hàng lại, rồi thúc đẩy xả hết hàng chờ{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }liệt kê các đầu ra theo ngày còn phải làm trong ngày hoặc khoảng{ $line_break }                     ngày và lý do, mà không gửi gì{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }dùng cùng { $owed_flag }, báo từng ngày dưới dạng trạng thái và số lượng:{ $line_break }                     tệp đánh dấu, phạm vi dữ liệu, số đầu ra theo ngày hiện có và{ $line_break }                     số đầu ra còn phải làm theo nguyên nhân{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }bật log gỡ lỗi
 
 journal.cli.reprocess.input.day = ngày không hợp lệ: { $day }
 
 journal.cli.reprocess.intent.busy = ngày đã chọn đang thuộc một trình thực thi khác
 
-journal.cli.reprocess.intent.invalid.day = ngày làm việc không hợp lệ
+journal.cli.reprocess.intent.invalid.day = ngày của công việc không hợp lệ
 
-journal.cli.reprocess.intent.uncertain = chưa chắc đã đặt vào vị trí dự định công việc: { $outcome }
+journal.cli.reprocess.intent.uncertain = chưa chắc đã đặt được dự định công việc vào vị trí: { $outcome }
 
 journal.cli.reprocess.intent.unrecognized = dự định công việc không rõ
 
-journal.cli.reprocess.native.arguments = { $binary } { $verb } gốc thất bại: đối số không hợp lệ theo { $encoding }
+journal.cli.reprocess.native.arguments = không chạy được { $binary } { $verb } gốc: đối số không hợp lệ theo { $encoding }
 
 journal.cli.reprocess.no.data = không có dữ liệu cho ngày { $day }
 
-journal.cli.reprocess.no.engine = chưa chọn mô hình. chọn mô hình trong suy nghĩ, rồi thử lại
+journal.cli.reprocess.no.engine = chưa chọn mô hình. chọn mô hình trên trang suy nghĩ, rồi thử lại
 
 journal.cli.reprocess.owed.internal = { $flag } chỉ báo cáo; dùng { $function }
 
@@ -360,7 +360,7 @@ journal.cli.reprocess.path.utf8 = đường dẫn nguồn không phải { $encod
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
    *[other] { $segments_quantity ->
-       *[other] kế hoạch xử lý lại từ đầu:{ $break }sẽ xếp hàng { $days } ngày có dữ liệu ({ $segments } đoạn). có thể xem tiến độ trong { $top } hoặc { $health }. yêu cầu vẫn giữ qua lần khởi động lại trình canh tiến trình; ngày không xong được từ đầu sẽ xong như lần xử lý lại bình thường.{ $break }khoảng ngày này có thể mất nhiều giờ; việc hôm nay được ưu tiên trước giữa các tác vụ.{ $break }chạy lại với { $yes } để tiếp tục
+       *[other] kế hoạch xử lý lại từ đầu:{ $break }sẽ xếp hàng { $days } ngày có dữ liệu ({ $segments } đoạn). có thể xem tiến độ trong { $top } hoặc { $health }. yêu cầu vẫn giữ qua lần khởi động lại trình canh tiến trình; ngày không xong được từ đầu sẽ xong như lần xử lý lại bình thường.{ $break }việc này có thể mất nhiều giờ; việc hôm nay được ưu tiên trước giữa các tác vụ.{ $break }chạy lại với { $yes } để tiếp tục
     }
 }
 
@@ -384,7 +384,7 @@ journal.cli.reprocess.retry.invalid.day = ngày thử lại không hợp lệ
 
 journal.cli.reprocess.retry.invalid.unit = mục thử lại không hợp lệ
 
-journal.cli.reprocess.retry.missing = mục theo ngày không có
+journal.cli.reprocess.retry.missing = thiếu mục theo ngày
 
 journal.cli.reprocess.retry.missing.evidence = thiếu bằng chứng đang giữ
 
@@ -398,7 +398,7 @@ journal.cli.reprocess.schedule.lookback = khoảng lùi lại của lịch chạ
 
 journal.cli.reprocess.schema.missing = thiếu đường dẫn câu lệnh lược đồ
 
-journal.cli.reprocess.schema.name = câu lệnh lược đồ phải là tên tệp
+journal.cli.reprocess.schema.name = lược đồ phải là tên tệp
 
 journal.cli.reprocess.shape.invalid = dạng thức không hợp lệ cho { $path }
 
@@ -430,13 +430,13 @@ journal.cli.reprocess.through.order = { $through_flag } phải sau hoặc bằng
 
 journal.cli.reprocess.through.required = { $through_flag } cần { $from_scratch_flag }
 
-journal.cli.reprocess.unit.failed = xử lý lại mục thất bại: { $error }
+journal.cli.reprocess.unit.failed = không xử lý lại được mục: { $error }
 
-journal.cli.reprocess.unit.saved = đã lưu yêu cầu thử lại cho { $unit } vào { $day }
+journal.cli.reprocess.unit.saved = đã lưu yêu cầu thử lại cho { $unit } của ngày { $day }
 
 journal.cli.reprocess.unreadable = { $day }  (không đọc được: { $error })
 
-journal.cli.reprocess.usage.conflict = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: lỗi: đối số { $option }: không dùng cùng đối số { $previous }
+journal.cli.reprocess.usage.conflict = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: lỗi: đối số { $option }: không được dùng cùng đối số { $previous }
 
 journal.cli.reprocess.usage.missing.day = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: lỗi: thiếu đối số bắt buộc: { $positional }
 

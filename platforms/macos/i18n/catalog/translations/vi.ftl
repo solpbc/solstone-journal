@@ -1,6 +1,6 @@
 journal.mac.admin.terminal.failure.body = không mở được Terminal. thử lại.
 
-journal.mac.admin.terminal.failure.terminal.missing = không tìm thấy Terminal trên máy Mac này.
+journal.mac.admin.terminal.failure.terminal.missing = không tìm thấy Terminal trên máy mac này.
 
 journal.mac.admin.terminal.failure.title = không mở được terminal quyền quản trị
 
@@ -8,13 +8,13 @@ journal.mac.admin.terminal.menu.item.title = mở terminal quyền quản trị
 
 journal.mac.app.journal = journal
 
-journal.mac.backup.setup.hint = sao lưu giúp giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn.
+journal.mac.backup.setup.hint = sao lưu giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn.
 
 journal.mac.connection.invalid.response = ứng dụng journal không đọc được phản hồi từ nhật ký của bạn.
 
 journal.mac.connection.link.failed = ứng dụng journal không mở được nhật ký của bạn trong trình duyệt. thử lại.
 
-journal.mac.connection.refused = ứng dụng journal không kết nối được tới nhật ký của bạn trên máy Mac này.
+journal.mac.connection.refused = ứng dụng journal không kết nối được tới nhật ký của bạn trên máy mac này.
 
 journal.mac.connection.timed.out = ứng dụng journal đã chờ nhật ký của bạn quá lâu. thử lại.
 
@@ -50,9 +50,9 @@ journal.mac.devices.loading = đang tải thiết bị…
 
 journal.mac.devices.local.network.closed = đã đóng với thiết bị trên mạng của bạn
 
-journal.mac.devices.local.network.closed.note = thiết bị vẫn ghép nối được qua mạng riêng khi đang bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó.
+journal.mac.devices.local.network.closed.note = khi mạng riêng đang bật, thiết bị vẫn ghép nối được qua đó. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó.
 
-journal.mac.devices.local.network.closing.note = nhật ký của bạn đang đóng với thiết bị trên mạng của bạn. mở lại tại đây nếu bạn muốn thiết bị trên cùng mạng ghép nối trực tiếp.
+journal.mac.devices.local.network.closing.note = nhật ký của bạn sắp đóng với thiết bị trên mạng của bạn. mở lại tại đây nếu bạn muốn thiết bị trên cùng mạng ghép nối trực tiếp.
 
 journal.mac.devices.local.network.failed = không đổi được trạng thái mở nhật ký cho thiết bị trên mạng của bạn. thử lại.
 
@@ -72,7 +72,7 @@ journal.mac.devices.model.never.connected = chưa bao giờ kết nối
 
 journal.mac.devices.model.status = trạng thái { $status }
 
-journal.mac.devices.network.home = máy Mac này
+journal.mac.devices.network.home = máy mac này
 
 journal.mac.devices.network.local = mạng cục bộ
 
@@ -149,18 +149,18 @@ journal.mac.events.doctor.started = đã bắt đầu doctor
 journal.mac.events.doctor.status = doctor: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-   *[other] doctor: { $total } lượt kiểm tra ({ $failed } thất bại, { $warnings } cảnh báo, { $skipped } bỏ qua)
+   *[other] doctor: { $total } lượt kiểm tra ({ $failed } không đạt, { $warnings } cảnh báo, { $skipped } bỏ qua)
 }
 
 journal.mac.events.done = đã xong bước { $step } ({ $outcome })
 
 journal.mac.events.done.duration = đã xong bước { $step } ({ $outcome }, { $duration_ms } ms)
 
-journal.mac.events.fail = thất bại
+journal.mac.events.fail = không đạt
 
-journal.mac.events.failed = thiết lập thất bại
+journal.mac.events.failed = không thiết lập được
 
-journal.mac.events.failed.step = thiết lập thất bại ở { $failed_step }
+journal.mac.events.failed.step = không thiết lập được ở bước { $failed_step }
 
 journal.mac.events.malformed = [sự kiện sai định dạng] { $raw }
 
@@ -178,7 +178,7 @@ journal.mac.events.started.version = đã bắt đầu thiết lập (phiên b�
 
 journal.mac.events.step = bước: { $step }
 
-journal.mac.events.step.failed = bước { $step } thất bại: { $message }
+journal.mac.events.step.failed = không hoàn tất được bước { $step }: { $message }
 
 journal.mac.events.step.indexed = bước { $index }/{ $total }: { $step }
 
@@ -194,7 +194,7 @@ journal.mac.events.warning = { $space0 }cảnh báo: { $text }
 
 journal.mac.events.warning.fix = { $space0 }cảnh báo: { $text } (cách sửa: { $fix_hint })
 
-journal.mac.first.run.model.setup.did.not.finish = thiết lập chưa hoàn tất
+journal.mac.first.run.model.setup.did.not.finish = thiết lập không hoàn tất
 
 journal.mac.first.run.model.setup.reported.completion.twice = quá trình thiết lập báo hoàn tất hai lần
 
@@ -214,7 +214,7 @@ journal.mac.health.microphone.permission.help = mở Cài đặt hệ thống �
 
 journal.mac.health.screen.permission.help = mở Cài đặt hệ thống › Quyền riêng tư & Bảo mật và cho phép Bản ghi âm thanh hệ thống & màn hình cho { $product }
 
-journal.mac.home.browser.explanation = ứng dụng này giữ nhật ký của bạn chạy trên máy Mac này. nhật ký của bạn mở trong trình duyệt.
+journal.mac.home.browser.explanation = ứng dụng này giữ nhật ký của bạn chạy trên máy mac này. nhật ký của bạn mở trong trình duyệt.
 
 journal.mac.home.unconfigured = chưa có gì ở đây. bước tiếp theo là tạo nhật ký của bạn.
 
@@ -232,7 +232,7 @@ journal.mac.location.leave.setup.confirm = thiết lập dừng lại.
 
 journal.mac.location.new.journal.hosted.share = nếu bạn khôi phục bản sao lưu của nhật ký này ở đó, nhật ký mới sẽ tiếp quản bản sao lưu, và nhật ký này dừng sao lưu cho đến khi bạn bật lại.
 
-journal.mac.location.other.journals = các nhật ký khác trên máy Mac này
+journal.mac.location.other.journals = các nhật ký khác trên máy mac này
 
 journal.mac.location.same.mark.template = cả hai có cùng dấu nhận biết, nên thiết bị của bạn kết nối tới nhật ký nào đang chạy.
 
@@ -242,7 +242,7 @@ journal.mac.location.show.in.finder = hiện trong Finder
 
 journal.mac.location.start.new.journal = bắt đầu nhật ký mới
 
-journal.mac.location.start.new.journal.confirm.template = nhật ký của bạn trong { $path } sẽ dừng và nằm nguyên ở đó, không thay đổi. bước thiết lập sẽ chạy tiếp theo, nơi bạn có thể khôi phục từ bản sao lưu.
+journal.mac.location.start.new.journal.confirm.template = nhật ký của bạn trong { $path } sẽ dừng và nằm nguyên ở đó, không thay đổi. tiếp theo là bước thiết lập, trong đó bạn có thể khôi phục từ bản sao lưu.
 
 journal.mac.location.start.new.journal.confirm.title = bắt đầu nhật ký mới?
 
@@ -268,11 +268,11 @@ journal.mac.lock.off = mã PIN trang tổng quan đã tắt.
 
 journal.mac.lock.title = gỡ mã PIN trang tổng quan?
 
-journal.mac.restart.journal.path.unreadable = khởi động lại thất bại: không đọc được đường dẫn nhật ký
+journal.mac.restart.journal.path.unreadable = không khởi động lại được: không đọc được đường dẫn nhật ký
 
-journal.mac.restart.restart.failed.journal.did.not.come.back = khởi động lại thất bại: nhật ký không chạy lại
+journal.mac.restart.restart.failed.journal.did.not.come.back = không khởi động lại được: nhật ký không chạy lại
 
-journal.mac.restart.restart.failed.journal.did.not.restart = khởi động lại thất bại: nhật ký không khởi động lại
+journal.mac.restart.restart.failed.journal.did.not.restart = không khởi động lại được nhật ký
 
 journal.mac.runtime.bundle.missing = thiếu môi trường chạy nhật ký gốc đi kèm tại { $path }
 
@@ -282,17 +282,17 @@ journal.mac.runtime.child.containment.pending = đang giữ các tiến trình c
 
 journal.mac.runtime.child.unconfigured = chưa cấu hình tiến trình con của nhật ký
 
-journal.mac.runtime.couldn.t.get.ready.continuing = không chuẩn bị xong { $library }; tiếp tục
+journal.mac.runtime.couldn.t.get.ready.continuing = không chuẩn bị được { $library }; vẫn tiếp tục
 
 journal.mac.runtime.executable.missing = thiếu tệp chạy { $product } gốc đi kèm tại { $path }
 
-journal.mac.runtime.installer.readiness.gate.failed = không chuẩn bị xong nhật ký cho máy Mac này
+journal.mac.runtime.installer.readiness.gate.failed = không chuẩn bị được nhật ký cho máy mac này
 
 journal.mac.runtime.journal.child.breaker.tripped = nhật ký của bạn đã dừng bất ngờ nhiều lần trong một phút
 
 journal.mac.runtime.journal.child.containment.unresolved = nhật ký của bạn đã dừng, và chưa xác nhận đóng được hết các tiến trình của nhật ký
 
-journal.mac.runtime.journal.drive.cannot.run = nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. dùng ổ đĩa định dạng Mac cho nhật ký của bạn.
+journal.mac.runtime.journal.drive.cannot.run = nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. dùng ổ đĩa định dạng mac cho nhật ký của bạn.
 
 journal.mac.runtime.journal.materialize.failed = không thiết lập được nhật ký của bạn. thử lại, và nếu vẫn gặp lỗi, cài lại ứng dụng journal từ solstone.app.
 
@@ -300,19 +300,19 @@ journal.mac.runtime.journal.readiness.timeout = nhật ký không kịp sẵn s�
 
 journal.mac.runtime.journal.setup.needed.before.upgrade = cần thiết lập nhật ký trước khi tiếp tục nâng cấp
 
-journal.mac.runtime.journal.spawn.blocked.legacy.service = có mục khác đang thiết lập để chạy nhật ký của bạn
+journal.mac.runtime.journal.spawn.blocked.legacy.service = đã có mục khác được thiết lập để chạy nhật ký của bạn
 
 journal.mac.runtime.journal.spawn.blocked.ports = cổng của nhật ký vẫn đang được dùng
 
 journal.mac.runtime.journal.spawn.port.check.failed = không xác minh được cổng của nhật ký đang trống
 
-journal.mac.runtime.journal.spawn.port.held.elsewhere = nhật ký của bạn không khởi động được vì một ứng dụng khác đang dùng kết nối cần thiết trên máy Mac này. trên máy Mac dùng chung, đây thường là nhật ký của tài khoản khác.
+journal.mac.runtime.journal.spawn.port.held.elsewhere = nhật ký của bạn không khởi động được vì một ứng dụng khác đang dùng kết nối cần thiết trên máy mac này. trên máy mac dùng chung, đây thường là nhật ký của tài khoản khác.
 
 journal.mac.runtime.journal.spawn.service.check.failed = không xác định được có mục khác đang chạy nhật ký của bạn hay không
 
 journal.mac.runtime.release.identity.missing = journal.app thiếu danh tính bản phát hành hợp lệ
 
-journal.mac.runtime.required.models.failed = { $command } thất bại (mã thoát { $exit_code }, lý do kết thúc { $reason })
+journal.mac.runtime.required.models.failed = { $command } không hoàn tất (mã thoát { $exit_code }, lý do kết thúc { $reason })
 
 journal.mac.settings.backup = sao lưu
 
@@ -362,7 +362,7 @@ journal.mac.settings.your.journal.mark.not.read.yet = nhật ký của bạn, ch
 
 journal.mac.setup.adopt.failed = không mở được nhật ký này
 
-journal.mac.setup.adopt.landing.line = không có gì di chuyển. nhật ký của bạn vẫn luôn ở đây. bạn nhận ra bằng dấu nhận biết.
+journal.mac.setup.adopt.landing.line = không có gì bị chuyển đi. nhật ký của bạn vẫn luôn ở đây. bạn nhận ra bằng dấu nhận biết.
 
 journal.mac.setup.adopt.opening = đang mở nhật ký này
 
@@ -380,7 +380,7 @@ journal.mac.setup.continue.in.the.solstone.app = tiếp tục trong ứng dụng
 
 journal.mac.setup.details = chi tiết kỹ thuật
 
-journal.mac.setup.directory.failed = không chuẩn bị được các thư mục ứng dụng journal cần. kiểm tra dung lượng trống trên máy Mac này, rồi thử lại.
+journal.mac.setup.directory.failed = không chuẩn bị được các thư mục ứng dụng journal cần. kiểm tra dung lượng trống trên máy mac này, rồi thử lại.
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
@@ -388,7 +388,7 @@ journal.mac.setup.finish.in.browser.line = cửa sổ này tự chuyển tiếp 
 
 journal.mac.setup.finish.in.browser.title = hoàn tất thiết lập trong trình duyệt
 
-journal.mac.setup.folder.holds.another.journal = thư mục này trùng với một nhật ký khác trên máy Mac này. chọn thư mục khác.
+journal.mac.setup.folder.holds.another.journal = thư mục này trùng với một nhật ký khác trên máy mac này. chọn thư mục khác.
 
 journal.mac.setup.go.back.to.the.journal.in = quay lại nhật ký trong { $path }
 
@@ -420,13 +420,13 @@ journal.mac.setup.journal.folder = thư mục nhật ký
 
 journal.mac.setup.location.field = vị trí
 
-journal.mac.setup.location.invalid = nhật ký của bạn không chạy được ở đây. chọn thư mục khác trên ổ đĩa định dạng Mac.
+journal.mac.setup.location.invalid = nhật ký của bạn không chạy được ở đây. chọn thư mục khác trên ổ đĩa định dạng mac.
 
 journal.mac.setup.login.item.change.failed = không đổi được tùy chọn khởi động cùng máy.
 
-journal.mac.setup.login.item.unavailable = khởi động cùng máy không có sẵn từ vị trí ứng dụng này.
+journal.mac.setup.login.item.unavailable = không dùng được khởi động cùng máy khi ứng dụng nằm ở vị trí này.
 
-journal.mac.setup.name.error.invalid = nhập tên bằng văn bản thường.
+journal.mac.setup.name.error.invalid = nhập tên của bạn dưới dạng văn bản thuần.
 
 journal.mac.setup.name.error.required = nhập tên bạn muốn nhật ký dùng.
 
@@ -434,13 +434,13 @@ journal.mac.setup.name.help = nhật ký dùng tên này trong bản tóm tắt 
 
 journal.mac.setup.name.label = tên của bạn
 
-journal.mac.setup.name.location.title = cùng tạo nhật ký của bạn trên máy Mac này
+journal.mac.setup.name.location.title = cùng tạo nhật ký của bạn trên máy mac này
 
 journal.mac.setup.name.placeholder = tên, hoặc tên bạn thường dùng
 
-journal.mac.setup.on.this.mac = trên máy Mac này
+journal.mac.setup.on.this.mac = trên máy mac này
 
-journal.mac.setup.on.this.mac.description = yêu cầu tới mô hình ở lại trên máy Mac này. chọn tiếp tục để bắt đầu tải xuống.
+journal.mac.setup.on.this.mac.description = yêu cầu tới mô hình ở lại trên máy mac này. chọn tiếp tục để bắt đầu tải xuống.
 
 journal.mac.setup.open.your.journal = mở nhật ký của bạn
 
@@ -458,7 +458,7 @@ journal.mac.setup.setup.subtitle = quá trình này có thể mất một phút.
 
 journal.mac.setup.setup.title = đang thiết lập nhật ký của bạn
 
-journal.mac.setup.start.automatically.help = tự khởi động sau khi bạn đăng nhập vào máy Mac này.
+journal.mac.setup.start.automatically.help = tự khởi động sau khi bạn đăng nhập vào máy mac này.
 
 journal.mac.setup.start.setup = bắt đầu thiết lập
 
@@ -466,7 +466,7 @@ journal.mac.setup.step.progress = bước { $step }/7
 
 journal.mac.setup.the.solstone.app = ứng dụng { $product }
 
-journal.mac.setup.the.solstone.app.description = chạy trên máy Mac này. micrô, màn hình và âm thanh máy tính đều tắt cho đến khi bạn bật.
+journal.mac.setup.the.solstone.app.description = chạy trên máy mac này. micrô, màn hình và âm thanh máy tính đều tắt cho đến khi bạn bật.
 
 journal.mac.setup.thinking = suy nghĩ
 
@@ -478,19 +478,19 @@ journal.mac.setup.try.again = thử lại
 
 journal.mac.setup.what.this.sets.up = những gì sẽ được thiết lập
 
-journal.mac.setup.what.this.sets.up.journal = nằm trên máy Mac này và giữ mọi thứ đi vào nhật ký.
+journal.mac.setup.what.this.sets.up.journal = nằm trên máy mac này và giữ mọi thứ đi vào nhật ký.
 
 journal.mac.setup.where.does.thinking.happen = suy nghĩ diễn ra ở đâu?
 
-journal.mac.setup.where.does.thinking.happen.description = nhật ký của bạn luôn ở trên máy Mac này dù bạn chọn thế nào. lựa chọn này chỉ quyết định nơi suy nghĩ diễn ra.
+journal.mac.setup.where.does.thinking.happen.description = nhật ký của bạn luôn ở trên máy mac này dù bạn chọn thế nào. lựa chọn này chỉ quyết định nơi suy nghĩ diễn ra.
 
 journal.mac.setup.where.your.journal.lives = nơi đặt nhật ký của bạn
 
-journal.mac.setup.where.your.journal.lives.description = mọi thứ nhật ký giữ đều nằm trong thư mục này, trên máy Mac này.
+journal.mac.setup.where.your.journal.lives.description = mọi thứ nhật ký giữ đều nằm trong thư mục này, trên máy mac này.
 
 journal.mac.setup.your.journal = nhật ký của bạn
 
-journal.mac.updates.deferred = bản cập nhật của ứng dụng journal sẽ tiếp tục sau khi nhật ký sẵn sàng.
+journal.mac.updates.deferred = ứng dụng journal sẽ cập nhật tiếp sau khi nhật ký sẵn sàng.
 
 journal.mac.updates.ready.to.install = ứng dụng journal { $version } đã tải xuống và sẵn sàng cài.
 

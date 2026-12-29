@@ -2,9 +2,9 @@ journal.windows.add.device = ghép nối thiết bị
 
 journal.windows.admin.terminal = mở terminal
 
-journal.windows.adopt.landing.line = không có gì di chuyển. nhật ký của bạn vẫn luôn ở đây.
+journal.windows.adopt.landing.line = không có gì bị chuyển đi. nhật ký của bạn vẫn luôn ở đây.
 
-journal.windows.backup.line = sao lưu giúp giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn.
+journal.windows.backup.line = sao lưu giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn.
 
 journal.windows.backup.title = sao lưu
 
@@ -70,7 +70,7 @@ journal.windows.display.stopped = đã dừng
 
 journal.windows.display.stopping = đang dừng…
 
-journal.windows.download.solstone = tải ứng dụng solstone cho Windows
+journal.windows.download.solstone = tải ứng dụng solstone cho windows
 
 journal.windows.downloads.progress = { $done }/{ $total }
 
@@ -86,7 +86,7 @@ journal.windows.error.download.changed = bản tải xuống đó không phải 
 
 journal.windows.error.flow.intent = dự định quy trình không rõ { $intent }
 
-journal.windows.error.folder.missing = thư mục đó không có
+journal.windows.error.folder.missing = không có thư mục đó
 
 journal.windows.error.folder.picker.failed = không mở được trình chọn thư mục. thử lại.
 
@@ -156,19 +156,19 @@ journal.windows.error.setup.start.failed = không bắt đầu được thiết 
 
 journal.windows.error.setup.state = không đọc được trạng thái thiết lập của nhật ký
 
-journal.windows.error.setup.unfinished = thiết lập chưa hoàn tất
+journal.windows.error.setup.unfinished = thiết lập không hoàn tất
 
-journal.windows.error.setup.wait = thiết lập chưa hoàn tất: { $error }
+journal.windows.error.setup.wait = thiết lập không hoàn tất: { $error }
 
-journal.windows.error.shell.open = Windows không mở được { $target }
+journal.windows.error.shell.open = windows không mở được { $target }
 
 journal.windows.error.shell.open.failed = không mở được thư mục đó.
 
-journal.windows.error.signin.open = không mở được danh sách khởi động cùng Windows (lỗi Windows { $opened })
+journal.windows.error.signin.open = không mở được danh sách khởi động cùng windows (lỗi windows { $opened })
 
 journal.windows.error.signin.open.failed = không mở được danh sách khởi động cùng Windows. thử lại.
 
-journal.windows.error.signin.write = không đổi được danh sách khởi động cùng Windows (lỗi Windows { $result })
+journal.windows.error.signin.write = không đổi được danh sách khởi động cùng windows (lỗi windows { $result })
 
 journal.windows.error.signin.write.failed = không đổi được danh sách khởi động cùng Windows. thử lại.
 
@@ -184,7 +184,7 @@ journal.windows.error.terminal.open.failed = không mở được terminal. th�
 
 journal.windows.error.thinking.choice = lựa chọn suy nghĩ không rõ
 
-journal.windows.error.thinking.unavailable = suy nghĩ trên máy không có sẵn trên thiết bị này
+journal.windows.error.thinking.unavailable = thiết bị này không dùng được suy nghĩ trên máy
 
 journal.windows.error.window.open = ứng dụng journal không mở được cửa sổ.{ $linebreak }{ $reason }
 
@@ -230,11 +230,11 @@ journal.windows.location.other.journals = các nhật ký khác trên PC này
 
 journal.windows.location.same.mark = cả hai có cùng dấu nhận biết, nên thiết bị của bạn kết nối tới nhật ký nào đang chạy.
 
-journal.windows.location.shared.hosted = nhật ký trong { $path } dùng chung bản sao lưu được mã hóa này do sol pbc vận hành, và chỉ một nhật ký dùng được. nếu nhật ký này dừng sao lưu, bật lại trong sao lưu.
+journal.windows.location.shared.hosted = nhật ký trong { $path } dùng chung bản sao lưu được mã hóa này do sol pbc vận hành, và chỉ một nhật ký dùng được. nếu nhật ký này dừng sao lưu, bật lại trong mục sao lưu.
 
 journal.windows.location.start.new.journal = bắt đầu nhật ký mới
 
-journal.windows.location.start.new.journal.confirm = nhật ký của bạn trong { $path } sẽ dừng và nằm nguyên ở đó, không thay đổi. bước thiết lập sẽ chạy tiếp theo, nơi bạn có thể khôi phục từ bản sao lưu.
+journal.windows.location.start.new.journal.confirm = nhật ký của bạn trong { $path } sẽ dừng và nằm nguyên ở đó, không thay đổi. tiếp theo là bước thiết lập, trong đó bạn có thể khôi phục từ bản sao lưu.
 
 journal.windows.location.start.new.journal.confirm.title = bắt đầu nhật ký mới?
 
@@ -284,7 +284,7 @@ journal.windows.network.closed = đã đóng với thiết bị trên mạng c�
 
 journal.windows.network.closed.help = ứng dụng solstone trên PC này vẫn ghép nối được từ đây, và thiết bị khác cũng vậy khi mạng riêng của bạn đang bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó.
 
-journal.windows.network.closed.help.windows = ứng dụng solstone trên PC này vẫn ghép nối được từ đây, và thiết bị khác cũng vậy khi mạng riêng của bạn đang bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó. Windows có thể hỏi liệu journal có được dùng mạng không, và trên tài khoản thường, quản trị viên cần cho phép.
+journal.windows.network.closed.help.windows = ứng dụng solstone trên PC này vẫn ghép nối được từ đây, và thiết bị khác cũng vậy khi mạng riêng của bạn đang bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó. windows có thể hỏi liệu journal có được dùng mạng không, và trên tài khoản thường, quản trị viên cần cho phép.
 
 journal.windows.network.failed = không đổi được trạng thái mở nhật ký cho thiết bị trên mạng của bạn. thử lại.
 
@@ -296,17 +296,17 @@ journal.windows.network.open = đang mở cho thiết bị trên mạng của b�
 
 journal.windows.network.open.agents = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật.
 
-journal.windows.network.open.agents.windows = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nếu Windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong Windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
+journal.windows.network.open.agents.windows = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nếu windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
 
 journal.windows.network.open.cta = mở cho thiết bị trên mạng của bạn
 
 journal.windows.network.open.direct = thiết bị trên cùng mạng có thể ghép nối trực tiếp với nhật ký của bạn.
 
-journal.windows.network.open.direct.windows = thiết bị trên cùng mạng có thể ghép nối trực tiếp với nhật ký của bạn. nếu Windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong Windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
+journal.windows.network.open.direct.windows = thiết bị trên cùng mạng có thể ghép nối trực tiếp với nhật ký của bạn. nếu windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
 
-journal.windows.network.open.until = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nhật ký sẽ đóng với các thiết bị đó khi bạn tắt mục đó trong tác nhân, ở nhật ký của bạn.
+journal.windows.network.open.until = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nhật ký sẽ đóng với các thiết bị đó khi bạn tắt mục đó trong trang tác nhân, ở nhật ký của bạn.
 
-journal.windows.network.open.until.windows = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nhật ký sẽ đóng với các thiết bị đó khi bạn tắt mục đó trong tác nhân, ở nhật ký của bạn. nếu Windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong Windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
+journal.windows.network.open.until.windows = nhật ký của bạn luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nhật ký sẽ đóng với các thiết bị đó khi bạn tắt mục đó trong trang tác nhân, ở nhật ký của bạn. nếu windows không hỏi mà thiết bị vẫn không kết nối được tới nhật ký của bạn, có thể một lựa chọn trước đó trong windows đang chặn journal. quản trị viên có thể cho phép trong Bảo mật Windows, mục Tường lửa & bảo vệ mạng › Cho phép ứng dụng qua tường lửa.
 
 journal.windows.never.connected = chưa bao giờ kết nối
 
@@ -322,7 +322,7 @@ journal.windows.open.journal = mở nhật ký của bạn
 
 journal.windows.open.page.again = thử mở lại trang
 
-journal.windows.other.account.body = một máy tính chỉ chạy một nhật ký mỗi lúc, và một tài khoản khác trên máy này đang chạy nhật ký của tài khoản đó. nhật ký của bạn chỉ khởi động được khi tài khoản đó dừng nhật ký hoặc đăng xuất khỏi máy tính.
+journal.windows.other.account.body = mỗi máy tính chỉ chạy một nhật ký tại một thời điểm, và một tài khoản khác trên máy này đang chạy nhật ký của tài khoản đó. nhật ký của bạn chỉ khởi động được khi tài khoản đó dừng nhật ký hoặc đăng xuất khỏi máy tính.
 
 journal.windows.other.account.title = nhật ký của tài khoản khác đang chạy trên máy tính này
 
@@ -358,7 +358,7 @@ journal.windows.pairing.instructions = quét mã này hoặc mở liên kết tr
 
 journal.windows.pairing.opening = đang mở ghép nối…
 
-journal.windows.pairing.this.pc = liên kết ghép nối này chỉ dùng được cho ứng dụng solstone trên PC này. liên kết đã sao chép, nên dán vào ứng dụng solstone để ghép nối.
+journal.windows.pairing.this.pc = liên kết ghép nối này chỉ dùng được cho ứng dụng solstone trên PC này. đã sao chép liên kết, nên dán vào ứng dụng solstone để ghép nối.
 
 journal.windows.pairing.this.pc.copy = liên kết ghép nối này chỉ dùng được cho ứng dụng solstone trên PC này. sao chép, rồi dán vào ứng dụng solstone để ghép nối.
 
@@ -420,7 +420,7 @@ journal.windows.setup.journal.text = nằm trên PC này và giữ mọi thứ �
 
 journal.windows.setup.local.desc = yêu cầu tới mô hình ở lại trên PC này. chọn tiếp tục để bắt đầu tải xuống.
 
-journal.windows.setup.name.error.invalid = nhập tên bằng văn bản thường.
+journal.windows.setup.name.error.invalid = nhập tên của bạn dưới dạng văn bản thuần.
 
 journal.windows.setup.name.error.path = nhập tên, không phải đường dẫn tệp.
 
@@ -460,7 +460,7 @@ journal.windows.setup.title = đang thiết lập nhật ký của bạn
 
 journal.windows.show.in.explorer = hiện trong File Explorer
 
-journal.windows.signin.failed = không khởi chạy được cùng máy
+journal.windows.signin.failed = không khởi động cùng máy được
 
 journal.windows.size.bytes = { $quantity ->
    *[other] { $quantity } byte
@@ -506,7 +506,7 @@ journal.windows.updates.action.failed = không hoàn tất được thao tác c�
 
 journal.windows.updates.auto.check = tự động kiểm tra bản cập nhật
 
-journal.windows.updates.auto.download = tự động tải xuống bản cập nhật trong nền
+journal.windows.updates.auto.download = tải xuống bản cập nhật trong nền
 
 journal.windows.updates.automatic = cập nhật tự động
 
@@ -520,7 +520,7 @@ journal.windows.updates.check.now = kiểm tra ngay
 
 journal.windows.updates.checking = đang kiểm tra…
 
-journal.windows.updates.checking.with.downloaded = đã tải xuống phiên bản { $downloaded }. đang kiểm tra bản mới hơn…
+journal.windows.updates.checking.with.downloaded = đã tải xuống phiên bản { $downloaded }. đang tìm bản mới hơn…
 
 journal.windows.updates.day = hàng ngày
 
@@ -542,13 +542,13 @@ journal.windows.updates.failure.check.body = nhật ký không kiểm tra xong �
 
 journal.windows.updates.failure.check.retained.body = nhật ký không kiểm tra xong được. bản cập nhật đã tải xuống vẫn ở đây.
 
-journal.windows.updates.failure.check.title = kiểm tra thất bại
+journal.windows.updates.failure.check.title = không kiểm tra được
 
 journal.windows.updates.failure.download.body = không tải xong được.
 
 journal.windows.updates.failure.download.retained.body = không tải xong được. phiên bản { $downloaded } vẫn được giữ ở đây.
 
-journal.windows.updates.failure.download.title = tải xuống thất bại
+journal.windows.updates.failure.download.title = không tải xuống được
 
 journal.windows.updates.failure.install.body = bản cập nhật đã tải xuống vẫn ở đây. nhật ký sẽ cài bản đó khi ứng dụng journal khởi động lần tới.
 
@@ -556,7 +556,7 @@ journal.windows.updates.failure.install.missing = bản cập nhật đã tải 
 
 journal.windows.updates.failure.install.title = cập nhật không hoàn tất
 
-journal.windows.updates.failure.stop.body = không bắt đầu được bản cập nhật. bản cập nhật đã tải xuống vẫn ở đây.
+journal.windows.updates.failure.stop.body = không bắt đầu cập nhật được. bản cập nhật đã tải xuống vẫn ở đây.
 
 journal.windows.updates.failure.stop.title = cập nhật không bắt đầu được
 
@@ -580,7 +580,7 @@ journal.windows.updates.never.checked = chưa bao giờ kiểm tra bản cập n
 
 journal.windows.updates.prefs.save.failed = không lưu được cài đặt cập nhật. kiểm tra tệp cài đặt ứng dụng rồi thử lại.
 
-journal.windows.updates.privacy = không gửi dữ liệu sử dụng. lần kiểm tra lấy danh sách phiên bản. bản tải xuống trong nền chỉ chạy trên kết nối không giới hạn dữ liệu.
+journal.windows.updates.privacy = không gửi dữ liệu sử dụng. mỗi lần kiểm tra lấy danh sách phiên bản. chỉ tải xuống trong nền khi kết nối không giới hạn dữ liệu.
 
 journal.windows.updates.ready.title = đã tải xuống phiên bản { $downloaded }. nhật ký sẽ cài bản đó khi ứng dụng journal khởi động lần tới.
 
@@ -596,6 +596,6 @@ journal.windows.updates.up.to.date = nhật ký đã là bản mới nhất
 
 journal.windows.updates.week = hàng tuần
 
-journal.windows.what.happened = đã xảy ra gì
+journal.windows.what.happened = chuyện gì đã xảy ra
 
 journal.windows.your.devices = thiết bị của bạn
