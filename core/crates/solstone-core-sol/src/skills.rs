@@ -904,9 +904,7 @@ fn install_project_source(
                 });
             }
             Ok(_) => {
-                if let Err(error) =
-                    fs::remove_file(&link).and_then(|()| create_symlink(Path::new(&target), &link))
-                {
+                if let Err(error) = replace_symlink(Path::new(&target), &link) {
                     append_error(&mut report.rows, agent, name, &link, error);
                     return;
                 }
@@ -965,9 +963,15 @@ fn remove_stale_project_links(
         let name = name_os.to_string_lossy().to_string();
         match fs::symlink_metadata(&link) {
             Ok(metadata) if metadata.file_type().is_symlink() => {
-                if let Err(error) = fs::remove_file(&link) {
-                    append_error(&mut report.rows, agent, &name, &link, error);
-                    continue;
+                match solstone_core_skill_state::is_retired_project_skill_link(&link)
+                    .and_then(|retired| retired.then(|| fs::remove_file(&link)).transpose())
+                {
+                    Ok(Some(())) => {}
+                    Ok(None) => continue,
+                    Err(error) => {
+                        append_error(&mut report.rows, agent, &name, &link, error);
+                        continue;
+                    }
                 }
                 report.rows.push(ActionRow {
                     agent: agent.to_string(),
@@ -1292,6 +1296,19 @@ fn sorted_entries(dir: &Path) -> io::Result<Vec<PathBuf>> {
         .collect::<io::Result<Vec<_>>>()?;
     entries.sort();
     Ok(entries)
+}
+
+/// Make the new link beside the old one, then rename it into place, so a
+/// failure at either step leaves the old one where it was.
+fn replace_symlink(target: &Path, link: &Path) -> io::Result<()> {
+    tempfile::Builder::new()
+        .prefix(".solstone-link-")
+        .make_in(link.parent().unwrap_or(Path::new("")), |staged| {
+            create_symlink(target, staged)
+        })?
+        .into_temp_path()
+        .persist(link)
+        .map_err(|error| error.error)
 }
 
 #[cfg(unix)]
@@ -1730,6 +1747,201 @@ mod tests {
         let link_target = link_target.to_string_lossy();
         assert!(link_target.contains("real/solstone/talent/journal"));
         assert!(!link_target.contains("linked"));
+    }
+
+    #[cfg(any(unix, feature = "full-tests"))]
+    fn install_project_at(project: &Path, home: &Path) -> CommandOutput {
+        run_with_context(
+            parse_command(&[
+                OsString::from("install"),
+                OsString::from("--project"),
+                OsString::from(project.as_os_str()),
+            ])
+            .expect("parse project install"),
+            &RuntimeContext {
+                home: home.to_path_buf(),
+                cwd: home.to_path_buf(),
+                project_root: source_root(),
+            },
+        )
+    }
+
+    /// Every name in a folder, with what a link points at or a file holds.
+    #[cfg(unix)]
+    fn folder(dir: &Path) -> BTreeMap<OsString, String> {
+        sorted_entries(dir)
+            .expect("list folder")
+            .into_iter()
+            .map(|path| {
+                let holds = match fs::read_link(&path) {
+                    Ok(target) => format!("-> {}", target.display()),
+                    Err(_) => fs::read_to_string(&path).expect("read file"),
+                };
+                (path.file_name().expect("entry name").to_owned(), holds)
+            })
+            .collect()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn project_install_removes_only_links_earlier_releases_made() {
+        const PACKAGE: &str =
+            "../../../.local/share/uv/tools/solstone/lib/python3.12/site-packages";
+        let temp = unique_temp("project-kept");
+        let home = temp.path().join("home");
+        let elsewhere = temp.path().join("elsewhere");
+        fs::create_dir_all(elsewhere.join("skill")).expect("neighbor folder");
+        fs::write(elsewhere.join("skill.md"), "theirs").expect("neighbor file");
+        let project = temp.path().join("project");
+        let trees = [
+            project.join(PROJECT_CLAUDE_SKILLS_REL),
+            project.join(PROJECT_AGENTS_SKILLS_REL),
+        ];
+        let ours = [
+            (
+                "entities",
+                "../../../solstone/apps/entities/talent/entities".to_string(),
+            ),
+            ("sol", format!("{PACKAGE}/solstone/talent/sol")),
+        ];
+        let theirs = [
+            ("neighbor", elsewhere.join("skill")),
+            ("neighbor-file", elsewhere.join("skill.md")),
+            ("neighbor-dangling", elsewhere.join("gone")),
+            ("health", elsewhere.join("skill")),
+            (
+                "support",
+                PathBuf::from("../../../fork/solstone/apps/support/talent/support"),
+            ),
+        ];
+        for tree in &trees {
+            fs::create_dir_all(tree).expect("skills folder");
+            fs::write(tree.join("notes.md"), "notes").expect("regular file");
+            for (name, target) in &theirs {
+                create_symlink(target, &tree.join(name)).expect("their link");
+            }
+        }
+        let kept = folder(&trees[0]);
+        for tree in &trees {
+            for (name, target) in &ours {
+                create_symlink(Path::new(target), &tree.join(name)).expect("our link");
+            }
+        }
+
+        let first = install_project_at(&project, &home);
+        assert_eq!(first.exit, 0, "{}", first.stderr);
+        for agent in ["claude", "agents"] {
+            for (name, _target) in &ours {
+                assert!(
+                    first
+                        .stdout
+                        .contains(&format!("removed {agent} {name} (stale)")),
+                    "{}",
+                    first.stdout
+                );
+            }
+        }
+        assert_eq!(first.stdout.matches("(stale)").count(), 4);
+        for (name, _target) in &theirs {
+            assert!(!first.stdout.contains(name), "{}", first.stdout);
+        }
+
+        let again = install_project_at(&project, &home);
+        assert_eq!(again.exit, 0, "{}", again.stderr);
+        assert!(!again.stdout.contains("(stale)"), "{}", again.stdout);
+
+        for tree in &trees {
+            let mut now = folder(tree);
+            assert!(now.remove(OsStr::new("solstone")).is_some());
+            assert!(now.remove(OsStr::new("journal")).is_some());
+            assert_eq!(now, kept);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_project_install_keeps_unrelated_links() {
+        let temp = unique_temp("project-failed");
+        let project = temp.path().join("project");
+        let skills = project.join(PROJECT_CLAUDE_SKILLS_REL);
+        fs::create_dir_all(&skills).expect("skills folder");
+        fs::write(project.join(".agents"), "not a folder").expect("block one agent");
+        create_symlink(Path::new("gone"), &skills.join("neighbor")).expect("neighbor");
+
+        let output = install_project_at(&project, temp.path());
+
+        assert_ne!(output.exit, 0);
+        assert_eq!(
+            fs::read_link(skills.join("neighbor")).expect("neighbor survives"),
+            Path::new("gone")
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_link_replacement_leaves_everything_as_it_was() {
+        let temp = unique_temp("replace-failed");
+        let dir = temp.path();
+        create_symlink(Path::new("theirs"), &dir.join("journal")).expect("old link");
+        create_symlink(Path::new("sibling"), &dir.join(".solstone-link-x")).expect("sibling");
+        fs::create_dir(dir.join("folder")).expect("folder");
+        let names = || {
+            sorted_entries(dir)
+                .expect("list")
+                .into_iter()
+                .map(|path| (fs::read_link(&path).ok(), path))
+                .collect::<Vec<_>>()
+        };
+        let before = names();
+
+        // A link can't be made to an empty target, and can't be renamed over a folder.
+        replace_symlink(Path::new(""), &dir.join("journal")).expect_err("creation fails");
+        assert_eq!(names(), before);
+        replace_symlink(Path::new("ours"), &dir.join("folder")).expect_err("rename fails");
+        assert_eq!(names(), before);
+
+        replace_symlink(Path::new("ours"), &dir.join("journal")).expect("replacement");
+        assert_eq!(
+            fs::read_link(dir.join("journal")).expect("new link"),
+            Path::new("ours")
+        );
+        assert_eq!(names().len(), before.len());
+    }
+
+    /// Windows can't make project links, so every install there fails. The `journal` link
+    /// is to a file because deleting a link to a folder the same way fails there anyway.
+    #[cfg(all(windows, feature = "full-tests"))]
+    #[test]
+    fn a_refused_project_install_keeps_every_link() {
+        use std::os::windows::fs::{symlink_dir, symlink_file};
+        let temp = unique_temp("project-refused");
+        let folder = temp.path().join("skill");
+        fs::create_dir(&folder).expect("neighbor folder");
+        fs::write(temp.path().join("skill.md"), "theirs").expect("neighbor file");
+        let project = temp.path().join("project");
+        let trees = [
+            project.join(PROJECT_CLAUDE_SKILLS_REL),
+            project.join(PROJECT_AGENTS_SKILLS_REL),
+        ];
+        for tree in &trees {
+            fs::create_dir_all(tree).expect("skills folder");
+            symlink_dir(&folder, tree.join("neighbor")).expect("neighbor folder link");
+            symlink_file(temp.path().join("skill.md"), tree.join("journal")).expect("same name");
+            symlink_file(temp.path().join("skill.md"), tree.join("neighbor-file"))
+                .expect("neighbor file link");
+        }
+
+        let output = install_project_at(&project, temp.path());
+        assert_eq!(output.exit, 1, "{}", output.stderr);
+        assert!(!output.stdout.contains("removed"), "{}", output.stdout);
+
+        for tree in &trees {
+            let names = sorted_entries(tree).expect("list");
+            assert_eq!(names.len(), 3, "{names:?}");
+            for name in names {
+                assert!(fs::read_link(&name).is_ok(), "{name:?}");
+            }
+        }
     }
 
     #[test]

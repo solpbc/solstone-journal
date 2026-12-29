@@ -7,7 +7,7 @@
 
 use solstone_core_cli_copy::{ENGLISH, MessageDetail, display_for};
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -16,6 +16,24 @@ pub mod setup_failure;
 
 pub const ROUTER_SKILL_NAMES: [&str; 2] = ["solstone", "journal"];
 pub const USER_SKILL_NAME: &str = "solstone";
+
+/// Project skills that earlier releases linked and none links now, with the
+/// place each had inside the `solstone` package.
+const RETIRED_PROJECT_SKILLS: [(&str, &str); 10] = [
+    ("activities", "solstone/apps/activities/talent/activities"),
+    ("entities", "solstone/apps/entities/talent/entities"),
+    ("health", "solstone/apps/health/talent/health"),
+    ("routines", "solstone/talent/routines"),
+    ("sol", "solstone/talent/sol"),
+    ("speakers", "solstone/apps/speakers/talent/speakers"),
+    ("support", "solstone/apps/support/talent/support"),
+    ("todos", "solstone/apps/todos/talent/todos"),
+    (
+        "transcripts",
+        "solstone/apps/transcripts/talent/transcripts",
+    ),
+    ("vit", "solstone/talent/vit"),
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UserSkillAgent {
@@ -174,7 +192,44 @@ pub fn inspect_router_skill_links_checked(
     })
 }
 
-/// Enumerate symlink entries that are not canonical router skills.
+/// Whether a symlink is a project skill link that an earlier release made and
+/// no current one does. The one test of ownership for removing or reporting a
+/// leftover link: the name and the target must both be ours. The target need
+/// not exist.
+pub fn is_retired_project_skill_link(link: &Path) -> io::Result<bool> {
+    let Some(place) = link.file_name().and_then(retired_project_skill_place) else {
+        return Ok(false);
+    };
+    fs::read_link(link).map(|target| is_retired_project_skill_target(place, &target))
+}
+
+fn retired_project_skill_place(name: &OsStr) -> Option<&'static str> {
+    RETIRED_PROJECT_SKILLS
+        .iter()
+        .find(|(retired, _place)| name == *retired)
+        .map(|(_retired, place)| *place)
+}
+
+/// Every link was written relative to a skills folder two levels down, so it starts
+/// by climbing out of both. It pointed into the checkout holding the journal folder,
+/// or into the installed Python package. One that only ends the same way is not ours.
+fn is_retired_project_skill_target(place: &str, target: &Path) -> bool {
+    let Some(root) = target
+        .to_str()
+        .and_then(|target| target.strip_prefix("../../"))
+        .and_then(|target| target.strip_suffix(place))
+    else {
+        return false;
+    };
+    root == "../"
+        || matches!(
+            root.rsplit('/').collect::<Vec<_>>()[..],
+            ["", "site-packages" | "dist-packages", python, "lib" | "lib64", ..]
+                if python.starts_with("python")
+        )
+}
+
+/// Enumerate the leftover links of earlier releases, skipping everything else.
 pub fn stale_router_skill_links(link_parent: &Path) -> Result<Vec<StaleRouterSkillLink>, String> {
     let mut entries = match fs::read_dir(link_parent) {
         Ok(entries) => entries
@@ -189,10 +244,8 @@ pub fn stale_router_skill_links(link_parent: &Path) -> Result<Vec<StaleRouterSki
         .into_iter()
         .filter_map(|link| {
             let name = link.file_name()?.to_os_string();
-            (!ROUTER_SKILL_NAMES.iter().any(|skill| name == *skill)
-                && fs::symlink_metadata(&link)
-                    .ok()
-                    .is_some_and(|metadata| metadata.file_type().is_symlink()))
+            (fs::symlink_metadata(&link).is_ok_and(|metadata| metadata.file_type().is_symlink())
+                && is_retired_project_skill_link(&link).unwrap_or(false))
             .then_some(StaleRouterSkillLink { name, link })
         })
         .collect())
@@ -377,15 +430,73 @@ mod tests {
             links.join("solstone"),
         )
         .unwrap();
-        #[cfg(unix)]
-        std::os::unix::fs::symlink("elsewhere", links.join("old")).unwrap();
+        for (name, target) in [
+            ("old", "elsewhere"),
+            ("health", "elsewhere"),
+            (
+                "entities",
+                "../../../solstone/apps/entities/talent/entities",
+            ),
+        ] {
+            std::os::unix::fs::symlink(target, links.join(name)).unwrap();
+        }
         let rows = inspect_router_skill_links(&root, &links).unwrap();
         assert!(
             rows.iter()
                 .any(|row| row.name == "solstone" && row.state == RouterSkillLinkState::Installed)
         );
-        assert_eq!(stale_router_skill_links(&links).unwrap().len(), 1);
+        assert_eq!(
+            stale_router_skill_links(&links).unwrap(),
+            [StaleRouterSkillLink {
+                name: "entities".into(),
+                link: links.join("entities"),
+            }]
+        );
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_leftover_link_is_ours_only_by_name_and_target_together() {
+        let ours = |name: &str, target: &str| {
+            retired_project_skill_place(OsStr::new(name))
+                .is_some_and(|place| is_retired_project_skill_target(place, Path::new(target)))
+        };
+        let uv = "../../../.local/share/uv/tools/solstone/lib/python3.12/site-packages";
+        let system = "../../../../../usr/lib/python3/dist-packages";
+        for (name, place) in RETIRED_PROJECT_SKILLS {
+            assert!(!ROUTER_SKILL_NAMES.contains(&name), "{name}");
+            for target in [
+                format!("../../../{place}"),
+                format!("{uv}/{place}"),
+                format!("{system}/{place}"),
+                format!("../../.venv/lib64/python3.12/site-packages/{place}"),
+                format!("../../../Library/Python/3.12/lib/python/site-packages/{place}"),
+            ] {
+                assert!(ours(name, &target), "{name} {target}");
+                assert!(!ours("neighbor", &target), "{target}");
+            }
+            for target in [
+                place.to_string(),
+                format!("../../{place}"),
+                format!("../../../../{place}"),
+                format!("../../../src/{place}"),
+                format!("../../../{place}/more"),
+                format!("../../../site-packages/other/{place}"),
+                format!("../../../lib/python3.12/my-site-packages/{place}"),
+                format!("../../../lib/python3.12/site-packages/my-{place}"),
+                format!("../../vendor/site-packages/{place}"),
+                format!("../../../vendor/python/site-packages/{place}"),
+                format!("../../../lib/other/site-packages/{place}"),
+                format!("site-packages/{place}"),
+                format!("lib/python3.12/site-packages/{place}"),
+                format!("/opt/lib/python3.12/site-packages/{place}"),
+                "../../../elsewhere".to_string(),
+            ] {
+                assert!(!ours(name, &target), "{name} {target}");
+            }
+        }
+        // A real place of ours, under another skill's name.
+        assert!(!ours("sol", "../../../solstone/talent/vit"));
     }
 
     #[test]

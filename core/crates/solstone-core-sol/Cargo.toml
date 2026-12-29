@@ -29,6 +29,7 @@ solstone-core-user-skill = { workspace = true }
 env_logger.workspace = true
 solstone-core-journal-cli = { workspace = true }
 solstone-core-update = { workspace = true }
+tempfile = "3.24.0"
 
 [target.'cfg(unix)'.dependencies]
 nix = { workspace = true, features = ["signal"] }
@@ -43,7 +44,6 @@ velopack.workspace = true
 [dev-dependencies]
 log.workspace = true
 solstone-core-installation-identity = { workspace = true, features = ["test-hooks"] }
-tempfile = "3.24.0"
 
 [lints]
 workspace = true

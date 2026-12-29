@@ -26,6 +26,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the terminal, `solstone call thinking clear-local-endpoint` and `solstone call thinking confidential disable` ignored anything you typed after them, so adding `--dry-run` made the change instead of previewing it. now, if you add an option or a word they don't take, they stop with an error and change nothing. if you tried either one with `--dry-run`, check your setup on the thinking view.
+- on mac and linux, setting up your journal could delete links you'd added to the `.claude/skills` and `.agents/skills` folders inside it. so could updating it on linux, or switching to another journal in the journal app on mac. in the terminal, `solstone skills install --project` could do the same in a project's folder. now they leave your links alone, unless one is named `solstone` or `journal`, which solstone replaces with its own. if a link of yours is missing, add it again.
 - newly imported calendar events, Evernote notes, body import summaries, and new body days now use your language's own separator for lists when you read them in Japanese, Chinese, Burmese, or Thai. commas inside a name, tag, or facet stay intact. entries already saved in your journal stay as they are.
 - in the experiences view, you can now choose a facet with the arrow keys and Enter. if the story you're reading falls outside that facet, the first match opens on a wide screen.
 - when you open an experience from your week on a wide screen, its card now scrolls into view. moving the pointer over another card no longer gives it the same highlight.

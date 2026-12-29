@@ -2357,17 +2357,30 @@ fn skill_state_fixture_branches() {
         "router skills solstone, journal are installed and current"
     );
 
+    // Someone else's link is not ours to report, even under a name we once used.
+    let claude = installed.journal_path.join(".claude/skills");
+    symlink("elsewhere", claude.join("neighbor")).unwrap();
+    symlink("elsewhere", claude.join("health")).unwrap();
+    assert_eq!(result("skill_state", &installed).status, Status::Ok);
+
     let broken = installed.clone();
-    let claude = broken.journal_path.join(".claude/skills");
     fs::remove_file(claude.join("solstone")).unwrap();
     fs::remove_file(claude.join("journal")).unwrap();
     symlink("foreign", claude.join("journal")).unwrap();
-    symlink("old", claude.join("stale")).unwrap();
+    symlink(
+        "../../../solstone/apps/entities/talent/entities",
+        claude.join("entities"),
+    )
+    .unwrap();
     let row = result("skill_state", &broken);
     assert_eq!(row.status, Status::Warn);
     assert!(row.detail.contains("solstone missing at"));
     assert!(row.detail.contains("journal points elsewhere at"));
-    assert!(row.detail.contains("stale router skill link at"));
+    assert_eq!(row.detail.matches("stale router skill link at").count(), 1);
+    assert!(row.detail.contains(&format!(
+        "stale router skill link at {}",
+        claude.join("entities").display()
+    )));
     assert_eq!(
         row.fix.as_deref(),
         Some("run solstone skills install --project .")

@@ -9,6 +9,7 @@ use solstone_core_cli_copy::{ENGLISH, display_for, render_for};
 
 use crate::args::parse_args;
 use crate::args::parse_args_for;
+use crate::args::unknown_option_for;
 use crate::command::{CommandContext, CommandOutput};
 use crate::decode::decode_response;
 use crate::error::{ClientError, SERVICE_DOWN_MESSAGE};
@@ -188,6 +189,10 @@ pub fn confidential_recheck(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn confidential_disable(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking confidential disable")
+    {
+        return refusal;
+    }
     match post_confidential_action(ctx, "/app/thinking/api/confidential/disable") {
         Ok(response) => stdout_json_value(&json!({
             "result": response.get("result").cloned().unwrap_or_else(|| json!({})),
@@ -418,6 +423,10 @@ pub fn set_local_endpoint(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn clear_local_endpoint(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking clear-local-endpoint")
+    {
+        return refusal;
+    }
     match request_json(
         ctx,
         HttpMethod::Delete,
@@ -881,6 +890,27 @@ fn stdout(lines: Vec<String>) -> CommandOutput {
     CommandOutput::success(format!("{}\n", lines.join("\n")))
 }
 
+/// Refuse every argument, for an action that takes none. An ignored `--dry-run`
+/// would otherwise carry out the change it was meant to preview.
+fn refuse_arguments(args: &[String], command: &str) -> Option<CommandOutput> {
+    let token = args.first()?;
+    let error = if token.starts_with('-') {
+        unknown_option_for(ENGLISH, token)
+    } else {
+        display_for(
+            ENGLISH,
+            "journal.cli.sol.health.argument.unexpected",
+            [("token", token)],
+        )
+    };
+    let usage = display_for(
+        ENGLISH,
+        "journal.cli.sol.help.command.usage",
+        [("syntax", &command)],
+    );
+    Some(stderr(format!("{error}\n{usage}"), 1))
+}
+
 fn stderr(value: impl AsRef<str>, exit: i32) -> CommandOutput {
     CommandOutput::failure(format!("{}\n", value.as_ref()), exit)
 }
@@ -1069,6 +1099,94 @@ mod tests {
         });
         assert_eq!(shown.exit, 0, "{}", shown.stderr);
         shown
+    }
+
+    type Handler = fn(CommandContext<'_>) -> CommandOutput;
+
+    const ACTIONS_WITHOUT_ARGUMENTS: [(Handler, &str, HttpMethod, &str); 2] = [
+        (
+            clear_local_endpoint,
+            "solstone call thinking clear-local-endpoint",
+            HttpMethod::Delete,
+            "/app/thinking/api/local/endpoint",
+        ),
+        (
+            confidential_disable,
+            "solstone call thinking confidential disable",
+            HttpMethod::Post,
+            "/app/thinking/api/confidential/disable",
+        ),
+    ];
+
+    fn run_action(
+        handler: Handler,
+        args: &[&str],
+        transport: &ScriptedHttpTransport,
+    ) -> CommandOutput {
+        let args = args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>();
+        handler(CommandContext {
+            args: &args,
+            env: &BTreeMap::new(),
+            stdin: "".into(),
+            transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        })
+    }
+
+    #[test]
+    fn actions_without_arguments_refuse_any_before_a_request() {
+        for (handler, command, _method, _route) in ACTIONS_WITHOUT_ARGUMENTS {
+            for (args, error) in [
+                (vec!["--dry-run"], "unknown option --dry-run."),
+                (vec!["--json"], "unknown option --json."),
+                (vec!["--dry-run", "extra"], "unknown option --dry-run."),
+                (vec!["--"], "unknown option --."),
+                (vec!["--help", "extra"], "unknown option --help."),
+                (vec!["extra"], "unexpected argument extra."),
+                (vec!["extra", "--dry-run"], "unexpected argument extra."),
+                (vec!["extra", "--help"], "unexpected argument extra."),
+                (vec![""], "unexpected argument ."),
+            ] {
+                let transport = ScriptedHttpTransport::new(vec![]);
+                assert_eq!(
+                    run_action(handler, &args, &transport),
+                    CommandOutput::failure(format!("Error: {error}\nUsage: {command}\n"), 1),
+                    "{command} {args:?}"
+                );
+                transport.assert_done();
+            }
+        }
+    }
+
+    #[test]
+    fn actions_without_arguments_still_send_their_one_request() {
+        for (handler, _command, method, route) in ACTIONS_WITHOUT_ARGUMENTS {
+            let (reply, shown) = match method {
+                HttpMethod::Delete => (
+                    json!({"local_endpoint": {"model": "m"}}),
+                    json!({"model": "m"}),
+                ),
+                _ => (
+                    json!({"result": {"model": "m"}, "other": 1}),
+                    json!({"result": {"model": "m"}}),
+                ),
+            };
+            let transport = ScriptedHttpTransport::new(vec![scripted_call(method, route, reply)]);
+            let output = run_action(handler, &[], &transport);
+            transport.assert_done();
+            assert_eq!((output.exit, output.stderr.as_str()), (0, ""), "{route}");
+            assert_eq!(
+                serde_json::from_str::<Value>(&output.stdout).unwrap(),
+                shown
+            );
+        }
     }
 
     #[test]
