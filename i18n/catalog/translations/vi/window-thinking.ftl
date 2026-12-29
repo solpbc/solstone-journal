@@ -44,7 +44,7 @@ journal.setup.step.warning = cảnh báo ở bước thiết lập
 
 journal.setup.welcome.body = ứng dụng { $platform_name } nhận những gì bạn chia sẻ với ứng dụng, và tất cả đi vào nhật ký của bạn.
 
-journal.setup.welcome.speech.waits = chưa chuyển được lời nói bằng { $language } thành văn bản thành văn bản nên các bản ghi âm của bạn đang chờ trong nhật ký. nhật ký sẽ tự động chép lời khi tính năng này sẵn sàng cho nhật ký của bạn.
+journal.setup.welcome.speech.waits = chưa chuyển được lời nói { $language } thành văn bản nên các bản ghi âm của bạn đang chờ trong nhật ký. nhật ký sẽ tự động chép lời khi tính năng này sẵn sàng cho nhật ký của bạn.
 
 journal.setup.welcome.title = chào mừng bạn đến với { $platform_name }.
 
