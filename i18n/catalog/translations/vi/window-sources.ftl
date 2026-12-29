@@ -16,9 +16,9 @@ journal.setup.downloads.speech = nhận dạng lời nói
 
 journal.setup.downloads.thinking = suy nghĩ trên máy
 
-journal.setup.drive.unsupported = nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. hãy dùng ổ đĩa định dạng mac cho nhật ký của bạn.
+journal.setup.drive.unsupported = nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. dùng ổ đĩa định dạng mac cho nhật ký của bạn.
 
-journal.setup.name.error.invalid = nhập tên của bạn dạng văn bản thuần.
+journal.setup.name.error.invalid = nhập tên của bạn dưới dạng văn bản thuần.
 
 journal.setup.name.error.path = nhập tên, không nhập đường dẫn tệp.
 
@@ -34,7 +34,7 @@ journal.setup.name.placeholder = tên riêng hoặc tên bạn thường gọi
 
 journal.setup.speech.cannot.start = không bắt đầu cài nhận dạng lời nói được
 
-journal.setup.speech.check.progress = kiểm tra tiến độ nhận dạng lời nói sau ít phút.
+journal.setup.speech.check.progress = kiểm tra tiến độ nhận dạng lời nói sau một lát.
 
 journal.setup.speech.retry.unavailable = hiện không thử lại nhận dạng lời nói được.
 
@@ -46,11 +46,11 @@ journal.window.handoff.sme.already.enabled.detail = solstone.me đã bật sẵn
 
 journal.window.handoff.sme.consent.link.prepare.failed.detail = không bắt đầu bật solstone.me được. thử lại.
 
-journal.window.handoff.sme.outcome.guidance.expired = yêu cầu không được cho phép trong khoảng 15 phút. bật lại solstone.me khi bạn sẵn sàng.
+journal.window.handoff.sme.outcome.guidance.expired = yêu cầu không được cho phép trong vòng khoảng 15 phút. bật lại solstone.me khi bạn sẵn sàng.
 
 journal.window.handoff.sme.outcome.guidance.local.error = máy tính này không bật xong solstone.me được. thử lại.
 
-journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app đã phản hồi không đúng định dạng máy tính này mong đợi. thử lại sau ít phút.
+journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app đã phản hồi không đúng định dạng máy tính này mong đợi. thử lại sau một lát.
 
 journal.window.handoff.sme.outcome.guidance.needs.subscription = bật xong trong trang quản lý dịch vụ, rồi quay lại bật solstone.me lần nữa.
 
@@ -72,9 +72,9 @@ journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = nhật ký
 
 journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = khóa bảo mật của nhật ký này đã thay đổi và chưa tự đăng ký lại được. liên hệ bộ phận hỗ trợ.
 
-journal.window.handoff.spl.outcome.guidance.relay.unavailable = dịch vụ mạng riêng hiện không có sẵn. thử lại sau ít phút.
+journal.window.handoff.spl.outcome.guidance.relay.unavailable = dịch vụ mạng riêng hiện không dùng được. thử lại sau một lát.
 
-journal.window.handoff.spl.outcome.guidance.revoked = chưa có sự đồng ý. bắt đầu thiết lập mới khi bạn sẵn sàng.
+journal.window.handoff.spl.outcome.guidance.revoked = không có sự đồng ý. bắt đầu thiết lập mới khi bạn sẵn sàng.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = mạng riêng của bạn đã bật sẵn
 
@@ -86,11 +86,11 @@ journal.window.handoff.spp.expired = xử lý bảo mật chưa bật. liên k�
 
 journal.window.handoff.spp.local.error = xử lý bảo mật chưa bật. nhật ký không lưu được cài đặt. bật lại.
 
-journal.window.handoff.spp.malformed = xử lý bảo mật chưa bật. trang quản lý dịch vụ đã gửi phản hồi nhật ký không đọc được. bật lại. nếu vẫn lỗi, cập nhật nhật ký của bạn.
+journal.window.handoff.spp.malformed = xử lý bảo mật chưa bật. trang quản lý dịch vụ đã gửi phản hồi mà nhật ký không đọc được. bật lại. nếu vẫn lỗi, cập nhật nhật ký của bạn.
 
 journal.window.handoff.spp.network.error = xử lý bảo mật chưa bật. nhật ký không kết nối được tới trang quản lý dịch vụ. kiểm tra kết nối trên máy tính đang chạy nhật ký của bạn rồi bật lại.
 
-journal.window.handoff.spp.not.verified = chứng thực phần cứng (bằng chứng do phần cứng đưa ra) chưa được xác minh. việc suy nghĩ tạm dừng cho đến khi xác minh xong.
+journal.window.handoff.spp.not.verified = chứng thực phần cứng (bằng chứng do phần cứng đưa ra) chưa được xác minh. việc suy nghĩ vẫn bị chặn đến khi xác minh xong.
 
 journal.window.handoff.spp.pending = bật xong trong trình duyệt của bạn.
 
@@ -128,9 +128,9 @@ journal.window.shell.error.your.settings.couldn.t.be.read = không đọc đư�
 
 journal.window.shell.guard.authorization.revoked = không dùng thiết bị đã ghép nối đó được vì quyền đã bị thu hồi.
 
-journal.window.shell.guard.authorization.revoked.detail = đã thu hồi thiết bị ghép nối
+journal.window.shell.guard.authorization.revoked.detail = đã thu hồi quyền của thiết bị ghép nối
 
-journal.window.shell.guard.authorization.unavailable.detail = không có quyền xác nhận thiết bị ghép nối
+journal.window.shell.guard.authorization.unavailable.detail = không kiểm tra được quyền của thiết bị ghép nối
 
 journal.window.shell.guard.authorization.unavailable.mac = nhật ký không kiểm tra được thiết bị nào đang ghép nối. nếu vẫn gặp lỗi, mở terminal quyền quản trị từ menu journal của ứng dụng journal trên máy mac đang chạy nhật ký của bạn rồi chạy `{ $slot1 }`.
 
@@ -140,7 +140,7 @@ journal.window.shell.guard.form.denied = nhật ký đã từ chối yêu cầu 
 
 journal.window.shell.guard.form.detail = yêu cầu thay đổi trạng thái cần { $slot1 }
 
-journal.window.shell.guard.host.denied = chỉ mở ứng dụng web của nhật ký tại { $slot1 }, { $slot2 } hoặc { $slot3 } trên máy tính đang chạy nhật ký.
+journal.window.shell.guard.host.denied = chỉ mở được ứng dụng web của nhật ký tại { $slot1 }, { $slot2 } hoặc { $slot3 } trên máy tính đang chạy nhật ký.
 
 journal.window.shell.guard.host.detail = máy chủ không được phép
 
@@ -152,7 +152,7 @@ journal.window.shell.guard.site.denied = ứng dụng web của nhật ký đã 
 
 journal.window.shell.guard.site.detail = yêu cầu từ trang web khác
 
-journal.window.shell.last.message = tin nhắn gần nhất:
+journal.window.shell.last.message = thông báo gần nhất:
 
 journal.window.shell.loading = đang tải…
 
@@ -176,7 +176,7 @@ journal.window.shell.presentation.banner = đang trình chiếu · Shift+P để
 
 journal.window.shell.rail.group.keeps = nhật ký của bạn
 
-journal.window.shell.rail.group.runs = đang chạy
+journal.window.shell.rail.group.runs = vận hành
 
 journal.window.shell.rail.group.shape = định hình
 
@@ -198,7 +198,7 @@ journal.window.shell.status.silent.devices = { $count }{ $slot1 }thiết bị g�
 
 journal.window.shell.technical.details = chi tiết kỹ thuật
 
-journal.window.shell.title = nhật ký
+journal.window.shell.title = journal
 
 journal.window.shell.update.link = cách cập nhật nhật ký của bạn
 
@@ -212,9 +212,9 @@ journal.window.shell.views = màn hình
 
 journal.window.sources.bluesky.acct.details.summary = chi tiết tài khoản
 
-journal.window.sources.bluesky.acct.details.with.unsupported = chi tiết tài khoản · bộ sưu tập chưa đưa vào ({ $count })
+journal.window.sources.bluesky.acct.details.with.unsupported = chi tiết tài khoản · bộ sưu tập không đưa vào ({ $count })
 
-journal.window.sources.bluesky.acct.did.note = theo mã định danh vĩnh viễn này ngay cả khi bạn đổi tên handle hoặc chuyển máy chủ.
+journal.window.sources.bluesky.acct.did.note = gắn với mã định danh vĩnh viễn này ngay cả khi bạn đổi tên handle hoặc chuyển máy chủ.
 
 journal.window.sources.bluesky.action.change = thay đổi nội dung đưa vào
 
@@ -240,7 +240,7 @@ journal.window.sources.bluesky.activity.like = { $account } đã thích bài đ�
 
 journal.window.sources.bluesky.activity.repost = { $account } đã đăng lại bài đăng của { $subject }.
 
-journal.window.sources.bluesky.catalog.desc = bài đăng công khai, câu trả lời, tương tác và bài viết Standard.site, WhiteWind từ các tài khoản Bluesky và Atmosphere của bạn
+journal.window.sources.bluesky.catalog.desc = bài đăng công khai, câu trả lời, tương tác và bài viết Standard.site và WhiteWind từ các tài khoản Bluesky và Atmosphere của bạn
 
 journal.window.sources.bluesky.confirm.action.cancel = hủy, không thêm
 
@@ -350,11 +350,11 @@ journal.window.sources.bluesky.err.busy = một lượt đăng nhập Bluesky kh
 
 journal.window.sources.bluesky.err.callback = địa chỉ web đó không khớp với lượt đăng nhập này. dán đầy đủ địa chỉ chuyển hướng hoặc bắt đầu lại.
 
-journal.window.sources.bluesky.err.canceled = đã hủy đăng nhập. chưa có gì được thêm vào nhật ký của bạn.
+journal.window.sources.bluesky.err.canceled = đã hủy đăng nhập. không có gì được thêm vào nhật ký của bạn.
 
 journal.window.sources.bluesky.err.expired = lượt đăng nhập đó đã hết hạn. bắt đầu lại để xác minh tài khoản.
 
-journal.window.sources.bluesky.err.identity = tài khoản vừa đăng nhập không khớp với { $handle }. chưa có gì được thêm vào nhật ký của bạn.
+journal.window.sources.bluesky.err.identity = tài khoản vừa đăng nhập không khớp với { $handle }. không có gì được thêm vào nhật ký của bạn.
 
 journal.window.sources.bluesky.err.load = hiện không tải được tài khoản Bluesky. thử lại.
 
@@ -362,7 +362,7 @@ journal.window.sources.bluesky.err.network = hiện không kết nối được 
 
 journal.window.sources.bluesky.err.notfound = không tìm thấy tài khoản Atmosphere cho { $handle }. kiểm tra chính tả hoặc thử tên miền đầy đủ của bạn.
 
-journal.window.sources.bluesky.err.scope = lượt đăng nhập không trả về quyền chỉ xác minh danh tính, nên chưa có gì được thêm vào nhật ký của bạn. thử lại.
+journal.window.sources.bluesky.err.scope = lượt đăng nhập không trả về quyền chỉ xác minh danh tính, nên không có gì được thêm vào nhật ký của bạn. thử lại.
 
 journal.window.sources.bluesky.err.storage = không lưu được mục này trong nhật ký của bạn. kiểm tra dung lượng trống của nhật ký rồi thử lại.
 
@@ -374,21 +374,21 @@ journal.window.sources.bluesky.fact.counts = bài đăng ({ $posts }) · bài vi
 
 journal.window.sources.bluesky.fact.in.journal = trong nhật ký của bạn
 
-journal.window.sources.bluesky.fact.last.check = lần kiểm tra gần nhất xong
+journal.window.sources.bluesky.fact.last.check = lần kiểm tra thành công gần nhất
 
 journal.window.sources.bluesky.fact.last.check.none = chưa hoàn tất lần nào
 
 journal.window.sources.bluesky.fact.removed = bạn đã xóa
 
 journal.window.sources.bluesky.fact.removed.count = { $quantity ->
-        *[other] { $count } mục (sẽ không quay lại ở lần đồng bộ sau)
+        *[other] { $count } mục (sẽ không quay lại trong các lần đồng bộ sau)
     }
 
 journal.window.sources.bluesky.fact.since = từ { $date }
 
 journal.window.sources.bluesky.footer.edits = bản sửa của bài đăng hoặc bài viết đã có trong nhật ký sẽ cập nhật mục đó ở đây. mục đã xóa hoặc hoàn tác trên Bluesky hay máy chủ tài khoản vẫn ở lại trong nhật ký sau khi đã đưa vào.
 
-journal.window.sources.bluesky.footer.trash = để xóa một bài đăng, bài viết hoặc hành động khỏi nhật ký của bạn, mở mục đó đúng ngày trong màn hình ký ức rồi chuyển vào thùng rác. mục đã xóa sẽ không quay lại ở lần đồng bộ sau.
+journal.window.sources.bluesky.footer.trash = để xóa một bài đăng, bài viết hoặc hành động khỏi nhật ký của bạn, mở mục đó tại ngày tương ứng trong màn hình ký ức rồi chuyển vào thùng rác. mục đã xóa sẽ không quay lại trong các lần đồng bộ sau.
 
 journal.window.sources.bluesky.kind.article = bài viết
 
@@ -402,7 +402,7 @@ journal.window.sources.bluesky.kind.repost = bài đăng lại
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = đưa bài đăng công khai, câu trả lời, bài trích dẫn, tương tác và bài viết Standard.site, WhiteWind từ các tài khoản bạn quản lý vào nhật ký của bạn.
+journal.window.sources.bluesky.page.lede = đưa bài đăng công khai, câu trả lời, bài trích dẫn, tương tác và bài viết Standard.site và WhiteWind từ các tài khoản bạn quản lý vào nhật ký của bạn.
 
 journal.window.sources.bluesky.page.title = Bluesky và Atmosphere
 
@@ -420,7 +420,7 @@ journal.window.sources.bluesky.prog.of.count = { $quantity ->
 
 journal.window.sources.bluesky.prog.open = đang đưa mục vào (đã được { $fetched })
 
-journal.window.sources.bluesky.prog.separate = quá trình lấy dữ liệu diễn ra tại đây; việc xử lý lịch sử cũ hơn chạy riêng và có thể tạm dừng trên { $status_start }trạng thái{ $status_end }. mục mới hôm nay vẫn vào nhật ký trong lúc tạm dừng xử lý phần cũ hơn.
+journal.window.sources.bluesky.prog.separate = quá trình lấy dữ liệu diễn ra tại đây; việc xử lý lịch sử cũ hơn chạy riêng và có thể tạm dừng trên trang { $status_start }trạng thái{ $status_end }. mục mới hôm nay vẫn vào nhật ký trong lúc tạm dừng xử lý phần cũ hơn.
 
 journal.window.sources.bluesky.row.action.choose = chọn nội dung đưa vào
 
@@ -432,7 +432,7 @@ journal.window.sources.bluesky.row.action.open = mở Bluesky
 
 journal.window.sources.bluesky.row.attention.many = { $attention } trên { $total } tài khoản cần bạn xem.
 
-journal.window.sources.bluesky.row.attention.one = { $account } cần bạn xem. chưa có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
+journal.window.sources.bluesky.row.attention.one = { $account } cần bạn xem. hiện không có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
 
 journal.window.sources.bluesky.row.empty = { $account } · 0 mục · kiểm tra gần nhất { $when }
 
@@ -455,10 +455,10 @@ journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
     }
 
 journal.window.sources.bluesky.row.syncing.count = { $quantity ->
-        *[other] { $account }: đã đưa vào { $count } mục.
+        *[other] { $account }: đang đưa vào, đến giờ đã được { $count } mục.
     }
 
-journal.window.sources.bluesky.row.syncing.link = xem tiến độ lịch sử cũ hơn tại trạng thái
+journal.window.sources.bluesky.row.syncing.link = xem tiến độ lịch sử cũ hơn trên trang trạng thái
 
 journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
         *[other] { $account }: đang đưa vào { $done } trên { $total } mục.
@@ -468,7 +468,7 @@ journal.window.sources.bluesky.state.attn.account = không đọc được bản
 
 journal.window.sources.bluesky.state.attn.account.short = không đọc được bản ghi công khai của { $account } từ máy chủ tài khoản.
 
-journal.window.sources.bluesky.state.attn.host = không kết nối được tới { $pds } trong các lần kiểm tra gần đây. chưa có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
+journal.window.sources.bluesky.state.attn.host = không kết nối được tới { $pds } trong các lần kiểm tra gần đây. hiện không có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
 
 journal.window.sources.bluesky.state.attn.host.short = không kết nối được tới { $pds } trong các lần kiểm tra gần đây.
 
@@ -494,7 +494,7 @@ journal.window.sources.bluesky.state.offline = không kết nối được tới
 
 journal.window.sources.bluesky.state.partial = một phần lịch sử chưa vào hết nhật ký. mục đã có trong nhật ký đã sẵn sàng để đọc.
 
-journal.window.sources.bluesky.state.paused = tài khoản này đã tạm dừng. chưa có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
+journal.window.sources.bluesky.state.paused = tài khoản này đã tạm dừng. hiện không có mục mới nào vào nhật ký; mục đã có vẫn giữ nguyên.
 
 journal.window.sources.bluesky.state.ratelimit = máy chủ tài khoản yêu cầu nhật ký giảm tốc độ. nhật ký sẽ tự tiếp tục sau { $when }.
 
@@ -568,7 +568,7 @@ journal.window.sources.catalog.device.camera.desc = ảnh chụp định kỳ t�
 
 journal.window.sources.catalog.device.folders.desc = tệp từ các thư mục bạn chọn
 
-journal.window.sources.catalog.device.glow.desc = không gian riêng tư bạn mở trong ứng dụng solstone để nói hoặc gõ vào nhật ký, và chia sẻ khung cảnh xung quanh trên điện thoại hoặc máy tính bảng.
+journal.window.sources.catalog.device.glow.desc = không gian riêng tư bạn mở trong ứng dụng solstone để nói hoặc gõ vào nhật ký, và cho nhật ký thấy khung cảnh quanh bạn trên điện thoại hoặc máy tính bảng.
 
 journal.window.sources.catalog.device.glow.name = glow
 
@@ -580,7 +580,7 @@ journal.window.sources.catalog.device.safari.desc = trang từ các trang web b�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = khung hình màn hình và ứng dụng đang dùng trên máy tính (kèm âm thanh máy tính trên mac và âm thanh trên linux); chia sẻ màn hình trên điện thoại
+journal.window.sources.catalog.device.screen.desc = máy tính: khung hình màn hình và ứng dụng đang dùng (cả âm thanh máy ở mac, âm thanh ở linux); di động: chia sẻ màn hình
 
 journal.window.sources.catalog.device.screenshots.desc = ảnh chụp màn hình từ thiết bị của bạn
 
@@ -602,13 +602,13 @@ journal.window.sources.catalog.scope.mac.linux = ứng dụng solstone trên mac
 
 journal.window.sources.catalog.scope.mobile = ứng dụng solstone trên iphone, ipad và android
 
-journal.window.sources.catalog.sync.email.desc = tin nhắn đã gửi bạn chọn từ hộp thư
+journal.window.sources.catalog.sync.email.desc = tin nhắn đã gửi mà bạn chọn từ hộp thư
 
 journal.window.sources.catalog.sync.garmin.desc = buổi tập, giấc ngủ và số đo cơ thể từ Garmin
 
 journal.window.sources.catalog.sync.granola.desc = ghi chú cuộc họp và bản chép lời từ Granola
 
-journal.window.sources.catalog.sync.photos.desc = ảnh nhật ký chọn từ thư viện Ảnh của bạn
+journal.window.sources.catalog.sync.photos.desc = ảnh mà nhật ký chọn từ thư viện Ảnh của bạn
 
 journal.window.sources.catalog.sync.plaud.desc = bản ghi âm giọng nói từ Plaud
 
@@ -696,11 +696,11 @@ journal.window.sources.discovery.fallback.import = nhập tệp từ ứng dụn
 
 journal.window.sources.discovery.group.devices = trên thiết bị của bạn
 
-journal.window.sources.discovery.group.devices.note = bật các nguồn này trong ứng dụng solstone trên mỗi thiết bị hoặc tiện ích mở rộng solstone cho trình duyệt máy tính.
+journal.window.sources.discovery.group.devices.note = bật các nguồn này trong ứng dụng solstone ở mỗi thiết bị hoặc trong tiện ích mở rộng solstone cho trình duyệt máy tính.
 
 journal.window.sources.discovery.group.importers = trình nhập một lần
 
-journal.window.sources.discovery.group.syncs = đồng bộ vào nhật ký
+journal.window.sources.discovery.group.syncs = nguồn đồng bộ vào nhật ký
 
 journal.window.sources.discovery.heading = thêm vào nhật ký của bạn
 
@@ -732,15 +732,15 @@ journal.window.sources.email.choose.estimate.gloss1 = tin nhắn gửi gần nha
 
 journal.window.sources.email.choose.estimate.gloss2 = email cũ hơn được xử lý mới nhất trước, sau hoạt động hôm nay. bạn có thể tạm dừng hoặc tiếp tục lúc nào cũng được trên trang trạng thái.
 
-journal.window.sources.email.choose.estimate.zero = 0 đoạn cũ hơn · 0 ngày trước · 0 lượt suy nghĩ cần làm bù
+journal.window.sources.email.choose.estimate.zero = 0 đoạn cũ hơn · 0 ngày đã qua · 0 lượt suy nghĩ cần làm bù
 
-journal.window.sources.email.choose.folder.cap = Gmail trả về một con số tròn, có thể do giới hạn thư mục IMAP. kiểm tra cài đặt Gmail mục "Forwarding and POP/IMAP" nếu thấy thiếu email cũ đã gửi.
+journal.window.sources.email.choose.folder.cap = Gmail trả về một con số tròn, có thể do giới hạn thư mục IMAP. kiểm tra cài đặt Gmail mục "Chuyển tiếp và POP/IMAP" nếu thấy thiếu email cũ đã gửi.
 
 journal.window.sources.email.choose.heading = chọn nội dung đưa vào
 
-journal.window.sources.email.choose.left.out.note = những mục này tự động bị bỏ qua và không giữ lại nội dung tin nhắn nào.
+journal.window.sources.email.choose.left.out.note = những mục này tự động bị bỏ qua và nhật ký không giữ lại nội dung nào của các tin nhắn đó.
 
-journal.window.sources.email.choose.left.out.summary = { $count } mục tự động bỏ qua
+journal.window.sources.email.choose.left.out.summary = đã tự động bỏ qua { $count } mục
 
 journal.window.sources.email.choose.range.count = { $quantity ->
         *[other] { $count } tin nhắn
@@ -784,11 +784,11 @@ journal.window.sources.email.connect.help.body.offer = Google yêu cầu Xác mi
 
 journal.window.sources.email.connect.help.summary = không thấy mật khẩu ứng dụng trong Google?
 
-journal.window.sources.email.connect.imap.advanced.summary = cài đặt máy chủ tùy chọn
+journal.window.sources.email.connect.imap.advanced.summary = cài đặt máy chủ không bắt buộc
 
 journal.window.sources.email.connect.imap.cert.fingerprint = SHA-256 của chứng chỉ: { $fingerprint }
 
-journal.window.sources.email.connect.imap.cert.notice = máy chủ IMAP trên máy này đưa ra một chứng chỉ mặc định không được tin cậy. đối chiếu mã SHA-256 bên dưới với cầu nối trên máy hoặc máy chủ thư của bạn trước khi tin cậy.
+journal.window.sources.email.connect.imap.cert.notice = máy chủ IMAP trên máy này đưa ra một chứng chỉ không được tin cậy theo mặc định. đối chiếu mã nhận diện SHA-256 bên dưới với cầu nối trên máy hoặc máy chủ thư của bạn trước khi tin cậy.
 
 journal.window.sources.email.connect.imap.cert.trust = tin cậy chứng chỉ trên máy này và kết nối
 
@@ -864,7 +864,7 @@ journal.window.sources.email.connect.trust.summary = cách hoạt động và c�
 
 journal.window.sources.email.connect.trust.surface = mật khẩu ứng dụng Google cũng có thể cho phép ứng dụng gửi và xóa thư. nhật ký chỉ đọc, không bao giờ gửi, đánh dấu đã đọc, gắn nhãn, di chuyển hay xóa thư. nhật ký kết nối trực tiếp tới Google; sol pbc không tham gia vào việc đăng nhập và đồng bộ.
 
-journal.window.sources.email.connect.use.surface = nhật ký dùng thư bạn đưa vào để tìm kiếm, sắp xếp và tóm tắt bằng mô hình bạn đã chọn. tác nhân AI chỉ đọc được khi bạn cấp quyền. các dịch vụ tùy chọn bạn bật cho toàn bộ nhật ký xử lý email như mọi nội dung khác trong nhật ký.
+journal.window.sources.email.connect.use.surface = nhật ký dùng thư bạn đưa vào để tìm kiếm, đồng thời sắp xếp và tóm tắt thư bằng mô hình bạn đã chọn. tác nhân AI chỉ đọc được thư ở nơi bạn cấp quyền. các dịch vụ tùy chọn bạn bật cho toàn bộ nhật ký xử lý email như mọi nội dung khác trong nhật ký.
 
 journal.window.sources.email.disconnect.modal.body = thao tác này gỡ mật khẩu ứng dụng và dừng đồng bộ email mới. tin nhắn đã có trong nhật ký vẫn giữ nguyên. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào.
 
@@ -900,7 +900,7 @@ journal.window.sources.email.discover.help.generic = mở hướng dẫn thiết
 
 journal.window.sources.email.discover.help.link = mở hướng dẫn thiết lập { $provider }
 
-journal.window.sources.email.discover.hint.aol.app.password = tạo mật khẩu ứng dụng trong AOL Account Security. nếu AOL báo chưa có mật khẩu ứng dụng, hãy đăng nhập trên trình duyệt bạn thường dùng cho AOL rồi thử lại.
+journal.window.sources.email.discover.hint.aol.app.password = tạo mật khẩu ứng dụng trong AOL Account Security. nếu AOL báo mật khẩu ứng dụng không có sẵn, hãy đăng nhập trên trình duyệt bạn thường dùng cho AOL rồi thử lại.
 
 journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail yêu cầu Secure Mail Key thay cho mật khẩu thông thường. tạo một khóa trong cài đặt hồ sơ AT&T rồi dán vào bên dưới.
 
@@ -908,7 +908,7 @@ journal.window.sources.email.discover.hint.comcast.split = một số hộp thư
 
 journal.window.sources.email.discover.hint.comcast.xfinity = bật quyền truy cập bên thứ ba trong cài đặt Xfinity Email, rồi đăng nhập bằng địa chỉ comcast.net đầy đủ và mật khẩu Xfinity.
 
-journal.window.sources.email.discover.hint.fastmail.custom = đăng nhập trực tiếp bằng Fastmail bên dưới. nếu dùng mật khẩu ứng dụng, hãy nhập email tài khoản Fastmail chính vào ô tên đăng nhập IMAP trong cài đặt máy chủ tùy chọn.
+journal.window.sources.email.discover.hint.fastmail.custom = đăng nhập trực tiếp bằng Fastmail bên dưới. nếu dùng mật khẩu ứng dụng, hãy nhập email tài khoản Fastmail chính vào ô tên đăng nhập IMAP trong cài đặt máy chủ không bắt buộc.
 
 journal.window.sources.email.discover.hint.fastmail.plan = đăng nhập trực tiếp bằng Fastmail bên dưới, hoặc dùng mật khẩu ứng dụng Fastmail. Fastmail Basic không gồm IMAP bên thứ ba.
 
@@ -922,7 +922,7 @@ journal.window.sources.email.discover.hint.gmx.webde = bật quyền truy cập 
 
 journal.window.sources.email.discover.hint.icloud.app.password = tạo mật khẩu dành riêng cho ứng dụng trong cài đặt Tài khoản Apple mục Đăng nhập & Bảo mật, rồi dán vào bên dưới.
 
-journal.window.sources.email.discover.hint.icloud.custom.domain = tên miền riêng iCloud+ đăng nhập IMAP bằng địa chỉ @icloud.com chính và mật khẩu dành riêng cho ứng dụng của Apple. nhập địa chỉ @icloud.com chính vào ô tên đăng nhập IMAP bên dưới.
+journal.window.sources.email.discover.hint.icloud.custom.domain = với tên miền riêng iCloud+, đăng nhập IMAP bằng địa chỉ @icloud.com chính và mật khẩu dành riêng cho ứng dụng của Apple. nhập địa chỉ @icloud.com chính vào ô tên đăng nhập IMAP bên dưới.
 
 journal.window.sources.email.discover.hint.imap.toggle.app.pw = bật IMAP trong cài đặt webmail và dùng mật khẩu ứng dụng hoặc mã ủy quyền thay cho mật khẩu thông thường.
 
@@ -938,11 +938,11 @@ journal.window.sources.email.discover.hint.paid.imap = muốn dùng IMAP ở nh�
 
 journal.window.sources.email.discover.hint.per.device = tạo mật khẩu IMAP theo từng thiết bị trong cài đặt bảo mật của nhà cung cấp rồi dán vào bên dưới.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail kết nối qua Proton Mail Bridge trên máy tính chạy nhật ký (127.0.0.1:1143 với STARTTLS), cần gói Proton Mail trả phí. dán mật khẩu IMAP của Bridge bên dưới rồi tin cậy chứng chỉ trên máy. tài khoản Proton miễn phí có thể xuất tin nhắn bằng Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail kết nối qua Proton Mail Bridge trên máy tính chạy nhật ký (127.0.0.1:1143 với STARTTLS), cần gói Proton Mail trả phí. dán mật khẩu IMAP của Bridge vào bên dưới rồi tin cậy chứng chỉ trên máy. tài khoản Proton miễn phí có thể xuất tin nhắn bằng Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.titan = nếu đăng nhập bị từ chối, hãy bật ứng dụng email bên thứ ba trong cài đặt webmail Titan.
 
-journal.window.sources.email.discover.hint.yahoo.app.password = tạo mật khẩu ứng dụng trong Yahoo Account Security. nếu Yahoo báo chưa có mật khẩu ứng dụng, hãy đăng nhập trên trình duyệt bạn thường dùng cho Yahoo rồi thử lại.
+journal.window.sources.email.discover.hint.yahoo.app.password = tạo mật khẩu ứng dụng trong Yahoo Account Security. nếu Yahoo báo mật khẩu ứng dụng không có sẵn, hãy đăng nhập trên trình duyệt bạn thường dùng cho Yahoo rồi thử lại.
 
 journal.window.sources.email.discover.hint.yandex = bật cả hai tùy chọn IMAP trong cài đặt Yandex Mail rồi tạo mật khẩu ứng dụng. Yandex có thể mất 2 đến 3 giờ trước khi mật khẩu ứng dụng mới hoạt động.
 
@@ -958,13 +958,13 @@ journal.window.sources.email.discover.primary.username.note = nhập địa ch�
 
 journal.window.sources.email.discover.unsupported.hey = HEY không hỗ trợ truy cập IMAP nên hộp thư này không kết nối trực tiếp được.
 
-journal.window.sources.email.discover.unsupported.microsoft = Microsoft đã ngừng dùng mật khẩu IMAP cho hộp thư Outlook, Hotmail, Live và Microsoft 365. đăng nhập Microsoft chưa có ở đây.
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft đã ngừng hỗ trợ mật khẩu IMAP cho hộp thư Outlook, Hotmail, Live và Microsoft 365. đăng nhập Microsoft chưa có ở đây.
 
-journal.window.sources.email.discover.unsupported.microsoft.work = hộp thư Microsoft 365 công việc và trường học chưa được hỗ trợ ở đây. Microsoft đã ngừng mật khẩu IMAP cho các hộp thư đó, và đăng nhập Outlook ở đây chỉ dùng được với tài khoản cá nhân Outlook.com, Hotmail, Live và MSN.
+journal.window.sources.email.discover.unsupported.microsoft.work = hộp thư Microsoft 365 công việc và trường học chưa được hỗ trợ ở đây. Microsoft đã ngừng hỗ trợ mật khẩu IMAP cho các hộp thư đó, và đăng nhập Outlook ở đây chỉ dùng được với tài khoản cá nhân Outlook.com, Hotmail, Live và MSN.
 
 journal.window.sources.email.discover.unsupported.rediffmail = hộp thư Rediffmail miễn phí không có truy cập IMAP. nếu bạn dùng Rediffmail Pro, nhập cài đặt máy chủ bên dưới.
 
-journal.window.sources.email.discover.unsupported.rogers = Rogers đã ngừng mật khẩu ứng dụng cho ứng dụng IMAP bên thứ ba nên hộp thư này không kết nối qua IMAP được.
+journal.window.sources.email.discover.unsupported.rogers = Rogers đã ngừng hỗ trợ mật khẩu ứng dụng cho ứng dụng IMAP bên thứ ba nên hộp thư này không kết nối qua IMAP được.
 
 journal.window.sources.email.discover.unsupported.spectrum = máy chủ IMAP của Spectrum dùng kiểu TLS cũ mà nhật ký từ chối vì lý do bảo mật, nên hộp thư này không kết nối trực tiếp được.
 
@@ -1026,7 +1026,7 @@ journal.window.sources.email.fetch.heading = đang đưa các tin nhắn bạn �
 
 journal.window.sources.email.fetch.progress = { $done } trên { $total } tin nhắn trong nhật ký của bạn
 
-journal.window.sources.email.fetch.status.link = xem tiếp và tạm dừng lịch sử cũ hơn tại trạng thái
+journal.window.sources.email.fetch.status.link = xem tiến độ và tạm dừng lịch sử cũ hơn trên trang trạng thái
 
 journal.window.sources.email.file.action.bring.in = đưa vào
 
@@ -1072,7 +1072,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
         *[other] ~{ $count } tệp
     }
 
-journal.window.sources.email.files.estimate.gloss = tệp được lưu khi đồng bộ và đọc ở nền. ảnh và hình ảnh khác có thể tốn một lượt suy nghĩ cho mỗi tệp, tách riêng với tin nhắn ở trên. chữ trong ảnh chụp màn hình và trang PDF quét được nhật ký cho tìm kiếm được mà không tốn lượt suy nghĩ.
+journal.window.sources.email.files.estimate.gloss = tệp được lưu khi đồng bộ và đọc ở nền. ảnh và hình ảnh khác có thể tốn một lượt suy nghĩ cho mỗi tệp, tách riêng với tin nhắn ở trên. nhật ký giúp tìm được chữ trong ảnh chụp màn hình và trang PDF dạng quét mà không tốn lượt suy nghĩ.
 
 journal.window.sources.email.files.estimate.heading = những gì các tệp sẽ thêm
 
@@ -1082,7 +1082,7 @@ journal.window.sources.email.files.found = { $quantity ->
         *[other] { $count } tệp đính kèm, tối đa { $size }
     }
 
-journal.window.sources.email.files.found.note = tệp trong nội dung thư hoặc quá lớn không tự đưa vào được có thể đưa vào từ tin nhắn đó. tệp quá lớn nhật ký không đọc được chỉ giữ tên. con số đếm từ header trước khi đọc nên thực tế đưa vào có thể khác.
+journal.window.sources.email.files.found.note = tệp ngay trong tin nhắn, hoặc tệp quá lớn để tự đưa vào, có thể đưa vào từ tin nhắn đó. tệp quá lớn đến mức nhật ký không đọc được thì chỉ giữ tên. con số đếm từ header tin nhắn trước khi đọc, nên thực tế có thể khác.
 
 journal.window.sources.email.files.heading = tệp đính kèm
 
@@ -1126,7 +1126,7 @@ journal.window.sources.email.gmail.error.expired = lượt đăng nhập Google 
 
 journal.window.sources.email.gmail.error.network = nhật ký không hoàn tất việc kiểm tra với Google được. thử lại sau.
 
-journal.window.sources.email.gmail.error.scope = Google trả về quyền khác với quyền chỉ xem thư nên nhật ký không giữ lần đăng nhập này. thử lại và chỉ cho phép xem thư, hoặc dùng mật khẩu ứng dụng Google bên dưới.
+journal.window.sources.email.gmail.error.scope = Google trả về quyền khác với quyền chỉ xem thư nên nhật ký không giữ phiên đăng nhập này. thử lại và chỉ cho phép xem thư, hoặc dùng mật khẩu ứng dụng Google bên dưới.
 
 journal.window.sources.email.gmail.error.unavailable = đăng nhập Google hiện không có sẵn ở đây. bạn có thể dùng mật khẩu ứng dụng Google thay thế.
 
@@ -1134,15 +1134,15 @@ journal.window.sources.email.gmail.fold.index = nhật ký giữ một chỉ m�
 
 journal.window.sources.email.gmail.fold.provider = nếu bạn chọn một nhà cung cấp mô hình bên ngoài cho nhật ký, điều khoản của nhà cung cấp đó áp dụng cho dữ liệu nhật ký gửi tới.
 
-journal.window.sources.email.gmail.fold.revoke = ngắt kết nối sẽ dừng đồng bộ email và gỡ lần đăng nhập Google đã lưu. khi có thể, nhật ký yêu cầu Google gỡ quyền truy cập thư. bạn cũng có thể gỡ quyền truy cập của solstone trong tài khoản Google.
+journal.window.sources.email.gmail.fold.revoke = ngắt kết nối sẽ dừng đồng bộ email và gỡ phiên đăng nhập Google đã lưu. khi có thể, nhật ký yêu cầu Google gỡ quyền truy cập thư. bạn cũng có thể gỡ quyền truy cập của solstone trong tài khoản Google.
 
 journal.window.sources.email.gmail.fold.scan = nhật ký kiểm tra hộp thư qua giao diện thư của Google để lập chỉ mục header trước, rồi chỉ lưu những tin nhắn bạn chọn. chưa có gì vào nhật ký cho đến khi bạn chọn.
 
-journal.window.sources.email.gmail.fold.storage.hardware = lần đăng nhập Google của bạn được niêm phong bằng khóa gắn sẵn trong máy tính chạy nhật ký nên chỉ mở được trên máy đó, và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn sẽ đăng nhập lại mà không mất thư đã có trong nhật ký.
+journal.window.sources.email.gmail.fold.storage.hardware = phiên đăng nhập Google của bạn được niêm phong bằng khóa gắn sẵn trong máy tính chạy nhật ký nên chỉ mở được trên máy đó, và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn sẽ đăng nhập lại mà không mất thư đã có trong nhật ký.
 
-journal.window.sources.email.gmail.fold.storage.memory = Google yêu cầu bộ lưu trữ được bảo vệ. nhật ký chỉ giữ lần đăng nhập này trong bộ nhớ (RAM) cho đến khi lưu được an toàn hoặc khi nhật ký khởi động lại.
+journal.window.sources.email.gmail.fold.storage.memory = Google yêu cầu bộ lưu trữ được bảo vệ. nhật ký chỉ giữ phiên đăng nhập này trong bộ nhớ (RAM) cho đến khi lưu được an toàn hoặc khi nhật ký khởi động lại.
 
-journal.window.sources.email.gmail.fold.storage.osstore = lần đăng nhập Google của bạn được lưu bằng cơ chế bảo vệ tài khoản của hệ điều hành và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn có thể cần đăng nhập lại; thư đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.email.gmail.fold.storage.osstore = phiên đăng nhập Google của bạn được lưu bằng cơ chế bảo vệ tài khoản của hệ điều hành và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn có thể cần đăng nhập lại; thư đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.email.gmail.needed.alert = đăng nhập lại bằng Google để đồng bộ tiếp. thư đã có trong nhật ký vẫn giữ nguyên.
 
@@ -1184,7 +1184,7 @@ journal.window.sources.email.gmail.recover.scope = mật khẩu ứng dụng Goo
 
 journal.window.sources.email.gmail.recover.submit = kết nối bằng mật khẩu ứng dụng
 
-journal.window.sources.email.gmail.recover.warning = chuyển sang mật khẩu ứng dụng sẽ gỡ lần đăng nhập Google đã lưu.
+journal.window.sources.email.gmail.recover.warning = chuyển sang mật khẩu ứng dụng sẽ gỡ phiên đăng nhập Google đã lưu.
 
 journal.window.sources.email.gmail.sign.in = đăng nhập bằng Google
 
@@ -1192,13 +1192,13 @@ journal.window.sources.email.gmail.signin.starting = đang mở trang đăng nh�
 
 journal.window.sources.email.gmail.signout.warning = khi có thể, nhật ký sẽ yêu cầu Google gỡ quyền truy cập của solstone vào hộp thư này.
 
-journal.window.sources.email.gmail.stopped.alert = lần đăng nhập Google này đã ngừng hoạt động. tin nhắn đã có trong nhật ký vẫn giữ nguyên. đăng nhập lại để đồng bộ tiếp.
+journal.window.sources.email.gmail.stopped.alert = phiên đăng nhập Google này đã ngừng hoạt động. tin nhắn đã có trong nhật ký vẫn giữ nguyên. đăng nhập lại để đồng bộ tiếp.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = lần đăng nhập Google này đã ngừng hoạt động nên chưa có mục mới nào vào nhật ký. tin nhắn đã có trong nhật ký vẫn giữ nguyên. kết nối bằng mật khẩu ứng dụng Google bên dưới để đồng bộ tiếp.
+journal.window.sources.email.gmail.stopped.alert.nooffer = phiên đăng nhập Google này đã ngừng hoạt động nên hiện không có mục mới nào vào nhật ký. tin nhắn đã có trong nhật ký vẫn giữ nguyên. kết nối bằng mật khẩu ứng dụng Google bên dưới để đồng bộ tiếp.
 
-journal.window.sources.email.gmail.stopped.row = lần đăng nhập Google này đã ngừng hoạt động. chưa có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. đăng nhập lại hoặc dùng mật khẩu ứng dụng.
+journal.window.sources.email.gmail.stopped.row = phiên đăng nhập Google này đã ngừng hoạt động. hiện không có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. đăng nhập lại hoặc dùng mật khẩu ứng dụng.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = lần đăng nhập Google này đã ngừng hoạt động. chưa có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. kết nối bằng mật khẩu ứng dụng.
+journal.window.sources.email.gmail.stopped.row.nooffer = phiên đăng nhập Google này đã ngừng hoạt động. hiện không có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. kết nối bằng mật khẩu ứng dụng.
 
 journal.window.sources.email.gmail.stopped.signin = đăng nhập lại bằng Google
 
@@ -1238,29 +1238,29 @@ journal.window.sources.email.imap.disconnected.note.none = đã ngắt kết n�
 
 journal.window.sources.email.imap.disconnected.reconnect = kết nối lại email
 
-journal.window.sources.email.imap.row.attention.general = email cần bạn xem trước khi đồng bộ tiếp được. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.imap.row.attention.general = email cần bạn xem trước khi đồng bộ tiếp được. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.imap.row.attention.imap = máy chủ thư hiện không cho phép truy cập IMAP. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.imap.row.attention.imap = máy chủ thư hiện không cho phép truy cập IMAP. không có mục mới nào vào nhật ký.
 
 journal.window.sources.email.imap.row.attention.needed = đăng nhập lại để đồng bộ tiếp.
 
-journal.window.sources.email.imap.row.attention.oauth = lần đăng nhập thư cần được gia hạn. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.imap.row.attention.oauth = phiên đăng nhập thư cần được gia hạn. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.imap.row.attention.password = máy chủ thư đã ngừng chấp nhận mật khẩu này. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.imap.row.attention.password = máy chủ thư đã ngừng chấp nhận mật khẩu này. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.imap.row.attention.unreachable = hiện không kết nối được tới máy chủ thư. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.imap.row.attention.unreachable = hiện không kết nối được tới máy chủ thư. không có mục mới nào vào nhật ký.
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trên máy chủ thư thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại ở lần đồng bộ sau.
+        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trên máy chủ thư thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại trong các lần đồng bộ sau.
     }
 
-journal.window.sources.email.imap.steady.boundary.fold.body = khi nhật ký gỡ một email bạn đã trả lời, câu trả lời của bạn vẫn giữ nguyên nhưng không còn thư gốc. tệp đính kèm chỉ thuộc về email bị gỡ cũng sẽ bị gỡ cùng. nhật ký không lấy lại hoặc thử lại tệp đính kèm cho email đã lưu trước phiên bản 2.0.120.
+journal.window.sources.email.imap.steady.boundary.fold.body = khi nhật ký gỡ một email bạn đã trả lời, câu trả lời của bạn vẫn giữ nguyên nhưng không còn thư gốc. tệp đính kèm chỉ thuộc về email bị gỡ cũng sẽ bị gỡ cùng. nhật ký không lấy lại hay thử lại được tệp đính kèm cho email đã lưu trước phiên bản 2.0.120.
 
 journal.window.sources.email.imap.steady.boundary1 = khi bạn xóa một email trên máy chủ thư, nhật ký sẽ gỡ email đó khi hộp thư đồng bộ, không đi qua thùng rác của nhật ký. email đã lưu trước phiên bản 2.0.120 vẫn ở trong nhật ký. để đưa email đã gỡ quay lại, khôi phục trên máy chủ khi email còn ở đó.
 
 journal.window.sources.email.imap.steady.check.started = đang kiểm tra tin nhắn mới trong hộp thư.
 
-journal.window.sources.email.keyring.detail = mở khóa chùm chìa khóa trên máy tính { $system } đang chạy nhật ký của bạn. nhật ký sẽ dùng lần đăng nhập đã lưu để tự đồng bộ tiếp.
+journal.window.sources.email.keyring.detail = mở khóa chùm chìa khóa trên máy tính { $system } đang chạy nhật ký của bạn. nhật ký sẽ dùng phiên đăng nhập đã lưu để tự đồng bộ tiếp.
 
 journal.window.sources.email.keyring.help = cách mở khóa chùm chìa khóa
 
@@ -1296,7 +1296,7 @@ journal.window.sources.email.microsoft.code.waiting = đang chờ đăng nhập 
 
 journal.window.sources.email.microsoft.consent.manage.link = mở quyền ứng dụng Microsoft
 
-journal.window.sources.email.microsoft.disconnect.modal.body = thao tác này gỡ lần đăng nhập Microsoft đã lưu và dừng đồng bộ email mới. tin nhắn đã có trong nhật ký vẫn giữ nguyên. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào. để gỡ cả quyền của solstone tại Microsoft, mở quyền ứng dụng Microsoft của bạn.
+journal.window.sources.email.microsoft.disconnect.modal.body = thao tác này gỡ phiên đăng nhập Microsoft đã lưu và dừng đồng bộ email mới. tin nhắn đã có trong nhật ký vẫn giữ nguyên. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào. để gỡ cả quyền của solstone tại Microsoft, mở quyền ứng dụng Microsoft của bạn.
 
 journal.window.sources.email.microsoft.disconnect.modal.title = ngắt kết nối Outlook?
 
@@ -1308,7 +1308,7 @@ journal.window.sources.email.microsoft.disconnected.note.none = đã ngắt kế
 
 journal.window.sources.email.microsoft.disconnected.reconnect = kết nối lại Outlook
 
-journal.window.sources.email.microsoft.disconnected.revoke.note = lần đăng nhập Microsoft đã lưu đã được gỡ khỏi nhật ký. để thu hồi cả quyền tại Microsoft, gỡ solstone trong quyền ứng dụng Microsoft của bạn.
+journal.window.sources.email.microsoft.disconnected.revoke.note = phiên đăng nhập Microsoft đã lưu đã được gỡ khỏi nhật ký. để thu hồi cả quyền tại Microsoft, gỡ solstone trong quyền ứng dụng Microsoft của bạn.
 
 journal.window.sources.email.microsoft.error.denied = đã hủy đăng nhập ở Microsoft. thử lại khi bạn sẵn sàng.
 
@@ -1322,9 +1322,9 @@ journal.window.sources.email.microsoft.error.no.mailbox = tài khoản Microsoft
 
 journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } không có hộp thư Outlook.com. đăng nhập bằng tài khoản cá nhân Outlook.com, Hotmail, Live hoặc MSN có thư.
 
-journal.window.sources.email.microsoft.error.scope = Microsoft trả về quyền khác với quyền chỉ đọc thư nên nhật ký không giữ lần đăng nhập này. thử lại và cho phép đọc thư của bạn.
+journal.window.sources.email.microsoft.error.scope = Microsoft trả về quyền khác với quyền chỉ đọc thư nên nhật ký không giữ phiên đăng nhập này. thử lại và cho phép đọc thư của bạn.
 
-journal.window.sources.email.microsoft.error.unavailable = nhật ký này hiện không giữ được lần đăng nhập Microsoft.
+journal.window.sources.email.microsoft.error.unavailable = nhật ký này hiện không giữ được phiên đăng nhập Microsoft.
 
 journal.window.sources.email.microsoft.error.unreachable = hiện không kết nối được tới Outlook. kiểm tra kết nối internet của nhật ký rồi thử lại.
 
@@ -1332,15 +1332,15 @@ journal.window.sources.email.microsoft.fold.index = nhật ký giữ một chỉ
 
 journal.window.sources.email.microsoft.fold.provider = nếu bạn chọn một nhà cung cấp mô hình bên ngoài cho nhật ký, điều khoản của nhà cung cấp đó áp dụng cho dữ liệu nhật ký gửi tới.
 
-journal.window.sources.email.microsoft.fold.revoke = ngắt kết nối sẽ gỡ lần đăng nhập Microsoft đã lưu và dừng đồng bộ. bạn cũng có thể gỡ solstone lúc nào cũng được trong phần quyền ứng dụng của tài khoản Microsoft (account.live.com/consent/Manage).
+journal.window.sources.email.microsoft.fold.revoke = ngắt kết nối sẽ gỡ phiên đăng nhập Microsoft đã lưu và dừng đồng bộ. bạn cũng có thể gỡ solstone lúc nào cũng được trong phần quyền ứng dụng của tài khoản Microsoft (account.live.com/consent/Manage).
 
 journal.window.sources.email.microsoft.fold.scan = nhật ký đọc header trước qua giao diện thư của Microsoft, rồi chỉ đọc và lưu những tin nhắn bạn chọn. chưa có gì vào nhật ký cho đến khi bạn chọn.
 
 journal.window.sources.email.microsoft.fold.services = nếu bạn bật các dịch vụ tùy chọn do sol pbc vận hành, thư bạn đưa vào sẽ theo quy định của từng dịch vụ. sao lưu được mã hóa giữ một bản sao được mã hóa chỉ bạn đọc được. xử lý bảo mật dùng phần cứng xử lý bảo mật do sol pbc vận hành; dịch vụ không giữ lại nội dung nào, không có người nào xem lại nội dung và không dùng gì để huấn luyện. mạng riêng kết nối thiết bị của bạn và nhật ký qua một máy chủ chuyển tiếp không đọc được nội dung. solstone.me là địa chỉ và máy chủ chuyển tiếp không đọc được nội dung dành cho tác nhân AI bạn cấp quyền trong ứng dụng tác nhân.
 
-journal.window.sources.email.microsoft.fold.storage.hardware = lần đăng nhập Microsoft của bạn được niêm phong bằng khóa gắn sẵn trong máy tính chạy nhật ký nên chỉ mở được trên máy đó, và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn sẽ đăng nhập lại mà không mất thư đã có trong nhật ký.
+journal.window.sources.email.microsoft.fold.storage.hardware = phiên đăng nhập Microsoft của bạn được niêm phong bằng khóa gắn sẵn trong máy tính chạy nhật ký nên chỉ mở được trên máy đó, và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn sẽ đăng nhập lại mà không mất thư đã có trong nhật ký.
 
-journal.window.sources.email.microsoft.fold.storage.osstore = lần đăng nhập Microsoft của bạn được lưu bằng cơ chế bảo vệ tài khoản của hệ điều hành và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn có thể cần đăng nhập lại; thư đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.email.microsoft.fold.storage.osstore = phiên đăng nhập Microsoft của bạn được lưu bằng cơ chế bảo vệ tài khoản của hệ điều hành và không đưa vào bản sao lưu. nếu chuyển hoặc khôi phục nhật ký, bạn có thể cần đăng nhập lại; thư đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.email.microsoft.needed.alert = đăng nhập lại bằng Microsoft để đồng bộ tiếp. thư đã có trong nhật ký vẫn giữ nguyên.
 
@@ -1356,37 +1356,37 @@ journal.window.sources.email.microsoft.reassure = dành cho hộp thư cá nhân
 
 journal.window.sources.email.microsoft.reconnect.error.account = bạn đã đăng nhập { $actual } thay vì { $expected }. đăng nhập bằng { $expected } để dùng tiếp hộp thư này, hoặc đổi hộp thư để kết nối hộp thư khác.
 
-journal.window.sources.email.microsoft.row.attention.general = Outlook cần bạn xem trước khi đồng bộ tiếp được. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.microsoft.row.attention.general = Outlook cần bạn xem trước khi đồng bộ tiếp được. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.microsoft.row.attention.unreachable = hiện không kết nối được tới Outlook. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.microsoft.row.attention.unreachable = hiện không kết nối được tới Outlook. không có mục mới nào vào nhật ký.
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trong Outlook thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại ở lần đồng bộ sau.
+        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trong Outlook thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại trong các lần đồng bộ sau.
     }
 
 journal.window.sources.email.microsoft.sign.in = đăng nhập bằng Microsoft
 
 journal.window.sources.email.microsoft.signin.starting = đang mở trang đăng nhập Microsoft…
 
-journal.window.sources.email.microsoft.steady.boundary1 = xóa một email trong Outlook đã có trong nhật ký sẽ gỡ email đó khi hộp thư đồng bộ, không đi qua thùng rác của nhật ký. khôi phục trong Outlook khi thư còn ở đó để đưa quay lại.
+journal.window.sources.email.microsoft.steady.boundary1 = khi bạn xóa trong Outlook một email đã có trong nhật ký, email đó bị gỡ khỏi nhật ký lúc hộp thư đồng bộ, không đi qua thùng rác của nhật ký. để đưa email đó quay lại, khôi phục trong Outlook khi Outlook còn giữ thư.
 
 journal.window.sources.email.microsoft.steady.check.started = đang kiểm tra tin nhắn mới trong Outlook.
 
-journal.window.sources.email.microsoft.stopped.alert = Microsoft đã dừng lần đăng nhập này nên chưa có mục mới nào vào nhật ký. điều này có thể xảy ra nếu bạn gỡ solstone trong tài khoản Microsoft, đổi mật khẩu Microsoft, hoặc Microsoft ngừng cho phép đăng nhập vào solstone. tin nhắn đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.email.microsoft.stopped.alert = Microsoft đã dừng phiên đăng nhập này nên hiện không có mục mới nào vào nhật ký. điều này có thể xảy ra nếu bạn gỡ solstone trong tài khoản Microsoft, đổi mật khẩu Microsoft, hoặc Microsoft ngừng cho phép đăng nhập vào solstone. tin nhắn đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft đã dừng lần đăng nhập này nên chưa có mục mới nào vào nhật ký. tin nhắn đã có trong nhật ký vẫn giữ nguyên. đăng nhập Microsoft không có sẵn trong phiên bản nhật ký này; bạn có thể giữ những gì đã có hoặc ngắt kết nối để kết nối hộp thư khác.
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft đã dừng phiên đăng nhập này nên hiện không có mục mới nào vào nhật ký. tin nhắn đã có trong nhật ký vẫn giữ nguyên. đăng nhập Microsoft không có sẵn trong phiên bản nhật ký này; bạn có thể giữ những gì đã có hoặc ngắt kết nối để kết nối hộp thư khác.
 
 journal.window.sources.email.microsoft.stopped.hint = tin nhắn và lựa chọn của bạn vẫn giữ nguyên sau khi đăng nhập lại.
 
-journal.window.sources.email.microsoft.stopped.row = Microsoft đã dừng lần đăng nhập này. chưa có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. đăng nhập lại.
+journal.window.sources.email.microsoft.stopped.row = Microsoft đã dừng phiên đăng nhập này. hiện không có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên. đăng nhập lại.
 
-journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft đã dừng lần đăng nhập này. chưa có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên.
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft đã dừng phiên đăng nhập này. hiện không có mục mới nào vào nhật ký; tin nhắn đã có vẫn giữ nguyên.
 
 journal.window.sources.email.microsoft.stopped.signin = đăng nhập lại bằng Microsoft
 
 journal.window.sources.email.microsoft.switch.disconnected.note = tin nhắn đã có trong nhật ký vẫn giữ nguyên. nếu bạn kết nối lại { $account } sau này, nhật ký sẽ quét lại và bạn chọn lại nội dung đưa vào.
 
-journal.window.sources.email.microsoft.switch.modal.change = nhật ký chỉ theo một hộp thư mỗi lần. kết nối Outlook sẽ dừng đồng bộ { $current } và bỏ lần đăng nhập đã lưu, chỉ mục header và lựa chọn đã lưu của hộp thư đó.
+journal.window.sources.email.microsoft.switch.modal.change = nhật ký chỉ theo một hộp thư mỗi lần. kết nối Outlook sẽ dừng đồng bộ { $current } và bỏ phiên đăng nhập đã lưu, chỉ mục header và lựa chọn đã lưu của hộp thư đó.
 
 journal.window.sources.email.microsoft.switch.modal.confirm = tiếp tục đăng nhập Microsoft
 
@@ -1400,13 +1400,13 @@ journal.window.sources.email.microsoft.trust.surface = nhật ký chỉ xin Micr
 
 journal.window.sources.email.microsoft.waiting.code.switch = không tự quay lại? dùng mã ngắn thay thế
 
-journal.window.sources.email.oauth.attention.alert = lần đăng nhập thư của bạn cần được gia hạn. đăng nhập lại để đồng bộ tiếp; tin nhắn đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.email.oauth.attention.alert = phiên đăng nhập thư của bạn cần được gia hạn. đăng nhập lại để đồng bộ tiếp; tin nhắn đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.email.oauth.attention.signin = đăng nhập lại
 
 journal.window.sources.email.oauth.cancel = hủy đăng nhập
 
-journal.window.sources.email.oauth.disconnect.modal.body = thao tác này gỡ lần đăng nhập đã lưu và dừng đồng bộ email mới. tin nhắn đã có trong nhật ký vẫn giữ nguyên. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào.
+journal.window.sources.email.oauth.disconnect.modal.body = thao tác này gỡ phiên đăng nhập đã lưu và dừng đồng bộ email mới. tin nhắn đã có trong nhật ký vẫn giữ nguyên. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào.
 
 journal.window.sources.email.oauth.error.callback = địa chỉ đó không khớp với lượt đăng nhập này. sao chép đầy đủ địa chỉ từ trình duyệt rồi thử lại.
 
@@ -1464,17 +1464,17 @@ journal.window.sources.email.reason.calendar = phản hồi lịch
 
 journal.window.sources.email.reason.drafts = thư nháp
 
-journal.window.sources.email.row.attention.general = Gmail cần bạn xem trước khi đồng bộ tiếp được. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.row.attention.general = Gmail cần bạn xem trước khi đồng bộ tiếp được. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.row.attention.imap = Gmail không cho nhật ký đọc "Tất cả thư" qua IMAP. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.row.attention.imap = Gmail không cho nhật ký đọc "Tất cả thư" qua IMAP. hiện không có mục mới nào vào nhật ký.
 
-journal.window.sources.email.row.attention.incomplete = các lượt đồng bộ email gần nhất chưa xong. nhật ký vẫn đang tiếp tục thử.
+journal.window.sources.email.row.attention.incomplete = các lượt đồng bộ email gần nhất đã không hoàn tất. nhật ký vẫn đang tiếp tục thử.
 
-journal.window.sources.email.row.attention.password = Gmail đã ngừng chấp nhận mật khẩu ứng dụng này. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.row.attention.password = Gmail đã ngừng chấp nhận mật khẩu ứng dụng này. hiện không có mục mới nào vào nhật ký.
 
 journal.window.sources.email.row.attention.storage = không lưu được thư mới. kiểm tra dung lượng trống của nhật ký.
 
-journal.window.sources.email.row.attention.unreachable = hiện không kết nối được tới Gmail. chưa có mục mới nào vào nhật ký.
+journal.window.sources.email.row.attention.unreachable = hiện không kết nối được tới Gmail. không có mục mới nào vào nhật ký.
 
 journal.window.sources.email.row.bringing.in = đang đưa vào { $done } trên { $total } tin nhắn
 
@@ -1490,7 +1490,7 @@ journal.window.sources.email.row.disconnected.none = đã ngắt kết nối.
 
 journal.window.sources.email.row.fix = sửa trong email
 
-journal.window.sources.email.row.follow.status = xem tiến độ thư cũ hơn tại trạng thái
+journal.window.sources.email.row.follow.status = xem tiến độ thư cũ hơn trên trang trạng thái
 
 journal.window.sources.email.row.in.journal = { $count } trong nhật ký của bạn
 
@@ -1515,7 +1515,7 @@ journal.window.sources.email.row.scanning = đang quét header: { $checked } tr�
 journal.window.sources.email.row.scanning.empty = đang quét header. chưa đọc nội dung tin nhắn nào.
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trong Gmail thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại ở lần đồng bộ sau.
+        *[other] thao tác này chuyển { $count } tin nhắn email từ lượt đồng bộ ngày { $date } vào thùng rác của nhật ký. không có gì trong Gmail thay đổi. tin nhắn nằm chờ trong thùng rác đến khi bị xóa hẳn, và bạn có thể lấy lại trước lúc đó. tin nhắn đã xóa sẽ không quay lại trong các lần đồng bộ sau.
     }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
@@ -1554,9 +1554,9 @@ journal.window.sources.email.scan.resume = tiếp tục quét
 
 journal.window.sources.email.scan.stat.bodies = nội dung tin nhắn đã đọc
 
-journal.window.sources.email.scan.stat.earliest = tin nhắn đã gửi cũ nhất tìm thấy
+journal.window.sources.email.scan.stat.earliest = tin nhắn đã gửi cũ nhất tìm thấy đến giờ
 
-journal.window.sources.email.scan.stat.sent = tin nhắn đã gửi tìm thấy
+journal.window.sources.email.scan.stat.sent = tin nhắn đã gửi tìm thấy đến giờ
 
 journal.window.sources.email.steady.action.change = thay đổi nội dung đưa vào
 
@@ -1570,9 +1570,9 @@ journal.window.sources.email.steady.boundary.fold.body = nếu bạn xóa trong 
 
 journal.window.sources.email.steady.boundary.fold.summary = điều gì xảy ra với câu trả lời và tệp đính kèm
 
-journal.window.sources.email.steady.boundary1 = xóa một email trong Gmail đã có trong nhật ký sẽ gỡ email đó khi hộp thư đồng bộ, không đi qua thùng rác của nhật ký. khôi phục trong Gmail khi thư còn ở đó để đưa quay lại.
+journal.window.sources.email.steady.boundary1 = khi bạn xóa trong Gmail một email đã có trong nhật ký, email đó bị gỡ khỏi nhật ký lúc hộp thư đồng bộ, không đi qua thùng rác của nhật ký. để đưa email đó quay lại, khôi phục trong Gmail khi Gmail còn giữ thư.
 
-journal.window.sources.email.steady.boundary2 = tin nhắn bạn xóa bên trong nhật ký sẽ vào thùng rác của nhật ký và không quay lại ở lần đồng bộ sau.
+journal.window.sources.email.steady.boundary2 = tin nhắn bạn xóa bên trong nhật ký sẽ vào thùng rác của nhật ký và không quay lại trong các lần đồng bộ sau.
 
 journal.window.sources.email.steady.boundary3 = để chuyển email vào thùng rác, mở email trong màn hình ký ức rồi xóa.
 
@@ -1630,25 +1630,25 @@ journal.window.sources.email.steady.fact.sent = tin nhắn đã gửi tìm thấ
 
 journal.window.sources.email.steady.fact.sent.span = từ { $earliest } đến hôm nay
 
-journal.window.sources.email.storage.current = nhật ký đang giữ lần đăng nhập Google của bạn trong bộ nhớ (RAM). nếu nhật ký khởi động lại trước khi lưu an toàn được, bạn sẽ cần đăng nhập lại.
+journal.window.sources.email.storage.current = nhật ký đang giữ phiên đăng nhập Google của bạn trong bộ nhớ (RAM). nếu nhật ký khởi động lại trước khi lưu an toàn được, bạn sẽ cần đăng nhập lại.
 
-journal.window.sources.email.storage.details = cách lần đăng nhập của bạn được giữ
+journal.window.sources.email.storage.details = cách phiên đăng nhập của bạn được giữ
 
-journal.window.sources.email.storage.file = nhật ký lưu lần đăng nhập này trong một tệp không mã hóa trên { $system }. quản trị viên và các chương trình chạy dưới tài khoản của nhật ký đều đọc được tệp đó. nhật ký không đưa tệp này vào bản sao lưu.
+journal.window.sources.email.storage.file = nhật ký lưu phiên đăng nhập này trong một tệp không mã hóa trên { $system }. quản trị viên và các chương trình chạy dưới tài khoản của nhật ký đều đọc được tệp đó. nhật ký không đưa tệp này vào bản sao lưu.
 
-journal.window.sources.email.storage.google = bộ lưu trữ được bảo vệ không có sẵn trên { $system }. nếu nhật ký khởi động lại trước khi lưu an toàn được lần đăng nhập Google, bạn sẽ cần đăng nhập lại.
+journal.window.sources.email.storage.google = bộ lưu trữ được bảo vệ không có sẵn trên { $system }. nếu nhật ký khởi động lại trước khi lưu an toàn được phiên đăng nhập Google, bạn sẽ cần đăng nhập lại.
 
-journal.window.sources.email.storage.help = cách giữ lần đăng nhập sau khi khởi động lại
+journal.window.sources.email.storage.help = cách giữ phiên đăng nhập sau khi khởi động lại
 
-journal.window.sources.email.storage.locked = mở khóa chùm chìa khóa trên { $system } để giữ lần đăng nhập Google của bạn. nếu chùm chìa khóa vẫn khóa đến khi nhật ký khởi động lại, bạn sẽ cần đăng nhập lại.
+journal.window.sources.email.storage.locked = mở khóa chùm chìa khóa trên { $system } để giữ phiên đăng nhập Google của bạn. nếu chùm chìa khóa vẫn khóa đến khi nhật ký khởi động lại, bạn sẽ cần đăng nhập lại.
 
-journal.window.sources.email.storage.lost = lần đăng nhập Google đã kết thúc khi nhật ký khởi động lại. nhật ký không lưu an toàn được. thư đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.email.storage.lost = phiên đăng nhập Google đã kết thúc khi nhật ký khởi động lại. nhật ký không lưu an toàn được. thư đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.email.storage.lost.row = lần đăng nhập Google đã kết thúc khi nhật ký khởi động lại. đăng nhập lại để đồng bộ tiếp.
+journal.window.sources.email.storage.lost.row = phiên đăng nhập Google đã kết thúc khi nhật ký khởi động lại. đăng nhập lại để đồng bộ tiếp.
 
 journal.window.sources.email.storage.unlock = mở khóa chùm chìa khóa trên { $system } trước khi đăng nhập.
 
-journal.window.sources.email.storage.wait = nhật ký hiện không lưu được lần đăng nhập trên { $system }. thử lại sau.
+journal.window.sources.email.storage.wait = nhật ký hiện không lưu được phiên đăng nhập trên { $system }. thử lại sau.
 
 journal.window.sources.email.switch.banner = hộp thư hiện tại: { $account }. thao tác chuyển chỉ thay thế hộp thư này sau khi bạn kết nối xong hộp thư mới.
 
@@ -1682,7 +1682,7 @@ journal.window.sources.facebook.activity.reaction = đã bày tỏ cảm xúc v�
 
 journal.window.sources.folders.attention = mở ứng dụng solstone trên { $device } để sửa thư mục này.
 
-journal.window.sources.folders.backfill.link = đang đưa tệp cũ hơn vào · xem tại trạng thái
+journal.window.sources.folders.backfill.link = đang đưa tệp cũ hơn vào · xem tiến độ trên trang trạng thái
 
 journal.window.sources.folders.browse.link = xem mục
 
@@ -1778,7 +1778,7 @@ journal.window.sources.folders.photos.bringing.stat.pending = đang chờ mô t�
 
 journal.window.sources.folders.photos.bringing.stat.waiting = đang chờ trên thiết bị
 
-journal.window.sources.folders.photos.bringing.status.link = xem tiếp hoặc tạm dừng lịch sử cũ hơn tại trạng thái
+journal.window.sources.folders.photos.bringing.status.link = xem tiến độ hoặc tạm dừng lịch sử cũ hơn trên trang trạng thái
 
 journal.window.sources.folders.photos.bringing.status.paused = đang tạm dừng xử lý lịch sử cũ hơn trên trang trạng thái. ảnh hôm nay vẫn được mô tả khi vào nhật ký; ảnh cũ hơn chờ được mô tả.
 
@@ -1824,7 +1824,7 @@ journal.window.sources.folders.photos.estimate.photos = { $quantity ->
         *[other] { $count } ảnh
     }
 
-journal.window.sources.folders.photos.estimate.zero.days = 0 ngày trước
+journal.window.sources.folders.photos.estimate.zero.days = 0 ngày đã qua
 
 journal.window.sources.folders.photos.estimate.zero.photos = 0 ảnh cũ hơn
 
@@ -1936,7 +1936,7 @@ journal.window.sources.folders.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.folders.photos.paused.heading = đã tạm dừng ảnh trong thư mục
 
-journal.window.sources.folders.photos.paused.steady = chưa có ảnh nào từ thư mục này vào nhật ký trong lúc tạm dừng. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.folders.photos.paused.steady = không có ảnh nào từ thư mục này vào nhật ký trong lúc tạm dừng. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.folders.photos.prefs.heading = cài đặt ảnh
 
@@ -1956,11 +1956,11 @@ journal.window.sources.folders.photos.ready.upgraded = thư mục này đã đư
 
 journal.window.sources.folders.photos.ready.upgraded.nodevice = thư mục này đã đưa tệp vào nhật ký. mở ứng dụng solstone trên thiết bị của bạn để quét ảnh; ảnh cũ hơn sẽ không vào nhật ký trừ khi bạn chọn khoảng thời gian.
 
-journal.window.sources.folders.photos.reason.busy.moments = ảnh chụp thêm trong lúc bận rộn
+journal.window.sources.folders.photos.reason.busy.moments = ảnh thừa trong những lúc chụp dồn dập
 
 journal.window.sources.folders.photos.reason.near.duplicates = ảnh gần giống nhau
 
-journal.window.sources.folders.photos.reason.noise = bỏ qua vì là ảnh nhiễu
+journal.window.sources.folders.photos.reason.noise = bỏ qua vì là ảnh rác
 
 journal.window.sources.folders.photos.reason.rejected = đã đánh dấu loại bỏ
 
@@ -2110,9 +2110,9 @@ journal.window.sources.folders.photos.turnoff.modal.body.mixed = các tệp khá
 
 journal.window.sources.folders.photos.turnoff.modal.body.one = thao tác này dừng đưa ảnh từ thư mục này vào nhật ký và xóa thông tin ảnh đã quét cùng cài đặt của thư mục.
 
-journal.window.sources.folders.photos.turnoff.modal.body.reenable = bạn có thể bật lại ảnh trong thư mục sau từ ứng dụng solstone trên { $device }.
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = sau này bạn có thể bật lại ảnh trong thư mục từ ứng dụng solstone trên { $device }.
 
-journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = bạn có thể bật lại ảnh trong thư mục sau từ ứng dụng solstone trên thiết bị của bạn.
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = sau này bạn có thể bật lại ảnh trong thư mục từ ứng dụng solstone trên thiết bị của bạn.
 
 journal.window.sources.folders.photos.turnoff.modal.body.two = ảnh đã có trong nhật ký vẫn giữ nguyên.
 
@@ -2202,9 +2202,9 @@ journal.window.sources.ha.empty = chưa có khoảnh khắc nào.
 
 journal.window.sources.ha.error.address = nhập địa chỉ mạng gia đình của Home Assistant, không kèm tên trang hay thông tin đăng nhập.
 
-journal.window.sources.ha.error.busy = đang có lượt kiểm tra hoặc đăng nhập khác chạy. thử lại sau ít phút.
+journal.window.sources.ha.error.busy = đang có lượt kiểm tra hoặc đăng nhập khác chạy. thử lại sau giây lát.
 
-journal.window.sources.ha.error.cancelled = lần đăng nhập này đã kết thúc. bắt đầu lại để kết nối.
+journal.window.sources.ha.error.cancelled = lượt đăng nhập này đã kết thúc. bắt đầu lại để kết nối.
 
 journal.window.sources.ha.error.changed = địa chỉ hoặc tài khoản đã thay đổi. kiểm tra địa chỉ rồi đăng nhập lại.
 
@@ -2218,7 +2218,7 @@ journal.window.sources.ha.error.large = có quá nhiều lịch sử để đọ
 
 journal.window.sources.ha.error.login = đăng nhập lại Home Assistant để tiếp tục kiểm tra.
 
-journal.window.sources.ha.error.response = Home Assistant đã gửi phản hồi nhật ký không đọc được. kiểm tra phiên bản Home Assistant của bạn.
+journal.window.sources.ha.error.response = Home Assistant đã gửi phản hồi mà nhật ký không đọc được. kiểm tra phiên bản Home Assistant của bạn.
 
 journal.window.sources.ha.error.selection = chọn lại người của bạn. nhật ký vẫn lưu được các sự kiện trong nhà.
 
@@ -2256,7 +2256,7 @@ journal.window.sources.ha.paused = đã tạm dừng
 
 journal.window.sources.ha.person = nhật ký lưu thay đổi vị trí của người này, gồm cả các vùng có tên. nhật ký bỏ qua lịch sử vị trí của mọi người khác.
 
-journal.window.sources.ha.range = để trống ô này để bắt đầu từ 10 ngày qua. nhật ký kiểm tra 5 phút một lần khi đang chạy. Home Assistant có thể giữ ít lịch sử hơn.
+journal.window.sources.ha.range = để trống ô này để bắt đầu với 10 ngày gần nhất. nhật ký kiểm tra 5 phút một lần khi đang chạy. Home Assistant có thể giữ ít lịch sử hơn.
 
 journal.window.sources.ha.recent = khoảnh khắc gần đây
 
@@ -2266,7 +2266,7 @@ journal.window.sources.ha.resume = tiếp tục
 
 journal.window.sources.ha.retry = thử lại
 
-journal.window.sources.ha.revoke = nhật ký đã gỡ lần đăng nhập. mở hồ sơ Home Assistant của bạn và thu hồi quyền truy cập trong mục bảo mật.
+journal.window.sources.ha.revoke = nhật ký đã gỡ phiên đăng nhập. mở hồ sơ Home Assistant của bạn và thu hồi quyền truy cập trong mục bảo mật.
 
 journal.window.sources.ha.since = kiểm tra từ
 
@@ -2306,13 +2306,13 @@ journal.window.sources.lunchmoney.error.changed = token này thuộc về một 
 
 journal.window.sources.lunchmoney.error.expired = phiên thiết lập này đã hết thời gian chờ. nhập lại token để tiếp tục.
 
-journal.window.sources.lunchmoney.error.failed = lượt kiểm tra chưa hoàn tất. kiểm tra kết nối rồi thử lại.
+journal.window.sources.lunchmoney.error.failed = lượt kiểm tra không hoàn tất. kiểm tra kết nối rồi thử lại.
 
 journal.window.sources.lunchmoney.error.limited = Lunch Money yêu cầu nhật ký chờ thêm. thử lại sau vài phút.
 
 journal.window.sources.lunchmoney.error.selection = chọn ít nhất một tài khoản có sẵn hoặc tiền mặt.
 
-journal.window.sources.lunchmoney.error.timeout = Lunch Money phản hồi quá lâu. thử lại sau lát nữa.
+journal.window.sources.lunchmoney.error.timeout = Lunch Money phản hồi quá lâu. thử lại sau một lát.
 
 journal.window.sources.lunchmoney.error.token = kiểm tra token hoặc tạo token mới trong Lunch Money.
 
@@ -2334,7 +2334,7 @@ journal.window.sources.lunchmoney.estimate.span = { $quantity ->
 
 journal.window.sources.lunchmoney.estimate.unknown = ngân sách này quá lớn nên nhật ký không ước tính được lựa chọn này từ một mẫu. bạn vẫn có thể bắt đầu đồng bộ, và nhật ký sẽ đưa lịch sử vào mới nhất trước.
 
-journal.window.sources.lunchmoney.estimate.zero = chưa có gì mới để đưa vào từ các tài khoản này.
+journal.window.sources.lunchmoney.estimate.zero = không có gì mới để đưa vào từ các tài khoản này.
 
 journal.window.sources.lunchmoney.estimating = đang kiểm tra các tài khoản đã chọn…
 
@@ -2392,9 +2392,9 @@ journal.window.sources.months.label.october = tháng 10
 
 journal.window.sources.months.label.september = tháng 9
 
-journal.window.sources.oura.attention.auth = Oura không còn chấp nhận lần đăng nhập này. đăng nhập lại để tiếp tục.
+journal.window.sources.oura.attention.auth = Oura không còn chấp nhận phiên đăng nhập này. đăng nhập lại để tiếp tục.
 
-journal.window.sources.oura.attention.membership = Oura báo tài khoản này không có gói thành viên đang hoạt động nên chưa có dữ liệu mới vào nhật ký. gia hạn gói thành viên trong Oura để tiếp tục.
+journal.window.sources.oura.attention.membership = Oura báo tài khoản này không có gói thành viên đang hoạt động nên hiện không có dữ liệu mới nào vào nhật ký. gia hạn gói thành viên trong Oura để tiếp tục.
 
 journal.window.sources.oura.busy = đang có một lượt đăng nhập Oura khác mở. hoàn tất lượt đó hoặc thử lại sau 5 phút.
 
@@ -2402,17 +2402,17 @@ journal.window.sources.oura.client = client ID
 
 journal.window.sources.oura.connect = đăng nhập bằng Oura
 
-journal.window.sources.oura.declined = Oura không hoàn tất được lần đăng nhập. thử lại.
+journal.window.sources.oura.declined = Oura không hoàn tất được lượt đăng nhập. thử lại.
 
 journal.window.sources.oura.description = kết nối tài khoản Oura với nhật ký của bạn.
 
-journal.window.sources.oura.disconnect = ngắt kết nối Oura? nhật ký sẽ quên lần đăng nhập và thông tin ứng dụng này. dữ liệu đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.oura.disconnect = ngắt kết nối Oura? nhật ký sẽ quên phiên đăng nhập và thông tin ứng dụng này. dữ liệu đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.oura.expired = lần đăng nhập này đã kết thúc. đăng nhập lại để bắt đầu từ đầu.
+journal.window.sources.oura.expired = phiên đăng nhập này đã kết thúc. đăng nhập lại để bắt đầu từ đầu.
 
 journal.window.sources.oura.failed = nhật ký không kết nối tới Oura được. kiểm tra thông tin ứng dụng rồi thử lại.
 
-journal.window.sources.oura.invalid = địa chỉ đó không khớp với lần đăng nhập này. sao chép toàn bộ địa chỉ từ trình duyệt rồi thử lại.
+journal.window.sources.oura.invalid = địa chỉ đó không khớp với lượt đăng nhập này. sao chép toàn bộ địa chỉ từ trình duyệt rồi thử lại.
 
 journal.window.sources.oura.load = nhật ký không đọc được kết nối Oura của bạn.
 
@@ -2442,19 +2442,19 @@ journal.window.sources.photos.action.turn.off = tắt ảnh
 
 journal.window.sources.photos.action.widen = mở rộng khoảng thời gian
 
-journal.window.sources.photos.attention.access = quyền truy cập ảnh trên { $device } đang bị giới hạn hoặc tắt nên chưa có ảnh mới từ thiết bị đó. cho phép truy cập đầy đủ trong Cài đặt trên { $device }. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.attention.access = quyền truy cập ảnh trên { $device } đang bị giới hạn hoặc tắt nên không có ảnh mới nào từ thiết bị đó vào nhật ký. cho phép truy cập đầy đủ trong Cài đặt trên { $device }. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.photos.attention.access.mac = quyền truy cập ảnh trên { $device } đang tắt nên chưa có ảnh mới từ thiết bị đó. bật solstone trong Cài đặt hệ thống trên { $device }. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.attention.access.mac = quyền truy cập ảnh trên { $device } đang tắt nên không có ảnh mới nào từ thiết bị đó vào nhật ký. bật solstone trong Cài đặt hệ thống trên { $device }. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.photos.attention.access.nodevice = quyền truy cập ảnh đang bị giới hạn hoặc tắt trên một trong các thiết bị của bạn nên chưa có ảnh mới từ thiết bị đó. cho phép ứng dụng solstone truy cập ảnh trong cài đặt của thiết bị đó. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.attention.access.nodevice = quyền truy cập ảnh đang bị giới hạn hoặc tắt trên một trong các thiết bị của bạn nên không có ảnh mới nào từ thiết bị đó vào nhật ký. cho phép ứng dụng solstone truy cập ảnh trong cài đặt của thiết bị đó. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.photos.attention.album = nhật ký không xác minh được bạn đã chụp ảnh nào trên { $device } nên đã dừng đồng bộ ảnh để tránh bỏ sót. kiểm tra bản cập nhật solstone.
 
 journal.window.sources.photos.attention.album.nodevice = nhật ký không xác minh được bạn đã chụp ảnh nào nên đã dừng đồng bộ ảnh để tránh bỏ sót. kiểm tra bản cập nhật solstone.
 
-journal.window.sources.photos.attention.restricted = quyền truy cập ảnh trên { $device } bị tắt do giới hạn thiết bị nên chưa có ảnh mới từ thiết bị đó. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.attention.restricted = quyền truy cập ảnh trên { $device } bị tắt do giới hạn thiết bị nên không có ảnh mới nào từ thiết bị đó vào nhật ký. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
-journal.window.sources.photos.attention.restricted.nodevice = quyền truy cập ảnh trên một trong các thiết bị của bạn bị tắt do giới hạn thiết bị nên chưa có ảnh mới từ thiết bị đó. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.attention.restricted.nodevice = quyền truy cập ảnh trên một trong các thiết bị của bạn bị tắt do giới hạn thiết bị nên không có ảnh mới nào từ thiết bị đó vào nhật ký. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.photos.boundary.small.copy = nhật ký giữ một bản thu nhỏ của mỗi ảnh. nếu bạn xóa bản gốc trong Ảnh, chỉ còn lại bản thu nhỏ.
 
@@ -2462,7 +2462,7 @@ journal.window.sources.photos.bringing.heading = đang đưa các ảnh bạn đ
 
 journal.window.sources.photos.bringing.honesty = ảnh vào nhật ký khi ứng dụng solstone đang mở, nên bộ ảnh lớn sẽ vào dần mỗi khi bạn mở ứng dụng.
 
-journal.window.sources.photos.bringing.honesty.mac = ảnh đi từ máy mac của bạn khi máy còn thức, và từ thiết bị khác khi ứng dụng solstone đang mở trên đó, nên bộ ảnh lớn có thể mất một lúc.
+journal.window.sources.photos.bringing.honesty.mac = ảnh vào từ máy mac của bạn khi máy đang thức, và từ thiết bị khác khi ứng dụng solstone đang mở trên đó, nên bộ ảnh lớn có thể mất một lúc.
 
 journal.window.sources.photos.bringing.icloud = { $quantity ->
         *[other] { $count } ảnh đang chờ tải xuống từ iCloud trên { $device }.
@@ -2492,9 +2492,9 @@ journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
         *[other] đã kiểm tra { $done } trên { $total } ảnh.
     }
 
-journal.window.sources.photos.bringing.status.active = xử lý những ngày cũ hơn chạy sau những ngày gần đây.
+journal.window.sources.photos.bringing.status.active = việc xử lý những ngày cũ hơn chạy sau những ngày gần đây.
 
-journal.window.sources.photos.bringing.status.active.link = xem tiếp hoặc tạm dừng lịch sử cũ hơn tại trạng thái
+journal.window.sources.photos.bringing.status.active.link = xem tiến độ hoặc tạm dừng lịch sử cũ hơn trên trang trạng thái
 
 journal.window.sources.photos.bringing.status.paused = đang tạm dừng xử lý lịch sử cũ hơn trên trang trạng thái. ảnh từ { $device } chụp hôm nay vẫn được mô tả; ảnh cũ hơn chờ đến khi tiếp tục.
 
@@ -2514,7 +2514,7 @@ journal.window.sources.photos.choose.range.count = { $quantity ->
 
 journal.window.sources.photos.choose.range.helper = ảnh mới khớp điều kiện sẽ vào nhật ký khi bạn mở ứng dụng solstone sau khi bắt đầu. bạn có thể mở rộng khoảng thời gian sau.
 
-journal.window.sources.photos.choose.range.helper.mac = ảnh mới khớp điều kiện sẽ đi từ máy mac của bạn khi máy còn thức, sau khi bạn bắt đầu. bạn có thể mở rộng khoảng thời gian sau.
+journal.window.sources.photos.choose.range.helper.mac = ảnh mới khớp điều kiện sẽ vào từ máy mac của bạn khi máy đang thức, sau khi bạn bắt đầu. bạn có thể mở rộng khoảng thời gian sau.
 
 journal.window.sources.photos.choose.range.none.count = 0 ảnh cũ hơn
 
@@ -2556,7 +2556,7 @@ journal.window.sources.photos.estimate.photos = { $quantity ->
         *[other] { $count } ảnh
     }
 
-journal.window.sources.photos.estimate.zero.days = 0 ngày trước
+journal.window.sources.photos.estimate.zero.days = 0 ngày đã qua
 
 journal.window.sources.photos.estimate.zero.photos = 0 ảnh cũ hơn
 
@@ -2592,9 +2592,9 @@ journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
         *[other] { $count } mục không đưa vào trong toàn bộ thư viện
     }
 
-journal.window.sources.photos.leftout.none.body.faces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh chụp thêm trong lúc bận rộn, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu cũng không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn.
+journal.window.sources.photos.leftout.none.body.faces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh thừa trong những lúc chụp dồn dập, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu cũng không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn.
 
-journal.window.sources.photos.leftout.none.body.nofaces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh chụp thêm trong lúc bận rộn, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu.
+journal.window.sources.photos.leftout.none.body.nofaces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh thừa trong những lúc chụp dồn dập, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu.
 
 journal.window.sources.photos.leftout.none.footer = nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
 
@@ -2604,9 +2604,9 @@ journal.window.sources.photos.leftout.note.choose.faces = ảnh đã lưu và đ
 
 journal.window.sources.photos.leftout.note.choose.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
 
-journal.window.sources.photos.leftout.note.steady.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu và không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh nhiễu: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
+journal.window.sources.photos.leftout.note.steady.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu và không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh rác: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
 
-journal.window.sources.photos.leftout.note.steady.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh nhiễu: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
+journal.window.sources.photos.leftout.note.steady.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh rác: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
         *[other] { $count } mục không đưa vào
@@ -2628,7 +2628,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = đã tạm dừng đồng bộ ảnh
 
-journal.window.sources.photos.paused.steady = chưa có ảnh nào từ thư viện vào nhật ký trong lúc tạm dừng. ảnh đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.photos.paused.steady = không có ảnh nào từ thư viện vào nhật ký trong lúc tạm dừng. ảnh đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.photos.picker.bar.clear = bỏ chọn
 
@@ -2662,11 +2662,11 @@ journal.window.sources.photos.ready.lede.device = bật ảnh trong ứng dụng
 
 journal.window.sources.photos.ready.note = bản gốc vẫn ở trong thư viện ảnh, và nhật ký không bao giờ đọc ảnh ẩn.
 
-journal.window.sources.photos.reason.busy.moments = ảnh chụp thêm trong lúc bận rộn
+journal.window.sources.photos.reason.busy.moments = ảnh thừa trong những lúc chụp dồn dập
 
 journal.window.sources.photos.reason.near.duplicates = ảnh gần giống nhau
 
-journal.window.sources.photos.reason.noise = bỏ qua vì là ảnh nhiễu
+journal.window.sources.photos.reason.noise = bỏ qua vì là ảnh rác
 
 journal.window.sources.photos.reason.saved.shared = ảnh đã lưu và đã chia sẻ
 
@@ -2674,11 +2674,11 @@ journal.window.sources.photos.reason.screenshots = ảnh chụp màn hình
 
 journal.window.sources.photos.reason.videos = video
 
-journal.window.sources.photos.row.attention.access = quyền truy cập ảnh trên { $device } đang bị giới hạn hoặc tắt. chưa có ảnh mới nào vào nhật ký từ thiết bị đó.
+journal.window.sources.photos.row.attention.access = quyền truy cập ảnh trên { $device } đang bị giới hạn hoặc tắt. không có ảnh mới nào từ thiết bị đó vào nhật ký.
 
-journal.window.sources.photos.row.attention.access.mac = quyền truy cập ảnh trên { $device } đang tắt. chưa có ảnh mới nào vào nhật ký từ thiết bị đó.
+journal.window.sources.photos.row.attention.access.mac = quyền truy cập ảnh trên { $device } đang tắt. không có ảnh mới nào từ thiết bị đó vào nhật ký.
 
-journal.window.sources.photos.row.attention.access.nodevice = quyền truy cập ảnh đang bị giới hạn hoặc tắt trên một thiết bị của bạn. chưa có ảnh mới nào vào nhật ký từ thiết bị đó.
+journal.window.sources.photos.row.attention.access.nodevice = quyền truy cập ảnh đang bị giới hạn hoặc tắt trên một thiết bị của bạn. không có ảnh mới nào từ thiết bị đó vào nhật ký.
 
 journal.window.sources.photos.row.attention.album = nhật ký không xác minh được bạn đã chụp ảnh nào nên đã dừng đồng bộ ảnh. kiểm tra bản cập nhật solstone.
 
@@ -2688,7 +2688,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
 
 journal.window.sources.photos.row.choose = chọn nội dung đưa vào
 
-journal.window.sources.photos.row.follow.status = xem tiến độ những ngày cũ hơn tại trạng thái
+journal.window.sources.photos.row.follow.status = xem tiến độ những ngày cũ hơn trên trang trạng thái
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
         *[other] { $count } ảnh trong nhật ký của bạn
@@ -2711,10 +2711,10 @@ journal.window.sources.photos.row.off.stay = { $quantity ->
 journal.window.sources.photos.row.open = mở ảnh
 
 journal.window.sources.photos.row.paused.backfill = { $quantity ->
-        *[other] tạm dừng ở { $done } trên { $total } ảnh đã kiểm tra. chưa có thêm ảnh nào vào nhật ký.
+        *[other] tạm dừng ở { $done } trên { $total } ảnh đã kiểm tra. không có thêm ảnh nào vào nhật ký.
     }
 
-journal.window.sources.photos.row.paused.steady = đã tạm dừng. chưa có ảnh nào từ thư viện vào nhật ký.
+journal.window.sources.photos.row.paused.steady = đã tạm dừng. không có ảnh nào từ thư viện vào nhật ký.
 
 journal.window.sources.photos.row.ready = bật ảnh trong ứng dụng solstone trên iphone, ipad hoặc mac để quét thư viện của bạn.
 
@@ -2760,13 +2760,13 @@ journal.window.sources.photos.scan.progress.empty.nodevice = đang quét thư vi
 
 journal.window.sources.photos.scan.progress.nodevice = đã kiểm tra { $checked } trên { $total } mục
 
-journal.window.sources.photos.scan.stat.brought = ảnh đã đưa vào
+journal.window.sources.photos.scan.stat.brought = ảnh đã đưa vào đến giờ
 
 journal.window.sources.photos.scan.stat.brought.zero = 0 (chỉ có thông tin chi tiết)
 
 journal.window.sources.photos.scan.stat.checked = mục đã kiểm tra
 
-journal.window.sources.photos.scan.stat.earliest = mục cũ nhất đã kiểm tra
+journal.window.sources.photos.scan.stat.earliest = mục cũ nhất đã kiểm tra đến giờ
 
 journal.window.sources.photos.title = ảnh
 
@@ -2785,7 +2785,7 @@ journal.window.sources.photos.trash.modal.confirm = chuyển vào thùng rác
 journal.window.sources.photos.trash.modal.more = những gì khác thay đổi
 
 journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-        *[other] thao tác này chuyển ảnh, phần phân tích ảnh và vị trí (nếu có). hoạt động tạo từ ảnh sẽ bỏ ảnh ra ngay, và bài tổng hợp theo ngày và tuần sẽ rời khỏi tìm kiếm. sau đó nhật ký viết lại các bài đó từ phần còn lại bằng mô hình suy nghĩ bạn đã chọn. thực thể bạn đang chăm sóc vẫn giữ nguyên, và phần nhật ký đã viết về thực thể đó có thể vẫn nhắc tới ảnh. ảnh đã xóa sẽ không quay lại ở lần đồng bộ sau.
+        *[other] thao tác này chuyển vào thùng rác cả ảnh, phần phân tích ảnh và vị trí (nếu có). hoạt động tạo từ ảnh sẽ bỏ ảnh ra ngay, và bài tổng hợp của các ngày và tuần đó sẽ không còn xuất hiện khi tìm kiếm. sau đó nhật ký viết lại các bài đó từ phần còn lại bằng mô hình suy nghĩ bạn đã chọn. thực thể bạn đang chăm sóc vẫn giữ nguyên, và phần nhật ký đã viết về thực thể đó có thể vẫn nhắc tới ảnh. ảnh đã xóa sẽ không quay lại trong các lần đồng bộ sau.
     }
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
@@ -2818,13 +2818,13 @@ journal.window.sources.photos.widen.estimate.gloss = mỗi ảnh được mô t�
 
 journal.window.sources.photos.widen.estimate.heading = phần khoảng thời gian thêm vào sẽ xử lý
 
-journal.window.sources.photos.widen.heading = mở rộng lùi lại bao xa
+journal.window.sources.photos.widen.heading = mở rộng khoảng thời gian
 
 journal.window.sources.photos.widen.intro = lùi xa hơn trong thư viện của bạn. ảnh đã có trong nhật ký không bị đưa vào lại.
 
 journal.window.sources.photos.widen.total = tổng cộng { $count }
 
-journal.window.sources.plaud.disconnect.modal.body = thao tác này gỡ lần đăng nhập { $plaud } và dừng các lần kiểm tra về sau. bản ghi âm đã có trong nhật ký vẫn giữ nguyên.
+journal.window.sources.plaud.disconnect.modal.body = thao tác này gỡ phiên đăng nhập { $plaud } và dừng các lần kiểm tra về sau. bản ghi âm đã có trong nhật ký vẫn giữ nguyên.
 
 journal.window.sources.plaud.disconnect.modal.title = ngắt kết nối { $plaud }?
 
@@ -3130,9 +3130,9 @@ journal.window.tiles.err.assetcorrupt = một tệp đã lưu của ô này khô
 
 journal.window.tiles.err.assettoolarge = một tệp bên trong ô này quá lớn để thêm.
 
-journal.window.tiles.err.blobsizemismatch = một tệp bên trong ô này có kích thước khác với danh sách nên chưa được thêm.
+journal.window.tiles.err.blobsizemismatch = một tệp bên trong ô này có kích thước khác với danh sách nên không được thêm.
 
-journal.window.tiles.err.cidmismatch = ô này không khớp mã kiểm tra nên chưa được thêm.
+journal.window.tiles.err.cidmismatch = ô này không khớp mã kiểm tra nên không được thêm.
 
 journal.window.tiles.err.didresolutionfailed = nhật ký không tra cứu được nhà phát hành cho địa chỉ ô đó.
 
@@ -3144,9 +3144,9 @@ journal.window.tiles.err.invalidcar = đây không phải tệp .tile hợp lệ
 
 journal.window.tiles.err.invaliddrisl = không đọc được siêu dữ liệu của ô này.
 
-journal.window.tiles.err.invalidpath = ô này liệt kê đường dẫn tệp không hợp lệ nên chưa được thêm.
+journal.window.tiles.err.invalidpath = ô này liệt kê đường dẫn tệp không hợp lệ nên không được thêm.
 
-journal.window.tiles.err.invalidrootmime = trang mở đầu của ô này không phải HTML nên chưa được thêm.
+journal.window.tiles.err.invalidrootmime = trang mở đầu của ô này không phải HTML nên ô không được thêm.
 
 journal.window.tiles.err.invalidstate = thao tác đó hiện không dùng được cho ô này.
 
@@ -3154,11 +3154,11 @@ journal.window.tiles.err.libraryquotaexceeded = bạn đã đạt giới hạn s
 
 journal.window.tiles.err.makermismatch = tác nhân AI chỉ được đề xuất bản cập nhật cho ô do chính tác nhân đó đề xuất.
 
-journal.window.tiles.err.manifestcidmismatch = header của ô này không khớp mã kiểm tra nên chưa được thêm.
+journal.window.tiles.err.manifestcidmismatch = header của ô này không khớp mã kiểm tra nên ô không được thêm.
 
-journal.window.tiles.err.missingresource = ô này thiếu một tệp có trong danh sách nên chưa được thêm.
+journal.window.tiles.err.missingresource = ô này thiếu một tệp có trong danh sách nên không được thêm.
 
-journal.window.tiles.err.missingroot = ô này thiếu trang mở đầu nên chưa được thêm.
+journal.window.tiles.err.missingroot = ô này thiếu trang mở đầu nên không được thêm.
 
 journal.window.tiles.err.packagetoolarge = ô này quá lớn để thêm.
 
@@ -3168,7 +3168,7 @@ journal.window.tiles.err.pdsfetchfailed = nhật ký hiện không tải xuống
 
 journal.window.tiles.err.registrycorrupt = nhật ký không đọc được danh sách ô. tệp vẫn được giữ nguyên.
 
-journal.window.tiles.err.reservedpath = ô này dùng một đường dẫn tệp dành riêng nên chưa được thêm.
+journal.window.tiles.err.reservedpath = ô này dùng một đường dẫn tệp dành riêng nên không được thêm.
 
 journal.window.tiles.err.sessionlimit = đang mở quá nhiều ô trên nhật ký. đóng một ô không dùng hoặc thử lại sau.
 
@@ -3182,9 +3182,9 @@ journal.window.tiles.err.tilenotfound = không tìm thấy ô đó trong nhật 
 
 journal.window.tiles.err.toomanyresources = ô này có quá nhiều tệp để thêm.
 
-journal.window.tiles.err.unreferencedblock = ô này chứa dữ liệu thừa không có trong danh sách nên chưa được thêm.
+journal.window.tiles.err.unreferencedblock = ô này chứa dữ liệu thừa không có trong danh sách nên không được thêm.
 
-journal.window.tiles.err.unsupportedheader = ô này có header tệp không được hỗ trợ nên chưa được thêm.
+journal.window.tiles.err.unsupportedheader = ô này có header tệp không được hỗ trợ nên không được thêm.
 
 journal.window.tiles.err.wasmhint = ô này có vẻ dùng WebAssembly, hiện không được hỗ trợ trong màn hình ô.
 
@@ -3194,7 +3194,7 @@ journal.window.tiles.lede = mở ô từ nhật ký của bạn hoặc ghim lên
 
 journal.window.tiles.lede.browser = ô mở trong ứng dụng solstone. bạn có thể thêm, ghim và gỡ ô tại đây.
 
-journal.window.tiles.load.error.fallback = hiện không kết nối được tới nhật ký của bạn. thử lại sau lát nữa.
+journal.window.tiles.load.error.fallback = hiện không kết nối được tới nhật ký của bạn. thử lại sau một lát.
 
 journal.window.tiles.load.error.heading = không tải được các ô của bạn
 
@@ -3234,7 +3234,7 @@ journal.window.tiles.placeholder.unsupported.body = thiết bị hoặc phiên b
 
 journal.window.tiles.placeholder.unsupported.heading = thiết bị hoặc phiên bản ứng dụng này chưa mở ô được.
 
-journal.window.tiles.readonly.banner = nhật ký này hiện ở chế độ chỉ đọc. bạn có thể xem danh sách ô; đã tắt mở, thêm, ghim, cập nhật và gỡ ô.
+journal.window.tiles.readonly.banner = nhật ký này hiện ở chế độ chỉ đọc. bạn có thể xem danh sách ô; các thao tác mở, thêm, ghim, cập nhật và gỡ ô đã tắt.
 
 journal.window.tiles.receipt.opened = đã mở { $name } trong ứng dụng solstone.
 
