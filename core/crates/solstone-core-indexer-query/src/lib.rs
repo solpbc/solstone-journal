@@ -40,7 +40,7 @@ pub use execute::{
     ActivityObservation, ActivityObservationRead, BodyEntryAdmission, ConnectionIndexReader,
     DayHits, EntryLocation, IndexedEntry, IndexedObservationRow, IndexedObservationScan,
     IndexedObservationStats, IndexedObservationSummary, IndexedPathEntries, OwnerIndex,
-    PossibleNameAdmission, ResolvedCounts, Said, SearchPlan, SpeechLineAdmission, agents,
+    PossibleNameAdmission, ResolvedCounts, Said, SaidAt, SearchPlan, SpeechLineAdmission, agents,
     connection_hit_ranks_after, connection_search_withheld_body, coverage, full_pass_working,
     hit_at, indexed_entity_ids, indexed_observation_stats_by_path,
     indexed_observation_summaries_by_path, indexed_path_has_later_chunk, locate_indexed_entry,

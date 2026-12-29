@@ -2826,10 +2826,9 @@ fn a_moment_is_one_hit_that_says_what_else_matched_in_it() {
         .iter()
         .map(|hit| {
             let (_, name) = hit.metadata.path.split_once("/desk/").unwrap();
-            let names = |found: &std::collections::BTreeMap<i64, Vec<(String, String)>>| {
-                found.get(&hit.row_id).map_or(0, Vec::len)
-            };
-            (name, (names(&day.beside), names(&day.said_at)))
+            let beside = day.beside.get(&hit.row_id).map_or(0, Vec::len);
+            let times = day.said_at.get(&hit.row_id).map_or(0, Vec::len);
+            (name, (beside, times))
         })
         .collect::<std::collections::BTreeMap<_, _>>();
     assert_eq!(

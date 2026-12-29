@@ -341,6 +341,23 @@ test('words that came up again name their other times, and each opens its own mo
   assert.strictEqual(env.window.renderHit(hit([]), '').querySelectorAll('.search-also').length, 0);
 });
 
+test('each repeated screen match opens at its own heading when known', () => {
+  const env = seededSearch();
+  const path = (key) => `20260403/desk/${key}_300/talents/screen_text.md`;
+  const card = env.window.renderHit({
+    path: path('090000'), text: 'kiln', time: '09:00:12', minute: '00:12',
+    also: [
+      { path: path('100000'), time: '10:02:05', minute: '02:05' },
+      { path: path('110000'), time: '11:00:00', minute: '00:00' },
+      { path: path('120000'), time: '12:00:00' },
+    ],
+  }, '');
+  const links = card.querySelector('.search-also').querySelectorAll('a');
+  assert.deepStrictEqual(links.map((a) => a.href.split('#')[1]), [
+    '100000_300/md-screen_text/100205', '110000_300/md-screen_text/110000', '120000_300',
+  ]);
+});
+
 test('an activity opens at itself on its day, and only when the journal names it', () => {
   const env = seededSearch();
   const card = (more) => env.window.renderHit({

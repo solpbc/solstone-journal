@@ -22,7 +22,7 @@ use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
 use solstone_core_indexer_query::{
     IndexAccessError, IndexedCalendarDisplay, IndexedEntry, OwnerBoundary, OwnerIndex,
-    QueryBoundary, Said, SearchHit, SearchMetadata, SearchRequest, open_owner_index,
+    QueryBoundary, Said, SaidAt, SearchHit, SearchMetadata, SearchRequest, open_owner_index,
     read_indexed_entry, read_owner_entry_for_display,
 };
 use solstone_core_indexer_query::{
@@ -587,7 +587,17 @@ fn search_response_with_index_in(
                 if !also.is_empty() {
                     hit["also"] = also
                         .into_iter()
-                        .map(|(time, path)| json!({"time": time, "path": path}))
+                        .map(|at| {
+                            let mut link = json!({"time": at.time, "path": at.path});
+                            if let Some(offset) = at.group_offset_ms {
+                                link["minute"] = Value::String(
+                                    solstone_core_format::content::screen_text::screen_text_minute(
+                                        offset,
+                                    ),
+                                );
+                            }
+                            link
+                        })
                         .collect();
                 }
                 if let Some(beside) = beside.remove(&row) {
@@ -1175,12 +1185,12 @@ fn activity_hits(
 
 /// The times beside a card's own, which comes first in `said_at`. A card names
 /// minutes, so each minute is named once.
-fn other_times(said_at: Vec<(String, String)>) -> Vec<(String, String)> {
+fn other_times(said_at: Vec<SaidAt>) -> Vec<SaidAt> {
     let minute = |time: &str| time.get(..5).unwrap_or(time).to_owned();
     let mut named = std::collections::BTreeSet::new();
     let mut times: Vec<_> = said_at
         .into_iter()
-        .filter(|(time, _)| named.insert(minute(time)))
+        .filter(|at| named.insert(minute(&at.time)))
         .skip(1)
         .collect();
     times.sort();
@@ -3608,6 +3618,48 @@ mod facet_reader_tests {
         std::fs::remove_file(rows).unwrap();
         assert!(old().await.status().is_client_error());
         assert_eq!(body_to_json(search("")).await["total"], 0);
+    }
+
+    #[tokio::test]
+    async fn repeated_screen_text_keeps_each_occurrences_own_offset() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for (key, offset) in [
+            ("090000", "00:00"),
+            ("100000", "02:05"),
+            ("110000", "03:10"),
+        ] {
+            let dir = root.join(format!("chronicle/20260202/desk/{key}_300/talents"));
+            std::fs::create_dir_all(&dir).unwrap();
+            let mut record = format!("## {offset} · editor\n");
+            solstone_core_format::content::screen_text::append_screen_text_line(
+                &mut record,
+                "Fired the kiln.",
+            );
+            std::fs::write(dir.join("screen_text.md"), record).unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let query = SearchQuery {
+            owner_view: true,
+            q: Some("kiln".into()),
+            ..Default::default()
+        };
+        let shown = body_to_json(search_response(root.to_path_buf(), query)).await;
+        let results = shown["days"][0]["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1, "{shown}");
+        let hit = &results[0];
+        let also = hit["also"].as_array().unwrap();
+        assert_eq!(also.len(), 2, "{shown}");
+        for at in std::iter::once(hit).chain(also) {
+            let time = at["time"].as_str().unwrap();
+            assert_eq!(at["minute"], &time[3..]);
+            assert!(
+                at["path"]
+                    .as_str()
+                    .unwrap()
+                    .contains(&format!("/{}0000_", &time[..2]))
+            );
+        }
     }
 
     #[tokio::test]

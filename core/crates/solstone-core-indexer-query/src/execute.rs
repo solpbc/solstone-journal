@@ -1736,13 +1736,21 @@ pub struct Said {
 /// What a match says, or nothing for one that is always a hit of its own.
 pub type SaidBy<'a> = dyn Fn(&SearchHit) -> Option<Said> + 'a;
 
+/// A match's clock and source, including a screen group's offset when indexed.
+#[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
+pub struct SaidAt {
+    pub time: String,
+    pub path: String,
+    pub group_offset_ms: Option<i64>,
+}
+
 /// One day's hits, best first.
 #[derive(Default)]
 pub struct DayHits {
     pub day: String,
     pub hits: Vec<SearchHit>,
     /// By the row of a hit: when and where it was said, the hit's own first.
-    pub said_at: BTreeMap<i64, Vec<(String, String)>>,
+    pub said_at: BTreeMap<i64, Vec<SaidAt>>,
     /// By the row of a hit: the agent and path of each other match in its
     /// moment that says something else, best first.
     pub beside: BTreeMap<i64, Vec<(String, String)>>,
@@ -5053,7 +5061,11 @@ impl QueryConnection {
                     (
                         place,
                         beside.is_some(),
-                        time.map(|time| (time, hit.metadata.path.clone())),
+                        time.map(|time| SaidAt {
+                            time,
+                            path: hit.metadata.path.clone(),
+                            group_offset_ms: hit.metadata.group_offset_ms,
+                        }),
                     )
                 });
             if let Some((place, beside, at)) = &said
