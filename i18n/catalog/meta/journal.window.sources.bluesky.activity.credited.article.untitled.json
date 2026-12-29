@@ -1,0 +1,25 @@
+{
+  "description": "Grounded activity summary sentence for an untitled Atmosphere article with credited writers.",
+  "context": "Journal activity summary grounded in an Atmosphere article record with no title and credited writers.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "writer",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b9ee09c76efefdf06d36dc94e6f2c14101a99015ae12cd67021789c485e95b81",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -505,6 +505,7 @@ fn build_syncs(
             "at protocol",
             "bsky",
             "standard.site",
+            "whitewind",
             "articles",
             "posts",
             "replies",
@@ -1073,6 +1074,7 @@ mod tests {
             .collect();
         assert!(bsky_syns.contains(&"atmosphere"));
         assert!(bsky_syns.contains(&"standard.site"));
+        assert!(bsky_syns.contains(&"whitewind"));
         assert_eq!(sync_slugs.iter().filter(|&&s| s == "photos").count(), 1);
         let photos_row = syncs.iter().find(|r| r["slug"] == "photos").unwrap();
         assert_eq!(photos_row["status"], "available");

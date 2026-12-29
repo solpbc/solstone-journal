@@ -4079,13 +4079,21 @@
       return '';
     }
 
-    function socialKindLabelKey(kind) {
+    function isWhitewindArticle(item) {
+      if (!item || typeof item !== 'object') return false;
+      if (item.collection === 'com.whtwnd.blog.entry') return true;
+      return typeof item.uri === 'string' && item.uri.includes('/com.whtwnd.blog.entry/');
+    }
+
+    function socialKindLabelKey(kind, item) {
       switch (String(kind || '')) {
         case 'reply': return 'journal.window.transcripts.social.kind.reply';
         case 'quote': return 'journal.window.transcripts.social.kind.quote';
         case 'repost': return 'journal.window.transcripts.social.kind.repost';
         case 'like': return 'journal.window.transcripts.social.kind.like';
-        case 'article': return 'journal.window.transcripts.social.kind.article';
+        case 'article': return isWhitewindArticle(item)
+          ? 'journal.window.transcripts.social.kind.whitewind.article'
+          : 'journal.window.transcripts.social.kind.article';
         default: return 'journal.window.transcripts.social.kind.post';
       }
     }
@@ -4207,7 +4215,7 @@
         headL.className = 'tr-social-head-l';
         const badge = document.createElement('span');
         badge.className = 'tr-social-badge';
-        badge.textContent = i18n.render(socialKindLabelKey(kind));
+        badge.textContent = i18n.render(socialKindLabelKey(kind, item));
         headL.appendChild(badge);
 
         const acctLabel = socialActorLabel(item.account) || socialActorLabel(item.account_handle);
@@ -4417,13 +4425,20 @@
                 n.className = 'tr-social-notice';
                 n.textContent = i18n.render('journal.window.transcripts.social.att.missing');
                 fig.appendChild(n);
+              } else if (aState === 'unsupported') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.unsupported');
+                fig.appendChild(n);
               }
-              const cap = document.createElement('figcaption');
-              cap.className = 'tr-social-alt';
-              cap.textContent = altStr
-                ? i18n.render('journal.window.transcripts.social.alt.prefix', [['alt', altStr]])
-                : i18n.render('journal.window.transcripts.social.alt.none');
-              fig.appendChild(cap);
+              if (aState !== 'unsupported' || altStr) {
+                const cap = document.createElement('figcaption');
+                cap.className = 'tr-social-alt';
+                cap.textContent = altStr
+                  ? i18n.render('journal.window.transcripts.social.alt.prefix', [['alt', altStr]])
+                  : i18n.render('journal.window.transcripts.social.alt.none');
+                fig.appendChild(cap);
+              }
               attWrap.appendChild(fig);
             } else if (aKind === 'video') {
               const fig = document.createElement('figure');
@@ -5416,7 +5431,7 @@
         if (firstSocial.item_kind === 'article' && typeof firstSocial.title === 'string' && firstSocial.title.trim()) {
           titleEl.textContent = firstSocial.title.trim();
         } else {
-          titleEl.textContent = window.JournalI18n.render(socialKindLabelKey(firstSocial.item_kind));
+          titleEl.textContent = window.JournalI18n.render(socialKindLabelKey(firstSocial.item_kind, firstSocial));
         }
       }
       buildTabBar(data);

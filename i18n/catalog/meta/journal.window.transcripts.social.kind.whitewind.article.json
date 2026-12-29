@@ -1,0 +1,16 @@
+{
+  "description": "Kind tag for a WhiteWind article in transcripts and search.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "afbf09bbb2de3449fc8b2eb3d502b7bd5b3b5c758e5ab0b6ebadfdc05516510c",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

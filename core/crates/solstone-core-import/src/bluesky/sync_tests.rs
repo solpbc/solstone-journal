@@ -12,6 +12,9 @@ struct Pds {
     identity: ResolvedIdentity,
     pages: Mutex<Vec<Value>>,
     head: Mutex<String>,
+    describe_collections: Mutex<Vec<String>>,
+    requested_collections: Mutex<Vec<String>>,
+    requested_urls: Mutex<Vec<String>>,
     throttle_older: std::sync::atomic::AtomicBool,
     blob_available: std::sync::atomic::AtomicBool,
     blob_unreachable: std::sync::atomic::AtomicBool,
@@ -29,6 +32,12 @@ impl Pds {
             },
             pages: Mutex::new(Vec::new()),
             head: Mutex::new("first".into()),
+            describe_collections: Mutex::new(vec![
+                "app.bsky.feed.post".into(),
+                "app.bsky.graph.follow".into(),
+            ]),
+            requested_collections: Mutex::new(Vec::new()),
+            requested_urls: Mutex::new(Vec::new()),
             throttle_older: Default::default(),
             blob_available: Default::default(),
             blob_unreachable: Default::default(),
@@ -64,6 +73,10 @@ impl OAuthHttpClient for Pds {
                 .iter()
                 .all(|(k, _)| !k.eq_ignore_ascii_case("authorization"))
         );
+        self.requested_urls
+            .lock()
+            .unwrap()
+            .push(request.url.clone());
         // The host keeps files somewhere else, and answers with where.
         if request.url.contains("getBlob") {
             return Err(SsrfFetchError::Redirect);
@@ -82,7 +95,7 @@ impl OAuthHttpClient for Pds {
         let body = if request.url.contains("getLatestCommit") {
             json!({"cid":self.head.lock().unwrap().clone()})
         } else if request.url.contains("describeRepo") {
-            json!({"did":self.identity.did,"collections":["app.bsky.feed.post","app.bsky.graph.follow"]})
+            json!({"did":self.identity.did,"collections":self.describe_collections.lock().unwrap().clone()})
         } else if request.url.contains("com.atproto.repo.getRecord") {
             json!({"uri":format!("at://{}/site.standard.publication/press",self.identity.did),"value":{"$type":"site.standard.publication","url":"https://example.org","name":"Test Press"}})
         } else {
@@ -90,13 +103,25 @@ impl OAuthHttpClient for Pds {
             if let Some(root) = self.disconnect_on_page.lock().unwrap().take() {
                 store::disconnect(&root, &self.identity.did).unwrap();
             }
+            let requested = Kind::ALL
+                .iter()
+                .flat_map(|k| k.collections().iter().copied())
+                .find(|c| request.url.contains(&format!("collection={c}")));
+            if let Some(c) = requested {
+                self.requested_collections
+                    .lock()
+                    .unwrap()
+                    .push(c.to_owned());
+            }
             let all = self.pages.lock().unwrap();
             let rows = all
                 .iter()
                 .filter(|r| {
-                    Kind::ALL.iter().any(|k| {
-                        request.url.contains(k.collection())
-                            && r["value"]["$type"] == k.collection()
+                    requested.is_some_and(|c| {
+                        r["value"]["$type"] == c
+                            || r["uri"]
+                                .as_str()
+                                .is_some_and(|uri| uri.contains(&format!("/{c}/")))
                     })
                 })
                 .collect::<Vec<_>>();
@@ -121,6 +146,10 @@ impl OAuthHttpClient for Pds {
         max_hops: usize,
     ) -> std::result::Result<HttpResponse, SsrfFetchError> {
         use std::sync::atomic::Ordering;
+        self.requested_urls
+            .lock()
+            .unwrap()
+            .push(request.url.clone());
         assert!(request.url.contains("getBlob") && max_hops > 0);
         self.blob_timeouts.lock().unwrap().push(request.timeout);
         if self.blob_unreachable.load(Ordering::Relaxed) {
@@ -344,8 +373,9 @@ fn selected_history_media_throttling_and_current_replay() {
     let pds = Pds::new("did:plc:fixturepublisher");
     let date = "2026-12-08T18:10:00Z";
     let source = |kind: Kind, key: &str, mut value: Value| {
-        value["$type"] = json!(kind.collection());
-        json!({"uri":format!("at://{}/{}/{key}",pds.identity.did,kind.collection()),"cid":format!("fixture-{key}"),"value":value})
+        let collection = kind.collections()[0];
+        value["$type"] = json!(collection);
+        json!({"uri":format!("at://{}/{collection}/{key}",pds.identity.did),"cid":format!("fixture-{key}"),"value":value})
     };
     let first = pds.post("one", "first", "An independent observatory", date);
     let mut quoted = pds.post(
@@ -416,7 +446,7 @@ fn selected_history_media_throttling_and_current_replay() {
     let cursor: String = db
         .query_row(
             "SELECT cursor FROM pages WHERE did=? AND kind=?",
-            params![pds.identity.did, Kind::Post.collection()],
+            params![pds.identity.did, Kind::Post.collections()[0]],
             |r| r.get(0),
         )
         .unwrap();
@@ -1494,4 +1524,660 @@ fn reconcile_coalesces_drain_across_posts_and_media_and_handles_partial_and_empt
     };
     run_recording(&noop_ops).unwrap();
     assert!(noop_ops.drains.lock().unwrap().is_empty());
+}
+
+#[test]
+fn whitewind_multi_collection_sync_migration_coexistence_visibility_and_permissions() {
+    use super::super::repository::{STANDARD_DOCUMENT_COLLECTION, WHITEWIND_ENTRY_COLLECTION};
+    use solstone_core_format::content::AdmittedCategory;
+    use solstone_core_format::content::kinds::{agent_indexed_permission, segment_file_permission};
+    use solstone_core_removals::{Action, Surface, Unit};
+
+    let journal = utc_journal();
+    let root = journal.path();
+    let pds = Pds::new("did:plc:writer01");
+    let did = pds.identity.did.clone();
+    *pds.describe_collections.lock().unwrap() = vec![
+        STANDARD_DOCUMENT_COLLECTION.into(),
+        WHITEWIND_ENTRY_COLLECTION.into(),
+        "app.bsky.graph.follow".into(),
+    ];
+
+    let std_uri = format!("at://{did}/{STANDARD_DOCUMENT_COLLECTION}/sharedkey1");
+    let ww_shared_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/sharedkey1");
+    let ww_tid_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/3n464genj2222");
+    let ww_url_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/unlisted1");
+    let ww_author_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/author1");
+    let ww_pub_draft_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/pubdraft1");
+    let ww_draft_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/draft1");
+
+    let std_row = json!({
+        "uri": std_uri,
+        "cid": "cid-std-1",
+        "value": {
+            "$type": STANDARD_DOCUMENT_COLLECTION,
+            "title": "Standard Note",
+            "textContent": "Body in Standard.site",
+            "publishedAt": "2026-12-08T12:00:00Z"
+        }
+    });
+    let mut ww_shared_row = json!({
+        "uri": ww_shared_uri,
+        "cid": "cid-ww-1",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "title": "WhiteWind Note",
+            "content": "Initial WhiteWind body",
+            "createdAt": "2026-12-08T13:00:00Z",
+            "visibility": "public",
+            "isDraft": false
+        }
+    });
+    let ww_tid_row = json!({
+        "uri": ww_tid_uri,
+        "cid": "cid-ww-tid",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "subtitle": "TID fallback deck",
+            "content": "Untitled omitted visibility body"
+        }
+    });
+    let non_public_rows = vec![
+        json!({
+            "uri": ww_url_uri,
+            "cid": "cid-url",
+            "value": {"$type": WHITEWIND_ENTRY_COLLECTION, "content": "Unlisted", "createdAt": "2026-12-08T14:00:00Z", "visibility": "url"}
+        }),
+        json!({
+            "uri": ww_author_uri,
+            "cid": "cid-author",
+            "value": {"$type": WHITEWIND_ENTRY_COLLECTION, "content": "Private", "createdAt": "2026-12-08T14:05:00Z", "visibility": "author"}
+        }),
+        json!({
+            "uri": ww_pub_draft_uri,
+            "cid": "cid-pubdraft",
+            "value": {"$type": WHITEWIND_ENTRY_COLLECTION, "content": "Public draft", "createdAt": "2026-12-08T14:10:00Z", "visibility": "public", "isDraft": true}
+        }),
+        json!({
+            "uri": ww_draft_uri,
+            "cid": "cid-draft",
+            "value": {"$type": WHITEWIND_ENTRY_COLLECTION, "content": "Draft", "createdAt": "2026-12-08T14:15:00Z", "isDraft": true}
+        }),
+    ];
+
+    let mut initial = vec![std_row.clone(), ww_shared_row.clone(), ww_tid_row.clone()];
+    initial.extend(non_public_rows.clone());
+    *pds.pages.lock().unwrap() = initial;
+
+    let selection = Selection {
+        kinds: [Kind::Article].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &pds.identity, selection).unwrap();
+    pds.run(root).unwrap();
+
+    // 1. Both collections synced, unsupported excludes WhiteWind, non-public excluded cleanly.
+    let acct = store::status(root).unwrap()["accounts"][0].clone();
+    assert_eq!(acct["phase"], "current");
+    assert_eq!(acct["counts"]["article"], 3);
+    assert_eq!(acct["counts"]["unreadable"], 0);
+    let unsupported: Vec<&str> = acct["unsupported_collections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|u| u["collection"].as_str())
+        .collect();
+    assert_eq!(unsupported, ["app.bsky.graph.follow"]);
+
+    let db = store::open(root).unwrap();
+    let total_items = || {
+        db.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0))
+            .unwrap()
+    };
+    assert_eq!(total_items(), 3);
+
+    // Re-sync with unchanged head adds zero duplicates.
+    pds.run(root).unwrap();
+    assert_eq!(total_items(), 3);
+
+    // Same DID + rkey coexist with distinct IDs and collection kinds.
+    let std_id = identity_key(&std_uri);
+    let ww_id = identity_key(&ww_shared_uri);
+    let ww_tid_id = identity_key(&ww_tid_uri);
+    assert_ne!(std_id, ww_id);
+    let item_kind = |id: &str| -> String {
+        db.query_row("SELECT kind FROM items WHERE id=?", [id], |r| r.get(0))
+            .unwrap()
+    };
+    assert_eq!(item_kind(&std_id), STANDARD_DOCUMENT_COLLECTION);
+    assert_eq!(item_kind(&ww_id), WHITEWIND_ENTRY_COLLECTION);
+    assert_eq!(item_kind(&ww_tid_id), WHITEWIND_ENTRY_COLLECTION);
+
+    let read_seg = |id: &str| {
+        let (day, seg) = item_coord(root, id);
+        let stream = format!("{}{id}", landing::PREFIX);
+        reader::segment(root, &day, &stream, &seg)
+    };
+    assert_eq!(
+        read_seg(&std_id).unwrap()["collection"],
+        STANDARD_DOCUMENT_COLLECTION
+    );
+    assert_eq!(
+        read_seg(&ww_id).unwrap()["collection"],
+        WHITEWIND_ENTRY_COLLECTION
+    );
+    assert_eq!(
+        read_seg(&ww_tid_id).unwrap()["published_at"],
+        "2026-12-08T15:00:00Z"
+    );
+
+    // MCP permission boundary: WhiteWind indexed files map to Social, and raw social.json fails closed.
+    let (ww_day, ww_seg) = item_coord(root, &ww_id);
+    let ww_stream = format!("{}{ww_id}", landing::PREFIX);
+    for rel in [
+        format!("{ww_day}/{ww_stream}/{ww_seg}/social_transcript.md"),
+        format!("{ww_day}/{ww_stream}/{ww_seg}/items/{ww_id}/image_transcript.md"),
+    ] {
+        assert_eq!(
+            agent_indexed_permission(None, &rel),
+            Some(AdmittedCategory::Social),
+            "{rel} must map to AdmittedCategory::Social"
+        );
+        assert_eq!(segment_file_permission(&rel), AdmittedCategory::Social);
+    }
+    let snapshot_rel = format!("{ww_day}/{ww_stream}/{ww_seg}/social.json");
+    assert_eq!(agent_indexed_permission(None, &snapshot_rel), None);
+    assert_eq!(
+        segment_file_permission(&snapshot_rel),
+        AdmittedCategory::Social
+    );
+
+    // 2. Edit, Trash, suppression on resync, and Trash restore isolate WhiteWind from Standard.site.
+    ww_shared_row["cid"] = json!("cid-ww-2");
+    ww_shared_row["value"]["content"] = json!("Edited WhiteWind body");
+    *pds.head.lock().unwrap() = "head-edit".into();
+    *pds.pages.lock().unwrap() = vec![std_row.clone(), ww_shared_row.clone(), ww_tid_row.clone()];
+    pds.run(root).unwrap();
+    assert_eq!(
+        read_seg(&ww_id).unwrap()["body_text"],
+        "Edited WhiteWind body"
+    );
+    assert_eq!(
+        read_seg(&std_id).unwrap()["body_text"],
+        "Body in Standard.site"
+    );
+
+    let (ww_day, ww_seg) = item_coord(root, &ww_id);
+    let held = crate::segment_trash::trash_segment(
+        root,
+        &solstone_core_indexer_store::RetentionIndex::new(root),
+        &crate::made_from::MadeFromIt::new(),
+        Unit::Segment {
+            day: ww_day.clone(),
+            stream: ww_stream.clone(),
+            segment: ww_seg.clone(),
+        },
+        solstone_core_retention::layout::segment_rel(&ww_day, &ww_stream, &ww_seg),
+        Action::SegmentDelete,
+        Surface::Cli,
+    )
+    .unwrap()
+    .0;
+    *pds.head.lock().unwrap() = "head-trashed".into();
+    pds.run(root).unwrap();
+    assert!(
+        read_seg(&ww_id).is_none(),
+        "trashed WhiteWind stays suppressed"
+    );
+    assert_eq!(
+        read_seg(&std_id).unwrap()["body_text"],
+        "Body in Standard.site",
+        "trashing WhiteWind never disturbs coexisting Standard.site item"
+    );
+
+    crate::trash_kinds::with_kinds(root, |k| {
+        solstone_core_trash::attach(root, k, &held.id, Action::Recover, Surface::Cli)
+    })
+    .unwrap();
+    pds.run(root).unwrap();
+    assert_eq!(
+        read_seg(&ww_id).unwrap()["body_text"],
+        "Edited WhiteWind body"
+    );
+
+    // 3. Public WhiteWind flipped to visibility: "author" or deleted upstream marks removed_upstream
+    //    without deleting local memory or touching Standard.site.
+    let mut ww_now_private = ww_shared_row.clone();
+    ww_now_private["cid"] = json!("cid-ww-3");
+    ww_now_private["value"]["visibility"] = json!("author");
+    *pds.head.lock().unwrap() = "head-private-and-deleted".into();
+    *pds.pages.lock().unwrap() = vec![std_row.clone(), ww_now_private];
+    pds.run(root).unwrap();
+    assert_eq!(
+        read_seg(&ww_id).unwrap()["upstream_state"],
+        "removed_upstream"
+    );
+    assert_eq!(
+        read_seg(&ww_id).unwrap()["body_text"],
+        "Edited WhiteWind body"
+    );
+    assert_eq!(
+        read_seg(&ww_tid_id).unwrap()["upstream_state"],
+        "removed_upstream"
+    );
+    assert_eq!(read_seg(&std_id).unwrap()["upstream_state"], "live");
+
+    // 4. Previously unreadable WhiteWind record turning non-public clears unreadable row
+    //    directly in Pass::apply (before finished && stable end-of-pass sweep runs).
+    let broken_uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/broken1");
+    let broken_row = json!({
+        "uri": broken_uri,
+        "cid": "cid-broken-1",
+        "value": {"$type": WHITEWIND_ENTRY_COLLECTION, "createdAt": "2026-12-09T10:00:00Z"}
+    });
+    *pds.head.lock().unwrap() = "head-broken".into();
+    *pds.pages.lock().unwrap() = vec![std_row.clone(), broken_row];
+    pds.run(root).unwrap();
+    assert_eq!(
+        store::status(root).unwrap()["accounts"][0]["counts"]["unreadable"],
+        1
+    );
+    assert_eq!(
+        store::status(root).unwrap()["accounts"][0]["phase"],
+        "partial"
+    );
+
+    let cleared_row = json!({
+        "uri": broken_uri,
+        "cid": "cid-broken-2",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "content": "Moved to author-only",
+            "createdAt": "2026-12-09T10:00:00Z",
+            "visibility": "author"
+        }
+    });
+    let page2_ww_row = json!({
+        "uri": format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/page2keep"),
+        "cid": "cid-page2-keep",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "title": "Second Page Entry",
+            "content": "Keeps pass open across two pages",
+            "createdAt": "2026-12-09T11:00:00Z",
+            "visibility": "public"
+        }
+    });
+    *pds.head.lock().unwrap() = "head-cleared".into();
+    *pds.pages.lock().unwrap() = vec![std_row.clone(), cleared_row, page2_ww_row];
+    // Throttle page 2 (`cursor=older`) so page 1 applies `cleared_row` as Ok(None) while the
+    // pass stays unfinished (`finished == 0`), preventing Pass::next's end-of-pass sweep.
+    pds.throttle_older
+        .store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(pds.run(root), Err(Error::Limited));
+    let mid_pass_finished: i64 = db
+        .query_row(
+            "SELECT finished FROM pages WHERE did=?1 AND kind=?2",
+            params![did, WHITEWIND_ENTRY_COLLECTION],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(
+        mid_pass_finished, 0,
+        "WhiteWind pass must remain unfinished when throttled on page 2"
+    );
+    assert_eq!(
+        store::status(root).unwrap()["accounts"][0]["counts"]["unreadable"],
+        0,
+        "Pass::apply Ok(None) must clear unreadable row immediately without waiting for end-of-pass sweep"
+    );
+    // Finish page 2 and confirm the account converges to current.
+    pds.run(root).unwrap();
+    assert_eq!(
+        store::status(root).unwrap()["accounts"][0]["counts"]["unreadable"],
+        0
+    );
+    assert_eq!(
+        store::status(root).unwrap()["accounts"][0]["phase"],
+        "current"
+    );
+
+    // 5. Already-connected account migration pickup, pre-change social.json backwards compat, and `since` cutoff.
+    let mig_journal = utc_journal();
+    let mig_root = mig_journal.path();
+    let mig_pds = Pds::new("did:plc:migrated01");
+    let mig_did = mig_pds.identity.did.clone();
+    *mig_pds.head.lock().unwrap() = "stable-head".into();
+    *mig_pds.describe_collections.lock().unwrap() = vec![
+        STANDARD_DOCUMENT_COLLECTION.into(),
+        WHITEWIND_ENTRY_COLLECTION.into(),
+    ];
+    let mig_selection = Selection {
+        kinds: [Kind::Article].into_iter().collect(),
+        since: Some("2026-12-01T00:00:00Z".into()),
+        future_only: false,
+    };
+    let legacy_std_uri = format!("at://{mig_did}/{STANDARD_DOCUMENT_COLLECTION}/legacy1");
+    let legacy_std_row = json!({
+        "uri": legacy_std_uri,
+        "cid": "cid-legacy-1",
+        "value": {
+            "$type": STANDARD_DOCUMENT_COLLECTION,
+            "title": "Legacy Standard",
+            "textContent": "Old Standard body",
+            "publishedAt": "2026-12-05T10:00:00Z"
+        }
+    });
+    *mig_pds.pages.lock().unwrap() = vec![legacy_std_row];
+    store::confirm(mig_root, &mig_pds.identity, mig_selection).unwrap();
+    mig_pds.run(mig_root).unwrap();
+
+    // Overwrite landed social.json to mimic pre-change format (no `collection` or `$type` field)
+    // and remove the WhiteWind row from `pages` while pinning Standard.site's epoch/head.
+    let legacy_id = identity_key(&legacy_std_uri);
+    let (legacy_day, legacy_seg) = item_coord(mig_root, &legacy_id);
+    let legacy_stream = format!("{}{legacy_id}", landing::PREFIX);
+    let legacy_dir = solstone_core_segment::SegmentDir::resolve(
+        mig_root,
+        &legacy_day,
+        &legacy_seg,
+        &legacy_stream,
+    )
+    .unwrap();
+    std::fs::write(
+        legacy_dir.path().join(landing::SNAPSHOT),
+        serde_json::to_vec(&json!({
+            "uri": legacy_std_uri,
+            "cid": "cid-legacy-1",
+            "did": mig_did,
+            "handle": "fixture.example",
+            "kind": "article",
+            "time": "2026-12-05T10:00:00Z",
+            "value": {
+                "title": "Legacy Standard",
+                "textContent": "Old Standard body",
+                "publishedAt": "2026-12-05T10:00:00Z"
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        reader::segment(mig_root, &legacy_day, &legacy_stream, &legacy_seg).unwrap()["collection"],
+        STANDARD_DOCUMENT_COLLECTION
+    );
+    assert_eq!(
+        reader::search_summary(
+            mig_root,
+            &format!(
+                "chronicle/{legacy_day}/{legacy_stream}/{legacy_seg}/{}",
+                landing::PASSAGE
+            ),
+        )
+        .unwrap()["collection"],
+        STANDARD_DOCUMENT_COLLECTION
+    );
+
+    let mig_db = store::open(mig_root).unwrap();
+    mig_db
+        .execute(
+            "DELETE FROM pages WHERE did=?1 AND kind=?2",
+            params![mig_did, WHITEWIND_ENTRY_COLLECTION],
+        )
+        .unwrap();
+    mig_db
+        .execute(
+            "UPDATE pages SET cursor=NULL, epoch=7, head='stable-head', finished=1 WHERE did=?1 AND kind=?2",
+            params![mig_did, STANDARD_DOCUMENT_COLLECTION],
+        )
+        .unwrap();
+
+    // Add one post-since and one pre-since WhiteWind article while keeping `head` unchanged!
+    let ww_after_uri = format!("at://{mig_did}/{WHITEWIND_ENTRY_COLLECTION}/aftersince");
+    let ww_before_uri = format!("at://{mig_did}/{WHITEWIND_ENTRY_COLLECTION}/beforesince");
+    mig_pds.pages.lock().unwrap().push(json!({
+        "uri": ww_after_uri,
+        "cid": "cid-ww-after",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "title": "After Since",
+            "content": "Picked up automatically",
+            "createdAt": "2026-12-06T10:00:00Z"
+        }
+    }));
+    mig_pds.pages.lock().unwrap().push(json!({
+        "uri": ww_before_uri,
+        "cid": "cid-ww-before",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "title": "Before Since",
+            "content": "Excluded by since cutoff",
+            "createdAt": "2026-11-15T10:00:00Z"
+        }
+    }));
+    mig_pds.requested_collections.lock().unwrap().clear();
+
+    mig_pds.run(mig_root).unwrap();
+
+    let requested = mig_pds.requested_collections.lock().unwrap().clone();
+    assert!(
+        requested.iter().any(|c| c == WHITEWIND_ENTRY_COLLECTION),
+        "expected WhiteWind collection fetch on migration pickup: {requested:?}"
+    );
+    assert!(
+        !requested.iter().any(|c| c == STANDARD_DOCUMENT_COLLECTION),
+        "finished Standard.site collection must not be re-fetched when head is unchanged: {requested:?}"
+    );
+    let (std_cursor, std_epoch, std_head, std_finished): (
+        Option<String>,
+        i64,
+        Option<String>,
+        i64,
+    ) = mig_db
+        .query_row(
+            "SELECT cursor, epoch, head, finished FROM pages WHERE did=?1 AND kind=?2",
+            params![mig_did, STANDARD_DOCUMENT_COLLECTION],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .unwrap();
+    assert_eq!(std_cursor, None);
+    assert_eq!(std_epoch, 7);
+    assert_eq!(std_head.as_deref(), Some("stable-head"));
+    assert_eq!(std_finished, 1);
+
+    let ww_finished: i64 = mig_db
+        .query_row(
+            "SELECT finished FROM pages WHERE did=?1 AND kind=?2",
+            params![mig_did, WHITEWIND_ENTRY_COLLECTION],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(ww_finished, 1);
+    assert_eq!(
+        store::status(mig_root).unwrap()["accounts"][0]["counts"]["article"],
+        2
+    );
+    let ww_after_id = identity_key(&ww_after_uri);
+    let (after_day, after_seg) = item_coord(mig_root, &ww_after_id);
+    assert_eq!(
+        reader::segment(
+            mig_root,
+            &after_day,
+            &format!("{}{ww_after_id}", landing::PREFIX),
+            &after_seg,
+        )
+        .unwrap()["title"],
+        "After Since"
+    );
+    let ww_before_id = identity_key(&ww_before_uri);
+    assert_eq!(
+        mig_db
+            .query_row(
+                "SELECT COUNT(*) FROM items WHERE id=?",
+                [&ww_before_id],
+                |r| r.get::<_, i64>(0),
+            )
+            .unwrap(),
+        0,
+        "since cutoff must exclude older WhiteWind articles"
+    );
+}
+
+#[test]
+fn whitewind_blobs_ogp_isolation_and_reader_projection() {
+    use super::super::repository::WHITEWIND_ENTRY_COLLECTION;
+    use std::sync::atomic::Ordering;
+
+    let journal = utc_journal();
+    let root = journal.path();
+    let pds = Pds::new("did:plc:blobwriter");
+    let did = pds.identity.did.clone();
+    pds.blob_available.store(true, Ordering::Relaxed);
+    *pds.describe_collections.lock().unwrap() = vec![WHITEWIND_ENTRY_COLLECTION.into()];
+
+    let pdf_cid = blob_cid(b"%PDF-1.4 synthetic");
+    let uri = format!("at://{did}/{WHITEWIND_ENTRY_COLLECTION}/3blobentry001");
+    let row = json!({
+        "uri": uri,
+        "cid": "cid-blob-1",
+        "value": {
+            "$type": WHITEWIND_ENTRY_COLLECTION,
+            "title": "Field Log",
+            "subtitle": "Notes from the ridge",
+            "description": "   ",
+            "site": "https://hijack.example",
+            "path": "/should-not-become-canonical",
+            "content": "## Observations\n\nClear sky at dawn.",
+            "createdAt": "2026-12-08T18:10:00Z",
+            "visibility": "public",
+            "ogp": {
+                "url": "https://whtwnd.com/ogp/never-fetch.png",
+                "width": 1200,
+                "height": 630
+            },
+            "blobs": [
+                {
+                    "name": "diagram-v2.png",
+                    "blobref": blob(PHOTO, "image/png")
+                },
+                {
+                    "name": "legacy-scan.png",
+                    "encoding": "image/png",
+                    "blobref": {
+                        "ref": {"$link": blob_cid(SECOND_PHOTO)},
+                        "size": SECOND_PHOTO.len(),
+                        "original": {"$type": "blob"}
+                    }
+                },
+                {
+                    "name": "appendix.pdf",
+                    "blobref": {
+                        "$type": "blob",
+                        "ref": {"$link": pdf_cid},
+                        "mimeType": "application/pdf",
+                        "size": 18
+                    }
+                }
+            ]
+        }
+    });
+    *pds.pages.lock().unwrap() = vec![row];
+    store::confirm(
+        root,
+        &pds.identity,
+        Selection {
+            kinds: [Kind::Article].into_iter().collect(),
+            since: None,
+            future_only: false,
+        },
+    )
+    .unwrap();
+    pds.run(root).unwrap();
+
+    // Never contact whtwnd.com, hijack.example, site.standard.publication, or fetch unsupported PDF CID.
+    let urls = pds.requested_urls.lock().unwrap().clone();
+    assert!(urls.iter().all(|u| !u.contains("whtwnd.com")), "{urls:?}");
+    assert!(
+        urls.iter().all(|u| !u.contains("hijack.example")),
+        "{urls:?}"
+    );
+    assert!(
+        urls.iter()
+            .all(|u| !u.contains("site.standard.publication")),
+        "{urls:?}"
+    );
+    assert!(urls.iter().all(|u| !u.contains(&pdf_cid)), "{urls:?}");
+
+    let id = identity_key(&uri);
+    let (day, segment) = item_coord(root, &id);
+    let stream = format!("{}{id}", landing::PREFIX);
+    let dir = solstone_core_segment::SegmentDir::resolve(root, &day, &segment, &stream).unwrap();
+
+    // Both supported image blobs fetched via getBlob with keep_original: false.
+    let db = store::open(root).unwrap();
+    let received_images: i64 = db
+        .query_row(
+            "SELECT COUNT(*) FROM media WHERE item=? AND state='received' AND mime='image/png'",
+            [&id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(received_images, 2);
+    let unsupported_count: i64 = db
+        .query_row(
+            "SELECT COUNT(*) FROM media WHERE item=? AND state='unsupported' AND mime='application/pdf'",
+            [&id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(unsupported_count, 1);
+
+    for bytes in [PHOTO, SECOND_PHOTO] {
+        let media_id = identity_key(&format!("{uri}#{}", blob_cid(bytes)));
+        let input_path = dir
+            .path()
+            .join("items")
+            .join(&media_id)
+            .join(solstone_core_format::content::segment_items::INPUT_FILE);
+        let input: Value = serde_json::from_slice(&std::fs::read(&input_path).unwrap()).unwrap();
+        assert_eq!(input["keep_original"], false);
+        assert_eq!(input["mime"], "image/png");
+    }
+
+    // Reader segment & search_summary projection.
+    let seg_json = reader::segment(root, &day, &stream, &segment).unwrap();
+    assert_eq!(seg_json["item_kind"], "article");
+    assert_eq!(seg_json["collection"], WHITEWIND_ENTRY_COLLECTION);
+    assert_eq!(seg_json["title"], "Field Log");
+    assert_eq!(seg_json["description"], "Notes from the ridge");
+    assert!(seg_json["canonical_url"].is_null());
+    assert!(seg_json["publication_name"].is_null());
+    let source_url = seg_json["source_url"].as_str().unwrap();
+    assert!(source_url.contains("com.atproto.repo.getRecord"));
+    assert!(source_url.contains("collection=com.whtwnd.blog.entry"));
+    assert!(!source_url.contains("whtwnd.com"));
+    assert!(!source_url.contains("hijack.example"));
+
+    let attachments = seg_json["attachments"].as_array().unwrap();
+    assert_eq!(attachments.len(), 3);
+    for att in attachments {
+        assert_eq!(att["kind"], "image");
+        assert!(
+            att["alt"].is_null(),
+            "blob filename must never be copied into alt: {att}"
+        );
+    }
+    assert_eq!(attachments[0]["state"], "pending");
+    assert_eq!(attachments[1]["state"], "pending");
+    assert_eq!(attachments[2]["state"], "unsupported");
+
+    let summary = reader::search_summary(
+        root,
+        &format!("chronicle/{day}/{stream}/{segment}/{}", landing::PASSAGE),
+    )
+    .unwrap();
+    assert_eq!(summary["item_kind"], "article");
+    assert_eq!(summary["collection"], WHITEWIND_ENTRY_COLLECTION);
+    assert_eq!(summary["source_url"], source_url);
 }

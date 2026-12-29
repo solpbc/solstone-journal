@@ -70,13 +70,20 @@
   if(s.startsWith('@'))return s;
   return s.includes('.')&&!s.includes(' ')?'@'+s:s;
  }
- function socialKindKey(kind){
+ function isWhitewindArticle(social){
+  if(!social||typeof social!=='object')return false;
+  if(social.collection==='com.whtwnd.blog.entry')return true;
+  return typeof social.uri==='string'&&social.uri.includes('/com.whtwnd.blog.entry/');
+ }
+ function socialKindKey(kind,social){
   switch(String(kind||'')){
    case 'reply':return 'journal.window.transcripts.social.kind.reply';
    case 'quote':return 'journal.window.transcripts.social.kind.quote';
    case 'repost':return 'journal.window.transcripts.social.kind.repost';
    case 'like':return 'journal.window.transcripts.social.kind.like';
-   case 'article':return 'journal.window.transcripts.social.kind.article';
+   case 'article':return isWhitewindArticle(social)
+    ?'journal.window.transcripts.social.kind.whitewind.article'
+    :'journal.window.transcripts.social.kind.article';
    default:return 'journal.window.transcripts.social.kind.post';
   }
  }
@@ -294,7 +301,7 @@
   if(social){
    const i18n=window.JournalI18n;
    const kind=String(social.item_kind||'post');
-   meta.append(node('span','search-social-badge',i18n.render(socialKindKey(kind))));
+   meta.append(node('span','search-social-badge',i18n.render(socialKindKey(kind,social))));
    const acct=socialHandle(social.account_handle);
    const author=socialHandle(social.author_label);
    if(kind==='repost'){

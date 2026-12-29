@@ -284,7 +284,7 @@ pub(super) fn land(
         )
         .map_err(|_| Error::Storage)?;
         let mut original = record.passage();
-        if record.kind == super::repository::Kind::Article
+        if record.collection() == super::repository::STANDARD_DOCUMENT_COLLECTION
             && let Some(url) = super::reader::article_url(db, &record.value)
         {
             original.push_str("\n\n");
@@ -300,7 +300,7 @@ pub(super) fn land(
     }
     publish_with_operations(root, &id, &day, &segment, &stream, &[passage], ops)?;
     db.execute("INSERT INTO items(id,did,kind,cid,day,segment,epoch,thread) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET cid=excluded.cid,day=excluded.day,segment=excluded.segment,epoch=excluded.epoch,thread=excluded.thread,removed=0",
-        params![id,record.did,record.kind.collection(),record.cid,day,segment,epoch,record.value.pointer("/reply/root/uri").and_then(serde_json::Value::as_str)])?;
+        params![id,record.did,record.collection(),record.cid,day,segment,epoch,record.value.pointer("/reply/root/uri").and_then(serde_json::Value::as_str)])?;
     Ok(())
 }
 

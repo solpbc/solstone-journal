@@ -1,12 +1,12 @@
 {
-  "description": "Checkbox label for Standard.site long-form articles.",
+  "description": "Checkbox label for Atmosphere long-form articles (Standard.site and WhiteWind).",
   "context": "Journal window, /app/sources/bluesky kind selection.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1e362987e6cb8bc6a3e1d31b5095d6ff4d24b58fc622a2f3045a473b710b76db",
+  "source_revision": "623293b9b0451dc637d24091afdd5f91833db665145ac873d9dce3e4273035c2",
   "max_length": 84,
   "risk": "routine",
   "auto_merge": true,

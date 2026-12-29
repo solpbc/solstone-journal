@@ -30,6 +30,7 @@
     like: 'like',
     'app.bsky.feed.post': 'post',
     'site.standard.document': 'article',
+    'com.whtwnd.blog.entry': 'article',
     'app.bsky.feed.repost': 'repost',
     'app.bsky.feed.like': 'like',
   });

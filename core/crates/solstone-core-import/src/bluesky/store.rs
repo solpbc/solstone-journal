@@ -419,10 +419,12 @@ fn prepare_pages(db: &Connection, did: &str, selection: &Selection) -> Result<()
         [did],
     )?;
     for kind in &selection.kinds {
-        db.execute(
-            "INSERT OR IGNORE INTO pages(did,kind) VALUES (?,?)",
-            params![did, kind.collection()],
-        )?;
+        for &collection in kind.collections() {
+            db.execute(
+                "INSERT OR IGNORE INTO pages(did,kind) VALUES (?,?)",
+                params![did, collection],
+            )?;
+        }
     }
     Ok(())
 }
@@ -535,11 +537,15 @@ pub fn status(root: &Path) -> Result<Value> {
             serde_json::from_str(&row.get::<_, String>(7)?).map_err(|_| Error::Storage)?;
         let mut counts = serde_json::Map::new();
         for kind in Kind::ALL {
-            let n: i64 = db.query_row(
-                "SELECT COUNT(*) FROM items WHERE did=? AND kind=? AND held=0",
-                params![did, kind.collection()],
-                |r| r.get(0),
-            )?;
+            let mut n: i64 = 0;
+            for &collection in kind.collections() {
+                let count: i64 = db.query_row(
+                    "SELECT COUNT(*) FROM items WHERE did=? AND kind=? AND held=0",
+                    params![did, collection],
+                    |r| r.get(0),
+                )?;
+                n += count;
+            }
             counts.insert(kind.word().into(), json!(n));
         }
         let unreadable: i64 =

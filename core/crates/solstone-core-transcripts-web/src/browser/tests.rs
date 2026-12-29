@@ -6649,3 +6649,114 @@ async fn partial_day_preserves_suppression_alignment_mixed_media_tombstones_and_
     assert_eq!(b_loc["segments"][0]["location_only"], true);
     assert_eq!(b_loc["unreadable"].as_array().unwrap().len(), 1);
 }
+
+#[tokio::test]
+async fn whitewind_untitled_empty_body_preview_uses_localized_fallback_without_header_leak() {
+    use sha2::{Digest, Sha256};
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let key = "203500_0";
+    let now: Timestamp = "2026-03-04T23:00:00Z".parse().unwrap();
+    let uri = "at://did:plc:owner/com.whtwnd.blog.entry/untitled01";
+    let id = format!("{:x}", Sha256::digest(uri.as_bytes()));
+    let stream = format!("import.bluesky.{id}");
+    let seg_dir = root.join("chronicle").join(day).join(&stream).join(key);
+
+    // Seed social_transcript.md with ONLY header lines (empty body, no title) — the exact shape
+    // that previously caused step 9 markdown fallback to leak raw `did:`/`at://`/`publishing account:`.
+    write_file(
+        &seg_dir.join("social_transcript.md"),
+        format!(
+            "article \u{b7} did:plc:owner \u{b7} 2026-03-04T20:35:00Z\n\n{uri}\n\n@owner.example\n\npublishing account: did:plc:owner\n"
+        ),
+    );
+    write_file(
+        &seg_dir.join("social.json"),
+        json!({
+            "uri": uri,
+            "cid": "bafywwuntitled01",
+            "did": "did:plc:owner",
+            "handle": "owner.example",
+            "kind": "article",
+            "time": "2026-03-04T20:35:00Z",
+            "value": {
+                "$type": "com.whtwnd.blog.entry",
+                "content": "   ",
+                "createdAt": "2026-03-04T20:35:00Z"
+            }
+        })
+        .to_string(),
+    );
+
+    let db_path = root.join("imports/bluesky-source/state.sqlite3");
+    fs::create_dir_all(db_path.parent().unwrap()).unwrap();
+    let conn = rusqlite::Connection::open(&db_path).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS accounts(
+            did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+            generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+            phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT, last_success TEXT, error TEXT,
+            pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0,
+            unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+         CREATE TABLE IF NOT EXISTS publications(uri TEXT PRIMARY KEY, url TEXT NOT NULL, name TEXT);
+         CREATE TABLE IF NOT EXISTS items(
+            id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
+            day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT,
+            held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
+         CREATE TABLE IF NOT EXISTS media(
+            id TEXT PRIMARY KEY, item TEXT NOT NULL, cid TEXT NOT NULL, mime TEXT NOT NULL,
+            bytes INTEGER NOT NULL, state TEXT NOT NULL, last_try INTEGER NOT NULL DEFAULT 0);
+         CREATE TABLE IF NOT EXISTS unreadable(
+            did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, epoch INTEGER NOT NULL,
+            PRIMARY KEY(did, kind, id));",
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO accounts(did, handle, selection, pds) VALUES (?1, ?2, ?3, ?4)",
+        rusqlite::params![
+            "did:plc:owner",
+            "owner.example",
+            r#"{"kinds":["article"],"since":null,"future_only":false}"#,
+            "https://pds.example"
+        ],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO items(id, did, kind, cid, day, segment, epoch, removed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, 0)",
+        rusqlite::params![id, "did:plc:owner", "com.whtwnd.blog.entry", "bafywwuntitled01", day, key],
+    )
+    .unwrap();
+    drop(conn);
+
+    let picks = crate::browser::percent_encode_query_value(
+        &serde_json::to_string(&vec![vec![&stream, &key.to_owned()]]).unwrap(),
+    );
+    let (status, body, raw) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/window/{day}?mode=picks&picks={picks}&max_lines=3"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let items = body["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1, "{raw}");
+    let lines: Vec<&str> = items[0]["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|line| line["text"].as_str())
+        .collect();
+    let expected = solstone_core_convey_http::window_catalog::text(
+        solstone_core_convey_http::window_catalog::ENGLISH,
+        "journal.window.transcripts.social.kind.whitewind.article",
+    );
+    assert_eq!(lines, vec![expected.as_str()], "{raw}");
+    assert!(
+        lines.iter().all(|line| !line.contains("did:")
+            && !line.contains("at://")
+            && !line.contains("publishing account:")),
+        "raw social_transcript.md headers leaked into preview: {lines:?}"
+    );
+}

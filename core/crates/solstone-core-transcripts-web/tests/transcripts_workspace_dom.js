@@ -8724,6 +8724,117 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
   assert.ok(card.textContent.includes(i18n.render('journal.window.transcripts.social.removed.upstream')));
 });
 
+test('WhiteWind and Standard.site articles render distinct badges, header fallbacks, and unsupported image notices', async () => {
+  const stdStream = 'import.bluesky.' + 'd'.repeat(64);
+  const wwTitledStream = 'import.bluesky.' + 'e'.repeat(64);
+  const wwUntitledStream = 'import.bluesky.' + 'f'.repeat(64);
+  const segs = [
+    {
+      key: '100000_0',
+      stream: stdStream,
+      start: '10:00',
+      end: '10:00',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      social_item: { item_kind: 'article', collection: 'site.standard.document', account_handle: 'pub.example' },
+    },
+    {
+      key: '101000_0',
+      stream: wwTitledStream,
+      start: '10:10',
+      end: '10:10',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      social_item: { item_kind: 'article', collection: 'com.whtwnd.blog.entry', account_handle: 'pub.example', title: 'Field Dispatch' },
+    },
+    {
+      key: '102000_0',
+      stream: wwUntitledStream,
+      start: '10:20',
+      end: '10:20',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      social_item: { item_kind: 'article', collection: 'com.whtwnd.blog.entry', account_handle: 'pub.example' },
+    },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261209?view=list&from=600', 'analyzed', false, segs, {
+    journalFormat: seededJournalFormat(
+      { [stdStream]: 'Bluesky', [wwTitledStream]: 'Bluesky', [wwUntitledStream]: 'Bluesky' },
+      { [stdStream]: { what: null, imported: false }, [wwTitledStream]: { what: null, imported: false }, [wwUntitledStream]: { what: null, imported: false } },
+    ),
+  });
+  const i18n = env.window.JournalI18n;
+  const stdLabel = i18n.render('journal.window.transcripts.social.kind.article');
+  const wwLabel = i18n.render('journal.window.transcripts.social.kind.whitewind.article');
+  assert.notStrictEqual(stdLabel, wwLabel, 'Standard.site and WhiteWind labels must differ');
+
+  // 1. Standard.site article keeps social.kind.article badge.
+  findBrowseRow(env.doc, stdStream, '100000_0').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { markdown: 'analyzed' },
+    social_items: [{
+      item_kind: 'article',
+      collection: 'site.standard.document',
+      uri: 'at://did:plc:pub/site.standard.document/s1',
+      account: { did: 'did:plc:pub', handle: 'pub.example' },
+      title: 'Standard Essay',
+      body_state: 'full',
+      body_text: 'Essay body',
+    }],
+  });
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-social-badge').textContent, stdLabel);
+  assert.strictEqual(env.doc.querySelector('#trContent .tr-title').textContent, 'Standard Essay');
+
+  // 2. Titled WhiteWind article renders WhiteWind badge and shows its title in the header.
+  findBrowseRow(env.doc, wwTitledStream, '101000_0').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { markdown: 'analyzed' },
+    social_items: [{
+      item_kind: 'article',
+      collection: 'com.whtwnd.blog.entry',
+      uri: 'at://did:plc:pub/com.whtwnd.blog.entry/w1',
+      account: { did: 'did:plc:pub', handle: 'pub.example' },
+      title: 'Field Dispatch',
+      description: 'Subtitle deck',
+      body_state: 'full',
+      body_text: 'WhiteWind body',
+    }],
+  });
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-social-badge').textContent, wwLabel);
+  assert.strictEqual(env.doc.querySelector('#trContent .tr-title').textContent, 'Field Dispatch');
+  assert.ok(env.doc.getElementById('trPanel').textContent.includes('Subtitle deck'));
+
+  // 3. Untitled WhiteWind article falls back to WhiteWind label in header and renders unsupported image notice.
+  findBrowseRow(env.doc, wwUntitledStream, '102000_0').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { markdown: 'analyzed' },
+    social_items: [{
+      item_kind: 'article',
+      collection: 'com.whtwnd.blog.entry',
+      uri: 'at://did:plc:pub/com.whtwnd.blog.entry/w2',
+      account: { did: 'did:plc:pub', handle: 'pub.example' },
+      title: null,
+      body_state: 'full',
+      body_text: 'Untitled body',
+      attachments: [
+        { kind: 'image', state: 'unsupported', alt: null },
+      ],
+    }],
+  });
+  const untitledPanel = env.doc.getElementById('trPanel');
+  assert.strictEqual(untitledPanel.querySelector('.tr-social-badge').textContent, wwLabel);
+  assert.strictEqual(env.doc.querySelector('#trContent .tr-title').textContent, wwLabel);
+  assert.ok(
+    untitledPanel.textContent.includes(i18n.render('journal.window.transcripts.social.att.unsupported')),
+    'unsupported image attachment renders localized unsupported notice',
+  );
+  assert.strictEqual(
+    untitledPanel.textContent.includes(i18n.render('journal.window.transcripts.social.alt.none')),
+    false,
+    'unsupported image attachment does not append missing-alt notice',
+  );
+});
+
 test('Bluesky Trash modals show social-stays note without file-import copy', async () => {
   const postStream = 'import.bluesky.' + '1'.repeat(64);
   const likeStream = 'import.bluesky.' + '2'.repeat(64);

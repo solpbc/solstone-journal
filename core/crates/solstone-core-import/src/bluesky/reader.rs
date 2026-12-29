@@ -4,7 +4,7 @@
 //! Owner projections. Local context expansion is not used by any agent route.
 use super::{
     landing::{PASSAGE, PREFIX, SNAPSHOT},
-    repository::{Kind, Record},
+    repository::{Kind, Record, STANDARD_DOCUMENT_COLLECTION},
     store::{self, identity_key},
 };
 use rusqlite::{Connection, OptionalExtension, params};
@@ -44,7 +44,7 @@ impl Local {
         if r.kind == Kind::Post {
             return Some(format!("https://bsky.app/profile/{}/post/{key}", r.did));
         }
-        if r.kind == Kind::Article
+        if r.collection() == STANDARD_DOCUMENT_COLLECTION
             && let Some(url) = article_url(db, &r.value)
         {
             return Some(url);
@@ -54,7 +54,7 @@ impl Local {
             "com.atproto.repo.getRecord",
             &[
                 ("repo", &r.did),
-                ("collection", r.kind.collection()),
+                ("collection", r.collection()),
                 ("rkey", key),
             ],
         ))
@@ -204,7 +204,7 @@ fn summary(local: &Local, db: &Connection) -> Value {
             .and_then(|s| s.split_once('/'))
             .map(|(did, _)| known_handle(did).unwrap_or_else(|| did.to_owned())),
     };
-    json!({"item_kind":local.display_kind(),"account_handle":local.handle,"author_label":author,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
+    json!({"item_kind":local.display_kind(),"collection":local.record.collection(),"account_handle":local.handle,"author_label":author,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
 }
 pub fn search_summary(root: &Path, rel: &str) -> Option<Value> {
     let mut parts = rel.strip_prefix("chronicle/").unwrap_or(rel).split('/');
@@ -232,13 +232,23 @@ pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value>
         _ => None,
     }
     .and_then(|reference_value| reference(root, &db, reference_value));
-    let publication_name = v["site"].as_str().and_then(|site| {
-        db.query_row("SELECT name FROM publications WHERE uri=?", [site], |r| {
-            r.get::<_, Option<String>>(0)
+    let is_standard_document = r.collection() == STANDARD_DOCUMENT_COLLECTION;
+    let publication_name = is_standard_document
+        .then(|| {
+            v["site"].as_str().and_then(|site| {
+                db.query_row("SELECT name FROM publications WHERE uri=?", [site], |r| {
+                    r.get::<_, Option<String>>(0)
+                })
+                .ok()
+                .flatten()
+            })
         })
-        .ok()
-        .flatten()
-    });
+        .flatten();
+    let description = v["description"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .or_else(|| v["subtitle"].as_str().filter(|s| !s.trim().is_empty()));
+    let canonical_url = is_standard_document.then(|| article_url(&db, v)).flatten();
     let body = r.article_body();
     let body_state = if body.is_some() {
         "full"
@@ -280,7 +290,7 @@ pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value>
     let fields = json!({"local_ref":local.coord(),"cid":r.cid,"account":local.account(),"author":author,"contributors":contributors,
         "published_at":r.time,"edited_at":v["updatedAt"],"upstream_state":if !local.removed{"live"}else if matches!(r.kind,Kind::Like|Kind::Repost){"undone_upstream"}else{"removed_upstream"},
         "text":v["text"],"facets":v["facets"],"document_links":v["links"],"discussion":v.get("bskyPostRef").and_then(|r|reference(root,&db,r)),"links":links,"mentions":mentions,"tags":tags,"langs":v["langs"],"content_warnings":v["labels"]["values"],
-        "publication_name":publication_name,"description":v["description"],"body_state":body_state,"body_text":body,"canonical_url":article_url(&db,v),
+        "publication_name":publication_name,"description":description,"body_state":body_state,"body_text":body,"canonical_url":canonical_url,
         "parent":v.pointer("/reply/parent").and_then(|r|reference(root,&db,r)),"root":v.pointer("/reply/root").and_then(|r|reference(root,&db,r)),
         "target":target,"thread_turns":if r.kind==Kind::Post{thread(root,&db,&local)}else{vec![]},
         "attachments":super::media::descriptors(&db,dir.path(),r)});

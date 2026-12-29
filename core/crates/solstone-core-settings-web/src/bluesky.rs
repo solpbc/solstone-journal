@@ -242,16 +242,20 @@ impl Attempt {
         );
     }
     fn run_preview(&self, identity: &ResolvedIdentity) {
+        let http = SsrfHttpsClient::new();
+        self.run_preview_with_http(identity, &http);
+    }
+    fn run_preview_with_http(
+        &self,
+        identity: &ResolvedIdentity,
+        http: &dyn solstone_core_oauth::ssrf::OAuthHttpClient,
+    ) {
         use solstone_core_import::{bluesky::repository::Record, size::BulkReviewWork};
         use std::collections::BTreeSet;
         if self.is_cancelled() || !solstone_core_import::work_continues() {
             return;
         }
-        let http = SsrfHttpsClient::new();
-        let repo = Repository {
-            http: &http,
-            identity,
-        };
+        let repo = Repository { http, identity };
         let head = repo.head().ok();
         if let Ok(names) = repo.collections() {
             let snapshot = {
@@ -264,9 +268,12 @@ impl Attempt {
                 let Step::Verified(preview) = &mut *step else {
                     return;
                 };
-                let additional = names
-                    .into_iter()
-                    .filter(|name| !Kind::ALL.iter().any(|kind| kind.collection() == name));
+                let additional = names.into_iter().filter(|name| {
+                    !Kind::ALL
+                        .iter()
+                        .flat_map(|kind| kind.collections().iter().copied())
+                        .any(|collection| collection == name)
+                });
                 preview.unsupported = json!(
                     additional
                         .map(|name| json!({"collection":name,"count":null}))
@@ -293,35 +300,43 @@ impl Attempt {
         let mut attachments = 0;
         let mut complete = true;
         for kind in Kind::ALL {
-            let mut cursor = None;
-            let mut seen = BTreeSet::new();
             let mut uris = BTreeSet::new();
-            loop {
-                if self.is_cancelled() || !solstone_core_import::work_continues() {
-                    return;
-                }
-                let Ok(page) = repo.list(kind, cursor.as_deref()) else {
-                    return;
-                };
-                for row in page.records {
-                    let Ok(record) = Record::read(&identity.did, kind, row) else {
-                        complete = false;
-                        continue;
+            for &collection in kind.collections() {
+                let mut cursor = None;
+                let mut seen = BTreeSet::new();
+                loop {
+                    if self.is_cancelled() || !solstone_core_import::work_continues() {
+                        return;
+                    }
+                    let Ok(page) = repo.list(collection, cursor.as_deref()) else {
+                        return;
                     };
-                    if !uris.insert(record.uri.clone()) {
-                        continue;
+                    for row in page.records {
+                        let record = match Record::read(&identity.did, kind, collection, row) {
+                            Ok(Some(record)) => record,
+                            Ok(None) => continue,
+                            Err(_) => {
+                                complete = false;
+                                continue;
+                            }
+                        };
+                        if !uris.insert(record.uri.clone()) {
+                            continue;
+                        }
+                        if let Ok(time) = solstone_core_time::parse_rfc3339(&record.time) {
+                            days.insert(time.timestamp().to_zoned_datetime(zone.clone()).date());
+                        }
+                        attachments +=
+                            solstone_core_import::bluesky::media::estimated_attachment_work(
+                                &record,
+                            );
                     }
-                    if let Ok(time) = solstone_core_time::parse_rfc3339(&record.time) {
-                        days.insert(time.timestamp().to_zoned_datetime(zone.clone()).date());
+                    cursor = page.cursor;
+                    match cursor.as_ref() {
+                        Some(next) if !seen.insert(next.clone()) => return,
+                        None => break,
+                        _ => {}
                     }
-                    attachments +=
-                        solstone_core_import::bluesky::media::estimated_attachment_work(&record);
-                }
-                cursor = page.cursor;
-                match cursor.as_ref() {
-                    Some(next) if !seen.insert(next.clone()) => return,
-                    None => break,
-                    _ => {}
                 }
             }
             total += uris.len();
@@ -1301,5 +1316,172 @@ mod tests {
                 .unwrap()
                 .preview_done
         );
+    }
+
+    #[test]
+    fn preview_combines_standard_and_public_whitewind_articles_with_colliding_cursors() {
+        use solstone_core_oauth::ssrf::{
+            HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError,
+        };
+        struct MultiArticlePds {
+            did: String,
+        }
+        impl OAuthHttpClient for MultiArticlePds {
+            fn send(&self, req: &HttpRequest) -> std::result::Result<HttpResponse, SsrfFetchError> {
+                let body = if req.url.contains("getLatestCommit") {
+                    json!({"cid": "head-multi-1"})
+                } else if req.url.contains("describeRepo") {
+                    json!({
+                        "did": self.did,
+                        "collections": [
+                            "site.standard.document",
+                            "com.whtwnd.blog.entry",
+                            "app.bsky.graph.follow"
+                        ]
+                    })
+                } else if req.url.contains("collection=site.standard.document") {
+                    if req.url.contains("cursor=3sharedrkey01") {
+                        json!({"records": [{
+                            "uri": format!("at://{}/site.standard.document/3std02", self.did),
+                            "cid": "bafystd2",
+                            "value": {
+                                "$type": "site.standard.document",
+                                "title": "Second standard",
+                                "textContent": "Page two",
+                                "publishedAt": "2026-05-02T12:00:00Z"
+                            }
+                        }]})
+                    } else {
+                        json!({
+                            "cursor": "3sharedrkey01",
+                            "records": [{
+                                "uri": format!("at://{}/site.standard.document/3sharedrkey01", self.did),
+                                "cid": "bafystd1",
+                                "value": {
+                                    "$type": "site.standard.document",
+                                    "title": "First standard",
+                                    "textContent": "Page one",
+                                    "publishedAt": "2026-05-01T12:00:00Z"
+                                }
+                            }]
+                        })
+                    }
+                } else if req.url.contains("collection=com.whtwnd.blog.entry") {
+                    if req.url.contains("cursor=3sharedrkey01") {
+                        json!({"records": [
+                            {
+                                "uri": format!("at://{}/com.whtwnd.blog.entry/3kutsnrkgvk2o", self.did),
+                                "cid": "bafyww2",
+                                "value": {
+                                    "$type": "com.whtwnd.blog.entry",
+                                    "content": "Untitled public WhiteWind post with blob",
+                                    "blobs": [{
+                                        "name": "diagram.png",
+                                        "blobref": {
+                                            "ref": {"$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"},
+                                            "mimeType": "image/png",
+                                            "size": 128
+                                        }
+                                    }]
+                                }
+                            },
+                            {
+                                "uri": format!("at://{}/com.whtwnd.blog.entry/3wwdraft1", self.did),
+                                "cid": "bafywwdraft",
+                                "value": {
+                                    "$type": "com.whtwnd.blog.entry",
+                                    "title": "Draft",
+                                    "content": "Excluded draft",
+                                    "visibility": "author",
+                                    "createdAt": "2026-05-03T12:00:00Z"
+                                }
+                            },
+                            {
+                                "uri": format!("at://{}/com.whtwnd.blog.entry/3wwurl1", self.did),
+                                "cid": "bafywwurl",
+                                "value": {
+                                    "$type": "com.whtwnd.blog.entry",
+                                    "title": "Unlisted",
+                                    "content": "Excluded url",
+                                    "visibility": "url",
+                                    "createdAt": "2026-05-03T13:00:00Z"
+                                }
+                            }
+                        ]})
+                    } else {
+                        json!({
+                            "cursor": "3sharedrkey01",
+                            "records": [{
+                                "uri": format!("at://{}/com.whtwnd.blog.entry/3sharedrkey01", self.did),
+                                "cid": "bafyww1",
+                                "value": {
+                                    "$type": "com.whtwnd.blog.entry",
+                                    "title": "First WhiteWind",
+                                    "content": "Public entry",
+                                    "visibility": "public",
+                                    "createdAt": "2026-05-04T12:00:00Z"
+                                }
+                            }]
+                        })
+                    }
+                } else {
+                    json!({"records": []})
+                };
+                Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![],
+                    body: serde_json::to_vec(&body).unwrap(),
+                })
+            }
+        }
+
+        let root = tempfile::tempdir().unwrap();
+        let identity = ResolvedIdentity {
+            did: "did:plc:multiarticle".to_owned(),
+            handle: Some("writer.example".to_owned()),
+            pds: "https://pds.example".to_owned(),
+        };
+        let initial_counts = json!({"post": null, "article": null, "repost": null, "like": null});
+        store::save_pending(
+            root.path(),
+            "att-multi",
+            &identity,
+            &initial_counts,
+            &Value::Null,
+            &Value::Null,
+            false,
+        )
+        .unwrap();
+        let attempt = seed_attempt(
+            root.path(),
+            "att-multi",
+            None,
+            false,
+            Step::Verified(Box::new(Preview {
+                identity: identity.clone(),
+                counts: initial_counts,
+                unsupported: Value::Null,
+                estimate: Value::Null,
+                done: false,
+            })),
+        );
+        attempt.run_preview_with_http(
+            &identity,
+            &MultiArticlePds {
+                did: identity.did.clone(),
+            },
+        );
+        let status = attempt.status_for(&None).unwrap().unwrap();
+        assert_eq!(status["counts"]["article"], 4);
+        assert_eq!(status["counts"]["post"], 0);
+        assert_eq!(status["counts"]["like"], 0);
+        assert_eq!(status["counts"]["repost"], 0);
+        assert_eq!(
+            status["unsupported_collections"],
+            json!([{"collection": "app.bsky.graph.follow", "count": null}])
+        );
+        assert_eq!(status["estimate"]["segments"], 4);
+        assert_eq!(status["estimate"]["days"], 4);
+        assert!(status["estimate"]["thoughts"].as_u64().unwrap() >= 5);
     }
 }

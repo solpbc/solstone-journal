@@ -567,6 +567,53 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
   assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.reposted.by', [['account', '@alice.bsky.social']])));
   assert.ok(!repostMeta.includes('did:'), 'an account code never shows');
   assert.strictEqual(repostCard.querySelectorAll('.search-social-external').length, 0, 'javascript: URL must not render as external link');
+
+  // Untitled WhiteWind article renders WhiteWind badge with no empty .search-social-title,
+  // while titled WhiteWind article resolves via URI fallback too.
+  const wwUntitledCard = env.window.renderHit({
+    day: '20261211',
+    stream: 'import.bluesky.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+    path: '20261211/import.bluesky.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/160000_0/social_transcript.md',
+    idx: 0,
+    entry_id: 3,
+    text: 'untitled <strong>whitewind</strong> note',
+    social_item: {
+      item_kind: 'article',
+      collection: 'com.whtwnd.blog.entry',
+      account_handle: 'pub.example',
+      title: null,
+      source_url: 'https://pds.example/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Apub&collection=com.whtwnd.blog.entry&rkey=w1',
+      published_at: '2026-12-11T16:00:00Z',
+      uri: 'at://did:plc:pub/com.whtwnd.blog.entry/w1',
+    },
+  }, '/app/memories/20261211');
+  assert.strictEqual(wwUntitledCard.getAttribute('data-social-kind'), 'article');
+  assert.strictEqual(
+    wwUntitledCard.querySelector('.search-social-badge').textContent,
+    i18n.render('journal.window.transcripts.social.kind.whitewind.article'),
+  );
+  assert.strictEqual(wwUntitledCard.querySelectorAll('.search-social-title').length, 0);
+
+  const wwUriFallbackCard = env.window.renderHit({
+    day: '20261211',
+    stream: 'import.bluesky.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+    path: '20261211/import.bluesky.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/161000_0/social_transcript.md',
+    idx: 0,
+    entry_id: 4,
+    text: 'titled <strong>whitewind</strong> note',
+    social_item: {
+      item_kind: 'article',
+      account_handle: 'pub.example',
+      title: 'Archive Post',
+      published_at: '2026-12-11T16:10:00Z',
+      uri: 'at://did:plc:pub/com.whtwnd.blog.entry/w2',
+    },
+  }, '/app/memories/20261211');
+  assert.strictEqual(
+    wwUriFallbackCard.querySelector('.search-social-badge').textContent,
+    i18n.render('journal.window.transcripts.social.kind.whitewind.article'),
+  );
+  assert.strictEqual(wwUriFallbackCard.querySelector('.search-social-title').textContent, 'Archive Post');
 });
 
 test('glow search hits render modality-appropriate meta, speaker prefix only on voice, short time, open glow link, and omit stored-entry disclosure', () => {

@@ -218,7 +218,10 @@ fn social_action_text(record: &Value, locale: &str) -> Option<String> {
             ))
         }
         "article" => {
-            let title = value["title"].as_str()?;
+            let title = value["title"]
+                .as_str()
+                .map(str::trim)
+                .filter(|title| !title.is_empty());
             let writers: Vec<_> = value["contributors"]
                 .as_array()
                 .into_iter()
@@ -226,14 +229,13 @@ fn social_action_text(record: &Value, locale: &str) -> Option<String> {
                 .filter(|c| matches!(c["role"].as_str(), Some("author" | "writer")))
                 .filter_map(|c| c["displayName"].as_str().or(c["did"].as_str()))
                 .collect();
-            if writers.is_empty() {
-                Some(strings(
+            match (title, writers.is_empty()) {
+                (Some(title), true) => Some(strings(
                     locale,
                     "journal.window.sources.bluesky.activity.article",
                     [("account", account), ("title", title)],
-                ))
-            } else {
-                Some(strings(
+                )),
+                (Some(title), false) => Some(strings(
                     locale,
                     "journal.window.sources.bluesky.activity.credited.article",
                     [
@@ -241,7 +243,17 @@ fn social_action_text(record: &Value, locale: &str) -> Option<String> {
                         ("title", title),
                         ("writer", &writers.join(", ")),
                     ],
-                ))
+                )),
+                (None, true) => Some(strings(
+                    locale,
+                    "journal.window.sources.bluesky.activity.article.untitled",
+                    [("account", account)],
+                )),
+                (None, false) => Some(strings(
+                    locale,
+                    "journal.window.sources.bluesky.activity.credited.article.untitled",
+                    [("account", account), ("writer", &writers.join(", "))],
+                )),
             }
         }
         _ => None,
@@ -2586,28 +2598,65 @@ mod tests {
             "meeting_detected":true, "speakers":["Sam"], "entities":[], "topics":["dashboard"],
             "places":[{"name":"publisher.example","context":"named in the post","level":"low"}],
         });
+        use solstone_core_window_catalog::{ENGLISH, strings};
         let cases = [
             (
                 "article",
-                json!({"title":"Orbits","contributors":[{"role":"writer","displayName":"Alex"}]}),
-                vec!["Orbits", "Alex"],
+                json!({"title":"  Orbits  ","contributors":[{"role":"writer","displayName":"Alex"}]}),
+                strings(
+                    ENGLISH,
+                    "journal.window.sources.bluesky.activity.credited.article",
+                    [
+                        ("account", "publisher.example"),
+                        ("title", "Orbits"),
+                        ("writer", "Alex"),
+                    ],
+                ),
+            ),
+            (
+                "article",
+                json!({"$type":"com.whtwnd.blog.entry","content":"Notes without a title"}),
+                strings(
+                    ENGLISH,
+                    "journal.window.sources.bluesky.activity.article.untitled",
+                    [("account", "publisher.example")],
+                ),
+            ),
+            (
+                "article",
+                json!({"$type":"com.whtwnd.blog.entry","title":"   ","content":"Blank title"}),
+                strings(
+                    ENGLISH,
+                    "journal.window.sources.bluesky.activity.article.untitled",
+                    [("account", "publisher.example")],
+                ),
+            ),
+            (
+                "article",
+                json!({"title":"  ","contributors":[{"role":"author","displayName":"Sam"}]}),
+                strings(
+                    ENGLISH,
+                    "journal.window.sources.bluesky.activity.credited.article.untitled",
+                    [("account", "publisher.example"), ("writer", "Sam")],
+                ),
             ),
             (
                 "like",
                 json!({"subject":{"uri":"at://did:plc:sam/app.bsky.feed.post/p"}}),
-                vec!["did:plc:sam"],
+                strings(
+                    ENGLISH,
+                    "journal.window.sources.bluesky.activity.like",
+                    [("account", "publisher.example"), ("subject", "did:plc:sam")],
+                ),
             ),
         ];
-        for (kind, value, credited) in cases {
+        for (kind, value, expected) in cases {
             let record = json!({"did":"did:plc:reader","handle":"publisher.example","kind":kind,"value":value});
             std::fs::write(dir.join("social.json"), record.to_string()).unwrap();
             let output = ground(&prepared, j.path(), &ungrounded.to_string()).unwrap();
             let out: Value = serde_json::from_str(&output).unwrap();
             let activity = out["activity_summary"].as_str().unwrap();
-            assert!(activity.contains("publisher.example"));
-            for name in credited {
-                assert!(activity.contains(name), "{activity}");
-            }
+            assert_eq!(activity, expected);
             assert_eq!(out["facets"][0]["activity"], activity);
             assert_eq!(out["meeting_detected"], false);
             assert_eq!(out["speakers"], json!([]));

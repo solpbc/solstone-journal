@@ -37,6 +37,13 @@ fn blobs(r: &Record) -> Vec<(&'static str, &Value, &Value)> {
     if let Some(cover) = v.get("coverImage") {
         blobs.push(("image", cover, cover));
     }
+    if r.collection() == super::repository::WHITEWIND_ENTRY_COLLECTION {
+        for entry in v["blobs"].as_array().into_iter().flatten() {
+            if let Some(blobref) = entry.get("blobref") {
+                blobs.push(("image", blobref, entry));
+            }
+        }
+    }
     if let Some(card) = m.get("external") {
         blobs.push(("link_card", &card["thumb"], card));
     }
@@ -172,10 +179,12 @@ pub(super) fn register(
     record: &Record,
 ) -> Result<()> {
     let mut keep = std::collections::BTreeSet::new();
-    for (kind, blob, _) in blobs(record) {
+    for (kind, blob, context) in blobs(record) {
         let (Some(cid), Some(mime), Some(size)) = (
             blob.pointer("/ref/$link").and_then(Value::as_str),
-            blob["mimeType"].as_str(),
+            blob["mimeType"]
+                .as_str()
+                .or_else(|| context["encoding"].as_str()),
             blob["size"].as_u64(),
         ) else {
             continue;

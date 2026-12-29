@@ -2150,6 +2150,35 @@ module.exports = async function blueskySourceCases(manifestDir) {
     }
   });
 
+  await test('syncing progress maps com.whtwnd.blog.entry to article progress copy without raw NSID', async () => {
+    const env = makeEnv(manifestDir);
+    env.responders.push((url, method) => {
+      if (url === API && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            accounts: [
+              mkAccount({
+                did: 'did:plc:wwsync1',
+                handle: 'writer.example',
+                phase: 'syncing',
+                progress: { active: true, fetched: 7, target: null, collection: 'com.whtwnd.blog.entry' },
+              }),
+            ],
+          },
+        };
+      }
+      return undefined;
+    });
+    const view = env.mount();
+    await env.settle();
+    const card = env.root.querySelector('.bsky-account-card');
+    assert.ok(card, 'syncing card rendered');
+    assert.ok(card.textContent.includes(env.t('journal.window.sources.bluesky.prog.col.article')));
+    assert.strictEqual(card.textContent.includes('com.whtwnd.blog.entry'), false, 'raw WhiteWind NSID not shown directly in progress line');
+    view.dispose();
+  });
+
   await test('content after a first load that failed is reported', async () => {
     const env = makeEnv(manifestDir);
     const j = journal(env, {});

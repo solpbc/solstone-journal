@@ -3,7 +3,7 @@
 
 use super::{
     landing,
-    repository::{Kind, Page, ReadError, Record, Repository},
+    repository::{Kind, Page, ReadError, Record, Repository, STANDARD_DOCUMENT_COLLECTION},
     store::{self, Error, Result, Selection},
 };
 use rusqlite::{Connection, TransactionBehavior, params};
@@ -106,39 +106,59 @@ struct Pass<'a> {
     ops: &'a dyn crate::publish::PublicationOperations,
 }
 impl Pass<'_> {
-    fn apply(&self, db: &Connection, kind: Kind, epoch: i64, page: Page) -> Result<()> {
+    fn apply(
+        &self,
+        db: &Connection,
+        kind: Kind,
+        collection: &str,
+        epoch: i64,
+        page: Page,
+    ) -> Result<()> {
         let did = &self.repo.identity.did;
         for row in page.records {
             let key = row["uri"]
                 .as_str()
                 .map(store::identity_key)
                 .unwrap_or_else(|| store::identity_key(&row.to_string()));
-            match Record::read(did, kind, row) {
-                Ok(mut record) => {
+            match Record::read(did, kind, collection, row) {
+                Ok(Some(mut record)) => {
                     record.handle.clone_from(&self.repo.identity.handle);
                     landing::land(self.root, db, &record, self.selection, epoch, self.ops)?;
                     db.execute(
                         "DELETE FROM unreadable WHERE did=? AND kind=? AND id=?",
-                        params![did, kind.collection(), key],
+                        params![did, collection, key],
+                    )?;
+                }
+                Ok(None) => {
+                    db.execute(
+                        "DELETE FROM unreadable WHERE did=? AND kind=? AND id=?",
+                        params![did, collection, key],
                     )?;
                 }
                 Err(_) => {
                     db.execute(
                         "INSERT OR REPLACE INTO unreadable(did,kind,id,epoch) VALUES(?,?,?,?)",
-                        params![did, kind.collection(), key, epoch],
+                        params![did, collection, key, epoch],
                     )?;
                 }
             }
         }
         Ok(())
     }
-    fn next(&self, db: &mut Connection, kind: Kind, head: &str, front: bool) -> Result<bool> {
+    fn next(
+        &self,
+        db: &mut Connection,
+        kind: Kind,
+        collection: &str,
+        head: &str,
+        front: bool,
+    ) -> Result<bool> {
         let did = &self.repo.identity.did;
         store::fence(db, did, self.generation)?;
         let (mut cursor, mut epoch, mut start, done): (Option<String>, i64, Option<String>, bool) =
             db.query_row(
                 "SELECT cursor,epoch,head,finished FROM pages WHERE did=? AND kind=?",
-                params![did, kind.collection()],
+                params![did, collection],
                 |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
             )?;
         if done && start.as_deref() == Some(head) {
@@ -153,9 +173,9 @@ impl Pass<'_> {
         let requested = if front { None } else { cursor.as_deref() };
         db.execute(
             "UPDATE accounts SET active_kind=? WHERE did=? AND generation=?",
-            params![kind.collection(), did, self.generation],
+            params![collection, did, self.generation],
         )?;
-        let page = match self.repo.list(kind, requested) {
+        let page = match self.repo.list(collection, requested) {
             Err(ReadError::Throttled {
                 retry_after_seconds,
             }) => {
@@ -173,13 +193,13 @@ impl Pass<'_> {
             other => other?,
         };
         let mut publications = Vec::new();
-        if kind == Kind::Article {
+        if collection == STANDARD_DOCUMENT_COLLECTION {
             let sites: BTreeSet<_> = page
                 .records
                 .iter()
                 .filter_map(|row| {
                     let value = &row["value"];
-                    if value["$type"] != "site.standard.document" {
+                    if value["$type"] != STANDARD_DOCUMENT_COLLECTION {
                         return None;
                     }
                     if let Some(since) = self.selection.since.as_ref()
@@ -220,7 +240,7 @@ impl Pass<'_> {
                 params![site, url, name],
             )?;
         }
-        self.apply(&tx, kind, epoch, page)?;
+        self.apply(&tx, kind, collection, epoch, page)?;
         if front && cursor.is_some() {
             tx.commit()?;
             return Ok(false);
@@ -230,25 +250,25 @@ impl Pass<'_> {
         if stable && finished {
             let unreadable: i64 = tx.query_row(
                 "SELECT COUNT(*) FROM unreadable WHERE did=? AND kind=? AND epoch=?",
-                params![did, kind.collection(), epoch],
+                params![did, collection, epoch],
                 |r| r.get(0),
             )?;
             if unreadable == 0 {
                 tx.execute(
                     "UPDATE items SET removed=1 WHERE did=? AND kind=? AND epoch<>?",
-                    params![did, kind.collection(), epoch],
+                    params![did, collection, epoch],
                 )?;
             }
             tx.execute(
                 "DELETE FROM unreadable WHERE did=? AND kind=? AND epoch<>?",
-                params![did, kind.collection(), epoch],
+                params![did, collection, epoch],
             )?;
         }
         // Complete the traversal even if the head moves. Start reconciliation from
         // the front on the next invocation; never starve older pages by restarting early.
         tx.execute(
             "UPDATE pages SET cursor=?,epoch=?,head=?,finished=? WHERE did=? AND kind=?",
-            params![next, epoch, initial, finished, did, kind.collection()],
+            params![next, epoch, initial, finished, did, collection],
         )?;
         tx.commit()?;
         Ok(finished)
@@ -284,12 +304,37 @@ fn reconcile_with_operations(
     let did = &repo.identity.did;
     let known: BTreeSet<_> = Kind::ALL
         .iter()
-        .map(|k| k.collection().to_string())
+        .flat_map(|k| k.collections().iter().map(|c| (*c).to_string()))
         .collect();
     let supported = repo.collections()?;
     let unsupported = supported.difference(&known).collect::<Vec<_>>();
     let head = repo.head()?;
-    db.execute("UPDATE accounts SET handle=?,pds=?,last_checked=?,unsupported=?,phase='syncing',error=NULL,retry_at=NULL WHERE did=? AND generation=?",params![repo.identity.handle,repo.identity.pds,jiff::Timestamp::now().to_string(),serde_json::to_string(&unsupported).map_err(|_|Error::Storage)?,did,generation])?;
+    {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        store::fence(&tx, did, generation)?;
+        tx.execute(
+            "UPDATE accounts SET handle=?,pds=?,last_checked=?,unsupported=?,phase='syncing',error=NULL,retry_at=NULL WHERE did=? AND generation=?",
+            params![
+                repo.identity.handle,
+                repo.identity.pds,
+                jiff::Timestamp::now().to_string(),
+                serde_json::to_string(&unsupported).map_err(|_| Error::Storage)?,
+                did,
+                generation
+            ],
+        )?;
+        // Seed page rows for any newly supported collection under an already-selected kind
+        // without resetting existing collections' cursors or finished heads.
+        for kind in &selection.kinds {
+            for &collection in kind.collections() {
+                tx.execute(
+                    "INSERT OR IGNORE INTO pages(did,kind) VALUES (?,?)",
+                    params![did, collection],
+                )?;
+            }
+        }
+        tx.commit()?;
+    }
 
     let pass = Pass {
         root,
@@ -298,19 +343,27 @@ fn reconcile_with_operations(
         selection,
         ops: &deferred,
     };
-    let mut todo = selection.kinds.clone();
+    let mut todo: BTreeSet<(Kind, &'static str)> = selection
+        .kinds
+        .iter()
+        .flat_map(|&kind| {
+            kind.collections()
+                .iter()
+                .map(move |&collection| (kind, collection))
+        })
+        .collect();
     for slice in 0..256 {
         if !crate::work_continues() {
             break;
         }
         let mut completed = Vec::new();
-        for &kind in &todo {
-            if pass.next(db, kind, &head, slice == 0)? {
-                completed.push(kind);
+        for &(kind, collection) in &todo {
+            if pass.next(db, kind, collection, &head, slice == 0)? {
+                completed.push((kind, collection));
             }
         }
-        for kind in completed {
-            todo.remove(&kind);
+        for item in completed {
+            todo.remove(&item);
         }
         if todo.is_empty() {
             break;
@@ -321,12 +374,14 @@ fn reconcile_with_operations(
     let current = todo.is_empty()
         && repo.head()? == head
         && selection.kinds.iter().all(|kind| {
-            db.query_row(
-                "SELECT finished AND head=? FROM pages WHERE did=? AND kind=?",
-                params![head, did, kind.collection()],
-                |r| r.get::<_, bool>(0),
-            )
-            .unwrap_or(false)
+            kind.collections().iter().all(|&collection| {
+                db.query_row(
+                    "SELECT finished AND head=? FROM pages WHERE did=? AND kind=?",
+                    params![head, did, collection],
+                    |r| r.get::<_, bool>(0),
+                )
+                .unwrap_or(false)
+            })
         });
     let unreadable: i64 =
         db.query_row("SELECT COUNT(*) FROM unreadable WHERE did=?", [did], |r| {

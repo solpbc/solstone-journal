@@ -792,8 +792,10 @@ pub(crate) fn extract_segment_preview(
     //    explicitly excluded inside `extract_markdown_preview` so photo privacy/unavailable gates stay intact.
     let has_non_photo_markdown = files.iter().any(|p| {
         p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
-            !matches!(n, "image_transcript.md" | "screenshot_transcript.md")
-                && solstone_core_format::content::markdown_transcript_name(n)
+            !matches!(
+                n,
+                "image_transcript.md" | "screenshot_transcript.md" | "social_transcript.md"
+            ) && solstone_core_format::content::markdown_transcript_name(n)
         })
     });
     if (seg.data_state.contains_key("markdown")
@@ -2691,15 +2693,18 @@ fn extract_markdown_preview(
     max_lines: usize,
     lines: &mut Vec<PreviewLine>,
 ) {
-    let is_photo_markdown = |path: &Path| {
-        path.file_name()
-            .and_then(|n| n.to_str())
-            .is_some_and(|n| matches!(n, "image_transcript.md" | "screenshot_transcript.md"))
+    let is_excluded_markdown = |path: &Path| {
+        path.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+            matches!(
+                n,
+                "image_transcript.md" | "screenshot_transcript.md" | "social_transcript.md"
+            )
+        })
     };
     let md_files: Vec<&std::path::PathBuf> = files
         .iter()
         .filter(|path| {
-            !is_photo_markdown(path)
+            !is_excluded_markdown(path)
                 && path
                     .file_name()
                     .and_then(|n| n.to_str())
@@ -2712,7 +2717,7 @@ fn extract_markdown_preview(
             if lines.len() >= max_lines {
                 break;
             }
-            if is_photo_markdown(&path) {
+            if is_excluded_markdown(&path) {
                 continue;
             }
             if let Some(prefix) = read_bounded_prefix(&path) {
@@ -2965,6 +2970,18 @@ pub(super) fn extract_social_preview(
             .collect::<Vec<_>>()
             .join("\n");
         extract_markdown_lines(&words, "markdown", max_lines, lines);
+    }
+    if lines.is_empty() && field("item_kind").as_deref() == Some("article") {
+        let is_whitewind = field("collection").as_deref() == Some("com.whtwnd.blog.entry")
+            || field("uri")
+                .as_deref()
+                .is_some_and(|uri| uri.contains("/com.whtwnd.blog.entry/"));
+        let key = if is_whitewind {
+            "journal.window.transcripts.social.kind.whitewind.article"
+        } else {
+            "journal.window.transcripts.social.kind.article"
+        };
+        push(text(locale, key), lines);
     }
 }
 
