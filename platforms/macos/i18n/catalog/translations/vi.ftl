@@ -458,6 +458,8 @@ journal.mac.setup.setup.subtitle = quá trình này có thể mất một phút.
 
 journal.mac.setup.setup.title = đang thiết lập nhật ký của bạn
 
+journal.mac.setup.skills = skill của nhật ký
+
 journal.mac.setup.start.automatically.help = tự khởi động sau khi bạn đăng nhập vào máy mac này.
 
 journal.mac.setup.start.setup = bắt đầu thiết lập
