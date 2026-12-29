@@ -354,7 +354,17 @@ async fn day_view(
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapDay, move || {
         let store = PlaceStore::read(&journal_root);
-        let view = match solstone_core_location::read_journal_day(&journal_root, &day, &store) {
+        let (accuracy, packs) = accuracy::status_and_packs(
+            &journal_root,
+            solstone_core_location::install::offered(),
+            locale,
+        );
+        let view = match solstone_core_location::read_journal_day_with_packs(
+            &journal_root,
+            &day,
+            &store,
+            packs,
+        ) {
             Ok(view) => view,
             Err(error) => {
                 return places::names_unavailable(locale, error.to_string());
@@ -369,7 +379,7 @@ async fn day_view(
         let days = solstone_core_location::list_location_days(&journal_root);
         let lately = Lately::new(&journal_root, jiff::Timestamp::now());
         let mut payload = day_payload(&view, tier, &days, &store, &lately, locale);
-        payload["accuracy"] = accuracy::status(&journal_root, locale);
+        payload["accuracy"] = accuracy;
         Json(payload).into_response()
     })
     .await

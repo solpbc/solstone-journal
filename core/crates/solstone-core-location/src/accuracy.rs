@@ -372,8 +372,9 @@ type InstalledSnapshot = (Installed, Option<Arc<Packs>>);
 type LoadedPacks = Option<(PathBuf, Installed, Arc<Packs>)>;
 static LOADED: Mutex<LoadedPacks> = Mutex::new(None);
 
-/// The packs installed in this journal, opened once and reopened when the
-/// install changes. `None` when the owner has not downloaded them.
+/// The packs installed in this journal, reusing complete reads until the
+/// install changes. Partial reads last only as long as their readers.
+/// `None` when the owner has not downloaded them.
 pub fn installed_packs(journal: &Path) -> Option<Arc<Packs>> {
     installed_snapshot(journal).and_then(|(_, packs)| packs)
 }

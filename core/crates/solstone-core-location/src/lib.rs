@@ -147,7 +147,17 @@ pub fn read_journal_day(
     day: &str,
     store: &places::PlaceStore,
 ) -> Result<DayLocation, area::AreaTierError> {
-    let views = read_views(journal, &[day.to_owned()], Some(store), true)?;
+    read_journal_day_with_packs(journal, day, store, accuracy::installed_packs(journal))
+}
+
+/// Read the day with the same packs that supply its download status.
+pub fn read_journal_day_with_packs(
+    journal: &Path,
+    day: &str,
+    store: &places::PlaceStore,
+    packs: Option<std::sync::Arc<accuracy::Packs>>,
+) -> Result<DayLocation, area::AreaTierError> {
+    let views = read_views(journal, &[day.to_owned()], Some(store), true, packs)?;
     Ok(views.into_iter().next().unwrap_or_default())
 }
 
@@ -157,7 +167,8 @@ pub fn read_journal_days(
     days: &[String],
     store: &places::PlaceStore,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    read_views(journal, days, Some(store), true)
+    let packs = accuracy::installed_packs(journal);
+    read_views(journal, days, Some(store), true, packs)
 }
 
 /// Read several days like [`read_journal_days`], skipping area and containment
@@ -180,7 +191,8 @@ pub fn read_journal_days_with_unnamed_readings(
     days: &[String],
     store: &places::PlaceStore,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    read_views(journal, days, Some(store), false)
+    let packs = accuracy::installed_packs(journal);
+    read_views(journal, days, Some(store), false, packs)
 }
 
 /// What the devices sent on each day and no more: a stay is only on the days
@@ -190,7 +202,8 @@ pub(crate) fn read_days_as_reported(
     journal: &Path,
     days: &[String],
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    read_views(journal, days, None, false)
+    let packs = accuracy::installed_packs(journal);
+    read_views(journal, days, None, false, packs)
 }
 
 fn read_views(
@@ -198,10 +211,10 @@ fn read_views(
     days: &[String],
     store: Option<&places::PlaceStore>,
     name_readings: bool,
+    packs: Option<std::sync::Arc<accuracy::Packs>>,
 ) -> Result<Vec<DayLocation>, area::AreaTierError> {
-    let tier = area_tier()?;
-    let packs = accuracy::installed_packs(journal);
     let packs = packs.as_deref();
+    let tier = area_tier()?;
     let directory = JournalDirectory::read(journal);
     let owner = solstone_core_journal_config::owner_zone(journal);
     let mut views = day::read_days_parallel(

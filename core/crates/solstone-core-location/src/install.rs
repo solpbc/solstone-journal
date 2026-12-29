@@ -456,9 +456,9 @@ fn install_reserved_offer(
         let target = inventory.directory(&generations);
         let mut target_hold = generation::hold_use(&target).map_err(InstallError::Write)?;
         let sealed = inventory.is_sealed(&target);
-        let legacy = incumbent.as_ref().filter(|old| {
-            !sealed && old.directory(journal) != target && inventory.verify(&old.directory(journal))
-        });
+        let legacy = incumbent
+            .as_ref()
+            .filter(|old| !sealed && inventory.verify(&old.directory(journal)));
         let staging = asset_root(journal).join(".fetch");
         let complete = |file: &OfferedFile| {
             solstone_core_artifact_download::retained_prefix_bytes(
@@ -1341,6 +1341,11 @@ mod tests {
             assert!(packs.load_failure.is_some());
             packs
         };
+        {
+            let _writer = generation::hold_write(&target).unwrap();
+            let unavailable = installed_packs(journal).unwrap();
+            assert!(!unavailable.has_containment() && !unavailable.has_venues());
+        }
         drop(partial());
         let source = JobSource::Explicit;
         let result = install_offered(

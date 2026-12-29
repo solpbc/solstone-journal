@@ -16,7 +16,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_convey_http::window_catalog::{response_locale, text};
-use solstone_core_location::accuracy::installed_status;
+use solstone_core_location::accuracy::{Packs, installed_status};
 use solstone_core_location::install;
 
 use crate::AppState;
@@ -31,6 +31,14 @@ pub(crate) fn status_with_offered(
     offered: Option<solstone_core_location::install::Offered>,
     locale: &str,
 ) -> Value {
+    status_and_packs(journal, offered, locale).0
+}
+
+pub(crate) fn status_and_packs(
+    journal: &Path,
+    offered: Option<install::Offered>,
+    locale: &str,
+) -> (Value, Option<Arc<Packs>>) {
     let (snapshot, raw_job) = installed_status(journal);
     let installed = snapshot.as_ref().map(|(installed, _)| installed);
     let packs = snapshot.as_ref().and_then(|(_, packs)| packs.as_ref());
@@ -68,7 +76,7 @@ pub(crate) fn status_with_offered(
             "detail": packs.and_then(|p| p.load_failure.clone()).unwrap_or_else(|| text(locale, "journal.window.map.accuracy.status.verification.unavailable")),
         });
     }
-    json!({
+    let status = json!({
         "offered": offered.as_ref().map(|offered| json!({
             "version": offered.version,
             "size_bytes": offered.size_bytes(),
@@ -84,7 +92,8 @@ pub(crate) fn status_with_offered(
         "attributions": packs.as_ref().map(|packs| packs.attributions()).unwrap_or_default(),
         "notices": packs.as_ref().map(|packs| packs.notices()).unwrap_or_default(),
         "job": job,
-    })
+    });
+    (status, snapshot.and_then(|(_, packs)| packs))
 }
 
 pub(crate) async fn get(
