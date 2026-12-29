@@ -27,7 +27,7 @@ use solstone_core_format::content::body_records::{
     parse_source_time, source_words, user_entered,
 };
 use solstone_core_format::stored_markdown::{
-    Document, Message,
+    Document, Message, TextList,
     body_day::{Copy, TallyKind},
 };
 use solstone_core_journal_io::{HealthMarkerKind, day_dirs, is_not_there};
@@ -628,7 +628,9 @@ fn render_source(
                     start,
                     end,
                     recorder: row.by.clone(),
-                    words: (!tile && !row.words.is_empty()).then(|| row.words.join(", ")),
+                    words: (!tile)
+                        .then(|| TextList::from_items(row.words.clone()))
+                        .flatten(),
                 };
                 let english = copy.render("en-US");
                 if tile {
@@ -703,7 +705,7 @@ fn render_source(
         dated.push(Copy::Documents {
             count: document_count,
             source: source_words(source).to_owned(),
-            leading: (!names.is_empty()).then(|| names.join(", ")),
+            leading: TextList::from_items(names),
             last,
         });
     }
@@ -735,15 +737,8 @@ fn render_source(
         );
     }
     for (owner, terms) in [(false, words), (true, owners)] {
-        if !terms.is_empty() {
-            line(
-                document,
-                "- ",
-                Copy::Words {
-                    owner,
-                    words: terms.into_iter().collect::<Vec<_>>().join(", "),
-                },
-            );
+        if let Some(words) = TextList::from_items(terms.into_iter().collect()) {
+            line(document, "- ", Copy::Words { owner, words });
         }
     }
 }
@@ -2020,6 +2015,193 @@ pub(crate) mod tests {
                 build_token_cached(root.path(), day, hidden, &mut cache),
                 expected,
                 "cached build_token warm for {day}"
+            );
+        }
+    }
+
+    #[test]
+    fn new_body_days_keep_list_items_apart_and_certified_days_stay_untouched() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_format::stored_markdown::{day_projection_receipt, project_file};
+
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+
+        // Day 1 (uncertified): exercises Experience.words, Documents.leading, owner/source Words,
+        // comma-bearing items sorted before `last`, and 50-item lists well past 32 slots.
+        let mut workout = oura_row(
+            RowKind::Experience,
+            "workout",
+            "running",
+            "running",
+            serde_json::json!({"id": "w1"}),
+        );
+        workout.experience = Some("workout".into());
+        workout.start = Some("2026-10-12T07:00:00-06:00".into());
+        workout.end = Some("2026-10-12T07:45:00-06:00".into());
+        workout.words = vec!["Home".into(), "Work, personal".into(), "Zebra".into()];
+
+        let mut rows = vec![workout];
+        for (idx, label) in ["Home", "Work, personal", "Zebra"].into_iter().enumerate() {
+            let mut doc = oura_row(
+                RowKind::Dated,
+                &format!("daily-{idx}"),
+                &format!("doc-{idx}"),
+                label,
+                serde_json::json!({"id": format!("d-{idx}")}),
+            );
+            doc.date = Some("2026-10-12".into());
+            rows.push(doc);
+        }
+        let mut owner_tag = oura_row(
+            RowKind::Logged,
+            "tag-owner",
+            "tag_owner",
+            "caffeine",
+            serde_json::json!({"id": "t-owner", "comment": "Home", "custom_name": "Work, personal"}),
+        );
+        owner_tag.start = Some("2026-10-12T08:00:00-06:00".into());
+        owner_tag.words = vec!["Home".into(), "Work, personal".into()];
+        let mut owner_tag_z = oura_row(
+            RowKind::Logged,
+            "tag-owner-z",
+            "tag_owner_z",
+            "caffeine",
+            serde_json::json!({"id": "t-owner-z", "comment": "Zebra"}),
+        );
+        owner_tag_z.start = Some("2026-10-12T08:05:00-06:00".into());
+        owner_tag_z.words = vec!["Zebra".into()];
+        let mut source_logged = BodyRow::new(
+            RowKind::Logged,
+            "src-logged".into(),
+            "apple_health",
+            "HKCategoryTypeIdentifierSymptom",
+            "symptom".into(),
+        );
+        source_logged.start = Some("2026-10-12T09:00:00-06:00".into());
+        source_logged.words = vec!["Home".into(), "Work, personal".into(), "Zebra".into()];
+        rows.push(owner_tag);
+        rows.push(owner_tag_z);
+        window_in(root, OURA, "20261012", "070000_3600", &rows);
+
+        // Second source with 50 distinct words and 50 distinct dated document labels.
+        let mut fifty_rows = vec![source_logged];
+        let fifty_docs: Vec<String> = (1..=50).map(|n| format!("doc-{n:02}")).collect();
+        let fifty_words: Vec<String> = (1..=50).map(|n| format!("word-{n:02}")).collect();
+        for label in &fifty_docs {
+            let mut d = BodyRow::new(
+                RowKind::Dated,
+                format!("dated-{label}"),
+                "apple_health",
+                "HKDated",
+                label.clone(),
+            );
+            d.date = Some("2026-10-12".into());
+            fifty_rows.push(d);
+        }
+        let mut many_words = BodyRow::new(
+            RowKind::Logged,
+            "many-words".into(),
+            "apple_health",
+            "HKCategoryTypeIdentifierNote",
+            "note".into(),
+        );
+        many_words.start = Some("2026-10-12T10:00:00-06:00".into());
+        many_words.words = fifty_words.clone();
+        fifty_rows.push(many_words);
+        window(root, "20261012", "090000_3600", &fifty_rows);
+
+        // Day 2 (already certified at DOCUMENT_VERSION = 2 with a legacy v1 joined receipt):
+        // reconcile must NOT rewrite its body.md or its legacy receipt.
+        let mut certified_row = BodyRow::new(
+            RowKind::Logged,
+            "cert-words".into(),
+            "apple_health",
+            "HKCategoryTypeIdentifierNote",
+            "note".into(),
+        );
+        certified_row.start = Some("2026-10-13T09:00:00-06:00".into());
+        certified_row.words = vec!["alpha".into(), "beta".into()];
+        window(root, "20261013", "090000_3600", &[certified_row]);
+        let certified_body_path = document_path(root, "20261013");
+        let certified_receipt_path = day_projection_receipt(root, &certified_body_path).unwrap();
+        let certified_rec_path = record_path(root, "20261013");
+        fs::create_dir_all(certified_receipt_path.parent().unwrap()).unwrap();
+        let legacy_body = "# legacy certified body\n- in the source's words: alpha, beta\n";
+        let legacy_sha = format!("{:x}", Sha256::digest(legacy_body.as_bytes()));
+        let span_start = legacy_body.find("in the source's words").unwrap();
+        let span_end = legacy_body.len() - 1;
+        let legacy_receipt = format!(
+            r#"{{"version":1,"source_sha256":"{legacy_sha}","spans":[{{"start":{span_start},"end":{span_end},"copy":{{"message":"body_day","copy":{{"kind":"words","owner":false,"words":{{"start":23,"end":34}}}}}}}}]}}"#
+        );
+        fs::write(&certified_body_path, legacy_body).unwrap();
+        fs::write(&certified_receipt_path, &legacy_receipt).unwrap();
+        let certified_token = build_token(root, "20261013", &BTreeSet::new());
+        fs::write(
+            &certified_rec_path,
+            serde_json::to_vec_pretty(&BuildRecord {
+                version: RECORD_VERSION,
+                source: certified_token,
+                document: DOCUMENT_VERSION,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+
+        BodyDays::default().reconcile(root);
+
+        // Certified day was left completely untouched (no migration).
+        assert_eq!(
+            fs::read_to_string(&certified_body_path).unwrap(),
+            legacy_body
+        );
+        assert_eq!(
+            fs::read_to_string(&certified_receipt_path).unwrap(),
+            legacy_receipt
+        );
+
+        // New day wrote canonical English + separated TextList::Items receipt that projects in all 4 locales.
+        let new_body_path = document_path(root, "20261012");
+        let new_body = fs::read_to_string(&new_body_path).unwrap();
+        assert!(
+            new_body
+                .contains("- workout: running, 07:00 to 07:45 (Oura): Home, Work, personal, Zebra"),
+            "{new_body}"
+        );
+        assert!(
+            new_body
+                .contains("- Oura's daily documents for this date: Home, Work, personal and Zebra"),
+            "{new_body}"
+        );
+        assert!(
+            new_body.contains("- in the owner's words: Home, Work, personal, Zebra"),
+            "{new_body}"
+        );
+        let leading_49 = &fifty_docs[..49];
+        for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+            let projected = project_file(root, &new_body_path, new_body.trim(), locale, None)
+                .unwrap_or_else(|| panic!("body_day projected in {locale}"));
+            let three = format!("Home{sep}Work, personal{sep}Zebra");
+            let two = format!("Home{sep}Work, personal");
+            assert!(
+                projected.matches(&three).count() >= 2,
+                "{locale}: {projected}"
+            );
+            assert!(
+                projected.matches(&two).count() >= 3,
+                "{locale}: {projected}"
+            );
+            assert!(
+                projected.contains(&leading_49.join(sep)),
+                "{locale}: 50-doc list missing in {projected}"
+            );
+            assert!(
+                projected.contains(&fifty_words.join(sep)),
+                "{locale}: 50-word list missing in {projected}"
+            );
+            assert!(
+                !projected.contains("Home, Work") && !projected.contains("word-01, word-02"),
+                "{locale}: {projected}"
             );
         }
     }

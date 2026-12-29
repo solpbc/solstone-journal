@@ -26,6 +26,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- newly imported calendar events, Evernote notes, body import summaries, and new body days now use your language's own separator for lists when you read them in Japanese, Chinese, Burmese, or Thai. commas inside a name, tag, or facet stay intact. entries already saved in your journal stay as they are.
 - in the experiences view, you can now choose a facet with the arrow keys and Enter. if the story you're reading falls outside that facet, the first match opens on a wide screen.
 - when you open an experience from your week on a wide screen, its card now scrolls into view. moving the pointer over another card no longer gives it the same highlight.
 - older experiences now name the source of an activity when all its recordings point to one source.

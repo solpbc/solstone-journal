@@ -1147,3 +1147,294 @@ fn export_of(root: &Path, inner: &str) -> PathBuf {
         &export(&note("River", stamp, stamp, inner)),
     )
 }
+
+fn tagged_note(title: &str, created: &str, updated: &str, tags: &[&str], inner: &str) -> String {
+    let tag_xml: String = tags.iter().map(|tag| format!("<tag>{tag}</tag>")).collect();
+    format!(
+        "<note><title>{title}</title><created>{created}</created><updated>{updated}</updated>\
+         {tag_xml}\
+         <content><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\"?>\
+         <!DOCTYPE en-note SYSTEM \"http://xml.evernote.com/pub/enml2.dtd\">\
+         <en-note>{inner}</en-note>]]></content></note>"
+    )
+}
+
+#[test]
+fn evernote_tags_keep_items_apart_past_32_protect_code_spans_and_resume_legacy_receipts() {
+    use sha2::{Digest, Sha256};
+    use solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE;
+    use solstone_core_format::stored_markdown::{display_receipt_path, project_file};
+
+    let root = journal();
+
+    // 1. Comma-bearing tag stays whole while list separators localize across all four locales.
+    let comma_path = write_export(
+        root.path(),
+        "comma.enex",
+        &export(&tagged_note(
+            "Notes",
+            "20200101T120000Z",
+            "20200101T120000Z",
+            &["Home", "Work, personal", "Zebra"],
+            "<div>plain</div>",
+        )),
+    );
+    let comma_plan = plan_at(root.path(), &comma_path, "Inbox");
+    let comma_file = &comma_plan.files[0];
+    assert!(
+        comma_file
+            .contents
+            .contains("tags: Home, Work, personal, Zebra"),
+        "{}",
+        comma_file.contents
+    );
+    let comma_receipt = comma_file
+        .display_receipt
+        .as_deref()
+        .expect("comma tags receipt");
+    let comma_transcript = root
+        .path()
+        .join("chronicle")
+        .join(&comma_file.day)
+        .join(super::STREAM)
+        .join(&comma_file.segment)
+        .join(NOTE_TRANSCRIPT_FILE);
+    let comma_receipt_path = display_receipt_path(&comma_transcript);
+    fs::create_dir_all(comma_receipt_path.parent().unwrap()).unwrap();
+    fs::write(&comma_transcript, &comma_file.contents).unwrap();
+    fs::write(&comma_receipt_path, comma_receipt).unwrap();
+    for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+        let projected = project_file(
+            root.path(),
+            &comma_transcript,
+            comma_file.contents.trim(),
+            locale,
+            None,
+        )
+        .unwrap_or_else(|| panic!("evernote tags in {locale}"));
+        let expected = format!("Home{sep}Work, personal{sep}Zebra");
+        assert!(projected.contains(&expected), "{locale}: {projected}");
+        assert!(
+            !projected.contains("Home, Work") && !projected.contains("personal, Zebra"),
+            "{locale}: {projected}"
+        );
+    }
+
+    // 2. 50 tags bind cleanly and localize in ja.
+    let fifty: Vec<String> = (1..=50).map(|n| format!("tag-{n:02}")).collect();
+    let fifty_refs: Vec<&str> = fifty.iter().map(String::as_str).collect();
+    let fifty_path = write_export(
+        root.path(),
+        "fifty.enex",
+        &export(&tagged_note(
+            "Many Tags",
+            "20200102T120000Z",
+            "20200102T120000Z",
+            &fifty_refs,
+            "<div>body</div>",
+        )),
+    );
+    let fifty_plan = plan_at(root.path(), &fifty_path, "Inbox");
+    let fifty_file = &fifty_plan.files[0];
+    let fifty_receipt = fifty_file
+        .display_receipt
+        .as_deref()
+        .expect("50-tag note keeps receipt");
+    let fifty_transcript = root
+        .path()
+        .join("chronicle")
+        .join(&fifty_file.day)
+        .join(super::STREAM)
+        .join(&fifty_file.segment)
+        .join(NOTE_TRANSCRIPT_FILE);
+    let fifty_receipt_path = display_receipt_path(&fifty_transcript);
+    fs::create_dir_all(fifty_receipt_path.parent().unwrap()).unwrap();
+    fs::write(&fifty_transcript, &fifty_file.contents).unwrap();
+    fs::write(&fifty_receipt_path, fifty_receipt).unwrap();
+    let fifty_ja = project_file(
+        root.path(),
+        &fifty_transcript,
+        fifty_file.contents.trim(),
+        "ja",
+        None,
+    )
+    .expect("50-tag note projects in ja");
+    assert!(fifty_ja.contains(&fifty.join("、")), "{fifty_ja}");
+
+    // 3. Code-span protection across tags and benign trailing-& byte-identity.
+    let code_path = write_export(
+        root.path(),
+        "code.enex",
+        &export(&tagged_note(
+            "Code Tags",
+            "20200103T120000Z",
+            "20200103T120000Z",
+            &["`x", "&lt;c&gt;", "y`"],
+            "<div>body</div>",
+        )),
+    );
+    let code_plan = plan_at(root.path(), &code_path, "Inbox");
+    let code_file = &code_plan.files[0];
+    assert!(
+        code_file
+            .contents
+            .contains("tags: &grave;x, &lt;c&gt;, y&grave;"),
+        "{}",
+        code_file.contents
+    );
+    let code_transcript = root
+        .path()
+        .join("chronicle")
+        .join(&code_file.day)
+        .join(super::STREAM)
+        .join(&code_file.segment)
+        .join(NOTE_TRANSCRIPT_FILE);
+    let code_receipt_path = display_receipt_path(&code_transcript);
+    fs::create_dir_all(code_receipt_path.parent().unwrap()).unwrap();
+    fs::write(&code_transcript, &code_file.contents).unwrap();
+    fs::write(
+        &code_receipt_path,
+        code_file.display_receipt.as_deref().unwrap(),
+    )
+    .unwrap();
+    let code_ja = project_file(
+        root.path(),
+        &code_transcript,
+        code_file.contents.trim(),
+        "ja",
+        None,
+    )
+    .expect("code tags project in ja");
+    assert!(
+        code_ja.contains("&grave;x、&lt;c&gt;、y&grave;"),
+        "{code_ja}"
+    );
+    for rendered in [code_file.contents.as_str(), code_ja.as_str()] {
+        for event in pulldown_cmark::Parser::new_ext(
+            rendered,
+            pulldown_cmark::Options::ENABLE_TABLES | pulldown_cmark::Options::ENABLE_TASKLISTS,
+        ) {
+            assert!(
+                !matches!(
+                    event,
+                    pulldown_cmark::Event::Code(_)
+                        | pulldown_cmark::Event::Html(_)
+                        | pulldown_cmark::Event::InlineHtml(_)
+                ),
+                "unexpected markdown event {event:?} in {rendered}"
+            );
+        }
+    }
+
+    let trailing_amp = first_file(&tagged_note(
+        "Amp",
+        "20200104T120000Z",
+        "20200104T120000Z",
+        &["a&amp;", "b"],
+        "<div>body</div>",
+    ));
+    assert!(
+        trailing_amp.files[0].contents.contains("tags: a&, b"),
+        "{}",
+        trailing_amp.files[0].contents
+    );
+
+    // 4. Re-import dedup holds for pre-change literal_words bytes when out_of_code is true
+    // and a non-final tag ends with `\` or `&`.
+    for (tags, legacy_tag_line) in [
+        (&["a\\", "&lt;c&gt;"][..], "tags: a\\, &lt;c&gt;"),
+        (&["a&amp;", "&lt;c&gt;"][..], "tags: a&, &lt;c&gt;"),
+    ] {
+        let dedup_root = journal();
+        let xml = export(&tagged_note(
+            "Edge",
+            "20200105T120000Z",
+            "20200105T120000Z",
+            tags,
+            "<div>body</div>",
+        ));
+        let path = write_export(dedup_root.path(), "edge.enex", &xml);
+        let mut planned = plan_at(dedup_root.path(), &path, "Inbox");
+        planned.updates[0].rendered = format!("body\n\n{legacy_tag_line}");
+        keep(dedup_root.path(), &planned);
+        let reimported = plan_at(dedup_root.path(), &path, "Inbox");
+        assert!(
+            reimported.files.is_empty(),
+            "expected no edit for {legacy_tag_line}: {:?}",
+            reimported.files
+        );
+    }
+
+    // 5. Mixed Document::resume_existing: legacy v1 joined EvernoteTags receipt + appended
+    // new note with separated tags both verify and project cleanly in ja.
+    let mix_root = journal();
+    let first_xml = export(&tagged_note(
+        "First",
+        "20200106T120000Z",
+        "20200106T120000Z",
+        &["Old", "Joined, tag"],
+        "<div>first body</div>",
+    ));
+    let first_path = write_export(mix_root.path(), "first.enex", &first_xml);
+    let first_plan = plan_at(mix_root.path(), &first_path, "Inbox");
+    let first_file = &first_plan.files[0];
+    let mix_transcript = mix_root
+        .path()
+        .join("chronicle")
+        .join(&first_file.day)
+        .join(super::STREAM)
+        .join(&first_file.segment)
+        .join(NOTE_TRANSCRIPT_FILE);
+    let mix_receipt_path = display_receipt_path(&mix_transcript);
+    fs::create_dir_all(mix_receipt_path.parent().unwrap()).unwrap();
+    fs::write(&mix_transcript, &first_file.contents).unwrap();
+    // Replace the receipt on disk with an independent legacy v1 joined receipt (single object range).
+    let span_start = first_file
+        .contents
+        .find("tags: Old, Joined, tag")
+        .expect("tags line");
+    let span_end = span_start + "tags: Old, Joined, tag".len();
+    let legacy_sha = format!("{:x}", Sha256::digest(first_file.contents.as_bytes()));
+    let legacy_receipt = format!(
+        r#"{{"version":1,"source_sha256":"{legacy_sha}","spans":[{{"start":{span_start},"end":{span_end},"copy":{{"message":"imported","copy":{{"kind":"evernote_tags","tags":{{"start":6,"end":22}}}}}}}}]}}"#
+    );
+    fs::write(&mix_receipt_path, legacy_receipt).unwrap();
+    super::commit(mix_root.path(), &first_plan.updates).unwrap();
+
+    // Append a second note with 2+ tags into the same segment via resume_existing.
+    let second_xml = export(&tagged_note(
+        "Second",
+        "20200106T120000Z",
+        "20200106T120000Z",
+        &["Home", "Work, personal", "Zebra"],
+        "<div>second body</div>",
+    ));
+    let second_path = write_export(mix_root.path(), "second.enex", &second_xml);
+    let second_plan = plan_at(mix_root.path(), &second_path, "Inbox");
+    assert_eq!(second_plan.files.len(), 1);
+    let combined = &second_plan.files[0];
+    assert_eq!(combined.segment, first_file.segment);
+    assert!(combined.contents.starts_with(&first_file.contents));
+    let combined_receipt = combined
+        .display_receipt
+        .as_deref()
+        .expect("mixed legacy + new receipt preserved");
+    fs::write(&mix_transcript, &combined.contents).unwrap();
+    fs::write(&mix_receipt_path, combined_receipt).unwrap();
+    let combined_ja = project_file(
+        mix_root.path(),
+        &mix_transcript,
+        combined.contents.trim(),
+        "ja",
+        None,
+    )
+    .expect("mixed legacy + new transcript projects in ja");
+    assert!(
+        combined_ja.contains("Old, Joined, tag"),
+        "legacy joined tags must stay verbatim: {combined_ja}"
+    );
+    assert!(
+        combined_ja.contains("Home、Work, personal、Zebra"),
+        "appended tags must localize separator: {combined_ja}"
+    );
+}

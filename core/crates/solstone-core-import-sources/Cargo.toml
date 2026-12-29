@@ -41,6 +41,7 @@ base64 = "0.22.1"
 getrandom.workspace = true
 image.workspace = true
 jiff.workspace = true
+log.workspace = true
 md5.workspace = true
 quick-xml = "0.41.0"
 serde.workspace = true

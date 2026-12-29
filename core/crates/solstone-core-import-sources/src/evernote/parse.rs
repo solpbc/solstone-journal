@@ -221,10 +221,22 @@ fn finish_note(note: NoteBuild) -> ParsedNote {
         doc.push_str(&enml.body[cursor..trim_end].replace("\r\n", "\n"));
     }
     if !note.tags.is_empty() {
-        push_doc_break(&mut doc);
-        doc.push_imported(Copy::EvernoteTags {
-            tags: literal_words(&note.tags.join(", ").replace("\r\n", "\n")),
-        });
+        let cleaned = note
+            .tags
+            .iter()
+            .map(|tag| tag.replace("\r\n", "\n"))
+            .collect::<Vec<_>>();
+        let joined = cleaned.join(", ");
+        let out_of_code = escape_words(&joined, false) != joined;
+        let escaped = if out_of_code {
+            cleaned.iter().map(|tag| escape_words(tag, true)).collect()
+        } else {
+            cleaned
+        };
+        if let Some(tags) = solstone_core_format::stored_markdown::TextList::from_items(escaped) {
+            push_doc_break(&mut doc);
+            doc.push_imported(Copy::EvernoteTags { tags });
+        }
     }
     if !note.author.trim().is_empty() {
         push_doc_break(&mut doc);

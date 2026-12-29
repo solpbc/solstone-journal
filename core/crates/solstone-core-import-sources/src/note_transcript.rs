@@ -72,7 +72,13 @@ pub(crate) fn compose(
             }
             _ => render_transcript_document(&entries),
         };
-        let display_receipt = doc.display_receipt_bytes().ok().flatten();
+        let display_receipt = match doc.display_receipt_bytes() {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                log::warn!("note transcript display metadata unavailable: {error}");
+                None
+            }
+        };
         files.push(PlannedFile {
             day: key.0,
             segment: key.1,

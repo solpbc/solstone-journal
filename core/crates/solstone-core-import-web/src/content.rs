@@ -647,8 +647,22 @@ fn project_manifest_item(item: &mut Value, locale: &str) {
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let all_day_days = display.get("all_day_days").and_then(Value::as_i64);
-    if preview_from_meta && (all_day_days.is_some() || localized_recurrence.is_some()) {
+    let has_attendee_list = obj
+        .get("meta")
+        .and_then(Value::as_object)
+        .and_then(|meta| meta.get("attendee_names"))
+        .and_then(Value::as_array)
+        .is_some_and(|names| names.iter().filter_map(Value::as_str).count() >= 2);
+    if preview_from_meta
+        && (all_day_days.is_some() || localized_recurrence.is_some() || has_attendee_list)
+    {
         let mut parts = Vec::new();
+        let raw_recurrence = obj
+            .get("meta")
+            .and_then(Value::as_object)
+            .and_then(|meta| meta.get("recurrence"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
         if let Some(meta) = obj.get("meta").and_then(Value::as_object) {
             if let Some(range) = meta.get("time_range").and_then(Value::as_str) {
                 parts.push(range.to_owned());
@@ -667,7 +681,7 @@ fn project_manifest_item(item: &mut Value, locale: &str) {
                 }
             }
         }
-        if let Some(recurrence) = localized_recurrence {
+        if let Some(recurrence) = localized_recurrence.or(raw_recurrence) {
             parts.push(recurrence);
         }
         let preview: String = parts.join(" · ").chars().take(200).collect();
@@ -1448,6 +1462,105 @@ mod tests {
         let mut untimed = json!({"id": "n", "title": "Note", "preview": "call at 2:00 PM"});
         project_manifest_item(&mut untimed, "de");
         assert_eq!(untimed["preview"], "call at 2:00 PM");
+    }
+
+    #[test]
+    fn timed_event_manifest_preview_localizes_attendees_and_keeps_raw_rule() {
+        let dir = tempfile::tempdir().unwrap();
+        let ics_path = dir.path().join("timed.ics");
+        std::fs::write(
+            &ics_path,
+            "\
+BEGIN:VCALENDAR\r\n\
+BEGIN:VEVENT\r\n\
+UID:evt-timed-multi\r\n\
+DTSTART:20260401T140000Z\r\n\
+DTEND:20260401T150000Z\r\n\
+SUMMARY:Sync\r\n\
+ATTENDEE;CN=Alice:mailto:alice@example.com\r\n\
+ATTENDEE;CN=\"Doe, Jane\":mailto:jane@example.com\r\n\
+ATTENDEE;CN=Bob:mailto:bob@example.com\r\n\
+END:VEVENT\r\n\
+BEGIN:VEVENT\r\n\
+UID:evt-with-desc\r\n\
+DTSTART:20260401T160000Z\r\n\
+DTEND:20260401T170000Z\r\n\
+SUMMARY:With Notes\r\n\
+DESCRIPTION:Discuss Alice, Bob\r\n\
+ATTENDEE;CN=Alice:mailto:alice@example.com\r\n\
+ATTENDEE;CN=Bob:mailto:bob@example.com\r\n\
+END:VEVENT\r\n\
+END:VCALENDAR\r\n",
+        )
+        .unwrap();
+        let rendered =
+            solstone_core_import_sources::ics::render(&ics_path, &jiff::tz::TimeZone::UTC).unwrap();
+        let timed_item = rendered
+            .items
+            .iter()
+            .find(|item| item["title"] == "Sync")
+            .unwrap();
+        for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+            let mut projected = timed_item.clone();
+            project_manifest_item(&mut projected, locale);
+            assert!(projected.get("display").is_none());
+            let preview = projected["preview"].as_str().unwrap();
+            let expected = format!("Alice{sep}Doe, Jane{sep}Bob");
+            assert!(preview.contains(&expected), "{locale}: {preview}");
+            assert!(
+                !preview.contains("Alice, Doe") && !preview.contains("Jane, Bob"),
+                "{locale}: {preview}"
+            );
+        }
+
+        // Negative twin 1: non-empty owner description stays verbatim.
+        let mut desc_item = rendered
+            .items
+            .iter()
+            .find(|item| item["title"] == "With Notes")
+            .unwrap()
+            .clone();
+        project_manifest_item(&mut desc_item, "ja");
+        assert_eq!(desc_item["preview"], "Discuss Alice, Bob");
+
+        // Negative twin 2: legacy manifest item without preview_from_meta keeps English preview.
+        let mut legacy = json!({
+            "id": "event-legacy",
+            "title": "Legacy",
+            "date": "20260401",
+            "type": "event",
+            "preview": "2:00 PM–3:00 PM · Alice, Doe, Jane, Bob",
+            "meta": {
+                "time_range": "2:00 PM–3:00 PM",
+                "attendee_names": ["Alice", "Doe, Jane", "Bob"]
+            }
+        });
+        project_manifest_item(&mut legacy, "ja");
+        assert_eq!(legacy["preview"], "14:00–15:00 · Alice, Doe, Jane, Bob");
+
+        // Direct unit fixture: raw meta.recurrence survives when display.recurrence is absent/unrecognized.
+        for bad_recurrence in [None, Some(json!({"frequency": "unknown_future"}))] {
+            let mut display = serde_json::Map::new();
+            display.insert("preview_from_meta".to_owned(), json!(true));
+            if let Some(value) = bad_recurrence {
+                display.insert("recurrence".to_owned(), value);
+            }
+            let mut item = json!({
+                "id": "event-raw-rrule",
+                "title": "Raw Rule",
+                "date": "20260401",
+                "type": "event",
+                "preview": "2:00 PM–3:00 PM · Alice, Bob · FREQ=CUSTOM",
+                "meta": {
+                    "time_range": "2:00 PM–3:00 PM",
+                    "attendee_names": ["Alice", "Bob"],
+                    "recurrence": "FREQ=CUSTOM"
+                },
+                "display": display
+            });
+            project_manifest_item(&mut item, "ja");
+            assert_eq!(item["preview"], "14:00–15:00 · Alice、Bob · FREQ=CUSTOM");
+        }
     }
 
     #[test]

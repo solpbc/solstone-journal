@@ -279,7 +279,13 @@ pub(crate) fn render_with_line_cap(
             push_event_markdown(&mut doc, entry, zone);
         }
         doc.push_str("\n");
-        let display_receipt = doc.display_receipt_bytes().ok().flatten();
+        let display_receipt = match doc.display_receipt_bytes() {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                log::warn!("ics display metadata unavailable: {error}");
+                None
+            }
+        };
         files.push(SegmentFile {
             day: window.day.clone(),
             segment: window.segment_key.clone(),
@@ -384,12 +390,11 @@ fn push_event_markdown(
             location: location.clone(),
         });
     }
-    let names = attendee_names(entry);
-    if !names.is_empty() {
+    if let Some(names) =
+        solstone_core_format::stored_markdown::TextList::from_items(attendee_names(entry))
+    {
         doc.push_str("\n");
-        doc.push_imported(Copy::EventWith {
-            names: names.join(", "),
-        });
+        doc.push_imported(Copy::EventWith { names });
     }
     if !entry.content.is_empty() {
         doc.push_str("\n\n");
@@ -465,7 +470,13 @@ fn event_item(
         "meta": meta,
         "segments": [{ "day": day, "key": segment, "stream": stream }],
     });
-    if entry.title_fallback || all_day_days.is_some() || entry.recurrence_structured.is_some() {
+    let has_meta_preview = description.is_empty()
+        && (all_day_days.is_some() || entry.recurrence_structured.is_some() || names.len() >= 2);
+    if entry.title_fallback
+        || all_day_days.is_some()
+        || entry.recurrence_structured.is_some()
+        || has_meta_preview
+    {
         let mut display = Map::new();
         if entry.title_fallback {
             display.insert("title_fallback".to_owned(), json!("event_untitled"));
@@ -478,9 +489,7 @@ fn event_item(
         {
             display.insert("recurrence".to_owned(), value);
         }
-        if description.is_empty()
-            && (all_day_days.is_some() || entry.recurrence_structured.is_some())
-        {
+        if has_meta_preview {
             display.insert("preview_from_meta".to_owned(), json!(true));
         }
         item["display"] = Value::Object(display);
@@ -1016,5 +1025,133 @@ mod zip2_name_tests {
             extract_ics_data(&bad),
             Err(IcsError::Archive { .. })
         ));
+    }
+
+    #[test]
+    fn ics_attendees_keep_items_apart_past_32_and_set_manifest_preview_flag() {
+        use solstone_core_format::stored_markdown::{
+            MAX_RECEIPT, display_receipt_path, project_file,
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+
+        // 1. Timed non-recurring event with empty description and comma-bearing attendee name,
+        // plus negative twins: (a) non-empty description, (b) single attendee.
+        let ics = "\
+BEGIN:VCALENDAR\r\n\
+BEGIN:VEVENT\r\n\
+UID:evt-three\r\n\
+DTSTART:20260401T140000Z\r\n\
+DTEND:20260401T150000Z\r\n\
+SUMMARY:Design sync\r\n\
+ATTENDEE;CN=Alice:mailto:alice@example.com\r\n\
+ATTENDEE;CN=\"Doe, Jane\":mailto:jane@example.com\r\n\
+ATTENDEE;CN=Bob:mailto:bob@example.com\r\n\
+END:VEVENT\r\n\
+BEGIN:VEVENT\r\n\
+UID:evt-with-desc\r\n\
+DTSTART:20260402T140000Z\r\n\
+DTEND:20260402T150000Z\r\n\
+SUMMARY:Planning\r\n\
+DESCRIPTION:Bring notes, Alice, Bob\r\n\
+ATTENDEE;CN=Alice:mailto:alice@example.com\r\n\
+ATTENDEE;CN=Bob:mailto:bob@example.com\r\n\
+END:VEVENT\r\n\
+BEGIN:VEVENT\r\n\
+UID:evt-one\r\n\
+DTSTART:20260403T140000Z\r\n\
+DTEND:20260403T150000Z\r\n\
+SUMMARY:One-on-one\r\n\
+ATTENDEE;CN=Alice:mailto:alice@example.com\r\n\
+END:VEVENT\r\n\
+END:VCALENDAR\r\n";
+        let ics_path = root.join("sample.ics");
+        std::fs::write(&ics_path, ics).unwrap();
+        let rendered = render(&ics_path, &TimeZone::UTC).unwrap();
+
+        let evt_three = rendered
+            .items
+            .iter()
+            .find(|item| item["title"] == "Design sync")
+            .unwrap();
+        assert_eq!(evt_three["display"]["preview_from_meta"], true);
+        let evt_desc = rendered
+            .items
+            .iter()
+            .find(|item| item["title"] == "Planning")
+            .unwrap();
+        assert!(evt_desc.get("display").is_none(), "{evt_desc}");
+        let evt_one = rendered
+            .items
+            .iter()
+            .find(|item| item["title"] == "One-on-one")
+            .unwrap();
+        assert!(evt_one.get("display").is_none(), "{evt_one}");
+
+        let file = rendered
+            .files
+            .iter()
+            .find(|f| f.contents.contains("With: Alice, Doe, Jane, Bob"))
+            .expect("canonical English With line");
+        let receipt = file.display_receipt.as_deref().expect("event receipt");
+        let path = root
+            .join("chronicle")
+            .join(&file.day)
+            .join("import.ics")
+            .join(&file.segment)
+            .join(&file.name);
+        let receipt_path = display_receipt_path(&path);
+        std::fs::create_dir_all(receipt_path.parent().unwrap()).unwrap();
+        std::fs::write(&path, &file.contents).unwrap();
+        std::fs::write(&receipt_path, receipt).unwrap();
+        for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+            let projected = project_file(root, &path, file.contents.trim(), locale, None)
+                .unwrap_or_else(|| panic!("ics projected in {locale}"));
+            let expected = format!("Alice{sep}Doe, Jane{sep}Bob");
+            assert!(projected.contains(&expected), "{locale}: {projected}");
+            assert!(
+                !projected.contains("Alice, Doe") && !projected.contains("Jane, Bob"),
+                "{locale}: {projected}"
+            );
+        }
+
+        // 2. 50-attendee and 1,000-attendee events keep their receipts and project cleanly in ja.
+        for count in [50usize, 1_000usize] {
+            let mut large = String::from(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:evt-large\r\nDTSTART:20260405T140000Z\r\nSUMMARY:All Hands\r\n",
+            );
+            let mut expected_names = Vec::with_capacity(count);
+            for i in 1..=count {
+                let name = format!("Guest {i:04}");
+                large.push_str(&format!(
+                    "ATTENDEE;CN={name}:mailto:g{i:04}@example.com\r\n"
+                ));
+                expected_names.push(name);
+            }
+            large.push_str("END:VEVENT\r\nEND:VCALENDAR\r\n");
+            let large_path = root.join(format!("large-{count}.ics"));
+            std::fs::write(&large_path, large).unwrap();
+            let rendered = render(&large_path, &TimeZone::UTC).unwrap();
+            let file = &rendered.files[0];
+            let receipt = file
+                .display_receipt
+                .as_deref()
+                .unwrap_or_else(|| panic!("{count}-attendee event lost display receipt"));
+            assert!(receipt.len() < MAX_RECEIPT, "{}", receipt.len());
+            let transcript_path = root
+                .join("chronicle")
+                .join(&file.day)
+                .join("import.ics")
+                .join(format!("large_{count}"))
+                .join(&file.name);
+            let receipt_path = display_receipt_path(&transcript_path);
+            std::fs::create_dir_all(receipt_path.parent().unwrap()).unwrap();
+            std::fs::write(&transcript_path, &file.contents).unwrap();
+            std::fs::write(&receipt_path, receipt).unwrap();
+            let ja = project_file(root, &transcript_path, file.contents.trim(), "ja", None)
+                .unwrap_or_else(|| panic!("{count}-attendee event failed ja projection"));
+            assert!(ja.contains(&expected_names.join("、")));
+        }
     }
 }

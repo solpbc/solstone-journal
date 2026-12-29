@@ -358,6 +358,42 @@ pub fn strings<const N: usize>(locale: &str, id: &str, args: [(&str, &str); N]) 
     )
 }
 
+const LIST_PROBE_LEFT: &str = "\u{f0000}";
+const LIST_PROBE_RIGHT: &str = "\u{f0001}";
+
+fn extract_list_separator<'a>(locale: &str, probed: &'a str) -> Option<&'a str> {
+    let sep = probed
+        .strip_prefix(LIST_PROBE_LEFT)?
+        .strip_suffix(LIST_PROBE_RIGHT)?;
+    if sep.contains(LIST_PROBE_LEFT)
+        || sep.contains(LIST_PROBE_RIGHT)
+        || sep.starts_with('.')
+        || (locale == "it" && sep.chars().any(char::is_alphabetic))
+    {
+        return None;
+    }
+    Some(sep)
+}
+
+fn list_separator(locale: &str) -> Option<String> {
+    let probed = strings(
+        locale,
+        "journal.window.shared.list.next",
+        [("items", LIST_PROBE_LEFT), ("next", LIST_PROBE_RIGHT)],
+    )
+    .replacen(
+        &format!("\u{2068}{LIST_PROBE_LEFT}\u{2069}"),
+        LIST_PROBE_LEFT,
+        1,
+    )
+    .replacen(
+        &format!("\u{2068}{LIST_PROBE_RIGHT}\u{2069}"),
+        LIST_PROBE_RIGHT,
+        1,
+    );
+    extract_list_separator(locale, &probed).map(str::to_owned)
+}
+
 /// One list for a sentence, such as "phone, laptop". The message owns the comma
 /// and the space. The items lose the isolation marks it adds, so a list reads
 /// the same in a terminal; the sentence it goes into isolates it whole.
@@ -365,6 +401,23 @@ pub fn list<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
     let Some((first, rest)) = items.split_first() else {
         return String::new();
     };
+    if rest.is_empty() {
+        return first.as_ref().to_owned();
+    }
+    if let Some(sep) = list_separator(locale) {
+        let total = items
+            .iter()
+            .map(|item| item.as_ref().len())
+            .sum::<usize>()
+            .saturating_add(sep.len().saturating_mul(rest.len()));
+        let mut joined = String::with_capacity(total);
+        joined.push_str(first.as_ref());
+        for next in rest {
+            joined.push_str(&sep);
+            joined.push_str(next.as_ref());
+        }
+        return joined;
+    }
     rest.iter().fold(first.as_ref().to_owned(), |joined, next| {
         let next = next.as_ref();
         strings(
@@ -730,6 +783,55 @@ mod tests {
             list("fr", &["phone", "phone", "watch"]),
             "phone, phone, watch"
         );
+        // Wrapped templates, leading-dot separators, and Italian alphabetic separators
+        // decline the linear fast path so the fold preserves their semantics.
+        assert_eq!(
+            extract_list_separator(ENGLISH, "\u{27e6}\u{f0000}, \u{f0001}\u{27e7}"),
+            None
+        );
+        assert_eq!(
+            extract_list_separator(ENGLISH, "\u{f0000}. \u{f0001}"),
+            None
+        );
+        assert_eq!(extract_list_separator("it", "\u{f0000} e \u{f0001}"), None);
+        assert_eq!(
+            extract_list_separator("it", "\u{f0000}, \u{f0001}"),
+            Some(", ")
+        );
+        // Items containing the probe sentinels pass through untouched.
+        assert_eq!(
+            list("ja", &["\u{f0000} first", "\u{f0001} second"]),
+            "\u{f0000} first、\u{f0001} second"
+        );
+    }
+
+    #[cfg(not(pseudo_locale_window))]
+    #[test]
+    fn a_list_uses_its_linear_separator_for_every_packaged_locale_and_scales() {
+        for &locale in packaged_locales() {
+            let sep = list_separator(locale)
+                .unwrap_or_else(|| panic!("expected linear list separator for {locale}"));
+            let two_item = strings(
+                locale,
+                "journal.window.shared.list.next",
+                [("items", "Alpha"), ("next", "Beta")],
+            )
+            .replacen("\u{2068}Alpha\u{2069}", "Alpha", 1)
+            .replacen("\u{2068}Beta\u{2069}", "Beta", 1);
+            assert_eq!(format!("Alpha{sep}Beta"), two_item, "{locale}");
+            assert_eq!(list(locale, &["Alpha", "Beta"]), two_item, "{locale}");
+        }
+        let items: Vec<String> = (1..=2_000).map(|n| format!("item-{n}")).collect();
+        for (locale, sep) in [
+            (ENGLISH, ", "),
+            ("ja", "、"),
+            ("zh-Hans", "、"),
+            ("my", "၊ "),
+            ("th", " "),
+        ] {
+            let joined = list(locale, &items);
+            assert_eq!(joined, items.join(sep), "{locale}");
+        }
     }
 
     #[test]

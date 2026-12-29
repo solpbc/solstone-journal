@@ -21,6 +21,49 @@ use solstone_core_journal_io::{
 const ENGLISH: &str = solstone_core_cli_copy::ENGLISH;
 pub const MAX_RECEIPT: usize = 1 << 20;
 
+/// List items kept apart so each reader joins them with its own separator.
+/// Receipts saved before items were kept apart hold one joined range instead.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum TextList<T = String> {
+    Items(Vec<T>),
+    Joined(T),
+}
+
+impl TextList<String> {
+    #[must_use]
+    pub fn from_items(mut items: Vec<String>) -> Option<Self> {
+        match items.len() {
+            0 => None,
+            1 => Some(Self::Joined(items.pop().expect("single item"))),
+            _ => Some(Self::Items(items)),
+        }
+    }
+
+    #[must_use]
+    pub fn render(&self, locale: &str) -> String {
+        match self {
+            Self::Items(items) => solstone_core_window_catalog::list(locale, items),
+            Self::Joined(text) => text.clone(),
+        }
+    }
+}
+
+impl<T> TextList<T> {
+    pub(crate) fn map_text<U>(&self, f: &mut impl FnMut(&T) -> Option<U>) -> Option<TextList<U>> {
+        match self {
+            Self::Items(items) => {
+                if items.is_empty() {
+                    return None;
+                }
+                let mapped = items.iter().map(f).collect::<Option<Vec<_>>>()?;
+                Some(TextList::Items(mapped))
+            }
+            Self::Joined(text) => Some(TextList::Joined(f(text)?)),
+        }
+    }
+}
+
 pub fn screen_extraction_bound_note(locale: &str) -> String {
     solstone_core_cli_copy::render_for(locale, "journal.cli.describe.stored.note.bounded", &[])
 }
@@ -259,21 +302,34 @@ impl Message {
         !text.is_empty() && (text == earlier || text == self.render(ENGLISH))
     }
 
-    // Render control characters in place of the writer's string slots. The English
-    // template determines each range even when an owner value repeats another slot.
+    // Render private-use marks in place of the writer's string slots. The English
+    // template determines each range even when an owner value repeats another slot
+    // or contains private-use characters (owner strings never enter `tagged`).
     fn bind_fields(&self, source: &str) -> Option<Message<std::ops::Range<usize>>> {
+        const FIELD_MARK: u32 = 0xf0000;
+        const MAX_FIELD_MARK: u32 = 0xffffd;
         let mut values = Vec::new();
         let tagged = self
             .map_text(|text| {
+                let id = u32::try_from(values.len()).ok()?;
+                let mark = FIELD_MARK
+                    .checked_add(id)
+                    .filter(|m| *m <= MAX_FIELD_MARK)?;
                 values.push(text.clone());
-                Some(char::from_u32(values.len() as u32)?.to_string())
+                Some(char::from_u32(mark)?.to_string())
             })?
             .render(ENGLISH);
         let mut ranges = vec![None; values.len()];
         let mut offset = 0;
         for c in tagged.chars() {
-            let next = if let Some(id) = (c as usize).checked_sub(1).filter(|id| *id < values.len())
+            let next = if let Some(id) = (c as u32)
+                .checked_sub(FIELD_MARK)
+                .and_then(|id| usize::try_from(id).ok())
+                .filter(|id| *id < values.len())
             {
+                if ranges[id].is_some() {
+                    return None;
+                }
                 let value = &values[id];
                 if !source.get(offset..)?.starts_with(value) {
                     return None;
@@ -2168,5 +2224,877 @@ mod tests {
             },
         };
         assert!(invalid_logged.map_text(|s| Some(s.clone())).is_none());
+    }
+
+    #[test]
+    fn stored_list_receipts_keep_items_apart_for_every_site_and_preserve_commas() {
+        use body_day::Copy as BodyDayCopy;
+        use body_summary::{Copy as SummaryCopy, FacetsSpec, KeptFacets};
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+        let titles = vec![
+            "Home".to_owned(),
+            "Work, personal".to_owned(),
+            "Zebra".to_owned(),
+        ];
+        let with_earlier = vec![
+            "(earlier)".to_owned(),
+            "Home".to_owned(),
+            "Work, personal".to_owned(),
+            "Zebra".to_owned(),
+        ];
+
+        // 1 & 2. FacetsSpec::Many (inside KeptFacets::Named) and FacetsSpec::WithEarlierMany
+        let summary_path = root.path().join("imports/20261228_120000/summary.md");
+        std::fs::create_dir_all(summary_path.parent().unwrap()).unwrap();
+        let mut summary = Document::default();
+        summary.push_body_summary(SummaryCopy::RetainedRevisions {
+            count: 2,
+            facets: KeptFacets::Named(FacetsSpec::from_titles(&titles, "(earlier)")),
+        });
+        summary.push_str("\n\n");
+        summary.push_body_summary(SummaryCopy::ListedMoved {
+            count: 3,
+            facets: FacetsSpec::from_titles(&with_earlier, "(earlier)"),
+        });
+        summary.push_str("\n\n");
+        assert_eq!(
+            &*summary,
+            "2 updated entries stayed under your Home, Work, personal and Zebra facets, where they were already filed.\n\n\
+             3 records already listed on the activities view moved to this import's facet, from your Home, Work, personal and Zebra facets and an earlier filing.\n\n"
+        );
+        std::fs::write(&summary_path, summary.as_bytes()).unwrap();
+        summary.save_display_receipt_private(&summary_path).unwrap();
+        let summary_rel = "imports/20261228_120000/summary.md";
+        let summary_stamp = index_stamp(root.path(), &summary_path, &summary).unwrap();
+        let summary_chunks = crate::chunker::format_markdown(&summary).chunks;
+
+        // 3, 4 & 5. body_day::{Experience, Documents, Words(owner=false/true)}
+        let body_rel = "20261228/body.md";
+        let body_path = root.path().join("chronicle").join(body_rel);
+        std::fs::create_dir_all(body_path.parent().unwrap()).unwrap();
+        let body_receipt_path = day_projection_receipt(root.path(), &body_path).unwrap();
+        std::fs::create_dir_all(body_receipt_path.parent().unwrap()).unwrap();
+        let mut body = Document::default();
+        body.push_str("- ");
+        body.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Experience {
+                continuing: false,
+                experience: Some("workout".into()),
+                name: "running".into(),
+                start: "07:00".into(),
+                end: "07:50".into(),
+                recorder: Some("Oura".into()),
+                words: TextList::from_items(vec![
+                    "Home".into(),
+                    "Work, personal".into(),
+                    "Zebra".into(),
+                ]),
+            },
+        });
+        body.push_str("\n- ");
+        body.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Documents {
+                count: 3,
+                source: "Oura".into(),
+                leading: TextList::from_items(vec!["Home".into(), "Work, personal".into()]),
+                last: "Zebra".into(),
+            },
+        });
+        body.push_str("\n- ");
+        body.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Words {
+                owner: false,
+                words: TextList::from_items(vec![
+                    "Home".into(),
+                    "Work, personal".into(),
+                    "Zebra".into(),
+                ])
+                .unwrap(),
+            },
+        });
+        body.push_str("\n- ");
+        body.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Words {
+                owner: true,
+                words: TextList::from_items(vec![
+                    "Home".into(),
+                    "Work, personal".into(),
+                    "Zebra".into(),
+                ])
+                .unwrap(),
+            },
+        });
+        body.push_str("\n");
+        assert_eq!(
+            &*body,
+            "- workout: running, 07:00 to 07:50 (Oura): Home, Work, personal, Zebra\n\
+             - Oura's daily documents for this date: Home, Work, personal and Zebra\n\
+             - in the source's words: Home, Work, personal, Zebra\n\
+             - in the owner's words: Home, Work, personal, Zebra\n"
+        );
+        std::fs::write(&body_path, body.as_bytes()).unwrap();
+        std::fs::write(
+            &body_receipt_path,
+            body.display_receipt_bytes().unwrap().unwrap(),
+        )
+        .unwrap();
+        let body_stamp = index_stamp(root.path(), &body_path, &body).unwrap();
+        let body_chunks = crate::chunker::format_markdown(&body).chunks;
+
+        // 6. imported::EventWith (standalone line so IndexedDisplay::load also exercises it)
+        let event_rel = "20261228/import.ics/100000_60/event_transcript.md";
+        let event_path = root.path().join("chronicle").join(event_rel);
+        std::fs::create_dir_all(event_path.parent().unwrap()).unwrap();
+        let mut event = Document::default();
+        event.push_imported(ImportedCopy::EventWith {
+            names: TextList::from_items(vec!["Alice".into(), "Doe, Jane".into(), "Bob".into()])
+                .unwrap(),
+        });
+        event.push_str("\n");
+        assert_eq!(&*event, "With: Alice, Doe, Jane, Bob\n");
+        std::fs::write(&event_path, event.as_bytes()).unwrap();
+        event.save_display_receipt_private(&event_path).unwrap();
+        let event_stamp = index_stamp(root.path(), &event_path, &event).unwrap();
+        let event_chunks = crate::chunker::format_markdown(&event).chunks;
+
+        // 7. imported::EvernoteTags
+        let note_rel = "20261228/import.evernote/110000_60/note_transcript.md";
+        let note_path = root.path().join("chronicle").join(note_rel);
+        std::fs::create_dir_all(note_path.parent().unwrap()).unwrap();
+        let mut note = Document::default();
+        note.push_imported(ImportedCopy::EvernoteTags {
+            tags: TextList::from_items(vec![
+                "Home".into(),
+                "Work, personal".into(),
+                "Zebra".into(),
+            ])
+            .unwrap(),
+        });
+        note.push_str("\n");
+        assert_eq!(&*note, "tags: Home, Work, personal, Zebra\n");
+        std::fs::write(&note_path, note.as_bytes()).unwrap();
+        note.save_display_receipt_private(&note_path).unwrap();
+        let note_stamp = index_stamp(root.path(), &note_path, &note).unwrap();
+        let note_chunks = crate::chunker::format_markdown(&note).chunks;
+
+        for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+            let expected_two = format!("Home{sep}Work, personal");
+            let expected_three = format!("Home{sep}Work, personal{sep}Zebra");
+            let expected_people = format!("Alice{sep}Doe, Jane{sep}Bob");
+
+            // summary.md via project_talent_output and IndexedDisplay::load
+            let projected_summary =
+                project_talent_output(root.path(), &summary_path, &summary, locale)
+                    .unwrap_or_else(|| panic!("summary projected in {locale}"));
+            assert_eq!(
+                projected_summary.matches(&expected_two).count(),
+                2,
+                "{locale}: {projected_summary}"
+            );
+            assert!(
+                !projected_summary.contains("Home, Work"),
+                "{locale}: {projected_summary}"
+            );
+            let indexed_summary = IndexedDisplay::load(
+                root.path(),
+                summary_rel,
+                &summary_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("summary indexed in {locale}"));
+            let indexed_summary_text: String = summary_chunks
+                .iter()
+                .enumerate()
+                .map(|(i, chunk)| {
+                    indexed_summary
+                        .get(i as i64, &chunk.markdown)
+                        .unwrap_or_else(|| panic!("summary chunk {i} in {locale}"))
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(
+                indexed_summary_text.matches(&expected_two).count(),
+                2,
+                "{locale}: {indexed_summary_text}"
+            );
+
+            // body.md via project_file and IndexedDisplay::load
+            let projected_body = project_file(root.path(), &body_path, body.trim(), locale, None)
+                .unwrap_or_else(|| panic!("body projected in {locale}"));
+            assert_eq!(
+                projected_body.matches(&expected_three).count(),
+                3,
+                "{locale}: {projected_body}"
+            );
+            assert_eq!(
+                projected_body.matches(&expected_two).count(),
+                4,
+                "{locale}: {projected_body}"
+            );
+            assert!(
+                !projected_body.contains("Home, Work")
+                    && !projected_body.contains("personal, Zebra"),
+                "{locale}: {projected_body}"
+            );
+            let indexed_body = IndexedDisplay::load(
+                root.path(),
+                body_rel,
+                &body_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("body indexed in {locale}"));
+            let indexed_body_text: String = body_chunks
+                .iter()
+                .enumerate()
+                .map(|(i, chunk)| {
+                    indexed_body
+                        .get(i as i64, &chunk.markdown)
+                        .unwrap_or_else(|| panic!("body chunk {i} in {locale}"))
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(
+                indexed_body_text.matches(&expected_three).count(),
+                3,
+                "{locale}: {indexed_body_text}"
+            );
+
+            // event_transcript.md via project_file and IndexedDisplay::load
+            let projected_event =
+                project_file(root.path(), &event_path, event.trim(), locale, None)
+                    .unwrap_or_else(|| panic!("event projected in {locale}"));
+            assert!(
+                projected_event.contains(&expected_people),
+                "{locale}: {projected_event}"
+            );
+            assert!(
+                !projected_event.contains("Alice, Doe") && !projected_event.contains("Jane, Bob"),
+                "{locale}: {projected_event}"
+            );
+            let indexed_event = IndexedDisplay::load(
+                root.path(),
+                event_rel,
+                &event_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("event indexed in {locale}"));
+            let shown_event = indexed_event
+                .get(0, &event_chunks[0].markdown)
+                .unwrap_or_else(|| panic!("event chunk 0 in {locale}"));
+            assert!(
+                shown_event.contains(&expected_people),
+                "{locale}: {shown_event}"
+            );
+
+            // note_transcript.md via project_file and IndexedDisplay::load
+            let projected_note = project_file(root.path(), &note_path, note.trim(), locale, None)
+                .unwrap_or_else(|| panic!("note projected in {locale}"));
+            assert!(
+                projected_note.contains(&expected_three),
+                "{locale}: {projected_note}"
+            );
+            assert!(
+                !projected_note.contains("Home, Work")
+                    && !projected_note.contains("personal, Zebra"),
+                "{locale}: {projected_note}"
+            );
+            let indexed_note = IndexedDisplay::load(
+                root.path(),
+                note_rel,
+                &note_stamp,
+                locale,
+                DisplayUse::Record,
+            )
+            .unwrap_or_else(|| panic!("note indexed in {locale}"));
+            let shown_note = indexed_note
+                .get(0, &note_chunks[0].markdown)
+                .unwrap_or_else(|| panic!("note chunk 0 in {locale}"));
+            assert!(
+                shown_note.contains(&expected_three),
+                "{locale}: {shown_note}"
+            );
+        }
+    }
+
+    #[test]
+    fn stored_list_receipts_bind_well_past_32_items_scale_and_keep_pua_owner_text() {
+        use body_day::Copy as BodyDayCopy;
+        use body_summary::{Copy as SummaryCopy, FacetsSpec};
+        use imported::Copy as ImportedCopy;
+        use location_day::{Area, Copy as LocationCopy, Landmarks, Location, Moment};
+
+        let root = tempfile::tempdir().unwrap();
+        let fifty: Vec<String> = (1..=50).map(|n| format!("item-{n:02}")).collect();
+        let mut docs_leading = fifty.clone();
+        let docs_last = docs_leading.pop().unwrap();
+
+        let cases: Vec<(&str, Document, Vec<String>)> = vec![
+            (
+                "chronicle/20261228/import.ics/100000_60/event_transcript.md",
+                {
+                    let mut doc = Document::default();
+                    doc.push_imported(ImportedCopy::EventWith {
+                        names: TextList::from_items(fifty.clone()).unwrap(),
+                    });
+                    doc.push_str("\n");
+                    doc
+                },
+                fifty.clone(),
+            ),
+            (
+                "chronicle/20261228/import.evernote/100000_60/note_transcript.md",
+                {
+                    let mut doc = Document::default();
+                    doc.push_imported(ImportedCopy::EvernoteTags {
+                        tags: TextList::from_items(fifty.clone()).unwrap(),
+                    });
+                    doc.push_str("\n");
+                    doc
+                },
+                fifty.clone(),
+            ),
+            (
+                "imports/20261228_130000/summary.md",
+                {
+                    let mut doc = Document::default();
+                    doc.push_body_summary(SummaryCopy::ListedMoved {
+                        count: 50,
+                        facets: FacetsSpec::from_titles(&fifty, "(earlier)"),
+                    });
+                    doc.push_str("\n");
+                    doc
+                },
+                docs_leading.clone(),
+            ),
+            (
+                "chronicle/20261228/body.md",
+                {
+                    let mut doc = Document::default();
+                    doc.push_str("- ");
+                    doc.push_message(Message::BodyDay {
+                        copy: BodyDayCopy::Words {
+                            owner: true,
+                            words: TextList::from_items(fifty.clone()).unwrap(),
+                        },
+                    });
+                    doc.push_str("\n- ");
+                    doc.push_message(Message::BodyDay {
+                        copy: BodyDayCopy::Documents {
+                            count: 50,
+                            source: "Oura".into(),
+                            leading: TextList::from_items(docs_leading.clone()),
+                            last: docs_last.clone(),
+                        },
+                    });
+                    doc.push_str("\n");
+                    doc
+                },
+                fifty.clone(),
+            ),
+            (
+                "chronicle/20261228/location.md",
+                {
+                    let mut doc = Document::default();
+                    doc.push_str("- ");
+                    doc.push_message(Message::LocationDay {
+                        copy: Box::new(LocationCopy::CheckIn {
+                            location: Location {
+                                area: Area::Inside("Golden".into()),
+                                landmarks: Some(Landmarks {
+                                    at: None,
+                                    near: fifty.clone(),
+                                }),
+                                owner_name: None,
+                                place_key: None,
+                            },
+                            time: Moment {
+                                month_day: None,
+                                clock: "10:00".into(),
+                            },
+                        }),
+                    });
+                    doc.push_str("\n");
+                    doc
+                },
+                docs_leading.clone(),
+            ),
+        ];
+
+        for (rel, doc, expected_items) in cases {
+            let path = root.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let receipt_bytes = doc
+                .display_receipt_bytes()
+                .unwrap_or_else(|err| panic!("50-item receipt for {rel}: {err}"))
+                .expect("non-empty receipt");
+            let receipt_path = talent_receipt_path(root.path(), &path).unwrap();
+            std::fs::create_dir_all(receipt_path.parent().unwrap()).unwrap();
+            std::fs::write(&path, doc.as_bytes()).unwrap();
+            std::fs::write(&receipt_path, &receipt_bytes).unwrap();
+            for (locale, sep) in [("ja", "、"), ("zh-Hans", "、"), ("my", "၊ "), ("th", " ")] {
+                let projected = project_file(root.path(), &path, doc.trim(), locale, None)
+                    .unwrap_or_else(|| panic!("50-item projection for {rel} in {locale}"));
+                let joined = expected_items.join(sep);
+                assert!(
+                    projected.contains(&joined),
+                    "{rel} in {locale}: expected {joined:?} in {projected}"
+                );
+            }
+        }
+
+        // 1,000-attendee EventWith stays well under MAX_RECEIPT and projects linearly in ja.
+        let thousand: Vec<String> = (1..=1_000).map(|n| format!("guest-{n:04}")).collect();
+        let big_path = root
+            .path()
+            .join("chronicle/20261229/import.ics/100000_60/event_transcript.md");
+        std::fs::create_dir_all(big_path.parent().unwrap()).unwrap();
+        let mut big = Document::default();
+        big.push_imported(ImportedCopy::EventWith {
+            names: TextList::from_items(thousand.clone()).unwrap(),
+        });
+        big.push_str("\n");
+        let big_receipt = big
+            .display_receipt_bytes()
+            .expect("1,000-item binding succeeds")
+            .expect("receipt bytes");
+        assert!(big_receipt.len() < MAX_RECEIPT, "{}", big_receipt.len());
+        std::fs::write(&big_path, big.as_bytes()).unwrap();
+        big.save_display_receipt_private(&big_path).unwrap();
+        let big_ja = project_file(root.path(), &big_path, big.trim(), "ja", None)
+            .expect("1,000-item event projects in ja");
+        assert!(big_ja.contains(&thousand.join("、")));
+
+        // Owner strings containing Supplementary PUA-A characters bind and project cleanly.
+        let pua_items = vec!["\u{f0000} first".to_owned(), "\u{f0001} second".to_owned()];
+        for (rel, copy) in [
+            (
+                "chronicle/20261230/import.ics/100000_60/event_transcript.md",
+                ImportedCopy::EventWith {
+                    names: TextList::from_items(pua_items.clone()).unwrap(),
+                },
+            ),
+            (
+                "chronicle/20261230/import.evernote/100000_60/note_transcript.md",
+                ImportedCopy::EvernoteTags {
+                    tags: TextList::from_items(pua_items.clone()).unwrap(),
+                },
+            ),
+        ] {
+            let path = root.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let mut doc = Document::default();
+            doc.push_imported(copy);
+            doc.push_str("\n");
+            std::fs::write(&path, doc.as_bytes()).unwrap();
+            doc.save_display_receipt_private(&path).unwrap();
+            let ja = project_file(root.path(), &path, doc.trim(), "ja", None)
+                .unwrap_or_else(|| panic!("PUA-A projection for {rel}"));
+            assert!(
+                ja.contains("\u{f0000} first、\u{f0001} second"),
+                "{rel}: {ja}"
+            );
+        }
+    }
+
+    #[test]
+    fn legacy_v1_joined_list_receipts_project_without_splitting_owner_commas() {
+        let root = tempfile::tempdir().unwrap();
+        let sha = |text: &str| format!("{:x}", Sha256::digest(text.as_bytes()));
+
+        // Independent legacy v1 JSON receipts: every list field is a single {"start","end"}
+        // range object, matching receipts saved before items were kept apart.
+        let summary_src = "2 updated entries stayed under your Home, Work, personal and Zebra facets, where they were already filed.\n\n\
+             3 records already listed on the activities view moved to this import's facet, from your Home, Work, personal and Zebra facets and an earlier filing.\n\n";
+        let summary_span1_end = summary_src.find("\n\n").unwrap();
+        let summary_span2_start = summary_span1_end + 2;
+        let summary_span2_end = summary_src.len() - 2;
+        let summary_line1 = &summary_src[..summary_span1_end];
+        let summary_line2 = &summary_src[summary_span2_start..summary_span2_end];
+        let r1_start = summary_line1.find("Home, Work, personal").unwrap();
+        let r1_end = r1_start + "Home, Work, personal".len();
+        let l1_start = summary_line1.find("Zebra").unwrap();
+        let l1_end = l1_start + "Zebra".len();
+        let r2_start = summary_line2.find("Home, Work, personal").unwrap();
+        let r2_end = r2_start + "Home, Work, personal".len();
+        let l2_start = summary_line2.find("Zebra").unwrap();
+        let l2_end = l2_start + "Zebra".len();
+        let legacy_summary_receipt = format!(
+            r#"{{"version":1,"source_sha256":"{}","spans":[{{"start":0,"end":{summary_span1_end},"copy":{{"message":"body_summary","copy":{{"kind":"retained_revisions","count":2,"facets":{{"facets_kind":"many","rest":{{"start":{r1_start},"end":{r1_end}}},"last":{{"start":{l1_start},"end":{l1_end}}}}}}}}}}},{{"start":{summary_span2_start},"end":{summary_span2_end},"copy":{{"message":"body_summary","copy":{{"kind":"listed_moved","count":3,"facets":{{"facets_kind":"with_earlier_many","rest":{{"start":{r2_start},"end":{r2_end}}},"last":{{"start":{l2_start},"end":{l2_end}}}}}}}}}}}]}}"#,
+            sha(summary_src)
+        );
+        let summary_path = root.path().join("imports/20261101_120000/summary.md");
+        std::fs::create_dir_all(summary_path.parent().unwrap()).unwrap();
+        std::fs::write(&summary_path, summary_src).unwrap();
+        std::fs::write(display_receipt_path(&summary_path), legacy_summary_receipt).unwrap();
+        let summary_ja =
+            project_talent_output(root.path(), &summary_path, summary_src, "ja").unwrap();
+        assert_ne!(summary_ja, summary_src);
+        assert_eq!(
+            summary_ja.matches("Home, Work, personal").count(),
+            2,
+            "{summary_ja}"
+        );
+
+        let body_src = "- workout: running, 07:00 to 07:50 (Oura): Home, Work, personal, Zebra\n\
+             - Oura's daily documents for this date: Home, Work, personal and Zebra\n\
+             - in the owner's words: Home, Work, personal, Zebra\n";
+        let lines: Vec<&str> = body_src.lines().collect();
+        let b1_start = 2usize;
+        let b1_end = lines[0].len();
+        let b2_start = lines[0].len() + 1 + 2;
+        let b2_end = lines[0].len() + 1 + lines[1].len();
+        let b3_start = lines[0].len() + 1 + lines[1].len() + 1 + 2;
+        let b3_end = body_src.len() - 1;
+        let e_body = &body_src[b1_start..b1_end];
+        let d_body = &body_src[b2_start..b2_end];
+        let w_body = &body_src[b3_start..b3_end];
+        let span_of = |hay: &str, needle: &str| {
+            let s = hay.find(needle).unwrap();
+            (s, s + needle.len())
+        };
+        let (ek_s, ek_e) = span_of(e_body, "workout");
+        let (en_s, en_e) = span_of(e_body, "running");
+        let (es_s, es_e) = span_of(e_body, "07:00");
+        let (ee_s, ee_e) = span_of(e_body, "07:50");
+        let (er_s, er_e) = span_of(e_body, "Oura");
+        let (ew_s, ew_e) = span_of(e_body, "Home, Work, personal, Zebra");
+        let (ds_s, ds_e) = span_of(d_body, "Oura");
+        let (dl_s, dl_e) = span_of(d_body, "Home, Work, personal");
+        let (dz_s, dz_e) = span_of(d_body, "Zebra");
+        let (ww_s, ww_e) = span_of(w_body, "Home, Work, personal, Zebra");
+        let legacy_body_receipt = format!(
+            r#"{{"version":1,"source_sha256":"{}","spans":[{{"start":{b1_start},"end":{b1_end},"copy":{{"message":"body_day","copy":{{"kind":"experience","continuing":false,"experience":{{"start":{ek_s},"end":{ek_e}}},"name":{{"start":{en_s},"end":{en_e}}},"start":{{"start":{es_s},"end":{es_e}}},"end":{{"start":{ee_s},"end":{ee_e}}},"recorder":{{"start":{er_s},"end":{er_e}}},"words":{{"start":{ew_s},"end":{ew_e}}}}}}}}},{{"start":{b2_start},"end":{b2_end},"copy":{{"message":"body_day","copy":{{"kind":"documents","count":3,"source":{{"start":{ds_s},"end":{ds_e}}},"leading":{{"start":{dl_s},"end":{dl_e}}},"last":{{"start":{dz_s},"end":{dz_e}}}}}}}}},{{"start":{b3_start},"end":{b3_end},"copy":{{"message":"body_day","copy":{{"kind":"words","owner":true,"words":{{"start":{ww_s},"end":{ww_e}}}}}}}}}]}}"#,
+            sha(body_src)
+        );
+        let body_path = root.path().join("chronicle/20261101/body.md");
+        let body_receipt_path = day_projection_receipt(root.path(), &body_path).unwrap();
+        std::fs::create_dir_all(body_receipt_path.parent().unwrap()).unwrap();
+        std::fs::write(&body_path, body_src).unwrap();
+        std::fs::write(&body_receipt_path, legacy_body_receipt).unwrap();
+        let body_ja = project_file(root.path(), &body_path, body_src.trim(), "ja", None).unwrap();
+        assert_ne!(body_ja, body_src.trim());
+        assert_eq!(
+            body_ja.matches("Home, Work, personal, Zebra").count(),
+            2,
+            "{body_ja}"
+        );
+        assert_eq!(
+            body_ja.matches("Home, Work, personal").count(),
+            3,
+            "{body_ja}"
+        );
+
+        let event_src = "With: Alice, Doe, Jane, Bob\n";
+        let legacy_event_receipt = format!(
+            r#"{{"version":1,"source_sha256":"{}","spans":[{{"start":0,"end":27,"copy":{{"message":"imported","copy":{{"kind":"event_with","names":{{"start":6,"end":27}}}}}}}}]}}"#,
+            sha(event_src)
+        );
+        let event_path = root
+            .path()
+            .join("chronicle/20261101/import.ics/100000_60/event_transcript.md");
+        let event_receipt_path = display_receipt_path(&event_path);
+        std::fs::create_dir_all(event_receipt_path.parent().unwrap()).unwrap();
+        std::fs::write(&event_path, event_src).unwrap();
+        std::fs::write(&event_receipt_path, legacy_event_receipt).unwrap();
+        let event_ja =
+            project_file(root.path(), &event_path, event_src.trim(), "ja", None).unwrap();
+        assert_ne!(event_ja, event_src.trim());
+        assert!(event_ja.contains("Alice, Doe, Jane, Bob"), "{event_ja}");
+
+        let note_src = "tags: Home, Work, personal, Travel\n";
+        let legacy_note_receipt = format!(
+            r#"{{"version":1,"source_sha256":"{}","spans":[{{"start":0,"end":34,"copy":{{"message":"imported","copy":{{"kind":"evernote_tags","tags":{{"start":6,"end":34}}}}}}}}]}}"#,
+            sha(note_src)
+        );
+        let note_path = root
+            .path()
+            .join("chronicle/20261101/import.evernote/100000_60/note_transcript.md");
+        let note_receipt_path = display_receipt_path(&note_path);
+        std::fs::create_dir_all(note_receipt_path.parent().unwrap()).unwrap();
+        std::fs::write(&note_path, note_src).unwrap();
+        std::fs::write(&note_receipt_path, legacy_note_receipt).unwrap();
+        let note_ja = project_file(root.path(), &note_path, note_src.trim(), "ja", None).unwrap();
+        assert_ne!(note_ja, note_src.trim());
+        assert!(
+            note_ja.contains("Home, Work, personal, Travel"),
+            "{note_ja}"
+        );
+    }
+
+    #[test]
+    fn single_item_text_lists_keep_legacy_v1_object_wire_shape() {
+        use body_day::Copy as BodyDayCopy;
+        use body_summary::{Copy as SummaryCopy, FacetsSpec};
+        use imported::Copy as ImportedCopy;
+
+        let parse_span_copy = |doc: &Document| -> serde_json::Value {
+            let bytes = doc.display_receipt_bytes().unwrap().unwrap();
+            let receipt: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            receipt["spans"][0]["copy"]["copy"].clone()
+        };
+
+        let mut doc = Document::default();
+        doc.push_imported(ImportedCopy::EventWith {
+            names: TextList::from_items(vec!["Alice".into()]).unwrap(),
+        });
+        assert!(parse_span_copy(&doc)["names"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_imported(ImportedCopy::EvernoteTags {
+            tags: TextList::from_items(vec!["Work".into()]).unwrap(),
+        });
+        assert!(parse_span_copy(&doc)["tags"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_body_summary(SummaryCopy::ListedMoved {
+            count: 2,
+            facets: FacetsSpec::from_titles(&["Home".into(), "Work".into()], "(earlier)"),
+        });
+        assert!(parse_span_copy(&doc)["facets"]["rest"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_body_summary(SummaryCopy::ListedMoved {
+            count: 2,
+            facets: FacetsSpec::from_titles(
+                &["(earlier)".into(), "Home".into(), "Work".into()],
+                "(earlier)",
+            ),
+        });
+        assert!(parse_span_copy(&doc)["facets"]["rest"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Documents {
+                count: 2,
+                source: "Oura".into(),
+                leading: TextList::from_items(vec!["Home".into()]),
+                last: "Work".into(),
+            },
+        });
+        assert!(parse_span_copy(&doc)["leading"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Experience {
+                continuing: false,
+                experience: Some("workout".into()),
+                name: "running".into(),
+                start: "07:00".into(),
+                end: "07:30".into(),
+                recorder: None,
+                words: TextList::from_items(vec!["steady".into()]),
+            },
+        });
+        assert!(parse_span_copy(&doc)["words"].is_object());
+
+        let mut doc = Document::default();
+        doc.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Words {
+                owner: false,
+                words: TextList::from_items(vec!["calm".into()]).unwrap(),
+            },
+        });
+        assert!(parse_span_copy(&doc)["words"].is_object());
+    }
+
+    #[test]
+    fn malformed_text_list_receipts_are_rejected_across_all_readers() {
+        use body_day::Copy as BodyDayCopy;
+        use body_summary::{Copy as SummaryCopy, FacetsSpec};
+        use imported::Copy as ImportedCopy;
+
+        let root = tempfile::tempdir().unwrap();
+
+        let summary_rel = "imports/20261228_140000/summary.md";
+        let summary_path = root.path().join(summary_rel);
+        std::fs::create_dir_all(summary_path.parent().unwrap()).unwrap();
+        let mut summary = Document::default();
+        summary.push_body_summary(SummaryCopy::ListedMoved {
+            count: 3,
+            facets: FacetsSpec::from_titles(
+                &["Home".into(), "Work".into(), "Zebra".into()],
+                "(earlier)",
+            ),
+        });
+        summary.push_str("\n");
+        std::fs::write(&summary_path, summary.as_bytes()).unwrap();
+        summary.save_display_receipt_private(&summary_path).unwrap();
+
+        let body_rel = "20261228/body.md";
+        let body_path = root.path().join("chronicle").join(body_rel);
+        let body_receipt_path = day_projection_receipt(root.path(), &body_path).unwrap();
+        std::fs::create_dir_all(body_receipt_path.parent().unwrap()).unwrap();
+        let mut body = Document::default();
+        body.push_str("- ");
+        body.push_message(Message::BodyDay {
+            copy: BodyDayCopy::Words {
+                owner: true,
+                words: TextList::from_items(vec!["alpha".into(), "beta".into()]).unwrap(),
+            },
+        });
+        body.push_str("\n");
+        std::fs::write(&body_path, body.as_bytes()).unwrap();
+        std::fs::write(
+            &body_receipt_path,
+            body.display_receipt_bytes().unwrap().unwrap(),
+        )
+        .unwrap();
+
+        let note_rel = "20261228/import.evernote/140000_60/note_transcript.md";
+        let note_path = root.path().join("chronicle").join(note_rel);
+        std::fs::create_dir_all(note_path.parent().unwrap()).unwrap();
+        let mut note = Document::default();
+        note.push_imported(ImportedCopy::EvernoteTags {
+            tags: TextList::from_items(vec!["alpha".into(), "beta".into()]).unwrap(),
+        });
+        note.push_str("\n");
+        std::fs::write(&note_path, note.as_bytes()).unwrap();
+        note.save_display_receipt_private(&note_path).unwrap();
+
+        // Non-vacuous baseline: every reader and IndexedDisplay chunk projects cleanly.
+        let summary_chunks = crate::chunker::format_markdown(&summary).chunks;
+        let body_chunks = crate::chunker::format_markdown(&body).chunks;
+        let note_chunks = crate::chunker::format_markdown(&note).chunks;
+        assert!(project_talent_output(root.path(), &summary_path, &summary, "ja").is_some());
+        assert!(project_file(root.path(), &body_path, body.trim(), "ja", None).is_some());
+        assert!(project_file(root.path(), &note_path, note.trim(), "ja", None).is_some());
+        for (rel, path, doc, chunk) in [
+            (summary_rel, &summary_path, &summary, &summary_chunks[0]),
+            (body_rel, &body_path, &body, &body_chunks[0]),
+            (note_rel, &note_path, &note, &note_chunks[0]),
+        ] {
+            let stamp = index_stamp(root.path(), path, doc).unwrap();
+            let indexed =
+                IndexedDisplay::load(root.path(), rel, &stamp, "ja", DisplayUse::Record).unwrap();
+            assert!(
+                indexed.get(0, &chunk.markdown).is_some(),
+                "baseline indexed chunk missing for {rel}"
+            );
+        }
+
+        let mutate_and_assert_rejected =
+            |rel: &str,
+             path: &Path,
+             receipt_path: &Path,
+             doc: &Document,
+             talent_reader: bool,
+             pointer: &str,
+             bad_value: serde_json::Value| {
+                let original = std::fs::read(receipt_path).unwrap();
+                let mut value: serde_json::Value = serde_json::from_slice(&original).unwrap();
+                *value.pointer_mut(pointer).unwrap() = bad_value;
+                let mutated = serde_json::to_vec(&value).unwrap();
+                std::fs::write(receipt_path, &mutated).unwrap();
+                // Prove the mutated receipt still parses for index_stamp (so IndexedDisplay::load
+                // reaches Receipt::resolve) and fails Receipt::resolve directly in isolation from
+                // Receipt::valid.
+                let mutated_stamp = index_stamp(root.path(), path, doc)
+                    .expect("mutated receipt still parses for index_stamp");
+                assert!(
+                    serde_json::from_slice::<Receipt<std::ops::Range<usize>>>(&mutated)
+                        .unwrap()
+                        .resolve(doc)
+                        .is_none(),
+                    "Receipt::resolve accepted malformed {rel} ({pointer})"
+                );
+                if talent_reader {
+                    assert!(
+                        project_talent_output(root.path(), path, doc, "ja").is_none(),
+                        "project_talent_output accepted malformed {rel} ({pointer})"
+                    );
+                } else {
+                    assert!(
+                        project_file(root.path(), path, doc.trim(), "ja", None).is_none(),
+                        "project_file accepted malformed {rel} ({pointer})"
+                    );
+                }
+                assert!(
+                    IndexedDisplay::load(
+                        root.path(),
+                        rel,
+                        &mutated_stamp,
+                        "ja",
+                        DisplayUse::Record
+                    )
+                    .is_none(),
+                    "IndexedDisplay::load accepted malformed {rel} ({pointer})"
+                );
+                std::fs::write(receipt_path, original).unwrap();
+            };
+
+        let summary_receipt = display_receipt_path(&summary_path);
+        let note_receipt = display_receipt_path(&note_path);
+        for (rel, path, receipt_path, doc, is_talent, pointer) in [
+            (
+                summary_rel,
+                summary_path.as_path(),
+                summary_receipt.as_path(),
+                &summary,
+                true,
+                "/spans/0/copy/copy/facets/rest",
+            ),
+            (
+                body_rel,
+                body_path.as_path(),
+                body_receipt_path.as_path(),
+                &body,
+                false,
+                "/spans/0/copy/copy/words",
+            ),
+            (
+                note_rel,
+                note_path.as_path(),
+                note_receipt.as_path(),
+                &note,
+                false,
+                "/spans/0/copy/copy/tags",
+            ),
+        ] {
+            let parsed_receipt: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(receipt_path).unwrap()).unwrap();
+            let span_len = (parsed_receipt["spans"][0]["end"].as_u64().unwrap()
+                - parsed_receipt["spans"][0]["start"].as_u64().unwrap())
+                as usize;
+            let half = span_len / 2;
+            // (a) Empty TextList array
+            mutate_and_assert_rejected(
+                rel,
+                path,
+                receipt_path,
+                doc,
+                is_talent,
+                pointer,
+                serde_json::json!([]),
+            );
+            // (b) Out-of-range end offset inside TextList::Items
+            mutate_and_assert_rejected(
+                rel,
+                path,
+                receipt_path,
+                doc,
+                is_talent,
+                pointer,
+                serde_json::json!([{"start": 0, "end": 9999}]),
+            );
+            // (c) Overlapping ranges inside the span whose summed length exceeds body.len()
+            mutate_and_assert_rejected(
+                rel,
+                path,
+                receipt_path,
+                doc,
+                is_talent,
+                pointer,
+                serde_json::json!([
+                    {"start": 0, "end": half},
+                    {"start": 0, "end": half},
+                    {"start": 0, "end": half}
+                ]),
+            );
+        }
     }
 }

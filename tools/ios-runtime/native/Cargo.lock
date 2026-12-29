@@ -6769,6 +6769,7 @@ dependencies = [
  "html2text",
  "image",
  "jiff 1.0.0",
+ "log",
  "md5",
  "nix 0.30.1",
  "percent-encoding",

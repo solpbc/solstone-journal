@@ -8,6 +8,8 @@ use solstone_core_window_catalog::{
     ENGLISH, Value, list_and, packaged_locale, render, strings, text,
 };
 
+use super::TextList;
+
 fn render_cardinal(locale: &str, id: &str, count: u64, extra: &[(&str, &str)]) -> String {
     let count_text = count.to_string();
     let mut args = Vec::with_capacity(extra.len() + 2);
@@ -206,9 +208,9 @@ pub enum FacetsSpec<T = String> {
     Another,
     EarlierOnly,
     One { facet: T },
-    Many { rest: T, last: T },
+    Many { rest: TextList<T>, last: T },
     WithEarlierOne { facet: T },
-    WithEarlierMany { rest: T, last: T },
+    WithEarlierMany { rest: TextList<T>, last: T },
 }
 
 impl<T> FacetsSpec<T> {
@@ -218,12 +220,12 @@ impl<T> FacetsSpec<T> {
             Self::EarlierOnly => FacetsSpec::EarlierOnly,
             Self::One { facet } => FacetsSpec::One { facet: f(facet)? },
             Self::Many { rest, last } => FacetsSpec::Many {
-                rest: f(rest)?,
+                rest: rest.map_text(f)?,
                 last: f(last)?,
             },
             Self::WithEarlierOne { facet } => FacetsSpec::WithEarlierOne { facet: f(facet)? },
             Self::WithEarlierMany { rest, last } => FacetsSpec::WithEarlierMany {
-                rest: f(rest)?,
+                rest: rest.map_text(f)?,
                 last: f(last)?,
             },
         })
@@ -247,11 +249,11 @@ impl FacetsSpec {
             (false, [one]) => Self::One { facet: one.clone() },
             (true, [one]) => Self::WithEarlierOne { facet: one.clone() },
             (false, [rest @ .., last]) => Self::Many {
-                rest: rest.join(", "),
+                rest: TextList::from_items(rest.to_vec()).expect("non-empty rest"),
                 last: last.clone(),
             },
             (true, [rest @ .., last]) => Self::WithEarlierMany {
-                rest: rest.join(", "),
+                rest: TextList::from_items(rest.to_vec()).expect("non-empty rest"),
                 last: last.clone(),
             },
         }
@@ -270,11 +272,14 @@ impl FacetsSpec {
                 "journal.window.stored.body.summary.facets.one",
                 [("facet", facet.as_str())],
             ),
-            Self::Many { rest, last } => strings(
-                locale,
-                "journal.window.stored.body.summary.facets.many",
-                [("rest", rest.as_str()), ("last", last.as_str())],
-            ),
+            Self::Many { rest, last } => {
+                let rest = rest.render(locale);
+                strings(
+                    locale,
+                    "journal.window.stored.body.summary.facets.many",
+                    [("rest", rest.as_str()), ("last", last.as_str())],
+                )
+            }
             Self::WithEarlierOne { facet } => {
                 let named = strings(
                     locale,
@@ -288,6 +293,7 @@ impl FacetsSpec {
                 )
             }
             Self::WithEarlierMany { rest, last } => {
+                let rest = rest.render(locale);
                 let named = strings(
                     locale,
                     "journal.window.stored.body.summary.facets.many",

@@ -9,6 +9,8 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use solstone_core_window_catalog::{Value, render, strings, text};
 
+use super::TextList;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TallyKind {
@@ -43,7 +45,7 @@ pub enum Copy<T = String> {
         start: T,
         end: T,
         recorder: Option<T>,
-        words: Option<T>,
+        words: Option<TextList<T>>,
     },
     Dated {
         name: T,
@@ -52,7 +54,7 @@ pub enum Copy<T = String> {
     Documents {
         count: usize,
         source: T,
-        leading: Option<T>,
+        leading: Option<TextList<T>>,
         last: T,
     },
     Tally {
@@ -68,7 +70,7 @@ pub enum Copy<T = String> {
     },
     Words {
         owner: bool,
-        words: T,
+        words: TextList<T>,
     },
 }
 
@@ -77,6 +79,15 @@ impl<T> Copy<T> {
         fn slot<T, U>(value: &Option<T>, f: &mut impl FnMut(&T) -> Option<U>) -> Option<Option<U>> {
             match value {
                 Some(value) => Some(Some(f(value)?)),
+                None => Some(None),
+            }
+        }
+        fn list_slot<T, U>(
+            value: &Option<TextList<T>>,
+            f: &mut impl FnMut(&T) -> Option<U>,
+        ) -> Option<Option<TextList<U>>> {
+            match value {
+                Some(value) => Some(Some(value.map_text(f)?)),
                 None => Some(None),
             }
         }
@@ -123,7 +134,7 @@ impl<T> Copy<T> {
             },
             Self::Words { owner, words } => Copy::Words {
                 owner: *owner,
-                words: f(words)?,
+                words: words.map_text(&mut f)?,
             },
             Self::Documents {
                 count,
@@ -133,7 +144,7 @@ impl<T> Copy<T> {
             } => Copy::Documents {
                 count: *count,
                 source: f(source)?,
-                leading: slot(leading, &mut f)?,
+                leading: list_slot(leading, &mut f)?,
                 last: f(last)?,
             },
             Self::Experience {
@@ -151,7 +162,7 @@ impl<T> Copy<T> {
                 start: f(start)?,
                 end: f(end)?,
                 recorder: slot(recorder, &mut f)?,
-                words: slot(words, &mut f)?,
+                words: list_slot(words, &mut f)?,
             },
             Self::Tally {
                 section,
@@ -328,27 +339,31 @@ impl Copy {
                 "journal.window.body.document.dated",
                 [("name", name), ("value", value)],
             ),
-            Self::Words { owner, words } => strings(
-                locale,
-                if *owner {
-                    "journal.window.body.document.words.owner"
-                } else {
-                    "journal.window.body.document.words.source"
-                },
-                [("words", words)],
-            ),
+            Self::Words { owner, words } => {
+                let words = words.render(locale);
+                strings(
+                    locale,
+                    if *owner {
+                        "journal.window.body.document.words.owner"
+                    } else {
+                        "journal.window.body.document.words.source"
+                    },
+                    [("words", words.as_str())],
+                )
+            }
             Self::Documents {
                 count,
                 source,
                 leading,
                 last,
             } => {
+                let leading_text = leading.as_ref().map(|leading| leading.render(locale));
                 let mut args = vec![
                     ("quantity", Value::Cardinal(*count as i64)),
                     ("source", Value::String(source)),
                     ("last", Value::String(last)),
                 ];
-                let id = if let Some(leading) = leading {
+                let id = if let Some(leading) = leading_text.as_deref() {
                     args.push(("leading", Value::String(leading)));
                     "journal.window.body.document.dated.list"
                 } else {
@@ -371,6 +386,9 @@ impl Copy {
                     recorder.is_some(),
                     words.is_some(),
                 );
+                let words_text = (!continuing)
+                    .then(|| words.as_ref().map(|words| words.render(locale)))
+                    .flatten();
                 let mut args = vec![
                     ("name", Value::String(name)),
                     ("start", Value::String(start)),
@@ -382,7 +400,7 @@ impl Copy {
                 if let Some(recorder) = recorder {
                     args.push(("recorder", Value::String(recorder)));
                 }
-                if !continuing && let Some(words) = words {
+                if let Some(words) = words_text.as_deref() {
                     args.push(("words", Value::String(words)));
                 }
                 render(locale, id, &args)

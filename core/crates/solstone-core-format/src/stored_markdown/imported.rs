@@ -10,6 +10,8 @@ use solstone_core_window_catalog::{
     Value, list, packaged_locale, render, stored_clocks, strings, text,
 };
 
+use super::TextList;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RasterNote {
@@ -442,7 +444,7 @@ pub enum Copy<T = String> {
         location: T,
     },
     EventWith {
-        names: T,
+        names: TextList<T>,
     },
 
     // --- Evernote note transcript ---
@@ -451,7 +453,7 @@ pub enum Copy<T = String> {
     EvernoteUnmatchedAttachment,
     EvernoteOversizedAttachment,
     EvernoteTags {
-        tags: T,
+        tags: TextList<T>,
     },
     EvernoteAuthor {
         author: T,
@@ -555,12 +557,16 @@ impl<T> Copy<T> {
             Self::EventWhere { location } => Copy::EventWhere {
                 location: f(location)?,
             },
-            Self::EventWith { names } => Copy::EventWith { names: f(names)? },
+            Self::EventWith { names } => Copy::EventWith {
+                names: names.map_text(&mut f)?,
+            },
             Self::EvernoteEncrypted => Copy::EvernoteEncrypted,
             Self::EvernoteMissingAttachment => Copy::EvernoteMissingAttachment,
             Self::EvernoteUnmatchedAttachment => Copy::EvernoteUnmatchedAttachment,
             Self::EvernoteOversizedAttachment => Copy::EvernoteOversizedAttachment,
-            Self::EvernoteTags { tags } => Copy::EvernoteTags { tags: f(tags)? },
+            Self::EvernoteTags { tags } => Copy::EvernoteTags {
+                tags: tags.map_text(&mut f)?,
+            },
             Self::EvernoteAuthor { author } => Copy::EvernoteAuthor { author: f(author)? },
             Self::EvernoteUrl { url } => Copy::EvernoteUrl { url: f(url)? },
             Self::EvernoteTaskDue { title, due } => Copy::EvernoteTaskDue {
@@ -829,11 +835,14 @@ impl Copy {
                 "journal.window.stored.event.where",
                 [("location", location)],
             ),
-            Self::EventWith { names } => strings(
-                locale,
-                "journal.window.stored.event.with",
-                [("names", names)],
-            ),
+            Self::EventWith { names } => {
+                let names = names.render(locale);
+                strings(
+                    locale,
+                    "journal.window.stored.event.with",
+                    [("names", names.as_str())],
+                )
+            }
             Self::EvernoteEncrypted => text(locale, "journal.window.stored.evernote.encrypted"),
             Self::EvernoteMissingAttachment => {
                 text(locale, "journal.window.stored.evernote.attachment.missing")
@@ -846,11 +855,14 @@ impl Copy {
                 locale,
                 "journal.window.stored.evernote.attachment.oversized",
             ),
-            Self::EvernoteTags { tags } => strings(
-                locale,
-                "journal.window.stored.evernote.tags",
-                [("tags", tags)],
-            ),
+            Self::EvernoteTags { tags } => {
+                let tags = tags.render(locale);
+                strings(
+                    locale,
+                    "journal.window.stored.evernote.tags",
+                    [("tags", tags.as_str())],
+                )
+            }
             Self::EvernoteAuthor { author } => strings(
                 locale,
                 "journal.window.stored.evernote.author",
