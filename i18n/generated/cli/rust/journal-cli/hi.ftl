@@ -266,8 +266,8 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = आपके जर्नल ने { $dates } की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+    [one] आपके जर्नल ने { $days } दिन की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+   *[other] आपके जर्नल ने { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
@@ -275,8 +275,8 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+    [one] आपका जर्नल यह नहीं बता सकता कि { $days } दिन की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+   *[other] आपका जर्नल यह नहीं बता सकता कि { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = रीस्टोर ठीक से पूरा नहीं हुआ। बाद में फिर कोशिश करें।
@@ -2821,25 +2821,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = कमांड के रास्ते बताने वाली स्किल की स्थिति सिर्फ़ सोर्स चेकआउट से उपलब्ध है।
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = अगर वहाँ { "solstone" } का skill चाहिए तो { $paths } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = कमांड के रास्ते बताने वाली स्किल की डायरेक्टरियाँ उपलब्ध नहीं हैं।
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = { "solstone skills install --project ." } चलाएँ।
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = { $command } चलाएँ
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $skill } किसी और जगह { $path } की ओर इशारा करता है।
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $path } पर { $skill } नहीं मिला।
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $path } पर { $skill } पुराना है
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = { $path } पर कमांड के रास्ते बताने वाली स्किल का लिंक पुराना है।
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = कमांड के रास्ते बताने वाली स्किल { "solstone" } और journal इंस्टॉल और अपडेट हैं।
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = बाकी अपडेट करने के लिए { $command } चलाएँ; अगर वहाँ { "solstone" } का skill चाहिए तो पहले { $paths } को एक तरफ़ ले जाएँ
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = डिफ़ॉल्ट
 
@@ -3561,11 +3561,11 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = इस्तेम
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = इस्तेमाल: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }जर्नल सेवा रोकें।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = पहलू { $facet } के अनुभवों की सूची नहीं मिल सकी: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = पहलुओं की सूची नहीं मिल सकी: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = अनुभवों की सूची नहीं मिल सकी: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = इस्तेमाल: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }बार-बार सामने आने वाले पहलू समीक्षा के सुझाव दर्ज करें।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }ज़्यादा विवरण दिखाएँ{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }डीबग लॉग चालू करें{ "\u000a" }
 
@@ -5766,7 +5766,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }सहेजने से पहले आकार दिखाता है। --dry-run कुछ नहीं सहेजता।
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                पहचाने गए टाइमस्टैम्प का इस्तेमाल करें
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            सिंक वाले इंपोर्टर बैकएंड की सूची दिखाएँ
 
@@ -9868,7 +9868,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [चरण { $index }/{ $total }] { $name } नहीं चला: { $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } चेतावनी: { $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = मौजूदा डायरेक्टरी तय नहीं हो सकी: { $error }
 
@@ -11278,9 +11278,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = इस्तेमाल: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }जर्नल के ज़रिए मीडिया इंपोर्ट करें{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` समर्थित नहीं है। इसके बजाय `{ "--timestamp" }` इस्तेमाल करें।
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` सिर्फ़ `{ "solstone journal importer" }` के साथ काम करता है, उस डिवाइस पर जहाँ आपका जर्नल रहता है।
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: जर्नल से कनेक्शन नहीं बन सका। उसे '{ "solstone journal up" }' से शुरू करें और फिर कोशिश करें।{ "\u000a" }
 
@@ -11325,7 +11325,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = इस�
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = त्रुटि: पहलू हटाने के लिए { "--yes" } ज़रूरी है।
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = चल रहा आपका जर्नल इस कमांड से पुराना है, इसलिए कोई बदलाव नहीं हुआ। जिस कंप्यूटर पर जर्नल चल रहा है, उस पर उसे रीस्टार्ट करें और फिर कोशिश करें। अगर यह फिर दिखे, तो उस कंप्यूटर का वर्शन भी पुराना है, इसलिए वहाँ { "solstone" } अपडेट करें और जर्नल एक बार फिर रीस्टार्ट करें।
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: नेटिव लॉन्चर के सिमलिंक में चक्र मिला। जर्नल ऐप फिर इंस्टॉल करें।
 
@@ -11809,9 +11809,9 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = �
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = { $agent } { $skill } बदला गया -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = अगर वहाँ { "solstone" } का skill चाहिए तो { $paths } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = { $paths } पर पहले से मौजूद चीज़ रखी गई
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = { $agent } { $skill } छोड़ दिया गया (हटाने के लिए कुछ नहीं)
 
@@ -11821,13 +11821,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = { $agent
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } इंस्टॉल नहीं है
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } टकराव
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = एजेंट      skill                स्थिति
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } इंस्टॉल है
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } पुराना है
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: त्रुटि: अज्ञात सबकमांड { $command_name }
 
@@ -11851,7 +11851,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = उप
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = इस्तेमाल: { "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = चेतावनी { $agent } { $skill } -> { $path } (मौजूदा लिंक सुरक्षित रखा गया; अगर इसकी जगह { "solstone" } का skill चाहिए तो { $path } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = चेतावनी { $agent } { $skill } -> { $path } (लक्ष्य पर पहले से मौजूद सामग्री रखी गई)
 
@@ -11859,7 +11859,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = चेतावनी { $agent } { $skill } -> { $path } (पुराने लक्ष्य पर मौजूदा सामग्री रखी गई)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = चेतावनी { $agent } { $skill } -> { $path } (दूसरी जगह की ओर इशारा करता है; रखा गया)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = चेतावनियाँ:
 
@@ -14006,8 +14006,8 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
-    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
-   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+    [one] { $count } बातचीत का टेक्स्ट रखा गया जिसे अभी फिर टेक्स्ट में बदला नहीं जा सकता। बोली को टेक्स्ट में बदलने की सेटिंग्स बताती हैं कि यह किसका इंतज़ार कर रहा है। तैयार होने पर इसे फिर चलाएँ
+   *[other] बातचीत के { $count } टेक्स्ट रखे गए जिन्हें अभी फिर टेक्स्ट में बदला नहीं जा सकता। बोली को टेक्स्ट में बदलने की सेटिंग्स बताती हैं कि ये किसका इंतज़ार कर रहे हैं। तैयार होने पर इसे फिर चलाएँ
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = नेटिव दोबारा कोशिश के इनपुट बदल गए

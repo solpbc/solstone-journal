@@ -3563,13 +3563,13 @@ journal.cli.host.install.provider.observe.existing.with.different.target = { $pr
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = { $provider } के इंस्टॉल की स्थिति अब आगे नहीं देखी जा सकती, क्योंकि मौजूदा स्थिति में कोई लक्ष्य नहीं है। उस इंस्टॉल का नतीजा मालूम नहीं है।
 
-journal.cli.doctor.skill.state.conflict.fix = अगर वहाँ { $brand } का skill चाहिए तो { $paths } को अलग हटाएँ, फिर { $command } चलाएँ
+journal.cli.doctor.skill.state.conflict.fix = अगर वहाँ { $brand } का skill चाहिए तो { $paths } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ
 
 journal.cli.doctor.skill.state.install.project = { $command } चलाएँ
 
 journal.cli.doctor.skill.state.link.outdated = { $path } पर { $skill } पुराना है
 
-journal.cli.doctor.skill.state.mixed.fix = बाकी अपडेट करने के लिए { $command } चलाएँ; अगर वहाँ { $brand } का skill चाहिए तो पहले { $paths } को अलग हटाएँ
+journal.cli.doctor.skill.state.mixed.fix = बाकी अपडेट करने के लिए { $command } चलाएँ; अगर वहाँ { $brand } का skill चाहिए तो पहले { $paths } को एक तरफ़ ले जाएँ
 
 journal.cli.host.experiences.list.facet.failed = पहलू { $facet } के अनुभवों की सूची नहीं मिल सकी: { $error }
 

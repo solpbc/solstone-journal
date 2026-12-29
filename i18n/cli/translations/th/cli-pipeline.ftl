@@ -3952,5 +3952,5 @@ journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
 journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } คำเตือน: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
-   *[other] เก็บข้อความถอดเสียง { $count } รายการที่ยังถอดเสียงใหม่ไม่ได้ไว้ การตั้งค่าการถอดเสียงจะแสดงสิ่งที่กำลังรออยู่ รันคำสั่งนี้อีกครั้งเมื่อพร้อม
+   *[other] เก็บข้อความถอดเสียง { $count } รายการที่ยังถอดเสียงใหม่ไม่ได้ไว้ การตั้งค่าการถอดเสียงจะแสดงว่ากำลังรออะไรอยู่ รันคำสั่งนี้อีกครั้งเมื่อพร้อม
 }

@@ -3461,8 +3461,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+    [one] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorno in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+    [many] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } di giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+   *[other] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = il tuo diario proverà a ripristinare le registrazioni presenti nel backup che usa ora.
@@ -3472,8 +3473,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+    [one] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorno. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+    [many] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } di giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+   *[other] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = un backup non può avviarsi perché il servizio in secondo piano del tuo diario non è in esecuzione. riavvia il computer del diario e riprova. se persiste, chiedi aiuto.
@@ -12002,7 +12004,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = apri le impostazioni di trascrizione per riprovare.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = l'audio in attesa resta nel tuo diario e non viene inviato fuori. per trascrivere in { $language } sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = l'audio in attesa resta nel tuo diario e non viene inviato fuori.
 
@@ -13404,7 +13406,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e616374696f6e = apri il ragionamento
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e626f6479 = audio set to { $language } waits in your journal and isn't sent out. to transcribe it on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e626f6479 = l'audio impostato su { $language } resta in attesa nel tuo diario e non viene inviato fuori. per trascriverlo sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e68656164696e67 = il parlato in { $language } non passa dall'elaborazione confidenziale
 
@@ -15850,7 +15852,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6a6f75726e616c2e617263686976652e737
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6465736372697074696f6e = importa note, elenchi di controllo, allegati di Google Keep e blog di Blogger da un'esportazione di Google Takeout
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = in Google Takeout, select Keep, Blogger, or both and export as a ZIP. choose the ZIP here to review what comes in. for Keep notes, you can also choose whether to keep copies of attachments.
+m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = in Google Takeout, seleziona Keep, Blogger o entrambi ed esporta come ZIP. scegli lo ZIP qui per rivedere cosa arriva. per le note di Keep, puoi anche scegliere se conservare copie degli allegati.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6e616d65 = Google Takeout
 
@@ -17590,7 +17592,7 @@ m6a6f75726e616c2e77696e646f772e6974656d732e6c6f6164696e672e64657461696c = carica
 
 m6a6f75726e616c2e77696e646f772e6974656d732e6e6f746963652e6465677261646564 = non è stato possibile leggere alcuni elementi in questo momento, quindi questo elenco potrebbe essere incompleto.
 
-m6a6f75726e616c2e77696e646f772e6974656d732e6e6f746963652e64656772616465642e64617973 = something from { $days } couldn't be read, so this list may be incomplete.
+m6a6f75726e616c2e77696e646f772e6974656d732e6e6f746963652e64656772616465642e64617973 = non è stato possibile leggere qualcosa di { $days }, quindi questo elenco potrebbe essere incompleto.
 
 m6a6f75726e616c2e77696e646f772e6974656d732e6e6f746963652e73636f70652e6d697373696e67 = quella cartella o importazione non è più elencata.
 
@@ -18624,7 +18626,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e6
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e66616465642e626172 = una barra sfumata indica che manca l'orario di arrivo o di partenza.
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e7669736974732e616e642e7374617973 = filled bars show reported stops. outlined bars show stays your journal worked out.
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e7669736974732e616e642e7374617973 = le barre piene mostrano soste segnalate. le barre contornate mostrano permanenze che il tuo diario ha ricavato.
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e74696d652e616c6c2e646179 = tutto il giorno
 
@@ -18676,9 +18678,9 @@ m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e6765 
 
 m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e7265636f726465642e72616e67652e746f646179 = da { $first } a oggi
 
-m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e72656c6f6164 = reload this place
+m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e72656c6f6164 = ricarica questo luogo
 
-m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e73617665642e756e617661696c61626c65 = saved. your journal couldn't reopen this place.
+m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e73617665642e756e617661696c61626c65 = salvato. il tuo diario non ha potuto riaprire questo luogo.
 
 m6a6f75726e616c2e77696e646f772e6d61702e706c6163652e73746179732e73686f772e6d6f7265 = mostra altro (ancora { $remaining })
 
@@ -18722,7 +18724,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c6163652e756e6b6e6f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c6163652e756e6b6e6f776e2e64657461696c = Luogo non trovato
 
-m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c616365732e756e617661696c61626c65 = your journal couldn't read your list of places, so the map can't tell which ones you've hidden.
+m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c616365732e756e617661696c61626c65 = il tuo diario non ha potuto leggere l'elenco dei tuoi luoghi, quindi la mappa non sa quali hai nascosto.
 
 m6a6f75726e616c2e77696e646f772e6d61702e73656374696f6e2e68656164696e672e61726561732e746869732e6d6f6e7468 = aree di questo mese
 
@@ -18782,11 +18784,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e68657
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e776974682e612e73746f70 = giorni con una sosta
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6163726f7373 = each area is about { $distance } across. it includes reported stops and any stays your journal worked out.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6163726f7373 = ogni area è larga circa { $distance }. include le soste segnalate e le eventuali permanenze ricavate dal tuo diario.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = ogni voce qui sopra si apre nella vista ricordi, dove ne elimini i segmenti come gli altri. un segmento eliminato esce dalla vista mappa e dalla ricerca.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e66696c6c65642e626172732e6172652e7669736974732e796f75722e70686f6e65 = filled bars show reported stops. outlined bars show stays your journal worked out. choose a day to see its readings.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e66696c6c65642e626172732e6172652e7669736974732e796f75722e70686f6e65 = le barre piene mostrano soste segnalate. le barre contornate mostrano permanenze che il tuo diario ha ricavato. scegli un giorno per vederne le letture.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e666f722e72656164696e67732e7468652e74696d65732e6172652e746865 = per le letture, gli orari sono quelli della prima e dell'ultima lettura della riga. non indicano quanto tempo hai passato in un luogo.
 
@@ -18826,7 +18828,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e6f6e652e73746f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7361766564 = salvato.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7368616465732e72756e2e66726f6d2e6461792e6c696768746573742e7468726f756768 = the five shades show how many days you stopped here. the ranges are 1 day, 2 to 3 days, 4 to 7 days, 8 to 14 days, and 15 days or more.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7368616465732e72756e2e66726f6d2e6461792e6c696768746573742e7468726f756768 = le cinque tonalità indicano in quanti giorni hai fatto sosta qui. gli intervalli sono 1 giorno, 2–3 giorni, 4–7 giorni, 8–14 giorni e 15 giorni o più.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e73686f772e6665776572 = mostra meno
 
@@ -18894,7 +18896,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e636
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e63686f6f73652e616e2e617265612e6f6e2e7468652e6d6170 = scegli un'area sulla mappa o nell'elenco, oppure un giorno nel calendario.
 
-m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e656163682e6261722e69732e612e76697369742e796f7572 = each bar shows a reported stop.
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e656163682e6261722e69732e612e76697369742e796f7572 = ogni barra mostra una sosta segnalata.
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e66726f6d2e612e636865636b696e = da un check-in
 
@@ -20100,11 +20102,11 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e72656d6f76652e7761726
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7265747279 = riprova
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e6f726967696e616c = original notice: { $title }
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e6f726967696e616c = avviso originale: { $title }
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e7265736f6c766564 = security update notice resolved
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e7265736f6c766564 = avviso di aggiornamento di sicurezza risolto
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e77697468647261776e = security update notice withdrawn
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73656375726974792e77697468647261776e = avviso di aggiornamento di sicurezza ritirato
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e73657474696e67732e62726f777365722e64656661756c74 = mostra banner di sistema mentre una scheda del diario è aperta in questo browser.
 
@@ -20602,7 +20604,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e656e7472792e636c6f7365 = chiudi l'e
 
 m6a6f75726e616c2e77696e646f772e7365617263682e656e7472792e6c6f6164696e67 = caricamento dell'elemento…
 
-m6a6f75726e616c2e77696e646f772e7365617263682e656e7472792e6f70656e = read more
+m6a6f75726e616c2e77696e646f772e7365617263682e656e7472792e6f70656e = leggi di più
 
 m6a6f75726e616c2e77696e646f772e7365617263682e656e7472792e7265696e6465786564 = questo file è stato indicizzato di nuovo dopo la tua ricerca, quindi potrebbe non corrispondere al risultato
 
@@ -20622,11 +20624,12 @@ m6a6f75726e616c2e77696e646f772e7365617263682e676c6f772e6f70656e = apri il glow
 
 m6a6f75726e616c2e77696e646f772e7365617263682e68656164696e67 = cerca nel tuo diario
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6869742e616c736f = also { $times }
+m6a6f75726e616c2e77696e646f772e7365617263682e6869742e616c736f = anche { $times }
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6869742e616c736f2e6d6f7265 = { $i18nCategory ->
-    [one] { $count } more
-   *[other] { $count } more
+    [one] { $count } in più
+    [many] { $count } in più
+   *[other] { $count } in più
 }
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6869742e6e616d6573 = nomi
@@ -20771,7 +20774,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e6e6172726f77 = aggiun
 
 m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e6e6f6e65 = nessuna corrispondenza. prova con meno parole o un intervallo di date più ampio.
 
-m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e6e6f6e652e7472616e73616374696f6e73 = no transactions matched.
+m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e6e6f6e652e7472616e73616374696f6e73 = nessuna transazione corrisponde.
 
 m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e70726f6772657373 = ricerca ancora in corso…{ " " }{ $seconds }{ " " }s.
 
@@ -20783,7 +20786,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e7265747279 = riprova
 
 m6a6f75726e616c2e77696e646f772e7365617263682e7374617475732e7365617263682e6661696c65642e6f74686572 = non è stato possibile cercare nel tuo diario.{ " " }{ $detail }
 
-m6a6f75726e616c2e77696e646f772e7365617263682e7472616e73616374696f6e732e65766572797468696e67 = search everything
+m6a6f75726e616c2e77696e646f772e7365617263682e7472616e73616374696f6e732e65766572797468696e67 = cerca tutto
 
 m6a6f75726e616c2e77696e646f772e7365617263682e7472616e73616374696f6e732e6f6e6c79 = solo transazioni
 
@@ -25009,7 +25012,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. to transcribe them on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori. per trascriverle sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori.
 
@@ -25277,13 +25280,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = mandarino (cinese semplificato)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on more languages. speech in any other language won't have a readable transcript yet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = la trascrizione funziona in inglese e in altre 24 lingue europee. stiamo lavorando ad altre lingue. il parlato in qualsiasi altra lingua non avrà ancora una trascrizione leggibile.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c = transcription works in English and 24 other European languages, on your journal's computer and on confidential processing. it also works in { $languages }, only on your journal's computer. we're working on more languages. speech in any other language won't have a readable transcript yet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c = la trascrizione funziona in inglese e in altre 24 lingue europee, sul computer del tuo diario e con l'elaborazione confidenziale. funziona anche in { $languages }, solo sul computer del tuo diario. stiamo lavorando ad altre lingue. il parlato in qualsiasi altra lingua non avrà ancora una trascrizione leggibile.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = bulgaro, ceco, croato, danese, estone, finlandese, francese, greco, inglese, italiano, lettone, lituano, maltese, olandese, polacco, portoghese, rumeno, russo, slovacco, sloveno, spagnolo, svedese, tedesco, ucraino e ungherese.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c6f63616c = only on your journal's computer: { $languages }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c6f63616c = solo sul computer del tuo diario: { $languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = quali lingue
 
@@ -27305,17 +27308,17 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e616374696f6e2e766
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e61727469636c65 = { $account } ha pubblicato "{ $title }".
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e61727469636c652e756e7469746c6564 = { $account } published an untitled article.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e61727469636c652e756e7469746c6564 = { $account } ha pubblicato un articolo senza titolo.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e63726564697465642e61727469636c65 = { $account } ha pubblicato "{ $title }", attribuito a { $writer }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e63726564697465642e61727469636c652e756e7469746c6564 = { $account } published an untitled article, credited to { $writer }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e63726564697465642e61727469636c652e756e7469746c6564 = { $account } ha pubblicato un articolo senza titolo, attribuito a { $writer }.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e6c696b65 = { $account } ha messo mi piace a un post di { $subject }.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e61637469766974792e7265706f7374 = { $account } ha ripubblicato un post di { $subject }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636174616c6f672e64657363 = public posts, replies, reactions, and Standard.site and WhiteWind articles from your Bluesky and Atmosphere accounts
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636174616c6f672e64657363 = post pubblici, risposte, reazioni e articoli Standard.site e WhiteWind dai tuoi account Bluesky e Atmosphere
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e636f6e6669726d2e616374696f6e2e63616e63656c = annulla senza aggiungere
 
@@ -27473,7 +27476,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e7472617368 = per eliminare un post, un articolo o un'azione dal tuo diario, apri l'elemento nel suo giorno nella vista ricordi e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e61727469636c65 = articles
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e61727469636c65 = articoli
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e6c696b65 = mi piace
 
@@ -27485,11 +27488,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6e616d65 = Bluesky
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e706167652e6c656465 = bring public posts, replies, quotes, reactions, and Standard.site and WhiteWind articles from accounts you control into your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e706167652e6c656465 = importa nel tuo diario post pubblici, risposte, citazioni, reazioni e articoli Standard.site e WhiteWind dagli account che controlli.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e706167652e7469746c65 = Bluesky e Atmosphere
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e636f6c2e61727469636c65 = reading articles
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e636f6c2e61727469636c65 = lettura degli articoli
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e70726f672e636f6c2e6c696b65 = lettura dei mi piace
 
@@ -31544,8 +31547,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e76697369626c652e746578742e756e6
 m6a6f75726e616c2e77696e646f772e737065616b6572732e766f6963652e616e616c797369732e6572726f72 = non è stato possibile analizzare gli schemi vocali: { $detail }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e636f6e766572736174696f6e73 = { $i18nCategory ->
-    [one] this voice came up in 1 conversation. naming it helps your journal recognize it again.
-   *[other] this voice came up in { $count } conversations. naming it helps your journal recognize it again.
+    [one] questa voce è comparsa in 1 conversazione. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
+    [many] questa voce è comparsa in { $count } di conversazioni. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
+   *[other] questa voce è comparsa in { $count } conversazioni. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e6372656174652e6e616d65642e706572736f6e = aggiungi "{ $person_name }" come persona nuova
@@ -34106,7 +34110,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e636f6d706c657
    *[other] { $runs_count } esecuzioni in questo giorno, tutte completate.
 }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e646179 = runs for { $day }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e646179 = esecuzioni per { $day }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = il modello ha raggiunto il suo limite prima di terminare la risposta.
 
@@ -34146,7 +34150,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e6661696c65642e746f746
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e66696c7465722e6661696c65642e6f6e6c79 = solo esecuzioni non riuscite
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e66696e642e657870657269656e636573 = finding experiences in a facet
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e66696e642e657870657269656e636573 = ricerca di esperienze in una faccetta
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e67726f75702e636f6d706c65746564 = { $i18nCategory ->
     [one] { $runs_count } esecuzione { $talent_name } completata.
@@ -34244,7 +34248,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e6e6f6e652e666f722e666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e71756f7465642e7461736b = "{ $task }"
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7265766965772e657870657269656e636573 = checking for overlapping experiences
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7265766965772e657870657269656e636573 = controllo delle esperienze sovrapposte
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e73686f772e6d6f7265 = { $i18nCategory ->
     [one] mostra { $next_count } esecuzione in più · { $i18nCategory-remaining_quantity ->
@@ -34272,7 +34276,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e72756e6
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e7374617475732e756e6b6e6f776e = sconosciuto
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e737567676573742e6661637473 = suggesting facts about entities
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e737567676573742e6661637473 = suggerimento di fatti sulle entità
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e74616c656e742e65786163742e6964 = id esatto: { $talent_id }
 
@@ -35958,30 +35962,34 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e64656c65746
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e64657461696c732e6f6e6c79 = solo dettagli
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e616c6c = all { $extensions }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e616c6c = tutti { $extensions }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e66696c6573 = { $i18nCategory ->
     [one] { $files } file
-   *[other] { $files } files
+    [many] { $files } di file
+   *[other] { $files } file
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e6d6f73746c79 = mostly { $extensions }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e6d6f73746c79 = soprattutto { $extensions }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e6d6f766564 = { $i18nCategory ->
-    [one] { $files } file from { $from } to { $folder }
-   *[other] { $files } files from { $from } to { $folder }
+    [one] { $files } file da { $from } a { $folder }
+    [many] { $files } di file da { $from } a { $folder }
+   *[other] { $files } file da { $from } a { $folder }
 }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e706c616365 = { $i18nCategory ->
     [one] { $files } file in { $folder }
-   *[other] { $files } files in { $folder }
+    [many] { $files } di file in { $folder }
+   *[other] { $files } file in { $folder }
 }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e73686f77 = show files
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e73686f77 = mostra i file
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e737562666f6c64657273 = { $i18nCategory ->
-    [one] { $folders } and { $more } more folder
-   *[other] { $folders } and { $more } more folders
+    [one] { $folders } e { $more } altra cartella
+    [many] { $folders } e { $more } di altre cartelle
+   *[other] { $folders } e { $more } altre cartelle
 }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e6f726967696e = da { $domain }
@@ -36004,9 +36012,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e656469746564 = modificato
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e6c6173746368616e676564 = last changed
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e6c6173746368616e676564 = ultima modifica
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e6d6f766564 = moved
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e6d6f766564 = spostato
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e766572622e72656d6f766564 = rimosso
 
@@ -36606,7 +36614,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e736f6369616c2e6b696e642e7
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e736f6369616c2e6b696e642e7265706f7374 = ripubblicato
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e736f6369616c2e6b696e642e776869746577696e642e61727469636c65 = WhiteWind article
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e736f6369616c2e6b696e642e776869746577696e642e61727469636c65 = articolo WhiteWind
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e736f6369616c2e6c696b65642e6279 = mi piace di { $account }
 
@@ -36892,9 +36900,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = non è stato possibile preparare i file del parlato per { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = this recording stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = questa registrazione resta nel tuo diario e non viene inviata fuori. per trascrivere in { $language } sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = confidential processing can't transcribe { $language }, so this recording stays in your journal and isn't sent out.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non viene inviata fuori.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e68656164696e67 = l'elaborazione confidenziale non trascrive in { $language }
 
@@ -36944,7 +36952,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e68656164696e67 = non è stato possibile controllare i file del parlato per { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = this recording stays in your journal and isn't sent out. you can choose another language for this recording below.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = questa registrazione resta nel tuo diario e non viene inviata fuori. puoi scegliere un'altra lingua per questa registrazione qui sotto.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e68656164696e67 = la trascrizione in { $language } non è disponibile
 

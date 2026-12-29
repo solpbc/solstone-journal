@@ -4232,7 +4232,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = ဖျော့သွားသည့် ဘားတွင် ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိပါ။
 
-journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာများ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာများ ဖြစ်သည်။
+journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာများ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ဖြစ်သည်။
 
 journal.window.map.month.time.all.day = တစ်နေ့လုံး
 
@@ -4378,7 +4378,7 @@ journal.window.map.visible.text.each.area.is.about.across = ဒေသတစ်�
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ မှတ်တမ်းတိုင်းကို အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်နိုင်ပြီး အခြားအရာများကဲ့သို့ ၎င်း၏ အပိုင်းများကို ဖျက်နိုင်သည်။ ဖျက်လိုက်သည့် အပိုင်းသည် မြေပုံ မြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားခံရသည်။
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်ကြည့်ရန် ရက်ရွေးပါ။
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်ကြည့်ရန် ရက်ရွေးပါ။
 
 journal.window.map.visible.text.for.readings.the.times.are.the = စာရင်းတစ်တန်းတွင် ပြထားသည့် အချိန်များက ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်၏ အချိန်များ ဖြစ်သည်။ မည်သည့်နေရာတွင် မည်မျှကြာခဲ့သည်ကို မဖော်ပြပါ။
 

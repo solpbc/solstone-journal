@@ -5118,7 +5118,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = cet enregistrem
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = la transcription en { $language } n’est pas disponible
 
-journal.window.transcripts.speech.wait.unsupported.language.body = cet enregistrement reste dans ton journal et n’est pas envoyé à l’extérieur. tu peux choisir une autre langue pour cet enregistrement ci-dessous.
+journal.window.transcripts.speech.wait.unsupported.language.body = cet enregistrement reste dans ton journal et n’est pas envoyé à l’extérieur. tu peux choisir ci-dessous une autre langue pour cet enregistrement.
 
 journal.window.transcripts.speech.wait.unknown.heading = impossible de vérifier les fichiers vocaux en { $language }
 

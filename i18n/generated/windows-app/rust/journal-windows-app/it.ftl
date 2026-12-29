@@ -320,13 +320,13 @@ m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b = apri un nuovo 
 
 m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c = apri il tuo diario
 
-m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = try opening the page again
+m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = riprova ad aprire la pagina
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = su un computer può funzionare un solo diario alla volta. qui un altro account ha già avviato il suo. il tuo potrà avviarsi quando chi usa quell'account fermerà il diario o uscirà dalla sessione di windows.
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = il diario di un altro account è in esecuzione su questo computer
 
-m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
+m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = la pagina del tuo diario non si è ancora aperta nel browser. se vedi una scheda vuota, puoi chiuderla.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = abbina l'app di solstone su questo PC
 

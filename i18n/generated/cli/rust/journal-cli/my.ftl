@@ -265,8 +265,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = သင့်ဂျာနယ်က ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ ပြန်မရပါ။
@@ -274,8 +273,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = ပြန်ယူခြင်း ကောင်းစွာ မပြီးပါ။ နောက်မှ ထပ်စမ်းပါ။
@@ -2742,25 +2740,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = router skill အခြေအနေကို ထုတ်ယူထားသည့် မူရင်းကုဒ်မှသာ ရနိုင်သည်။
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = ထိုနေရာတွင် { "solstone" } ၏ skill ကို ထားလိုပါက { $paths } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = router skill ဖိုင်လမ်းညွှန်များ မရနိုင်ပါ။
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = { "solstone skills install --project ." } ကို လုပ်ဆောင်ပါ။
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = { $command } ကို လုပ်ဆောင်ပါ
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $path } ရှိ { $skill } က အခြားနေရာကို ညွှန်းထားသည်။
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $path } တွင် { $skill } မရှိပါ။
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $path } ရှိ { $skill } ဗားရှင်းဟောင်း ဖြစ်နေသည်
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = { $path } ရှိ router skill လင့်ခ် ဟောင်းနေသည်။
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = router skill { "solstone" }၊ journal တို့ကို ထည့်သွင်းပြီး နောက်ဆုံးဗားရှင်း ရှိသည်။
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = ကျန်သည်များကို အပ်ဒိတ်လုပ်ရန် { $command } ကို လုပ်ဆောင်ပါ။ ထိုနေရာတွင် { "solstone" } ၏ skill ကို ထားလိုပါက { $paths } ကို အရင် ဘေးဖယ်ထားပါ
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = မူလသတ်မှတ်ချက်
 
@@ -3454,11 +3452,11 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = usage: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }ဂျာနယ် ဝန်ဆောင်မှုကို ရပ်ပါ။{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = ကဏ္ဍ { $facet } အတွက် အတွေ့အကြုံများကို စာရင်းထုတ်မရပါ: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = ကဏ္ဍများကို စာရင်းထုတ်မရပါ: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = အတွေ့အကြုံများကို စာရင်းထုတ်မရပါ: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }မကြာခဏ ပေါ်လာသည့် ပြန်စစ်ရန် ကဏ္ဍလောင်းများကို မှတ်ပါ။{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }အသေးစိတ် ရလဒ်ကို ပြသည်{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ "\u000a" }
 
@@ -5618,7 +5616,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }မသိမ်းမီ ပမာဏကို ပြမည်။ --dry-run က ဘာမှ မသိမ်းပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                တွေ့ရှိထားသည့် ရက်စွဲနှင့် အချိန်ကို သုံးပါ
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            ထပ်တူညှိနိုင်သည့် ထည့်သွင်းကိရိယာ ဘက်အန်းဒ်များကို စာရင်းပြပါ
 
@@ -9614,7 +9612,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [အဆင့် { $index }/{ $total }] { $name } ကို ကျော်ခဲ့သည်: { $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } သတိပေးချက်: { $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = လက်ရှိ ဖိုင်လမ်းညွှန်ကို ရှာ၍မရပါ: { $error }
 
@@ -10918,9 +10916,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }ဂျာနယ်မှတစ်ဆင့် မီဒီယာ တင်သွင်းပါ{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` ကို မပံ့ပိုးပါ။ ယင်းအစား `{ "--timestamp" }` ကို သုံးပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` သည် ဂျာနယ် ရှိသည့် စက်တွင် `{ "solstone journal importer" }` နှင့်သာ အလုပ်လုပ်သည်။
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ '{ "solstone journal up" }' နှင့် စတင်ပြီး ထပ်စမ်းပါ။{ "\u000a" }
 
@@ -10960,7 +10958,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = အမှား: ကဏ္ဍကို ဖျက်ရန် { "--yes" } လိုသည်။
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = လည်ပတ်နေသည့် ဂျာနယ်သည် ဤကွန်မန်းထက် ဗားရှင်းဟောင်းနေသဖြင့် မည်သည့်အရာကိုမျှ မပြောင်းလဲခဲ့ပါ။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ဂျာနယ်ကို ပြန်စပြီး ထပ်စမ်းပါ။ ဤစာကို ထပ်တွေ့ပါက ထိုကွန်ပျူတာရှိ ဗားရှင်းလည်း ဟောင်းနေခြင်း ဖြစ်သဖြင့် ထိုနေရာတွင် { "solstone" } ကို အပ်ဒိတ်လုပ်ပြီး ဂျာနယ်ကို နောက်တစ်ကြိမ် ပြန်စပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။
 
@@ -11444,9 +11442,9 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = �
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = အစားထိုးပြီး { $agent } { $skill } -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = ထိုနေရာတွင် { "solstone" } ၏ skill ကို ထားလိုပါက { $paths } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = { $paths } တွင် ရှိပြီးသားကို ဆက်သိမ်းထားသည်
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = ကျော်ထားသည် { $agent } { $skill } (ဖယ်စရာ မရှိပါ)
 
@@ -11456,13 +11454,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = { $agent
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } ထည့်သွင်းမထားပါ
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } ထပ်တိုက်နေသည်
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = အေးဂျင့်      skill                အခြေအနေ
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } ထည့်သွင်းပြီး
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } ဗားရှင်းဟောင်းနေသည်
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: အမှား: အမိန့်ခွဲ { $command_name } ကို မသိပါ
 
@@ -11486,7 +11484,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = အသ
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = အသုံးပြုပုံ: { "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = သတိပေးချက် { $agent } { $skill } -> { $path } (ရှိပြီးသား လင့်ခ်ကို သိမ်းထားသည်။ ယင်းအစား { "solstone" } ၏ skill ကို ထားလိုပါက { $path } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = သတိပေးချက် { $agent } { $skill } -> { $path } (ပန်းတိုင်နေရာရှိ အကြောင်းအရာကို မူလအတိုင်း ထားသည်)
 
@@ -11494,7 +11492,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = သတိပေးချက် { $agent } { $skill } -> { $path } (ဟောင်းနေသည့် ပန်းတိုင်နေရာရှိ အကြောင်းအရာကို မူလအတိုင်း ထားသည်)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = သတိပေးချက် { $agent } { $skill } -> { $path } (အခြားနေရာသို့ ညွှန်နေသည်။ သိမ်းထားသည်)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = သတိပေးချက်များ:
 
@@ -13545,8 +13543,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
-    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
-   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+   *[other] စာသား မပြန်ပြောင်းနိုင်သေးသည့် အသံမှ ကူးထားသည့်စာ { $count } ခုကို သိမ်းထားသည်။ မည်သည်ကို စောင့်နေကြောင်း အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ပြထားသည်။ အဆင်သင့်ဖြစ်လျှင် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = စက်စနစ်သုံးတွင် ထပ်စမ်းရန် အသုံးပြုသည့် အဝင်ဒေတာ ပြောင်းလဲသွားသည်

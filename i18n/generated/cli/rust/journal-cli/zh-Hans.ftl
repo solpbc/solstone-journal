@@ -265,8 +265,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = 你的 journal 将 { $dates } 的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] 你的 journal 将 { $days } 个不同日期的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
@@ -274,8 +273,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+   *[other] 你的 journal 无法判断 { $days } 个不同日期的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = 恢复没有顺利完成，所以稍后重试。
@@ -2742,25 +2740,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = 只有从 Git 检出的源码中才能查看 router skill 的状态
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = 如果想在那里使用 { "solstone" } 的版本，先将 { $paths } 移到别处，然后运行 { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = router skill 目录不可用
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = 运行 { "solstone skills install --project ." }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = 运行 { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $skill } 指向了别处，位置是 { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $skill } 缺失，位置是 { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $path } 处的 { $skill } 已过时
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = { $path } 处的 router skill 链接已过时
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = router skill { "solstone" }、journal 已安装且为最新
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = 运行 { $command } 更新其余项；如果想在那里使用 { "solstone" } 的版本，先将 { $paths } 移到别处
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = 默认
 
@@ -3454,11 +3452,11 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = usage: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }停止 journal 服务。{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }显示此帮助信息并退出{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = 无法列出分面 { $facet } 的经历：{ $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = 无法列出分面：{ $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = 无法列出经历：{ $error }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }记下反复出现的分面检查候选。{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }显示此帮助信息并退出{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }启用详细输出{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }启用调试日志{ "\u000a" }
 
@@ -5618,7 +5616,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }保存前显示大小；--dry-run 不保存任何内容。
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                采用检测到的时间戳
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            列出可同步的导入器后端
 
@@ -9614,7 +9612,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [步骤 { $index }/{ $total }] 已跳过 { $name }：{ $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } 警告：{ $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = 无法确定当前目录：{ $error }
 
@@ -10918,9 +10916,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }通过 journal 导入媒体{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = 不支持 `{ "--auto" } { "<guidance>" }`。改用 `{ "--timestamp" }`。
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` 只能在你的 journal 所在的设备上配合 `{ "solstone journal importer" }` 使用。
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: 无法连接 journal。用 '{ "solstone journal up" }' 启动它，然后重试。{ "\u000a" }
 
@@ -10960,7 +10958,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = 错误：删除分面必须提供 { "--yes" }。
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = 正在运行的 journal 版本低于此命令，因此未作任何更改。在运行该 journal 的电脑上重启它，然后重试。如果再次看到此提示，说明那台电脑上的版本也较旧，在那台电脑上更新 { "solstone" } 并再次重启 journal。
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: 检测到原生启动器符号链接循环。重新安装 journal 应用。
 
@@ -11444,9 +11442,9 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = �
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = 已替换 { $agent } { $skill } -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = 如果想在那里使用 { "solstone" } 的版本，先将 { $paths } 移到别处，然后运行 { $command }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = 已保留 { $paths } 处原有的内容
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = 已跳过 { $agent } { $skill }（没有可移除的内容）
 
@@ -11456,13 +11454,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = 已跳�
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } 未安装
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } 冲突
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = 智能体     skill                状态
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } 已安装
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } 已过时
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: 错误：未知子命令 { $command_name }
 
@@ -11486,7 +11484,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = 用户
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = 用法：{ "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = 警告 { $agent } { $skill } -> { $path }（已保留现有链接；如果想改用 { "solstone" } 的版本，先将 { $path } 移到别处，然后运行 { $command }）
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = 警告 { $agent } { $skill } -> { $path }（目标处的现有内容已保留）
 
@@ -11494,7 +11492,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = 警告 { $agent } { $skill } -> { $path }（已过时目标处的现有内容已保留）
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = 警告 { $agent } { $skill } -> { $path }（指向其他位置；已保留）
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = 警告：
 
@@ -13545,8 +13543,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
-    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
-   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+   *[other] 已保留 { $count } 份暂时无法重新转写的转写。转写设置会显示它们正在等待什么。就绪后再运行一次
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = 原生重试输入已更改

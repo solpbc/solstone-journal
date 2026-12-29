@@ -4742,7 +4742,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = नक्शे पर ल
 
 journal.window.map.visible.text.saved = सहेजा गया।
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = रंग के पाँच शेड दिखाते हैं कि यहाँ कितने दिन पड़ाव रहा। दायरे हैं: 1 दिन, 2 से 3 दिन, 4 से 7 दिन, 8 से 14 दिन, और 15 दिन या ज़्यादा।
+journal.window.map.visible.text.shades.run.from.day.lightest.through = रंग के पाँच शेड दिखाते हैं कि यहाँ कितने अलग-अलग दिनों पर पड़ाव पड़ा। दायरे हैं: 1 दिन, 2 से 3 दिन, 4 से 7 दिन, 8 से 14 दिन, और 15 दिन या ज़्यादा।
 
 journal.window.map.visible.text.show.fewer = कम दिखाएँ
 

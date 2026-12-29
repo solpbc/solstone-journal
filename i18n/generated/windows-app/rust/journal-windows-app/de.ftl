@@ -320,13 +320,13 @@ m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b = neuen Kopplung
 
 m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c = dein Journal öffnen
 
-m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = try opening the page again
+m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = Öffnen der Seite erneut versuchen
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = auf einem Computer läuft jeweils nur ein Journal, und ein anderes Konto hier lässt sein eigenes laufen. deins kann starten, sobald dieses Konto sein Journal stoppt oder sich abmeldet.
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = das Journal eines anderen Kontos läuft auf diesem Computer
 
-m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
+m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = die Seite deines Journals hat sich in deinem Browser noch nicht geöffnet. falls du einen leeren Tab siehst, kannst du ihn schließen.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = die solstone-App auf diesem PC koppeln
 

@@ -6795,7 +6795,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason }已在你的 journal �
 
 journal.window.sources.bluesky.page.title = Bluesky 和 Atmosphere
 
-journal.window.sources.bluesky.page.lede = 将你所控制账户中的公开帖子、回复、引用、互动，以及 Standard.site 和 WhiteWind 文章导入你的 journal。
+journal.window.sources.bluesky.page.lede = 将你所控制的账户中的公开帖子、回复、引用、互动，以及 Standard.site 和 WhiteWind 文章导入你的 journal。
 
 journal.window.sources.bluesky.trust.surface = 登录仅用于证明你控制这个账户。你的 journal 直接从托管你账户的服务器读取公开帖子、文章和操作，绝不会在你的账户上发帖、点赞或更改任何内容。sol pbc 不参与登录和同步。
 
@@ -7742,7 +7742,7 @@ journal.window.settings.logs.response.unreadable = 无法读取这些操作。
 
 journal.window.settings.spoken.readiness.not.offered.yet = 将{ $language }语音转成文字还没准备好，所以无论录音中说的是什么语言，新的录音文件都会留在你的 journal 里。等这项功能在你的 journal 中就绪后，它们会自动转写。如果你主要说其他语言，在上方为新录音选择该语言。
 
-journal.window.settings.transcribe.languages.body.with.local = 转写适用于英语和其他 24 种欧洲语言，可在你的 journal 所在的电脑上或通过 confidential processing 运行。此外也适用于{ $languages }，但仅限在你的 journal 所在的电脑上。我们正在努力支持更多语言。其他语言的语音还不会有可读的转写。
+journal.window.settings.transcribe.languages.body.with.local = 转写适用于英语和其他 24 种欧洲语言，可在你的 journal 所在的电脑上和 confidential processing 上运行。此外也适用于{ $languages }，但仅限在你的 journal 所在的电脑上。我们正在努力支持更多语言。其他语言的语音还不会有可读的转写。
 
 journal.window.settings.transcribe.languages.detail.local = 仅限在你的 journal 所在的电脑上：{ $languages }。
 

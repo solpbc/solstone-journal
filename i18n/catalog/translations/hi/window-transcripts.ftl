@@ -4827,7 +4827,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.heading = गोपन
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी जाती। अपने जर्नल के कंप्यूटर पर { $language } की बोली को टेक्स्ट में बदलने के लिए, विश्लेषण व्यू में "सेवा पर ऑडियो को टेक्स्ट में बदलें" बंद करें।
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है।
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी जाती।
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = बोली को टेक्स्ट में बदलने की सुविधा सक्रिय नहीं है
 
@@ -4839,7 +4839,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = यह रि�
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं
 
-journal.window.transcripts.speech.wait.unsupported.language.body = यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। आप नीचे इस रिकॉर्डिंग के लिए कोई दूसरी भाषा चुन सकते हैं।
+journal.window.transcripts.speech.wait.unsupported.language.body = यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी जाती। आप नीचे इस रिकॉर्डिंग के लिए कोई दूसरी भाषा चुन सकते हैं।
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language } की बोली फ़ाइलों की जाँच नहीं हो सकी
 

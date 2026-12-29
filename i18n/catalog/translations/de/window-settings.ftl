@@ -8634,4 +8634,4 @@ journal.window.settings.transcribe.languages.detail.local = nur auf dem Computer
 
 journal.window.sources.bluesky.activity.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht.
 
-journal.window.sources.bluesky.activity.credited.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht, zugeschrieben an { $writer }.
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht, { $writer } zugeschrieben.

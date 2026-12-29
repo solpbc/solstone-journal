@@ -4064,9 +4064,9 @@ journal.cli.journal.facet.retire.trashed = '{ $name }' ट्रैश में
 
 journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` समर्थित नहीं है। इसके बजाय `{ $timestamp }` इस्तेमाल करें।
 
-journal.cli.sol.journal.retention.older = चल रहा आपका जर्नल इस कमांड से पुराना है, इसलिए कुछ बदला नहीं गया। जिस कंप्यूटर पर जर्नल चल रहा है, उस पर उसे रीस्टार्ट करें और फिर कोशिश करें। अगर यह फिर दिखे, तो उस कंप्यूटर का वर्शन भी पुराना है, इसलिए वहाँ { $brand } अपडेट करें और जर्नल एक बार फिर रीस्टार्ट करें।
+journal.cli.sol.journal.retention.older = चल रहा आपका जर्नल इस कमांड से पुराना है, इसलिए कोई बदलाव नहीं हुआ। जिस कंप्यूटर पर जर्नल चल रहा है, उस पर उसे रीस्टार्ट करें और फिर कोशिश करें। अगर यह फिर दिखे, तो उस कंप्यूटर का वर्शन भी पुराना है, इसलिए वहाँ { $brand } अपडेट करें और जर्नल एक बार फिर रीस्टार्ट करें।
 
-journal.cli.sol.skills.setup.warning.fix = अगर वहाँ { $brand } का skill चाहिए तो { $paths } को अलग हटाएँ, फिर { $command } चलाएँ
+journal.cli.sol.skills.setup.warning.fix = अगर वहाँ { $brand } का skill चाहिए तो { $paths } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ
 
 journal.cli.sol.skills.setup.warning.message = { $paths } पर पहले से मौजूद चीज़ रखी गई
 
@@ -4074,6 +4074,6 @@ journal.cli.sol.skills.status.conflict = { $agent } { $skill } टकराव
 
 journal.cli.sol.skills.status.outdated = { $agent } { $skill } पुराना है
 
-journal.cli.sol.skills.warning.conflict = चेतावनी { $agent } { $skill } -> { $path } (मौजूदा लिंक सुरक्षित रखा गया; अगर इसकी जगह { $brand } का skill चाहिए तो { $path } को अलग हटाएँ, फिर { $command } चलाएँ)
+journal.cli.sol.skills.warning.conflict = चेतावनी { $agent } { $skill } -> { $path } (मौजूदा लिंक सुरक्षित रखा गया; अगर इसकी जगह { $brand } का skill चाहिए तो { $path } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ)
 
 journal.cli.sol.skills.warning.uninstall.conflict = चेतावनी { $agent } { $skill } -> { $path } (दूसरी जगह की ओर इशारा करता है; रखा गया)

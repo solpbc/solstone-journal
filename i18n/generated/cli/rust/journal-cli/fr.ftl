@@ -267,8 +267,9 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = ton journal a sauvegardé certains enregistrements ({ $dates }) sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+    [one] ton journal a sauvegardé certains enregistrements datant de { $days } jour sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+    [many] ton journal a sauvegardé certains enregistrements datant de { $days } de jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+   *[other] ton journal a sauvegardé certains enregistrements datant de { $days } jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
@@ -276,8 +277,9 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+    [one] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jour. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+    [many] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } de jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+   *[other] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = la restauration ne s’est pas terminée correctement. réessaie plus tard.
@@ -2918,25 +2920,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = l’état des skills de routage est disponible seulement depuis une copie de travail source
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = déplace { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = répertoires des skills de routage indisponibles
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = exécute { "solstone skills install --project ." }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = exécute { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $skill } pointe ailleurs dans { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $skill } manque dans { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } obsolète dans { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = lien de skill de routage périmé dans { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = les skills de routage { "solstone" }, journal sont installés et à jour
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = exécute { $command } pour mettre à jour le reste ; déplace d’abord { $paths } de côté si tu veux y placer la version de { "solstone" }
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = par défaut
 
@@ -3694,11 +3696,11 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = usage: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }Arrêter le service du journal.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }afficher cette aide et quitter{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = impossible de lister les expériences pour la facette { $facet } : { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = impossible de lister les facettes : { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = impossible de lister les expériences : { $error }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Enregistrer les facettes candidates récurrentes à examiner.{ "\u000a" }{ "\u000a" }options :{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }afficher cette aide et quitter{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Activer la sortie détaillée{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Activer les logs de débogage{ "\u000a" }
 
@@ -5940,7 +5942,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }Affiche le volume avant l’enregistrement ; --dry-run n’enregistre rien.
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                utiliser l’horodatage détecté
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            Lister les sources d’importation pouvant être synchronisées
 
@@ -10196,7 +10198,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [étape { $index }/{ $total }] { $name } ignorée : { $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup : avertissement pour { $name } : { $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = impossible de déterminer le répertoire courant : { $error }
 
@@ -11774,9 +11776,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }Importer des médias via le journal{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` n’est pas pris en charge. utilise plutôt `{ "--timestamp" }`.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` fonctionne uniquement avec `{ "solstone journal importer" }` sur l’appareil qui héberge ton journal.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" } : impossible de joindre le journal. Démarre-le avec "{ "solstone journal up" }" et réessaie.{ "\u000a" }
 
@@ -11828,7 +11830,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = Erreur : l’option { "--yes" } est obligatoire pour supprimer une facette.
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = ton journal en cours d’exécution est plus ancien que cette commande ; rien n’a donc été modifié. redémarre ton journal sur l’ordinateur où il s’exécute, puis réessaie. si ce message réapparaît, la version sur cet ordinateur est aussi plus ancienne ; mets donc { "solstone" } à jour sur cet ordinateur et redémarre ton journal une nouvelle fois.
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" } : boucle de liens symboliques détectée dans le lanceur natif. Réinstalle l’app journal.
 
@@ -12312,9 +12314,9 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = re
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = { $agent } { $skill } remplacé -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = déplace { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = le contenu déjà présent à { $paths } a été conservé
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = { $agent } { $skill } ignoré (rien à supprimer)
 
@@ -12324,13 +12326,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = { $agent
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } non installé
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } en conflit
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = agent      skill                état
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } installé
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } obsolète
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" } : erreur : sous-commande inconnue { $command_name }
 
@@ -12354,7 +12356,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = les en
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = Utilisation : { "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; déplace { $path } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command })
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = avertissement { $agent } { $skill } -> { $path } (contenu existant conservé à la cible)
 
@@ -12362,7 +12364,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = avertissement { $agent } { $skill } -> { $path } (contenu existant conservé à la cible obsolète)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = avertissement { $agent } { $skill } -> { $path } (pointe ailleurs ; conservé)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = Avertissements :
 
@@ -14639,8 +14641,9 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
-    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
-   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+    [one] { $count } transcription conservée, car elle ne peut pas encore être transcrite de nouveau. les paramètres de transcription indiquent ce qu’elle attend. relance cette commande quand ce sera prêt
+    [many] { $count } de transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
+   *[other] { $count } transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = les entrées de la nouvelle tentative native ont changé

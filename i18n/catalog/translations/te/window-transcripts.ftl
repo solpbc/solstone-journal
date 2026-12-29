@@ -5449,7 +5449,7 @@ journal.window.notifications.security.original = అసలు నోటీసు
 
 journal.window.notifications.security.resolved = భద్రతా అప్‌డేట్ నోటీసు పరిష్కారమైంది
 
-journal.window.notifications.security.withdrawn = భద్రతా అప్‌డేట్ నోటీసు వెనక్కి తీసుకున్నారు
+journal.window.notifications.security.withdrawn = భద్రతా అప్‌డేట్ నోటీసు వెనక్కి తీసుకోబడింది
 
 journal.window.transcripts.folder.group.all = అన్నీ { $extensions }
 

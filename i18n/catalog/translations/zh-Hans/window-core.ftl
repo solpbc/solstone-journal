@@ -5266,7 +5266,7 @@ journal.window.items.notice.degraded.days = 无法读取 { $days } 的部分内�
 journal.window.search.hit.also = 还有 { $times }
 
 journal.window.search.hit.also.more = { $quantity ->
-    *[other] 另外 { $count } 处
+    *[other] 另外 { $count } 个
 }
 
 journal.window.search.status.none.transactions = 没有匹配的交易。

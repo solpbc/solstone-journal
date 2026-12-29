@@ -3954,5 +3954,5 @@ journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
 journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } သတိပေးချက်: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
-   *[other] ပြန်စာသားမပြောင်းနိုင်သေးသည့် အသံမှ ကူးထားသည့်စာ { $count } ခုကို သိမ်းထားသည်။ မည်သည်ကို စောင့်နေကြောင်း အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ပြထားသည်။ အဆင်သင့်ဖြစ်လျှင် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ
+   *[other] စာသား မပြန်ပြောင်းနိုင်သေးသည့် အသံမှ ကူးထားသည့်စာ { $count } ခုကို သိမ်းထားသည်။ မည်သည်ကို စောင့်နေကြောင်း အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ပြထားသည်။ အဆင်သင့်ဖြစ်လျှင် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ
 }

@@ -3979,5 +3979,5 @@ journal.cli.doctor.skill.state.mixed.fix = jalankan { $command } untuk memperbar
 journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } peringatan: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
-   *[other] { $count } transkrip yang belum dapat ditranskripsi ulang dipertahankan. pengaturan transkripsi menampilkan apa yang sedang ditunggu. jalankan perintah ini lagi setelah siap
+   *[other] { $count } transkrip yang belum dapat ditranskripsi ulang dipertahankan. pengaturan transkripsi menampilkan apa yang sedang ditunggu. jalankan perintah ini lagi setelah transkrip tersebut siap
 }

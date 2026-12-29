@@ -320,13 +320,13 @@ m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b = ouvrir un nouv
 
 m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c = ouvrir ton journal
 
-m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = try opening the page again
+m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = réessayer d’ouvrir la page
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = un seul journal peut tourner à la fois sur un ordinateur. ici, un autre compte fait tourner le sien. le tien pourra démarrer quand ce compte arrêtera son journal ou fermera sa session.
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = le journal d’un autre compte est en cours d’exécution sur cet ordinateur
 
-m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
+m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = la page de ton journal ne s’est pas encore ouverte dans ton navigateur. si tu vois un onglet vide, tu peux le fermer.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = associer l’app solstone sur ce PC
 

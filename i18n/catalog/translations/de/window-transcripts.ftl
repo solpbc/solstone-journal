@@ -5449,9 +5449,9 @@ journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf Tran
 
 journal.window.notifications.security.original = ursprünglicher Hinweis: { $title }
 
-journal.window.notifications.security.resolved = Hinweis zu Sicherheitsaktualisierung behoben
+journal.window.notifications.security.resolved = Hinweis zur Sicherheitsaktualisierung behoben
 
-journal.window.notifications.security.withdrawn = Hinweis zu Sicherheitsaktualisierung zurückgezogen
+journal.window.notifications.security.withdrawn = Hinweis zur Sicherheitsaktualisierung zurückgezogen
 
 journal.window.transcripts.folder.group.all = alle { $extensions }
 
