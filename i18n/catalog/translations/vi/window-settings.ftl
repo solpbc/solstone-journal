@@ -784,7 +784,7 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = cách hoạt động
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = từng bản sao lưu có chứa mục đó sẽ sẽ được tạo lại không có mục đó, rồi phần dung lượng đã dùng sẽ được giải phóng nếu nơi lưu trữ cho phép. không bản sao lưu nào bị mất, và bạn vẫn khôi phục nhật ký từ bất kỳ bản nào.
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = từng bản sao lưu có chứa mục đó sẽ được tạo lại không có mục đó, rồi phần dung lượng đã dùng sẽ được giải phóng nếu nơi lưu trữ cho phép. không bản sao lưu nào bị mất, và bạn vẫn khôi phục nhật ký từ bất kỳ bản nào.
 
 journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = nhật ký luôn xóa hẳn đúng hạn. nếu sao lưu đang tạm dừng hoặc chưa kết nối được nơi lưu trữ, bản sao lưu sẽ cập nhật sau khi có thể.
 
