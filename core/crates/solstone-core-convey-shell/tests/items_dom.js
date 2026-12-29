@@ -956,6 +956,55 @@ test('a first list that never came leaves the filter to change or clear, and the
   delete globalThis.SurfaceState;
 });
 
+test('after a first failure, edit both dates or clear the days and words together', async () => {
+  for (const words of ['', '&q=trail']) {
+    const root = page('?kind=documents&scope=folder:cedar&from=2026-12-01&to=2026-12-05' + words);
+    let ready = false;
+    const ctx = viewCtx((url) => {
+      if (!isList(url)) return SAMPLE_DETAIL;
+      if (!ready) throw lost();
+      return SAMPLE_LIST;
+    });
+    items.mount(ctx);
+    await ticks();
+    const from = root.querySelector('#items-from');
+    const to = root.querySelector('#items-to');
+    assert.strictEqual(root.querySelector('#items-controls').getAttribute('data-open'), 'true');
+    assert.strictEqual(from.value, '2026-12-01');
+    assert.strictEqual(to.value, '2026-12-05');
+    const lists = () => ctx.asked.filter(isList).map((url) => new URLSearchParams(url.split('?')[1]));
+    to.value = '2026-11-30';
+    to.fire('change');
+    await ticks();
+    assert.strictEqual(lists().length, 1);
+    assert.ok(root.querySelector('.items-dates-error'));
+    assert.strictEqual(root.querySelector('#items-to').value, '2026-11-30');
+    from.value = '2026-11-28';
+    from.fire('change');
+    await ticks();
+    assert.strictEqual(root.querySelector('.items-dates-error'), null);
+    root.querySelector('[data-focus-key="retry"]').click();
+    await ticks();
+    assert.strictEqual(lists().length, 3);
+    for (const request of lists().slice(1)) {
+      assert.strictEqual(request.get('day_from'), '20261128');
+      assert.strictEqual(request.get('day_to'), '20261130');
+    }
+    ready = true;
+    root.querySelector('[data-focus-key="clear"]').click();
+    await ticks();
+    for (const params of [lists().at(-1), new URLSearchParams(globalThis.location.search)]) {
+      assert.strictEqual(params.get('scope'), 'folder:cedar');
+      assert.strictEqual(params.get('kind'), 'documents');
+      for (const key of ['from', 'to', 'day_from', 'day_to', 'q']) assert.ok(!params.has(key));
+    }
+    assert.strictEqual(root.querySelector('#items-from'), from);
+    assert.strictEqual(from.value, '');
+    assert.strictEqual(to.value, '');
+    assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+  }
+});
+
 test('a move that is cancelled or fails changes nothing, and typed text is still looked for', async () => {
   const root = page();
   let answer = () => SAMPLE_LIST;

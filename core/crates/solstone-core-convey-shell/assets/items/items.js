@@ -620,9 +620,11 @@
       button.addEventListener('click', run);
       actions.appendChild(button);
     };
-    act('retry', t('journal.window.items.retry'), () => opts.reload());
+    if (!model.datesCross) act('retry', t('journal.window.items.retry'), () => opts.reload());
     // With a list on the page the field above it does this.
-    if (model.state.q && !model.payload) act('clear', t('journal.window.items.action.clear.filter'), () => opts.clearFilter());
+    if (!model.payload && (model.state.q || model.state.from || model.state.to || model.datesCross)) {
+      act('clear', t('journal.window.items.action.clear.filter'), () => opts.clearFilter({ dates: true }));
+    }
     box.appendChild(actions);
     const said = global.SurfaceState?.errorDetail?.(model.listError);
     if (said) {
@@ -747,7 +749,7 @@
   function renderView(doc, root, model, opts) {
     // The date fields stay where they are from one drawing to the next: taking
     // one out of the page closes the calendar that is open on it.
-    const dates = model.payload ? root.querySelector('.items-dates') : null;
+    const dates = root.querySelector('.items-dates');
     const held = dates && root.querySelector('#items-controls');
     if (held) {
       clearExcept(root, held);
@@ -783,21 +785,34 @@
     pinHost.setAttribute('hidden', '');
     above(pinHost);
 
-    if (!model.payload) {
-      // After a first read that failed, the filter stays in reach, also while the
-      // next one is on its way.
-      if (model.listError) {
-        const controls = el(doc, 'div', 'items-controls');
-        controls.appendChild(filterField(doc, model.state, opts));
+    // Keep both filters in reach after a failed first read, including during retry.
+    const { state, payload } = model;
+    const controls = held || el(doc, 'div', 'items-controls');
+    if (payload || model.listError) {
+      controls.setAttribute('id', 'items-controls');
+      controls.setAttribute('data-open', model.filtersOpen ? 'true' : 'false');
+      const filter = filterField(doc, state, opts);
+      if (held) controls.insertBefore(filter, dates);
+      else {
+        controls.appendChild(filter);
+        controls.appendChild(dateFields(doc, opts));
         root.appendChild(controls);
       }
+      if (model.datesCross) {
+        const notice = el(doc, 'p', 'items-dates-error', t('journal.window.search.date.invalid'));
+        notice.setAttribute('role', 'alert');
+        root.appendChild(notice);
+      } else {
+        showDates(doc, controls.querySelector('.items-dates'), state);
+      }
+    }
+
+    if (!payload) {
       const loading = model.listStatus === 'loading';
       root.appendChild(loading ? renderLoadingBox(doc, false) : renderListError(doc, model, opts));
       return loading ? 'loading' : 'error';
     }
 
-    const payload = model.payload;
-    const state = model.state;
     const activeKind = payload.kind || 'documents';
     const activeSub = payload.sub || 'all';
     const counts = payload.counts || {};
@@ -814,12 +829,6 @@
         message: t('journal.window.pin.offer.items.text'),
       });
     }
-
-    // Controls: scope selector + filter input + dates.
-    const controls = held || el(doc, 'div', 'items-controls');
-    const beforeDates = (node) => (held ? controls.insertBefore(node, dates) : controls.appendChild(node));
-    controls.setAttribute('id', 'items-controls');
-    controls.setAttribute('data-open', model.filtersOpen ? 'true' : 'false');
 
     const scopeGroup = el(doc, 'div', 'items-control-group');
     const scopeLabel = el(doc, 'label', 'items-control-label', t('journal.window.items.scope.label'));
@@ -867,20 +876,7 @@
     select.addEventListener('change', () => opts.setScope(select.value || 'all'));
     scopeGroup.appendChild(scopeLabel);
     scopeGroup.appendChild(select);
-    beforeDates(scopeGroup);
-
-    beforeDates(filterField(doc, state, opts));
-    if (!held) {
-      controls.appendChild(dateFields(doc, opts));
-      root.appendChild(controls);
-    }
-    if (model.datesCross) {
-      const notice = el(doc, 'p', 'items-dates-error', t('journal.window.search.date.invalid'));
-      notice.setAttribute('role', 'alert');
-      root.appendChild(notice);
-    } else {
-      showDates(doc, controls.querySelector('.items-dates'), state);
-    }
+    controls.insertBefore(scopeGroup, controls.children[0]);
 
     if (payload.scope && payload.scope.missing) {
       const notice = el(doc, 'div', 'items-notice');
@@ -1411,6 +1407,7 @@
           itemSerial += 1;
           detail = { status: 'idle', id: null, data: null };
         }
+        if (!payload) filtersOpen = true;
         paint();
       }
     }

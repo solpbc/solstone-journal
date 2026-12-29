@@ -292,8 +292,17 @@ test('screen-text continuation hits retain their segment citation and direct lin
     assert.ok(!card.textContent.includes('090000_300'));
     const links = card.querySelectorAll('a');
     assert.strictEqual(links.length, 1);
-    assert.strictEqual(links[0].href, '/app/memories/20260403?stream=ja1r#090000_300');
+    assert.strictEqual(links[0].href, '/app/memories/20260403?stream=ja1r#090000_300/md-screen_text/090205');
   }
+  const base = '/app/memories/20260403?stream=ja1r#235900_300';
+  const link = (time, minute) => env.window.renderHit({
+    path: '20260403/ja1r/235900_300/talents/screen_text.md',
+    stream: 'ja1r', segment: '235900_300', time, minute, text: 'a match',
+  }, '/app/memories/20260403').querySelector('a').href;
+  assert.strictEqual(link('00:00:00', '01:00'), base + '/md-screen_text/000000');
+  assert.strictEqual(link('23:59:00'), base);
+  assert.strictEqual(link('24:00:00', '01:00'), base);
+  assert.strictEqual(link(undefined, '01:00'), base);
   const ordinary = env.window.renderHit({
     path: '20260403/ja1r/090000_300/screen.jsonl', stream: 'ja1r', text: 'ordinary',
   }, '/app/memories/20260403');

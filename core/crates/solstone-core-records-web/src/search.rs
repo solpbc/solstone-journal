@@ -216,25 +216,22 @@ pub(crate) fn search_response_with_index(
     search_response_with_index_in(journal_root, owner_index, query, ENGLISH)
 }
 
-fn search_response_with_index_in(
-    journal_root: &std::path::Path,
-    owner_index: &mut OwnerIndex,
+fn search_request(
     query: SearchQuery,
-    locale: &str,
-) -> Response {
-    let owner_view = query.owner_view;
-    let (day_from, day_to) =
-        match day_range(query.day_from.as_deref(), query.day_to.as_deref(), locale) {
-            Ok(range) => range,
-            Err(detail) => return invalid_day(locale, detail),
-        };
-    let request = SearchRequest {
-        query: query.q.unwrap_or_default().trim().to_owned(),
+    day_from: Option<&str>,
+    day_to: Option<&str>,
+) -> SearchRequest {
+    let words = query.q.unwrap_or_default().trim().to_owned();
+    // Word searches choose how far to relax the terms across the journal.
+    // With only transactions and dates, count just the requested days.
+    let bounded = query.owner_view && query.transactions && words.is_empty();
+    SearchRequest {
+        query: words,
         limit: query.limit.unwrap_or(5).clamp(1, 100),
         offset: 0,
         day: None,
-        day_from: None,
-        day_to: None,
+        day_from: day_from.filter(|_| bounded).map(str::to_owned),
+        day_to: day_to.filter(|_| bounded).map(str::to_owned),
         facet: none_if_blank(query.facet),
         agent: none_if_blank(query.agent),
         stream: none_if_blank(query.stream),
@@ -249,7 +246,24 @@ fn search_response_with_index_in(
         } else {
             Default::default()
         },
-    };
+    }
+}
+
+fn search_response_with_index_in(
+    journal_root: &std::path::Path,
+    owner_index: &mut OwnerIndex,
+    query: SearchQuery,
+    locale: &str,
+) -> Response {
+    let owner_view = query.owner_view;
+    let (day_from, day_to) =
+        match day_range(query.day_from.as_deref(), query.day_to.as_deref(), locale) {
+            Ok(range) => range,
+            Err(detail) => return invalid_day(locale, detail),
+        };
+    let offset = query.offset.unwrap_or(0);
+    let transactions = query.transactions;
+    let request = search_request(query, day_from.as_deref(), day_to.as_deref());
     let reference = today(journal_root);
     // Possible names are found by the canonical name they label, and only
     // while they still hold; one that doesn't never matches or counts.
@@ -288,7 +302,6 @@ fn search_response_with_index_in(
         return invalid_value(locale, detail);
     }
     let total_days = days.len();
-    let offset = query.offset.unwrap_or(0);
     let page = days.into_iter().skip(offset).take(20).collect::<Vec<_>>();
 
     let page_days: Vec<String> = page.iter().map(|(day, _)| day.clone()).collect();
@@ -296,7 +309,7 @@ fn search_response_with_index_in(
     // said. Two purchases can read the same and still be two.
     let mut said_at = BTreeMap::new();
     let mut beside = BTreeMap::new();
-    let read = if owner_view && !query.transactions {
+    let read = if owner_view && !transactions {
         // A few more than are shown: two can still turn out to read the same.
         owner_index
             .fetch_day_hits_said_once(
@@ -608,7 +621,7 @@ fn search_response_with_index_in(
     if filtered.degraded.is_some() && solstone_core_indexer_query::full_pass_working(journal_root) {
         body["rebuilding"] = Value::Bool(true);
     }
-    if owner_view && offset == 0 && !query.transactions {
+    if owner_view && offset == 0 && !transactions {
         let named = named_entities(journal_root, owner_index, &request.query);
         if !named.is_empty() {
             body["entities"] = Value::Array(named);
@@ -4068,6 +4081,31 @@ mod facet_reader_tests {
         assert_eq!(owner_entry_text(read, &line, None, ENGLISH), stored);
     }
 
+    #[test]
+    fn transaction_counts_start_with_the_owners_days_when_no_words_are_given() {
+        let day = Some("20250220");
+        for (from, to) in [(day, day), (None, day), (day, None), (None, None)] {
+            for (words, transactions, owner_view, bounded) in [
+                ("  ", true, true, true),
+                ("cedar", true, true, false),
+                ("", false, true, false),
+                ("", true, false, false),
+            ] {
+                let query = SearchQuery {
+                    q: Some(words.into()),
+                    transactions,
+                    owner_view,
+                    ..Default::default()
+                };
+                let request = search_request(query, from, to);
+                assert_eq!(
+                    (request.day_from.as_deref(), request.day_to.as_deref()),
+                    if bounded { (from, to) } else { (None, None) }
+                );
+            }
+        }
+    }
+
     #[tokio::test]
     async fn transactions_filter_applies_before_counts_and_day_limit() {
         let journal = tempfile::tempdir().unwrap();
@@ -4110,6 +4148,17 @@ mod facet_reader_tests {
         assert_eq!(filtered["days"][0]["results"].as_array().unwrap().len(), 2);
         assert_eq!(body_to_json(search("4.75", true)).await["total"], 1);
         assert_eq!(body_to_json(search("", true)).await["total"], 2);
+        for (day, count) in [("20250220", 2), ("20250221", 0)] {
+            let query = SearchQuery {
+                owner_view: true,
+                transactions: true,
+                day_from: Some(day.into()),
+                day_to: Some(day.into()),
+                ..Default::default()
+            };
+            let body = body_to_json(search_response(root.to_path_buf(), query)).await;
+            assert_eq!(body["total"], count, "{body}");
+        }
         let rows = dir.join("transaction_rows.jsonl");
         let original = std::fs::read_to_string(&rows).unwrap();
         std::fs::write(&rows, original.replace("4.7500", "4.7501")).unwrap();

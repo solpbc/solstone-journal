@@ -1888,6 +1888,7 @@ fn find_rows(
     today: &str,
     days: &[String],
     day_scans: &[Arc<CachedDayScan>],
+    span: &DaySpan,
     needle: &str,
     locale: &str,
     scan_cache: Option<&Mutex<ItemsScanCache>>,
@@ -1913,6 +1914,11 @@ fn find_rows(
             return None;
         }
         let scan = &day_scans[i];
+        // All keys still contribute to the source inventory. Only the requested
+        // days need their text read or searched, even when already in memory.
+        if !span.has(&days[i]) {
+            return Some((vec![false; scan.rows.len()], None));
+        }
         // The scan is only the same one while nothing in its day has changed.
         let same_scan = |words: &&Arc<DayWords>| Arc::ptr_eq(&words.scan, scan);
         let (words, keep) = match kept.get(&days[i]).filter(same_scan) {
@@ -2152,7 +2158,7 @@ fn build_list_response_until(
             );
             let found = match needle.as_deref() {
                 Some(needle) => Some(find_rows(
-                    root, &ctx, today, &days, &day_scans, needle, locale, scan_cache, stop,
+                    root, &ctx, today, &days, &day_scans, span, needle, locale, scan_cache, stop,
                 )?),
                 None => None,
             };
@@ -7812,6 +7818,60 @@ mod tests {
         }
         assert!(found >= 10, "the searches should find rows, found {found}");
         assert!(!cache.lock().unwrap().words.is_empty());
+    }
+
+    #[test]
+    fn a_dated_search_only_reads_words_in_range_and_can_widen_again() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        seed_mixed_journal(root);
+        let seg = root.join("chronicle/20261130/mic/090000_300");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(
+            seg.join("audio.jsonl"),
+            "{\"title\":\"Standup\"}\n{\"speaker\":\"You\",\"text\":\"Pears.\"}\n",
+        )
+        .unwrap();
+        let cache = Mutex::new(ItemsScanCache::default());
+        let search = |span: &DaySpan, detail| {
+            build_list_response_until(
+                root,
+                "20261203",
+                &ScopeQuery::All,
+                Some("transcripts"),
+                None,
+                Some("standup"),
+                span,
+                200,
+                0,
+                None,
+                "en",
+                detail,
+                Some(&cache),
+                &AtomicBool::new(false),
+            )
+            .unwrap()
+        };
+        let one = DaySpan {
+            from: Some("20261130".into()),
+            to: Some("20261130".into()),
+        };
+        let both = DaySpan::default();
+        let checked = |span: &DaySpan| {
+            let result = search(span, RowDetail::Keys);
+            assert_eq!(result, search(span, RowDetail::Full));
+            result["total_matching"].as_u64().unwrap()
+        };
+        assert_eq!(checked(&one), 1);
+        let kept = |day: &str| cache.lock().unwrap().words.get(day).cloned();
+        assert!(kept("20261130").is_some());
+        assert!(kept("20261201").is_none());
+        let all = checked(&both);
+        assert!(all > 1);
+        let other = kept("20261201").unwrap();
+        assert_eq!(checked(&one), 1);
+        assert_eq!(checked(&both), all);
+        assert!(Arc::ptr_eq(&other, &kept("20261201").unwrap()));
     }
 
     #[test]
