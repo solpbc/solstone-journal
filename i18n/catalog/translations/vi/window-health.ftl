@@ -1,4 +1,4 @@
-journal.setup.doctor.blocked = một mục kiểm tra bắt buộc của doctor không đạt
+journal.setup.doctor.blocked = kiểm tra bắt buộc của doctor không đạt
 
 journal.setup.doctor.failed.status = doctor đã hoàn tất với trạng thái { $status }
 
@@ -14,7 +14,7 @@ journal.setup.mark.error = không tải được dấu nhận biết của nhậ
 
 journal.setup.mark.help = dấu nhận biết riêng cho nhật ký của bạn. điện thoại hoặc máy tính khác bạn ghép nối cũng hiện dấu này để bạn kiểm tra.
 
-journal.setup.mark.permanence = tiếp tục sẽ đặt dấu này làm dấu nhận biết vĩnh viễn cho nhật ký của bạn.
+journal.setup.mark.permanence = tiếp tục thì đây sẽ là dấu nhận biết vĩnh viễn cho nhật ký của bạn.
 
 journal.setup.mark.title = dấu nhận biết của nhật ký
 
@@ -1938,7 +1938,7 @@ journal.window.health.visible.text.the.retry.could.not.be.saved = không lưu đ
 
 journal.window.health.visible.text.thinking = suy nghĩ
 
-journal.window.health.visible.text.this.list.could.not.be.read = không đọc được danh sách này. thử lại sau ít phút.
+journal.window.health.visible.text.this.list.could.not.be.read = không đọc được danh sách này. thử lại sau giây lát.
 
 journal.window.health.visible.text.this.work.could.not.be.retried = không thử lại được công việc này.
 
@@ -3843,7 +3843,7 @@ journal.window.view.speakers.date.one = đoạn
 
 journal.window.view.speakers.date.other = đoạn
 
-journal.window.view.speakers.description = các giọng nói trong âm thanh của bạn: dạy nhận giọng của bạn, đặt tên người khác, sửa lại ai đã nói gì
+journal.window.view.speakers.description = giọng nói trong âm thanh của bạn: dạy nhận giọng của bạn, đặt tên người khác, sửa lại ai đã nói gì
 
 journal.window.view.speakers.keywords = giọng nói, người nói, ai, đã nói
 
