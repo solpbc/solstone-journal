@@ -2,9 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -15,11 +14,14 @@ use solstone_core_format::audio_archive::{
 use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_journal_io::{SegmentIdentityError, SegmentLayout, StreamLocation};
 use solstone_core_processing_record::{
-    MediaKind, TerminalProofOutcome, analysis_row_key, evaluate_terminal_proof, holds_speech,
-    is_transcribe_output, jsonl_has_row_with_key, media_kind, output_under_another_name,
-    read_processing_record_header, should_reenter_analysis_output, sound_beside, vocab,
+    LeadingOutputEvidence, MediaKind, TerminalProofOutcome, analysis_row_key,
+    evaluate_terminal_proof, inspect_leading_output, is_transcribe_output,
+    is_transcribe_output_with_sound_beside, jsonl_has_row_with_key, media_kind,
+    output_under_another_name, outputs_naming_in, read_processing_record_header,
+    should_reenter_analysis_output_with, sound_beside, vocab,
 };
 
+use crate::data_state::{analysis_is_running_if_present, derive_modality_state_with_markers};
 use crate::{
     DataState, DataStateMap, HealthError, SegmentInput, SegmentSource, derive_modality_state,
 };
@@ -969,8 +971,21 @@ pub fn glow_voice_data_state(
         .find(|candidate| states.contains(candidate))
 }
 
+struct DirEntryInfo {
+    name: OsString,
+    is_regular: bool,
+    is_non_symlink_file: bool,
+    needs_exists_fallback: bool,
+}
+
 struct SegmentDirListing {
     files: Vec<PathBuf>,
+    entries: Vec<DirEntryInfo>,
+    has_non_ascii_entry: bool,
+    has_analyzing_audio: bool,
+    has_failed_audio: bool,
+    has_analyzing_screen: bool,
+    has_failed_screen: bool,
     has_glow_json: bool,
     has_deterministic_or_tombstone: bool,
     has_talents_dir: bool,
@@ -984,11 +999,17 @@ struct SegmentDirListing {
 
 impl SegmentDirListing {
     fn read(segment_path: &Path) -> Result<Self, HealthError> {
-        let entries = fs::read_dir(segment_path).map_err(|error| HealthError::Directory {
+        let dir_entries = fs::read_dir(segment_path).map_err(|error| HealthError::Directory {
             path: segment_path.to_path_buf(),
             message: error.to_string(),
         })?;
         let mut files = Vec::new();
+        let mut entries = Vec::new();
+        let mut has_non_ascii_entry = false;
+        let mut has_analyzing_audio = false;
+        let mut has_failed_audio = false;
+        let mut has_analyzing_screen = false;
+        let mut has_failed_screen = false;
         let mut has_glow_json = false;
         let mut has_deterministic_or_tombstone = false;
         let mut has_talents_dir = false;
@@ -998,13 +1019,16 @@ impl SegmentDirListing {
         let mut has_library_photo_input = false;
         let mut has_any_library_photo_entry = false;
 
-        for entry in entries {
+        for entry in dir_entries {
             let entry = entry.map_err(|error| HealthError::Directory {
                 path: segment_path.to_path_buf(),
                 message: error.to_string(),
             })?;
             let name = entry.file_name();
             let file_type = entry.file_type();
+            if name.to_str().is_none_or(|s| !s.is_ascii()) {
+                has_non_ascii_entry = true;
+            }
             if name == OsStr::new("glow.json") {
                 has_glow_json = true;
             }
@@ -1021,12 +1045,30 @@ impl SegmentDirListing {
             {
                 has_any_library_photo_entry = true;
             }
-            let is_regular = match &file_type {
-                Ok(ft) if ft.is_file() => true,
-                Ok(ft) if !ft.is_symlink() => false,
-                Ok(_) | Err(_) => entry.path().is_file(),
+            let (is_non_symlink_file, is_regular, needs_exists_fallback) = match &file_type {
+                Ok(ft) if ft.is_file() => (true, true, false),
+                Ok(ft) if ft.is_symlink() => (false, entry.path().is_file(), true),
+                Ok(_) => (false, false, false),
+                Err(_) => {
+                    let path = entry.path();
+                    let is_non_sym = fs::symlink_metadata(&path)
+                        .is_ok_and(|metadata| metadata.file_type().is_file());
+                    let is_reg = is_non_sym || path.is_file();
+                    (is_non_sym, is_reg, true)
+                }
             };
             if is_regular {
+                if let Some(name_str) = name.to_str() {
+                    if name_str.eq_ignore_ascii_case(".analyzing_audio") {
+                        has_analyzing_audio = true;
+                    } else if name_str.eq_ignore_ascii_case(".analyze_failed_audio") {
+                        has_failed_audio = true;
+                    } else if name_str.eq_ignore_ascii_case(".analyzing_screen") {
+                        has_analyzing_screen = true;
+                    } else if name_str.eq_ignore_ascii_case(".analyze_failed_screen") {
+                        has_failed_screen = true;
+                    }
+                }
                 if name == OsStr::new(AUDIO_ARCHIVE_PLACEMENT_FILENAME) {
                     has_audio_archive_placement = true;
                 } else if name
@@ -1040,6 +1082,12 @@ impl SegmentDirListing {
                 }
                 files.push(entry.path());
             }
+            entries.push(DirEntryInfo {
+                name,
+                is_regular,
+                is_non_symlink_file,
+                needs_exists_fallback,
+            });
         }
 
         let is_photos_dir = segment_path.parent().and_then(Path::file_name)
@@ -1060,6 +1108,12 @@ impl SegmentDirListing {
 
         Ok(Self {
             files,
+            entries,
+            has_non_ascii_entry,
+            has_analyzing_audio,
+            has_failed_audio,
+            has_analyzing_screen,
+            has_failed_screen,
             has_glow_json,
             has_deterministic_or_tombstone,
             has_talents_dir,
@@ -1072,6 +1126,124 @@ impl SegmentDirListing {
         })
     }
 
+    fn marker_hints(&self, modality: &str) -> (Option<bool>, Option<bool>) {
+        if self.has_non_ascii_entry {
+            return (None, None);
+        }
+        match modality {
+            "audio" => (Some(self.has_analyzing_audio), Some(self.has_failed_audio)),
+            "screen" => (
+                Some(self.has_analyzing_screen),
+                Some(self.has_failed_screen),
+            ),
+            _ => (None, None),
+        }
+    }
+
+    fn is_non_symlink_file(&self, path: &Path) -> bool {
+        let Some(target) = path.file_name() else {
+            return false;
+        };
+        if let Some(entry) = self.entries.iter().find(|entry| entry.name == target) {
+            return entry.is_non_symlink_file;
+        }
+        let Some(target_str) = target.to_str().filter(|s| s.is_ascii()) else {
+            return fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file());
+        };
+        if self.has_non_ascii_entry
+            || self.entries.iter().any(|entry| {
+                entry
+                    .name
+                    .to_str()
+                    .is_some_and(|name| name.eq_ignore_ascii_case(target_str))
+            })
+        {
+            return fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file());
+        }
+        false
+    }
+
+    fn has_regular_file(&self, path: &Path) -> bool {
+        let Some(target) = path.file_name() else {
+            return false;
+        };
+        if let Some(entry) = self.entries.iter().find(|entry| entry.name == target) {
+            return entry.is_regular;
+        }
+        let Some(target_str) = target.to_str().filter(|s| s.is_ascii()) else {
+            return path.is_file();
+        };
+        if self.has_non_ascii_entry
+            || self.entries.iter().any(|entry| {
+                entry.is_regular
+                    && entry
+                        .name
+                        .to_str()
+                        .is_some_and(|name| name.eq_ignore_ascii_case(target_str))
+            })
+        {
+            return path.is_file();
+        }
+        false
+    }
+
+    fn has_any_entry(&self, path: &Path) -> bool {
+        let Some(target) = path.file_name() else {
+            return false;
+        };
+        if let Some(entry) = self.entries.iter().find(|entry| entry.name == target) {
+            return if entry.needs_exists_fallback {
+                path.exists()
+            } else {
+                true
+            };
+        }
+        let Some(target_str) = target.to_str().filter(|s| s.is_ascii()) else {
+            return path.exists();
+        };
+        if self.has_non_ascii_entry
+            || self.entries.iter().any(|entry| {
+                entry
+                    .name
+                    .to_str()
+                    .is_some_and(|name| name.eq_ignore_ascii_case(target_str))
+            })
+        {
+            return path.exists();
+        }
+        false
+    }
+
+    fn has_sound_beside(&self, output: &Path) -> bool {
+        let Some(stem) = output
+            .file_stem()
+            .and_then(OsStr::to_str)
+            .filter(|s| s.is_ascii())
+        else {
+            return sound_beside(output);
+        };
+        if self.has_non_ascii_entry {
+            return sound_beside(output);
+        }
+        let candidate_present = self.entries.iter().any(|entry| {
+            if !entry.is_regular {
+                return false;
+            }
+            let Some(name) = entry.name.to_str() else {
+                return true;
+            };
+            let Some((entry_stem, ext)) = name.rsplit_once('.') else {
+                return false;
+            };
+            entry_stem.eq_ignore_ascii_case(stem) && media_kind(ext) == Some(MediaKind::Audio)
+        });
+        if candidate_present {
+            sound_beside(output)
+        } else {
+            false
+        }
+    }
+
     fn is_library_photo_private(&self, segment_path: &Path) -> bool {
         if let Some(cached) = self.library_photo_private.get() {
             return cached;
@@ -1080,6 +1252,112 @@ impl SegmentDirListing {
             && solstone_core_segment::photo_observation::library_photo_is_private(segment_path);
         self.library_photo_private.set(Some(is_private));
         is_private
+    }
+}
+
+#[derive(Default)]
+struct EvidenceCache {
+    evidence: HashMap<PathBuf, Option<LeadingOutputEvidence>>,
+    transcribe_flags: HashMap<PathBuf, bool>,
+    #[cfg(test)]
+    inspect_counts: HashMap<PathBuf, usize>,
+    #[cfg(test)]
+    fast_transcribe_counts: HashMap<PathBuf, usize>,
+}
+
+impl EvidenceCache {
+    fn inspect(
+        &mut self,
+        path: &Path,
+        listing: Option<&SegmentDirListing>,
+    ) -> Option<&LeadingOutputEvidence> {
+        if !self.evidence.contains_key(path) {
+            let loaded = if listing.is_some_and(|dir| !dir.has_any_entry(path)) {
+                None
+            } else {
+                #[cfg(test)]
+                {
+                    *self.inspect_counts.entry(path.to_path_buf()).or_insert(0) += 1;
+                }
+                inspect_leading_output(path)
+            };
+            self.evidence.insert(path.to_path_buf(), loaded);
+        }
+        self.evidence.get(path).and_then(Option::as_ref)
+    }
+
+    fn is_audio_jsonl(&mut self, path: &Path, listing: Option<&SegmentDirListing>) -> bool {
+        if file_name(path).is_some_and(solstone_core_format::content::speech_transcript_name) {
+            return true;
+        }
+        if is_screen_jsonl(path) {
+            return false;
+        }
+        if let Some(cached) = self.evidence.get(path) {
+            return cached.as_ref().is_some_and(|ev| {
+                ev.is_transcribe_output_with(|| match listing {
+                    Some(dir) => dir.has_sound_beside(path),
+                    None => sound_beside(path),
+                })
+            });
+        }
+        if let Some(&flag) = self.transcribe_flags.get(path) {
+            return flag;
+        }
+        let flag = if listing.is_some_and(|dir| !dir.has_any_entry(path)) {
+            false
+        } else {
+            #[cfg(test)]
+            {
+                *self
+                    .fast_transcribe_counts
+                    .entry(path.to_path_buf())
+                    .or_insert(0) += 1;
+            }
+            is_transcribe_output_with_sound_beside(path, || match listing {
+                Some(dir) => dir.has_sound_beside(path),
+                None => sound_beside(path),
+            })
+        };
+        self.transcribe_flags.insert(path.to_path_buf(), flag);
+        flag
+    }
+
+    fn holds_words(
+        &mut self,
+        modality: &str,
+        output: &Path,
+        listing: Option<&SegmentDirListing>,
+    ) -> bool {
+        let Some(ev) = self.inspect(output, listing) else {
+            return false;
+        };
+        if modality == "audio" {
+            ev.has_audio_transcript_row || ev.has_granola_row
+        } else {
+            ev.has_screen_analysis_row
+        }
+    }
+
+    fn holds_speech(&mut self, output: &Path, listing: Option<&SegmentDirListing>) -> bool {
+        self.inspect(output, listing)
+            .is_some_and(LeadingOutputEvidence::holds_speech)
+    }
+
+    fn first_nonblank_record(
+        &mut self,
+        paths: &[PathBuf],
+        listing: Option<&SegmentDirListing>,
+    ) -> Option<Value> {
+        for path in paths {
+            if let Some(record) = self
+                .inspect(path, listing)
+                .and_then(|ev| ev.first_nonblank_record.as_ref())
+            {
+                return Some(record.clone());
+            }
+        }
+        None
     }
 }
 
@@ -1098,7 +1376,26 @@ fn detect_data_state_inner(
     stream_parent_name: &str,
     now: Timestamp,
     need_mtimes: bool,
+    photos_cache: Option<&mut PhotosStreamCache>,
+) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
+    let mut evidence_cache = EvidenceCache::default();
+    detect_data_state_with_cache(
+        segment_path,
+        stream_parent_name,
+        now,
+        need_mtimes,
+        photos_cache,
+        &mut evidence_cache,
+    )
+}
+
+fn detect_data_state_with_cache(
+    segment_path: &Path,
+    stream_parent_name: &str,
+    now: Timestamp,
+    need_mtimes: bool,
     mut photos_cache: Option<&mut PhotosStreamCache>,
+    evidence_cache: &mut EvidenceCache,
 ) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
     let listing = SegmentDirListing::read(segment_path)?;
     if listing.has_glow_json
@@ -1118,7 +1415,7 @@ fn detect_data_state_inner(
         .iter()
         .any(|path| file_name(path) == Some("transaction_rows.jsonl"))
     {
-        let state = if segment_path.join("transaction_summary.md").is_file() {
+        let state = if listing.has_regular_file(&segment_path.join("transaction_summary.md")) {
             DataState::Analyzed
         } else if segment_path.join("talents/transaction_failed").is_file() {
             DataState::Failed
@@ -1138,7 +1435,7 @@ fn detect_data_state_inner(
     {
         return Ok((
             DataStateMap(BTreeMap::from([(
-                if segment_path.join("home_transcript.md").is_file() {
+                if listing.has_regular_file(&segment_path.join("home_transcript.md")) {
                     "home"
                 } else if solstone_core_segment::is_connections_dir(segment_path) {
                     "markdown"
@@ -1170,18 +1467,12 @@ fn detect_data_state_inner(
         ));
     }
 
-    let audio_jsonl = listing
-        .files
-        .iter()
-        .filter(|path| is_audio_jsonl(path))
-        .cloned()
-        .collect::<Vec<_>>();
     let audio_raw_paths: Vec<&PathBuf> = listing
         .files
         .iter()
         .filter(|path| media_kind_for(path) == Some(MediaKind::Audio))
         .collect();
-    let markdown = markdown_transcript_files(&listing.files);
+    let mut audio_jsonl_cache: Option<Vec<PathBuf>> = None;
     let audio = if listing.has_audio_archive_placement {
         let placement_path = segment_path.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME);
         let journal = photos_cache.as_ref().map(|cache| cache.journal());
@@ -1192,19 +1483,41 @@ fn detect_data_state_inner(
                 archive_audio_state(journal, segment_path, &placement, now)
             })
     } else {
-        match originals_state(segment_path, "audio", &listing.files, now) {
+        match originals_state_inner(
+            segment_path,
+            "audio",
+            &listing.files,
+            now,
+            Some(&listing),
+            evidence_cache,
+        ) {
             Some(judged) => judged.state,
             None => {
-                let record = read_processing_record(&audio_jsonl);
-                let state = derive_modality_state(
+                let audio_jsonl = audio_jsonl_cache.get_or_insert_with(|| {
+                    listing
+                        .files
+                        .iter()
+                        .filter(|path| evidence_cache.is_audio_jsonl(path, Some(&listing)))
+                        .cloned()
+                        .collect()
+                });
+                let markdown = markdown_transcript_files(&listing.files);
+                let record = evidence_cache.first_nonblank_record(audio_jsonl, Some(&listing));
+                let (has_analyzing, has_failed) = listing.marker_hints("audio");
+                let has_words = audio_jsonl
+                    .iter()
+                    .any(|path| evidence_cache.holds_words("audio", path, Some(&listing)))
+                    || markdown.iter().any(|path| has_nonempty_text(path));
+                let state = derive_modality_state_with_markers(
                     segment_path,
                     "audio",
-                    audio_jsonl.iter().any(|path| holds_words("audio", path))
-                        || markdown.iter().any(|path| has_nonempty_text(path)),
+                    has_words,
                     !audio_jsonl.is_empty(),
                     !audio_raw_paths.is_empty(),
                     record.as_ref(),
                     now,
+                    has_analyzing,
+                    has_failed,
                 );
                 // A recordless, unfinished sidecar without an original has nothing
                 // for Sense to transcribe. Keep content, outcomes and analysis markers.
@@ -1228,18 +1541,34 @@ fn detect_data_state_inner(
         .iter()
         .filter(|path| media_kind_for(path) == Some(MediaKind::Video) || is_screenshot(path))
         .collect();
-    let screen = match originals_state(segment_path, "screen", &listing.files, now) {
+    let screen = match originals_state_inner(
+        segment_path,
+        "screen",
+        &listing.files,
+        now,
+        Some(&listing),
+        evidence_cache,
+    ) {
         Some(judged) => judged.state,
         // Retained sidecars and terminal text have no raw input for Sense to repair.
-        None => derive_modality_state(
-            segment_path,
-            "screen",
-            screen_jsonl.iter().any(|path| holds_words("screen", path)),
-            !screen_jsonl.is_empty(),
-            !screen_raw_paths.is_empty(),
-            read_processing_record(&screen_jsonl).as_ref(),
-            now,
-        ),
+        None => {
+            let record = evidence_cache.first_nonblank_record(&screen_jsonl, Some(&listing));
+            let has_words = screen_jsonl
+                .iter()
+                .any(|path| evidence_cache.holds_words("screen", path, Some(&listing)));
+            let (has_analyzing, has_failed) = listing.marker_hints("screen");
+            derive_modality_state_with_markers(
+                segment_path,
+                "screen",
+                has_words,
+                !screen_jsonl.is_empty(),
+                !screen_raw_paths.is_empty(),
+                record.as_ref(),
+                now,
+                has_analyzing,
+                has_failed,
+            )
+        }
     };
 
     let image_state = unclaimed_image_state_from_files(
@@ -1248,6 +1577,8 @@ fn detect_data_state_inner(
         &listing.files,
         listing.has_photo_observation,
         now,
+        Some(&listing),
+        evidence_cache,
     );
     // Include processing-only Photos in work discovery without exposing their
     // pixels through unclaimed_image_state, also used by transcript readers.
@@ -1318,10 +1649,20 @@ fn detect_data_state_inner(
         if need_mtimes {
             let mtime = if !audio_raw_paths.is_empty() {
                 newest_input_mtime_ms(&audio_raw_paths)
-            } else if !audio_jsonl.is_empty() {
-                newest_input_mtime_ms(&audio_jsonl.iter().collect::<Vec<_>>())
             } else {
-                None
+                let audio_jsonl = audio_jsonl_cache.get_or_insert_with(|| {
+                    listing
+                        .files
+                        .iter()
+                        .filter(|path| evidence_cache.is_audio_jsonl(path, Some(&listing)))
+                        .cloned()
+                        .collect()
+                });
+                if !audio_jsonl.is_empty() {
+                    newest_input_mtime_ms(&audio_jsonl.iter().collect::<Vec<_>>())
+                } else {
+                    None
+                }
             };
             modality_input_mtime_ms.insert("audio".to_owned(), mtime);
         }
@@ -1408,6 +1749,18 @@ pub fn originals_state(
     files: &[PathBuf],
     now: Timestamp,
 ) -> Option<OriginalsState> {
+    let mut cache = EvidenceCache::default();
+    originals_state_inner(segment_path, modality, files, now, None, &mut cache)
+}
+
+fn originals_state_inner(
+    segment_path: &Path,
+    modality: &str,
+    files: &[PathBuf],
+    now: Timestamp,
+    listing: Option<&SegmentDirListing>,
+    cache: &mut EvidenceCache,
+) -> Option<OriginalsState> {
     let audio = modality == "audio";
     let handler = if audio {
         vocab::HANDLER_TRANSCRIBE
@@ -1424,21 +1777,44 @@ pub fn originals_state(
             })
                 // Sense passes over a hidden file.
                 && file_name(path).is_some_and(|name| !name.starts_with('.'))
-                && fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file())
+                && match listing {
+                    Some(dir) => dir.is_non_symlink_file(path),
+                    None => fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file()),
+                }
         })
         .map(|raw| {
-            let output = audio
-                .then(|| output_under_another_name(raw))
-                .flatten()
-                .unwrap_or_else(|| raw.with_extension("jsonl"));
+            let output = if audio {
+                if let Some(dir) = listing {
+                    let own = raw.with_extension("jsonl");
+                    if dir.has_any_entry(&own) {
+                        own
+                    } else {
+                        outputs_naming_in(raw, &dir.files, |candidate| {
+                            cache.inspect(candidate, Some(dir)).cloned()
+                        })
+                        .into_iter()
+                        .next()
+                        .unwrap_or(own)
+                    }
+                } else {
+                    output_under_another_name(raw).unwrap_or_else(|| raw.with_extension("jsonl"))
+                }
+            } else {
+                raw.with_extension("jsonl")
+            };
             (output, raw.clone())
         })
         .collect::<BTreeMap<_, _>>();
     if outputs.is_empty()
         || (audio
-            && files
-                .iter()
-                .any(|path| file_name(path) == Some(AUDIO_ARCHIVE_PLACEMENT_FILENAME)))
+            && listing.map_or_else(
+                || {
+                    files
+                        .iter()
+                        .any(|path| file_name(path) == Some(AUDIO_ARCHIVE_PLACEMENT_FILENAME))
+                },
+                |dir| dir.has_audio_archive_placement,
+            ))
     {
         return None;
     }
@@ -1446,20 +1822,38 @@ pub fn originals_state(
         // A video that shares its name with a sound file or its transcript is
         // never described, so there's nothing to wait for.
         outputs.retain(|output, _| {
-            !(sound_beside(output) || holds_speech(output)) || holds_words("screen", output)
+            let has_sound = match listing {
+                Some(dir) => dir.has_sound_beside(output),
+                None => sound_beside(output),
+            };
+            !(has_sound || cache.holds_speech(output, listing))
+                || cache.holds_words("screen", output, listing)
         });
     }
-    let judge = |output: &Path, raw: Option<&Path>| {
+    let (has_analyzing, has_failed) =
+        listing.map_or((None, None), |dir| dir.marker_hints(modality));
+    let judge_one = |output: &Path, raw: Option<&Path>, cache: &mut EvidenceCache| {
         let has_raw = raw.is_some();
+        let has_output = match listing {
+            Some(dir) => dir.has_regular_file(output),
+            None => output.is_file(),
+        };
+        let ev = cache.inspect(output, listing).cloned();
         let record = if has_raw {
-            read_processing_record_header(output)
+            ev.as_ref().and_then(|e| e.header_record.clone())
         } else {
-            read_processing_record(&[output.to_path_buf()])
+            ev.as_ref().and_then(|e| e.first_nonblank_record.clone())
         };
         // Speech in a file transcribe can't have written isn't its transcript.
-        let words = holds_words(modality, output) && (!audio || is_audio_jsonl(output));
-        let has_output = output.is_file();
-        let state = derive_modality_state(
+        let raw_words = ev.as_ref().is_some_and(|e| {
+            if audio {
+                e.has_audio_transcript_row || e.has_granola_row
+            } else {
+                e.has_screen_analysis_row
+            }
+        });
+        let words = raw_words && (!audio || cache.is_audio_jsonl(output, listing));
+        let state = derive_modality_state_with_markers(
             segment_path,
             modality,
             words,
@@ -1467,6 +1861,8 @@ pub fn originals_state(
             has_raw,
             record.as_ref(),
             now,
+            has_analyzing,
+            has_failed,
         );
         let state = match raw {
             Some(raw) if audio => pending_or_waiting_for_language(segment_path, state, raw),
@@ -1476,28 +1872,53 @@ pub fn originals_state(
         let counts = crate::SENSED_TERMINAL_STATES.contains(&state.as_str())
             || (has_raw
                 && (!has_output
-                    || should_reenter_analysis_output(record.as_ref(), output, handler)));
+                    || should_reenter_analysis_output_with(
+                        ev.as_ref(),
+                        record.as_ref(),
+                        output,
+                        handler,
+                    )));
         counts.then_some(OriginalsState { state, record })
     };
     let mut judged = outputs
         .iter()
-        .filter_map(|(output, raw)| judge(output, Some(raw)))
+        .filter_map(|(output, raw)| judge_one(output, Some(raw), cache))
         .collect::<Vec<_>>();
-    // Released originals keep their terminal evidence, including exhausted
-    // failures, but an orphan cannot owe work that Sense has no source to run.
-    judged.extend(
-        files
+    // Orphans only produce SENSED_TERMINAL_STATES (FailedFinal, Analyzed, Empty;
+    // never WaitingForLanguage since raw is None). When `outputs` already judged
+    // any state at or above FailedFinal, first-match-wins precedence guarantees
+    // an orphan cannot outrank it.
+    let orphan_can_outrank = !judged.iter().any(|entry| {
+        matches!(
+            entry.state,
+            DataState::Failed
+                | DataState::Analyzing
+                | DataState::Pending
+                | DataState::WaitingForLanguage
+                | DataState::FailedFinal
+        )
+    });
+    if orphan_can_outrank {
+        // Released originals keep their terminal evidence, including exhausted
+        // failures, but an orphan cannot owe work that Sense has no source to run.
+        let orphan_paths: Vec<&PathBuf> = files
             .iter()
             .filter(|path| {
-                (if audio {
-                    is_audio_jsonl(path)
-                } else {
-                    is_screen_jsonl(path)
-                }) && !outputs.contains_key(*path)
+                !outputs.contains_key(*path)
+                    && if audio {
+                        cache.is_audio_jsonl(path, listing)
+                    } else {
+                        is_screen_jsonl(path)
+                    }
             })
-            .filter_map(|output| judge(output, None))
-            .filter(|kept| crate::SENSED_TERMINAL_STATES.contains(&kept.state.as_str())),
-    );
+            .collect();
+        judged.extend(
+            orphan_paths
+                .into_iter()
+                .filter_map(|output| judge_one(output, None, cache))
+                .filter(|kept| crate::SENSED_TERMINAL_STATES.contains(&kept.state.as_str())),
+        );
+    }
     if outputs.is_empty() && judged.is_empty() {
         return Some(OriginalsState {
             state: DataState::Absent,
@@ -1522,22 +1943,11 @@ pub fn originals_state(
     if matches!(
         decided.state,
         DataState::Failed | DataState::Pending | DataState::FailedFinal
-    ) && crate::data_state::analysis_is_running(segment_path, modality, now)
+    ) && analysis_is_running_if_present(segment_path, modality, now, has_analyzing)
     {
         decided.state = DataState::Analyzing;
     }
     Some(decided)
-}
-
-/// Whether an output holds finished words, or frames for a screen.
-fn holds_words(modality: &str, output: &Path) -> bool {
-    if modality == "audio" {
-        jsonl_has_row_with_key(output, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
-            // A Granola note is ready even when it holds notes alone.
-            || jsonl_has_row_with_key(output, solstone_core_format::content::granola::HEADER_KEY)
-    } else {
-        jsonl_has_row_with_key(output, vocab::SCREEN_ANALYSIS_ROW_KEY)
-    }
 }
 
 fn archive_audio_state(
@@ -1744,12 +2154,15 @@ pub fn unclaimed_image_state(
         });
     }
     let files = segment_files(segment_path)?;
+    let mut cache = EvidenceCache::default();
     Ok(unclaimed_image_state_from_files(
         segment_path,
         stream_parent_name,
         &files,
         false,
         now,
+        None,
+        &mut cache,
     ))
 }
 
@@ -1759,6 +2172,8 @@ fn unclaimed_image_state_from_files(
     files: &[PathBuf],
     has_photo_observation: bool,
     now: Timestamp,
+    listing: Option<&SegmentDirListing>,
+    cache: &mut EvidenceCache,
 ) -> UnclaimedImageState {
     if stream_parent_name.starts_with("import.")
         || stream_parent_name == "photos"
@@ -1774,11 +2189,11 @@ fn unclaimed_image_state_from_files(
         .filter(|path| {
             media_kind_for(path) == Some(MediaKind::Image)
                 && !is_screenshot(path)
-                && !claimed_by_non_depict_handler(path)
+                && !claimed_by_non_depict_handler(path, listing, cache)
         })
         .cloned()
         .collect::<Vec<_>>();
-    let state = aggregate_image_state(segment_path, &raw_paths, now);
+    let state = aggregate_image_state(segment_path, &raw_paths, now, listing, cache);
     UnclaimedImageState { state, raw_paths }
 }
 
@@ -1786,6 +2201,8 @@ fn aggregate_image_state(
     segment_path: &Path,
     image_raw_paths: &[PathBuf],
     now: Timestamp,
+    listing: Option<&SegmentDirListing>,
+    cache: &mut EvidenceCache,
 ) -> DataState {
     if image_raw_paths.is_empty() {
         return DataState::Absent;
@@ -1794,13 +2211,20 @@ fn aggregate_image_state(
         .iter()
         .map(|raw| {
             let output = raw.with_extension("jsonl");
+            let has_output = match listing {
+                Some(dir) => dir.has_regular_file(&output),
+                None => output.is_file(),
+            };
+            let ev = cache.inspect(&output, listing);
+            let has_chunks = ev.is_some_and(|e| e.has_image_analysis_row);
+            let record = ev.and_then(|e| e.first_nonblank_record.clone());
             derive_modality_state(
                 segment_path,
                 "image",
-                jsonl_has_row_with_key(&output, vocab::IMAGE_ANALYSIS_ROW_KEY),
-                output.is_file(),
+                has_chunks,
+                has_output,
                 true,
-                read_processing_record(std::slice::from_ref(&output)).as_ref(),
+                record.as_ref(),
                 now,
             )
         })
@@ -1826,16 +2250,24 @@ fn aggregate_image_state(
     DataState::Analyzed
 }
 
-fn claimed_by_non_depict_handler(raw: &Path) -> bool {
+fn claimed_by_non_depict_handler(
+    raw: &Path,
+    listing: Option<&SegmentDirListing>,
+    cache: &mut EvidenceCache,
+) -> bool {
     let output = raw.with_extension("jsonl");
-    let Some(record) = read_processing_record(std::slice::from_ref(&output)) else {
+    let Some(ev) = cache.inspect(&output, listing) else {
+        return false;
+    };
+    let Some(record) = ev.first_nonblank_record.as_ref() else {
         return false;
     };
     let Some(handler) = record.get("handler").and_then(Value::as_str) else {
         return false;
     };
     handler != vocab::HANDLER_DEPICT
-        && analysis_row_key(handler).is_some_and(|key| jsonl_has_row_with_key(&output, key))
+        && analysis_row_key(handler).is_some()
+        && ev.has_handler_row(handler)
 }
 
 fn has_nonempty_text(path: &Path) -> bool {
@@ -1922,36 +2354,6 @@ fn extension(path: &Path) -> Option<&str> {
 
 fn file_name(path: &Path) -> Option<&str> {
     path.file_name().and_then(|name| name.to_str())
-}
-
-fn read_processing_record(paths: &[PathBuf]) -> Option<Value> {
-    for path in paths {
-        let Ok(mut file) = fs::File::open(path) else {
-            continue;
-        };
-        let mut window = Vec::with_capacity(vocab::MAX_FIRST_ROW_BYTES);
-        if file
-            .by_ref()
-            .take(vocab::MAX_FIRST_ROW_BYTES as u64)
-            .read_to_end(&mut window)
-            .is_err()
-        {
-            continue;
-        }
-        let Ok(text) = std::str::from_utf8(&window) else {
-            continue;
-        };
-        let Some(line) = text.split('\n').find(|line| !line.trim().is_empty()) else {
-            continue;
-        };
-        let Ok(Value::Object(object)) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        if let Some(record @ Value::Object(_)) = object.get("_solstone_processing") {
-            return Some(record.clone());
-        }
-    }
-    None
 }
 
 /// Timeline audio ranges after an owner reader has identified the files in each segment.
@@ -3766,6 +4168,445 @@ mod tests {
             s.stream == "sym_stream"
                 && s.data_state.0.get("audio").map(String::as_str) == Some("analyzed")
         }));
+    }
+
+    #[test]
+    fn evidence_cache_opens_each_sidecar_once_and_skips_json_parse_on_events() {
+        let now = Timestamp::now();
+
+        // Active raw + sidecars + events.jsonl segment.
+        let dir = TempDir::new().unwrap();
+        let seg = dir.path();
+        write_file(seg, "audio.flac", "raw-audio");
+        write_file(
+            seg,
+            "audio.jsonl",
+            "{\"raw\":\"audio.flac\",\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\",\"text\":\"hello\"}\n",
+        );
+        write_file(seg, "screen.mp4", "raw-video");
+        write_file(
+            seg,
+            "screen.jsonl",
+            "{\"raw\":\"screen.mp4\",\"_solstone_processing\":{\"handler\":\"describe\",\"state\":\"analyzed\"}}\n{\"timestamp\":0.5,\"text\":\"desktop\"}\n",
+        );
+        write_file(seg, "events.jsonl", "{\"event\":\"ingest\",\"ts\":1}\n");
+
+        let mut cache = EvidenceCache::default();
+        let (states, _) =
+            detect_data_state_with_cache(seg, "_default", now, false, None, &mut cache).unwrap();
+        assert_eq!(states.0.get("audio").map(String::as_str), Some("analyzed"));
+        assert_eq!(states.0.get("screen").map(String::as_str), Some("analyzed"));
+        assert_eq!(
+            cache.inspect_counts.get(&seg.join("audio.jsonl")).copied(),
+            Some(1)
+        );
+        assert_eq!(
+            cache.inspect_counts.get(&seg.join("screen.jsonl")).copied(),
+            Some(1)
+        );
+        assert_eq!(
+            cache.inspect_counts.get(&seg.join("events.jsonl")).copied(),
+            None
+        );
+        assert_eq!(
+            cache
+                .fast_transcribe_counts
+                .get(&seg.join("events.jsonl"))
+                .copied(),
+            Some(1)
+        );
+        assert_eq!(
+            cache
+                .fast_transcribe_counts
+                .get(&seg.join("audio.jsonl"))
+                .copied(),
+            None
+        );
+        assert_eq!(
+            cache
+                .fast_transcribe_counts
+                .get(&seg.join("screen.jsonl"))
+                .copied(),
+            None
+        );
+
+        // Purged segment (`originals_state == None` path): audio.jsonl + screen.jsonl + events.jsonl.
+        let purged_dir = TempDir::new().unwrap();
+        let pseg = purged_dir.path();
+        write_file(
+            pseg,
+            "audio.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"empty\"}}\n",
+        );
+        write_file(
+            pseg,
+            "screen.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"describe\",\"state\":\"analyzed\"}}\n{\"timestamp\":1.0}\n",
+        );
+        write_file(pseg, "events.jsonl", "{\"event\":\"retention\",\"ts\":2}\n");
+
+        let mut purged_cache = EvidenceCache::default();
+        let (pstates, _) =
+            detect_data_state_with_cache(pseg, "_default", now, false, None, &mut purged_cache)
+                .unwrap();
+        assert_eq!(pstates.0.get("audio").map(String::as_str), Some("empty"));
+        assert_eq!(
+            pstates.0.get("screen").map(String::as_str),
+            Some("analyzed")
+        );
+        assert_eq!(
+            purged_cache
+                .inspect_counts
+                .get(&pseg.join("audio.jsonl"))
+                .copied(),
+            Some(1)
+        );
+        assert_eq!(
+            purged_cache
+                .inspect_counts
+                .get(&pseg.join("screen.jsonl"))
+                .copied(),
+            Some(1)
+        );
+        assert_eq!(
+            purged_cache
+                .inspect_counts
+                .get(&pseg.join("events.jsonl"))
+                .copied(),
+            None
+        );
+        assert_eq!(
+            purged_cache
+                .fast_transcribe_counts
+                .get(&pseg.join("events.jsonl"))
+                .copied(),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn segment_dir_listing_answers_ascii_checks_from_memory_and_matches_os_on_non_ascii() {
+        let dir = TempDir::new().unwrap();
+        let seg = dir.path();
+        write_file(seg, "audio.flac", "raw");
+        write_file(seg, "screen.mp4", "raw");
+        write_file(seg, "screen.jsonl", "{}\n");
+
+        let listing = SegmentDirListing::read(seg).unwrap();
+        // Mutate directory after read to prove fast paths do not hit disk.
+        write_file(seg, "screen.flac", "added-after-listing");
+        assert!(!listing.has_sound_beside(&seg.join("screen.jsonl")));
+        #[cfg(unix)]
+        {
+            fs::remove_file(seg.join("audio.flac")).unwrap();
+            std::os::unix::fs::symlink(seg.join("screen.mp4"), seg.join("audio.flac")).unwrap();
+            assert!(listing.is_non_symlink_file(&seg.join("audio.flac")));
+        }
+
+        // ASCII-only directory exercises the ASCII case-insensitive fallback branches
+        // without `has_non_ascii_entry` short-circuiting them.
+        let ascii_dir = TempDir::new().unwrap();
+        let aseg = ascii_dir.path();
+        write_file(aseg, "Clip.JSONL", "{}\n");
+        write_file(aseg, "Screen.FLAC", "audio");
+        let alisting = SegmentDirListing::read(aseg).unwrap();
+        assert!(!alisting.has_non_ascii_entry);
+        for probe in [
+            aseg.join("clip.jsonl"),
+            aseg.join("Clip.JSONL"),
+            aseg.join("screen.jsonl"),
+            aseg.join("Screen.FLAC"),
+            aseg.join("screen.flac"),
+        ] {
+            assert_eq!(alisting.has_regular_file(&probe), probe.is_file());
+            assert_eq!(alisting.has_any_entry(&probe), probe.exists());
+            assert_eq!(
+                alisting.is_non_symlink_file(&probe),
+                fs::symlink_metadata(&probe).is_ok_and(|metadata| metadata.is_file())
+            );
+            assert_eq!(alisting.has_sound_beside(&probe), sound_beside(&probe));
+        }
+
+        // Non-ASCII names match live OS primitives on every OS.
+        let unicode_dir = TempDir::new().unwrap();
+        let useg = unicode_dir.path();
+        write_file(useg, "Caf\u{00e9}.mp4", "video");
+        write_file(useg, "Cafe\u{0301}.m4a", "audio");
+        let ulisting = SegmentDirListing::read(useg).unwrap();
+        assert!(ulisting.has_non_ascii_entry);
+        for probe in [
+            useg.join("Caf\u{00e9}.jsonl"),
+            useg.join("Cafe\u{0301}.jsonl"),
+        ] {
+            assert_eq!(ulisting.has_regular_file(&probe), probe.is_file());
+            assert_eq!(ulisting.has_any_entry(&probe), probe.exists());
+            assert_eq!(ulisting.has_sound_beside(&probe), sound_beside(&probe));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn listing_symlink_and_directory_edges_preserve_originals_state_contract() {
+        let now = Timestamp::now();
+
+        // Broken symlink at `raw.with_extension("jsonl")` must NOT suppress `output_under_another_name_in`.
+        let broken_dir = TempDir::new().unwrap();
+        let bseg = broken_dir.path();
+        write_file(bseg, "rec.m4a", "audio");
+        std::os::unix::fs::symlink(bseg.join("missing.jsonl"), bseg.join("rec.jsonl")).unwrap();
+        write_file(
+            bseg,
+            "audio.jsonl",
+            "{\"raw\":\"rec.m4a\",\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        let blisting = SegmentDirListing::read(bseg).unwrap();
+        assert!(!blisting.has_any_entry(&bseg.join("rec.jsonl")));
+        let mut bcache = EvidenceCache::default();
+        let bstate = originals_state_inner(
+            bseg,
+            "audio",
+            &blisting.files,
+            now,
+            Some(&blisting),
+            &mut bcache,
+        );
+        let bref = originals_state(bseg, "audio", &blisting.files, now);
+        assert_eq!(bstate, bref);
+        assert_eq!(bstate.unwrap().state, DataState::Analyzed);
+
+        // Negative twin 1: valid symlink at `rec.jsonl` suppresses `output_under_another_name_in`.
+        let valid_dir = TempDir::new().unwrap();
+        let vseg = valid_dir.path();
+        write_file(vseg, "rec.m4a", "audio");
+        write_file(vseg, "target.jsonl", "{}\n");
+        std::os::unix::fs::symlink(vseg.join("target.jsonl"), vseg.join("rec.jsonl")).unwrap();
+        write_file(
+            vseg,
+            "audio.jsonl",
+            "{\"raw\":\"rec.m4a\",\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        let vlisting = SegmentDirListing::read(vseg).unwrap();
+        assert!(vlisting.has_any_entry(&vseg.join("rec.jsonl")));
+        assert!(vlisting.has_regular_file(&vseg.join("rec.jsonl")));
+        let mut vcache = EvidenceCache::default();
+        assert_eq!(
+            originals_state_inner(
+                vseg,
+                "audio",
+                &vlisting.files,
+                now,
+                Some(&vlisting),
+                &mut vcache
+            ),
+            originals_state(vseg, "audio", &vlisting.files, now),
+        );
+
+        // Negative twin 2: directory at `rec.jsonl` suppresses `output_under_another_name_in`.
+        let dir_own = TempDir::new().unwrap();
+        let dseg = dir_own.path();
+        write_file(dseg, "rec.m4a", "audio");
+        fs::create_dir(dseg.join("rec.jsonl")).unwrap();
+        write_file(
+            dseg,
+            "audio.jsonl",
+            "{\"raw\":\"rec.m4a\",\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        let dlisting = SegmentDirListing::read(dseg).unwrap();
+        assert!(dlisting.has_any_entry(&dseg.join("rec.jsonl")));
+        assert!(!dlisting.has_regular_file(&dseg.join("rec.jsonl")));
+        let mut dcache = EvidenceCache::default();
+        assert_eq!(
+            originals_state_inner(
+                dseg,
+                "audio",
+                &dlisting.files,
+                now,
+                Some(&dlisting),
+                &mut dcache
+            ),
+            originals_state(dseg, "audio", &dlisting.files, now),
+        );
+
+        // Symlinked raw audio is ignored by `originals_state_inner`.
+        let sym_raw_dir = TempDir::new().unwrap();
+        let sseg = sym_raw_dir.path();
+        write_file(sseg, "real.bin", "audio");
+        std::os::unix::fs::symlink(sseg.join("real.bin"), sseg.join("audio.wav")).unwrap();
+        let slisting = SegmentDirListing::read(sseg).unwrap();
+        assert!(!slisting.is_non_symlink_file(&sseg.join("audio.wav")));
+        let mut scache = EvidenceCache::default();
+        assert_eq!(
+            originals_state_inner(
+                sseg,
+                "audio",
+                &slisting.files,
+                now,
+                Some(&slisting),
+                &mut scache
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn private_photo_listing_retains_filtered_outputs_and_markers_in_entries() {
+        let root = TempDir::new().unwrap();
+        let seg = root
+            .path()
+            .join("chronicle/20261228")
+            .join(solstone_core_segment::PHOTOS_SOURCE)
+            .join("090000_300");
+        fs::create_dir_all(&seg).unwrap();
+        write_file(
+            &seg,
+            solstone_core_format::content::LIBRARY_PHOTO_INPUT,
+            "{\"privacy\":\"private\"}\n",
+        );
+        write_file(&seg, "clip.mp4", "video");
+        write_file(
+            &seg,
+            "clip.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"describe\",\"state\":\"analyzed\"}}\n{\"timestamp\":0.5}\n",
+        );
+        write_file(&seg, ".analyzing_screen", "{}");
+        write_file(&seg, ".analyze_failed_screen", "err");
+
+        let listing = SegmentDirListing::read(&seg).unwrap();
+        // `clip.jsonl` and markers live in `entries` even when filtered from `listing.files`.
+        assert!(listing.has_regular_file(&seg.join("clip.jsonl")));
+        assert_eq!(listing.marker_hints("screen"), (Some(true), Some(true)));
+        let now = Timestamp::now();
+        let mut cache = EvidenceCache::default();
+        assert_eq!(
+            originals_state_inner(
+                &seg,
+                "screen",
+                &listing.files,
+                now,
+                Some(&listing),
+                &mut cache
+            ),
+            originals_state(&seg, "screen", &listing.files, now)
+        );
+    }
+
+    #[test]
+    fn orphan_precedence_and_deferred_audio_jsonl_mtimes_match_contract() {
+        let now = Timestamp::now();
+
+        // Orphan FailedFinal outranks Analyzed output and carries its own record.
+        let dir1 = TempDir::new().unwrap();
+        let seg1 = dir1.path();
+        write_file(seg1, "a.flac", "audio");
+        write_file(
+            seg1,
+            "a.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\",\"tag\":\"a\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        write_file(
+            seg1,
+            "b_audio.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"failed\",\"attempts\":3,\"tag\":\"orphan\"}}\n",
+        );
+        let listing1 = SegmentDirListing::read(seg1).unwrap();
+        let mut cache1 = EvidenceCache::default();
+        let judged1 = originals_state_inner(
+            seg1,
+            "audio",
+            &listing1.files,
+            now,
+            Some(&listing1),
+            &mut cache1,
+        )
+        .unwrap();
+        assert_eq!(judged1.state, DataState::FailedFinal);
+        assert_eq!(judged1.record.as_ref().unwrap()["tag"], "orphan");
+
+        // Negative twin: when `outputs` already yields FailedFinal, it wins over orphan FailedFinal.
+        let dir2 = TempDir::new().unwrap();
+        let seg2 = dir2.path();
+        write_file(seg2, "a.flac", "audio");
+        write_file(
+            seg2,
+            "a.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"failed\",\"attempts\":3,\"tag\":\"output\"}}\n",
+        );
+        write_file(
+            seg2,
+            "b_audio.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"failed\",\"attempts\":3,\"tag\":\"orphan\"}}\n",
+        );
+        let listing2 = SegmentDirListing::read(seg2).unwrap();
+        let mut cache2 = EvidenceCache::default();
+        let judged2 = originals_state_inner(
+            seg2,
+            "audio",
+            &listing2.files,
+            now,
+            Some(&listing2),
+            &mut cache2,
+        )
+        .unwrap();
+        assert_eq!(judged2.state, DataState::FailedFinal);
+        assert_eq!(judged2.record.as_ref().unwrap()["tag"], "output");
+
+        // Deferred audio_jsonl with `need_mtimes = true`:
+        // (1) purged audio segment (audio.jsonl only)
+        let purged = TempDir::new().unwrap();
+        let pseg = purged.path();
+        write_file(
+            pseg,
+            "audio.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        let (pstates, pmtimes) =
+            detect_data_state_inner(pseg, "_default", now, true, None).unwrap();
+        assert_eq!(pstates.0.get("audio").map(String::as_str), Some("analyzed"));
+        assert!(pmtimes.get("audio").and_then(|v| *v).is_some());
+
+        // (2) audio_archive_placement with no raw audio present (only sidecar)
+        let placed = TempDir::new().unwrap();
+        let aseg = placed.path();
+        let placement_json = serde_json::json!({
+            "version": 1,
+            "parts": [
+                {
+                    "stored_name": "p0000_0123456789abcdef.opus",
+                    "original_occurrence": "rec1",
+                    "origin_ms": 0,
+                    "offset_ms": 0,
+                    "length_ms": 1000
+                }
+            ]
+        });
+        write_file(
+            aseg,
+            AUDIO_ARCHIVE_PLACEMENT_FILENAME,
+            &placement_json.to_string(),
+        );
+        write_file(
+            aseg,
+            "p0000_0123456789abcdef.jsonl",
+            "{\"_solstone_processing\":{\"handler\":\"transcribe\",\"state\":\"analyzed\"}}\n{\"start\":\"00:00:00\"}\n",
+        );
+        let (astates, amtimes) =
+            detect_data_state_inner(aseg, "_default", now, true, None).unwrap();
+        assert_eq!(astates.0.get("audio").map(String::as_str), Some("analyzed"));
+        assert!(amtimes.get("audio").and_then(|v| *v).is_some());
+
+        // (3) raw audio beside non-reenterable 2-row recordless sidecar (`originals_state == None`)
+        let non_reenter = TempDir::new().unwrap();
+        let nseg = non_reenter.path();
+        write_file(nseg, "note.wav", "audio");
+        write_file(
+            nseg,
+            "note.jsonl",
+            "{\"raw\":\"note.wav\"}\n{\"topics\":\"keep\"}\n",
+        );
+        let (nstates, nmtimes) =
+            detect_data_state_inner(nseg, "_default", now, true, None).unwrap();
+        assert_eq!(nstates.0.get("audio").map(String::as_str), Some("pending"));
+        assert!(nmtimes.get("audio").and_then(|v| *v).is_some());
     }
 }
 

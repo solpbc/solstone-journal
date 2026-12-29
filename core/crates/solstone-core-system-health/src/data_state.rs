@@ -32,9 +32,39 @@ pub fn derive_modality_state(
     record: Option<&Value>,
     now: Timestamp,
 ) -> DataState {
-    let marker_path = segment_path.join(format!(".analyzing_{modality}"));
-    let failed_path = segment_path.join(format!(".analyze_failed_{modality}"));
-    let marker = classify_marker(&marker_path, has_chunks, now);
+    derive_modality_state_with_markers(
+        segment_path,
+        modality,
+        has_chunks,
+        has_jsonl,
+        has_raw,
+        record,
+        now,
+        None,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn derive_modality_state_with_markers(
+    segment_path: &Path,
+    modality: &str,
+    has_chunks: bool,
+    has_jsonl: bool,
+    has_raw: bool,
+    record: Option<&Value>,
+    now: Timestamp,
+    has_analyzing_marker: Option<bool>,
+    has_failed_marker: Option<bool>,
+) -> DataState {
+    let marker = if has_chunks {
+        MarkerVerdict::ChunksWin
+    } else if has_analyzing_marker == Some(false) {
+        MarkerVerdict::None
+    } else {
+        let marker_path = segment_path.join(format!(".analyzing_{modality}"));
+        classify_marker(&marker_path, false, now)
+    };
 
     if record.and_then(|record| record.get("state").and_then(Value::as_str))
         == Some(vocab::STATE_FAILED)
@@ -59,7 +89,13 @@ pub fn derive_modality_state(
     if marker == MarkerVerdict::Active {
         return DataState::Analyzing;
     }
-    if failed_path.is_file() {
+    let failed_present = match has_failed_marker {
+        Some(false) => false,
+        Some(true) | None => segment_path
+            .join(format!(".analyze_failed_{modality}"))
+            .is_file(),
+    };
+    if failed_present {
         return DataState::Failed;
     }
     if has_jsonl || has_raw {
@@ -69,7 +105,15 @@ pub fn derive_modality_state(
 }
 
 /// Whether an analysis run asked for from the page is going now.
-pub(crate) fn analysis_is_running(segment_path: &Path, modality: &str, now: Timestamp) -> bool {
+pub(crate) fn analysis_is_running_if_present(
+    segment_path: &Path,
+    modality: &str,
+    now: Timestamp,
+    has_analyzing_marker: Option<bool>,
+) -> bool {
+    if has_analyzing_marker == Some(false) {
+        return false;
+    }
     let marker = segment_path.join(format!(".analyzing_{modality}"));
     classify_marker(&marker, false, now) == MarkerVerdict::Active
 }
@@ -220,6 +264,83 @@ mod tests {
                 now
             ),
             DataState::FailedFinal
+        );
+    }
+
+    #[test]
+    fn marker_hints_preserve_chunks_win_and_skip_disk_when_absent() {
+        use tempfile::TempDir;
+
+        use super::derive_modality_state_with_markers;
+        use crate::DataState;
+
+        let dir = TempDir::new().unwrap();
+        let now = Timestamp::now();
+
+        // `has_chunks == true` must short-circuit to `ChunksWin` -> `Analyzed`
+        // even when `has_analyzing_marker == Some(false)`.
+        assert_eq!(
+            derive_modality_state_with_markers(
+                dir.path(),
+                "audio",
+                true,
+                true,
+                true,
+                None,
+                now,
+                Some(false),
+                Some(false),
+            ),
+            DataState::Analyzed
+        );
+
+        // Place real marker files on disk and pass `Some(false)` to prove disk
+        // checks are skipped rather than silently falling through.
+        std::fs::write(dir.path().join(".analyzing_audio"), "{}").unwrap();
+        std::fs::write(dir.path().join(".analyze_failed_audio"), "err").unwrap();
+        assert_eq!(
+            derive_modality_state_with_markers(
+                dir.path(),
+                "audio",
+                false,
+                false,
+                true,
+                None,
+                now,
+                Some(false),
+                Some(false),
+            ),
+            DataState::Pending
+        );
+        // With `Some(true)` (or `None`), the real markers on disk are read.
+        assert_eq!(
+            derive_modality_state_with_markers(
+                dir.path(),
+                "audio",
+                false,
+                false,
+                true,
+                None,
+                now,
+                Some(true),
+                Some(true),
+            ),
+            DataState::Analyzing
+        );
+        std::fs::remove_file(dir.path().join(".analyzing_audio")).unwrap();
+        assert_eq!(
+            derive_modality_state_with_markers(
+                dir.path(),
+                "audio",
+                false,
+                false,
+                true,
+                None,
+                now,
+                Some(false),
+                Some(true),
+            ),
+            DataState::Failed
         );
     }
 }
