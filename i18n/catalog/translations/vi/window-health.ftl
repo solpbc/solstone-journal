@@ -2649,7 +2649,7 @@ journal.window.home.languages.unsupported.tell = sol pbc muốn nghe điều gì
 
 journal.window.home.languages.waits.body = sol pbc quan tâm đến { $language } và đang hoàn thiện để hỗ trợ đầy đủ. các nút và menu ở đây không đổi theo cài đặt ngôn ngữ của nhật ký; các nút và menu này đi theo ngôn ngữ máy tính của bạn khi bạn mở màn hình này từ ứng dụng journal hoặc, trên linux, bằng lệnh "solstone journal open". tính năng chuyển lời nói { $language } thành văn bản chưa sẵn sàng nên bản ghi âm mới sẽ chờ trong nhật ký, rồi tự động được chép lời khi sẵn sàng cho nhật ký của bạn.
 
-journal.window.home.link.label.all.connections = mọi kết nối →
+journal.window.home.link.label.all.connections = mọi thực thể →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = hủy trên trang suy nghĩ →
 
@@ -2677,6 +2677,14 @@ journal.window.home.narrative.coverage.clock = đây là thời điểm nhật k
 
 journal.window.home.narrative.coverage.day = { $activity_quantity ->
    *[other] viết từ { $count } hoạt động hôm nay.
+}
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] viết từ { $count } trong tổng số { $total } hoạt động hôm nay (dài nhất và mới nhất).
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] viết từ { $count } trong tổng số { $total } hoạt động hôm nay (dài nhất và mới nhất) và phần nhật ký đã xử lý từ { $start_time }.
 }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
@@ -2870,6 +2878,8 @@ journal.window.home.originals.copy.card.empty = không có gì đang chờ bạn
 journal.window.home.originals.copy.card.loading = đang tải bản gốc…
 
 journal.window.home.originals.copy.card.subhead = âm thanh và video gốc đã đánh dấu xóa, cùng những lượt xóa chưa xong. chưa có mục nào ở đây bị xóa cho đến khi bạn xác nhận.
+
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }cài đặt thời gian giữ{ $settings_end } của bạn đã đánh dấu xóa âm thanh và video gốc này. những lượt xóa chưa xong cũng có trong danh sách. chưa có mục nào ở đây bị xóa cho đến khi bạn xác nhận.
 
 journal.window.home.originals.copy.card.support = liên hệ hỗ trợ để được giúp
 
@@ -3178,6 +3188,8 @@ journal.window.home.shape.originals.count = { $quantity ->
 journal.window.home.shape.suggestions.count = { $quantity ->
     *[other] { $count } đề xuất cần xem lại
     }
+
+journal.window.home.shape.suggestions.review = đề xuất cần xem lại
 
 journal.window.home.shape.voice.candidate = kiểm tra xem đây có phải giọng nói của bạn không
 
@@ -3538,6 +3550,10 @@ journal.window.home.week.navigation.today = hôm nay
 journal.window.home.week.peek.briefing = từ bản tóm tắt hàng ngày cho{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = mở khoảnh khắc đó →
+
+journal.window.home.week.peek.open.briefing = mở bản tóm tắt →
+
+journal.window.home.week.peek.open.briefing.accessible.name = mở bản tóm tắt cho { $day }
 
 journal.window.home.week.peek.thinking = mở trong trang suy nghĩ →
 
