@@ -15,7 +15,9 @@ public enum JournalCopy {
 
     static func renderPlural(_ key: String, _ arguments: [CVarArg]) -> String {
         let format = Bundle.module.localizedString(forKey: key, value: nil, table: "Journal")
-        return String(format: format, locale: Locale(identifier: language), arguments: arguments)
+        // Burmese is written with 0-9; Foundation would write Myanmar digits.
+        let formatLocale = Locale(identifier: language == "my" ? "my-u-nu-latn" : language)
+        return String(format: format, locale: formatLocale, arguments: arguments)
     }
 
     // Replace numbered string placeholders in one pass. Owner names, literal

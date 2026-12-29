@@ -142,9 +142,9 @@ enum JournalSetupChrome {
         if job.state == .downloading {
             let formatter = ByteCountFormatter()
             formatter.countStyle = .file
-            let done = formatter.string(fromByteCount: Int64(clamping: job.bytesDone))
+            let done = formatter.string(fromByteCount: Int64(clamping: job.bytesDone)).latinDigits
             if let total = job.bytesTotal, total > 0 {
-                let totalText = formatter.string(fromByteCount: Int64(clamping: total))
+                let totalText = formatter.string(fromByteCount: Int64(clamping: total)).latinDigits
                 return (failure ?? JournalCopy.setupChromeOf(done, totalText), min(1.0, Double(job.bytesDone) / Double(total)), false)
             }
             return (failure ?? done, nil, true)
@@ -167,7 +167,7 @@ enum JournalSetupChrome {
         if let bytes = downloadBytes, bytes > 0 {
             let formatter = ByteCountFormatter()
             formatter.countStyle = .file
-            sizeText = formatter.string(fromByteCount: Int64(clamping: bytes))
+            sizeText = formatter.string(fromByteCount: Int64(clamping: bytes)).latinDigits
         } else {
             sizeText = sizeUnknownText
         }

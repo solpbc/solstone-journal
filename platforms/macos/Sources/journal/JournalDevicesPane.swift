@@ -168,7 +168,7 @@ struct JournalDevicesPane: View {
                 Text(group.title)
                     .font(.headline)
                     .accessibilityIdentifier(groupHeaderID(group))
-                Text("\(group.count)")
+                Text(verbatim: "\(group.count)")
                     .foregroundStyle(.secondary)
             }
             AXStateCompanion(id: groupCountStateID(group), value: String(group.count))

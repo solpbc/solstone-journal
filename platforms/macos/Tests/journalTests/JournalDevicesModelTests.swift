@@ -159,6 +159,21 @@ struct JournalDevicesModelTests {
         )
     }
 
+    @Test func burmeseDatesUseTheDigitsOfTheTextAroundThem() {
+        let now = fixedDate("2026-12-29T12:00:00Z")
+        let lastSeen = JournalDevicesModel.relativeTime(now.addingTimeInterval(-5 * 60), now: now, language: "my")
+        let paired = DeviceTimestampParser.pairedDateString(
+            from: fixedDate("2026-12-28T12:00:00Z"),
+            formatter: DeviceTimestampParser.makePairedDateFormatter(language: "my")
+        )
+
+        #expect(lastSeen.contains("5"))
+        #expect(paired.contains("2026") && paired.contains("28"))
+        for text in [lastSeen, paired] {
+            #expect(!text.unicodeScalars.contains { (0x1040...0x1049).contains($0.value) }, "\(text)")
+        }
+    }
+
     @Test func unparseableLastSeenIsUnknownAndDoesNotSortLast() async throws {
         let client = FakeDevicesClient(listResults: [.success([
             device(label: "never", lastSeenAt: nil, fingerprint: "z"),

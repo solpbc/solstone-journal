@@ -1231,7 +1231,7 @@ final class JournalFirstRunModel {
         guard let copy = setupCopy else { return "" }
         let replacement: String
         if let bytes = setupState?.thinking.downloadBytes {
-            replacement = ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
+            replacement = ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file).latinDigits
         } else {
             replacement = copy.thinking.sizeUnknown
         }
@@ -2517,6 +2517,6 @@ final class JournalFirstRunModel {
     }
 
     private func formattedByteCount(_ bytes: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
+        ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file).latinDigits
     }
 }

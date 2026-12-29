@@ -391,7 +391,7 @@ final class JournalWindowModel {
 
     var diskUsageValue: String {
         guard let diskUsageBytes else { return JournalCopy.windowModelUnknown() }
-        return ByteCountFormatter.string(fromByteCount: diskUsageBytes, countStyle: .file)
+        return ByteCountFormatter.string(fromByteCount: diskUsageBytes, countStyle: .file).latinDigits
     }
 
     func prepareForWindowOpen() {

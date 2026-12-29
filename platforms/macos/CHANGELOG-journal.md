@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - if you stopped your journal in run state, clicking the journal app in the Dock could start it again. clicking the Dock icon now brings the window forward and leaves a stopped journal stopped.
 - if your journal is large, opening the location pane could leave disk used on "unknown" for several seconds. the location pane now loads disk used faster.
+- in Burmese, counts, dates, times and file sizes in the journal app could show Myanmar digits instead of the 0-9 digits used in the surrounding text. they now use 0-9 digits.
+- when the journal app's window is open at night, the night-sky background now uses less CPU when it updates each minute.
 
 ## [2.0.125 (build 179)] - 2026-12-29
 

@@ -269,7 +269,7 @@ final class JournalDevicesModel {
     func detailLine(for row: DeviceRow, now: Date) -> String {
         let activity = livenessDetail(for: row, now: now)
         let network = displayNetwork(for: row.network)
-        let date = DeviceTimestampParser.parseDeviceTimestamp(row.pairedAt).map(DeviceTimestampParser.pairedDateString)
+        let date = DeviceTimestampParser.parseDeviceTimestamp(row.pairedAt).map { DeviceTimestampParser.pairedDateString(from: $0) }
         switch (network, date) {
         case let (network?, date?): return JournalCopy.devicesDetailNetworkPaired(network, activity, date)
         case let (network?, nil): return JournalCopy.devicesDetailNetwork(network, activity)
@@ -569,11 +569,17 @@ final class JournalDevicesModel {
         if now.timeIntervalSince(lastSeenAt) < 60 {
             return JournalCopy.devicesModelLastSeenJustNow()
         }
+        return JournalCopy.devicesModelLastSeen(
+            Self.relativeTime(lastSeenAt, now: now, language: JournalCopy.requestedLanguage)
+        )
+    }
+
+    static func relativeTime(_ date: Date, now: Date, language: String?) -> String {
         let formatter = RelativeDateTimeFormatter()
-        if let language = JournalCopy.requestedLanguage { formatter.locale = Locale(identifier: language) }
+        if let language { formatter.locale = Locale(identifier: language) }
         formatter.dateTimeStyle = .named
         formatter.unitsStyle = .full
-        return JournalCopy.devicesModelLastSeen(formatter.localizedString(for: lastSeenAt, relativeTo: now))
+        return formatter.localizedString(for: date, relativeTo: now).latinDigits
     }
 
     private func firstNonEmpty(_ values: String?...) -> String? {
@@ -629,7 +635,7 @@ final class JournalDevicesModel {
 }
 
 @MainActor
-private enum DeviceTimestampParser {
+enum DeviceTimestampParser {
     private static let internetDateTimeFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
@@ -642,18 +648,20 @@ private enum DeviceTimestampParser {
         return formatter
     }()
 
-    private static let pairedDateFormatter: DateFormatter = {
+    private static let pairedDateFormatter = makePairedDateFormatter(language: JournalCopy.requestedLanguage)
+
+    static func makePairedDateFormatter(language: String?) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
-        if let language = JournalCopy.requestedLanguage {
+        if let language {
             formatter.locale = Locale(identifier: language)
             formatter.setLocalizedDateFormatFromTemplate("yMMMd")
         } else {
             formatter.dateFormat = "MMM d, yyyy"
         }
         return formatter
-    }()
+    }
 
     // solstone-journal think/link/auth.py:119,148,200 writes strftime("%Y-%m-%dT%H:%M:%SZ").
     fileprivate static func parseDeviceTimestamp(_ rawValue: String?) -> Date? {
@@ -668,7 +676,7 @@ private enum DeviceTimestampParser {
             internetDateTimeFormatter.date(from: trimmed)
     }
 
-    fileprivate static func pairedDateString(from date: Date) -> String {
-        pairedDateFormatter.string(from: date)
+    static func pairedDateString(from date: Date, formatter: DateFormatter = pairedDateFormatter) -> String {
+        formatter.string(from: date).latinDigits
     }
 }
