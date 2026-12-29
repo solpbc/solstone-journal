@@ -62,7 +62,12 @@ impl Fixture {
     fn new() -> Self {
         let temporary = tempfile::tempdir().unwrap();
         let root = temporary.path().join("workspace with spaces");
-        fs::create_dir_all(root.join("core")).unwrap();
+        fs::create_dir_all(root.join("core/distribution")).unwrap();
+        fs::write(
+            root.join("core/distribution/shipped-core-features.txt"),
+            "shipped-dev\n",
+        )
+        .unwrap();
         fs::write(root.join("Makefile"), "RUST_HOST_EXCLUDES := --exclude solstone-core-speakers-analyze --exclude solstone-core-speakers-onnx --exclude solstone-core-vad-analyze\n").unwrap();
         let members: Vec<_> = CASES.iter().map(|(name, _, _)| *name).collect();
         fs::write(

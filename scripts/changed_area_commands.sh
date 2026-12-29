@@ -14,13 +14,15 @@ fi
 changed=$( { git diff --no-renames --name-only "$base" -- core/crates; git ls-files --others --exclude-standard -- core/crates; } 2>/dev/null \
 	| sed -n 's#^core/crates/\([^/]*\)/.*#\1#p' | sort -u)
 
+# Clippy on a touched crate needs its test features and the shipped ones it has.
+shipped=$(sed 's/#.*//' core/distribution/shipped-core-features.txt)
 packages=""
 features=""
 for package in $changed; do
 	manifest="core/crates/$package/Cargo.toml"
 	[ -f "$manifest" ] || continue
 	packages="$packages $package"
-	for feature in full-tests test-hooks; do
+	for feature in full-tests test-hooks $shipped; do
 		if sed -n '/^\[features\]/,/^\[/p' "$manifest" | grep -q "^$feature *="; then
 			features="${features:+$features,}$package/$feature"
 		fi

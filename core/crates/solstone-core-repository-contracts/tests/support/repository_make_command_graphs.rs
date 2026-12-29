@@ -225,6 +225,14 @@ fn write_host_makefile(root: &Path, system: &str, arch: &str) {
         &format!("override IOS_ONNX_RUNTIME_LIB_DIGEST := {EMPTY_SHA256}#"),
     );
     fs::write(root.join("Makefile"), &makefile).expect("write host Makefile fixture");
+    // The unit gate refuses to run without the shipped feature list.
+    let distribution = root.join("core/distribution");
+    fs::create_dir_all(&distribution).expect("create distribution fixture directory");
+    fs::write(
+        distribution.join("shipped-core-features.txt"),
+        include_str!("../../../../distribution/shipped-core-features.txt"),
+    )
+    .expect("write shipped features fixture");
     let ios_script = root.join("scripts/ios_cross_build.sh");
     fs::create_dir_all(ios_script.parent().expect("iOS script parent"))
         .expect("create iOS script parent");

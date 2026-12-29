@@ -26,11 +26,11 @@ social-memory-dev = ["solstone-core-system/social-memory-dev", "solstone-core-fa
 # For rehearsals only; never add it to shipped-core-features.txt.
 social-memory-rig = ["social-memory-dev", "solstone-core-social-memory/rig"]
 # Journal tile storage, HTTP API, and status revision.
-# Omitted from core/distribution/shipped-core-features.txt while dark.
+# Shipped journals compile it through core/distribution/shipped-core-features.txt.
 tiles-dev = ["dep:solstone-core-tiles", "solstone-core-convey-shell/tiles-dev", "solstone-core-mcp-endpoint?/tile-reads"]
 tiles-mcp-dev = ["tiles-dev", "solstone-core-mcp-endpoint?/tiles-dev"]
 # Exact `/app/notifications/{id}` sealed opens and `/changes` `sealed_notice_links: true`.
-# Omitted from core/distribution/shipped-core-features.txt while dark.
+# Shipped journals compile it through core/distribution/shipped-core-features.txt.
 sealed-notice-links = ["solstone-core-convey-shell/sealed-notice-links"]
 
 [lib]

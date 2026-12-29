@@ -32,6 +32,9 @@ pub const HOST_EXCLUDES: &[&str] = &[
 /// routine gate and in the full gate.
 pub const FULL_TESTS_FEATURE: &str = "full-tests";
 
+/// The features every released journal is built with, one per line.
+const SHIPPED_FEATURES_FILE: &str = "core/distribution/shipped-core-features.txt";
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Registry {
@@ -459,7 +462,11 @@ pub fn validate_registry(repo: &Path, registry: &Registry) -> Result<(), Vec<Str
         errors.push(error);
         BTreeMap::new()
     });
-    validate_package_features(registry, &declared, &mut errors);
+    let shipped = shipped_features(repo).unwrap_or_else(|error| {
+        errors.push(error);
+        BTreeSet::new()
+    });
+    validate_package_features(registry, &declared, &shipped, &mut errors);
 
     match discover_workspace_packages(repo) {
         Ok(packages) => {
@@ -722,6 +729,7 @@ fn suite_features_match(
 fn validate_package_features(
     registry: &Registry,
     declared: &BTreeMap<String, BTreeSet<String>>,
+    shipped: &BTreeSet<String>,
     errors: &mut Vec<String>,
 ) {
     for suite in &registry.package_suites {
@@ -739,6 +747,18 @@ fn validate_package_features(
                 "package suite {} enables features but is not default_full, so its gated tests never run",
                 suite.id
             ));
+        }
+        // Tests behind a feature run only where a suite turns it on, so a
+        // suite that leaves out a shipped one passes without the code we ship.
+        for feature in shipped {
+            if known.is_some_and(|features| features.contains(feature))
+                && !suite.features.contains(feature)
+            {
+                errors.push(format!(
+                    "package suite {} leaves out {feature}, which released journals are built with ({SHIPPED_FEATURES_FILE})",
+                    suite.id
+                ));
+            }
         }
     }
     for (package, features) in declared {
@@ -758,6 +778,23 @@ fn validate_package_features(
             ));
         }
     }
+}
+
+fn shipped_features(repo: &Path) -> Result<BTreeSet<String>, String> {
+    let path = repo.join(SHIPPED_FEATURES_FILE);
+    let text =
+        fs::read_to_string(&path).map_err(|error| format!("read {}: {error}", path.display()))?;
+    let features = text
+        .lines()
+        .filter_map(|line| line.split('#').next())
+        .map(str::trim)
+        .filter(|feature| !feature.is_empty())
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+    if features.is_empty() {
+        return Err(format!("{} lists no features", path.display()));
+    }
+    Ok(features)
 }
 
 fn workspace_package_features(repo: &Path) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
@@ -1603,6 +1640,12 @@ mod tests {
             "RUST_HOST_EXCLUDES := --exclude solstone-core-speakers-analyze --exclude solstone-core-speakers-onnx --exclude solstone-core-vad-analyze\n",
         )
         .expect("Makefile");
+        fs::create_dir_all(temp.path().join("core/distribution")).expect("distribution dir");
+        fs::write(
+            temp.path().join(SHIPPED_FEATURES_FILE),
+            "# Released journals.\nshipped-dev # on\n",
+        )
+        .expect("shipped features");
         fs::create_dir_all(temp.path().join("core/ci")).expect("registry dir");
         fs::write(
             temp.path().join("core/ci/suites.toml"),
@@ -1768,6 +1811,31 @@ required-features = ["host"]
                 .iter()
                 .any(|error| error.contains("does not declare"))
         );
+    }
+
+    #[test]
+    fn a_package_suite_must_turn_on_the_shipped_features_its_package_declares() {
+        let (temp, mut registry) = fixture();
+        fs::write(
+            temp.path().join("core/crates/a/Cargo.toml"),
+            "[package]\nname = \"a\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[features]\nfull-tests = []\nshipped-dev = []\nunshipped-dev = []\n",
+        )
+        .expect("manifest with a shipped feature");
+        registry.package_suites[0].default_full = true;
+        registry.package_suites[0].features = vec!["full-tests".to_owned()];
+        let errors = validate_registry(temp.path(), &registry).expect_err("left out");
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].contains("package::a leaves out shipped-dev"));
+
+        registry.package_suites[0]
+            .features
+            .push("shipped-dev".to_owned());
+        assert_eq!(validate_registry(temp.path(), &registry), Ok(()));
+
+        // No list means no answer, not "nothing ships".
+        fs::write(temp.path().join(SHIPPED_FEATURES_FILE), "# none\n").expect("empty list");
+        let errors = validate_registry(temp.path(), &registry).expect_err("empty list");
+        assert!(errors[0].contains("lists no features"), "{errors:?}");
     }
 
     #[test]

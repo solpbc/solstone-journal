@@ -135,8 +135,9 @@ call :run_exact_integration "solstone-core-spp-ratls" "attested_channels" "certi
 echo === cargo test --locked (Thinking DOM contract and persisted install states) ===
 call :run_suite "solstone-core-convey-shell" "test" "thinking_runs_dom" "full-tests" "" || exit /b 1
 
+rem full-tests and the features in core\distribution\shipped-core-features.txt.
 echo === cargo test --locked (solstone-core binary tests) ===
-call :run_suite "solstone-core" "bin" "solstone-core" "full-tests,journal-mcp-endpoint" "--test-threads=1" || exit /b 1
+call :run_suite "solstone-core" "bin" "solstone-core" "full-tests,glow-dev,journal-mcp-endpoint,sealed-notice-links,social-memory-dev,spl2,tiles-dev,tiles-mcp-dev" "--test-threads=1" || exit /b 1
 
 echo === cargo test --locked --no-run (solstone-core Windows library harness) ===
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core --lib --features test-hooks,journal-mcp-endpoint --no-run || exit /b 1

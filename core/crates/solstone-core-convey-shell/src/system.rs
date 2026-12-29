@@ -175,6 +175,12 @@ fn refresh_update_listing() -> bool {
     )
 }
 
+/// Which photo sources this journal takes in.
+struct PhotoSources {
+    library: bool,
+    folders: bool,
+}
+
 /// The status body every platform answers with; only how the version is
 /// worked out differs between them.
 fn status_body(
@@ -183,20 +189,19 @@ fn status_body(
     capture: Value,
     rev: Option<String>,
     integrity: solstone_core_system_health::IntegritySummary,
-    photos_library_enabled: bool,
-    folder_photos_enabled: bool,
+    photos: PhotoSources,
     #[cfg(feature = "tiles-dev")] tile_revisions: (Option<String>, Option<String>),
 ) -> Value {
     let _ = journal_root;
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
-    if photos_library_enabled {
+    if photos.library {
         capabilities.extend([
             "photos_library",
             "photos_library_raw_receipt",
             solstone_core_format::photo_collection::PHOTOS_LIBRARY_MAC_CAPABILITY,
         ]);
     }
-    if folder_photos_enabled {
+    if photos.folders {
         capabilities.push(solstone_core_format::photo_collection::FOLDER_PHOTOS_CAPABILITY);
     }
     #[cfg(feature = "glow-dev")]
@@ -271,8 +276,10 @@ pub async fn status(
         disk_low: false,
         checked_at_ms: None,
     });
-    let photos_library = solstone_core_photos_library::photos_library_enabled(&journal_root);
-    let folder_photos = solstone_core_photos_library::folder_photos_enabled(&journal_root);
+    let photos = PhotoSources {
+        library: solstone_core_photos_library::photos_library_enabled(&journal_root),
+        folders: solstone_core_photos_library::folder_photos_enabled(&journal_root),
+    };
     let status_journal = journal_root.clone();
     // A read-only journal served at a fixed clock judges its devices there.
     let context = HomeContext::new(journal_root, fixed_now.unwrap_or_else(Timestamp::now));
@@ -319,8 +326,7 @@ pub async fn status(
             json!(capture),
             rev,
             integrity,
-            photos_library,
-            folder_photos,
+            photos,
             #[cfg(feature = "tiles-dev")]
             (tiles_pins_rev, dashboard_lock_revision),
         ))
@@ -339,8 +345,7 @@ pub async fn status(
             json!(capture),
             rev,
             integrity,
-            photos_library,
-            folder_photos,
+            photos,
             #[cfg(feature = "tiles-dev")]
             (tiles_pins_rev, dashboard_lock_revision),
         ))
@@ -964,7 +969,7 @@ mod running_version_tests {
 mod tests {
     use serde_json::json;
 
-    use super::status_body;
+    use super::{PhotoSources, status_body};
 
     #[test]
     fn every_platform_status_lists_calendar_notes_and_keeps_its_fields() {
@@ -991,8 +996,10 @@ mod tests {
                 capture.clone(),
                 Some("1".into()),
                 integrity.clone(),
-                false,
-                false,
+                PhotoSources {
+                    library: false,
+                    folders: false,
+                },
                 #[cfg(feature = "tiles-dev")]
                 (Some("0".repeat(64)), Some("off".into())),
             );
@@ -1022,8 +1029,10 @@ mod tests {
                 capture.clone(),
                 Some("1".into()),
                 integrity,
-                true,
-                true,
+                PhotoSources {
+                    library: true,
+                    folders: true,
+                },
                 #[cfg(feature = "tiles-dev")]
                 (Some("0".repeat(64)), Some("off".into())),
             );

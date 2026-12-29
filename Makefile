@@ -8,7 +8,7 @@
 # A full-gate entry may bring its own private tmpfs directory from the runner.
 export TMPDIR := $(if $(SOLSTONE_CI_ENTRY_TMPDIR),$(SOLSTONE_CI_ENTRY_TMPDIR),$(shell cd /var/tmp && /bin/pwd -P))
 
-.PHONY: install preflight uninstall test test-cov test-integration test-performance test-app test-only format format-check ci ci-full ci-full-windows clean clean-install coverage watch versions update pre-commit skills check-journal-device-sim check-distribution-route-protocol check-install-fast check-rust-fmt check-rust-msrv check-rust-clippy check-rust-clippy-full check-rust-unit check-rust-test check-rust-journal-mcp-endpoint check-rust-embedded-speech check-rust-classified-full-clippy-onnx check-rust-describe-cli-stubs check-rust-race check-rust-ios check-rust-macos check-rust-windows check-rust-deny check-rust-shipped-binaries build build-shipped-features build-sandbox-processing dev-package screen-ocr-rust-notices check-screen-ocr-rust-notices check-rust-sandbox-processing-build check-spl-dependency-pin audit contract check-contract build-native-sol-inventory check-native-sol-inventory check-native-sol-architecture dev all install-models parakeet-helper parakeet-helper-clean check-rust-vad-analyze-test check-rust-onnx-stage check-rust-onnx-test check-rust-pdf-stage check-rust-pdf-test verify service-logs check-call-http-only check-tools-http-only require-win-remote-host sync-win-host win-host-ci win-host-ci-landing brand-sync FORCE
+.PHONY: install preflight uninstall test test-cov test-integration test-performance test-app test-only format format-check ci ci-full ci-full-windows clean clean-install coverage watch versions update pre-commit skills check-journal-device-sim check-distribution-route-protocol check-install-fast check-rust-fmt check-rust-msrv check-rust-clippy check-rust-clippy-full check-rust-unit check-rust-test check-rust-embedded-speech check-rust-classified-full-clippy-onnx check-rust-describe-cli-stubs check-rust-race check-rust-ios check-rust-macos check-rust-windows check-rust-deny check-rust-shipped-binaries build build-shipped-features build-sandbox-processing dev-package screen-ocr-rust-notices check-screen-ocr-rust-notices check-rust-sandbox-processing-build check-spl-dependency-pin audit contract check-contract build-native-sol-inventory check-native-sol-inventory check-native-sol-architecture dev all install-models parakeet-helper parakeet-helper-clean check-rust-vad-analyze-test check-rust-onnx-stage check-rust-onnx-test check-rust-pdf-stage check-rust-pdf-test verify service-logs check-call-http-only check-tools-http-only require-win-remote-host sync-win-host win-host-ci win-host-ci-landing brand-sync FORCE
 
 # Default target: build the native workspace.
 all: build
@@ -52,7 +52,6 @@ CI_RUSTUP_HOME := $(if $(strip $(RUSTUP_HOME)),$(abspath $(RUSTUP_HOME)),$(HOME)
 CI_CARGO_ENV_TARGETS := ci ci-contained ci-under-poison ci-prep-ffmpeg ci-full ci-full-under-poison ci-full-plan ci-full-prep ci-full-prep-cargo ci-full-prep-onnx ci-full-prep-pdf \
 	\
 	check-rust-classified-full-clippy-onnx \
-	check-rust-journal-mcp-endpoint \
 	check-rust-embedded-speech
 ifneq ($(strip $(filter $(CI_CARGO_ENV_TARGETS),$(MAKECMDGOALS))),)
 export CARGO_INCREMENTAL CARGO_PROFILE_DEV_DEBUG
@@ -675,13 +674,15 @@ check-rust-classified-full-clippy-onnx:
 # rest, because `--bins` would build and run one for every binary regardless. This --lib --bins Clippy invocation does not select Cargo
 # integration-test targets. `make ci` uses this Clippy command, while both
 # public code commands use the unit target below; full validation selects its
-# own registered evidence.
+# own registered evidence. The units run with the features released journals
+# are built with, so a test behind one of them runs here.
 check-rust-unit:
 	@$(REQUIRE_CARGO)
+	@test -n "$(strip $(SHIPPED_CORE_FEATURES))"
 	@set -eu; \
 	targets=$$($(SOLSTONE_CI_RUNNER) unit-targets $(RUST_ROUTINE_EXCLUDES)); \
 	set -x; \
-	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) --features glow-dev --lib $$targets --locked --offline --no-fail-fast
+	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_ROUTINE_EXCLUDES) $(addprefix --features ,$(SHIPPED_CORE_FEATURES)) --lib $$targets --locked --offline --no-fail-fast
 	cargo test --manifest-path $(RUST_MANIFEST) $(RUST_NATIVE_ROUTINE_PACKAGES) --no-default-features --lib --locked --offline --no-fail-fast
 
 .PHONY: report-rust-code-evidence
@@ -943,10 +944,6 @@ check-rust-test:
 
 
 
-check-rust-journal-mcp-endpoint:
-	@$(REQUIRE_CARGO)
-	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core --features journal-mcp-endpoint,glow-dev --lib --bins --locked --offline --no-fail-fast -- --test-threads=1
-
 .PHONY: check-rust-glow-variants
 check-rust-glow-variants:
 	@$(REQUIRE_CARGO)
@@ -963,6 +960,14 @@ check-rust-glow-variants:
 	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
 		-p solstone-core-convey-shell --features glow-dev --test convey_speaker_contracts \
 		-- speaker_evidence_regression_known_and_status_follow_current_labels
+	# The phone library builds these crates with none of the shipped features,
+	# and some of their tests check what that build refuses or leaves out.
+	cargo test --manifest-path $(RUST_MANIFEST) --locked --offline --no-fail-fast --lib \
+		-p solstone-core-convey-shell -p solstone-core-mcp-endpoint -p solstone-core-facets-web
+	# The phone build compiles the program with the agent endpoint alone.
+	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
+		-p solstone-core --features journal-mcp-endpoint --bin solstone-core \
+		-- run_mcp_permission_at_tiles_presets_show_and_clear
 
 check-rust-embedded-speech:
 	@$(REQUIRE_CARGO)

@@ -121,22 +121,11 @@ timeout = "extended"
 default_full = true
 
 [[legs]]
-id = "journal-mcp-endpoint"
-make_target = "check-rust-journal-mcp-endpoint"
-set = "component"
-areas = ["trust"]
-packages = ["solstone-core"]
-platforms = ["linux", "macos"]
-prerequisites = ["cargo-cache"]
-timeout = "standard"
-default_full = true
-
-[[legs]]
 id = "glow-variants"
 make_target = "check-rust-glow-variants"
 set = "component"
 areas = ["ingest", "audio", "trust"]
-packages = ["solstone-core-format", "solstone-core-ingest", "solstone-core-convey-shell", "solstone-core-mcp-endpoint", "solstone-core-home", "solstone-core-records-web", "solstone-core-transcripts-web"]
+packages = ["solstone-core-format", "solstone-core-ingest", "solstone-core-convey-shell", "solstone-core-mcp-endpoint", "solstone-core-home", "solstone-core-records-web", "solstone-core-transcripts-web", "solstone-core-entity", "solstone-core-facets-web", "solstone-core"]
 platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "extended"
@@ -296,7 +285,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev", "journal-mcp-endpoint", "sealed-notice-links", "social-memory-dev", "spl2", "tiles-dev", "tiles-mcp-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-artifact-download"
@@ -598,7 +587,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests", "runtime-fetch-test"]
+features = ["full-tests", "glow-dev", "runtime-fetch-test", "sealed-notice-links", "social-memory-dev", "spl2", "tiles-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-cortex"
@@ -633,7 +622,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-describe"
@@ -727,7 +716,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "social-memory-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-facets-web"
@@ -760,8 +749,9 @@ areas = ["formats"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = false
+default_full = true
 runtime = "none"
+features = ["glow-dev", "social-memory-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-structured-exports"
@@ -851,8 +841,9 @@ areas = ["home"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = false
+default_full = true
 runtime = "none"
+features = ["glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-home-web"
@@ -1010,7 +1001,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "sealed-notice-links"]
 
 [[package_suites]]
 id = "package::solstone-core-ingest-contract"
@@ -1210,7 +1201,7 @@ prerequisites = ["cargo-cache"]
 timeout = "slow"
 default_full = true
 runtime = "none"
-features = ["full-tests", "glow-dev", "social-memory-dev", "test-hooks"]
+features = ["full-tests", "glow-dev", "social-memory-dev", "test-hooks", "tiles-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-mcp-audit"
@@ -1356,8 +1347,9 @@ areas = ["entities"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = false
+default_full = true
 runtime = "none"
+features = ["glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-processing-record"
@@ -1857,7 +1849,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests", "runtime-fetch-test"]
+features = ["full-tests", "runtime-fetch-test", "social-memory-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-system-health"
@@ -1915,7 +1907,7 @@ timeout = "standard"
 default_full = true
 runtime = "none"
 test_threads = 4
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-think-cli"
@@ -2032,7 +2024,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
-features = ["full-tests"]
+features = ["full-tests", "glow-dev"]
 
 [[package_suites]]
 id = "package::solstone-core-user-skill"

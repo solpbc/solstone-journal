@@ -6,9 +6,9 @@ use solstone_core_repository_contracts::advisory_audit::{
     AdvisoryAuditRequest, AdvisoryAuditTarget, run_advisory_audit,
 };
 use solstone_core_repository_contracts::ci::{
-    COVERAGE_REPORT_PATH_ENV, CoverageEntry, FULL_TESTS_FEATURE, Leg, PackageSuite, Registry,
-    Suite, boundary_errors, load_registry, pin_ci_cargo_environment, read_coverage_report,
-    scan_routine_boundaries, validate_registry,
+    COVERAGE_REPORT_PATH_ENV, CoverageEntry, Leg, PackageSuite, Registry, Suite, boundary_errors,
+    load_registry, pin_ci_cargo_environment, read_coverage_report, scan_routine_boundaries,
+    validate_registry,
 };
 use solstone_core_repository_contracts::prebuilt::{
     PrebuiltEntry, load_verified_manifest, prebuild as run_prebuild,
@@ -116,11 +116,7 @@ fn run() -> Result<i32, String> {
             }
             let registry = load_registry(&registry_path)?;
             for suite in &registry.package_suites {
-                if suite
-                    .features
-                    .iter()
-                    .any(|feature| feature == FULL_TESTS_FEATURE)
-                {
+                if !suite.features.is_empty() {
                     println!(
                         "{} {} {}",
                         suite.package,

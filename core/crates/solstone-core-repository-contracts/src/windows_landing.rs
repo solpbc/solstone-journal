@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use crate::ci::{FULL_TESTS_FEATURE, HOST_EXCLUDES, Registry};
+use crate::ci::{HOST_EXCLUDES, Registry};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::env;
@@ -227,18 +227,10 @@ pub fn build_landing_plan(
             _ => Vec::new(),
         };
 
-        // Match `solstone-ci classified` / `win-ci-clippy.ps1`: include
-        // package-qualified features for packages carrying `full-tests`.
-        if let Some(suite) = pkg_suite
-            && suite.runtime == "none"
-            && suite
-                .features
-                .iter()
-                .any(|feature| feature == FULL_TESTS_FEATURE)
-        {
-            for feature in &suite.features {
-                clippy_features_set.insert(format!("{pkg}/{feature}"));
-            }
+        // Match `solstone-ci classified` / `win-ci-clippy.ps1`: lint each
+        // package with the features its suite turns on.
+        for feature in &pkg_features {
+            clippy_features_set.insert(format!("{pkg}/{feature}"));
         }
 
         // A crate's library and binary unit tests both run here. The full

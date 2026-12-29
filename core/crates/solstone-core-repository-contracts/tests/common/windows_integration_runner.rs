@@ -38,7 +38,12 @@ impl IntegrationFixture {
     fn new(members: &[FixtureMember<'_>]) -> Self {
         let temporary = tempfile::tempdir().unwrap();
         let root = temporary.path().join("ws");
-        fs::create_dir_all(root.join("core")).unwrap();
+        fs::create_dir_all(root.join("core/distribution")).unwrap();
+        fs::write(
+            root.join("core/distribution/shipped-core-features.txt"),
+            "shipped-dev\n",
+        )
+        .unwrap();
         fs::create_dir_all(root.join("scripts")).unwrap();
         fs::write(root.join("scripts/win-ci.cmd"), "@echo off\r\n").unwrap();
         fs::write(
