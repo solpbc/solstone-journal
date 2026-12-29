@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - the journal app on your mac now comes in Marathi.
 
+### Fixed
+
+- if you stopped your journal in run state, clicking the journal app in the Dock could start it again. clicking the Dock icon now brings the window forward and leaves a stopped journal stopped.
+
 ## [2.0.124 (build 178)] - 2026-12-28
 
 ### Changed

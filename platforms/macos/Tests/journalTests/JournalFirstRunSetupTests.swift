@@ -2260,6 +2260,361 @@ extension JournalFirstRunModelTests {
         #expect(resume.client.actions == [.saveName("Ada")])
         #expect(resume.fixture.model.route == .ritual(.thinking))
     }
+
+    @Test(arguments: ["clean", "acknowledged-refusal", "other-root-refusal"])
+    func settledNativeHomeReopenSkipsRequalificationAndPreservesCaches(refusalCase: String) async throws {
+        let identityCount = ReopenCallCounter()
+        let diskCount = ReopenCallCounter()
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete],
+            fetchIdentity: { _ in
+                identityCount.increment()
+                return .mark(.uiTestSample)
+            },
+            fetchDiskUsage: { _ in
+                diskCount.increment()
+                return 4_096
+            }
+        )
+        defer { world.refresh.release() }
+
+        let otherRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("journal-other-root-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: otherRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: otherRoot) }
+        world.fixture.config.rememberJournalRoot(otherRoot)
+
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+        #expect(world.fixture.model.otherJournalRoots.map(\.path) == [otherRoot.standardizedFileURL.path])
+
+        // Populate the 30-second disk-usage cache on Location before Dock reopen.
+        await world.fixture.windowModel.loadDiskUsageIfNeeded()
+        #expect(world.fixture.windowModel.diskUsageBytes == 4_096)
+        #expect(diskCount.value == 1)
+
+        // Seed refusal fixture variants that must NOT defeat the fast path.
+        if refusalCase == "acknowledged-refusal" {
+            let resolution = JournalSetupRefusalResolution(
+                handoffID: UUID(),
+                journalRootPath: world.root.standardizedFileURL.path,
+                reason: .heldPairing,
+                acknowledged: true
+            )
+            try JSONEncoder().encode(resolution).write(
+                to: world.fixture.continuation.directory.appendingPathComponent("setup-refusal.json")
+            )
+        } else if refusalCase == "other-root-refusal" {
+            let resolution = JournalSetupRefusalResolution(
+                handoffID: UUID(),
+                journalRootPath: otherRoot.standardizedFileURL.path,
+                reason: .heldPairing,
+                acknowledged: false
+            )
+            try JSONEncoder().encode(resolution).write(
+                to: world.fixture.continuation.directory.appendingPathComponent("setup-refusal.json")
+            )
+        }
+
+        // Remove the other journal folder on disk after landing to verify refreshOtherJournals runs.
+        try FileManager.default.removeItem(at: otherRoot)
+
+        let loadsBefore = world.loads.calls
+        let resolvesBefore = world.peer.resolveCount
+        let verifiesBefore = world.peer.verifyCount
+        let traceBefore = await world.trace.snapshot()
+        let identityBefore = identityCount.value
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(world.fixture.model.route == .home)
+        #expect(world.loads.calls == loadsBefore)
+        #expect(world.peer.resolveCount == resolvesBefore)
+        #expect(world.peer.verifyCount == verifiesBefore)
+        #expect(await world.trace.snapshot() == traceBefore)
+        #expect(identityCount.value == identityBefore)
+        #expect(world.fixture.model.otherJournalRoots.isEmpty)
+
+        // Disk-usage cache must still be warm (0 additional fetchDiskUsage calls).
+        await world.fixture.windowModel.loadDiskUsageIfNeeded()
+        #expect(world.fixture.windowModel.diskUsageBytes == 4_096)
+        #expect(diskCount.value == 1)
+    }
+
+    @Test func settledNativeHomeReopenDoesNotRestartManuallyStoppedJournal() async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            startResults: [true],
+            probes: [.complete]
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+
+        // Simulate the owner stopping the journal manually from Run State.
+        world.live.value = false
+        let traceBefore = await world.trace.snapshot()
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(world.fixture.model.route == .home)
+        #expect(await world.trace.snapshot() == traceBefore)
+    }
+
+    @Test func settledNativeHomeReopenStillReconcilesIncomingStep1() async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete]
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+        #expect(world.peer.launched.isEmpty)
+
+        _ = try writeStep1(world.fixture.mailbox)
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(world.peer.launched.count == 1)
+        #expect(world.fixture.stepAsides.count == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func settledNativeHomeReopenStillRetiresActiveContinuationOnReceipt(local: Bool) async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete]
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+
+        let pending: UUID
+        if local {
+            let owner = try world.fixture.continuation.storeLocal(root: world.root)
+            pending = try world.fixture.continuation.mintPending(step1: owner)
+        } else {
+            let id = UUID()
+            try seedContinuation(world.fixture.continuation, root: world.root, pending: id)
+            pending = id
+        }
+        try writeAcceptedReceipt(world.fixture.mailbox, id: pending, step: 5)
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(try world.fixture.continuation.loadActive() == nil)
+        #expect(world.fixture.model.route == .home)
+    }
+
+    @Test func settledNativeHomeReopenStillSurfacesMatchingUnacknowledgedRefusal() async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete]
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+
+        let refusalID = UUID()
+        let resolution = JournalSetupRefusalResolution(
+            handoffID: refusalID,
+            journalRootPath: world.root.standardizedFileURL.path,
+            reason: .heldPairing,
+            acknowledged: false
+        )
+        try JSONEncoder().encode(resolution).write(
+            to: world.fixture.continuation.directory.appendingPathComponent("setup-refusal.json")
+        )
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(world.fixture.model.route == .ritual(.setupProgress))
+        #expect(world.fixture.model.handoffRefusal?.handoffID == refusalID)
+    }
+
+    @Test(arguments: [
+        JournalSetupContinuationStore.fileName,
+        JournalSetupContinuationStore.localFileName,
+        "setup-refusal.json",
+    ])
+    func settledNativeHomeReopenStillSurfacesCorruptContinuationOrRefusalRecord(fileName: String) async throws {
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete]
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+
+        try Data("not valid json".utf8).write(
+            to: world.fixture.continuation.directory.appendingPathComponent(fileName)
+        )
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(world.fixture.model.handoffError == JournalFirstRunCopy.setupProgressNotSaved)
+    }
+
+    @Test(arguments: [false, true])
+    func settledNativeHomeReopenStillConsumesLegacyHandoff(corrupt: Bool) async throws {
+        let handoffStore = FakeFirstRunHandoffStore()
+        let world = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete],
+            handoffStore: handoffStore
+        )
+        defer { world.refresh.release() }
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .home)
+        #expect(handoffStore.consumeCount == 0)
+
+        if corrupt {
+            handoffStore.setLoadError(CocoaError(.fileReadCorruptFile))
+        } else {
+            handoffStore.setHandoff(
+                JournalHandoff(
+                    journalRootPath: world.root.path,
+                    observerName: "Solstone",
+                    provenance: JournalHandoffProvenance.bundledMigration,
+                    timestamp: Date()
+                )
+            )
+        }
+
+        await world.fixture.model.reconcileForReopen()
+
+        #expect(handoffStore.consumeCount == 1)
+        #expect(world.fixture.model.route == .home)
+    }
+
+    @Test func settledNativeHomeReopenStillReconcilesMissingRootAndVisibleHandoffError() async throws {
+        let missingRoot = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete]
+        )
+        defer { missingRoot.refresh.release() }
+        await missingRoot.fixture.model.reconcileActivation()
+        #expect(missingRoot.fixture.model.route == .home)
+
+        missingRoot.fixture.config.journalRoot = nil
+        await missingRoot.fixture.model.reconcileForReopen()
+        #expect(missingRoot.fixture.model.route == .ritual(.welcome))
+
+        // Visible handoffError on .home must still trigger full reconciliation and clear on clean landing.
+        let withError = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete]
+        )
+        defer { withError.refresh.release() }
+        await withError.fixture.model.reconcileActivation()
+        #expect(withError.fixture.model.route == .home)
+        let badURL = withError.fixture.continuation.directory.appendingPathComponent("setup-refusal.json")
+        try Data("not json".utf8).write(to: badURL)
+        await withError.fixture.model.reconcileForReopen()
+        #expect(withError.fixture.model.handoffError == JournalFirstRunCopy.setupProgressNotSaved)
+        try FileManager.default.removeItem(at: badURL)
+        let loadsBeforeRecovery = withError.loads.calls
+
+        await withError.fixture.model.reconcileForReopen()
+
+        #expect(withError.loads.calls == loadsBeforeRecovery + 1)
+        #expect(withError.fixture.model.handoffError == nil)
+        #expect(withError.fixture.model.route == .home)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func settledNativeHomeReopenQueuesFollowUpWhenActivationOrWholeOperationIsInFlight() async throws {
+        // 1. activationRunning == true while route == .home
+        let activationWorld = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete, .complete]
+        )
+        defer { activationWorld.refresh.release() }
+        await activationWorld.fixture.model.reconcileActivation()
+        #expect(activationWorld.fixture.model.route == .home)
+        let loadsAfterInitial = activationWorld.loads.calls
+
+        let loadGate = PerformGate()
+        activationWorld.loads.armHold(loadGate)
+        let first = Task { await activationWorld.fixture.model.reconcileActivation() }
+        await loadGate.waitUntilEntered()
+        let duringActivation = Task { await activationWorld.fixture.model.reconcileForReopen() }
+        await Task.yield()
+        loadGate.release()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while activationWorld.loads.calls < loadsAfterInitial + 2, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(activationWorld.loads.calls == loadsAfterInitial + 2)
+        loadGate.release()
+        await first.value
+        await duringActivation.value
+        // One activation body for `first`, plus one follow-up body queued by `reconcileForReopen()`.
+        #expect(activationWorld.loads.calls == loadsAfterInitial + 2)
+
+        // 2. wholeOperationDepth > 0 while route == .home with no pending continuation/handoff
+        // (startNewJournal held inside stopSupervisor before route leaves .home).
+        let stopGate = PerformGate()
+        let opWorld = try makeSetupWorld(
+            configureRoot: true,
+            done: true,
+            supervisorLive: true,
+            probes: [.complete, .complete],
+            onStopSupervisor: { await stopGate.enterAndWait() }
+        )
+        defer { opWorld.refresh.release() }
+        await opWorld.fixture.model.reconcileActivation()
+        #expect(opWorld.fixture.model.route == .home)
+
+        let reopenDone = ReopenCallCounter()
+        let startNew = Task { await opWorld.fixture.model.startNewJournal() }
+        await stopGate.waitUntilEntered()
+        #expect(opWorld.fixture.model.route == .home)
+        let duringOp = Task {
+            await opWorld.fixture.model.reconcileForReopen()
+            reopenDone.increment()
+        }
+        // Yield several times: fast-return would finish immediately, whereas queueing on
+        // wholeOperationDepth > 0 keeps reconcileForReopen suspended until stopGate releases.
+        for _ in 0..<5 { await Task.yield() }
+        #expect(reopenDone.value == 0)
+
+        stopGate.release()
+        await startNew.value
+        await duringOp.value
+        #expect(reopenDone.value == 1)
+    }
+}
+
+private final class ReopenCallCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    var value: Int { lock.withLock { count } }
+
+    func increment() {
+        lock.withLock { count += 1 }
+    }
 }
 
 @MainActor
@@ -2303,7 +2658,11 @@ private func makeSetupWorld(
     continuationReplace: (@Sendable (Data, URL) throws -> Void)? = nil,
     continuationRead: (@Sendable (URL) throws -> Data)? = nil,
     continuationRemove: (@Sendable (URL) throws -> Void)? = nil,
-    initClient: (any JournalInitClienting)? = nil
+    initClient: (any JournalInitClienting)? = nil,
+    handoffStore: any JournalHandoffStoring = EmptyHandoffStore(),
+    fetchIdentity: JournalWindowModel.IdentityFetch? = nil,
+    fetchDiskUsage: JournalWindowModel.DiskUsageFetch? = nil,
+    onStopSupervisor: (@Sendable () async -> Void)? = nil
 ) throws -> SetupWorld {
     let root = FileManager.default.temporaryDirectory
         .appendingPathComponent("journal-setup-root-\(UUID().uuidString)", isDirectory: true)
@@ -2361,6 +2720,9 @@ private func makeSetupWorld(
         startResults: startResults,
         probeResults: probes,
         initClient: initClient,
+        handoffStore: handoffStore,
+        fetchIdentity: fetchIdentity,
+        fetchDiskUsage: fetchDiskUsage,
         localSetupCapability: { capability },
         loadSetupCopy: {
             loads.enter()
@@ -2375,6 +2737,7 @@ private func makeSetupWorld(
         identity: identity,
         continuation: continuation,
         supervisorIsLive: { _ in live.value },
+        onStopSupervisor: onStopSupervisor,
         externalSupervisorIsLive: { _ in false },
         refreshSleep: { await refresh.sleep() },
         attachWindow: attachWindow

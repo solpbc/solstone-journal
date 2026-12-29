@@ -785,6 +785,7 @@ func makeModel(
     journalFileReader: any OnDiskJournalFileReading = FakeFirstRunJournalFileReader(),
     discoveryQualificationTimeout: TimeInterval = 1.0,
     fetchIdentity: JournalWindowModel.IdentityFetch? = nil,
+    fetchDiskUsage: JournalWindowModel.DiskUsageFetch? = nil,
     onIdentityMark: JournalWindowModel.IdentityMarkObserver? = nil,
     opens: Bool = true,
     browserLink: @escaping @Sendable (String) async throws -> URL = { URL(string: "http://127.0.0.1:5015" + $0)! },
@@ -799,6 +800,7 @@ func makeModel(
     supervisorIsLive: @escaping @MainActor (URL) -> Bool = { _ in false },
     didStartSupervisor: @escaping @MainActor (Bool) -> Void = { _ in },
     willStartSupervisor: @escaping @MainActor (URL) -> Void = { _ in },
+    onStopSupervisor: (@Sendable () async -> Void)? = nil,
     externalSupervisorIsLive: @escaping @Sendable (URL) -> Bool = { _ in false },
     terminalServiceRunsJournal: @escaping @Sendable (URL) async -> Bool = { _ in false },
     refreshSleep: @escaping @Sendable () async -> Void = {
@@ -813,7 +815,7 @@ func makeModel(
         supervisor: supervisor,
         fetchIdentity: fetchIdentity ?? { _ in .unavailable },
         identityRetryPause: {},
-        fetchDiskUsage: { _ in 0 },
+        fetchDiskUsage: fetchDiskUsage ?? { _ in 0 },
         fetchHealth: { _, _ in .unknown(JournalDiagnostic(commandLabel: "health")) },
         fetchVersion: { _, _ in nil },
         appBuild: "67",
@@ -845,7 +847,10 @@ func makeModel(
             didStartSupervisor(started)
             return started
         },
-        stopSupervisor: { await trace.append("stop") },
+        stopSupervisor: {
+            await onStopSupervisor?()
+            await trace.append("stop")
+        },
         handoffStore: handoffStore,
         journalFileReader: journalFileReader,
         discoveryQualificationTimeout: discoveryQualificationTimeout,
@@ -1120,6 +1125,19 @@ final class FakeFirstRunHandoffStore: JournalHandoffStoring, @unchecked Sendable
                 throw loadError
             }
             return handoff
+        }
+    }
+
+    func setHandoff(_ handoff: JournalHandoff?) {
+        lock.withLock {
+            self.handoff = handoff
+            self.loadError = nil
+        }
+    }
+
+    func setLoadError(_ error: Error?) {
+        lock.withLock {
+            self.loadError = error
         }
     }
 

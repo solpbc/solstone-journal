@@ -285,13 +285,53 @@ final class JournalFirstRunModel {
             .appendingPathComponent("journal", isDirectory: true)
     }
 
-    /// Legacy reopen only raises the window. Native setup still ingests peer continuations.
+    /// Legacy reopen only raises the window. Native setup still ingests peer continuations,
+    /// while a settled home window with no pending handoff or continuation work avoids
+    /// re-running setup qualification, peer verification, and landing resets on every Dock click.
     func reconcileForReopen() async {
+        guard !isTerminating else { return }
         let incoming: Bool
         if case .ready = mailbox.loadStep1() { incoming = true } else { incoming = false }
         if case .ritual = route, !incoming, handoffError == nil, handoffRefusal == nil { return }
         guard nativeQualified || incoming else { return }
+        if route == .home,
+           !incoming,
+           handoffError == nil,
+           handoffRefusal == nil,
+           completedHandoff == nil,
+           !activationRunning,
+           wholeOperationDepth == 0,
+           let configuredRoot = config.journalRoot,
+           !hasPendingReopenWork(for: configuredRoot) {
+            refreshOtherJournals()
+            return
+        }
         await reconcileActivation()
+    }
+
+    private func hasPendingReopenWork(for configuredRoot: URL) -> Bool {
+        if continuation.isLockHeld { return true }
+        guard case .missing = continuation.loadContinuation(),
+              case .missing = continuation.loadLocal() else {
+            return true
+        }
+        do {
+            if let refusal = try continuation.loadRefusal(),
+               !refusal.acknowledged,
+               refusal.journalRootPath == configuredRoot.standardizedFileURL.path {
+                return true
+            }
+        } catch {
+            return true
+        }
+        do {
+            if try handoffStore.load() != nil {
+                return true
+            }
+        } catch {
+            return true
+        }
+        return false
     }
 
     /// A second call waits and runs one follow-up body.
