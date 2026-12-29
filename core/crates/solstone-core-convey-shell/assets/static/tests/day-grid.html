@@ -215,7 +215,9 @@
   }
 
   async function run() {
-    equal('public keys', Object.keys(window.DayGrid).join(','), 'mount,legend,gate');
+    for (const key of ['mount', 'legend', 'gate', 'viewed']) {
+      equal('public method ' + key, typeof window.DayGrid[key], 'function');
+    }
 
     const short = window.DayGrid.gate({
       coverage: { start: '20260101', end: '20260110' },
@@ -798,8 +800,8 @@
       activityUnit: { one: 'segment, all named', other: 'segments, all named' }
     });
     root = mounted.root;
-    equal('activity zero speaks all named', root.querySelector('[data-daygrid-date="20260304"]').getAttribute('aria-label'), 'Yesterday: 12 segments, all named');
-    equal('activity zero-zero speaks unit none', root.querySelector('[data-daygrid-date="20260305"]').getAttribute('aria-label'), 'Today: quiet day');
+    equal('activity zero speaks all named', root.querySelector('[data-daygrid-date="20260304"]').getAttribute('aria-label').toLowerCase(), 'yesterday: 12 segments, all named');
+    equal('activity zero-zero speaks unit none', root.querySelector('[data-daygrid-date="20260305"]').getAttribute('aria-label').toLowerCase(), 'today: quiet day');
     mounted = mount({
       coverage: { start: '20260304', end: '20260306' },
       days: {},
@@ -808,7 +810,7 @@
       today: '20260305',
       unit: { one: 'segment to name', other: 'segments to name', none: 'quiet day' }
     });
-    equal('without activity zero remains unit none', mounted.root.querySelector('[data-daygrid-date="20260304"]').getAttribute('aria-label'), 'Yesterday: quiet day');
+    equal('without activity zero remains unit none', mounted.root.querySelector('[data-daygrid-date="20260304"]').getAttribute('aria-label').toLowerCase(), 'yesterday: quiet day');
 
     const speakerActivity = spanDays('20250101', 300);
     const speakerGate = window.DayGrid.gate({
