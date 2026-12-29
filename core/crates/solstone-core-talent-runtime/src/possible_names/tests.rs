@@ -445,6 +445,47 @@ fn the_packet_renders_exactly_as_evaluated() {
 }
 
 #[test]
+fn overlapping_names_are_marked_at_their_own_letters() {
+    let line = statements(&["Meet at Whitney Avenue Clinic with José."]);
+    let marked = |names: &[&str]| {
+        let entities = names
+            .iter()
+            .enumerate()
+            .map(|(id, name)| entity(&id.to_string(), name, "", &[], &[("work", "")]))
+            .collect::<Vec<_>>();
+        let registry = entities
+            .iter()
+            .map(|entity| (entity.entity_id.as_str(), entity))
+            .collect::<BTreeMap<_, _>>();
+        let candidates = select(&find_actions(&line, &entities, "", &[]));
+        assert_eq!(candidates.len(), names.len(), "{names:?}: {candidates:?}");
+        let packet = packet::render(&line, &[], &candidates, &registry);
+        packet.lines().nth(3).unwrap().to_owned()
+    };
+    assert_eq!(
+        [
+            // One name inside another, from the same first letter.
+            marked(&["Whitney", "Whitney Avenue Clinic", "José"]),
+            // One name inside another, starting later.
+            marked(&["Whitney Avenue Clinic", "Avenue"]),
+            // Two names that share a word, each with one of its own.
+            marked(&["Whitney Avenue", "Avenue Clinic", "José"]),
+            // Two names side by side.
+            marked(&["Whitney", "Avenue"]),
+            // Two entities with one name are marked once.
+            marked(&["Whitney", "Whitney"]),
+        ],
+        [
+            "[1] Meet at [[[[Whitney]] Avenue Clinic]] with [[José]].",
+            "[1] Meet at [[Whitney [[Avenue]] Clinic]] with José.",
+            "[1] Meet at [[Whitney [[Avenue]] Clinic]] with [[José]].",
+            "[1] Meet at [[Whitney]] [[Avenue]] Clinic with José.",
+            "[1] Meet at [[Whitney]] Avenue Clinic with José.",
+        ]
+    );
+}
+
+#[test]
 fn a_note_is_cut_to_two_hundred_characters() {
     let note = "é".repeat(250);
     let entities = [entity("friar", "Friar", "", &[], &[("work", &note)])];

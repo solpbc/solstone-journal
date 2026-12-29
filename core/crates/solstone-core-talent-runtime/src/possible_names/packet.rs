@@ -45,16 +45,24 @@ pub(crate) fn render(
         .iter()
         .enumerate()
         .map(|(index, statement)| {
-            let mut text = statement.text.as_bytes().to_vec();
-            for (start, end) in marks.get(&statement.sentence).into_iter().flatten().rev() {
-                let mut marked = Vec::with_capacity(text.len() + 4);
-                marked.extend_from_slice(&text[..*start]);
-                marked.extend_from_slice(b"[[");
-                marked.extend_from_slice(&text[*start..*end]);
-                marked.extend_from_slice(b"]]");
-                marked.extend_from_slice(&text[*end..]);
-                text = marked;
+            // Every mark goes in at its place in the original line, so spans may
+            // nest or cross. Where one ends as another begins, the end is first.
+            let mut cuts = marks
+                .get(&statement.sentence)
+                .into_iter()
+                .flatten()
+                .flat_map(|&(start, end)| [(start, true), (end, false)])
+                .collect::<Vec<_>>();
+            cuts.sort_unstable();
+            let words = statement.text.as_bytes();
+            let mut text = Vec::with_capacity(words.len() + 2 * cuts.len());
+            let mut from = 0;
+            for (at, opens) in cuts {
+                text.extend_from_slice(&words[from..at]);
+                text.extend_from_slice(if opens { b"[[" } else { b"]]" });
+                from = at;
             }
+            text.extend_from_slice(&words[from..]);
             format!("[{}] {}", index + 1, String::from_utf8_lossy(&text))
         })
         .collect::<Vec<_>>();
