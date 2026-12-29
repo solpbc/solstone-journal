@@ -2359,8 +2359,8 @@ test('sharedRegion with comma labels', async () => {
   const p = makeMonth({
     '20261001': {
       items: [
-        { kind: 'visit', device: 0, area: { label: 'Library, Colorado' }, arrival: { utc: '2026-10-01T10:00:00Z', clock: '10:00', day: '20261001' }, departure: { utc: '2026-10-01T11:00:00Z', clock: '11:00', day: '20261001' }, point: [39.75, -105.0, 40] },
-        { kind: 'visit', device: 0, area: { label: 'Park, Colorado' }, arrival: { utc: '2026-10-01T12:00:00Z', clock: '12:00', day: '20261001' }, departure: { utc: '2026-10-01T13:00:00Z', clock: '13:00', day: '20261001' }, point: [39.77, -105.0, 40] },
+        { kind: 'visit', device: 0, area: { label: 'Library, Colorado', qualifier: 'Colorado' }, arrival: { utc: '2026-10-01T10:00:00Z', clock: '10:00', day: '20261001' }, departure: { utc: '2026-10-01T11:00:00Z', clock: '11:00', day: '20261001' }, point: [39.75, -105.0, 40] },
+        { kind: 'visit', device: 0, area: { label: 'Park, Colorado', qualifier: 'Colorado' }, arrival: { utc: '2026-10-01T12:00:00Z', clock: '12:00', day: '20261001' }, departure: { utc: '2026-10-01T13:00:00Z', clock: '13:00', day: '20261001' }, point: [39.77, -105.0, 40] },
         { kind: 'visit', device: 0, area: { label: 'Wyoming' }, arrival: { utc: '2026-10-01T14:00:00Z', clock: '14:00', day: '20261001' }, departure: { utc: '2026-10-01T15:00:00Z', clock: '15:00', day: '20261001' }, point: [39.79, -105.0, 40] },
       ],
     },
@@ -2373,6 +2373,14 @@ test('sharedRegion with comma labels', async () => {
   assert.strictEqual(lib.listLabel, 'Library');
   assert.strictEqual(park.listLabel, 'Park');
   assert.strictEqual(wy.listLabel, 'Wyoming');
+});
+
+test('a shared region is named on its own where a language puts "near" after the place', async () => {
+  const { workspace } = await run({ pathname: '/app/map/month/202610', responses: {} });
+  const visit = (label, hour, lat) => ({ kind: 'visit', device: 0, area: { label, qualifier: 'Colorado' }, arrival: { utc: `2026-10-01T${hour}:00:00Z`, clock: `${hour}:00`, day: '20261001' }, departure: { utc: `2026-10-01T${hour}:30:00Z`, clock: `${hour}:30`, day: '20261001' }, point: [lat, -105.0, 40] });
+  const m = workspace.monthModel(makeMonth({ '20261001': { items: [visit('Denver, Colorado जवळ', '10', 39.75), visit('Golden, Colorado जवळ', '12', 39.77)] } }));
+  assert.strictEqual(m.choices[0].sharedRegion, 'Colorado');
+  assert.deepEqual(m.choices[0].areas.map((a) => a.listLabel).sort(), ['Denver जवळ', 'Golden जवळ']);
 });
 
 test('no-anchor month: every stop on_map: false shows the nothing-to-draw state and a hidden reason', async () => {

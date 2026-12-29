@@ -140,38 +140,50 @@ impl AreaName {
         self.label_in(ENGLISH)
     }
 
-    pub fn label_in(&self, locale: &str) -> Option<String> {
+    /// The name after the comma in [`Self::label_in`]: the region, country or
+    /// town that qualifies the place. Sent beside the label, because a
+    /// translated label doesn't always end with it: "London, England जवळ".
+    pub fn label_qualifier(&self) -> Option<&str> {
         if let Some(within) = &self.within {
-            let qualifier = self.qualifier();
-            let named = match (&within.neighbourhood, &within.locality) {
-                (Some(neighbourhood), Some(locality)) => Some(strings(
-                    locale,
-                    "journal.window.map.area.label.inside.qualified",
-                    [("place", neighbourhood), ("qualifier", locality)],
-                )),
-                (None, Some(place)) | (Some(place), None) => Some(match qualifier {
-                    Some(qualifier) if qualifier != place => strings(
-                        locale,
-                        "journal.window.map.area.label.inside.qualified",
-                        [("place", place), ("qualifier", qualifier)],
-                    ),
-                    _ => strings(
-                        locale,
-                        "journal.window.map.area.label.inside",
-                        [("place", place)],
-                    ),
-                }),
-                (None, None) => None,
-            };
-            if named.is_some() {
-                return named;
+            match (&within.neighbourhood, &within.locality) {
+                (Some(_), Some(locality)) => return Some(locality),
+                (None, Some(place)) | (Some(place), None) => {
+                    return self.qualifier().filter(|qualifier| qualifier != place);
+                }
+                (None, None) => {}
             }
         }
         if let Some(town) = &self.town {
-            let qualifier = match &town.region {
-                Some(region) if region != &town.name => region.as_str(),
-                _ => town.country.as_str(),
-            };
+            return Some(match &town.region {
+                Some(region) if region != &town.name => region,
+                _ => &town.country,
+            });
+        }
+        match (&self.region, &self.country) {
+            (Some(region), Some(country)) if region != country => Some(country),
+            _ => None,
+        }
+    }
+
+    pub fn label_in(&self, locale: &str) -> Option<String> {
+        let qualifier = self.label_qualifier();
+        if let Some(within) = &self.within
+            && let Some(place) = within.neighbourhood.as_ref().or(within.locality.as_ref())
+        {
+            return Some(match qualifier {
+                Some(qualifier) => strings(
+                    locale,
+                    "journal.window.map.area.label.inside.qualified",
+                    [("place", place), ("qualifier", qualifier)],
+                ),
+                None => strings(
+                    locale,
+                    "journal.window.map.area.label.inside",
+                    [("place", place)],
+                ),
+            });
+        }
+        if let (Some(town), Some(qualifier)) = (&self.town, qualifier) {
             return Some(strings(
                 locale,
                 "journal.window.map.area.label.near",
@@ -803,6 +815,22 @@ mod tests {
         assert!(name.town.is_none());
         assert_eq!(name.label().as_deref(), Some("Wyoming, United States"));
         assert_eq!(tier().name_point(30.0, -40.0).label(), None);
+    }
+
+    #[test]
+    fn the_label_and_its_qualifier_agree_in_every_word_order() {
+        for (latitude, longitude, qualifier) in [
+            (39.7555, -105.2211, "Colorado"),
+            (43.0, -107.5, "United States"),
+        ] {
+            let name = tier().name_point(latitude, longitude);
+            assert_eq!(name.label_qualifier(), Some(qualifier));
+            for locale in ["en-US", "ja", "ko", "te"] {
+                let label = name.label_in(locale).expect("a named area");
+                assert!(label.contains(qualifier), "{locale}: {label}");
+            }
+        }
+        assert_eq!(tier().name_point(30.0, -40.0).label_qualifier(), None);
     }
 
     #[test]

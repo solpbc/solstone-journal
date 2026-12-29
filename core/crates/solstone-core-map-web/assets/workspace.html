@@ -3357,6 +3357,7 @@ button.map-month-row:hover { background: var(--cream); }
         words,
         town: it.area?.town || null,
         label: areaWords,
+        qualifier: it.area?.qualifier || null,
         ownerNamed,
         drawable,
         x,
@@ -3544,6 +3545,7 @@ button.map-month-row:hover { background: var(--cream); }
             openEnded,
             words,
             label,
+            qualifier: topStop.qualifier,
             listLabel: words,
             ownerNamed,
             names,
@@ -3563,22 +3565,17 @@ button.map-month-row:hover { background: var(--cream); }
       const homeAreas = buildAreasForStops(homeDrawStops);
       const homeDays = [...new Set(homeNearStops.flatMap((s) => s.days))].sort();
 
-      const homeCommaLabels = homeAreas.map((a) => a.label).filter((l) => l && l.includes(", "));
-      let homeSharedRegion = null;
-      if (homeCommaLabels.length > 0) {
-        const getTail = (l) => l.slice(l.lastIndexOf(", ") + 2);
-        const firstTail = getTail(homeCommaLabels[0]);
-        if (homeCommaLabels.every((l) => getTail(l) === firstTail)) {
-          homeSharedRegion = firstTail;
+      // The region all these areas share, and each area's name without it. The
+      // server names it: where "near" comes last, it isn't the label's tail.
+      function takeSharedRegion(areas) {
+        const regions = new Set(areas.map((a) => a.qualifier).filter(Boolean));
+        const shared = regions.size === 1 ? [...regions][0] : null;
+        for (const a of areas) {
+          a.listLabel = a.ownerNamed || !shared ? a.words : a.words.replace(`, ${shared}`, "");
         }
+        return shared;
       }
-      for (const a of homeAreas) {
-        if (a.ownerNamed || !homeSharedRegion || !a.words.endsWith(", " + homeSharedRegion)) {
-          a.listLabel = a.words;
-        } else {
-          a.listLabel = a.words.slice(0, a.words.lastIndexOf(", "));
-        }
-      }
+      const homeSharedRegion = takeSharedRegion(homeAreas);
 
       const anchorStops = drawableStops.filter((s) => s.cellId === anchorId);
       anchorStops.sort((a, b) => b.days.length - a.days.length || stops.indexOf(a) - stops.indexOf(b));
@@ -3605,22 +3602,7 @@ button.map-month-row:hover { background: var(--cream); }
         const tripStops = stops.filter(tripTest);
         const tripAreas = buildAreasForStops(tripStops);
 
-        const tripCommaLabels = tripAreas.map((a) => a.label).filter((l) => l && l.includes(", "));
-        let tripSharedRegion = null;
-        if (tripCommaLabels.length > 0) {
-          const getTail = (l) => l.slice(l.lastIndexOf(", ") + 2);
-          const firstTail = getTail(tripCommaLabels[0]);
-          if (tripCommaLabels.every((l) => getTail(l) === firstTail)) {
-            tripSharedRegion = firstTail;
-          }
-        }
-        for (const a of tripAreas) {
-          if (a.ownerNamed || !tripSharedRegion || !a.words.endsWith(", " + tripSharedRegion)) {
-            a.listLabel = a.words;
-          } else {
-            a.listLabel = a.words.slice(0, a.words.lastIndexOf(", "));
-          }
-        }
+        const tripSharedRegion = takeSharedRegion(tripAreas);
 
         const topTripArea = tripAreas[0];
         const topTripStop = topTripArea ? [...topTripArea.entries].sort((a, b) => b.days.length - a.days.length || stops.indexOf(a) - stops.indexOf(b))[0] : null;

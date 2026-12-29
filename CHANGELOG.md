@@ -47,6 +47,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view on a phone, each hour and its count now stay on one line.
 - on the memories view on a phone, a long word in an hour's box could split in the middle. hours now sit three across, so there's more room.
 - in storage settings, a long stream name could run under the menu beside it. it now wraps, so you can read all of it.
+- in Japanese, Korean and Telugu, the map's month view could say the areas in its list were all in "near England". it now names just the region, and the list says "near" where it should.
 - on the year view, the outline around today is no longer cut off at the right edge.
 - in Japanese, Chinese, Burmese and Thai, lists of facets and other names on the entities view were joined the English way. they now use your language's own separator.
 - in the terminal, when media offload stopped because there wasn't enough free space, the sizes had a decimal point even in languages that use a decimal comma. they now use your language's decimal mark.

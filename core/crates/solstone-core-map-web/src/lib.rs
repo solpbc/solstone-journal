@@ -411,6 +411,7 @@ pub(crate) fn sources_json(sources: &[SourceRef]) -> Value {
 pub(crate) fn area_json(area: &AreaName, locale: &str) -> Value {
     json!({
         "label": area.label_in(locale),
+        "qualifier": area.label_qualifier(),
         "words": area.words(),
         "town": area.town.as_ref().map(|town| town.name.clone()),
         "town_km": area.town.as_ref().map(|town| (town.distance_m / 100.0).round() / 10.0),
