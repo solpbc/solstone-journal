@@ -2638,6 +2638,13 @@
       });
     }
 
+    // "25 activities", or "6 of 25 activities" while the rest are a click away.
+    function activityCountLabel(shown, total) {
+      return shown === total
+        ? window.JournalI18n.render('journal.window.home.today.activity.count', [['quantity', window.JournalI18n.cardinalQuantity(total)], ['activity_count', String(total)]])
+        : window.JournalI18n.render('journal.window.home.today.activity.preview.count', [['quantity', window.JournalI18n.cardinalQuantity(total)], ['preview_count', String(shown)], ['activity_count', String(total)]]);
+    }
+
     function renderTodayHtml(pulse) {
       const activities = Array.isArray(pulse.activities) ? pulse.activities : [];
       const facetMarks = isPlainObject(pulse.facets) ? pulse.facets : {};
@@ -2664,9 +2671,7 @@
         // measured a third population. Each number now says what it counts, and
         // the rest of the list is one click away instead of gone. G1-101.
         const shown = todayActivitiesExpanded ? activities : activities.slice(0, ACTIVITY_PREVIEW);
-        const label = shown.length === activities.length
-          ? window.JournalI18n.render('journal.window.home.today.activity.count', [['quantity', window.JournalI18n.cardinalQuantity(activities.length)], ['activity_count', String(activities.length)]])
-          : window.JournalI18n.render('journal.window.home.today.activity.preview.count', [['quantity', window.JournalI18n.cardinalQuantity(activities.length)], ['preview_count', String(shown.length)], ['activity_count', String(activities.length)]]);
+        const label = activityCountLabel(shown.length, activities.length);
         const showAll = shown.length === activities.length
           ? ''
           : `<button type="button" class="pulse-activities-more" data-activities-show-all>${window.JournalI18n.renderHtml('journal.window.home.button.label.show.all')}</button>`;
@@ -3296,10 +3301,25 @@
         + '</div>';
     }
 
+    // The day's activities the way today lists its own: newest first, and one
+    // filed under two facets once. The read has them facet by facet. One with
+    // no time of its own comes last.
+    function yesterdayActivityItems(view) {
+      const seen = new Set();
+      const startOf = it => (Number.isFinite(it.start_min) ? it.start_min : -1);
+      return (Array.isArray(view?.items) ? view.items : [])
+        .filter(function (it) {
+          if (!isPlainObject(it) || it.hidden) return false;
+          if (typeof it.id !== 'string' || !it.id) return true;
+          if (seen.has(it.id)) return false;
+          seen.add(it.id);
+          return true;
+        })
+        .sort((left, right) => startOf(right) - startOf(left));
+    }
+
     function renderYesterdayActivitiesHtml(day, view, pulseContext) {
-      const items = Array.isArray(view?.items)
-        ? view.items.filter(function (it) { return isPlainObject(it) && !it.hidden; })
-        : [];
+      const items = yesterdayActivityItems(view);
       if (!items.length) return '';
       const facetMarks = isPlainObject(pulseContext?.facets) ? pulseContext.facets : {};
       const enabledFacets = Object.keys(facetMarks).filter(function (name) {
@@ -3329,7 +3349,7 @@
           + '</a>';
       }).join('');
       return '<div class="pulse-yesterday-section-head">'
-        + '<h3 class="pulse-yesterday-subhead">' + window.JournalI18n.renderHtml('journal.window.home.yesterday.activities.heading') + '</h3>'
+        + '<h3 class="pulse-yesterday-subhead">' + esc(activityCountLabel(shown.length, items.length)) + '</h3>'
         + showAll
         + '</div>'
         + '<div class="pulse-activities">' + rows + '</div>'

@@ -1718,6 +1718,30 @@ async function runTests() {
   doc.activeElement.dispatchEvent({ type: 'keydown', key: 'ArrowDown', preventDefault() {}, stopPropagation() {} });
   doc.activeElement.dispatchEvent({ type: 'keydown', key: 'ArrowRight', preventDefault() {}, stopPropagation() {} });
   assert.strictEqual(getSides().selectedSide, 'yesterday', 'arrow keys after show all do not switch day tabs');
+
+  // Yesterday is listed the way today is: newest first, an activity filed under
+  // two facets once, hidden ones left out, and how many there were.
+  const filed = (facet, id, start_min, hidden = false) => ({ id, facet, title: id, start_min, hidden });
+  const byFacet = [
+    filed('home', 'tea', 480), filed('home', 'dinner', 1140), filed('home', 'untimed', null), filed('home', 'both', 720),
+    filed('work', 'both', 720), filed('work', 'standup', 540), filed('work', 'review', 900), filed('work', 'private', 1200, true),
+    filed('work', 'email', 600), filed('work', 'wrap up', 1020), filed('work', 'call', 660),
+  ];
+  const newestFirst = ['dinner', 'wrap up', 'review', 'both', 'call', 'email', 'standup', 'tea', 'untimed'];
+  apiResolver = (url) => (url.includes('/day/20261007/') ? Promise.resolve({ items: byFacet }) : new Promise(() => {}));
+  renderBriefing(unwritten('20261007'));
+  await new Promise(resolve => setImmediate(resolve));
+  const counted = () => panelFor('yesterday').querySelector('[data-yesterday-activities-host]').querySelector('.pulse-yesterday-subhead').innerHTML;
+  const quantity = ['quantity', win.JournalI18n.cardinalQuantity(9)];
+  assert.deepStrictEqual([...listed()], newestFirst.slice(0, 6), 'the newest six, whatever their facet');
+  assert.strictEqual(counted(), win.JournalI18n.renderHtml('journal.window.home.today.activity.preview.count',
+    [quantity, ['preview_count', '6'], ['activity_count', '9']]), 'counted as today counts');
+  assert.strictEqual(panelFor('yesterday').querySelectorAll('.pulse-activity')[3].getAttribute('href'),
+    '/app/activities/20261007?facet=home#home/both', 'one filed twice opens where it was first filed');
+  panelFor('yesterday').querySelector('[data-yesterday-activities-show-all]').click();
+  assert.deepStrictEqual([...listed()], newestFirst, 'show all keeps the order');
+  assert.strictEqual(counted(), win.JournalI18n.renderHtml('journal.window.home.today.activity.count',
+    [quantity, ['activity_count', '9']]), 'and says how many');
   apiResolver = () => new Promise(() => {});
 
   // An account with an empty yesterday section is still an account.
