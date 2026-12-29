@@ -12,11 +12,11 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use solstone_core_facets::{
     ActivityRef, ExperienceActivitiesMutation, ExperienceDirectPatch, ExperienceMoment,
-    ExperienceRecord, ShareDetailPolicy, create_owner_experience, get_experience,
-    hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experiences_in_range,
-    load_experiences_overlapping_day, match_default_stream, mutate_experience_activities,
-    project_experience_for_share, resolve_default_stream, set_experience_hidden,
-    update_experience_direct,
+    ExperienceRecord, ExperienceStoreError, ShareDetailPolicy, create_owner_experience,
+    get_experience, hydrate_experience, hydrate_experiences, list_declared_facet_names,
+    list_experiences_in_range, load_experiences_overlapping_day, match_default_stream,
+    mutate_experience_activities, project_experience_for_share, resolve_default_stream,
+    set_experience_hidden, update_experience_direct,
 };
 use solstone_core_generate::GenerateExecutor;
 use solstone_core_journal_io::is_day_key;
@@ -818,8 +818,110 @@ fn format_experience_summary_line(rec: &ExperienceRecord) -> String {
     )
 }
 
-/// Execute a parsed `ExperiencesCmd` against `journal`.
+const MSG_LIST_FACETS_FAILED: &str = "journal.cli.host.experiences.list.facets.failed";
+const MSG_LIST_FAILED: &str = "journal.cli.host.experiences.list.failed";
+const MSG_LIST_FACET_FAILED: &str = "journal.cli.host.experiences.list.facet.failed";
+
+enum ListExperiencesError {
+    Facets(String),
+    InvalidDay(String),
+    Facet { slug: String, detail: String },
+}
+
+impl ListExperiencesError {
+    fn render(&self, locale: &str) -> String {
+        match self {
+            Self::Facets(error) => solstone_core_cli_copy::display_for(
+                locale,
+                MSG_LIST_FACETS_FAILED,
+                [("error", error)],
+            ),
+            Self::InvalidDay(error) => {
+                solstone_core_cli_copy::display_for(locale, MSG_LIST_FAILED, [("error", error)])
+            }
+            Self::Facet { slug, detail } => solstone_core_cli_copy::display_for(
+                locale,
+                MSG_LIST_FACET_FAILED,
+                [("facet", slug), ("error", detail)],
+            ),
+        }
+    }
+}
+
+fn collect_list_experiences(
+    journal: &Path,
+    facet: Option<&str>,
+    day: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    include_hidden: bool,
+) -> Result<(String, String, Vec<ExperienceRecord>), ListExperiencesError> {
+    let facets: Vec<String> = match facet {
+        Some(slug) => vec![slug.to_owned()],
+        None => list_declared_facet_names(journal)
+            .map_err(|e| ListExperiencesError::Facets(e.to_string()))?,
+    };
+    let (label_from, label_to, by_day) = if let Some(d) = day {
+        (d.to_owned(), d.to_owned(), true)
+    } else {
+        let start = from
+            .map(str::to_owned)
+            .unwrap_or_else(|| today_owner_day(journal));
+        let end = to.map(str::to_owned).unwrap_or_else(|| start.clone());
+        (start, end, false)
+    };
+    let mut rows = Vec::new();
+    for slug in &facets {
+        let found = if by_day {
+            load_experiences_overlapping_day(journal, slug, &label_from, include_hidden)
+        } else {
+            list_experiences_in_range(journal, slug, &label_from, &label_to, include_hidden)
+        }
+        .map_err(|e| match e {
+            ExperienceStoreError::InvalidDay(_) => ListExperiencesError::InvalidDay(e.to_string()),
+            other => ListExperiencesError::Facet {
+                slug: slug.clone(),
+                detail: other.to_string(),
+            },
+        })?;
+        rows.extend(found);
+    }
+    rows.sort_by(|a, b| {
+        a.started_at
+            .cmp(&b.started_at)
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    Ok((label_from, label_to, rows))
+}
+
+/// Execute a parsed `ExperiencesCmd` against `journal` in canonical English.
 pub fn execute(
+    cmd: ExperiencesCmd,
+    journal: &Path,
+    generate: Option<&dyn GenerateExecutor>,
+    talent_paths: Option<(&Path, &Path)>,
+) -> CliRun {
+    execute_for_locale(
+        solstone_core_cli_copy::ENGLISH,
+        cmd,
+        journal,
+        generate,
+        talent_paths,
+    )
+}
+
+fn list_diagnostic_locale(locale: &str, as_json: bool) -> &str {
+    if as_json {
+        solstone_core_cli_copy::ENGLISH
+    } else {
+        locale
+    }
+}
+
+/// Execute a parsed `ExperiencesCmd` against `journal`, localizing new human
+/// list diagnostics to `locale` while keeping `--json` mode in canonical English.
+pub fn execute_for_locale(
+    locale: &str,
     cmd: ExperiencesCmd,
     journal: &Path,
     generate: Option<&dyn GenerateExecutor>,
@@ -837,37 +939,18 @@ pub fn execute(
             json: as_json,
             ..
         } => {
-            let facets: Vec<String> = match facet.as_ref() {
-                Some(slug) => vec![slug.clone()],
-                None => list_declared_facet_names(journal).unwrap_or_default(),
+            let diagnostic_locale = list_diagnostic_locale(locale, as_json);
+            let (label_from, label_to, rows) = match collect_list_experiences(
+                journal,
+                facet.as_deref(),
+                day.as_deref(),
+                from.as_deref(),
+                to.as_deref(),
+                include_hidden,
+            ) {
+                Ok(collected) => collected,
+                Err(err) => return CliRun::fail(1, err.render(diagnostic_locale)),
             };
-            let mut rows = Vec::new();
-            let (label_from, label_to) = if let Some(d) = day {
-                for f in &facets {
-                    if let Ok(found) =
-                        load_experiences_overlapping_day(journal, f, &d, include_hidden)
-                    {
-                        rows.extend(found);
-                    }
-                }
-                (d.clone(), d)
-            } else {
-                let start = from.unwrap_or_else(|| today_owner_day(journal));
-                let end = to.unwrap_or_else(|| start.clone());
-                for f in &facets {
-                    if let Ok(found) =
-                        list_experiences_in_range(journal, f, &start, &end, include_hidden)
-                    {
-                        rows.extend(found);
-                    }
-                }
-                (start, end)
-            };
-            rows.sort_by(|a, b| {
-                a.started_at
-                    .cmp(&b.started_at)
-                    .then_with(|| a.id.cmp(&b.id))
-            });
             if as_json {
                 let hydrated = hydrate_experiences(journal, rows);
                 let payload = json!({
@@ -1593,5 +1676,480 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    fn append_raw_line(j: &Path, facet: &str, day: &str, line: &str) -> PathBuf {
+        use std::io::Write;
+        let dir = j.join("facets").join(facet).join("experiences");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(format!("{day}.jsonl"));
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .unwrap();
+        writeln!(f, "{line}").unwrap();
+        path
+    }
+
+    fn write_exp(
+        j: &Path,
+        facet: &str,
+        day: &str,
+        id: &str,
+        span: (&str, &str),
+        hidden: bool,
+    ) -> PathBuf {
+        let row = json!({
+            "id": id,
+            "primary_facet": facet,
+            "anchor_day": day,
+            "started_at": span.0,
+            "ended_at": span.1,
+            "title": id,
+            "hidden": hidden,
+            "activities": [],
+        });
+        append_raw_line(j, facet, day, &row.to_string())
+    }
+
+    fn run_in(j: &Path, locale: &str, args: &[&str]) -> CliRun {
+        execute_for_locale(locale, parse(&os(args)), j, None, None)
+    }
+
+    fn assert_err(run: &CliRun, exact: Option<&str>, token: Option<&str>) {
+        assert_eq!(
+            run.exit_code, 1,
+            "stdout={:?} stderr={:?}",
+            run.stdout, run.stderr
+        );
+        assert!(run.stdout.is_empty());
+        assert!(!run.stderr.trim().is_empty() && run.stderr.ends_with('\n'));
+        if let Some(expected) = exact {
+            assert_eq!(run.stderr, format!("{expected}\n"));
+        }
+        if let Some(needle) = token {
+            assert!(
+                run.stderr.contains(needle),
+                "stderr `{}` missing `{needle}`",
+                run.stderr
+            );
+        }
+    }
+
+    fn list_ids(j: &Path, args: &[&str]) -> Vec<String> {
+        let run = execute(parse(&os(args)), j, None, None);
+        assert_eq!(run.exit_code, 0, "stderr={:?}", run.stderr);
+        assert!(run.stderr.is_empty());
+        let v: Value = serde_json::from_str(&run.stdout).unwrap();
+        v["experiences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["id"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn list_day_and_range_fail_closed_with_catalog_errors_and_english_json() {
+        let en = solstone_core_cli_copy::ENGLISH;
+        assert_eq!(list_diagnostic_locale("de", false), "de");
+        assert_eq!(list_diagnostic_locale("fr", false), "fr");
+        assert_eq!(list_diagnostic_locale("de", true), en);
+        assert_eq!(list_diagnostic_locale(en, false), en);
+
+        let dir = TempDir::new().unwrap();
+        let j = dir.path();
+        for slug in ["alpha", "beta", "gamma"] {
+            create_facet(j, slug, slug, "", "", "", None).unwrap();
+        }
+        let t1 = ("2026-03-04T09:00:00Z", "2026-03-04T10:00:00Z");
+        let t2 = ("2026-03-04T14:00:00Z", "2026-03-04T15:00:00Z");
+        write_exp(j, "alpha", "20260304", "exp_a", t1, false);
+        write_exp(j, "gamma", "20260304", "exp_g", t2, false);
+        let beta_exp = j.join("facets").join("beta").join("experiences");
+        let beta_day = beta_exp.join("20260304.jsonl");
+        std::fs::create_dir_all(&beta_day).unwrap();
+
+        let err = load_experiences_overlapping_day(j, "beta", "20260304", false)
+            .unwrap_err()
+            .to_string();
+        let en_msg = solstone_core_cli_copy::display_for(
+            en,
+            MSG_LIST_FACET_FAILED,
+            [("facet", &"beta"), ("error", &err)],
+        );
+        for args in [
+            ["list", "--day", "20260304"].as_slice(),
+            ["list", "--day", "20260304", "--json"].as_slice(),
+            ["list", "--day", "20260304", "--facet", "beta"].as_slice(),
+            ["list", "--day", "20260304", "--facet", "beta", "--json"].as_slice(),
+        ] {
+            assert_err(&run_in(j, en, args), Some(&en_msg), Some("beta"));
+        }
+        for locale in [en, "de"] {
+            let localized = solstone_core_cli_copy::display_for(
+                locale,
+                MSG_LIST_FACET_FAILED,
+                [("facet", &"beta"), ("error", &err)],
+            );
+            assert_err(
+                &run_in(j, locale, &["list", "--day", "20260304"]),
+                Some(&localized),
+                Some("beta"),
+            );
+            assert_err(
+                &run_in(j, locale, &["list", "--day", "20260304", "--json"]),
+                Some(&en_msg),
+                Some("beta"),
+            );
+        }
+
+        // Previous-day overlap error on --day fails closed too.
+        std::fs::remove_dir(&beta_day).unwrap();
+        std::fs::create_dir_all(beta_exp.join("20260303.jsonl")).unwrap();
+        for args in [
+            ["list", "--day", "20260304"].as_slice(),
+            ["list", "--day", "20260304", "--json"].as_slice(),
+            ["list", "--day", "20260304", "--facet", "beta"].as_slice(),
+        ] {
+            assert_err(&run_in(j, en, args), None, Some("beta"));
+        }
+
+        // Regular file at experiences/ fails range discovery (explicit range and default today).
+        std::fs::remove_dir_all(&beta_exp).unwrap();
+        std::fs::write(&beta_exp, b"not a dir").unwrap();
+        let range_err = list_experiences_in_range(j, "beta", "20260304", "20260304", false)
+            .unwrap_err()
+            .to_string();
+        let range_msg = solstone_core_cli_copy::display_for(
+            en,
+            MSG_LIST_FACET_FAILED,
+            [("facet", &"beta"), ("error", &range_err)],
+        );
+        for args in [
+            ["list", "--from", "20260304", "--to", "20260304"].as_slice(),
+            ["list", "--from", "20260304", "--to", "20260304", "--json"].as_slice(),
+            [
+                "list", "--from", "20260304", "--to", "20260304", "--facet", "beta",
+            ]
+            .as_slice(),
+            [
+                "list", "--from", "20260304", "--to", "20260304", "--facet", "beta", "--json",
+            ]
+            .as_slice(),
+            ["list"].as_slice(),
+            ["list", "--json"].as_slice(),
+        ] {
+            assert_err(&run_in(j, en, args), Some(&range_msg), Some("beta"));
+        }
+
+        // Invalid facet path traversal fails closed in day and range modes.
+        for args in [
+            ["list", "--day", "20260304", "--facet", "../escape"].as_slice(),
+            [
+                "list",
+                "--day",
+                "20260304",
+                "--facet",
+                "../escape",
+                "--json",
+            ]
+            .as_slice(),
+            [
+                "list",
+                "--from",
+                "20260304",
+                "--to",
+                "20260304",
+                "--facet",
+                "../escape",
+            ]
+            .as_slice(),
+            [
+                "list",
+                "--from",
+                "20260304",
+                "--to",
+                "20260304",
+                "--facet",
+                "../escape",
+                "--json",
+            ]
+            .as_slice(),
+        ] {
+            assert_err(&run_in(j, en, args), None, Some("../escape"));
+        }
+
+        // Invalid calendar day fails without blaming a healthy facet.
+        let healthy = TempDir::new().unwrap();
+        create_facet(healthy.path(), "alpha", "Alpha", "", "", "", None).unwrap();
+        let bad = load_experiences_overlapping_day(healthy.path(), "alpha", "20260230", false)
+            .unwrap_err()
+            .to_string();
+        let bad_msg = solstone_core_cli_copy::display_for(en, MSG_LIST_FAILED, [("error", &bad)]);
+        for args in [
+            ["list", "--day", "20260230"].as_slice(),
+            ["list", "--day", "20260230", "--json"].as_slice(),
+            ["list", "--day", "20260230", "--facet", "alpha"].as_slice(),
+        ] {
+            let run = run_in(healthy.path(), en, args);
+            assert_err(&run, Some(&bad_msg), Some("20260230"));
+            assert!(!run.stderr.contains("alpha"));
+        }
+    }
+
+    #[test]
+    fn list_preserves_tolerances_overlap_anchor_range_hidden_and_sort_order() {
+        let empty = TempDir::new().unwrap();
+        let empty_human = execute(
+            parse(&os(&["list", "--day", "20260304"])),
+            empty.path(),
+            None,
+            None,
+        );
+        assert_eq!(empty_human.exit_code, 0);
+        assert!(empty_human.stderr.is_empty() && !empty_human.stdout.trim().is_empty());
+        let empty_json = execute(
+            parse(&os(&["list", "--day", "20260304", "--json"])),
+            empty.path(),
+            None,
+            None,
+        );
+        assert_eq!(empty_json.exit_code, 0);
+        assert!(empty_json.stderr.is_empty());
+        let empty_payload: Value = serde_json::from_str(&empty_json.stdout).unwrap();
+        assert_eq!(empty_payload["from"], "20260304");
+        assert_eq!(empty_payload["to"], "20260304");
+        assert!(empty_payload["facet"].is_null());
+        assert_eq!(empty_payload["include_hidden"], false);
+        assert_eq!(empty_payload["experiences"], json!([]));
+
+        let dir = TempDir::new().unwrap();
+        let j = dir.path();
+        for slug in ["alpha", "beta", "empty_facet"] {
+            create_facet(j, slug, slug, "", "", "", None).unwrap();
+        }
+        let facets = j.join("facets");
+        std::fs::create_dir_all(facets.join("no_decl")).unwrap();
+        std::fs::create_dir_all(facets.join("bad_json")).unwrap();
+        std::fs::write(facets.join("bad_json").join("facet.json"), "{broken").unwrap();
+        std::fs::create_dir_all(facets.join("non_object")).unwrap();
+        std::fs::write(facets.join("non_object").join("facet.json"), "[]").unwrap();
+
+        append_raw_line(j, "alpha", "20260304", "{not valid json");
+        let ov = ("2026-03-03T23:00:00Z", "2026-03-04T01:30:00Z");
+        let tie = ("2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z");
+        let hid = ("2026-03-04T09:00:00Z", "2026-03-04T09:30:00Z");
+        write_exp(j, "beta", "20260303", "exp_overnight", ov, false);
+        write_exp(j, "beta", "20260304", "exp_b_tie", tie, false);
+        write_exp(j, "alpha", "20260304", "exp_a_tie", tie, false);
+        write_exp(j, "alpha", "20260304", "exp_hidden", hid, true);
+
+        assert_eq!(
+            list_ids(j, &["list", "--day", "20260304", "--json"]),
+            vec!["exp_overnight", "exp_a_tie", "exp_b_tie"]
+        );
+        assert_eq!(
+            list_ids(
+                j,
+                &["list", "--day", "20260304", "--include-hidden", "--json"]
+            ),
+            vec!["exp_overnight", "exp_hidden", "exp_a_tie", "exp_b_tie"]
+        );
+        assert_eq!(
+            list_ids(
+                j,
+                &["list", "--from", "20260304", "--to", "20260304", "--json"]
+            ),
+            vec!["exp_a_tie", "exp_b_tie"]
+        );
+        assert_eq!(
+            list_ids(
+                j,
+                &[
+                    "list",
+                    "--from",
+                    "20260303",
+                    "--to",
+                    "20260304",
+                    "--include-hidden",
+                    "--json"
+                ]
+            ),
+            vec!["exp_overnight", "exp_hidden", "exp_a_tie", "exp_b_tie"]
+        );
+
+        let human = execute(parse(&os(&["list", "--day", "20260304"])), j, None, None);
+        assert_eq!(human.exit_code, 0);
+        assert!(human.stderr.is_empty());
+        assert!(
+            human.stdout.find("exp_overnight").unwrap() < human.stdout.find("exp_a_tie").unwrap()
+        );
+        assert!(human.stdout.find("exp_a_tie").unwrap() < human.stdout.find("exp_b_tie").unwrap());
+        assert!(!human.stdout.contains("exp_hidden"));
+    }
+
+    #[cfg(unix)]
+    mod unix_list_error_tests {
+        use super::*;
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        struct PermGuard(PathBuf, u32);
+
+        impl PermGuard {
+            fn lock(path: PathBuf, restore_mode: u32, is_dir: bool) -> Self {
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).unwrap();
+                let guard = Self(path, restore_mode);
+                let denied = if is_dir {
+                    matches!(std::fs::read_dir(&guard.0), Err(ref e) if e.kind() == std::io::ErrorKind::PermissionDenied)
+                } else {
+                    matches!(std::fs::read(&guard.0), Err(ref e) if e.kind() == std::io::ErrorKind::PermissionDenied)
+                };
+                assert!(denied, "chmod 000 did not deny {}", guard.0.display());
+                guard
+            }
+        }
+
+        impl Drop for PermGuard {
+            fn drop(&mut self) {
+                let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(self.1));
+            }
+        }
+
+        #[test]
+        fn list_unix_permission_errors_recovery_and_preserved_tolerances() {
+            let dir = TempDir::new().unwrap();
+            let j = dir.path();
+            let en = solstone_core_cli_copy::ENGLISH;
+            for slug in ["alpha", "beta", "gamma"] {
+                create_facet(j, slug, slug, "", "", "", None).unwrap();
+            }
+            let d = ("2026-03-04T09:00:00Z", "2026-03-04T10:00:00Z");
+            let p = ("2026-03-03T10:00:00Z", "2026-03-03T11:00:00Z");
+            let o = ("2026-03-01T10:00:00Z", "2026-03-01T11:00:00Z");
+            write_exp(j, "alpha", "20260304", "exp_a", d, false);
+            let beta_day = write_exp(j, "beta", "20260304", "exp_b", d, false);
+            let beta_prev = write_exp(j, "beta", "20260303", "exp_prev", p, false);
+            let beta_old = write_exp(j, "beta", "20260301", "exp_old", o, false);
+            write_exp(j, "gamma", "20260304", "exp_g", d, false);
+
+            // Unreadable facets/ fails all-facets (day, range, default today) and named --facet, then recovers.
+            {
+                let _g = PermGuard::lock(j.join("facets"), 0o700, true);
+                let err = list_declared_facet_names(j).unwrap_err().to_string();
+                let facets_msg = solstone_core_cli_copy::display_for(
+                    en,
+                    MSG_LIST_FACETS_FAILED,
+                    [("error", &err)],
+                );
+                for args in [
+                    ["list", "--day", "20260304"].as_slice(),
+                    ["list", "--day", "20260304", "--json"].as_slice(),
+                    ["list", "--from", "20260304", "--to", "20260304", "--json"].as_slice(),
+                    ["list"].as_slice(),
+                    ["list", "--json"].as_slice(),
+                ] {
+                    assert_err(&run_in(j, en, args), Some(&facets_msg), None);
+                }
+                for args in [
+                    ["list", "--day", "20260304", "--facet", "beta"].as_slice(),
+                    ["list", "--day", "20260304", "--facet", "beta", "--json"].as_slice(),
+                    [
+                        "list", "--from", "20260304", "--to", "20260304", "--facet", "beta",
+                    ]
+                    .as_slice(),
+                    [
+                        "list", "--from", "20260304", "--to", "20260304", "--facet", "beta",
+                        "--json",
+                    ]
+                    .as_slice(),
+                ] {
+                    assert_err(&run_in(j, en, args), None, Some("beta"));
+                }
+            }
+            assert_eq!(
+                list_ids(j, &["list", "--day", "20260304", "--json"]).len(),
+                3
+            );
+
+            // Symlink-escaped facets/ fails closed.
+            let outside = TempDir::new().unwrap();
+            let escaped = TempDir::new().unwrap();
+            symlink(outside.path(), escaped.path().join("facets")).unwrap();
+            let esc_err = list_declared_facet_names(escaped.path())
+                .unwrap_err()
+                .to_string();
+            let esc_msg = solstone_core_cli_copy::display_for(
+                en,
+                MSG_LIST_FACETS_FAILED,
+                [("error", &esc_err)],
+            );
+            assert_err(
+                &run_in(escaped.path(), en, &["list", "--day", "20260304", "--json"]),
+                Some(&esc_msg),
+                None,
+            );
+
+            // Unreadable single facet.json stays skipped (map.rs tolerance).
+            {
+                let _g = PermGuard::lock(
+                    j.join("facets").join("beta").join("facet.json"),
+                    0o600,
+                    false,
+                );
+                assert_eq!(
+                    list_ids(j, &["list", "--day", "20260304", "--json"]),
+                    vec!["exp_a", "exp_g"]
+                );
+            }
+
+            // Unreadable in-range files and experiences/ dir fail closed; out-of-range file is ignored.
+            {
+                let _g = PermGuard::lock(beta_day, 0o600, false);
+                for args in [
+                    ["list", "--day", "20260304"].as_slice(),
+                    ["list", "--day", "20260304", "--json"].as_slice(),
+                    ["list", "--from", "20260304", "--to", "20260304", "--json"].as_slice(),
+                ] {
+                    assert_err(&run_in(j, en, args), None, Some("beta"));
+                }
+            }
+            {
+                let _g = PermGuard::lock(beta_prev, 0o600, false);
+                assert_err(
+                    &run_in(j, en, &["list", "--day", "20260304", "--json"]),
+                    None,
+                    Some("beta"),
+                );
+            }
+            {
+                let _g = PermGuard::lock(beta_old, 0o600, false);
+                assert_eq!(
+                    list_ids(
+                        j,
+                        &["list", "--from", "20260304", "--to", "20260304", "--json"]
+                    )
+                    .len(),
+                    3
+                );
+            }
+            {
+                let _g = PermGuard::lock(
+                    j.join("facets").join("beta").join("experiences"),
+                    0o700,
+                    true,
+                );
+                assert_err(
+                    &run_in(
+                        j,
+                        en,
+                        &["list", "--from", "20260304", "--to", "20260304", "--json"],
+                    ),
+                    None,
+                    Some("beta"),
+                );
+            }
+        }
     }
 }

@@ -3686,6 +3686,12 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = uso: { "solstone j
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = uso: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }Ferma il servizio del diario.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }mostra questo messaggio di aiuto ed esci{ "\u000a" }
 
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = uso: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Registra le proposte ricorrenti per la revisione delle faccette.{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }Attiva l'output dettagliato{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }Attiva il registro di debug{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e7265636f72646564 = { $i18nCategory ->

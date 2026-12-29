@@ -10161,6 +10161,12 @@ journal.cli.host.cortex.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = usage: { $syntax }{ $line_break }{ $line_break }Stop the journal service.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }show this help message and exit{ $line_break }
 
+journal.cli.host.experiences.list.facet.failed = could not list experiences for facet { $facet }: { $error }
+
+journal.cli.host.experiences.list.facets.failed = could not list facets: { $error }
+
+journal.cli.host.experiences.list.failed = could not list experiences: { $error }
+
 journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Record recurring facet review candidates.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Enable verbose output{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Enable debug logging{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->

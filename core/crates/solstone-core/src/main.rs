@@ -2357,14 +2357,15 @@ fn run_experiences(args: Vec<OsString>) -> ExitCode {
                     return ExitCode::from(EXIT_TEMPFAIL);
                 }
             };
-            experiences_cli::execute(
+            experiences_cli::execute_for_locale(
+                locale,
                 cmd,
                 &journal,
                 Some(&generate),
                 Some((&talent_root, &apps_root)),
             )
         } else {
-            experiences_cli::execute(cmd, &journal, None, None)
+            experiences_cli::execute_for_locale(locale, cmd, &journal, None, None)
         }
     };
     print!("{}", run.stdout);

@@ -609,6 +609,8 @@ Run `solstone journal --help` for the live command list.
 
 `solstone journal maintenance list|sync|run <name>` runs native maintenance (`solstone-core-maintenance`). The supervisor performs the same `sync` at every start, so an upgrade that adds or retires a routine takes effect on the next boot; the verb remains for inspection and for applying a change without restarting.
 
+`solstone journal experiences list` suppresses the full result if facet listing or any queried facet's experience read returns an error, leaving stdout empty, writing the diagnostic to stderr, and exiting nonzero in both human and `--json` modes. Absent `facets/` or `experiences/` directories, missing day files, malformed JSONL lines, non-file entries during range scans, and facet directories whose `facet.json` is missing, invalid, or unreadable do not fail the command (they are treated as empty or skipped).
+
 ### Call (`solstone call <app> <cmd>`)
 
 Run `solstone call --help` and `solstone call <app> --help` for the live command list and flags. Top-level `solstone import` imports files or archives; `solstone call journal import <id>` inspects metadata for one existing import (there is no `solstone call import` group).

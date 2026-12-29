@@ -1,0 +1,21 @@
+{
+  "description": "Error from the terminal command that lists experiences when a non-facet-specific read error occurs, such as an invalid calendar day.",
+  "context": "Command-line output on standard error when listing experiences fails without blaming a single facet. { $error } is the underlying store error detail.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bb8b030a46f0a81af7dbab0741499fb4b73b3aed56ab5a4b50402f1243075dae",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

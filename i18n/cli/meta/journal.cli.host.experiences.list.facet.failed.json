@@ -1,0 +1,25 @@
+{
+  "description": "Error from the terminal command that lists experiences when reading one facet's experiences fails.",
+  "context": "Command-line output on standard error when reading experiences for one facet fails and the whole list command stops. { $facet } is the facet slug and { $error } is the underlying store or filesystem error detail.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    },
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de1415595c6d35c3b661953a9156cbb7294728c4c5d75bccdfaf5e87fdcbd53e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

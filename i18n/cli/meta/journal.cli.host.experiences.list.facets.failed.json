@@ -1,0 +1,21 @@
+{
+  "description": "Error from the terminal command that lists experiences when the journal's facets directory cannot be listed.",
+  "context": "Command-line output on standard error when listing facets fails before reading experiences. { $error } is the underlying filesystem or path error detail.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "54731d4f4e8c989766b14c67e62912f2f8345f72194621399129cd13b9b85a31",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
