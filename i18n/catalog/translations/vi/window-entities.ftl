@@ -2257,6 +2257,10 @@ journal.window.network.device.forget.confirm = quên { $device_name }? thiết b
 
 journal.window.network.device.forgetting = đang quên…
 
+journal.window.network.device.id.copy.failure = không sao chép được ID thiết bị
+
+journal.window.network.device.id.copy.success = đã sao chép ID thiết bị
+
 journal.window.network.device.label.saved = đã lưu.
 
 journal.window.network.device.label.saving = đang lưu…

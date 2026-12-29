@@ -307,9 +307,11 @@ journal.window.settings.clues.card.meta.listed =
         *[other] { $listed } / { $cap } manh mối
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } manh mối · { $waiting } đang chờ
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } manh mối đang dùng · { $waiting } ngoài giới hạn
 
 journal.window.settings.clues.card.meta.none.shared = 0 / { $cap } manh mối · { $shared } dùng chung
+
+journal.window.settings.clues.card.more = { $count } manh mối khác đang dùng
 
 journal.window.settings.clues.card.shift.added = +{ $count } vừa vào danh sách
 
@@ -3382,7 +3384,7 @@ journal.window.settings.speech.packs.waiting =
 
 journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản ghi âm đang chờ và bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại. mục này báo cho phần chép lời biết sẽ nghe ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch.
 
-journal.window.settings.spoken.language.option.follow = theo ngôn ngữ nhật ký ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (theo ngôn ngữ nhật ký)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (không có sẵn)
 
