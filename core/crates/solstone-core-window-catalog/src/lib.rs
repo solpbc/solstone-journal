@@ -444,7 +444,7 @@ pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
 
 /// The languages that write a time of day on a 24-hour clock, as browsers do,
 /// and the mark each puts between the hour and the minute.
-const TWENTY_FOUR_HOUR: [(&str, char); 9] = [
+const TWENTY_FOUR_HOUR: [(&str, char); 10] = [
     ("de", ':'),
     ("fr", ':'),
     ("id", '.'),
@@ -453,17 +453,19 @@ const TWENTY_FOUR_HOUR: [(&str, char); 9] = [
     ("my", ':'),
     ("pt-BR", ':'),
     ("th", ':'),
+    ("vi", ':'),
     ("zh-Hans", ':'),
 ];
 
 /// The marks between thousands and before decimals, for the languages that
 /// don't write "6,412.5" as English does.
-const FIGURE_MARKS: [(&str, char, char); 5] = [
+const FIGURE_MARKS: [(&str, char, char); 6] = [
     ("de", '.', ','),
     ("fr", '\u{202f}', ','),
     ("id", '.', ','),
     ("it", '.', ','),
     ("pt-BR", '.', ','),
+    ("vi", '.', ','),
 ];
 
 /// "1,206,412.5" as India groups it: "12,06,412.5".
@@ -701,10 +703,11 @@ fn elide_italian(message: &str) -> String {
 }
 
 /// A date inside a sentence. Weekdays and months are lower case there in every
-/// language but German and Indonesian, which write their names with a capital.
+/// language but German and Indonesian, which write their names with a capital,
+/// and Vietnamese, whose short Sunday is "CN".
 /// The page does the same (`convey_copy.js`).
 pub fn date_in_sentence(date: &str, locale: &str) -> String {
-    if matches!(locale, "de" | "id") {
+    if matches!(locale, "de" | "id" | "vi") {
         date.to_owned()
     } else {
         date.to_lowercase()
@@ -769,6 +772,7 @@ mod tests {
             ("hi", "12,06,412.5 KB"),
             ("mr", "12,06,412.5 KB"),
             ("te", "12,06,412.5 KB"),
+            ("vi", "1.206.412,5 KB"),
         ] {
             assert_eq!(figure(locale, "1,206,412.5 KB"), shown, "{locale}");
         }
@@ -932,9 +936,10 @@ mod tests {
     }
 
     #[test]
-    fn a_date_in_a_sentence_keeps_its_capitals_in_german_and_indonesian_only() {
+    fn a_date_in_a_sentence_keeps_its_capitals_only_where_the_language_does() {
         assert_eq!(date_in_sentence("Mo., 14. Dez.", "de"), "Mo., 14. Dez.");
         assert_eq!(date_in_sentence("Sen, 14 Des", "id"), "Sen, 14 Des");
+        assert_eq!(date_in_sentence("CN, 27 thg 12", "vi"), "CN, 27 thg 12");
         for locale in [ENGLISH, "it", "fr"] {
             assert_eq!(date_in_sentence("Lun 14 Dic", locale), "lun 14 dic");
         }
@@ -948,7 +953,7 @@ mod tests {
             read(ENGLISH),
             ["12:05 AM", "9:05 AM", "12:00 PM", "2:05 PM"]
         );
-        for locale in ["de", "th", "my", "ja"] {
+        for locale in ["de", "th", "my", "ja", "vi"] {
             assert_eq!(read(locale), ["0:05", "9:05", "12:00", "14:05"], "{locale}");
         }
         assert_eq!(read("id"), ["0.05", "9.05", "12.00", "14.05"]);

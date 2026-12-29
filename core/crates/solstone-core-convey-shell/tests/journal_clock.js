@@ -479,7 +479,7 @@ if (!isReverse) {
     return context.window;
   };
 
-  // German and Indonesian keep a weekday's capital; every other language is lower case there.
+  // German and Indonesian keep a weekday's capital; these others are lower case there.
   const keepsCapitals = (lang) => ['de', 'id'].includes(lang);
   for (const lang of ['de', 'id', 'it', 'fr', 'en']) {
     const { JournalI18n, JournalFormat } = inLanguage(lang);

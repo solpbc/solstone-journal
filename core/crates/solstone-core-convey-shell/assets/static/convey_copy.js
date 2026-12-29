@@ -112,9 +112,10 @@
   }
 
   // A date inside a sentence. Weekdays and months are lower case there in every
-  // language but German and Indonesian, which write their names with a capital.
+  // language but German and Indonesian, which write their names with a capital,
+  // and Vietnamese, whose short Sunday is "CN".
   function dateInSentence(text, { sourceEnglish = false } = {}) {
-    const keepsCapitals = (language === 'de' || language === 'id') && !sourceEnglish;
+    const keepsCapitals = ['de', 'id', 'vi'].includes(language) && !sourceEnglish;
     return keepsCapitals ? String(text) : String(text).toLowerCase();
   }
 
