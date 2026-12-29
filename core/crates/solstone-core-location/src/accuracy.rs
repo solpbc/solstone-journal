@@ -368,6 +368,7 @@ fn open_installed(journal: &Path, installed: &Installed) -> Packs {
     packs
 }
 
+type InstalledSnapshot = (Installed, Option<Arc<Packs>>);
 type LoadedPacks = Option<(PathBuf, Installed, Arc<Packs>)>;
 static LOADED: Mutex<LoadedPacks> = Mutex::new(None);
 
@@ -380,21 +381,36 @@ pub fn installed_packs(journal: &Path) -> Option<Arc<Packs>> {
 /// Observe one installed record and its open packs under publication exclusion.
 /// This lock is separate from daily admission because talent readers may already
 /// hold daily admission. Writers acquire daily admission before this short lock.
-pub fn installed_snapshot(journal: &Path) -> Option<(Installed, Option<Arc<Packs>>)> {
+pub fn installed_snapshot(journal: &Path) -> Option<InstalledSnapshot> {
     read_installed_snapshot(journal, || {})
 }
 
-fn read_installed_snapshot(
+/// Keep the job and the packs on the same side of publication. Map stops
+/// polling on a terminal job and reloads names when the installed roles change.
+pub fn installed_status(
     journal: &Path,
-    after_read: impl FnOnce(),
-) -> Option<(Installed, Option<Arc<Packs>>)> {
+) -> (
+    Option<InstalledSnapshot>,
+    Option<crate::install::AccuracyJob>,
+) {
+    let mut job = None;
+    let snapshot = read_installed_snapshot(journal, || {
+        job = Some(crate::install::accuracy_job(journal))
+    });
+    (
+        snapshot,
+        job.unwrap_or_else(|| crate::install::accuracy_job(journal)),
+    )
+}
+
+fn read_installed_snapshot(journal: &Path, after_read: impl FnOnce()) -> Option<InstalledSnapshot> {
     crate::reconcile_io::transaction(|| read_installed_snapshot_inner(journal, after_read))
 }
 
 fn read_installed_snapshot_inner(
     journal: &Path,
     after_read: impl FnOnce(),
-) -> Option<(Installed, Option<Arc<Packs>>)> {
+) -> Option<InstalledSnapshot> {
     let _publication = hold_publication(journal).ok()?;
     let installed = read_installed(journal);
     after_read();
@@ -413,7 +429,10 @@ fn read_installed_snapshot_inner(
     }
     let packs = Arc::new(open_installed(journal, &installed));
 
-    *loaded = Some((journal.to_path_buf(), installed.clone(), Arc::clone(&packs)));
+    // A partial snapshot protects its open files only for the lifetime of
+    // its readers. A repair can restore the exact same installed record.
+    *loaded = (packs.has_venues() && packs.has_containment() && packs.load_failure.is_none())
+        .then(|| (journal.to_path_buf(), installed.clone(), Arc::clone(&packs)));
     Some((installed, Some(packs)))
 }
 

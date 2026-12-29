@@ -16,7 +16,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_convey_http::window_catalog::{response_locale, text};
-use solstone_core_location::accuracy::installed_snapshot;
+use solstone_core_location::accuracy::installed_status;
 use solstone_core_location::install;
 
 use crate::AppState;
@@ -31,10 +31,9 @@ pub(crate) fn status_with_offered(
     offered: Option<solstone_core_location::install::Offered>,
     locale: &str,
 ) -> Value {
-    let snapshot = installed_snapshot(journal);
+    let (snapshot, raw_job) = installed_status(journal);
     let installed = snapshot.as_ref().map(|(installed, _)| installed);
     let packs = snapshot.as_ref().and_then(|(_, packs)| packs.as_ref());
-    let raw_job = install::accuracy_job(journal);
     let mut job = match &raw_job {
         None => json!({"state": "idle"}),
         Some(job) if job.state == "downloading" => {

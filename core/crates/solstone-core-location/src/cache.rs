@@ -84,7 +84,11 @@ pub(crate) fn hold_use(
 ) -> io::Result<solstone_core_journal_io::FileLock> {
     solstone_core_artifact_download::generation::hold_use_with_lock(
         &use_directory(journal, installed),
-        |path, options| crate::reconcile_io::hold_lock(path, options, true),
+        |path, mut options| {
+            // The caller holds publication, which a writer needs to finish.
+            options.timeout = std::time::Duration::ZERO;
+            crate::reconcile_io::hold_lock(path, options, true)
+        },
     )
 }
 
@@ -158,18 +162,7 @@ pub(crate) fn sweep(journal: &Path, offered: Option<&crate::install::Offered>) {
     if installed.is_some()
         && let Some(offered) = offered
     {
-        let Ok(current_offer) = Generation::new(
-            crate::install::UNIT,
-            offered
-                .files
-                .iter()
-                .map(|f| Member {
-                    file: f.file.clone(),
-                    sha256: f.sha256.clone(),
-                    size_bytes: f.size_bytes,
-                })
-                .collect(),
-        ) else {
+        let Ok(current_offer) = crate::install::generation(offered) else {
             return;
         };
         protected.push(current_offer);

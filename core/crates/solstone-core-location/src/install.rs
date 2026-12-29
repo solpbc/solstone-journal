@@ -18,7 +18,9 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+#[cfg(test)]
 use sha2::{Digest, Sha256};
+use solstone_core_artifact_download::generation::{self, Generation, Member};
 use solstone_core_assets::{RuntimeFetchQuery, catalog, mint_runtime_fetch};
 use solstone_core_journal_io::{
     AtomicWriteOptions, DEFAULT_LOCK_POLL_INTERVAL, LockError, LockOptions, atomic_replace,
@@ -192,43 +194,12 @@ fn remove_job(journal: &Path) {
     let _ = fs::remove_file(job_path);
 }
 
+#[cfg(test)]
 fn sha256_file(path: &Path) -> io::Result<String> {
-    let mut file = fs::File::open(path)?;
-    let mut hasher = Sha256::new();
-    let mut buffer = [0u8; 64 * 1024];
-    loop {
-        let read = std::io::Read::read(&mut file, &mut buffer)?;
-        if read == 0 {
-            break;
-        }
-        hasher.update(&buffer[..read]);
-    }
-    Ok(format!("{:x}", hasher.finalize()))
+    Ok(format!("{:x}", Sha256::digest(fs::read(path)?)))
 }
 
-fn files_match_offered(directory: &Path, offered: &Offered) -> bool {
-    for file in &offered.files {
-        let path = directory.join(&file.file);
-        let Ok(meta) = fs::metadata(&path) else {
-            return false;
-        };
-        if !meta.is_file() || meta.len() != file.size_bytes {
-            return false;
-        }
-        let Ok(actual_sha) = sha256_file(&path) else {
-            return false;
-        };
-        if actual_sha != file.sha256 {
-            return false;
-        }
-    }
-    true
-}
-
-fn generation(
-    offered: &Offered,
-) -> io::Result<solstone_core_artifact_download::generation::Generation> {
-    use solstone_core_artifact_download::generation::{Generation, Member};
+pub(crate) fn generation(offered: &Offered) -> io::Result<Generation> {
     Generation::new(
         UNIT,
         offered
@@ -243,43 +214,38 @@ fn generation(
     )
 }
 
-fn sweep(journal: &Path, _keep: Option<&str>) {
-    crate::cache::sweep(journal, offered().as_ref());
-}
-
 fn maintain(journal: &Path, offer: Option<&Offered>) -> Result<(), InstallError> {
     let _admission = hold_daily_location_admission(journal)
         .map_err(|e| InstallError::Write(io::Error::other(e)))?;
     let _publication =
         hold_publication(journal).map_err(|e| InstallError::Write(io::Error::other(e)))?;
-    if let Some(installed) =
-        crate::accuracy::read_installed_strict(journal).map_err(InstallError::Write)?
-    {
-        crate::cache::remember_legacy(journal, &installed).map_err(InstallError::Write)?;
+    let installed = crate::accuracy::read_installed_strict(journal).map_err(InstallError::Write)?;
+    if let Some(old) = &installed {
+        crate::cache::remember_legacy(journal, old).map_err(InstallError::Write)?;
     }
-    if let (Some(mut installed), Some(offer)) = (read_installed(journal), offer)
+    if let (Some(mut installed), Some(offer)) = (installed, offer)
         && installed.cache_generation.is_none()
         && offer.is_installed(&installed)
-        && files_match_offered(&installed.directory(journal), offer)
     {
         let inventory = generation(offer).map_err(InstallError::Write)?;
-        let target = inventory.directory(&asset_root(journal).join("generations"));
-        let _hold = solstone_core_artifact_download::generation::hold_write(&target)
-            .map_err(InstallError::Write)?;
-        if !inventory.is_sealed(&target) {
-            inventory
-                .back_from(&installed.directory(journal), &target)
-                .map_err(InstallError::Write)?;
+        if inventory.verify(&installed.directory(journal)) {
+            let target = inventory.directory(&asset_root(journal).join("generations"));
+            let _hold = generation::hold_write(&target).map_err(InstallError::Write)?;
+            if !inventory.is_sealed(&target) {
+                inventory
+                    .back_from(&installed.directory(journal), &target)
+                    .map_err(InstallError::Write)?;
+            }
+            installed.cache_generation = Some(inventory.key());
+            atomic_replace(
+                accuracy_root(journal).join(INSTALLED_RECORD),
+                &serde_json::to_vec(&installed)
+                    .map_err(|e| InstallError::Write(io::Error::other(e)))?,
+                AtomicWriteOptions::default(),
+            )
+            .map_err(|e| InstallError::Write(io::Error::other(e)))?;
+            release_loaded();
         }
-        installed.cache_generation = Some(inventory.key());
-        atomic_replace(
-            accuracy_root(journal).join(INSTALLED_RECORD),
-            &serde_json::to_vec(&installed)
-                .map_err(|e| InstallError::Write(io::Error::other(e)))?,
-            AtomicWriteOptions::default(),
-        )
-        .map_err(|e| InstallError::Write(io::Error::other(e)))?;
-        release_loaded();
     }
     crate::cache::sweep(journal, offer);
     Ok(())
@@ -287,37 +253,15 @@ fn maintain(journal: &Path, offer: Option<&Offered>) -> Result<(), InstallError>
 
 /// Refresh installed accuracy packs if previously installed and catalog pins moved.
 pub fn refresh_installed(journal: &Path) -> Result<(), InstallError> {
-    maintain(journal, offered().as_ref())?;
-    if read_installed(journal).is_none() {
-        return Ok(());
+    match offered() {
+        Some(offer) => refresh_installed_with_fetch(
+            journal,
+            &offer,
+            &mut available_disk_bytes,
+            &mut fetch_pack,
+        ),
+        None => maintain(journal, None),
     }
-    let Some(offered) = offered() else {
-        return Ok(());
-    };
-    let mut prod_fetch =
-        |file: &OfferedFile, destination: &Path, file_progress: &mut dyn FnMut(u64)| {
-            let handle = mint_runtime_fetch(&RuntimeFetchQuery {
-                origin_key: Some(file.origin_key),
-                ..RuntimeFetchQuery::default()
-            })
-            .map_err(|_| InstallError::NothingOffered)?;
-            solstone_core_artifact_download::download_runtime_fetch(
-                &handle,
-                destination,
-                |received, _| file_progress(received),
-            )
-            .map_err(|error| InstallError::Download {
-                file: file.file.clone(),
-                detail: error.to_string(),
-            })?;
-            Ok(())
-        };
-    refresh_installed_with_fetch(
-        journal,
-        &offered,
-        &mut available_disk_bytes,
-        &mut prod_fetch,
-    )
 }
 
 pub fn refresh_installed_with_fetch(
@@ -416,29 +360,32 @@ pub fn reserve_install(journal: &Path) -> Result<InstallReservation, InstallErro
     Ok(InstallReservation { offered, worker })
 }
 
+fn fetch_pack(
+    file: &OfferedFile,
+    destination: &Path,
+    progress: &mut dyn FnMut(u64),
+) -> Result<(), InstallError> {
+    let handle = mint_runtime_fetch(&RuntimeFetchQuery {
+        origin_key: Some(file.origin_key),
+        ..RuntimeFetchQuery::default()
+    })
+    .map_err(|_| InstallError::NothingOffered)?;
+    solstone_core_artifact_download::download_runtime_fetch(&handle, destination, |received, _| {
+        progress(received)
+    })
+    .map_err(|error| InstallError::Download {
+        file: file.file.clone(),
+        detail: error.to_string(),
+    })?;
+    Ok(())
+}
+
 /// Download the reserved offer through the production origin policy.
 pub fn install_reserved(
     journal: &Path,
     reservation: InstallReservation,
     mut progress: impl FnMut(u64, u64),
 ) -> Result<Installed, InstallError> {
-    let mut fetch = |file: &OfferedFile, destination: &Path, file_progress: &mut dyn FnMut(u64)| {
-        let handle = mint_runtime_fetch(&RuntimeFetchQuery {
-            origin_key: Some(file.origin_key),
-            ..RuntimeFetchQuery::default()
-        })
-        .map_err(|_| InstallError::NothingOffered)?;
-        solstone_core_artifact_download::download_runtime_fetch(
-            &handle,
-            destination,
-            |received, _| file_progress(received),
-        )
-        .map_err(|error| InstallError::Download {
-            file: file.file.clone(),
-            detail: error.to_string(),
-        })?;
-        Ok(())
-    };
     install_reserved_offer(
         journal,
         &reservation.offered,
@@ -446,7 +393,7 @@ pub fn install_reserved(
         &reservation.worker,
         &mut available_disk_bytes,
         &mut progress,
-        &mut fetch,
+        &mut fetch_pack,
     )?
     .ok_or(InstallError::NothingOffered)
 }
@@ -472,6 +419,21 @@ fn install_offered(
     )
 }
 
+// A status response or a day view can still be using the surviving pack.
+// Wait only here, outside daily admission and publication. Collection and
+// legacy migration still need the immediate, nonblocking write probe.
+fn wait_for_readers(target: &Path) -> io::Result<solstone_core_journal_io::FileLock> {
+    let deadline = Instant::now() + solstone_core_journal_io::DEFAULT_LOCK_TIMEOUT;
+    loop {
+        match generation::hold_write(target) {
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock && Instant::now() < deadline => {
+                std::thread::sleep(DEFAULT_LOCK_POLL_INTERVAL);
+            }
+            result => return result,
+        }
+    }
+}
+
 fn install_reserved_offer(
     journal: &Path,
     offered: &Offered,
@@ -492,39 +454,26 @@ fn install_reserved_offer(
         let inventory = generation(offered).map_err(InstallError::Write)?;
         let generations = asset_root(journal).join("generations");
         let target = inventory.directory(&generations);
-        let shared = solstone_core_artifact_download::generation::hold_use(&target)
-            .map_err(InstallError::Write)?;
-        let needs_publication = !inventory.is_sealed(&target);
-        let _target_hold = if needs_publication {
-            drop(shared);
-            solstone_core_artifact_download::generation::hold_write(&target)
-                .map_err(InstallError::Write)?
-        } else {
-            shared
+        let mut target_hold = generation::hold_use(&target).map_err(InstallError::Write)?;
+        let sealed = inventory.is_sealed(&target);
+        let legacy = incumbent.as_ref().filter(|old| {
+            !sealed && old.directory(journal) != target && inventory.verify(&old.directory(journal))
+        });
+        let staging = asset_root(journal).join(".fetch");
+        let complete = |file: &OfferedFile| {
+            solstone_core_artifact_download::retained_prefix_bytes(
+                &target.join(&file.file),
+                &file.sha256,
+                file.size_bytes,
+            ) == file.size_bytes
         };
-        let legacy = incumbent
-            .as_ref()
-            .filter(|installed| files_match_offered(&installed.directory(journal), offered));
-        if let Some(legacy) = legacy
-            && !inventory.is_sealed(&target)
-        {
-            inventory
-                .back_from(&legacy.directory(journal), &target)
-                .map_err(InstallError::Write)?;
-        }
-        if !inventory.is_sealed(&target) {
-            let staging = asset_root(journal).join(".fetch");
+        if !sealed && legacy.is_none() {
             fs::create_dir_all(&staging).map_err(InstallError::Write)?;
             let remaining: u64 = offered
                 .files
                 .iter()
                 .map(|f| {
-                    if solstone_core_artifact_download::retained_prefix_bytes(
-                        &target.join(&f.file),
-                        &f.sha256,
-                        f.size_bytes,
-                    ) == f.size_bytes
-                    {
+                    if complete(f) {
                         return 0;
                     }
                     f.size_bytes.saturating_sub(
@@ -549,12 +498,7 @@ fn install_reserved_offer(
             let mut last_progress_write = Instant::now();
             for file in &offered.files {
                 let destination = staging.join(&file.file);
-                if solstone_core_artifact_download::retained_prefix_bytes(
-                    &target.join(&file.file),
-                    &file.sha256,
-                    file.size_bytes,
-                ) == file.size_bytes
-                {
+                if complete(file) {
                     done += file.size_bytes;
                     continue;
                 }
@@ -605,39 +549,45 @@ fn install_reserved_offer(
                 )
                 .map_err(InstallError::Write)?;
             }
-            fs::create_dir_all(&target).map_err(InstallError::Write)?;
-            for file in &offered.files {
-                if solstone_core_artifact_download::retained_prefix_bytes(
-                    &target.join(&file.file),
-                    &file.sha256,
-                    file.size_bytes,
-                ) == file.size_bytes
-                {
-                    continue;
-                }
-                if solstone_core_artifact_download::retained_prefix_bytes(
-                    &staging.join(&file.file),
-                    &file.sha256,
-                    file.size_bytes,
-                ) != file.size_bytes
-                {
-                    return Err(InstallError::Download {
-                        file: file.file.clone(),
-                        detail: "downloaded pack failed size or digest verification".into(),
-                    });
-                }
-                // Keep transfer sidecars out of the immutable inventory. Moving
-                // the verified member does not allocate another multi-GB copy.
-                solstone_core_journal_io::install_retained_file(
-                    staging.join(&file.file),
-                    target.join(&file.file),
-                    AtomicWriteOptions::default(),
-                )
-                .map_err(|e| InstallError::Write(io::Error::other(e)))?;
-            }
         }
-        if needs_publication {
-            inventory.seal(&target).map_err(InstallError::Write)?;
+        if !sealed {
+            drop(target_hold);
+            target_hold = wait_for_readers(&target).map_err(InstallError::Write)?;
+            if canceled().map_err(InstallError::Write)? {
+                return Ok(None);
+            }
+            if let Some(old) = legacy {
+                inventory
+                    .back_from(&old.directory(journal), &target)
+                    .map_err(InstallError::Write)?;
+            } else {
+                fs::create_dir_all(&target).map_err(InstallError::Write)?;
+                for file in &offered.files {
+                    if complete(file) {
+                        continue;
+                    }
+                    if solstone_core_artifact_download::retained_prefix_bytes(
+                        &staging.join(&file.file),
+                        &file.sha256,
+                        file.size_bytes,
+                    ) != file.size_bytes
+                    {
+                        return Err(InstallError::Download {
+                            file: file.file.clone(),
+                            detail: "downloaded pack failed size or digest verification".into(),
+                        });
+                    }
+                    // Keep transfer sidecars out of the immutable inventory. Moving
+                    // the verified member does not allocate another multi-GB copy.
+                    solstone_core_journal_io::install_retained_file(
+                        staging.join(&file.file),
+                        target.join(&file.file),
+                        AtomicWriteOptions::default(),
+                    )
+                    .map_err(|e| InstallError::Write(io::Error::other(e)))?;
+                }
+                inventory.seal(&target).map_err(InstallError::Write)?;
+            }
         }
         let _admission = hold_daily_location_admission(journal)
             .map_err(|e| InstallError::Write(io::Error::other(e)))?;
@@ -688,7 +638,8 @@ fn install_reserved_offer(
         )
         .map_err(|e| InstallError::Write(io::Error::other(e)))?;
         release_loaded();
-        sweep(journal, None);
+        drop(target_hold);
+        crate::cache::sweep(journal, Some(offered));
         remove_job(journal);
         Ok(Some(new_installed))
     };
@@ -743,12 +694,7 @@ pub fn publish_installed_record(journal: &Path, installed: &Installed) -> Result
         AtomicWriteOptions::default(),
     )
     .map_err(|error| InstallError::Write(io::Error::other(error.to_string())))?;
-    let keep = if !installed.folder.is_empty() {
-        &installed.folder
-    } else {
-        &installed.version
-    };
-    sweep(journal, Some(keep));
+    crate::cache::sweep(journal, offered().as_ref());
     release_loaded();
     Ok(())
 }
@@ -787,7 +733,7 @@ pub fn remove(journal: &Path) -> io::Result<()> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
         Err(error) => return Err(error),
     }
-    sweep(journal, None);
+    crate::cache::sweep(journal, offered().as_ref());
     if let Some(old) = &revoked {
         crate::cache::remove_legacy(journal, old)?;
     }
@@ -1367,6 +1313,109 @@ mod tests {
         };
 
         (offered, installed)
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn repair_waits_for_the_last_reader_and_reopens_the_same_generation() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let (offer, _) = setup_fixtures(journal, "fixture");
+        let installed = install_offered(
+            journal,
+            &offer,
+            JobSource::Explicit,
+            &mut |_| Ok(u64::MAX),
+            |_, _| {},
+            &mut |_, _, _| panic!("adopt local packs"),
+        )
+        .unwrap()
+        .unwrap();
+        let target = installed.directory(journal);
+        let missing = target.join("venues.slpk");
+        let bytes = fs::read(&missing).unwrap();
+        fs::remove_file(&missing).unwrap();
+        let partial = || {
+            let packs = installed_packs(journal).unwrap();
+            assert!(packs.has_containment() && !packs.has_venues());
+            assert!(packs.load_failure.is_some());
+            packs
+        };
+        drop(partial());
+        let source = JobSource::Explicit;
+        let result = install_offered(
+            journal,
+            &offer,
+            source,
+            &mut |_| Ok(u64::MAX),
+            |_, _| {},
+            &mut |file, _, _| {
+                assert_eq!(file.file, "venues.slpk");
+                Err(InstallError::Download {
+                    file: file.file.clone(),
+                    detail: "interrupted".into(),
+                })
+            },
+        );
+        assert!(
+            matches!(result, Err(InstallError::Download { .. })),
+            "{result:?}"
+        );
+        let reader = partial();
+        let worker = reserve_worker(journal, &offer, source).unwrap().unwrap();
+        drop(partial());
+        let (sent, done) = mpsc::channel();
+        thread::scope(|scope| {
+            scope.spawn(move || {
+                let result = install_reserved_offer(
+                    journal,
+                    &offer,
+                    source,
+                    &worker,
+                    &mut |_| Ok(u64::MAX),
+                    |_, _| {},
+                    &mut |file, path, _| {
+                        assert_eq!(file.file, "venues.slpk");
+                        fs::write(path, &bytes).map_err(InstallError::Write)
+                    },
+                );
+                sent.send(result).unwrap();
+            });
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while accuracy_job(journal).unwrap().phase.as_deref() != Some("verifying") {
+                assert!(
+                    Instant::now() < deadline,
+                    "worker did not reach verification"
+                );
+                thread::sleep(Duration::from_millis(10));
+            }
+            assert!(matches!(
+                done.recv_timeout(Duration::from_millis(150)),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            ));
+            {
+                let _daily = hold_daily_location_admission(journal).unwrap();
+                drop(partial());
+                assert!(!missing.exists());
+            }
+            assert!(reader.has_containment());
+            drop(reader);
+            assert_eq!(
+                done.recv_timeout(Duration::from_secs(5)).unwrap().unwrap(),
+                Some(installed)
+            );
+        });
+        assert!(accuracy_job(journal).is_none());
+        let both = installed_packs(journal).unwrap();
+        assert!(both.has_containment() && both.has_venues());
+        assert!(
+            !both
+                .stop(39.7527, -105.0003, Some(95.0))
+                .unwrap()
+                .1
+                .near
+                .is_empty()
+        );
     }
 
     #[test]
