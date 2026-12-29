@@ -3606,8 +3606,8 @@ fn run_refresh_session_loop(
         return ExitCode::from(EXIT_IOERR);
     }
     let deadline = Instant::now() + timeout;
-    match read_refresh_session_input(deadline) {
-        RefreshSessionInput::Clean(outcome) => match solstone_core_brain::finish_refresh(
+    match read_brain_session_input(deadline, parse_refresh_session_record) {
+        BrainSessionInput::Clean(outcome) => match solstone_core_brain::finish_refresh(
             &journal_path,
             permit,
             outcome,
@@ -3620,19 +3620,19 @@ fn run_refresh_session_loop(
                 ExitCode::from(EXIT_UNAVAILABLE)
             }
         },
-        RefreshSessionInput::CallerAbandon(abandon) => {
+        BrainSessionInput::CallerAbandon(abandon) => {
             abandon_refresh_for_caller(&journal_path, permit, abandon)
         }
-        RefreshSessionInput::BareEof => {
+        BrainSessionInput::BareEof => {
             abandon_refresh_silently(&journal_path, permit);
             // A bare EOF means no caller remains to observe an answer.
             ExitCode::from(EXIT_UNAVAILABLE)
         }
-        RefreshSessionInput::Timeout => {
+        BrainSessionInput::Timeout => {
             abandon_refresh(&journal_path, permit, true);
             ExitCode::SUCCESS
         }
-        RefreshSessionInput::ProtocolViolation => {
+        BrainSessionInput::ProtocolViolation => {
             abandon_refresh(&journal_path, permit, true);
             ExitCode::from(EXIT_PROTOCOL)
         }
@@ -3651,8 +3651,8 @@ fn run_prerequisite_renewal_session_loop(
         return ExitCode::from(EXIT_IOERR);
     }
     let deadline = Instant::now() + timeout;
-    match read_prerequisite_renewal_session_input(deadline) {
-        PrerequisiteRenewalSessionInput::Clean(component) => {
+    match read_brain_session_input(deadline, parse_prerequisite_renewal_session_record) {
+        BrainSessionInput::Clean(component) => {
             match solstone_core_brain::finish_prerequisite_renewal(
                 &journal_path,
                 permit,
@@ -3667,15 +3667,13 @@ fn run_prerequisite_renewal_session_loop(
                 }
             }
         }
-        PrerequisiteRenewalSessionInput::CallerAbandon(abandon) => {
-            abandon_prerequisite_renewal_for_caller(
-                &journal_path,
-                permit,
-                abandon,
-                bundled_runtime_fingerprint_sha256,
-            )
-        }
-        PrerequisiteRenewalSessionInput::BareEof => {
+        BrainSessionInput::CallerAbandon(abandon) => abandon_prerequisite_renewal_for_caller(
+            &journal_path,
+            permit,
+            abandon,
+            bundled_runtime_fingerprint_sha256,
+        ),
+        BrainSessionInput::BareEof => {
             abandon_prerequisite_renewal_silently(
                 &journal_path,
                 permit,
@@ -3684,7 +3682,7 @@ fn run_prerequisite_renewal_session_loop(
             // A bare EOF means no caller remains to observe an answer.
             ExitCode::from(EXIT_UNAVAILABLE)
         }
-        PrerequisiteRenewalSessionInput::Timeout => {
+        BrainSessionInput::Timeout => {
             abandon_prerequisite_renewal(
                 &journal_path,
                 permit,
@@ -3693,7 +3691,7 @@ fn run_prerequisite_renewal_session_loop(
             );
             ExitCode::SUCCESS
         }
-        PrerequisiteRenewalSessionInput::ProtocolViolation => {
+        BrainSessionInput::ProtocolViolation => {
             abandon_prerequisite_renewal(
                 &journal_path,
                 permit,
@@ -3705,7 +3703,7 @@ fn run_prerequisite_renewal_session_loop(
     }
 }
 
-enum RefreshSessionInput {
+enum BrainSessionInput {
     Clean(Value),
     CallerAbandon(CallerAbandon),
     BareEof,
@@ -3713,12 +3711,10 @@ enum RefreshSessionInput {
     ProtocolViolation,
 }
 
-enum PrerequisiteRenewalSessionInput {
-    Clean(Value),
-    CallerAbandon(CallerAbandon),
-    BareEof,
-    Timeout,
-    ProtocolViolation,
+enum BrainSessionRecord {
+    Probe(Value),
+    Abandon(CallerAbandon),
+    Terminal,
 }
 
 struct CallerAbandon {
@@ -3758,154 +3754,97 @@ fn spawn_capped_line_reader(max_bytes: usize) -> mpsc::Receiver<CappedLineEvent>
     receiver
 }
 
-fn read_refresh_session_input(deadline: Instant) -> RefreshSessionInput {
+fn read_brain_session_input(
+    deadline: Instant,
+    parse_record: fn(&[u8], jiff::Timestamp) -> Option<BrainSessionRecord>,
+) -> BrainSessionInput {
     let receiver = spawn_capped_line_reader(MAX_JSON_STDIN_BYTES + 1);
+    read_brain_session_input_from(&receiver, deadline, parse_record)
+}
+
+fn read_brain_session_input_from(
+    receiver: &mpsc::Receiver<CappedLineEvent>,
+    deadline: Instant,
+    parse_record: fn(&[u8], jiff::Timestamp) -> Option<BrainSessionRecord>,
+) -> BrainSessionInput {
     let mut request = None;
     let mut terminal = false;
     loop {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            return RefreshSessionInput::Timeout;
+            return BrainSessionInput::Timeout;
         }
         let (line, count) = match receiver.recv_timeout(remaining) {
             Ok(CappedLineEvent::Line { bytes, count }) => (bytes, count),
             Ok(CappedLineEvent::IoError) | Err(mpsc::RecvTimeoutError::Disconnected) => {
-                return RefreshSessionInput::ProtocolViolation;
+                return BrainSessionInput::ProtocolViolation;
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => return RefreshSessionInput::Timeout,
+            Err(mpsc::RecvTimeoutError::Timeout) => return BrainSessionInput::Timeout,
         };
         if count == 0 {
             return if terminal {
                 match request.expect("terminal requires request") {
-                    RefreshSessionRecord::Probe(outcome) => RefreshSessionInput::Clean(outcome),
-                    RefreshSessionRecord::Abandon(abandon) => {
-                        RefreshSessionInput::CallerAbandon(abandon)
+                    BrainSessionRecord::Probe(value) => BrainSessionInput::Clean(value),
+                    BrainSessionRecord::Abandon(abandon) => {
+                        BrainSessionInput::CallerAbandon(abandon)
                     }
-                    RefreshSessionRecord::Terminal => unreachable!("terminal is not buffered"),
+                    BrainSessionRecord::Terminal => unreachable!("terminal is not buffered"),
                 }
             } else {
-                RefreshSessionInput::BareEof
+                BrainSessionInput::BareEof
             };
         }
         if line.len() > MAX_JSON_STDIN_BYTES {
-            return RefreshSessionInput::ProtocolViolation;
+            return BrainSessionInput::ProtocolViolation;
         }
-        match parse_refresh_session_record(&line, jiff::Timestamp::now()) {
-            Some(record @ (RefreshSessionRecord::Probe(_) | RefreshSessionRecord::Abandon(_)))
+        match parse_record(&line, jiff::Timestamp::now()) {
+            Some(record @ (BrainSessionRecord::Probe(_) | BrainSessionRecord::Abandon(_)))
                 if !terminal && request.is_none() =>
             {
                 request = Some(record);
             }
-            Some(RefreshSessionRecord::Terminal) if request.is_some() => {
+            Some(BrainSessionRecord::Terminal) if request.is_some() => {
                 terminal = true;
             }
-            _ => return RefreshSessionInput::ProtocolViolation,
+            _ => return BrainSessionInput::ProtocolViolation,
         }
     }
 }
 
-fn read_prerequisite_renewal_session_input(deadline: Instant) -> PrerequisiteRenewalSessionInput {
-    let receiver = spawn_capped_line_reader(MAX_JSON_STDIN_BYTES + 1);
-    let mut request = None;
-    let mut terminal = false;
-    loop {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return PrerequisiteRenewalSessionInput::Timeout;
-        }
-        let (line, count) = match receiver.recv_timeout(remaining) {
-            Ok(CappedLineEvent::Line { bytes, count }) => (bytes, count),
-            Ok(CappedLineEvent::IoError) | Err(mpsc::RecvTimeoutError::Disconnected) => {
-                return PrerequisiteRenewalSessionInput::ProtocolViolation;
-            }
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                return PrerequisiteRenewalSessionInput::Timeout;
-            }
-        };
-        if count == 0 {
-            return if terminal {
-                match request.expect("terminal requires request") {
-                    PrerequisiteRenewalSessionRecord::Probe(component) => {
-                        PrerequisiteRenewalSessionInput::Clean(component)
-                    }
-                    PrerequisiteRenewalSessionRecord::Abandon(abandon) => {
-                        PrerequisiteRenewalSessionInput::CallerAbandon(abandon)
-                    }
-                    PrerequisiteRenewalSessionRecord::Terminal => {
-                        unreachable!("terminal is not buffered")
-                    }
-                }
-            } else {
-                PrerequisiteRenewalSessionInput::BareEof
-            };
-        }
-        if line.len() > MAX_JSON_STDIN_BYTES {
-            return PrerequisiteRenewalSessionInput::ProtocolViolation;
-        }
-        match parse_prerequisite_renewal_session_record(&line, jiff::Timestamp::now()) {
-            Some(
-                record @ (PrerequisiteRenewalSessionRecord::Probe(_)
-                | PrerequisiteRenewalSessionRecord::Abandon(_)),
-            ) if !terminal && request.is_none() => {
-                request = Some(record);
-            }
-            Some(PrerequisiteRenewalSessionRecord::Terminal) if request.is_some() => {
-                terminal = true;
-            }
-            _ => return PrerequisiteRenewalSessionInput::ProtocolViolation,
-        }
-    }
-}
-
-enum RefreshSessionRecord {
-    Probe(Value),
-    Abandon(CallerAbandon),
-    Terminal,
-}
-
-enum PrerequisiteRenewalSessionRecord {
-    Probe(Value),
-    Abandon(CallerAbandon),
-    Terminal,
-}
-
-fn parse_refresh_session_record(
-    bytes: &[u8],
-    now: jiff::Timestamp,
-) -> Option<RefreshSessionRecord> {
+fn parse_refresh_session_record(bytes: &[u8], now: jiff::Timestamp) -> Option<BrainSessionRecord> {
     let object = serde_json::from_slice::<Value>(bytes)
         .ok()?
         .as_object()?
         .clone();
     let schema = object.get("schema")?.as_str()?;
     if schema == REFRESH_TERMINAL_SCHEMA && exact_fields(&object, &["schema"]) {
-        return Some(RefreshSessionRecord::Terminal);
+        return Some(BrainSessionRecord::Terminal);
     }
     if schema == REFRESH_ABANDON_SCHEMA {
-        return parse_caller_abandon(&object).map(RefreshSessionRecord::Abandon);
+        return parse_caller_abandon(&object).map(BrainSessionRecord::Abandon);
     }
     if schema != REFRESH_PROBE_SCHEMA || !exact_fields(&object, &["schema", "outcome"]) {
         return None;
     }
     let outcome = object.get("outcome")?.clone();
     solstone_core_brain::validate_refresh_probe_outcome(&outcome, now).ok()?;
-    Some(RefreshSessionRecord::Probe(outcome))
+    Some(BrainSessionRecord::Probe(outcome))
 }
 
 fn parse_prerequisite_renewal_session_record(
     bytes: &[u8],
     now: jiff::Timestamp,
-) -> Option<PrerequisiteRenewalSessionRecord> {
+) -> Option<BrainSessionRecord> {
     let object = serde_json::from_slice::<Value>(bytes)
         .ok()?
         .as_object()?
         .clone();
     let schema = object.get("schema")?.as_str()?;
     if schema == PREREQUISITE_RENEWAL_TERMINAL_SCHEMA && exact_fields(&object, &["schema"]) {
-        return Some(PrerequisiteRenewalSessionRecord::Terminal);
+        return Some(BrainSessionRecord::Terminal);
     }
     if schema == PREREQUISITE_RENEWAL_ABANDON_SCHEMA {
-        return parse_caller_abandon(&object).map(PrerequisiteRenewalSessionRecord::Abandon);
+        return parse_caller_abandon(&object).map(BrainSessionRecord::Abandon);
     }
     if schema != PREREQUISITE_RENEWAL_PROBE_SCHEMA
         || !exact_fields(&object, &["schema", "lane_prerequisites"])
@@ -3919,7 +3858,7 @@ fn parse_prerequisite_renewal_session_record(
         "generate": null,
     });
     solstone_core_brain::validate_refresh_probe_outcome(&evidence, now).ok()?;
-    Some(PrerequisiteRenewalSessionRecord::Probe(
+    Some(BrainSessionRecord::Probe(
         evidence["lane_prerequisites"].clone(),
     ))
 }
@@ -7828,6 +7767,445 @@ mod tests {
 
         let _ = fs::remove_dir_all(dir_path);
         let _ = fs::remove_dir_all(fresh_dir);
+    }
+
+    fn brain_session_ready_component(now: jiff::Timestamp) -> Value {
+        json!({
+            "status": "ok",
+            "observed_at": solstone_core_time::utc_rfc3339(now),
+            "expires_at": solstone_core_time::utc_rfc3339(now + jiff::SignedDuration::from_hours(1)),
+        })
+    }
+
+    fn brain_session_ready_outcome(now: jiff::Timestamp) -> Value {
+        json!({
+            "configuration": brain_session_ready_component(now),
+            "lane_prerequisites": brain_session_ready_component(now),
+            "generate": brain_session_ready_component(now),
+        })
+    }
+
+    fn brain_session_line(record: &Value) -> CappedLineEvent {
+        let mut bytes = serde_json::to_vec(record).expect("encode record");
+        bytes.push(b'\n');
+        let count = bytes.len();
+        CappedLineEvent::Line { bytes, count }
+    }
+
+    fn brain_session_padded_line(record: &Value, total_len: usize) -> CappedLineEvent {
+        let encoded = serde_json::to_vec(record).expect("encode record");
+        let padding = total_len
+            .checked_sub(encoded.len() + 1)
+            .expect("encoded record should fit target length");
+        let mut bytes = vec![b' '; padding];
+        bytes.extend_from_slice(&encoded);
+        bytes.push(b'\n');
+        let count = bytes.len();
+        assert_eq!(count, total_len);
+        CappedLineEvent::Line { bytes, count }
+    }
+
+    fn brain_session_eof() -> CappedLineEvent {
+        CappedLineEvent::Line {
+            bytes: Vec::new(),
+            count: 0,
+        }
+    }
+
+    fn feed_brain_session_events(
+        events: Vec<CappedLineEvent>,
+        deadline: Instant,
+        parse_record: fn(&[u8], jiff::Timestamp) -> Option<BrainSessionRecord>,
+    ) -> BrainSessionInput {
+        let (sender, receiver) = mpsc::sync_channel(events.len().max(1));
+        for event in events {
+            sender.send(event).expect("queue event");
+        }
+        // Keep `sender` alive across the read so `ProtocolViolation` assertions
+        // cannot pass vacuously through `RecvTimeoutError::Disconnected`.
+        let result = read_brain_session_input_from(&receiver, deadline, parse_record);
+        drop(sender);
+        result
+    }
+
+    #[test]
+    fn brain_session_input_accepts_clean_repeated_terminal_and_caller_abandon() {
+        let now = jiff::Timestamp::now();
+        let outcome = brain_session_ready_outcome(now);
+        let refresh_probe = json!({
+            "schema": REFRESH_PROBE_SCHEMA,
+            "outcome": outcome,
+        });
+        let refresh_abandon = json!({
+            "schema": REFRESH_ABANDON_SCHEMA,
+            "reason_code": "provider_unavailable",
+            "diagnostic": {"detail": "offline"},
+        });
+        let refresh_terminal = json!({"schema": REFRESH_TERMINAL_SCHEMA});
+        let deadline = Instant::now() + Duration::from_secs(60);
+
+        match feed_brain_session_events(
+            vec![
+                brain_session_line(&refresh_probe),
+                brain_session_line(&refresh_terminal),
+                brain_session_eof(),
+            ],
+            deadline,
+            parse_refresh_session_record,
+        ) {
+            BrainSessionInput::Clean(value) => assert_eq!(value, outcome),
+            _ => panic!("expected clean refresh outcome"),
+        }
+
+        match feed_brain_session_events(
+            vec![
+                brain_session_line(&refresh_probe),
+                brain_session_line(&refresh_terminal),
+                brain_session_line(&refresh_terminal),
+                brain_session_eof(),
+            ],
+            deadline,
+            parse_refresh_session_record,
+        ) {
+            BrainSessionInput::Clean(value) => assert_eq!(value, outcome),
+            _ => panic!("expected repeated terminal to finish cleanly"),
+        }
+
+        match feed_brain_session_events(
+            vec![
+                brain_session_line(&refresh_abandon),
+                brain_session_line(&refresh_terminal),
+                brain_session_eof(),
+            ],
+            deadline,
+            parse_refresh_session_record,
+        ) {
+            BrainSessionInput::CallerAbandon(abandon) => {
+                assert_eq!(abandon.reason_code, "provider_unavailable");
+                assert_eq!(
+                    abandon.diagnostic.get("detail").and_then(Value::as_str),
+                    Some("offline")
+                );
+            }
+            _ => panic!("expected caller abandon"),
+        }
+
+        let component = brain_session_ready_component(now);
+        let renewal_probe = json!({
+            "schema": PREREQUISITE_RENEWAL_PROBE_SCHEMA,
+            "lane_prerequisites": component,
+        });
+        let renewal_abandon = json!({
+            "schema": PREREQUISITE_RENEWAL_ABANDON_SCHEMA,
+            "reason_code": "attestation_expired",
+        });
+        let renewal_terminal = json!({"schema": PREREQUISITE_RENEWAL_TERMINAL_SCHEMA});
+
+        match feed_brain_session_events(
+            vec![
+                brain_session_line(&renewal_probe),
+                brain_session_line(&renewal_terminal),
+                brain_session_line(&renewal_terminal),
+                brain_session_eof(),
+            ],
+            deadline,
+            parse_prerequisite_renewal_session_record,
+        ) {
+            BrainSessionInput::Clean(value) => assert_eq!(value, component),
+            _ => panic!("expected clean prerequisite-renewal component"),
+        }
+
+        match feed_brain_session_events(
+            vec![
+                brain_session_line(&renewal_abandon),
+                brain_session_line(&renewal_terminal),
+                brain_session_eof(),
+            ],
+            deadline,
+            parse_prerequisite_renewal_session_record,
+        ) {
+            BrainSessionInput::CallerAbandon(abandon) => {
+                assert_eq!(abandon.reason_code, "attestation_expired");
+                assert!(abandon.diagnostic.is_empty());
+            }
+            _ => panic!("expected prerequisite-renewal caller abandon"),
+        }
+    }
+
+    struct BrainSessionFramingCase {
+        probe: Value,
+        abandon: Value,
+        terminal: Value,
+        expected_clean: Value,
+        parser: fn(&[u8], jiff::Timestamp) -> Option<BrainSessionRecord>,
+    }
+
+    #[test]
+    fn brain_session_input_enforces_ordering_and_byte_cap_without_disconnect_aliasing() {
+        let now = jiff::Timestamp::now();
+        let deadline = Instant::now() + Duration::from_secs(60);
+        let cases = [
+            BrainSessionFramingCase {
+                probe: json!({
+                    "schema": REFRESH_PROBE_SCHEMA,
+                    "outcome": brain_session_ready_outcome(now),
+                }),
+                abandon: json!({
+                    "schema": REFRESH_ABANDON_SCHEMA,
+                    "reason_code": "provider_unavailable",
+                }),
+                terminal: json!({"schema": REFRESH_TERMINAL_SCHEMA}),
+                expected_clean: brain_session_ready_outcome(now),
+                parser: parse_refresh_session_record,
+            },
+            BrainSessionFramingCase {
+                probe: json!({
+                    "schema": PREREQUISITE_RENEWAL_PROBE_SCHEMA,
+                    "lane_prerequisites": brain_session_ready_component(now),
+                }),
+                abandon: json!({
+                    "schema": PREREQUISITE_RENEWAL_ABANDON_SCHEMA,
+                    "reason_code": "attestation_expired",
+                }),
+                terminal: json!({"schema": PREREQUISITE_RENEWAL_TERMINAL_SCHEMA}),
+                expected_clean: brain_session_ready_component(now),
+                parser: parse_prerequisite_renewal_session_record,
+            },
+        ];
+
+        for BrainSessionFramingCase {
+            probe,
+            abandon,
+            terminal,
+            expected_clean,
+            parser,
+        } in cases
+        {
+            // Terminal before request must reject immediately rather than reaching EOF.
+            assert!(matches!(
+                feed_brain_session_events(
+                    vec![brain_session_line(&terminal), brain_session_eof()],
+                    deadline,
+                    parser,
+                ),
+                BrainSessionInput::ProtocolViolation
+            ));
+
+            // Duplicate requests and requests after terminal carry trailing valid
+            // completion frames so removing a guard returns Clean/CallerAbandon instead.
+            for invalid in [
+                vec![
+                    brain_session_line(&probe),
+                    brain_session_line(&probe),
+                    brain_session_line(&terminal),
+                    brain_session_eof(),
+                ],
+                vec![
+                    brain_session_line(&abandon),
+                    brain_session_line(&probe),
+                    brain_session_line(&terminal),
+                    brain_session_eof(),
+                ],
+                vec![
+                    brain_session_line(&probe),
+                    brain_session_line(&abandon),
+                    brain_session_line(&terminal),
+                    brain_session_eof(),
+                ],
+                vec![
+                    brain_session_line(&probe),
+                    brain_session_line(&terminal),
+                    brain_session_line(&probe),
+                    brain_session_eof(),
+                ],
+                vec![
+                    brain_session_line(&probe),
+                    brain_session_line(&terminal),
+                    brain_session_line(&abandon),
+                    brain_session_eof(),
+                ],
+            ] {
+                assert!(matches!(
+                    feed_brain_session_events(invalid, deadline, parser),
+                    BrainSessionInput::ProtocolViolation
+                ));
+            }
+
+            // Exact cap (MAX_JSON_STDIN_BYTES total including '\n') is accepted.
+            match feed_brain_session_events(
+                vec![
+                    brain_session_padded_line(&probe, MAX_JSON_STDIN_BYTES),
+                    brain_session_line(&terminal),
+                    brain_session_eof(),
+                ],
+                deadline,
+                parser,
+            ) {
+                BrainSessionInput::Clean(value) => assert_eq!(value, expected_clean),
+                _ => panic!("expected exact-cap valid frame to be accepted"),
+            }
+
+            // One byte over cap with valid padded JSON and trailing terminal+EOF must
+            // reject as ProtocolViolation; relaxing the cap would return Clean.
+            assert!(matches!(
+                feed_brain_session_events(
+                    vec![
+                        brain_session_padded_line(&probe, MAX_JSON_STDIN_BYTES + 1),
+                        brain_session_line(&terminal),
+                        brain_session_eof(),
+                    ],
+                    deadline,
+                    parser,
+                ),
+                BrainSessionInput::ProtocolViolation
+            ));
+        }
+    }
+
+    #[test]
+    fn brain_session_input_handles_bare_eof_io_error_disconnect_and_expired_deadline() {
+        let now = jiff::Timestamp::now();
+        let deadline = Instant::now() + Duration::from_secs(60);
+        let refresh_probe = json!({
+            "schema": REFRESH_PROBE_SCHEMA,
+            "outcome": brain_session_ready_outcome(now),
+        });
+        let refresh_terminal = json!({"schema": REFRESH_TERMINAL_SCHEMA});
+
+        assert!(matches!(
+            feed_brain_session_events(
+                vec![brain_session_eof()],
+                deadline,
+                parse_refresh_session_record,
+            ),
+            BrainSessionInput::BareEof
+        ));
+
+        assert!(matches!(
+            feed_brain_session_events(
+                vec![brain_session_line(&refresh_probe), brain_session_eof()],
+                deadline,
+                parse_refresh_session_record,
+            ),
+            BrainSessionInput::BareEof
+        ));
+
+        assert!(matches!(
+            feed_brain_session_events(
+                vec![CappedLineEvent::IoError],
+                deadline,
+                parse_refresh_session_record,
+            ),
+            BrainSessionInput::ProtocolViolation
+        ));
+
+        let (sender, receiver) = mpsc::sync_channel::<CappedLineEvent>(1);
+        drop(sender);
+        assert!(matches!(
+            read_brain_session_input_from(&receiver, deadline, parse_refresh_session_record),
+            BrainSessionInput::ProtocolViolation
+        ));
+
+        // Expired deadline must return Timeout even when valid frames are already queued.
+        assert!(matches!(
+            feed_brain_session_events(
+                vec![
+                    brain_session_line(&refresh_probe),
+                    brain_session_line(&refresh_terminal),
+                    brain_session_eof(),
+                ],
+                Instant::now(),
+                parse_refresh_session_record,
+            ),
+            BrainSessionInput::Timeout
+        ));
+    }
+
+    #[test]
+    fn brain_session_parsers_keep_refresh_and_prerequisite_renewal_schemas_separate() {
+        let now = jiff::Timestamp::now();
+        let outcome = brain_session_ready_outcome(now);
+        let component = brain_session_ready_component(now);
+
+        let refresh_probe = serde_json::to_vec(&json!({
+            "schema": REFRESH_PROBE_SCHEMA,
+            "outcome": outcome,
+        }))
+        .unwrap();
+        let refresh_abandon = serde_json::to_vec(&json!({
+            "schema": REFRESH_ABANDON_SCHEMA,
+            "reason_code": "provider_unavailable",
+        }))
+        .unwrap();
+        let refresh_terminal = serde_json::to_vec(&json!({
+            "schema": REFRESH_TERMINAL_SCHEMA,
+        }))
+        .unwrap();
+
+        let renewal_probe = serde_json::to_vec(&json!({
+            "schema": PREREQUISITE_RENEWAL_PROBE_SCHEMA,
+            "lane_prerequisites": component,
+        }))
+        .unwrap();
+        let renewal_abandon = serde_json::to_vec(&json!({
+            "schema": PREREQUISITE_RENEWAL_ABANDON_SCHEMA,
+            "reason_code": "attestation_expired",
+        }))
+        .unwrap();
+        let renewal_terminal = serde_json::to_vec(&json!({
+            "schema": PREREQUISITE_RENEWAL_TERMINAL_SCHEMA,
+        }))
+        .unwrap();
+
+        for refresh_bytes in [&refresh_probe, &refresh_abandon, &refresh_terminal] {
+            assert!(parse_prerequisite_renewal_session_record(refresh_bytes, now).is_none());
+        }
+        for renewal_bytes in [&renewal_probe, &renewal_abandon, &renewal_terminal] {
+            assert!(parse_refresh_session_record(renewal_bytes, now).is_none());
+        }
+
+        let extra_refresh_probe = serde_json::to_vec(&json!({
+            "schema": REFRESH_PROBE_SCHEMA,
+            "outcome": outcome,
+            "extra": true,
+        }))
+        .unwrap();
+        assert!(parse_refresh_session_record(&extra_refresh_probe, now).is_none());
+
+        let extra_renewal_probe = serde_json::to_vec(&json!({
+            "schema": PREREQUISITE_RENEWAL_PROBE_SCHEMA,
+            "lane_prerequisites": component,
+            "extra": true,
+        }))
+        .unwrap();
+        assert!(parse_prerequisite_renewal_session_record(&extra_renewal_probe, now).is_none());
+
+        let extra_terminal = serde_json::to_vec(&json!({
+            "schema": REFRESH_TERMINAL_SCHEMA,
+            "extra": 1,
+        }))
+        .unwrap();
+        assert!(parse_refresh_session_record(&extra_terminal, now).is_none());
+
+        let empty_reason = serde_json::to_vec(&json!({
+            "schema": REFRESH_ABANDON_SCHEMA,
+            "reason_code": "",
+        }))
+        .unwrap();
+        assert!(parse_refresh_session_record(&empty_reason, now).is_none());
+
+        let bad_diagnostic = serde_json::to_vec(&json!({
+            "schema": PREREQUISITE_RENEWAL_ABANDON_SCHEMA,
+            "reason_code": "attestation_expired",
+            "diagnostic": "not-an-object",
+        }))
+        .unwrap();
+        assert!(parse_prerequisite_renewal_session_record(&bad_diagnostic, now).is_none());
+
+        match parse_prerequisite_renewal_session_record(&renewal_probe, now) {
+            Some(BrainSessionRecord::Probe(value)) => assert_eq!(value, component),
+            _ => panic!("expected prerequisite-renewal probe to return unwrapped component"),
+        }
     }
 
     #[cfg(all(test, feature = "full-tests"))]

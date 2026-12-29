@@ -2,10 +2,10 @@
 // Copyright (c) 2026 sol pbc
 
 use std::fs;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
@@ -13,6 +13,7 @@ use solstone_core_journal_io::{LeaseOptions, acquire_file_lease};
 
 const RESULT_SCHEMA: &str = "solstone.brain.refresh.result.v1";
 const READY_SCHEMA: &str = "solstone.brain.refresh.ready.v1";
+const MAX_JSON_STDIN_BYTES: usize = 1024 * 1024;
 
 fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_solstone-core")
@@ -95,6 +96,33 @@ fn start(root: &Path) -> Child {
         .stderr(Stdio::piped())
         .spawn()
         .expect("solstone-core should execute")
+}
+
+fn start_with_timeout(root: &Path, timeout_ms: u64) -> Child {
+    Command::new(bin())
+        .args(["brain", "refresh", "--session", "--journal"])
+        .arg(root)
+        .env(
+            "SOLSTONE_CORE_BRAIN_SESSION_TIMEOUT_MS",
+            timeout_ms.to_string(),
+        )
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("solstone-core should execute")
+}
+
+fn padded_json(record: &Value, total_len: usize, trailing: u8) -> Vec<u8> {
+    let encoded = serde_json::to_vec(record).expect("encode record");
+    let padding = total_len
+        .checked_sub(encoded.len() + 1)
+        .expect("encoded record should fit target length");
+    let mut bytes = vec![b' '; padding];
+    bytes.extend_from_slice(&encoded);
+    bytes.push(trailing);
+    assert_eq!(bytes.len(), total_len);
+    bytes
 }
 
 fn finish(mut child: Child, records: &[Value]) -> Output {
@@ -356,5 +384,183 @@ fn contention_exits_immediately_without_writing_a_brain_record() {
     assert_eq!(result["status"], "no_permit");
     assert_eq!(result["reason"], "lease_held");
     assert!(!solstone_core_brain::brain_state_path(&root).exists());
+    fs::remove_dir_all(root).expect("cleanup root");
+}
+
+#[test]
+fn repeated_terminal_is_accepted_and_finishes_cleanly() {
+    let outcome = ready_outcome();
+    let session_root = configured_journal("repeated-terminal-session", "anthropic");
+    let direct_root = configured_journal("repeated-terminal-direct", "anthropic");
+
+    let output = finish(
+        start(&session_root),
+        &[probe(outcome.clone()), terminal(), terminal()],
+    );
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {:?}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        parse_ready_and_result(&output).expect("projection result"),
+        direct_projection_after_finish(&direct_root, outcome)
+    );
+    assert_lease_free(&session_root);
+
+    fs::remove_dir_all(session_root).expect("cleanup session root");
+    fs::remove_dir_all(direct_root).expect("cleanup direct root");
+}
+
+#[test]
+fn terminal_before_probe_rejects_immediately_while_stdin_stays_open() {
+    let root = configured_journal("terminal-first-open", "anthropic");
+    let mut child = start_with_timeout(&root, 3_000);
+    let mut stdin = child.stdin.take().expect("stdin should be piped");
+    serde_json::to_writer(&mut stdin, &terminal()).expect("encode terminal");
+    stdin.write_all(b"\n").expect("write terminal newline");
+    stdin.flush().expect("flush terminal");
+    let output = child.wait_with_output().expect("wait for protocol exit");
+    drop(stdin);
+    assert_abandoned(&output, 76);
+    assert_lease_free(&root);
+    fs::remove_dir_all(root).expect("cleanup root");
+}
+
+#[test]
+fn valid_request_and_terminal_on_held_open_pipe_waits_for_deadline_and_abandons() {
+    let root = configured_journal("held-open-terminal", "anthropic");
+    let mut child = start_with_timeout(&root, 300);
+    let mut stdin = child.stdin.take().expect("stdin should be piped");
+    let stdout = child.stdout.take().expect("stdout should be piped");
+    let mut stderr = child.stderr.take().expect("stderr should be piped");
+    let stderr_thread = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        stderr.read_to_end(&mut buf).expect("read stderr");
+        buf
+    });
+    let mut stdout_reader = BufReader::new(stdout);
+    let mut ready_line = Vec::new();
+    stdout_reader
+        .read_until(b'\n', &mut ready_line)
+        .expect("read ready line");
+    let ready: Value = serde_json::from_slice(&ready_line).expect("ready line should be JSON");
+    assert_eq!(ready["schema"], READY_SCHEMA);
+
+    let after_ready = Instant::now();
+    serde_json::to_writer(&mut stdin, &probe(ready_outcome())).expect("encode probe");
+    stdin.write_all(b"\n").expect("write probe newline");
+    serde_json::to_writer(&mut stdin, &terminal()).expect("encode terminal");
+    stdin.write_all(b"\n").expect("write terminal newline");
+    stdin.flush().expect("flush stdin");
+
+    let mut rest_stdout = Vec::new();
+    stdout_reader
+        .read_to_end(&mut rest_stdout)
+        .expect("read remaining stdout");
+    let status = child.wait().expect("wait for held-open session");
+    let elapsed = after_ready.elapsed();
+    drop(stdin);
+    let stderr_bytes = stderr_thread.join().expect("join stderr reader");
+
+    let mut full_stdout = ready_line;
+    full_stdout.extend_from_slice(&rest_stdout);
+    let output = Output {
+        status,
+        stdout: full_stdout,
+        stderr: stderr_bytes,
+    };
+    assert!(
+        elapsed >= Duration::from_millis(100),
+        "held-open terminal should wait for deadline, elapsed={elapsed:?}"
+    );
+    assert_abandoned(&output, 0);
+    assert_lease_free(&root);
+    let record: Value = serde_json::from_slice(
+        &fs::read(solstone_core_brain::brain_state_path(&root)).expect("read brain record"),
+    )
+    .expect("record JSON");
+    assert!(record["checking"].is_null());
+    assert_eq!(record["reason_code"], "brain_refresh_timeout");
+    assert_eq!(
+        record["evidence"]["generate"]["reason_code"],
+        "brain_refresh_timeout"
+    );
+    fs::remove_dir_all(root).expect("cleanup root");
+}
+
+#[test]
+fn exact_size_limit_frame_is_accepted() {
+    let outcome = ready_outcome();
+    let session_root = configured_journal("exact-limit-session", "anthropic");
+    let direct_root = configured_journal("exact-limit-direct", "anthropic");
+    let mut child = start(&session_root);
+    let mut stdin = child.stdin.take().expect("stdin should be piped");
+    let frame = padded_json(&probe(outcome.clone()), MAX_JSON_STDIN_BYTES, b'\n');
+    stdin.write_all(&frame).expect("write exact-limit probe");
+    serde_json::to_writer(&mut stdin, &terminal()).expect("encode terminal");
+    stdin.write_all(b"\n").expect("write terminal newline");
+    drop(stdin);
+    let output = child.wait_with_output().expect("wait for solstone-core");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {:?}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        parse_ready_and_result(&output).expect("projection result"),
+        direct_projection_after_finish(&direct_root, outcome)
+    );
+    assert_lease_free(&session_root);
+    fs::remove_dir_all(session_root).expect("cleanup session root");
+    fs::remove_dir_all(direct_root).expect("cleanup direct root");
+}
+
+#[test]
+fn oversize_unterminated_frame_rejects_immediately_while_stdin_stays_open() {
+    let root = configured_journal("oversize-frame", "anthropic");
+    let mut child = start_with_timeout(&root, 3_000);
+    let mut stdin = child.stdin.take().expect("stdin should be piped");
+    let oversize = padded_json(&probe(ready_outcome()), MAX_JSON_STDIN_BYTES + 1, b' ');
+    stdin.write_all(&oversize).expect("write oversize probe");
+    stdin.flush().expect("flush oversize probe");
+    let output = child.wait_with_output().expect("wait for protocol exit");
+    drop(stdin);
+    assert_abandoned(&output, 76);
+    assert_lease_free(&root);
+    fs::remove_dir_all(root).expect("cleanup root");
+}
+
+#[test]
+fn disconnect_after_probe_without_terminal_abandons_as_bare_eof() {
+    let root = configured_journal("disconnect-after-probe", "anthropic");
+    let output = finish(start(&root), &[probe(ready_outcome())]);
+    assert_eq!(output.status.code(), Some(69));
+    assert!(parse_ready_and_result(&output).is_none());
+    assert_lease_free(&root);
+    let record: Value = serde_json::from_slice(
+        &fs::read(solstone_core_brain::brain_state_path(&root)).expect("read brain record"),
+    )
+    .expect("record JSON");
+    assert!(record["checking"].is_null());
+    assert_eq!(record["reason_code"], "brain_refresh_timeout");
+    assert_eq!(
+        record["evidence"]["generate"]["reason_code"],
+        "brain_refresh_timeout"
+    );
+    fs::remove_dir_all(root).expect("cleanup root");
+}
+
+#[test]
+fn request_after_terminal_abandons_with_protocol_exit() {
+    let root = configured_journal("request-after-terminal", "anthropic");
+    let output = finish(
+        start(&root),
+        &[probe(ready_outcome()), terminal(), probe(ready_outcome())],
+    );
+    assert_abandoned(&output, 76);
+    assert_lease_free(&root);
     fs::remove_dir_all(root).expect("cleanup root");
 }
