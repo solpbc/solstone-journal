@@ -2500,6 +2500,21 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
+    let vi = reg
+        .locales
+        .iter()
+        .find(|l| l.tag == "vi")
+        .expect("vi registered");
+    assert_eq!(vi.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(vi.development, crate::vocab::ReleaseState::Released);
+    assert_eq!(vi.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(vi.cardinal.as_deref(), Some("other"));
+    assert_eq!(vi.android_qualifier.as_deref(), Some("vi"));
+    assert_eq!(vi.webextension_folder.as_deref(), Some("vi"));
+    assert!(crate::locale::is_standard_formatting_locale("vi"));
+    // Its default digits are 0-9 on every platform, so no tag names them.
+    assert_eq!(crate::locale::formatting_tag("vi"), "vi");
+
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2540,7 +2555,7 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
-        for tag in ["id", "ja", "ko", "mr"] {
+        for tag in ["id", "ja", "ko", "mr", "vi"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
@@ -2562,7 +2577,7 @@ fn test_draft_registry_and_formatting_locales() {
             !dev.iter().any(|l| l == "zh-Hans"),
             "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
         );
-        for tag in ["id", "ja", "ko", "mr"] {
+        for tag in ["id", "ja", "ko", "mr", "vi"] {
             assert!(
                 !dev.iter().any(|l| l == tag),
                 "test bundle {bundle_id} must not admit {tag}: {dev:?}"
@@ -2927,6 +2942,105 @@ fn test_marathi_plural_branches_and_latin_digits_across_targets() {
     for (path, bytes) in &old {
         assert_eq!(bytes, &new[path], "{}", path.display());
     }
+    for dir in [cat, before, dev, after] {
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn test_vietnamese_draft_has_one_count_form_across_targets() {
+    const NOUN: &str = "quyển sổ";
+    let cat = build_draft_test_catalog("vietnamese_targets");
+    let reg = LocaleRegistry::embedded().unwrap();
+    let meta = cat.join("meta/link.test.count.json");
+    let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
+    sidecar["webextension"] = false.into();
+    fs::write(meta, serde_json::to_vec(&sidecar).unwrap()).unwrap();
+    let all = ["rust", "esm", "classic", "apple", "android", "gettext"];
+    let targets = |channel: &str, out: &Path| {
+        let mut args = vec![
+            cat.to_str().unwrap().to_string(),
+            "--channel".to_string(),
+            channel.to_string(),
+            "--out".to_string(),
+            out.to_str().unwrap().to_string(),
+        ];
+        for name in all {
+            args.extend(["--target".to_string(), name.to_string()]);
+        }
+        assert_eq!(crate::cli::run_targets_with(&args, &reg), 0);
+    };
+    let before = unique_temp_dir("vietnamese_production_before");
+    targets("production", &before);
+
+    // A singular of its own is refused: Vietnamese has nothing to put there.
+    let translation = |count: &str| {
+        fs::write(
+            cat.join("translations/vi.ftl"),
+            format!(
+                "link.test.hello = Xin chào\nlink.test.count = {{ $count ->\n{count}   *[other] {{ $count }} {NOUN}\n}}\n"
+            ),
+        )
+        .unwrap();
+    };
+    translation(&format!("    [one] {{ $count }} {NOUN}\n"));
+    let refused =
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("vi"), reg.clone())
+            .unwrap_err();
+    assert!(
+        refused
+            .iter()
+            .any(|f| f.locale == "vi" && f.rule == "cardinal-branch-unreachable"),
+        "{refused:?}"
+    );
+    translation("");
+    let args = [cat.to_str().unwrap(), "--acknowledge", "vi"].map(String::from);
+    let mut err = Vec::new();
+    let code = crate::cli::run_lock_with(&args, &reg, &mut err);
+    assert_eq!(code, 0, "{}", String::from_utf8_lossy(&err));
+
+    let dev = unique_temp_dir("vietnamese_development");
+    targets("development", &dev);
+    for api in ["esm/link-host/api.mjs", "classic/link-host/api.js"] {
+        let text = fs::read_to_string(dev.join(api)).unwrap();
+        let line = "\"vi\": { bundleLocale: \"vi\", cardinal: \"other\" }";
+        assert!(text.contains(line), "{api}");
+    }
+    let android = fs::read_to_string(dev.join("android/link-host/values-vi/strings.xml")).unwrap();
+    let items = |quantity: &str| android.matches(&format!("quantity=\"{quantity}\"")).count();
+    assert_eq!((items("one"), items("other")), (0, 1), "{android}");
+    let po = fs::read_to_string(dev.join("gettext/link-host/vi.po")).unwrap();
+    assert!(po.contains("nplurals=1; plural=(0);"), "{po}");
+    let cases: serde_json::Value =
+        serde_json::from_slice(&fs::read(dev.join("cases.json")).unwrap()).unwrap();
+    let mut shown = std::collections::BTreeSet::new();
+    for case in cases["cases"].as_array().unwrap() {
+        if case["locale"] == "vi" && case["message_id"] == "link.test.count" {
+            let text = case["logical_expected"].as_str().unwrap();
+            assert!(text.contains(NOUN), "{text}");
+            shown.insert(case["target"].as_str().unwrap().to_owned());
+        }
+    }
+    assert_eq!(shown.len(), all.len(), "{shown:?}");
+
+    let after = unique_temp_dir("vietnamese_production_after");
+    targets("production", &after);
+    for rel in [
+        "rust/link-host/api.rs",
+        "esm/link-host/api.mjs",
+        "esm/link-host/catalogs.mjs",
+        "classic/link-host/api.js",
+        "apple/link-host.xcstrings",
+        "android/link-host/values/strings.xml",
+        "cases.json",
+    ] {
+        assert_eq!(
+            fs::read(before.join(rel)).unwrap(),
+            fs::read(after.join(rel)).unwrap(),
+            "{rel}"
+        );
+    }
+    assert!(!after.join("android/link-host/values-vi").exists());
     for dir in [cat, before, dev, after] {
         fs::remove_dir_all(dir).unwrap();
     }

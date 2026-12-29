@@ -280,6 +280,17 @@
       "android_qualifier": "mr",
       "webextension_folder": "mr",
       "description": "Marathi production translation."
+    },
+    {
+      "tag": "vi",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "vi",
+      "webextension_folder": "vi",
+      "description": "Vietnamese draft translation."
     }
   ],
   "namespaces": [
@@ -366,7 +377,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -427,7 +439,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -447,7 +460,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -467,7 +481,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -487,7 +502,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -507,7 +523,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -527,7 +544,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -547,7 +565,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -567,7 +586,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -587,7 +607,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -607,7 +628,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -627,7 +649,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -647,7 +670,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -667,7 +691,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -687,7 +712,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -707,7 +733,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -727,7 +754,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     },
     {
@@ -747,7 +775,8 @@
         "id",
         "ja",
         "ko",
-        "mr"
+        "mr",
+        "vi"
       ]
     }
   ]

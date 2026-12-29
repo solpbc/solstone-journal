@@ -139,10 +139,10 @@ pub const FAMILIES: &[CardinalFamily] = &[
     },
 ];
 
-/// The families each language may declare. A language with two names two CLDR
-/// releases: Vietnamese is other-only through CLDR 48 and takes `one` at 0 and
-/// 1 in CLDR main, and the release every reader pins is an open product policy.
-/// The first family is the one the goldens hold it to.
+/// The families each language may declare. The first is the one the goldens hold
+/// it to. Vietnamese has one form for every count, as CLDR had it through 48.
+/// CLDR 49 moves 0 and 1 to `one`; a platform on that rule finds no `one` in our
+/// messages and shows `other`.
 pub const LANGUAGES: &[(&str, &[&str])] = &[
     ("am", &["one-zero"]),
     ("ar", &["ar"]),
@@ -186,7 +186,7 @@ pub const LANGUAGES: &[(&str, &[&str])] = &[
     ("tr", &["en"]),
     ("uk", &["east-slavic"]),
     ("ur", &["en"]),
-    ("vi", &["other", "one-zero"]),
+    ("vi", &["other"]),
     ("yo", &["other"]),
     ("zh", &["other"]),
 ];
@@ -379,14 +379,18 @@ mod tests {
     }
 
     #[test]
-    fn vietnamese_may_declare_either_cldr_reading() {
+    fn vietnamese_has_one_form_for_every_count() {
         assert!(registry_with("vi", "other").is_ok());
-        let main = registry_with("vi", "one-zero").unwrap();
-        assert_eq!(main.locales[0].cardinal.as_deref(), Some("one-zero"));
-        let family = family("one-zero").unwrap();
         assert_eq!(
-            [0, 1, 2].map(|n| family.category(n)),
-            ["one", "one", "other"]
+            registry_with("vi", "one-zero").unwrap_err().rule,
+            "plural-family"
+        );
+        let registry = LocaleRegistry::embedded().unwrap();
+        let vi = registry.locales.iter().find(|l| l.tag == "vi").unwrap();
+        let cardinal = vi.cardinal.as_deref();
+        assert_eq!(
+            [0, 1, 2, 10000].map(|n| category(cardinal, n).unwrap()),
+            ["other"; 4]
         );
     }
 

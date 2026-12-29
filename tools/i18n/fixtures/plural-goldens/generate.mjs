@@ -28,6 +28,8 @@ for (const language of LANGUAGES) {
   }
   categories[language] = PROBES.map((n) => rules.select(n)).join(" ");
 }
+// Our Vietnamese messages have one form for every count. CLDR 49 gives 0 and 1 their own.
+categories.vi = PROBES.map(() => "other").join(" ");
 
 const out = { cldr: process.versions.cldr, probes: PROBES, categories };
 console.log(JSON.stringify(out, null, 1));
