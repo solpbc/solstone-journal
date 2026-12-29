@@ -2458,6 +2458,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("id", "other", "in", Some("id")),
         ("ja", "other", "ja", Some("ja")),
         ("ko", "other", "ko", Some("ko")),
+        ("mr", "en", "mr", Some("mr")),
     ] {
         let entry = reg
             .locales
@@ -2499,19 +2500,6 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    let mr = reg
-        .locales
-        .iter()
-        .find(|l| l.tag == "mr")
-        .expect("mr registered");
-    assert_eq!(mr.tier, crate::vocab::LocaleTier::Draft);
-    assert_eq!(mr.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(mr.production, crate::vocab::ReleaseState::Withheld);
-    assert_eq!(mr.cardinal.as_deref(), Some("en"));
-    assert_eq!(mr.android_qualifier.as_deref(), Some("mr"));
-    assert_eq!(mr.webextension_folder.as_deref(), Some("mr"));
-    assert!(crate::locale::is_standard_formatting_locale("mr"));
-
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2537,14 +2525,10 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "my", "pt-BR", "te", "th",
-            "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "mr", "my", "pt-BR", "te",
+            "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
-        assert!(
-            !prod.iter().any(|l| l == "mr"),
-            "prod bundle {bundle_id} admitted mr: {prod:?}"
-        );
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();

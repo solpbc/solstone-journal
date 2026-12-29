@@ -21,6 +21,11 @@
       "en-US",
       "ko"
     ],
+    "marathi": [
+      "en-US",
+      "hi",
+      "mr"
+    ],
     "all_ten": [
       "en-US",
       "es-419",
@@ -124,6 +129,12 @@
     "VE"
   ],
   "single_tag": [
+    { "tag": "mr", "packaged": "marathi", "expected": "mr" },
+    { "tag": "mr-IN", "packaged": "marathi", "expected": "mr" },
+    { "tag": "mr-Deva-IN", "packaged": "marathi", "expected": "mr" },
+    { "tag": "mr-Latn", "packaged": "marathi", "expected": "en-US" },
+    { "tag": "hi-IN", "packaged": "marathi", "expected": "hi" },
+    { "tag": "kok-IN", "packaged": "marathi", "expected": "en-US" },
     { "tag": "ja", "packaged": "japanese", "expected": "ja" },
     { "tag": "ja-JP", "packaged": "japanese", "expected": "ja" },
     { "tag": "ja-Jpan-JP", "packaged": "japanese", "expected": "ja" },
@@ -250,6 +261,8 @@
     { "tag": "de", "packaged": "en_only", "expected": "en-US" }
   ],
   "accept_language": [
+    { "header": "mr-IN,hi;q=0.9,en-US;q=0.8", "packaged": "marathi", "expected": "mr" },
+    { "header": "en-US,mr-IN;q=0.9", "packaged": "marathi", "expected": "en-US" },
     { "header": "ja-JP,en-US;q=0.9", "packaged": "japanese", "expected": "ja" },
     { "header": "en-US,ja-JP;q=0.9", "packaged": "japanese", "expected": "en-US" },
     { "header": "ko-KR,en-US;q=0.9", "packaged": "korean", "expected": "ko" },
