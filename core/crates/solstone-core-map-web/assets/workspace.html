@@ -2785,6 +2785,7 @@ button.map-month-row:hover { background: var(--cream); }
           <div class="map-accuracy-actions"><button type="submit">${window.JournalI18n.renderHtml('journal.window.map.button.label.save')}</button><span class="map-muted" role="status" data-place-status></span></div>
           <div data-place-refresh hidden>
             <button type="button" data-place-reload>${window.JournalI18n.renderHtml('journal.window.map.place.reload')}</button>
+            <p role="alert" data-place-read-error></p>
             <div data-place-detail></div>
           </div>
         </form></section>
@@ -2820,6 +2821,12 @@ button.map-month-row:hover { background: var(--cream); }
     const refresh = form.querySelector("[data-place-refresh]");
     const status = form.querySelector("[data-place-status]");
     const url = `/app/map/api/place/${encodeURIComponent(place.id)}`;
+    function showRefreshError(error) {
+      if (placesUnavailable(error)) syncMapPinOffer(null);
+      refresh.hidden = false;
+      refresh.querySelector("[data-place-read-error]").textContent = error.serverMessage || "";
+      refresh.querySelector("[data-place-detail]").innerHTML = window.SurfaceState.errorDetail(error);
+    }
     let revision = 0;
     form.addEventListener("input", () => {
       revision++;
@@ -2836,11 +2843,10 @@ button.map-month-row:hover { background: var(--cream); }
         if (!current()) return;
         const focused = document.activeElement === reload;
         renderPlace(view);
+        syncMapPinOffer("places");
         if (focused) focusArrived();
       } catch (err) {
-        if (!current()) return;
-        status.textContent = err.serverMessage || window.JournalI18n.render('journal.window.map.place.saved.unavailable');
-        refresh.querySelector("[data-place-detail]").innerHTML = window.SurfaceState.errorDetail(err);
+        if (current()) showRefreshError(err);
       }
     });
     if (form && was.typed) {
@@ -2887,10 +2893,7 @@ button.map-month-row:hover { background: var(--cream); }
           if (pendingRefresh) {
             status.classList.remove("map-status-error");
             status.textContent = said;
-            refresh.hidden = false;
-            refresh.querySelector("[data-place-detail]").innerHTML = window.SurfaceState.errorDetail({
-              reasonCode: value.reason_code, rawDetail: value.detail,
-            });
+            showRefreshError({ reasonCode: value.reason_code, rawDetail: value.detail });
             return;
           }
           renderPlace(value || seen);

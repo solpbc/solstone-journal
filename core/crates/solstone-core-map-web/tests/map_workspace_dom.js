@@ -3379,18 +3379,36 @@ test('a staged day and a names refresh both pause on an unreadable place list an
 
 test('a saved edit without a refreshed place offers a read without a second write', async () => {
   let resolve;
-  const view = await savePlace({ [`POST ${PLACE_URL}`]: () => new Promise(done => { resolve = done; }) });
+  let read = () => PLACE;
+  const view = await savePlace({
+    [PLACE_URL]: () => read(),
+    [`POST ${PLACE_URL}`]: () => new Promise(done => { resolve = done; }),
+  });
   const sent = view.save('home desk');
   await flush();
   resolve({ saved: true, reason_code: 'places_unavailable', detail: 'invalid data' });
   await sent;
   assert.ok(!leaves(view).unfinished);
-  const button = view.elements['map-view-root'].querySelector('[data-place-reload]');
-  assert.ok(!button.hidden);
+  const root = view.elements['map-view-root'];
+  const offer = view.elements['map-pin-offer'];
+  const receipt = view.page.JournalI18n.render('journal.window.map.place.saved.unavailable');
+  assert.ok(!root.querySelector('[data-place-refresh]').hidden);
+  assert.strictEqual(view.status(), receipt);
+  assert.ok(offer.hidden);
+  const button = root.querySelector('[data-place-reload]');
+  read = () => { throw Object.assign(new Error(), { reasonCode: 'places_unavailable', serverMessage: 'list error' }); };
+  button.click();
+  await flush();
+  assert.strictEqual(view.status(), receipt);
+  assert.strictEqual(root.querySelector('[data-place-read-error]').textContent, 'list error');
+  assert.ok(offer.hidden);
+  read = () => ({ ...PLACE, name: 'home desk', label: 'home desk' });
   button.click();
   await flush();
   assert.strictEqual(view.sent(), 1);
-  assert.strictEqual(view.fetched.at(-1), PLACE_URL);
+  assert.deepStrictEqual(view.fetched.slice(-2), [PLACE_URL, PLACE_URL]);
+  assert.ok(!offer.hidden);
+  assert.strictEqual(root.querySelector('[data-place-form]').elements.name.value, 'home desk');
 });
 
 test('a late saved acknowledgement leaves a newer draft unfinished even when it matches the original name', async () => {
