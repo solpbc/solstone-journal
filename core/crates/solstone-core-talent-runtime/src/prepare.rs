@@ -3018,12 +3018,19 @@ mod tests {
         use std::collections::BTreeSet;
 
         let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
-        let run = |talent: &str, seg_key: &str, files: &[(&str, &str)]| -> PreparedTalent {
+        let prepare_stream = |stream: &str,
+                              talent: &str,
+                              seg_key: &str,
+                              files: &[(&str, &str)]|
+         -> PreparedTalent {
             let root = tempfile::tempdir().expect("tempdir");
             let journal = root.path().join("journal");
             let talent_root = root.path().join("talent");
             let apps_root = root.path().join("apps");
-            let segment = journal.join("chronicle/20260101/import.text").join(seg_key);
+            let segment = journal
+                .join("chronicle/20260101")
+                .join(stream)
+                .join(seg_key);
             for dir in [&talent_root, &apps_root, &journal.join("config"), &segment] {
                 fs::create_dir_all(dir).expect("fixture directory");
             }
@@ -3040,6 +3047,7 @@ mod tests {
             )
             .expect("facet");
             for &(name, body) in files {
+                fs::create_dir_all(segment.join(name).parent().unwrap()).unwrap();
                 fs::write(segment.join(name), body).expect("segment input");
             }
             for name in ["sense.md", "sense.schema.json", "sense_static.schema.json"] {
@@ -3057,7 +3065,7 @@ mod tests {
                     "name": talent,
                     "day": "20260101",
                     "segment": seg_key,
-                    "stream": "import.text",
+                    "stream": stream,
                 })
                 .as_object()
                 .expect("request object")
@@ -3071,6 +3079,10 @@ mod tests {
                 PrepareMode::Preview,
             )
             .expect("prepare")
+        };
+
+        let run = |talent: &str, seg_key: &str, files: &[(&str, &str)]| {
+            prepare_stream("import.text", talent, seg_key, files)
         };
 
         // 1. Short 5-byte raw note: not skipped, static sense, ### Note, "an imported note", single $facets expansion.
@@ -3171,6 +3183,63 @@ mod tests {
                 .unwrap()
                 .contains("This segment contains imported text.")
         );
+
+        let standalone = prepare_stream(
+            "import.document",
+            "sense",
+            "092100_300",
+            &[(
+                "document_transcript.md",
+                "A letter signed by Ingrid Solberg.",
+            )],
+        );
+        let id = "01".repeat(32);
+        let parent = format!(
+            "{}\n{}\n",
+            json!({"source":"email","provider":"gmail","email":{"account":"robin@example.org"}}),
+            json!({"start":"00:00:00","speaker":"Casey Finch","text":"Letter for review",
+                "attachments":[{"name":"letter.pdf","attachment_id":id}]})
+        );
+        let email = prepare_stream(
+            "import.email",
+            "sense",
+            "092200_300",
+            &[
+                ("conversation_transcript.jsonl", &parent),
+                (
+                    &format!("items/{id}/document_transcript.md"),
+                    "Signed by Ingrid Solberg.",
+                ),
+                (
+                    &format!("items/{id}/state.json"),
+                    r#"{"state":"ready","settled":true,"partial":false}"#,
+                ),
+            ],
+        );
+        let text = email.config["transcript"].as_str().unwrap();
+        assert!(
+            text.contains("Letter for review") && text.contains("Signed by Ingrid Solberg"),
+            "{text}"
+        );
+        assert!(
+            email
+                .topic_input_kinds
+                .as_ref()
+                .unwrap()
+                .contains(&AdmittedCategory::Documents)
+        );
+        let credits_writer = |prepared: &PreparedTalent| {
+            prepared.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains(crate::folder_files::IMPORTED_DOCUMENT)
+        };
+        for document in [&doc, &standalone, &mixed] {
+            assert!(credits_writer(document));
+        }
+        for other in [&note, &conv, &legacy, &email] {
+            assert!(!credits_writer(other));
+        }
 
         // 4. Non-sense talent still receives "an imported note" while keeping topic_input_kinds None.
         let other = run(

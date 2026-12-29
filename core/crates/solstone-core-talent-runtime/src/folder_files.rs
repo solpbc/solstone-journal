@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! What Sense is told about files that came from a folder the owner chose.
+//! What Sense is told about imported files and files from a folder the owner chose.
 //!
 //! A note there is the owner's own. A document or a transcript arrives whole and can be somebody
 //! else's, and a small model tells both as the owner's doing unless a rule says otherwise.
@@ -16,25 +16,44 @@ use solstone_core_format::folder::{FOLDER_TRANSCRIPT_FILE, is_folder_source_name
 
 use crate::{JournalOwner, NamedActor};
 
-const DOCUMENT_RULE: &str = "- The document here is a file from the owner's folder, and the owner did not write it unless it names the owner as its writer. Begin with `Saved` and say whose words they are: `\"Saved Maya Chen's letter asking the council for a crossing.\"`, or `\"Saved an essay by an unnamed writer about learning to sail.\"` when it names nobody. Never say the owner wrote, asked for, submitted or reflected on what is in it. Write `facets[].activity` the same way.\n";
+const FOLDER_DOCUMENT: &str = "- The document here is a file from the owner's folder, and the owner did not write it unless it names the owner as its writer. ";
+pub(crate) const IMPORTED_DOCUMENT: &str = "- The owner saved the imported document. Look for its author's name at the end as well as the start. In the document, 'I' means its writer. Without a byline or signature, attribute it to an unnamed writer. The owner is not the author unless explicitly credited. ";
+const DOCUMENT_RULE: &str = "Begin with `Saved` and say whose words they are: `\"Saved Maya Chen's letter asking the council for a crossing.\"`, or `\"Saved an essay by an unnamed writer about learning to sail.\"` when it names nobody. Never say the owner wrote, asked for, submitted or reflected on what is in it. Write `facets[].activity` the same way.\n";
 
 const TRANSCRIPT_RULE: &str = "- The transcript here is a file from the owner's folder, and the owner is not one of its speakers. Begin with `Saved a transcript in which` and name who spoke: `\"Saved a transcript in which Maya Chen asked Tom Ruiz to move the deadline.\"` Never say the owner discussed, reported, agreed to or planned what its speakers did. Write `facets[].activity` the same way.\n";
 
-/// The rules for the files in a folder segment, or nothing for any other source.
+/// Only standalone imports use the saved-file framing. Attachments retain their sender context.
 pub(crate) fn rules(
     journal: &Path,
     composed: &Map<String, Value>,
     source: Option<&str>,
     kinds: Option<&BTreeSet<AdmittedCategory>>,
 ) -> String {
-    let (true, Some(kinds)) = (source.is_some_and(is_folder_source_name), kinds) else {
+    let Some(kinds) = kinds else {
         return String::new();
     };
+    let folder = source.is_some_and(is_folder_source_name);
     let mut rules = String::new();
     if kinds.contains(&AdmittedCategory::Documents) {
+        if folder {
+            rules.push_str(FOLDER_DOCUMENT);
+        } else if matches!(
+            composed.get("stream").and_then(Value::as_str),
+            Some("import.text" | "import.document")
+        ) {
+            rules.push_str(IMPORTED_DOCUMENT);
+        } else {
+            return rules;
+        }
         rules.push_str(DOCUMENT_RULE);
+        if !folder {
+            rules.push_str("- For the document, copy the same Saved sentence into the relevant facet activity. The writer's requests and experiences belong to the writer, even when unnamed. Keep any separate note distinct.\n");
+        }
     }
-    if kinds.contains(&AdmittedCategory::Transcripts) && spoken_by_others(journal, composed) {
+    if folder
+        && kinds.contains(&AdmittedCategory::Transcripts)
+        && spoken_by_others(journal, composed)
+    {
         rules.push_str(TRANSCRIPT_RULE);
     }
     rules
@@ -174,11 +193,14 @@ mod tests {
         let others = [Some("Maya Chen"), Some("Tom Ruiz")];
         let of = |kinds: &[AdmittedCategory]| rules_for(root.path(), Some(SOURCE), kinds, &others);
         assert_eq!(of(&[Notes, Photos]), "");
-        assert_eq!(of(&[Notes, Documents]), DOCUMENT_RULE);
+        assert_eq!(
+            of(&[Notes, Documents]),
+            format!("{FOLDER_DOCUMENT}{DOCUMENT_RULE}")
+        );
         assert_eq!(of(&[Notes, Transcripts]), TRANSCRIPT_RULE);
         assert_eq!(
             of(&[Documents, Transcripts]),
-            format!("{DOCUMENT_RULE}{TRANSCRIPT_RULE}")
+            format!("{FOLDER_DOCUMENT}{DOCUMENT_RULE}{TRANSCRIPT_RULE}")
         );
         for source in [
             None,

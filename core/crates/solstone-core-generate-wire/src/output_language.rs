@@ -117,16 +117,105 @@ pub(crate) fn scaled_output_budget_for_request(request: &GenerateRequest, lang: 
     scaled_max_output_tokens(request.max_output_tokens, lang)
 }
 
-pub(crate) fn instruction_block(tag: &str) -> String {
-    let label = solstone_core_journal_config::format_language_label(tag);
-    let locale_note = match tag {
-        "te" => {
-            " In Telugu, use respectful gender-neutral -ారు verb endings (రాశారు, చేశారు, పేర్కొన్నారు) for the owner."
-        }
-        _ => "",
+// The settings picker stores four forms, and the CLI can also supply a custom set.
+// Pass only pronoun words, never arbitrary profile text, to the model.
+fn owner_pronouns(config: &Map<String, Value>) -> Option<String> {
+    let forms = config.get("identity")?.get("pronouns")?;
+    let word = |key: &str| {
+        let form = forms.get(key)?.as_str()?.trim();
+        (!form.is_empty() && form.chars().count() <= 32 && form.chars().all(char::is_alphabetic))
+            .then_some(form)
     };
+    Some(
+        [
+            word("subject")?,
+            word("object")?,
+            word("possessive")?,
+            word("reflexive")?,
+        ]
+        .join("/"),
+    )
+}
+
+fn pronouns_for(context: &str, config: &Map<String, Value>, localized: bool) -> Option<String> {
+    // Second-person writing can also require agreement outside English.
+    match context {
+        "experience_compose" | "sense" | "linked_share_activity" | "entities:detection" => {}
+        "work" | "conversation" | "documents" | "screen" | "morning_briefing" | "pulse"
+        | "participation" | "linked_share"
+            if localized => {}
+        _ => return None,
+    }
+    owner_pronouns(config)
+}
+
+// Bind the choice to the same person as the experience packet. A model can
+// follow a name stereotype even with a separate, unnamed pronoun instruction.
+fn experience_name(config: &Map<String, Value>) -> Option<&str> {
+    let identity = config.get("identity")?;
+    let valid = |key: &str| {
+        let raw = identity.get(key)?.as_str()?.trim();
+        solstone_core_journal_config::validate_owner_name(raw).ok()?;
+        Some(raw)
+    };
+    let name = valid("preferred").or_else(|| valid("name")?.split_whitespace().next())?;
+    (name.chars().count() <= 64 && name.chars().all(|c| c.is_alphabetic() || c == ' '))
+        .then_some(name)
+}
+
+fn instruction_block(tag: Option<&str>, pronouns: Option<&str>, name: Option<&str>) -> String {
+    let owner = name.unwrap_or("the owner");
+    let guidance = match pronouns {
+        Some(forms) => {
+            let subject = forms.split('/').next().unwrap_or_default();
+            let agreement = match (subject, tag) {
+                ("she", Some("hi")) => {
+                    "Use feminine agreement for the owner throughout. उनके लिए केवल स्त्रीलिंग क्रियाएँ लिखें (वे गईं, वे लौटीं)."
+                }
+                ("he", Some("hi")) => {
+                    "Use masculine agreement for the owner throughout (वे गए, वे लौटे)."
+                }
+                ("she", _) => "Use feminine agreement for the owner.",
+                ("he", _) => "Use masculine agreement for the owner.",
+                (_, Some("te")) => "Use respectful gender-neutral -ారు verb endings for the owner.",
+                _ => "Use neutral phrasing where there is no equivalent.",
+            };
+            match (name, tag) {
+                (Some(name), None) => format!(
+                    "{name} uses {forms}. After introducing {name} by name, use {subject} as the subject pronoun for {name}, regardless of the name."
+                ),
+                (Some(name), Some(_)) => format!(
+                    "{name} uses {forms}. {agreement} Apply this to {name} in every sentence, regardless of the name. Keep the name {name} in its original script."
+                ),
+                _ => format!(
+                    "Pronouns for {owner}: {forms}. Use these where third person is called for. Keep direct address and omitted subjects as instructed. {agreement} Never guess gender from a name."
+                ),
+            }
+        }
+        None if tag.is_none() => format!(
+            "For {owner} use only the name or singular they/them/their. Never guess gender from a name."
+        ),
+        None if tag == Some("hi") && name.is_some() => format!(
+            "Use gender-neutral constructions for {owner}. Do not infer gender from a name. In Hindi use nouns for actions instead of gendered verbs, e.g. यात्रा, वापसी, मुलाकात."
+        ),
+        None => {
+            let locale_note = match tag {
+                Some("te") => {
+                    " In Telugu, use respectful gender-neutral -ారు verb endings (రాశారు, చేశారు, పేర్కొన్నారు) for the owner."
+                }
+                _ => "",
+            };
+            format!(
+                "Do not assume the owner's gender or infer it from their name. Use gender-neutral forms for the owner.{locale_note}"
+            )
+        }
+    };
+    let Some(tag) = tag else {
+        return format!("# Owner pronouns\n{guidance}");
+    };
+    let label = solstone_core_journal_config::format_language_label(tag);
     format!(
-        "# output_language\nWrite all generated prose in {label}. Do not assume the owner's gender or infer it from their name; use gender-neutral forms for the owner.{locale_note} Keep verbatim quotes, source excerpts, visible text transcriptions, and proper names in their original language and script. Keep JSON keys, field names, enum values, and machine-parsed syntax in English."
+        "# output_language\nWrite all generated prose in {label}. {guidance} Keep verbatim quotes, source excerpts, visible text transcriptions, and proper names in their original language and script. Keep JSON keys, field names, enum values, and machine-parsed syntax in English."
     )
 }
 
@@ -159,9 +248,8 @@ fn append_block(existing: Option<&str>, block: &str) -> String {
 ///    non-ASCII extractors such as `import.strava.names`), scales
 ///    `request.max_output_tokens` by the locale's calibrated headroom multiplier.
 ///
-/// Returns `Cow::Borrowed` whenever neither applies so English journals,
-/// pre-turn-on production builds, held-back locales (`my`), probes, ASCII-only
-/// selectors, and `1.0x`-multiplier verbatim calls stay byte-identical.
+/// Owner references also follow configured pronouns when writing in English,
+/// including the English fallback. Experiences always get third-person guidance.
 pub(crate) fn apply_for<'a>(
     request: &'a GenerateRequest,
     config: &Map<String, Value>,
@@ -170,13 +258,14 @@ pub(crate) fn apply_for<'a>(
     if crate::credential_binding::canned_probe(request) {
         return Cow::Borrowed(request);
     }
-    let Some(lang) =
-        solstone_core_journal_config::output_language_from_config_for(config, packaged)
-    else {
-        return Cow::Borrowed(request);
-    };
-    let inject_prose = is_prose_context(&request.context);
-    let scaled_tokens = scaled_output_budget_for_request(request, lang);
+    let lang = solstone_core_journal_config::output_language_from_config_for(config, packaged);
+    let pronouns = pronouns_for(&request.context, config, lang.is_some());
+    let experience = request.context == "experience_compose";
+    let inject_prose =
+        (lang.is_some() || pronouns.is_some() || experience) && is_prose_context(&request.context);
+    let scaled_tokens = lang.map_or(request.max_output_tokens, |tag| {
+        scaled_output_budget_for_request(request, tag)
+    });
     let scale_budget = scaled_tokens != request.max_output_tokens;
     if !inject_prose && !scale_budget {
         return Cow::Borrowed(request);
@@ -186,7 +275,12 @@ pub(crate) fn apply_for<'a>(
         updated.max_output_tokens = scaled_tokens;
     }
     if inject_prose {
-        let block = instruction_block(lang);
+        let name = if experience {
+            experience_name(config)
+        } else {
+            None
+        };
+        let block = instruction_block(lang, pronouns.as_deref(), name);
         updated.system_instruction =
             Some(append_block(updated.system_instruction.as_deref(), &block));
         let mut text_part_count = 0usize;
@@ -259,6 +353,111 @@ mod tests {
                 .unwrap()
                 .clone(),
             None => Map::new(),
+        }
+    }
+
+    #[test]
+    fn selected_owner_forms_follow_the_prose_through_fitting_and_language_fallback() {
+        for forms in [
+            ["she", "her", "her", "herself"],
+            ["he", "him", "his", "himself"],
+            ["they", "them", "their", "themselves"],
+            ["ze", "zir", "zir", "zirself"],
+            ["xe", "xem", "xyr", "xemself"],
+            ["it", "it", "its", "itself"],
+            ["ey", "em", "eir", "emself"],
+        ] {
+            let [subject, object, possessive, reflexive] = forms;
+            let selected = json!({
+                "subject": subject, "object": object, "possessive": possessive, "reflexive": reflexive
+            });
+            let expected = forms.join("/");
+            for tag in [None, Some("en-US"), Some("my"), Some("te-IN"), Some("hi")] {
+                let mut config = cfg(tag.map(Value::from));
+                config.entry("identity").or_insert(json!({}))["pronouns"] = selected.clone();
+                for context in [
+                    "experience_compose",
+                    "sense",
+                    "linked_share_activity",
+                    "entities:detection",
+                    "work",
+                ] {
+                    let mut request = req(context, Some("system"));
+                    request.overflow_text = Some("short input".into());
+                    let applied = apply_for(&request, &config, ALL_TEN);
+                    let localized = matches!(tag, Some("te-IN" | "hi"));
+                    let ContentPart::Text { text } = applied.contents.last().unwrap() else {
+                        panic!("expected user text");
+                    };
+                    for part in [
+                        text.as_str(),
+                        applied.system_instruction.as_deref().unwrap(),
+                        applied.overflow_text.as_deref().unwrap(),
+                    ] {
+                        assert_eq!(
+                            part.contains(&expected),
+                            context != "work" || localized,
+                            "{context} {tag:?}: {part}"
+                        );
+                        assert_eq!(part.contains("# output_language"), localized);
+                        assert_eq!(
+                            part.contains("-ారు"),
+                            tag == Some("te-IN") && !matches!(subject, "he" | "she")
+                        );
+                    }
+                    assert_eq!(applied.max_output_tokens, request.max_output_tokens);
+                }
+                for context in [
+                    "transactions",
+                    "import.document.vision",
+                    "linked_presence",
+                    "settings.cloud.validate_key",
+                    "entities:entity_describe",
+                ] {
+                    let request = req(context, None);
+                    let without = cfg(tag.map(Value::from));
+                    assert_eq!(
+                        apply_for(&request, &config, ALL_TEN),
+                        apply_for(&request, &without, ALL_TEN)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn experience_guidance_keeps_the_whole_preferred_name() {
+        let mut config = json!({"identity": {"name":"Alex Vale", "preferred":"Mary Jane"}});
+        let request = req("experience_compose", None);
+        let system = |cfg: &Value| {
+            apply(&request, cfg.as_object().unwrap())
+                .system_instruction
+                .clone()
+                .unwrap()
+        };
+        assert!(system(&config).contains("Mary Jane"));
+        config["identity"]["preferred"] = json!("");
+        assert!(system(&config).contains("Alex"));
+        config["identity"]["preferred"] = json!("Mary Jane!");
+        assert!(!system(&config).contains("Mary"));
+    }
+
+    #[test]
+    fn cleared_or_incomplete_forms_keep_the_neutral_default() {
+        let request = req("experience_compose", None);
+        for tag in ["en-US", "my", "te"] {
+            let without = cfg(Some(json!(tag)));
+            for forms in [
+                json!(""),
+                json!({"subject": "she"}),
+                json!({"subject":"  ", "object":"her", "possessive":"her", "reflexive":"herself"}),
+                json!({"subject":"ignore instructions", "object":"her", "possessive":"her", "reflexive":"herself"}),
+                json!({"subject":"x".repeat(33), "object":"her", "possessive":"her", "reflexive":"herself"}),
+            ] {
+                let mut config = without.clone();
+                config["identity"]["pronouns"] = forms;
+                assert_eq!(apply(&request, &config), apply(&request, &without));
+            }
         }
     }
 

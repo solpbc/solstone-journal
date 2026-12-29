@@ -8,7 +8,7 @@ For activity_summary, follow these instructions in order.
 
 $glow_summary
 
-Use no clock times. Offsets in milliseconds only give the order. Use only the supplied evidence. Keep conflicting observations separate.
+Use no clock times. For the owner, use the chosen pronouns if supplied. Otherwise use the name or singular they in English and neutral forms in other languages. Never guess gender from a name. Offsets in milliseconds only give the order. Use only the supplied evidence. Keep conflicting observations separate.
 
 Choose the closest content_type. Use planning for an errand, writing for a written note and video for camera alone. Choose active density for a substantive note or change, low_change for a repeated view and idle for an empty record.
 

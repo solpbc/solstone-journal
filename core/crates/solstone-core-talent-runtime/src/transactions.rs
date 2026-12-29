@@ -557,6 +557,7 @@ mod tests {
         .unwrap();
         let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
         let generate = |request: &solstone_core_generate::GenerateRequest| {
+            assert_eq!(request.context, "transactions");
             let prompt = format!("{request:?}");
             assert!(
                 prompt.contains("FOX") && prompt.contains("merchant_labels"),

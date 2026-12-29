@@ -2573,7 +2573,12 @@ fn native_generate_request(prepared: &PreparedTalent) -> Result<GenerateRequest,
     };
     Ok(GenerateRequest {
         id: None,
-        context: prepared.name.clone(),
+        // A transaction segment uses the Sense scheduler but only classifies merchants.
+        context: if prepared.transaction.is_some() {
+            "transactions".to_owned()
+        } else {
+            prepared.name.clone()
+        },
         contents,
         // A packet fitted at preparation is already the input.
         overflow_text: prepared

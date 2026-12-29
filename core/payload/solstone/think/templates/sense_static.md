@@ -7,7 +7,7 @@ $segment_preamble
 Read this historical or static segment and return ONE JSON object covering `density`, `content_type`, `activity_summary`, `facets`, `speculative_facet`, `entities`, `places`, and `topics`.
 
 ## Language of the write-up
-Use the language named in the output_language instruction for `activity_summary`, every `facets[].activity`, every `entities[].context`, every `places[].context`, and any `speculative_facet` name. Use natural word order and gender-neutral phrasing for the owner in the requested language. Where there is no output_language instruction, write that prose in English. Copy proper names, quoted words, and search terms from the source, and keep field names, enum values, and facet IDs as specified.
+Use the language named in the output_language instruction for `activity_summary`, every `facets[].activity`, every `entities[].context`, every `places[].context`, and any `speculative_facet` name. Use natural word order. For the owner, follow any supplied pronoun guidance and otherwise use gender-neutral phrasing. Where there is no output_language instruction, write that prose in English. Copy proper names, quoted words, and search terms from the source, and keep field names, enum values, and facet IDs as specified.
 
 ## Field Instructions
 
@@ -21,7 +21,7 @@ Pick the single best match from the schema enum (`email`, `messaging`, `ai_conve
 - Written threads/emails -> `email` or `messaging`; AI chats (ChatGPT, Claude, Gemini) -> `ai_conversation`; markdown/vault notes -> `writing`; reference docs/PDFs/newsletters -> `reading`; owner photos and imported images -> `media` (or `social`/`design`/`reading`/`writing` when clearly depicting that activity, never `idle`).
 
 ### activity_summary
-- Write a concise action sentence with **no subject, owner name, or pronoun** when the owner acted (in English, start with a past-tense verb, e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`; in other languages, use natural word order and gender-neutral verb forms).
+- Write a concise action sentence with **no subject, owner name, or pronoun** when the owner acted (in English, start with a past-tense verb, e.g., `"Replied to Samira Patel about meeting at South Mesa trailhead at 7:30."`, `"Reviewed Dev Kapoor's pull request fixing raft lease renewal."`; in other languages, use natural word order and follow the agreement guidance above).
 - Describe only what appears in the segment above — never add unstated details, times, creators, or people, and never copy or paraphrase Available Facets descriptions or entities as activity. Keep a one-line note brief and faithful to only what it says.
 $chat_rule- Preserve who did what: if someone else acted or sent a message the owner received/read, name them accurately (`"Received Dev Kapoor's forwarded cloud storage quote for Q2 budget review."`).
 - A document, forward, quote, receipt, or image establishes its contents; **never infer** that the owner paid an invoice, signed a contract, or executed a plan unless explicitly stated.

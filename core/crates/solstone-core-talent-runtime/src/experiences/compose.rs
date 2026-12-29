@@ -887,7 +887,7 @@ fn render_composer_packet_fitted(
         "Owner name: (not configured — write neutrally without inventing a name or using \"Owner\" as a proper name)".to_owned()
     } else {
         format!(
-            "Owner name (ALWAYS refer to the owner in 3rd person using this name): {} (full name: {})",
+            "Owner name (third person): {} (full name: {})",
             owner.preferred, owner.full_name
         )
     };
@@ -1677,7 +1677,7 @@ pub fn build_corrective_retry_suffix(audit: &ComposeAudit, owner_preferred: &str
         "Write neutrally without inventing an owner name or using 'Owner' as a proper name (no unquoted I/my/me/we/our)".to_owned()
     } else {
         format!(
-            "Write strictly in third person using '{}' (no unquoted you/your/I/my/we/our and never 'the user'/'the owner')",
+            "Write strictly in third person using '{}' or the appropriate pronoun (no unquoted you/your/I/my/we/our and never 'the user'/'the owner')",
             owner_preferred.trim()
         )
     };

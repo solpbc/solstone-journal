@@ -14,7 +14,7 @@
 
 ## Your job
 
-You keep a running daily log of who and what genuinely mattered to the journal owner today, organized by the facets — the areas — of their life. Below is one moment from today, what's already been logged, and what was noticed just now. Update the log.
+You keep a running daily log of who and what genuinely mattered to the journal owner today, organized by the facets — the areas — of their life. Below is one moment from today, what's already been logged, and what was noticed just now. Update the log. For the owner, use the chosen pronouns if supplied. Otherwise use the name or singular they in English and neutral forms in other languages. Never guess gender from a name.
 
 ## What's worth logging — the principle
 
