@@ -32,7 +32,7 @@ pub(crate) const TIGHT_OUTPUT_BUDGET_CEILING: u64 = 512;
 ///
 /// Calibrated on the bundled Qwen3.5-4B tokenizer across multi-sentence JSON and
 /// prose fixtures covering the tight output shapes (`observe.describe.frame`,
-/// `observe.depict`, `pulse`, `observe.detect.topics`, `entities:entity_describe`,
+/// `pulse`, `observe.detect.topics`, `entities:entity_describe`,
 /// `facet_description`, `import.strava.names`, plus technical desktop prose).
 /// English, European Latin, and Simplified Chinese stay at `1/1` (unchanged);
 /// Japanese (`ja`) and Korean (`ko`) share Thai's `3/2` ceiling (`1.31x–1.54x`
@@ -542,13 +542,12 @@ mod tests {
     #[test]
     fn tight_non_ascii_shapes_scale_while_ascii_only_large_low_expansion_and_burmese_stay_unscaled()
     {
-        // All 6 tight prose shapes scale max_output_tokens and carry `# output_language`.
+        // The tight prose shapes scale max_output_tokens and carry `# output_language`.
         let packaged: Vec<&'static str> =
             ALL_TEN.iter().copied().chain(["ja", "ko", "mr"]).collect();
         let tight_prose = [
             ("facet_description", 192_u64),
             ("observe.describe.frame", 256),
-            ("observe.depict", 256),
             ("entities:entity_describe", 256),
             ("observe.detect.topics", 256),
             ("pulse", 512),

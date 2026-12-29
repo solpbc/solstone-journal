@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a place named "constructor" could keep the whole month from opening on the map. the month now opens, and when it has stops, the suggestion to pin the map mentions places.
 - in the more view in French, "weight" found the body view but "poids" didn't. now both work.
 - on mac and linux, setting up your journal could delete or replace links you'd added to the `.claude/skills` and `.agents/skills` folders inside it, including links named `solstone` or `journal`. so could updating it on linux, switching to another journal in the journal app on mac, or running `solstone skills install --project` or `solstone skills uninstall --project` in a project's folder. now they leave your links alone and still update or remove solstone's own links. in the terminal, setup, `solstone skills`, and `solstone journal doctor` also print the kept path so you can move it aside if you want solstone's instead. if a link of yours is missing or was replaced by an earlier run, add it again.
+- descriptions of pictures with a lot in them, such as a photo of a page full of text, could stop in the middle of a sentence. they now have room to finish. descriptions your journal already saved stay as they are.
 
 ## [2.0.125] - 2026-12-29
 
