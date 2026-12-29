@@ -4178,7 +4178,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 :is(#trBrowse,.tr-b-aside) .tr-b-hour { padding: 6px; border-radius: 7px; }
 .tr-b-hour .tr-b-bar { font-size: .78rem; font-weight: 650; }
 .tr-b-hour .tr-b-count { color: var(--ink-soft); font-weight: 450; }
-/* Where four hours share a phone's width, "10:00 AM" leaves no room for the count beside it. */
+/* In a box this narrow, "10:00 AM" leaves no room for the count beside it. */
 .tr-b-hour .tr-b-brief { display: none; }
 @container (width < 500px) {
   .tr-b-hour .tr-b-full { display: none; }

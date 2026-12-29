@@ -106,6 +106,7 @@ async fn a_day_lists_its_records_and_draws_the_same_ones() {
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["kind"], "visit");
     assert_eq!(entries[0]["area"]["label"], "near Denver, Colorado");
+    assert_eq!(entries[0]["area"]["qualifier"], "Colorado");
     assert_eq!(entries[0]["departure"], Value::Null);
     assert_eq!(entries[0]["readings"], 1);
     assert_eq!(
