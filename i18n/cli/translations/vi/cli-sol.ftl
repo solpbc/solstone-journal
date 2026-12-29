@@ -318,7 +318,7 @@ journal.cli.backup.restore.begun.backup.not.found = không khôi phục được
 
 journal.cli.backup.restore.complete = khôi phục xong: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
-journal.cli.backup.restore.degraded.integrity.failed = khôi phục xong nhưng có sự cố: { $counters }; bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.failed = khôi phục xong nhưng có sự cố: { $counters }; bản sao lưu không đạt kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.integrity.unverified = khôi phục xong nhưng có sự cố: { $counters }; lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa dùng bản sao lưu này ({ $reason_field }{ $code }).
 
@@ -350,7 +350,7 @@ journal.cli.backup.restore.failure.insufficient.free.space = không khôi phục
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = không khôi phục được: không kiểm tra được các tệp đã khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = không khôi phục được: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = không khôi phục được: bản sao lưu không đạt kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này; { $counters }.
 
 journal.cli.backup.restore.failure.integrity.unverified = không khôi phục được: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng; { $counters }. chạy lại đúng lệnh khôi phục đó, hoặc tạo nhật ký mới.
 
@@ -460,7 +460,7 @@ journal.cli.backup.restore.recording.failure.insufficient.free.space = cũng kh�
 
 journal.cli.backup.restore.recording.failure.integrity.check.io.failed = cũng không lưu được kết quả: không kiểm tra được các tệp đã khôi phục.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = cũng không lưu được kết quả: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này.
+journal.cli.backup.restore.recording.failure.integrity.failed = cũng không lưu được kết quả: bản sao lưu không đạt kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này.
 
 journal.cli.backup.restore.recording.failure.integrity.unverified = cũng không lưu được kết quả: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng.
 
@@ -718,7 +718,7 @@ journal.cli.brain.hold.capacity = không còn chỗ cho tạm giữ thông tin x
 
 journal.cli.brain.hold.invalid.provider = nhà cung cấp không được hỗ trợ cho tạm giữ thông tin xác thực
 
-journal.cli.brain.hold.root.changed = thư mục gốc của nhật ký đã cho chạy đã thay đổi
+journal.cli.brain.hold.root.changed = thư mục gốc được chấp nhận của nhật ký đã thay đổi
 
 journal.cli.brain.hold.superseded = lượt kiểm tra hợp lệ thông tin xác thực đã bị thay thế
 
@@ -768,7 +768,7 @@ journal.cli.brain.settlement.fingerprint.changed = khóa mã nhận diện đư�
 
 journal.cli.brain.settlement.publication.changed = kết quả kiểm tra hợp lệ thông tin xác thực đã thay đổi sau khi đặt vào vị trí
 
-journal.cli.brain.settlement.root.changed = đường dẫn nhật ký đã cho chạy đã thay đổi
+journal.cli.brain.settlement.root.changed = đường dẫn được chấp nhận của nhật ký đã thay đổi
 
 journal.cli.brain.settlement.selection.changed = lựa chọn thông tin xác thực đã thay đổi khi làm mới
 
@@ -826,7 +826,7 @@ journal.cli.brain.validation.must.be.set.when.aggregate.state.is.not.ready = ph�
 
 journal.cli.brain.validation.non.ok.evidence.requires.reason = bằng chứng khác ok cần có lý do
 
-journal.cli.brain.validation.not.attempted.is.only.valid.for.generate = { $token_not_attempted } chỉ hợp lệ cho bước tạo
+journal.cli.brain.validation.not.attempted.is.only.valid.for.generate = { $token_not_attempted } chỉ hợp lệ cho generate
 
 journal.cli.brain.validation.not.attempted.reason.must.repeat.causal.prerequisite.reason = lý do { $token_not_attempted } phải lặp lại lý do của điều kiện tiên quyết gây ra nó
 
@@ -922,7 +922,7 @@ journal.cli.brain.writer.field.must.be.an.object = { $field } phải là đối 
 
 journal.cli.brain.writer.protected.fingerprint.key.changed.after.rejection = khóa mã nhận diện được bảo vệ đã thay đổi sau lần từ chối
 
-journal.cli.brain.writer.protected.fingerprint.key.changed.during.admission = khóa mã nhận diện được bảo vệ đã thay đổi khi cho phép chạy
+journal.cli.brain.writer.protected.fingerprint.key.changed.during.admission = khóa mã nhận diện được bảo vệ đã thay đổi trong lúc xét chấp nhận
 
 journal.cli.brain.writer.protected.fingerprint.key.changed.during.inspection = khóa mã nhận diện được bảo vệ đã thay đổi khi đang kiểm tra
 
@@ -1148,7 +1148,7 @@ journal.cli.segment.check.marker.invalid = { $stream_file } sai định dạng {
 
 journal.cli.segment.check.marker.missing = thiếu { $stream_file }
 
-journal.cli.segment.check.marker.no.stream = { $stream_file } thiếu trường luồng dữ liệu
+journal.cli.segment.check.marker.no.stream = { $stream_file } thiếu trường stream
 
 journal.cli.segment.check.marker.valid = { $stream_file } hợp lệ
 
@@ -2076,7 +2076,7 @@ journal.cli.sol.help.command.link.unpair = thu hồi một thiết bị đã gh�
 
 journal.cli.sol.help.command.moved.navigate = đã chuyển sang `{ $command }`.
 
-journal.cli.sol.help.command.settings.convey.status = hiển thị trạng thái mạng và url trang tổng quan của { $convey }.
+journal.cli.sol.help.command.settings.convey.status = hiển thị trạng thái mạng và URL trang tổng quan của { $convey }.
 
 journal.cli.sol.help.command.settings.identity.set = cập nhật danh tính chủ của nhật ký.
 
@@ -2535,7 +2535,7 @@ journal.cli.sol.link.open.unverified = không xác nhận được tài khoản 
 
 journal.cli.sol.link.open.usage.error = cách dùng: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: lỗi: { $error }{ $line_break }
 
-journal.cli.sol.link.pair.closed = không ghép nối được: thời gian ghép nối đã đóng hoặc hết hạn. tạo mã ghép nối mới rồi thử lại.
+journal.cli.sol.link.pair.closed = không ghép nối được: hiện không có mã ghép nối nào còn hiệu lực. tạo mã ghép nối mới rồi thử lại.
 
 journal.cli.sol.link.pair.enrollment = máy chủ chuyển tiếp đã từ chối đăng ký thiết bị ({ $endpoint } { $http } { $status }).
 
@@ -2543,11 +2543,11 @@ journal.cli.sol.link.pair.failed = không ghép nối được ({ $code }). tạ
 
 journal.cli.sol.link.pair.listener = không kết nối được tới cổng chờ kết nối ghép nối.
 
-journal.cli.sol.link.pair.rejected = không ghép nối được ({ $http } { $status }): thời gian ghép nối đã đóng hoặc mã đã được dùng.
+journal.cli.sol.link.pair.rejected = không ghép nối được ({ $http } { $status }): hiện không có mã ghép nối nào còn hiệu lực hoặc mã đã được dùng.
 
 journal.cli.sol.link.relay.abnormal = kết nối máy chủ chuyển tiếp đã đóng bất thường. thử lại hoặc dùng { $direct } trên { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = thời gian ghép nối qua máy chủ chuyển tiếp đã đóng. chạy lại { $solstone_link_join } bằng mã mới.
+journal.cli.sol.link.relay.closed = hiện không có mã ghép nối nào còn hiệu lực trên máy chủ chuyển tiếp. chạy lại { $solstone_link_join } bằng mã mới.
 
 journal.cli.sol.link.relay.offline = máy chủ chuyển tiếp báo nhật ký của bạn đang ngoại tuyến. khởi động nhật ký hoặc dùng { $direct } trên lan/vpn.
 
@@ -2711,7 +2711,7 @@ journal.cli.sol.profile.full.last.seen = { $space_2 }lần gần nhất xuất h
 
 journal.cli.sol.profile.full.quiet = { $space_2 }số ngày kể từ lần liên lạc gần nhất: { $value }
 
-journal.cli.sol.profile.identity = { $name } · { $kind } · khía cạnh={ $facets } · chính chủ={ $self_value } · ẩn={ $hidden }
+journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
 journal.cli.sol.profile.interactions = số lần tương tác 30 ngày qua: { $value }
 
@@ -2999,7 +2999,7 @@ journal.cli.sol.speakers.build.from.tags.observed = đã ghi nhận: { $observed
 
 journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = tâm cụm chủ của nhật ký đã được xác nhận rồi.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = đã xác nhận tâm cụm chủ của nhật ký từ thẻ thủ công (chủ thể: { $principal }, kích thước cụm: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = đã xác nhận tâm cụm chủ của nhật ký từ thẻ thủ công (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = thẻ thủ công của chủ của nhật ký chưa sẵn sàng.
 
@@ -3037,7 +3037,7 @@ journal.cli.sol.speakers.discovery.warnings.warning.count = cảnh báo: { $reas
 
 journal.cli.sol.speakers.errors.errors = { $line_break }lỗi ({ $count }):
 
-journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = đang xử lý bù: trạng thái={ $status_kind }, đã xong={ $completed }/{ $total }, đang chờ={ $pending }
+journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = đang xử lý bù: status={ $status_kind }, completed={ $completed }/{ $total }, pending={ $pending }
 
 journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }xử lý bù chưa xong (trạng thái: { $status_kind }).{ $line_break }để kiểm tra trạng thái:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }để tiếp tục:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
@@ -3111,7 +3111,7 @@ journal.cli.sol.speakers.rebuild.owner.override.applied.true = đã áp dụng g
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = lượt dựng lại tâm cụm chủ của nhật ký không ghi gì.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = đã dựng lại tâm cụm chủ của nhật ký (chủ thể: { $principal }, kích thước cụm: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = đã dựng lại tâm cụm chủ của nhật ký (principal: { $principal }, cluster_size: { $cluster_size })
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = tâm cụm chủ của nhật ký không đổi; bằng chứng đã khớp rồi.
 
@@ -3458,7 +3458,7 @@ journal.cli.sol.update.catalogue.schema.unsupported.protocol = danh mục phát 
 
 journal.cli.sol.update.catalogue.schema.unsupported.schema = danh mục phát hành không hợp lệ: lược đồ không được hỗ trợ.
 
-journal.cli.sol.update.catalogue.signature = danh mục phát hành không vượt qua kiểm tra chữ ký.
+journal.cli.sol.update.catalogue.signature = danh mục phát hành không đạt kiểm tra chữ ký.
 
 journal.cli.sol.update.catalogue.version = phiên bản nền tảng đã yêu cầu không hợp lệ.
 
