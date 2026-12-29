@@ -128,7 +128,7 @@ journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
 journal.window.body.date.full = {$day}{ $slot1 }{$month},{ $slot2 }{$year}
 
-journal.window.body.date.month.year = {$month},{ $slot1 }{$year}
+journal.window.body.date.month.year = {$month}{ $slot1 }năm {$year}
 
 journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
@@ -1151,7 +1151,7 @@ journal.window.import.content.fallback.note = ghi chú
 
 journal.window.import.content.month.heading.count =
     { $quantity ->
-        *[other] { $month } { $year }, { $count } mục
+        *[other] { $month } năm { $year }, { $count } mục
     }
 
 journal.window.import.content.speaker.assistant = trợ lý

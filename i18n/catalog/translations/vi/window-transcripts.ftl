@@ -76,7 +76,7 @@ journal.setup.thinking.later = quyết định sau
 
 journal.setup.thinking.requirements = yêu cầu
 
-journal.setup.thinking.size.unknown = không có kích thước tải xuống
+journal.setup.thinking.size.unknown = không rõ dung lượng tải xuống
 
 journal.window.dashboard.lock.delete = xóa
 
@@ -194,7 +194,7 @@ journal.window.map.attribution.outlines = towns from { $geonames_start }GeoNames
 
 journal.window.map.attribution.places = towns from { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · borders from Natural Earth · places from { $overture_start }Overture Maps{ $overture_end }
 
-journal.window.map.button.label.clear = xóa
+journal.window.map.button.label.clear = bỏ chọn
 
 journal.window.map.button.label.download.again = tải xuống lại
 
@@ -286,7 +286,7 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }đến{ $slot2 }{ $last }
 
-journal.window.map.day.location.none = nhật ký của bạn không có vị trí từ { $date }. vị trí có thể đã tạm dừng hoặc tắt, hoặc điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết nguyên nhân nào.
+journal.window.map.day.location.none = nhật ký của bạn không có vị trí nào vào { $date }. vị trí có thể đã tạm dừng hoặc tắt, hoặc có thể điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết được là trường hợp nào.
 
 journal.window.map.device.android.phone = điện thoại { $slot1 }
 
@@ -294,31 +294,31 @@ journal.window.map.device.android.tablet = máy tính bảng { $slot1 }
 
 journal.window.map.device.detail.tier.balanced = mức chi tiết trong ứng dụng solstone: { $level_start }địa điểm + đi và về{ $level_end }.
 
-journal.window.map.device.detail.tier.full = mức chi tiết trong ứng dụng solstone: { $level_start }toàn bộ bức tranh{ $level_end }.
+journal.window.map.device.detail.tier.full = mức chi tiết trong ứng dụng solstone: { $level_start }bức tranh đầy đủ{ $level_end }.
 
 journal.window.map.device.detail.tier.light = mức chi tiết trong ứng dụng solstone: { $level_start }chỉ địa điểm{ $level_end }.
 
 journal.window.map.device.from = từ{ $slot1 }{ $device }
 
-journal.window.map.device.from.android.phone = từ điện thoại Android của bạn
+journal.window.map.device.from.android.phone = từ điện thoại android của bạn
 
-journal.window.map.device.from.android.phone.named = từ điện thoại Android của bạn ({ $device_name })
+journal.window.map.device.from.android.phone.named = từ điện thoại android của bạn ({ $device_name })
 
-journal.window.map.device.from.android.tablet = từ máy tính bảng Android của bạn
+journal.window.map.device.from.android.tablet = từ máy tính bảng android của bạn
 
-journal.window.map.device.from.android.tablet.named = từ máy tính bảng Android của bạn ({ $device_name })
+journal.window.map.device.from.android.tablet.named = từ máy tính bảng android của bạn ({ $device_name })
 
 journal.window.map.device.from.checkin = { $quantity ->
    *[other] từ lượt check-in của bạn
 }
 
-journal.window.map.device.from.ipad = từ iPad của bạn
+journal.window.map.device.from.ipad = từ ipad của bạn
 
-journal.window.map.device.from.ipad.named = từ iPad của bạn ({ $device_name })
+journal.window.map.device.from.ipad.named = từ ipad của bạn ({ $device_name })
 
-journal.window.map.device.from.iphone = từ iPhone của bạn
+journal.window.map.device.from.iphone = từ iphone của bạn
 
-journal.window.map.device.from.iphone.named = từ iPhone của bạn ({ $device_name })
+journal.window.map.device.from.iphone.named = từ iphone của bạn ({ $device_name })
 
 journal.window.map.device.from.phone = từ điện thoại của bạn
 
@@ -337,28 +337,28 @@ journal.window.map.device.from.watch = từ đồng hồ của bạn
 journal.window.map.device.from.watch.named = từ đồng hồ của bạn ({ $device_name })
 
 journal.window.map.device.interrupted.android.phone = { $quantity ->
-   *[other] điện thoại Android của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
+   *[other] điện thoại android của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
 }
 
-journal.window.map.device.interrupted.android.phone.twice = điện thoại Android của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
+journal.window.map.device.interrupted.android.phone.twice = điện thoại android của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
 
 journal.window.map.device.interrupted.android.tablet = { $quantity ->
-   *[other] máy tính bảng Android của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
+   *[other] máy tính bảng android của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
 }
 
-journal.window.map.device.interrupted.android.tablet.twice = máy tính bảng Android của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
+journal.window.map.device.interrupted.android.tablet.twice = máy tính bảng android của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
 
 journal.window.map.device.interrupted.ipad = { $quantity ->
-   *[other] iPad của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
+   *[other] ipad của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
 }
 
-journal.window.map.device.interrupted.ipad.twice = iPad của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
+journal.window.map.device.interrupted.ipad.twice = ipad của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
 
 journal.window.map.device.interrupted.iphone = { $quantity ->
-   *[other] iPhone của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
+   *[other] iphone của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
 }
 
-journal.window.map.device.interrupted.iphone.twice = iPhone của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
+journal.window.map.device.interrupted.iphone.twice = iphone của bạn báo vị trí bị gián đoạn hai lần trong ngày này.
 
 journal.window.map.device.interrupted.phone = { $quantity ->
    *[other] điện thoại của bạn báo vị trí bị gián đoạn { $count } lần trong ngày này.
@@ -392,13 +392,13 @@ journal.window.map.device.possessive.named = { $device }{ $slot1 }của bạn{ $
 
 journal.window.map.device.precision.off = vị trí chính xác đang tắt cho solstone trên { $device } của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.map.device.precision.off.android.phone = vị trí chính xác đang tắt cho solstone trên điện thoại Android của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
+journal.window.map.device.precision.off.android.phone = vị trí chính xác đang tắt cho solstone trên điện thoại android của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.map.device.precision.off.android.tablet = vị trí chính xác đang tắt cho solstone trên máy tính bảng Android của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
+journal.window.map.device.precision.off.android.tablet = vị trí chính xác đang tắt cho solstone trên máy tính bảng android của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.map.device.precision.off.ipad = vị trí chính xác đang tắt cho solstone trên iPad của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
+journal.window.map.device.precision.off.ipad = vị trí chính xác đang tắt cho solstone trên ipad của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.map.device.precision.off.iphone = vị trí chính xác đang tắt cho solstone trên iPhone của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
+journal.window.map.device.precision.off.iphone = vị trí chính xác đang tắt cho solstone trên iphone của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
 journal.window.map.device.precision.off.phone = vị trí chính xác đang tắt cho solstone trên điện thoại của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
@@ -406,21 +406,21 @@ journal.window.map.device.precision.off.tablet = vị trí chính xác đang t�
 
 journal.window.map.device.precision.off.watch = vị trí chính xác đang tắt cho solstone trên đồng hồ của bạn nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.map.device.stay.android.phone = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của điện thoại Android
+journal.window.map.device.stay.android.phone = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của điện thoại android
 
-journal.window.map.device.stay.android.phone.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của điện thoại Android ({ $device_name })
+journal.window.map.device.stay.android.phone.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của điện thoại android ({ $device_name })
 
-journal.window.map.device.stay.android.tablet = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của máy tính bảng Android
+journal.window.map.device.stay.android.tablet = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của máy tính bảng android
 
-journal.window.map.device.stay.android.tablet.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của máy tính bảng Android ({ $device_name })
+journal.window.map.device.stay.android.tablet.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của máy tính bảng android ({ $device_name })
 
-journal.window.map.device.stay.ipad = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iPad
+journal.window.map.device.stay.ipad = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của ipad
 
-journal.window.map.device.stay.ipad.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iPad ({ $device_name })
+journal.window.map.device.stay.ipad.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của ipad ({ $device_name })
 
-journal.window.map.device.stay.iphone = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iPhone
+journal.window.map.device.stay.iphone = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iphone
 
-journal.window.map.device.stay.iphone.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iPhone ({ $device_name })
+journal.window.map.device.stay.iphone.named = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của iphone ({ $device_name })
 
 journal.window.map.device.stay.phone = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của điện thoại
 
@@ -436,21 +436,21 @@ journal.window.map.device.stay.watch.named = lần ở lại mà nhật ký củ
 
 journal.window.map.device.tablet = máy tính bảng
 
-journal.window.map.device.visit.android.phone = lần ghé mà điện thoại Android của bạn báo về
+journal.window.map.device.visit.android.phone = lần ghé mà điện thoại android của bạn báo về
 
-journal.window.map.device.visit.android.phone.named = lần ghé mà điện thoại Android của bạn ({ $device_name }) báo về
+journal.window.map.device.visit.android.phone.named = lần ghé mà điện thoại android của bạn ({ $device_name }) báo về
 
-journal.window.map.device.visit.android.tablet = lần ghé mà máy tính bảng Android của bạn báo về
+journal.window.map.device.visit.android.tablet = lần ghé mà máy tính bảng android của bạn báo về
 
-journal.window.map.device.visit.android.tablet.named = lần ghé mà máy tính bảng Android của bạn ({ $device_name }) báo về
+journal.window.map.device.visit.android.tablet.named = lần ghé mà máy tính bảng android của bạn ({ $device_name }) báo về
 
-journal.window.map.device.visit.ipad = lần ghé mà iPad của bạn báo về
+journal.window.map.device.visit.ipad = lần ghé mà ipad của bạn báo về
 
-journal.window.map.device.visit.ipad.named = lần ghé mà iPad của bạn ({ $device_name }) báo về
+journal.window.map.device.visit.ipad.named = lần ghé mà ipad của bạn ({ $device_name }) báo về
 
-journal.window.map.device.visit.iphone = lần ghé mà iPhone của bạn báo về
+journal.window.map.device.visit.iphone = lần ghé mà iphone của bạn báo về
 
-journal.window.map.device.visit.iphone.named = lần ghé mà iPhone của bạn ({ $device_name }) báo về
+journal.window.map.device.visit.iphone.named = lần ghé mà iphone của bạn ({ $device_name }) báo về
 
 journal.window.map.device.visit.phone = lần ghé mà điện thoại của bạn báo về
 
@@ -494,7 +494,7 @@ journal.window.map.entry.lines.unreadable = { $quantity ->
 
 journal.window.map.entry.margin.within = toàn bộ khu vực đó nằm trong { $area }.
 
-journal.window.map.entry.open.arrival = đến { $departure }, không rõ giờ đến
+journal.window.map.entry.open.arrival = cho đến { $departure }, không rõ giờ đến
 
 journal.window.map.entry.open.departure = từ { $arrival }, không báo giờ rời
 
@@ -519,7 +519,7 @@ journal.window.map.entry.readings.within = mọi điểm vị trí ở đây, k�
 journal.window.map.entry.reported.visit = lần ghé{ $slot1 }{ $device }{ $slot2 }báo về
 
 journal.window.map.entry.stay.precise.within.reason = { $quantity ->
-   *[other] nhật ký xác định lần ở lại này từ { $count } điểm vị trí chính xác, mỗi điểm đều cách điểm đầu tiên không quá { $distance } trong ít nhất năm phút (nếu chỉ có 1 điểm thì liệt kê điểm đó). thời gian là điểm đầu và điểm cuối.
+   *[other] nhật ký xác định lần ở lại này từ { $count } điểm vị trí chính xác không cách điểm đầu tiên quá { $distance } trong ít nhất năm phút. giờ bắt đầu và kết thúc lấy từ điểm đầu và điểm cuối.
 }
 
 journal.window.map.entry.stay.recorded.device = lần ở lại mà nhật ký của bạn xác định từ các điểm vị trí của { $device }
@@ -546,13 +546,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
 
 journal.window.map.entry.visit.within = vị trí thiết bị của bạn, kèm sai số, nằm trong { $area }.
 
-journal.window.map.entry.visit.within.inside.place = thiết bị của bạn đặt vị trí trong phạm vi { $margin }, và toàn bộ phạm vi đó nằm trong { $place }.
+journal.window.map.entry.visit.within.inside.place = thiết bị xác định vị trí của bạn trong phạm vi { $margin }, và toàn bộ phạm vi đó nằm trong { $place }.
 
-journal.window.map.entry.visit.within.near.place = { $place } cách { $distance }; thiết bị của bạn đặt vị trí trong phạm vi { $margin }.
+journal.window.map.entry.visit.within.near.place = { $place } cách { $distance }; thiết bị xác định vị trí của bạn trong phạm vi { $margin }.
 
-journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) cách { $distance }; thiết bị của bạn đặt vị trí trong phạm vi { $margin }.
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) cách { $distance }; thiết bị xác định vị trí của bạn trong phạm vi { $margin }.
 
-journal.window.map.entry.visit.within.too.wide = thiết bị của bạn đặt vị trí trong phạm vi { $margin }, quá rộng để nêu tên tòa nhà hay các địa điểm gần đó.
+journal.window.map.entry.visit.within.too.wide = thiết bị xác định vị trí của bạn trong phạm vi { $margin }, quá rộng để nêu tên tòa nhà hay các địa điểm gần đó.
 
 journal.window.map.field.label.call.it = gọi là
 
@@ -693,7 +693,7 @@ journal.window.map.month.areas.show.all = { $quantity ->
 
 journal.window.map.month.choice.trip.dates = trong chuyến đi ({ $date })
 
-journal.window.map.month.day.location.none = nhật ký của bạn không có vị trí từ{ $slot1 }{ $date }. vị trí có thể đã tạm dừng hoặc tắt, hoặc điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết nguyên nhân nào.
+journal.window.map.month.day.location.none = nhật ký của bạn không có vị trí nào vào{ $slot1 }{ $date }. vị trí có thể đã tạm dừng hoặc tắt, hoặc có thể điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết được là trường hợp nào.
 
 journal.window.map.month.day.stay.readings = { $quantity ->
    *[other] lần ở lại mà nhật ký của bạn xác định từ { $count } điểm vị trí của điện thoại
@@ -701,9 +701,9 @@ journal.window.map.month.day.stay.readings = { $quantity ->
 
 journal.window.map.month.days.show.fewer = hiện ít ngày hơn
 
-journal.window.map.month.explanation.midnight = chỉ tính thời gian trong{ $slot1 }{ $month }.{ $slot2 }lần ghé bắt đầu vào{ $slot3 }{ $previous }{ $slot4 }{ $day }{ $slot5 }được tính từ nửa đêm.
+journal.window.map.month.explanation.midnight = chỉ tính thời gian trong{ $slot1 }{ $month }.{ $slot2 }lần ghé bắt đầu vào ngày{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }được tính từ nửa đêm.
 
-journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
+journal.window.map.month.heading = { $month }{ $slot1 }năm { $year }
 
 journal.window.map.month.live.areas.all = đang hiện mọi khu vực
 
@@ -724,29 +724,29 @@ journal.window.map.month.location.gaps = { $quantity ->
 }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
-   *[other] bản đồ { $area }: { $shaded_areas } khu vực tô màu, rộng { $size }. khu vực đó cũng nằm trong mục khu vực tháng này.
+   *[other] bản đồ { $area }: { $shaded_areas } khu vực tô màu, mỗi khu vực rộng { $size }. khu vực đó cũng nằm trong mục khu vực tháng này.
 }
 
 journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
-   *[other] bản đồ vùng quanh { $area }: { $shaded_areas } khu vực tô màu, rộng { $size }. khu vực đó cũng nằm trong mục khu vực tháng này.
+   *[other] bản đồ vùng quanh { $area }: { $shaded_areas } khu vực tô màu, mỗi khu vực rộng { $size }. khu vực đó cũng nằm trong mục khu vực tháng này.
 }
 
 journal.window.map.month.map.group.summary = { $shaded_quantity ->
    *[other] { $area_quantity ->
-       *[other] bản đồ { $area }: { $shaded_areas } khu vực tô màu, rộng { $size }, gồm { $areas } khu vực nằm trong mục khu vực tháng này.
+       *[other] bản đồ { $area }: { $shaded_areas } khu vực tô màu, mỗi khu vực rộng { $size }. phần tô màu chứa { $areas } khu vực được liệt kê trong mục khu vực tháng này.
     }
 }
 
 journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
    *[other] { $area_quantity ->
-       *[other] bản đồ vùng quanh { $area }: { $shaded_areas } khu vực tô màu, rộng { $size }, gồm { $areas } khu vực nằm trong mục khu vực tháng này.
+       *[other] bản đồ vùng quanh { $area }: { $shaded_areas } khu vực tô màu, mỗi khu vực rộng { $size }. phần tô màu chứa { $areas } khu vực được liệt kê trong mục khu vực tháng này.
     }
 }
 
-journal.window.map.month.map.nothing.drawn = chưa vẽ gì ở đây
+journal.window.map.month.map.nothing.drawn = không có gì được vẽ ở đây
 
 journal.window.map.month.readings.undrawn = { $quantity ->
-   *[other] chưa vẽ: { $count } điểm vị trí.
+   *[other] không được vẽ: { $count } điểm vị trí.
 }
 
 journal.window.map.month.stops.calendar = { $stops_quantity ->
@@ -783,7 +783,7 @@ journal.window.map.month.time.all.day = cả ngày
 
 journal.window.map.month.time.from = từ{ $slot1 }{ $time }
 
-journal.window.map.month.time.until = đến{ $slot1 }{ $time }
+journal.window.map.month.time.until = cho đến{ $slot1 }{ $time }
 
 journal.window.map.month.zoom.notice = đã phóng to.
 
@@ -813,7 +813,7 @@ journal.window.map.months.label.september = tháng 9
 
 journal.window.map.navigation.go.day = đi đến { $date }
 
-journal.window.map.navigation.go.month = đi đến { $month } { $year }
+journal.window.map.navigation.go.month = đi đến { $month } năm { $year }
 
 journal.window.map.option.label.home = nhà
 
@@ -839,13 +839,13 @@ journal.window.map.place.visibility.hidden = · đã ẩn
 
 journal.window.map.response.accuracy.busy = độ chính xác vị trí đang tải xuống.
 
-journal.window.map.response.accuracy.busy.detail = đang có một tệp tải xuống chạy
+journal.window.map.response.accuracy.busy.detail = đang có một lượt tải xuống
 
 journal.window.map.response.accuracy.download.failed = không tải xuống được độ chính xác vị trí.
 
 journal.window.map.response.accuracy.not.offered = phiên bản nhật ký này không có tệp tải xuống độ chính xác vị trí.
 
-journal.window.map.response.accuracy.not.offered.detail = không có gì
+journal.window.map.response.accuracy.not.offered.detail = không có gì để tải
 
 journal.window.map.response.accuracy.remove.failed = không gỡ được độ chính xác vị trí.
 
@@ -907,9 +907,9 @@ journal.window.map.time.since = từ { $start }
 
 journal.window.map.time.since.day = từ { $start }
 
-journal.window.map.time.until = đến { $end }
+journal.window.map.time.until = cho đến { $end }
 
-journal.window.map.time.until.day = đến { $end }
+journal.window.map.time.until.day = cho đến { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = địa điểm đã ẩn sẽ không hiện trên bản đồ, và phần nhật ký tổng hợp về nơi bạn từng ở mỗi ngày cũng bỏ qua địa điểm đó: trong tìm kiếm, với các tác nhân đã kết nối và trong hoạt động. bản tóm tắt hàng ngày mới cũng bỏ qua.
 
@@ -923,7 +923,7 @@ journal.window.map.visible.text.a.place.starts.from.visits.within = địa đi�
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = địa điểm bạn đã ẩn sẽ không được vẽ. các lần ghé vẫn hiện trong danh sách của từng ngày.
 
-journal.window.map.visible.text.a.stay.is.worked.out.within = lần ở lại được xác định từ các điểm vị trí chính xác cách nhau không quá năm phút, nằm trong bán kính { $distance } tính từ điểm đầu tiên trong ít nhất năm phút. điểm vị trí gần đúng không bao giờ tạo thành lần ở lại. thời gian là điểm đầu và điểm cuối.
+journal.window.map.visible.text.a.stay.is.worked.out.within = lần ở lại được xác định từ các điểm vị trí chính xác cách nhau không quá năm phút, nằm trong bán kính { $distance } tính từ điểm đầu tiên trong ít nhất năm phút. điểm vị trí gần đúng không bao giờ tạo thành lần ở lại. giờ bắt đầu và kết thúc lấy từ điểm đầu và điểm cuối.
 
 journal.window.map.visible.text.a.stop.at.one.of.your.places = điểm dừng tại một địa điểm của bạn được vẽ đúng ở vị trí địa điểm đó để không bị chia đôi giữa hai khu vực. điểm dừng không có báo cáo sai số hoặc sai số trên { $margin } sẽ không được vẽ, và khoảng thời gian giữa các điểm dừng cũng vậy.
 
@@ -941,7 +941,7 @@ journal.window.map.visible.text.every.record.above.opens.in.transcripts = mọi 
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = thanh đặc là điểm dừng đã báo về. thanh viền là lần ở lại do nhật ký xác định. chọn một ngày để xem các điểm vị trí.
 
-journal.window.map.visible.text.for.readings.the.times.are.the = với điểm vị trí, thời gian là điểm đầu và điểm cuối trong hàng. thời gian đó không cho biết bạn đã ở nơi nào bao lâu.
+journal.window.map.visible.text.for.readings.the.times.are.the = với điểm vị trí, hai mốc giờ trong hàng là của điểm đầu và điểm cuối. các mốc đó không cho biết bạn đã ở nơi nào bao lâu.
 
 journal.window.map.visible.text.hidden = đã ẩn
 
@@ -953,7 +953,7 @@ journal.window.map.visible.text.location.accuracy.is.on = độ chính xác vị
 
 journal.window.map.visible.text.location.accuracy.is.unavailable = độ chính xác vị trí không có sẵn.
 
-journal.window.map.visible.text.location.may.have.been.paused.or = vị trí có thể đã tạm dừng hoặc tắt, hoặc điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết nguyên nhân nào.
+journal.window.map.visible.text.location.may.have.been.paused.or = vị trí có thể đã tạm dừng hoặc tắt, hoặc có thể điện thoại chưa kết nối được tới nhật ký của bạn. nhật ký không biết được là trường hợp nào.
 
 journal.window.map.visible.text.location.was.kept.this.day.but = ngày này có giữ vị trí, nhưng không có điểm dừng.
 
@@ -971,7 +971,7 @@ journal.window.map.visible.text.no.stops.to.draw.this.month = không có điểm
 
 journal.window.map.visible.text.not.drawn.here = không vẽ ở đây:
 
-journal.window.map.visible.text.nothing.drawn.here = · chưa vẽ gì ở đây
+journal.window.map.visible.text.nothing.drawn.here = · không có gì được vẽ ở đây
 
 journal.window.map.visible.text.on.the.map.a.run.of = trên bản đồ, một chuỗi điểm vị trí chính xác chỉ hiện thành một chấm ở điểm giữa để một ngày không trông như tuyến đường. danh sách đếm mọi điểm vị trí.
 
@@ -993,7 +993,7 @@ journal.window.map.visible.text.the.shade.counts.days.not.hours = sắc độ đ
 
 journal.window.map.visible.text.the.stops.your.journal.holds.for = các điểm dừng mà nhật ký giữ cho tháng này. mỗi khu vực được tô đậm nhạt theo số ngày có điểm dừng.
 
-journal.window.map.visible.text.there.s.no.street.map.a = không có bản đồ đường phố. bản đồ đường phố phải tải từng mảnh từ một dịch vụ bản đồ, và việc hỏi đúng mảnh đó sẽ tiết lộ cho dịch vụ biết bạn đã ở đâu.
+journal.window.map.visible.text.there.s.no.street.map.a = không có bản đồ đường phố. bản đồ đường phố phải tải từng mảnh từ một dịch vụ bản đồ, và việc yêu cầu đúng mảnh đó sẽ tiết lộ cho dịch vụ biết bạn đã ở đâu.
 
 journal.window.map.visible.text.there.s.no.street.map.the = không có bản đồ đường phố. tên địa điểm là các tên đi kèm nhật ký của bạn hoặc bạn đã tải xuống, không gửi yêu cầu tới dịch vụ bản đồ nào.
 
@@ -1105,17 +1105,17 @@ journal.window.oauth.closed.instructions = nhật ký của bạn chỉ cho tác
 
 journal.window.oauth.closed.open.app = mở ứng dụng solstone
 
-journal.window.oauth.closed.step.one = mở nhật ký của bạn và vào tác nhân › kết nối tác nhân.
+journal.window.oauth.closed.step.one = mở nhật ký của bạn và vào tác nhân › kết nối tác nhân AI.
 
 journal.window.oauth.closed.step.three = quay lại tab này rồi chọn "tiếp tục với mã của tôi".
 
 journal.window.oauth.closed.step.two = chọn tác nhân của bạn để lấy mã ghép nối.
 
-journal.window.oauth.code.explanation = việc bạn đang ở trước nhật ký để đọc mã là thứ xác minh chính là bạn. không mật khẩu, không cần đăng nhập.
+journal.window.oauth.code.explanation = chính việc bạn đang ở trước nhật ký để đọc mã chứng minh đó là bạn. không mật khẩu, không cần đăng nhập.
 
 journal.window.oauth.code.heading = mã ghép nối
 
-journal.window.oauth.code.label = nhập mã hiển thị trong nhật ký của bạn, tại tác nhân › kết nối tác nhân
+journal.window.oauth.code.label = nhập mã hiển thị trong nhật ký của bạn, tại tác nhân › kết nối tác nhân AI
 
 journal.window.oauth.code.matched = mã khớp
 
@@ -1129,11 +1129,11 @@ journal.window.oauth.connect.return = sau khi xong, trình duyệt sẽ quay v�
 
 journal.window.oauth.connect.return.and.scope = sau khi xong, trình duyệt sẽ quay về { $return_host }. tác nhân có thể lưu và tìm lại ghi chú của riêng tác nhân. các lượt đọc khác trong nhật ký chỉ nằm trong phạm vi bạn chọn.
 
-journal.window.oauth.connect.with.everyday = kết nối { $client_name } với quyền hàng ngày
+journal.window.oauth.connect.with.everyday = kết nối { $client_name } với mức truy cập hàng ngày
 
-journal.window.oauth.connect.with.everything = kết nối { $client_name } với toàn bộ quyền
+journal.window.oauth.connect.with.everything = kết nối { $client_name } với mức truy cập toàn bộ
 
-journal.window.oauth.error.agent.code = mã này không còn hiệu lực cho tác nhân đã tạo. tạo mã mới trong màn hình tác nhân rồi kết nối lại từ tác nhân của bạn.
+journal.window.oauth.error.agent.code = mã tạo cho tác nhân này không còn hiệu lực nữa. tạo mã mới trong màn hình tác nhân rồi kết nối lại từ tác nhân của bạn.
 
 journal.window.oauth.error.attempts = nhập sai mã quá nhiều lần cho yêu cầu này. kết nối lại từ tác nhân của bạn.
 
@@ -1161,7 +1161,7 @@ journal.window.oauth.facets.choose.for = chọn những khía cạnh { $client_n
 
 journal.window.oauth.facets.empty = nhật ký của bạn chưa có khía cạnh nào.
 
-journal.window.oauth.facets.empty.hint = nhật ký của bạn chưa có khía cạnh nào. giữ chọn mọi khía cạnh của nhật ký cho đến khi bạn tạo.
+journal.window.oauth.facets.empty.hint = nhật ký của bạn chưa có khía cạnh nào. giữ chọn mọi khía cạnh của nhật ký cho đến khi bạn tạo khía cạnh.
 
 journal.window.oauth.preset.custom = tùy chỉnh
 
@@ -1197,11 +1197,11 @@ journal.window.oauth.receipt.kinds.count.partial = gồm { $included }/{ $total 
 
 journal.window.oauth.receipt.own.notes = ghi chú của riêng tác nhân
 
-journal.window.oauth.receipt.sr.included = được gồm:
+journal.window.oauth.receipt.sr.included = đã gồm:
 
-journal.window.oauth.receipt.sr.not.included = không được gồm:
+journal.window.oauth.receipt.sr.not.included = không gồm:
 
-journal.window.oauth.receipt.status.included = được gồm
+journal.window.oauth.receipt.status.included = đã gồm
 
 journal.window.oauth.receipt.status.left.out = không đưa vào
 
@@ -1235,7 +1235,7 @@ journal.window.oauth.reconnect.heading = kết nối lại { $agent_name }?
 
 journal.window.oauth.reconnect.scope = chọn những gì { $agent_name } được xem.
 
-journal.window.oauth.reconnect.scope.live = đây là những gì { $agent_name } được xem lúc này. thay đổi tại đây hoặc sau trong màn hình tác nhân.
+journal.window.oauth.reconnect.scope.live = đây là những gì { $agent_name } được xem lúc này. thay đổi phạm vi đó tại đây, hoặc sau này trong màn hình tác nhân.
 
 journal.window.oauth.scope.choose.detail = { $client_name } có thể lưu ghi chú của riêng tác nhân. mọi thứ khác chỉ nằm trong phạm vi bạn chọn.
 
@@ -1251,7 +1251,7 @@ journal.window.oauth.scope.required.after.code = giữ chọn mọi khía cạnh
 
 journal.window.oauth.scope.required.after.code.tiles = chọn ít nhất một loại nội dung, hoặc chọn đọc và đề xuất ô. nếu bạn chọn các loại nội dung, giữ chọn mọi khía cạnh của nhật ký hoặc chọn ít nhất một khía cạnh.
 
-journal.window.oauth.scope.required.before.code = chọn toàn bộ nhật ký hoặc chỉ các khía cạnh bạn chọn, cùng ít nhất một loại nội dung. mã chưa được dùng nên bạn có thể nhập lại bên dưới.
+journal.window.oauth.scope.required.before.code = chọn toàn bộ nhật ký hoặc chỉ các khía cạnh bạn chọn, cùng ít nhất một loại nội dung. mã chưa được dùng nên hãy nhập lại bên dưới.
 
 journal.window.oauth.scope.whole = toàn bộ nhật ký
 
@@ -1291,9 +1291,9 @@ journal.window.search.agent.document.transcript = bản chép lời tài liệu
 
 journal.window.search.agent.documents = tài liệu
 
-journal.window.search.agent.entity.attached = từ mọi người và dự án trong nhật ký của bạn
+journal.window.search.agent.entity.attached = từ những người và dự án trong nhật ký của bạn
 
-journal.window.search.agent.entity.detected = từ mọi người và dự án trong nhật ký của bạn
+journal.window.search.agent.entity.detected = từ những người và dự án trong nhật ký của bạn
 
 journal.window.search.agent.event = sự kiện
 
@@ -1319,9 +1319,9 @@ journal.window.search.agent.note.transcript = bản chép lời ghi chú
 
 journal.window.search.agent.objects = vật thể
 
-journal.window.search.agent.observation = từ mọi người và dự án trong nhật ký của bạn
+journal.window.search.agent.observation = từ những người và dự án trong nhật ký của bạn
 
-journal.window.search.agent.possible.names = tên có thể có
+journal.window.search.agent.possible.names = tên đề xuất
 
 journal.window.search.agent.protected.video = video được bảo vệ
 
@@ -1385,7 +1385,7 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
    *[other] { $shown_quantity ->
-       *[other] đang hiện { $shown_count }/{ $match_count } kết quả hàng đầu của ngày này.
+       *[other] đang hiện { $shown_count } kết quả hàng đầu trong số { $match_count } kết quả của ngày này.
     }
 }
 
@@ -1403,7 +1403,7 @@ journal.window.search.entry.loading = đang tải mục…
 
 journal.window.search.entry.open = đọc thêm
 
-journal.window.search.entry.reindexed = tệp này đã được lập lại chỉ mục sau lần tìm của bạn nên có thể không khớp kết quả
+journal.window.search.entry.reindexed = tệp này đã được lập chỉ mục lại sau lần tìm của bạn nên có thể không khớp kết quả
 
 journal.window.search.entry.stored.record = bản ghi đã lưu
 
@@ -1421,7 +1421,7 @@ journal.window.search.glow.open = mở glow
 
 journal.window.search.heading = tìm trong nhật ký của bạn
 
-journal.window.search.hit.also = cùng lúc { $times }
+journal.window.search.hit.also = cũng vào lúc { $times }
 
 journal.window.search.hit.also.more = { $quantity ->
    *[other] thêm { $count } lần
@@ -1445,7 +1445,7 @@ journal.window.search.message.assistant = trợ lý
 
 journal.window.search.message.everyone = mọi người
 
-journal.window.search.message.meta = { $sender } gửi { $recipients }
+journal.window.search.message.meta = { $sender } gửi cho { $recipients }
 
 journal.window.search.message.meta.subject = { $base } · { $subject }
 
@@ -1485,7 +1485,7 @@ journal.window.search.response.entry.absent = mục này không còn trong chỉ
 
 journal.window.search.response.entry.invalid = tham chiếu mục không hợp lệ
 
-journal.window.search.response.entry.large = mục này quá dài nên không hiện hết ở đây.
+journal.window.search.response.entry.large = mục này quá dài nên không hiện được ở đây.
 
 journal.window.search.response.file.not.found = tệp đó không có sẵn.
 
@@ -1533,7 +1533,7 @@ journal.window.search.response.segment.several.streams = có nhiều đoạn kh�
 
 journal.window.search.response.stream.misplaced = { $slot1 } cần đi kèm { $slot2 } và không dùng chung được với { $slot3 }
 
-journal.window.search.status.changed = kết quả này là cho "{ $query }". bạn đã thay đổi sau đó nên tìm kiếm lại.
+journal.window.search.status.changed = kết quả này là cho "{ $query }". bạn đã đổi nội dung tìm sau đó nên hãy tìm lại.
 
 journal.window.search.status.changed.no.words = bạn đã thay đổi tìm kiếm này sau khi chạy nên tìm kiếm lại.
 
@@ -1696,7 +1696,7 @@ journal.window.transcripts.body.hours.remaining = { $hours_quantity ->
 }
 
 journal.window.transcripts.body.panel.more.count = { $quantity ->
-   *[other] +{ $count } mục nữa trong cơ thể
+   *[other] +{ $count } mục nữa trong phần cơ thể
 }
 
 journal.window.transcripts.body.section.brief = tóm tắt
@@ -1749,7 +1749,7 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 
 journal.window.transcripts.browse.entry.absent = mục mà liên kết này trỏ đến không có trong nhật ký của bạn.
 
-journal.window.transcripts.browse.entry.ambiguous = liên kết này có thể trỏ đến một mục không đọc được nên không mở.
+journal.window.transcripts.browse.entry.ambiguous = liên kết này có thể trỏ đến một mục không đọc được nên không được mở.
 
 journal.window.transcripts.browse.entry.error = không tải được mục này.
 
@@ -1841,7 +1841,7 @@ journal.window.transcripts.browse.time = đi đến giờ
 
 journal.window.transcripts.browse.unknown = không rõ nguồn
 
-journal.window.transcripts.browse.untimed = không có thời gian
+journal.window.transcripts.browse.untimed = không ghi nhận thời gian
 
 journal.window.transcripts.browse.week = cùng giờ cả tuần
 
@@ -1865,7 +1865,7 @@ journal.window.transcripts.button.label.open.details = mở chi tiết
 
 journal.window.transcripts.consent.stretch.content.kinds = gồm { $content_kinds }.
 
-journal.window.transcripts.consent.stretch.copy.arriving.anything.still.arriving.from.a.device = mọi thứ còn đang gửi đến từ thiết bị
+journal.window.transcripts.consent.stretch.copy.arriving.anything.still.arriving.from.a.device = mọi thứ còn đang đến từ thiết bị
 
 journal.window.transcripts.consent.stretch.copy.audio.audio = âm thanh
 
@@ -1877,7 +1877,7 @@ journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = n
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = các đoạn khác từ khoảng thời gian đó đang nằm trong thùng rác chờ đến ngày xóa hẳn
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = để chuyển các mục đó, xóa lại khoảng thời gian này sau khi hoàn tất.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = để chuyển các mục đó, xóa lại khoảng thời gian này sau khi các mục đó được xử lý xong.
 
 journal.window.transcripts.consent.stretch.copy.location.location = vị trí
 
@@ -1885,11 +1885,11 @@ journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending
 
 journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = các thực thể bạn đang chăm sóc và những gì nhật ký viết về các thực thể đó, sẽ không bị xóa hẳn và có thể vẫn nhắc đến khoảng thời gian này
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = hoạt động, bản tóm tắt và thực thể được tạo từ dữ liệu này, có thể vẫn nhắc đến
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = hoạt động, bản tóm tắt và thực thể được tạo từ dữ liệu này, có thể vẫn nhắc đến dữ liệu đó
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = hoạt động, bản tóm tắt và thực thể được tạo từ dữ liệu này, sẽ không bị xóa hẳn và có thể vẫn nhắc đến
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = hoạt động, bản tóm tắt và thực thể được tạo từ dữ liệu này, sẽ không bị xóa hẳn và có thể vẫn nhắc đến dữ liệu đó
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = hoạt động tạo từ khoảng thời gian này sẽ bỏ phần đó ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại từ phần còn lại bằng cách suy nghĩ bạn đã chọn. các thực thể được nhận diện cũng bỏ phần đó, và mọi mẫu giọng nói từ đó được gỡ khỏi giọng nói đã biết của bạn.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = hoạt động tạo từ khoảng thời gian này sẽ bỏ phần đó ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại các bài đó từ phần còn lại bằng chế độ suy nghĩ bạn đã chọn. các thực thể được nhận diện cũng bỏ phần đó, và mọi mẫu giọng nói từ đó được gỡ khỏi danh sách giọng nói đã biết của bạn.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ký ức các tác nhân của bạn đã lưu về khoảng thời gian đó
 
@@ -1927,7 +1927,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = n
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = nếu trong đây có các đoạn cuối cùng từ một bản nhập, bản nhập đó, mọi tệp giữ lại và mọi đoạn của bản nhập trong thùng rác đều bị xóa hẳn theo.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = các thực thể được nhận diện cũng bỏ các đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc không bị xóa hẳn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến các đoạn này.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = các thực thể được nhận diện cũng bỏ các đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi danh sách giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc không bị xóa hẳn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến các đoạn này.
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = thao tác này xóa hẳn phần riêng của từng đoạn:
 
@@ -1935,11 +1935,11 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = xóa hẳn ng
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = các đoạn sẽ được gỡ khỏi nhật ký của bạn ngay và không lấy lại được.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = hoạt động tạo từ các đoạn này sẽ bỏ ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại từ phần còn lại bằng cách suy nghĩ bạn đã chọn.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = hoạt động tạo từ các đoạn này sẽ bỏ các đoạn này ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại các bài đó từ phần còn lại bằng chế độ suy nghĩ bạn đã chọn.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = các thực thể được nhận diện cũng bỏ đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc vẫn còn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến đoạn này.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = các thực thể được nhận diện cũng bỏ đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi danh sách giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc vẫn còn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến đoạn này.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = các thực thể được nhận diện cũng bỏ đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc không bị xóa hẳn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến đoạn này.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = các thực thể được nhận diện cũng bỏ đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi danh sách giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc không bị xóa hẳn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến đoạn này.
 
 journal.window.transcripts.consent.trash.copy.imported.content = nội dung đã nhập
 
@@ -1961,13 +1961,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = n�
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = nếu trong đây có các đoạn cuối cùng từ một bản nhập, bản nhập đó và mọi tệp giữ lại sẽ vào thùng rác theo.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = các thực thể được nhận diện cũng bỏ các đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc vẫn còn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến các đoạn này.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = các thực thể được nhận diện cũng bỏ các đoạn này, và mọi mẫu giọng nói từ đó được gỡ khỏi danh sách giọng nói đã biết của bạn. các thực thể bạn đang chăm sóc vẫn còn, và những gì nhật ký viết về các thực thể đó có thể vẫn nhắc đến các đoạn này.
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = thao tác này chuyển phần riêng của từng đoạn:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = các đoạn sẽ được gỡ khỏi nhật ký của bạn ngay và chờ trong thùng rác trước khi bị xóa hẳn. bạn có thể lấy lại từng đoạn cho đến lúc đó.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = hoạt động tạo từ các đoạn này sẽ bỏ ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại từ phần còn lại bằng cách suy nghĩ bạn đã chọn.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = hoạt động tạo từ các đoạn này sẽ bỏ các đoạn này ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại các bài đó từ phần còn lại bằng chế độ suy nghĩ bạn đã chọn.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = chuyển vào thùng rác
 
@@ -2007,7 +2007,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = khung hình
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = ảnh chụp màn hình
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = hoạt động tạo từ đoạn này sẽ bỏ đoạn đó ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại từ phần còn lại bằng cách suy nghĩ bạn đã chọn.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = hoạt động tạo từ đoạn này sẽ bỏ đoạn đó ngay, và các bài tổng hợp theo ngày và tuần liên quan sẽ rời khỏi tìm kiếm. nhật ký sau đó sẽ viết lại các bài đó từ phần còn lại bằng chế độ suy nghĩ bạn đã chọn.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = xóa đoạn?
 
@@ -2101,33 +2101,33 @@ journal.window.transcripts.conversation.why = tại sao
 
 journal.window.transcripts.damaged.body.kept = { $valid_quantity ->
    *[other] nhật ký đã giữ { $valid } dòng hợp lệ. { $damaged_quantity ->
-       *[other] không tải các dòng bị hỏng.
+       *[other] dòng bị hỏng không được tải.
     }
 }
 
 journal.window.transcripts.damaged.body.kept.tail = { $valid_quantity ->
    *[other] nhật ký đã giữ { $valid } dòng hợp lệ. { $damaged_quantity ->
-       *[other] không tải các dòng bị hỏng ở cuối.
+       *[other] dòng bị hỏng ở cuối không được tải.
     }
 }
 
 journal.window.transcripts.damaged.body.none = { $damaged_quantity ->
-   *[other] không tải các dòng bị hỏng.
+   *[other] dòng bị hỏng không được tải.
 }
 
 journal.window.transcripts.damaged.body.none.tail = { $damaged_quantity ->
-   *[other] không tải các dòng bị hỏng ở cuối.
+   *[other] dòng bị hỏng ở cuối không được tải.
 }
 
 journal.window.transcripts.damaged.details.row = { $damaged_quantity ->
-   *[other] { $file } · { $damaged } bị hỏng · { $valid_quantity ->
-       *[other] giữ { $valid } hợp lệ
+   *[other] { $file } · { $damaged } dòng bị hỏng · { $valid_quantity ->
+       *[other] giữ { $valid } dòng hợp lệ
     }
 }
 
 journal.window.transcripts.damaged.details.row.tail = { $damaged_quantity ->
-   *[other] { $file } · { $damaged } bị hỏng ở cuối · { $valid_quantity ->
-       *[other] giữ { $valid } hợp lệ
+   *[other] { $file } · { $damaged } dòng bị hỏng ở cuối · { $valid_quantity ->
+       *[other] giữ { $valid } dòng hợp lệ
     }
 }
 
@@ -2146,7 +2146,7 @@ journal.window.transcripts.damaged.set.aside.busy = đang để riêng…
 journal.window.transcripts.damaged.set.aside.confirm.action = để riêng
 
 journal.window.transcripts.damaged.set.aside.confirm.body = { $damaged_quantity ->
-   *[other] nhật ký sẽ chuyển các dòng bị hỏng vào tệp đi kèm trong cùng thư mục và giữ lại mọi dòng hợp lệ. không có gì bị xóa.
+   *[other] nhật ký sẽ chuyển dòng bị hỏng vào tệp đi kèm trong cùng thư mục và giữ lại mọi dòng hợp lệ. không có gì bị xóa.
 }
 
 journal.window.transcripts.damaged.set.aside.confirm.title = { $damaged_quantity ->
@@ -2217,7 +2217,7 @@ journal.window.transcripts.entries.shown = { $shown_quantity ->
 
 journal.window.transcripts.entry.play.from.time = phát từ { $time }
 
-journal.window.transcripts.entry.possible.name = (tên có thể có: { $entity_name })
+journal.window.transcripts.entry.possible.name = (tên có thể là: { $entity_name })
 
 journal.window.transcripts.field.label.segments.in.this.range = các đoạn trong khoảng thời gian này
 
@@ -2307,7 +2307,7 @@ journal.window.transcripts.glow.delete.part.typed = chữ đã gõ
 
 journal.window.transcripts.glow.delete.title = xóa glow
 
-journal.window.transcripts.glow.frame.empty = không mô tả được chi tiết nào cho khung hình này
+journal.window.transcripts.glow.frame.empty = không có chi tiết nào được mô tả cho khung hình này
 
 journal.window.transcripts.glow.frame.failed = không mô tả được khung hình camera này
 
@@ -2799,7 +2799,7 @@ journal.window.transcripts.social.article.rich.unsupported = văn bản của b�
 
 journal.window.transcripts.social.att.missing = tệp đính kèm không có sẵn từ máy chủ tài khoản
 
-journal.window.transcripts.social.att.pending = tệp đính kèm đang gửi đến
+journal.window.transcripts.social.att.pending = tệp đính kèm vẫn đang đến
 
 journal.window.transcripts.social.att.unsupported = loại tệp đính kèm chưa được hỗ trợ
 
@@ -3030,7 +3030,7 @@ journal.window.transcripts.speaker.voice.only.body.uncounted = không hoàn tác
 journal.window.transcripts.speaker.voice.only.cancel = hủy
 
 journal.window.transcripts.speaker.voice.only.title.counted = { $quantity ->
-   *[other] đặt tên cả { $count } câu khớp là "{ $person_name }"?
+   *[other] đặt tên { $count } câu khớp là "{ $person_name }"?
 }
 
 journal.window.transcripts.speaker.voice.only.title.uncounted = đặt tên các câu khớp là "{ $person_name }"?
@@ -3059,7 +3059,7 @@ journal.window.transcripts.speech.provenance.timing.word.bounds = khi phát sẽ
 
 journal.window.transcripts.speech.retarget.cancel = giữ { $current_language }
 
-journal.window.transcripts.speech.retarget.error.already.analyzed = bản ghi âm này đã chép lời xong trước khi thay đổi được gửi đến nên bản chép lời giữ nguyên.
+journal.window.transcripts.speech.retarget.error.already.analyzed = bản ghi âm này đã chép lời xong trước khi thay đổi của bạn tới nơi nên bản chép lời giữ nguyên.
 
 journal.window.transcripts.speech.retarget.error.changed = bản ghi âm này đã thay đổi khi bạn đang sửa. đã làm mới theo trạng thái mới nhất.
 
@@ -3069,7 +3069,7 @@ journal.window.transcripts.speech.retarget.error.refresh.failed = không làm m�
 
 journal.window.transcripts.speech.retarget.lane.confidential = việc chép lời âm thanh đang đặt sang xử lý bảo mật. âm thanh gốc vẫn có sẵn.
 
-journal.window.transcripts.speech.retarget.lane.disabled = âm thanh gốc vẫn có sẵn. hiện chưa bật chép lời lời nói nên bản ghi âm này sẽ chờ cho đến khi được bật.
+journal.window.transcripts.speech.retarget.lane.disabled = âm thanh gốc vẫn có sẵn. tính năng chép lời hiện không chạy nên bản ghi âm này sẽ chờ cho đến khi tính năng đó chạy.
 
 journal.window.transcripts.speech.retarget.lane.local = việc chép lời âm thanh đang đặt trên máy tính chạy nhật ký của bạn. âm thanh gốc vẫn có sẵn.
 
@@ -3113,7 +3113,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.heading = xử lý b�
 
 journal.window.transcripts.speech.wait.lane.disabled.body = bản ghi âm này vẫn ở trong nhật ký của bạn. kiểm tra cài đặt chép lời hoặc suy nghĩ để chọn cách chép lời âm thanh.
 
-journal.window.transcripts.speech.wait.lane.disabled.heading = chưa bật chép lời lời nói
+journal.window.transcripts.speech.wait.lane.disabled.heading = tính năng chép lời hiện không chạy
 
 journal.window.transcripts.speech.wait.low.disk.body = cần khoảng { $required } trống để cài tệp nhận dạng lời nói { $language } (hiện còn { $free } trống). giải phóng dung lượng trên máy tính đó, rồi thử lại trong cài đặt chép lời.
 
