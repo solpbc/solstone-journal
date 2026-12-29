@@ -99,7 +99,9 @@ class Element {
   get outerHTML() {
     const type = this.type ? ' type="' + escaped(this.type) + '"' : '';
     const attrs = Array.from(this.attributes, ([name, value]) => ' ' + name + '="' + escaped(value) + '"').join('');
-    return '<' + this.tag + type + attrs + '>';
+    const open = '<' + this.tag + type + attrs + '>';
+    if (this.tag === 'input') return open;
+    return open + this.children.map(child => typeof child === 'string' ? escaped(child) : child.outerHTML).join('') + '</' + this.tag + '>';
   }
 
   get innerHTML() {
@@ -314,6 +316,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     addEventListener(type, listener) { (listeners[type] = listeners[type] || []).push(listener); },
     removeEventListener(type, listener) { listeners[type] = (listeners[type] || []).filter(item => item !== listener); },
     createElement(tag) { return new Element(tag); },
+    createTextNode(text) { return String(text); },
     querySelector(selector) { return selector === '[data-home-root]' ? root : null; },
     get activeElement() { return page.activeElement; },
     get visibilityState() { return page.visibility; }
@@ -324,7 +327,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
   // The originals list mounts on its own page only.
   window.location = { pathname: '/app/home/originals/' };
   class FixtureDate extends Date { constructor(...args) { super(...(args.length ? args : [2026, 8, 5])); } }
-  const context = vm.createContext({ window, Date: FixtureDate });
+  const context = vm.createContext({ window, document, Date: FixtureDate });
   loadWindowCatalog(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8'), context);
   if (labels) window.JournalFormat.installStreamLabels({ status: 'complete', labels });
@@ -526,6 +529,7 @@ async function assertStaysOff(source, pathname) {
     addEventListener(type, listener) { (listeners[type] = listeners[type] || []).push(listener); },
     removeEventListener() {},
     createElement(tag) { return new Element(tag); },
+    createTextNode(text) { return String(text); },
     querySelector(selector) { return selector === '[data-home-root]' ? root : null; }
   };
   const context = vm.createContext({ document, Promise, setImmediate, window, Set });
@@ -601,6 +605,15 @@ async function main() {
     assert.strictEqual(section.includes('removals-card-confirm--trash'), toTrash, `${id}: the neutral box only for a move to the trash`);
     assert.strictEqual(section.includes('class="removals-go-trash"'), toTrash, `${id}: the primary button only for a move to the trash`);
     assert(section.includes(toTrash ? copy['confirm.go_trash'] : copyFor(copy, 'confirm.go', count)), `${id} names its act`);
+  }
+
+  // The page opens by linking to the retention settings only when the journal
+  // says they marked the whole list, whatever this page's own rows are.
+  const settingsLink = 'href="/app/settings/#storage"';
+  for (const [all, linked] of [[true, true], [false, false], [undefined, false]]) {
+    const rows = ['why-0', 'why-1'].map(id => marked(id, 'policy', 1, 'kitchen-mic'));
+    const card = await boot(source, { state: 'list.ready', removals: rows, all_from_retention: all }, {});
+    assert.strictEqual(card.innerHTML.includes(settingsLink), linked, `${all}: ${linked ? 'links' : 'does not link'} to the retention settings`);
   }
 
   // A seeded provenance label names the row; the stream key stays in its title.

@@ -42,6 +42,7 @@
   let pageOffset = 0;
   let nextOffset = null;
   let totalRows = 0;
+  let allFromRetention = false;
   let previousOffsets = [];
   // What is on the page now, so a check that changes nothing leaves the page,
   // and where the owner is in it, alone.
@@ -281,6 +282,20 @@
       value.bytes += Number(row.bytes) || 0;
       return value;
     }, { count: 0, bytes: 0 });
+  }
+
+  // Why these originals are here, before anything else on the page. When the
+  // retention settings marked everything that waits, on every page and in every
+  // group, it says so and links there. Otherwise it keeps the wider sentence.
+  function subheadHtml() {
+    if (!allFromRetention) return renderHtml('journal.window.home.originals.copy.card.subhead');
+    const settings = document.createElement('a');
+    settings.setAttribute('href', '/app/settings/#storage');
+    const sentence = document.createElement('span');
+    sentence.append(...window.JournalI18n.renderMarkup('journal.window.home.originals.copy.card.subhead.retention', [], {
+      elements: { settings }
+    }));
+    return sentence.innerHTML;
   }
 
   // The clauses every marked row shares, stated once above the list: one
@@ -688,7 +703,7 @@
       + '<a class="removals-back-link" href="/app/home/"><span aria-hidden="true">←</span> ' + renderHtml('journal.window.home.originals.back.today') + '</a>'
       + '<h1 class="page-title removals-page-title">' + renderHtml('journal.window.home.originals.page.title') + '</h1>'
       + '</header>';
-    const about = '<p>' + renderHtml('journal.window.home.originals.copy.card.subhead') + '</p>' + runHtml() + waitHtml();
+    const about = '<p>' + subheadHtml() + '</p>' + runHtml() + waitHtml();
     const one = groups.length ? '<h2>' + renderHtml('journal.window.home.originals.group.one.by.one') + '</h2>' : '';
     let body;
     if (listState === 'list.empty') {
@@ -914,6 +929,7 @@
     trashDays = trustworthy && Number.isInteger(response.trash_days)
       && response.trash_days >= 1 && response.trash_days <= 30 ? response.trash_days : null;
     listState = trustworthy || oversized ? response.state : 'list.register_unavailable';
+    allFromRetention = (trustworthy || oversized) && response.all_from_retention === true;
     rows = trustworthy || oversized ? response.removals : [];
     groups = (trustworthy || oversized) && Array.isArray(response.groups) ? response.groups.filter(validGroup) : [];
     if (confirmation?.kind === 'group' && !groups.some(group => groupKey(group) === groupKey(confirmation.group))) confirmation = null;
@@ -1805,6 +1821,7 @@
     pageOffset = left?.offset || 0;
     nextOffset = null;
     totalRows = 0;
+    allFromRetention = false;
     previousOffsets = left?.previous || [];
     selected = new Set();
     leftTicked = left?.ticked?.length ? left.ticked : null;

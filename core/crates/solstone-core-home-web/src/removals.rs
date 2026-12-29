@@ -95,6 +95,9 @@ struct ReviewPage {
     offset: usize,
     next_offset: Option<usize>,
     total_rows: usize,
+    /// Whether the retention settings marked everything that waits for the
+    /// owner's word, on every page and in every group.
+    all_from_retention: bool,
     /// Every month and device with something waiting, whichever group is listed.
     groups: Vec<groups::Group>,
 }
@@ -208,6 +211,12 @@ fn rendered_review(
     let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let mut marks = listed_marks(&root, &register).collect::<Vec<_>>();
     let groups = groups::groups(&marks);
+    let mut waiting = marks
+        .iter()
+        .filter(|mark| matches!(mark.state, MarkState::Marked))
+        .peekable();
+    let all_from_retention = waiting.peek().is_some()
+        && waiting.all(|mark| mark.class == retention::RemovalClass::PolicyRawRelease);
     if let (Some(month), Some(device)) = (&query.month, &query.device) {
         marks.retain(|mark| groups::holds(month, device, mark));
     }
@@ -247,6 +256,7 @@ fn rendered_review(
                 offset,
                 next_offset,
                 total_rows,
+                all_from_retention,
                 groups,
             });
         }
@@ -262,6 +272,7 @@ fn rendered_review(
                 offset,
                 next_offset,
                 total_rows,
+                all_from_retention,
                 groups,
             });
         }
@@ -2163,6 +2174,8 @@ mod tests {
             list["groups"],
             json!([{"month": "202612", "device": "v1", "originals": 1, "bytes": 5, "failed": 4}])
         );
+        // Only the retention settings' own mark waits: the rest already failed.
+        assert_eq!(list["all_from_retention"], true);
 
         // 3. v1 register with only excluded marks -> 0 / list.empty.
         write_register(
@@ -2183,6 +2196,7 @@ mod tests {
             (&list["state"], &list["total_rows"], &list["groups"]),
             (&json!("list.empty"), &json!(0), &json!([]))
         );
+        assert_eq!(list["all_from_retention"], false);
         assert!(list["review_context"].is_string());
 
         // 4. v2 mixed register: foreign offers excluded even when failed (identity check runs first).
@@ -2224,6 +2238,29 @@ mod tests {
             list["groups"],
             json!([{"month": "202612", "device": "v2", "originals": 2, "bytes": 16, "failed": 3}])
         );
+        assert_eq!(list["all_from_retention"], false);
+
+        // A page or a group of retention marks isn't the whole list: one the
+        // backup copied waits on the next page, in another group.
+        let mut paged = (0..super::REVIEW_PAGE_SIZE)
+            .map(|hour| {
+                let dir = format!("{hour:02}0000_60");
+                mk(Pol, "20261205", "v3", &dir, "a.flac", 5)
+            })
+            .collect::<Vec<_>>();
+        paged.push(bound(
+            mk(Off, "20261101", "v4", "100000_60", "b.flac", 5),
+            &here,
+        ));
+        write_register(dir.path(), 2, &paged);
+        for query in ["offset=0", "offset=0&month=202612&device=v3"] {
+            let (_, list) =
+                route_json(dir.path(), &format!("/app/home/api/removals?{query}")).await;
+            let rows = list["removals"].as_array().unwrap();
+            assert_eq!(rows.len(), super::REVIEW_PAGE_SIZE, "{query}");
+            assert!(rows.iter().all(|row| row["class"] == rows[0]["class"]));
+            assert_eq!(list["all_from_retention"], false, "{query}");
+        }
 
         // 5. Oversized single mark: pulse agrees with total_rows, list returns review_too_large.
         let mut big = mk(Pol, "20261206", "ov", "100000_60", "big.flac", 1);

@@ -11988,6 +11988,8 @@ journal.window.home.originals.copy.card.loading = loading originals…
 
 journal.window.home.originals.copy.card.subhead = original audio and video marked for deletion, plus anything a deletion left unfinished. nothing marked here is deleted until you say so.
 
+journal.window.home.originals.copy.card.subhead.retention = your { $settings_start }retention settings{ $settings_end } marked this original audio and video for deletion. anything a deletion left unfinished is listed too. nothing marked here is deleted until you say so.
+
 journal.window.home.originals.copy.card.support = contact support for help
 
 journal.window.home.originals.copy.card.too.large = this item's deletion details are too large to review here.

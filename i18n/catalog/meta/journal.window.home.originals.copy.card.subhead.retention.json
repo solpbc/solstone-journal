@@ -1,0 +1,25 @@
+{
+  "description": "Opening sentence of the originals page when the owner's retention settings marked everything listed.",
+  "context": "Journal window, home view, originals page. The text between settings_start and settings_end is a link to the storage settings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "settings_start",
+      "type": "string"
+    },
+    {
+      "name": "settings_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "27a57dc32cb4b6cb0271379b750e8e6c2e3b92c6d5a7c8b05423b489030608c4",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
