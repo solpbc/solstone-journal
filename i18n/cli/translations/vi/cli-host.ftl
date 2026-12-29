@@ -2,27 +2,27 @@ journal.cli.check.disk.error = không xác minh được dung lượng trống t
 
 journal.cli.check.disk.free = còn trống { $gb } GB tại { $path } (cần 20 GB)
 
-journal.cli.check.disk.low = nhật ký và các mô hình cục bộ cần tối thiểu 20 GB trống: { $path } còn { $gb } GB
+journal.cli.check.disk.low = nhật ký và các mô hình trên máy cần tối thiểu 20 GB trống: { $path } còn { $gb } GB
 
 journal.cli.check.disk.overflow = tràn số dung lượng trống
 
 journal.cli.check.feedback = bạn thấy kết quả này chưa đúng với máy của bạn? rất mong nhận được bản vá: { $url }
 
-journal.cli.check.gpu.absent = không tìm thấy GPU dùng được: các mô hình cục bộ đi kèm cần GPU phần cứng
+journal.cli.check.gpu.absent = không tìm thấy GPU dùng được: các mô hình đi kèm trên máy cần GPU phần cứng
 
-journal.cli.check.gpu.absent.linux = không tìm thấy GPU dùng được: các mô hình cục bộ đi kèm cần GPU phần cứng tối thiểu 6 GB
+journal.cli.check.gpu.absent.linux = không tìm thấy GPU dùng được: các mô hình đi kèm trên máy cần GPU phần cứng tối thiểu 6 GB
 
 journal.cli.check.gpu.cuda.integrity = lỗi toàn vẹn môi trường chạy CUDA
 
-journal.cli.check.gpu.low.linux = GPU { $gpu } có { $gb } GB: các mô hình cục bộ đi kèm cần tối thiểu 6 GB
+journal.cli.check.gpu.low.linux = GPU { $gpu } có { $gb } GB: các mô hình đi kèm trên máy cần tối thiểu 6 GB
 
-journal.cli.check.gpu.low.windows = GPU { $gpu } có { $gb } GB; các mô hình cục bộ đi kèm cần tối thiểu 6 GB
+journal.cli.check.gpu.low.windows = GPU { $gpu } có { $gb } GB; các mô hình đi kèm trên máy cần tối thiểu 6 GB
 
 journal.cli.check.gpu.nvidia = GPU NVIDIA có { $gb } GB
 
 journal.cli.check.gpu.nvidia.cpu = GPU NVIDIA có { $gb } GB; một mô hình chạy trên GPU; việc chép lời chạy trên CPU trên máy này
 
-journal.cli.check.gpu.nvidia.low = GPU NVIDIA có { $gb } GB: các mô hình cục bộ đi kèm cần tối thiểu 6 GB
+journal.cli.check.gpu.nvidia.low = GPU NVIDIA có { $gb } GB: các mô hình đi kèm trên máy cần tối thiểu 6 GB
 
 journal.cli.check.gpu.nvidia.unknown = phát hiện GPU NVIDIA nhưng không đọc được bộ nhớ: chưa rõ GPU đã sẵn sàng chưa
 
@@ -34,7 +34,7 @@ journal.cli.check.gpu.unified = GPU NVIDIA có { $gb } GB (bộ nhớ hợp nh�
 
 journal.cli.check.gpu.unified.cpu = GPU NVIDIA có { $gb } GB (bộ nhớ hợp nhất); một mô hình chạy trên GPU; việc chép lời chạy trên CPU trên máy này
 
-journal.cli.check.gpu.unknown = không đọc được bộ nhớ GPU. suy nghĩ cục bộ cần tối thiểu 6 GB
+journal.cli.check.gpu.unknown = không đọc được bộ nhớ GPU. suy nghĩ trên máy cần tối thiểu 6 GB
 
 journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } có { $gb } GB
 
@@ -44,7 +44,7 @@ journal.cli.check.gpu.vulkan.incomplete = không tìm thấy GPU NVIDIA và phé
 
 journal.cli.check.label.ced = ced
 
-journal.cli.check.label.disk = đĩa
+journal.cli.check.label.disk = ổ đĩa
 
 journal.cli.check.label.gpu = gpu
 
@@ -64,15 +64,15 @@ journal.cli.check.marker.unknown = [unknown]
 
 journal.cli.check.marker.warn = [warn]
 
-journal.cli.check.memory.available = đủ tổng bộ nhớ, nhưng hiện chỉ còn trống { $gb } GB: đóng bớt vài ứng dụng trước khi mô hình cục bộ tải
+journal.cli.check.memory.available = tổng bộ nhớ đủ, nhưng hiện chỉ còn trống { $gb } GB: đóng bớt vài ứng dụng trước khi tải mô hình trên máy
 
 journal.cli.check.memory.eligible = { $gb } GB bộ nhớ đạt mức tối thiểu 16 GB
 
-journal.cli.check.memory.minimum = Apple Silicon cần tối thiểu 16 GB bộ nhớ cho các mô hình cục bộ đi kèm (máy Mac này có { $gb } GB)
+journal.cli.check.memory.minimum = Apple Silicon cần tối thiểu 16 GB bộ nhớ cho các mô hình đi kèm trên máy (máy Mac này có { $gb } GB)
 
 journal.cli.check.memory.unknown = không xác minh được bộ nhớ khả dụng
 
-journal.cli.check.overall.blocked = chưa sẵn sàng: máy tính này chưa chạy được các mô hình cục bộ đi kèm.
+journal.cli.check.overall.blocked = chưa sẵn sàng: máy tính này chưa chạy được các mô hình đi kèm trên máy.
 
 journal.cli.check.overall.ready = sẵn sàng: bước tiếp theo là cài journal, xem { $file }
 
@@ -80,11 +80,11 @@ journal.cli.check.overall.warning = gần như sẵn sàng (xem các cảnh báo
 
 journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
 
-journal.cli.check.platform.intel = máy Mac dùng chip Intel chưa được hỗ trợ: dùng máy Mac Apple Silicon, hoặc chạy journal trên bản Linux được hỗ trợ.
+journal.cli.check.platform.intel = máy Mac dùng chip Intel không được hỗ trợ: dùng máy Mac Apple Silicon, hoặc chạy journal trên bản Linux được hỗ trợ.
 
 journal.cli.check.platform.linux = Linux ({ $arch })
 
-journal.cli.check.platform.unsupported = { $os }/{ $arch } chưa chạy được các mô hình cục bộ đi kèm. các nền tảng được hỗ trợ gồm Apple Silicon macOS, Linux x86_64/aarch64 và Windows x86_64/aarch64.
+journal.cli.check.platform.unsupported = { $os }/{ $arch } chưa chạy được các mô hình đi kèm trên máy. các nền tảng được hỗ trợ gồm apple silicon macos, linux x86_64/aarch64 và windows x86_64/aarch64.
 
 journal.cli.check.platform.windows = Windows ({ $arch })
 
@@ -94,7 +94,7 @@ journal.cli.check.ram.total = { $gb } GB bộ nhớ hệ thống
 
 journal.cli.check.ram.unknown = không xác minh được bộ nhớ hệ thống
 
-journal.cli.check.title = { $command }: máy tính này có chạy được journal với các mô hình cục bộ đi kèm không?
+journal.cli.check.title = { $command }: máy tính này có chạy được journal với các mô hình đi kèm trên máy không?
 
 journal.cli.depict.admission = không cho phép tiến trình nhật ký chạy: { $detail }
 
@@ -116,7 +116,7 @@ journal.cli.depict.admission.deadline.invalid = hạn chờ khởi chạy { $win
 
 journal.cli.depict.admission.descriptor.encoding = mô tả khởi chạy { $windows } không phải { $unicode }
 
-journal.cli.depict.admission.descriptor.size = mô tả khởi chạy { $windows } vượt quá kích thước
+journal.cli.depict.admission.descriptor.size = mô tả khởi chạy { $windows } vượt quá kích thước cho phép
 
 journal.cli.depict.admission.endpoint = điểm cuối khởi chạy không hợp lệ
 
@@ -232,9 +232,9 @@ journal.cli.depict.admission.parent.provenance = nguồn gốc khởi chạy c�
 
 journal.cli.depict.admission.peer.unverified = không xác minh được tiến trình đầu kia của pipe khởi chạy đang chạy
 
-journal.cli.depict.admission.process.creation = { $filetime } thời điểm tạo tiến trình { $windows } hiện tại không có sẵn
+journal.cli.depict.admission.process.creation = không lấy được thời điểm tạo { $filetime } của tiến trình { $windows } hiện tại
 
-journal.cli.depict.admission.process.signaled = tiến trình { $windows } hiện tại đã nhận tín hiệu
+journal.cli.depict.admission.process.signaled = tiến trình { $windows } hiện tại đã kết thúc
 
 journal.cli.depict.admission.provenance = nguồn gốc khởi chạy không hợp lệ
 
@@ -248,7 +248,7 @@ journal.cli.depict.admission.record.lines = bản ghi danh tính không có đú
 
 journal.cli.depict.admission.record.size = bản ghi danh tính vượt quá { $size }
 
-journal.cli.depict.admission.root.missing = tệp chạy khởi chạy không có thư mục gốc bản cài
+journal.cli.depict.admission.root.missing = tệp chạy của lần khởi chạy không có thư mục gốc bản cài
 
 journal.cli.depict.admission.server.mismatch = danh tính máy chủ pipe khởi chạy không khớp
 
@@ -256,19 +256,19 @@ journal.cli.depict.admission.snapshot.absent = tiến trình hiện tại không
 
 journal.cli.depict.admission.task.provenance = nguồn gốc tác vụ đã cài không hợp lệ
 
-journal.cli.depict.admission.wait.complete = chờ { $io } khi khởi chạy thất bại: { $error }; đã hủy { $io } xong
+journal.cli.depict.admission.wait.complete = không chờ được { $io } khi khởi chạy: { $error }; đã hủy { $io } xong
 
 journal.cli.depict.admission.wait.deadline.complete = đã hết hạn chờ khởi chạy; đã hủy { $io } xong
 
 journal.cli.depict.admission.wait.deadline.incomplete = đã hết hạn chờ khởi chạy; bước dọn dẹp { $io } chưa xong và được giữ lại
 
-journal.cli.depict.admission.wait.incomplete = chờ { $io } khi khởi chạy thất bại: { $error }; bước dọn dẹp { $io } chưa xong và được giữ lại
+journal.cli.depict.admission.wait.incomplete = không chờ được { $io } khi khởi chạy: { $error }; bước dọn dẹp { $io } chưa xong và được giữ lại
 
 journal.cli.depict.detection.unavailable = nhận diện đối tượng không có sẵn. chạy `{ $command }` để kiểm tra hoặc sửa tệp { $engine }.
 
 journal.cli.depict.detection.unavailable.windows = nhận diện đối tượng không có sẵn. sửa hoặc cài lại nhật ký của bạn.
 
-journal.cli.depict.help = Cách dùng: { $syntax }
+journal.cli.depict.help = cách dùng: { $syntax }
 
 journal.cli.depict.input.kind = không phải hình ảnh: { $path }. không có gì thay đổi. chọn một tệp hình ảnh.
 
@@ -278,9 +278,9 @@ journal.cli.describe.cancelled = đã hủy mô tả
 
 journal.cli.describe.decode.failed = không giải mã được video: { $path }
 
-journal.cli.describe.deferred = đã để lại mô tả sau
+journal.cli.describe.deferred = đã để việc mô tả lại sau
 
-journal.cli.describe.deferred.reason = đã để lại mô tả sau: { $reason }
+journal.cli.describe.deferred.reason = đã để việc mô tả lại sau: { $reason }
 
 journal.cli.describe.faces.skipped = đã bỏ qua bổ sung dữ liệu khuôn mặt: { $kind }
 
@@ -308,17 +308,17 @@ journal.cli.describe.pipeline.flat.relative = đường dẫn phải là chuỗi
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = không kiểm tra hợp lệ lại được thư mục phẳng cho { $path }: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = không đọc thông tin được mục cấp dưới của thư mục phẳng cho { $path }: { $detail }
+journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = không đọc được thông tin mục cấp dưới của thư mục phẳng cho { $path }: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = không đọc thông tin được mục cấp dưới đã mở của thư mục phẳng cho { $path }: { $detail }
+journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = không đọc được thông tin mục cấp dưới đã mở của thư mục phẳng cho { $path }: { $detail }
 
 journal.cli.describe.pipeline.flat.utf8 = tên không phải văn bản { $encoding } hợp lệ
 
-journal.cli.describe.pipeline.frames.failed = mọi yêu cầu mô tả khung hình đều thất bại
+journal.cli.describe.pipeline.frames.failed = không thực hiện được yêu cầu mô tả khung hình nào
 
 journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: ghi nhận đích đã cài sau khi chuyển: { $detail }
 
-journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: đối chiếu bản cài sau khi chuyển thất bại: { $detail }
+journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: đối chiếu bản cài sau khi không chuyển được: { $detail }
 
 journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $path }: kiểm tra hợp lệ lại đường dẫn bản cài sau khi chuyển: { $detail }
 
@@ -330,7 +330,7 @@ journal.cli.describe.pipeline.metadata.object = { $segment_meta } phải là m�
 
 journal.cli.describe.pipeline.ocr.coverage = phạm vi { $ocr } màn hình chưa đầy đủ; log chẩn đoán khung hình nội bộ có ghi nhận khoảng trống
 
-journal.cli.describe.pipeline.ocr.publication = đặt { $ocr } màn hình vào vị trí thất bại: { $kind }
+journal.cli.describe.pipeline.ocr.publication = không đặt được { $ocr } màn hình vào vị trí: { $kind }
 
 journal.cli.describe.pipeline.ocr.retire = không ngừng dùng được bản tổng hợp cũ của { $ocr } màn hình: { $kind }
 
@@ -340,7 +340,7 @@ journal.cli.describe.pipeline.progress = cửa sổ khung hình mô tả không 
 
 journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = điểm neo không phải đường dẫn { $guid } ổ đĩa { $manager }
 
-journal.cli.describe.pipeline.publish.changed = dữ liệu đặt vào vị trí đã chuẩn bị đã thay đổi
+journal.cli.describe.pipeline.publish.changed = bản đã chuẩn bị để đặt vào vị trí đã thay đổi
 
 journal.cli.describe.pipeline.publish.component = phần cuối đường dẫn đặt vào vị trí không phải thành phần đơn giản
 
@@ -358,7 +358,7 @@ journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = đích l�
 
 journal.cli.describe.pipeline.publish.destination.is.not.a.regular.file = đích không phải tệp thường
 
-journal.cli.describe.pipeline.publish.identity = danh tính bản đặt vào vị trí đã chuẩn bị đã thay đổi
+journal.cli.describe.pipeline.publish.identity = danh tính của bản đã chuẩn bị để đặt vào vị trí đã thay đổi
 
 journal.cli.describe.pipeline.publish.identity.value.out.of.range = giá trị danh tính nằm ngoài khoảng cho phép
 
@@ -396,7 +396,7 @@ journal.cli.describe.pipeline.publish.source.name.changed.before.publication = t
 
 journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = thiếu tên nguồn trước khi đặt vào vị trí
 
-journal.cli.describe.pipeline.publish.sync = đồng bộ thư mục cha của bản mô tả thất bại: { $error }
+journal.cli.describe.pipeline.publish.sync = không đồng bộ được thư mục cha của bản mô tả: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
@@ -406,7 +406,7 @@ journal.cli.describe.pipeline.record.parent.changed = thư mục cha của chữ
 
 journal.cli.describe.pipeline.record.parent.plain = thư mục cha của chữ trên màn hình không phải thư mục đơn giản
 
-journal.cli.describe.pipeline.reopen = mô tả không mở lại được video để tạo dữ liệu khung hình
+journal.cli.describe.pipeline.reopen = bước mô tả không mở lại được video để tạo dữ liệu khung hình
 
 journal.cli.describe.pipeline.resize = không đổi được kích thước khung hình phân loại
 
@@ -414,7 +414,7 @@ journal.cli.describe.pipeline.response.id = phản hồi phiên thiếu id
 
 journal.cli.describe.pipeline.response.unmatched = phản hồi không khớp yêu cầu
 
-journal.cli.describe.pipeline.retry.binding = ràng buộc khung hình thử lại { $ocr } đã thay đổi
+journal.cli.describe.pipeline.retry.binding = liên kết khung hình thử lại { $ocr } đã thay đổi
 
 journal.cli.describe.pipeline.retry.evidence.missing = thiếu bằng chứng thử lại
 
@@ -580,7 +580,7 @@ journal.cli.describe.pipeline.windows.name.too.long = tên dài hơn { $length_l
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = tên kết thúc bằng dấu chấm hoặc dấu cách
 
-journal.cli.describe.pipeline.windows.path.already.exists = thư mục cấp cha "{ $component }" của đường dẫn đặt vào vị trí đã xuất hiện trong lúc chỉ-tạo
+journal.cli.describe.pipeline.windows.path.already.exists = thư mục cấp cha "{ $component }" của đường dẫn đặt vào vị trí đã xuất hiện trong lúc thao tác chỉ tạo mới
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = phân loại nguồn cài: { $detail }
 
@@ -666,9 +666,9 @@ journal.cli.describe.stored.error.invalid.category = phản hồi { $format } kh
 
 journal.cli.describe.stored.error.resize = không đổi được kích thước khung hình trích xuất
 
-journal.cli.describe.stored.error.schema = kiểm tra hợp lệ lược đồ thất bại cho { $category }
+journal.cli.describe.stored.error.schema = { $category } không qua được bước kiểm tra hợp lệ theo lược đồ
 
-journal.cli.describe.stored.error.schema.detail = kiểm tra hợp lệ lược đồ thất bại cho { $category }: { $errors }
+journal.cli.describe.stored.error.schema.detail = { $category } không qua được bước kiểm tra hợp lệ theo lược đồ: { $errors }
 
 journal.cli.describe.stored.error.truncated = phản hồi markdown bị cắt bớt cho { $category }
 
@@ -678,51 +678,51 @@ journal.cli.describe.stored.note.ocr = văn bản được nhận dạng từ m�
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
-journal.cli.describe.usage.argument.unknown = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: đối số không rõ: { $argument }
+journal.cli.describe.usage.argument.unknown = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: đối số không rõ: { $argument }
 
-journal.cli.describe.usage.backfill.arguments = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: xử lý bù khuôn mặt cần { $arguments }
+journal.cli.describe.usage.backfill.arguments = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: xử lý bù khuôn mặt cần { $arguments }
 
-journal.cli.describe.usage.backfill.budget = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: hạn mức xử lý bù khuôn mặt nằm ngoài khoảng cho phép
+journal.cli.describe.usage.backfill.budget = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: hạn mức xử lý bù khuôn mặt nằm ngoài khoảng cho phép
 
-journal.cli.describe.usage.backfill.desktop = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: xử lý bù khuôn mặt chỉ có trên nhật ký ở máy tính
+journal.cli.describe.usage.backfill.desktop = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: xử lý bù khuôn mặt chỉ có trên nhật ký ở máy tính
 
-journal.cli.describe.usage.describe.repeated = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $describe_flag } được truyền nhiều hơn một lần
+journal.cli.describe.usage.describe.repeated = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $describe_flag } được truyền nhiều hơn một lần
 
-journal.cli.describe.usage.file.extra = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: chỉ truyền được một đường dẫn video
+journal.cli.describe.usage.file.extra = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: chỉ truyền được một đường dẫn video
 
-journal.cli.describe.usage.file.required = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: thiếu đối số bắt buộc: { $file }
+journal.cli.describe.usage.file.required = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: thiếu đối số bắt buộc: { $file }
 
-journal.cli.describe.usage.frames.repeated = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $frames_only_flag } được truyền nhiều hơn một lần
+journal.cli.describe.usage.frames.repeated = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $frames_only_flag } được truyền nhiều hơn một lần
 
-journal.cli.describe.usage.help = Cách dùng: { $syntax }
+journal.cli.describe.usage.help = cách dùng: { $syntax }
 
-journal.cli.describe.usage.help.extra = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $help_flag } không nhận đối số khác
+journal.cli.describe.usage.help.extra = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $help_flag } không nhận đối số khác
 
-journal.cli.describe.usage.jobs.positive = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $jobs_flag } cần số nguyên dương
+journal.cli.describe.usage.jobs.positive = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $jobs_flag } cần số nguyên dương
 
-journal.cli.describe.usage.jobs.repeated = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $jobs_flag } được truyền nhiều hơn một lần
+journal.cli.describe.usage.jobs.repeated = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $jobs_flag } được truyền nhiều hơn một lần
 
-journal.cli.describe.usage.journal.path = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $journal_flag } cần đường dẫn
+journal.cli.describe.usage.journal.path = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $journal_flag } cần đường dẫn
 
-journal.cli.describe.usage.journal.repeated = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $journal_flag } được truyền nhiều hơn một lần
+journal.cli.describe.usage.journal.repeated = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $journal_flag } được truyền nhiều hơn một lần
 
-journal.cli.describe.usage.mode.required = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: cần đúng một trong hai cờ { $frames_only_flag } hoặc { $describe_flag }
+journal.cli.describe.usage.mode.required = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: cần đúng một trong hai cờ { $frames_only_flag } hoặc { $describe_flag }
 
-journal.cli.describe.usage.redo.mode = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $redo_flag } cần { $describe_flag }
+journal.cli.describe.usage.redo.mode = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $redo_flag } cần { $describe_flag }
 
-journal.cli.describe.usage.redo.repeated = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $redo_flag } được truyền nhiều hơn một lần
+journal.cli.describe.usage.redo.repeated = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $redo_flag } được truyền nhiều hơn một lần
 
-journal.cli.describe.usage.registry.extra = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $category_registry_flag } không nhận đối số khác
+journal.cli.describe.usage.registry.extra = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $category_registry_flag } không nhận đối số khác
 
-journal.cli.describe.usage.version.extra = Cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $version_flag } không nhận đối số khác
+journal.cli.describe.usage.version.extra = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: { $version_flag } không nhận đối số khác
 
 journal.cli.host.arguments.invalid = { $command }: lỗi: đối số không hợp lệ
 
-journal.cli.host.backfill.facet.ids.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }xử lý bù các mã định danh { $term } bị thiếu trên mọi khai báo khía cạnh.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }ghi các mã định danh khía cạnh đã xử lý bù xuống đĩa (mặc định là chạy thử){ $line_break }
+journal.cli.host.backfill.facet.ids.help = cách dùng: { $syntax }{ $line_break }{ $line_break }xử lý bù các mã định danh { $term } bị thiếu trên mọi khai báo khía cạnh.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }ghi các mã định danh khía cạnh đã xử lý bù xuống đĩa (mặc định là chạy thử){ $line_break }
 
 journal.cli.host.backfill.facet.ids.solstone.journal.backfill.facet.ids.error = { $command_solstone_journal_backfill_facet_ids }: lỗi: { $error }
 
-journal.cli.host.backfill.facet.ids.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.backfill.facet.ids.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.backfill.facets.applied = { $scanned_quantity ->
     *[other] { $backfilled_quantity ->
@@ -736,9 +736,9 @@ journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
     }
 }
 
-journal.cli.host.check.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }đánh giá mức sẵn sàng cho các mô hình đi kèm chạy trên máy của nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }xuất kết quả sẵn sàng dạng { $term } cho tác nhân AI{ $line_break }
+journal.cli.host.check.help = cách dùng: { $syntax }{ $line_break }{ $line_break }đánh giá mức sẵn sàng cho các mô hình đi kèm chạy trên máy của nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }xuất kết quả sẵn sàng dạng { $term } cho tác nhân AI{ $line_break }
 
-journal.cli.host.check.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.check.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: từ chối cho phép danh tính chạy: { $error }
 
@@ -762,7 +762,7 @@ journal.cli.host.config.execute.warning.force.bypasses.confirmation.and = solsto
 
 journal.cli.host.config.existing.target.move.target.already.exists.path = solstone journal config: từ chối: đích chuyển đã tồn tại: { $path }
 
-journal.cli.host.config.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_10 }hiện đường dẫn và nguồn nhật ký đã cấu hình{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_2 }thay đổi đường dẫn nhật ký dùng cho bản cài này{ $line_break }
+journal.cli.host.config.help = cách dùng: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_10 }hiện đường dẫn và nguồn nhật ký đã cấu hình{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_2 }thay đổi đường dẫn nhật ký dùng cho bản cài này{ $line_break }
 
 journal.cli.host.config.identity.root.from.current.executable = solstone journal config: { $error }
 
@@ -820,7 +820,7 @@ journal.cli.host.config.run.move.could.not.stop.service.before = solstone journa
 
 journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.before.move = solstone journal config: không dừng được dịch vụ trước khi chuyển
 
-journal.cli.host.config.run.move.move.failed.e = solstone journal config: chuyển thất bại: { $e }
+journal.cli.host.config.run.move.move.failed.e = solstone journal config: không chuyển được: { $e }
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = đã chuyển nhật ký; đã cập nhật tệp lệnh bao; đã khởi động lại dịch vụ.
 
@@ -832,7 +832,7 @@ journal.cli.host.config.run.move.service.installed.but.not.running = đã cài d
 
 journal.cli.host.config.run.move.service.not.installed.moved.wrapper = chưa cài dịch vụ; đã chuyển nhật ký; đã cập nhật tệp lệnh bao.
 
-journal.cli.host.config.run.move.wrapper.updated.target.but.service = đã cập nhật tệp lệnh bao tới { $target } nhưng không khởi động được dịch vụ; tự khởi động lại
+journal.cli.host.config.run.move.wrapper.updated.target.but.service = đã cập nhật tệp lệnh bao tới { $target } nhưng không khởi động được dịch vụ; khởi động lại thủ công
 
 journal.cli.host.config.run.switch.cannot.create.path.e = solstone journal config: từ chối: không tạo được { $path }: { $e }
 
@@ -852,9 +852,9 @@ journal.cli.host.config.run.switch.service.installed.but.not.running = đã cài
 
 journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = chưa cài dịch vụ; đã cập nhật tệp lệnh bao.
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: đã ghi lại tệp lệnh bao tới { $target } nhưng không chạy được bước khởi động lại dịch vụ nhật ký ({ $error }); tự khởi động lại
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: đã ghi lại tệp lệnh bao tới { $target } nhưng không chạy được bước khởi động lại dịch vụ nhật ký ({ $error }); khởi động lại thủ công
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: đã ghi lại tệp lệnh bao tới { $target } nhưng "{ $literal_1 }" thoát với mã { $code }; kiểm tra và tự khởi động lại
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: đã ghi lại tệp lệnh bao tới { $target } nhưng "{ $literal_1 }" thoát với mã { $code }; kiểm tra và khởi động lại thủ công
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = đã cập nhật tệp lệnh bao; đã khởi động lại dịch vụ.
 
@@ -884,7 +884,7 @@ journal.cli.host.config.state.active = đang hoạt động
 
 journal.cli.host.config.state.not.active = không hoạt động
 
-journal.cli.host.config.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
+journal.cli.host.config.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
 journal.cli.host.config.wrapper.next.move.path.aside.then.run = chuyển { $path } sang chỗ khác rồi chạy "{ $literal_1 }"
 
@@ -904,13 +904,13 @@ journal.cli.host.contract.build.bundle.path.format.id.must.be = quy ước: { $p
 
 journal.cli.host.contract.build.bundle.schema.must.be.json.object = quy ước: lược đồ phải là đối tượng { $literal_1 }: { $path }
 
-journal.cli.host.contract.build.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }dựng gói quy ước giao tiếp nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }kiểm tra xem gói đã mới nhất chưa mà không ghi gì.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }thư mục gốc bản mã nguồn hoặc gói đã cài của quy ước.{ $line_break }
+journal.cli.host.contract.build.help = cách dùng: { $syntax }{ $line_break }{ $line_break }dựng gói quy ước giao tiếp nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }kiểm tra xem gói đã mới nhất chưa mà không ghi gì.{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }thư mục gốc bản mã nguồn hoặc gói đã cài của quy ước.{ $line_break }
 
-journal.cli.host.contract.build.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.contract.build.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }kiểm tra gói và các tệp của nhật ký theo lược đồ tương ứng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }thư mục gốc nhật ký bổ sung cần kiểm tra hợp lệ (dùng lặp được).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }thư mục gốc bản mã nguồn hoặc gói đã cài của quy ước.{ $line_break }
+journal.cli.host.contract.check.help = cách dùng: { $syntax }{ $line_break }{ $line_break }kiểm tra gói và các tệp của nhật ký theo lược đồ tương ứng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }thư mục gốc nhật ký bổ sung cần kiểm tra hợp lệ (dùng lặp được).{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }thư mục gốc bản mã nguồn hoặc gói đã cài của quy ước.{ $line_break }
 
-journal.cli.host.contract.check.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.contract.check.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.contract.classify.breaking.changes.bundle.malformed = gói quy ước solstone journal sai định dạng
 
@@ -928,7 +928,7 @@ journal.cli.host.contract.format.errors.invalid.json.schema = { $literal_1 } Sch
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = quy ước: không tìm thấy cây gói solstone: { $path }
 
-journal.cli.host.contract.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }dựng và kiểm tra hợp lệ gói quy ước giao tiếp nhật ký.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }dựng gói quy ước.{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }kiểm tra gói và các tệp của nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.contract.help = cách dùng: { $syntax }{ $line_break }{ $line_break }dựng và kiểm tra hợp lệ gói quy ước giao tiếp nhật ký.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }dựng gói quy ước.{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }kiểm tra gói và các tệp của nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.contract.load.json.invalid.json.in.path = quy ước: { $literal_1 } không hợp lệ trong { $path }: { $error }
 
@@ -956,7 +956,7 @@ journal.cli.host.contract.run.check.no.covered.files.found.under = quy ước: k
 
 journal.cli.host.contract.run.check.tree.not.found.path.expected = quy ước: không tìm thấy cây nhật ký: { $path } (cần { $expected })
 
-journal.cli.host.contract.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.contract.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.contract.validate.contract.file.unsupported.file.kind.kind = loại tệp quy ước không được hỗ trợ: { $kind }
 
@@ -980,17 +980,17 @@ journal.cli.host.contract.walk.schema.files.cannot.read.path = quy ước: khôn
 
 journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = quy ước: không đọc được mục lược đồ: { $error }
 
-journal.cli.host.convey.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }giao diện web { $term }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }cổng để phục vụ{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.convey.help = cách dùng: { $syntax }{ $line_break }{ $line_break }giao diện web { $term }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }cổng để phục vụ{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.convey.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.convey.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.cortex.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }trình quản lý mô-đun xử lý { $term } { $term_4 }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.cortex.help = cách dùng: { $syntax }{ $line_break }{ $line_break }trình quản lý mô-đun xử lý { $term } { $term_4 }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.cortex.service.cortex.service.failed = dịch vụ cortex thất bại: { $error }
+journal.cli.host.cortex.service.cortex.service.failed = dịch vụ cortex gặp lỗi: { $error }
 
-journal.cli.host.cortex.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.cortex.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.down.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }dừng dịch vụ nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.down.help = cách dùng: { $syntax }{ $line_break }{ $line_break }dừng dịch vụ nhật ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.experiences.list.facet.failed = không liệt kê được trải nghiệm cho khía cạnh { $facet }: { $error }
 
@@ -998,7 +998,7 @@ journal.cli.host.experiences.list.facets.failed = không liệt kê được cá
 
 journal.cli.host.experiences.list.failed = không liệt kê được trải nghiệm: { $error }
 
-journal.cli.host.facet.candidates.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }ghi nhận các đề xuất khía cạnh lặp lại để xem lại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.facet.candidates.help = cách dùng: { $syntax }{ $line_break }{ $line_break }ghi nhận các đề xuất khía cạnh lặp lại để xem lại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
     *[other] đã ghi nhận/cập nhật { $display_count } đề xuất khía cạnh.
@@ -1008,11 +1008,11 @@ journal.cli.host.facet.candidates.run.facet.candidates = solstone journal facet-
 
 journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone journal facet-candidates: lỗi: thư mục gốc nhật ký { $path } không phải thư mục
 
-journal.cli.host.facet.candidates.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.facet.candidates.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }duyệt các khung hình màn hình đã ghi nhận và xuất ảnh khung hình nếu muốn.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }token đường dẫn: { $path_tokens }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }ghi ảnh khung hình đã chọn tại đây ({ $extension }, { $extension_12 }, { $extension_13 } hoặc{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }thay thế đường dẫn đầu ra đã có.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }xuất { $term } thay vì bảng hoặc văn bản thuần.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.grab.help = cách dùng: { $syntax }{ $line_break }{ $line_break }duyệt các khung hình màn hình đã ghi nhận và xuất ảnh khung hình nếu muốn.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }token đường dẫn: { $path_tokens }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }ghi ảnh khung hình đã chọn tại đây ({ $extension }, { $extension_12 }, { $extension_13 } hoặc{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }thay thế đường dẫn đầu ra đã có.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }xuất { $term } thay vì bảng hoặc văn bản thuần.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.grab.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.grab.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.health.callosum.clients = { $quantity ->
     *[other] Callosum: { $clients } máy khách
@@ -1020,7 +1020,7 @@ journal.cli.host.health.callosum.clients = { $quantity ->
 
 journal.cli.host.health.ced.ready = bộ máy xử lý và mô hình nhãn âm thanh ced.cpp đã sẵn sàng
 
-journal.cli.host.health.ced.unsupported = cài ced: nền tảng không được hỗ trợ { $os }/{ $arch }; bỏ qua tệp nhãn âm thanh ced
+journal.cli.host.health.ced.unsupported = cài ced: nền tảng { $os }/{ $arch } không được hỗ trợ; bỏ qua tệp nhãn âm thanh ced
 
 journal.cli.host.health.crash.attempts = { $quantity ->
     *[other] { $space_2 }{ $name } { $attempts } lần thử khởi động lại
@@ -1038,21 +1038,21 @@ journal.cli.host.health.heartbeat.stale = { $line_break }tín hiệu định k�
 
 journal.cli.host.health.held = { $space_2 }đang giữ lại { $partition } { $reason }
 
-journal.cli.host.health.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái dịch vụ của supervisor đã giữ lại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.health.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái dịch vụ của supervisor đã giữ lại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.health.logs.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }xem log vận hành của dịch vụ.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }số dòng cần hiện (mặc định: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }theo dòng mới nhất của log{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }hiện các dòng từ { $argument } trở đi{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }hiện các dòng cho một dịch vụ{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }hiện các dòng khớp { $argument_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.health.logs.help = cách dùng: { $syntax }{ $line_break }{ $line_break }xem log vận hành của dịch vụ.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }số dòng cần hiện (mặc định: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }theo dòng mới nhất của log{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }hiện các dòng từ { $argument } trở đi{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }hiện các dòng cho một dịch vụ{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }hiện các dòng khớp { $argument_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.health.logs.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.health.logs.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.health.media.absent = trình xử lý tệp phương tiện: không báo về
 
-journal.cli.host.health.media.depth.stale = trình xử lý tệp phương tiện: { $depth } đang chờ (đã cũ, { $seconds } giây từ tín hiệu định kỳ)
+journal.cli.host.health.media.depth.stale = trình xử lý tệp phương tiện: { $depth } đang chờ (đã cũ, { $seconds } giây kể từ tín hiệu định kỳ gần nhất)
 
 journal.cli.host.health.media.idle = trình xử lý tệp phương tiện: đang rảnh
 
 journal.cli.host.health.media.pending = trình xử lý tệp phương tiện: { $depth } đang chờ
 
-journal.cli.host.health.media.stale = trình xử lý tệp phương tiện: đã cũ ({ $seconds } giây từ tín hiệu định kỳ)
+journal.cli.host.health.media.stale = trình xử lý tệp phương tiện: đã cũ ({ $seconds } giây kể từ tín hiệu định kỳ gần nhất)
 
 journal.cli.host.health.not.running = không kết nối được: nhật ký của bạn chưa chạy{ $line_break }
 
@@ -1066,9 +1066,9 @@ journal.cli.host.health.rfdetr.package = nhận diện đối tượng không c�
 
 journal.cli.host.health.rfdetr.ready = bộ máy xử lý và mô hình nhận diện đối tượng rf-detr.cpp đã sẵn sàng
 
-journal.cli.host.health.rfdetr.unsupported = cài rf-detr: nền tảng không được hỗ trợ { $os }/{ $arch }; bỏ qua tệp nhận diện đối tượng rf-detr
+journal.cli.host.health.rfdetr.unsupported = cài rf-detr: nền tảng { $os }/{ $arch } không được hỗ trợ; bỏ qua tệp nhận diện đối tượng rf-detr
 
-journal.cli.host.health.runtime = không kết nối được: môi trường chạy tình trạng không có sẵn: { $message }{ $line_break }
+journal.cli.host.health.runtime = không kết nối được: môi trường chạy kiểm tra tình trạng không có sẵn: { $message }{ $line_break }
 
 journal.cli.host.health.service.days = { $space_2 }{ $name } pid { $pid }{ $space_2 }đã chạy { $days } ngày
 
@@ -1116,17 +1116,17 @@ journal.cli.host.health.timeout.malformed.frames = { $quantity ->
    *[other] hết thời gian chờ trạng thái supervisor (10 giây; đã bỏ qua { $count } khung sai định dạng){ $line_break }
 }
 
-journal.cli.host.health.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.health.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }chạy lượt sửa tình trạng theo quy tắc xác định{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }chạy kiểm tra đầy đủ bất kể lần chạy gần nhất{ $line_break }
+journal.cli.host.heartbeat.help = cách dùng: { $syntax }{ $line_break }{ $line_break }chạy lượt sửa tình trạng theo quy tắc xác định{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }chạy kiểm tra đầy đủ bất kể lần chạy gần nhất{ $line_break }
 
 journal.cli.host.heartbeat.oplog = không tạo được log thao tác tín hiệu định kỳ: { $detail }
 
-journal.cli.host.heartbeat.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.heartbeat.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.hosted.service.hosted.service.admission.refused = từ chối cho dịch vụ được lưu trữ { $service } chạy: { $error }
+journal.cli.host.hosted.service.hosted.service.admission.refused = từ chối cho dịch vụ hosted { $service } chạy: { $error }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = không hiện được thông báo ngày nhập: { $error }{ $line_break }
 
@@ -1134,9 +1134,9 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = khô
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = tệp parakeet: đang tải mô hình { $model } { $literal_4 } ({ $literal_3 }) từ { $literal_2 }. xem { $literal_1 }.
 
-journal.cli.host.install.models.help.v2 = Cách dùng: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }cài và xác minh các mô hình { $argument } đi kèm của { $term } ({ $argument_8 } trên máy cùng tệp{ $line_break }{ $term_9 }{ $path } đi kèm). thao tác mặc định kiểm tra tệp { $argument_8 } trên máy và{ $line_break }tải nếu thiếu; { $flag } tải lại; { $flag_12 } chỉ xác minh và thoát{ $line_break }khác 0 khi có sự cố.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }xác minh tệp đi kèm và tệp { $argument_8 } trên máy mà không{ $line_break }{ $spaces_24 }tải.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }bỏ qua mức sẵn sàng, lấy lại rồi xác minh tệp { $argument_8 }{ $line_break }{ $spaces_24 }trên máy.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }chỉ cài hoặc xác minh các mô hình đi kèm cần cho{ $line_break }{ $spaces_24 }mức sẵn sàng của nhật ký; không tải nhà cung cấp tùy chọn.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }biến thể nhật ký cần cài hoặc xác minh. { $literal } dùng{ $line_break }{ $spaces_24 }{ $argument_26 } trên { $literal_27 }{ $path_28 }, sau đó { $literal } tự nhận diện.{ $line_break }
+journal.cli.host.install.models.help.v2 = cách dùng: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }cài và xác minh các mô hình { $argument } đi kèm của { $term } ({ $argument_8 } trên máy cùng tệp{ $line_break }{ $term_9 }{ $path } đi kèm). thao tác mặc định kiểm tra tệp { $argument_8 } trên máy và{ $line_break }tải nếu thiếu; { $flag } tải lại; { $flag_12 } chỉ xác minh và thoát{ $line_break }khác 0 khi có sự cố.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }xác minh tệp đi kèm và tệp { $argument_8 } trên máy mà không{ $line_break }{ $spaces_24 }tải.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }bỏ qua mức sẵn sàng, lấy lại rồi xác minh tệp { $argument_8 }{ $line_break }{ $spaces_24 }trên máy.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }chỉ cài hoặc xác minh các mô hình đi kèm cần cho{ $line_break }{ $spaces_24 }mức sẵn sàng của nhật ký; không tải nhà cung cấp tùy chọn.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }biến thể nhật ký cần cài hoặc xác minh. { $literal } dùng{ $line_break }{ $spaces_24 }{ $argument_26 } trên { $literal_27 }{ $path_28 }, sau đó { $literal } tự nhận diện.{ $line_break }
 
-journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = cài { $literal_1 }: nền tảng không được hỗ trợ { $os }/{ $arch }; bỏ qua tệp nhận diện đối tượng { $literal_1 }
+journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = cài { $literal_1 }: nền tảng { $os }/{ $arch } không được hỗ trợ; bỏ qua tệp nhận diện đối tượng { $literal_1 }
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = mô hình parakeet { $model_name }: { $percent }% ({ $received } / { $total } MB)
 
@@ -1148,21 +1148,21 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downlo
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = đang chuẩn bị mô hình nhận dạng lời nói parakeet: { $model_name }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = kiểm tra { $literal_1 } thất bại: thiếu mô hình tại { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = { $literal_1 } không qua được bước kiểm tra: thiếu mô hình tại { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = kiểm tra { $literal_1 } thất bại: thiếu { $name } tại { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = { $literal_1 } không qua được bước kiểm tra: thiếu { $name } tại { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = kiểm tra { $literal_1 } thất bại: { $name } không chạy được tại { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = { $literal_1 } không qua được bước kiểm tra: { $name } không chạy được tại { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = kiểm tra { $literal_1 } thất bại: bản ghi về bản cài của mô hình nhận dạng lời nói không có, không đọc được hoặc không khớp với tệp tại { $path }. chạy `{ $install_command }` để sửa.
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } không qua được bước kiểm tra: bản ghi về bản cài của mô hình nhận dạng lời nói không có, không đọc được hoặc không khớp với tệp tại { $path }. chạy `{ $install_command }` để sửa.
 
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = thiếu đường dẫn mô hình parakeet
 
 journal.cli.host.install.models.parakeet.ready.parakeet.path.missing = thiếu đường dẫn parakeet
 
-journal.cli.host.install.models.parakeet.without.download.parakeet.install.unsupported.platform.os = cài parakeet: nền tảng không được hỗ trợ { $os }/{ $arch }; được hỗ trợ: { $literal_1 }, { $literal_2 }
+journal.cli.host.install.models.parakeet.without.download.parakeet.install.unsupported.platform.os = cài parakeet: nền tảng { $os }/{ $arch } không được hỗ trợ; được hỗ trợ: { $literal_1 }, { $literal_2 }
 
-journal.cli.host.install.models.parakeet.without.download.parakeet.speech.recognition.ships.inside = parakeet: nhận dạng lời nói đi kèm trong ứng dụng journal trên Windows nên không cần tải gì thêm
+journal.cli.host.install.models.parakeet.without.download.parakeet.speech.recognition.ships.inside = parakeet: nhận dạng lời nói đi kèm trong ứng dụng journal trên windows nên không cần tải gì thêm
 
 journal.cli.host.install.models.ready.line.model.ready.path = mô hình đã sẵn sàng: { $path }
 
@@ -1188,19 +1188,19 @@ journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repai
 
 journal.cli.host.install.models.run.inner.speech.install.already.running.wait = đang có lượt cài nhận dạng lời nói khác; chờ hoàn tất
 
-journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = xác minh tệp đi kèm thất bại: { $error }
+journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = không xác minh được tệp đi kèm: { $error }
 
 journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = đang ghi nhận lượt cài parakeet: { $state }{ $suffix }
 
 journal.cli.host.install.models.run.inner.with.parakeet.install.already.running.for = đang có lượt cài parakeet cho đích khác
 
-journal.cli.host.install.models.run.inner.with.parakeet.install.failed = cài parakeet thất bại
+journal.cli.host.install.models.run.inner.with.parakeet.install.failed = không cài được parakeet
 
 journal.cli.host.install.models.run.inner.with.timed.out.observing.parakeet.install = hết thời gian chờ ghi nhận lượt cài parakeet
 
-journal.cli.host.install.models.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }
+journal.cli.host.install.models.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }
 
-journal.cli.host.install.provider.dispatch.message.provider.install.failed = cài { $provider } thất bại
+journal.cli.host.install.provider.dispatch.message.provider.install.failed = không cài được { $provider }
 
 journal.cli.host.install.provider.global.local.model.assets.downloading.llama = tệp mô hình trên máy: đang tải môi trường chạy { $literal_4 } ({ $literal_7 }; bản dựng { $literal_6 } cũng mang các thành phần môi trường chạy theo giấy phép { $literal_5 }) và mô hình ({ $literal_3 }) từ { $literal_2 }. xem { $literal_1 }.
 
@@ -1208,13 +1208,13 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.and = su
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = suy nghĩ trên máy tải mô hình ({ $literal_3 }) từ { $literal_2 }. môi trường chạy { $literal_4 } đi kèm trong nhật ký. xem { $literal_1 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } và mô hình nhận dạng lời nói đi kèm trong nhật ký trên Windows nên không cần cài thêm. xem { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } và mô hình nhận dạng lời nói đi kèm trong nhật ký trên windows nên không cần cài thêm. xem { $literal_1 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } không chạy được trên Mac. Mac chép lời bằng mô hình { $literal_2 }.
+journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } không chạy được trên mac. mac chép lời bằng mô hình { $literal_2 }.
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } đi kèm trong nhật ký. trước khi chạy được, nhật ký của bạn tải mô hình nhận dạng lời nói ({ $literal_4 }) từ { $literal_2 } vào bộ nhớ đệm nhà cung cấp của nhật ký này. xem { $literal_1 }.
 
-journal.cli.host.install.provider.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }cài hoặc thử lại môi trường chạy của nhà cung cấp.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }nhà cung cấp cần cài: "{ $literal }" hoặc "{ $literal_7 }".{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.install.provider.help = cách dùng: { $syntax }{ $line_break }{ $line_break }cài hoặc thử lại môi trường chạy của nhà cung cấp.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }nhà cung cấp cần cài: "{ $literal }" hoặc "{ $literal_7 }".{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = lệnh điều phối mã nhận diện trên máy thiếu target_fingerprint_sha256
 
@@ -1228,15 +1228,15 @@ journal.cli.host.install.provider.observe.existing.with.timed.out.observing.prov
 
 journal.cli.host.install.provider.progress.line.observing.provider.install.state.suffix = đang ghi nhận lượt cài { $provider }: { $state }{ $suffix }
 
-journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = đã cài parakeet
+journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet đã được cài từ trước
 
-journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = nhà cung cấp không được hỗ trợ { $provider }; được hỗ trợ: { $literal_1 }
+journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = nhà cung cấp { $provider } không được hỗ trợ; được hỗ trợ: { $literal_1 }
 
-journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = đã cài local
+journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = local đã được cài từ trước
 
 journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider = không đọc được trạng thái cài { $provider } đã lưu: { $error }
 
-journal.cli.host.install.provider.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.install.provider.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.installation.executable = không phân giải được tệp chạy hiện tại: { $error }
 
@@ -1248,15 +1248,15 @@ journal.cli.host.installation.root = không phân giải được thư mục g�
 
 journal.cli.host.logs.count = số lượng không hợp lệ: { $detail }
 
-journal.cli.host.logs.follow.descriptor = lập danh mục thất bại cho { $path }: mô tả log thao tác đã thay đổi khi theo dòng mới nhất
+journal.cli.host.logs.follow.descriptor = không lập được danh mục cho { $path }: mô tả tệp của log thao tác đã thay đổi khi theo dòng mới nhất
 
-journal.cli.host.logs.follow.empty = chưa tìm thấy tệp log nào
+journal.cli.host.logs.follow.empty = chưa tìm thấy tệp log nào.
 
-journal.cli.host.logs.follow.failed = { $operation } thất bại cho { $path }
+journal.cli.host.logs.follow.failed = không thực hiện được thao tác { $operation } cho { $path }
 
-journal.cli.host.logs.follow.root = lập danh mục thất bại cho { $path }: thư mục gốc của nhật ký không có sẵn
+journal.cli.host.logs.follow.root = không lập được danh mục cho { $path }: thư mục gốc của nhật ký không có sẵn
 
-journal.cli.host.logs.follow.source = { $operation } thất bại cho { $path }: { $source }
+journal.cli.host.logs.follow.source = không thực hiện được thao tác { $operation } cho { $path }: { $source }
 
 journal.cli.host.logs.grep.compile = không biên dịch được mẫu regex
 
@@ -1274,31 +1274,31 @@ journal.cli.host.logs.service.error = log dịch vụ: { $detail }
 
 journal.cli.host.logs.service.heading = === log dịch vụ ===
 
-journal.cli.host.logs.service.operation = { $operation } thất bại: { $source }
+journal.cli.host.logs.service.operation = không thực hiện được thao tác { $operation }: { $source }
 
-journal.cli.host.logs.service.unsupported = lỗi: nền tảng không được hỗ trợ "{ $platform }"
+journal.cli.host.logs.service.unsupported = lỗi: nền tảng "{ $platform }" không được hỗ trợ
 
-journal.cli.host.logs.since.invalid = thời gian không hợp lệ: "{ $input }". dùng ví dụ: { $examples }
+journal.cli.host.logs.since.invalid = thời gian không hợp lệ: "{ $input }". ví dụ, dùng { $examples }
 
 journal.cli.host.logs.since.overflow = số nguyên Python quá lớn để chuyển sang int của C
 
-journal.cli.host.main.windows.service.admission.failed = cho phép dịch vụ Windows chạy thất bại: { $error }
+journal.cli.host.main.windows.service.admission.failed = bước cho phép dịch vụ windows chạy gặp lỗi: { $error }
 
 journal.cli.host.malformed.jsonl.warning.solstone.observe.utils.invalid.json.at.line.in = { $literal_warning_solstone_observe_utils }: { $literal_json } không hợp lệ tại dòng { $line } trong { $path }: { $error }
 
 journal.cli.host.mcp.activity.activity = { $command_solstone_journal_mcp_activity }: { $error }
 
-journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } không được biên dịch vào bản dựng này
 
-journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: không rõ kết quả { $value }
+journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity }: kết quả không rõ: { $value }
 
-journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: không rõ công cụ { $value }
+journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: công cụ không rõ: { $value }
 
 journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }    { $byte_count }
 
 journal.cli.host.mcp.activity.created = { $space_4 }đã tạo:     { $created }
 
-journal.cli.host.mcp.activity.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }hiện những gì các kết nối đã yêu cầu và kết quả của từng yêu cầu.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }chỉ kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }chỉ kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }chỉ yêu cầu tới công cụ này{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }chỉ yêu cầu kết thúc như thế này{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }từ ngày này{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }đến hết ngày này{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }tối đa N yêu cầu, từ 1 đến 1.000 (mặc định: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }in { $term_25 }{ $line_break }
+journal.cli.host.mcp.activity.help = cách dùng: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }hiện những gì các kết nối đã yêu cầu và kết quả của từng yêu cầu.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }chỉ kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }chỉ kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }chỉ yêu cầu tới công cụ này{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }chỉ yêu cầu kết thúc như thế này{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }từ ngày này{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }đến hết ngày này{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }tối đa N yêu cầu, từ 1 đến 1.000 (mặc định: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }in { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
     *[other] không có kết quả khớp trong { $examined } bản ghi đã kiểm tra; có thể còn thêm trong các bản ghi cũ hơn.
@@ -1350,11 +1350,11 @@ journal.cli.host.mcp.connect.clients.footer = khi được hỏi, nhập mã gh�
 
 journal.cli.host.mcp.connect.clients.heading = kết nối tác nhân lập trình trên máy tính này:
 
-journal.cli.host.mcp.connect.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }xem cách kết nối tác nhân lập trình trên máy và kiểm tra { $term } cục bộ.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }xuất { $json_term } máy đọc được{ $line_break }
+journal.cli.host.mcp.connect.help = cách dùng: { $syntax }{ $line_break }{ $line_break }xem cách kết nối tác nhân lập trình trên máy và kiểm tra mức sẵn sàng của { $term } trên máy.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }xuất { $json_term } máy đọc được{ $line_break }
 
 journal.cli.host.mcp.connect.local.config.error = { $term } trên máy: { $url } (không đọc được cấu hình nhật ký)
 
-journal.cli.host.mcp.connect.local.disabled = { $term } trên máy: { $url } (đã tắt trong mục tác nhân)
+journal.cli.host.mcp.connect.local.disabled = { $term } trên máy: { $url } (đã tắt trong trang tác nhân)
 
 journal.cli.host.mcp.connect.local.listening = { $term } trên máy: { $url } (đang chờ kết nối)
 
@@ -1366,41 +1366,41 @@ journal.cli.host.mcp.connect.local.unreachable = { $term } trên máy: { $url } 
 
 journal.cli.host.mcp.connect.not.compiled = { $cmd } không được biên dịch trong bản dựng này
 
-journal.cli.host.mcp.connect.pairing.closed = đã hết thời gian ghép nối. mở mục tác nhân trong nhật ký để lấy mã ghép nối:
+journal.cli.host.mcp.connect.pairing.closed = đã hết thời gian ghép nối. mở trang tác nhân trong nhật ký để lấy mã ghép nối:
 
-journal.cli.host.mcp.connect.pairing.locked = thời gian ghép nối: bị khóa do thử quá nhiều lần. mở mục tác nhân trong nhật ký để lấy mã ghép nối mới:
+journal.cli.host.mcp.connect.pairing.locked = thời gian ghép nối: bị khóa do thử quá nhiều lần. mở trang tác nhân trong nhật ký để lấy mã ghép nối mới:
 
 journal.cli.host.mcp.connect.pairing.open = thời gian ghép nối: còn hiệu lực (hết hạn { $expires_at })
 
-journal.cli.host.mcp.connect.pairing.other.door = thời gian ghép nối: mã ghép nối hiện tại dành cho tuyến khác. mở mục tác nhân trong nhật ký để lấy mã ghép nối trên máy:
+journal.cli.host.mcp.connect.pairing.other.door = thời gian ghép nối: mã ghép nối hiện tại dành cho tuyến khác. mở trang tác nhân trong nhật ký để lấy mã ghép nối trên máy:
 
-journal.cli.host.mcp.connect.pairing.unavailable = thời gian ghép nối: không khả dụng (không đọc được kho { $oauth_term })
+journal.cli.host.mcp.connect.pairing.unavailable = thời gian ghép nối: hiện không dùng được (không đọc được kho { $oauth_term })
 
 journal.cli.host.mcp.connect.remote.heading = các tuyến { $term } khác đang hoạt động:
 
 journal.cli.host.mcp.connect.uninitialized = nhật ký của bạn chưa được thiết lập trên máy tính này. chạy { $setup_cmd } trước.
 
-journal.cli.host.mcp.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }chạy điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }chạy kết nối cho tác nhân AI trên máy tính này{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }hiện trạng thái điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }quản lý bearer token của { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }quản lý mã ghép nối cho tác nhân AI{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }quản lý máy khách { $term_16 } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }quản lý quyền kết nối{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }hiện những gì các kết nối đã yêu cầu và kết quả của từng yêu cầu{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }gọi thử một thao tác đọc { $term } mà không mở cổng{ $line_break }
+journal.cli.host.mcp.help = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }chạy điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }chạy kết nối cho tác nhân AI trên máy tính này{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }hiện trạng thái điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }quản lý bearer token của { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }quản lý mã ghép nối cho tác nhân AI{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }quản lý máy khách { $term_16 } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }quản lý quyền kết nối{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }hiện những gì các kết nối đã yêu cầu và kết quả của từng yêu cầu{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }gọi thử một thao tác đọc { $term } mà không mở cổng{ $line_break }
 
-journal.cli.host.mcp.help.v2 = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }xem cách kết nối tác nhân lập trình trên máy và kiểm tra { $term } cục bộ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }chạy lối kết nối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }chạy kết nối cho các tác nhân trên máy tính này{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }hiện trạng thái lối kết nối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }quản lý bearer token { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }quản lý mã ghép nối cho tác nhân{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }quản lý máy khách { $term_16 } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }quản lý quyền kết nối{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }xem các kết nối đã yêu cầu gì và kết quả từng yêu cầu{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }gọi thử một lượt đọc { $term } mà không mở cổng{ $line_break }
+journal.cli.host.mcp.help.v2 = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand_0 }{ $spaces_15 }xem cách kết nối tác nhân lập trình trên máy và kiểm tra mức sẵn sàng của { $term } trên máy{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }chạy điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }chạy kết nối cho các tác nhân trên máy tính này{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }hiện trạng thái điểm cuối { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }quản lý bearer token { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }quản lý mã ghép nối cho tác nhân{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }quản lý máy khách { $term_16 } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }quản lý quyền kết nối{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }xem các kết nối đã yêu cầu gì và kết quả từng yêu cầu{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }gọi thử một lượt đọc { $term } mà không mở cổng{ $line_break }
 
-journal.cli.host.mcp.local.door.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }chạy kết nối cho tác nhân AI trên máy tính này.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.local.door.help = cách dùng: { $syntax }{ $line_break }{ $line_break }chạy kết nối cho tác nhân AI trên máy tính này.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door } không được biên dịch vào bản dựng này
 
-journal.cli.host.mcp.local.door.mcp.local.door.failed = mcp local-door thất bại: { $class }
+journal.cli.host.mcp.local.door.mcp.local.door.failed = mcp local-door gặp lỗi: { $class }
 
 journal.cli.host.mcp.oauth.error.detail = { $command_solstone_journal_mcp } { $command } { $operation }: { $error }
 
-journal.cli.host.mcp.oauth.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }liệt kê máy khách { $term } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }thu hồi một máy khách { $term } đã đăng ký{ $line_break }
+journal.cli.host.mcp.oauth.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }liệt kê máy khách { $term } đã đăng ký{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }thu hồi một máy khách { $term } đã đăng ký{ $line_break }
 
-journal.cli.host.mcp.oauth.list.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.oauth.list.help = cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_oauth } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_oauth } không được biên dịch vào bản dựng này
 
 journal.cli.host.mcp.oauth.oauth.revoke.no.such.oauth.client = { $command_solstone_journal_mcp_oauth_revoke }: không có máy khách { $literal_oauth } như vậy
 
-journal.cli.host.mcp.oauth.revoke.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }thu hồi một máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }máy khách cần thu hồi{ $line_break }
+journal.cli.host.mcp.oauth.revoke.help = cách dùng: { $syntax }{ $line_break }{ $line_break }thu hồi một máy khách { $term } đã đăng ký.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }máy khách cần thu hồi{ $line_break }
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = đã thu hồi máy khách { $literal_oauth } { $client_id }.
 
@@ -1426,19 +1426,19 @@ journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = đã hủy mã
 
 journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = lưu mã này ngay. mã sẽ không hiển thị lại và không thể lấy lại:
 
-journal.cli.host.mcp.pairing.generate.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }tạo mã ghép nối cho tác nhân AI, có hiệu lực trong 10 phút và dùng một lần. mã chỉ hiển thị một lần.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }nơi mã có hiệu lực (mặc định: { $literal }, tác nhân trên máy tính này){ $line_break }
+journal.cli.host.mcp.pairing.generate.help = cách dùng: { $syntax }{ $line_break }{ $line_break }tạo mã ghép nối cho tác nhân AI, có hiệu lực trong 10 phút và dùng một lần. mã chỉ hiển thị một lần.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }nơi mã có hiệu lực (mặc định: { $literal }, tác nhân trên máy tính này){ $line_break }
 
 journal.cli.host.mcp.pairing.generated = đã tạo mã ghép nối, có hiệu lực trong 10 phút và dùng một lần.
 
-journal.cli.host.mcp.pairing.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý mã ghép nối cho tác nhân AI.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }tạo mã ghép nối{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }hủy mã ghép nối hiện tại{ $line_break }
+journal.cli.host.mcp.pairing.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý mã ghép nối cho tác nhân AI.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }tạo mã ghép nối{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }hủy mã ghép nối hiện tại{ $line_break }
 
-journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_pairing } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_pairing } không được biên dịch vào bản dựng này
 
-journal.cli.host.mcp.pairing.revoke.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hủy mã ghép nối hiện tại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.pairing.revoke.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hủy mã ghép nối hiện tại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.mcp.permission.categories = loại dữ liệu:       { $categories }
 
-journal.cli.host.mcp.permission.clear.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }xóa quyền của một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }
+journal.cli.host.mcp.permission.clear.help = cách dùng: { $syntax }{ $line_break }{ $line_break }xóa quyền của một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = đã xóa quyền cho kết nối { $connection }.
 
@@ -1446,7 +1446,7 @@ journal.cli.host.mcp.permission.connection = kết nối:            { $connecti
 
 journal.cli.host.mcp.permission.generation = số phiên bản quyền: { $generation }
 
-journal.cli.host.mcp.permission.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý quyền kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }hiện quyền cho mọi kết nối hoặc một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }đặt quyền cho một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }xóa quyền của một kết nối{ $line_break }
+journal.cli.host.mcp.permission.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý quyền kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }hiện quyền cho mọi kết nối hoặc một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }đặt quyền cho một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }xóa quyền của một kết nối{ $line_break }
 
 journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
     [paused] { $connection }{ $tab }số phiên bản quyền: { $generation }{ $tab }trạng thái: đã tạm dừng{ $tab }đọc: khía cạnh ({ $facets })
@@ -1482,7 +1482,7 @@ journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = ch
 
 journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_mcp_permission_clear }: { $error }
 
-journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = tính năng quản lý { $command_solstone_journal_mcp_permission } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = tính năng quản lý { $command_solstone_journal_mcp_permission } không được biên dịch vào bản dựng này
 
 journal.cli.host.mcp.permission.permission.no.permission.configured = quyền:              chưa cấu hình quyền nào
 
@@ -1510,7 +1510,7 @@ journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $opti
 
 journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }áp dụng { $val_everyday } hoặc { $val_everything } (gồm cả ô khi có){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }cho phép đọc tệp ô và đề xuất ô (tắt trừ khi truyền { $flag_preset } hoặc { $opt_tiles }; mỗi lần { $sub_set } thay thế quyền hiện có){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }tắt ô khi dùng { $flag_preset } hoặc { $flag_category } (dùng { $sub_clear } để xóa mọi quyền){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v3 = Cách dùng: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }đặt quyền cho một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }loại dữ liệu mà kết nối này được đọc (lặp lại cho từng loại){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }với thao tác đọc nhật ký, chỉ khía cạnh này theo tên; lặp lại để thêm (mặc định: toàn bộ nhật ký){ $line_break }
+journal.cli.host.mcp.permission.set.help.v3 = cách dùng: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }đặt quyền cho một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }loại dữ liệu mà kết nối này được đọc (lặp lại cho từng loại){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }với thao tác đọc nhật ký, chỉ khía cạnh này theo tên; lặp lại để thêm (mặc định: toàn bộ nhật ký){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = đã đặt quyền đọc { $literal_mcp } cho kết nối { $connection } (số phiên bản quyền { $generation }).
 
@@ -1522,7 +1522,7 @@ journal.cli.host.mcp.permission.set.tiles.only = đã đặt quyền ô { $liter
 
 journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: quyền ô không được biên dịch trong bản dựng này
 
-journal.cli.host.mcp.permission.show.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện quyền cho mọi kết nối hoặc cho một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }
+journal.cli.host.mcp.permission.show.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện quyền cho mọi kết nối hoặc cho một kết nối.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }kết nối { $term }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }cùng với { $flag }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }
 
 journal.cli.host.mcp.permission.status = { $state ->
     [paused] trạng thái: đã tạm dừng
@@ -1536,13 +1536,13 @@ journal.cli.host.mcp.permission.tiles.on = ô: bật (đọc và đề xuất)
 
 journal.cli.host.mcp.permission.tiles.unreadable = ô: không đọc được (xem như tắt)
 
-journal.cli.host.mcp.probe.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }gọi thử một thao tác đọc { $term_8 } như một kết nối mà không mở cổng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }kết nối { $term_16 }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }cùng với { $flag_18 }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }công cụ cần gọi{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }đối số của công cụ, dạng đối tượng { $term }{ $line_break }
+journal.cli.host.mcp.probe.help = cách dùng: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }gọi thử một thao tác đọc { $term_8 } như một kết nối mà không mở cổng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }kết nối bearer-token, theo nhãn{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }kết nối { $term_16 }, theo mã định danh máy khách{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }cùng với { $flag_18 }, chọn quyền đã cấp khi một mã định danh máy khách có nhiều quyền{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }công cụ cần gọi{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }đối số của công cụ, dạng đối tượng { $term }{ $line_break }
 
-journal.cli.host.mcp.service.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }chạy điểm cuối { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.service.help = cách dùng: { $syntax }{ $line_break }{ $line_break }chạy điểm cuối { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.mcp.service.mcp.service.failed = dịch vụ mcp thất bại: { $class }
+journal.cli.host.mcp.service.mcp.service.failed = dịch vụ mcp gặp lỗi: { $class }
 
-journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service } không được biên dịch vào bản dựng này
 
 journal.cli.host.mcp.status.capability.compiled.in.true = khả năng đã được biên dịch vào: có
 
@@ -1552,7 +1552,7 @@ journal.cli.host.mcp.status.capability.enabled = khả năng: đã bật
 
 journal.cli.host.mcp.status.capability.error = khả năng: lỗi
 
-journal.cli.host.mcp.status.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái điểm cuối { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.status.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái điểm cuối { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.mcp.status.lan.disabled = lối kết nối lan: đang tắt tại cổng { $port }
 
@@ -1568,7 +1568,7 @@ journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $comma
 
 journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: không đọc được cấu hình khả năng { $literal_mcp }: { $error }
 
-journal.cli.host.mcp.status.status.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_status } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.status.status.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_status } không được biên dịch vào bản dựng này
 
 journal.cli.host.mcp.status.status.mcp.capability.configuration.is.invalid = { $command_solstone_journal_mcp_status }: cấu hình khả năng { $literal_mcp } không hợp lệ: { $error }
 
@@ -1576,33 +1576,33 @@ journal.cli.host.mcp.status.token.count = số token: { $count }
 
 journal.cli.host.mcp.status.token.unavailable = số token: không có sẵn
 
-journal.cli.host.mcp.token.create.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }tạo bearer token cho một kết nối. token chỉ hiển thị một lần.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }tên cho kết nối dùng token này{ $line_break }
+journal.cli.host.mcp.token.create.help = cách dùng: { $syntax }{ $line_break }{ $line_break }tạo bearer token cho một kết nối. token chỉ hiển thị một lần.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }tên cho kết nối dùng token này{ $line_break }
 
 journal.cli.host.mcp.token.created.bearer.token.for.label = đã tạo bearer token cho nhãn { $label }.
 
 journal.cli.host.mcp.token.grant.before.the.agent.connects.an.agent.that.connected.first = cấp quyền trước khi tác nhân kết nối. tác nhân đã kết nối trước sẽ giữ danh sách công cụ cũ cho đến khi kết nối lại.
 
-journal.cli.host.mcp.token.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý bearer token của { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }tạo bearer token cho một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }liệt kê token{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }thu hồi token{ $line_break }
+journal.cli.host.mcp.token.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý bearer token của { $term }.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_6 }tạo bearer token cho một kết nối{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_8 }liệt kê token{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_6 }thu hồi token{ $line_break }
 
-journal.cli.host.mcp.token.list.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê nhãn và thời điểm tạo của từng token.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.mcp.token.list.help = cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê nhãn và thời điểm tạo của từng token.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.mcp.token.revoke.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }thu hồi bearer token cho một nhãn.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nhãn của token cần thu hồi{ $line_break }
+journal.cli.host.mcp.token.revoke.help = cách dùng: { $syntax }{ $line_break }{ $line_break }thu hồi bearer token cho một nhãn.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }nhãn của token cần thu hồi{ $line_break }
 
 journal.cli.host.mcp.token.revoked.bearer.token.for.label = đã thu hồi bearer token cho nhãn { $label }.
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = lưu token này ngay. token sẽ không hiển thị lại và không thể lấy lại:
 
-journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = tính năng quản lý { $command_solstone_journal_mcp_token } chưa được biên dịch vào bản dựng này
+journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = tính năng quản lý { $command_solstone_journal_mcp_token } không được biên dịch vào bản dựng này
 
-journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = cho đến khi bạn đặt quyền cho token này, tác nhân dùng token này chỉ thấy { $literal_save_memory } và { $literal_recall_memory }. để áp dụng cấu hình mặc định hàng ngày cho việc đọc nhật ký, cùng với đọc và đề xuất ô khi có sẵn (thêm { $literal_facet } NAME để giới hạn việc đọc nhật ký vào khía cạnh đó; ô vẫn bao gồm toàn bộ nhật ký):
+journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = cho đến khi bạn đặt quyền cho token này, tác nhân dùng token này chỉ thấy { $literal_save_memory } và { $literal_recall_memory }. để áp dụng gói cấu hình sẵn hàng ngày cho việc đọc nhật ký, cùng với đọc và đề xuất ô khi có sẵn (thêm { $literal_facet } NAME để giới hạn việc đọc nhật ký vào khía cạnh đó; ô vẫn bao gồm toàn bộ nhật ký):
 
-journal.cli.host.mcp.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.mcp.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.mcp.usage.v2 = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.mcp.usage.v2 = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: lỗi: { $option } không còn được hỗ trợ. đặt lựa chọn khía cạnh trong { $term } đích; ví dụ: { $path }
 
-journal.cli.host.navigate.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }điều hướng trình duyệt đến một đường dẫn.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }đường dẫn { $term } cần điều hướng đến.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.navigate.help = cách dùng: { $syntax }{ $line_break }{ $line_break }điều hướng trình duyệt đến một đường dẫn.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }đường dẫn { $term } cần điều hướng đến.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.navigate.print.navigation.navigate.path = điều hướng: { $path }
 
@@ -1610,9 +1610,9 @@ journal.cli.host.navigate.run.navigate.callosum.socket.unavailable.path = solsto
 
 journal.cli.host.navigate.run.navigate.failed.encode.callosum.request = solstone journal navigate: lỗi: không mã hóa được yêu cầu { $literal_1 }: { $error }
 
-journal.cli.host.navigate.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.navigate.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.open.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }mở nhật ký của bạn trong trình duyệt bằng một liên kết dùng một lần.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }trang cần mở (mặc định: /){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }in liên kết dùng một lần thay vì mở trình duyệt{ $line_break }
+journal.cli.host.open.help = cách dùng: { $syntax }{ $line_break }{ $line_break }mở nhật ký của bạn trong trình duyệt bằng một liên kết dùng một lần.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }trang cần mở (mặc định: /){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }in liên kết dùng một lần thay vì mở trình duyệt{ $line_break }
 
 journal.cli.host.open.mint.could.not.make.link = nhật ký của bạn không tạo được liên kết: { $error }
 
@@ -1628,7 +1628,7 @@ journal.cli.host.open.run.open.url.path = mở nhật ký của bạn: { $url }{
 
 journal.cli.host.open.socket.linux.down.isn.t.running.for.this = nhật ký của bạn chưa chạy cho tài khoản này trên máy tính này nên không có gì để mở. khởi động bằng { $literal_1 }.
 
-journal.cli.host.open.socket.linux.old.running.older.than.this.command = nhật ký đang chạy cũ hơn lệnh này. khởi động lại bằng { $literal_1 }, rồi { $literal_2 } rồi thử lại.
+journal.cli.host.open.socket.linux.old.running.older.than.this.command = nhật ký đang chạy cũ hơn lệnh này. khởi động lại bằng { $literal_1 }, sau đó { $literal_2 }, rồi thử lại.
 
 journal.cli.host.open.socket.mac.down.isn.t.running.for.this = nhật ký của bạn chưa chạy cho tài khoản này trên máy tính này nên không có gì để mở. mở ứng dụng journal để khởi động.
 
@@ -1638,7 +1638,7 @@ journal.cli.host.open.socket.windows.down.isn.t.running.for.this = nhật ký c�
 
 journal.cli.host.open.socket.windows.old.running.older.than.this.command = nhật ký đang chạy cũ hơn lệnh này. khởi động lại từ ứng dụng journal rồi thử lại.
 
-journal.cli.host.open.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.open.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.parser.convey.argument.journal.expected.one.argument = { $command }: lỗi: đối số { $flag }: cần một đối số
 
@@ -1828,21 +1828,21 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exi
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: không tìm thấy quyền đã cấp { $literal_oauth } nào khớp { $literal_client_id } { $client_id }
 
-journal.cli.host.schedule.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện các tác vụ theo lịch chạy{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.schedule.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện các tác vụ theo lịch chạy{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.schedule.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.schedule.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }xử lý các tệp mới đến hoặc tệp của một ngày cụ thể{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }xử lý tệp của ngày cụ thể (định dạng { $argument }) thay vì cập nhật theo thư mục{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }số tác vụ mô tả màn hình chạy đồng thời tối đa khi dùng { $flag } (mặc định: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }xóa đầu ra màn hình hoặc âm thanh hiện có mà bản gốc vẫn còn, rồi xử lý lại (cần { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }lọc theo đoạn cụ thể (định dạng { $argument_19 }, cần { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }lọc theo luồng dữ liệu cụ thể (cần { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }hiện những gì sẽ được xử lý (hoặc xóa khi dùng { $flag_14 }) mà không thay đổi gì{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.sense.help = cách dùng: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }xử lý các tệp mới đến hoặc tệp của một ngày cụ thể{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }xử lý tệp của ngày cụ thể (định dạng { $argument }) thay vì cập nhật theo thư mục{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }số tác vụ mô tả màn hình chạy đồng thời tối đa khi dùng { $flag } (mặc định: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }xóa đầu ra màn hình hoặc âm thanh hiện có mà bản gốc vẫn còn, rồi xử lý lại (cần { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }lọc theo đoạn cụ thể (định dạng { $argument_19 }, cần { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }lọc theo luồng dữ liệu cụ thể (cần { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }hiện những gì sẽ được xử lý (hoặc xóa khi dùng { $flag_14 }) mà không thay đổi gì{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }cùng với { $flag } { $kinds }, hoàn tất phần chưa có lời nói hay mô tả và giữ nguyên phần còn lại
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }cùng với { $flag } { $kinds }, hoàn tất phần chưa có bản chép lời hay mô tả và giữ nguyên phần còn lại
 
-journal.cli.host.sense.sense.batch.failed = lô sense thất bại: { $error }
+journal.cli.host.sense.sense.batch.failed = lô sense gặp lỗi: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = cho phép chạy sense khi mất tiến trình cha thất bại: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = bước cho phép chạy sense khi mất tiến trình cha gặp lỗi: { $error }
 
-journal.cli.host.sense.service.sense.service.failed = dịch vụ sense thất bại: { $class }
+journal.cli.host.sense.service.sense.service.failed = dịch vụ sense gặp lỗi: { $class }
 
-journal.cli.host.sense.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
+journal.cli.host.sense.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
 journal.cli.host.service.argument.port = lỗi: đối số không mong đợi "{ $text }"; truyền cổng dạng { $flag } { $port }
 
@@ -1850,7 +1850,7 @@ journal.cli.host.service.argument.range = lỗi: đối số không mong đợi 
 
 journal.cli.host.service.argument.unexpected = lỗi: đối số không mong đợi "{ $text }"; truyền cổng dạng { $flag } { $argument }
 
-journal.cli.host.service.conflicting.absent.systemd.state = trạng thái { $systemd } vắng mặt xung đột
+journal.cli.host.service.conflicting.absent.systemd.state = trạng thái vắng mặt của { $systemd } bị mâu thuẫn
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = không xóa được trạng thái sẵn sàng của dịch vụ: { $error }
 
@@ -1900,7 +1900,7 @@ journal.cli.host.service.launchd.observation.was.not.utf = ghi nhận { $launchd
 
 journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd } thiếu đối số hoặc đối số sai định dạng
 
-journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd } thiếu trạng thái môi trường chạy
+journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd } thiếu trạng thái chạy
 
 journal.cli.host.service.malformed.systemd.property = thuộc tính { $systemd } sai định dạng
 
@@ -1938,7 +1938,7 @@ journal.cli.host.service.manager.stop.service.before.changing.journal.folder = k
 
 journal.cli.host.service.manager.stop.service.before.restart = không dừng được dịch vụ trước khi khởi động lại: { $result }
 
-journal.cli.host.service.manager.stop.stale.service = không tắt được dịch vụ đã cũ: { $result }
+journal.cli.host.service.manager.stop.stale.service = không dừng được dịch vụ đã cũ: { $result }
 
 journal.cli.host.service.manager.unload.stale.launchd.service = không gỡ tải được dịch vụ launchd đã cũ: { $result }
 
@@ -1978,9 +1978,9 @@ journal.cli.host.service.refused.unit.file = `{ $command }` chưa chạy đượ
 
 journal.cli.host.service.refused.unit.launcher = `{ $command }` chưa chạy được: { $exec_start } của unit không phải trình khởi chạy của nhật ký. nhật ký của bạn giữ nguyên không động tới.
 
-journal.cli.host.service.refused.unit.name = `{ $command }` chưa chạy được: một unit khác trả lời tên này. nhật ký của bạn giữ nguyên không động tới.
+journal.cli.host.service.refused.unit.name = `{ $command }` chưa chạy được: tên này đang trỏ tới một unit khác. nhật ký của bạn giữ nguyên không động tới.
 
-journal.cli.host.service.refused.unit.state = `{ $command }` chưa chạy được: unit đang ở trạng thái bất ngờ. nhật ký của bạn giữ nguyên không động tới.
+journal.cli.host.service.refused.unit.state = `{ $command }` chưa chạy được: unit đang ở trạng thái không mong đợi. nhật ký của bạn giữ nguyên không động tới.
 
 journal.cli.host.service.remove.service.unit = gỡ unit dịch vụ: { $error }
 
@@ -1992,17 +1992,17 @@ journal.cli.host.service.removed.stale.launchd.plist = đã gỡ plist { $launch
 
 journal.cli.host.service.removed.stale.service.registration = đã gỡ đăng ký dịch vụ đã cũ
 
-journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = trình khởi chạy dịch vụ sửa tuyến không phải tệp thường chạy được
+journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = sửa tuyến: trình khởi chạy dịch vụ không phải tệp thường chạy được
 
-journal.cli.host.service.route.repair.service.launcher.is.unavailable = trình khởi chạy dịch vụ sửa tuyến không có sẵn: { $error }
+journal.cli.host.service.route.repair.service.launcher.is.unavailable = sửa tuyến: trình khởi chạy dịch vụ không có sẵn: { $error }
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = unit dịch vụ sửa tuyến có phần đuôi lệnh không hợp lệ
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = sửa tuyến: unit dịch vụ có phần đuôi lệnh không hợp lệ
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = unit dịch vụ sửa tuyến có { $exec_start } không hợp lệ
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = sửa tuyến: unit dịch vụ có { $exec_start } không hợp lệ
 
-journal.cli.host.service.route.repair.service.unit.has.no.execstart = unit dịch vụ sửa tuyến không có { $exec_start }
+journal.cli.host.service.route.repair.service.unit.has.no.execstart = sửa tuyến: unit dịch vụ không có { $exec_start }
 
-journal.cli.host.service.route.repair.service.unit.is.not.utf = unit dịch vụ sửa tuyến không phải UTF-8
+journal.cli.host.service.route.repair.service.unit.is.not.utf = sửa tuyến: unit dịch vụ không phải UTF-8
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = chạy "{ $setup }" hoặc "{ $install }" để cài.
 
@@ -2010,17 +2010,17 @@ journal.cli.host.service.scan.launchd.directory = quét thư mục { $launchd }:
 
 journal.cli.host.service.scan.launchd.entry = quét mục { $launchd }: { $error }
 
-journal.cli.host.service.service.became.active.during.the.journal.folder.change = dịch vụ đã hoạt động trong lúc đổi thư mục nhật ký
+journal.cli.host.service.service.became.active.during.the.journal.folder.change = dịch vụ đã bắt đầu hoạt động trong lúc đổi thư mục nhật ký
 
 journal.cli.host.service.service.command.output.exceeded.kib = đầu ra lệnh dịch vụ vượt quá 256 KiB
 
-journal.cli.host.service.service.command.output.failed = đầu ra lệnh dịch vụ thất bại: { $error }
+journal.cli.host.service.service.command.output.failed = không lấy được đầu ra của lệnh dịch vụ: { $error }
 
 journal.cli.host.service.service.command.spawn.failed = không khởi chạy được lệnh dịch vụ: { $error }
 
 journal.cli.host.service.service.command.timed.out = lệnh dịch vụ đã hết thời gian chờ
 
-journal.cli.host.service.service.command.wait.failed = chờ lệnh dịch vụ thất bại: { $error }
+journal.cli.host.service.service.command.wait.failed = không chờ được lệnh dịch vụ: { $error }
 
 journal.cli.host.service.service.directory.contains.unsafe.component = thư mục dịch vụ chứa thành phần không an toàn
 
@@ -2052,7 +2052,7 @@ journal.cli.host.service.service.loaded.into.launchd = đã tải dịch vụ v�
 
 journal.cli.host.service.service.lock = khóa dịch vụ: { $error }
 
-journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac = chỉ hỗ trợ quản lý dịch vụ trên Linux và Mac
+journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac = chỉ hỗ trợ quản lý dịch vụ trên linux và mac
 
 journal.cli.host.service.service.not.installed = dịch vụ: chưa cài
 
@@ -2088,7 +2088,7 @@ journal.cli.host.service.service.unit.has.no.parent = unit dịch vụ không c�
 
 journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = đường dẫn unit dịch vụ không có cấp cha tin cậy trong thư mục chính
 
-journal.cli.host.service.service.unit.publication.failed = đặt unit dịch vụ vào vị trí thất bại: { $error }
+journal.cli.host.service.service.unit.publication.failed = không đặt được unit dịch vụ vào vị trí: { $error }
 
 journal.cli.host.service.service.unit.published.with.uncertain.durability = unit dịch vụ đã đặt vào vị trí nhưng độ bền không chắc chắn: { $other }
 
@@ -2096,7 +2096,7 @@ journal.cli.host.service.service.was.not.installed = chưa cài dịch vụ
 
 journal.cli.host.service.sign.in.invalid = lỗi: { $flag } cần { $literal } hoặc { $literal_3 }
 
-journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = plist { $launchd } đã cũ đã thay đổi trong lúc dọn dẹp; đã giữ lại { $path }
+journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = plist { $launchd } cũ đã thay đổi trong lúc dọn dẹp; đã giữ lại { $path }
 
 journal.cli.host.service.state.running = trạng thái: đang chạy ({ $manager })
 
@@ -2106,7 +2106,7 @@ journal.cli.host.service.subcommand.unknown = lệnh con không rõ: { $value };
 
 journal.cli.host.service.systemd.observation.was.not.utf = ghi nhận { $systemd } không phải UTF-8
 
-journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = dịch vụ trước không dừng trước khi thay thế
+journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = dịch vụ trước đó không dừng trước khi bị thay thế
 
 journal.cli.host.service.the.solstone.executable.has.no.containing.directory = tệp chạy { $solstone } không có thư mục chứa
 
@@ -2132,41 +2132,41 @@ journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }gắn cổng:{
 
 journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: lỗi: đối số { $literal }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $literal_3 })
 
-journal.cli.host.settings.convey.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }hiện trạng thái gắn cổng convey và { $term } trang tổng quan{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.settings.convey.help = cách dùng: { $syntax }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }hiện trạng thái gắn cổng convey và { $term } trang tổng quan{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.settings.convey.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.settings.convey.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: lỗi: đối số { $literal }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $literal_3 })
 
 journal.cli.host.settings.error.unrecognized.arguments = { $command }: lỗi: đối số không nhận dạng được: { $value }
 
-journal.cli.host.settings.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý cài đặt nhật ký trên máy{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_7 }quản lý cài đặt convey{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.settings.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý cài đặt nhật ký trên máy{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_7 }quản lý cài đặt convey{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
 journal.cli.host.settings.open = mở bằng:{ $space_6 }{ $command }
 
 journal.cli.host.settings.port.read = lỗi: { $path }: { $detail }
 
-journal.cli.host.settings.status.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }in trạng thái cho máy đọc được.{ $line_break }
+journal.cli.host.settings.status.help = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }in trạng thái cho máy đọc được.{ $line_break }
 
 journal.cli.host.settings.url = url trang tổng quan:{ $space_5 }{ $url }
 
-journal.cli.host.settings.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.settings.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.setup.error = { $literal }: lỗi: { $detail }
 
-journal.cli.host.setup.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $spaces_21 }{ $syntax_8 }{ $line_break }{ $spaces_21 }{ $syntax_9 } (chỉ { $term }){ $line_break }
+journal.cli.host.setup.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $spaces_21 }{ $syntax_8 }{ $line_break }{ $spaces_21 }{ $syntax_9 } (chỉ { $term }){ $line_break }
 
-journal.cli.host.spl.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.spl.help = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.spl.service.spl.service.failed = dịch vụ spl thất bại: { $class }
+journal.cli.host.spl.service.spl.service.failed = dịch vụ spl gặp lỗi: { $class }
 
-journal.cli.host.spl.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.spl.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }kiểm tra tình trạng hệ thống nhật ký{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }cổng { $term } (0 = tự chọn cổng trống){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }tắt lượt chạy xử lý hàng ngày lúc nửa đêm{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }không khởi động máy chủ { $term_17 } (chạy thủ công để{ $line_break }{ $spaces_21 }gỡ lỗi){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }không khởi động máy chủ chuyển tiếp của mạng riêng{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }không khởi động ứng dụng web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }không khởi tạo hoặc chạy bộ máy xử lý lịch chạy{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }cần tiến trình cha trực tiếp tiếp tục chạy{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }dùng đường dẫn này làm thư mục gốc của nhật ký thay vì phân giải{ $line_break }{ $spaces_21 }nhật ký bình thường.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }cổng lối kết nối thiết bị đã ghép nối (mặc định: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }bật log gỡ lỗi{ $line_break }
+journal.cli.host.start.help = cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }kiểm tra tình trạng hệ thống nhật ký{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }cổng { $term } (0 = tự chọn cổng trống){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }tắt lượt chạy xử lý hàng ngày lúc nửa đêm{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }không khởi động máy chủ { $term_17 } (chạy thủ công để{ $line_break }{ $spaces_21 }gỡ lỗi){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }không khởi động máy chủ chuyển tiếp của mạng riêng{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }không khởi động ứng dụng web { $term }{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }không khởi tạo hoặc chạy bộ máy xử lý lịch chạy{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }cần tiến trình cha trực tiếp tiếp tục chạy{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }dùng đường dẫn này làm thư mục gốc của nhật ký thay vì cách xác định{ $line_break }{ $spaces_21 }nhật ký thông thường.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }cổng lối kết nối thiết bị đã ghép nối (mặc định: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }bật log gỡ lỗi{ $line_break }
 
-journal.cli.host.start.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
+journal.cli.host.start.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
-journal.cli.host.supervisor.admission.wait.active = một lần khởi động { $brand } khác đang chờ sau khi thấy hoạt động nhật ký gần đây.{ $break_line }lần khởi động này không tiếp tục trong lúc đang chờ.{ $break_line }chờ một chút rồi thử lại.
+journal.cli.host.supervisor.admission.wait.active = một lần khởi động { $brand } khác đang chờ sau khi thấy hoạt động nhật ký gần đây.{ $break_line }lần khởi động này không tiếp tục trong lúc lần kia còn đang chờ.{ $break_line }chờ một chút rồi thử lại.
 
 journal.cli.host.supervisor.admission.wait.terminal = có tín hiệu định kỳ gần đây từ lần chạy khác.{ $break_line }ứng dụng solstone không khởi động khi tín hiệu định kỳ đó vẫn còn.{ $break_line }chờ một chút rồi thử lại.
 
@@ -2184,15 +2184,15 @@ journal.cli.host.supervisor.binding.owner.storage = bộ lưu trữ của ngư�
 
 journal.cli.host.supervisor.binding.root.token = token gốc: { $error }
 
-journal.cli.host.supervisor.binding.saved.binding = ràng buộc đã lưu: { $error }
+journal.cli.host.supervisor.binding.saved.binding = bản cài đã lưu: { $error }
 
-journal.cli.host.supervisor.binding.unreadable = không tải được ràng buộc bản cài đã lưu
+journal.cli.host.supervisor.binding.unreadable = không tải được liên kết với bản cài đã lưu
 
-journal.cli.host.supervisor.help = Cách dùng: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }kiểm tra tình trạng hệ thống nhật ký{ $line_break }{ $line_break }đối số vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }cổng { $term } (0 = tự chọn cổng trống){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }tắt lượt xử lý hằng ngày lúc nửa đêm{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }không khởi động máy chủ { $term_17 } (chạy thủ công để{ $line_break }{ $spaces_21 }gỡ lỗi){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }không khởi động máy chủ chuyển tiếp của mạng riêng{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }không khởi động ứng dụng web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }không khởi tạo hoặc chạy bộ lập lịch{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }dùng đường dẫn này làm thư mục gốc nhật ký thay vì{ $line_break }{ $spaces_21 }cách xác định nhật ký thông thường.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }cổng lối kết nối cho thiết bị đã ghép nối (mặc định: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }bật ghi log gỡ lỗi{ $line_break }
+journal.cli.host.supervisor.help = cách dùng: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }kiểm tra tình trạng hệ thống nhật ký{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }cổng { $term } (0 = tự chọn cổng trống){ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }tắt lượt xử lý hàng ngày lúc nửa đêm{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }không khởi động máy chủ { $term_17 } (chạy thủ công để{ $line_break }{ $spaces_21 }gỡ lỗi){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }không khởi động máy chủ chuyển tiếp của mạng riêng{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }không khởi động ứng dụng web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }không khởi tạo hoặc chạy bộ lập lịch{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }dùng đường dẫn này làm thư mục gốc nhật ký thay vì{ $line_break }{ $spaces_21 }cách xác định nhật ký thông thường.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }cổng lối kết nối cho thiết bị đã ghép nối (mặc định: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }bật ghi log gỡ lỗi{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = cài lại hoặc gỡ cài sẽ xóa thư mục chương trình này. chọn vị trí nhật ký bên ngoài thư mục đó. nếu nhật ký của bạn đã ở đó, thoát ứng dụng journal. nếu việc thiết lập đã hoàn tất, chạy `{ $stop }`, rồi `{ $uninstall }` và chờ lệnh chạy xong. di chuyển toàn bộ thư mục nhật ký ra ngoài thư mục chương trình trước khi cài lại hoặc gỡ cài, rồi chọn vị trí mới bằng `{ $setup }`, thay { $path } bằng vị trí mới đó.
+journal.cli.host.supervisor.journal.program.folder = cài lại hoặc gỡ cài đặt sẽ xóa thư mục chương trình này. chọn vị trí nhật ký bên ngoài thư mục đó. nếu nhật ký của bạn đã ở đó, thoát ứng dụng journal. nếu việc thiết lập đã hoàn tất, chạy `{ $stop }`, rồi `{ $uninstall }` và chờ lệnh chạy xong. di chuyển toàn bộ thư mục nhật ký ra ngoài thư mục chương trình trước khi cài lại hoặc gỡ cài đặt, rồi chọn vị trí mới bằng `{ $setup }`, thay { $path } bằng vị trí mới đó.
 
-journal.cli.host.supervisor.journal.token.mismatch = không xác minh được bản cài này.{ $line_break }chạy `{ $setup }` để kiểm tra. nếu thiết lập hoàn tất, thử lại.{ $line_break }chi tiết: ràng buộc bản cài đã lưu thuộc về nhật ký khác
+journal.cli.host.supervisor.journal.token.mismatch = không xác minh được bản cài này.{ $line_break }chạy `{ $setup }` để kiểm tra. nếu thiết lập hoàn tất, thử lại.{ $line_break }chi tiết: liên kết với bản cài đã lưu thuộc về nhật ký khác
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } là lệnh khởi chạy máy chủ (nhận một cổng). để quản lý vòng đời, dùng: { $service_verb }. có phải bạn muốn gõ: { $requested }?
 
@@ -2214,33 +2214,33 @@ journal.cli.host.supervisor.supervisor.runtime.unavailable = không dùng đư�
 
 journal.cli.host.supervisor.supervisor.service.capture.unavailable = không dùng được tính năng ghi nhận dịch vụ của supervisor: { $error }
 
-journal.cli.host.supervisor.usage = Cách dùng: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
+journal.cli.host.supervisor.usage = cách dùng: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
 journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = nhật ký của bạn không khởi động được vì tài khoản khác trên máy tính này đang chạy nhật ký. mỗi máy tính chỉ chạy một nhật ký cùng lúc, nên nhật ký của bạn chỉ khởi động được khi tài khoản kia dừng nhật ký hoặc đăng xuất.
 
 journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = nhật ký của bạn không khởi động được vì cổng { $port } trên máy tính này đang được dùng, thường là do nhật ký chạy ở tài khoản khác. mỗi máy tính chỉ chạy được một nhật ký cùng lúc.
 
-journal.cli.host.thinking.chatgpt.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý đăng nhập { $term }, token và danh mục mô hình.{ $line_break }{ $line_break }đối số vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }đăng nhập { $term } qua { $term_9 } trong trình duyệt{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }đăng xuất và thu hồi thông tin đăng nhập { $term } đang dùng{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }hiện trạng thái xác thực { $term } hiện tại{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }liệt kê các mô hình { $term } khả dụng{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.thinking.chatgpt.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý đăng nhập { $term }, token và danh mục mô hình.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }đăng nhập { $term } qua { $term_9 } trong trình duyệt{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }đăng xuất và thu hồi thông tin đăng nhập { $term } đang dùng{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }hiện trạng thái xác thực { $term } hiện tại{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }liệt kê các mô hình { $term } khả dụng{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
 
-journal.cli.host.thinking.chatgpt.models.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê các mô hình { $term } khả dụng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_16 }xuất { $term_11 } máy đọc được{ $line_break }
+journal.cli.host.thinking.chatgpt.models.help = cách dùng: { $syntax }{ $line_break }{ $line_break }liệt kê các mô hình { $term } khả dụng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_16 }xuất { $term_11 } máy đọc được{ $line_break }
 
-journal.cli.host.thinking.chatgpt.models.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.chatgpt.models.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.in.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }đăng nhập { $term } qua { $term_4 } trong trình duyệt.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }không tự mở trình duyệt mặc định{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.in.help = cách dùng: { $syntax }{ $line_break }{ $line_break }đăng nhập { $term } qua { $term_4 } trong trình duyệt.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }không tự mở trình duyệt mặc định{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.in.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.in.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.out.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }đăng xuất và thu hồi thông tin đăng nhập { $term } đang dùng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_14 }xóa tệp thông tin đăng nhập đã lưu và bản đăng ký{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.out.help = cách dùng: { $syntax }{ $line_break }{ $line_break }đăng xuất và thu hồi thông tin đăng nhập { $term } đang dùng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_14 }gỡ tệp thông tin đăng nhập đã lưu và bản đăng ký{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.out.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.out.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.status.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái xác thực { $term } hiện tại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_16 }xuất { $term_11 } máy đọc được{ $line_break }
+journal.cli.host.thinking.chatgpt.status.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện trạng thái xác thực { $term } hiện tại.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_16 }xuất { $term_11 } máy đọc được{ $line_break }
 
-journal.cli.host.thinking.chatgpt.status.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.chatgpt.status.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.chatgpt.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable = máy chủ xác thực { $literal_1 } tạm thời không khả dụng (429 hoặc 5xx)
+journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable = máy chủ xác thực { $literal_1 } tạm thời không dùng được (429 hoặc 5xx)
 
 journal.cli.host.thinking.credential.chatgpt.credential.store.busy = kho thông tin đăng nhập { $literal_1 } đang bận
 
@@ -2252,7 +2252,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = máy chủ { $literal_1 } trả về dữ liệu sai định dạng
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập { $literal_1 }. thử lại sau ít phút. nếu vẫn gặp lỗi, kiểm tra xem kho khóa trên máy tính này, chẳng hạn như keyring trên Linux, có đang chạy và đã mở khóa chưa.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập { $literal_1 }. thử lại sau giây lát. nếu vẫn gặp lỗi, kiểm tra xem kho khóa trên máy tính này, chẳng hạn như chùm chìa khóa trên linux, có đang chạy và đã mở khóa chưa.
 
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = đã nhận token { $literal_1 } từ máy chủ nhưng không lưu được vào đĩa
 
@@ -2260,19 +2260,19 @@ journal.cli.host.thinking.credential.i.o.during.credential.operation = lỗi I/O
 
 journal.cli.host.thinking.credential.network.communicating.with.chatgpt.auth = lỗi mạng khi kết nối máy chủ xác thực { $literal_1 }
 
-journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $path }: kho thông tin đăng nhập không đọc được hoặc bị hỏng; chạy '{ $literal_1 }'
+journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $path }: kho thông tin đăng nhập không đọc được hoặc bị hỏng; chạy "{ $literal_1 }"
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = tài khoản { $literal_1 } này không đủ điều kiện
 
-journal.cli.host.thinking.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }chọn tuyến suy nghĩ của nhật ký hoặc quản lý xác thực { $term }.{ $line_break }{ $line_break }đối số vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }đặt tuyến suy nghĩ ({ $literal }, { $literal_10 } hoặc { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }quản lý đăng nhập { $term } và token{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.thinking.help = cách dùng: { $syntax }{ $line_break }{ $line_break }chọn luồng suy nghĩ của nhật ký hoặc quản lý xác thực { $term }.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }đặt luồng suy nghĩ ({ $literal }, { $literal_10 } hoặc { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }quản lý đăng nhập { $term } và token{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = thay đổi của bạn đã được lưu, nhưng nhật ký của bạn không xác nhận được mục ghi trong log.
 
-journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = không khớp tài khoản: chạy '{ $literal_1 }'
+journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = không khớp tài khoản: chạy "{ $literal_1 }"
 
 journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome = đăng nhập { $literal_1 } không thành công: { $outcome }
 
-journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = cần đăng nhập { $literal_2 }: chạy '{ $literal_1 }'
+journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = cần đăng nhập { $literal_2 }: chạy "{ $literal_1 }"
 
 journal.cli.host.thinking.run.chatgpt.sign.in.signed.in.chatgpt.successfully = đã đăng nhập { $literal_1 } thành công.
 
@@ -2286,23 +2286,23 @@ journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = trạng thá
 
 journal.cli.host.thinking.run.chatgpt.status.status.signed.in = trạng thái: đã đăng nhập
 
-journal.cli.host.thinking.set.lane.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }đặt tuyến suy nghĩ mà { $literal } dùng.{ $line_break }{ $line_break }đối số vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }tuyến suy nghĩ muốn bật.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }nhà cung cấp { $argument }: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } hoặc { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }tên mô hình { $argument } đám mây{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }
+journal.cli.host.thinking.set.lane.help = cách dùng: { $syntax }{ $line_break }{ $line_break }đặt luồng suy nghĩ mà { $literal } dùng.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }luồng suy nghĩ muốn bật.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }nhà cung cấp { $argument }: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } hoặc { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }tên mô hình { $argument } đám mây{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }thư mục gốc nhật ký{ $line_break }
 
-journal.cli.host.thinking.set.lane.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.set.lane.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.thinking.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }hiện hoạt động tương tác của dịch vụ, quan sát, tác vụ và bộ não.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật đầu ra gỡ lỗi{ $line_break }
+journal.cli.host.top.help = cách dùng: { $syntax }{ $line_break }{ $line_break }hiện chế độ xem tương tác về hoạt động của dịch vụ, ghi nhận, tác vụ và bộ não.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }bật đầu ra gỡ lỗi{ $line_break }
 
-journal.cli.host.top.usage = Cách dùng: { $syntax }{ $line_break }
+journal.cli.host.top.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.up.help = Cách dùng: { $syntax }{ $line_break }{ $line_break }khởi động dịch vụ journal đã cài nếu chưa chạy, rồi chờ đến khi sẵn sàng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
+journal.cli.host.up.help = cách dùng: { $syntax }{ $line_break }{ $line_break }khởi động dịch vụ nhật ký đã cài nếu chưa chạy, rồi chờ đến khi sẵn sàng.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }hiện thông báo trợ giúp này rồi thoát{ $line_break }
 
 journal.cli.host.usage.commands = Cách dùng:{ $line_break }{ $commands }
 
-journal.cli.host.warm.development = GAP là tệp nhị phân cùng cấp ở bản phát triển chưa được biên dịch nên chưa được chạy thử; phần này được báo theo tên nhưng không làm warm thất bại.
+journal.cli.host.warm.development = GAP là tệp nhị phân cùng cấp ở bản phát triển chưa được biên dịch nên chưa được chạy thử; phần này được báo theo tên nhưng không khiến warm báo lỗi.
 
 journal.cli.host.warm.inventory = warm kiểm tra { $count } tệp nhị phân gốc được khai báo bởi các gói đóng gói maturin { $bindings } của máy chủ.
 
@@ -2312,25 +2312,25 @@ journal.cli.host.warm.linux.static = trên Linux, { $solstone_core }, { $solston
 
 journal.cli.host.warm.mac = trên macOS mọi tệp Mach-O đều liên kết { $library }. đặc tính này luôn tồn tại nhưng khác Linux: warm giúp lộ lỗi ký mã, cách ly và { $dyld } ở đó.
 
-journal.cli.host.warm.platforms = các dòng warm giới hạn theo nền tảng: { $rows }. các dòng này báo NOT APPLICABLE khi nền tảng này không thuộc phạm vi áp dụng và không làm warm thất bại.
+journal.cli.host.warm.platforms = các dòng warm giới hạn theo nền tảng: { $rows }. các dòng này báo NOT APPLICABLE khi nền tảng này không thuộc phạm vi áp dụng và không khiến warm báo lỗi.
 
 journal.cli.host.warm.repair.development = { $space_2 }sửa: biên dịch crate này trong môi trường phát triển đã cấu hình.
 
 journal.cli.host.warm.repair.execution = { $space_2 }sửa: khắc phục lỗi thực thi được báo, rồi cài lại công cụ máy chủ tương ứng nếu cần.
 
-journal.cli.host.warm.repair.missing = { $space_2 }sửa: cài lại hoặc nâng cấp công cụ máy chủ tương ứng bằng bộ cài đã tạo môi trường này.
+journal.cli.host.warm.repair.missing = { $space_2 }sửa: cài lại hoặc nâng cấp công cụ máy chủ tương ứng bằng trình cài đặt đã tạo môi trường này.
 
 journal.cli.host.warm.repair.platform = { $space_2 }sửa: không cần sửa trên nền tảng này.
 
-journal.cli.host.warm.row.development = GAP { $binary }: không có { $path } cạnh tệp thực thi phát triển
+journal.cli.host.warm.row.development = GAP { $binary }: không có { $path } cạnh tệp chạy phát triển
 
-journal.cli.host.warm.row.executable = CANNOT LOAD { $binary }: không xác định được tệp thực thi hiện tại: { $error }
+journal.cli.host.warm.row.executable = CANNOT LOAD { $binary }: không xác định được tệp chạy hiện tại: { $error }
 
 journal.cli.host.warm.row.exit = RAN { $binary }: trả về mã thoát { $code }
 
 journal.cli.host.warm.row.library = CANNOT LOAD { $binary }: không tải được thư viện dùng chung { $library }
 
-journal.cli.host.warm.row.missing = MISSING { $binary }: không có { $path } cạnh tệp thực thi đang chạy
+journal.cli.host.warm.row.missing = MISSING { $binary }: không có { $path } cạnh tệp chạy đang chạy
 
 journal.cli.host.warm.row.no.code = CANNOT LOAD { $binary }: kết thúc mà không có mã thoát
 
@@ -2346,7 +2346,7 @@ journal.cli.host.warm.summary = { $quantity ->
 
 journal.cli.host.warm.unresolved = { $space_2 }thư viện chưa xác định được: { $library }
 
-journal.cli.host.windows.service.adopted.installation.has.no.journal.path = bản cài đã tiếp nhận không có đường dẫn nhật ký
+journal.cli.host.windows.service.adopted.installation.has.no.journal.path = bản cài đã tiếp quản không có đường dẫn nhật ký
 
 journal.cli.host.windows.service.background.service.is.not.installed = dịch vụ nền chưa được cài
 
@@ -2356,45 +2356,45 @@ journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = hỗ trợ chạy nền cho nhật ký của bạn không kiểm tra được.{ $break_line }thử lại sau ít phút. nếu vẫn lỗi, gửi kèm các chi tiết bên dưới trong yêu cầu hỗ trợ.{ $break_line }chi tiết: { $reason }
 
-journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = thời hạn trước khi gỡ cài nằm ngoài phạm vi cho phép
+journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = thời hạn trước khi gỡ cài đặt nằm ngoài phạm vi cho phép
 
 journal.cli.host.windows.service.cannot.identify.one.running.service.task = không xác định được một tác vụ dịch vụ đang chạy duy nhất
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = không xác định được thư mục kết quả của tác vụ
 
-journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = gỡ cài sạch cần có danh tính bản cài đã tiếp nhận
+journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = gỡ cài đặt hoàn toàn cần có danh tính bản cài đã tiếp quản
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = không xóa được yêu cầu cập nhật trước đó: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = không xóa được lệnh khôi phục đăng nhập { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = không xóa được lệnh tiếp tục khi đăng nhập { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = không dùng được yêu cầu cập nhật: { $error }
 
-journal.cli.host.windows.service.could.not.inspect.current.executable = không kiểm tra được tệp thực thi hiện tại: { $error }
+journal.cli.host.windows.service.could.not.inspect.current.executable = không kiểm tra được tệp chạy hiện tại: { $error }
 
-journal.cli.host.windows.service.could.not.load.installation.binding = không tải được ràng buộc bản cài: { $error }
+journal.cli.host.windows.service.could.not.load.installation.binding = không tải được liên kết với bản cài: { $error }
 
 journal.cli.host.windows.service.could.not.locate.owner.base = không tìm thấy thư mục chính của bạn: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = không chuẩn bị được lệnh khôi phục đăng nhập { $literal_windows }: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = không chuẩn bị được lệnh tiếp tục khi đăng nhập { $literal_windows }: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = không đọc được bản ghi yêu cầu cập nhật: { $error }
 
-journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = không xác định được thư mục gốc danh tính từ thư mục của tệp thực thi
+journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = không xác định được thư mục gốc danh tính từ thư mục của tệp chạy
 
 journal.cli.host.windows.service.could.not.resolve.root.token = không xác định được token gốc: { $error }
 
-journal.cli.host.windows.service.could.not.resolve.uninstall.root = không xác định được thư mục gốc gỡ cài
+journal.cli.host.windows.service.could.not.resolve.uninstall.root = không xác định được thư mục gốc gỡ cài đặt
 
 journal.cli.host.windows.service.could.not.retrieve.user.sid = không lấy được { $literal_sid } người dùng: { $error }
 
 journal.cli.host.windows.service.could.not.write.update.intent.record = không ghi được bản ghi yêu cầu cập nhật: { $error }
 
-journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = yêu cầu dừng worker trực tiếp: { $termination }; kết quả quan sát worker trực tiếp: { $observed }
+journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = yêu cầu dừng tiến trình xử lý trực tiếp: { $termination }; ghi nhận tiến trình xử lý trực tiếp: { $observed }
 
-journal.cli.host.windows.service.error.invalid.port = lỗi: cổng không hợp lệ '{ $port }'
+journal.cli.host.windows.service.error.invalid.port = lỗi: cổng không hợp lệ: "{ $port }"
 
-journal.cli.host.windows.service.installation.identity.census.is.unreadable = không đọc được danh sách nhận dạng bản cài
+journal.cli.host.windows.service.installation.identity.census.is.unreadable = không đọc được bản kiểm đếm danh tính bản cài
 
 journal.cli.host.windows.service.installation.provider.location.is.unavailable = không dùng được vị trí trình cung cấp bản cài
 
@@ -2422,19 +2422,19 @@ journal.cli.host.windows.service.native.process.pid.is.invalid = PID tiến trì
 
 journal.cli.host.windows.service.native.windows.directory.is.unavailable = không dùng được thư mục { $literal_windows } gốc
 
-journal.cli.host.windows.service.no.reason = Windows không nêu lý do.
+journal.cli.host.windows.service.no.reason = windows không nêu lý do.
 
 journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = bộ lập lịch không trả về phiên chạy tác vụ nào
 
 journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; RPC bộ lập lịch có thể đã đổi trạng thái; cần kiểm tra lại
 
-journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = nhật ký đã chọn khác với ràng buộc bản cài đã lưu
+journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = nhật ký đã chọn khác với liên kết bản cài đã lưu
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = dịch vụ thoát bất thường; việc dọn dẹp chưa được xác minh
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = thông tin cho phép trình chuyển tiếp của dịch vụ không hợp lệ
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = chốt bảo vệ bản cài của dịch vụ khác với ràng buộc đã lưu
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = chốt kiểm tra bản cài của dịch vụ khác với liên kết đã lưu
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = trạng thái sẵn sàng của dịch vụ không có danh tính gốc chính xác
 
@@ -2442,13 +2442,13 @@ journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.ad
 
 journal.cli.host.windows.service.service.readiness.identity.changed = danh tính trạng thái sẵn sàng của dịch vụ đã thay đổi
 
-journal.cli.host.windows.service.service.run.exited.during.admission = phiên chạy dịch vụ đã thoát trong lúc cấp quyền
+journal.cli.host.windows.service.service.run.exited.during.admission = phiên chạy dịch vụ đã thoát trong lúc cho phép chạy
 
-journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = phiên bộ lập lịch của dịch vụ không khớp trình chuyển tiếp được phép
+journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = phiên bộ lập lịch của dịch vụ không khớp trình chuyển tiếp được cho phép chạy
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = đã quá thời hạn dừng dịch vụ; việc dọn dẹp chưa được xác minh
 
-journal.cli.host.windows.service.service.task.changed.during.run.admission = tác vụ dịch vụ đã thay đổi trong lúc cấp quyền chạy
+journal.cli.host.windows.service.service.task.changed.during.run.admission = tác vụ dịch vụ đã thay đổi trong lúc cho phép chạy
 
 journal.cli.host.windows.service.service.task.changed.during.start = tác vụ dịch vụ đã thay đổi trong lúc khởi động
 
@@ -2458,7 +2458,7 @@ journal.cli.host.windows.service.service.task.changed.while.recording.its.state 
 
 journal.cli.host.windows.service.service.task.deletion.was.not.observed = không ghi nhận được việc xóa tác vụ dịch vụ
 
-journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = tác vụ dịch vụ khác với ràng buộc bản cài hiện tại
+journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = tác vụ dịch vụ khác với liên kết bản cài hiện tại
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = phiên tác vụ dịch vụ đã thay đổi trong lúc dừng
 
@@ -2472,7 +2472,7 @@ journal.cli.host.windows.service.stop.before.switching = dừng nhật ký của
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = đã dừng: hỗ trợ chạy nền cho nhật ký của bạn sẽ tự chạy lại ở lần đăng nhập sau.
 
-journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = đã dừng: hỗ trợ chạy nền cho nhật ký của bạn sẽ tắt cho đến khi bạn khởi động lại hoặc mở ứng dụng journal.
+journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = đã dừng: hỗ trợ chạy nền cho nhật ký của bạn vẫn tắt cho đến khi bạn khởi động hỗ trợ này hoặc mở ứng dụng journal.
 
 journal.cli.host.windows.service.supervisor.readiness.not.ready = trạng thái sẵn sàng của supervisor: chưa sẵn sàng
 
@@ -2486,15 +2486,15 @@ journal.cli.host.windows.service.switch.config.unreadable = không đọc đư�
 
 journal.cli.host.windows.service.switch.folder.missing = không tìm thấy thư mục nhật ký đó
 
-journal.cli.host.windows.service.switch.folder.unwritable = Windows không cho phép lưu tệp trong { $path }, nên nhật ký không thể chạy ở đó. bạn vẫn đang dùng nhật ký trong { $current }. cấp quyền lưu tệp trong thư mục đó rồi thử lại.
+journal.cli.host.windows.service.switch.folder.unwritable = windows không cho phép lưu tệp trong { $path }, nên nhật ký không thể chạy ở đó. bạn vẫn đang dùng nhật ký trong { $current }. cấp quyền lưu tệp trong thư mục đó rồi thử lại.
 
 journal.cli.host.windows.service.switch.restart = nhật ký trong { $target } chưa dừng. khởi động lại máy tính trước khi chuyển thư mục.
 
-journal.cli.host.windows.service.switch.returned.not.started = nhật ký trong { $target } chưa khởi động được, nên bạn đã quay lại nhật ký trong { $previous }, nhưng nhật ký đó cũng chưa khởi động được. chờ một phút rồi khởi động nhật ký của bạn.
+journal.cli.host.windows.service.switch.returned.not.started = nhật ký trong { $target } không khởi động được, nên bạn đã quay lại nhật ký trong { $previous }, nhưng nhật ký đó cũng không khởi động được. chờ một phút rồi khởi động nhật ký của bạn.
 
-journal.cli.host.windows.service.switch.returned.running = nhật ký trong { $target } chưa khởi động được, nên bạn đã quay lại nhật ký trong { $previous } và nhật ký đó đang chạy.
+journal.cli.host.windows.service.switch.returned.running = nhật ký trong { $target } không khởi động được, nên bạn đã quay lại nhật ký trong { $previous } và nhật ký đó đang chạy.
 
-journal.cli.host.windows.service.switch.returned.stopped = nhật ký trong { $target } chưa khởi động được, nên bạn đã quay lại nhật ký trong { $previous }. nhật ký đó vẫn đang dừng như trước khi bạn chuyển.
+journal.cli.host.windows.service.switch.returned.stopped = nhật ký trong { $target } không khởi động được, nên bạn đã quay lại nhật ký trong { $previous }. nhật ký đó vẫn đang dừng như trước khi bạn chuyển.
 
 journal.cli.host.windows.service.switch.rollback.failed = không xác nhận được nhật ký của bạn đang dùng thư mục nào ({ $error })
 
@@ -2506,9 +2506,9 @@ journal.cli.host.windows.service.task = tác vụ: { $task }
 
 journal.cli.host.windows.service.task.control.deadline.elapsed.before.spawn = đã quá thời hạn kiểm soát tác vụ trước khi khởi chạy
 
-journal.cli.host.windows.service.task.control.exchange.failed = trao đổi kiểm soát tác vụ thất bại: { $error }
+journal.cli.host.windows.service.task.control.exchange.failed = không trao đổi được thông tin kiểm soát tác vụ: { $error }
 
-journal.cli.host.windows.service.task.control.exchange.failed.worker.channel.closed = trao đổi kiểm soát tác vụ thất bại: kênh worker đã đóng
+journal.cli.host.windows.service.task.control.exchange.failed.worker.channel.closed = không trao đổi được thông tin kiểm soát tác vụ: kênh của tiến trình xử lý đã đóng
 
 journal.cli.host.windows.service.task.control.exchange.timed.out = trao đổi kiểm soát tác vụ quá thời gian chờ
 
@@ -2520,7 +2520,7 @@ journal.cli.host.windows.service.task.control.spawn.failed = không khởi chạ
 
 journal.cli.host.windows.service.task.control.stdio.missing = thiếu stdio kiểm soát tác vụ
 
-journal.cli.host.windows.service.task.control.worker.exited = worker kiểm soát tác vụ đã thoát
+journal.cli.host.windows.service.task.control.worker.exited = tiến trình xử lý kiểm soát tác vụ đã thoát
 
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = thao tác tác vụ trả về bằng chứng không nhất quán
 
@@ -2540,17 +2540,17 @@ journal.cli.host.windows.service.update.intent.record.is.invalid = bản ghi yê
 
 journal.cli.host.windows.service.windows.run.key.was.not.opened = không mở được khóa Run của { $literal_windows }
 
-journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = hành động của dịch vụ Windows chứa văn bản không phải Unicode
+journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = hành động của dịch vụ windows chứa văn bản không phải Unicode
 
-journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = hành động của dịch vụ Windows khác với toàn bộ ràng buộc đã lưu
+journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = hành động của dịch vụ windows khác với toàn bộ liên kết đã lưu
 
-journal.cli.host.windows.service.windows.service.binding.unavailable = không dùng được ràng buộc dịch vụ Windows
+journal.cli.host.windows.service.windows.service.binding.unavailable = không dùng được liên kết dịch vụ windows
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = lệnh khôi phục đăng nhập { $literal_windows } vượt giới hạn khóa Run hoặc có đường dẫn không hợp lệ
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = lệnh tiếp tục khi đăng nhập { $literal_windows } vượt giới hạn khóa Run hoặc có đường dẫn không hợp lệ
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $action } khôi phục đăng nhập { $literal_windows } thất bại (lỗi { $literal_windows } { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = không thực hiện được thao tác { $action } trên lệnh tiếp tục khi đăng nhập { $literal_windows } (lỗi { $literal_windows } { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = kết quả đọc lại registry khôi phục đăng nhập { $literal_windows } không khớp
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = kết quả đọc lại registry của lệnh tiếp tục khi đăng nhập { $literal_windows } không khớp
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = nhật ký của bạn chưa báo sẵn sàng nên không xác nhận được việc khởi động. chạy `{ $command_solstone_journal_service } logs` để xem lý do
 
@@ -2566,11 +2566,11 @@ journal.cli.share.facets = không liệt kê được các khía cạnh: { $deta
 
 journal.cli.share.failure = { $command }: { $detail }
 
-journal.cli.share.help.match = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }mã định danh thực thể, hoặc tên hay tên khác duy nhất của một người{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ngày cần đọc{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }chỉ khía cạnh này (mặc định: mọi khía cạnh)
+journal.cli.share.help.match = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }mã định danh thực thể, hoặc tên hay tên khác duy nhất của một người{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ngày cần đọc{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }chỉ khía cạnh này (mặc định: mọi khía cạnh)
 
-journal.cli.share.help.package = Cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }mã định danh thực thể, hoặc tên hay tên khác duy nhất của một người{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ngày của hoạt động{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }khía cạnh của hoạt động{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }mã định danh hoạt động
+journal.cli.share.help.package = cách dùng: { $syntax }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }mã định danh thực thể, hoặc tên hay tên khác duy nhất của một người{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ngày của hoạt động{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }khía cạnh của hoạt động{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }mã định danh hoạt động
 
-journal.cli.share.help.root = Cách dùng: { $syntax }{ $line_break }{ $line_break }tìm các hoạt động được chia sẻ với một người đã liên kết và xem trước những gì sẽ được chia sẻ.{ $line_break }cả hai lệnh con đều chỉ đọc nhật ký.{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $match_command }liệt kê các hoạt động trong ngày khớp với một người, mỗi hoạt động một dòng { $json }{ $line_break }{ $package_command }in gói tóm tắt theo phạm vi cho một hoạt động khớp
+journal.cli.share.help.root = cách dùng: { $syntax }{ $line_break }{ $line_break }tìm các hoạt động chung với một người đã liên kết và xem trước những gì sẽ được chia sẻ.{ $line_break }cả hai lệnh con đều chỉ đọc nhật ký.{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $match_command }liệt kê các hoạt động trong ngày khớp với một người, mỗi hoạt động một dòng { $json }{ $line_break }{ $package_command }in gói tóm tắt theo phạm vi cho một hoạt động khớp
 
 journal.cli.share.parse.argument = { $command }: lỗi: đối số không nhận dạng được "{ $argument }"
 
@@ -2610,15 +2610,15 @@ journal.cli.share.provider.child.truncated = { $bytes } [bị cắt bớt]
 
 journal.cli.share.provider.child.unavailable = không có sẵn
 
-journal.cli.share.provider.child.unexpected = tiến trình con bất ngờ ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
+journal.cli.share.provider.child.unexpected = tiến trình con không mong đợi ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
 journal.cli.share.provider.entities.read = không đọc được các thực thể: { $detail }
 
 journal.cli.share.provider.entity.invalid = không tải được thực thể nhật ký { $entity }: { $detail }
 
-journal.cli.share.provider.matching = đang khớp { $facet }/{ $day }/{ $activity } cho { $entity }
+journal.cli.share.provider.matching = đang đối chiếu { $facet }/{ $day }/{ $activity } với { $entity }
 
-journal.cli.share.provider.model.unconfigured = chưa chọn mô hình. chọn một mô hình trong mục suy nghĩ.
+journal.cli.share.provider.model.unconfigured = chưa chọn mô hình. chọn một mô hình trong trang suy nghĩ.
 
 journal.cli.share.provider.person.absent = không có người nào trong nhật ký này tên "{ $query }"
 
@@ -2642,7 +2642,7 @@ journal.cli.share.provider.talent.type = loại mô-đun xử lý không đượ
 
 journal.cli.share.provider.talent.unfinished = mô-đun xử lý "{ $talent }" chưa xong: { $outcome }
 
-journal.cli.share.startup.failed = { $command } thất bại: { $detail }
+journal.cli.share.startup.failed = { $command } gặp lỗi: { $detail }
 
 journal.cli.share.startup.runtime.current = không phân giải được tệp chạy của tiến trình xử lý: { $error }
 
@@ -2650,9 +2650,9 @@ journal.cli.share.startup.runtime.parent = tệp chạy của tiến trình xử
 
 journal.cli.share.startup.runtime.root = không phân giải được thư mục gốc bản cài từ thư mục tệp chạy: { $path }
 
-journal.cli.share.startup.sibling.missing = { $command } thất bại: thiếu tệp chạy cùng cấp { $path }
+journal.cli.share.startup.sibling.missing = { $command } gặp lỗi: thiếu tệp chạy cùng cấp { $path }
 
-journal.cli.share.startup.sibling.parent = { $command } thất bại: tệp chạy hiện tại không có thư mục cha
+journal.cli.share.startup.sibling.parent = { $command } gặp lỗi: tệp chạy hiện tại không có thư mục cha
 
 journal.cli.share.transport.child.inspect = kiểm tra tiến trình con trước khi kết thúc: { $detail }
 
@@ -2680,7 +2680,7 @@ journal.cli.share.transport.object = bản ghi phải là đối tượng { $jso
 
 journal.cli.share.transport.outcome = kết quả phản hồi không được hỗ trợ
 
-journal.cli.share.transport.pipe.missing = { $pipe } truyền dữ liệu không có sẵn
+journal.cli.share.transport.pipe.missing = đường truyền { $pipe } không có sẵn
 
 journal.cli.share.transport.request.empty = { $contents } không được rỗng
 
@@ -2694,7 +2694,7 @@ journal.cli.share.transport.usage = cần { $usage }
 
 journal.cli.share.transport.worker.channel = kênh báo hoàn tất tiến trình xử lý pipe: { $detail }
 
-journal.cli.share.transport.worker.join = gộp luồng tiến trình xử lý { $pipe }: luồng gặp panic
+journal.cli.share.transport.worker.join = chờ tiến trình xử lý { $pipe } kết thúc: luồng gặp panic
 
 journal.cli.share.transport.worker.start = khởi chạy tiến trình xử lý { $pipe }: { $detail }
 
@@ -2702,13 +2702,13 @@ journal.cli.share.transport.writer = trình ghi { $stdin }: { $detail }
 
 journal.cli.share.transport.writer.panic = trình ghi { $stdin }: luồng gặp panic
 
-journal.cli.share.usage.match = Cách dùng: { $syntax }
+journal.cli.share.usage.match = cách dùng: { $syntax }
 
-journal.cli.share.usage.package = Cách dùng: { $syntax }
+journal.cli.share.usage.package = cách dùng: { $syntax }
 
-journal.cli.share.usage.root = Cách dùng: { $syntax }
+journal.cli.share.usage.root = cách dùng: { $syntax }
 
-journal.cli.streams.arguments = Cách dùng: { $syntax }{ $break }{ $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.streams.arguments = cách dùng: { $syntax }{ $break }{ $command }: lỗi: đối số không nhận dạng được: { $arguments }
 
 journal.cli.streams.empty = chưa tìm thấy luồng dữ liệu nào
 
@@ -2722,7 +2722,7 @@ journal.cli.streams.header.sequence = thứ tự
 
 journal.cli.streams.header.type = loại
 
-journal.cli.streams.help = Cách dùng: { $syntax }{ $paragraph }kiểm tra và quản lý danh tính của luồng dữ liệu{ $paragraph }đối số theo vị trí:{ $break }{ $indent }{ $name_input }{ $name_space }tên luồng dữ liệu cần kiểm tra (bỏ trống để liệt kê tất cả){ $paragraph }tùy chọn:{ $break }{ $indent }{ $help_input }{ $help_space }hiện trợ giúp này rồi thoát{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }dựng lại trạng thái luồng dữ liệu từ các tệp đánh dấu của từng đoạn{ $break }{ $indent }{ $verbose_input }{ $verbose_space }bật đầu ra chi tiết{ $break }{ $indent }{ $debug_input }{ $debug_space }bật log gỡ lỗi
+journal.cli.streams.help = cách dùng: { $syntax }{ $paragraph }kiểm tra và quản lý danh tính của luồng dữ liệu{ $paragraph }đối số theo vị trí:{ $break }{ $indent }{ $name_input }{ $name_space }tên luồng dữ liệu cần kiểm tra (bỏ trống để liệt kê tất cả){ $paragraph }tùy chọn:{ $break }{ $indent }{ $help_input }{ $help_space }hiện trợ giúp này rồi thoát{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }dựng lại trạng thái luồng dữ liệu từ các tệp đánh dấu của từng đoạn{ $break }{ $indent }{ $verbose_input }{ $verbose_space }bật đầu ra chi tiết{ $break }{ $indent }{ $debug_input }{ $debug_space }bật log gỡ lỗi
 
 journal.cli.streams.inspect.malformed = không đọc được luồng dữ liệu { $path }: bản ghi sai định dạng
 
@@ -2730,7 +2730,7 @@ journal.cli.streams.inspect.not.found = không tìm thấy luồng dữ liệu: 
 
 journal.cli.streams.list.error = không liệt kê được các luồng dữ liệu: { $error }
 
-journal.cli.streams.marker.sequence = tệp đánh dấu không đọc được { $path }: thứ tự không hợp lệ
+journal.cli.streams.marker.sequence = tệp đánh dấu không đọc được { $path }: số thứ tự không hợp lệ
 
 journal.cli.streams.marker.unreadable = tệp đánh dấu không đọc được { $path }: không đọc được tệp đánh dấu
 
@@ -2754,7 +2754,7 @@ journal.cli.streams.repair.malformed = { $stream }: bản ghi luồng dữ liệ
 
 journal.cli.streams.repair.missing = { $stream }: không có bản ghi luồng dữ liệu tại { $path }; giữ nguyên
 
-journal.cli.streams.repair.write.failed = { $stream }: không ghi được { $path }: đặt vào vị trí trong một bước thất bại
+journal.cli.streams.repair.write.failed = { $stream }: không ghi được { $path }: không đặt được vào vị trí trong một bước
 
 journal.cli.streams.segments.error = không liệt kê được các đoạn: { $error }
 
@@ -2796,7 +2796,7 @@ journal.cli.talent.config.budget.invalid = câu lệnh "{ $talent }" có { $max_
 
 journal.cli.talent.config.budget.required = câu lệnh "{ $talent }" thiếu { $max_output_tokens } bắt buộc. đo đầu ra lớn nhất trên mô hình đi kèm rồi khai báo gấp 1,5 lần con số đó, làm tròn lên bội số của 256.
 
-journal.cli.talent.config.budget.retired = câu lệnh "{ $talent }" khai báo { $thinking_budget } đã ngừng dùng. suy nghĩ chỉ được đặt trong mục suy nghĩ, cho mô hình của chính người chủ.
+journal.cli.talent.config.budget.retired = câu lệnh "{ $talent }" khai báo { $thinking_budget } đã ngừng dùng. suy nghĩ chỉ được đặt trong trang suy nghĩ, cho mô hình của chính người chủ.
 
 journal.cli.talent.config.cwd.retired = câu lệnh "{ $talent }" đặt { $cwd } đã ngừng dùng
 
@@ -2808,7 +2808,7 @@ journal.cli.talent.config.priority = câu lệnh theo lịch chạy "{ $talent }
 
 journal.cli.talent.config.read = không đọc được { $path }: { $error }
 
-journal.cli.talent.config.stat = không đọc thông tin được { $path }: { $error }
+journal.cli.talent.config.stat = không đọc được thông tin { $path }: { $error }
 
 journal.cli.talent.config.stem = tên tệp mô-đun xử lý không có phần tên gốc { $encoding }: { $path }
 
@@ -2836,7 +2836,7 @@ journal.cli.talent.daily.attempt.mismatch = { $key } hàng ngày không khớp
 
 journal.cli.talent.daily.attempt.token = thiếu token lần thử hàng ngày
 
-journal.cli.talent.daily.commit.observer = cần trạng thái sự kiện thực thể
+journal.cli.talent.daily.commit.observer = cần trạng thái dữ kiện thực thể
 
 journal.cli.talent.daily.commit.suggest = cần trạng thái đề xuất thực thể
 
@@ -2930,7 +2930,7 @@ journal.cli.talent.daily.parse.entities = entities phải là mảng
 
 journal.cli.talent.daily.parse.output = không phân tích cú pháp được đầu ra dạng JSON: { $error }
 
-journal.cli.talent.daily.publication.plan = đặt vào vị trí cần kết quả đã tạo được giữ lại và đúng kế hoạch đã chuẩn bị
+journal.cli.talent.daily.publication.plan = việc đặt vào vị trí cần kết quả đã tạo được giữ lại và đúng kế hoạch đã chuẩn bị
 
 journal.cli.talent.daily.publication.record = thiếu bản ghi đặt vào vị trí
 
@@ -2984,35 +2984,35 @@ journal.cli.talent.daily.validation.suggest = kiểm tra hợp lệ: suggest ent
 
 journal.cli.talent.daily.write.contract = quy ước ghi hàng ngày không được hỗ trợ cho { $talent }
 
-journal.cli.talent.error.list.choice = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $choices })
+journal.cli.talent.error.list.choice = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $choices })
 
-journal.cli.talent.error.list.unknown = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.list.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
 
-journal.cli.talent.error.list.value = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
+journal.cli.talent.error.list.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
-journal.cli.talent.error.log.required = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
+journal.cli.talent.error.log.required = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
 
-journal.cli.talent.error.logs.count = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $count_options }: giá trị số nguyên không hợp lệ: "{ $value }"
+journal.cli.talent.error.logs.count = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $count_options }: giá trị số nguyên không hợp lệ: "{ $value }"
 
-journal.cli.talent.error.logs.value = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
+journal.cli.talent.error.logs.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
-journal.cli.talent.error.passages.required = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
+journal.cli.talent.error.passages.required = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
 
-journal.cli.talent.error.passages.unknown = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.passages.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
 
-journal.cli.talent.error.passages.value = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
+journal.cli.talent.error.passages.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
-journal.cli.talent.error.root.choice = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $subcommand }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $choices })
+journal.cli.talent.error.root.choice = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $subcommand }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $choices })
 
-journal.cli.talent.error.root.encoding = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không phải { $encoding } hợp lệ
+journal.cli.talent.error.root.encoding = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không phải { $encoding } hợp lệ
 
-journal.cli.talent.error.root.unknown = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.root.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
 
-journal.cli.talent.error.show.required = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
+journal.cli.talent.error.show.required = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
 
-journal.cli.talent.error.show.unknown = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.show.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
 
-journal.cli.talent.error.show.value = Cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
+journal.cli.talent.error.show.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
 journal.cli.talent.facet.malformed = dữ liệu sai định dạng trong { $path }
 
@@ -3028,21 +3028,21 @@ journal.cli.talent.floor.mismatch = { $entries ->
     }
 }
 
-journal.cli.talent.help.list = Cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        lọc theo loại lịch chạy{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        lọc theo nguồn gốc{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }gồm cả các câu lệnh đã tắt{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất dạng { $jsonl }
+journal.cli.talent.help.list = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        lọc theo loại lịch chạy{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        lọc theo nguồn gốc{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }gồm cả các câu lệnh đã tắt{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất dạng { $jsonl }
 
-journal.cli.talent.help.log = Cách dùng: { $syntax }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $id }mã định danh lần chạy{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }xuất { $jsonl } thô{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }mở rộng chi tiết sự kiện
+journal.cli.talent.help.log = cách dùng: { $syntax }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $id }mã định danh lần chạy{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }xuất { $jsonl } thô{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }mở rộng chi tiết sự kiện
 
-journal.cli.talent.help.logs = Cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $agent }lọc theo một tác nhân cụ thể{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        số lần chạy cần hiện (mặc định: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }chỉ hiện các lần chạy trong ngày này{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }chỉ hiện các lần chạy theo lịch hàng ngày{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }chỉ hiện các lần chạy lỗi{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }hiện bản tóm tắt theo nhóm
+journal.cli.talent.help.logs = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $agent }lọc theo một tác nhân cụ thể{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        số lần chạy cần hiện (mặc định: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }chỉ hiện các lần chạy trong ngày này{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }chỉ hiện các lần chạy theo lịch hàng ngày{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }chỉ hiện các lần chạy lỗi{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }hiện bản tóm tắt theo nhóm
 
-journal.cli.talent.help.passages = Cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }sao chép chính xác các đoạn văn từ nguồn mà mô-đun xử lý hoạt động đọc.{ $line_break }một đơn vị nguồn ngắn được giữ nguyên không cần gọi mô hình; đơn vị dài hơn{ $line_break }cần một lượt hoàn thành để chọn phần sao chép. không có đoạn văn nào được ghi vào{ $line_break }nhật ký; mức dùng của lượt hoàn thành được ghi log như bình thường.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $name }tên mô-đun xử lý hoạt động, chẳng hạn work hoặc conversation{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất tài liệu đoạn văn dạng { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ngày của hoạt động{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }khía cạnh của hoạt động{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }mã định danh hoạt động
+journal.cli.talent.help.passages = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }sao chép chính xác các đoạn văn từ nguồn mà mô-đun xử lý hoạt động đọc.{ $line_break }một đơn vị nguồn ngắn được giữ nguyên không cần gọi mô hình; đơn vị dài hơn{ $line_break }cần một lượt hoàn thành để chọn phần sao chép. không có đoạn văn nào được ghi vào{ $line_break }nhật ký; mức dùng của lượt hoàn thành được ghi log như bình thường.{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $name }tên mô-đun xử lý hoạt động, chẳng hạn work hoặc conversation{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất tài liệu đoạn văn dạng { $json }{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ngày của hoạt động{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }khía cạnh của hoạt động{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }mã định danh hoạt động
 
-journal.cli.talent.help.root = Cách dùng: { $syntax }{ $line_break }{ $line_break }kiểm tra cấu hình câu lệnh của mô-đun xử lý{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }liệt kê câu lệnh theo lịch chạy{ $line_break }    { $show }hiện chi tiết cho một câu lệnh cụ thể{ $line_break }    { $passages }sao chép đoạn văn nguồn từ nguồn của hoạt động{ $line_break }    { $logs }hiện log các lần chạy mô-đun xử lý gần đây{ $line_break }    { $log }hiện sự kiện của một lần chạy tác nhân{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }bật ghi log gỡ lỗi
+journal.cli.talent.help.root = cách dùng: { $syntax }{ $line_break }{ $line_break }kiểm tra cấu hình câu lệnh của mô-đun xử lý{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }liệt kê câu lệnh theo lịch chạy{ $line_break }    { $show }hiện chi tiết cho một câu lệnh cụ thể{ $line_break }    { $passages }sao chép đoạn văn nguồn từ nguồn của hoạt động{ $line_break }    { $logs }hiện log các lần chạy mô-đun xử lý gần đây{ $line_break }    { $log }hiện sự kiện của một lần chạy tác nhân{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện thông báo trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }bật đầu ra chi tiết{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }bật ghi log gỡ lỗi
 
-journal.cli.talent.help.show = Cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $name }tên câu lệnh{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất dạng { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }hiện đầy đủ ngữ cảnh câu lệnh (chế độ chạy thử){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ngày cho ngữ cảnh câu lệnh{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }đoạn cho câu lệnh chạy theo đoạn{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }khía cạnh cho câu lệnh nhiều khía cạnh{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }mã định danh hoạt động cho câu lệnh chạy theo hoạt động{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }câu truy vấn mẫu cho tác nhân dùng công cụ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }hiện đầy đủ nội dung không cắt bớt
+journal.cli.talent.help.show = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }  { $name }tên câu lệnh{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }hiện trợ giúp này rồi thoát{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }xuất dạng { $jsonl }{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }hiện đầy đủ ngữ cảnh câu lệnh (chế độ chạy thử){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ngày cho ngữ cảnh câu lệnh{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }đoạn cho câu lệnh chạy theo đoạn{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }khía cạnh cho câu lệnh nhiều khía cạnh{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }mã định danh hoạt động cho câu lệnh chạy theo hoạt động{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }câu truy vấn mẫu cho tác nhân dùng công cụ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }hiện đầy đủ nội dung không cắt bớt
 
 journal.cli.talent.hook.briefing.date.overflow = ngày của bản tóm tắt bị tràn số
 
-journal.cli.talent.hook.briefing.failed = bước chuẩn bị bản tóm tắt buổi sáng thất bại: { $error }
+journal.cli.talent.hook.briefing.failed = bước chuẩn bị bản tóm tắt buổi sáng gặp lỗi: { $error }
 
 journal.cli.talent.hook.budget = yêu cầu đã chuẩn bị không vừa hạn mức đầu vào tối thiểu
 
@@ -3066,7 +3066,7 @@ journal.cli.talent.hook.facet.read = không đọc được khía cạnh { $face
 
 journal.cli.talent.hook.facets.list = không liệt kê được các khía cạnh: { $error }
 
-journal.cli.talent.hook.facts.size = ngữ cảnh sự kiện về thực thể có { $count } ký tự; tối đa là { $maximum }
+journal.cli.talent.hook.facts.size = ngữ cảnh dữ kiện về thực thể có { $count } ký tự; tối đa là { $maximum }
 
 journal.cli.talent.hook.failure = hook { $phase } "{ $stage }" cho mô-đun xử lý "{ $talent }": { $detail }
 
@@ -3114,7 +3114,7 @@ journal.cli.talent.hook.transcript.read = không đọc được bản chép l�
 
 journal.cli.talent.hook.transcript.utf8 = bản chép lời { $file } không phải UTF-8: { $error }
 
-journal.cli.talent.hook.week.incomplete = tuần kết thúc ngày { $end } chưa xong trước hôm nay { $today }
+journal.cli.talent.hook.week.incomplete = tuần kết thúc ngày { $end } chưa hết tính đến hôm nay { $today }
 
 journal.cli.talent.last.age = { $age } trước
 
@@ -3230,13 +3230,13 @@ journal.cli.talent.prepare.invalid.config.segment.or.span.requires.day = cấu h
 
 journal.cli.talent.prepare.invalid.talent.type.kind = loại mô-đun xử lý không hợp lệ "{ $kind }"
 
-journal.cli.talent.prepare.memory.incomplete = ngữ cảnh bộ nhớ nội bộ chưa đầy đủ
+journal.cli.talent.prepare.memory.incomplete = ngữ cảnh ký ức riêng tư chưa đầy đủ
 
 journal.cli.talent.prepare.request.field.field.is.retired = trường yêu cầu "{ $field }" đã ngừng dùng
 
 journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = không được ghi đè "{ $field }" cho mô-đun xử lý "{ $name }" ({ $declared } != { $requested })
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = không được ghi đè "{ $field }"; nhà cung cấp và mô hình suy nghĩ chỉ được cấu hình trong mục suy nghĩ
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = không được ghi đè "{ $field }"; nhà cung cấp và mô hình suy nghĩ chỉ được cấu hình trong trang suy nghĩ
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = không được ghi đè "{ $field }"; hạn mức của mô-đun xử lý do chính mô-đun đó giữ
 
@@ -3244,7 +3244,7 @@ journal.cli.talent.prepare.segment.missing = { $count ->
     *[other] không tìm thấy thư mục đoạn: { $segments }
 }
 
-journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = mô-đun xử lý "{ $name }" khai báo "{ $field }" trong frontmatter; nhà cung cấp và mô hình suy nghĩ chỉ được cấu hình trong mục suy nghĩ
+journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = mô-đun xử lý "{ $name }" khai báo "{ $field }" trong frontmatter; nhà cung cấp và mô hình suy nghĩ chỉ được cấu hình trong trang suy nghĩ
 
 journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = mô-đun xử lý "{ $name }" khai báo { $outbound_approval } trong frontmatter; trường này chỉ được đặt trong cấu hình khởi chạy, không được lấy từ định nghĩa mô-đun xử lý
 
@@ -3332,9 +3332,9 @@ journal.cli.talent.show.missing.path = không tìm thấy câu lệnh: { $talent
 
 journal.cli.talent.show.variables = biến:
 
-journal.cli.talent.startup.executable = mô-đun xử lý thất bại: không kiểm tra được tệp chạy hiện tại: { $error }
+journal.cli.talent.startup.executable = mô-đun xử lý gặp lỗi: không kiểm tra được tệp chạy hiện tại: { $error }
 
-journal.cli.talent.startup.package = mô-đun xử lý thất bại: không tìm thấy gói { $package } đã cài
+journal.cli.talent.startup.package = mô-đun xử lý gặp lỗi: không tìm thấy gói { $package } đã cài
 
 journal.cli.talent.work.duration = thời lượng nguồn Work không hợp lệ: { $error }
 
