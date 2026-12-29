@@ -14,7 +14,7 @@ journal.cli.backfill.help = वापर: { $syntax }{ $line_break }{ $syntax_co
 
 journal.cli.backfill.identity.ambiguous = नाव दिलेली स्ट्रीम डिरेक्टरी "{ $default_stream }" ही नोंद ओळख म्हणून लिहिता येत नाही: { $path }
 
-journal.cli.backfill.identity.duplicate = अनेक भाग स्ट्रीम { $stream } की { $key } शेअर करतात
+journal.cli.backfill.identity.duplicate = अनेक भाग स्ट्रीम { $stream } आणि की { $key } शेअर करतात
 
 journal.cli.backfill.identity.encoding = भागाचा पाथ { $encoding } मध्ये दर्शवता येत नाही: { $path }
 
@@ -50,7 +50,7 @@ journal.cli.maintenance.backup.error.detail = बॅकअप: त्रुट�
 
 journal.cli.maintenance.backup.ok = बॅकअप: ठीक { $field }{ $snapshot }
 
-journal.cli.maintenance.backup.paused = बॅकअप: वगळले. बॅकअप पॉज केले आहे, त्यामुळे काहीही चालले नाही. ते पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
+journal.cli.maintenance.backup.paused = बॅकअप: वगळले. बॅकअप पॉज केला आहे, त्यामुळे काहीही चालले नाही. तो पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
 
 journal.cli.maintenance.backup.prune.error = बॅकअप जुने काढून टाकणे: त्रुटी { $reason_field }{ $reason }
 
@@ -58,7 +58,7 @@ journal.cli.maintenance.backup.prune.error.detail = बॅकअप जुने
 
 journal.cli.maintenance.backup.prune.ok = बॅकअप जुने काढून टाकणे: ठीक
 
-journal.cli.maintenance.backup.prune.paused = बॅकअप जुने काढून टाकणे: वगळले. बॅकअप पॉज केले आहे, त्यामुळे काहीही चालले नाही. ते पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
+journal.cli.maintenance.backup.prune.paused = बॅकअप जुने काढून टाकणे: वगळले. बॅकअप पॉज केला आहे, त्यामुळे काहीही चालले नाही. तो पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
 
 journal.cli.maintenance.backup.prune.skipped = बॅकअप जुने काढून टाकणे: वगळले
 
@@ -80,7 +80,7 @@ journal.cli.maintenance.backup.verify.error.detail = बॅकअप पडत�
 
 journal.cli.maintenance.backup.verify.ok = बॅकअप पडताळणी: ठीक { $field }{ $subset }
 
-journal.cli.maintenance.backup.verify.paused = बॅकअप पडताळणी: वगळले. बॅकअप पॉज केले आहे, त्यामुळे काहीही चालले नाही. ते पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
+journal.cli.maintenance.backup.verify.paused = बॅकअप पडताळणी: वगळले. बॅकअप पॉज केला आहे, त्यामुळे काहीही चालले नाही. तो पुन्हा सुरू करण्यासाठी `{ $resume }` चालवा.
 
 journal.cli.maintenance.backup.verify.skipped = बॅकअप पडताळणी: वगळले
 
@@ -94,7 +94,7 @@ journal.cli.maintenance.description.backup.run = एन्क्रिप्ट�
 
 journal.cli.maintenance.description.backup.verify = एन्क्रिप्टेड बॅकअप पुन्हा वाचून पडताळा.
 
-journal.cli.maintenance.description.faces.backfill = मागील मीटिंगसह सर्व मीटिंगमधून प्रोफाइल फोटोची सुचवलेली नावे रिफ्रेश करा.
+journal.cli.maintenance.description.faces.backfill = मागील मीटिंगसह सर्व मीटिंगमधून सुचवलेले प्रोफाइल फोटो रिफ्रेश करा.
 
 journal.cli.maintenance.description.health.mark.raw = काढून टाकण्यासाठी तयार असलेला मूळ मीडिया सूचीत दाखवा.
 
@@ -106,17 +106,17 @@ journal.cli.maintenance.description.speakers.backfill.labels = ज्या ऑ�
 
 journal.cli.maintenance.description.speakers.backfill.pool = आधीच ट्रान्सक्राइब केलेल्या ऑडिओमधून आवाजांची सूची अद्ययावत करा, नंतर तुमचा आवाज शोधा.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = सुचवलेले व्ह्यूसाठी एकाच व्यक्तीचे असू शकतील अशा आवाजांच्या जोड्या शोधा.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = "सुचवलेले" व्ह्यूसाठी एकाच व्यक्तीचे असू शकतील अशा आवाजांच्या जोड्या शोधा.
 
 journal.cli.maintenance.description.speakers.consolidate.pool = एकाच व्यक्तीसारखे वाटणारे नाव न दिलेले आवाज एकत्र करा.
 
 journal.cli.maintenance.description.speakers.discover.voices = पुन्हा पुन्हा येणारे आवाज शोधण्याचा कॅशे रिफ्रेश करा.
 
-journal.cli.maintenance.description.speakers.name.variants = सुचवलेले व्ह्यूसाठी वक्त्यांच्या नावाची वेगवेगळी रूपे शोधा.
+journal.cli.maintenance.description.speakers.name.variants = "सुचवलेले" व्ह्यूसाठी वक्त्यांच्या नावाची वेगवेगळी रूपे शोधा.
 
 journal.cli.maintenance.description.trash.erase = थांबल्यामुळे मध्येच राहिलेल्या ट्रॅशच्या पायऱ्या पूर्ण करा आणि ज्यांचा कालावधी संपला आहे त्या गोष्टी मिटवा.
 
-journal.cli.maintenance.face.generation = राहिलेल्या चेहऱ्यांवरील कामाची पिढी स्वीकारली गेली नाही
+journal.cli.maintenance.face.generation = राहिलेल्या चेहऱ्यांवरील कामाचा आवृत्ती क्रमांक स्वीकारला गेला नाही
 
 journal.cli.maintenance.face.log.cache = राहिलेल्या चेहऱ्यांवरील कामाचा स्कॅन कॅशे सेव्ह झाला नाही: { $detail }
 
@@ -132,7 +132,7 @@ journal.cli.maintenance.health.config.days = { $field } हा धन पूर�
 
 journal.cli.maintenance.health.config.enabled = { $field } हे बूलियन असणे आवश्यक आहे
 
-journal.cli.maintenance.health.keep = { $routine }: तुमची ठेवण्याचा कालावधी सेटिंग्ज सर्व मूळ मीडिया ठेवतात.
+journal.cli.maintenance.health.keep = { $routine }: तुमची ठेवण्याच्या कालावधीची सेटिंग्ज सर्व मूळ मीडिया ठेवतात.
 
 journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
@@ -278,7 +278,7 @@ journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = वक्
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = वक्त्यांच्या नावाची रूपे रिफ्रेश करणे अयशस्वी: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = देखभालीच्या प्रवेशावेळी वक्ता शोधण्याची पिढी स्वीकारली गेली नाही
+journal.cli.maintenance.speakers.not.admitted = देखभाल सुरू होताना वक्ता शोधण्याचा आवृत्ती क्रमांक स्वीकारला गेला नाही
 
 journal.cli.maintenance.speakers.usage.backfill.labels = वापर: { $command }
 
@@ -322,7 +322,7 @@ journal.cli.maintenance.trash.error = ट्रॅश: { $failure }
 
 journal.cli.maintenance.trash.usage = वापर: { $id } ला कोणतेही आर्ग्युमेंट लागत नाहीत.
 
-journal.cli.maintenance.usage.face = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: अज्ञात आर्ग्युमेंट: चेहरा ताळमेळासाठी अनपेक्षित आर्ग्युमेंट
+journal.cli.maintenance.usage.face = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: अज्ञात आर्ग्युमेंट: चेहऱ्यांच्या ताळमेळासाठी अनपेक्षित आर्ग्युमेंट
 
 journal.cli.maintenance.usage.unknown = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: अज्ञात आर्ग्युमेंट: { $arguments }
 
@@ -332,7 +332,7 @@ journal.cli.reprocess.facet.classification = { $path }: पैलूचे अ�
 
 journal.cli.reprocess.facet.utf8 = { $encoding } नसलेला पैलू
 
-journal.cli.reprocess.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }मागील जर्नल दिवस पुन्हा प्रोसेस करण्यासाठी पाठवा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $day_column }{ $date_format } स्वरूपातील मागील दिवस{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } स्वरूपातील शेवटचा दिवस (समाविष्ट){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }अयशस्वी झालेल्या एका दैनंदिन प्रोसेसिंग पायरीचा पुन्हा प्रयत्न करा{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }त्या युनिटचा पैलू; युनिटला पैलू असल्यास आवश्यक{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }मार्कर जतन करून संपूर्ण दिवस सुरुवातीपासून पुन्हा चालवा (दिवस{ $line_break }                     अपडेट म्हणून खूण करत नाही){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }नवीन मूळ डेटा असल्याची खूण करा, त्यामुळे दैनंदिन प्रोसेसिंग{ $line_break }                     पुन्हा रांगेत ठेवेल, नंतर रांग रिकामी करणे सुरू होईल{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }काहीही न पाठवता त्या दिवसासाठी किंवा कालावधीसाठी राहिलेली{ $line_break }                     दैनंदिन आउटपुट आणि कारणे सूचीत दाखवा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } सह, प्रत्येक दिवस स्थिती आणि संख्येत कळवा: त्याचे{ $line_break }                     मार्कर, कोणता डेटा समाविष्ट आहे, किती दैनंदिन आउटपुट आहेत आणि{ $line_break }                     कारणानुसार किती बाकी आहेत{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करा
+journal.cli.reprocess.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }मागील जर्नल दिवस पुन्हा प्रोसेस करण्यासाठी पाठवा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $day_column }{ $date_format } स्वरूपातील मागील दिवस{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } स्वरूपातील शेवटचा दिवस (समाविष्ट){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }अयशस्वी झालेल्या एका दैनंदिन प्रोसेसिंग पायरीसाठी पुन्हा प्रयत्न करण्याची विनंती करा{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }त्या युनिटचा पैलू; युनिटला पैलू असल्यास आवश्यक{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }मार्कर जतन करून संपूर्ण दिवस सुरुवातीपासून पुन्हा चालवा (दिवस{ $line_break }                     अपडेट झाल्याची खूण करत नाही){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }नवीन मूळ डेटा असल्याची खूण करा, त्यामुळे दैनंदिन प्रोसेसिंग{ $line_break }                     तो दिवस पुन्हा रांगेत ठेवेल, नंतर रांग रिकामी करणे सुरू होईल{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }काहीही न पाठवता त्या दिवसासाठी किंवा कालावधीसाठी राहिलेली{ $line_break }                     दैनंदिन आउटपुट आणि कारणे सूचीत दाखवा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } सह, प्रत्येक दिवस स्थिती आणि संख्येत कळवा: त्याचे{ $line_break }                     मार्कर, कोणता डेटा समाविष्ट आहे, किती दैनंदिन आउटपुट आहेत आणि{ $line_break }                     कारणानुसार किती बाकी आहेत{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करा
 
 journal.cli.reprocess.input.day = अवैध दिवस: { $day }
 
@@ -400,7 +400,7 @@ journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     }
 }
 
-journal.cli.reprocess.past.only = पुन्हा प्रोसेस करणे फक्त मागील दिवसांसाठी आहे (आज किंवा पुढचा दिवस पुन्हा प्रोसेस करता येत नाही)
+journal.cli.reprocess.past.only = पुन्हा प्रोसेस करणे फक्त मागील दिवसांसाठी आहे (आज किंवा भविष्यातील दिवस पुन्हा प्रोसेस करता येत नाही)
 
 journal.cli.reprocess.path.utf8 = { $encoding } नसलेला सोर्स पाथ
 
@@ -448,9 +448,9 @@ journal.cli.reprocess.retry.no.longer.held = युनिट आता रोख
 
 journal.cli.reprocess.retry.not.daily = दैनंदिन काम नाही
 
-journal.cli.reprocess.retry.state = सद्यस्थिती सोडवल्याशिवाय हे दैनंदिन युनिट पुन्हा चालवता येत नाही
+journal.cli.reprocess.retry.state = सद्यस्थितीचे निराकरण केल्याशिवाय हे दैनंदिन युनिट पुन्हा चालवता येत नाही
 
-journal.cli.reprocess.schedule.lookback = दैनंदिन वेळापत्रकाची मागील मर्यादा { $range } च्या बाहेर आहे
+journal.cli.reprocess.schedule.lookback = दैनंदिन वेळापत्रकातील मागे पाहण्याचा कालावधी { $range } च्या बाहेर आहे
 
 journal.cli.reprocess.schema.missing = स्कीमा प्रॉम्प्ट पाथ नाही
 
@@ -472,11 +472,11 @@ journal.cli.reprocess.source.symlink = दैनंदिन सोर्स ह
 
 journal.cli.reprocess.source.utf8 = { $encoding } नसलेला दैनंदिन सोर्स पाथ
 
-journal.cli.reprocess.submitted.from.scratch = { $day } साठी पुन्हा प्रोसेस करणे (सुरुवातीपासून) पाठवले
+journal.cli.reprocess.submitted.from.scratch = { $day } साठी पुन्हा प्रोसेस करण्याची विनंती (सुरुवातीपासून) पाठवली
 
-journal.cli.reprocess.submitted.mark.updated = { $day } साठी पुन्हा प्रोसेस करणे (अपडेट म्हणून खूण) पाठवले
+journal.cli.reprocess.submitted.mark.updated = { $day } साठी पुन्हा प्रोसेस करण्याची विनंती (अपडेट म्हणून खूण) पाठवली
 
-journal.cli.reprocess.submitted.process.now = { $day } साठी पुन्हा प्रोसेस करणे (आता प्रोसेस करा) पाठवले
+journal.cli.reprocess.submitted.process.now = { $day } साठी पुन्हा प्रोसेस करण्याची विनंती (आता प्रोसेस करा) पाठवली
 
 journal.cli.reprocess.talent.overrides = { $path } मधून प्रोसेसिंग मॉड्यूल ओव्हरराइड वाचता आले नाहीत
 

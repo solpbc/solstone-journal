@@ -50,7 +50,7 @@ journal.mac.devices.loading = डिव्हाइस लोड होत आ�
 
 journal.mac.devices.local.network.closed = तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद
 
-journal.mac.devices.local.network.closed.note = तुमचे खाजगी नेटवर्क चालू असताना डिव्हाइस त्यावरून अजूनही पेअर होऊ शकतात. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करण्यासाठी तुमचे जर्नल त्यासाठी उघडा.
+journal.mac.devices.local.network.closed.note = तुमचे खाजगी नेटवर्क चालू असताना डिव्हाइस त्यावरून अजूनही पेअर होऊ शकतात. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करायचा असल्यास, तुमचे जर्नल त्या नेटवर्कसाठी उघडा.
 
 journal.mac.devices.local.network.closing.note = तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद होत आहे. त्याच नेटवर्कवरील डिव्हाइसनी थेट पेअर व्हावे असे वाटत असल्यास ते येथे पुन्हा उघडा.
 
@@ -92,9 +92,9 @@ journal.mac.devices.paired.heading = "{ $label }" आता तुमच्य�
 
 journal.mac.devices.paired.heading.unnamed = एक नवीन डिव्हाइस आता तुमच्या जर्नलपर्यंत पोहोचू शकते
 
-journal.mac.devices.paired.note = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नव्हते का?
+journal.mac.devices.paired.note = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
 
-journal.mac.devices.paired.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नव्हते का?
+journal.mac.devices.paired.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नाही का?
 
 journal.mac.devices.paired.remove.failed = हे डिव्हाइस अनपेअर करता आले नाही. पुन्हा प्रयत्न करा, किंवा "डिव्हाइस"मधून ते काढून टाका.
 
@@ -124,7 +124,7 @@ journal.mac.devices.peer.journals.header = इतर जर्नल
 
 journal.mac.devices.remove = काढून टाका
 
-journal.mac.devices.revoke.body = { $name } साठी तुमच्या जर्नलचा ॲक्सेस निघून जाईल. तुम्ही नंतर पुन्हा पेअर करू शकता.{ $space1 }{ $detail }
+journal.mac.devices.revoke.body = { $name } ला तुमच्या जर्नलचा ॲक्सेस राहणार नाही. तुम्ही नंतर पुन्हा पेअर करू शकता.{ $space1 }{ $detail }
 
 journal.mac.devices.revoke.failed = हे डिव्हाइस काढून टाकता आले नाही
 
@@ -138,9 +138,9 @@ journal.mac.devices.unnamed.journal = नाव नसलेले जर्न�
 
 journal.mac.devices.your.devices.header = तुमची डिव्हाइस
 
-journal.mac.events.completed = सेटअप ठीक झाले
+journal.mac.events.completed = सेटअप ठीक झाला
 
-journal.mac.events.completed.duration = सेटअप ठीक झाले ({ $duration_ms }ms)
+journal.mac.events.completed.duration = सेटअप ठीक झाला ({ $duration_ms }ms)
 
 journal.mac.events.doctor.check = { $space0 }[{ $label }] { $name } - { $detail }
 
@@ -173,9 +173,9 @@ journal.mac.events.skipped = पायरी { $step } वगळली
 
 journal.mac.events.skipped.reason = पायरी { $step } वगळली ({ $reason })
 
-journal.mac.events.started = सेटअप सुरू झाले
+journal.mac.events.started = सेटअप सुरू झाला
 
-journal.mac.events.started.version = सेटअप सुरू झाले (आवृत्ती { $version }, { $mode })
+journal.mac.events.started.version = सेटअप सुरू झाला (आवृत्ती { $version }, { $mode })
 
 journal.mac.events.step = पायरी: { $step }
 
@@ -195,11 +195,11 @@ journal.mac.events.warning = { $space0 }चेतावणी: { $text }
 
 journal.mac.events.warning.fix = { $space0 }चेतावणी: { $text } (दुरुस्ती: { $fix_hint })
 
-journal.mac.first.run.model.setup.did.not.finish = सेटअप पूर्ण झाले नाही
+journal.mac.first.run.model.setup.did.not.finish = सेटअप पूर्ण झाला नाही
 
 journal.mac.first.run.model.setup.reported.completion.twice = सेटअपने दोनदा पूर्ण झाल्याचे कळवले
 
-journal.mac.first.run.model.setup.timed.out = सेटअपला टाइमआउट झाले
+journal.mac.first.run.model.setup.timed.out = सेटअप टाइमआउट झाला
 
 journal.mac.health.check.denied = नाकारले
 
@@ -215,7 +215,7 @@ journal.mac.health.microphone.permission.help = System Settings › Privacy & Se
 
 journal.mac.health.screen.permission.help = System Settings › Privacy & Security उघडा आणि { $product } साठी Screen & System Audio Recording ला अनुमती द्या
 
-journal.mac.home.browser.explanation = हे ॲप या mac वर तुमचे जर्नल सुरू ठेवते. तुमचे जर्नल स्वतः तुमच्या ब्राउझरमध्ये उघडते.
+journal.mac.home.browser.explanation = हे ॲप या mac वर तुमचे जर्नल सुरू ठेवते. खुद्द तुमचे जर्नल तुमच्या ब्राउझरमध्ये उघडते.
 
 journal.mac.home.unconfigured = येथे अजून काही नाही. पुढील पायरीवर तुमचे जर्नल तयार होईल.
 
@@ -229,7 +229,7 @@ journal.mac.local.endpoint.unavailable = तुमचे जर्नल अज�
 
 journal.mac.location.cancel = रद्द करा
 
-journal.mac.location.leave.setup.confirm = सेटअप थांबते.
+journal.mac.location.leave.setup.confirm = सेटअप थांबतो.
 
 journal.mac.location.new.journal.hosted.share = तुम्ही या जर्नलचा बॅकअप तिथे रिस्टोअर केला, तर नवीन जर्नल त्याची जबाबदारी घेते, आणि तुम्ही पुन्हा चालू करेपर्यंत या जर्नलचा बॅकअप थांबतो.
 
@@ -243,19 +243,19 @@ journal.mac.location.show.in.finder = Finder मध्ये दाखवा
 
 journal.mac.location.start.new.journal = नवीन जर्नल सुरू करा
 
-journal.mac.location.start.new.journal.confirm.template = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. पुढे सेटअप सुरू होते, तिथे तुम्ही बॅकअपमधून रिस्टोअर करू शकता.
+journal.mac.location.start.new.journal.confirm.template = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. पुढे सेटअप सुरू होतो, तिथे तुम्ही बॅकअपमधून रिस्टोअर करू शकता.
 
 journal.mac.location.start.new.journal.confirm.title = नवीन जर्नल सुरू करायचे का?
 
 journal.mac.location.start.new.journal.help = तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय त्याच्या फोल्डरमध्येच राहते. सेटअपदरम्यान तुम्ही बॅकअपमधून रिस्टोअर करू शकता, आणि तुम्ही येथे या जर्नलवर परत येऊ शकता.
 
-journal.mac.location.switch.button = बदला
+journal.mac.location.switch.button = स्विच करा
 
 journal.mac.location.switch.confirm.template = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. तुम्ही येथे त्यावर परत येऊ शकता.
 
-journal.mac.location.switch.confirm.title.template = { $path } मधील जर्नलवर बदलायचे का?
+journal.mac.location.switch.confirm.title.template = { $path } मधील जर्नलवर स्विच करायचे का?
 
-journal.mac.location.switch.to.journal = या जर्नलवर बदला
+journal.mac.location.switch.to.journal = या जर्नलवर स्विच करा
 
 journal.mac.lock.action = डॅशबोर्ड PIN काढून टाका
 
@@ -299,7 +299,7 @@ journal.mac.runtime.journal.materialize.failed = तुमचे जर्नल
 
 journal.mac.runtime.journal.readiness.timeout = जर्नल वेळेत तयार झाले नाही
 
-journal.mac.runtime.journal.setup.needed.before.upgrade = अपग्रेड पुढे सुरू ठेवण्यापूर्वी जर्नलचे सेटअप आवश्यक आहे
+journal.mac.runtime.journal.setup.needed.before.upgrade = अपग्रेड पुढे सुरू ठेवण्यापूर्वी जर्नलचा सेटअप आवश्यक आहे
 
 journal.mac.runtime.journal.spawn.blocked.legacy.service = तुमचे जर्नल चालवण्यासाठी दुसरेच काहीतरी सेट केलेले आहे
 
@@ -395,13 +395,13 @@ journal.mac.setup.go.back.to.the.journal.in = { $path } मधील जर्�
 
 journal.mac.setup.handoff.choice = जर्नल बदलण्यासाठी { $product } ॲपमधील सेटअप पूर्ण करा किंवा ती पायरी वगळा. तुम्ही नंतर "डिव्हाइस" विभागातून ते ॲप पेअर करू शकता.
 
-journal.mac.setup.handoff.claimed = { $product } ॲपमध्ये सेटअप आधीच सुरू झाले आहे. पूर्ण करण्यासाठी ते उघडा.
+journal.mac.setup.handoff.claimed = { $product } ॲपमध्ये सेटअप आधीच सुरू झाला आहे. पूर्ण करण्यासाठी ते उघडा.
 
-journal.mac.setup.handoff.competing.setup = { $product } ॲपमध्ये आधीच दुसरे सेटअप पूर्ण होत आहे. ते तिथे पूर्ण करा, किंवा हे जर्नल येथे उघडा.
+journal.mac.setup.handoff.competing.setup = { $product } ॲपमध्ये आधीच दुसरा सेटअप पूर्ण होत आहे. ते तिथे पूर्ण करा, किंवा हे जर्नल येथे उघडा.
 
 journal.mac.setup.handoff.dismiss = ॲप सेटअप वगळा
 
-journal.mac.setup.handoff.dismiss.failed = ॲप सेटअप वगळता आले नाही. सेटअप तपासण्यासाठी journal ॲप बंद करून पुन्हा उघडा.
+journal.mac.setup.handoff.dismiss.failed = ॲप सेटअप वगळता आला नाही. सेटअप तपासण्यासाठी journal ॲप बंद करून पुन्हा उघडा.
 
 journal.mac.setup.handoff.held.pairing = { $product } ॲप आधीच एका जर्नलशी कनेक्ट झालेले आहे. ते कनेक्शन बदलण्यासाठी { $product } ॲप उघडा, किंवा हे जर्नल येथे उघडा.
 
@@ -409,9 +409,9 @@ journal.mac.setup.handoff.later = तुम्ही नंतर "डिव्�
 
 journal.mac.setup.handoff.locked = जर्नल बदलण्यापूर्वी { $product } ॲपमधील सेटअप पूर्ण करा.
 
-journal.mac.setup.handoff.not.delivered = { $product } ॲपमध्ये सेटअप पुढे सुरू ठेवता आले नाही.
+journal.mac.setup.handoff.not.delivered = { $product } ॲपमध्ये सेटअप पुढे सुरू ठेवता आला नाही.
 
-journal.mac.setup.handoff.pending = { $product } ॲपमध्ये सेटअप पुढे सुरू झालेले नाही. पुढे सुरू ठेवण्यासाठी ते उघडा, किंवा येथे पुन्हा प्रयत्न करा.
+journal.mac.setup.handoff.pending = { $product } ॲपमध्ये सेटअप पुढे सुरू झालेला नाही. पुढे सुरू ठेवण्यासाठी ते उघडा, किंवा येथे पुन्हा प्रयत्न करा.
 
 journal.mac.setup.help = मदत घ्या
 
@@ -449,7 +449,7 @@ journal.mac.setup.reopen.in.browser.button = सेटअप पेज उघड
 
 journal.mac.setup.restore.from.backup = बॅकअपमधून रिस्टोअर करा
 
-journal.mac.setup.runner.failed = तुमच्या जर्नलचे सेटअप पूर्ण करता आले नाही. पुन्हा प्रयत्न करा.
+journal.mac.setup.runner.failed = तुमच्या जर्नलचा सेटअप पूर्ण करता आला नाही. पुन्हा प्रयत्न करा.
 
 journal.mac.setup.set.up.solstone = { $product } सेट अप करा
 
@@ -467,11 +467,11 @@ journal.mac.setup.step.progress = 7 पैकी पायरी { $step }
 
 journal.mac.setup.the.solstone.app = { $product } ॲप
 
-journal.mac.setup.the.solstone.app.description = या mac वर चालते. तुम्ही चालू करेपर्यंत तुमचा मायक्रोफोन, स्क्रीन आणि कॉम्प्युटरचा आवाज हे प्रत्येकी बंद राहतात.
+journal.mac.setup.the.solstone.app.description = या mac वर चालते. तुमचा मायक्रोफोन, स्क्रीन आणि कॉम्प्युटरचा आवाज यांपैकी प्रत्येक तुम्ही चालू करेपर्यंत बंद राहते.
 
 journal.mac.setup.thinking = विचारप्रक्रिया
 
-journal.mac.setup.thinking.description = तुमचे जर्नल जे ठेवते त्याचा अर्थ लावायला हे मदत करते. ते कुठे होईल हे तुम्ही सेटअपमध्ये किंवा नंतर निवडू शकता.
+journal.mac.setup.thinking.description = तुमचे जर्नल जे ठेवते त्याचा अर्थ लावायला मदत करते. ती कुठे होईल हे तुम्ही सेटअपमध्ये किंवा नंतर निवडू शकता.
 
 journal.mac.setup.thinking.failed = ही पायरी पूर्ण करता आली नाही. पुन्हा प्रयत्न करा.
 

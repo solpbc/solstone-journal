@@ -92,9 +92,9 @@ journal.windows.error.folder.picker.failed = फोल्डर निवडी�
 
 journal.windows.error.folder.required = तुमचे जर्नल कुठे असेल ते निवडा
 
-journal.windows.error.handoff.claimed = solstone ॲपमध्ये सेटअप आधीच सुरू झाले आहे. पूर्ण करण्यासाठी ते उघडा.
+journal.windows.error.handoff.claimed = solstone ॲपमध्ये सेटअप आधीच सुरू झाला आहे. पूर्ण करण्यासाठी ते उघडा.
 
-journal.windows.error.handoff.dismiss = ॲप सेटअप वगळता आले नाही. सेटअप तपासण्यासाठी journal ॲप बंद करून पुन्हा उघडा.
+journal.windows.error.handoff.dismiss = ॲप सेटअप वगळता आला नाही. सेटअप तपासण्यासाठी journal ॲप बंद करून पुन्हा उघडा.
 
 journal.windows.error.handoff.failed = solstone ॲपमध्ये पुढे सुरू ठेवता आले नाही. पुन्हा प्रयत्न करा.
 
@@ -136,7 +136,7 @@ journal.windows.error.redirect = अनपेक्षित रीडिरे�
 
 journal.windows.error.request.unknown = अज्ञात विनंती { $command }
 
-journal.windows.error.route.unknown = { $method } { $path } हा हे ॲप वापरणारा जर्नल मार्ग नाही
+journal.windows.error.route.unknown = { $method } { $path } हा जर्नल मार्ग हे ॲप वापरत नाही
 
 journal.windows.error.runtime.missing = या PC वर Microsoft Edge WebView2 Runtime नाही. Microsoft कडून WebView2 Runtime इंस्टॉल करा, नंतर journal पुन्हा उघडा.
 
@@ -150,15 +150,15 @@ journal.windows.error.setup.copy = अवैध सेटअप मजकूर 
 
 journal.windows.error.setup.sequence = या बिल्डमध्ये सेटअप क्रम उपलब्ध नाही
 
-journal.windows.error.setup.start = सेटअप सुरू करता आले नाही: { $error }
+journal.windows.error.setup.start = सेटअप सुरू करता आला नाही: { $error }
 
-journal.windows.error.setup.start.failed = सेटअप सुरू करता आले नाही. पुन्हा प्रयत्न करा.
+journal.windows.error.setup.start.failed = सेटअप सुरू करता आला नाही. पुन्हा प्रयत्न करा.
 
 journal.windows.error.setup.state = जर्नलची सेटअप स्थिती वाचता आली नाही
 
-journal.windows.error.setup.unfinished = सेटअप पूर्ण झाले नाही
+journal.windows.error.setup.unfinished = सेटअप पूर्ण झाला नाही
 
-journal.windows.error.setup.wait = सेटअप पूर्ण झाले नाही: { $error }
+journal.windows.error.setup.wait = सेटअप पूर्ण झाला नाही: { $error }
 
 journal.windows.error.shell.open = windows ला { $target } उघडता आले नाही
 
@@ -194,7 +194,7 @@ journal.windows.health = स्थिती
 
 journal.windows.healthy = सुरू आहे
 
-journal.windows.home.line = हे ॲप या PC वर तुमचे जर्नल सुरू ठेवते. तुमचे जर्नल स्वतः तुमच्या ब्राउझरमध्ये उघडते.
+journal.windows.home.line = हे ॲप या PC वर तुमचे जर्नल सुरू ठेवते. खुद्द तुमचे जर्नल तुमच्या ब्राउझरमध्ये उघडते.
 
 journal.windows.home.title = तुमचे जर्नल, एका नजरेत
 
@@ -222,7 +222,7 @@ journal.windows.location.handoff.choice = जर्नल बदलण्या�
 
 journal.windows.location.handoff.dismiss = ॲप सेटअप वगळा
 
-journal.windows.location.leave.setup.confirm = सेटअप थांबते.
+journal.windows.location.leave.setup.confirm = सेटअप थांबतो.
 
 journal.windows.location.new.journal.hosted.share = तुम्ही या जर्नलचा बॅकअप तिथे रिस्टोअर केला, तर नवीन जर्नल त्याची जबाबदारी घेते, आणि तुम्ही पुन्हा चालू करेपर्यंत या जर्नलचा बॅकअप थांबतो.
 
@@ -230,23 +230,23 @@ journal.windows.location.other.journals = या PC वरील इतर ज�
 
 journal.windows.location.same.mark = दोन्हींची खूण एकच आहे, त्यामुळे तुमची डिव्हाइस जे सुरू आहे त्याच्यापर्यंत पोहोचतात.
 
-journal.windows.location.shared.hosted = { $path } मधील जर्नल sol pbc चालवत असलेला हाच एन्क्रिप्टेड बॅकअप शेअर करते, आणि फक्त एकच जर्नल तो वापरू शकते. या जर्नलचा बॅकअप थांबला, तर बॅकअपमध्ये तो पुन्हा चालू करा.
+journal.windows.location.shared.hosted = { $path } मधील जर्नल sol pbc चालवत असलेला हाच एन्क्रिप्टेड बॅकअप शेअर करते, आणि फक्त एकच जर्नल तो वापरू शकते. या जर्नलचा बॅकअप थांबला, तर बॅकअप विभागात तो पुन्हा चालू करा.
 
 journal.windows.location.start.new.journal = नवीन जर्नल सुरू करा
 
-journal.windows.location.start.new.journal.confirm = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. पुढे सेटअप सुरू होते, तिथे तुम्ही बॅकअपमधून रिस्टोअर करू शकता.
+journal.windows.location.start.new.journal.confirm = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. पुढे सेटअप सुरू होतो, तिथे तुम्ही बॅकअपमधून रिस्टोअर करू शकता.
 
 journal.windows.location.start.new.journal.confirm.title = नवीन जर्नल सुरू करायचे का?
 
 journal.windows.location.start.new.journal.help = तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय त्याच्या फोल्डरमध्येच राहते. सेटअपदरम्यान तुम्ही बॅकअपमधून रिस्टोअर करू शकता, आणि तुम्ही येथे या जर्नलवर परत येऊ शकता.
 
-journal.windows.location.switch.button = बदला
+journal.windows.location.switch.button = स्विच करा
 
 journal.windows.location.switch.confirm = { $path } मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. तुम्ही येथे त्यावर परत येऊ शकता.
 
-journal.windows.location.switch.confirm.title = { $path } मधील जर्नलवर बदलायचे का?
+journal.windows.location.switch.confirm.title = { $path } मधील जर्नलवर स्विच करायचे का?
 
-journal.windows.location.switch.to.journal = या जर्नलवर बदला
+journal.windows.location.switch.to.journal = या जर्नलवर स्विच करा
 
 journal.windows.location.title = या PC वर तुमचे जर्नल तयार करूया
 
@@ -282,9 +282,9 @@ journal.windows.network.close.cta = तुमच्या नेटवर्क�
 
 journal.windows.network.closed = तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद
 
-journal.windows.network.closed.help = या PC वरील solstone ॲप अजूनही येथून पेअर होऊ शकते, आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसदेखील पेअर होऊ शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करण्यासाठी तुमचे जर्नल त्यासाठी उघडा.
+journal.windows.network.closed.help = या PC वरील solstone ॲप अजूनही येथून पेअर होऊ शकते, आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसदेखील पेअर होऊ शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करायचा असल्यास, तुमचे जर्नल त्या नेटवर्कसाठी उघडा.
 
-journal.windows.network.closed.help.windows = या PC वरील solstone ॲप अजूनही येथून पेअर होऊ शकते, आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसदेखील पेअर होऊ शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करण्यासाठी तुमचे जर्नल त्यासाठी उघडा. त्यानंतर journal ला नेटवर्क वापरता येईल का असे windows विचारू शकते, आणि सामान्य खात्यावर ॲडमिनिस्ट्रेटरनी त्याला अनुमती द्यावी लागते.
+journal.windows.network.closed.help.windows = या PC वरील solstone ॲप अजूनही येथून पेअर होऊ शकते, आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर दुसरे डिव्हाइसदेखील पेअर होऊ शकते. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करायचा असल्यास, तुमचे जर्नल त्या नेटवर्कसाठी उघडा. त्यानंतर journal ला नेटवर्क वापरता येईल का असे windows विचारू शकते, आणि सामान्य खात्यावर ॲडमिनिस्ट्रेटरनी त्याला अनुमती द्यावी लागते.
 
 journal.windows.network.failed = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही ते बदलता आले नाही. पुन्हा प्रयत्न करा.
 
@@ -304,9 +304,9 @@ journal.windows.network.open.direct = त्याच नेटवर्कव�
 
 journal.windows.network.open.direct.windows = त्याच नेटवर्कवरील डिव्हाइस तुमच्या जर्नलशी थेट पेअर होऊ शकतात. windows ने विचारले नसेल आणि तरीही डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नसेल, तर windows मधील आधीच्या निवडीमुळे journal अडवले गेले असू शकते. ॲडमिनिस्ट्रेटर Windows Security मध्ये Firewall & network protection › Allow an app through firewall अंतर्गत त्याला अनुमती देऊ शकतात.
 
-journal.windows.network.open.until = "तुमच्या नेटवर्कवरील एजंट" चालू असेपर्यंत तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते. तुमच्या जर्नलमधील एजंट विभागात ते बंद केल्यावर ते त्यांच्यासाठी बंद होते.
+journal.windows.network.open.until = "तुमच्या नेटवर्कवरील एजंट" चालू असेपर्यंत तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते. तुम्ही तुमच्या जर्नलमधील एजंट विभागात ते बंद केल्यावर जर्नल त्या डिव्हाइससाठी बंद होते.
 
-journal.windows.network.open.until.windows = "तुमच्या नेटवर्कवरील एजंट" चालू असेपर्यंत तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते. तुमच्या जर्नलमधील एजंट विभागात ते बंद केल्यावर ते त्यांच्यासाठी बंद होते. windows ने विचारले नसेल आणि तरीही डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नसेल, तर windows मधील आधीच्या निवडीमुळे journal अडवले गेले असू शकते. ॲडमिनिस्ट्रेटर Windows Security मध्ये Firewall & network protection › Allow an app through firewall अंतर्गत त्याला अनुमती देऊ शकतात.
+journal.windows.network.open.until.windows = "तुमच्या नेटवर्कवरील एजंट" चालू असेपर्यंत तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते. तुम्ही तुमच्या जर्नलमधील एजंट विभागात ते बंद केल्यावर जर्नल त्या डिव्हाइससाठी बंद होते. windows ने विचारले नसेल आणि तरीही डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नसेल, तर windows मधील आधीच्या निवडीमुळे journal अडवले गेले असू शकते. ॲडमिनिस्ट्रेटर Windows Security मध्ये Firewall & network protection › Allow an app through firewall अंतर्गत त्याला अनुमती देऊ शकतात.
 
 journal.windows.never.connected = अजून कनेक्ट झाले नाही
 
@@ -336,11 +336,11 @@ journal.windows.paired.heading = "{ $label }" आता तुमच्या �
 
 journal.windows.paired.heading.unnamed = एक नवीन डिव्हाइस आता तुमच्या जर्नलपर्यंत पोहोचू शकते
 
-journal.windows.paired.note = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नव्हते का?
+journal.windows.paired.note = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
 
-journal.windows.paired.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नव्हते का?
+journal.windows.paired.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नाही का?
 
-journal.windows.paired.note.this.pc = solstone ॲपने विचारल्यास, त्यावर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नव्हते का?
+journal.windows.paired.note.this.pc = solstone ॲपने विचारल्यास, त्यावर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
 
 journal.windows.paired.remove.failed = हे डिव्हाइस अनपेअर करता आले नाही. पुन्हा प्रयत्न करा, किंवा "डिव्हाइस"मधून ते काढून टाका.
 
@@ -386,7 +386,7 @@ journal.windows.relay.setup = तुमच्या जर्नलमध्य�
 
 journal.windows.remove = काढून टाका
 
-journal.windows.remove.body = { $name } साठी तुमच्या जर्नलचा ॲक्सेस निघून जाईल. तुम्ही नंतर पुन्हा पेअर करू शकता.
+journal.windows.remove.body = { $name } ला तुमच्या जर्नलचा ॲक्सेस राहणार नाही. तुम्ही नंतर पुन्हा पेअर करू शकता.
 
 journal.windows.remove.failed = हे डिव्हाइस काढून टाकता आले नाही
 
@@ -398,7 +398,7 @@ journal.windows.run.state.link = चालण्याची स्थिती 
 
 journal.windows.setup.app.term = solstone ॲप
 
-journal.windows.setup.app.text = या PC वर चालते. तुम्ही चालू करेपर्यंत तुमचा मायक्रोफोन, स्क्रीन आणि कॉम्प्युटरचा आवाज हे प्रत्येकी बंद राहतात.
+journal.windows.setup.app.text = या PC वर चालते. तुमचा मायक्रोफोन, स्क्रीन आणि कॉम्प्युटरचा आवाज यांपैकी प्रत्येक तुम्ही चालू करेपर्यंत बंद राहते.
 
 journal.windows.setup.band = तुमचे जर्नल
 
@@ -444,7 +444,7 @@ journal.windows.setup.start = सेटअप सुरू करा
 
 journal.windows.setup.step = 8 पैकी पायरी { $n }
 
-journal.windows.setup.stopped = सेटअप पूर्ण होण्यापूर्वीच थांबले.
+journal.windows.setup.stopped = सेटअप पूर्ण होण्यापूर्वीच थांबला.
 
 journal.windows.setup.subtitle = याला एक मिनिट लागू शकतो.
 
@@ -452,7 +452,7 @@ journal.windows.setup.thinking.lead = तुम्ही काहीही न�
 
 journal.windows.setup.thinking.term = विचारप्रक्रिया
 
-journal.windows.setup.thinking.text = तुमचे जर्नल जे ठेवते त्याचा अर्थ लावायला हे मदत करते. ते कुठे होईल हे तुम्ही सेटअपमध्ये किंवा नंतर निवडू शकता.
+journal.windows.setup.thinking.text = तुमचे जर्नल जे ठेवते त्याचा अर्थ लावायला मदत करते. ती कुठे होईल हे तुम्ही सेटअपमध्ये किंवा नंतर निवडू शकता.
 
 journal.windows.setup.thinking.title = विचारप्रक्रिया कुठे होते?
 
@@ -460,7 +460,7 @@ journal.windows.setup.title = तुमचे जर्नल सेट अप �
 
 journal.windows.show.in.explorer = File Explorer मध्ये दाखवा
 
-journal.windows.signin.failed = साइन-इन लाँच अयशस्वी
+journal.windows.signin.failed = साइन इन केल्यावर सुरू करता आले नाही
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } बाइट
@@ -505,13 +505,13 @@ journal.windows.unnamed.device = नाव नसलेले डिव्हा
 
 journal.windows.updates.action.failed = ती अपडेट क्रिया पूर्ण करता आली नाही. पुन्हा प्रयत्न करा.
 
-journal.windows.updates.auto.check = अपडेटसाठी आपोआप तपासा
+journal.windows.updates.auto.check = आपोआप अपडेट तपासा
 
 journal.windows.updates.auto.download = बॅकग्राउंडमध्ये अपडेट डाउनलोड करा
 
-journal.windows.updates.automatic = ऑटोमॅटिक अपडेट
+journal.windows.updates.automatic = आपोआप अपडेट
 
-journal.windows.updates.available.subtitle = हे कनेक्शन अनुमती देते तेव्हा journal ॲप ते बॅकग्राउंडमध्ये डाउनलोड करेल.
+journal.windows.updates.available.subtitle = हे कनेक्शन अनुमती देते तेव्हा journal ॲप ती बॅकग्राउंडमध्ये डाउनलोड करेल.
 
 journal.windows.updates.available.title = आवृत्ती { $target } उपलब्ध आहे
 
@@ -521,7 +521,7 @@ journal.windows.updates.check.now = आता तपासा
 
 journal.windows.updates.checking = तपासत आहे…
 
-journal.windows.updates.checking.with.downloaded = आवृत्ती { $downloaded } डाउनलोड झाली आहे. नवीन आवृत्ती तपासत आहे…
+journal.windows.updates.checking.with.downloaded = आवृत्ती { $downloaded } डाउनलोड झाली आहे. आणखी नवीन आवृत्ती आहे का ते तपासत आहे…
 
 journal.windows.updates.day = दररोज
 
@@ -535,7 +535,7 @@ journal.windows.updates.deferral.unknown = हे कनेक्शन बॅ�
 
 journal.windows.updates.download = डाउनलोड करा
 
-journal.windows.updates.downloading.retains.downloaded = नवीन आवृत्ती पूर्ण होईपर्यंत आवृत्ती { $downloaded } डाउनलोड केलेलीच राहते.
+journal.windows.updates.downloading.retains.downloaded = नवीन आवृत्तीचे डाउनलोड पूर्ण होईपर्यंत आवृत्ती { $downloaded } डाउनलोड केलेलीच राहते.
 
 journal.windows.updates.downloading.title = { $target } डाउनलोड होत आहे
 
@@ -581,9 +581,9 @@ journal.windows.updates.never.checked = अपडेट कधीही तप�
 
 journal.windows.updates.prefs.save.failed = तुमची अपडेट सेटिंग्ज सेव्ह करता आली नाहीत. तुमची ॲप सेटिंग्ज फाइल तपासा आणि पुन्हा प्रयत्न करा.
 
-journal.windows.updates.privacy = वापराचा कोणताही डेटा पाठवला जात नाही. तपासणीत आवृत्तीची सूची आणली जाते. बॅकग्राउंड डाउनलोड फक्त निर्बंध नसलेल्या कनेक्शनवरच चालते.
+journal.windows.updates.privacy = वापराचा कोणताही डेटा पाठवला जात नाही. तपासणीत आवृत्त्यांची सूची आणली जाते. बॅकग्राउंड डाउनलोड फक्त निर्बंध नसलेल्या कनेक्शनवरच चालते.
 
-journal.windows.updates.ready.title = आवृत्ती { $downloaded } डाउनलोड झाली आहे. journal ॲप पुढच्या वेळी सुरू झाल्यावर जर्नल ते इंस्टॉल करेल.
+journal.windows.updates.ready.title = आवृत्ती { $downloaded } डाउनलोड झाली आहे. journal ॲप पुढच्या वेळी सुरू झाल्यावर जर्नल ती इंस्टॉल करेल.
 
 journal.windows.updates.retry.check = पुन्हा तपासा
 
