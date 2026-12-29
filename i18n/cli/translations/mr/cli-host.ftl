@@ -18,9 +18,9 @@ journal.cli.check.gpu.low.linux = GPU { $gpu } कडे { $gb } GB आहेत
 
 journal.cli.check.gpu.low.windows = GPU { $gpu } कडे { $gb } GB आहेत; बंडल केलेल्या लोकल मॉडेलसाठी किमान 6 GB आवश्यक आहेत
 
-journal.cli.check.gpu.nvidia = { $gb } GB सह NVIDIA GPU
+journal.cli.check.gpu.nvidia = { $gb } GB असलेला NVIDIA GPU
 
-journal.cli.check.gpu.nvidia.cpu = { $gb } GB सह NVIDIA GPU; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
+journal.cli.check.gpu.nvidia.cpu = { $gb } GB असलेला NVIDIA GPU; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
 
 journal.cli.check.gpu.nvidia.low = NVIDIA GPU कडे { $gb } GB आहेत: बंडल केलेल्या लोकल मॉडेलसाठी किमान 6 GB आवश्यक आहेत
 
@@ -30,15 +30,15 @@ journal.cli.check.gpu.readiness.unknown = GPU ची तयारी ठरव�
 
 journal.cli.check.gpu.render.permission = { $path } अंतर्गत GPU रेंडर नोड आहे, पण तुमचे खाते तो उघडू शकत नाही. `{ $repair }` ने स्वतःला render गटात जोडा, कॉम्प्युटर रीस्टार्ट करा आणि `{ $command }` पुन्हा चालवा
 
-journal.cli.check.gpu.unified = { $gb } GB (युनिफाइड मेमरी) सह NVIDIA GPU
+journal.cli.check.gpu.unified = { $gb } GB (युनिफाइड मेमरी) असलेला NVIDIA GPU
 
-journal.cli.check.gpu.unified.cpu = { $gb } GB (युनिफाइड मेमरी) सह NVIDIA GPU; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
+journal.cli.check.gpu.unified.cpu = { $gb } GB (युनिफाइड मेमरी) असलेला NVIDIA GPU; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
 
 journal.cli.check.gpu.unknown = GPU मेमरी वाचता आली नाही. लोकल विचारप्रक्रियेसाठी किमान 6 GB आवश्यक आहेत
 
-journal.cli.check.gpu.vulkan = { $gb } GB सह Vulkan GPU { $gpu }
+journal.cli.check.gpu.vulkan = { $gb } GB असलेला Vulkan GPU { $gpu }
 
-journal.cli.check.gpu.vulkan.cpu = { $gb } GB सह Vulkan GPU { $gpu }; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
+journal.cli.check.gpu.vulkan.cpu = { $gb } GB असलेला Vulkan GPU { $gpu }; मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
 
 journal.cli.check.gpu.vulkan.incomplete = NVIDIA GPU सापडला नाही आणि Vulkan चाचणी पूर्ण झाली नाही: GPU ची तयारी अज्ञात आहे
 
@@ -56,7 +56,7 @@ journal.cli.check.label.ram = ram
 
 journal.cli.check.label.rfdetr = rfdetr
 
-journal.cli.check.marker.blocked = [अडकले]
+journal.cli.check.marker.blocked = [अडथळा]
 
 journal.cli.check.marker.ok = [ठीक]
 
@@ -108,7 +108,7 @@ journal.cli.depict.admission.byte.count = लाँच पाइपने अव
 
 journal.cli.depict.admission.cleanup.pending = आधीच्या लाँचची { $io } साफसफाई अजून अपूर्ण आहे
 
-journal.cli.depict.admission.commit.mismatch = लाँच स्वीकारण्याची कमिट तपासणी जुळत नाही
+journal.cli.depict.admission.commit.mismatch = लाँच स्वीकारण्याचे कमिट जुळत नाही
 
 journal.cli.depict.admission.deadline.elapsed = लाँचची वेळ मर्यादा संपली
 
@@ -120,7 +120,7 @@ journal.cli.depict.admission.descriptor.size = खूप मोठा { $windows
 
 journal.cli.depict.admission.endpoint = अवैध लाँच एंडपॉइंट
 
-journal.cli.depict.admission.entry.hosted = hosted एन्ट्रीवर इंस्टॉल केलेला टास्क
+journal.cli.depict.admission.entry.hosted = hosted एन्ट्रीवर इंस्टॉल केलेली टास्क आली
 
 journal.cli.depict.admission.entry.mismatch = लाँचचा प्रकार किंवा इंस्टॉल केलेली कृती जुळत नाही
 
@@ -128,11 +128,11 @@ journal.cli.depict.admission.frame.size = अवैध लाँच फ्रे
 
 journal.cli.depict.admission.grant.access = लाँच handle चा ॲक्सेस किंवा प्रकार त्याच्या परवानगीशी जुळत नाही
 
-journal.cli.depict.admission.grant.disk = लाँच परवानगी डिस्क फाइल नाही
+journal.cli.depict.admission.grant.disk = लाँच परवानगी ही डिस्क फाइल नाही
 
-journal.cli.depict.admission.grant.duplicate = डुप्लिकेट लाँच handle किंवा परवानगी प्रकार
+journal.cli.depict.admission.grant.duplicate = डुप्लिकेट लाँच handle किंवा परवानगीचा प्रकार
 
-journal.cli.depict.admission.grant.ordinary = लाँच परवानगी साधी डिस्क फाइल नाही
+journal.cli.depict.admission.grant.ordinary = लाँच परवानगी ही साधी डिस्क फाइल नाही
 
 journal.cli.depict.admission.guard.duplicate = इंस्टॉलेशन संरक्षक तपासणी: डुप्लिकेट ओळख संरक्षक तपासणी { $field }
 
@@ -140,39 +140,39 @@ journal.cli.depict.admission.guard.encoding = { $unicode } नसलेली �
 
 journal.cli.depict.admission.guard.invalid = इंस्टॉलेशन संरक्षक तपासणी: अवैध ओळख संरक्षक तपासणी { $field }
 
-journal.cli.depict.admission.guard.mismatch = लाँच संरक्षक टपल वारशाने मिळालेल्या संरक्षकापेक्षा वेगळे आहे
+journal.cli.depict.admission.guard.mismatch = लाँचचे संरक्षक टपल वारशाने मिळालेल्या संरक्षक तपासणीपेक्षा वेगळे आहे
 
 journal.cli.depict.admission.guard.missing = इंस्टॉलेशन संरक्षक तपासणी: ओळख संरक्षक तपासणीची फील्ड अपूर्ण आहेत
 
 journal.cli.depict.admission.handle.invalid = अवैध हस्तांतरित handle
 
-journal.cli.depict.admission.identity.io.local.folder = { $local_data } ज्ञात फोल्डर शोधून काढा: { $error }
+journal.cli.depict.admission.identity.io.local.folder = { $local_data } ज्ञात फोल्डर शोधून काढणे: { $error }
 
-journal.cli.depict.admission.identity.io.marker.clone = हस्तांतरणाचा मार्कर क्लोन करा: { $error }
+journal.cli.depict.admission.identity.io.marker.clone = हस्तांतरणाचा मार्कर क्लोन करणे: { $error }
 
-journal.cli.depict.admission.identity.io.marker.read = हस्तांतरणाचा मार्कर वाचा: { $error }
+journal.cli.depict.admission.identity.io.marker.read = हस्तांतरणाचा मार्कर वाचणे: { $error }
 
-journal.cli.depict.admission.identity.io.marker.stat = हस्तांतरणाच्या मार्करची स्थिती तपासा: { $error }
+journal.cli.depict.admission.identity.io.marker.stat = हस्तांतरणाच्या मार्करची स्थिती तपासणे: { $error }
 
-journal.cli.depict.admission.identity.io.namespace.read = नेमस्पेस डिरेक्टरी वाचा: { $error }
+journal.cli.depict.admission.identity.io.namespace.read = नेमस्पेस डिरेक्टरी वाचणे: { $error }
 
-journal.cli.depict.admission.identity.io.owner.open = मालक डिरेक्टरी उघडा: { $error }
+journal.cli.depict.admission.identity.io.owner.open = मालक डिरेक्टरी उघडणे: { $error }
 
-journal.cli.depict.admission.identity.io.record.read = ओळखीची नोंद वाचा: { $error }
+journal.cli.depict.admission.identity.io.record.read = ओळखीची नोंद वाचणे: { $error }
 
-journal.cli.depict.admission.identity.io.record.stat = ओळखीच्या नोंदीची स्थिती तपासा: { $error }
+journal.cli.depict.admission.identity.io.record.stat = ओळखीच्या नोंदीची स्थिती तपासणे: { $error }
 
-journal.cli.depict.admission.identity.io.root = रूट अधिकृत स्वरूपात आणा: { $error }
+journal.cli.depict.admission.identity.io.root = रूट अधिकृत स्वरूपात आणणे: { $error }
 
-journal.cli.depict.admission.identity.io.storage.attrs = स्टोरेज गुणधर्म तपासा: { $error }
+journal.cli.depict.admission.identity.io.storage.attrs = स्टोरेज गुणधर्म तपासणे: { $error }
 
-journal.cli.depict.admission.identity.io.storage.file = स्टोरेज फाइल उघडा: { $error }
+journal.cli.depict.admission.identity.io.storage.file = स्टोरेज फाइल उघडणे: { $error }
 
-journal.cli.depict.admission.identity.io.storage.identity = स्टोरेज ओळख तपासा: { $error }
+journal.cli.depict.admission.identity.io.storage.identity = स्टोरेज ओळख तपासणे: { $error }
 
-journal.cli.depict.admission.identity.io.storage.lock = ओळख स्टोरेज लॉक करा: { $error }
+journal.cli.depict.admission.identity.io.storage.lock = ओळख स्टोरेज लॉक करणे: { $error }
 
-journal.cli.depict.admission.identity.io.storage.open = स्टोरेज डिरेक्टरी उघडा: { $error }
+journal.cli.depict.admission.identity.io.storage.open = स्टोरेज डिरेक्टरी उघडणे: { $error }
 
 journal.cli.depict.admission.identity.local.encoding = { $local_data } ज्ञात फोल्डर वैध { $utf } नाही
 
@@ -188,7 +188,7 @@ journal.cli.depict.admission.identity.namespace.child = अज्ञात न�
 
 journal.cli.depict.admission.identity.owner.poisoned = मालकी समन्वयक वापरासाठी अयोग्य ठरला आहे
 
-journal.cli.depict.admission.identity.path.device = { $windows } मधील थेट (verbatim) आणि डिव्हाइस पाथ स्वीकारले जात नाहीत
+journal.cli.depict.admission.identity.path.device = { $windows } मधील verbatim आणि डिव्हाइस पाथ स्वीकारले जात नाहीत
 
 journal.cli.depict.admission.identity.path.encoding = { $windows } पाथ वैध { $utf } नाही
 
@@ -196,7 +196,7 @@ journal.cli.depict.admission.identity.path.escape = { $windows } पाथ त�
 
 journal.cli.depict.admission.identity.path.nul = { $windows } पाथच्या आत { $nul } आहे
 
-journal.cli.depict.admission.identity.path.relative = { $windows } पाथ पूर्ण पाथ असणे आवश्यक आहे
+journal.cli.depict.admission.identity.path.relative = { $windows } पाथ पूर्ण असणे आवश्यक आहे
 
 journal.cli.depict.admission.identity.path.server = { $windows } { $unc } पाथमध्ये सर्व्हर नाही
 
@@ -228,7 +228,7 @@ journal.cli.depict.admission.offer.mismatch = लाँच ऑफरचा म�
 
 journal.cli.depict.admission.parent.mismatch = लाँच सर्व्हर हा नेमका थेट पॅरेंट नाही
 
-journal.cli.depict.admission.parent.provenance = अवैध पॅरेंट लाँच मूळ स्रोत
+journal.cli.depict.admission.parent.provenance = पॅरेंट लाँचचा अवैध मूळ स्रोत
 
 journal.cli.depict.admission.peer.unverified = लाँच पाइप पीअर सुरू असल्याची पडताळणी होऊ शकत नाही
 
@@ -236,13 +236,13 @@ journal.cli.depict.admission.process.creation = सध्याच्या { $w
 
 journal.cli.depict.admission.process.signaled = सध्याच्या { $windows } प्रोसेसला सिग्नल मिळाला आहे
 
-journal.cli.depict.admission.provenance = अवैध लाँच मूळ स्रोत
+journal.cli.depict.admission.provenance = लाँचचा अवैध मूळ स्रोत
 
 journal.cli.depict.admission.record.ascii = ओळखीची नोंद { $ascii } नाही
 
 journal.cli.depict.admission.record.checksum = ओळखीच्या नोंदीचा चेकसम जुळत नाही
 
-journal.cli.depict.admission.record.field = अवैध ओळखीच्या नोंदीचे फील्ड { $field }
+journal.cli.depict.admission.record.field = ओळखीच्या नोंदीतील अवैध फील्ड { $field }
 
 journal.cli.depict.admission.record.lines = ओळखीची नोंद नेमक्या 8 { $linefeed } ओळींची नाही
 
@@ -254,7 +254,7 @@ journal.cli.depict.admission.server.mismatch = लाँच पाइप सर�
 
 journal.cli.depict.admission.snapshot.absent = सध्याची प्रोसेस पॅरेंट स्नॅपशॉटमध्ये नाही
 
-journal.cli.depict.admission.task.provenance = अवैध इंस्टॉल केलेल्या टास्कचा मूळ स्रोत
+journal.cli.depict.admission.task.provenance = इंस्टॉल केलेल्या टास्कचा अवैध मूळ स्रोत
 
 journal.cli.depict.admission.wait.complete = लाँच { $io } प्रतीक्षा अयशस्वी: { $error }; { $io } रद्दीकरण पूर्ण झाले
 
@@ -284,7 +284,7 @@ journal.cli.describe.deferred.reason = describe पुढे ढकलले: { 
 
 journal.cli.describe.faces.skipped = चेहऱ्यांची माहिती जोडणे वगळले: { $kind }
 
-journal.cli.describe.file.encoding = व्हिडिओ पाथमध्ये { $encoding } फाइलचे नाव असणे आवश्यक आहे
+journal.cli.describe.file.encoding = व्हिडिओ पाथमधील फाइलचे नाव { $encoding } मध्ये असणे आवश्यक आहे
 
 journal.cli.describe.input.kind = हे स्क्रीन रेकॉर्डिंग किंवा इमेज नाही: { $path }. काहीही बदललेले नाही. त्याऐवजी व्हिडिओ किंवा इमेज फाइल निवडा.
 
@@ -296,7 +296,7 @@ journal.cli.describe.path.config = जर्नलचा पाथ वाचत�
 
 journal.cli.describe.path.home = होम डिरेक्टरी शोधून काढता आली नाही: { $reason }
 
-journal.cli.describe.pipeline.flat.bound = बांधलेल्या डिरेक्टरीचे नाव अस्तित्वात आहे आणि ती डिरेक्टरी नाही
+journal.cli.describe.pipeline.flat.bound = जोडलेल्या डिरेक्टरीचे नाव अस्तित्वात आहे आणि ती डिरेक्टरी नाही
 
 journal.cli.describe.pipeline.flat.create.flat.directory.child = { $path } साठी फ्लॅट डिरेक्टरीतील चाइल्ड तयार करता आले नाही: { $detail }
 
@@ -304,7 +304,7 @@ journal.cli.describe.pipeline.flat.normal = नाव हा एकच साध
 
 journal.cli.describe.pipeline.flat.read.flat.directory.identity = { $path } साठी फ्लॅट डिरेक्टरीची ओळख वाचता आली नाही: { $detail }
 
-journal.cli.describe.pipeline.flat.relative = पाथमध्ये साध्या, पोर्टेबल कॉम्पोनंटचा रिकाम्या नसलेल्या क्रमाचा समावेश असणे आवश्यक आहे
+journal.cli.describe.pipeline.flat.relative = पाथ हा साध्या, पोर्टेबल कॉम्पोनंटचा रिकामा नसलेला क्रम असणे आवश्यक आहे
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = { $path } साठी फ्लॅट डिरेक्टरीची पुन्हा पडताळणी करता आली नाही: { $detail }
 
@@ -316,11 +316,11 @@ journal.cli.describe.pipeline.flat.utf8 = हे नाव वैध { $encoding
 
 journal.cli.describe.pipeline.frames.failed = describe फ्रेमच्या सर्व विनंत्या अयशस्वी झाल्या
 
-journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: हलवल्यानंतर इंस्टॉल केलेले लक्ष्य तपासा: { $detail }
+journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: हलवल्यानंतर इंस्टॉल केलेले लक्ष्य तपासणे: { $detail }
 
-journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: हलवणे अयशस्वी झाल्यानंतर इंस्टॉलचा ताळमेळ घ्या: { $detail }
+journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: हलवणे अयशस्वी झाल्यानंतर इंस्टॉलचा ताळमेळ घेणे: { $detail }
 
-journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $path }: हलवल्यानंतर इंस्टॉल पाथची पुन्हा पडताळणी करा: { $detail }
+journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $path }: हलवल्यानंतर इंस्टॉल पाथची पुन्हा पडताळणी करणे: { $detail }
 
 journal.cli.describe.pipeline.jobs = { $flag } धन असणे आवश्यक आहे
 
@@ -384,7 +384,7 @@ journal.cli.describe.pipeline.publish.published.destination.name.is.absent = ज
 
 journal.cli.describe.pipeline.publish.source.and.destination.are.on.different.volumes = स्रोत आणि लक्ष्य वेगवेगळ्या व्हॉल्यूमवर आहेत
 
-journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = स्रोत आणि लक्ष्य एकाच फाइलचे नाव देतात
+journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = स्रोत आणि लक्ष्य एकाच फाइलकडे निर्देश करतात
 
 journal.cli.describe.pipeline.publish.source.has.no.normal.name = स्रोताला साधे नाव नाही
 
@@ -418,15 +418,15 @@ journal.cli.describe.pipeline.retry.binding = { $ocr } पुन्हा प्
 
 journal.cli.describe.pipeline.retry.evidence.missing = पुन्हा प्रयत्न करण्याचा पुरावा नाही
 
-journal.cli.describe.pipeline.retry.handler = नेटिव्ह अयशस्वी हँडलर बदलला
+journal.cli.describe.pipeline.retry.handler = नेटिव्ह अपयश हँडलर बदलला
 
-journal.cli.describe.pipeline.retry.id = नेटिव्ह पुन्हा प्रयत्न ओळख { $encoding } नाही
+journal.cli.describe.pipeline.retry.id = नेटिव्ह पुन्हा प्रयत्नाची ओळख { $encoding } नाही
 
 journal.cli.describe.pipeline.retry.incomplete = { $ocr } पुन्हा प्रयत्न शेवटच्या पात्र फ्रेमपर्यंत पोहोचला नाही
 
 journal.cli.describe.pipeline.retry.input.changed = वाचताना पुन्हा प्रयत्नाचे इनपुट बदलले
 
-journal.cli.describe.pipeline.retry.input.regular = पुन्हा प्रयत्नाचे इनपुट साधी फाइल नाही
+journal.cli.describe.pipeline.retry.input.regular = पुन्हा प्रयत्नाचे इनपुट ही साधी फाइल नाही
 
 journal.cli.describe.pipeline.retry.io.allocate = तयारीची जागा तयार करता आली नाही
 
@@ -438,11 +438,11 @@ journal.cli.describe.pipeline.retry.io.file.reparse = नोंद हा री
 
 journal.cli.describe.pipeline.retry.io.fsync = { $path } साठी वरच्या डिरेक्टरीचा fsync नीट चालत नाही: { $error }
 
-journal.cli.describe.pipeline.retry.io.parent.identity = जागी ठेवण्याआधी बांधलेल्या वरच्या डिरेक्टरीची ओळख बदलली
+journal.cli.describe.pipeline.retry.io.parent.identity = जागी ठेवण्याआधी जोडलेल्या वरच्या डिरेक्टरीची ओळख बदलली
 
 journal.cli.describe.pipeline.retry.io.parent.kind = वरची डिरेक्टरी ही खरी, लिंक नसलेली डिरेक्टरी नाही
 
-journal.cli.describe.pipeline.retry.io.parent.rename = जागी ठेवण्याआधी वरच्या डिरेक्टरीचे नाव बदलले
+journal.cli.describe.pipeline.retry.io.parent.rename = जागी ठेवण्याआधी वरच्या डिरेक्टरीचा पाथ बदलला
 
 journal.cli.describe.pipeline.retry.io.parent.reparse = वरची डिरेक्टरी हा रीपार्स पॉइंट आहे
 
@@ -454,15 +454,15 @@ journal.cli.describe.pipeline.retry.io.stage.namespace = जागी ठेव�
 
 journal.cli.describe.pipeline.retry.io.tmp = वेगळी तात्पुरती फाइल तयार करता आली नाही
 
-journal.cli.describe.pipeline.retry.journal = नेटिव्ह पुन्हा प्रयत्न जर्नल जुळत नाही
+journal.cli.describe.pipeline.retry.journal = नेटिव्ह पुन्हा प्रयत्नाचे जर्नल जुळत नाही
 
 journal.cli.describe.pipeline.retry.open = { $ocr } पुन्हा प्रयत्नासाठी व्हिडिओ पुन्हा उघडता आला नाही
 
-journal.cli.describe.pipeline.retry.permission.changed = नेटिव्ह पुन्हा प्रयत्न परवानगी बदलली
+journal.cli.describe.pipeline.retry.permission.changed = नेटिव्ह पुन्हा प्रयत्नाची परवानगी बदलली
 
-journal.cli.describe.pipeline.retry.permission.missing = नेटिव्ह पुन्हा प्रयत्न परवानगी नाही
+journal.cli.describe.pipeline.retry.permission.missing = नेटिव्ह पुन्हा प्रयत्नाची परवानगी नाही
 
-journal.cli.describe.pipeline.root.canonicalize.journal.root = जर्नलचे रूट अधिकृत स्वरूपात आणा: { $detail }
+journal.cli.describe.pipeline.root.canonicalize.journal.root = जर्नलचे रूट अधिकृत स्वरूपात आणणे: { $detail }
 
 journal.cli.describe.pipeline.root.cloud.files.sync.root.status.could.not.be.verified = { $cloud_files } सिंक-रूट स्थितीची पडताळणी करता आली नाही
 
@@ -476,7 +476,7 @@ journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = ज�
 
 journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = जर्नलच्या रूटला अवैध पोर्टेबल नाव आहे
 
-journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = जर्नलचे रूट हा { $cloud_files } सिंक रूट आहे
+journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = जर्नलचे रूट हे { $cloud_files } सिंक रूट आहे
 
 journal.cli.describe.pipeline.root.journal.root.is.a.reparse.point = जर्नलचे रूट हा रीपार्स पॉइंट आहे
 
@@ -492,55 +492,55 @@ journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive
 
 journal.cli.describe.pipeline.root.journal.root.volume.type.is.unknown = जर्नलच्या रूटच्या व्हॉल्यूमचा प्रकार अज्ञात आहे
 
-journal.cli.describe.pipeline.root.open.filesystem.root = फाइलसिस्टम रूट उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.filesystem.root = फाइलसिस्टम रूट उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.directory = जर्नल डिरेक्टरी उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.journal.directory = जर्नल डिरेक्टरी उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root = जर्नलचे रूट उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root = जर्नलचे रूट उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.ancestor = जर्नलच्या रूटची वरची डिरेक्टरी उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.ancestor = जर्नलच्या रूटची वरची डिरेक्टरी उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = जर्नलच्या रूटची नेमस्पेस वॉच उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = जर्नलच्या रूटची नेमस्पेस वॉच उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.drive.root = पडताळलेले ड्राइव्ह रूट उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.verified.drive.root = पडताळलेले ड्राइव्ह रूट उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.journal.root = पडताळलेले जर्नलचे रूट उघडा: { $detail }
+journal.cli.describe.pipeline.root.open.verified.journal.root = पडताळलेले जर्नलचे रूट उघडणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = जर्नलच्या रूटच्या वरच्या डिरेक्टरीचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = जर्नलच्या रूटच्या वरच्या डिरेक्टरीचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.attributes = जर्नलच्या रूटचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.attributes = जर्नलच्या रूटचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.drive.type = जर्नलच्या रूटचा ड्राइव्ह प्रकार तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.drive.type = जर्नलच्या रूटचा ड्राइव्ह प्रकार तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.identity = जर्नलच्या रूटची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.identity = जर्नलच्या रूटची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = जर्नलच्या रूटच्या नेमस्पेस वॉचचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = जर्नलच्या रूटच्या नेमस्पेस वॉचचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = जर्नलच्या रूटच्या नेमस्पेस वॉचची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = जर्नलच्या रूटच्या नेमस्पेस वॉचची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = ठेवलेल्या जर्नलच्या रूटचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = ठेवलेल्या जर्नलच्या रूटचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.retained.journal.root.identity = ठेवलेल्या जर्नलच्या रूटची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.retained.journal.root.identity = ठेवलेल्या जर्नलच्या रूटची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.drive.root.attributes = पडताळलेल्या ड्राइव्ह रूटचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.verified.drive.root.attributes = पडताळलेल्या ड्राइव्ह रूटचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.drive.root.identity = पडताळलेल्या ड्राइव्ह रूटची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.verified.drive.root.identity = पडताळलेल्या ड्राइव्ह रूटची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = पडताळलेल्या जर्नलच्या रूटचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = पडताळलेल्या जर्नलच्या रूटचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.journal.root.identity = पडताळलेल्या जर्नलच्या रूटची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.root.query.verified.journal.root.identity = पडताळलेल्या जर्नलच्या रूटची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.read.source.file.identity = स्रोत फाइलची ओळख वाचा: { $detail }
+journal.cli.describe.pipeline.root.read.source.file.identity = स्रोत फाइलची ओळख वाचणे: { $detail }
 
-journal.cli.describe.pipeline.root.restat.acquired.journal.root = मिळालेल्या जर्नलच्या रूटची पुन्हा स्थिती तपासा: { $detail }
+journal.cli.describe.pipeline.root.restat.acquired.journal.root = मिळालेल्या जर्नलच्या रूटची पुन्हा स्थिती तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.stat.acquired.journal.root = मिळालेल्या जर्नलच्या रूटची स्थिती तपासा: { $detail }
+journal.cli.describe.pipeline.root.stat.acquired.journal.root = मिळालेल्या जर्नलच्या रूटची स्थिती तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.stat.canonical.root.component = अधिकृत रूट कॉम्पोनंटची स्थिती तपासा: { $detail }
+journal.cli.describe.pipeline.root.stat.canonical.root.component = अधिकृत रूट कॉम्पोनंटची स्थिती तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = उघडलेल्या अधिकृत रूट कॉम्पोनंटची स्थिती तपासा: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = उघडलेल्या अधिकृत रूट कॉम्पोनंटची स्थिती तपासणे: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.filesystem.root = उघडलेल्या फाइलसिस्टम रूटची स्थिती तपासा: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.filesystem.root = उघडलेल्या फाइलसिस्टम रूटची स्थिती तपासणे: { $detail }
 
 journal.cli.describe.pipeline.row.frame = describe ओळीत { $frame_key } नाही
 
@@ -580,13 +580,13 @@ journal.cli.describe.pipeline.windows.name.too.long = नाव { $length_limit 
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = नावाच्या शेवटी डॉट किंवा स्पेस आहे
 
-journal.cli.describe.pipeline.windows.path.already.exists = फक्त-तयार-करा टप्प्यादरम्यान जागी ठेवण्याच्या पाथची वरची डिरेक्टरी '{ $component }' आधीच तयार झाली
+journal.cli.describe.pipeline.windows.path.already.exists = फक्त नवीन तयार करण्याच्या क्रियेदरम्यान जागी ठेवण्याच्या पाथची वरची डिरेक्टरी '{ $component }' अस्तित्वात आली
 
-journal.cli.describe.pipeline.windows.path.classify.install.source = इंस्टॉल स्रोताचे वर्गीकरण करा: { $detail }
+journal.cli.describe.pipeline.windows.path.classify.install.source = इंस्टॉल स्रोताचे वर्गीकरण करणे: { $detail }
 
 journal.cli.describe.pipeline.windows.path.component = जागी ठेवण्याचा पाथ कॉम्पोनंट पोर्टेबल नाही: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी तयार करा: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी तयार करणे: { $detail }
 
 journal.cli.describe.pipeline.windows.path.dot.component = जागी ठेवण्याच्या पाथमध्ये '.' किंवा '..' आहे
 
@@ -602,37 +602,37 @@ journal.cli.describe.pipeline.windows.path.interior.nul = जागी ठेव
 
 journal.cli.describe.pipeline.windows.path.missing = जागी ठेवण्याचा पाथ कॉम्पोनंट '{ $component }' अस्तित्वात नाही
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = हलवतानाचे नाव आता शेवटच्या वरच्या डिरेक्टरीचे नाव देत नाही
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = हलवतानाचे नाव आता शेवटच्या वरच्या डिरेक्टरीकडे निर्देश करत नाही
 
-journal.cli.describe.pipeline.windows.path.not.directory = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी '{ $component }' ही डिरेक्टरी नाही
+journal.cli.describe.pipeline.windows.path.not.directory = जागी ठेवण्याच्या पाथमधील वरचा कॉम्पोनंट '{ $component }' ही डिरेक्टरी नाही
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = जागी ठेवण्याच्या पाथची शेवटची फाइल '{ $component }' ही साधी फाइल नाही
+journal.cli.describe.pipeline.windows.path.not.regular.file = जागी ठेवण्याच्या पाथचा शेवटचा कॉम्पोनंट '{ $component }' ही साधी फाइल नाही
 
-journal.cli.describe.pipeline.windows.path.open.install.source = इंस्टॉल स्रोत उघडा: { $detail }
+journal.cli.describe.pipeline.windows.path.open.install.source = इंस्टॉल स्रोत उघडणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी उघडा: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी उघडणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = जागी ठेवण्याच्या पाथचा अँकर उघडा: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = जागी ठेवण्याच्या पाथचा अँकर उघडणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = जागी ठेवण्याच्या पाथचे हलवतानाचे नाव उघडा: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = जागी ठेवण्याच्या पाथचे हलवतानाचे नाव उघडणे: { $detail }
 
 journal.cli.describe.pipeline.windows.path.path.too.long = जागी ठेवण्याचा पाथ विस्तारित-लांबी मर्यादेपेक्षा मोठा आहे
 
-journal.cli.describe.pipeline.windows.path.query.install.path.attributes = इंस्टॉल पाथचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.windows.path.query.install.path.attributes = इंस्टॉल पाथचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.install.source.identity = इंस्टॉल स्रोताची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.windows.path.query.install.source.identity = इंस्टॉल स्रोताची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = जागी ठेवण्याच्या पाथचे गुणधर्म तपासा: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = जागी ठेवण्याच्या पाथचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.identity = जागी ठेवण्याच्या पाथची ओळख तपासा: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.identity = जागी ठेवण्याच्या पाथची ओळख तपासणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी पुन्हा उघडा: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी पुन्हा उघडणे: { $detail }
 
 journal.cli.describe.pipeline.windows.path.reparse.point = जागी ठेवण्याच्या पाथची वरची डिरेक्टरी '{ $component }' हा रीपार्स पॉइंट आहे
 
-journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = जागी ठेवण्याच्या पाथची सध्याची डिरेक्टरी शोधून काढा: { $detail }
+journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = जागी ठेवण्याच्या पाथची सध्याची डिरेक्टरी शोधून काढणे: { $detail }
 
-journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = वर्गीकरणानंतर इंस्टॉल स्रोताची पुन्हा पडताळणी करा: { $detail }
+journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = वर्गीकरणानंतर इंस्टॉल स्रोताची पुन्हा पडताळणी करणे: { $detail }
 
 journal.cli.describe.pipeline.windows.path.root.only = जागी ठेवण्याचा पाथ लक्ष्याशिवाय फक्त ड्राइव्ह रूट आहे
 
@@ -674,7 +674,7 @@ journal.cli.describe.stored.error.truncated = { $category } साठी अर�
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: काढून घेतलेले आउटपुट जर्नलमध्ये जाण्याआधी मर्यादित केले: खूप मोठी लांबी साफ करून कापली]
 
-journal.cli.describe.stored.note.ocr = तुमच्या स्क्रीनवरून ओळखलेला मजकूर. यात ओळखण्याच्या त्रुटी असू शकतात. हे फक्त काय दिसत होते ते सांगते, तुम्ही काय वाचले, टाइप केले किंवा केले ते नाही. पासवर्ड आणि इतर गुप्त माहिती झाकणे शक्य तितके केले जाते; स्क्रीनच्या वर्णनातून तुम्ही जे वगळता ते या मजकुरातून काढून टाकले जात नाही.
+journal.cli.describe.stored.note.ocr = तुमच्या स्क्रीनवरून ओळखलेला मजकूर. यात ओळखण्याच्या त्रुटी असू शकतात. हे फक्त काय दिसत होते ते सांगते, तुम्ही काय वाचले, टाइप केले किंवा केले ते नाही. पासवर्ड आणि इतर गुप्त माहिती झाकण्याचा शक्य तितका प्रयत्न केला जातो; स्क्रीनच्या वर्णनातून तुम्ही जे वगळता ते या मजकुरातून काढून टाकले जात नाही.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -682,7 +682,7 @@ journal.cli.describe.usage.argument.unknown = वापर: { $syntax }{ $line_b
 
 journal.cli.describe.usage.backfill.arguments = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: राहिलेल्या चेहऱ्यांवर काम करण्यासाठी { $arguments } आवश्यक आहे
 
-journal.cli.describe.usage.backfill.budget = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: राहिलेल्या चेहऱ्यांवर कामाची मर्यादा परवानगी असलेल्या श्रेणीच्या बाहेर आहे
+journal.cli.describe.usage.backfill.budget = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: राहिलेल्या चेहऱ्यांवरील कामाची मर्यादा परवानगी असलेल्या श्रेणीच्या बाहेर आहे
 
 journal.cli.describe.usage.backfill.desktop = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: राहिलेल्या चेहऱ्यांवर काम फक्त डेस्कटॉप जर्नलवर उपलब्ध आहे
 
@@ -718,7 +718,7 @@ journal.cli.describe.usage.version.extra = वापर: { $syntax }{ $line_brea
 
 journal.cli.host.arguments.invalid = { $command }: त्रुटी: अवैध आर्ग्युमेंट
 
-journal.cli.host.backfill.facet.ids.help = वापर: { $syntax }{ $line_break }{ $line_break }सर्व पैलू घोषणांमधील गहाळ { $term } आयडेंटिफायर भरून पूर्ण करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }राहिलेले पैलू ID डिस्कवर लिहा (डीफॉल्ट सराव चाचणी आहे){ $line_break }
+journal.cli.host.backfill.facet.ids.help = वापर: { $syntax }{ $line_break }{ $line_break }सर्व पैलू घोषणांमधील गहाळ { $term } आयडेंटिफायर भरून पूर्ण करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }भरलेले पैलू ID डिस्कवर लिहा (डीफॉल्ट सराव चाचणी आहे){ $line_break }
 
 journal.cli.host.backfill.facet.ids.solstone.journal.backfill.facet.ids.error = { $command_solstone_journal_backfill_facet_ids }: त्रुटी: { $error }
 
@@ -750,7 +750,7 @@ journal.cli.host.check.help = वापर: { $syntax }{ $line_break }{ $line_br
 
 journal.cli.host.check.usage = वापर: { $syntax }{ $line_break }
 
-journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: ओळख स्वीकारण्याची तपासणी नाकारली: { $error }
+journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: ओळख स्वीकारण्याच्या तपासणीत नकार: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: तुमची होम डिरेक्टरी वापरता आली नाही: { $error }
 
@@ -762,7 +762,7 @@ journal.cli.host.config.corrupt.settings.file.at.path.couldn = { $path } ये�
 
 journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: नाकारले: दुसऱ्या फाइलसिस्टमवर हलवता येत नाही (फाइलसिस्टम ID { $source_device } आणि { $target_device }); '{ $literal_1 }' ने तुमचे जर्नल थांबवा, जर्नल फोल्डर नवीन पाथवर कॉपी करा, { $literal_3 } वापरा, आणि नंतर '{ $literal_2 }' ने ते पुन्हा सुरू करा
 
-journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: नाकारले: { $literal_3 } साठी सुरू नसलेले लक्ष्य आवश्यक आहे; सध्याची स्थिती { $current_state } आहे आणि लक्ष्य { $target_state } आहे; वैध फ्लॅग: { $literal_1 }, { $literal_2 }
+journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: नाकारले: { $literal_3 } साठी निष्क्रिय लक्ष्य आवश्यक आहे; सध्याची स्थिती { $current_state } आहे आणि लक्ष्य { $target_state } आहे; वैध फ्लॅग: { $literal_1 }, { $literal_2 }
 
 journal.cli.host.config.execute.already.set.path = solstone journal config: जर्नल आधीच { $path } वर सेट आहे
 
@@ -786,7 +786,7 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: नाकारले: हलवण्याच्या लक्ष्याची वरची डिरेक्टरी अस्तित्वात नाही: { $directory }
 
-journal.cli.host.config.overlap = solstone journal config: नाकारले: { $target } हे सध्याच्या जर्नल फोल्डर { $current } वर ओव्हरलॅप होते
+journal.cli.host.config.overlap = solstone journal config: नाकारले: { $target } हे सध्याच्या जर्नल फोल्डर { $current } शी ओव्हरलॅप होते
 
 journal.cli.host.config.plan.action.action = कृती:  { $action }
 
@@ -834,9 +834,9 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: हल
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = जर्नल हलवले; रॅपर अपडेट केला; सर्व्हिस रीस्टार्ट केली.
 
-journal.cli.host.config.run.move.remains.at.target.could.not = जर्नल { $target } वर तसेच आहे; नवीन स्थान सेव्ह करणे पूर्ण करता आले नाही: { $e }; पुन्हा प्रयत्न करा: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = जर्नल अजूनही { $target } वर आहे; नवीन स्थान सेव्ह करणे पूर्ण करता आले नाही: { $e }; पुन्हा प्रयत्न करा: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.move.remains.at.target.retry.path = जर्नल { $target } वर तसेच आहे; पुन्हा प्रयत्न करा: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.retry.path = जर्नल अजूनही { $target } वर आहे; पुन्हा प्रयत्न करा: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.service.installed.but.not.running = सर्व्हिस इंस्टॉल केलेली आहे पण सुरू नाही; जर्नल हलवले; रॅपर अपडेट केला.
 
@@ -890,9 +890,9 @@ journal.cli.host.config.show.source.source.tree.fallback = सोर्स-ट�
 
 journal.cli.host.config.show.source.user.toml = युजर कॉन्फिगरेशन ({ $literal_1 })
 
-journal.cli.host.config.state.active = सुरू आहे
+journal.cli.host.config.state.active = सक्रिय
 
-journal.cli.host.config.state.not.active = सुरू नाही
+journal.cli.host.config.state.not.active = निष्क्रिय
 
 journal.cli.host.config.usage = वापर: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
@@ -1016,7 +1016,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = वापर: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = वापर: { $syntax }{ $line_break }{ $line_break }आढळलेल्या स्क्रीन फ्रेममधून जा आणि हवे असल्यास फ्रेमच्या इमेज लिहा.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }पाथ टोकन: { $path_tokens }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }निवडलेली फ्रेम इमेज येथे लिहा ({ $extension }, { $extension_12 }, { $extension_13 } किंवा{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }आधीचा आउटपुट पाथ बदला.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }टेबल किंवा साध्या आउटपुटऐवजी { $term } द्या.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }डीबग लॉगिंग चालू करा{ $line_break }
+journal.cli.host.grab.help = वापर: { $syntax }{ $line_break }{ $line_break }आढळलेल्या स्क्रीन फ्रेममधून जा आणि हवे असल्यास फ्रेमच्या इमेज लिहा.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }पाथ टोकन: { $path_tokens }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }निवडलेली फ्रेम इमेज येथे लिहा ({ $extension }, { $extension_12 }, { $extension_13 } किंवा{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }आधीपासून असलेल्या आउटपुट पाथवरील फाइल बदला.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }टेबल किंवा साध्या आउटपुटऐवजी { $term } द्या.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }डीबग लॉगिंग चालू करा{ $line_break }
 
 journal.cli.host.grab.usage = वापर: { $syntax }{ $line_break }
 
@@ -1049,7 +1049,7 @@ journal.cli.host.health.held = { $space_2 }रोखून ठेवले { $pa
 
 journal.cli.host.health.help = वापर: { $syntax }{ $line_break }{ $line_break }ठेवलेली सुपरवायझर सर्व्हिसची स्थिती दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग आउटपुट चालू करा{ $line_break }
 
-journal.cli.host.health.logs.help = वापर: { $syntax }{ $line_break }{ $line_break }कामकाजाचे सर्व्हिस लॉग पहा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }दाखवायच्या ओळींची संख्या (डीफॉल्ट: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }नवीन लॉग ओळींसोबत रहा{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }{ $argument } पासूनच्या किंवा नंतरच्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }एका सर्व्हिसच्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $argument_16 } शी जुळणाऱ्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }डीबग आउटपुट चालू करा{ $line_break }
+journal.cli.host.health.logs.help = वापर: { $syntax }{ $line_break }{ $line_break }कामकाजाचे सर्व्हिस लॉग पहा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }दाखवायच्या ओळींची संख्या (डीफॉल्ट: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }नवीन लॉग ओळींसोबत राहा{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }{ $argument } पासूनच्या किंवा नंतरच्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }एका सर्व्हिसच्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $argument_16 } शी जुळणाऱ्या ओळी दाखवा{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }डीबग आउटपुट चालू करा{ $line_break }
 
 journal.cli.host.health.logs.usage = वापर: { $syntax }{ $line_break }
 
@@ -1069,7 +1069,7 @@ journal.cli.host.health.queue = { $space_2 }रांगेत { $name } { $coun
 
 journal.cli.host.health.queue.hold = { $space_2 }रांग थांबवली { $reason } { $details }
 
-journal.cli.host.health.rfdetr.assets = वस्तू ओळखीच्या RF-DETR फाइल उपलब्ध नसल्यामुळे काही भाग नीट चालत नाही. स्क्रीनची वर्णने सुरू राहतील. RF-DETR फाइल तपासण्यासाठी किंवा दुरुस्त करण्यासाठी `{ $command }` वापरा.
+journal.cli.host.health.rfdetr.assets = RF-DETR फाइल उपलब्ध नसल्यामुळे वस्तू ओळखीचा काही भाग नीट चालत नाही. स्क्रीनची वर्णने सुरू राहतील. RF-DETR फाइल तपासण्यासाठी किंवा दुरुस्त करण्यासाठी `{ $command }` वापरा.
 
 journal.cli.host.health.rfdetr.package = वस्तू ओळख उपलब्ध नाही. तुमचे जर्नल दुरुस्त करा किंवा पुन्हा इंस्टॉल करा.
 
@@ -1130,13 +1130,13 @@ journal.cli.host.health.usage = वापर: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command }: { $detail }
 
-journal.cli.host.heartbeat.help = वापर: { $syntax }{ $line_break }{ $line_break }निश्चित स्वरूपाची स्थिती दुरुस्ती फेरी चालवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }अलीकडील वेळेचा विचार न करता पूर्ण तपासणी चालवा{ $line_break }
+journal.cli.host.heartbeat.help = वापर: { $syntax }{ $line_break }{ $line_break }स्थिती दुरुस्तीची निश्चित स्वरूपाची फेरी चालवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }अलीकडील वेळेचा विचार न करता पूर्ण तपासणी चालवा{ $line_break }
 
 journal.cli.host.heartbeat.oplog = नियमित सिग्नलचा कामकाजाचा लॉग तयार करता आला नाही: { $detail }
 
 journal.cli.host.heartbeat.usage = वापर: { $syntax }{ $line_break }
 
-journal.cli.host.hosted.service.hosted.service.admission.refused = hosted { $service } सर्व्हिस स्वीकारण्याची तपासणी नाकारली: { $error }
+journal.cli.host.hosted.service.hosted.service.admission.refused = hosted { $service } सर्व्हिस स्वीकारण्याच्या तपासणीत नकार: { $error }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = इंपोर्ट दिवसाची सूचना दाखवता आली नाही: { $error }{ $line_break }
 
@@ -1250,7 +1250,7 @@ journal.cli.host.install.provider.usage = वापर: { $syntax }{ $line_break
 
 journal.cli.host.installation.executable = सध्याची एक्झिक्युटेबल फाइल शोधून काढता आली नाही: { $error }
 
-journal.cli.host.installation.executable.parent = सध्याच्या एक्झिक्युटेबल फाइलला असलेली वरची डिरेक्टरी नाही
+journal.cli.host.installation.executable.parent = सध्याच्या एक्झिक्युटेबल फाइलला वरची डिरेक्टरी नाही
 
 journal.cli.host.installation.recovery = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $line_break }ते तपासण्यासाठी `{ $setup }` चालवा. सेटअप यशस्वी झाल्यास पुन्हा प्रयत्न करा.{ $line_break }तपशील: { $detail }
 
@@ -1306,7 +1306,7 @@ journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journa
 
 journal.cli.host.mcp.activity.bytes = { $space_4 }बाइट:{ $space_3 }{ $byte_count }
 
-journal.cli.host.mcp.activity.created = { $space_4 }तयार:   { $created }
+journal.cli.host.mcp.activity.created = { $space_4 }निर्मिती: { $created }
 
 journal.cli.host.mcp.activity.help = वापर: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }कनेक्शननी काय मागितले आणि प्रत्येक विनंती कशी संपली ते दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }लेबलनुसार फक्त Bearer टोकन कनेक्शन{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }क्लायंट ID नुसार फक्त { $term } कनेक्शन{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } सह, एका क्लायंट ID साठी अनेक परवानग्या असल्यास कोणती ते द्या{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }फक्त या टूलसाठीच्या विनंत्या{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }फक्त अशा प्रकारे संपलेल्या विनंत्या{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }या दिवसापासून{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }या दिवसापर्यंत (हा दिवस धरून){ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }जास्तीत जास्त N विनंत्या, 1 ते 1000 (डीफॉल्ट: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 } प्रिंट करा{ $line_break }
 
@@ -1421,7 +1421,7 @@ journal.cli.host.mcp.oauth.revoke.help = वापर: { $syntax }{ $line_break 
 
 journal.cli.host.mcp.oauth.revoked.oauth.client = { $literal_oauth } क्लायंट { $client_id } चा ॲक्सेस काढून घेतला.
 
-journal.cli.host.mcp.pairing.at.expires.at = { $expires_at } वाजता मुदत संपेल.
+journal.cli.host.mcp.pairing.at.expires.at = मुदत संपण्याची वेळ: { $expires_at }.
 
 journal.cli.host.mcp.pairing.at.it.works.only.at.your.own.domain = हे फक्त तुमच्या स्वतःच्या डोमेनवर चालते.
 
@@ -1621,7 +1621,7 @@ journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.th
 
 journal.cli.host.navigate.help = वापर: { $syntax }{ $line_break }{ $line_break }ब्राउझरला एका पाथवर नेव्हिगेट करा.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }नेव्हिगेट करायचा { $term } पाथ.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }
 
-journal.cli.host.navigate.print.navigation.navigate.path = नेव्हिगेट करा: { $path }
+journal.cli.host.navigate.print.navigation.navigate.path = नेव्हिगेशन: { $path }
 
 journal.cli.host.navigate.run.navigate.callosum.socket.unavailable.path = solstone journal navigate: त्रुटी: { $literal_1 } सॉकेट उपलब्ध नाही: { $path }
 
@@ -1785,7 +1785,7 @@ journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: 
 
 journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: त्रुटी: टोकन लेबल वैध { $term } आणि रिकामे नसलेले असणे आवश्यक आहे
 
-journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: त्रुटी: अज्ञात आर्ग्युमेंट: { $option }
+journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: त्रुटी: अनपेक्षित आर्ग्युमेंट: { $option }
 
 journal.cli.host.parser.mcp.the.following.arguments.are.required.service.local.door.status.token.pairing.oauth.permission.activity.probe = { $command }: त्रुटी: खालील आर्ग्युमेंट आवश्यक आहेत: { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }, { $literal_5 }, { $literal_6 }, { $literal_7 }, { $literal_8 }, { $literal_9 }
 
@@ -1845,29 +1845,29 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exi
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } शी जुळणारी कोणतीही { $literal_oauth } परवानगी सापडली नाही
 
-journal.cli.host.schedule.help = वापर: { $syntax }{ $line_break }{ $line_break }वेळापत्रकानुसार असलेले टास्क दाखवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग लॉगिंग चालू करा{ $line_break }
+journal.cli.host.schedule.help = वापर: { $syntax }{ $line_break }{ $line_break }वेळापत्रकानुसार असलेल्या टास्क दाखवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग लॉगिंग चालू करा{ $line_break }
 
 journal.cli.host.schedule.usage = वापर: { $syntax }{ $line_break }
 
 journal.cli.host.sense.help = वापर: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }येणाऱ्या फाइल किंवा विशिष्ट दिवसाच्या फाइल प्रोसेस करा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }सतत तपासण्याऐवजी विशिष्ट दिवसाच्या फाइल ({ $argument } स्वरूप) प्रोसेस करा{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag } वापरताना एकाच वेळी चालणाऱ्या स्क्रीन-वर्णन टास्कची कमाल संख्या (डीफॉल्ट: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }ज्यांचे मूळ अजून आहे असे सध्याचे स्क्रीन किंवा ऑडिओ आउटपुट हटवून पुन्हा प्रोसेस करा ({ $flag } आवश्यक){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }विशिष्ट भागापुरते फिल्टर करा ({ $argument_19 } स्वरूप, { $flag } आवश्यक){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }विशिष्ट स्ट्रीमपुरते फिल्टर करा ({ $flag } आवश्यक){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }कोणताही बदल न करता काय प्रोसेस होईल (किंवा { $flag_14 } सह काय हटवले जाईल) ते दाखवा{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }डीबग लॉगिंग चालू करा{ $line_break }
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds } सह, ज्यात अजून शब्द किंवा वर्णने नाहीत ते पूर्ण करा आणि बाकी ठेवा
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds } सह, ज्यात अजून शब्द किंवा वर्णने नाहीत ते पूर्ण करा आणि बाकीचे तसेच ठेवा
 
 journal.cli.host.sense.sense.batch.failed = sense बॅच अयशस्वी: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = sense पॅरेंट बंद पडल्याची स्वीकार तपासणी अयशस्वी: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = sense पॅरेंट बंद पडण्याशी संबंधित स्वीकारण्याची तपासणी अयशस्वी: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = sense सर्व्हिस अयशस्वी: { $class }
 
 journal.cli.host.sense.usage = वापर: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
-journal.cli.host.service.argument.port = त्रुटी: अज्ञात आर्ग्युमेंट '{ $text }'; पोर्ट { $flag } { $port } म्हणून द्या
+journal.cli.host.service.argument.port = त्रुटी: अनपेक्षित आर्ग्युमेंट '{ $text }'; पोर्ट { $flag } { $port } म्हणून द्या
 
-journal.cli.host.service.argument.range = त्रुटी: अज्ञात आर्ग्युमेंट '{ $text }'; 1 ते 65535 मधील पोर्ट { $flag } { $argument } म्हणून द्या
+journal.cli.host.service.argument.range = त्रुटी: अनपेक्षित आर्ग्युमेंट '{ $text }'; 1 ते 65535 मधील पोर्ट { $flag } { $argument } म्हणून द्या
 
-journal.cli.host.service.argument.unexpected = त्रुटी: अज्ञात आर्ग्युमेंट '{ $text }'; पोर्ट { $flag } { $argument } म्हणून द्या
+journal.cli.host.service.argument.unexpected = त्रुटी: अनपेक्षित आर्ग्युमेंट '{ $text }'; पोर्ट { $flag } { $argument } म्हणून द्या
 
-journal.cli.host.service.conflicting.absent.systemd.state = विसंगत नसलेली { $systemd } स्थिती
+journal.cli.host.service.conflicting.absent.systemd.state = सर्व्हिस नसल्याबद्दल { $systemd } कडून परस्परविरोधी माहिती
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = सर्व्हिसची तयार स्थिती काढून टाकता आली नाही: { $error }
 
@@ -1885,9 +1885,9 @@ journal.cli.host.service.could.not.verify.the.solstone.setup.storage = { $solsto
 
 journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = सर्व्हिस हेच जर्नल वापरते याची खात्री करता आली नाही. तिचे सेव्ह केलेले स्थान अपडेट करण्यासाठी '{ $setup }' चालवा.
 
-journal.cli.host.service.create.service.directory = सर्व्हिस डिरेक्टरी तयार करा: { $source }
+journal.cli.host.service.create.service.directory = सर्व्हिस डिरेक्टरी तयार करणे: { $source }
 
-journal.cli.host.service.create.service.health.directory = सर्व्हिस स्थिती डिरेक्टरी तयार करा: { $source }
+journal.cli.host.service.create.service.health.directory = सर्व्हिस स्थिती डिरेक्टरी तयार करणे: { $source }
 
 journal.cli.host.service.duplicate.systemd.property = डुप्लिकेट { $systemd } गुणधर्म: { $key }
 
@@ -1899,13 +1899,13 @@ journal.cli.host.service.executable.parent = सर्व्हिस एक्�
 
 journal.cli.host.service.incomplete.systemd.property.set = अपूर्ण { $systemd } गुणधर्म संच
 
-journal.cli.host.service.inspect.launchd.directory = { $launchd } डिरेक्टरी तपासून पहा: { $error }
+journal.cli.host.service.inspect.launchd.directory = { $launchd } डिरेक्टरी तपासणे: { $error }
 
-journal.cli.host.service.inspect.service.directory = सर्व्हिस डिरेक्टरी तपासून पहा: { $error }
+journal.cli.host.service.inspect.service.directory = सर्व्हिस डिरेक्टरी तपासणे: { $error }
 
-journal.cli.host.service.inspect.service.health.directory = सर्व्हिस स्थिती डिरेक्टरी तपासून पहा: { $error }
+journal.cli.host.service.inspect.service.health.directory = सर्व्हिस स्थिती डिरेक्टरी तपासणे: { $error }
 
-journal.cli.host.service.inspect.service.journal.root = सर्व्हिस जर्नल रूट तपासून पहा: { $error }
+journal.cli.host.service.inspect.service.journal.root = सर्व्हिस जर्नल रूट तपासणे: { $error }
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = नवीन जर्नल फोल्डरची प्रतीक्षा करत असताना इंस्टॉलेशन बदलले
 
@@ -1975,7 +1975,7 @@ journal.cli.host.service.read = वाचन: { $error }
 
 journal.cli.host.service.ready.timeout = सर्व्हिस 120 सेकंदात तयार झाली नाही
 
-journal.cli.host.service.recheck.stale.launchd.unit = जुने { $launchd } युनिट पुन्हा तपासा: { $error }
+journal.cli.host.service.recheck.stale.launchd.unit = जुने { $launchd } युनिट पुन्हा तपासणे: { $error }
 
 journal.cli.host.service.refused.agent.other = `{ $command }` पूर्ण झाले नाही: हा launch agent तुमचे जर्नल व्यवस्थापित करते तो नाही. तुमच्या जर्नलने त्यात कोणताही बदल केलेला नाही.
 
@@ -1999,9 +1999,9 @@ journal.cli.host.service.refused.unit.name = `{ $command }` पूर्ण झ�
 
 journal.cli.host.service.refused.unit.state = `{ $command }` पूर्ण झाले नाही: युनिट अनपेक्षित स्थितीत आहे. तुमच्या जर्नलने त्यात कोणताही बदल केलेला नाही.
 
-journal.cli.host.service.remove.service.unit = सर्व्हिस युनिट काढून टाका: { $error }
+journal.cli.host.service.remove.service.unit = सर्व्हिस युनिट काढून टाकणे: { $error }
 
-journal.cli.host.service.remove.stale.launchd.unit = जुने { $launchd } युनिट काढून टाका: { $error }
+journal.cli.host.service.remove.stale.launchd.unit = जुने { $launchd } युनिट काढून टाकणे: { $error }
 
 journal.cli.host.service.removed = { $path } काढून टाकले
 
@@ -2013,7 +2013,7 @@ journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regu
 
 journal.cli.host.service.route.repair.service.launcher.is.unavailable = मार्ग दुरुस्ती सर्व्हिस लाँचर उपलब्ध नाही: { $error }
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = मार्ग दुरुस्ती सर्व्हिस युनिटमध्ये अवैध कमांड शेवट आहे
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = मार्ग दुरुस्ती सर्व्हिस युनिटमध्ये कमांडचा अवैध शेवट आहे
 
 journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = मार्ग दुरुस्ती सर्व्हिस युनिटमध्ये अवैध { $exec_start } आहे
 
@@ -2023,9 +2023,9 @@ journal.cli.host.service.route.repair.service.unit.is.not.utf = मार्ग 
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = ते इंस्टॉल करण्यासाठी '{ $setup }' किंवा '{ $install }' चालवा.
 
-journal.cli.host.service.scan.launchd.directory = { $launchd } डिरेक्टरी स्कॅन करा: { $error }
+journal.cli.host.service.scan.launchd.directory = { $launchd } डिरेक्टरी स्कॅन करणे: { $error }
 
-journal.cli.host.service.scan.launchd.entry = { $launchd } नोंद स्कॅन करा: { $error }
+journal.cli.host.service.scan.launchd.entry = { $launchd } नोंद स्कॅन करणे: { $error }
 
 journal.cli.host.service.service.became.active.during.the.journal.folder.change = जर्नल फोल्डर बदलताना सर्व्हिस सक्रिय झाली
 
@@ -2103,7 +2103,7 @@ journal.cli.host.service.service.unit.changed.during.operation.preserved.replace
 
 journal.cli.host.service.service.unit.has.no.parent = सर्व्हिस युनिटला वरची डिरेक्टरी नाही
 
-journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = सर्व्हिस युनिटला विश्वासार्ह होम वरची डिरेक्टरी नाही
+journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = सर्व्हिस युनिटच्या वर विश्वासार्ह होम डिरेक्टरी नाही
 
 journal.cli.host.service.service.unit.publication.failed = सर्व्हिस युनिट जागी ठेवता आले नाही: { $error }
 
@@ -2125,7 +2125,7 @@ journal.cli.host.service.systemd.observation.was.not.utf = { $systemd } कड�
 
 journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = आधीची सर्व्हिस बदलण्यापूर्वी थांबली नाही
 
-journal.cli.host.service.the.solstone.executable.has.no.containing.directory = { $solstone } एक्झिक्युटेबल फाइलला असलेली डिरेक्टरी नाही
+journal.cli.host.service.the.solstone.executable.has.no.containing.directory = { $solstone } एक्झिक्युटेबल फाइलला वरची डिरेक्टरी नाही
 
 journal.cli.host.service.unchecked.file = `{ $command }` ला { $path } येथील सर्व्हिस फाइल तपासता आली नाही: { $cause }
 
@@ -2133,7 +2133,7 @@ journal.cli.host.service.unchecked.registration = `{ $command }` ला सर�
 
 journal.cli.host.service.unit.exceeds.mib = युनिट 1 MiB पेक्षा मोठे आहे
 
-journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = युनिट पाथला विश्वासार्ह होम वरची डिरेक्टरी नाही
+journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = युनिट पाथच्या वर विश्वासार्ह होम डिरेक्टरी नाही
 
 journal.cli.host.service.unrecognized.systemd.active.substate.pair = ओळखता न आलेली { $systemd } active/substate जोडी
 
@@ -2183,7 +2183,7 @@ journal.cli.host.start.help = वापर: { $syntax }{ $line_break }{ $spaces_
 
 journal.cli.host.start.usage = वापर: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
-journal.cli.host.supervisor.admission.wait.active = अलीकडील जर्नल ॲक्टिव्हिटी आढळल्याने आणखी एक { $brand } सुरू होणे प्रतीक्षेत आहे.{ $break_line }ती प्रतीक्षा सुरू असताना ही सुरुवात पुढे गेली नाही.{ $break_line }थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.
+journal.cli.host.supervisor.admission.wait.active = अलीकडील जर्नल ॲक्टिव्हिटी आढळल्याने { $brand } ची आणखी एक सुरुवात प्रतीक्षेत आहे.{ $break_line }ती प्रतीक्षा सुरू असताना ही सुरुवात पुढे गेली नाही.{ $break_line }थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.
 
 journal.cli.host.supervisor.admission.wait.terminal = दुसऱ्या फेरीचा अलीकडील नियमित सिग्नल अजून आहे.{ $break_line }तो सिग्नल असताना solstone ॲप सुरू झाले नाही.{ $break_line }थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.
 
@@ -2229,7 +2229,7 @@ journal.cli.host.supervisor.recovery.retry = ही सुरुवात पु
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = सुपरवायझर रनटाइम उपलब्ध नाही: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = सुपरवायझर सर्व्हिसचे आउटपुट घेणे उपलब्ध नाही: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = सुपरवायझर सर्व्हिसचे आउटपुट घेता येत नाही: { $error }
 
 journal.cli.host.supervisor.usage = वापर: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2269,7 +2269,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = { $literal_1 } सर्व्हरने चुकीच्या स्वरूपातील पेलोड परत केले
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = तुमचे जर्नल आत्ता त्याचा { $literal_1 } साइन-इन उघडू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा. असेच होत राहिल्यास, या कॉम्प्युटरवरील की स्टोअर (जसे की linux वर कीरिंग) सुरू आणि अनलॉक आहे का ते तपासा.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = तुमचे जर्नल आत्ता त्याचे { $literal_1 } साइन-इन उघडू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा. असेच होत राहिल्यास, या कॉम्प्युटरवरील की स्टोअर (जसे की linux वर कीरिंग) सुरू आणि अनलॉक आहे का ते तपासा.
 
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = सर्व्हरकडून { $literal_1 } टोकन परवानगी मिळाली पण ती डिस्कवर सेव्ह करता आली नाही
 
@@ -2297,7 +2297,7 @@ journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = { $literal_1
 
 journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = { $literal_1 } मधून साइन आउट झाले.{ $line_break }साइन आउट पूर्ण करण्यासाठी, तुमच्या { $literal_1 } खाते सेटिंग्जमधून solstone डिस्कनेक्ट करा.
 
-journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = प्लॅनचा वापर: नाकारले
+journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = प्लॅनचा वापर: नाकारला
 
 journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = स्थिती: साइन इन केलेले नाही
 
@@ -2311,7 +2311,7 @@ journal.cli.host.thinking.usage = वापर: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = वापर: { $syntax }{ $line_break }{ $line_break }सर्व्हिस, मोजलेले मूल्य, टास्क आणि मेंदूची परस्परसंवादी ॲक्टिव्हिटी दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग आउटपुट चालू करा{ $line_break }
+journal.cli.host.top.help = वापर: { $syntax }{ $line_break }{ $line_break }सर्व्हिस, माहिती घेणे, टास्क आणि मेंदू यांची इंटरॅक्टिव्ह ॲक्टिव्हिटी दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग आउटपुट चालू करा{ $line_break }
 
 journal.cli.host.top.usage = वापर: { $syntax }{ $line_break }
 
@@ -2362,7 +2362,7 @@ journal.cli.host.warm.summary = { $quantity ->
    *[other] सारांश: { $ran } चालले, { $missing } नाहीत, { $cannot_load } लोड होऊ शकले नाहीत, { $gaps } खंड, { $not_applicable } लागू नाहीत.
 }
 
-journal.cli.host.warm.unresolved = { $space_2 }न सुटलेली लायब्ररी: { $library }
+journal.cli.host.warm.unresolved = { $space_2 }शोधून काढता न आलेली लायब्ररी: { $library }
 
 journal.cli.host.windows.service.adopted.installation.has.no.journal.path = हस्तांतरित केलेल्या इंस्टॉलेशनला जर्नल पाथ नाही
 
@@ -2376,7 +2376,7 @@ journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = अनइंस्टॉलआधीची वेळ मर्यादा श्रेणीच्या बाहेर आहे
 
-journal.cli.host.windows.service.cannot.identify.one.running.service.task = एकच सुरू असलेला सर्व्हिस टास्क ओळखता येत नाही
+journal.cli.host.windows.service.cannot.identify.one.running.service.task = एकच सुरू असलेली सर्व्हिस टास्क ओळखता येत नाही
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = टास्कच्या तयार झालेल्या फाइलची डिरेक्टरी शोधून काढता येत नाही
 
@@ -2384,7 +2384,7 @@ journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installatio
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = आधीची अपडेट विनंती काढून टाकता आली नाही: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = { $literal_windows } साइन-इन पुन्हा सुरू करणे काढून टाकता आले नाही: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = { $literal_windows } साइन-इनवर पुन्हा सुरू होण्याची व्यवस्था काढून टाकता आली नाही: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = अपडेट विनंती वापरता आली नाही: { $error }
 
@@ -2394,7 +2394,7 @@ journal.cli.host.windows.service.could.not.load.installation.binding = इंस
 
 journal.cli.host.windows.service.could.not.locate.owner.base = तुमची होम डिरेक्टरी सापडली नाही: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } साइन-इन पुन्हा सुरू करणे तयार करता आले नाही: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } साइन-इनवर पुन्हा सुरू होण्याची व्यवस्था तयार करता आली नाही: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = अपडेट विनंतीची नोंद वाचता आली नाही: { $error }
 
@@ -2408,7 +2408,7 @@ journal.cli.host.windows.service.could.not.retrieve.user.sid = युजर { $l
 
 journal.cli.host.windows.service.could.not.write.update.intent.record = अपडेट विनंतीची नोंद लिहिता आली नाही: { $error }
 
-journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = थेट-वर्कर थांबवण्याची विनंती: { $termination }; थेट-वर्कर आढळलेले: { $observed }
+journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = थेट-वर्कर थांबवण्याची विनंती: { $termination }; थेट-वर्करबाबत आढळलेले: { $observed }
 
 journal.cli.host.windows.service.error.invalid.port = त्रुटी: अवैध पोर्ट '{ $port }'
 
@@ -2442,7 +2442,7 @@ journal.cli.host.windows.service.native.windows.directory.is.unavailable = न�
 
 journal.cli.host.windows.service.no.reason = windows ने कोणतेही कारण दिले नाही.
 
-journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = शेड्युलरने कोणतेही टास्क फेरी इन्स्टन्स परत केले नाही
+journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = शेड्युलरने टास्कच्या फेरीचा कोणताही इन्स्टन्स परत केला नाही
 
 journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; शेड्युलर RPC ने स्थिती बदलली असू शकते; पुन्हा तपासणी आवश्यक
 
@@ -2456,35 +2456,35 @@ journal.cli.host.windows.service.service.installation.guard.differs.from.the.sav
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = सर्व्हिसच्या तयारीला नेमकी नेटिव्ह ओळख नाही
 
-journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = सर्व्हिसच्या तयारीकडे इंस्टॉल केलेल्या फॉरवर्डरची स्वीकार तपासणी नाही
+journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = सर्व्हिसच्या तयारीकडे इंस्टॉल केलेला फॉरवर्डर स्वीकारण्याची तपासणी नाही
 
 journal.cli.host.windows.service.service.readiness.identity.changed = सर्व्हिसच्या तयारीची ओळख बदलली
 
-journal.cli.host.windows.service.service.run.exited.during.admission = स्वीकार तपासणीदरम्यान सर्व्हिसची फेरी बंद पडली
+journal.cli.host.windows.service.service.run.exited.during.admission = स्वीकारण्याच्या तपासणीदरम्यान सर्व्हिसची फेरी बंद पडली
 
 journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = सर्व्हिस शेड्युलर इन्स्टन्स त्याच्या स्वीकारलेल्या फॉरवर्डरशी जुळत नाही
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = सर्व्हिस थांबवण्याची वेळ मर्यादा संपली; साफसफाई पडताळलेली नाही
 
-journal.cli.host.windows.service.service.task.changed.during.run.admission = फेरी स्वीकार तपासणीदरम्यान सर्व्हिस टास्क बदलला
+journal.cli.host.windows.service.service.task.changed.during.run.admission = फेरी स्वीकारण्याच्या तपासणीदरम्यान सर्व्हिस टास्क बदलली
 
-journal.cli.host.windows.service.service.task.changed.during.start = सुरू करताना सर्व्हिस टास्क बदलला
+journal.cli.host.windows.service.service.task.changed.during.start = सुरू करताना सर्व्हिस टास्क बदलली
 
-journal.cli.host.windows.service.service.task.changed.during.stop = थांबवताना सर्व्हिस टास्क बदलला
+journal.cli.host.windows.service.service.task.changed.during.stop = थांबवताना सर्व्हिस टास्क बदलली
 
-journal.cli.host.windows.service.service.task.changed.while.recording.its.state = स्थितीची नोंद करताना सर्व्हिस टास्क बदलला
+journal.cli.host.windows.service.service.task.changed.while.recording.its.state = स्थितीची नोंद करताना सर्व्हिस टास्क बदलली
 
-journal.cli.host.windows.service.service.task.deletion.was.not.observed = सर्व्हिस टास्क हटवला गेल्याचे आढळले नाही
+journal.cli.host.windows.service.service.task.deletion.was.not.observed = सर्व्हिस टास्क हटवली गेल्याचे आढळले नाही
 
-journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = सर्व्हिस टास्क सध्याच्या इंस्टॉलेशनच्या जोडणीपेक्षा वेगळा आहे
+journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = सर्व्हिस टास्क सध्याच्या इंस्टॉलेशनच्या जोडणीपेक्षा वेगळी आहे
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = थांबवताना सर्व्हिस टास्क इन्स्टन्स बदलला
 
 journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = नेटिव्ह handle ठेवताना सर्व्हिस टास्क इन्स्टन्स बदलला
 
-journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = सर्व्हिस टास्क नाही आणि त्याच्या फॉरवर्डरच्या साफसफाईची पडताळणी करता येत नाही
+journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = सर्व्हिस टास्क नाही आणि तिच्या फॉरवर्डरच्या साफसफाईची पडताळणी करता येत नाही
 
-journal.cli.host.windows.service.service.task.is.not.installed = सर्व्हिस टास्क इंस्टॉल केलेला नाही
+journal.cli.host.windows.service.service.task.is.not.installed = सर्व्हिस टास्क इंस्टॉल केलेली नाही
 
 journal.cli.host.windows.service.stop.before.switching = दुसऱ्या फोल्डरवर जाण्याआधी तुमचे जर्नल थांबवा
 
@@ -2564,11 +2564,11 @@ journal.cli.host.windows.service.windows.service.action.differs.from.the.complet
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = windows सर्व्हिसची जोडणी उपलब्ध नाही
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows } साइन-इन पुन्हा सुरू करण्याची कमांड Run कीच्या मर्यादेपेक्षा मोठी आहे किंवा तिचा पाथ अवैध आहे
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows } साइन-इनवर पुन्हा सुरू करण्याची कमांड Run कीच्या मर्यादेपेक्षा मोठी आहे किंवा तिचा पाथ अवैध आहे
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows } साइन-इन पुन्हा सुरू करणे { $action } अयशस्वी ({ $literal_windows } त्रुटी { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows } साइन-इनवर पुन्हा सुरू होण्याची व्यवस्था: { $action } अयशस्वी ({ $literal_windows } त्रुटी { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = { $literal_windows } साइन-इन पुन्हा सुरू करण्याची रजिस्ट्री पुन्हा वाचताना वेगळी आढळली
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = { $literal_windows } साइन-इनवर पुन्हा सुरू करण्याची रजिस्ट्री पुन्हा वाचताना वेगळी आढळली
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = तुमच्या जर्नलने तयार असल्याचे कळवले नाही, त्यामुळे सुरुवात झाल्याची खात्री करता येत नाही. कारण पाहण्यासाठी `{ $command_solstone_journal_service } logs` चालवा
 
@@ -2588,7 +2588,7 @@ journal.cli.share.help.match = वापर: { $syntax }{ $line_break }{ $line_b
 
 journal.cli.share.help.package = वापर: { $syntax }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }घटक ID, किंवा एखाद्या व्यक्तीचे एकमेव नाव किंवा उपनाम{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ॲक्टिव्हिटीचा दिवस{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }ॲक्टिव्हिटीचा पैलू{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }ॲक्टिव्हिटी ID
 
-journal.cli.share.help.root = वापर: { $syntax }{ $line_break }{ $line_break }लिंक केलेल्या व्यक्तीसोबत शेअर केलेल्या ॲक्टिव्हिटी शोधा आणि काय शेअर केले जाईल त्याचा प्रीव्ह्यू पहा.{ $line_break }दोन्ही उप-कमांड फक्त जर्नल वाचतात.{ $line_break }{ $line_break }कमांड:{ $line_break }{ $match_command }व्यक्तीशी जुळणाऱ्या दिवसातील ॲक्टिव्हिटीची सूची द्या, प्रत्येक ओळीवर एक { $json }{ $line_break }{ $package_command }जुळणाऱ्या एका ॲक्टिव्हिटीसाठी मर्यादित सारांश पॅकेज प्रिंट करा
+journal.cli.share.help.root = वापर: { $syntax }{ $line_break }{ $line_break }लिंक केलेल्या व्यक्तीसोबत शेअर केलेल्या ॲक्टिव्हिटी शोधा आणि काय शेअर केले जाईल त्याचा प्रीव्ह्यू पहा.{ $line_break }दोन्ही उप-कमांड फक्त जर्नल वाचतात.{ $line_break }{ $line_break }कमांड:{ $line_break }{ $match_command }दिवसातील ज्या ॲक्टिव्हिटी व्यक्तीशी जुळतात त्यांची सूची द्या, प्रत्येक ओळीवर एक { $json }{ $line_break }{ $package_command }जुळणाऱ्या एका ॲक्टिव्हिटीसाठी मर्यादित सारांश पॅकेज प्रिंट करा
 
 journal.cli.share.parse.argument = { $command }: त्रुटी: ओळखता न आलेले आर्ग्युमेंट '{ $argument }'
 
@@ -2672,13 +2672,13 @@ journal.cli.share.startup.sibling.missing = { $command } अयशस्वी: 
 
 journal.cli.share.startup.sibling.parent = { $command } अयशस्वी: सध्याच्या एक्झिक्युटेबल फाइलला वरची डिरेक्टरी नाही
 
-journal.cli.share.transport.child.inspect = थांबवण्याआधी चाइल्ड प्रोसेस तपासून पहा: { $detail }
+journal.cli.share.transport.child.inspect = थांबवण्याआधी चाइल्ड प्रोसेस तपासणे: { $detail }
 
-journal.cli.share.transport.child.reap = संपलेली चाइल्ड प्रोसेस साफ करा: { $detail }
+journal.cli.share.transport.child.reap = संपलेली चाइल्ड प्रोसेस साफ करणे: { $detail }
 
-journal.cli.share.transport.child.retry = संपलेली चाइल्ड प्रोसेस पुन्हा साफ करा: { $detail }
+journal.cli.share.transport.child.retry = संपलेली चाइल्ड प्रोसेस पुन्हा साफ करणे: { $detail }
 
-journal.cli.share.transport.child.terminate = चाइल्ड प्रोसेस बंद करा: { $detail }
+journal.cli.share.transport.child.terminate = चाइल्ड प्रोसेस बंद करणे: { $detail }
 
 journal.cli.share.transport.collector = { $pipe } कलेक्टर: { $detail }
 
@@ -2702,7 +2702,7 @@ journal.cli.share.transport.pipe.missing = वायर { $pipe } उपलब�
 
 journal.cli.share.transport.request.empty = { $contents } रिकामे असू नये
 
-journal.cli.share.transport.request.overflow = { $overflow } साठी पहिल्या मजकुराचा तुकडा टेक्स्ट असणे आवश्यक आहे
+journal.cli.share.transport.request.overflow = { $overflow } साठी आशयाचा पहिला भाग टेक्स्ट असणे आवश्यक आहे
 
 journal.cli.share.transport.schema = नोंदीच्या स्कीमाला सपोर्ट नाही
 
@@ -2714,7 +2714,7 @@ journal.cli.share.transport.worker.channel = पाइप वर्कर पू
 
 journal.cli.share.transport.worker.join = { $pipe } वर्कर जॉइन: थ्रेड panic झाला
 
-journal.cli.share.transport.worker.start = { $pipe } वर्कर सुरू करा: { $detail }
+journal.cli.share.transport.worker.start = { $pipe } वर्कर सुरू करणे: { $detail }
 
 journal.cli.share.transport.writer = { $stdin } रायटर: { $detail }
 
@@ -2850,11 +2850,11 @@ journal.cli.talent.daily.artifact.changed = विसंगती: तयार�
 
 journal.cli.talent.daily.artifact.snapshot = आवश्यक तयार झालेल्या फाइलचा गोठवलेला स्नॅपशॉट नाही
 
-journal.cli.talent.daily.artifact.snapshot.invalid = अवैध गोठवलेला तयार झालेल्या फाइलचा स्नॅपशॉट: { $error }
+journal.cli.talent.daily.artifact.snapshot.invalid = तयार झालेल्या फाइलचा अवैध गोठवलेला स्नॅपशॉट: { $error }
 
 journal.cli.talent.daily.attempt.day = दैनंदिन प्रयत्नाचा दिवस नाही
 
-journal.cli.talent.daily.attempt.day.invalid = अवैध दैनंदिन प्रयत्नाचा दिवस
+journal.cli.talent.daily.attempt.day.invalid = दैनंदिन प्रयत्नाचा अवैध दिवस
 
 journal.cli.talent.daily.attempt.mismatch = दैनंदिन { $key } जुळत नाही
 
@@ -2870,7 +2870,7 @@ journal.cli.talent.daily.facet.changed = विसंगती: प्रॉम�
 
 journal.cli.talent.daily.facet.identity = गोठवलेल्या पैलूची ओळख नाही
 
-journal.cli.talent.daily.facet.path = अवैध पैलू आउटपुट पाथ
+journal.cli.talent.daily.facet.path = पैलू आउटपुटचा अवैध पाथ
 
 journal.cli.talent.daily.maintenance.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर दैनंदिन वेळ बदलली
 
@@ -2884,7 +2884,7 @@ journal.cli.talent.daily.observer.changed = विसंगती: प्रॉ�
 
 journal.cli.talent.daily.observer.conflict = विसंगती: { $error }
 
-journal.cli.talent.daily.observer.entity.gone = विसंगती: मोजलेल्या मूल्यातील घटक नाहीसा झाला
+journal.cli.talent.daily.observer.entity.gone = विसंगती: मोजलेल्या मूल्याशी संबंधित घटक नाहीसा झाला
 
 journal.cli.talent.daily.observer.validation = प्रमाणीकरण: { $error }
 
@@ -2954,7 +2954,7 @@ journal.cli.talent.daily.parse.entities = घटक ॲरे असणे आ�
 
 journal.cli.talent.daily.parse.output = आउटपुट JSON म्हणून पार्स करता आले नाही: { $error }
 
-journal.cli.talent.daily.publication.plan = जागी ठेवण्यासाठी ठेवलेला तयार निकाल आणि नेमकी तयार केलेली योजना आवश्यक आहे
+journal.cli.talent.daily.publication.plan = जागी ठेवण्यासाठी जतन केलेला तयार निकाल आणि नेमकी तयार केलेली योजना आवश्यक आहे
 
 journal.cli.talent.daily.publication.record = जागी ठेवण्याची नोंद नाही
 
@@ -2964,7 +2964,7 @@ journal.cli.talent.daily.retry.scope = दैनंदिन पुन्हा 
 
 journal.cli.talent.daily.review.aliases = तपासणीतील पुढील टप्प्यावर नेलेल्या नावात उपनामे नाहीत
 
-journal.cli.talent.daily.review.eligibility = गोठवलेली तपासणी पात्रता नाही
+journal.cli.talent.daily.review.eligibility = तपासणीसाठीची गोठवलेली पात्रता नाही
 
 journal.cli.talent.daily.review.hints = गोठवलेले तपासणी संकेत नाहीत
 
@@ -2972,13 +2972,13 @@ journal.cli.talent.daily.review.inputs = गोठवलेले तपास�
 
 journal.cli.talent.daily.review.merges = तपासणी आउटपुटमध्ये एकत्र करण्याच्या नोंदी नाहीत
 
-journal.cli.talent.daily.review.name = गोठवलेल्या सुचवलेल्या नावात नाव नाही
+journal.cli.talent.daily.review.name = गोठवलेल्या सुचवलेल्या घटकात नाव नाही
 
-journal.cli.talent.daily.review.owner = गोठवलेली तपासणी मालक स्थिती नाही
+journal.cli.talent.daily.review.owner = तपासणीसाठीची गोठवलेली मालक स्थिती नाही
 
-journal.cli.talent.daily.review.promotion = गोठवलेली पुढील टप्प्यावर नेण्याची मालक स्थिती नाही
+journal.cli.talent.daily.review.promotion = पुढील टप्प्यावर नेण्यासाठीची गोठवलेली मालक स्थिती नाही
 
-journal.cli.talent.daily.review.promotion.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर पुढील टप्प्यावर नेण्याची मालक स्थिती बदलली
+journal.cli.talent.daily.review.promotion.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर पुढील टप्प्यावर नेण्यासाठीची मालक स्थिती बदलली
 
 journal.cli.talent.daily.review.promotions = तपासणी आउटपुटमध्ये पुढील टप्प्यावर नेण्याच्या नोंदी नाहीत
 
@@ -2986,11 +2986,11 @@ journal.cli.talent.daily.review.proposals = गोठवलेली प्र�
 
 journal.cli.talent.daily.review.proposals.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर एकत्र करण्याचा प्रस्ताव बदलला
 
-journal.cli.talent.daily.review.type = गोठवलेल्या सुचवलेल्या नावात प्रकार नाही
+journal.cli.talent.daily.review.type = गोठवलेल्या सुचवलेल्या घटकात प्रकार नाही
 
 journal.cli.talent.daily.type = सपोर्ट नसलेला प्रोसेसिंग मॉड्यूल प्रकार: { $kind }
 
-journal.cli.talent.daily.validation.aliases = प्रमाणीकरण: पुढील टप्प्यावर नेलेल्या सुचवलेल्या नावात उपनामांचा ॲरे असणे आवश्यक आहे
+journal.cli.talent.daily.validation.aliases = प्रमाणीकरण: पुढील टप्प्यावर नेलेल्या सुचवलेल्या घटकात उपनामांचा ॲरे असणे आवश्यक आहे
 
 journal.cli.talent.daily.validation.json = प्रमाणीकरण: अवैध { $shape } JSON: { $error }
 
@@ -3119,9 +3119,9 @@ journal.cli.talent.hook.lookup.separator = अवैध पाथ कॉम्�
 
 journal.cli.talent.hook.possible.no.prompt = प्रोसेसिंग मॉड्यूलमध्ये प्रॉम्प्ट नाही
 
-journal.cli.talent.hook.resolution.absent = सोडवलेली संदिग्धता { $ambiguity } ज्या { $entity } घटकाचे नाव देते तो या रिझोल्यूशन कॉलमध्ये नाही
+journal.cli.talent.hook.resolution.absent = सोडवलेली संदिग्धता { $ambiguity } ज्या { $entity } घटकाचा उल्लेख करते तो या रिझोल्यूशन कॉलमध्ये नाही
 
-journal.cli.talent.hook.resolution.hidden = सोडवलेली संदिग्धता { $ambiguity } लपवलेल्या { $entity } घटकाचे नाव देते
+journal.cli.talent.hook.resolution.hidden = सोडवलेली संदिग्धता { $ambiguity } लपवलेल्या { $entity } घटकाचा उल्लेख करते
 
 journal.cli.talent.hook.review.changed = तयारीदरम्यान तपासणीचे इनपुट बदलले
 
@@ -3131,7 +3131,7 @@ journal.cli.talent.hook.suggest.size = घटक सुचवण्यासा�
 
 journal.cli.talent.hook.suggestions.array = सुचवलेल्या नावांच्या JSON मध्ये { $entities } ॲरे नाही
 
-journal.cli.talent.hook.suggestions.json = { $path } मध्ये अवैध सुचवलेल्या नावांचे JSON आहे: { $error }
+journal.cli.talent.hook.suggestions.json = { $path } मध्ये सुचवलेल्या नावांचे अवैध JSON आहे: { $error }
 
 journal.cli.talent.hook.suggestions.missing = सुचवलेल्या नावांची तयार झालेली फाइल नाही: { $path }
 
@@ -3244,7 +3244,7 @@ journal.cli.talent.path.absolute = जर्नलचा पाथ सापे�
 
 journal.cli.talent.path.backslash = जर्नलच्या पाथमध्ये फॉरवर्ड स्लॅश वापरणे आवश्यक आहे
 
-journal.cli.talent.path.component = जर्नलच्या पाथमध्ये अवैध भाग आहे
+journal.cli.talent.path.component = जर्नलच्या पाथमध्ये अवैध कॉम्पोनंट आहे
 
 journal.cli.talent.path.day = तारीख { $day_format } स्वरूपात असावी
 
@@ -3254,7 +3254,7 @@ journal.cli.talent.path.escape = { $relative } जर्नलच्या र�
 
 journal.cli.talent.path.unreadable = जर्नलचा पाथ वाचता येत नाही
 
-journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = '{ $name }' कॉन्फिगरेशनने अवैध { $timeout } जाहीर केला आहे
+journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = '{ $name }' कॉन्फिगरेशनने अवैध { $timeout } जाहीर केले आहे
 
 journal.cli.talent.prepare.invalid.config.must.have.type.day.or.prompt = अवैध कॉन्फिगरेशन: { $type }, { $day } किंवा { $prompt } असणे आवश्यक आहे
 
@@ -3371,16 +3371,16 @@ journal.cli.talent.startup.executable = प्रोसेसिंग मॉड
 
 journal.cli.talent.startup.package = प्रोसेसिंग मॉड्यूल सुरू करता आले नाही: इंस्टॉल केलेले { $package } पॅकेज सापडले नाही
 
-journal.cli.talent.work.duration = अवैध Work स्रोत कालावधी: { $error }
+journal.cli.talent.work.duration = Work स्रोताचा अवैध कालावधी: { $error }
 
-journal.cli.talent.work.duration.range = Work स्रोत कालावधी श्रेणीच्या बाहेर आहे
+journal.cli.talent.work.duration.range = Work स्रोताचा कालावधी श्रेणीच्या बाहेर आहे
 
-journal.cli.talent.work.interval = अवैध Work स्रोत अंतर: { $error }
+journal.cli.talent.work.interval = Work स्रोताचे अवैध अंतर: { $error }
 
-journal.cli.talent.work.interval.range = Work स्रोत अंतर श्रेणीच्या बाहेर आहे
+journal.cli.talent.work.interval.range = Work स्रोताचे अंतर श्रेणीच्या बाहेर आहे
 
-journal.cli.talent.work.key = अवैध Work स्रोत भाग: { $segment }
+journal.cli.talent.work.key = Work स्रोताचा अवैध भाग: { $segment }
 
 journal.cli.talent.work.read = Work भागाचे निकाल वाचता येत नाहीत: { $error }
 
-journal.cli.talent.work.unavailable = Work स्रोत भाग उपलब्ध नाही: { $day }/{ $segment }
+journal.cli.talent.work.unavailable = Work स्रोताचा भाग उपलब्ध नाही: { $day }/{ $segment }
