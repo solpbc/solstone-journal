@@ -56,6 +56,8 @@ pub struct PulseWindowNote {
     input_activities: usize,
     /// Of the day's activities, how many the account was written from.
     day_activities: usize,
+    /// How many the day held to write it from.
+    day_total: usize,
     since_ms: Value,
     gaps: Vec<Copy>,
 }
@@ -309,13 +311,13 @@ fn build_packet(
     let activities = day_activities(&home, &day);
     let (units, mut window) =
         completed_since(&prepared.config, context, &day, &activities, &mut gaps);
+    let mut of_day = activity_ids(&activities);
     let (recent, earlier) = split_day(units, activities);
-    window.day_activities = recent
-        .iter()
-        .chain(&earlier)
-        .filter_map(|unit| unit.activity.as_deref())
-        .collect::<BTreeSet<_>>()
-        .len();
+    let mut read = activity_ids(&recent);
+    read.extend(activity_ids(&earlier));
+    window.day_activities = read.len();
+    of_day.extend(read);
+    window.day_total = of_day.len();
     let of_kind = |activity: bool| {
         recent
             .iter()
@@ -388,6 +390,13 @@ fn segment_span(segment: &str) -> Option<(u64, u64)> {
     let began = part(0..2)? * 3600 + part(2..4)? * 60 + part(4..6)?;
     let length = length.split('_').next()?.parse::<u64>().unwrap_or(0);
     Some((began + length, length))
+}
+
+fn activity_ids(units: &[Unit]) -> BTreeSet<String> {
+    units
+        .iter()
+        .filter_map(|unit| unit.activity.clone())
+        .collect()
 }
 
 fn segment_names(record: &Map<String, Value>) -> Vec<String> {
@@ -522,6 +531,7 @@ fn completed_since(
         input_segments: segment_units.len(),
         input_activities: activity_units.len(),
         day_activities: 0,
+        day_total: 0,
         since_ms: window
             .and_then(|value| value.get("since_ms"))
             .cloned()
@@ -867,7 +877,7 @@ fn summary_value(summary: &PulseSummary) -> Value {
     json!({"full_details": summary.full_details, "needs_you": summary.needs_you, "one_sentence": summary.one_sentence, "title": summary.title})
 }
 fn window_value(window: &PulseWindowNote) -> Value {
-    json!({"segments": window.segments, "activities": window.activities, "input_segments": window.input_segments, "input_activities": window.input_activities, "day_activities": window.day_activities, "since_ms": window.since_ms, "gaps": window.gaps.iter().map(|gap| gap.render(ENGLISH)).collect::<Vec<_>>()})
+    json!({"segments": window.segments, "activities": window.activities, "input_segments": window.input_segments, "input_activities": window.input_activities, "day_activities": window.day_activities, "day_total": window.day_total, "since_ms": window.since_ms, "gaps": window.gaps.iter().map(|gap| gap.render(ENGLISH)).collect::<Vec<_>>()})
 }
 
 #[cfg(test)]
@@ -980,6 +990,41 @@ mod tests {
             .collect::<Vec<_>>();
         earlier.retain(|text| long.iter().any(|kept| kept == text));
         assert_eq!(earlier, long);
+    }
+
+    #[test]
+    fn an_account_keeps_how_many_activities_the_day_held() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("facets/work/activities")).unwrap();
+        fs::write(root.path().join("facets/work/facet.json"), "{}").unwrap();
+        let context = ExecutionContext {
+            journal: root.path().to_owned(),
+        };
+        let mut prepared = PreparedTalent::new("pulse".to_owned(), Map::new());
+        prepared.config.insert("day".to_owned(), json!("20261003"));
+        let counts = |held: usize| {
+            let mut rows: Vec<Value> = (0..held)
+                .map(|hour| {
+                    json!({"id":format!("a{hour}"),"description":"at work","segments":[format!("{hour:02}0000_600")]})
+                })
+                .collect();
+            rows.push(json!({"id":"private","description":"private","hidden":true,"segments":["230000_600"]}));
+            fs::write(
+                root.path().join("facets/work/activities/20261003.jsonl"),
+                rows.iter()
+                    .map(|row| format!("{row}\n"))
+                    .collect::<String>(),
+            )
+            .unwrap();
+            let window = window_value(&build_packet(&prepared, &context).unwrap().window);
+            (
+                window["day_activities"].clone(),
+                window["day_total"].clone(),
+            )
+        };
+        // The latest, and the longest of the rest up to the cap.
+        assert_eq!(counts(20), (json!(MAX_DAY_ACTIVITIES + 1), json!(20)));
+        assert_eq!(counts(5), (json!(5), json!(5)));
     }
 
     fn texts(units: &[Unit]) -> Vec<&str> {
@@ -1247,6 +1292,7 @@ mod tests {
                 input_segments: 0,
                 input_activities: 0,
                 day_activities: 0,
+                day_total: 0,
                 since_ms: Value::Null,
                 gaps: Vec::new(),
             },

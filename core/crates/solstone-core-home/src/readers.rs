@@ -2616,6 +2616,18 @@ mod tests {
         );
         let projected = load_pulse_narrative(&context, "20260602").window.unwrap();
         assert_eq!(serde_json::to_value(projected).unwrap(), window);
+        // How many of the day's activities it was written from, and how many
+        // there were, reach home once a record holds them.
+        let mut of_day = window;
+        of_day["day_activities"] = json!(16);
+        of_day["day_total"] = json!(25);
+        write(
+            root.path(),
+            "chronicle/20260602/talents/pulse.jsonl",
+            &json!({"ts":1780405200000_i64,"full_details":"details","window":of_day}).to_string(),
+        );
+        let projected = load_pulse_narrative(&context, "20260602").window.unwrap();
+        assert_eq!(serde_json::to_value(projected).unwrap(), of_day);
         write(
             root.path(),
             "chronicle/20260602/talents/pulse.jsonl",

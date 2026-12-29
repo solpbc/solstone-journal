@@ -2495,7 +2495,16 @@
         : '';
       const day = [['activity_quantity', window.JournalI18n.cardinalQuantity(scope.day_activities || 0)],
         ['count', String(scope.day_activities || 0)]];
-      const sentences = wholeDay ? [
+      // A full day is written from some of its activities. An account stored
+      // before the day's own number was kept can't say how many there were.
+      const partOfDay = wholeDay && Number.isSafeInteger(scope.day_total) && scope.day_total > scope.day_activities;
+      const part = [['activity_quantity', window.JournalI18n.cardinalQuantity(scope.day_total || 0)],
+        ['count', String(scope.day_activities || 0)], ['total', String(scope.day_total || 0)]];
+      const sentences = partOfDay ? [
+        since
+          ? window.JournalI18n.render('journal.window.home.narrative.coverage.day.part.since', [...part, ['start_time', since]])
+          : window.JournalI18n.render('journal.window.home.narrative.coverage.day.part', part)
+      ] : wholeDay ? [
         since
           ? window.JournalI18n.render('journal.window.home.narrative.coverage.day.since', [...day, ['start_time', since]])
           : window.JournalI18n.render('journal.window.home.narrative.coverage.day', day)

@@ -3446,6 +3446,16 @@ journal.window.home.narrative.coverage.day = { $activity_quantity ->
    *[other] written from { $count } activities today.
 }
 
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] written from { $count } of today's { $total } activity, the longest and the latest.
+   *[other] written from { $count } of today's { $total } activities, the longest and the latest.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] written from { $count } of today's { $total } activity, the longest and the latest, and what your journal processed since { $start_time }.
+   *[other] written from { $count } of today's { $total } activities, the longest and the latest, and what your journal processed since { $start_time }.
+}
+
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
     [one] written from { $count } activity today and what your journal processed since { $start_time }.
    *[other] written from { $count } activities today and what your journal processed since { $start_time }.

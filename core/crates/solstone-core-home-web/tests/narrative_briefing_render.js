@@ -307,7 +307,24 @@ const prevFormat = window.JournalFormat;
 window.JournalFormat = { timestamp: (iso) => iso };
 const laterBatch = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, since_ms: 1700000000000, gaps: []}});
 // An account of the day says so, and doesn't call itself anything less.
-const dayAccount = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, day_activities: 12, since_ms: 1700000000000, gaps: ['<missing>']}});
+const dayWindow = {segments: 1, activities: 0, input_segments: 1, input_activities: 0, day_activities: 12, since_ms: 1700000000000, gaps: ['<missing>']};
+const dayAccount = renderNarrativeHtml({...scopeBase, narrative_window: dayWindow});
+// It says how many the day held only when it was written from fewer than that,
+// and when the number was kept.
+const unescaped = html => html.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+const covers = (window_, key, args) => unescaped(renderNarrativeHtml({...scopeBase, narrative_window: {...dayWindow, ...window_}}))
+  .includes(window.JournalI18n.render('journal.window.home.narrative.coverage.' + key, args));
+const quantityOf = n => ['activity_quantity', window.JournalI18n.cardinalQuantity(n)];
+const startTime = ['start_time', new Date(1700000000000).toISOString()];
+const ofPart = [quantityOf(25), ['count', '12'], ['total', '25']];
+const ofDay = [quantityOf(12), ['count', '12']];
+assert(covers({day_total: 25}, 'day.part.since', [...ofPart, startTime]));
+assert(covers({day_total: 25, since_ms: null}, 'day.part', ofPart));
+assert(!covers({day_total: 25, since_ms: null}, 'day', ofDay));
+for (const all of [{day_total: 12}, {}, {day_total: null}]) {
+  assert(covers(all, 'day.since', [...ofDay, startTime]), JSON.stringify(all));
+  assert(covers({...all, since_ms: null}, 'day', ofDay), JSON.stringify(all));
+}
 window.JournalFormat = prevFormat;
 assert(laterBatch.includes(clockSentence), laterBatch);
 assert(dayAccount.includes('12') && dayAccount.includes(new Date(1700000000000).toISOString()), dayAccount);

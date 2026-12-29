@@ -1,0 +1,38 @@
+{
+  "description": "What the today paragraph was written from, when the day held more activities than it was written from: some of the day's activities, and what the journal processed since the last paragraph. \"count\" is how many it was written from. \"total\" is how many the day held, and \"activity_quantity\" is that number for the plural.",
+  "context": "Journal window, /app/home/, under the today paragraph, inside \"what this summary covers\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "start_time",
+      "type": "string"
+    },
+    {
+      "name": "activity_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a5acaab9f0100068fbb1d73545143e14969a56f694a949dc237341ef9933314c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "activity_quantity",
+    "type": "cardinal"
+  }
+}
