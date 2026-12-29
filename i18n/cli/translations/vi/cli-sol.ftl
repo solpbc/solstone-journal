@@ -2559,7 +2559,7 @@ journal.cli.sol.link.relay.unauthorized = máy chủ chuyển tiếp đã từ c
 
 journal.cli.sol.link.relay.unknown = máy chủ chuyển tiếp không biết nhật ký này. chạy lại { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = hồ sơ đăng nhập trên máy chủ chuyển tiếp không có sẵn. kiểm tra trạng thái dịch vụ hoặc hồ sơ đăng nhập trên máy chủ chuyển tiếp, hoặc dùng { $direct }.
+journal.cli.sol.link.relay.unpaid = máy chủ chuyển tiếp đã từ chối kết nối. nếu kết nối trực tiếp được tới nhật ký của bạn, chuyển sang { $direct }.
 
 journal.cli.sol.link.relay.upgrade = máy chủ chuyển tiếp đã từ chối nâng cấp WebSocket. kiểm tra { $relay_url } rồi thử lại.
 

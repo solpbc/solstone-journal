@@ -228,7 +228,7 @@ journal.cli.grab.alternatives.segments = các đoạn có sẵn trong { $day }/{
 
 journal.cli.grab.alternatives.streams = các luồng dữ liệu có sẵn trong { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = màn hình { $screen } trong { $segment } đã nhận nhưng chưa phân tích
+journal.cli.grab.error.captured.not.analyzed = màn hình { $screen } trong { $segment } có video nhưng không có phần phân tích
 
 journal.cli.grab.error.day.not.found = không tìm thấy ngày { $day }
 
@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = dấu thời gian
 
 journal.cli.grab.level4.empty = không có khung hình đủ điều kiện trong phần phân tích màn hình này.
 
-journal.cli.grab.level4.footer = kiểm tra:      { $inspect_command }{ $line_break }lưu một khung: { $save_one_command }{ $line_break }lưu nhiều:     { $save_many_command }{ $line_break }{ $line_break }cách trích xuất hoạt động:{ $line_break }  giải mã sẽ duyệt video tuần tự từ khung 0: tua không an toàn ở tần suất{ $line_break }  chụp 1 Hz. chi phí phụ thuộc vào frame_id cao nhất được yêu cầu, không phải{ $line_break }  số lượng. yêu cầu các id 7,12,23 tốn công như yêu cầu riêng 23.{ $line_break }  nên dùng chế độ lô khi muốn lấy nhiều hơn một khung hình từ cùng màn hình.
+journal.cli.grab.level4.footer = kiểm tra:      { $inspect_command }{ $line_break }lưu một khung: { $save_one_command }{ $line_break }lưu nhiều:     { $save_many_command }{ $line_break }{ $line_break }cách trích xuất hoạt động:{ $line_break }  để lưu khung hình, grab giải mã video từ đầu đến frame_id cao nhất{ $line_break }  bạn yêu cầu. khi lưu 7,12,23 trong một lần, số khung hình giải mã bằng{ $line_break }  khi chỉ lưu 23. yêu cầu các khung hình từ cùng màn hình trong một lần.{ $line_break }  dùng tên tệp hình ảnh cho PATH, kể cả khi lưu nhiều khung hình.
 
 journal.cli.grab.level4.legacy = không có khung hình nào được phân tích: tệp dùng lược đồ trước frame_id
 
@@ -376,7 +376,7 @@ journal.cli.grab.saved = đã lưu { $path }
 
 journal.cli.grab.status.analyzed = đã phân tích
 
-journal.cli.grab.status.captured = đã nhận nhưng chưa phân tích
+journal.cli.grab.status.captured = đã lưu video, không có phần phân tích
 
 journal.cli.grab.status.missing.offload = đã phân tích; bạn đã xóa video gốc sau khi bản sao lưu đã sao chép video đó
 
@@ -1698,7 +1698,7 @@ journal.cli.journal.facet.record.retired.conflict = tên khía cạnh '{ $name }
 
 journal.cli.journal.facet.record.retired.damaged = không đọc được { $retired_path } ({ $detail }); chạy '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = bản chụp đã nhận
+journal.cli.journal.facet.record.source.snapshot = bản chụp
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } cần { $name_argument } rồi tới { $into_facet } hoặc { $deleted_flag }
 
