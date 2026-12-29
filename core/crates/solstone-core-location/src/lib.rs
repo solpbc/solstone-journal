@@ -433,10 +433,7 @@ impl std::error::Error for PlaceReadError {}
 
 /// Every place in the journal with the stays it rests on, most recent first, as
 /// of `now`.
-pub fn read_places(
-    journal: &Path,
-    now: jiff::Timestamp,
-) -> Result<Vec<PlaceView>, PlaceReadError> {
+pub fn read_places(journal: &Path, now: jiff::Timestamp) -> Result<Vec<PlaceView>, PlaceReadError> {
     let store = places::PlaceStore::read_strict(journal).map_err(PlaceReadError::Store)?;
     let tier = area_tier().map_err(PlaceReadError::Area)?;
     let packs = accuracy::installed_packs(journal);
