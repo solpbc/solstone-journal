@@ -1894,8 +1894,9 @@ mod tests {
         };
         let before = names();
 
-        // A link can't be made to an empty target, and can't be renamed over a folder.
-        replace_symlink(Path::new(""), &dir.join("journal")).expect_err("creation fails");
+        // A link can't be made to a target with a NUL in it (macOS allows an empty one),
+        // and can't be renamed over a folder.
+        replace_symlink(Path::new("a\0b"), &dir.join("journal")).expect_err("creation fails");
         assert_eq!(names(), before);
         replace_symlink(Path::new("ours"), &dir.join("folder")).expect_err("rename fails");
         assert_eq!(names(), before);
