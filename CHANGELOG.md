@@ -32,6 +32,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when a security notice about one of your devices is resolved or withdrawn, its heading now names the device.
 - when you ask an agent about the places you visited over a whole year, your journal returns the first results faster.
 - on linux, the speakers view loads faster when you have years of recordings.
+- on linux, the storage summary in settings loads faster when you have years of recordings.
 
 ### Fixed
 

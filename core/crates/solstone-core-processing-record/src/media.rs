@@ -62,10 +62,9 @@ const FORMATS: &[(&str, MediaKind)] = &[
 ///
 /// `extension` is matched case-insensitively and must not carry a leading dot.
 pub fn media_kind(extension: &str) -> Option<MediaKind> {
-    let lowered = extension.to_ascii_lowercase();
     FORMATS
         .iter()
-        .find(|(candidate, _)| *candidate == lowered)
+        .find(|(candidate, _)| candidate.eq_ignore_ascii_case(extension))
         .map(|(_, kind)| *kind)
 }
 

@@ -232,7 +232,8 @@ pub fn compute_storage_summary(journal_root: &Path) -> io::Result<StorageSummary
     let workers = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(1)
-        .clamp(1, 8)
+        // Parallel directory walks contend on musl’s process-wide allocator.
+        .clamp(1, if cfg!(target_env = "musl") { 3 } else { 8 })
         .min(day_dirs.len().max(1));
 
     if workers <= 1 || day_dirs.len() < 8 {
@@ -406,11 +407,11 @@ fn segment_facts(path: &Path, immediate: bool) -> io::Result<SegmentFacts> {
             facts.derived_bytes = facts.derived_bytes.saturating_add(nested.derived_bytes);
         } else if kind.is_file() {
             let file_name = entry.file_name();
-            let Some(name) = file_name.to_str().and_then(ContentName::new) else {
+            let Some(name_str) = file_name.to_str().and_then(ContentName::validate) else {
                 continue;
             };
             let bytes = entry.metadata()?.len();
-            if JournalMedia.is_owner_media(&name) {
+            if JournalMedia::classify(name_str) {
                 if immediate {
                     facts.raw_bytes = facts.raw_bytes.saturating_add(bytes);
                     if bytes == 0 {
@@ -423,7 +424,6 @@ fn segment_facts(path: &Path, immediate: bool) -> io::Result<SegmentFacts> {
                 facts.derived_bytes = facts.derived_bytes.saturating_add(bytes);
             }
             if immediate {
-                let name_str = name.as_str();
                 if name_str == "events.jsonl" {
                     facts.has_events_file = true;
                 } else if name_str == AUDIO_ARCHIVE_PLACEMENT_FILENAME {
@@ -466,6 +466,19 @@ mod tests {
     use super::{compute_storage_summary, human_bytes};
     use crate::original_deletion::record_original_missing_acknowledged;
     use tempfile::TempDir;
+
+    #[test]
+    fn summary_counts_mixed_case_photos_and_hidden_files_separately() -> std::io::Result<()> {
+        let root = TempDir::new()?;
+        let segment = root.path().join("chronicle/20261024/phone/090000_60");
+        fs::create_dir_all(&segment)?;
+        fs::write(segment.join("photo.JpG"), "photo")?;
+        fs::write(segment.join(".flac"), "abc")?;
+        let summary = compute_storage_summary(root.path())?;
+        assert_eq!(summary.raw_media_bytes, 5);
+        assert_eq!(summary.derived_bytes, 3);
+        Ok(())
+    }
 
     #[test]
     fn headered_speech_counts_as_purged_only_with_recorded_deletion_otherwise_missing_unrecorded()

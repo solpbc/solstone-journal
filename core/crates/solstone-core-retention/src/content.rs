@@ -30,6 +30,10 @@ pub struct ContentName(String);
 impl ContentName {
     /// Accept a plain filename. Rejects anything that could traverse.
     pub fn new(name: &str) -> Option<Self> {
+        Self::validate(name).map(|name| Self(name.to_owned()))
+    }
+
+    pub(crate) fn validate(name: &str) -> Option<&str> {
         if name.is_empty()
             || name.contains('/')
             || name.contains('\\')
@@ -38,7 +42,7 @@ impl ContentName {
         {
             return None;
         }
-        Some(Self(name.to_owned()))
+        Some(name)
     }
 
     pub fn as_str(&self) -> &str {
@@ -51,7 +55,11 @@ impl ContentName {
 
     /// The lowercase extension, if any, for a classifier's use.
     pub fn extension(&self) -> Option<String> {
-        let (stem, extension) = self.0.rsplit_once('.')?;
+        Self::extension_of(&self.0).map(str::to_ascii_lowercase)
+    }
+
+    fn extension_of(name: &str) -> Option<&str> {
+        let (stem, extension) = name.rsplit_once('.')?;
         // A leading-dot name has no extension: `.flac` is a hidden file called
         // `.flac`, not a FLAC. ⚠ The two reference implementations disagree here,
         // in the direction that releases owner data, and the narrower reading is
@@ -59,7 +67,7 @@ impl ContentName {
         if stem.is_empty() {
             return None;
         }
-        Some(extension.to_ascii_lowercase())
+        Some(extension)
     }
 }
 
@@ -128,12 +136,17 @@ pub struct JournalMedia;
 
 impl MediaClassifier for JournalMedia {
     fn is_owner_media(&self, name: &ContentName) -> bool {
-        if solstone_core_segment::glow::is_input(std::path::Path::new(name.as_str())) {
-            return true;
-        }
-        name.extension().is_some_and(|extension| {
-            solstone_core_processing_record::is_media_extension(&extension)
-        })
+        Self::classify(name.as_str())
+    }
+}
+
+impl JournalMedia {
+    // The summary can validate and classify a directory entry without
+    // allocating a copy of every filename and its extension.
+    pub(crate) fn classify(name: &str) -> bool {
+        solstone_core_segment::glow::is_input(std::path::Path::new(name))
+            || ContentName::extension_of(name)
+                .is_some_and(solstone_core_processing_record::is_media_extension)
     }
 }
 
@@ -151,6 +164,7 @@ mod tests {
     #[test]
     fn a_content_name_cannot_traverse() {
         for name in ["", ".", "..", "a/b", "a\\b", "../escape.flac"] {
+            assert!(ContentName::validate(name).is_none());
             assert!(ContentName::new(name).is_none(), "{name:?}");
         }
         assert!(ContentName::new("audio.flac").is_some());
@@ -183,6 +197,30 @@ mod tests {
                 .extension()
                 .as_deref(),
             Some("flac")
+        );
+    }
+
+    #[test]
+    fn borrowed_and_owned_names_recognize_the_same_originals() {
+        for (name, expected) in [
+            ("photo.JpG", true),
+            ("clip.2.FlAc", true),
+            ("glow-1.gwav", true),
+            ("glow-1.gframe", true),
+            ("glow-1.GWAV", false),
+            (".flac", false),
+            ("notes.jsonl", false),
+        ] {
+            assert_eq!(JournalMedia::classify(name), expected, "{name}");
+            assert_eq!(
+                JournalMedia.is_owner_media(&ContentName::new(name).unwrap()),
+                expected,
+                "{name}"
+            );
+        }
+        assert_eq!(
+            ClosedHandlerSet.expected_handler(&ContentName::new("photo.JpG").unwrap()),
+            None
         );
     }
 
