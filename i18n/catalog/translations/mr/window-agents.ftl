@@ -2041,7 +2041,7 @@ journal.window.backup.copy.management.retention.labels.weekly = दर आठव
 
 journal.window.backup.copy.management.rotate.confirm.action = की बदला
 
-journal.window.backup.copy.management.rotate.confirm.body = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप सुरक्षित राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात. हे पेज सोडण्यापूर्वी पुढच्या स्क्रीनवर नवीन की सेव्ह करून तिची पुष्टी करा.
+journal.window.backup.copy.management.rotate.confirm.body = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप जसेच्या तसे राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात. हे पेज सोडण्यापूर्वी पुढच्या स्क्रीनवर नवीन की सेव्ह करून तिची पुष्टी करा.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = सध्याची की ठेवा
 
@@ -2053,7 +2053,7 @@ journal.window.backup.copy.management.rotate.failed.replaced = "रिकव्�
 
 journal.window.backup.copy.management.rotate.failed.unchanged = तुमची रिकव्हरी की बदलली नाही. तुम्ही सेव्ह केलेलीच ठेवा.
 
-journal.window.backup.copy.management.rotate.key.caption = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप सुरक्षित राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात.
+journal.window.backup.copy.management.rotate.key.caption = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप जसेच्या तसे राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात.
 
 journal.window.backup.copy.management.rotate.key.summary = तुमची रिकव्हरी की बदला
 
