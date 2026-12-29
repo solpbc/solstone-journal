@@ -11,6 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use image::ImageReader;
 use serde_json::Value;
+use solstone_core_cli_copy::{ENGLISH, display_for, render_for};
 
 struct TempDir {
     path: PathBuf,
@@ -281,6 +282,27 @@ fn case<'a>(corpus: &'a Value, section: &str, key: &str) -> &'a Value {
 fn rich_fixture_matches_json_and_human_payloads() {
     let fixture = Fixture::new();
     let corpus = corpus();
+    // Keep the command syntax and the table layout independent of the CLI's wording.
+    let status = render_for(ENGLISH, "journal.cli.grab.status.captured", &[]);
+    let help = display_for(
+        ENGLISH,
+        "journal.cli.grab.level4.footer",
+        [
+            (
+                "inspect_command",
+                &"solstone journal grab <day> <stream> <segment> <screen> <id>",
+            ),
+            (
+                "save_one_command",
+                &"solstone journal grab <day> <stream> <segment> <screen> <id> --out PATH",
+            ),
+            (
+                "save_many_command",
+                &"solstone journal grab <day> <stream> <segment> <screen> <id1>,<id2>,... --out PATH",
+            ),
+            ("line_break", &"\n"),
+        ],
+    );
     for args in SUCCESS_CASES {
         let expected = case(&corpus, "success", &key(args));
         let json_out = fixture.native(&with_json(args));
@@ -288,7 +310,12 @@ fn rich_fixture_matches_json_and_human_payloads() {
         assert_success(&json_out, &with_json(args));
         assert_success(&human_out, &plain(args));
         assert_eq!(utf8(&json_out.stdout), expected["json"], "json {args:?}");
-        assert_eq!(utf8(&human_out.stdout), expected["human"], "human {args:?}");
+        let human = expected["human"]
+            .as_str()
+            .expect("human fixture")
+            .replace("{video_status}", &format!("{status:57}"))
+            .replace("{save_help}", &help);
+        assert_eq!(utf8(&human_out.stdout), human, "human {args:?}");
     }
 }
 
@@ -359,12 +386,21 @@ fn save_levels_preserve_decoded_pixels() {
 fn failures_and_usage_classes_match_native_contract() {
     let fixture = Fixture::new();
     let corpus = corpus();
+    let no_analysis = display_for(
+        ENGLISH,
+        "journal.cli.grab.error.captured.not.analyzed",
+        [("screen", &"captured"), ("segment", &"120000_300")],
+    );
     for args in RUNTIME_FAILURES {
         let output = fixture.native(&plain(args));
         let expected = case(&corpus, "failures", &key(args));
         assert_eq!(output.status.code(), Some(1), "runtime {args:?}");
         assert_eq!(utf8(&output.stdout), expected["stdout"], "stdout {args:?}");
-        assert_eq!(utf8(&output.stderr), expected["stderr"], "stderr {args:?}");
+        let stderr = expected["stderr"]
+            .as_str()
+            .expect("stderr fixture")
+            .replace("{no_analysis}", &no_analysis);
+        assert_eq!(utf8(&output.stderr), stderr, "stderr {args:?}");
     }
 
     for (args, message) in [

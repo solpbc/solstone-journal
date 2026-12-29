@@ -3016,7 +3016,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = สตรีมข้อมูลที่มีในวันที่ { $day }:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = บันทึกหน้าจอ { $screen } ในช่วง { $segment } แล้ว แต่ยังไม่ได้วิเคราะห์
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = ไม่พบวันที่ { $day }
 
@@ -3128,7 +3128,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = ตรา�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = ไม่มีเฟรมที่เข้าเกณฑ์ในการวิเคราะห์หน้าจอนี้
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = ตรวจสอบ:    { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:   { $save_one_command }{ $line_break }บันทึกหลายเฟรม:  { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  ระบบถอดรหัสวิดีโอตามลำดับจากเฟรม 0 การข้ามไปยังเฟรมอื่นไม่ปลอดภัย{ $line_break }  เมื่อบันทึกที่ 1 Hz ทรัพยากรที่ใช้ขึ้นกับ frame_id สูงสุดที่ขอเป็นหลัก{ $line_break }  ไม่ใช่จำนวนเฟรม ขอ ID 7,12,23 ใช้ทรัพยากรเท่ากับขอ 23 เพียงเฟรมเดียว{ $line_break }  ใช้โหมดชุดเมื่อต้องการหลายเฟรมจากหน้าจอเดียวกัน
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = วิเคราะห์ 0 เฟรม: ไฟล์ใช้สคีมาก่อนมี frame_id
 
@@ -3164,7 +3164,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = บันทึก { $path } แ
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = วิเคราะห์แล้ว
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = บันทึกแล้ว ยังไม่ได้วิเคราะห์
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = วิเคราะห์แล้ว คุณลบวิดีโอต้นฉบับหลังจากระบบสำรองข้อมูลคัดลอกวิดีโอไว้
 
@@ -7588,7 +7588,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = อ่าน { "facets/retired.json" } ไม่ได้ ({ $detail }) ให้รัน "{ "solstone journal facet doctor --fix" }"
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = บันทึกสแนปช็อตแล้ว
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } ต้องระบุ { "NAME" } แล้วตามด้วย { "--into FACET" } หรือ { "--deleted" }
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = รีเลย์ไม่รู้จัก journal นี้ รัน { "solstone link join" } อีกครั้ง
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = ใช้บัญชีรีเลย์ไม่ได้ ตรวจสถานะบริการหรือบัญชีรีเลย์ หรือใช้ { "--direct" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = รีเลย์ปฏิเสธการอัปเกรดเป็น WebSocket ตรวจ { "--relay-url" } แล้วลองอีกครั้ง
 

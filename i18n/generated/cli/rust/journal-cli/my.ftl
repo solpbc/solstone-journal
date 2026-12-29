@@ -3016,7 +3016,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = ရက် { $day } တွင် ရရှိနိုင်သော ဆက်တိုက်ဝင်လာသည့် ဒေတာ:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment } ရှိ မျက်နှာပြင် { $screen } ကို လက်ခံပြီး၊ မခွဲခြမ်းရသေးပါ
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = ရက် { $day } မတွေ့ပါ
 
@@ -3128,7 +3128,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = အချ�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = ဤမျက်နှာပြင် ခွဲခြမ်းချက်တွင် သတ်မှတ်ချက်ပြည့် ပုံကွက် မရှိပါ။
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = စစ်ရန်:    { $inspect_command }{ $line_break }တစ်ကွက် သိမ်းရန်:   { $save_one_command }{ $line_break }အများကြီး သိမ်းရန်:  { $save_many_command }{ $line_break }{ $line_break }ပုံကွက် ထုတ်ယူပုံ:{ $line_break }  ဒီကုဒ်လုပ်ရာတွင် ပုံကွက် 0 မှစ၍ ဗီဒီယိုကို အစဉ်လိုက် ဖတ်သည်။{ $line_break }  1 Hz နှုန်းဖြင့် လက်ခံထားသဖြင့် ကျော်၍ ရှာခြင်း မလုံခြုံပါ။ ကုန်ကျအားသည် အရေအတွက်ထက်{ $line_break }  အမြင့်ဆုံး တောင်းဆိုသည့် frame_id ပေါ် မူတည်သည်။ ID 7,12,23 တောင်းခြင်းနှင့် 23 တစ်ခုတည်း တောင်းခြင်း ကုန်ကျအားတူသည်။{ $line_break }  မျက်နှာပြင်တစ်ခုမှ ပုံကွက်အများကြီး လိုလျှင် အစုလိုက်ပုံစံကို သုံးပါ။
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = ပုံကွက် 0 ကွက် ခွဲခြမ်းထားသည်: ဖိုင်သည် frame_id မပါမီ ဒေတာဖွဲ့စည်းပုံကို သုံးသည်
 
@@ -3164,7 +3164,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = သိမ်းပြီး { $p
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = ခွဲခြမ်းပြီး
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = လက်ခံပြီး၊ မခွဲခြမ်းရသေးပါ
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = ခွဲခြမ်းပြီး၊ အရန်မိတ္တူ ကူးပြီးနောက် မူရင်းဗီဒီယိုကို ဖျက်ခဲ့သည်
 
@@ -7588,7 +7588,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } ကို ဖတ်၍မရပါ ({ $detail })။ '{ "solstone journal facet doctor --fix" }' ကို သုံးပါ။
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = လက်ရှိအခြေအနေ မိတ္တူယူပြီး
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } အတွက် { "NAME" } လိုပြီး ၎င်းနောက်တွင် { "--into FACET" } သို့မဟုတ် { "--deleted" } လိုသည်
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = ရီလေးက ဤဂျာနယ်ကို မသိပါ။ { "solstone link join" } ကို ထပ်သုံးပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = ရီလေးချိတ်ဆက်မှု အကောင့်ကို မရနိုင်ပါ။ ရီလေးဝန်ဆောင်မှု သို့မဟုတ် အကောင့်အခြေအနေကို စစ်ပါ သို့မဟုတ် { "--direct" } သုံးပါ။
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = ရီလေးက WebSocket သို့ ပြောင်းရန် တောင်းဆိုမှုကို လက်မခံပါ။ { "--relay-url" } ကို စစ်ပြီး ထပ်စမ်းပါ။
 

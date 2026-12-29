@@ -6671,7 +6671,7 @@ journal.cli.journal.facet.record.retired.conflict = the facet name '{ $name }' i
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } could not be read ({ $detail }); run '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = captured snapshot
+journal.cli.journal.facet.record.source.snapshot = snapshot
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } needs { $name_argument } and then { $into_facet } or { $deleted_flag }
 
@@ -9304,7 +9304,7 @@ journal.cli.sol.link.relay.unauthorized = the relay rejected this device token. 
 
 journal.cli.sol.link.relay.unknown = the relay does not know this journal. re-run { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = The relay account is not available. Check relay service/account status or use { $direct }.
+journal.cli.sol.link.relay.unpaid = the relay refused the connection. if you can reach your journal directly, switch to { $direct }.
 
 journal.cli.sol.link.relay.upgrade = The relay rejected the WebSocket upgrade. Check { $relay_url } and retry.
 
@@ -12110,7 +12110,7 @@ journal.cli.speakers.backfill.error.lock = backfill execution lock failed: { $er
 
 journal.cli.speakers.backfill.error.scan = backfill scan failed: { $error }
 
-journal.cli.grab.status.captured = captured but not analyzed
+journal.cli.grab.status.captured = video saved, no analysis available
 
 journal.cli.grab.status.analyzed = analyzed
 
@@ -12176,7 +12176,7 @@ journal.cli.grab.level4.legacy = 0 frames analyzed: file uses pre-frame_id schem
 
 journal.cli.grab.level4.empty = No qualified frames in this screen's analysis.
 
-journal.cli.grab.level4.footer = Inspect:    { $inspect_command }{ $line_break }Save one:   { $save_one_command }{ $line_break }Save many:  { $save_many_command }{ $line_break }{ $line_break }How extraction works:{ $line_break }  Decoding walks the video linearly from frame 0 — seeking is unsafe at the{ $line_break }  1 Hz capture rate. Cost is dominated by the highest requested frame_id, not{ $line_break }  the count. Asking for ids 7,12,23 costs the same as asking for 23 alone.{ $line_break }  Prefer batch mode when you want more than one frame from the same screen.
+journal.cli.grab.level4.footer = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 journal.cli.grab.level4.missing.video = Save mode unavailable: { $reason }.{ $line_break }Frame metadata above is still readable.{ $line_break }{ $line_break }Inspect: { $command }
 
@@ -12206,7 +12206,7 @@ journal.cli.grab.error.out.requires.five.tokens = { $out_flag } requires day str
 
 journal.cli.grab.error.multiple.ids.require.out = multiple frame ids require { $out_flag }
 
-journal.cli.grab.error.captured.not.analyzed = screen { $screen } in { $segment } is captured but not analyzed
+journal.cli.grab.error.captured.not.analyzed = screen { $screen } in { $segment } has video but no analysis
 
 journal.cli.grab.error.frame.not.found = frame id { $frame_id } not found in { $screen } for { $segment }
 

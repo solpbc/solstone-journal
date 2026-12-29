@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = { $day } లో అందుబాటులో ఉన్న ప్రవాహాలు:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment }లో స్క్రీన్ { $screen } రికార్డింగ్ ఉంది, కానీ విశ్లేషణ లేదు
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = రోజు { $day } దొరకలేదు
 
@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = టైమ�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = ఈ స్క్రీన్ విశ్లేషణలో అర్హమైన ఫ్రేమ్‌లు లేవు.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = పరిశీలించండి: { $inspect_command }{ $line_break }ఒకటి సేవ్ చేయండి: { $save_one_command }{ $line_break }ఒకటి కంటే ఎక్కువ సేవ్ చేయండి: { $save_many_command }{ $line_break }{ $line_break }ఫ్రేమ్‌లను ఎలా తీస్తుంది:{ $line_break }  వీడియోను ఫ్రేమ్ 0 నుంచి వరుసగా డీకోడ్ చేస్తుంది.{ $line_break }  1 Hz క్యాప్చర్ రేటు వద్ద వీడియోలో నేరుగా మరో స్థానానికి వెళ్లడం సురక్షితం కాదు.{ $line_break }  పని ఎక్కువగా అత్యధిక frame_id మీద ఆధారపడుతుంది. 7,12,23 అడిగినా 23 మాత్రమే అడిగినంత పనే.{ $line_break }  ఒకే స్క్రీన్ నుంచి ఒకటి కంటే ఎక్కువ ఫ్రేమ్‌లు కావాలంటే బ్యాచ్ మోడ్ వాడండి.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 ఫ్రేమ్‌లు విశ్లేషించబడ్డాయి: ఫైల్ frame_id కు ముందు ఉన్న స్కీమాను వాడుతుంది
 
@@ -3262,7 +3262,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = { $path } సేవ్ అయి
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = విశ్లేషించబడింది
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = క్యాప్చర్ అయింది కానీ విశ్లేషించబడలేదు
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = విశ్లేషించబడింది; మీ బ్యాకప్ దాన్ని కాపీ చేసిన తర్వాత మీరు అసలు వీడియోను తొలగించారు
 
@@ -7767,7 +7767,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } ను చదవలేకపోయింది ({ $detail }); '{ "solstone journal facet doctor --fix" }' రన్ చేయండి
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = తీసుకున్న స్నాప్‌షాట్
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } కు { "NAME" } కావాలి, ఆపై { "--into FACET" } లేదా { "--deleted" }
 
@@ -11509,7 +11509,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = రిలేకు ఈ జర్నల్ తెలియదు. { "solstone link join" } మళ్ళీ రన్ చేయండి.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = రిలే ఖాతా అందుబాటులో లేదు. రిలే సేవ/ఖాతా స్థితి సరిచూడండి లేదా { "--direct" } వాడండి.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = రిలే WebSocket అప్‌గ్రేడ్‌ను నిరాకరించింది. { "--relay-url" } సరిచూసి మళ్ళీ ప్రయత్నించండి.
 

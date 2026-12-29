@@ -1,12 +1,12 @@
 {
-  "description": "Native link command output for link relay unpaid. Keep literal arguments and command syntax intact.",
-  "context": "Native link command output for link relay unpaid. Keep literal arguments and command syntax intact.",
+  "description": "The relay refused access. This does not imply a billing problem. Keep the direct connection flag intact.",
+  "context": "The relay refused access. This does not imply a billing problem. Keep the direct connection flag intact.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "dbfa1f39efba576e751d09bd463fb4eff3b1c3622bdee51ddb5eacf0feabe804",
+  "source_revision": "2315e49dc0400cb3c933f9b44e5ec16288ddfbaecaa166407141fd1acf850c4c",
   "max_length": 270,
   "risk": "routine",
   "auto_merge": true,

@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = Verfügbare Datenströme in { $day }:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = Bildschirm { $screen } in { $segment } ist erfasst, aber nicht analysiert
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = Tag { $day } nicht gefunden
 
@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = Zeitstempe
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = Die Analyse dieses Bildschirms enthält keine geeigneten Frames.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = Ansehen: { $inspect_command }{ $line_break }Eins speichern: { $save_one_command }{ $line_break }Mehrere speichern: { $save_many_command }{ $line_break }{ $line_break }So funktioniert die Extraktion:{ $line_break }  Das Video wird ab Frame 0 der Reihe nach dekodiert. Bei 1 Hz ist es nicht{ $line_break }  sicher, direkt zu einer Stelle zu springen. Der Aufwand hängt vor allem von{ $line_break }  der höchsten frame_id ab. Die IDs 7,12,23 anzufordern kostet so viel wie 23 allein.{ $line_break }  Verwende den Stapelmodus, wenn du mehrere Frames desselben Bildschirms brauchst.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 Frames analysiert: die Datei verwendet das Schema vor frame_id
 
@@ -3262,7 +3262,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = gespeichert { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = analysiert
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = erfasst, aber nicht analysiert
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = analysiert; du hast das Originalvideo gelöscht, nachdem deine Sicherung es kopiert hat
 
@@ -7767,7 +7767,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } konnte nicht gelesen werden ({ $detail }); führe '{ "solstone journal facet doctor --fix" }' aus
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = erfasstes Abbild
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } braucht { "NAME" } und danach { "--into FACET" } oder { "--deleted" }
 
@@ -11509,7 +11509,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = das Relay kennt dieses Journal nicht. führe { "solstone link join" } erneut aus.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = Das Relay-Konto ist nicht verfügbar. Prüfe den Status von Relay-Dienst/Konto oder nutze { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = Das Relay hat das WebSocket-Upgrade abgelehnt. Prüfe { "--relay-url" } und versuch es erneut.
 

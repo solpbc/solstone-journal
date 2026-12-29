@@ -3234,7 +3234,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = Fluxos disponíveis em { $day }:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = a tela { $screen } em { $segment } foi capturada, mas não analisada
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = dia { $day } não encontrado
 
@@ -3346,7 +3346,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = data e hor
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = Não há quadros qualificados na análise desta tela.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = Examinar:   { $inspect_command }{ $line_break }Salvar um:  { $save_one_command }{ $line_break }Salvar vários: { $save_many_command }{ $line_break }{ $line_break }Como a extração funciona:{ $line_break }  A decodificação percorre o vídeo linearmente a partir do quadro 0, porque saltar não é seguro na{ $line_break }  taxa de captura de 1 Hz. O custo é determinado pelo maior frame_id pedido, não{ $line_break }  pelo número. Pedir os ids 7,12,23 custa o mesmo que pedir só o 23.{ $line_break }  Prefira o modo em lote quando quiser mais de um quadro da mesma tela.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 quadros analisados: o arquivo usa o esquema anterior ao frame_id
 
@@ -3382,7 +3382,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = salvo em { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = analisada
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = capturada, mas não analisada
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = analisada; você excluiu o vídeo original depois que seu backup o copiou
 
@@ -7976,7 +7976,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = não foi possível ler { "facets/retired.json" } ({ $detail }); execute '{ "solstone journal facet doctor --fix" }'
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = instantâneo capturado
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } exige { "NAME" } e depois { "--into FACET" } ou { "--deleted" }
 
@@ -12014,7 +12014,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = o retransmissor não conhece este diário. execute { "solstone link join" } de novo.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = A conta do retransmissor não está disponível. Verifique o estado do serviço ou da conta do retransmissor, ou use { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = O retransmissor recusou o upgrade para WebSocket. Verifique { "--relay-url" } e tente novamente.
 

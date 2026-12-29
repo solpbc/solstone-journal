@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = Available streams in { $day }:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } is captured but not analyzed
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = day { $day } not found
 
@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = timestamp
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = No qualified frames in this screen's analysis.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = Inspect:    { $inspect_command }{ $line_break }Save one:   { $save_one_command }{ $line_break }Save many:  { $save_many_command }{ $line_break }{ $line_break }How extraction works:{ $line_break }  Decoding walks the video linearly from frame 0 — seeking is unsafe at the{ $line_break }  1 Hz capture rate. Cost is dominated by the highest requested frame_id, not{ $line_break }  the count. Asking for ids 7,12,23 costs the same as asking for 23 alone.{ $line_break }  Prefer batch mode when you want more than one frame from the same screen.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 frames analyzed: file uses pre-frame_id schema
 
@@ -3262,7 +3262,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = saved { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = analyzed
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = captured but not analyzed
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = analyzed; you deleted the original video after your backup copied it
 
@@ -7767,7 +7767,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } could not be read ({ $detail }); run '{ "solstone journal facet doctor --fix" }'
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = captured snapshot
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } needs { "NAME" } and then { "--into FACET" } or { "--deleted" }
 
@@ -11509,7 +11509,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = the relay does not know this journal. re-run { "solstone link join" }.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = The relay account is not available. Check relay service/account status or use { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = The relay rejected the WebSocket upgrade. Check { "--relay-url" } and retry.
 

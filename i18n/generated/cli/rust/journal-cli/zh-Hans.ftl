@@ -3016,7 +3016,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = { $day } 中的可用流：
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment } 中的屏幕 { $screen } 已有视频，但尚未分析
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = 找不到 { $day } 这一天
 
@@ -3128,7 +3128,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = 时间戳
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = 此屏幕的分析里没有合格帧。
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = 检查：      { $inspect_command }{ $line_break }保存一帧：  { $save_one_command }{ $line_break }保存多帧：  { $save_many_command }{ $line_break }{ $line_break }提取方式：{ $line_break }  解码从第 0 帧起按顺序进行。采样频率为 1 Hz，直接跳转不可靠。{ $line_break }  开销取决于请求中最大的 frame_id，与请求的帧数无关。{ $line_break }  请求 ID 7,12,23 与只请求 23 的开销相同。{ $line_break }  要从同一屏幕提取多帧，优先使用批量模式。
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 已分析 0 帧：文件使用没有 frame_id 的旧版模式
 
@@ -3164,7 +3164,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = 已保存 { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = 已分析
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = 已有视频，尚未分析
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = 已分析；备份复制原始视频后，你删除了它
 
@@ -7588,7 +7588,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = 无法读取 { "facets/retired.json" }（{ $detail }）；运行 '{ "solstone journal facet doctor --fix" }'
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = 已取得的快照
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } 需要 { "NAME" }，然后还要 { "--into FACET" } 或 { "--deleted" }
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = 中继无法识别此 journal。重新运行 { "solstone link join" }。
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = 中继账户不可用。检查中继服务或账户状态，或使用 { "--direct" }。
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = 中继拒绝了 WebSocket 升级。检查 { "--relay-url" } 并重试。
 

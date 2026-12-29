@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = { $day } मधील उपलब्ध स्ट्रीम:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment } मधील स्क्रीन { $screen } घेतली आहे, पण तपासलेली नाही
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = दिवस { $day } सापडला नाही
 
@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = टाइ�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = या स्क्रीनच्या तपासणीत कोणत्याही योग्य फ्रेम नाहीत.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह करा: { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढून घेणे कसे चालते:{ $line_break }  डीकोडिंग फ्रेम 0 पासून क्रमाने पुढे जाते. 1 Hz घेण्याच्या दरामुळे थेट शोधणे सुरक्षित नाही.{ $line_break }  खर्च एकूण संख्येपेक्षा मागितलेल्या सर्वात मोठ्या frame_id वर ठरतो. 7, 12, 23 ID मागितल्यास{ $line_break }  फक्त 23 मागितल्याइतकाच वेळ लागतो. एकाच स्क्रीनवरून एकापेक्षा जास्त फ्रेम हव्या असल्यास{ $line_break }  बॅच मोड वापरा.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 फ्रेम तपासल्या: फाइल frame_id आधीची स्कीमा वापरते
 
@@ -3262,7 +3262,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = { $path } सेव्ह के
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = तपासलेले
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = घेतले, पण तपासलेले नाही
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = तपासलेले; तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
@@ -7767,7 +7767,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } वाचता आली नाही ({ $detail }); '{ "solstone journal facet doctor --fix" }' चालवा
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = घेतलेला स्नॅपशॉट
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } साठी { "NAME" } आणि नंतर { "--into FACET" } किंवा { "--deleted" } आवश्यक आहे
 
@@ -11509,7 +11509,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = रिलेला हे जर्नल माहीत नाही. { "solstone link join" } पुन्हा चालवा.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = रिले खाते उपलब्ध नाही. रिले सेवा किंवा खात्याची स्थिती तपासा, किंवा { "--direct" } वापरा.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = रिलेने WebSocket अपग्रेड नाकारले. { "--relay-url" } तपासा आणि पुन्हा प्रयत्न करा.
 
