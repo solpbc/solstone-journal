@@ -31,10 +31,9 @@ impl Journal {
     }
 
     fn talents(&self, stream: &str, segment: &str) -> PathBuf {
-        let dir = self
-            .0
-            .path()
-            .join(format!("chronicle/20260301/{stream}/{segment}/talents"));
+        // Joined one name at a time: Windows locks a segment only by a path with no "/" in it.
+        let mut dir = self.0.path().to_path_buf();
+        dir.extend(["chronicle", "20260301", stream, segment, "talents"]);
         fs::create_dir_all(&dir).expect("talents");
         dir
     }
