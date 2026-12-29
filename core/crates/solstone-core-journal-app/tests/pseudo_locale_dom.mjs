@@ -280,7 +280,9 @@ const overlayEl = makeShellElement('div', 'overlay');
 overlayEl.hidden = true;
 const overlayText = makeShellElement('p', 'overlay-text');
 overlayEl.append(overlayText);
-bodyEl.append(loadingEl, setupGround, firstrun, mainEl, overlayEl);
+const announcerEl = makeShellElement('p', 'announcer');
+announcerEl.setAttribute('role', 'status');
+bodyEl.append(loadingEl, setupGround, firstrun, mainEl, announcerEl, overlayEl);
 
 const document = {
   activeElement: bodyEl,
@@ -292,6 +294,7 @@ const document = {
     for (const el of descendants(bodyEl)) if (el.id === id) return el;
     return null;
   },
+  hasFocus() { return true; },
   querySelector(sel) { return query(bodyEl, sel); },
   querySelectorAll(sel) { return bodyEl.querySelectorAll(sel); },
   createElement(tag) {
@@ -337,6 +340,7 @@ globalThis.clearInterval = (handle) => {
 };
 
 globalThis.window = globalThis;
+globalThis.addEventListener = () => {};
 globalThis.document = document;
 globalThis.Node = DomNode;
 globalThis.Element = DomElement;
@@ -737,6 +741,14 @@ if (mainEl.hidden) {
   throw new Error('main element remained hidden after transitioning flow to home');
 }
 record('home.running', mainEl);
+
+// The notice for a page no browser asked for, and the words spoken with it.
+pushFlow('home', { page_never_opened: true });
+await flush();
+record('home.page_unopened', paneEl);
+record('home.page_unopened.spoken', announcerEl);
+pushFlow('home');
+await flush();
 
 nextStatus = statusBody('stopped', true);
 window.journalApp.receive({ type: 'status', status: nextStatus });
@@ -1171,6 +1183,14 @@ updateActionHandler = async () => nextUpdate;
 const modelsMissingTexts = entries.filter(e => e.id === 'home.models_missing:text').map(e => e.text);
 if (!modelsMissingTexts.includes(t('models.missing'))) {
   throw new Error(`home.models_missing did not render modelsBlock: ${JSON.stringify(modelsMissingTexts)}`);
+}
+const pageUnopenedTexts = entries.filter(e => e.id === 'home.page_unopened:text').map(e => e.text);
+if (!pageUnopenedTexts.includes(t('page.unopened')) || !pageUnopenedTexts.includes(t('open.page.again'))) {
+  throw new Error(`home.page_unopened did not render the notice and its button: ${JSON.stringify(pageUnopenedTexts)}`);
+}
+const pageSpokenTexts = entries.filter(e => e.id === 'home.page_unopened.spoken:text').map(e => e.text);
+if (pageSpokenTexts.join() !== t('page.unopened')) {
+  throw new Error(`home.page_unopened was not announced: ${JSON.stringify(pageSpokenTexts)}`);
 }
 const handoffErrTexts = entries.filter(e => e.id === 'location.handoff_error:text').map(e => e.text);
 if (!handoffErrTexts.includes(t('error.handoff.dismiss'))) {
