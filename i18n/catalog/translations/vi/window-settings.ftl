@@ -17,13 +17,13 @@ journal.window.settings.accessible.name.settings.section = mục cài đặt
 
 journal.window.settings.accessible.name.settings.sections = các mục cài đặt
 
-journal.window.settings.activities.detail.either.id.or.name.is.required = cần nhập id hoặc name
+journal.window.settings.activities.detail.either.id.or.name.is.required = cần nhập id hoặc tên
 
 journal.window.settings.activities.detail.icon.must.be.a.lucide.name = icon phải là tên { $slot1 }; gửi biểu tượng emoji trong trường emoji
 
 journal.window.settings.activities.detail.invalid.priority = mức ưu tiên không hợp lệ
 
-journal.window.settings.activities.detail.name.is.required.for.custom.activities = hoạt động tùy chỉnh cần có name
+journal.window.settings.activities.detail.name.is.required.for.custom.activities = hoạt động tùy chỉnh cần có tên
 
 journal.window.settings.activity.default.add = nhấp để thêm
 
@@ -79,7 +79,7 @@ journal.window.settings.activity.default.gaming.description = trò chơi và gi�
 
 journal.window.settings.activity.default.gaming.name = chơi game
 
-journal.window.settings.activity.default.media.description = xem hoặc nghe chương trình, podcast và bản ghi
+journal.window.settings.activity.default.media.description = xem hoặc nghe chương trình, podcast và bản ghi âm, video
 
 journal.window.settings.activity.default.media.name = nghe nhìn
 
@@ -95,7 +95,7 @@ journal.window.settings.activity.default.music.description = nghe nhạc và âm
 
 journal.window.settings.activity.default.music.name = âm nhạc
 
-journal.window.settings.activity.default.planning.description = lên lịch, quản lý lịch, chuẩn bị họp và đặt chương trình
+journal.window.settings.activity.default.planning.description = lên lịch, quản lý lịch, chuẩn bị họp và lập chương trình nghị sự
 
 journal.window.settings.activity.default.planning.name = lập kế hoạch
 
@@ -189,7 +189,7 @@ journal.window.settings.button.label.icons = biểu tượng
 
 journal.window.settings.button.label.load.older = tải phần cũ hơn
 
-journal.window.settings.button.label.local.access = truy cập trên mạng cục bộ
+journal.window.settings.button.label.local.access = truy cập trên máy chạy nhật ký
 
 journal.window.settings.button.label.mute = tắt tiếng khía cạnh
 
@@ -219,7 +219,7 @@ journal.window.settings.button.label.turn.on = bật
 
 journal.window.settings.button.label.use.a.new.key = dùng khóa mới
 
-journal.window.settings.button.label.use.emoji.instead = dùng emoji thay thế
+journal.window.settings.button.label.use.emoji.instead = thay vào đó, dùng emoji
 
 journal.window.settings.button.label.vision = đọc hình ảnh
 
@@ -242,7 +242,7 @@ journal.window.settings.clues.add.in.other.notes =
 
 journal.window.settings.clues.add.in.other.plain = { $name } hiện đang nằm trong { $other_facet }.
 
-journal.window.settings.clues.add.kept.out.here = đã bỏ qua khỏi { $facet_name }
+journal.window.settings.clues.add.kept.out.here = đã giữ ở ngoài { $facet_name }
 
 journal.window.settings.clues.add.move.here = chuyển sang đây
 
@@ -263,7 +263,7 @@ journal.window.settings.clues.appearance.bridge.review = xem lại manh mối
 
 journal.window.settings.clues.appearance.bridge.shared =
     { $quantity ->
-        *[other] chưa có tên nào từ khía cạnh này được dùng làm manh mối vì tên dùng chung chưa có quá một nửa số ghi chú ở đây trên các khía cạnh đang bật.
+        *[other] chưa có tên nào từ khía cạnh này được dùng làm manh mối vì không tên dùng chung nào có quá một nửa số ghi chú của tên đó ở khía cạnh này, tính trên các khía cạnh đang bật.
     }
 
 journal.window.settings.clues.appearance.bridge.why = xem lý do
@@ -345,7 +345,7 @@ journal.window.settings.clues.keepout.heading.one = giữ { $entity_name } ở n
 
 journal.window.settings.clues.keepout.rescue.button = chuyển ghi chú sang khía cạnh khác
 
-journal.window.settings.clues.keepout.rescue.prompt = bạn muốn giữ những ghi chú đó trong khía cạnh khác thay thế?
+journal.window.settings.clues.keepout.rescue.prompt = thay vào đó, bạn có muốn giữ những ghi chú đó ở khía cạnh khác không?
 
 journal.window.settings.clues.keepout.submit = giữ ở ngoài { $facet_name }
 
@@ -379,7 +379,7 @@ journal.window.settings.clues.move.submit = chuyển sang { $to_facet }
 
 journal.window.settings.clues.overview.heading = cách nhật ký phân biệt các khía cạnh
 
-journal.window.settings.clues.overview.intro = khi xếp khoảnh khắc vào khía cạnh, nhật ký của bạn đọc mô tả của từng khía cạnh đang bật và tối đa 20 tên thuộc phần lớn về khía cạnh đó. những tên chia đều giữa nhiều khía cạnh mà chưa rõ chỗ thuộc về sẽ được để ra ngoài để người hay công cụ dùng chung không kéo khoảnh khắc vào nhầm khía cạnh.
+journal.window.settings.clues.overview.intro = khi xếp khoảnh khắc vào khía cạnh, nhật ký của bạn đọc mô tả của từng khía cạnh đang bật và tối đa 20 tên thuộc phần lớn về khía cạnh đó. những tên trải ra nhiều khía cạnh mà không thuộc hẳn về khía cạnh nào sẽ được để ra ngoài để người hay công cụ dùng chung không kéo khoảnh khắc vào nhầm khía cạnh.
 
 journal.window.settings.clues.owner.footnote = tên của chính bạn không bao giờ nằm trong danh sách này vì tên bạn không giúp phân biệt khía cạnh nào với khía cạnh nào.
 
@@ -431,9 +431,9 @@ journal.window.settings.clues.rules.actions = chuyển hoặc giữ tên ở ngo
 
 journal.window.settings.clues.rules.excluded = không bao giờ liệt kê: tên của bạn, tên đã ẩn, tên bạn giữ ở ngoài khía cạnh và các khía cạnh đang tắt tiếng. khía cạnh tắt tiếng cũng không tính vào tổng số ghi chú dùng chung.
 
-journal.window.settings.clues.rules.multi = ở nhiều khía cạnh đang bật: chỉ liệt kê dưới khía cạnh giữ quá một nửa số ghi chú đã lưu trên các khía cạnh đang bật. trường hợp hòa hoặc tên dùng chung chưa có ghi chú sẽ nằm ngoài manh mối của mọi khía cạnh.
+journal.window.settings.clues.rules.multi = ở nhiều khía cạnh đang bật: chỉ liệt kê dưới khía cạnh giữ quá một nửa số ghi chú đã lưu của tên đó trên các khía cạnh đang bật. trường hợp hòa hoặc tên dùng chung chưa có ghi chú sẽ nằm ngoài manh mối của mọi khía cạnh.
 
-journal.window.settings.clues.rules.mute = tạm không dùng khía cạnh cho ngày mới? tắt tiếng khía cạnh sẽ giữ nguyên lịch sử, dừng xếp khoảnh khắc mới vào đó, và không để các ghi chú cũ cản trở tên dùng chung ở các khía cạnh đang bật khác.
+journal.window.settings.clues.rules.mute = không còn dùng một khía cạnh cho những ngày mới? tắt tiếng khía cạnh sẽ giữ nguyên lịch sử, dừng xếp khoảnh khắc mới vào đó, và không để các ghi chú cũ cản trở tên dùng chung ở các khía cạnh đang bật khác.
 
 journal.window.settings.clues.rules.order = thứ tự: nhiều ghi chú đã lưu nhất trong khía cạnh xếp trước, rồi đến ghi chú gần nhất, rồi đến tên. chỉ liệt kê 20 mục đầu; phần còn lại chỉ được đếm.
 
@@ -472,14 +472,14 @@ journal.window.settings.clues.shared.summary =
         *[other] { $count } tên trong { $facet_name }, không dùng làm manh mối ở đây
     }
 
-journal.window.settings.clues.shared.tied = dùng chung giữa { $facets } · không dùng làm manh mối ở đâu
+journal.window.settings.clues.shared.tied = dùng chung giữa { $facets } · không dùng làm manh mối ở đâu cả
 
 journal.window.settings.clues.shared.waiting.in =
     { $quantity ->
         *[other] đang chờ sau #{ $cap } trong { $other_facet } ({ $other_notes } trên { $total } ghi chú ở đó · { $here } ở đây)
     }
 
-journal.window.settings.clues.state.empty = chưa có tên nào trong { $facet_name }. thêm người, dự án hoặc công cụ chính ở trên để định hướng khía cạnh ngay, hoặc để nhật ký tự thêm khi xuất hiện trong ngày của bạn.
+journal.window.settings.clues.state.empty = chưa có tên nào trong { $facet_name }. thêm người, dự án hoặc công cụ chính ở trên để định hướng khía cạnh ngay, hoặc để nhật ký tự thêm khi các tên đó xuất hiện trong ngày của bạn.
 
 journal.window.settings.clues.state.error.body = không tải được danh sách manh mối từ nhật ký. thử lại.
 
@@ -522,7 +522,7 @@ journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.en
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = múi giờ ở nhà phải là tên như { $slot1 }
 
-journal.window.settings.config.detail.macos.backend = backend không hợp lệ: { $slot1 } không chạy được trên Mac. dùng { $slot2 }.
+journal.window.settings.config.detail.macos.backend = backend không hợp lệ: { $slot1 } không chạy được trên mac. dùng { $slot2 }.
 
 journal.window.settings.config.detail.no.section.specified = chưa chỉ định mục nào
 
@@ -618,7 +618,7 @@ journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.n
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = khôi phục
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nếu bạn khôi phục, những gì vào nhật ký trong lúc khía cạnh nằm trong thùng rác sẽ không được xếp vào đó, và đoạn dùng chung với khía cạnh khác có thể không quay lại.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nếu bạn khôi phục, những gì vào nhật ký trong lúc khía cạnh nằm trong thùng rác sẽ không được xếp vào đó, và đoạn dùng chung với khía cạnh khác có thể không quay lại khía cạnh này.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = các đoạn đã xếp vào khía cạnh này và các thực thể gắn với khía cạnh vẫn ở lại trong nhật ký. các bản tóm tắt ở nơi khác trong nhật ký không bị xóa hẳn và vẫn có thể nhắc tới khía cạnh này.
 
@@ -634,7 +634,7 @@ journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = đ�
 
 journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = nhật ký không phản hồi
 
-journal.window.settings.consent.settings.feedback.close.local.access = đóng truy cập trên mạng cục bộ
+journal.window.settings.consent.settings.feedback.close.local.access = đóng truy cập trên máy chạy nhật ký
 
 journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = đóng truy cập trên máy chạy nhật ký?
 
@@ -646,9 +646,9 @@ journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.
 
 journal.window.settings.consent.settings.feedback.yes.open.it = có, mở
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = những gì tác nhân đã đọc rồi vẫn nằm phía tác nhân.
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = những gì tác nhân đã đọc rồi vẫn nằm ở phía tác nhân.
 
-journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = những gì tác nhân đã đọc rồi vẫn nằm phía tác nhân.
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = những gì tác nhân đã đọc rồi vẫn nằm ở phía tác nhân.
 
 journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = mục này bị dừng giữa chừng khi đang khôi phục. nhật ký vẫn tiếp tục thử đưa mục này quay lại.
 
@@ -692,11 +692,11 @@ journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = sắp xóa
 
 journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = không tải được thùng rác. tải lại trang để thử lại.
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = hiện đã có một khía cạnh khác cùng tên trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh đó cùng mọi thứ bên trong, rồi đặt khía cạnh này lại.
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = hiện đã có một khía cạnh khác cùng tên trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh đó cùng mọi thứ bên trong, rồi đưa khía cạnh này trở lại.
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = các mục đó không còn trong thùng rác.
 
-journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = còn 1 mục nữa không còn trong thùng rác.
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = thêm 1 mục nữa không còn trong thùng rác.
 
 journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = mục đó không còn trong thùng rác.
 
@@ -706,7 +706,7 @@ journal.window.settings.consent.trash.copy.imported.things.you.imported = nhữn
 
 journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = bản nhập gốc không còn trong nhật ký nên không thể khôi phục mục này.
 
-journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = hãy khôi phục bản nhập gốc từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = khôi phục bản nhập gốc từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = bản nhập gốc đang trong thùng rác. hãy khôi phục bản nhập trước, rồi khôi phục mục này.
 
@@ -726,7 +726,7 @@ journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.you
 
 journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = khía cạnh đích của lần gộp không còn trong nhật ký nên không thể khôi phục các mục này.
 
-journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = khôi phục sẽ đặt các mục này về chỗ cũ sau khi gộp, bên ngoài mọi khía cạnh.
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = khôi phục sẽ đặt các mục này về đúng chỗ mà lần gộp đã để lại, bên ngoài mọi khía cạnh.
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = không thể khôi phục khi đang có tệp khác nằm đúng vị trí này trong đoạn.
 
@@ -750,7 +750,7 @@ journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = c�
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = chọn một số từ 1 đến 30.
 
-journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = hãy khôi phục đoạn gốc từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = khôi phục đoạn gốc từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.consent.trash.copy.recover.recover = khôi phục
 
@@ -766,17 +766,17 @@ journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.lead
 
 journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = khôi phục và thay thế
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = hiện đã có một khía cạnh khác cùng tên trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh đó cùng mọi thứ bên trong, rồi đặt khía cạnh này lại.
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = hiện đã có một khía cạnh khác cùng tên trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh đó cùng mọi thứ bên trong, rồi đưa khía cạnh này trở lại.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 khía cạnh bạn chọn trùng tên với một khía cạnh hiện có trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh kia cùng mọi thứ bên trong, rồi đặt khía cạnh này lại.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 1 khía cạnh bạn chọn trùng tên với một khía cạnh hiện có trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh kia cùng mọi thứ bên trong, rồi đưa khía cạnh này trở lại.
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = khôi phục và thay thế?
 
-journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = đoạn tương tự đã có lại trong nhật ký. khôi phục sẽ thay thế bản đó.
+journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = chính đoạn đó đã có lại trong nhật ký. khôi phục sẽ thay thế bản đó.
 
 journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = một phần nội dung từ lần nhập này đã có lại trong nhật ký. khôi phục sẽ thay thế các bản đó.
 
-journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = buổi tập tương tự đã có lại trong nhật ký. khôi phục sẽ thay thế bản đó.
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = chính buổi tập đó đã có lại trong nhật ký. khôi phục sẽ thay thế bản đó.
 
 journal.window.settings.consent.trash.copy.screen.screen = màn hình
 
@@ -784,17 +784,17 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = cách hoạt động
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = từng bản sao lưu có chứa mục đó sẽ được tạo lại không có mục đó, rồi phần dung lượng đã dùng sẽ được giải phóng nếu nơi lưu trữ cho phép. không bản sao lưu nào bị mất, và bạn vẫn khôi phục nhật ký từ bất kỳ bản nào.
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = từng bản sao lưu có chứa mục đó sẽ được tạo lại không có mục đó, rồi phần dung lượng đã dùng sẽ được giải phóng nếu nơi lưu trữ cho phép. không bản sao lưu nào bị mất, và bạn vẫn có thể khôi phục nhật ký từ bất kỳ bản nào.
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = nhật ký luôn xóa hẳn đúng hạn. nếu sao lưu đang tạm dừng hoặc chưa kết nối được nơi lưu trữ, bản sao lưu sẽ cập nhật sau khi có thể.
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = nhật ký luôn xóa hẳn đúng hạn. nếu sao lưu đang tạm dừng hoặc chưa kết nối được nơi lưu trữ, bản sao lưu sẽ được cập nhật khi có thể.
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = nếu có nội dung bạn giữ lại trùng hệt với mục đã xóa hẳn, ví dụ bản sao của cùng một tệp, phần đó vẫn còn như một phần của nội dung bạn giữ.
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = tùy chọn này không áp dụng cho nơi sao lưu cũ trước đây, bản sao lưu tạo khi nhật ký nằm ở thư mục khác, tệp phương tiện đã đóng gói trước khi nhật ký lưu vị trí từng tệp, bản sao trên thiết bị khác, hoặc mục đã xóa hẳn trước khi nhật ký có tính năng này.
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = tùy chọn này không áp dụng cho nơi sao lưu trước đây, bản sao lưu tạo khi nhật ký nằm ở thư mục khác, tệp phương tiện đã đóng gói trước khi nhật ký lưu vị trí từng tệp, bản sao trên thiết bị khác, hoặc mục đã xóa hẳn trước khi nhật ký có tính năng này.
 
 journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = những dòng mà nhật ký đã viết về mục đó trong phần bạn giữ lại, ví dụ thông tin về một người, vẫn có thể còn trong bản sao lưu tạo trước khi xóa hẳn.
 
-journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = áp dụng cho các bản sao lưu ở nơi sao lưu hiện tại, kể cả bản lưu giữ lại từ trước khi bạn khôi phục nhật ký này, và cả kho tệp phương tiện nén. kho nén vẫn giữ các tệp phương tiện bạn đang có.
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = áp dụng cho các bản sao lưu ở nơi sao lưu hiện tại, kể cả bản sao lưu giữ lại từ trước khi bạn khôi phục nhật ký này, và cả kho tệp phương tiện nén. kho nén vẫn giữ các tệp phương tiện bạn đang có.
 
 journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "xóa hẳn ngay" luôn để bỏ chọn tùy chọn này. những mục thùng rác xóa hẳn khi đến hạn vẫn nằm trong bản sao lưu của bạn.
 
@@ -804,7 +804,7 @@ journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = các đoạn đã xếp vào đó vẫn ở lại trong nhật ký của bạn.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = người và đoạn đang nằm trong thùng rác lúc dọn sạch vẫn giữ nguyên phần đó.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = người và đoạn đang nằm trong thùng rác lúc dữ liệu giọng nói bị gỡ thì vẫn giữ nguyên phần dữ liệu đó.
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = khôi phục sẽ đưa lại những gì đã xóa, thay thế phần đã làm lại từ đó cho cùng các đoạn và người đó, kể cả người nói bạn đã đặt tên.
 
@@ -822,11 +822,11 @@ journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.ho
 
 journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = mục này vẫn đang được chuyển vào thùng rác. thử lại khi xong.
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = mục này bị dừng giữa chừng khi chuyển vào thùng rác. nhật ký vẫn tiếp tục chuyển nốt; xong rồi bạn có thể khôi phục hoặc xóa hẳn.
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = mục này bị dừng giữa chừng khi chuyển vào thùng rác. nhật ký vẫn tiếp tục thử chuyển nốt; xong rồi bạn có thể khôi phục hoặc xóa hẳn.
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = mục này còn chứa một bản nhập.
 
-journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = hãy khôi phục bản nhập liên quan trước. bản nhập đang trong thùng rác.
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = khôi phục bản nhập liên quan trước. bản nhập đang trong thùng rác.
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = không thể khôi phục vì đã có một thực thể khác trong nhật ký chiếm vị trí này.
 
@@ -852,7 +852,7 @@ journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.h
 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = nhật ký hiện không dùng được bản sao lưu. mở mục sao lưu để kiểm tra.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = hãy khôi phục các đoạn và bản nhập đã được gỡ dữ liệu giọng nói trước. các mục đó đang ở trong thùng rác.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = khôi phục các đoạn và bản nhập đã được gỡ dữ liệu giọng nói trước. các mục đó đang ở trong thùng rác.
 
 journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = vì sao, và bạn có thể làm gì
 
@@ -868,7 +868,7 @@ journal.window.settings.disclosure.label.how.to.get.your.key = cách lấy khóa
 
 journal.window.settings.disclosure.label.installation.and.licenses = cài đặt và giấy phép
 
-journal.window.settings.faces.state.off.note = ảnh hồ sơ đang bị ẩn và không tìm khuôn mặt mới. chưa có gì bị xóa hẳn; bật lại bất cứ lúc nào để hiện lại.
+journal.window.settings.faces.state.off.note = ảnh hồ sơ đang bị ẩn và không tìm khuôn mặt mới. không có gì bị xóa hẳn; bật lại bất cứ lúc nào để hiện lại.
 
 journal.window.settings.faces.state.on.note = tắt mục này sẽ ẩn các ảnh hồ sơ đã chọn khắp nhật ký và dừng tìm khuôn mặt mới. không có gì bị xóa hẳn.
 
@@ -1107,7 +1107,7 @@ journal.window.settings.field.placeholder.e.g.a.software.engineer.interested = v
 
 journal.window.settings.field.placeholder.e.g.america.new.york = ví dụ: { $slot1 }
 
-journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = ví dụ: bietdanh1, bietdanh2
+journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = ví dụ: biệt danh 1, biệt danh 2
 
 journal.window.settings.field.placeholder.e.g.research = ví dụ: nghiên cứu
 
@@ -1138,7 +1138,7 @@ journal.window.settings.garmin.attention.kept.none = không có gì trong nhật
 
 journal.window.settings.garmin.attention.key.hint = khóa { $garmin } hết hạn sau 30, 90 hoặc 180 ngày, hoặc 1 năm, hoặc sẽ ngừng hoạt động nếu bạn tạo khóa khác ở nơi khác vì { $garmin } chỉ cho phép một khóa hoạt động cho mỗi tài khoản.
 
-journal.window.settings.garmin.description = buổi tập, giấc ngủ, HRV, nhịp tim, { $body_battery }, mức độ căng thẳng, SpO2, cân nặng, số bước, lượng nước, chu kỳ và log dinh dưỡng từ { $garmin_connect } của bạn sẽ tự đi vào nhật ký qua khóa Personal API riêng.
+journal.window.settings.garmin.description = buổi tập, giấc ngủ, HRV, nhịp tim, { $body_battery }, mức độ căng thẳng, SpO2, cân nặng, số bước, lượng nước, chu kỳ và log dinh dưỡng từ { $garmin_connect } của bạn sẽ tự đi vào nhật ký qua khóa Personal API của riêng bạn.
 
 journal.window.settings.garmin.disconnect.failed = không ngắt kết nối được { $garmin }. thử lại.
 
@@ -1193,7 +1193,7 @@ journal.window.settings.garmin.guide.step.open = mở { $link } và đăng nhậ
 
 journal.window.settings.garmin.guide.step.paste = sao chép khóa ngay (bắt đầu bằng { $key_prefix }) và dán vào bên dưới.
 
-journal.window.settings.garmin.key.empty = hãy dán khóa Personal API từ { $garmin_connect } trước.
+journal.window.settings.garmin.key.empty = dán khóa Personal API từ { $garmin_connect } trước.
 
 journal.window.settings.garmin.key.note = nhật ký giữ khóa này và kết nối trực tiếp với { $garmin_connect }.
 
@@ -1602,9 +1602,9 @@ journal.window.settings.ocr.packs.error.notices.unavailable = chưa tải đư�
 
 journal.window.settings.ocr.packs.error.stale.operation = lượt tải xuống đó đã thay đổi trước khi yêu cầu của bạn đến nơi. đã làm mới theo trạng thái mới nhất.
 
-journal.window.settings.ocr.packs.error.unavailable = chưa kết nối được nút điều khiển chữ trên màn hình và trong PDF trên máy chạy nhật ký. thử lại sau ít phút.
+journal.window.settings.ocr.packs.error.unavailable = chưa kết nối được phần điều khiển chữ trên màn hình và trong PDF trên máy chạy nhật ký. thử lại sau ít phút.
 
-journal.window.settings.ocr.packs.meta.downloading = nhật ký vẫn chạy bình thường trong lúc việc này hoàn tất. không có gì tải xuống các thiết bị khác bạn dùng để xem nhật ký, và bạn không cần mở giữ trang này.
+journal.window.settings.ocr.packs.meta.downloading = nhật ký vẫn chạy bình thường trong lúc việc này hoàn tất. không có gì tải xuống các thiết bị khác bạn dùng để xem nhật ký, và bạn không cần giữ trang này mở.
 
 journal.window.settings.ocr.packs.meta.failed = thử lại để sửa lượt tải xuống. trước lúc đó, chữ trên màn hình và PDF quét mới bằng { $language } sẽ khó tìm kiếm chính xác.
 
@@ -1622,7 +1622,7 @@ journal.window.settings.ocr.packs.meta.shared.journal = các tệp này cũng đ
 
 journal.window.settings.ocr.packs.meta.waiting.metered = kết nối máy đó với mạng không giới hạn dữ liệu rồi chọn tải xuống ở đây, hoặc chọn vẫn tải xuống ngay. trước lúc đó, chữ trên màn hình và PDF quét mới bằng { $language } sẽ khó tìm kiếm chính xác.
 
-journal.window.settings.ocr.packs.notices.origin = các tệp này tải xuống từ updates.solstone.app, do sol pbc vận hành; các yêu cầu đó chỉ để lại loại log giống như khi truy cập bất kỳ trang web nào. không gửi ảnh màn hình, tệp PDF hay mã định danh nhật ký.
+journal.window.settings.ocr.packs.notices.origin = các tệp này tải xuống từ updates.solstone.app, do sol pbc vận hành; các yêu cầu đó để lại loại log giống như khi truy cập bất kỳ trang web nào. không gửi ảnh màn hình, tệp PDF hay mã định danh nhật ký.
 
 journal.window.settings.ocr.packs.notices.region.label = ghi nguồn và giấy phép { $language }
 
@@ -1648,7 +1648,7 @@ journal.window.settings.ocr.packs.remove.confirm.keep = giữ tệp { $language 
 
 journal.window.settings.ocr.packs.remove.confirm.opt.out = tự động tải xuống sẽ không cài lại các tệp này cho đến khi bạn chọn tải xuống ở đây. thiếu các tệp này, chữ trên màn hình và PDF quét mới bằng { $language } sẽ khó tìm kiếm chính xác.
 
-journal.window.settings.ocr.packs.remove.confirm.safe = màn hình, tệp PDF và văn bản đã tìm kiếm được của bạn vẫn giữ nguyên.
+journal.window.settings.ocr.packs.remove.confirm.safe = màn hình, tệp PDF và văn bản tìm kiếm được hiện có của bạn vẫn giữ nguyên.
 
 journal.window.settings.ocr.packs.remove.confirm.shared.generic = tắt chữ trên màn hình và trong PDF { $language } cho nhật ký này (giải phóng 0 MB).
 
@@ -1704,7 +1704,7 @@ journal.window.settings.option.label.confidential.processing = xử lý bảo m�
 
 journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - chỉ dùng bộ xử lý
 
-journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - bắt buộc môi trường chạy { $slot2 }
+journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - buộc dùng môi trường chạy { $slot2 }
 
 journal.window.settings.option.label.facets = khía cạnh
 
@@ -1720,7 +1720,7 @@ journal.window.settings.option.label.list.originals.for.removal.after.n = liệt
 
 journal.window.settings.option.label.list.originals.for.removal.after.processing = liệt kê bản gốc để gỡ sau khi xử lý
 
-journal.window.settings.option.label.local.access = truy cập trên mạng cục bộ
+journal.window.settings.option.label.local.access = truy cập trên máy chạy nhật ký
 
 journal.window.settings.option.label.local.model = mô hình trên máy
 
@@ -1764,7 +1764,7 @@ journal.window.settings.pin.conflict = cài đặt khóa của bạn đã thay �
 
 journal.window.settings.pin.current = mã PIN hiện tại
 
-journal.window.settings.pin.deviceon = mã PIN đang bật. trong ứng dụng này, trang tổng quan dùng mở khóa thiết bị thay thế.
+journal.window.settings.pin.deviceon = mã PIN đang bật. trong ứng dụng này, thay vào đó, trang tổng quan dùng mở khóa thiết bị.
 
 journal.window.settings.pin.deviceonly = mã PIN đang tắt. trang tổng quan dùng mở khóa thiết bị trong ứng dụng này. trên trình duyệt và ứng dụng khác, trang tổng quan mở mà không cần mã PIN.
 
@@ -1835,7 +1835,7 @@ journal.window.settings.plaud.action.finish = hoàn tất đăng nhập
 
 journal.window.settings.plaud.action.open.again = mở lại trang đăng nhập { $provider }
 
-journal.window.settings.plaud.action.paste.link = dán địa chỉ đăng nhập thay thế
+journal.window.settings.plaud.action.paste.link = thay vào đó, dán địa chỉ đăng nhập
 
 journal.window.settings.plaud.action.sign.in = đăng nhập bằng { $provider }
 
@@ -1850,7 +1850,7 @@ journal.window.settings.plaud.check.failed = không bắt đầu kiểm tra { $p
 
 journal.window.settings.plaud.check.started = đang kiểm tra bản ghi âm mới trên { $provider }...
 
-journal.window.settings.plaud.description = bản ghi âm { $provider } của bạn đi vào nhật ký dạng âm thanh đúng lúc bản ghi xảy ra. khi bật đồng bộ hàng giờ, bản ghi mới sẽ vào trong vòng một giờ.
+journal.window.settings.plaud.description = bản ghi âm { $provider } của bạn đi vào nhật ký dưới dạng âm thanh, theo đúng thời điểm ghi. khi bật đồng bộ hàng giờ, bản ghi mới sẽ vào trong vòng một giờ.
 
 journal.window.settings.plaud.disconnect.failed = không ngắt kết nối được { $provider }. thử lại.
 
@@ -1901,7 +1901,7 @@ journal.window.settings.plaud.signin.cancelled = đã hủy đăng nhập.
 
 journal.window.settings.plaud.signin.failed = không đăng nhập xong với { $provider } được. thử lại.
 
-journal.window.settings.plaud.signin.paste.empty = hãy dán địa chỉ từ thanh địa chỉ trình duyệt trước.
+journal.window.settings.plaud.signin.paste.empty = dán địa chỉ từ thanh địa chỉ trình duyệt trước.
 
 journal.window.settings.plaud.signin.paste.help = sau khi chấp thuận trên { $provider }, sao chép toàn bộ địa chỉ trên thanh địa chỉ trình duyệt và dán vào đây.
 
@@ -2916,7 +2916,7 @@ journal.window.settings.removal.response.action.failure = nhật ký không hoà
 
 journal.window.settings.removal.response.busy = mục đó đang được khôi phục hoặc xóa hẳn
 
-journal.window.settings.removal.response.finishing = mục này đang trong thùng rác và sẽ hoàn tất việc cất vào
+journal.window.settings.removal.response.finishing = mục này đang trong thùng rác, và thùng rác sẽ hoàn tất việc đưa mục này vào
 
 journal.window.settings.removal.response.gone = mục đó không còn trong thùng rác
 
@@ -2974,7 +2974,7 @@ journal.window.settings.retention.executor.no.stderr = { $slot1 }không có { $s
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }trỏ tới{ $slot2 }{ $path }, không phải tệp chạy
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }không có trong { $slot2 }. mọi lần gỡ tệp phương tiện của chủ của nhật ký đều qua đó, nên chưa có gì bị xóa. cài tệp chạy lõi hoặc đặt{ $slot3 }{ $variable }{ $slot4 }tới đường dẫn đầy đủ.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }không có trong { $slot2 }. mọi lần gỡ tệp phương tiện của chủ của nhật ký đều qua đó, nên thiếu tệp này thì không có gì bị xóa. cài tệp chạy lõi hoặc đặt{ $slot3 }{ $variable }{ $slot4 }tới đường dẫn đầy đủ.
 
 journal.window.settings.retention.executor.receipt.not.object = xác nhận của công cụ thời gian giữ không phải đối tượng.
 
@@ -3045,7 +3045,7 @@ journal.window.settings.section.heading.facets = khía cạnh
 
 journal.window.settings.section.heading.guide = hướng dẫn
 
-journal.window.settings.section.heading.local.access = truy cập trên mạng cục bộ
+journal.window.settings.section.heading.local.access = truy cập trên máy chạy nhật ký
 
 journal.window.settings.section.heading.profile = hồ sơ
 
@@ -3149,7 +3149,7 @@ journal.window.settings.settings.feedback.creation.failed = tạo thất bại
 
 journal.window.settings.settings.feedback.emoji.search.failed = không tải được emoji
 
-journal.window.settings.settings.feedback.enter.a.positive.number.of.days = nhập số ngày dương.
+journal.window.settings.settings.feedback.enter.a.positive.number.of.days = nhập số ngày lớn hơn 0.
 
 journal.window.settings.settings.feedback.error.loading.configuration = lỗi khi tải cấu hình
 
@@ -3181,7 +3181,7 @@ journal.window.settings.settings.feedback.not.one.emoji = không phải một em
 
 journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = không có gì trong nhật ký của bạn bị thay đổi.
 
-journal.window.settings.settings.feedback.paste.your.personal.api.key.from = hãy dán khóa personal API từ { $slot1 } trước.
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = dán khóa personal API từ { $slot1 } trước.
 
 journal.window.settings.settings.feedback.personal.api.key = khóa Personal API
 
@@ -3201,7 +3201,7 @@ journal.window.settings.settings.feedback.your.journal.will.bring.in.your = nh�
 
 journal.window.settings.speech.left.out.recording.count =
     { $quantity ->
-        *[other] lời nói bỏ qua hôm nay: { $duration } qua { $recordings } bản ghi âm
+        *[other] lời nói bỏ qua hôm nay: { $duration } trong { $recordings } bản ghi âm
     }
 
 journal.window.settings.speech.packs.action.cancel = hủy tải xuống
@@ -3228,7 +3228,7 @@ journal.window.settings.speech.packs.action.rollback = quay lại phiên bản t
 
 journal.window.settings.speech.packs.details.disk.used = dung lượng ổ đĩa đã dùng trên máy chạy nhật ký: { $disk_used }
 
-journal.window.settings.speech.packs.details.origin.note = gói nhận dạng lời nói tải xuống từ updates.solstone.app, do sol pbc vận hành; các yêu cầu đó chỉ để lại loại log giống như khi truy cập bất kỳ trang web nào. không gửi bản ghi âm, bản chép lời hay mã định danh nhật ký.
+journal.window.settings.speech.packs.details.origin.note = gói nhận dạng lời nói tải xuống từ updates.solstone.app, do sol pbc vận hành; các yêu cầu đó để lại loại log giống như khi truy cập bất kỳ trang web nào. không gửi bản ghi âm, bản chép lời hay mã định danh nhật ký.
 
 journal.window.settings.speech.packs.details.peak = dung lượng cao nhất cần khi cài: { $peak }
 
@@ -3250,7 +3250,7 @@ journal.window.settings.speech.packs.error.save.failed = chưa lưu được cà
 
 journal.window.settings.speech.packs.error.stale.operation = lượt tải xuống đó đã thay đổi trước khi yêu cầu của bạn đến nơi. đã làm mới theo trạng thái mới nhất.
 
-journal.window.settings.speech.packs.error.unavailable = chưa kết nối được nút điều khiển gói nhận dạng lời nói trên máy chạy nhật ký. thử lại sau ít phút.
+journal.window.settings.speech.packs.error.unavailable = chưa kết nối được phần điều khiển gói nhận dạng lời nói trên máy chạy nhật ký. thử lại sau ít phút.
 
 journal.window.settings.speech.packs.heading = gói nhận dạng lời nói
 
@@ -3380,7 +3380,7 @@ journal.window.settings.speech.packs.waiting =
     *[other] { $count } bản ghi âm đang chờ trong nhật ký này
 }
 
-journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản ghi đang chờ và bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại. mục này báo cho phần chép lời biết ngôn ngữ cần mong đợi và giữ nguyên lời nói như nghe được, không dịch.
+journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản ghi âm đang chờ và bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại. mục này báo cho phần chép lời biết sẽ nghe ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch.
 
 journal.window.settings.spoken.language.option.follow = theo ngôn ngữ nhật ký ({ $language })
 
@@ -3392,9 +3392,9 @@ journal.window.settings.spoken.language.saved = đã lưu. bản ghi âm mới �
 
 journal.window.settings.spoken.language.saved.follow = đã lưu. bản ghi âm mới đến nhật ký sẽ theo ngôn ngữ nhật ký.
 
-journal.window.settings.spoken.readiness.auto.model.only = máy chạy nhật ký sẽ tải xuống khoảng { $model_size } tệp mô hình lời nói { $language } cùng trình trợ giúp lời nói trên máy cho các bản ghi đang chờ hoặc bản ghi mới bằng { $language }. không có gì tải xuống thiết bị khác bạn dùng để xem nhật ký, và bạn không cần mở giữ trang này.
+journal.window.settings.spoken.readiness.auto.model.only = máy chạy nhật ký sẽ tải xuống khoảng { $model_size } tệp mô hình lời nói { $language } cùng trình trợ giúp lời nói trên máy cho các bản ghi âm đang chờ hoặc bản ghi âm mới bằng { $language }. không có gì tải xuống thiết bị khác bạn dùng để xem nhật ký, và bạn không cần giữ trang này mở.
 
-journal.window.settings.spoken.readiness.auto.total = máy chạy nhật ký sẽ tải xuống khoảng { $total_size } tệp nhận dạng lời nói { $language } cho các bản ghi đang chờ hoặc bản ghi mới bằng { $language }. không có gì tải xuống thiết bị khác bạn dùng để xem nhật ký, và bạn không cần mở giữ trang này.
+journal.window.settings.spoken.readiness.auto.total = máy chạy nhật ký sẽ tải xuống khoảng { $total_size } tệp nhận dạng lời nói { $language } cho các bản ghi âm đang chờ hoặc bản ghi âm mới bằng { $language }. không có gì tải xuống thiết bị khác bạn dùng để xem nhật ký, và bạn không cần giữ trang này mở.
 
 journal.window.settings.spoken.readiness.auto.zero.extra = { $language } dùng chung tệp mô hình lời nói đã có trên máy chạy nhật ký, nên không cần tải thêm mô hình.
 
@@ -3418,19 +3418,19 @@ journal.window.settings.spoken.readiness.low.disk = máy chạy nhật ký cần
 
 journal.window.settings.spoken.readiness.manual = tự động tải xuống gói nhận dạng lời nói đang tắt cho nhật ký này. bản ghi âm đặt là { $language } sẽ chờ cho đến khi bạn cài { $language } ở mục gói nhận dạng lời nói bên dưới.
 
-journal.window.settings.spoken.readiness.metered = máy chạy nhật ký đang dùng kết nối có giới hạn dữ liệu nên tự động tải xuống đang tạm dừng. máy sẽ tải tệp nhận dạng lời nói { $language } khi sang mạng không giới hạn dữ liệu cho các bản ghi đang chờ hoặc mới đặt là { $language }, hoặc bạn có thể tải ngay ở mục gói nhận dạng lời nói bên dưới.
+journal.window.settings.spoken.readiness.metered = máy chạy nhật ký đang dùng kết nối có giới hạn dữ liệu nên tự động tải xuống đang tạm dừng. máy sẽ tải tệp nhận dạng lời nói { $language } khi sang mạng không giới hạn dữ liệu cho các bản ghi âm đang chờ hoặc mới đặt là { $language }, hoặc bạn có thể tải ngay ở mục gói nhận dạng lời nói bên dưới.
 
-journal.window.settings.spoken.readiness.not.offered.yet = chưa nhận dạng được lời nói bằng { $language }, nên các bản ghi âm mới sẽ chờ trong nhật ký bất kể bạn nói ngôn ngữ nào. các bản ghi sẽ tự chép lời khi tính năng sẵn sàng cho nhật ký của bạn. nếu bạn chủ yếu nói ngôn ngữ khác, hãy chọn ở trên cho các bản ghi âm mới.
+journal.window.settings.spoken.readiness.not.offered.yet = chưa nhận dạng được lời nói bằng { $language }, nên các bản ghi âm mới sẽ chờ trong nhật ký bất kể bạn nói ngôn ngữ nào. các bản ghi âm sẽ được tự động chép lời khi tính năng sẵn sàng cho nhật ký của bạn. nếu bạn chủ yếu nói ngôn ngữ khác, hãy chọn ở trên cho các bản ghi âm mới.
 
 journal.window.settings.spoken.readiness.offline = tải xuống { $language } đang tạm dừng vì máy chạy nhật ký không kết nối được updates.solstone.app (đã lưu { $saved }). máy sẽ tự thử lại.
 
 journal.window.settings.spoken.readiness.offline.zero.saved = tải xuống { $language } đang tạm dừng vì máy chạy nhật ký không kết nối được updates.solstone.app. máy sẽ tự thử lại.
 
-journal.window.settings.spoken.readiness.open.thinking = mở suy nghĩ
+journal.window.settings.spoken.readiness.open.thinking = mở mục suy nghĩ
 
 journal.window.settings.spoken.readiness.ready = đã sẵn sàng trên máy chạy nhật ký.
 
-journal.window.settings.spoken.readiness.ready.baseline.confidential = đã sẵn sàng trên xử lý bảo mật. không cần tải thêm ngôn ngữ.
+journal.window.settings.spoken.readiness.ready.baseline.confidential = đã sẵn sàng với xử lý bảo mật. không cần tải thêm ngôn ngữ.
 
 journal.window.settings.spoken.readiness.ready.baseline.local = đã sẵn sàng trên máy chạy nhật ký. không cần tải thêm ngôn ngữ.
 
@@ -3440,7 +3440,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = đã sẵn sàng 
 
 journal.window.settings.spoken.readiness.route.local.indic = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói IndicConformer 600M trên CPU, không dùng Parakeet.
 
-journal.window.settings.spoken.readiness.route.local.pack = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy chạy bằng CPU, không dùng Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy, chạy bằng CPU, không dùng Parakeet.
 
 journal.window.settings.spoken.readiness.suppressed = tệp nhận dạng lời nói { $language } đã tắt cho nhật ký này. đổi ngôn ngữ nói sẽ không cài lại gói. để bật lại { $language }, hãy cài ở mục gói nhận dạng lời nói bên dưới.
 
@@ -3473,7 +3473,7 @@ journal.window.settings.state.stt.local.requirements.template = chép lời trê
 
 journal.window.settings.state.stt.local.unsupported = nền tảng này không hỗ trợ chép lời trên máy.
 
-journal.window.settings.state.stt.no.local.stt.recovery = giải phóng bộ nhớ (RAM) trên máy chạy nhật ký hoặc dùng nền tảng hỗ trợ để chép lời trên máy. khi bật xử lý bảo mật, việc chép lời sẽ chạy trên dịch vụ thay thế.
+journal.window.settings.state.stt.no.local.stt.recovery = giải phóng bộ nhớ (RAM) trên máy chạy nhật ký hoặc dùng nền tảng hỗ trợ để chép lời trên máy. khi bật xử lý bảo mật, thay vào đó, việc chép lời sẽ chạy trên dịch vụ.
 
 journal.window.settings.storage.day = ngày
 
@@ -3537,7 +3537,7 @@ journal.window.settings.storage.originals.summary =
     }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = mở kiểm tra tính toàn vẹn trong tình trạng
+journal.window.settings.storage.originals.zero.byte.link = mở tính toàn vẹn của nhật ký trong tình trạng
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
@@ -3546,7 +3546,7 @@ journal.window.settings.storage.originals.zero.byte.note =
 
 journal.window.settings.storage.retention.keep.all = giữ tất cả
 
-journal.window.settings.storage.retention.safe.note = bản chép lời, mô tả màn hình, hoạt động, bản tóm tắt và ký ức vẫn nguyên vẹn. chưa có gì bị gỡ khỏi máy chạy nhật ký cho đến khi bạn phê duyệt trong màn hình bản gốc.
+journal.window.settings.storage.retention.safe.note = bản chép lời, mô tả màn hình, hoạt động, bản tóm tắt và ký ức vẫn nguyên vẹn. không có gì bị gỡ khỏi máy chạy nhật ký cho đến khi bạn phê duyệt trong màn hình bản gốc.
 
 journal.window.settings.storage.storage.config = không đọc được cài đặt dung lượng lưu trữ.
 
@@ -3602,19 +3602,19 @@ journal.window.settings.tooltip.show.token = hiện token
 
 journal.window.settings.transcribe.backend.description.local.multilingual = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy bằng CPU khi bạn chọn ngôn ngữ khác được hỗ trợ.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = nhận dạng lời nói trên thiết bị bằng { $slot1 }: trình trợ giúp { $slot2 } trên Mac, trình trợ giúp { $slot3 } đi kèm trên Linux và Windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = nhận dạng lời nói trên thiết bị bằng { $slot1 }: trình trợ giúp { $slot2 } trên mac, trình trợ giúp { $slot3 } đi kèm trên linux và windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = nhận dạng lời nói trên thiết bị bằng trình trợ giúp { $slot1 } (mudler/{ $slot2 }), đi kèm trên Linux và Windows. `{ $slot3 }` tải xuống mô hình lời nói trên Linux; trên Windows mô hình đi kèm sẵn với nhật ký.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = nhận dạng lời nói trên thiết bị bằng trình trợ giúp { $slot1 } (mudler/{ $slot2 }), đi kèm trên linux và windows. `{ $slot3 }` tải xuống mô hình lời nói trên linux; trên windows mô hình đi kèm sẵn với nhật ký.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } chạy trên thiết bị này cùng mô hình lời nói đi kèm trong ứng dụng.
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = trên máy chạy nhật ký (Linux và Windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = trên máy chạy nhật ký (linux và windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = ngay trên thiết bị này
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - xử lý trên máy
 
-journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - xử lý trên máy (Linux và Windows)
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - xử lý trên máy (linux và windows)
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - xử lý trên máy
 
@@ -3638,9 +3638,9 @@ journal.window.settings.transcribe.language.name.vi = tiếng Việt
 
 journal.window.settings.transcribe.language.name.zh.hans = tiếng Quan thoại (Trung giản thể)
 
-journal.window.settings.transcribe.languages.body = chép lời hoạt động với tiếng Anh và 24 ngôn ngữ châu Âu khác. sol pbc đang thêm các ngôn ngữ khác. lời nói bằng ngôn ngữ khác chưa có bản chép lời đọc được.
+journal.window.settings.transcribe.languages.body = chép lời hoạt động với tiếng Anh và 24 ngôn ngữ châu Âu khác. sol pbc đang nỗ lực hỗ trợ thêm ngôn ngữ khác. lời nói bằng ngôn ngữ khác chưa có bản chép lời đọc được.
 
-journal.window.settings.transcribe.languages.body.with.local = chép lời hoạt động với tiếng Anh và 24 ngôn ngữ châu Âu khác, trên máy chạy nhật ký và trên xử lý bảo mật. cũng hỗ trợ { $languages }, chỉ trên máy chạy nhật ký. sol pbc đang thêm các ngôn ngữ khác. lời nói bằng ngôn ngữ khác chưa có bản chép lời đọc được.
+journal.window.settings.transcribe.languages.body.with.local = chép lời hoạt động với tiếng Anh và 24 ngôn ngữ châu Âu khác, trên máy chạy nhật ký và qua xử lý bảo mật. cũng hỗ trợ { $languages }, chỉ trên máy chạy nhật ký. sol pbc đang nỗ lực hỗ trợ thêm ngôn ngữ khác. lời nói bằng ngôn ngữ khác chưa có bản chép lời đọc được.
 
 journal.window.settings.transcribe.languages.detail.list = tiếng Anh, Ba Lan, Bồ Đào Nha, Bulgaria, Croatia, Đan Mạch, Đức, Estonia, Hà Lan, Hungary, Hy Lạp, Latvia, Litva, Malta, Nga, Pháp, Phần Lan, Romania, Séc, Slovakia, Slovenia, Tây Ban Nha, Thụy Điển, Ukraina và Ý.
 
@@ -3668,7 +3668,7 @@ journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $
 
 journal.window.settings.trash.aside.count =
     { $quantity ->
-        *[other] khi khôi phục nhật ký, { $count } tệp không khớp với bản ghi âm nào đã được để riêng, và có thể là bản sao của thứ bạn đã xóa hẳn.
+        *[other] khi khôi phục nhật ký, có { $count } tệp được để riêng vì không khớp được với bản ghi âm hay ghi màn hình nào, và tệp nào trong số đó cũng có thể là bản sao của thứ bạn đã xóa hẳn.
     }
 
 journal.window.settings.trash.aside.link = mở sao lưu để xem thêm
@@ -3800,7 +3800,7 @@ journal.window.settings.trash.confirm.erase.workout.count =
 
 journal.window.settings.trash.confirm.recover.over.existing.facets =
     { $quantity ->
-        *[other] { $facets } khía cạnh bạn chọn trùng tên với khía cạnh hiện có trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh hiện có cùng mọi thứ bên trong, rồi đặt khía cạnh này lại.
+        *[other] { $facets } khía cạnh bạn chọn trùng tên với khía cạnh hiện có trong nhật ký. khôi phục sẽ xóa hẳn khía cạnh hiện có cùng mọi thứ bên trong, rồi đưa khía cạnh bạn chọn trở lại.
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports =
@@ -3870,7 +3870,7 @@ journal.window.settings.trash.erase.when =
     { $when ->
         [today] xóa hẳn hôm nay
         [tomorrow] xóa hẳn ngày mai
-       *[date] xóa hẳn { $erase_day }
+       *[date] xóa hẳn vào { $erase_day }
     }
 
 journal.window.settings.trash.erase.workout.count =
@@ -3926,7 +3926,7 @@ journal.window.settings.trash.receipt.erased.partial.one.left =
 
 journal.window.settings.trash.receipt.gone.additional =
     { $quantity ->
-        *[other] còn { $gone } mục nữa không còn trong thùng rác.
+        *[other] thêm { $gone } mục nữa không còn trong thùng rác.
     }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left =
@@ -3983,42 +3983,42 @@ journal.window.settings.trash.recover.workout.count =
         *[other] đã khôi phục { $count } buổi tập.
     }
 
-journal.window.settings.trash.refusal.facets.named = hãy khôi phục { $facet_name } từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.trash.refusal.facets.named = khôi phục { $facet_name } từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.trash.refusal.facets.named.multiple.others =
     { $quantity ->
-        *[other] hãy khôi phục { $facet_name } và { $other_facets } khía cạnh khác từ thùng rác trước, rồi khôi phục mục này.
+        *[other] khôi phục { $facet_name } và { $other_facets } khía cạnh khác từ thùng rác trước, rồi khôi phục mục này.
     }
 
-journal.window.settings.trash.refusal.facets.named.one.other = hãy khôi phục { $facet_name } và 1 khía cạnh khác từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.trash.refusal.facets.named.one.other = khôi phục { $facet_name } và 1 khía cạnh khác từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.trash.refusal.imports.count =
     { $quantity ->
-        *[other] hãy khôi phục { $imports } bản nhập đã được gỡ dữ liệu giọng nói trước. các bản nhập đang ở trong thùng rác.
+        *[other] khôi phục { $imports } bản nhập đã được gỡ dữ liệu giọng nói trước. các bản nhập đang ở trong thùng rác.
     }
 
-journal.window.settings.trash.refusal.people.named = hãy khôi phục { $person_name } từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.trash.refusal.people.named = khôi phục { $person_name } từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.trash.refusal.people.named.multiple.others =
     { $quantity ->
-        *[other] hãy khôi phục { $person_name } và { $other_people } người khác từ thùng rác trước, rồi khôi phục mục này.
+        *[other] khôi phục { $person_name } và { $other_people } người khác từ thùng rác trước, rồi khôi phục mục này.
     }
 
-journal.window.settings.trash.refusal.people.named.one.other = hãy khôi phục { $person_name } và 1 người khác từ thùng rác trước, rồi khôi phục mục này.
+journal.window.settings.trash.refusal.people.named.one.other = khôi phục { $person_name } và 1 người khác từ thùng rác trước, rồi khôi phục mục này.
 
 journal.window.settings.trash.refusal.segments.count =
     { $quantity ->
-        *[other] hãy khôi phục { $segments } đoạn đã được gỡ dữ liệu giọng nói trước. các đoạn đang ở trong thùng rác.
+        *[other] khôi phục { $segments } đoạn đã được gỡ dữ liệu giọng nói trước. các đoạn đang ở trong thùng rác.
     }
 
-journal.window.settings.trash.replace.item.body.dated = thao tác này sẽ xóa hẳn vĩnh viễn bản đang có trong nhật ký và đặt lại bản đã chuyển vào thùng rác ngày { $day }. mọi thay đổi từ đó đến nay sẽ mất.
+journal.window.settings.trash.replace.item.body.dated = thao tác này sẽ xóa hẳn vĩnh viễn bản đang có trong nhật ký và đưa bản đã chuyển vào thùng rác ngày { $day } trở lại chỗ đó. mọi thay đổi từ đó đến nay sẽ mất.
 
 journal.window.settings.trash.replace.item.body.many =
     { $count_quantity ->
         *[other] khôi phục sẽ thay thế vĩnh viễn { $count } bản đang có trong nhật ký. mọi thay đổi từ đó đến nay sẽ mất.
     }
 
-journal.window.settings.trash.replace.item.body.undated = thao tác này sẽ xóa hẳn vĩnh viễn bản đang có trong nhật ký và đặt lại bản trong thùng rác. mọi thay đổi từ đó đến nay sẽ mất.
+journal.window.settings.trash.replace.item.body.undated = thao tác này sẽ xóa hẳn vĩnh viễn bản đang có trong nhật ký và đưa bản trong thùng rác trở lại chỗ đó. mọi thay đổi từ đó đến nay sẽ mất.
 
 journal.window.settings.trash.replace.item.title.many = thay thế các bản trong nhật ký?
 
@@ -4037,7 +4037,7 @@ journal.window.settings.trash.row.import.source.trashed = bản nhập gốc { $
 
 journal.window.settings.trash.row.merge.destination = đã gộp vào { $destination }
 
-journal.window.settings.trash.row.merge.destination.live = nơi cả hai khía cạnh có tệp trùng tên, lần gộp đã giữ tệp của { $destination }. khôi phục sẽ xóa hẳn tệp của { $destination } và đặt tệp của khía cạnh kia vào thay thế.
+journal.window.settings.trash.row.merge.destination.live = khi cả hai khía cạnh có tệp trùng tên, lần gộp đã giữ tệp của { $destination }. khôi phục sẽ xóa hẳn tệp của { $destination } và đặt tệp của khía cạnh kia vào thay thế.
 
 journal.window.settings.trash.row.merge.destination.trashed = khía cạnh đích { $destination } đang trong thùng rác. hãy khôi phục khía cạnh đó trước, rồi khôi phục mục này.
 
@@ -4106,7 +4106,7 @@ journal.window.settings.visible.text.backup = sao lưu
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = mô tả ngắn về bạn, dùng trong bản tóm tắt và ghi chú
 
-journal.window.settings.visible.text.build.the.list.of.original.media = liệt kê tệp phương tiện gốc đã sẵn sàng gỡ theo cài đặt thời gian giữ của bạn. chưa có gì bị gỡ cho đến khi bạn phê duyệt trong màn hình bản gốc.
+journal.window.settings.visible.text.build.the.list.of.original.media = liệt kê tệp phương tiện gốc đã sẵn sàng gỡ theo cài đặt thời gian giữ của bạn. không có gì bị gỡ cho đến khi bạn phê duyệt trong màn hình bản gốc.
 
 journal.window.settings.visible.text.building.the.list = đang liệt kê bản gốc để xem lại…
 
@@ -4124,7 +4124,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = ch�
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = dọn dẹp log vận hành cũ hơn số ngày đã chọn. thao tác này không ảnh hưởng tới tệp phương tiện gốc hay nhật ký của bạn.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = xóa hẳn vĩnh viễn log vận hành cũ và lịch sử, không qua thùng rác. bản ghi âm, bản chép lời, hoạt động, bản tóm tắt và lịch sử gỡ vẫn giữ nguyên.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = xóa hẳn vĩnh viễn log vận hành cũ và lịch sử, không qua thùng rác. bản ghi âm, ghi màn hình, bản chép lời, hoạt động, bản tóm tắt và lịch sử gỡ vẫn giữ nguyên.
 
 journal.window.settings.visible.text.click.to.change.emoji = nhấp để đổi emoji
 
@@ -4132,7 +4132,7 @@ journal.window.settings.visible.text.click.to.choose.a.color = nhấp để ch�
 
 journal.window.settings.visible.text.closed.only.your.account.on.this = đã đóng: chỉ tài khoản của bạn trên máy chạy nhật ký mới mở được nhật ký. các tài khoản khác thấy trang không hiện gì từ nhật ký. chương trình chạy dạng dịch vụ, dưới tài khoản khác hoặc trong WSL không thể kết nối. tác nhân đã kết nối và thiết bị đã ghép nối vẫn giữ quyền riêng. quản trị viên trên máy đó vẫn mở được thư mục nhật ký.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = đã đóng: để mở nhật ký trong trình duyệt, hãy dùng liên kết dùng một lần từ ứng dụng journal trên Mac hoặc từ solstone journal open. các tài khoản khác trên máy chạy nhật ký thấy trang không hiện gì từ nhật ký.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = đã đóng: để mở nhật ký trong trình duyệt, hãy dùng liên kết dùng một lần từ ứng dụng journal trên mac hoặc từ solstone journal open. các tài khoản khác trên máy chạy nhật ký thấy trang không hiện gì từ nhật ký.
 
 journal.window.settings.visible.text.color = màu
 
@@ -4212,25 +4212,25 @@ journal.window.settings.visible.text.errors = lỗi
 
 journal.window.settings.visible.text.export = xuất
 
-journal.window.settings.visible.text.faces.photos.clear.body = thao tác này xóa hẳn toàn bộ dữ liệu khuôn mặt nhật ký tìm thấy trong bản ghi âm cuộc họp và ảnh, các ảnh hồ sơ bạn chọn cho mọi người, câu trả lời về khuôn mặt và đề xuất gộp từ khuôn mặt, gồm cả bản trong thùng rác. không thể hoàn tác.
+journal.window.settings.visible.text.faces.photos.clear.body = thao tác này xóa hẳn toàn bộ dữ liệu khuôn mặt nhật ký tìm thấy trong bản ghi cuộc họp và ảnh, các ảnh hồ sơ bạn chọn cho mọi người, câu trả lời về khuôn mặt và đề xuất gộp từ khuôn mặt, gồm cả bản trong thùng rác. không thể hoàn tác.
 
-journal.window.settings.visible.text.faces.photos.clear.stays = mọi người, tên, bản ghi âm và ảnh của bạn vẫn giữ nguyên. bản sao lưu tạo trước lúc này vẫn có thể chứa dữ liệu khuôn mặt.
+journal.window.settings.visible.text.faces.photos.clear.stays = mọi người, tên, bản ghi âm, ghi màn hình và ảnh của bạn vẫn giữ nguyên. bản sao lưu tạo trước lúc này vẫn có thể chứa dữ liệu khuôn mặt.
 
-journal.window.settings.visible.text.faces.photos.description = nhật ký tìm khuôn mặt trong bản ghi âm cuộc họp và ảnh, liên kết người đã nhận ra từ cuộc họp với các ảnh đó và đề xuất ảnh hồ sơ. bạn chọn ảnh nào, hoặc không chọn ảnh.
+journal.window.settings.visible.text.faces.photos.description = nhật ký tìm khuôn mặt trong bản ghi cuộc họp và ảnh, liên kết người đã nhận ra từ cuộc họp với các ảnh đó và đề xuất ảnh hồ sơ. bạn tự chọn ảnh, hoặc không chọn ảnh nào.
 
-journal.window.settings.visible.text.faces.photos.how.agents = tác nhân bạn kết nối tới nhật ký có thể nhận ảnh hồ sơ của một người, và ảnh đề xuất sẽ kèm nhãn đề xuất. bạn có thể tắt ảnh hồ sơ cho từng tác nhân. tác nhân chỉ được xem vài khía cạnh sẽ chỉ nhận ảnh khi ảnh đến từ cuộc họp hoặc ảnh thuộc một trong các khía cạnh đó.
+journal.window.settings.visible.text.faces.photos.how.agents = tác nhân bạn kết nối tới nhật ký có thể nhận ảnh hồ sơ của một người, và ảnh đề xuất sẽ kèm nhãn đề xuất. bạn có thể tắt ảnh hồ sơ cho từng tác nhân. tác nhân chỉ được xem vài khía cạnh sẽ chỉ nhận ảnh khi ảnh đó lấy từ cuộc họp hoặc từ bức ảnh thuộc một trong các khía cạnh đó.
 
 journal.window.settings.visible.text.faces.photos.how.matching = trong cuộc họp, nhật ký chỉ khớp khuôn mặt với một người khi khuôn mặt nằm cạnh tên hoặc đứng một mình trong ô video. trong ảnh, nhật ký chỉ khớp với người đã biết từ cuộc họp. khi bật ảnh, mục này cũng kiểm tra ảnh đã lưu hoặc ảnh được chia sẻ do người khác chụp gần khoảnh khắc của bạn để quyết định có đưa vào không. một bức ảnh chỉ thuộc về người đó khi bạn chọn.
 
-journal.window.settings.visible.text.faces.photos.how.pace = các bản ghi âm cuộc họp cũ được đọc dần trong nền khi vẫn còn trong nhật ký, còn ảnh được kiểm tra khi đi vào nhật ký.
+journal.window.settings.visible.text.faces.photos.how.pace = các bản ghi cuộc họp cũ được đọc dần trong nền khi vẫn còn trong nhật ký, còn ảnh được kiểm tra khi đi vào nhật ký.
 
-journal.window.settings.visible.text.faces.photos.how.runs = chạy ngay nơi đặt nhật ký, trên khung hình từ bản ghi âm cuộc họp và ảnh nhật ký kiểm tra hoặc giữ lại.
+journal.window.settings.visible.text.faces.photos.how.runs = chạy ngay nơi đặt nhật ký, trên khung hình từ bản ghi cuộc họp và ảnh nhật ký kiểm tra hoặc giữ lại.
 
 journal.window.settings.visible.text.facet = khía cạnh
 
-journal.window.settings.visible.text.facet.description.appearance.hint = giúp nhật ký biết điều gì thuộc khía cạnh này và điều gì không, để xếp ngày của bạn đúng chỗ. chọn hoặc nhấn Enter để sửa.
+journal.window.settings.visible.text.facet.description.appearance.hint = giúp nhật ký biết điều gì thuộc khía cạnh này và điều gì không, để sắp xếp ngày của bạn vào đúng khía cạnh. chọn hoặc nhấn Enter để sửa.
 
-journal.window.settings.visible.text.facet.description.hint = giúp nhật ký biết điều gì thuộc khía cạnh này và điều gì không, để xếp ngày của bạn đúng chỗ.
+journal.window.settings.visible.text.facet.description.hint = giúp nhật ký biết điều gì thuộc khía cạnh này và điều gì không, để sắp xếp ngày của bạn vào đúng khía cạnh.
 
 journal.window.settings.visible.text.facet.icon.hint = hiện trong cài đặt, hoạt động, hôm nay, thực thể và tác nhân.
 
@@ -4260,7 +4260,7 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = chỉ khớp khuôn mặt với một người khi khuôn mặt nằm cạnh tên hoặc đứng một mình trong ô video. một bức ảnh chỉ thuộc về người đó khi bạn chọn.
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = chạy trên máy chạy nhật ký, trên các khung hình từ bản ghi âm cuộc họp của bạn.
+journal.window.settings.visible.text.it.runs.on.this.computer.on = chạy trên máy chạy nhật ký, trên các khung hình từ bản ghi cuộc họp của bạn.
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = giữ lời bạn nói trong nhật ký và bỏ qua đoạn chỉ có người khác nói. vẫn có thể sót giọng người khác hoặc lỡ mất vài lời của bạn.
 
@@ -4280,9 +4280,9 @@ journal.window.settings.visible.text.loading.your.facets = đang tải các khí
 
 journal.window.settings.visible.text.loading.your.versions = đang tải thông tin phiên bản...
 
-journal.window.settings.visible.text.local.access.is.closed = truy cập trên mạng cục bộ đang đóng.
+journal.window.settings.visible.text.local.access.is.closed = truy cập trên máy chạy nhật ký đang đóng.
 
-journal.window.settings.visible.text.local.access.is.open = truy cập trên mạng cục bộ đang mở.
+journal.window.settings.visible.text.local.access.is.open = truy cập trên máy chạy nhật ký đang mở.
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = nhận dạng lời nói trên máy dùng { $slot1 }.
 
@@ -4348,7 +4348,7 @@ journal.window.settings.visible.text.overview = tổng quan
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } và mô hình lời nói đi kèm sẵn với nhật ký và chạy trên bộ xử lý của máy chạy nhật ký,{ $slot2 }{ $slot3 }nên không cần cài thêm gì. xem { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } không chạy được trên Mac. chọn "{ $slot2 } - xử lý trên máy" để{ $slot3 }{ $slot4 }chép lời ngay trên máy chạy nhật ký.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } không chạy được trên mac. chọn "{ $slot2 } - xử lý trên máy" để{ $slot3 }{ $slot4 }chép lời ngay trên máy chạy nhật ký.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } đi kèm sẵn với nhật ký. trước khi chạy, nhật ký sẽ tải mô hình lời nói ({ $slot2 }) từ { $slot3 } vào bộ nhớ đệm nhà cung cấp của nhật ký. xem { $slot4 }. cài bằng
 
@@ -4370,7 +4370,7 @@ journal.window.settings.visible.text.reach.your.journal.from.your.other = kết 
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = các thao tác và thay đổi gần đây với khía cạnh này.
 
-journal.window.settings.visible.text.redaction.rules = nội dung cần bỏ qua khỏi mô tả màn hình
+journal.window.settings.visible.text.redaction.rules = nội dung không đưa vào mô tả màn hình
 
 journal.window.settings.visible.text.results = kết quả
 
@@ -4402,7 +4402,7 @@ journal.window.settings.visible.text.system = { $slot1 }(hệ thống)
 
 journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = lấy bản sao nhật ký mang đi được, hoặc chuyển sang máy tính khác
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = dữ liệu khuôn mặt dùng để phân biệt mọi người chỉ nằm trong nhật ký của bạn. dữ liệu này không bao giờ gửi cho tác nhân bạn kết nối; chỉ ảnh hồ sơ được gửi.
+journal.window.settings.visible.text.the.face.details.it.uses.to = dữ liệu khuôn mặt dùng để phân biệt mọi người vẫn ở trong nhật ký của bạn. dữ liệu này không bao giờ gửi cho tác nhân bạn kết nối; chỉ ảnh hồ sơ được gửi.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = đã lưu lời nói, nhưng âm thanh gốc chưa bị xóa. nhật ký sẽ thử lại.
 
@@ -4414,9 +4414,9 @@ journal.window.settings.visible.text.thinking = suy nghĩ
 
 journal.window.settings.visible.text.this.computer = máy chạy nhật ký
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = thao tác này xóa hẳn mọi khuôn mặt nhật ký tìm thấy trong bản ghi âm cuộc họp, các ảnh hồ sơ bạn chọn cho mọi người, câu trả lời về khuôn mặt và đề xuất gộp từ khuôn mặt, gồm cả bản trong thùng rác. không thể hoàn tác.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = thao tác này xóa hẳn mọi khuôn mặt nhật ký tìm thấy trong bản ghi cuộc họp, các ảnh hồ sơ bạn chọn cho mọi người, câu trả lời về khuôn mặt và đề xuất gộp từ khuôn mặt, gồm cả bản trong thùng rác. không thể hoàn tác.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = khi mục này đang bật, nhật ký sẽ xóa âm thanh gốc sau khi xử lý từng bản ghi được lọc, kể cả phần có giọng của bạn. việc này diễn ra sau khi âm thanh vào nhật ký. bản ghi đã xử lý trước đó và bản sao lưu hiện có vẫn giữ nguyên. bản sao lưu tạo trước khi xử lý vẫn có thể giữ âm thanh gốc.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = khi mục này đang bật, nhật ký sẽ xóa âm thanh gốc sau khi xử lý từng bản ghi âm được lọc, kể cả phần có giọng của bạn. việc này diễn ra sau khi âm thanh vào nhật ký. bản ghi âm đã xử lý trước đó và bản sao lưu hiện có vẫn giữ nguyên. bản sao lưu tạo trước khi xử lý vẫn có thể giữ âm thanh gốc.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = không đọc được cài đặt này. thử lại sau ít phút.
 
@@ -4442,7 +4442,7 @@ journal.window.settings.visible.text.what.happens.to.the.audio = điều gì x�
 
 journal.window.settings.visible.text.what.the.solstone.app.reads.from = những gì ứng dụng solstone đọc từ màn hình, đọc kỹ mức nào, và những gì đi vào nhật ký.
 
-journal.window.settings.visible.text.when.no.speech.is.found.in = khi không tìm thấy lời nói trong đoạn âm thanh, cài đặt này quyết định giữ lại hay liệt kê để gỡ sau khi xử lý, bất kể lựa chọn chung cho tệp phương tiện gốc hay ghi đè theo từng luồng. chưa có gì bị xóa cho đến khi bạn xác nhận.
+journal.window.settings.visible.text.when.no.speech.is.found.in = khi không tìm thấy lời nói trong đoạn âm thanh, cài đặt này quyết định giữ lại hay liệt kê để gỡ sau khi xử lý, bất kể lựa chọn chung cho tệp phương tiện gốc hay ghi đè theo từng luồng. không có gì bị xóa cho đến khi bạn xác nhận.
 
 journal.window.settings.visible.text.whether.other.accounts.and.programs.on = liệu tài khoản và chương trình khác trên máy chạy nhật ký có mở được nhật ký mà không cần liên kết từ bạn hay không.
 
@@ -4458,21 +4458,21 @@ journal.window.settings.visible.text.your.choice.could.not.be.saved = không lư
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = tên đầy đủ trên giấy tờ hoặc tên chính thức
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = cuộc họp { $slot1 } của bạn đi vào nhật ký đúng lúc diễn ra, kèm bản chép lời và ghi chú. cuộc họp mới hoặc đã sửa sẽ vào trong vòng một giờ.
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = cuộc họp { $slot1 } của bạn đi vào nhật ký theo đúng thời điểm diễn ra, kèm bản chép lời và ghi chú. cuộc họp mới hoặc đã sửa sẽ vào trong vòng một giờ.
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = thông tin danh tính dùng trong bản tóm tắt, ghi chú và chép lời.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = nhật ký giữ khóa này và chỉ dùng để đọc ghi chú của bạn từ { $slot1 }.
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = nhật ký tìm khuôn mặt trong bản ghi âm cuộc họp và đề xuất ảnh hồ sơ cho người xuất hiện. bạn chọn ảnh nào, hoặc không chọn ảnh.
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = nhật ký tìm khuôn mặt trong bản ghi cuộc họp và đề xuất ảnh hồ sơ cho người xuất hiện. bạn tự chọn ảnh, hoặc không chọn ảnh nào.
 
 journal.window.settings.visible.text.your.meetings.stay.in.your.journal = các cuộc họp vẫn ở trong nhật ký, và không có mục nào vào hai lần.
 
-journal.window.settings.visible.text.your.past.meeting.recordings.are.read = các bản ghi âm cuộc họp cũ được đọc dần trong nền khi vẫn còn trong nhật ký.
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = các bản ghi cuộc họp cũ được đọc dần trong nền khi vẫn còn trong nhật ký.
 
-journal.window.settings.visible.text.your.people.their.names.and.your = mọi người, tên và bản ghi âm của bạn vẫn giữ nguyên. bản sao lưu tạo trước lúc này vẫn có thể chứa dữ liệu khuôn mặt.
+journal.window.settings.visible.text.your.people.their.names.and.your = mọi người, tên và bản ghi âm, ghi màn hình của bạn vẫn giữ nguyên. bản sao lưu tạo trước lúc này vẫn có thể chứa dữ liệu khuôn mặt.
 
-journal.window.settings.vision.category.ignored = loại màn hình này đang bỏ qua nên chỉ dẫn không dùng tới.
+journal.window.settings.vision.category.ignored = loại màn hình này đang được bỏ qua nên chỉ dẫn không dùng tới.
 
 journal.window.settings.vision.category.instruction = chỉ dẫn cho { $label }
 
