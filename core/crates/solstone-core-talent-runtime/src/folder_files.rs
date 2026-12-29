@@ -16,9 +16,9 @@ use solstone_core_format::folder::{FOLDER_TRANSCRIPT_FILE, is_folder_source_name
 
 use crate::{JournalOwner, NamedActor};
 
-const FOLDER_DOCUMENT: &str = "- The document here is a file from the owner's folder, and the owner did not write it unless it names the owner as its writer. ";
-pub(crate) const IMPORTED_DOCUMENT: &str = "- The owner saved the imported document. Look for its author's name at the end as well as the start. In the document, 'I' means its writer. Without a byline or signature, attribute it to an unnamed writer. The owner is not the author unless explicitly credited. ";
-const DOCUMENT_RULE: &str = "Begin with `Saved` and say whose words they are: `\"Saved Maya Chen's letter asking the council for a crossing.\"`, or `\"Saved an essay by an unnamed writer about learning to sail.\"` when it names nobody. Never say the owner wrote, asked for, submitted or reflected on what is in it. Write `facets[].activity` the same way.\n";
+const FOLDER_DOCUMENT: &str = "- The document here is a file from the owner's folder, and the owner did not write it unless it names the owner as its writer. Begin with `Saved` and ";
+pub(crate) const IMPORTED_DOCUMENT: &str = "- The owner saved the imported document. Look for its author's name at the end as well as the start. In the document, 'I' means its writer. Without a byline or signature, attribute it to an unnamed writer. The owner is not the author unless explicitly credited. In English begin with `Saved`. In other languages express that meaning naturally. In either case, ";
+const DOCUMENT_RULE: &str = "say whose words they are: `\"Saved Maya Chen's letter asking the council for a crossing.\"`, or `\"Saved an essay by an unnamed writer about learning to sail.\"` when it names nobody. Never say the owner wrote, asked for, submitted or reflected on what is in it. Write `facets[].activity` the same way.\n";
 
 const TRANSCRIPT_RULE: &str = "- The transcript here is a file from the owner's folder, and the owner is not one of its speakers. Begin with `Saved a transcript in which` and name who spoke: `\"Saved a transcript in which Maya Chen asked Tom Ruiz to move the deadline.\"` Never say the owner discussed, reported, agreed to or planned what its speakers did. Write `facets[].activity` the same way.\n";
 
@@ -47,7 +47,7 @@ pub(crate) fn rules(
         }
         rules.push_str(DOCUMENT_RULE);
         if !folder {
-            rules.push_str("- For the document, copy the same Saved sentence into the relevant facet activity. The writer's requests and experiences belong to the writer, even when unnamed. Keep any separate note distinct.\n");
+            rules.push_str("- For the document, copy the same sentence into the relevant facet activity. The writer's requests and experiences belong to the writer, even when unnamed. Keep any separate note distinct.\n");
         }
     }
     if folder

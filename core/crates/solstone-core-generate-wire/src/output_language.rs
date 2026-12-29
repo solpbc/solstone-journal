@@ -170,14 +170,16 @@ fn instruction_block(tag: Option<&str>, pronouns: Option<&str>, name: Option<&st
             let subject = forms.split('/').next().unwrap_or_default();
             let agreement = match (subject, tag) {
                 ("she", Some("hi")) => {
-                    "Use feminine agreement for the owner throughout. उनके लिए केवल स्त्रीलिंग क्रियाएँ लिखें (वे गईं, वे लौटीं)."
+                    "Use feminine agreement throughout. इनके लिए केवल स्त्रीलिंग क्रियाएँ लिखें (वे गईं, वे लौटीं)."
                 }
                 ("he", Some("hi")) => {
                     "Use masculine agreement for the owner throughout (वे गए, वे लौटे)."
                 }
                 ("she", _) => "Use feminine agreement for the owner.",
                 ("he", _) => "Use masculine agreement for the owner.",
-                (_, Some("te")) => "Use respectful gender-neutral -ారు verb endings for the owner.",
+                (_, Some("te")) => {
+                    "Use respectful gender-neutral -ారు verb endings and వారు for the owner. Never add a gender label."
+                }
                 _ => "Use neutral phrasing where there is no equivalent.",
             };
             match (name, tag) {
@@ -196,7 +198,7 @@ fn instruction_block(tag: Option<&str>, pronouns: Option<&str>, name: Option<&st
             "For {owner} use only the name or singular they/them/their. Never guess gender from a name."
         ),
         None if tag == Some("hi") && name.is_some() => format!(
-            "Use gender-neutral constructions for {owner}. Do not infer gender from a name. In Hindi use nouns for actions instead of gendered verbs, e.g. यात्रा, वापसी, मुलाकात."
+            "Use gender-neutral constructions for {owner}. Do not infer gender from a name. बिना लिंग बताए लिखें। क्रियाओं के बदले संज्ञाएँ इस्तेमाल करें, जैसे यात्रा, वापसी, मुलाकात।"
         ),
         None => {
             let locale_note = match tag {
