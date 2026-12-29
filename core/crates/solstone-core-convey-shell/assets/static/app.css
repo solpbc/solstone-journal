@@ -359,6 +359,26 @@ body.has-managed-dialog .workspace {
    Vietnamese letters with two marks. */
 :root:lang(vi) body { line-height: 1.35; }
 
+/* A label that shortens its text hides whatever leaves its box, and in Vietnamese that took
+   the top off a letter with two marks (nguồn, Ổn). The padding gives the marks room and the
+   margin takes it back, so nothing moves. */
+:root:lang(vi) :is(.act-block-source, .act-block-title, .act-panel-title--capped, .activity-card-name,
+  .entity-card-name, .exp-card-summary, .exp-media-caption, .facet-list-desc, .facet-rel-description,
+  .import-waiting-file, .items-row-snippet, .items-tile-title, .journal-dup-facets, .journal-row-date,
+  .journal-row-notes, .mem-text, .notification-message, .ph-pick-caption, .pulse-exp-card-summary,
+  .tr-b-cue, .tr-b-source, .tr-glow-burst-summary, .year-th-name) {
+  margin-top: -0.3em;
+  padding-top: 0.3em;
+}
+
+/* Where such a label stops after a few lines, the marks of the next, hidden line showed as
+   specks along its bottom edge. This trims less than the room under g, y and ợ. */
+:root:lang(vi) :is(.act-block-title, .act-panel-title--capped, .exp-card-summary, .facet-list-desc,
+  .items-row-snippet, .items-tile-title, .mem-text.clamp, .notification-message,
+  .pulse-exp-card-summary, .tr-b-cue, .tr-b-source, .tr-glow-burst-summary) {
+  clip-path: inset(0 0 0.05em);
+}
+
 /* Hindi, Marathi, Telugu, Thai and Vietnamese have marks above and below their letters too,
    shorter than Burmese ones. Any tighter than this, the lines of a wrapped
    heading can touch. */

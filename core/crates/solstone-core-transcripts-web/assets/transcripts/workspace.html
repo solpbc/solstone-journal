@@ -3813,6 +3813,8 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 #trBrowse .tr-b-sources .tr-b-said { min-width: 0; line-height: 1.2; }
 #trBrowse .tr-b-sources .tr-b-count { white-space: normal; }
 #trBrowse .tr-b-sources .tr-b-source { font-size: inherit; color: inherit; display: -webkit-inline-box; -webkit-line-clamp: 3; max-width: 100%; max-height: 3.6em; vertical-align: bottom; }
+/* Three lines, and the room app.css gives Vietnamese marks. These lines are too close for its trim. */
+#trBrowse .tr-b-sources .tr-b-source:lang(vi) { max-height: 3.9em; clip-path: none; }
 #trBrowse .tr-b-sources .tr-b-count::after { content: '\a0·'; }
 #trBrowse .tr-b-views button { padding-inline: 9px; border-radius: 0; color: var(--ink-soft); font-size: .86rem; }
 .tr-browsing #trBrowse .tr-b-views button[aria-pressed=true] { color: var(--orange-ink); background: transparent; box-shadow: inset 0 -3px; }
