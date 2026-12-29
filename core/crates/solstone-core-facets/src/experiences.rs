@@ -20,7 +20,7 @@ use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
 };
 use solstone_core_format::stored_markdown::imported_image_description_is_unavailable;
-use solstone_core_segment::{effective_activity_stream, live_segment_dir};
+use solstone_core_segment::{GoneSegments, effective_activity_stream, live_segment_dir};
 
 use crate::store::experiences::{activity_row_bounds_secs, format_hm, format_iso_day};
 use crate::{
@@ -307,16 +307,18 @@ impl ExperienceHydrationContext {
 struct HydrationStats {
     day_loads: usize,
     effective_stream_calls: usize,
+    removed_checks: usize,
     live_segment_dir_calls: usize,
     media_disk_lookups: usize,
     merge_lookups: usize,
 }
 
 #[derive(Default)]
-struct HydrationBatchCache {
+struct HydrationBatchCache<'a> {
     /// Cached `load_activity_records_readable(..., include_hidden = true)` rows per `(facet, day)`.
     /// Never shared with `nearby_candidate_activities`, which needs `include_hidden = false`.
     day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>>,
+    gone_by_day: HashMap<String, GoneSegments<'a>>,
     media_cache: HashMap<String, Option<HydratedMedia>>,
     merge_cache: HashMap<String, String>,
     hidden_names: HashMap<String, Option<HiddenKeys>>,
@@ -338,11 +340,11 @@ pub fn hydrate_experiences(
     hydrate_experiences_with_cache(journal_root, experiences, &context, &mut cache)
 }
 
-fn hydrate_experiences_with_cache(
-    journal_root: &Path,
+fn hydrate_experiences_with_cache<'a>(
+    journal_root: &'a Path,
     experiences: Vec<ExperienceRecord>,
     context: &ExperienceHydrationContext,
-    cache: &mut HydrationBatchCache,
+    cache: &mut HydrationBatchCache<'a>,
 ) -> Vec<HydratedExperience> {
     experiences
         .into_iter()
@@ -434,12 +436,12 @@ fn mentions(text: &str, label: &str) -> bool {
     })
 }
 
-fn hydrate_experience_cached(
-    journal_root: &Path,
+fn hydrate_experience_cached<'a>(
+    journal_root: &'a Path,
     experience: ExperienceRecord,
     include_nearby: Option<bool>,
     context: &ExperienceHydrationContext,
-    cache: &mut HydrationBatchCache,
+    cache: &mut HydrationBatchCache<'a>,
 ) -> HydratedExperience {
     let hidden_ids = &context.hidden_ids;
     let entities_by_id = &context.entities_by_id;
@@ -501,32 +503,58 @@ fn hydrate_experience_cached(
             {
                 cache.stats.day_loads += 1;
             }
-            let mut loaded =
-                load_activity_records_readable(journal_root, &facet, &act_ref.day, true)
-                    .unwrap_or_default();
-            leave_out_removed(journal_root, &act_ref.day, &mut loaded);
+            let loaded = load_activity_records_readable(journal_root, &facet, &act_ref.day, true)
+                .unwrap_or_default();
             cache.day_cache.insert(day_key.clone(), loaded);
         }
         let rows = &cache.day_cache[&day_key];
-        let mut found: Option<(&Map<String, Value>, Option<String>)> = None;
+        let mut found: Option<(&Map<String, Value>, String)> = None;
         for row in rows {
             let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
             if row_id != act_ref.id {
                 continue;
             }
+            let gone = cache
+                .gone_by_day
+                .entry(act_ref.day.clone())
+                .or_insert_with(|| GoneSegments::for_owned_day(journal_root, act_ref.day.clone()));
             if act_ref.stream.is_empty() {
-                found = Some((row, None));
+                #[cfg(test)]
+                {
+                    cache.stats.removed_checks += 1;
+                }
+                if gone.record_names_removed_segment(row) {
+                    continue;
+                }
+                #[cfg(test)]
+                {
+                    cache.stats.effective_stream_calls += 1;
+                }
+                let stream = gone
+                    .effective_activity_stream(row)
+                    .unwrap_or(&act_ref.stream)
+                    .to_owned();
+                found = Some((row, stream));
                 break;
             }
             #[cfg(test)]
             {
                 cache.stats.effective_stream_calls += 1;
             }
-            let row_stream = effective_activity_stream(journal_root, &act_ref.day, row);
-            if row_stream.unwrap_or("") == act_ref.stream {
-                found = Some((row, row_stream.map(str::to_owned)));
-                break;
+            let row_stream = gone.effective_activity_stream(row);
+            if row_stream.unwrap_or("") != act_ref.stream {
+                continue;
             }
+            #[cfg(test)]
+            {
+                cache.stats.removed_checks += 1;
+            }
+            if gone.record_names_removed_segment(row) {
+                continue;
+            }
+            let stream = row_stream.unwrap_or(&act_ref.stream).to_owned();
+            found = Some((row, stream));
+            break;
         }
         match found {
             Some((row, resolved_stream)) => {
@@ -926,7 +954,7 @@ pub fn nearby_candidate_activities(
                     &ref_item,
                     &facet,
                     &row,
-                    Some(stream),
+                    stream,
                     #[cfg(test)]
                     &mut ignored_stats,
                 );
@@ -1043,7 +1071,7 @@ fn hydrate_activity_row_with(
     act_ref: &ActivityRef,
     facet: &str,
     row: &Map<String, Value>,
-    resolved_stream: Option<String>,
+    stream: String,
     #[cfg(test)] stats: &mut HydrationStats,
 ) -> HydratedActivity {
     let (started_at, ended_at, duration_min) = match activity_row_bounds_secs(row) {
@@ -1089,18 +1117,6 @@ fn hydrate_activity_row_with(
         .unwrap_or("")
         .trim()
         .to_owned();
-    let stream = match resolved_stream {
-        Some(stream) => stream,
-        None => {
-            #[cfg(test)]
-            {
-                stats.effective_stream_calls += 1;
-            }
-            effective_activity_stream(journal_root, &act_ref.day, row)
-                .map(str::to_owned)
-                .unwrap_or_else(|| act_ref.stream.clone())
-        }
-    };
     let segments: Vec<String> = row
         .get("segments")
         .and_then(Value::as_array)
@@ -1169,7 +1185,7 @@ fn hydrate_media_ref(journal_root: &Path, media_ref: &str) -> Option<HydratedMed
 fn hydrate_media_ref_cached(
     journal_root: &Path,
     media_ref: &str,
-    cache: &mut HydrationBatchCache,
+    cache: &mut HydrationBatchCache<'_>,
 ) -> Option<HydratedMedia> {
     if let Some(cached) = cache.media_cache.get(media_ref) {
         return cached.clone();
@@ -1863,5 +1879,148 @@ mod tests {
         assert_eq!(cache.stats.media_disk_lookups, 1);
         // (g) `merge_lookups == 1` across all 3 Experiences referencing `"e_old"`.
         assert_eq!(cache.stats.merge_lookups, 1);
+    }
+
+    #[test]
+    fn lazy_per_day_removal_handles_duplicate_ids_streamless_rows_and_skips_unreferenced_rows() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .unwrap();
+        create_facet(root, "work", "Work", "Work", "#0ea5e9", "w", None).unwrap();
+
+        let day = "20260305";
+        // Live and removed segments on `day`:
+        // - watch/090000_300: live
+        // - watch/090500_300: tombstoned
+        // - phone/091000_300: live (used by a streamless named-stream row)
+        // - phone/091500_300: tombstoned (used by a streamless named-stream row)
+        // - other/092000_300: tombstoned (mismatched stream on duplicate id)
+        for seg in ["watch/090000_300", "phone/091000_300"] {
+            std::fs::create_dir_all(root.join(format!("chronicle/{day}/{seg}"))).unwrap();
+        }
+        for seg in ["watch/090500_300", "phone/091500_300", "other/092000_300"] {
+            let p = root.join(format!("chronicle/{day}/{seg}"));
+            std::fs::create_dir_all(&p).unwrap();
+            std::fs::write(p.join("tombstone.json"), "{}").unwrap();
+        }
+
+        // Day 2 (`20260306`): holds an unreferenced streamless canary row alongside a referenced
+        // explicit-stream row to prove unreferenced rows never trigger removal checks.
+        let day2 = "20260306";
+        std::fs::create_dir_all(root.join(format!("chronicle/{day2}/watch/100000_300"))).unwrap();
+
+        let write_rows = |facet: &str, d: &str, rows: &[Value]| {
+            let p = root.join(format!("facets/{facet}/activities"));
+            std::fs::create_dir_all(&p).unwrap();
+            let body: String = rows.iter().map(|r| format!("{r}\n")).collect();
+            std::fs::write(p.join(format!("{d}.jsonl")), body).unwrap();
+        };
+
+        write_rows(
+            "personal",
+            day,
+            &[
+                // Duplicate id "dup_any": row 1 removed, row 2 live (ref has stream = "").
+                json!({"id": "dup_any", "stream": "watch", "activity": "walk", "title": "gone", "segments": ["090500_300"]}),
+                json!({"id": "dup_any", "stream": "watch", "activity": "walk", "title": "alive", "segments": ["090000_300"]}),
+                // Duplicate id "dup_watch": mismatched-stream removed, matching-stream removed, matching-stream live.
+                json!({"id": "dup_watch", "stream": "other", "activity": "talk", "title": "other_gone", "segments": ["092000_300"]}),
+                json!({"id": "dup_watch", "stream": "watch", "activity": "talk", "title": "watch_gone", "segments": ["090500_300"]}),
+                json!({"id": "dup_watch", "stream": "watch", "activity": "talk", "title": "watch_alive", "segments": ["090000_300"]}),
+                // Streamless named-stream rows (live and removed).
+                json!({"id": "sl_live", "activity": "call", "title": "named_live", "segments": ["091000_300"]}),
+                json!({"id": "sl_gone", "activity": "call", "title": "named_gone", "segments": ["091500_300"]}),
+                // Unreferenced streamless noise rows.
+                json!({"id": "unused_1", "activity": "chat", "title": "u1", "segments": ["091000_300"]}),
+                json!({"id": "unused_2", "activity": "chat", "title": "u2", "segments": ["091500_300"]}),
+            ],
+        );
+        write_rows(
+            "work",
+            day,
+            &[
+                json!({"id": "work_gone", "stream": "watch", "activity": "meet", "title": "wg", "segments": ["090500_300"]}),
+            ],
+        );
+        write_rows(
+            "personal",
+            day2,
+            &[
+                json!({"id": "unreferenced_streamless", "activity": "walk", "title": "u", "segments": ["100000_300"]}),
+                json!({"id": "explicit_only", "stream": "watch", "activity": "walk", "title": "ok", "segments": ["100000_300"]}),
+            ],
+        );
+
+        let exp1: ExperienceRecord = serde_json::from_value(json!({
+            "id": "exp_day1_personal",
+            "primary_facet": "personal",
+            "anchor_day": day,
+            "started_at": "2026-03-05T09:00:00",
+            "ended_at": "2026-03-05T10:00:00",
+            "activities": [
+                {"day": day, "stream": "", "id": "dup_any"},
+                {"day": day, "stream": "watch", "id": "dup_watch"},
+                {"day": day, "stream": "", "id": "sl_live"},
+                {"day": day, "stream": "", "id": "sl_gone"},
+            ],
+        }))
+        .unwrap();
+        let exp2: ExperienceRecord = serde_json::from_value(json!({
+            "id": "exp_day1_work",
+            "primary_facet": "work",
+            "anchor_day": day,
+            "started_at": "2026-03-05T09:00:00",
+            "ended_at": "2026-03-05T10:00:00",
+            "activities": [{"day": day, "stream": "watch", "id": "work_gone"}],
+        }))
+        .unwrap();
+        let exp3: ExperienceRecord = serde_json::from_value(json!({
+            "id": "exp_day2_explicit",
+            "primary_facet": "personal",
+            "anchor_day": day2,
+            "started_at": "2026-03-06T10:00:00",
+            "ended_at": "2026-03-06T10:30:00",
+            "activities": [{"day": day2, "stream": "watch", "id": "explicit_only"}],
+        }))
+        .unwrap();
+
+        let exps = vec![exp1, exp2, exp3];
+        let expected: Vec<HydratedExperience> = exps
+            .iter()
+            .cloned()
+            .map(|e| hydrate_experience(root, e, None))
+            .collect();
+
+        let ctx = ExperienceHydrationContext::load(root);
+        let mut cache = HydrationBatchCache::default();
+        let actual = hydrate_experiences_with_cache(root, exps, &ctx, &mut cache);
+        assert_eq!(actual, expected);
+
+        // Functional checks on each ref:
+        assert_eq!(actual[0].hydrated.activities[0].title, "alive");
+        assert!(!actual[0].hydrated.activities[0].missing);
+        assert_eq!(actual[0].hydrated.activities[1].title, "watch_alive");
+        assert!(!actual[0].hydrated.activities[1].missing);
+        assert_eq!(actual[0].hydrated.activities[2].title, "named_live");
+        assert_eq!(actual[0].hydrated.activities[2].stream, "");
+        assert!(!actual[0].hydrated.activities[2].missing);
+        assert!(actual[0].hydrated.activities[3].missing);
+        assert!(actual[1].hydrated.activities[0].missing);
+        assert_eq!(actual[2].hydrated.activities[0].title, "ok");
+
+        // Mechanism checks:
+        // - `gone_by_day` created once per unique day (2 days, NOT 3 `(facet, day)` loads).
+        assert_eq!(cache.gone_by_day.len(), 2);
+        // - `removed_checks`:
+        //   dup_any: 2 (removed + alive)
+        //   dup_watch: 2 (watch_gone + watch_alive; mismatched "other" skipped BEFORE removed check!)
+        //   sl_live: 1
+        //   sl_gone: 1
+        //   work_gone: 1
+        //   explicit_only: 1 (unreferenced_streamless skipped -> 0 checks!)
+        assert_eq!(cache.stats.removed_checks, 8);
     }
 }

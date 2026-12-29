@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -1824,23 +1826,283 @@ impl NamedStreamActivitySegments {
     }
 }
 
-/// Day-scoped lazy cache for [`record_names_gone_segment`]. Avoids scanning
-/// named streams when every activity row on the day carries an explicit stream
-/// or resolves under `_default`.
+enum DefaultDirIndex {
+    Absent,
+    Unreadable,
+    Readable {
+        raw_lower: HashSet<String>,
+        keys_lower: HashSet<String>,
+        has_non_ascii_or_err: bool,
+    },
+}
+
+impl DefaultDirIndex {
+    fn scan(journal: &Path, day: &str) -> Self {
+        if !is_plain_component(day) || !day.is_ascii() || day.contains(':') {
+            return Self::Unreadable;
+        }
+        let day_dir = journal.join("chronicle").join(day);
+        let entries = match std::fs::read_dir(&day_dir) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Self::Absent,
+            Err(_) => return Self::Unreadable,
+        };
+        let mut raw_lower = HashSet::new();
+        let mut keys_lower = HashSet::new();
+        let mut has_non_ascii_or_err = false;
+        for entry in entries {
+            let Ok(entry) = entry else {
+                has_non_ascii_or_err = true;
+                continue;
+            };
+            let file_name = entry.file_name();
+            let Some(name) = file_name.to_str() else {
+                has_non_ascii_or_err = true;
+                continue;
+            };
+            if !name.is_ascii() {
+                has_non_ascii_or_err = true;
+                continue;
+            }
+            raw_lower.insert(name.to_ascii_lowercase());
+            if let Some(key) = solstone_core_format::segment::segment_key(name) {
+                keys_lower.insert(key.to_ascii_lowercase());
+            }
+        }
+        Self::Readable {
+            raw_lower,
+            keys_lower,
+            has_non_ascii_or_err,
+        }
+    }
+
+    /// Returns `false` only when `key` is provably absent from direct-layout
+    /// `chronicle/<day>` across both case-sensitive and case-insensitive OSes.
+    fn key_may_exist(&self, key: &str) -> bool {
+        if !key.is_ascii() || !is_plain_component(key) || key.contains(':') {
+            return true;
+        }
+        match self {
+            Self::Absent => false,
+            Self::Unreadable => true,
+            Self::Readable {
+                raw_lower,
+                keys_lower,
+                has_non_ascii_or_err,
+            } => {
+                if *has_non_ascii_or_err {
+                    return true;
+                }
+                let lower = key.to_ascii_lowercase();
+                raw_lower.contains(&lower) || keys_lower.contains(&lower)
+            }
+        }
+    }
+}
+
+fn removed_named_keys_for_day(
+    journal: &Path,
+    day: &str,
+    #[cfg(test)] classify_calls: &mut usize,
+) -> BTreeSet<String> {
+    let mut removed = BTreeSet::new();
+    if !is_plain_component(day) {
+        return removed;
+    }
+    let day_dir = journal.join("chronicle").join(day);
+    let Ok(day_entries) = std::fs::read_dir(&day_dir) else {
+        return removed;
+    };
+    let mut streams = BTreeSet::new();
+    for entry in day_entries {
+        let Ok(entry) = entry else {
+            continue;
+        };
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        // Does not follow symlinks: symlinked stream entries are skipped.
+        if !file_type.is_dir() {
+            continue;
+        }
+        let file_name = entry.file_name();
+        let Some(stream_name) = file_name.to_str() else {
+            continue;
+        };
+        if is_activity_producing_named_stream(journal, stream_name) {
+            streams.insert(stream_name.to_owned());
+        }
+    }
+
+    for stream in streams {
+        let stream_dir = day_dir.join(&stream);
+        let Ok(entries) = std::fs::read_dir(&stream_dir) else {
+            continue;
+        };
+        let mut dir_names: BTreeMap<String, bool> = BTreeMap::new();
+        let mut staged_bases: HashSet<String> = HashSet::new();
+        let mut has_unusual_entry = false;
+        for entry in entries {
+            let Ok(entry) = entry else {
+                has_unusual_entry = true;
+                continue;
+            };
+            let file_name = entry.file_name();
+            let Some(name) = file_name.to_str() else {
+                has_unusual_entry = true;
+                continue;
+            };
+            if !name.is_ascii() {
+                has_unusual_entry = true;
+            }
+            let file_type = match entry.file_type() {
+                Ok(ft) => Some(ft),
+                Err(_) => {
+                    has_unusual_entry = true;
+                    None
+                }
+            };
+            if let Some(base) = name.strip_prefix(STAGED_PREFIX) {
+                if solstone_core_format::segment::segment_key(base).is_some() {
+                    staged_bases.insert(base.to_owned());
+                    dir_names.entry(base.to_owned()).or_insert(false);
+                }
+            } else {
+                if name
+                    .as_bytes()
+                    .get(..STAGED_PREFIX.len())
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(STAGED_PREFIX.as_bytes()))
+                {
+                    has_unusual_entry = true;
+                }
+                if solstone_core_format::segment::segment_key(name).is_some() {
+                    let is_plain_dir = file_type.is_some_and(|ft| ft.is_dir());
+                    dir_names
+                        .entry(name.to_owned())
+                        .and_modify(|plain| *plain |= is_plain_dir)
+                        .or_insert(is_plain_dir);
+                }
+            }
+        }
+        for (dir_name, is_plain_dir) in dir_names {
+            let Some(key) = solstone_core_format::segment::segment_key(&dir_name) else {
+                continue;
+            };
+            let needs_classify = has_unusual_entry
+                || staged_bases.contains(&dir_name)
+                || (is_plain_dir
+                    && !matches!(
+                        std::fs::symlink_metadata(stream_dir.join(&dir_name).join(TOMBSTONE_NAME)),
+                        Err(err) if err.kind() == io::ErrorKind::NotFound
+                    ));
+            if !needs_classify {
+                continue;
+            }
+            #[cfg(test)]
+            {
+                *classify_calls += 1;
+            }
+            if matches!(
+                classify_named_segment_state(journal, day, &stream, &dir_name),
+                Ok(NamedSegmentState::Removed)
+            ) {
+                removed.insert(key);
+            }
+        }
+    }
+    removed
+}
+
+#[cfg(test)]
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+struct GoneSegmentsStats {
+    classify_calls: usize,
+    default_fallback_calls: usize,
+    stream_predicate_evals: usize,
+}
+
+/// Day-scoped lazy cache for [`record_names_gone_segment`],
+/// [`Self::record_names_removed_segment`], and [`Self::effective_activity_stream`].
+/// Avoids scanning named streams when every activity row on the day carries an
+/// explicit stream or resolves under `_default`, avoids reading live segment
+/// directories when checking named-stream removals, and avoids repeating
+/// `chronicle/<day>` directory listings across streamless rows.
 pub struct GoneSegments<'a> {
     journal: &'a Path,
-    day: &'a str,
-    named: Option<NamedStreamActivitySegments>,
+    day: Cow<'a, str>,
+    default_dir: Option<DefaultDirIndex>,
+    named_removed: Option<BTreeSet<String>>,
+    removed_by_stream: HashMap<String, HashMap<String, bool>>,
+    gone_by_stream: HashMap<String, HashMap<String, bool>>,
+    #[cfg(test)]
+    stats: GoneSegmentsStats,
 }
 
 impl<'a> GoneSegments<'a> {
     #[must_use]
     pub fn new(journal: &'a Path, day: &'a str) -> Self {
+        Self::with_day(journal, Cow::Borrowed(day))
+    }
+
+    /// Construct a day-scoped cache owning its day key, for batch caches keyed
+    /// by owned day strings.
+    #[must_use]
+    pub fn for_owned_day(journal: &'a Path, day: String) -> Self {
+        Self::with_day(journal, Cow::Owned(day))
+    }
+
+    fn with_day(journal: &'a Path, day: Cow<'a, str>) -> Self {
         Self {
             journal,
             day,
-            named: None,
+            default_dir: None,
+            named_removed: None,
+            removed_by_stream: HashMap::new(),
+            gone_by_stream: HashMap::new(),
+            #[cfg(test)]
+            stats: GoneSegmentsStats::default(),
         }
+    }
+
+    fn default_key_resolves(&mut self, key: &str) -> bool {
+        let index = self
+            .default_dir
+            .get_or_insert_with(|| DefaultDirIndex::scan(self.journal, &self.day));
+        if !index.key_may_exist(key) {
+            return false;
+        }
+        #[cfg(test)]
+        {
+            self.stats.default_fallback_calls += 1;
+        }
+        segment_live(self.journal, &self.day, DEFAULT_STREAM, key)
+            || segment_removed(self.journal, &self.day, DEFAULT_STREAM, key)
+    }
+
+    /// Day-cached equivalent of [`effective_activity_stream`].
+    pub fn effective_activity_stream<'b>(
+        &mut self,
+        record: &'b serde_json::Map<String, serde_json::Value>,
+    ) -> Option<&'b str> {
+        use serde_json::Value;
+        if let Some(stream) = record
+            .get("stream")
+            .and_then(Value::as_str)
+            .filter(|stream| !stream.is_empty())
+        {
+            return Some(stream);
+        }
+        if solstone_core_format::content::is_body_record(record)
+            || solstone_core_format::content::is_strava_reading(record)
+        {
+            return None;
+        }
+        let segments = record.get("segments").and_then(Value::as_array)?;
+        let resolves_under_default = segments
+            .iter()
+            .filter_map(Value::as_str)
+            .any(|key| self.default_key_resolves(key));
+        resolves_under_default.then_some(DEFAULT_STREAM)
     }
 
     /// Whether `record` names a segment that went to the trash.
@@ -1848,9 +2110,7 @@ impl<'a> GoneSegments<'a> {
         &mut self,
         record: &serde_json::Map<String, serde_json::Value>,
     ) -> bool {
-        self.names(record, |journal, day, stream, key| {
-            !segment_live(journal, day, stream, key)
-        })
+        self.names(record, false)
     }
 
     /// [`Self::record_names_gone_segment`], only for what was surely removed: one that
@@ -1860,16 +2120,44 @@ impl<'a> GoneSegments<'a> {
         &mut self,
         record: &serde_json::Map<String, serde_json::Value>,
     ) -> bool {
-        self.names(record, |journal, day, stream, key| {
-            (stream == EMAIL_SYNC_STREAM || segment_removed(journal, day, stream, key))
-                && !segment_live(journal, day, stream, key)
-        })
+        self.names(record, true)
+    }
+
+    fn stream_segment_matches(&mut self, stream: &str, key: &str, removed_only: bool) -> bool {
+        let cache = if removed_only {
+            &self.removed_by_stream
+        } else {
+            &self.gone_by_stream
+        };
+        if let Some(&cached) = cache.get(stream).and_then(|keys| keys.get(key)) {
+            return cached;
+        }
+        #[cfg(test)]
+        {
+            self.stats.stream_predicate_evals += 1;
+        }
+        let result = if removed_only {
+            (stream == EMAIL_SYNC_STREAM || segment_removed(self.journal, &self.day, stream, key))
+                && !segment_live(self.journal, &self.day, stream, key)
+        } else {
+            !segment_live(self.journal, &self.day, stream, key)
+        };
+        let cache = if removed_only {
+            &mut self.removed_by_stream
+        } else {
+            &mut self.gone_by_stream
+        };
+        cache
+            .entry(stream.to_owned())
+            .or_default()
+            .insert(key.to_owned(), result);
+        result
     }
 
     fn names(
         &mut self,
         record: &serde_json::Map<String, serde_json::Value>,
-        gone: impl Fn(&Path, &str, &str, &str) -> bool,
+        removed_only: bool,
     ) -> bool {
         use serde_json::Value;
 
@@ -1878,28 +2166,34 @@ impl<'a> GoneSegments<'a> {
         {
             return false;
         }
-        if let Some(stream) = effective_activity_stream(self.journal, self.day, record) {
-            return record
-                .get("segments")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str)
-                .any(|key| gone(self.journal, self.day, stream, key));
-        }
         let Some(segments) = record.get("segments").and_then(Value::as_array) else {
             return false;
         };
+        if let Some(stream) = self.effective_activity_stream(record) {
+            return segments
+                .iter()
+                .filter_map(Value::as_str)
+                .any(|key| self.stream_segment_matches(stream, key, removed_only));
+        }
         if !segments.iter().any(|value| value.as_str().is_some()) {
             return false;
         }
-        let named = self
-            .named
-            .get_or_insert_with(|| NamedStreamActivitySegments::for_day(self.journal, self.day));
+        let journal = self.journal;
+        let day = &self.day;
+        #[cfg(test)]
+        let classify_calls = &mut self.stats.classify_calls;
+        let named = self.named_removed.get_or_insert_with(|| {
+            removed_named_keys_for_day(
+                journal,
+                day,
+                #[cfg(test)]
+                classify_calls,
+            )
+        });
         segments
             .iter()
             .filter_map(Value::as_str)
-            .any(|key| named.key_removed(key))
+            .any(|key| named.contains(key))
     }
 }
 
@@ -2833,6 +3127,282 @@ mod effective_stream_tests {
             let link_stamp = owner_deletion_state_with_mtime(&link).unwrap();
             assert!(!link_stamp.is_real_dir);
             assert_eq!(link_stamp.state, owner_deletion_state(&link).unwrap());
+        }
+    }
+
+    #[test]
+    fn gone_segments_fast_paths_match_reference_and_isolate_caches() {
+        let root = TempDir::new();
+        let day = "20261115";
+        let day_dir = root.path().join("chronicle").join(day);
+        fs::create_dir_all(&day_dir).unwrap();
+
+        // 1. Clean day with only live activity named-stream segments -> 0 classify_calls, 0 default_fallback_calls
+        let live_named = day_dir.join("phone/090000_300");
+        fs::create_dir_all(live_named.join("talents")).unwrap();
+        fs::write(live_named.join("audio.jsonl"), "{}\n").unwrap();
+        let live_det = day_dir.join("phone/090500_300");
+        fs::create_dir_all(&live_det).unwrap();
+        fs::write(live_det.join("transaction_transcript.md"), "tx\n").unwrap();
+
+        let mut clean_gone = GoneSegments::new(root.path(), day);
+        let streamless_live = record(json!({"id": "a", "segments": ["090000_300", "090500_300"]}));
+        assert_eq!(
+            clean_gone.effective_activity_stream(&streamless_live),
+            effective_activity_stream(root.path(), day, &streamless_live)
+        );
+        assert!(!clean_gone.record_names_removed_segment(&streamless_live));
+        assert!(!clean_gone.record_names_gone_segment(&streamless_live));
+        assert_eq!(
+            clean_gone.stats.classify_calls, 0,
+            "clean live named segments must not invoke classify_named_segment_state"
+        );
+        assert_eq!(
+            clean_gone.stats.default_fallback_calls, 0,
+            "non-_default streamless segments must not invoke segment_live/segment_removed"
+        );
+
+        // 1a. Explicit-stream-only GoneSegments must never initialize default_dir or named_removed.
+        let mut explicit_only = GoneSegments::new(root.path(), day);
+        let explicit_live =
+            record(json!({"id": "el", "stream": "phone", "segments": ["090000_300"]}));
+        assert!(!explicit_only.record_names_removed_segment(&explicit_live));
+        assert!(!explicit_only.record_names_gone_segment(&explicit_live));
+        assert!(
+            explicit_only.default_dir.is_none() && explicit_only.named_removed.is_none(),
+            "explicit-stream records must not initialize day or named-stream directory scans"
+        );
+
+        // 2. Cache isolation between removed_by_stream and gone_by_stream on the same instance,
+        //    plus memoization on repeated (stream, key).
+        let explicit_absent =
+            record(json!({"id": "x", "stream": "phone", "segments": ["091000_300"]}));
+        assert!(!clean_gone.record_names_removed_segment(&explicit_absent));
+        assert!(clean_gone.record_names_gone_segment(&explicit_absent));
+        // Second calls hit caches (no extra predicate evals).
+        let evals_before = clean_gone.stats.stream_predicate_evals;
+        assert!(!clean_gone.record_names_removed_segment(&explicit_absent));
+        assert!(clean_gone.record_names_gone_segment(&explicit_absent));
+        assert_eq!(clean_gone.stats.stream_predicate_evals, evals_before);
+
+        // Reverse order (gone first, then removed) on another absent key.
+        let explicit_absent_2 =
+            record(json!({"id": "x2", "stream": "phone", "segments": ["091500_300"]}));
+        assert!(clean_gone.record_names_gone_segment(&explicit_absent_2));
+        assert!(!clean_gone.record_names_removed_segment(&explicit_absent_2));
+
+        // Email stream: absent segment counts as removed AND gone.
+        let email_absent =
+            record(json!({"id": "em", "stream": EMAIL_SYNC_STREAM, "segments": ["092000_300"]}));
+        assert!(clean_gone.record_names_removed_segment(&email_absent));
+        assert!(clean_gone.record_names_gone_segment(&email_absent));
+
+        // 3. Tombstoned/staged named segments (including non-activity excluded & mcp.agent excluded)
+        //    and direct-layout suffixed / non-segment-key / case-variant entries.
+        let tomb_act = day_dir.join("phone/100000_300");
+        fs::create_dir_all(&tomb_act).unwrap();
+        fs::write(tomb_act.join(TOMBSTONE_NAME), "{}").unwrap();
+
+        let tomb_det = day_dir.join("phone/100500_300");
+        fs::create_dir_all(&tomb_det).unwrap();
+        fs::write(
+            tomb_det.join(TOMBSTONE_NAME),
+            json!({"manifest": [format!("chronicle/{day}/phone/100500_300/transaction_transcript.md")]})
+                .to_string(),
+        )
+        .unwrap();
+
+        let staged_act = day_dir.join("phone/.removing_101000_300");
+        fs::create_dir_all(&staged_act).unwrap();
+        fs::write(staged_act.join("audio.jsonl"), "{}\n").unwrap();
+
+        let staged_file = day_dir.join("phone/.removing_101500_300");
+        fs::write(&staged_file, "occupied").unwrap();
+
+        let staged_det = day_dir.join("phone/.removing_102000_300");
+        fs::create_dir_all(&staged_det).unwrap();
+        fs::write(staged_det.join("transaction_transcript.md"), "tx\n").unwrap();
+
+        let mcp_tomb = day_dir.join("mcp.agent/102500_300");
+        fs::create_dir_all(&mcp_tomb).unwrap();
+        fs::write(mcp_tomb.join(TOMBSTONE_NAME), "{}").unwrap();
+
+        // Direct-layout _default: suffixed live, suffixed tombstoned, case-variant, and non-key dir.
+        let def_suff_live = day_dir.join("110000_300_summary");
+        fs::create_dir_all(&def_suff_live).unwrap();
+        let def_suff_tomb = day_dir.join("110500_300_summary");
+        fs::create_dir_all(&def_suff_tomb).unwrap();
+        fs::write(def_suff_tomb.join(TOMBSTONE_NAME), "{}").unwrap();
+        let def_upper = day_dir.join("111000_300_SUMMARY");
+        fs::create_dir_all(&def_upper).unwrap();
+        fs::write(def_upper.join(TOMBSTONE_NAME), "{}").unwrap();
+        // Direct non-key dir name ("phone" already exists as a stream dir under day_dir!).
+        let def_nonkey = day_dir.join("custom_direct");
+        fs::create_dir_all(&def_nonkey).unwrap();
+        fs::write(def_nonkey.join(TOMBSTONE_NAME), "{}").unwrap();
+
+        let reference_named = NamedStreamActivitySegments::for_day(root.path(), day);
+        let mut full_gone = GoneSegments::for_owned_day(root.path(), day.to_owned());
+
+        let cases = [
+            record(json!({"id": "c1", "segments": ["090000_300"]})),
+            record(json!({"id": "c2", "segments": ["100000_300"]})),
+            record(json!({"id": "c3", "segments": ["100500_300"]})),
+            record(json!({"id": "c4", "segments": ["101000_300"]})),
+            record(json!({"id": "c5", "segments": ["101500_300"]})),
+            record(json!({"id": "c6", "segments": ["102000_300"]})),
+            record(json!({"id": "c7", "segments": ["102500_300"]})),
+            record(json!({"id": "c8", "segments": ["110000_300"]})),
+            record(json!({"id": "c9", "segments": ["110000_300_summary"]})),
+            record(json!({"id": "c10", "segments": ["110500_300"]})),
+            record(json!({"id": "c11", "segments": ["110500_300_summary"]})),
+            record(json!({"id": "c12", "segments": ["111000_300_summary"]})),
+            record(json!({"id": "c13", "segments": ["111000_300_SUMMARY"]})),
+            record(json!({"id": "c14", "segments": ["custom_direct"]})),
+            record(json!({"id": "c15", "segments": ["café_090000_300"]})),
+        ];
+
+        for row in &cases {
+            let expected_stream = effective_activity_stream(root.path(), day, row);
+            assert_eq!(
+                full_gone.effective_activity_stream(row),
+                expected_stream,
+                "stream mismatch for {row:?}"
+            );
+            let expected_removed = match expected_stream {
+                Some(stream) => row["segments"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|k| {
+                        (stream == EMAIL_SYNC_STREAM
+                            || segment_removed(root.path(), day, stream, k))
+                            && !segment_live(root.path(), day, stream, k)
+                    }),
+                None => row["segments"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|k| reference_named.key_removed(k)),
+            };
+            assert_eq!(
+                full_gone.record_names_removed_segment(row),
+                expected_removed,
+                "removed mismatch for {row:?}"
+            );
+            let expected_gone = match expected_stream {
+                Some(stream) => row["segments"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|k| !segment_live(root.path(), day, stream, k)),
+                None => row["segments"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|k| reference_named.key_removed(k)),
+            };
+            assert_eq!(
+                full_gone.record_names_gone_segment(row),
+                expected_gone,
+                "gone mismatch for {row:?}"
+            );
+        }
+
+        // Verify expected positives explicitly so tests cannot pass vacuously.
+        assert!(full_gone.record_names_removed_segment(&cases[1])); // 100000_300 tombstoned
+        assert!(!full_gone.record_names_removed_segment(&cases[2])); // 100500_300 deterministic excluded
+        assert!(full_gone.record_names_removed_segment(&cases[3])); // 101000_300 staged dir
+        assert!(full_gone.record_names_removed_segment(&cases[4])); // 101500_300 staged file
+        assert!(!full_gone.record_names_removed_segment(&cases[5])); // 102000_300 staged det excluded
+        assert!(!full_gone.record_names_removed_segment(&cases[6])); // 102500_300 mcp.agent excluded
+        assert!(full_gone.record_names_removed_segment(&cases[10])); // 110500_300_summary _default tombstoned
+        assert!(full_gone.record_names_removed_segment(&cases[13])); // custom_direct _default tombstoned
+
+        // 4. Absent day with non-plain keys must match standalone effective_activity_stream.
+        let absent_day = "20261116";
+        let mut absent_gone = GoneSegments::new(root.path(), absent_day);
+        for weird_key in ["/tmp", "../other", "C:foo", "090000_300"] {
+            let row = record(json!({"id": "w", "segments": [weird_key]}));
+            assert_eq!(
+                absent_gone.effective_activity_stream(&row),
+                effective_activity_stream(root.path(), absent_day, &row),
+                "absent day stream mismatch for {weird_key}"
+            );
+        }
+
+        // 5. Multi-byte UTF-8 entry straddling byte 10 and case-variant `.REMOVING_` entry on disk
+        //    in a named stream directory must never panic and must match reference.
+        let utf8_day = "20261118";
+        let utf8_stream = root.path().join("chronicle").join(utf8_day).join("phone");
+        fs::create_dir_all(utf8_stream.join("123456789é_090000_300")).unwrap();
+        fs::create_dir_all(utf8_stream.join("私の写真_090500_300")).unwrap();
+        fs::create_dir_all(utf8_stream.join(".REMOVING_091000_300")).unwrap();
+        let utf8_tomb = utf8_stream.join("091500_300");
+        fs::create_dir_all(&utf8_tomb).unwrap();
+        fs::write(utf8_tomb.join(TOMBSTONE_NAME), "{}").unwrap();
+        let utf8_ref = NamedStreamActivitySegments::for_day(root.path(), utf8_day);
+        let mut utf8_gone = GoneSegments::new(root.path(), utf8_day);
+        for key in ["090000_300", "090500_300", "091000_300", "091500_300"] {
+            let row = record(json!({"id": key, "segments": [key]}));
+            assert_eq!(
+                utf8_gone.record_names_removed_segment(&row),
+                utf8_ref.key_removed(key),
+                "utf8/case-variant stream mismatch for {key}"
+            );
+        }
+        assert!(
+            utf8_gone.record_names_removed_segment(&record(
+                json!({"id": "t", "segments": ["091500_300"]})
+            ))
+        );
+
+        // 6. Unix dangling-symlink `tombstone.json` in a clean named stream must be detected as removed,
+        //    and unreadable `chronicle/<day>` (`0o000`) must preserve fail-live semantics (skip as root).
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{PermissionsExt, symlink};
+            let sym_day = "20261119";
+            let sym_seg = root
+                .path()
+                .join("chronicle")
+                .join(sym_day)
+                .join("phone/093000_300");
+            fs::create_dir_all(&sym_seg).unwrap();
+            symlink(
+                root.path().join("does_not_exist_target"),
+                sym_seg.join(TOMBSTONE_NAME),
+            )
+            .unwrap();
+            let sym_row = record(json!({"id": "sym", "segments": ["093000_300"]}));
+            let sym_ref = NamedStreamActivitySegments::for_day(root.path(), sym_day);
+            let mut sym_gone = GoneSegments::new(root.path(), sym_day);
+            assert!(sym_ref.key_removed("093000_300"));
+            assert!(sym_gone.record_names_removed_segment(&sym_row));
+
+            let locked_day = "20261117";
+            let locked_dir = root.path().join("chronicle").join(locked_day);
+            fs::create_dir_all(&locked_dir).unwrap();
+            fs::set_permissions(&locked_dir, fs::Permissions::from_mode(0o000)).unwrap();
+            let unreadable = fs::read_dir(&locked_dir).is_err();
+            if unreadable {
+                let row = record(json!({"id": "u", "segments": ["090000_300"]}));
+                let mut locked_gone = GoneSegments::new(root.path(), locked_day);
+                assert_eq!(
+                    locked_gone.effective_activity_stream(&row),
+                    effective_activity_stream(root.path(), locked_day, &row)
+                );
+                assert_eq!(
+                    locked_gone.effective_activity_stream(&row),
+                    Some(DEFAULT_STREAM)
+                );
+                assert!(!locked_gone.record_names_removed_segment(&row));
+            }
+            fs::set_permissions(&locked_dir, fs::Permissions::from_mode(0o755)).unwrap();
         }
     }
 }

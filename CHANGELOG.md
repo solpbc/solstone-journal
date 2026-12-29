@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the experiences view, loading experiences is faster on large journals.
 - if your journal is in a language other than English, more of its numbers and dates now follow that language, even when your browser is set to another one.
 - on the status view, checking whether recordings are still waiting to be processed is faster on large journals.
 
