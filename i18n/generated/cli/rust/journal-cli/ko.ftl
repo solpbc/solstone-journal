@@ -10944,6 +10944,8 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = 오류: 패싯을 삭제하려면 { "--yes" } 옵션이 필요합니다.
 
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: 네이티브 실행 프로그램의 심볼릭 링크 순환이 감지되었습니다. 저널 앱을 다시 설치하세요.
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e756e6978 = { "solstone" }: 네이티브 실행 프로그램의 심볼릭 링크 순환이 감지되었습니다. { "solstone" } 및 { "solstone-core-sol" } 항목을 다시 설치하세요.

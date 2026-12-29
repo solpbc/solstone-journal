@@ -112028,6 +112028,24 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.journal.retention.older",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572",
+      "namespace": "journal.cli.sol.journal.retention",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "brand",
+          "kind": "mark-word",
+          "value": "solstone"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.launcher.cycle.mac",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163",
       "namespace": "journal.cli.sol.launcher.cycle",

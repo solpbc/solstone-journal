@@ -1,0 +1,23 @@
+{
+  "description": "Error from the terminal command that sets how long one stream's originals are kept, when the running journal is too old to change one stream on its own. Nothing was saved.",
+  "context": "Command-line output on standard error. The command may have been typed on another computer linked to the journal, so the restart and the update both belong on the computer the journal runs on. Don't name a restart command: it would act on the wrong computer.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e5c9677a48f33ef9a7eb817cdf744d0abbf28d6d0a51ab74de2e1f760b3fe53",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "brand",
+      "kind": "mark-word",
+      "value": "solstone"
+    }
+  ]
+}

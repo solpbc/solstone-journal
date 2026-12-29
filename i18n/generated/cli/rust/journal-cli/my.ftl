@@ -10944,6 +10944,8 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = အမှား: ကဏ္ဍကို ဖျက်ရန် { "--yes" } လိုသည်။
 
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e756e6978 = { "solstone" }: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ { "solstone" } နှင့် { "solstone-core-sol" } ကို ပြန်ထည့်သွင်းပါ။

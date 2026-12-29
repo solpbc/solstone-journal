@@ -325,49 +325,50 @@ pub fn retention_config(ctx: CommandContext<'_>) -> CommandOutput {
         },
         None => None,
     };
-    let mut body = Map::new();
-    if let Some(stream) = stream {
-        let storage = match get_json(&ctx, "/app/settings/api/storage") {
-            Ok(value) => value,
-            Err(output) => return output,
-        };
-        let mut per_stream = storage
-            .pointer("/retention/per_stream")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        if clear {
-            per_stream.remove(stream);
-        } else {
-            let entry = per_stream
-                .entry(stream.to_string())
-                .or_insert_with(|| Value::Object(Map::new()));
-            if !entry.is_object() {
-                *entry = Value::Object(Map::new());
-            }
-            let entry = entry.as_object_mut().expect("entry is an object");
-            if let Some(mode) = mode {
-                entry.insert("raw_media".to_string(), Value::String(mode.to_string()));
-            }
-            if let Some(days) = days {
-                entry.insert("raw_media_days".to_string(), Value::from(days));
-            }
-        }
-        body.insert("per_stream".to_string(), Value::Object(per_stream));
-    } else {
-        if let Some(value) = mode {
-            body.insert("raw_media".to_string(), Value::String(value.to_string()));
-        }
-        if let Some(value) = days {
-            body.insert("raw_media_days".to_string(), Value::from(value));
-        }
+    let mut change = Map::new();
+    if let Some(mode) = mode {
+        change.insert("raw_media".to_string(), Value::String(mode.to_string()));
     }
-    post(
-        ctx,
+    if let Some(days) = days {
+        change.insert("raw_media_days".to_string(), Value::from(days));
+    }
+    let Some(stream) = stream else {
+        return post(
+            ctx,
+            HttpMethod::Put,
+            "/app/settings/api/storage",
+            Some(Value::Object(change)),
+        );
+    };
+    // Only what changes: the journal makes the change in the rules it has, so another
+    // stream's rule can't be undone from here.
+    let change = if clear {
+        Value::Null
+    } else {
+        Value::Object(change)
+    };
+    let mut answer = match send_request(
+        &ctx,
         HttpMethod::Put,
         "/app/settings/api/storage",
-        Some(Value::Object(body)),
-    )
+        vec![],
+        Some(json!({ "per_stream_change": { stream: change } })),
+    ) {
+        Ok(value) => value,
+        Err(output) => return output,
+    };
+    // An older journal answers with success and changes nothing.
+    let applied = answer
+        .as_object_mut()
+        .and_then(|answer| answer.shift_remove("per_stream_change_applied"));
+    if applied != Some(Value::Bool(true)) {
+        return stderr(solstone_core_cli_copy::render_for(
+            ctx.human_locale_with_options(&["--mode", "--days", "--stream"]),
+            "journal.cli.sol.journal.retention.older",
+            &[],
+        ));
+    }
+    CommandOutput::success(format!("{}\n", json_pretty_ascii(&answer)))
 }
 
 #[must_use]
@@ -528,9 +529,6 @@ fn query_values(parsed: &ParsedArgs, values: &[(&str, &str)]) -> Vec<QueryParam>
 }
 fn get(ctx: CommandContext<'_>, path: &str, params: Vec<QueryParam>) -> CommandOutput {
     request(ctx, HttpMethod::Get, path, params, None)
-}
-fn get_json(ctx: &CommandContext<'_>, path: &str) -> Result<Value, CommandOutput> {
-    send_request(ctx, HttpMethod::Get, path, vec![], None)
 }
 fn post(
     ctx: CommandContext<'_>,
@@ -1119,5 +1117,228 @@ mod tests {
         let output = run_journal("agents", &["20260101"], &transport);
         assert_eq!(output.exit, 0, "{}", output.stderr);
         transport.assert_done();
+    }
+
+    const STORAGE: &str = "/app/settings/api/storage";
+
+    fn storage_call(
+        method: HttpMethod,
+        json: Option<Value>,
+        result: Result<HttpResponse, ClientError>,
+    ) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method,
+                path: STORAGE.to_owned(),
+                params: vec![],
+                json,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result,
+        }
+    }
+
+    fn answer(status: u16, body: &str) -> Result<HttpResponse, ClientError> {
+        Ok(HttpResponse {
+            status,
+            headers: vec![],
+            body: body.as_bytes().to_vec(),
+            policy: TimeoutPolicy::Api,
+        })
+    }
+
+    fn retention(
+        args: &[&str],
+        locale: &str,
+        transport: &dyn crate::seam::HttpTransport,
+    ) -> CommandOutput {
+        let (_, handler) =
+            crate::aggregate::handler_for(&["journal", "retention", "config"]).expect("command");
+        handler(CommandContext {
+            args: &args.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>(),
+            env: &BTreeMap::from([("SOLSTONE_LOCALE".to_owned(), locale.to_owned())]),
+            stdin: "".into(),
+            transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        })
+    }
+
+    #[test]
+    fn retention_for_one_stream_sends_only_what_changes() {
+        for (args, change) in [
+            (&["--mode", "keep"][..], json!({"raw_media": "keep"})),
+            (&["--days", "30"], json!({"raw_media_days": 30})),
+            (
+                &["--mode", "days", "--days", "30"],
+                json!({"raw_media": "days", "raw_media_days": 30}),
+            ),
+            (&["--clear"], Value::Null),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![storage_call(
+                HttpMethod::Put,
+                Some(json!({"per_stream_change": {"phone": change}})),
+                answer(
+                    200,
+                    r#"{"success":true,"per_stream_change_applied":true,"zebra":1,"retention":{"per_stream":{}}}"#,
+                ),
+            )]);
+            let output = retention(&[&["--stream", "phone"], args].concat(), "de", &transport);
+            assert_eq!(output.exit, 0, "{args:?}: {}", output.stderr);
+            // What it printed before, without the word between it and the journal.
+            assert_eq!(
+                output.stdout,
+                "{\n  \"success\": true,\n  \"zebra\": 1,\n  \"retention\": {\n    \"per_stream\": {}\n  }\n}\n"
+            );
+            transport.assert_done();
+        }
+    }
+
+    #[test]
+    fn retention_for_one_stream_needs_the_journal_to_say_it_was_done() {
+        let older = |locale| {
+            solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.sol.journal.retention.older",
+                &[],
+            )
+        };
+        for locale in ["en-US", "de"] {
+            for body in [
+                r#"{"success":true,"retention":{}}"#,
+                r#"{"success":true,"per_stream_change_applied":false}"#,
+                r#"{"success":true,"per_stream_change_applied":"true"}"#,
+                "[]",
+            ] {
+                let transport = ScriptedHttpTransport::new(vec![storage_call(
+                    HttpMethod::Put,
+                    Some(json!({"per_stream_change": {"phone": {"raw_media": "keep"}}})),
+                    answer(200, body),
+                )]);
+                let output =
+                    retention(&["--stream", "phone", "--mode", "keep"], locale, &transport);
+                assert_eq!((output.exit, output.stdout.as_str()), (1, ""), "{body}");
+                assert_eq!(output.stderr, format!("{}\n", older(locale)), "{body}");
+                transport.assert_done();
+            }
+        }
+    }
+
+    // None of these may say that nothing was saved: the change can be in already.
+    #[test]
+    fn retention_for_one_stream_keeps_the_words_of_every_other_ending() {
+        let timeout = crate::transport::map_ureq_error(
+            ureq::Error::Timeout(ureq::Timeout::RecvBody),
+            TimeoutPolicy::Api,
+            HttpMethod::Put,
+            STORAGE,
+        );
+        let late = timeout.detail().expect("a timeout says what ran out");
+        for locale in ["en-US", "de"] {
+            for (result, words) in [
+                (
+                    answer(
+                        500,
+                        r#"{"error":"those settings couldn't be saved.","detail":"something went wrong."}"#,
+                    ),
+                    "something went wrong.",
+                ),
+                (Err(timeout.clone()), late),
+                (
+                    Err(ClientError::unreachable(Some("closed".to_owned()))),
+                    SERVICE_DOWN_MESSAGE,
+                ),
+                (
+                    answer(200, r#"{"success":tr"#),
+                    crate::error::MALFORMED_RESPONSE_MESSAGE,
+                ),
+            ] {
+                let transport = ScriptedHttpTransport::new(vec![storage_call(
+                    HttpMethod::Put,
+                    Some(json!({"per_stream_change": {"phone": null}})),
+                    result,
+                )]);
+                let output = retention(&["--stream", "phone", "--clear"], locale, &transport);
+                assert_eq!((output.exit, output.stdout.as_str()), (1, ""), "{words}");
+                assert_eq!(output.stderr, format!("{words}\n"));
+                transport.assert_done();
+            }
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn retention_for_one_stream_with_its_reply_cut_short_says_what_it_did_before() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+        let port = listener.local_addr().expect("address").port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().expect("connection");
+            let mut received = Vec::new();
+            let mut chunk = [0_u8; 1024];
+            while !received.ends_with(br#"{"per_stream_change":{"phone":null}}"#) {
+                let read = stream.read(&mut chunk).expect("read");
+                assert!(read > 0, "the request ended before its body");
+                received.extend_from_slice(&chunk[..read]);
+            }
+            stream
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 200\r\nConnection: close\r\n\r\n{\"success\":true")
+                .expect("answer");
+        });
+        let output = retention(
+            &["--stream", "phone", "--clear"],
+            "en-US",
+            &crate::transport::UreqHttpTransport::new(i64::from(port)),
+        );
+        server.join().expect("server");
+        assert_eq!((output.exit, output.stdout.as_str()), (1, ""));
+        assert_eq!(output.stderr, format!("{SERVICE_DOWN_MESSAGE}\n"));
+    }
+
+    #[test]
+    fn retention_keeps_its_reads_its_refusals_and_the_rule_for_all_streams() {
+        for (args, named) in [
+            (&["--clear"][..], "--stream"),
+            (
+                &["--clear", "--stream", "phone", "--mode", "keep"],
+                "--clear",
+            ),
+            (&["--clear", "--stream", "phone", "--days", "3"], "--clear"),
+            (&["--stream", "phone", "--mode", "gone"], "gone"),
+            (&["--stream", "phone", "--mode", "days"], "--days"),
+            (&["--stream", "phone", "--days", "0"], "--days"),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![]);
+            let output = retention(args, "de", &transport);
+            assert_eq!((output.exit, output.stdout.as_str()), (1, ""), "{args:?}");
+            assert!(output.stderr.contains(named), "{args:?}: {}", output.stderr);
+            transport.assert_done();
+        }
+        for (args, method, body) in [
+            (&[][..], HttpMethod::Get, None),
+            (&["--stream", "phone"], HttpMethod::Get, None),
+            (
+                &["--mode", "days", "--days", "30"],
+                HttpMethod::Put,
+                Some(json!({"raw_media": "days", "raw_media_days": 30})),
+            ),
+        ] {
+            let transport = ScriptedHttpTransport::new(vec![storage_call(
+                method,
+                body,
+                answer(200, r#"{"success":true}"#),
+            )]);
+            let output = retention(args, "de", &transport);
+            assert_eq!(output.exit, 0, "{args:?}: {}", output.stderr);
+            assert_eq!(output.stdout, "{\n  \"success\": true\n}\n");
+            transport.assert_done();
+        }
     }
 }

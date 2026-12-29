@@ -9162,6 +9162,8 @@ journal.cli.sol.import.usage.error = usage: { $solstone_import_h_timestamp_ti }{
 
 journal.cli.sol.journal.facet.delete.yes = Error: { $yes } is required to delete a facet.
 
+journal.cli.sol.journal.retention.older = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { $brand } there and restart your journal once more.
+
 journal.cli.sol.link.argument.expected = argument { $option }: expected one argument
 
 journal.cli.sol.link.argument.unrecognized = unrecognized arguments: { $unknown }
