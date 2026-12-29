@@ -4,7 +4,7 @@ journal.setup.cancel.attempt = इंस्टॉलरचा प्रयत्
 
 journal.setup.cancel.busy = इंस्टॉलरकडे अजूनही त्याचे लॉक आहे
 
-journal.setup.cancel.changed = इंस्टॉलचा प्रयत्न बदलला
+journal.setup.cancel.changed = इंस्टॉलेशनचा प्रयत्न बदलला
 
 journal.setup.cancel.failed = रद्द करता आले नाही
 
@@ -20,7 +20,7 @@ journal.setup.recovery.check = रिस्टोअर स्थिती त�
 
 journal.setup.recovery.checking = रिस्टोअर स्थिती तपासत आहे…
 
-journal.setup.recovery.continue = रिस्टोअर सुरू ठेवा
+journal.setup.recovery.continue = रिस्टोअर पुढे सुरू ठेवा
 
 journal.setup.recovery.credentials.incomplete = दोन्ही स्टोरेज क्रेडेंशियल भरा.
 
@@ -82,11 +82,11 @@ journal.window.atmosphere.backup.snapshot.title = एन्क्रिप्ट
 
 journal.window.atmosphere.change.handle.cta.apply = @{ $new_handle } वर स्विच करा
 
-journal.window.atmosphere.change.handle.intro = तुमचा कायमचा ID ({ $did }) आणि सर्व्हरचा पत्ता (https://{ $server_host }) तोच राहतो. नवीन हँडल दोन्ही बाजूंनी पडताळेपर्यंत तुमचे सध्याचे हँडल (@{ $current_handle }) सक्रिय राहते.
+journal.window.atmosphere.change.handle.intro = तुमचा कायमचा ID ({ $did }) आणि सर्व्हरचा पत्ता (https://{ $server_host }) तेच राहतात. नवीन हँडल दोन्ही बाजूंनी पडताळेपर्यंत तुमचे सध्याचे हँडल (@{ $current_handle }) सक्रिय राहते.
 
-journal.window.atmosphere.change.handle.old.managed.to.custom.note = तुमच्या स्वतःच्या डोमेनवर स्विच केल्याने @{ $current_handle } चा DNS रेकॉर्ड काढून टाकला जातो, पण ते नाव तुमच्या कायमच्या ID साठी राखून ठेवले जाते. इतर कोणीही ते घेऊ शकत नाही, आणि तुम्ही नंतर पुन्हा परत येऊ शकता.
+journal.window.atmosphere.change.handle.old.managed.to.custom.note = तुमच्या स्वतःच्या डोमेनवर स्विच केल्याने @{ $current_handle } चे DNS रेकॉर्ड काढून टाकले जाते, पण ते नाव तुमच्या कायमच्या ID साठी राखून ठेवले जाते. इतर कोणीही ते घेऊ शकत नाही, आणि तुम्ही नंतर पुन्हा परत येऊ शकता.
 
-journal.window.atmosphere.change.handle.old.managed.to.managed.note = दुसऱ्या solstone.me हँडलवर स्विच केल्याने @{ $current_handle } चा DNS रेकॉर्ड काढून टाकला जातो आणि ते नाव कायमचे बंद केले जाते, त्यामुळे तुमच्यासह कोणीही ते पुन्हा घेऊ शकत नाही.
+journal.window.atmosphere.change.handle.old.managed.to.managed.note = दुसऱ्या solstone.me हँडलवर स्विच केल्याने @{ $current_handle } चे DNS रेकॉर्ड काढून टाकले जाते आणि ते नाव कायमचे बंद केले जाते, त्यामुळे तुमच्यासह कोणीही ते पुन्हा घेऊ शकत नाही.
 
 journal.window.atmosphere.change.handle.title = तुमचे सार्वजनिक हँडल बदला
 
@@ -102,19 +102,19 @@ journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = सार्व�
 
 journal.window.atmosphere.confirm.ack.endpoint.tunnel = सार्वजनिक लिंक टिकून राहू शकतात, याची जाणीव ठेवून माझ्या जर्नलचा सर्व्हर पत्ता (https://{ $tunnel_host }) आणि कायमचा ID सार्वजनिक Atmosphere डिरेक्टरीमध्ये प्रसिद्ध करण्यास माझी मंजुरी आहे.
 
-journal.window.atmosphere.confirm.ack.handle.custom.create = @{ $server_host } ने सुरुवात करण्यास आणि माझा DNS TXT रेकॉर्ड, कायमचा ID आणि सर्व्हर पत्ता दोन्ही बाजूंनी जुळल्यावर @{ $handle } वर स्विच करण्यास माझी मंजुरी आहे.
+journal.window.atmosphere.confirm.ack.handle.custom.create = @{ $server_host } ने सुरुवात करण्यास आणि माझे DNS TXT रेकॉर्ड, कायमचा ID आणि सर्व्हर पत्ता दोन्ही बाजूंनी जुळल्यावर @{ $handle } वर स्विच करण्यास माझी मंजुरी आहे.
 
-journal.window.atmosphere.confirm.ack.handle.custom.migrate = माझा DNS TXT रेकॉर्ड, कायमचा ID आणि सर्व्हर पत्ता दोन्ही बाजूंनी जुळल्यावर @{ $handle } माझ्या सध्याच्या कायमच्या ID शी जोडण्यास माझी मंजुरी आहे.
+journal.window.atmosphere.confirm.ack.handle.custom.migrate = माझे DNS TXT रेकॉर्ड, कायमचा ID आणि सर्व्हर पत्ता दोन्ही बाजूंनी जुळल्यावर @{ $handle } माझ्या सध्याच्या कायमच्या ID शी जोडण्यास माझी मंजुरी आहे.
 
 journal.window.atmosphere.confirm.ack.handle.managed = solstone.me DNS मध्ये @{ $handle } प्रसिद्ध करण्यास आणि ते माझ्या कायमच्या ID शी जोडण्यास माझी मंजुरी आहे. हे नाव सोडून देणे अंतिम आहे आणि माझ्यासह कोणीही ते पुन्हा घेऊ शकत नाही, हे मला समजले आहे.
 
-journal.window.atmosphere.confirm.card1.body = तुमचे जर्नल खाजगी आणि लोकल राहते. तुम्ही स्वतः शेअर किंवा प्रसिद्ध केल्याशिवाय नेहमीच्या आठवणी तुमच्या वैयक्तिक डेटा सर्व्हरमध्ये जात नाहीत. तुमचे जर्नल तुमची रिकव्हरी की sol pbc कडे कधीही पाठवत नाही.
+journal.window.atmosphere.confirm.card1.body = तुमचे जर्नल खाजगी आणि लोकल राहते. तुम्ही स्वतः शेअर किंवा प्रसिद्ध केल्याशिवाय नेहमीच्या आठवणी तुमच्या वैयक्तिक डेटा सर्व्हरमध्ये कधीही जात नाहीत. तुमचे जर्नल तुमची रिकव्हरी की sol pbc कडे कधीही पाठवत नाही.
 
 journal.window.atmosphere.confirm.card1.title = काय खाजगी राहते
 
-journal.window.atmosphere.confirm.card2.body.custom.create = तुमच्या जर्नलला { $domain } साठी अचूक TXT रेकॉर्ड देता यावा म्हणून तुमचा सर्व्हर पत्ता (https://{ $pds_hostname }), डीफॉल्ट हँडल (@{ $pds_hostname }) आणि कायमचा ID आधी सार्वजनिक Atmosphere डिरेक्टरी, DNS आणि सर्टिफिकेट लॉगमध्ये लिहिले जातात. सर्टिफिकेट लॉग कायमचे सार्वजनिक राहतात, आणि सेवा थांबवल्यानंतर, तुमची साइन-इन नोंदणी बंद केल्यानंतर किंवा दुसरीकडे हलवल्यानंतरही इतर सार्वजनिक नोंदी राहू शकतात.
+journal.window.atmosphere.confirm.card2.body.custom.create = तुमच्या जर्नलला { $domain } साठी अचूक TXT रेकॉर्ड देता यावे म्हणून तुमचा सर्व्हर पत्ता (https://{ $pds_hostname }), डीफॉल्ट हँडल (@{ $pds_hostname }) आणि कायमचा ID आधी सार्वजनिक Atmosphere डिरेक्टरी, DNS आणि सर्टिफिकेट लॉगमध्ये लिहिले जातात. सर्टिफिकेट लॉग कायमचे सार्वजनिक राहतात, आणि सेवा थांबवल्यानंतर, तुमची साइन-इन नोंदणी बंद केल्यानंतर किंवा दुसरीकडे हलवल्यानंतरही इतर सार्वजनिक नोंदी राहू शकतात.
 
-journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = तुमच्या जर्नलला { $domain } साठी अचूक TXT रेकॉर्ड देता यावा म्हणून तुमचा सर्व्हर पत्ता (https://{ $tunnel_host }), डीफॉल्ट हँडल (@{ $tunnel_host }) आणि कायमचा ID आधी सार्वजनिक Atmosphere डिरेक्टरीमध्ये लिहिले जातात. तुमच्या टनेलचे DNS आणि सर्टिफिकेट लॉग स्वतंत्रपणे सार्वजनिक राहतात, आणि सेवा थांबवल्यानंतर किंवा दुसरीकडे हलवल्यानंतरही सार्वजनिक Atmosphere नोंदी राहू शकतात.
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = तुमच्या जर्नलला { $domain } साठी अचूक TXT रेकॉर्ड देता यावे म्हणून तुमचा सर्व्हर पत्ता (https://{ $tunnel_host }), डीफॉल्ट हँडल (@{ $tunnel_host }) आणि कायमचा ID आधी सार्वजनिक Atmosphere डिरेक्टरीमध्ये लिहिले जातात. तुमच्या टनेलचे DNS आणि सर्टिफिकेट लॉग स्वतंत्रपणे सार्वजनिक राहतात, आणि सेवा थांबवल्यानंतर किंवा दुसरीकडे हलवल्यानंतरही सार्वजनिक Atmosphere नोंदी राहू शकतात.
 
 journal.window.atmosphere.confirm.card2.body.custom.migrate = { $domain } ची त्याच्या _atproto TXT रेकॉर्डने पडताळणी करण्यासोबतच तुमच्या जर्नलचा सर्व्हर पत्ता (https://{ $pds_hostname }) आणि तुमच्या सध्याच्या कायमच्या ID मधील अपडेट सार्वजनिक Atmosphere डिरेक्टरी, DNS आणि सर्टिफिकेट लॉगमध्ये लिहिले जातात. सर्टिफिकेट लॉग कायमचे सार्वजनिक राहतात, आणि सेवा थांबवल्यानंतर, तुमची साइन-इन नोंदणी बंद केल्यानंतर किंवा दुसरीकडे हलवल्यानंतरही इतर सार्वजनिक नोंदी राहू शकतात.
 
@@ -128,23 +128,23 @@ journal.window.atmosphere.confirm.card2.body.managed = तुमच्या ज
 
 journal.window.atmosphere.confirm.card2.title = काय सार्वजनिक होते आणि टिकून राहू शकते
 
-journal.window.atmosphere.confirm.card3.body.default.offline = तुमचे जर्नल पुन्हा ऑनलाइन येईपर्यंत लाइव्ह हँडल शोध, नवीन साइन-इन, पोस्ट, लाइव्ह डेटा आणणे आणि काही खाजगी स्पेसचा ॲक्सेस पॉज राहतो. रिलेने आधीच कॉपी केलेल्या सार्वजनिक पोस्ट ऑफलाइन असतानाही दिसू शकतात.
+journal.window.atmosphere.confirm.card3.body.default.offline = तुमचे जर्नल पुन्हा ऑनलाइन येईपर्यंत लाइव्ह हँडल शोध, नवीन साइन-इन, पोस्ट, लाइव्ह डेटा आणणे आणि काही खाजगी स्पेसचा ॲक्सेस पॉज राहतात. रिलेने आधीच कॉपी केलेल्या सार्वजनिक पोस्ट ऑफलाइन असतानाही दिसत राहू शकतात.
 
-journal.window.atmosphere.confirm.card3.body.dns.offline = तुमचे हँडल DNS मध्ये अजूनही सापडते. तुमचे जर्नल पुन्हा ऑनलाइन येईपर्यंत नवीन साइन-इन, पोस्ट, लाइव्ह डेटा आणणे आणि काही खाजगी स्पेसचा ॲक्सेस पॉज राहतो. रिलेने आधीच कॉपी केलेल्या सार्वजनिक पोस्ट ऑफलाइन असतानाही दिसू शकतात.
+journal.window.atmosphere.confirm.card3.body.dns.offline = तुमचे हँडल DNS मध्ये अजूनही सापडते. तुमचे जर्नल पुन्हा ऑनलाइन येईपर्यंत नवीन साइन-इन, पोस्ट, लाइव्ह डेटा आणणे आणि काही खाजगी स्पेसचा ॲक्सेस पॉज राहतात. रिलेने आधीच कॉपी केलेल्या सार्वजनिक पोस्ट ऑफलाइन असतानाही दिसत राहू शकतात.
 
 journal.window.atmosphere.confirm.card3.title.offline = तुमचे जर्नल ऑफलाइन असताना
 
-journal.window.atmosphere.confirm.card4.details.p1 = solstone.me वर sol pbc रिले होस्ट आणि DNS झोन चालवते. रिलेला नेटवर्क पत्ते, वेळ, डेटाचे प्रमाण आणि सर्व्हरचे होस्टनेम दिसते, आणि त्यातून जाणारे एन्क्रिप्टेड HTTPS ट्रॅफिक तो वाचू शकत नाही.
+journal.window.atmosphere.confirm.card4.details.p1 = solstone.me वर sol pbc रिले होस्ट आणि DNS झोन चालवते. रिलेला नेटवर्क पत्ते, वेळ, डेटाचे प्रमाण आणि सर्व्हरचे होस्टनेम दिसतात, आणि त्यातून जाणारे एन्क्रिप्टेड HTTPS ट्रॅफिक तो वाचू शकत नाही.
 
-journal.window.atmosphere.confirm.card4.details.p2 = sol pbc तुमच्या तयार झालेल्या सर्व्हर पत्त्यासाठी सर्टिफिकेट देण्याचे अधिकार तुमच्या जर्नलच्या Let's Encrypt खाते कीपुरते मर्यादित करणारा DNS पिन प्रसिद्ध करते. solstone.me DNS झोनवरील नियंत्रण तो पिन अजूनही बदलू शकते आणि दुसरे सर्टिफिकेट मिळवू शकते, आणि सार्वजनिक सर्टिफिकेटच्या नोंदी सर्टिफिकेट ट्रान्सपरन्सी लॉगमध्ये कायमच्या राहतात.
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbc तुमच्या तयार झालेल्या सर्व्हर पत्त्यासाठी सर्टिफिकेट देण्याचे अधिकार तुमच्या जर्नलच्या Let's Encrypt खाते कीपुरते मर्यादित करणारा DNS पिन प्रसिद्ध करते. solstone.me DNS झोनवर नियंत्रण असल्यास तो पिन अजूनही बदलता येतो आणि दुसरे सर्टिफिकेट मिळवता येते, आणि सार्वजनिक सर्टिफिकेटच्या नोंदी सर्टिफिकेट ट्रान्सपरन्सी लॉगमध्ये कायमच्या राहतात.
 
-journal.window.atmosphere.confirm.card4.details.p3 = निवडलेल्या @name.solstone.me हँडलसाठी, sol pbc ते नाव तुमच्या कायमच्या ID शी जोडणारा सार्वजनिक DNS TXT रेकॉर्ड प्रसिद्ध करते. sol pbc फक्त नावाच्या नियमांचे उल्लंघन, पडताळलेला गैरवापर, फसवणूक किंवा अधिकारांचे उल्लंघन, किंवा कायदेशीर प्रक्रिया यासाठीच solstone.me हँडल काढून घेते; कायदा परवानगी देईल तिथे सूचना आणि अपीलची संधी देते, आणि ते इतर कोणालाही कधीही हस्तांतरित करत नाही. तुमच्या स्वतःच्या डोमेनवर, तो TXT रेकॉर्ड तुम्ही तुमच्या DNS प्रदात्याकडे स्वतः प्रसिद्ध करता आणि काढता.
+journal.window.atmosphere.confirm.card4.details.p3 = निवडलेल्या @name.solstone.me हँडलसाठी, sol pbc ते नाव तुमच्या कायमच्या ID शी जोडणारा सार्वजनिक DNS TXT रेकॉर्ड प्रसिद्ध करते. sol pbc फक्त नावाच्या नियमांचे उल्लंघन, पडताळलेला गैरवापर, फसवणूक किंवा अधिकारांचे उल्लंघन, किंवा कायदेशीर प्रक्रिया यासाठीच solstone.me हँडल काढून घेते; कायदा परवानगी देईल तिथे सूचना आणि अपीलची संधी देते, आणि ते इतर कोणालाही कधीही हस्तांतरित करत नाही. तुमच्या स्वतःच्या डोमेनवर, ते TXT रेकॉर्ड तुम्ही तुमच्या DNS प्रदात्याकडे स्वतः प्रसिद्ध करता आणि काढता.
 
 journal.window.atmosphere.confirm.card4.details.p4 = तुमचा वैयक्तिक डेटा सर्व्हर तुमच्या जर्नलमध्ये स्वतःचे स्टोरेज आणि की असलेली वेगळी व्यवस्थापित प्रोसेस म्हणून चालतो. नेहमीच्या जर्नल आठवणी वेगळ्या राहतात आणि त्या सर्व्हरला त्यांचा ॲक्सेस नसतो. खाजगी स्पेस ज्या सहभागी होस्टकडे जातात त्यांना वाचता येतात.
 
 journal.window.atmosphere.confirm.card4.details.summary = हे कसे सुरक्षित ठेवले आहे
 
-journal.window.atmosphere.confirm.card4.surface.sme = तुमचे जर्नल स्वतःची TLS की ठेवते आणि सर्व्हर लोकलरीत्या चालवते. solstone.me रिले एन्क्रिप्टेड बाइट्स पुढे पाठवतो, जे तो वाचू शकत नाही. एक एन्क्रिप्टेड कनेक्शन झाले हे sol pbc पाहते, आणि तुमची साइन-इन नोंदणी, हा सर्व्हर पत्ता आणि कोणतेही solstone.me हँडल यांच्यातील जोडणी sol pbc कडे असते.
+journal.window.atmosphere.confirm.card4.surface.sme = तुमचे जर्नल स्वतःची TLS की ठेवते आणि सर्व्हर लोकलरीत्या चालवते. solstone.me रिले एन्क्रिप्टेड बाइट्स पुढे पाठवतो, जे तो वाचू शकत नाही. एक एन्क्रिप्टेड कनेक्शन झाले हे sol pbc ला दिसते, आणि तुमची साइन-इन नोंदणी, हा सर्व्हर पत्ता आणि कोणतेही solstone.me हँडल यांच्यातील जोडणी sol pbc कडे असते.
 
 journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc या मार्गात नाही. तुमचे टनेल https://{ $tunnel_host } साठीचे Atmosphere ट्रॅफिक तुमच्या जर्नलपर्यंत नेते, आणि तुमचे जर्नल त्या लिसनरवर फक्त Atmosphere विनंत्या स्वीकारते.
 
@@ -180,23 +180,23 @@ journal.window.atmosphere.detach.confirm.commit = सर्व्हर वे�
 
 journal.window.atmosphere.detach.confirm.keep = सर्व्हर जोडलेला ठेवा
 
-journal.window.atmosphere.detach.confirm.reversibility = हे जागीच पूर्ववत करता येत नाही. ही ओळख नंतर पुन्हा चालवण्यासाठी तुमच्या जर्नल रिकव्हरी कीसह एन्क्रिप्टेड सर्व्हर बॅकअप रिस्टोअर करा. वेगळा केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+journal.window.atmosphere.detach.confirm.reversibility = हे आहे तिथेच पूर्ववत करता येत नाही. ही ओळख नंतर पुन्हा चालवण्यासाठी तुमच्या जर्नल रिकव्हरी कीसह एन्क्रिप्टेड सर्व्हर बॅकअप रिस्टोअर करा. वेगळा केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
-journal.window.atmosphere.detach.confirm.safe = तुमच्या जर्नलमधील आठवणी आणि तुम्ही सेव्ह केलेले कोणतेही एन्क्रिप्टेड बॅकअप तसेच राहतात. थांबवलेली सर्व्हर कॉपी डिस्कवर बंद केलेली म्हणून ठेवली जाते, त्यामुळे ती जुने अपडेट पाठवू शकत नाही.
+journal.window.atmosphere.detach.confirm.safe = तुमच्या जर्नलमधील आठवणी आणि तुम्ही सेव्ह केलेले कोणतेही एन्क्रिप्टेड बॅकअप तशीच राहतात. थांबवलेली सर्व्हर कॉपी डिस्कवर बंद केलेली म्हणून ठेवली जाते, त्यामुळे ती जुने अपडेट पाठवू शकत नाही.
 
 journal.window.atmosphere.detach.confirm.title = तुमचा Atmosphere सर्व्हर वेगळा करायचा का?
 
 journal.window.atmosphere.detach.receipt = लोकल Atmosphere सर्व्हर बंद करून वेगळा केला. तुमच्या जर्नलला काहीही झालेले नाही.
 
-journal.window.atmosphere.dns.card.intro = { $domain } साठी हा रेकॉर्ड जोडा. तुमची सध्याची वेबसाइट, ईमेल आणि डोमेन सर्टिफिकेट तसेच राहतात.
+journal.window.atmosphere.dns.card.intro = { $domain } साठी हे रेकॉर्ड जोडा. तुमची सध्याची वेबसाइट, ईमेल आणि डोमेन सर्टिफिकेट तशीच राहतात.
 
 journal.window.atmosphere.dns.card.title = तुमच्या DNS प्रदात्याकडे एक TXT रेकॉर्ड जोडा
 
-journal.window.atmosphere.dns.conflict = TXT रेकॉर्ड तुमच्या कायमच्या ID शी जुळत नाही. दुसरा रेकॉर्ड किंवा जुने मूल्य आहे का ते तपासा.
+journal.window.atmosphere.dns.conflict = TXT रेकॉर्ड तुमच्या कायमच्या ID शी जुळत नाही. दुसरे रेकॉर्ड किंवा जुने मूल्य आहे का ते तपासा.
 
 journal.window.atmosphere.dns.cta.verify = DNS रेकॉर्ड पडताळा
 
-journal.window.atmosphere.dns.status.not.found = { $domain } साठी अजून कोणताही _atproto TXT रेकॉर्ड सापडला नाही. DNS बदलांना सहसा काही मिनिटे लागतात, आणि कधीकधी एका तासापर्यंत वेळ लागतो.
+journal.window.atmosphere.dns.status.not.found = { $domain } साठी अजून कोणतेही _atproto TXT रेकॉर्ड सापडले नाही. DNS बदलांना सहसा काही मिनिटे लागतात, आणि कधीकधी एका तासापर्यंत वेळ लागतो.
 
 journal.window.atmosphere.dns.table.fqdn = पूर्ण नाव
 
@@ -240,9 +240,9 @@ journal.window.atmosphere.existing.password = Atmosphere पासवर्ड
 
 journal.window.atmosphere.existing.signin.cta = Atmosphere ने साइन इन करा
 
-journal.window.atmosphere.existing.signin.desc = तुमचे खाते Bluesky किंवा तुमच्या सध्याच्या होस्टवरच ठेवा, आणि स्पेस व अनुभव शेअर करण्यासाठी ते तुमच्या जर्नलशी कनेक्ट करा.
+journal.window.atmosphere.existing.signin.desc = तुमचे खाते Bluesky किंवा तुमच्या सध्याच्या होस्टवरच ठेवा. स्पेस आणि अनुभव शेअर करण्यासाठी ते तुमच्या जर्नलशी कनेक्ट करा.
 
-journal.window.atmosphere.existing.signin.note = तुमचा सध्याचा होस्ट नियंत्रणात राहतो. तुमच्या जर्नलसाठी काहीही नवीन प्रसिद्ध केले जात नाही.
+journal.window.atmosphere.existing.signin.note = नियंत्रण तुमच्या सध्याच्या होस्टकडेच राहते. तुमच्या जर्नलसाठी काहीही नवीन प्रसिद्ध केले जात नाही.
 
 journal.window.atmosphere.existing.signin.title = जिथे आहे तिथे साइन इन करा
 
@@ -260,15 +260,15 @@ journal.window.atmosphere.handle.input.sme.label = निवडलेले न�
 
 journal.window.atmosphere.handle.lead = तुमच्या हँडलवरून लोक तुम्हाला शोधतात आणि तुम्ही Atmosphere ॲप्सवर साइन इन करता. तुमचा कायमचा ID न गमावता तुम्ही ते कधीही बदलू शकता.
 
-journal.window.atmosphere.handle.opt.default.desc = वेगळ्या नावाची गरज नाही. तुमचे जर्नल ऑनलाइन असताना प्रतिसाद देते; ऑफलाइन असतानाही तुमचे हँडल DNS मध्ये सापडावे म्हणून नंतर कधीही स्वतःच्या हँडलवर स्विच करा.
+journal.window.atmosphere.handle.opt.default.desc = वेगळ्या नावाची गरज नाही. तुमचे जर्नल ऑनलाइन असताना हे हँडल प्रतिसाद देते; ऑफलाइन असतानाही तुमचे हँडल DNS मध्ये सापडावे म्हणून नंतर कधीही स्वतःच्या हँडलवर स्विच करा.
 
 journal.window.atmosphere.handle.opt.default.title = @{ $default_handle } ठेवा
 
-journal.window.atmosphere.handle.opt.domain.desc = alice.example सारखे तुमच्या मालकीचे डोमेन वापरा. तुमची वेबसाइट, ईमेल आणि डोमेन सर्टिफिकेट तसेच राहतात.
+journal.window.atmosphere.handle.opt.domain.desc = alice.example सारखे तुमच्या मालकीचे डोमेन वापरा. तुमची वेबसाइट, ईमेल आणि डोमेन सर्टिफिकेट तशीच राहतात.
 
 journal.window.atmosphere.handle.opt.domain.title = तुमचे स्वतःचे डोमेन वापरा
 
-journal.window.atmosphere.handle.opt.sme.desc = तुमच्या स्वतःच्या लिपीमध्ये, आधी येणाऱ्याला आधी. तुमचे जर्नल ऑफलाइन असतानाही DNS मध्ये सापडते.
+journal.window.atmosphere.handle.opt.sme.desc = तुमच्या स्वतःच्या लिपीमध्ये, प्रथम येणाऱ्याला प्राधान्य. तुमचे जर्नल ऑफलाइन असतानाही हे नाव DNS मध्ये सापडते.
 
 journal.window.atmosphere.handle.opt.sme.title = @name.solstone.me निवडा
 
@@ -278,7 +278,7 @@ journal.window.atmosphere.handle.state.available = @{ $handle } उपलब्�
 
 journal.window.atmosphere.handle.state.invalid = संबंध नसलेल्या लिपी एकत्र न करता, किमान एक अक्षर असलेली 2 ते 24 कॅरेक्टर वापरा (जपानी आणि कोरियनच्या नेहमीच्या जोड्यांना परवानगी आहे). अंक आणि शब्दांमधील एकेरी हायफन वापरता येतात, इमोजी किंवा चिन्हे नाहीत.
 
-journal.window.atmosphere.handle.state.pending = सेटअप पूर्ण होईपर्यंत @{ $handle } तुमच्यासाठी { $deadline } पर्यंत राखून ठेवले आहे.
+journal.window.atmosphere.handle.state.pending = सेटअप पूर्ण होत असताना @{ $handle } तुमच्यासाठी { $deadline } पर्यंत राखून ठेवले आहे.
 
 journal.window.atmosphere.handle.state.review = प्रसिद्ध होण्यापूर्वी @{ $handle } ची तपासणी आवश्यक आहे. आत्ता दुसरे नाव निवडा, किंवा तपासणीची विनंती करा (तपासणी होईपर्यंत ते जास्तीत जास्त 48 तास राखून ठेवले जाते).
 
@@ -302,7 +302,7 @@ journal.window.atmosphere.migrate.in.cta.activate = स्विच पूर्
 
 journal.window.atmosphere.migrate.in.cta.resume = हस्तांतरण पुन्हा सुरू करा
 
-journal.window.atmosphere.migrate.in.leg.blobs = मीडिया कॉपी करत आहे ({ $synced } पैकी { $total })
+journal.window.atmosphere.migrate.in.leg.blobs = मीडिया कॉपी करत आहे ({ $total } पैकी { $synced })
 
 journal.window.atmosphere.migrate.in.leg.plc = तुमच्या जुन्या होस्टसह स्वाक्षरी केलेल्या स्थलांतराची पुष्टी करत आहे
 
@@ -324,7 +324,7 @@ journal.window.atmosphere.move.out.cta = दुसरीकडे हलवण�
 
 journal.window.atmosphere.move.out.host.note = तुम्ही तुमचा कायमचा ID येणारी हस्तांतरणे स्वीकारणाऱ्या कोणत्याही Atmosphere होस्टवर हलवू शकता.
 
-journal.window.atmosphere.move.out.safe.note = तुमच्या जर्नलमधील आठवणी तसेच राहतात.
+journal.window.atmosphere.move.out.safe.note = तुमच्या जर्नलमधील आठवणी तशाच राहतात.
 
 journal.window.atmosphere.move.out.title = तुमची ओळख दुसऱ्या होस्टवर हलवा
 
@@ -336,13 +336,13 @@ journal.window.atmosphere.names.empty = तुमच्याकडे येथ
 
 journal.window.atmosphere.overview.endpoint.lapsed.cta = सेवा पोर्टल उघडा
 
-journal.window.atmosphere.overview.endpoint.lapsed.detail = solstone.me सक्रिय नसताना लाइव्ह संपर्क पॉज राहतो. तुमचा सर्व्हर पत्ता राखून ठेवला जातो, कोणताही हँडल DNS रेकॉर्ड जागीच राहतो (संपर्क पॉज असताना डीफॉल्ट हँडलचा शोध पॉज राहतो), आणि तुम्ही तुमची ओळख कधीही दुसऱ्या होस्टवर हलवू शकता. संपर्क पुन्हा सुरू करण्यासाठी सेवा पोर्टल उघडा.
+journal.window.atmosphere.overview.endpoint.lapsed.detail = solstone.me सक्रिय नसताना लाइव्ह संपर्क पॉज राहतो. तुमचा सर्व्हर पत्ता राखून ठेवला जातो, कोणतेही हँडल DNS रेकॉर्ड आहे तिथेच राहते (संपर्क पॉज असताना डीफॉल्ट हँडलचा शोध पॉज राहतो), आणि तुम्ही तुमची ओळख कधीही दुसऱ्या होस्टवर हलवू शकता. संपर्क पुन्हा सुरू करण्यासाठी सेवा पोर्टल उघडा.
 
 journal.window.atmosphere.overview.handle.domain.lost = DNS रेकॉर्ड जुळत नाही
 
 journal.window.atmosphere.overview.handle.verified = DNS मध्ये पडताळलेले
 
-journal.window.atmosphere.overview.handle.verified.cached.detail = शेवटची पडताळणी { $last_verified_at } रोजी. तुमचे जर्नल ऑफलाइन असतानाही DNS मध्ये सापडते.
+journal.window.atmosphere.overview.handle.verified.cached.detail = शेवटची पडताळणी { $last_verified_at } रोजी. तुमचे जर्नल ऑफलाइन असतानाही हे हँडल DNS मध्ये सापडते.
 
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = शेवटची पडताळणी { $last_verified_at } रोजी. तुमचे जर्नल ऑनलाइन असताना डीफॉल्ट हँडल प्रतिसाद देते; ऑफलाइन असतानाही तुमचे हँडल DNS मध्ये सापडावे म्हणून कधीही स्वतःच्या हँडलवर स्विच करा.
 
@@ -352,7 +352,7 @@ journal.window.atmosphere.page.primer.p1.body = Bluesky मध्ये सा�
 
 journal.window.atmosphere.page.primer.p1.title = सर्व ॲप्ससाठी एकच ओळख
 
-journal.window.atmosphere.page.primer.p2.body = तुमचे सामाजिक खाते दुसऱ्या कोणाच्या तरी सर्व्हरवर ठेवण्याऐवजी तुमचे जर्नल ते तुमच्या स्वतःच्या कॉम्प्युटरवर ठेवते. तुम्ही स्वतः शेअर किंवा प्रसिद्ध केल्याशिवाय नेहमीच्या जर्नल आठवणी खाजगी राहतात आणि तुमच्या वैयक्तिक डेटा सर्व्हरमध्ये जात नाहीत.
+journal.window.atmosphere.page.primer.p2.body = तुमचे सामाजिक खाते दुसऱ्या कोणाच्या तरी सर्व्हरवर ठेवण्याऐवजी तुमचे जर्नल ते तुमच्या स्वतःच्या कॉम्प्युटरवर ठेवते. तुम्ही स्वतः शेअर किंवा प्रसिद्ध केल्याशिवाय नेहमीच्या जर्नल आठवणी खाजगी राहतात आणि तुमच्या वैयक्तिक डेटा सर्व्हरमध्ये कधीही जात नाहीत.
 
 journal.window.atmosphere.page.primer.p2.title = तुमचे जर्नल तुमची ओळख ठेवते
 
@@ -360,7 +360,7 @@ journal.window.atmosphere.page.primer.p3.body = तुमचा कायमच�
 
 journal.window.atmosphere.page.primer.p3.title = कधीही हलवण्याचे स्वातंत्र्य
 
-journal.window.atmosphere.page.primer.summary = Atmosphere साठी नवीन आहात का? ते कसे चालते
+journal.window.atmosphere.page.primer.summary = तुमच्यासाठी Atmosphere नवीन आहे का? ते कसे चालते
 
 journal.window.atmosphere.page.title = Atmosphere
 
@@ -390,7 +390,7 @@ journal.window.atmosphere.reach.sme.waiting.body = सेवा पोर्ट�
 
 journal.window.atmosphere.reach.sme.waiting.open = सेवा पोर्टलमध्ये पुढे सुरू ठेवा
 
-journal.window.atmosphere.reach.sme.waiting.title = solstone.me ला अनुमती देण्याची प्रतीक्षा आहे
+journal.window.atmosphere.reach.sme.waiting.title = तुम्ही solstone.me ला अनुमती देण्याची प्रतीक्षा आहे
 
 journal.window.atmosphere.reach.title = Atmosphere ॲप्स तुमच्या जर्नलपर्यंत कसे पोहोचतात
 
@@ -436,7 +436,7 @@ journal.window.atmosphere.signin.section.intro = एखादे ॲप तु�
 
 journal.window.atmosphere.signin.section.title = Bluesky आणि Atmosphere ॲप्समध्ये साइन इन करा
 
-journal.window.atmosphere.signin.sharing.cta = जर्नल शेअर करण्यासाठी वापरा
+journal.window.atmosphere.signin.sharing.cta = जर्नलमधील शेअरिंगसाठी वापरा
 
 journal.window.atmosphere.start.button = सेवा सुरू करा
 
@@ -450,7 +450,7 @@ journal.window.atmosphere.stop.confirm.keep = सेवा सुरू ठे�
 
 journal.window.atmosphere.stop.confirm.reversibility = तुम्ही या व्ह्यूमधून ती कधीही पुन्हा सुरू करू शकता. तुमच्या जर्नलमध्ये ती बंद केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
-journal.window.atmosphere.stop.confirm.safe = तुमचे जर्नल आणि तुमच्या पोस्ट, मीडिया आणि स्पेस तसेच राहतात. थांबवल्याने तुमच्या की, कोणतेही solstone.me सर्व्हर आरक्षण, किंवा कोणताही हँडल DNS रेकॉर्ड काढून टाकला जात नाही.
+journal.window.atmosphere.stop.confirm.safe = तुमचे जर्नल आणि तुमच्या पोस्ट, मीडिया आणि स्पेस तशीच राहतात. थांबवल्याने तुमच्या की, कोणतेही solstone.me सर्व्हर आरक्षण, किंवा कोणतेही हँडल DNS रेकॉर्ड काढून टाकले जात नाही.
 
 journal.window.atmosphere.stop.confirm.title = Atmosphere सेवा थांबवायची का?
 
@@ -474,7 +474,7 @@ journal.window.atmosphere.wait = याला थोडा जास्त व�
 
 journal.window.atmosphere.withdraw.name.button = @{ $handle } सोडून द्या
 
-journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc @{ $handle } चा सार्वजनिक DNS TXT रेकॉर्ड काढून टाकते आणि हे नाव कायमचे बंद करते त्यामुळे तुमच्यासह कोणीही त्यावर पुन्हा हक्क सांगू शकत नाही. Atmosphere डिरेक्टरी, कॅशे आणि रिलेमधील आधीच्या सार्वजनिक नोंदी अजूनही टिकून राहू शकतात.
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc @{ $handle } चे सार्वजनिक DNS TXT रेकॉर्ड काढून टाकते आणि हे नाव कायमचे बंद करते, त्यामुळे तुमच्यासह कोणीही त्यावर पुन्हा हक्क सांगू शकत नाही. Atmosphere डिरेक्टरी, कॅशे आणि रिलेमधील आधीच्या सार्वजनिक नोंदी अजूनही टिकून राहू शकतात.
 
 journal.window.atmosphere.withdraw.name.confirm.commit = @{ $handle } सोडून द्या
 
@@ -482,11 +482,11 @@ journal.window.atmosphere.withdraw.name.confirm.keep = @{ $handle } ठेवा
 
 journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } सोडून देणे अंतिम आहे आणि पूर्ववत करता येत नाही. Atmosphere ॲप्स तुम्हाला अजूनही शोधू शकतील म्हणून तुमचे खाते @{ $default_handle } वर परत जाऊ शकते किंवा दुसऱ्या हँडलवर स्विच करू शकते.
 
-journal.window.atmosphere.withdraw.name.confirm.safe = तुमच्या जर्नलमधील आठवणी, कायमचा ID, पोस्ट, मीडिया आणि स्पेस तसेच राहतात. नाव सोडून दिल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+journal.window.atmosphere.withdraw.name.confirm.safe = तुमच्या जर्नलमधील आठवणी, कायमचा ID, पोस्ट, मीडिया आणि स्पेस तशीच राहतात. नाव सोडून दिल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
 journal.window.atmosphere.withdraw.name.confirm.title = @{ $handle } कायमचे सोडून द्यायचे का?
 
-journal.window.atmosphere.withdraw.name.receipt = @{ $handle } DNS मधून काढून टाकले आहे आणि कायमचे बंद केले आहे. तुमचा सर्व्हर, जर्नल आणि सेवा पोर्टलच्या सेटिंग्जमध्ये बदल केलेला नाही.
+journal.window.atmosphere.withdraw.name.receipt = @{ $handle } DNS मधून काढून टाकले आहे आणि कायमचे बंद केले आहे. तुमचा सर्व्हर, तुमचे जर्नल आणि सेवा पोर्टलच्या सेटिंग्ज यांत कोणताही बदल केलेला नाही.
 
 journal.window.date.months.short.apr = एप्रि
 
@@ -723,8 +723,8 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
          [details] तुम्ही तुमचे वर्णन बदलले
          [title-description] तुम्ही शीर्षक आणि वर्णन बदलले
          [title-details] तुम्ही शीर्षक आणि तुमचे वर्णन बदलले
-         [description-details] तुम्ही वर्णन आणि तुमचे वर्णन बदलले
-         [title-description-details] तुम्ही शीर्षक, वर्णन आणि तुमचे वर्णन बदलले
+         [description-details] तुम्ही वर्णन आणि "तुमचे वर्णन" बदलले
+         [title-description-details] तुम्ही शीर्षक, वर्णन आणि "तुमचे वर्णन" बदलले
     }
 
 journal.window.facets.activities.history.changed.unclassified = तुम्ही बदलले{ $slot1 }
@@ -757,7 +757,7 @@ journal.window.facets.activities.line.drawer.count = { $quantity ->
        *[other] { $count } ओळी
     }
 
-journal.window.facets.activities.line.play.time = { $time } मधील ओळ ऐका
+journal.window.facets.activities.line.play.time = { $time } ची ओळ ऐका
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
         [one] तुम्ही निवडलेली ओळ कोणी बोलली?
@@ -774,7 +774,7 @@ journal.window.facets.activities.linked.reason.muted = ती { $facet } मध�
 
 journal.window.facets.activities.look.empty = या ॲक्टिव्हिटीबद्दल आणखी काहीही लिहिलेले नाही.
 
-journal.window.facets.activities.media.action.move = येथे हलवा…
+journal.window.facets.activities.media.action.move = हलवा…
 
 journal.window.facets.activities.media.action.move.label.photo = हलवा: दुसऱ्या ॲक्टिव्हिटीमध्ये, फोटो, { $time }
 
@@ -933,7 +933,7 @@ journal.window.facets.activities.response.error.detail.facet.must.not.be.empty =
 
 journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = महिना फॉरमॅट अवैध आहे, अपेक्षित स्वरूप { $slot1 }
 
-journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = ओळींची सूची ही ओळींचीच असावी
+journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = lines मध्ये ओळींची सूची असावी
 
 journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = फक्त दोन किंवा अधिक नोंदींच्या गटातील नोंदच वेगळी करता येते
 
@@ -995,7 +995,7 @@ journal.window.facets.activities.timeline.item.visible = { $time_range }, { $fac
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
 
-journal.window.facets.activities.tip.body = ॲक्टिव्हिटी म्हणजे तुमच्या रेकॉर्डिंग, स्क्रीन, नोट्स आणि फोटोमधील स्वतंत्र वेळेचे टप्पे, प्रत्येक एका पैलूमध्ये. एक किंवा अधिक मोठ्या प्रसंगाचा भाग असतील, तर तुमचे जर्नल त्यांना अनुभवांमध्येही गटबद्ध करते.
+journal.window.facets.activities.tip.body = ॲक्टिव्हिटी म्हणजे तुमच्या रेकॉर्डिंग, स्क्रीन, नोट्स आणि फोटोमधील स्वतंत्र वेळेचे टप्पे, प्रत्येक एका पैलूमध्ये. यांपैकी एक किंवा अधिक एखाद्या मोठ्या प्रसंगाचा भाग असल्यास, तुमचे जर्नल त्यांना अनुभवांमध्येही गटबद्ध करते.
 
 journal.window.facets.activities.tip.dismiss = समजले
 
@@ -1113,7 +1113,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = तु�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = येथे कोण बोलले याबद्दलची तुमची आधीची उत्तरे वाचता येत नाहीत, त्यामुळे हे सेव्ह झाले नाही.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = तुम्ही कोणत्या व्यक्ती आहात हे तुमच्या जर्नलला अजून माहीत नाही, त्यामुळे ते ओळी तुमच्या नावावर धरू शकत नाही.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = तुम्ही कोणती व्यक्ती आहात हे तुमच्या जर्नलला अजून माहीत नाही, त्यामुळे ते ओळी तुमच्या नावावर धरू शकत नाही.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = यात इतर कोणीही सहभागी नव्हते असे समजून तुम्ही पाहिलेली किंवा ऐकलेली गोष्ट म्हणून तुमचे जर्नल यावर पुन्हा विचार करेल.
 
@@ -1218,7 +1218,7 @@ journal.window.facets.curation.evidence.total.pieces = { $quantity ->
        *[other] { $count } क्षण
     }
 
-journal.window.facets.curation.facet.additional.names = या नावांनीही आढळले: { $alias_list }
+journal.window.facets.curation.facet.additional.names = या नावांनीही आढळले: { $alias_list }.
 
 journal.window.facets.curation.facet.create.question = "{ $facet_name }" पैलू तयार करायचा का?
 
@@ -1456,15 +1456,15 @@ journal.window.facets.curation.response.error.message.the.entity.operation.is.bu
 
 journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = तुमच्या सेटिंग्ज वाचता आल्या नाहीत.
 
-journal.window.facets.curation.response.pair.already.confirmed = दोन पुष्टी केलेली सुचवलेली नावे एकत्र करता येत नाहीत
+journal.window.facets.curation.response.pair.already.confirmed = दोन पुष्टी केलेले सुचवलेले आवाज एकत्र करता येत नाहीत
 
-journal.window.facets.curation.response.pair.already.merged = सुचवलेल्या नावांची जोडी आधीच एकत्र केली आहे
+journal.window.facets.curation.response.pair.already.merged = सुचवलेल्या आवाजांची जोडी आधीच एकत्र केली आहे
 
-journal.window.facets.curation.response.pair.anchor.absent = सुचवलेल्या नावाचा अँकर सापडला नाही
+journal.window.facets.curation.response.pair.anchor.absent = सुचवलेल्या आवाजाचा अँकर सापडला नाही
 
-journal.window.facets.curation.response.pair.below.threshold = सुचवलेल्या नावांची जोडी तपासणीच्या मर्यादेखाली आहे
+journal.window.facets.curation.response.pair.below.threshold = सुचवलेल्या आवाजांची जोडी तपासणीच्या मर्यादेखाली आहे
 
-journal.window.facets.curation.response.pair.rejected = नाकारलेले सुचवलेले नाव एकत्र करता येत नाही
+journal.window.facets.curation.response.pair.rejected = नाकारलेला सुचवलेला आवाज एकत्र करता येत नाही
 
 journal.window.facets.curation.response.speaker.busy.detail = वक्त्याबद्दलची सुचवलेली नावे व्यस्त आहेत; पुन्हा प्रयत्न करा
 
@@ -1922,7 +1922,7 @@ journal.window.facets.experiences.error.item.experience.changed.open.share.sheet
 
 journal.window.facets.experiences.error.link.sharing.access = या लिंकला शेअर करण्याचा ॲक्सेस नाही.
 
-journal.window.facets.experiences.error.only.person.started.group.change.members = फक्त हा गट सुरू केलेल्या व्यक्तीच त्याचे सदस्य बदलू शकतात.
+journal.window.facets.experiences.error.only.person.started.group.change.members = फक्त हा गट सुरू करणारी व्यक्तीच त्याचे सदस्य बदलू शकते.
 
 journal.window.facets.experiences.error.open.connection = तुमच्या जर्नलला त्याचे कनेक्शन उघडता आले नाही.
 
@@ -1962,7 +1962,7 @@ journal.window.facets.experiences.error.save.received.photo = तुमच्य
 
 journal.window.facets.experiences.error.share.changed.review = हे शेअर बदलले आहे. ते तपासण्यासाठी शेअर शीट पुन्हा उघडा.
 
-journal.window.facets.experiences.error.share.updated.page = तुमचे जर्नल अपडेट झाले आहे. पेज रिफ्रेश करा आणि तुम्हाला काय शेअर करायचे आहे ते निवडा.
+journal.window.facets.experiences.error.share.updated.page = तुमचे जर्नल अपडेट झाले आहे. पेज पुन्हा लोड करा आणि तुम्हाला काय शेअर करायचे आहे ते निवडा.
 
 journal.window.facets.experiences.error.sign.account.you.used.link = तुम्ही या लिंकसाठी वापरलेल्या खात्यात साइन इन करा.
 
@@ -2080,7 +2080,7 @@ journal.window.facets.experiences.hold.release.receipt.title = नवीन श�
 
 journal.window.facets.experiences.invite.back = { $title } शेअर करण्याकडे परत जा
 
-journal.window.facets.experiences.invite.body = तुम्ही दोघे जसे नेहमी बोलता तसे ते पाठवा. ते त्यांच्या जर्नलमध्ये किंवा शेअर केलेल्या आठवणी वाचणाऱ्या कोणत्याही ॲपमध्ये उघडते.
+journal.window.facets.experiences.invite.body = तुम्ही दोघे सहसा ज्या मार्गाने बोलता, त्याच मार्गाने ती पाठवा. ती त्यांच्या जर्नलमध्ये किंवा शेअर केलेल्या आठवणी वाचणाऱ्या कोणत्याही ॲपमध्ये उघडते.
 
 journal.window.facets.experiences.invite.copy = लिंक कॉपी करा
 
@@ -2088,7 +2088,7 @@ journal.window.facets.experiences.invite.heading = { $name } यांना ह
 
 journal.window.facets.experiences.invite.more = हे उघडण्याचे इतर मार्ग
 
-journal.window.facets.experiences.invite.more.body = हा स्पेसचा स्वतःचा पत्ता आहे. शेअर केलेल्या आठवणी वाचणारे कोणतेही जर्नल किंवा ॲप ते येथून उघडू शकते.
+journal.window.facets.experiences.invite.more.body = हा स्पेसचा स्वतःचा पत्ता आहे. शेअर केलेल्या आठवणी वाचणारे कोणतेही जर्नल किंवा ॲप ती येथून उघडू शकते.
 
 journal.window.facets.experiences.invite.privacy = लिंक solstone.app वरील एक पेज उघडते, पण तुमच्या स्पेसचे नाव सांगणारा भाग त्यांच्या ब्राउझरमध्येच राहतो, त्यामुळे sol pbc ला तो कधीही कळत नाही.
 
@@ -2126,7 +2126,7 @@ journal.window.facets.experiences.join.who = या स्पेसमध्य�
 
 journal.window.facets.experiences.link.close.group = हा गट बंद करा
 
-journal.window.facets.experiences.link.close.group.body = तुम्ही शेअर केलेले सर्व त्यातून बाहेर पडते, आणि कोणीही त्यात पुन्हा जोडू शकत नाही. इतरांकडे आधीच असलेल्या कॉपी त्यांच्याकडेच राहतात.
+journal.window.facets.experiences.link.close.group.body = तुम्ही शेअर केलेले सर्व त्यातून बाहेर पडते, आणि कोणीही त्यात पुन्हा भर घालू शकत नाही. इतरांकडे आधीच असलेल्या कॉपी त्यांच्याकडेच राहतात.
 
 journal.window.facets.experiences.link.handle = त्यांचे Atmosphere हँडल
 
@@ -2142,7 +2142,7 @@ journal.window.facets.experiences.link.notfound = { $handle } सापडले
 
 journal.window.facets.experiences.link.shareback = त्यांनाही त्यांचे अनुभव येथे शेअर करू द्या
 
-journal.window.facets.experiences.link.shareback.help = त्यांचे जर्नल किंवा ॲप या स्पेसमध्ये जोडू शकते, त्यामुळे ते जे शेअर करतात ते तुम्हाला दिसते.
+journal.window.facets.experiences.link.shareback.help = त्यांचे जर्नल किंवा ॲप या स्पेसमध्ये भर घालू शकते, त्यामुळे ते जे शेअर करतात ते तुम्हाला दिसते.
 
 journal.window.facets.experiences.link.shared.list = तुम्ही येथे शेअर केलेले
 
@@ -2154,7 +2154,7 @@ journal.window.facets.experiences.link.unlink = { $name } ची लिंक �
 
 journal.window.facets.experiences.link.unlink.body = तुम्ही { $name } सोबत शेअर केलेले सर्व तुमच्या स्पेसमधून बाहेर पडते. त्यांच्याकडे आधीच असलेल्या कॉपी त्यांच्याकडेच राहतात.
 
-journal.window.facets.experiences.load.error = अनुभव लोड करता आले नाहीत. पुन्हा प्रयत्न करण्यासाठी रिफ्रेश करा.
+journal.window.facets.experiences.load.error = अनुभव लोड करता आले नाहीत. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
 journal.window.facets.experiences.loading = अनुभव लोड होत आहेत…
 
@@ -2204,7 +2204,7 @@ journal.window.facets.experiences.moment.move.up = क्षण वर हलव
 
 journal.window.facets.experiences.moment.photo.attach = फोटो जोडा
 
-journal.window.facets.experiences.moment.photo.attached = जोडलेले
+journal.window.facets.experiences.moment.photo.attached = जोडलेला
 
 journal.window.facets.experiences.moment.photos.empty = या अनुभवाच्या ॲक्टिव्हिटींना कोणतेही फोटो जोडलेले नाहीत.
 
@@ -2230,7 +2230,7 @@ journal.window.facets.experiences.people.empty.detail = तुम्ही क�
 
 journal.window.facets.experiences.people.empty.groups = अजून कोणतेही गट नाहीत.
 
-journal.window.facets.experiences.people.empty.people = अजून कोणीही लिंक केलेले नाही.
+journal.window.facets.experiences.people.empty.people = अजून कोणालाही लिंक केलेले नाही.
 
 journal.window.facets.experiences.people.groups = गट
 
@@ -2280,13 +2280,13 @@ journal.window.facets.experiences.preview.parts = { $quantity ->
 journal.window.facets.experiences.preview.with = { $names } सोबत
 
 journal.window.facets.experiences.prov.parts.hide = { $quantity ->
-        [one] त्याचा भाग लपवा
-       *[other] त्याचे भाग लपवा
+        [one] तिचा भाग लपवा
+       *[other] तिचे भाग लपवा
     }
 
 journal.window.facets.experiences.prov.parts.show = { $quantity ->
-        [one] त्याचा भाग दाखवा
-       *[other] त्याचे { $count } भाग दाखवा
+        [one] तिचा भाग दाखवा
+       *[other] तिचे { $count } भाग दाखवा
     }
 
 journal.window.facets.experiences.provenance.helper = संपूर्ण तपशील पाहण्यासाठी एखादी ॲक्टिव्हिटी उघडा, किंवा थेट ट्रान्सक्रिप्टमधील भागावर जा.
@@ -2301,8 +2301,8 @@ journal.window.facets.experiences.receipt.copied = लिंक कॉपी क
 journal.window.facets.experiences.receipt.linked = { $name } सोबत लिंक केले. तुम्ही जे शेअर करता ते त्यांना सापडावे यासाठी त्यांना लिंक पाठवा.
 
 journal.window.facets.experiences.receipt.photos.omitted = { $count ->
-        [one] तुम्ही निवडलेल्या फोटोपैकी एक वगळून { $name } सोबत शेअर केले.
-       *[other] तुम्ही निवडलेल्या फोटोपैकी { $count } वगळून { $name } सोबत शेअर केले.
+        [one] तुम्ही निवडलेल्या फोटोंपैकी एक वगळून { $name } सोबत शेअर केले.
+       *[other] तुम्ही निवडलेल्या फोटोंपैकी { $count } वगळून { $name } सोबत शेअर केले.
     }
 
 journal.window.facets.experiences.receipt.saved = सेव्ह केले. { $name } यांना नवीन आवृत्ती मिळते.
@@ -2315,7 +2315,7 @@ journal.window.facets.experiences.received.empty.body = तुम्ही ल�
 
 journal.window.facets.experiences.received.empty.heading = तुमच्यासोबत अजून काहीही शेअर केलेले नाही
 
-journal.window.facets.experiences.received.footer = { $name } यांनी हे शेअर केले आहे. ते यात बदल करतील तेव्हा हे अपडेट होते.
+journal.window.facets.experiences.received.footer = { $name } यांनी हे शेअर केले आहे. ते यात बदल करतात तेव्हा हे अपडेट होते.
 
 journal.window.facets.experiences.received.from.group = { $group } मध्ये
 
@@ -2407,7 +2407,7 @@ journal.window.facets.experiences.shared.state.signin.body = शेअर कर
 
 journal.window.facets.experiences.shared.state.updating = अपडेट होत आहे
 
-journal.window.facets.experiences.shared.state.updating.body = तुमचे जर्नल या अनुभवाचे काही भाग पुन्हा लिहित आहे. ते पूर्ण झाल्यावर { $name } यांना नवीन आवृत्ती मिळते.
+journal.window.facets.experiences.shared.state.updating.body = तुमचे जर्नल या अनुभवाचे काही भाग पुन्हा लिहीत आहे. ते पूर्ण झाल्यावर { $name } यांना नवीन आवृत्ती मिळते.
 
 journal.window.facets.experiences.shared.state.waiting = पाठवण्याच्या प्रतीक्षेत
 
@@ -2421,14 +2421,14 @@ journal.window.facets.experiences.shared.tier.overview = फक्त आढा�
 
 journal.window.facets.experiences.sheet.act.goes = { $name } कडे जाते
 
-journal.window.facets.experiences.sheet.act.goes.heading = त्याचे शीर्षक, "{ $title }"
+journal.window.facets.experiences.sheet.act.goes.heading = तिचे शीर्षक, "{ $title }"
 
 journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
-        [one] त्याचा भाग कधी सुरू झाला आणि कधी संपला
-       *[other] त्याचे { $count } भाग कधी सुरू झाले आणि कधी संपले
+        [one] तिचा भाग कधी सुरू झाला आणि कधी संपला
+       *[other] तिचे { $count } भाग कधी सुरू झाले आणि कधी संपले
     }
 
-journal.window.facets.experiences.sheet.act.goes.times = ते कधी झाले, { $time }
+journal.window.facets.experiences.sheet.act.goes.times = ती कधी झाली, { $time }
 
 journal.window.facets.experiences.sheet.act.hide = काय जाते ते लपवा
 
@@ -2438,9 +2438,9 @@ journal.window.facets.experiences.sheet.act.stays = तुमच्या जर
 
 journal.window.facets.experiences.sheet.action.retry = पुन्हा प्रयत्न करा
 
-journal.window.facets.experiences.sheet.changed.meanwhile = तुम्ही कोणालातरी लिंक करत असताना हा अनुभव बदलला. नवीन किंवा पुन्हा लिहिलेले काहीही अनचेक केलेले सुरू होते. शीर्षक आणि सारांश नेहमी जातात, त्यामुळे ते पुन्हा वाचा.
+journal.window.facets.experiences.sheet.changed.meanwhile = तुम्ही कोणालातरी लिंक करत असताना हा अनुभव बदलला. नवीन किंवा पुन्हा लिहिलेले काहीही सुरुवातीला अनचेक असते. शीर्षक आणि सारांश नेहमी जातात, त्यामुळे ते पुन्हा वाचा.
 
-journal.window.facets.experiences.sheet.custody = ते तुमच्या जर्नलमधून तुमच्या Atmosphere खात्यात, तुम्ही ज्यांना ॲक्सेस दिला आहे त्यांच्या स्पेसमध्ये जाते. sol pbc ते कधीही पाहत नाही.
+journal.window.facets.experiences.sheet.custody = ते तुमच्या जर्नलमधून तुमच्या Atmosphere खात्यातील, तुम्ही ज्यांना ॲक्सेस देता त्यांच्यासाठीच्या स्पेसमध्ये जाते. sol pbc ला ते कधीही दिसत नाही.
 
 journal.window.facets.experiences.sheet.custody.hosts = स्पेस एंड-टू-एंड एन्क्रिप्टेड नसतात. तुमच्या Atmosphere खात्याचा होस्ट आणि तुम्ही ज्यांच्याशी शेअर करता त्यांचे होस्ट चालवणारे लोक तिथे साठवलेले वाचू शकतात, जसे ते तुमच्या पोस्ट वाचू शकतात.
 
@@ -2477,7 +2477,7 @@ journal.window.facets.experiences.sheet.group.photos = फोटो
 
 journal.window.facets.experiences.sheet.group.places = ठिकाणे
 
-journal.window.facets.experiences.sheet.named = { $first } चे नाव अजूनही { $where } मध्ये आहे.
+journal.window.facets.experiences.sheet.named = { $first } चे नाव अजूनही येथे आहे: { $where }.
 
 journal.window.facets.experiences.sheet.named.fix.activity = ॲक्टिव्हिटींमधून नाव बाहेर ठेवण्यासाठी ती ॲक्टिव्हिटी वगळा.
 
@@ -2534,13 +2534,13 @@ journal.window.facets.experiences.sheet.submit.none = शेअर करा
 
 journal.window.facets.experiences.sheet.submit.update = { $name } साठी सेव्ह करा
 
-journal.window.facets.experiences.sheet.them = ते
+journal.window.facets.experiences.sheet.them = त्या व्यक्ती
 
 journal.window.facets.experiences.sheet.tier = किती
 
 journal.window.facets.experiences.sheet.tier.full = आढावा, क्षण, फोटो आणि ॲक्टिव्हिटी
 
-journal.window.facets.experiences.sheet.tier.full.help.times = ज्या ॲक्टिव्हिटींपासून ते तयार झाले त्या जोडते: प्रत्येकीचे शीर्षक, आणि ती व तिचे भाग कधी सुरू झाले व कधी संपले. त्यात काय म्हटले आहे ते तुमच्या जर्नलमध्येच राहते.
+journal.window.facets.experiences.sheet.tier.full.help.times = ज्या ॲक्टिव्हिटींपासून ते तयार झाले त्या जोडते: प्रत्येकीचे शीर्षक, तसेच ती आणि तिचे भाग कधी सुरू झाले आणि कधी संपले. त्यात काय म्हटले आहे ते तुमच्या जर्नलमध्येच राहते.
 
 journal.window.facets.experiences.sheet.tier.moments = आढावा, क्षण आणि फोटो
 
@@ -2630,7 +2630,7 @@ journal.window.facets.experiences.unshare.keep = शेअर करणे स�
 
 journal.window.facets.experiences.unshare.title = { $name } सोबत शेअर करणे थांबवायचे का?
 
-journal.window.facets.experiences.updating.create = तुम्ही निवडलेल्या ॲक्टिव्हिटींवरून पहिला मसुदा लिहित आहे.
+journal.window.facets.experiences.updating.create = तुम्ही निवडलेल्या ॲक्टिव्हिटींवरून पहिला मसुदा लिहीत आहे.
 
 journal.window.facets.experiences.updating.plain = या अनुभवाच्या ॲक्टिव्हिटींवरून तो अपडेट करत आहे.
 
@@ -2727,7 +2727,7 @@ journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = 
 
 journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = तुमच्या बॅकअपमधूनही ती काढून टाका
 
-journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = बॅकअप पॉज केले आहे, त्यामुळे तुम्ही पुन्हा सुरू केल्यावर हे होईल.
+journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = बॅकअप पॉज केला आहे, त्यामुळे तुम्ही तो पुन्हा सुरू केल्यावर हे होईल.
 
 journal.window.shared.app.window.explanation.checking.the.trash.for.originals = मूळ फाइलसाठी ट्रॅश तपासत आहे…
 
@@ -2735,11 +2735,11 @@ journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = म�
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = हा विभाग लोड करता आला नाही
 
-journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = तुमच्या जर्नलशी संपर्क झाला नाही. काही बॅकग्राउंड अपडेट पॉज केले आहेत.
+journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = तुमच्या जर्नलशी संपर्क झाला नाही. काही बॅकग्राउंड अपडेट पॉज केली आहेत.
 
 journal.window.shared.app.window.explanation.reload.to.try.again = पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = बॅकअपमधून काढून टाकताना खराब झालेल्या मूळ फाइल ट्रॅशमध्ये जाण्यापूर्वीच्या कॉपीही त्यात येतात. त्या कॉपीमध्ये शेवटची चांगली कॉपी असू शकते.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = बॅकअपमधून काढून टाकताना, खराब झालेल्या मूळ फाइल ट्रॅशमध्ये जाण्यापूर्वीच्या त्यांच्या कॉपीही काढल्या जातात. त्या कॉपींमध्ये शेवटची चांगली कॉपी असू शकते.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = पुढे ते तुमच्या बॅकअपमधून काढून टाकत आहे.
 
@@ -2899,7 +2899,7 @@ journal.window.shared.date.format.time.unavailable = वेळ उपलब्�
 
 journal.window.shared.date.nav.accessible.name.change.date.level = तारखेची पातळी बदला
 
-journal.window.shared.date.nav.accessible.name.go.to.today = आजवर जा
+journal.window.shared.date.nav.accessible.name.go.to.today = आजच्या दिवसावर जा
 
 journal.window.shared.date.nav.accessible.name.next = पुढे
 
@@ -3134,11 +3134,11 @@ journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.text.unavailable = मजकूर उपलब्ध नाही
 
-journal.window.shared.leave.action = सोडा
+journal.window.shared.leave.action = बाहेर पडा
 
 journal.window.shared.leave.page.question = हे उघडल्यावर पेज पुन्हा लोड होते, आणि तुम्ही पूर्ण न केलेले गमवाल. तरीही उघडायचे का?
 
-journal.window.shared.leave.question = तुम्ही आता सोडल्यास तुम्ही पूर्ण न केलेले गमवाल. तरीही सोडायचे का?
+journal.window.shared.leave.question = तुम्ही आता बाहेर पडल्यास, तुम्ही पूर्ण न केलेले गमवाल. तरीही बाहेर पडायचे का?
 
 journal.window.shared.list.and = { $leading } आणि { $last }
 
@@ -3160,19 +3160,19 @@ journal.window.shared.move.opening.view = { $view } व्ह्यू उघड
 
 journal.window.shared.move.reload.action = उघडा
 
-journal.window.shared.move.reload.question = तुमचे जर्नल अपडेट झाले आहे, त्यामुळे हे उघडल्यावर पेज पुन्हा लोड होते. येथे सेव्ह न केलेले सर्व काही जाईल. तरीही उघडायचे का?
+journal.window.shared.move.reload.question = तुमचे जर्नल अपडेट झाले आहे, त्यामुळे हे उघडल्यावर पेज पुन्हा लोड होते. येथे सेव्ह न केलेले सर्व काही गमावले जाईल. तरीही उघडायचे का?
 
 journal.window.shared.question.visible.text.cancel = रद्द करा
 
 journal.window.shared.question.visible.text.name = नाव
 
-journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
+journal.window.shared.report.error.journal.version = जर्नल{ $slot1 }{ $version }
 
 journal.window.shared.report.error.status.text.your.versions = तुमच्या आवृत्त्या
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = तुम्ही सपोर्ट वेबसाइटवर फॉर्म पाठवेपर्यंत या जर्नलमधून काहीही बाहेर जात नाही.
 
-journal.window.shared.return.label = { $view } वर परत जा
+journal.window.shared.return.label = { $view } व्ह्यूवर परत जा
 
 journal.window.shared.return.position = { $total } पैकी { $position }
 
@@ -3234,7 +3234,7 @@ journal.window.shared.status.pane.automatic.decline = नको, धन्यव
 
 journal.window.shared.status.pane.automatic.enable = चालू करा
 
-journal.window.shared.status.pane.automatic.held = अपडेट रोखून ठेवले आहेत
+journal.window.shared.status.pane.automatic.held = अपडेट रोखून ठेवली आहेत
 
 journal.window.shared.status.pane.automatic.installs = आपोआप इंस्टॉल होते
 
@@ -3392,11 +3392,11 @@ journal.window.shared.status.pane.version.update.installed = आवृत्त�
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = सुरक्षा अपडेट इंस्टॉल झाले आहे. ते पूर्ण करण्यासाठी तुमचे जर्नल रीस्टार्ट करा.
 
-journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = सुरक्षा अपडेट तपासता आले नाहीत.
+journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = सुरक्षा अपडेट तपासता आली नाहीत.
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = डिव्हाइसची स्थिती सध्या उपलब्ध नाही.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = डिव्हाइस तुमच्या जर्नलमध्ये जोडत आहेत
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = डिव्हाइस तुमच्या जर्नलमध्ये भर घालत आहेत
 
 journal.window.shared.status.pane.visible.text.hide.details = तपशील लपवा
 
@@ -3446,7 +3446,7 @@ journal.window.shared.typed.discard = तुम्ही टाइप केल�
 
 journal.window.shared.typed.unsaved = तुम्ही हे येथे टाइप केले होते आणि ते सेव्ह झालेले नाही: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = एका डिव्हाइसने अलीकडे जोडलेले नाही
+journal.window.shared.websocket.label.a.device.hasn.t.added.recently = एका डिव्हाइसने अलीकडे भर घातलेली नाही
 
 journal.window.shared.websocket.label.a.device.needs.attention = एका डिव्हाइसकडे लक्ष देण्याची गरज आहे
 
@@ -3468,7 +3468,7 @@ journal.window.shared.websocket.label.show.details = तपशील दाख�
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = पुन्हा कनेक्ट करण्याचा शेवटचा प्रयत्न अयशस्वी झाला.
 
-journal.window.shared.websocket.message.live.updates.connected = लाइव्ह अपडेट कनेक्ट झाले
+journal.window.shared.websocket.message.live.updates.connected = लाइव्ह अपडेट कनेक्ट झाली
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = पुन्हा कनेक्ट होत आहे. काही वैशिष्ट्यांना उशीर होऊ शकतो
 
@@ -3551,9 +3551,9 @@ journal.window.year.copy.step.label.other.years = इतर वर्षे
 
 journal.window.year.copy.switch.label.how.to.see.this.year = हे वर्ष कसे पाहायचे
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = प्रत्येक ओळ हे तुमच्या जर्नलला सापडलेले ठिकाण किंवा नाव आहे, सर्वाधिक दिवसांनुसार. प्रत्येक पट्टी एक आठवडा आहे, ज्याच्या किती दिवसांमध्ये ते ठिकाण किंवा नाव आहे त्यानुसार तिचा रंग ठरतो.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = प्रत्येक ओळ म्हणजे तुमच्या जर्नलला सापडलेले एक ठिकाण किंवा नाव; सर्वाधिक दिवस असलेले आधी. प्रत्येक पट्टी म्हणजे एक आठवडा; त्यातील किती दिवसांत ते ठिकाण किंवा नाव आले, त्यानुसार तिचा रंग ठरतो.
 
-journal.window.year.copy.threads.threads = वर्षभर पुन्हा पुन्हा आलेली नावे आणि ठिकाणे
+journal.window.year.copy.threads.threads = वर्षभरातील नावे आणि ठिकाणे
 
 journal.window.year.copy.title.year = वर्ष
 
@@ -3661,7 +3661,7 @@ journal.window.year.type.labels.place.named.places = उल्लेख आल�
 
 journal.window.year.type.labels.project.projects = प्रकल्प
 
-journal.window.year.type.labels.tool.tools = टूल
+journal.window.year.type.labels.tool.tools = टूल्स
 
 journal.window.year.view.empty = { $year } साठी येथे काहीही दाखवायचे नाही.
 
