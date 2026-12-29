@@ -834,6 +834,7 @@
     function renderPickerCard() {
       const card = frame.el(doc, 'section', 'sources-detail-card ph-picker-card', { 'data-photos-picker': 'true' });
 
+      if (state.photosLoading) card.setAttribute('aria-busy', 'true');
       const head = frame.el(doc, 'div', 'ph-picker-head');
       head.appendChild(frame.text(doc, 'h2', 'sources-syncs-title', t('journal.window.sources.photos.picker.heading')));
 
@@ -857,6 +858,8 @@
         state.photosLoaded = false;
         state.photosNextCursor = null;
         fetchPhotosPage(false);
+        // Retire the previous month's controls before the next page arrives.
+        repaint();
       });
       filterLbl.appendChild(select);
       head.appendChild(filterLbl);
@@ -949,6 +952,9 @@
           chk.checked = isPicked;
           if (isPicked) chk.setAttribute('checked', 'checked');
           chk.addEventListener('change', () => {
+            // A queued change can outlive its grid, even on a return to all months.
+            if (!root.contains(chk)) return;
+            if (state.photosMonth !== 'all' && !item.day.startsWith(state.photosMonth.replace('-', ''))) return;
             if (state.picked.has(key)) {
               state.picked.delete(key);
             } else {

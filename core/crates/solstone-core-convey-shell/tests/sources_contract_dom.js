@@ -109,6 +109,7 @@ class Element extends Target {
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
   get id() { return this.getAttribute('id') || ''; }
+  set id(value) { this.setAttribute('id', value); }
   setAttribute(k, v) { this.attrs.set(k, String(v)); }
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   hasAttribute(k) { return this.attrs.has(k); }
@@ -1318,6 +1319,70 @@ module.exports = async function sourcesContractCases(manifestDir) {
     source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'microsoft', auth_mode: 'microsoft_graph',
     account: 'maya@example.com', connected: true, sign_in_custody: { system: 'ubuntu 24.04' }, attention_reason: 'keyring_locked',
   };
+  await test('replies in reverse and a catalog retry keep the email that unlocked in between', async () => {
+    const sources = require('../assets/sources/sources.js');
+    const p = makePage(env);
+    p.place();
+    const pending = new Map();
+    let poll;
+    const opts = {
+      now: Date.now(), timeZone: 'UTC',
+      fetch: (url) => new Promise((resolve) => pending.set(url, resolve)),
+      every(fn) { poll = fn; return () => { poll = null; }; },
+    };
+    const answer = (url, status, body) => {
+      pending.get(url)({ status, json: async () => body });
+      pending.delete(url);
+    };
+    const load = sources.load(p.doc, p.root(), opts);
+    for (const url of [...FIRST_READS].reverse()) {
+      answer(url, url === CATALOG ? 503 : 200, url === EMAIL ? LOCKED : ANSWERS[url]);
+      await flush();
+    }
+    const first = await load;
+    assert.strictEqual(first.body, ANSWERS[CLIENTS]);
+    assert.strictEqual(first.status, 200);
+    assert.strictEqual(first.email.body, LOCKED);
+    assert.strictEqual(first.folders.body, ANSWERS[FOLDERS]);
+    const retry = sources.load(p.doc, p.root(), opts, true);
+    assert.deepStrictEqual([...pending.keys()], [CATALOG]);
+    const unlock = poll();
+    answer(EMAIL, 200, ANSWERS[EMAIL]);
+    await unlock;
+    assert.strictEqual(poll, null);
+    answer(CATALOG, 200, ANSWERS[CATALOG]);
+    const next = await retry;
+    assert.strictEqual(next.catalog.body, ANSWERS[CATALOG]);
+    assert.strictEqual(next.email.body, ANSWERS[EMAIL]);
+    assert.strictEqual(poll, null);
+  });
+
+  await test('folder links keep focus within their own device and folder across redraws', async () => {
+    const sources = require('../assets/sources/sources.js');
+    for (const link of ['.sources-folder-browse', '.sources-folder-status']) {
+      const p = makePage(env);
+      p.place();
+      const folders = ['first', 'second'].map((device_id) => ({
+        device_id, id: 'shared', name: 'Projects', items_count: 1, backfill_active: true,
+      }));
+      const draw = () => sources.render(p.doc, p.root(), {
+        clients: { status: 200, body: { clients: [] } }, folders: { status: 200, body: { folders } },
+      }, { now: Date.now(), timeZone: 'UTC' });
+      const second = () => p.root().querySelector('[data-device-cid="second"]');
+      draw();
+      second().querySelector(link).focus();
+      draw();
+      assert.ok(p.doc.activeElement === second().querySelector(link), link);
+      folders[1].items_count = 0;
+      folders[1].backfill_active = false;
+      draw();
+      assert.ok(p.doc.activeElement === second(), 'link gone, folder remains');
+      folders.pop();
+      draw();
+      assert.ok(p.doc.activeElement === p.root(), 'never jump to a different device');
+    }
+  });
+
   async function listPage(answers = {}) {
     const h = harness(manifestDir, (url) => ({ body: h.answers[url] }), '', '', { list: true });
     h.answers = { ...ANSWERS, ...answers };

@@ -81,6 +81,10 @@ class Element extends Target {
     this.disabled = false;
     this.open = false;
   }
+  contains(node) {
+    for (let at = node; at; at = at.parentNode) if (at === this) return true;
+    return false;
+  }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
@@ -1431,12 +1435,16 @@ module.exports = async function photosSourceDomCases(manifestDir) {
         if (j.listFails) return j.listFails;
         const query = new URL(url, 'http://journal.test').searchParams;
         const month = (query.get('month') || '').replace('-', '');
+        const place = ({ captured_at, day, segment }) =>
+          [captured_at || day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6), day, segment].join('|');
+        const months = [...new Set(j.photos.map(({ day }) => day.slice(0, 4) + '-' + day.slice(4, 6)))];
         const all = j.photos.filter((one) => one.day.startsWith(month))
-          .sort((a, b) => (b.day + b.segment).localeCompare(a.day + a.segment));
+          .sort((a, b) => place(a) < place(b) ? 1 : place(a) > place(b) ? -1 : 0);
         const from = Number(query.get('cursor') || 0);
         const items = all.slice(from, from + Number(query.get('limit')));
         const end = from + items.length;
-        return { status: 200, body: { months: ['2026-11', '2026-10'], items, next_cursor: end < all.length ? String(end) : null } };
+        if (from === j.failAt) return sourceShell.LOST;
+        return { status: 200, body: { months, items, next_cursor: end < all.length ? String(end) : null } };
       },
     };
     for (const name of ['choose-range', 'widen-range', 'pause', 'resume', 'turn-off', 'trash']) {
@@ -1788,28 +1796,92 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h.dispose();
   });
 
+  const filter = (h, value) => {
+    const select = h.root.querySelector('#ph-month-filter');
+    select.value = value;
+    select.fire({ type: 'change', target: select });
+  };
+
+  await test('switching months retires the old grid and its picks before the new reply', async () => {
+    const may = PHOTO('20260530', 'a');
+    const june = { ...PHOTO('20260601', 'b'), captured_at: '2026-05-31T23:00:00Z' };
+    const { h, j } = await open({ snap: STEADY, photos: [may, june] });
+    filter(h, '2026-05');
+    await settle();
+    pick(h, '20260530/photos/a');
+    const old = h.root.querySelector('[data-photo-checkbox]');
+    let release;
+    j.listFails = new Promise((resolve) => { release = resolve; });
+    filter(h, '2026-06');
+    assert.ok(!h.root.querySelector('[data-photo-checkbox]'));
+    assert.ok(!h.root.querySelector('[data-picker-bar]'));
+    old.fire({ type: 'change', target: old });
+    await settle();
+    j.listFails = null;
+    release({ status: 200, body: { items: [june], months: ['2026-06', '2026-05'], next_cursor: null } });
+    await settle();
+    assert.ok(!h.root.querySelector('[data-picker-bar]'));
+    pick(h, '20260601/photos/b');
+    j.fate = 'gone';
+    await press(h, '[data-action="picker-trash"]');
+    assert.strictEqual(j.sent.length, 0);
+    await press(h, '[data-modal-confirm]');
+    assert.deepStrictEqual(j.sent, [{ name: 'trash', body: { segments: [{ day: june.day, stream: 'photos', segment: 'b' }] } }]);
+    assert.ok(says(h, UNSURE) && h.root.querySelector('[data-photo-checkbox]').checked);
+    assert.ok(!h.root.querySelector('.ss-notice.ok'));
+    filter(h, 'all');
+    await settle();
+    old.fire({ type: 'change', target: old });
+    assert.ok(!h.root.querySelector('[data-picker-bar]'));
+    pick(h, '20260530/photos/a');
+    assert.ok(h.root.querySelector('[data-picker-bar]'));
+    h.dispose();
+  });
+
+  await test('a partial move checks the selected month through the last pick, even across pages', async () => {
+    for (const losePage of [false, true]) {
+      const photos = Array.from({ length: 202 }, (_, i) => PHOTO('20260601', String(100 + i)));
+      photos.push({ ...PHOTO('20260602', 'later'), captured_at: '2026-05-31T23:00:00Z' });
+      photos.push(PHOTO('20260531', 'outside'));
+      const { h, j } = await open({ snap: STEADY, photos });
+      filter(h, '2026-06');
+      await settle();
+      pick(h, '20260601/photos/301');
+      for (let i = 0; i < 4; i += 1) await press(h, '[data-action="picker-load-more"]');
+      pick(h, '20260602/photos/later');
+      j.stuck = ['later'];
+      if (losePage) j.failAt = 200;
+      await press(h, '[data-action="picker-trash"]');
+      await press(h, '[data-modal-confirm]');
+      const check = h.requests.find(({ url }) => url.includes('cursor=200'));
+      assert.ok(check && check.url.includes('month=2026-06'));
+      assert.ok(says(h, FAILED));
+      assert.ok(j.photos.some((item) => item.segment === '300'));
+      assert.ok(!j.photos.some((item) => item.segment === '301'));
+      await press(h, '[data-action="picker-trash"]');
+      await press(h, '[data-modal-confirm]');
+      assert.deepStrictEqual(j.sent[1].body.segments.map((item) => item.segment), losePage ? ['301', 'later'] : ['later']);
+      h.dispose();
+    }
+  });
+
   await test('a new month takes over from a page on its way, and one that fails to load isn’t called empty', async () => {
     const photos = [PHOTO('20261120', 'a'), PHOTO('20261019', 'b')];
     const { h, j } = await open({ snap: STEADY, photos });
     const real = j.listFails;
-    const chooseMonth = (value) => {
-      const select = h.root.querySelector('#ph-month-filter');
-      select.value = value;
-      select.fire({ type: 'change', target: select });
-    };
     let release = null;
     j.listFails = new Promise((resolve) => { release = resolve; });
-    chooseMonth('2026-11');
+    filter(h, '2026-11');
     await settle();
     j.listFails = real;
-    chooseMonth('2026-10');
+    filter(h, '2026-10');
     await settle();
     release({ status: 200, body: { months: ['2026-11', '2026-10'], items: [photos[0]], next_cursor: null } });
     await settle();
     assert.deepStrictEqual(h.root.querySelectorAll('.ph-pick-card').map((one) => one.getAttribute('data-photo-key')), ['20261019/photos/b']);
 
     j.listFails = sourceShell.LOST;
-    chooseMonth('2026-11');
+    filter(h, '2026-11');
     await settle();
     assert.ok(!h.root.textContent.includes(h.i18n.render('journal.window.sources.photos.picker.empty')));
     assert.ok(says(h, 'journal.window.sources.photos.error.load'));

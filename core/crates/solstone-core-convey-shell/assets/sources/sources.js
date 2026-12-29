@@ -88,10 +88,18 @@
   const FOLDERS = '/app/sources/api/folders';
   const IMPORTS_WAITING = '/app/import/api/list?needs_review=1&per_page=100';
   const CATALOG = '/app/sources/api/catalog';
-  // What the list asks for. Only the first is one it can't open without.
+  // Each row owns its address and when it needs another try.
   const READS = {
-    clients: CLIENTS, plaud: PLAUD, granola: GRANOLA, garmin: GARMIN, bluesky: BLUESKY, email: EMAIL,
-    photos: PHOTOS, folders: FOLDERS, imports: IMPORTS_WAITING, catalog: CATALOG,
+    clients: { url: CLIENTS, retry: ({ status, body }) => failed(status, body) },
+    plaud: { url: PLAUD, retry: syncFailed },
+    granola: { url: GRANOLA, retry: syncFailed },
+    garmin: { url: GARMIN, retry: (entry) => !garminHidden(entry) && syncFailed(entry) },
+    bluesky: { url: BLUESKY, retry: blueskyFailed },
+    email: { url: EMAIL, retry: emailFailed },
+    photos: { url: PHOTOS, retry: photosFailed },
+    folders: { url: FOLDERS, retry: ({ status }) => status !== 200 && status !== 404 },
+    imports: { url: IMPORTS_WAITING, retry: importsFailed },
+    catalog: { url: CATALOG, retry: catalogFailed },
   };
   // What each source's own page can't open without. Their scripts are only here
   // once the page is, so a case compares these with what each page asks for.
@@ -3013,8 +3021,6 @@
     'sources-pair',
     'sources-current',
     'sources-import',
-    'sources-folder-browse',
-    'sources-folder-status',
     'sources-sync-action-photos',
     'sources-sync-unavailable-photos',
     'sources-sync-action-email',
@@ -3176,15 +3182,14 @@
     opts.rereading = true;
     // The email row has a read of its own on the way.
     const keys = Object.keys(READS).filter((key) => key !== 'email' || !opts.stopKeyring);
-    const entries = await Promise.all(keys.map((key) => fetchEndpoint(opts.fetch, READS[key], ended)));
+    const updates = {};
+    await Promise.all(keys.map(async (key) => {
+      const entry = await fetchEndpoint(opts.fetch, READS[key].url, ended);
+      if (entry && ![0, 502, 503, 504].includes(entry.status)) updates[key] = entry;
+    }));
     opts.rereading = false;
     if (ended()) return;
-    const next = Object.assign({}, opts.last);
-    keys.forEach((key, i) => {
-      if ([0, 502, 503, 504].indexOf(entries[i].status) === -1) next[key] = entries[i];
-    });
-    next.status = next.clients.status;
-    next.body = next.clients.body;
+    const next = listAnswer(opts.last, updates);
     // How long ago things were is drawn too.
     const now = Date.now();
     if (now - opts.now < 60000 && JSON.stringify(next) === JSON.stringify(opts.last)) return;
@@ -3192,36 +3197,22 @@
     show(doc, root, next, opts);
   }
 
+  // A keyring read can change a row while a retry or refresh is in flight.
+  function listAnswer(last, updates) {
+    const next = Object.assign({}, last, updates);
+    next.status = next.clients.status;
+    next.body = next.clients.body;
+    return next;
+  }
+
   async function load(doc, root, opts, isRetry) {
     const ended = endedOf(opts);
-    const prev = isRetry ? opts.last : null;
-    const needClients = !prev || !prev.clients || failed(prev.clients.status, prev.clients.body);
-    const needPlaud = !prev || !prev.plaud || syncFailed(prev.plaud);
-    const needGranola = !prev || !prev.granola || syncFailed(prev.granola);
-    const needGarmin = !prev || !prev.garmin || (!garminHidden(prev.garmin) && syncFailed(prev.garmin));
-    const needBluesky = !prev || !prev.bluesky || blueskyFailed(prev.bluesky);
-    const needEmail = !prev || !prev.email || emailFailed(prev.email);
-    const needPhotos = !prev || !prev.photos || photosFailed(prev.photos);
-    const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
-    const needImports = !prev || !prev.imports || importsFailed(prev.imports);
-    const needCatalog = !prev || !prev.catalog || (!catalogHidden(prev.catalog) && catalogFailed(prev.catalog));
-
-    const live = {
-      clients: needClients ? PENDING : prev.clients,
-      plaud: needPlaud ? PENDING : prev.plaud,
-      granola: needGranola ? PENDING : prev.granola,
-      garmin: needGarmin ? PENDING : prev.garmin,
-      bluesky: needBluesky ? PENDING : prev.bluesky,
-      email: needEmail ? PENDING : prev.email,
-      photos: needPhotos ? PENDING : prev.photos,
-      folders: needFolders ? PENDING : prev.folders,
-      imports: needImports ? PENDING : prev.imports,
-      catalog: needCatalog ? PENDING : prev.catalog,
-    };
-
-    if (!isRetry && !ended()) {
-      render(doc, root, live, opts);
+    const live = {};
+    for (const [key, read] of Object.entries(READS)) {
+      const previous = isRetry && opts.last && opts.last[key];
+      if (!previous || read.retry(previous)) live[key] = PENDING;
     }
+    if (!isRetry && !ended()) render(doc, root, live, opts);
 
     let settledAll = false;
     let renderScheduled = false;
@@ -3231,49 +3222,20 @@
       Promise.resolve().then(() => {
         renderScheduled = false;
         if (settledAll || ended()) return;
-        render(doc, root, live, opts);
+        render(doc, root, listAnswer(opts.last, live), opts);
       });
     };
 
-    const fetchSlot = (key, needed) => {
-      if (!needed) return Promise.resolve(prev[key]);
-      return fetchEndpoint(opts.fetch, READS[key], ended).then((res) => {
-        if (!res || ended()) return res;
-        live[key] = res;
-        if (key === 'clients') report(opts, res);
-        scheduleProgressRender();
-        return res;
-      });
-    };
-
-    const results = await Promise.all([
-      fetchSlot('clients', needClients),
-      fetchSlot('plaud', needPlaud),
-      fetchSlot('granola', needGranola),
-      fetchSlot('garmin', needGarmin),
-      fetchSlot('bluesky', needBluesky),
-      fetchSlot('email', needEmail),
-      fetchSlot('photos', needPhotos),
-      fetchSlot('folders', needFolders),
-      fetchSlot('imports', needImports),
-      fetchSlot('catalog', needCatalog),
-    ]);
+    await Promise.all(Object.keys(live).map(async (key) => {
+      const entry = await fetchEndpoint(opts.fetch, READS[key].url, ended);
+      if (!entry || ended()) return;
+      live[key] = entry;
+      if (key === 'clients') report(opts, entry);
+      scheduleProgressRender();
+    }));
     settledAll = true;
-    if (ended() || results.some((r) => !r)) return null;
-    const payload = {
-      status: results[0].status,
-      body: results[0].body,
-      clients: results[0],
-      plaud: results[1],
-      granola: results[2],
-      garmin: results[3],
-      bluesky: results[4],
-      email: results[5],
-      photos: results[6],
-      folders: results[7],
-      imports: results[8],
-      catalog: results[9],
-    };
+    if (ended() || Object.values(live).includes(PENDING)) return null;
+    const payload = listAnswer(opts.last, live);
     show(doc, root, payload, opts);
     report(opts, payload.clients);
     if (opts.returned) reread(doc, root, opts);
