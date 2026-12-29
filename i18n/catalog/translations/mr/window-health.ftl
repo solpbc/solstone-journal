@@ -140,7 +140,7 @@ journal.window.export.breakdown.counting = मोजत आहे…
 
 journal.window.export.breakdown.external.note = ज्या स्रोतांसाठी तुम्ही मूळ फाइल न ठेवण्याचा पर्याय निवडला, त्यांत जर्नलने काढलेली माहिती आणि संदर्भ असतात.
 
-journal.window.export.breakdown.intro = एखाद्या रेकॉर्डिंगचे ट्रान्सक्रिप्ट किंवा वर्णन जर्नलकडे असेल किंवा ते रिकामे असल्याची खात्री झाली असेल, तरच ते वगळता येते.
+journal.window.export.breakdown.intro = एखाद्या रेकॉर्डिंगचे वर्णन किंवा ट्रान्सक्रिप्ट जर्नलकडे असेल किंवा ते रिकामे असल्याची खात्री झाली असेल, तरच ते वगळता येते.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -182,7 +182,7 @@ journal.window.export.browser.started.title = डाउनलोड सुरू
 
 journal.window.export.busy.other = दुसरे डिव्हाइस सध्या तुमच्या जर्नलची कॉपी तयार किंवा डाउनलोड करत आहे. ते पूर्ण झाल्यावर पुन्हा प्रयत्न करा.
 
-journal.window.export.cancelled.body = अर्धवट तयार झालेली कॉपी काढून टाकली आणि { $drive } वर जागा मोकळी केली.
+journal.window.export.cancelled.body = अर्धवट तयार झालेली कॉपी काढून टाकली आणि { $drive }वर जागा मोकळी केली.
 
 journal.window.export.cancelled.title = तयार करणे रद्द केले
 
@@ -206,13 +206,13 @@ journal.window.export.disambig.merge = एकत्र करा: या जर�
 
 journal.window.export.disambig.summary = एक्सपोर्ट, बॅकअप की एकत्र करणे?
 
-journal.window.export.drive.journal = तुमच्या जर्नलचा ड्राइव्ह
+journal.window.export.drive.journal = तुमच्या जर्नलच्या ड्राइव्ह
 
 journal.window.export.drive.label.journal = जर्नलचा ड्राइव्ह
 
 journal.window.export.drive.label.temp = जर्नलचा तात्पुरता ड्राइव्ह
 
-journal.window.export.drive.temp = तुमच्या जर्नलचा तात्पुरता ड्राइव्ह
+journal.window.export.drive.temp = तुमच्या जर्नलच्या तात्पुरत्या ड्राइव्ह
 
 journal.window.export.err.busy.body = आधीच दुसरी कॉपी तयार होत आहे किंवा डाउनलोड होत आहे. ती पूर्ण झाल्यावर पुन्हा प्रयत्न करा.
 
@@ -230,7 +230,7 @@ journal.window.export.err.copy.unconfirmed.body = ही तीच तयार 
 
 journal.window.export.err.copy.unconfirmed.title = या तयार केलेल्या कॉपीची खात्री करता आली नाही
 
-journal.window.export.err.dest.write.body = ड्राइव्ह डिस्कनेक्ट झाला किंवा लेखन स्वीकारले नाही. तुमची प्रगती तिथे सेव्ह करता आली नाही. ड्राइव्ह पुन्हा कनेक्ट करा किंवा दुसरे स्थान निवडा.
+journal.window.export.err.dest.write.body = ड्राइव्ह डिस्कनेक्ट झाला किंवा त्याने लेखन स्वीकारले नाही. तुमची प्रगती तिथे सेव्ह करता आली नाही. ड्राइव्ह पुन्हा कनेक्ट करा किंवा दुसरे स्थान निवडा.
 
 journal.window.export.err.dest.write.title = निवडलेल्या ड्राइव्हवर लिहिण्याचे काम पूर्ण करता आले नाही
 
@@ -256,13 +256,13 @@ journal.window.export.err.no.space.action = प्रोसेस केले�
 
 journal.window.export.err.no.space.macos = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. प्रोसेस केलेल्या मीडियाशिवाय कॉपी करून पहा, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
-journal.window.export.err.no.space.macos.light = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. { $drive } वर जागा मोकळी करा, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
+journal.window.export.err.no.space.macos.light = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. { $drive }वर जागा मोकळी करा, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
 journal.window.export.err.no.space.other = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. प्रोसेस केलेल्या मीडियाशिवाय कॉपी करून पहा, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
-journal.window.export.err.no.space.other.light = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. { $drive } वर जागा मोकळी करा, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
+journal.window.export.err.no.space.other.light = अपूर्ण कॉपी काढून टाकली आणि जागा मोकळी केली. { $drive }वर जागा मोकळी करा, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
-journal.window.export.err.no.space.title = { $drive } वरील जागा संपली
+journal.window.export.err.no.space.title = { $drive }वरील जागा संपली
 
 journal.window.export.err.revoked.body = तुमच्या जर्नलने हे डिव्हाइस स्वीकारणे थांबवले, त्यामुळे ट्रान्सफर थांबला आणि तयार केलेली कॉपी काढून टाकली. हे डिव्हाइस पुन्हा पेअर करा, मग नवीन कॉपी तयार करा.
 
@@ -288,7 +288,7 @@ journal.window.export.measuring.initial = तुमचे जर्नल मो
 
 journal.window.export.mode.full.label = पूर्ण कॉपी
 
-journal.window.export.mode.full.restore = ही कॉपी रिस्टोअर केल्याने तुमचे जर्नल आत्ता आहे तसे परत येते, त्यातील रेकॉर्डिंग पुन्हा वाजवणे आणि पुन्हा प्रोसेस करणे यासह.
+journal.window.export.mode.full.restore = ही कॉपी रिस्टोअर केल्याने तुमचे जर्नल आत्ता आहे तसे परत येते, त्यातील रेकॉर्डिंग प्ले करणे आणि पुन्हा प्रोसेस करणे यासह.
 
 journal.window.export.mode.full.summary = या जर्नलमध्ये सध्या असलेले सर्वकाही: तुमचे दिवस, सारांश, घटक, पैलू, ट्रान्सक्रिप्ट, मूळ ऑडिओ आणि व्हिडिओ, फोटो, इंपोर्ट, सेटिंग्ज आणि क्रेडेंशियल.
 
@@ -296,7 +296,7 @@ journal.window.export.mode.group.label = कॉपीचा प्रकार
 
 journal.window.export.mode.light.label = प्रोसेस केलेल्या मीडियाशिवाय
 
-journal.window.export.mode.light.restore = वगळलेला भाग तुमच्या बॅकअपमध्येही नसेल, तर तो तुम्ही पुन्हा वाजवू किंवा प्रोसेस करू शकत नाही.
+journal.window.export.mode.light.restore = वगळलेला भाग तुमच्या बॅकअपमध्येही नसेल, तर तो तुम्ही प्ले किंवा पुन्हा प्रोसेस करू शकत नाही.
 
 journal.window.export.mode.light.summary = तुमच्या जर्नलने आधीच प्रोसेस केलेला ऑडिओ आणि व्हिडिओ वगळला जातो. तुमच्या सेटिंग्ज आणि क्रेडेंशियलसह इतर सर्वकाही तसेच राहते.
 
@@ -322,19 +322,19 @@ journal.window.export.offload.healthy.body = बॅकअपमध्ये ह�
 
 journal.window.export.offload.healthy.link = आधी बॅकअपमधून दिवस रिस्टोअर करा
 
-journal.window.export.offload.healthy.title = { $days } ची जुनी रेकॉर्डिंग फक्त तुमच्या बॅकअपमध्ये आहेत
+journal.window.export.offload.healthy.title = जुनी रेकॉर्डिंग ({ $days }) फक्त तुमच्या बॅकअपमध्ये आहेत
 
 journal.window.export.offload.paused.body = बॅकअपमध्ये हलवलेली { $size } रेकॉर्डिंग या जर्नलमध्ये नाहीत आणि या ZIP मध्ये नसतील. तुमचा बॅकअप सध्या पॉज केला आहे, त्यामुळे हे जर्नल बंद करण्यापूर्वी बॅकअप पुन्हा सुरू करा किंवा तपासा.
 
-journal.window.export.offload.paused.title = { $days } ची जुनी रेकॉर्डिंग फक्त तुमच्या पॉज केलेल्या बॅकअपमध्ये आहेत
+journal.window.export.offload.paused.title = जुनी रेकॉर्डिंग ({ $days }) फक्त तुमच्या पॉज केलेल्या बॅकअपमध्ये आहेत
 
 journal.window.export.offload.unconfirmed.body = बॅकअपमध्ये हलवलेली { $size } रेकॉर्डिंग या जर्नलमध्ये नाहीत आणि या ZIP मध्ये नसतील. तुमचा बॅकअप ती रिस्टोअर करू शकतो का याची खात्री तुमच्या जर्नलला करता आली नाही. हे जर्नल बंद करण्यापूर्वी बॅकअप उघडा आणि ती रिस्टोअर करून पहा.
 
-journal.window.export.offload.unconfirmed.title = { $days } ची जुनी रेकॉर्डिंग रिस्टोअर करता येतात का याची खात्री करता आली नाही
+journal.window.export.offload.unconfirmed.title = जुनी रेकॉर्डिंग ({ $days }) रिस्टोअर करता येतात का याची खात्री करता आली नाही
 
 journal.window.export.offload.unreachable.body = बॅकअपमध्ये हलवलेली { $size } रेकॉर्डिंग या जर्नलमध्ये नाहीत आणि या ZIP मध्ये नसतील. सध्या तुमच्या बॅकअपशी संपर्क होत नसल्यामुळे, हे जर्नल बंद करण्यापूर्वी बॅकअप तपासा.
 
-journal.window.export.offload.unreachable.title = { $days } ची जुनी रेकॉर्डिंग फक्त तुमच्या संपर्क न होणाऱ्या बॅकअपमध्ये आहेत
+journal.window.export.offload.unreachable.title = जुनी रेकॉर्डिंग ({ $days }) फक्त तुमच्या संपर्क न होणाऱ्या बॅकअपमध्ये आहेत
 
 journal.window.export.open.backup = बॅकअप उघडा
 
@@ -368,7 +368,7 @@ journal.window.export.ready.contents.light = समाविष्ट: { $days }
 
 journal.window.export.ready.contents.summary = या कॉपीमध्ये काय आहे ते तपासा
 
-journal.window.export.ready.credentials = या कॉपीमध्ये तुमच्या सेटिंग्ज आणि क्रेडेंशियल समाविष्ट आहेत. सेव्ह केलेली फाइल एखाद्या खाजगी कीप्रमाणे सांभाळा आणि सेव्ह केल्यानंतर तयार केलेली कॉपी टाकून द्या. न वापरलेली कॉपी 24 तासांनंतर आपोआप काढून टाकली जाते.
+journal.window.export.ready.credentials = या कॉपीमध्ये तुमच्या सेटिंग्ज आणि क्रेडेंशियल समाविष्ट आहेत. सेव्ह केलेली फाइल एखाद्या खाजगी कीप्रमाणे सांभाळा आणि सेव्ह केल्यानंतर तयार केलेली कॉपी टाकून द्या. कॉपी 24 तास वापरली गेली नाही, तर आपोआप काढून टाकली जाते.
 
 journal.window.export.ready.discard = कॉपी टाकून द्या
 
@@ -376,9 +376,9 @@ journal.window.export.ready.discard.active = सध्या डाउनलो�
 
 journal.window.export.ready.discard.keep = ठेवा
 
-journal.window.export.ready.discard.prompt = ही तयार केलेली कॉपी टाकून देऊन { $drive } वर { $size } जागा मोकळी करायची का?
+journal.window.export.ready.discard.prompt = ही तयार केलेली कॉपी टाकून देऊन { $drive }वर { $size } जागा मोकळी करायची का?
 
-journal.window.export.ready.discarded.body = { $drive } वर { $size } जागा मोकळी केली.
+journal.window.export.ready.discarded.body = { $drive }वर { $size } जागा मोकळी केली.
 
 journal.window.export.ready.discarded.title = तयार केलेली कॉपी टाकून दिली
 
@@ -396,15 +396,15 @@ journal.window.export.sized.counting.again = मोजणीची वेळ: { 
 
 journal.window.export.sized.on.date = मोजणीची वेळ: { $measured_at } · { $days } · { $files }
 
-journal.window.export.space.both.macos = { $drive } वर { $free } मोकळी जागा आहे. लहान कॉपी तयार करण्यासाठीही सुमारे { $light } जागा लागते. { $drive } वर जागा मोकळी करा, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
+journal.window.export.space.both.macos = { $drive }वर { $free } मोकळी जागा आहे. लहान कॉपी तयार करण्यासाठीही सुमारे { $light } जागा लागते. { $drive }वर जागा मोकळी करा, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
-journal.window.export.space.both.other = { $drive } वर { $free } मोकळी जागा आहे. लहान कॉपी तयार करण्यासाठीही सुमारे { $light } जागा लागते. { $drive } वर जागा मोकळी करा, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
+journal.window.export.space.both.other = { $drive }वर { $free } मोकळी जागा आहे. लहान कॉपी तयार करण्यासाठीही सुमारे { $light } जागा लागते. { $drive }वर जागा मोकळी करा, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून थेट एक्स्टर्नल ड्राइव्हवर एक्सपोर्ट करा.
 
-journal.window.export.space.both.title = { $drive } वर पुरेशी मोकळी जागा नाही
+journal.window.export.space.both.title = { $drive }वर पुरेशी मोकळी जागा नाही
 
 journal.window.export.space.choose.another = दुसरे स्थान निवडा
 
-journal.window.export.space.cli.macos = तुमचे जर्नल चालणाऱ्या mac वरील journal ॲपच्या journal मेनूमधून ॲडमिन टर्मिनल उघडा निवडा आणि पुढील कमांड चालवा (यामुळे तुमच्या जर्नलच्या कॉम्प्युटरवर दुसरी कॉपी न ठेवता थेट एक्स्टर्नल ड्राइव्हवर लिहिले जाते):
+journal.window.export.space.cli.macos = तुमचे जर्नल चालणाऱ्या mac वरील journal ॲपच्या journal मेनूमधून "ॲडमिन टर्मिनल उघडा" निवडा आणि पुढील कमांड चालवा (यामुळे तुमच्या जर्नलच्या कॉम्प्युटरवर दुसरी कॉपी न ठेवता थेट एक्स्टर्नल ड्राइव्हवर लिहिले जाते):
 
 journal.window.export.space.cli.other = तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवरील टर्मिनलमधून पुढील कमांड चालवा (यामुळे तुमच्या जर्नलच्या कॉम्प्युटरवर दुसरी कॉपी न ठेवता थेट एक्स्टर्नल ड्राइव्हवर लिहिले जाते):
 
@@ -426,17 +426,17 @@ journal.window.export.space.ok = { $drive }: { $free } मोकळी जाग
 
 journal.window.export.space.switch.light = प्रोसेस केलेल्या मीडियाशिवाय पर्यायावर जा
 
-journal.window.export.space.tight.macos = पूर्ण कॉपी तयार करण्यासाठी { $drive } वर सुमारे { $needed } जागा लागते आणि { $free } मोकळी आहे. तुम्ही येथे प्रोसेस केलेल्या मीडियाशिवाय कॉपी ({ $light }) तयार करू शकता, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून पूर्ण कॉपी थेट एक्स्टर्नल ड्राइव्हवर लिहू शकता.
+journal.window.export.space.tight.macos = पूर्ण कॉपी तयार करण्यासाठी { $drive }वर सुमारे { $needed } जागा लागते आणि { $free } मोकळी आहे. तुम्ही येथे प्रोसेस केलेल्या मीडियाशिवाय कॉपी ({ $light }) तयार करू शकता, किंवा तुमच्या mac वरील journal ॲपच्या ॲडमिन टर्मिनलमधून पूर्ण कॉपी थेट एक्स्टर्नल ड्राइव्हवर लिहू शकता.
 
-journal.window.export.space.tight.other = पूर्ण कॉपी तयार करण्यासाठी { $drive } वर सुमारे { $needed } जागा लागते आणि { $free } मोकळी आहे. तुम्ही येथे प्रोसेस केलेल्या मीडियाशिवाय कॉपी ({ $light }) तयार करू शकता, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून पूर्ण कॉपी थेट एक्स्टर्नल ड्राइव्हवर लिहू शकता.
+journal.window.export.space.tight.other = पूर्ण कॉपी तयार करण्यासाठी { $drive }वर सुमारे { $needed } जागा लागते आणि { $free } मोकळी आहे. तुम्ही येथे प्रोसेस केलेल्या मीडियाशिवाय कॉपी ({ $light }) तयार करू शकता, किंवा तुमच्या जर्नलच्या कॉम्प्युटरवरील टर्मिनलमधून पूर्ण कॉपी थेट एक्स्टर्नल ड्राइव्हवर लिहू शकता.
 
-journal.window.export.space.tight.title = पूर्ण कॉपीसाठी { $drive } वर पुरेशी मोकळी जागा नाही
+journal.window.export.space.tight.title = पूर्ण कॉपीसाठी { $drive }वर पुरेशी मोकळी जागा नाही
 
 journal.window.export.subtitle = दुसऱ्या कॉम्प्युटरवर नेण्यासाठी किंवा ठेवण्यासाठी तुमच्या जर्नलची कुठेही नेता येणारी ZIP तयार करा.
 
 journal.window.export.title = एक्सपोर्ट
 
-journal.window.export.transfer.awake = सेव्ह करताना हा कॉम्प्युटर जागा ठेवत आहे.
+journal.window.export.transfer.awake = सेव्ह करताना या कॉम्प्युटरला स्लीपमध्ये जाऊ देत नाही.
 
 journal.window.export.transfer.cancel = सेव्ह रद्द करा
 
@@ -446,7 +446,7 @@ journal.window.export.transfer.cleanup.discard = तयार केलेली
 
 journal.window.export.transfer.cleanup.keep = 24 तास ठेवा
 
-journal.window.export.transfer.cleanup.title = आत्ता { $drive } वर { $size } जागा मोकळी करायची का?
+journal.window.export.transfer.cleanup.title = आत्ता { $drive }वर { $size } जागा मोकळी करायची का?
 
 journal.window.export.transfer.destination = स्थान: { $dest }
 
@@ -462,7 +462,7 @@ journal.window.export.transfer.mobile.keep.open = मोठे ट्रान�
 
 journal.window.export.transfer.pause = पॉज करा
 
-journal.window.export.transfer.paused.body = आत्तापर्यंत { $total } पैकी { $done } सेव्ह झाले आहे. तुमची प्रगती या डिव्हाइसवर ठेवली आहे आणि थांबलेल्या ठिकाणापासूनच पुढे सुरू होईल.
+journal.window.export.transfer.paused.body = आत्तापर्यंत सेव्ह झालेले: { $total } पैकी { $done }. तुमची प्रगती या डिव्हाइसवर ठेवली आहे आणि थांबलेल्या ठिकाणापासूनच पुढे सुरू होईल.
 
 journal.window.export.transfer.paused.disconnected = तुमच्या जर्नलशी असलेले कनेक्शन तुटले. ते परत आल्यावर "ट्रान्सफर पुन्हा सुरू करा" निवडा.
 
@@ -486,7 +486,7 @@ journal.window.export.transfer.reveal.finder = Finder मध्ये दाख�
 
 journal.window.export.transfer.rolling = तुमचा ट्रान्सफर सुरू असताना ही कॉपी तयार राहते.
 
-journal.window.export.transfer.saved.body = { $size } सेव्ह केले आणि तुमच्या जर्नलच्या चेकसमशी पडताळले.
+journal.window.export.transfer.saved.body = सेव्ह करून तुमच्या जर्नलच्या चेकसमशी पडताळले: { $size }.
 
 journal.window.export.transfer.saved.title = कॉपी सेव्ह करून पडताळली
 
@@ -534,7 +534,7 @@ journal.window.health.accessible.name.tasks.loading = टास्क: लोड
 
 journal.window.health.accessible.name.thinking.loading = विचारप्रक्रिया: लोड होत आहे
 
-journal.window.health.action.a.required.field.is.missing = आवश्यक फील्ड रिकामी आहे.
+journal.window.health.action.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = { $slot1 }{ $stage }{ $slot2 }टप्प्यावरून इंपोर्टचा पुन्हा प्रयत्न पुढील अपडेटमध्ये उपलब्ध होईल
 
@@ -566,11 +566,11 @@ journal.window.health.action.that.work.has.changed.since.this.list.was.checked =
 
 journal.window.health.action.that.work.is.no.longer.set.aside = ते काम आता बाजूला ठेवलेले नाही
 
-journal.window.health.action.the.background.service.could.not.be.reached.the.safety = बॅकग्राउंड सर्व्हिसशी संपर्क होऊ शकला नाही. सुरक्षा थांबा अजूनही लागू आहे.
+journal.window.health.action.the.background.service.could.not.be.reached.the.safety = बॅकग्राउंड सर्व्हिसशी संपर्क होऊ शकला नाही. सुरक्षेसाठी काम अजूनही थांबवलेले आहे.
 
 journal.window.health.action.the.retry.could.not.be.checked = पुन्हा प्रयत्न तपासता आला नाही.
 
-journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = सुरक्षा थांबा अजूनही लागू आहे. जर्नलची स्थिती पुन्हा तपासत आहे.
+journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = सुरक्षेसाठी काम अजूनही थांबवलेले आहे. जर्नलची स्थिती पुन्हा तपासत आहे.
 
 journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = स्रोत अजूनही वापरण्याजोगा मीडिया म्हणून वाचता येत नाही. पुन्हा प्रयत्न करण्यापूर्वी तो बदला
 
@@ -592,7 +592,7 @@ journal.window.health.backlog.action.process.now = दिवसाला प्�
 
 journal.window.health.backlog.action.redo.scratch = वर्णन पुन्हा तयार करा
 
-journal.window.health.backlog.bucket.description = काही दिवस आपोआप पुन्हा प्रयत्न करतात; इतरांना तुमच्या मदतीची गरज असते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
+journal.window.health.backlog.bucket.description = काही दिवसांसाठी आपोआप पुन्हा प्रयत्न होतो; इतरांना तुमची मदत लागते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
 
 journal.window.health.backlog.bucket.heading = मदतीची गरज असलेले दिवस
 
@@ -646,7 +646,7 @@ journal.window.health.button.label.clear = साफ करा
 
 journal.window.health.button.label.export = एक्सपोर्ट
 
-journal.window.health.button.label.follow = नवीन ओळींसोबत रहा
+journal.window.health.button.label.follow = नवीन ओळींसोबत राहा
 
 journal.window.health.button.label.next = पुढे
 
@@ -775,7 +775,7 @@ journal.window.health.devices.recently.quiet = अलीकडे शांत
 
 journal.window.health.disclosure.label.inspection.details = तपासणीचा तपशील
 
-journal.window.health.disclosure.label.review.items.on.hold = बाजूला ठेवलेल्या गोष्टी तपासा
+journal.window.health.disclosure.label.review.items.on.hold = बाजूला ठेवलेले आयटम तपासा
 
 journal.window.health.errors.advice.import = इंपोर्ट अयशस्वी झाला. सोर्स फाइल तपासून पुन्हा प्रयत्न करा, किंवा { $log_link_start }फाइल इंपोर्टर लॉग पहा{ $log_link_end }.
 
@@ -787,7 +787,7 @@ journal.window.health.errors.advice.thinking = विचारप्रक्र
 
 journal.window.health.errors.filter.day = { $day }: त्रुटी दाखवत आहे
 
-journal.window.health.errors.filter.day.talent = { $talent } साठी { $day }: त्रुटी दाखवत आहे
+journal.window.health.errors.filter.day.talent = { $day }: { $talent } साठी त्रुटी दाखवत आहे
 
 journal.window.health.errors.filter.today = आजच्या त्रुटी दाखवत आहे
 
@@ -809,7 +809,7 @@ journal.window.health.glance.device.failing = तुमचे जर्नल { 
 
 journal.window.health.glance.device.security = { $device } वरील solstone ॲपला सुरक्षा अपडेटची गरज आहे.
 
-journal.window.health.glance.device.silent = { $device } ने { $age } पासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
+journal.window.health.glance.device.silent = { $device } ने { $age } तुमच्या जर्नलमध्ये काही जोडलेले नाही.
 
 journal.window.health.glance.device.silent.no.age = { $device } ने अलीकडे तुमच्या जर्नलमध्ये काही जोडलेले नाही.
 
@@ -847,7 +847,7 @@ journal.window.health.glance.devices.silent = { $quantity ->
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = तुमच्या जर्नलची स्थिती तपासत आहे…
 
-journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = तुमच्यापैकी एका डिव्हाइसचा अलीकडे तुमच्या जर्नलशी संपर्क झालेला नाही.
+journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = तुमच्या एका डिव्हाइसचा अलीकडे तुमच्या जर्नलशी संपर्क झालेला नाही.
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = तुमच्या काही डिव्हाइसवरून माहिती पोहोचल्याची स्थिती सध्या अज्ञात आहे.
 
@@ -870,7 +870,7 @@ journal.window.health.glance.integrity.incomplete = जर्नलची शे
 
 journal.window.health.glance.integrity.unavailable = जर्नलची शेवटची अखंडता तपासणी वाचता आली नाही.
 
-journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = तुमच्या जर्नलचा कॉम्प्युटर अजून माहिती पाठवत नाही आहे.
+journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = तुमच्या जर्नलचा कॉम्प्युटर अजून माहिती पाठवत नाही.
 
 journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = तुमच्या जर्नलचा कॉम्प्युटर अजून ओळखता येत नाही.
 
@@ -882,8 +882,8 @@ journal.window.health.glance.services.attention = { $quantity ->
 }
 
 journal.window.health.glance.work.retry = { $quantity ->
-    [one] बाजूला ठेवलेली { $count } गोष्ट पुन्हा करून पाहता येईल.
-   *[other] बाजूला ठेवलेल्या { $count } गोष्टी पुन्हा करून पाहता येतील.
+    [one] बाजूला ठेवलेला { $count } आयटम पुन्हा करून पाहता येईल.
+   *[other] बाजूला ठेवलेले { $count } आयटम पुन्हा करून पाहता येतील.
 }
 
 journal.window.health.heading.checking.device.activity = डिव्हाइसची ॲक्टिव्हिटी तपासत आहे…
@@ -892,17 +892,17 @@ journal.window.health.heading.device.activity.is.unavailable.right.now = डि�
 
 journal.window.health.heading.health.state.couldn.t.be.loaded = सिस्टमची स्थिती लोड करता आली नाही
 
-journal.window.health.heading.no.device.is.reporting.live.activity = कोणतेही डिव्हाइस सध्या लाइव्ह ॲक्टिव्हिटी पाठवत नाही आहे.
+journal.window.health.heading.no.device.is.reporting.live.activity = कोणतेही डिव्हाइस सध्या लाइव्ह ॲक्टिव्हिटी पाठवत नाही.
 
 journal.window.health.heading.no.devices.are.linked.to.your = तुमच्या जर्नलशी अजून कोणतेही डिव्हाइस लिंक केलेले नाही.
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = स्थिती लोड करता आली नाही
 
-journal.window.health.history.caught.up.since = { $day } पर्यंतचा इतिहास अद्ययावत झाला
+journal.window.health.history.caught.up.since = { $day } पासूनचा इतिहास अद्ययावत झाला
 
 journal.window.health.history.cost.consent = मागील { $recordings } भाग, { $day_outputs } दिवसांचे सारांश आणि { $activities } ॲक्टिव्हिटी पूर्ण करण्यासाठी तुमचे निवडलेले मॉडेल वापरले जाते आणि त्यामुळे तुमच्या प्रदात्याकडून शुल्क लागू शकते. आजच्या कामाला प्राधान्य दिले जाते.
 
-journal.window.health.history.left.excluded = या संख्येत इंपोर्ट, बाजूला ठेवलेल्या गोष्टी आणि मागील आठवडा वगळला आहे.
+journal.window.health.history.left.excluded = या संख्येत इंपोर्ट, बाजूला ठेवलेले आयटम आणि मागील आठवडा वगळले आहेत.
 
 journal.window.health.history.left.outputs = { $quantity ->
     [one] दिवसाचा { $count } सारांश बाकी
@@ -954,7 +954,7 @@ journal.window.health.integrity.badge.unavailable = उपलब्ध नाह
 
 journal.window.health.integrity.check.failed = अखंडता तपासणी आत्ता चालवता आली नाही. पुन्हा प्रयत्न करा.
 
-journal.window.health.integrity.coverage.body = सेटिंग्ज, बंद केलेले घटक आणि पैलू नोंदी, पैलूंच्या व्याख्या, सेव्ह केलेल्या ट्रान्सक्रिप्ट आणि लॉग फाइल ओळीने, शोध निर्देशिकेची स्थिती, बाजूला ठेवलेल्या आलेल्या फाइल, डिस्कवरील जागा आणि अपेक्षित मूळ फाइल उपलब्ध आणि भरलेल्या आहेत का ते तपासते. डिस्कवरील सेव्ह केलेले चेकसम तपासण्यासाठी "मूळ फाइल पडताळा" चालवा.
+journal.window.health.integrity.coverage.body = सेटिंग्ज, बंद केलेल्या घटक आणि पैलूंच्या नोंदी, पैलूंच्या व्याख्या, सेव्ह केलेल्या ट्रान्सक्रिप्ट आणि लॉग फाइलमधील प्रत्येक ओळ, शोध निर्देशिकेची स्थिती, बाजूला ठेवलेल्या आलेल्या फाइल, डिस्कवरील जागा आणि अपेक्षित मूळ फाइल उपलब्ध आणि भरलेल्या आहेत का ते तपासते. डिस्कवरील सेव्ह केलेले चेकसम तपासण्यासाठी "मूळ फाइल पडताळा" चालवा.
 
 journal.window.health.integrity.coverage.trigger = या तपासणीत काय समाविष्ट आहे
 
@@ -982,14 +982,14 @@ journal.window.health.integrity.facets.leftover.body = { $quantity ->
    *[other] काही ॲक्टिव्हिटी तुमच्या पैलूंमध्ये ठेवता आल्या नाहीत तेव्हा तुमच्या जर्नलने ही तयार केली. तुम्ही ती तशीच राहू देऊ शकता. एखादे ट्रॅशमध्ये हलवल्याने त्यातील सर्वकाहीही जाते आणि मिटवण्याच्या तारखेपर्यंत तुम्ही ते तिथून परत मिळवू शकता.
 }
 
-journal.window.health.integrity.facets.leftover.confirm.body = यामुळे "{ $facet }" फोल्डर आणि त्यातील सर्वकाही ट्रॅशमध्ये जाईल. तुमची रोजची ट्रान्सक्रिप्ट आणि मूळ फाइल सुरक्षित राहतील आणि मिटवण्याच्या तारखेपर्यंत तुम्ही ते फोल्डर परत मिळवू शकता.
+journal.window.health.integrity.facets.leftover.confirm.body = यामुळे "{ $facet }" फोल्डर आणि त्यातील सर्वकाही ट्रॅशमध्ये जाईल. तुमचे रोजचे ट्रान्सक्रिप्ट आणि मूळ फाइल जसेच्या तसे राहतील आणि मिटवण्याच्या तारखेपर्यंत तुम्ही ते फोल्डर परत मिळवू शकता.
 
 journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
     [one] सर्व { $count } ॲक्टिव्हिटी
    *[other] सर्व { $count } ॲक्टिव्हिटी
 }
 
-journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" बदलले किंवा म्यूट केले आहे, त्यामुळे काहीही हलवले गेले नाही. पैलू पुन्हा निवडा.
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" पैलू बदलला किंवा म्यूट केला आहे, त्यामुळे काहीही हलवले गेले नाही. पैलू पुन्हा निवडा.
 
 journal.window.health.integrity.facets.leftover.move.confirm.action = "{ $facet }" मध्ये हलवा
 
@@ -1003,8 +1003,8 @@ journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity
 }
 
 journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
-    [one] { $count } ॲक्टिव्हिटी फोल्डरमध्येच राहिली, साधारणपणे कारण "{ $facet }" मध्ये त्याच वेळेची त्याच प्रकारची ॲक्टिव्हिटी आधीच आहे. तुम्ही ती तिथेच राहू देऊ शकता.
-   *[other] { $count } ॲक्टिव्हिटी फोल्डरमध्येच राहिल्या, साधारणपणे कारण "{ $facet }" मध्ये त्याच वेळच्या त्याच प्रकारच्या ॲक्टिव्हिटी आधीच आहेत. तुम्ही त्या तिथेच राहू देऊ शकता.
+    [one] { $count } ॲक्टिव्हिटी फोल्डरमध्येच राहिली. साधारणपणे याचे कारण म्हणजे "{ $facet }" मध्ये त्याच वेळेची त्याच प्रकारची ॲक्टिव्हिटी आधीच आहे. तुम्ही ती तिथेच राहू देऊ शकता.
+   *[other] { $count } ॲक्टिव्हिटी फोल्डरमध्येच राहिल्या. साधारणपणे याचे कारण म्हणजे "{ $facet }" मध्ये त्याच वेळांच्या त्याच प्रकारच्या ॲक्टिव्हिटी आधीच आहेत. तुम्ही त्या तिथेच राहू देऊ शकता.
 }
 
 journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
@@ -1063,7 +1063,7 @@ journal.window.health.integrity.facets.title = { $quantity ->
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = ही जतन केलेली इंपोर्ट फाइल ती आली तेव्हा सेव्ह केलेल्या चेकसमशी आता जुळत नाही. बॅकअपमधून कॉपी रिस्टोअर करा किंवा सोर्स फाइल पुन्हा इंपोर्ट करा.
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = ही मूळ फाइल ती आली तेव्हा सेव्ह केलेल्या चेकसमशी आता जुळत नाही. तुमच्याकडे असल्यास बॅकअपमधून कॉपी रिस्टोअर करा, किंवा सेव्ह केलेले ट्रान्सक्रिप्ट आणि मजकूर सुरक्षित ठेवून बदललेली फाइल ट्रॅशमध्ये हलवा.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = ही मूळ फाइल ती आली तेव्हा सेव्ह केलेल्या चेकसमशी आता जुळत नाही. तुमच्याकडे असल्यास बॅकअपमधून कॉपी रिस्टोअर करा, किंवा सेव्ह केलेले ट्रान्सक्रिप्ट आणि मजकूर जसेच्या तसे ठेवून बदललेली फाइल ट्रॅशमध्ये हलवा.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = डिस्कवरील मूळ फाइल बदलली आहे
 
@@ -1085,13 +1085,13 @@ journal.window.health.integrity.finding.damaged.transcript.action = { $quantity 
 }
 
 journal.window.health.integrity.finding.damaged.transcript.body.kept = { $valid_quantity ->
-    [one] वाचता येणारी 1 ओळ अजून सुरक्षित आहे.
-   *[other] वाचता येणाऱ्या { $valid } ओळी अजून सुरक्षित आहेत.
+    [one] वाचता येणारी 1 ओळ अजून शाबूत आहे.
+   *[other] वाचता येणाऱ्या { $valid } ओळी अजून शाबूत आहेत.
 }
 
 journal.window.health.integrity.finding.damaged.transcript.body.kept.tail = { $valid_quantity ->
-    [one] फाइलच्या शेवटी खराब झाली आहे. वाचता येणारी 1 ओळ अजून सुरक्षित आहे.
-   *[other] फाइलच्या शेवटी खराब झाली आहे. वाचता येणाऱ्या { $valid } ओळी अजून सुरक्षित आहेत.
+    [one] फाइलच्या शेवटी खराब झाली आहे. वाचता येणारी 1 ओळ अजून शाबूत आहे.
+   *[other] फाइलच्या शेवटी खराब झाली आहे. वाचता येणाऱ्या { $valid } ओळी अजून शाबूत आहेत.
 }
 
 journal.window.health.integrity.finding.damaged.transcript.body.none = या फाइलमध्ये वाचता येणाऱ्या कोणत्याही ओळी आढळल्या नाहीत.
@@ -1124,7 +1124,7 @@ journal.window.health.integrity.finding.heal.recurrence.body = वारंव�
 
 journal.window.health.integrity.finding.heal.recurrence.title = या आठवड्यात तुमच्या जर्नलला एकापेक्षा जास्त वेळा स्वतःची दुरुस्ती करावी लागली आहे
 
-journal.window.health.integrity.finding.low.disk.body = { $free } मोकळी जागा ({ $used }% भरलेले). ड्राइव्ह भरल्यास नवीन रेकॉर्डिंग आणि शोध अपडेट अडकू शकतात.
+journal.window.health.integrity.finding.low.disk.body = { $free } मोकळी जागा (ड्राइव्ह { $used }% भरलेला). ड्राइव्ह भरल्यास नवीन रेकॉर्डिंग आणि शोध अपडेट अडकू शकतात.
 
 journal.window.health.integrity.finding.low.disk.body.short = ड्राइव्ह भरल्यास नवीन रेकॉर्डिंग आणि शोध अपडेट अडकू शकतात.
 
@@ -1132,11 +1132,11 @@ journal.window.health.integrity.finding.low.disk.title = तुमचे जर�
 
 journal.window.health.integrity.finding.missing.original.action = गहाळ असल्याची नोंद करा
 
-journal.window.health.integrity.finding.missing.original.body = ही मूळ फाइल डिस्कवर नाही आणि ती काढून टाकल्याची कोणतीही नोंद नाही. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील.
+journal.window.health.integrity.finding.missing.original.body = ही मूळ फाइल डिस्कवर नाही आणि ती काढून टाकल्याची कोणतीही नोंद नाही. कोणताही सेव्ह केलेला ट्रान्सक्रिप्ट किंवा मजकूर जसाच्या तसा राहील.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = गहाळ असल्याची नोंद करा
 
-journal.window.health.integrity.finding.missing.original.confirm.body = यामुळे या नोंदीचा अलर्ट निघून जाईल आणि मूळ फाइल डिस्कवर गहाळ असल्याची नोंद होईल. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील आणि स्टोरेज अजूनही तिला हटवण्याची नोंद नसलेली गहाळ फाइल म्हणून मोजेल.
+journal.window.health.integrity.finding.missing.original.confirm.body = यामुळे या नोंदीचा अलर्ट निघून जाईल आणि मूळ फाइल डिस्कवर गहाळ असल्याची नोंद होईल. कोणताही सेव्ह केलेला ट्रान्सक्रिप्ट किंवा मजकूर जसाच्या तसा राहील आणि स्टोरेज अजूनही तिला हटवण्याची नोंद नसलेली गहाळ फाइल म्हणून मोजेल.
 
 journal.window.health.integrity.finding.missing.original.confirm.title = ही मूळ फाइल गहाळ असल्याची नोंद करायची का?
 
@@ -1144,7 +1144,7 @@ journal.window.health.integrity.finding.missing.original.done = मूळ फा
 
 journal.window.health.integrity.finding.missing.original.title = हटवण्याची नोंद नसलेली गहाळ मूळ फाइल
 
-journal.window.health.integrity.finding.quarantined.ingest.body = ही आलेली फाइल आपोआप ठेवता आली नाही, म्हणून तुमच्या जर्नलने ती बाजूला ठेवली आहे. तिला तपासण्यासाठी कॉपी डाउनलोड करा किंवा ट्रॅशमध्ये हलवा.
+journal.window.health.integrity.finding.quarantined.ingest.body = ही आलेली फाइल आपोआप ठेवता आली नाही, म्हणून तुमच्या जर्नलने ती बाजूला ठेवली आहे. ती तपासण्यासाठी कॉपी डाउनलोड करा किंवा ट्रॅशमध्ये हलवा.
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.body = यामुळे { $file } ट्रॅशमध्ये जाईल, जिथून तुम्ही ती मिटवण्याच्या तारखेपर्यंत परत मिळवू शकता.
 
@@ -1158,7 +1158,7 @@ journal.window.health.integrity.finding.quarantined.ingest.title = आलेल�
 
 journal.window.health.integrity.finding.quarantined.ingest.trash = ट्रॅशमध्ये हलवा
 
-journal.window.health.integrity.finding.search.action.clear.removed = काढून टाकलेल्या शोधातील नोंदी साफ करा
+journal.window.health.integrity.finding.search.action.clear.removed = शोधातील काढून टाकलेल्या नोंदी साफ करा
 
 journal.window.health.integrity.finding.search.action.rebuild = शोध पुन्हा तयार करा
 
@@ -1172,7 +1172,7 @@ journal.window.health.integrity.finding.search.body.newer.generation = शोध
 
 journal.window.health.integrity.finding.search.body.prune.guarded = अनेक दिवस एकदम नाहीसे झाले, त्यामुळे एखादा ड्राइव्ह कनेक्ट नसेल या विचाराने शोधाने त्यांच्या नोंदी ठेवल्या आहेत. ते दिवस तुम्ही मुद्दाम काढून टाकल्याची खात्री झाल्यावर त्या नोंदी साफ करा.
 
-journal.window.health.integrity.finding.search.body.rebuild = पार्श्वभूमीत तुमच्या जर्नलवरून शोध पुन्हा तयार करतो. तो पूर्ण होईपर्यंत शोध अपूर्ण राहील आणि तुमच्या जर्नलमधील काहीही बदलत नाही.
+journal.window.health.integrity.finding.search.body.rebuild = पार्श्वभूमीत तुमच्या जर्नलवरून शोध पुन्हा तयार केला जातो. तो पूर्ण होईपर्यंत शोध अपूर्ण राहील आणि तुमच्या जर्नलमधील काहीही बदलत नाही.
 
 journal.window.health.integrity.finding.search.body.repeated.rebuild = वारंवार पुन्हा तयार करावे लागत असल्यास तुमचे जर्नल असलेला ड्राइव्ह खराब होत आहे किंवा दुसरा प्रोग्राम त्याच फोल्डरला सिंक करत आहे असे होऊ शकते. ड्राइव्हमध्ये त्रुटी आहेत का ते तपासा आणि तुमचे जर्नल फोल्डर क्लाउड-सिंक फोल्डरमध्ये नाही याची खात्री करा.
 
@@ -1196,7 +1196,7 @@ journal.window.health.integrity.finding.trash.original.action = मूळ फा
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ट्रॅशमध्ये हलवा
 
-journal.window.health.integrity.finding.trash.original.confirm.body = यामुळे { $file } ट्रॅशमध्ये जाईल, जिथून तुम्ही ती मिटवण्याच्या तारखेपर्यंत परत मिळवू शकता. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील.
+journal.window.health.integrity.finding.trash.original.confirm.body = यामुळे { $file } ट्रॅशमध्ये जाईल, जिथून तुम्ही ती मिटवण्याच्या तारखेपर्यंत परत मिळवू शकता. कोणताही सेव्ह केलेला ट्रान्सक्रिप्ट किंवा मजकूर जसाच्या तसा राहील.
 
 journal.window.health.integrity.finding.trash.original.confirm.title = मूळ फाइल ट्रॅशमध्ये हलवायची का?
 
@@ -1212,13 +1212,13 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ट्�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" सेटिंग्जमध्ये जोडला.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = यामुळे "{ $facet }" पैलू आणि त्यात सेव्ह केलेले सर्वकाही ट्रॅशमध्ये जाईल. तुमची रोजची ट्रान्सक्रिप्ट आणि मूळ फाइल सुरक्षित राहतील आणि मिटवण्याच्या तारखेपर्यंत तुम्ही तो ट्रॅशमधून परत मिळवू शकता.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = यामुळे "{ $facet }" पैलू आणि त्यात सेव्ह केलेले सर्वकाही ट्रॅशमध्ये जाईल. तुमचे रोजचे ट्रान्सक्रिप्ट आणि मूळ फाइल जसेच्या तसे राहतील आणि मिटवण्याच्या तारखेपर्यंत तुम्ही तो ट्रॅशमधून परत मिळवू शकता.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ट्रॅशमध्ये हलवायचा का?
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ट्रॅशमध्ये हलवला.
 
-journal.window.health.integrity.finding.zero.byte.body = ही मूळ फाइल डिस्कवर 0 बाइटची आहे, त्यामुळे तिच्यात उघडण्यासारखे काहीही नाही. तुमच्याकडे असल्यास बॅकअपमधून कॉपी रिस्टोअर करा किंवा ती ट्रॅशमध्ये हलवा. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील.
+journal.window.health.integrity.finding.zero.byte.body = ही मूळ फाइल डिस्कवर 0 बाइटची आहे, त्यामुळे तिच्यात उघडण्यासारखे काहीही नाही. तुमच्याकडे असल्यास बॅकअपमधून कॉपी रिस्टोअर करा किंवा ती ट्रॅशमध्ये हलवा. कोणताही सेव्ह केलेला ट्रान्सक्रिप्ट किंवा मजकूर जसाच्या तसा राहील.
 
 journal.window.health.integrity.finding.zero.byte.body.stays = ही फाइल डिस्कवर 0 बाइटची आहे, त्यामुळे तिच्यात उघडण्यासारखे काहीही नाही. ही या भागासाठी तुमच्या जर्नलने ठेवलेल्या मूळ फाइलपैकी नाही, त्यामुळे ती इथून ट्रॅशमध्ये हलवता येत नाही. तुमच्याकडे असल्यास बॅकअपमधून कॉपी रिस्टोअर करा.
 
@@ -1262,11 +1262,11 @@ journal.window.health.integrity.headline.needs.attention.unreadable = { $quantit
 
 journal.window.health.integrity.headline.not.checked = अजून कोणतीही अखंडता तपासणी झालेली नाही.
 
-journal.window.health.integrity.headline.ok.checksums.full = तुमच्या जर्नलच्या नोंदी सुरक्षित दिसत आहेत आणि पडताळलेल्या मूळ फाइल जुळल्या.
+journal.window.health.integrity.headline.ok.checksums.full = तुमच्या जर्नलच्या नोंदी शाबूत दिसत आहेत आणि पडताळलेल्या मूळ फाइल जुळल्या.
 
-journal.window.health.integrity.headline.ok.checksums.partial = तुमच्या जर्नलच्या नोंदी सुरक्षित दिसत आहेत आणि पडताळलेल्या मूळ फाइल जुळल्या.
+journal.window.health.integrity.headline.ok.checksums.partial = तुमच्या जर्नलच्या नोंदी शाबूत दिसत आहेत आणि पडताळलेल्या मूळ फाइल जुळल्या.
 
-journal.window.health.integrity.headline.ok.routine = तुमच्या जर्नलच्या नोंदी सुरक्षित दिसत आहेत.
+journal.window.health.integrity.headline.ok.routine = तुमच्या जर्नलच्या नोंदी शाबूत दिसत आहेत.
 
 journal.window.health.integrity.headline.unavailable = शेवटची अखंडता तपासणी वाचता आली नाही.
 
@@ -1333,7 +1333,7 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = सर्वांची गहाळ म्हणून नोंद करा
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = यामुळे या जुन्या गहाळ मूळ फाइलची नोंद होते आणि त्या या सूचीत पुन्हा दिसत नाहीत. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील आणि स्टोरेज अजूनही त्यांना हटवण्याची नोंद नसलेल्या गहाळ फाइल म्हणून मोजेल.
+journal.window.health.integrity.older.missing.bulk.confirm.body = यामुळे या जुन्या गहाळ मूळ फाइलची नोंद होते आणि त्या या सूचीत पुन्हा दिसत नाहीत. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर जसेच्या तसे राहतील आणि स्टोरेज अजूनही त्यांना हटवण्याची नोंद नसलेल्या गहाळ फाइल म्हणून मोजेल.
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
     [one] 1 जुन्या मूळ फाइलची गहाळ म्हणून नोंद करायची का?
@@ -1342,7 +1342,7 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
 
 journal.window.health.integrity.older.missing.bulk.done = जुन्या गहाळ मूळ फाइलची नोंद केली.
 
-journal.window.health.integrity.older.missing.one.confirm.body = यामुळे या जुन्या गहाळ मूळ फाइलची नोंद होते आणि ती या सूचीत पुन्हा दिसत नाही. कोणतेही सेव्ह केलेले ट्रान्सक्रिप्ट किंवा मजकूर सुरक्षित राहील आणि स्टोरेज अजूनही तिला हटवण्याची नोंद नसलेली गहाळ फाइल म्हणून मोजेल.
+journal.window.health.integrity.older.missing.one.confirm.body = यामुळे या जुन्या गहाळ मूळ फाइलची नोंद होते आणि ती या सूचीत पुन्हा दिसत नाही. कोणताही सेव्ह केलेला ट्रान्सक्रिप्ट किंवा मजकूर जसाच्या तसा राहील आणि स्टोरेज अजूनही तिला हटवण्याची नोंद नसलेली गहाळ फाइल म्हणून मोजेल.
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
     [one] हटवण्याच्या नोंदी ठेवण्यापूर्वीची 1 जुनी नोंद तिची मूळ फाइल गहाळ असल्याचे दाखवते.
@@ -1357,8 +1357,8 @@ journal.window.health.integrity.scope.checksums.full = { $quantity ->
 }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-    [one] थांबण्यापूर्वी ठेवलेल्या { $total } मूळ फाइलपैकी { $verified } पडताळली · { $when }. एका फेरीत ठेवलेल्या प्रत्येक मूळ फाइलची तपासणी पूर्ण करता आली नाही.
-   *[other] थांबण्यापूर्वी ठेवलेल्या { $total } मूळ फाइलपैकी { $verified } पडताळल्या · { $when }. एका फेरीत ठेवलेल्या प्रत्येक मूळ फाइलची तपासणी पूर्ण करता आली नाही.
+    [one] थांबण्यापूर्वी ठेवलेल्या { $total } मूळ फाइलपैकी { $verified } पडताळली · { $when }. ठेवलेल्या प्रत्येक मूळ फाइलची तपासणी एका फेरीत पूर्ण करता आली नाही.
+   *[other] थांबण्यापूर्वी ठेवलेल्या { $total } मूळ फाइलपैकी { $verified } पडताळल्या · { $when }. ठेवलेल्या प्रत्येक मूळ फाइलची तपासणी एका फेरीत पूर्ण करता आली नाही.
 }
 
 journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
@@ -1381,9 +1381,9 @@ journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
 
 journal.window.health.integrity.scope.not.checked = तुमचे जर्नल दिवसातून एकदा स्वतःहून त्याच्या नोंदी तपासते, किंवा तुम्ही आत्ता एक तपासणी चालवू शकता.
 
-journal.window.health.integrity.scope.routine = ही तपासणी नोंदींची रचना, संदर्भ आणि अपेक्षित मूळ फाइल उपलब्ध आणि भरलेल्या आहेत का ते वाचते. ती मूळ फाइलमधील मजकूर पुन्हा तपासत नाही.
+journal.window.health.integrity.scope.routine = ही तपासणी नोंदींची रचना आणि संदर्भ वाचते, आणि अपेक्षित मूळ फाइल उपलब्ध आणि भरलेल्या आहेत का ते तपासते. ती मूळ फाइलमधील डेटा पुन्हा तपासत नाही.
 
-journal.window.health.integrity.scope.unavailable = सेव्ह केलेली तपासणीची नोंद उघडता आली नाही, त्यामुळे तुमच्या जर्नलच्या नोंदी सुरक्षित आहेत का याची खात्री आत्ता करता येत नाही.
+journal.window.health.integrity.scope.unavailable = सेव्ह केलेली तपासणीची नोंद उघडता आली नाही, त्यामुळे तुमच्या जर्नलच्या नोंदी शाबूत आहेत का याची खात्री आत्ता करता येत नाही.
 
 journal.window.health.integrity.scope.unreadable.guidance = तुमचे जर्नल जिथे आहे तिथल्या फोल्डरच्या परवानग्या तपासा, मग तपासणी पुन्हा चालवा.
 
@@ -1397,7 +1397,7 @@ journal.window.health.label.view.devices = डिव्हाइस पहा
 
 journal.window.health.label.view.queued.work = रांगेतील काम पहा
 
-journal.window.health.label.view.set.aside = बाजूला ठेवलेल्या गोष्टी पहा
+journal.window.health.label.view.set.aside = बाजूला ठेवलेले आयटम पहा
 
 journal.window.health.link.label.get.help = मदत घ्या →
 
@@ -1410,7 +1410,7 @@ journal.window.health.local.program.requests = { $quantity ->
    *[other] { $program } · { $count } विनंत्या · { $last_seen }
 }
 
-journal.window.health.logs.a.required.field.is.missing = आवश्यक फील्ड रिकामी आहे.
+journal.window.health.logs.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.health.logs.errors.count = { $quantity ->
     [one] { $count } त्रुटी
@@ -1461,7 +1461,7 @@ journal.window.health.logs.that.file.isn.t.available = ती फाइल उ�
 
 journal.window.health.logs.that.path.couldn.t.be.used = तो पाथ वापरता आला नाही.
 
-journal.window.health.observe.local.reporting = तुमच्या जर्नलचा कॉम्प्युटर अजून माहिती पाठवत नाही आहे. { $stream } दाखवत आहे.
+journal.window.health.observe.local.reporting = तुमच्या जर्नलचा कॉम्प्युटर अजून माहिती पाठवत नाही. { $stream } दाखवत आहे.
 
 journal.window.health.observe.unknown.reporting = तुमच्या जर्नलचा कॉम्प्युटर अजून ओळखता येत नाही. { $stream } दाखवत आहे.
 
@@ -1471,17 +1471,17 @@ journal.window.health.ocr.packs.explanation.low.disk = तुमच्या ज
 
 journal.window.health.ocr.packs.explanation.low.disk.unknown.free = तुमच्या जर्नलच्या कॉम्प्युटरवरील मोकळी जागा तपासता आली नाही; सुमारे { $required } मोकळी जागा लागते. तिथे मोकळी जागा तपासा, मग प्रोफाइल सेटिंग्जमध्ये पुन्हा प्रयत्न करा.
 
-journal.window.health.ocr.packs.explanation.offline = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. आत्तापर्यंत { $saved } सेव्ह केले आहे; तो आपोआप पुन्हा प्रयत्न करेल.
+journal.window.health.ocr.packs.explanation.offline = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. आत्तापर्यंत सेव्ह केलेले: { $saved }. कॉम्प्युटर आपोआप पुन्हा प्रयत्न करेल.
 
-journal.window.health.ocr.packs.explanation.offline.manual = आत्तापर्यंत { $saved } सेव्ह केले आहे. तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करण्यासाठी प्रोफाइल सेटिंग्ज उघडा.
+journal.window.health.ocr.packs.explanation.offline.manual = आत्तापर्यंत सेव्ह केलेले: { $saved }. तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करण्यासाठी प्रोफाइल सेटिंग्ज उघडा.
 
 journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करण्यासाठी प्रोफाइल सेटिंग्ज उघडा.
 
 journal.window.health.ocr.packs.explanation.offline.zero.saved = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. तो आपोआप पुन्हा प्रयत्न करेल.
 
-journal.window.health.ocr.packs.explanation.unknown = { $language } ची लोकल स्थिती आत्ता वाचता आली नाही.
+journal.window.health.ocr.packs.explanation.unknown = { $language } भाषेची लोकल स्थिती आत्ता वाचता आली नाही.
 
-journal.window.health.ocr.packs.explanation.waiting.metered = तुमच्या जर्नलचा कॉम्प्युटर मीटर केलेल्या कनेक्शनवर असताना आपोआप होणारे डाउनलोड पॉज होतात. तो मीटर न केलेल्या नेटवर्कशी जोडा आणि प्रोफाइल सेटिंग्जमध्ये डाउनलोड सुरू करा, किंवा तिथेच तरीही डाउनलोड करा निवडा.
+journal.window.health.ocr.packs.explanation.waiting.metered = तुमच्या जर्नलचा कॉम्प्युटर मीटर केलेल्या कनेक्शनवर असताना आपोआप होणारे डाउनलोड पॉज होतात. तो मीटर न केलेल्या नेटवर्कशी जोडा आणि प्रोफाइल सेटिंग्जमध्ये डाउनलोड सुरू करा, किंवा तिथेच "तरीही डाउनलोड करा" निवडा.
 
 journal.window.health.ocr.packs.open.settings = प्रोफाइल सेटिंग्ज उघडा
 
@@ -1519,7 +1519,7 @@ journal.window.health.report.failed = सिस्टमच्या स्थ�
 
 journal.window.health.report.invalid = विनंतीचे मूल्य अवैध आहे
 
-journal.window.health.report.missing = आवश्यक फील्ड रिकामी आहे
+journal.window.health.report.missing = आवश्यक फील्ड रिकामे आहे
 
 journal.window.health.report.unavailable = सिस्टमच्या स्थितीचा अहवाल उपलब्ध नाही
 
@@ -1527,7 +1527,7 @@ journal.window.health.schedule.names.brain.processing.check = प्रोसे
 
 journal.window.health.schedule.names.cadence.processing.schedule = प्रोसेसिंग वेळापत्रक
 
-journal.window.health.schedule.names.facet.candidates.facet.suggestions = पैलू सूचना
+journal.window.health.schedule.names.facet.candidates.facet.suggestions = सुचवलेले पैलू
 
 journal.window.health.schedule.names.heartbeat.journal.review = जर्नलचा आढावा
 
@@ -1549,21 +1549,21 @@ journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speake
 
 journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = आवाजांच्या सूचीचे राहिलेले काम
 
-journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = वक्त्यांच्या सूचना
+journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = सुचवलेले वक्ते
 
 journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = वक्ता साफसफाई
 
 journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = आवाजांचा शोध
 
-journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = वक्त्यांच्या नावांच्या सूचना
+journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = वक्त्यांची सुचवलेली नावे
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = मुदत संपलेल्या ट्रॅशमधील गोष्टी मिटवणे
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = ट्रॅशमधील मुदत संपलेले आयटम मिटवणे
 
-journal.window.health.schedule.next.duration = { $duration } नंतर
+journal.window.health.schedule.next.duration = { $duration } बाकी
 
 journal.window.health.schedule.next.named = पुढील: { $name } ({ $when })
 
-journal.window.health.schedule.next.unnamed = पुढील वेळापत्रकातील फेरी: { $when }
+journal.window.health.schedule.next.unnamed = पुढील नियोजित फेरी: { $when }
 
 journal.window.health.schedule.summary.due = { $due_quantity ->
     [one] { $scheduled_quantity ->
@@ -1582,8 +1582,8 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 }
 
 journal.window.health.schedule.summary.next = { $quantity ->
-    [one] { $count } नियोजित · पुढील { $when }
-   *[other] { $count } नियोजित · पुढील { $when }
+    [one] { $count } नियोजित · पुढील: { $when }
+   *[other] { $count } नियोजित · पुढील: { $when }
 }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -1609,8 +1609,8 @@ journal.window.health.search.queued = { $quantity ->
 }
 
 journal.window.health.search.removals = { $quantity ->
-    [one] { $count } काढून टाकणे अजून प्रतीक्षेत
-   *[other] { $count } काढून टाकणे अजून प्रतीक्षेत
+    [one] काढून टाकण्याचे { $count } काम अजून प्रतीक्षेत
+   *[other] काढून टाकण्याची { $count } कामे अजून प्रतीक्षेत
 }
 
 journal.window.health.search.summary.details = { $status } { $details }.
@@ -1625,7 +1625,7 @@ journal.window.health.section.heading.processing = प्रोसेसिं�
 
 journal.window.health.section.heading.programs.using.the.older.local.connection = जुन्या लोकल कनेक्शनचा वापर करणारे प्रोग्राम
 
-journal.window.health.section.heading.right.now = आत्ताच
+journal.window.health.section.heading.right.now = आत्ता
 
 journal.window.health.section.heading.set.aside.work = बाजूला ठेवलेले काम
 
@@ -1665,23 +1665,23 @@ journal.window.health.speech.packs.explanation.low.disk = तुमच्या 
 
 journal.window.health.speech.packs.explanation.manual = या जर्नलसाठी स्पीच पॅक आपोआप डाउनलोड होणे बंद आहे. ट्रान्सक्रिप्शन सेटिंग्जमध्ये { $language } इंस्टॉल करा.
 
-journal.window.health.speech.packs.explanation.metered = मीटर केलेल्या कनेक्शनवर आपोआप होणारे डाउनलोड पॉज होतात. { $language } साठी सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी मीटर न केलेल्या नेटवर्कवर तुमचा कॉम्प्युटर { $language } स्पीच फाइल डाउनलोड करेल, किंवा तुम्ही ट्रान्सक्रिप्शन सेटिंग्जमध्ये डाउनलोड सुरू करू शकता.
+journal.window.health.speech.packs.explanation.metered = मीटर केलेल्या कनेक्शनवर आपोआप होणारे डाउनलोड पॉज होतात. { $language } भाषेसाठी सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी मीटर न केलेल्या नेटवर्कवर तुमच्या जर्नलचा कॉम्प्युटर { $language } स्पीच फाइल डाउनलोड करेल, किंवा तुम्ही ट्रान्सक्रिप्शन सेटिंग्जमध्ये डाउनलोड सुरू करू शकता.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = { $language } ट्रान्सक्रिप्शन तुमच्या जर्नलसाठी तयार झाल्यावर तुमचे जर्नल ऑडिओ रेकॉर्डिंग ठेवते आणि ती आपोआप ट्रान्सक्राइब करते.
+journal.window.health.speech.packs.explanation.not.offered.yet = तुमचे जर्नल ऑडिओ रेकॉर्डिंग ठेवते आणि { $language } ट्रान्सक्रिप्शन तुमच्या जर्नलसाठी तयार झाल्यावर ती आपोआप ट्रान्सक्राइब करते.
 
-journal.window.health.speech.packs.explanation.offline = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. आत्तापर्यंत { $saved } सेव्ह केले आहे; तो आपोआप पुन्हा प्रयत्न करेल.
+journal.window.health.speech.packs.explanation.offline = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. आत्तापर्यंत सेव्ह केलेले: { $saved }. कॉम्प्युटर आपोआप पुन्हा प्रयत्न करेल.
 
 journal.window.health.speech.packs.explanation.offline.zero.saved = तुमच्या जर्नलचा कॉम्प्युटर updates.solstone.app पर्यंत पोहोचू शकला नाही. तो आपोआप पुन्हा प्रयत्न करेल.
 
-journal.window.health.speech.packs.explanation.suppressed = या जर्नलसाठी { $language } काढून टाकले आहे किंवा रद्द केले आहे. ते ट्रान्सक्रिप्शन सेटिंग्जमध्ये इंस्टॉल करा, किंवा आठवणी व्ह्यूमध्ये प्रतीक्षेत असलेल्या रेकॉर्डिंगची भाषा बदला.
+journal.window.health.speech.packs.explanation.suppressed = या जर्नलसाठी { $language } भाषा काढून टाकली आहे किंवा रद्द केली आहे. ती ट्रान्सक्रिप्शन सेटिंग्जमध्ये इंस्टॉल करा, किंवा आठवणी व्ह्यूमध्ये प्रतीक्षेत असलेल्या रेकॉर्डिंगची भाषा बदला.
 
-journal.window.health.speech.packs.explanation.unknown = { $language } ची लोकल स्थिती आत्ता वाचता आली नाही.
+journal.window.health.speech.packs.explanation.unknown = { $language } भाषेची लोकल स्थिती आत्ता वाचता आली नाही.
 
 journal.window.health.speech.packs.explanation.unknown.generic = लोकल स्पीच फाइलची स्थिती आत्ता वाचता आली नाही.
 
 journal.window.health.speech.packs.explanation.unsupported.language = { $language } ट्रान्सक्रिप्शन या आवृत्तीत उपलब्ध नाही. प्रतीक्षेत असलेली रेकॉर्डिंग तुमच्या जर्नलमध्येच राहतात.
 
-journal.window.health.speech.packs.explanation.update.failed = इंस्टॉल केलेल्या { $language } स्पीच फाइल नेहमीप्रमाणे ट्रान्सक्राइब करत राहतात. अपडेटसाठी पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
+journal.window.health.speech.packs.explanation.update.failed = इंस्टॉल केलेल्या { $language } स्पीच फाइल नेहमीप्रमाणे ट्रान्सक्राइब करत राहतात. अपडेटचा पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
 
 journal.window.health.speech.packs.explanation.update.metered = इंस्टॉल केलेल्या { $language } स्पीच फाइल नेहमीप्रमाणे ट्रान्सक्राइब करत राहतात. मीटर केलेल्या कनेक्शनवर अपडेट डाउनलोड करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा, किंवा मीटर न केलेल्या नेटवर्कची वाट पहा.
 
@@ -1760,7 +1760,7 @@ journal.window.health.speech.setup.copy.summary.setup.details = सेटअप�
 
 journal.window.health.speech.setup.copy.summary.show.recovery.steps = दुरुस्तीच्या पायऱ्या दाखवा
 
-journal.window.health.speech.setup.download.bytes = { $received } पैकी { $total }
+journal.window.health.speech.setup.download.bytes = { $total } पैकी { $received }
 
 journal.window.health.status.active = सक्रिय
 
@@ -1788,7 +1788,7 @@ journal.window.health.status.delivery.unknown = पोहोच अज्ञा�
 
 journal.window.health.status.didn.t.finish = पूर्ण झाले नाही
 
-journal.window.health.status.didn.t.finish.importing = इंपोर्ट पूर्ण झाले नाही
+journal.window.health.status.didn.t.finish.importing = इंपोर्ट पूर्ण झाला नाही
 
 journal.window.health.status.due.now = आत्ता बाकी
 
@@ -1818,11 +1818,11 @@ journal.window.health.status.no.devices = कोणतेही डिव्ह�
 
 journal.window.health.status.no.recorded.days = अजून एकही दिवस नाही
 
-journal.window.health.status.not.adding = जोडत नाही आहे
+journal.window.health.status.not.adding = जोडत नाही
 
 journal.window.health.status.ok = ठीक आहे
 
-journal.window.health.status.organizing.segments = भाग लावत आहे…
+journal.window.health.status.organizing.segments = भागांची मांडणी करत आहे…
 
 journal.window.health.status.power.saving = पॉवर सेव्हिंग
 
@@ -2094,7 +2094,7 @@ journal.window.health.visible.text.your.devices = तुमची डिव्�
 
 journal.window.health.visible.text.your.request.is.saved = तुमची विनंती सेव्ह केली आहे.
 
-journal.window.health.vitals.connection.quiet.since = { $duration } पासून कोणतेही अपडेट नाहीत
+journal.window.health.vitals.connection.quiet.since = { $duration } कोणतेही अपडेट आलेले नाही
 
 journal.window.health.vitals.connection.updated = अपडेट केले: { $age }
 
@@ -2215,7 +2215,7 @@ journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
 
 journal.window.health.work.allow.confirm.body.generic = तुमचे निवडलेले मॉडेल वापरून मागील भाग आणि दिवसांचे सारांश प्रोसेस करते, ज्यामुळे तुमच्या प्रदात्याकडून शुल्क लागू शकते. आजच्या कामाला प्राधान्य दिले जाते. तुम्हाला पुन्हा विचारले जाणार नाही.
 
-journal.window.health.work.allow.confirm.cancel = वाट पहात रहा
+journal.window.health.work.allow.confirm.cancel = वाट पाहत राहा
 
 journal.window.health.work.allow.confirm.title = मागील काम प्रोसेस करण्यासाठी तुमच्या निवडलेल्या मॉडेलला अनुमती द्यायची का?
 
@@ -2249,7 +2249,7 @@ journal.window.health.work.backfill.wait.model = प्रोसेसिंग 
 
 journal.window.health.work.backfill.wait.offhours = जुने आयटम वापर नसलेल्या वेळी होणाऱ्या प्रोसेसिंगच्या प्रतीक्षेत आहेत.
 
-journal.window.health.work.backfill.wait.restore = तुमचे जर्नल रिस्टोअर होऊन पूर्ण होण्याच्या प्रतीक्षेत प्रोसेसिंग थांबले आहे.
+journal.window.health.work.backfill.wait.restore = तुमच्या जर्नलचे रिस्टोअर पूर्ण होईपर्यंत प्रोसेसिंग थांबले आहे.
 
 journal.window.health.work.backfill.wait.retry = थोड्या वेळाने तुमचे जर्नल काही आयटम पुन्हा करून पाहील.
 
@@ -2327,9 +2327,9 @@ journal.window.health.work.band.recordings = { $quantity ->
    *[other] भागांच्या प्रतीक्षेत: { $count }
 }
 
-journal.window.health.work.done = तुमचे जर्नल अद्ययावत आहे, { $day } पर्यंतचे सर्व पूर्ण झाले.
+journal.window.health.work.done = तुमचे जर्नल अद्ययावत आहे, { $day } पासूनचे सर्व पूर्ण झाले.
 
-journal.window.health.work.done.aside = खालील बाजूला ठेवलेल्या गोष्टी वगळता, तुमचे जर्नल अद्ययावत आहे, { $day } पर्यंतचे सर्व पूर्ण झाले.
+journal.window.health.work.done.aside = खालील बाजूला ठेवलेले आयटम वगळता, तुमचे जर्नल अद्ययावत आहे, { $day } पासूनचे सर्व पूर्ण झाले.
 
 journal.window.health.work.hold.allow.older.work = जुन्या कामाला अनुमती द्या →
 
@@ -2369,13 +2369,13 @@ journal.window.health.work.hold.reason.count = { $quantity ->
 }
 
 journal.window.health.work.hold.retry.all.body = { $quantity ->
-    [one] बाजूला ठेवलेली { $count } गोष्ट पुन्हा करून पाहिली जाईल. ती अजूनही चालत नसल्यास, बाजूलाच राहील.
-   *[other] बाजूला ठेवलेल्या { $count } गोष्टी पुन्हा करून पाहिल्या जातील. यातील ज्या अजूनही चालत नसतील त्या बाजूलाच राहतील.
+    [one] बाजूला ठेवलेला { $count } आयटम पुन्हा करून पाहिला जाईल. तो अजूनही चालत नसल्यास, बाजूलाच राहील.
+   *[other] बाजूला ठेवलेले { $count } आयटम पुन्हा करून पाहिले जातील. यातील जे अजूनही चालत नसतील ते बाजूलाच राहतील.
 }
 
-journal.window.health.work.hold.retry.all.cancel = त्या बाजूलाच राहू द्या
+journal.window.health.work.hold.retry.all.cancel = ते बाजूलाच राहू द्या
 
-journal.window.health.work.hold.retry.all.charge = चालणाऱ्या प्रत्येक गोष्टीसाठी तुमचा प्रदाता शुल्क आकारू शकतो.
+journal.window.health.work.hold.retry.all.charge = चालणाऱ्या प्रत्येक आयटमसाठी तुमचा प्रदाता शुल्क आकारू शकतो.
 
 journal.window.health.work.hold.retry.all.confirm = { $quantity ->
     [one] { $count } पुन्हा करून पहा
@@ -2393,13 +2393,13 @@ journal.window.health.work.hold.retry.all.progress = { $quantity ->
 }
 
 journal.window.health.work.hold.retry.all.result = { $total_quantity ->
-    [one] { $total } पैकी { $saved_quantity ->
-        [one] { $saved } पुन्हा करून पाहण्यासाठी सेव्ह केले.
-       *[other] { $saved } पुन्हा करून पाहण्यासाठी सेव्ह केले.
+    [one] पुन्हा करून पाहण्यासाठी सेव्ह केलेले: { $total } पैकी { $saved_quantity ->
+        [one] { $saved }.
+       *[other] { $saved }.
     }
-   *[other] { $total } पैकी { $saved_quantity ->
-        [one] { $saved } पुन्हा करून पाहण्यासाठी सेव्ह केले.
-       *[other] { $saved } पुन्हा करून पाहण्यासाठी सेव्ह केले.
+   *[other] पुन्हा करून पाहण्यासाठी सेव्ह केलेले: { $total } पैकी { $saved_quantity ->
+        [one] { $saved }.
+       *[other] { $saved }.
     }
 }
 
@@ -2413,18 +2413,18 @@ journal.window.health.work.hold.silent.files = { $quantity ->
 journal.window.health.work.hold.stale = बाजूला ठेवलेल्या कामाची शेवटची तपासणी: { $checked_at }. स्थिती पुन्हा तपासत आहे.
 
 journal.window.health.work.hold.summary.all = { $quantity ->
-    [one] संपूर्ण जर्नलमध्ये { $total } गोष्ट रोखून ठेवली आहे.
-   *[other] संपूर्ण जर्नलमध्ये { $total } गोष्टी रोखून ठेवल्या आहेत.
+    [one] संपूर्ण जर्नलमध्ये { $total } आयटम रोखून ठेवला आहे.
+   *[other] संपूर्ण जर्नलमध्ये { $total } आयटम रोखून ठेवले आहेत.
 }
 
 journal.window.health.work.hold.summary.aside = { $quantity ->
-    [one] संपूर्ण जर्नलमध्ये { $total } गोष्ट बाजूला ठेवली आहे.
-   *[other] संपूर्ण जर्नलमध्ये { $total } गोष्टी बाजूला ठेवल्या आहेत.
+    [one] संपूर्ण जर्नलमध्ये { $total } आयटम बाजूला ठेवला आहे.
+   *[other] संपूर्ण जर्नलमध्ये { $total } आयटम बाजूला ठेवले आहेत.
 }
 
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] संपूर्ण जर्नलमध्ये { $total } गोष्ट बाजूला ठेवली आहे · पुन्हा प्रयत्न करण्याजोग्या: { $retryable }.
-   *[other] संपूर्ण जर्नलमध्ये { $total } गोष्टी बाजूला ठेवल्या आहेत · पुन्हा प्रयत्न करण्याजोग्या: { $retryable }.
+    [one] संपूर्ण जर्नलमध्ये { $total } आयटम बाजूला ठेवला आहे · पुन्हा प्रयत्न करण्याजोगे: { $retryable }.
+   *[other] संपूर्ण जर्नलमध्ये { $total } आयटम बाजूला ठेवले आहेत · पुन्हा प्रयत्न करण्याजोगे: { $retryable }.
 }
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
@@ -2484,21 +2484,21 @@ journal.window.health.work.inspection.stale = { $quantity ->
 
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $total } दिवसापैकी { $checked } तपासला ({ $range }). { $unreadable_quantity ->
-        [one] { $unreadable } गोष्ट वाचता आली नाही.
-       *[other] { $unreadable } गोष्टी वाचता आल्या नाहीत.
+        [one] { $unreadable } आयटम वाचता आला नाही.
+       *[other] { $unreadable } आयटम वाचता आले नाहीत.
     }
    *[other] { $total } दिवसांपैकी { $checked } तपासले ({ $range }). { $unreadable_quantity ->
-        [one] { $unreadable } गोष्ट वाचता आली नाही.
-       *[other] { $unreadable } गोष्टी वाचता आल्या नाहीत.
+        [one] { $unreadable } आयटम वाचता आला नाही.
+       *[other] { $unreadable } आयटम वाचता आले नाहीत.
     }
 }
 
 journal.window.health.work.retry.wait = विचारप्रक्रिया अनेक वेळा अयशस्वी झाली. पुन्हा प्रयत्न करण्यापूर्वी तुमचे जर्नल काही मिनिटे थांबत आहे.
 
-journal.window.health.work.unchecked.days = { $days } तपासता आले नाहीत.
+journal.window.health.work.unchecked.days = तपासता आले नाही: { $days }.
 
 journal.window.health.work.unchecked.more = { $quantity ->
-    [one] { $days } आणि आणखी { $count } दिवस तपासता आला नाही.
+    [one] { $days } आणि आणखी { $count } दिवस तपासता आले नाहीत.
    *[other] { $days } आणि आणखी { $count } दिवस तपासता आले नाहीत.
 }
 
@@ -2587,7 +2587,7 @@ journal.window.home.attention.agent.errors.count = { $quantity ->
 
 journal.window.home.attention.heading = तुमच्या प्रतीक्षेत
 
-journal.window.home.attention.import.complete = इंपोर्ट पूर्ण झाले.
+journal.window.home.attention.import.complete = इंपोर्ट पूर्ण झाला.
 
 journal.window.home.body.account.mindfulness = माइंडफुलनेस
 
@@ -2654,7 +2654,7 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = "{ $label }" असे ट्रान्सक्राइब केले
 
-journal.window.home.connections.horizon.day = एकाच ठिकाणच्या वेळेवरून जोडलेले संबंध फक्त { $day } पर्यंतचे आहेत.
+journal.window.home.connections.horizon.day = एकाच ठिकाणच्या वेळेवरून जोडलेले संबंध फक्त { $day } पासूनचे आहेत.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
     [one] त्याआधीचा 1 दिवस अजून तुमच्या जर्नलमध्ये आहे; त्याचे संबंध अजून तयार झालेले नाहीत.
@@ -2718,7 +2718,7 @@ journal.window.home.download.thinking.progress = लोकल मॉडेल �
 
 journal.window.home.first.segment.arrived = { $slot1 }{ $time } पासूनचा तुमचा पहिला भाग पोहोचला आहे.
 
-journal.window.home.first.segment.pending = { $slot1 }{ $time } पासूनचा तुमचा पहिला भाग पोहोचला आहे. विचारप्रक्रियेचे राहिलेले काम अजून पूर्ण झालेले नाही.
+journal.window.home.first.segment.pending = { $slot1 }{ $time } पासूनचा तुमचा पहिला भाग पोहोचला आहे. विचारप्रक्रियेने तो अजून वाचलेला नाही.
 
 journal.window.home.first.segment.read = { $slot1 }{ $time } पासूनचा तुमचा पहिला भाग पोहोचला आहे आणि विचारप्रक्रियेने तो वाचला आहे.
 
@@ -2845,7 +2845,7 @@ journal.window.home.integrity.issue.heal.recurrence = या आठवड्य�
 journal.window.home.integrity.issue.low.disk = तुमचे जर्नल असलेल्या ठिकाणी जागा कमी होत आहे.
 
 journal.window.home.integrity.issue.missing.original = { $quantity ->
-    [one] हटवण्याची नोंद नसलेली 1 मूळ फाइल या भागातून गहाळ आहे.
+    [one] 1 भागातील हटवण्याची नोंद नसलेली मूळ फाइल गहाळ आहे.
    *[other] हटवण्याची नोंद नसलेल्या मूळ फाइल { $count } भागांमधून गहाळ आहेत.
 }
 
@@ -2877,19 +2877,19 @@ journal.window.home.integrity.unavailable = शेवटची अखंडत�
 
 journal.window.home.languages.hosted.unavailable.action = विचारप्रक्रिया उघडा
 
-journal.window.home.languages.hosted.unavailable.body = { $language } वर सेट केलेला ऑडिओ तुमच्या जर्नलमध्येच प्रतीक्षेत राहतो आणि बाहेर पाठवला जात नाही. तो तुमच्या जर्नलच्या कॉम्प्युटरवर ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
+journal.window.home.languages.hosted.unavailable.body = { $language } भाषेवर सेट केलेला ऑडिओ तुमच्या जर्नलमध्येच प्रतीक्षेत राहतो आणि बाहेर पाठवला जात नाही. तो तुमच्या जर्नलच्या कॉम्प्युटरवर ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
 journal.window.home.languages.hosted.unavailable.heading = { $language } स्पीच गोपनीय प्रोसेसिंगवर उपलब्ध नाही
 
 journal.window.home.languages.hosted.unavailable.tell = तुमच्यासाठी काय काम करते आणि काय नाही हे आम्हाला जाणून घ्यायला आवडेल. सपोर्टमधील "अहवाल तयार करा" वापरून कधीही कळवा.
 
-journal.window.home.languages.unsupported.body = आम्हाला { $language } ची काळजी आहे आणि त्याला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे त्याची ट्रान्सक्रिप्ट वाचता येणार नाहीत.
+journal.window.home.languages.unsupported.body = आम्हाला { $language } भाषेची काळजी आहे आणि तिला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे त्याचे ट्रान्सक्रिप्ट वाचता येणार नाहीत.
 
 journal.window.home.languages.unsupported.heading = solstone आता { $language } भाषेतही उपलब्ध आहे
 
 journal.window.home.languages.unsupported.tell = तुमच्यासाठी काय काम करते आणि काय नाही हे आम्हाला जाणून घ्यायला आवडेल. सपोर्टमधील "अहवाल तयार करा" वापरून कधीही कळवा.
 
-journal.window.home.languages.waits.body = आम्हाला { $language } ची काळजी आहे आणि त्याला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. ते तुमच्या जर्नलसाठी तयार झाल्यावर ती आपोआप ट्रान्सक्राइब होतात.
+journal.window.home.languages.waits.body = आम्हाला { $language } भाषेची काळजी आहे आणि तिला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. ते तुमच्या जर्नलसाठी तयार झाल्यावर ती आपोआप ट्रान्सक्राइब होतात.
 
 journal.window.home.link.label.all.connections = सर्व संबंध →
 
@@ -2938,15 +2938,15 @@ journal.window.home.narrative.coverage.started = { $start_time } पासून
 
 journal.window.home.narrative.updated.timestamp = अपडेट केले: { $updated_at }
 
-journal.window.home.needs.device.one = { $name }{ $slot1 }तुमच्या जर्नलपर्यंत पोहोचत नाही आहे.
+journal.window.home.needs.device.one = { $name }{ $slot1 }तुमच्या जर्नलपर्यंत पोहोचत नाही.
 
 journal.window.home.needs.devices.named = { $quantity ->
-    [one] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाही आहे: { $names }.
+    [one] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाही: { $names }.
    *[other] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाहीत: { $names }.
 }
 
 journal.window.home.needs.devices.unnamed = { $quantity ->
-    [one] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाही आहे.
+    [one] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाही.
    *[other] { $count } डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचत नाहीत.
 }
 
@@ -2974,8 +2974,8 @@ journal.window.home.needs.voice.unusable = उपलब्ध असलेल्
 journal.window.home.night.briefing.not.written = कालच्या दिवसाचे वर्णन लिहिले गेले नाही.
 
 journal.window.home.night.gap.additional = { $quantity ->
-    [one] …आणि आणखी { $count } पूर्ण झाले नाही.
-   *[other] …आणि आणखी { $count } पूर्ण झाली नाहीत.
+    [one] …आणि आणखी { $count } पूर्ण झाली नाही.
+   *[other] …आणि आणखी { $count } पूर्ण झाल्या नाहीत.
 }
 
 journal.window.home.night.gap.runs.failed = { $quantity ->
@@ -3018,7 +3018,7 @@ journal.window.home.night.status.unavailable = कालची प्रोस�
 
 journal.window.home.night.work.did.not.finish = रात्रीचे काही काम पूर्ण झाले नाही.
 
-journal.window.home.originals.back.today = आजकडे परत जा
+journal.window.home.originals.back.today = आजच्या पानावर परत जा
 
 journal.window.home.originals.bulk.limit = एका वेळी जास्तीत जास्त { $selection_limit } आयटम निवडा. काहीही हटवले गेले नाही.
 
@@ -3027,7 +3027,7 @@ journal.window.home.originals.bulk.selection.count = { $quantity ->
    *[other] { $selected_count } निवडले
 }
 
-journal.window.home.originals.bulk.selection.over.cap = { $selected_count } निवडले. एका कृतीत जास्तीत जास्त { $selection_limit } येतात.
+journal.window.home.originals.bulk.selection.over.cap = निवडलेले: { $selected_count }. एका कृतीत जास्तीत जास्त { $selection_limit } आयटम घेता येतात.
 
 journal.window.home.originals.card.items.total = { $quantity ->
     [one] { $total_count } आयटम प्रतीक्षेत
@@ -3154,7 +3154,7 @@ journal.window.home.originals.copy.card.empty = तुमच्यासाठ�
 
 journal.window.home.originals.copy.card.loading = मूळ फाइल लोड होत आहेत…
 
-journal.window.home.originals.copy.card.subhead = हटवण्यासाठी चिन्हांकित केलेला मूळ ऑडिओ आणि व्हिडिओ आणि अर्धवट राहिलेले हटवण्याचे काम. तुम्ही सांगेपर्यंत येथे चिन्हांकित केलेले काहीही हटवले जात नाही.
+journal.window.home.originals.copy.card.subhead = हटवण्यासाठी चिन्हांकित केलेला मूळ ऑडिओ आणि व्हिडिओ, तसेच अर्धवट राहिलेले हटवण्याचे काम. तुम्ही सांगेपर्यंत येथे चिन्हांकित केलेले काहीही हटवले जात नाही.
 
 journal.window.home.originals.copy.card.support = मदतीसाठी सपोर्टशी संपर्क साधा
 
@@ -3176,7 +3176,7 @@ journal.window.home.originals.copy.done.clause.halted = ते तिथेच �
 
 journal.window.home.originals.copy.done.clause.nothing.deleted = काहीही हटवले गेले नाही.
 
-journal.window.home.originals.copy.done.declined.failed = ते सूचीतून काढता आले नाही, त्यामुळे तसेच राहिले. काहीही हटवले गेले नाही.
+journal.window.home.originals.copy.done.declined.failed = ती सूचीतून काढता आली नाही, त्यामुळे तशीच राहिली. काहीही हटवले गेले नाही.
 
 journal.window.home.originals.copy.done.declined.gone = तुम्ही निवडलेली फाइल आता सूचीमध्ये नाही. ती कदाचित आधीच हटवली किंवा ठेवली गेली असेल.
 
@@ -3261,7 +3261,7 @@ journal.window.home.originals.group.keep.count = { $quantity ->
 
 journal.window.home.originals.group.keep.heading = { $group_name } मधील मूळ फाइल सध्या ठेवायच्या का?
 
-journal.window.home.originals.group.keep.retention = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनी चिन्हांकित केलेल्या फाइल सूची पुन्हा तयार झाल्यावर परत दिसतील, जी दररोज तयार होते.
+journal.window.home.originals.group.keep.retention = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनी चिन्हांकित केलेल्या फाइल पुढच्या वेळी ही सूची पुन्हा तयार होईल तेव्हा तिच्यात परत दिसतील. ही सूची दररोज तयार होते.
 
 journal.window.home.originals.group.left.count = { $quantity ->
     [one] 1 मूळ फाइल बाकी आहे.
@@ -3313,7 +3313,7 @@ journal.window.home.originals.group.stopped.notkept = यातील काह�
 
 journal.window.home.originals.group.stopped.owner = तुम्ही ते थांबवले.
 
-journal.window.home.originals.group.stopped.partial = यातील एक नियोजनानुसार पूर्ण झाले नाही, त्यामुळे काम थांबले.
+journal.window.home.originals.group.stopped.partial = यातील एका फाइलच्या बाबतीत ठरल्याप्रमाणे झाले नाही, त्यामुळे काम थांबले.
 
 journal.window.home.originals.group.stopped.refused = पुढील मूळ फाइलवर काम सुरू करता आले नाही. बॅकअप किंवा दुसऱ्या विंडोत उघडलेले जर्नल यांसारखे दुसरे काहीतरी या फाइल वापरत असू शकते.
 
@@ -3325,7 +3325,7 @@ journal.window.home.originals.group.stopping = थांबत आहे. सध
 
 journal.window.home.originals.group.unfinished = { $quantity ->
     [one] 1 रेकॉर्डिंग हटवण्याचे काम पूर्ण झाले नाही. खालील सूचीतून तुम्ही ते पूर्ण करू शकता.
-   *[other] { $recording_count } रेकॉर्डिंग हटवण्याचे काम पूर्ण झाले नाही. खालील सूचीतून तुम्ही ती पूर्ण करू शकता.
+   *[other] { $recording_count } रेकॉर्डिंग हटवण्याचे काम पूर्ण झाले नाही. खालील सूचीतून तुम्ही ते पूर्ण करू शकता.
 }
 
 journal.window.home.originals.group.unread = या मूळ फाइल वाचता आल्या नाहीत. काहीही हटवले गेले नाही.
@@ -3465,7 +3465,7 @@ journal.window.home.setup.action.choose = निवडा →
 
 journal.window.home.setup.action.finish = पूर्ण करा →
 
-journal.window.home.setup.agent.choose.connector = { $slot1 }{ $agent } मध्ये निवडा
+journal.window.home.setup.agent.choose.connector = { $slot1 }{ $agent } मध्ये, निवडा
 
 journal.window.home.setup.agent.description = { $slot1 }{ $agent }{ $slot2 }किंवा दुसऱ्या एजंटला तुमचे जर्नल वाचू द्या.
 
@@ -3486,8 +3486,8 @@ journal.window.home.shape.originals.count = { $quantity ->
 }
 
 journal.window.home.shape.suggestions.count = { $quantity ->
-    [one] तपासण्यासाठी 1 सूचना
-   *[other] तपासण्यासाठी { $count } सूचना
+    [one] तपासण्यासाठी 1 सुचवलेला बदल
+   *[other] तपासण्यासाठी { $count } सुचवलेले बदल
 }
 
 journal.window.home.shape.voice.candidate = हा आवाज तुमचा आहे का ते तपासा
@@ -3502,13 +3502,13 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.awaiting = { $device } · अजून काही जोडलेले नाही
 
-journal.window.home.status.device.quiet = { $device } · { $age } पासून शांत
+journal.window.home.status.device.quiet = { $device } · { $age } शांत
 
 journal.window.home.status.device.turned.away = { $device } · अपलोड नाकारले
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-    [one] अजून काही न जोडलेले 1 डिव्हाइस
-   *[other] अजून काही न जोडलेली { $count } डिव्हाइस
+    [one] अजून काहीही न जोडलेले 1 डिव्हाइस
+   *[other] अजून काहीही न जोडलेली { $count } डिव्हाइस
 }
 
 journal.window.home.status.devices.none = अजून कोणतेही डिव्हाइस पेअर केलेले नाही.
@@ -3538,9 +3538,9 @@ journal.window.home.status.search.attention = शोधाकडे लक्ष
 
 journal.window.home.status.service.restarting = { $service } वारंवार थांबत आणि पुन्हा सुरू होत आहे.
 
-journal.window.home.status.service.stopped = { $service } थांबले आणि स्वतःहून पुन्हा सुरू झाले नाही.
+journal.window.home.status.service.stopped = सेवा थांबली आणि स्वतःहून पुन्हा सुरू झाली नाही: { $service }.
 
-journal.window.home.status.transcripts.today = आजचे आठवणींमध्ये पहा
+journal.window.home.status.transcripts.today = आजचा दिवस आठवणींमध्ये पहा
 
 journal.window.home.text.backup.status.is.unavailable = बॅकअपची स्थिती उपलब्ध नाही.
 
@@ -3638,17 +3638,17 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = सध�
 
 journal.window.home.visible.text.connections.found.in.your.journal = तुमच्या जर्नलमध्ये सापडलेले संबंध
 
-journal.window.home.visible.text.couldn.t.be.written.out = लिहून काढता आले नाही.
+journal.window.home.visible.text.couldn.t.be.written.out = लिहून काढता आला नाही.
 
 journal.window.home.visible.text.downloading.the.local.model = लोकल मॉडेल डाउनलोड होत आहे
 
 journal.window.home.visible.text.downloading.the.speech.model = स्पीच मॉडेल डाउनलोड होत आहे
 
-journal.window.home.visible.text.from = यापासून
+journal.window.home.visible.text.from = वेळ
 
 journal.window.home.visible.text.from.your.devices.and.apps = तुमच्या डिव्हाइस आणि ॲप्समधून
 
-journal.window.home.visible.text.hasn.t.been.written.out.yet = अजून लिहून काढलेले नाही.
+journal.window.home.visible.text.hasn.t.been.written.out.yet = अजून लिहून काढलेला नाही.
 
 journal.window.home.visible.text.it.appears.here.as.text = ते येथे मजकूर म्हणून दिसते.
 
@@ -3690,13 +3690,13 @@ journal.window.home.visible.text.say.something.next = . काहीतरी �
 
 journal.window.home.visible.text.some.source.material.was.unavailable = काही मूळ साहित्य उपलब्ध नव्हते:
 
-journal.window.home.visible.text.speech.from = यातील बोलणे:
+journal.window.home.visible.text.speech.from = या वेळचे बोलणे:
 
-journal.window.home.visible.text.the.local.model.didn.t.finish = लोकल मॉडेल डाउनलोड होऊन पूर्ण झाले नाही.
+journal.window.home.visible.text.the.local.model.didn.t.finish = लोकल मॉडेलचे डाउनलोड पूर्ण झाले नाही.
 
 journal.window.home.visible.text.the.segment.from = या वेळचा भाग:
 
-journal.window.home.visible.text.the.speech.model.didn.t.finish = स्पीच मॉडेल डाउनलोड होऊन पूर्ण झाले नाही.
+journal.window.home.visible.text.the.speech.model.didn.t.finish = स्पीच मॉडेलचे डाउनलोड पूर्ण झाले नाही.
 
 journal.window.home.visible.text.then.type = मग टाइप करा
 
@@ -3712,7 +3712,7 @@ journal.window.home.visible.text.what.this.summary.covers.wasn.t = या सा
 
 journal.window.home.visible.text.yesterday.is.being.written.up = कालच्या दिवसाचे वर्णन लिहिले जात आहे…
 
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = तुम्ही करेपर्यंत तुमचे जर्नल सर्वकाही ठेवते.
+journal.window.home.visible.text.your.journal.keeps.everything.until.you = तुम्ही निवड करेपर्यंत तुमचे जर्नल सर्वकाही ठेवते.
 
 journal.window.home.vitals.last.check.timestamp = शेवटची तपासणी: { $checked_at }.
 
@@ -3720,7 +3720,7 @@ journal.window.home.vitals.last.known = शेवटची ज्ञात स�
 
 journal.window.home.vitals.last.reached.timestamp = तुमच्या जर्नलपर्यंत शेवटचे पोहोचले: { $last_reached_at }
 
-journal.window.home.week.card.empty = या आठवड्यातील काहीही दिसत नाही आहे.
+journal.window.home.week.card.empty = या आठवड्यातील काहीही दिसत नाही.
 
 journal.window.home.week.card.first.choose = विचारप्रक्रिया कुठे होईल हे तुम्ही निवडल्यावर तुमचा पहिला आठवडा येईल.
 
@@ -3805,13 +3805,13 @@ journal.window.home.week.day.short.wed = बुध
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.heading = दिवसेंदिवस
+journal.window.home.week.days.heading = दिवसानुसार
 
 journal.window.home.week.days.no.memory = { $days }: येथे कोणतीही आठवण नाही.
 
 journal.window.home.week.days.nothing.shared = { $days }: तुमच्या जर्नलमध्ये काहीही नाही.
 
-journal.window.home.week.days.unreadable = { $slot1 }{ $days }{ $slot2 }मधील काहीतरी वाचता आले नाही.
+journal.window.home.week.days.unreadable = { $slot1 }{ $days }:{ $slot2 }यातील काहीतरी वाचता आले नाही.
 
 journal.window.home.week.days.unready = { $quantity ->
     [one] { $days } वेळेवर तयार नव्हता.
@@ -3835,7 +3835,7 @@ journal.window.home.week.left.out.unreadable = तुमच्या वगळ�
 
 journal.window.home.week.load.failed = हा आठवडा लोड करता आला नाही. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
-journal.window.home.week.menu.accessible.name = { $slot1 }{ $day } साठी अधिक
+journal.window.home.week.menu.accessible.name = { $slot1 }{ $day } साठी आणखी पर्याय
 
 journal.window.home.week.month.april = एप्रिल
 
@@ -3883,11 +3883,11 @@ journal.window.home.week.said.unreadable = "तुम्ही म्हटल�
 
 journal.window.home.week.source.link = स्रोत
 
-journal.window.home.week.title.current = { $slot1 }{ $day }{ $slot2 }{ $month } पासूनचा आठवडा
+journal.window.home.week.title.current = { $slot1 }{ $day }{ $slot2 }{ $month }पासूनचा आठवडा
 
 journal.window.home.week.title.with.year = { $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year } पासूनचा आठवडा
 
-journal.window.home.week.unreadable.current = { $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }पासूनचा आठवडा वाचता आला नाही.
+journal.window.home.week.unreadable.current = { $slot1 }{ $day }{ $slot2 }{ $month }पासूनचा{ $slot3 }आठवडा वाचता आला नाही.
 
 journal.window.home.week.unreadable.with.year = { $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year } पासूनचा आठवडा वाचता आला नाही.
 
@@ -3949,15 +3949,15 @@ journal.window.sol.link.fit.blocked.mac.memory = या mac मध्ये { $g
 
 journal.window.sol.link.fit.blocked.platform = या कॉम्प्युटरवर लोकल विचारप्रक्रिया उपलब्ध नाही, त्यामुळे येथे तुमचे स्वतःचे मॉडेल आधीच निवडले आहे.
 
-journal.window.sol.link.fit.tight.cpu.transcription = येथे लोकल विचारप्रक्रिया चालते, पण स्पीच ट्रान्सक्रिप्शन तिच्यासोबत तुमच्या CPU वर चालेल. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये वापर नसलेल्या वेळेचे वेळापत्रक लावू शकता.
+journal.window.sol.link.fit.tight.cpu.transcription = येथे लोकल विचारप्रक्रिया चालते, पण स्पीच ट्रान्सक्रिप्शन तिच्यासोबत तुमच्या CPU वर चालेल. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये प्रोसेसिंग वापर नसलेल्या वेळी होईल असे वेळापत्रक लावू शकता.
 
-journal.window.sol.link.fit.tight.gpu.vram = या कॉम्प्युटरमध्ये { $gb } GB GPU मेमरी आहे. येथे लोकल विचारप्रक्रिया चालते, पण ती सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये वापर नसलेल्या वेळेचे वेळापत्रक लावू शकता.
+journal.window.sol.link.fit.tight.gpu.vram = या कॉम्प्युटरमध्ये { $gb } GB GPU मेमरी आहे. येथे लोकल विचारप्रक्रिया चालते, पण ती सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये प्रोसेसिंग वापर नसलेल्या वेळी होईल असे वेळापत्रक लावू शकता.
 
-journal.window.sol.link.fit.tight.low.ram = या कॉम्प्युटरमध्ये { $gb } GB मेमरी आहे. लोकल विचारप्रक्रिया सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये वापर नसलेल्या वेळेचे वेळापत्रक लावू शकता.
+journal.window.sol.link.fit.tight.low.ram = या कॉम्प्युटरमध्ये { $gb } GB मेमरी आहे. लोकल विचारप्रक्रिया सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये प्रोसेसिंग वापर नसलेल्या वेळी होईल असे वेळापत्रक लावू शकता.
 
-journal.window.sol.link.fit.tight.mac.available = या mac मध्ये आत्ता { $gb } GB मेमरी मोकळी आहे. लोकल विचारप्रक्रिया सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये वापर नसलेल्या वेळेचे वेळापत्रक लावू शकता.
+journal.window.sol.link.fit.tight.mac.available = या mac मध्ये आत्ता { $gb } GB मेमरी मोकळी आहे. लोकल विचारप्रक्रिया सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये प्रोसेसिंग वापर नसलेल्या वेळी होईल असे वेळापत्रक लावू शकता.
 
-journal.window.sol.link.fit.tight.mac.gb = या mac मध्ये { $gb } GB मेमरी आहे. येथे लोकल विचारप्रक्रिया चालते, पण ती सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये वापर नसलेल्या वेळेचे वेळापत्रक लावू शकता.
+journal.window.sol.link.fit.tight.mac.gb = या mac मध्ये { $gb } GB मेमरी आहे. येथे लोकल विचारप्रक्रिया चालते, पण ती सुरू असताना काही GB मेमरी वापरते. हा कॉम्प्युटर हलका राहण्यासाठी तुमचे स्वतःचे मॉडेल आधीच निवडले आहे, किंवा तुम्ही लोकल विचारप्रक्रिया निवडून विचारप्रक्रियेमध्ये प्रोसेसिंग वापर नसलेल्या वेळी होईल असे वेळापत्रक लावू शकता.
 
 journal.window.support.report.automatic.disclosure = जर्नल स्वतःहून अहवाल पाठवत नाही किंवा सपोर्टकडे तुमची नोंदणी करत नाही.
 
@@ -3965,7 +3965,7 @@ journal.window.support.report.open = अहवाल तयार करा
 
 journal.window.support.report.open.failed = अहवाल उघडता आला नाही. पुन्हा प्रयत्न करा.
 
-journal.window.support.report.review.disclosure = येथे अहवाल तयार करा. जर्नल सपोर्ट वेबसाइट उघडण्यापूर्वी तुम्ही सर्वकाही तपासाल.
+journal.window.support.report.review.disclosure = येथे अहवाल तयार करा. जर्नलने सपोर्ट वेबसाइट उघडण्यापूर्वी तुम्ही सर्वकाही तपासाल.
 
 journal.window.support.requests.link = विनंत्यांची स्थिती पहा
 
@@ -3996,7 +3996,7 @@ journal.window.view.agents.label = एजंट
 
 journal.window.view.agents.source = तुम्ही कनेक्ट केलेले एजंट
 
-journal.window.view.atmosphere.description = तुमचे जर्नल तुमचा Atmosphere वैयक्तिक डेटा सर्व्हर बनवा किंवा आधीचे खाते कनेक्ट करा.
+journal.window.view.atmosphere.description = तुमचे जर्नल तुमचा Atmosphere वैयक्तिक डेटा सर्व्हर बनवा किंवा आधीपासून असलेले खाते कनेक्ट करा.
 
 journal.window.view.atmosphere.keywords = Bluesky, PDS, AT Protocol, हँडल, solstone.me, Spaces
 
@@ -4025,7 +4025,7 @@ journal.window.view.body.date.other = मोजमापे
 
 journal.window.view.body.description = झोप, वर्कआउट आणि हृदयाच्या ठोक्यांची मोजमापे
 
-journal.window.view.body.keywords = शरीर, झोप, वर्कआउट, strava, oura, apple, हृदय, पावले, वजन, फिटनेस
+journal.window.view.body.keywords = आरोग्य, शरीर, झोप, वर्कआउट, strava, oura, apple, हृदय, पावले, वजन, फिटनेस
 
 journal.window.view.body.label = शरीर
 
@@ -4045,7 +4045,7 @@ journal.window.view.entities.keywords = लोक, नावे, संस्थ
 
 journal.window.view.entities.label = घटक
 
-journal.window.view.entities.source = जे ठेवते त्यात जर्नलला सापडलेली नावे
+journal.window.view.entities.source = तुमचे जर्नल जे ठेवते त्यात त्याला सापडलेली नावे
 
 journal.window.view.experiences.date.count = { $quantity ->
     [one] 1 अनुभव
@@ -4060,9 +4060,9 @@ journal.window.view.experiences.label = अनुभव
 
 journal.window.view.experiences.source = तुमच्या ॲक्टिव्हिटींमधून जर्नलने एकत्र केलेले, किंवा तुम्ही सुरू केलेले
 
-journal.window.view.export.description = दुसऱ्या कॉम्प्युटरवर नेण्यासाठी किंवा ठेवण्यासाठी तुमच्या जर्नलची कुठेही नेता येणारी ZIP तयार करा
+journal.window.view.export.description = ठेवण्यासाठी किंवा दुसऱ्या कॉम्प्युटरवर नेण्यासाठी तुमच्या जर्नलची कुठेही नेता येणारी ZIP तयार करा
 
-journal.window.view.export.keywords = एक्सपोर्ट, zip, डाउनलोड, हलवणे, कॉपी
+journal.window.view.export.keywords = एक्सपोर्ट, zip, डाउनलोड, हलवणे, पोर्टेबल, कॉपी
 
 journal.window.view.export.label = एक्सपोर्ट
 
@@ -4076,13 +4076,13 @@ journal.window.view.health.label = सिस्टमची स्थिती
 
 journal.window.view.health.source = तुमच्या जर्नलच्या स्वतःच्या तपासण्या
 
-journal.window.view.home.description = आज आणि कालचा दिवस, त्याचे वर्णन आणि तुमच्या जर्नलला तुमच्याकडून हवे असलेले काहीही
+journal.window.view.home.description = आज आणि कालचा दिवस, त्यांचे वर्णन आणि तुमच्या जर्नलला तुमच्याकडून हवे असलेले काहीही
 
 journal.window.view.home.keywords = आज, होम, काल, गोषवारा, आठवडा
 
 journal.window.view.home.label = आज
 
-journal.window.view.home.source = त्यातील सर्व माहितीवरून तुमच्या जर्नलने लिहिलेले
+journal.window.view.home.source = तुमच्या जर्नलने त्यातील सर्व माहितीवरून लिहिलेले
 
 journal.window.view.import.description = चॅट, कॅलेंडर, नोट्स, ऑडिओ आणि वर्कआउट इंपोर्ट करा
 
