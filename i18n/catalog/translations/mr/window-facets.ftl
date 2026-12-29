@@ -1633,7 +1633,7 @@ journal.window.facets.curation.suggestions.suggested = सुचवलेले
 
 journal.window.facets.curation.suggestions.then = स्वीकारल्यास
 
-journal.window.facets.curation.suggestions.then.account.days = तुमचे जर्नल या ॲक्टिव्हिटीवर तुमच्या वर्णनासह आणि या दिवसांवर पुन्हा विचार करते: { $affected_days }.
+journal.window.facets.curation.suggestions.then.account.days = तुमचे जर्नल या ॲक्टिव्हिटीवर तुमच्या शब्दांतील वृत्तांतासह आणि या दिवसांवर पुन्हा विचार करते: { $affected_days }.
 
 journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
         [one] तुमचे जर्नल या ॲक्टिव्हिटीवर आणि या दिवसांवर पुन्हा विचार करते: { $affected_days }.
@@ -1702,7 +1702,7 @@ journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn
 
 journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = पूर्ववत केले. त्या बदलाशिवाय तुमचे जर्नल यावर पुन्हा विचार करेल.
 
-journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = तुम्ही जे स्वीकारता ते तुमचे स्वतःचे वर्णन म्हणून ठेवले जाते.
+journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = तुम्ही स्वीकारता ते तुमच्या शब्दांतील वृत्तांत म्हणून ठेवले जाते.
 
 journal.window.facets.curation.window.explanation.you.accepted.it.then.undid.it = तुम्ही ते स्वीकारले, नंतर पूर्ववत केले
 

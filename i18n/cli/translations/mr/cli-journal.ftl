@@ -531,7 +531,7 @@ journal.cli.install.fit.gpu.cuda.ok.unified = CUDA बॅकएंड निव�
 
 journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA बॅकएंड निवडले: { $reason }; GPU टियरिंग मेमरी सिस्टमची MemAvailable वापरते; एक मॉडेल तुमच्या GPU वर चालते; या कॉम्प्युटरवर ट्रान्सक्रिप्शन तुमच्या CPU वर चालते
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = NVIDIA GPU कनेक्शन चाचणी उपलब्ध नाही; निवडलेले बॅकएंड { $backend } आहे: { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = NVIDIA GPU चाचणी उपलब्ध नाही; निवडलेले बॅकएंड { $backend } आहे: { $reason }
 
 journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } मध्ये { $available } GB आहे; बंडल केलेल्या लोकल मॉडेलना किमान 6 GB लागते; निवडलेले बॅकएंड { $backend } आहे: { $reason }
 
@@ -1353,7 +1353,7 @@ journal.cli.journal.archive.to.invalid = { $token_to } ही खरी { $token
 
 journal.cli.journal.archive.to.required = { $to_flag } साठी { $token_yyyymmdd } आवश्यक आहे
 
-journal.cli.journal.archive.zero.write = रिकामे नसलेले लेखन करूनही आर्काइव्ह लिहिणाऱ्या प्रोसेसने शून्य बाइट दिले
+journal.cli.journal.archive.zero.write = रिकामे नसलेले लेखन करूनही आर्काइव्हच्या आउटपुट फाइलने शून्य बाइट दिले
 
 journal.cli.journal.facet.argument.ios = { $platform } वर उपलब्ध नाही
 

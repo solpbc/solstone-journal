@@ -2237,7 +2237,7 @@ journal.cli.sol.help.command.speakers.discover = भागांमध्ये 
 
 journal.cli.sol.help.command.speakers.dismiss.cluster = सूचीत दिसणाऱ्या सध्याच्या शोधातील गटाला डिसमिस करा.
 
-journal.cli.sol.help.command.speakers.dismissals = वक्त्यांच्या दुमडलेल्या गट डिसमिस नोंदी सूचीत दाखवा.
+journal.cli.sol.help.command.speakers.dismissals = वक्त्यांच्या एकत्रित गट डिसमिस नोंदी सूचीत दाखवा.
 
 journal.cli.sol.help.command.speakers.identify = आढळलेल्या अज्ञात वक्त्याच्या गटाची ओळख पटवा.
 
@@ -2247,7 +2247,7 @@ journal.cli.sol.help.command.speakers.identify.operations = वक्ता ओ�
 
 journal.cli.sol.help.command.speakers.identify.undo = कमिट केलेली वक्ता ओळखण्याची क्रिया पूर्ववत करा.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = वक्त्यांना वेगवेगळे ठेवण्याच्या दुमडलेल्या नोंदी सूचीत दाखवा.
+journal.cli.sol.help.command.speakers.keep.separate.list = वक्त्यांना वेगवेगळे ठेवण्याच्या एकत्रित नोंदी सूचीत दाखवा.
 
 journal.cli.sol.help.command.speakers.link.import = इंपोर्टमधील सहभागी व्यक्तीचे नाव आधीच्या घटकावर उपनाम म्हणून जोडा.
 

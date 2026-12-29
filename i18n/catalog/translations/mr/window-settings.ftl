@@ -123,7 +123,7 @@ journal.window.settings.activity.default.travel.description = तुम्ही
 
 journal.window.settings.activity.default.travel.name = प्रवास
 
-journal.window.settings.activity.default.video.description = व्हिडिओ पाहणे आणि स्क्रीनवरील स्ट्रीमिंग मजकूर
+journal.window.settings.activity.default.video.description = व्हिडिओ पाहणे आणि स्क्रीनवरील स्ट्रीमिंग कंटेंट
 
 journal.window.settings.activity.default.video.name = व्हिडिओ
 

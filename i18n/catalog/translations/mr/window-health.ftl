@@ -3988,7 +3988,7 @@ journal.window.view.activities.label = ॲक्टिव्हिटी
 
 journal.window.view.activities.source = तुम्ही शेअर केलेल्या माहितीवरून तुमच्या जर्नलने लिहिलेले
 
-journal.window.view.agents.description = तुम्ही निवडलेल्या मर्यादेत तुमचे जर्नल वाचण्यासाठी आणि शोधण्यासाठी एजंट कनेक्ट करा
+journal.window.view.agents.description = तुम्ही निवडलेल्या मर्यादेत तुमचे जर्नल वाचण्यासाठी आणि त्यात शोधण्यासाठी एजंट कनेक्ट करा
 
 journal.window.view.agents.keywords = claude, chatgpt, mcp, कनेक्ट, solstone.me, ai, सहाय्यक, ॲक्सेस, गोपनीयता
 
