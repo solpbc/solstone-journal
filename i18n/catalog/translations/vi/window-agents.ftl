@@ -3627,4 +3627,8 @@ journal.window.talent.story.speech.numbered = người nói { $speaker }, chưa 
 
 journal.window.talent.story.speech.owner = bạn đã nói: "{ $quote }"
 
+journal.window.talent.story.speech.someone = ai đó đã nói: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
 journal.window.talent.story.speech.unknown = một người nói chưa rõ danh tính đã nói: "{ $quote }"

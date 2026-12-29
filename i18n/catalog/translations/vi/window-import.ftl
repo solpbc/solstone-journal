@@ -3859,7 +3859,11 @@ journal.window.notifications.security.original = thông báo ban đầu: { $titl
 
 journal.window.notifications.security.resolved = đã giải quyết thông báo cập nhật bảo mật
 
+journal.window.notifications.security.resolved.device = đã giải quyết thông báo cập nhật bảo mật cho "{ $device_name }"
+
 journal.window.notifications.security.withdrawn = đã rút lại thông báo cập nhật bảo mật
+
+journal.window.notifications.security.withdrawn.device = đã rút lại thông báo cập nhật bảo mật cho "{ $device_name }"
 
 journal.window.notifications.settings.browser.default = hiện biểu ngữ của hệ thống khi có tab nhật ký mở trong trình duyệt này.
 

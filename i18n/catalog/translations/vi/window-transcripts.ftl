@@ -1325,7 +1325,7 @@ journal.window.search.agent.possible.names = tên đề xuất
 
 journal.window.search.agent.protected.video = video được bảo vệ
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = bản tóm tắt
 
 journal.window.search.agent.reflection = nhìn lại tuần qua
 
@@ -1422,6 +1422,8 @@ journal.window.search.glow.open = mở glow
 journal.window.search.heading = tìm trong nhật ký của bạn
 
 journal.window.search.hit.also = cũng vào lúc { $times }
+
+journal.window.search.hit.also.matched = cũng khớp ở đây: { $kinds }
 
 journal.window.search.hit.also.more = { $quantity ->
    *[other] thêm { $count } lần
