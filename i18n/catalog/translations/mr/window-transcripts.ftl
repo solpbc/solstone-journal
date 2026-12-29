@@ -1249,7 +1249,7 @@ journal.window.oauth.receipt.kinds = प्रकार
 
 journal.window.oauth.receipt.kinds.count.all = सर्व { $total } समाविष्ट
 
-journal.window.oauth.receipt.kinds.count.partial = { $total } पैकी { $included } समाविष्ट · { $excluded } वगळले
+journal.window.oauth.receipt.kinds.count.partial = { $total } पैकी { $included } समाविष्ट · वगळलेले: { $excluded }
 
 journal.window.oauth.receipt.own.notes = स्वतःच्या नोट्स
 
@@ -2331,14 +2331,14 @@ journal.window.transcripts.entries.show.remaining = { $remaining_quantity ->
     }
 
 journal.window.transcripts.entries.shown = { $shown_quantity ->
-        [one] ट्रान्सक्रिप्ट नोंदी, { $total_quantity ->
+        [one] दाखवलेल्या ट्रान्सक्रिप्ट नोंदी: { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } पैकी { $shown } दाखवल्या
-       *[other] ट्रान्सक्रिप्ट नोंदी, { $total_quantity ->
+    } पैकी { $shown }
+       *[other] दाखवलेल्या ट्रान्सक्रिप्ट नोंदी: { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } पैकी { $shown } दाखवल्या
+    } पैकी { $shown }
     }
 
 journal.window.transcripts.entry.play.from.time = { $time } पासून वाजवा
@@ -3293,7 +3293,7 @@ journal.window.transcripts.speech.wait.not.offered.yet.body = हे ऑडि�
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } ट्रान्सक्रिप्शनची प्रतीक्षा
 
-journal.window.transcripts.speech.wait.offline.body = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे ({ $saved } सेव्ह केले). ते आपोआप पुन्हा प्रयत्न करेल.
+journal.window.transcripts.speech.wait.offline.body = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे (सेव्ह केलेले: { $saved }). ते आपोआप पुन्हा प्रयत्न करेल.
 
 journal.window.transcripts.speech.wait.offline.body.zero.saved = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे. ते आपोआप पुन्हा प्रयत्न करेल.
 
@@ -3569,14 +3569,14 @@ journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantit
     }
 
 journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity ->
-        [one] { $segments_quantity ->
+        [one] मिटवलेले: { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } पैकी { $processed } मिटवले
-       *[other] { $segments_quantity ->
+    } पैकी { $processed }
+       *[other] मिटवलेले: { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } पैकी { $processed } मिटवले
+    } पैकी { $processed }
     }
 
 journal.window.transcripts.trash.receipt.partial.move = { $processed_quantity ->
@@ -3591,14 +3591,14 @@ journal.window.transcripts.trash.receipt.partial.move = { $processed_quantity ->
     }
 
 journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantity ->
-        [one] { $segments_quantity ->
+        [one] रिकव्हर केलेले: { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } पैकी { $processed } रिकव्हर केले
-       *[other] { $segments_quantity ->
+    } पैकी { $processed }
+       *[other] रिकव्हर केलेले: { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } पैकी { $processed } रिकव्हर केले
+    } पैकी { $processed }
     }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
@@ -3642,8 +3642,8 @@ journal.window.transcripts.trash.receipt.segments.recovered = { $segments_quanti
     }
 
 journal.window.transcripts.trash.selection.count = { $segments_quantity ->
-        [one] { $segments } निवडले
-       *[other] { $segments } निवडले
+        [one] निवडलेले: { $segments }
+       *[other] निवडलेले: { $segments }
     }
 
 journal.window.transcripts.trash.selection.range = { $start_time } ते { $end_time }
