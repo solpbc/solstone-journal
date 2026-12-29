@@ -586,7 +586,7 @@ journal.window.health.backlog.action.process.now = ưu tiên ngày này
 
 journal.window.health.backlog.action.redo.scratch = làm lại bài tổng hợp
 
-journal.window.health.backlog.bucket.description = một số ngày tự thử lại; những ngày khác cần bạn giúp. mỗi ngày đều hiện trạng thái hiện tại.
+journal.window.health.backlog.bucket.description = những ngày này không tự xong được. mỗi ngày đều hiện trạng thái hiện tại.
 
 journal.window.health.backlog.bucket.heading = những ngày cần giúp
 
