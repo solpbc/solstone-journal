@@ -69,6 +69,7 @@ struct JournalSetupCopyLoaderTests {
         #expect(invocation.arguments == ["journal", "setup-copy", "--json"])
         #expect(!invocation.arguments.contains("--journal"))
         #expect(invocation.timeout == JournalSetupCopyLoader.timeout)
+        #expect(invocation.environment?["SOLSTONE_LOCALE"] == JournalCopy.language)
         let path = try #require(invocation.environment?["PATH"])
         #expect(path.split(separator: ":", maxSplits: 1).first.map(String.init) == runtime.layout.binDir.path)
         #expect(copy.thinking.choices.map(\.id) == ["local", "spp", "byo"])
@@ -119,12 +120,78 @@ struct JournalSetupCopyLoaderTests {
         }
     }
 
-    @Test func legacyDocumentWithoutNameStillDecodes() throws {
-        var object = try #require(JSONSerialization.jsonObject(with: fixtureData()) as? [String: Any])
-        object.removeValue(forKey: "name")
-        let data = try JSONSerialization.data(withJSONObject: object)
-        let copy = try JournalSetupCopy.decodeQualified(data)
-        #expect(copy.name == nil)
+    @Test func optionalGroupsAndNotesDecodeIndependently() throws {
+        let original = try JournalSetupCopy.decodeQualified(fixtureData())
+        var expected = original
+        expected.name = nil
+        expected.thinking.spareComputerSummary = nil
+        expected.thinking.spareComputerBody = nil
+        for absent: Any? in [nil, NSNull()] {
+            let copy = try decodeFixture { document, thinking in
+                document["name"] = absent
+                thinking["spare_computer_summary"] = absent
+                thinking["spare_computer_body"] = absent
+            }
+            #expect(copy == expected)
+        }
+
+        let summary = try decodeFixture { _, thinking in
+            thinking["spare_computer_summary"] = "summary"
+            thinking["spare_computer_body"] = nil
+        }
+        #expect(summary.thinking.spareComputerSummary == "summary")
+        #expect(summary.thinking.spareComputerBody == nil)
+
+        let body = try decodeFixture { _, thinking in
+            thinking["spare_computer_summary"] = NSNull()
+            thinking["spare_computer_body"] = ""
+        }
+        #expect(body.thinking.spareComputerSummary == nil)
+        #expect(body.thinking.spareComputerBody == "")
+    }
+
+    @Test func usesExactKeysAndIgnoresAdditionalFields() throws {
+        var expected = try JournalSetupCopy.decodeQualified(fixtureData())
+        expected.thinking.title = ""
+        expected.thinking.continueLabel = "next"
+        expected.thinking.chooseLater = "later"
+        let copy = try decodeFixture { document, thinking in
+            document["extra"] = ["ignored": true]
+            thinking["title"] = ""
+            thinking["continue"] = "next"
+            thinking["choose_later"] = "later"
+            thinking["continueLabel"] = false
+            thinking["chooseLater"] = false
+        }
+        #expect(copy == expected)
+    }
+
+    @Test func invalidSetupCopyCannotQualify() throws {
+        #expect(throws: DecodingError.self) {
+            try JournalSetupCopy.decodeQualified(Data("{".utf8))
+        }
+        #expect(throws: JournalSetupCopyLoaderError.unqualified) {
+            try decodeFixture { document, _ in document["schema"] = "other" }
+        }
+        #expect(throws: JournalSetupCopyLoaderError.unqualified) {
+            try decodeFixture { _, thinking in thinking["default_line"] = "no placeholder" }
+        }
+        #expect(throws: DecodingError.self) {
+            try decodeFixture { document, _ in document["heading"] = nil }
+        }
+        #expect(throws: DecodingError.self) {
+            try decodeFixture { document, _ in document["name"] = false }
+        }
+        #expect(throws: DecodingError.self) {
+            try decodeFixture { _, thinking in thinking["spare_computer_body"] = 1 }
+        }
+        for (key, alias) in [("continue", "continueLabel"), ("choose_later", "chooseLater")] {
+            #expect(throws: DecodingError.self) {
+                try decodeFixture { _, thinking in
+                    thinking[alias] = thinking.removeValue(forKey: key)
+                }
+            }
+        }
     }
 
     @Test func currentFixtureDecodesNameGroup() throws {
@@ -163,6 +230,16 @@ struct JournalSetupCopyLoaderTests {
             materializer: MockRuntimeMaterializer(result: .success(runtime)),
             subprocessRunner: subprocess
         )
+    }
+
+    private func decodeFixture(
+        changing edit: (inout [String: Any], inout [String: Any]) -> Void
+    ) throws -> JournalSetupCopy {
+        var document = try #require(JSONSerialization.jsonObject(with: fixtureData()) as? [String: Any])
+        var thinking = try #require(document["thinking"] as? [String: Any])
+        edit(&document, &thinking)
+        document["thinking"] = thinking
+        return try JournalSetupCopy.decodeQualified(JSONSerialization.data(withJSONObject: document))
     }
 
     private func fixtureData() throws -> Data {
