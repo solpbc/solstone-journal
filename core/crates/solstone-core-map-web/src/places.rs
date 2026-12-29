@@ -23,7 +23,7 @@ use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_location::lately::Lately;
 use solstone_core_location::places::{Alias, PlaceStore, clean_name};
 use solstone_core_location::stops::{Line, stop_lines, with_photos_folded};
-use solstone_core_location::{OwnerTime, PlaceView};
+use solstone_core_location::{OwnerTime, PlaceReadError, PlaceView};
 use solstone_core_time::day_key;
 
 use crate::{
@@ -56,6 +56,32 @@ pub(super) fn names_unavailable(locale: &str, detail: String) -> Response {
         StatusCode::SERVICE_UNAVAILABLE,
     )
     .into_response()
+}
+
+// A decoder error can quote a field from the owner's file.
+fn store_detail(error: &std::io::Error) -> String {
+    if error.kind() == std::io::ErrorKind::InvalidData {
+        "places.json: invalid data or unsupported version".to_owned()
+    } else {
+        format!("places.json: {}", error.kind())
+    }
+}
+
+pub(super) fn places_unavailable(locale: &str, error: &std::io::Error) -> Response {
+    error_envelope(
+        "places_unavailable",
+        text(locale, "journal.window.map.response.places.unavailable"),
+        store_detail(error),
+        StatusCode::INTERNAL_SERVER_ERROR,
+    )
+    .into_response()
+}
+
+fn read_error(locale: &str, error: PlaceReadError) -> Response {
+    match error {
+        PlaceReadError::Store(error) => places_unavailable(locale, &error),
+        PlaceReadError::Area(error) => names_unavailable(locale, error.to_string()),
+    }
 }
 
 fn view_json(view: &PlaceView, with_stays: bool, locale: &str) -> Value {
@@ -112,7 +138,7 @@ pub(crate) async fn list(
                 "places": views.iter().map(|view| view_json(view, false, locale)).collect::<Vec<_>>(),
             }))
             .into_response(),
-            Err(error) => names_unavailable(locale, error.to_string()),
+            Err(error) => read_error(locale, error),
         }
     })
     .await
@@ -132,7 +158,7 @@ pub(crate) async fn show(
         match solstone_core_location::read_place(&journal_root, &id, jiff::Timestamp::now()) {
             Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
             Ok(None) => unknown_place(locale),
-            Err(error) => names_unavailable(locale, error.to_string()),
+            Err(error) => read_error(locale, error),
         }
     })
     .await
@@ -208,17 +234,31 @@ pub(crate) async fn edit(
             return error_envelope(
                 "place_edit_failed",
                 text(locale, "journal.window.map.response.edit.failed"),
-                error.to_string(),
+                store_detail(&error),
                 StatusCode::INTERNAL_SERVER_ERROR,
             )
             .into_response();
         }
     }
-    match solstone_core_location::read_place(&journal_root, &id, jiff::Timestamp::now()) {
-        Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
-        Ok(None) => unknown_place(locale),
-        Err(error) => names_unavailable(locale, error.to_string()),
-    }
+    let result = solstone_core_location::read_place(&journal_root, &id, jiff::Timestamp::now());
+    saved_response(result, locale)
+}
+
+// The update already succeeded. A failed refresh must not invite a second write.
+pub(super) fn saved_response(
+    result: Result<Option<PlaceView>, PlaceReadError>,
+    locale: &str,
+) -> Response {
+    let (reason, detail) = match result {
+        Ok(Some(view)) => return Json(view_json(&view, true, locale)).into_response(),
+        Ok(None) => (
+            "unknown_place",
+            text(locale, "journal.window.map.response.place.unknown.detail"),
+        ),
+        Err(PlaceReadError::Store(error)) => ("places_unavailable", store_detail(&error)),
+        Err(PlaceReadError::Area(error)) => ("area_names_unavailable", error.to_string()),
+    };
+    Json(json!({"saved": true, "reason_code": reason, "detail": detail})).into_response()
 }
 
 /// Sunday to Saturday around `day`, each with its visits and stays.
@@ -254,7 +294,10 @@ pub(crate) async fn week(
         ) else {
             return invalid_day(locale);
         };
-        let store = PlaceStore::read(&journal_root);
+        let store = match PlaceStore::read_strict(&journal_root) {
+            Ok(store) => store,
+            Err(error) => return places_unavailable(locale, &error),
+        };
         let views = match solstone_core_location::read_journal_days_with_unnamed_readings(
             &journal_root,
             &keys,
@@ -403,11 +446,14 @@ pub(crate) async fn month(
 
         let days_in_month = i64::from(first_date.days_in_month());
 
+        let store = match PlaceStore::read_strict(&journal_root) {
+            Ok(store) => store,
+            Err(error) => return places_unavailable(locale, &error),
+        };
         let tier = match solstone_core_location::area_tier() {
             Ok(tier) => tier,
             Err(error) => return names_unavailable(locale, error.to_string()),
         };
-        let store = PlaceStore::read(&journal_root);
 
         // The day before, every day of the month, then the day after, in order,
         // so each day is read once.

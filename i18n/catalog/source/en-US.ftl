@@ -12642,6 +12642,12 @@ journal.window.map.response.month.invalid = that month couldn't be used.
 
 journal.window.map.response.month.invalid.detail = Month must be { $slot1 }
 
+journal.window.map.response.places.unavailable = your journal couldn't read your list of places, so the map can't tell which ones you've hidden.
+
+journal.window.map.place.saved.unavailable = saved. your journal couldn't reopen this place.
+
+journal.window.map.place.reload = reload this place
+
 journal.window.map.response.place.unknown = that place isn't in your journal.
 
 journal.window.map.response.place.unknown.detail = Place not found

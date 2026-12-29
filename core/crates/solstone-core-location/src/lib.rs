@@ -413,15 +413,33 @@ pub(crate) fn seconds_into_day(time: jiff::civil::Time) -> u32 {
     seconds.unsigned_abs()
 }
 
+/// The map needs both the owner's choices and the bundled area names.
+#[derive(Debug)]
+pub enum PlaceReadError {
+    Store(std::io::Error),
+    Area(area::AreaTierError),
+}
+
+impl std::fmt::Display for PlaceReadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Store(error) => write!(f, "places.json: {}", error.kind()),
+            Self::Area(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+impl std::error::Error for PlaceReadError {}
+
 /// Every place in the journal with the stays it rests on, most recent first, as
 /// of `now`.
 pub fn read_places(
     journal: &Path,
     now: jiff::Timestamp,
-) -> Result<Vec<PlaceView>, area::AreaTierError> {
-    let tier = area_tier()?;
+) -> Result<Vec<PlaceView>, PlaceReadError> {
+    let store = places::PlaceStore::read_strict(journal).map_err(PlaceReadError::Store)?;
+    let tier = area_tier().map_err(PlaceReadError::Area)?;
     let packs = accuracy::installed_packs(journal);
-    let store = places::PlaceStore::read(journal);
     let stays = across::settled(projection::all_stays(journal), &store);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let lately = lately::Lately::new(journal, now);
@@ -447,9 +465,9 @@ pub fn read_place(
     journal: &Path,
     id: &str,
     now: jiff::Timestamp,
-) -> Result<Option<PlaceView>, area::AreaTierError> {
-    let tier = area_tier()?;
-    let store = places::PlaceStore::read(journal);
+) -> Result<Option<PlaceView>, PlaceReadError> {
+    let store = places::PlaceStore::read_strict(journal).map_err(PlaceReadError::Store)?;
+    let tier = area_tier().map_err(PlaceReadError::Area)?;
     if !store
         .places
         .iter()

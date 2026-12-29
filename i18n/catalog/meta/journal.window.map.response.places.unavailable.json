@@ -1,0 +1,16 @@
+{
+  "description": "Map cannot check which places the owner hid because the saved list is unreadable. A retry button follows.",
+  "context": "Journal window, map view. Map cannot check which places the owner hid because the saved list is unreadable. A retry button follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfb88e0d6bf340af49cefe398310b470b048d79203288fb1e77cdc6503755487",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

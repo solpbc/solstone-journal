@@ -539,6 +539,106 @@ fn journal_with_a_place() -> tempfile::TempDir {
 }
 
 #[tokio::test]
+async fn map_reads_pause_on_a_bad_place_list_and_recover_without_unhiding() {
+    let journal = journal_with_a_place();
+    let root = journal.path();
+    let path = solstone_core_location::places::store_path(root);
+    let mut store = PlaceStore::read_strict(root).unwrap();
+    store.places[0].hidden = true;
+    let place = format!("/app/map/api/place/{}", store.places[0].id);
+    let routes = [
+        "/app/map/api/day/20261002",
+        "/app/map/api/week/20261002",
+        "/app/map/api/month/202610",
+        "/app/map/api/places",
+        &place,
+    ];
+
+    fs::remove_file(&path).unwrap();
+    for uri in routes {
+        let expected = if uri == place {
+            StatusCode::NOT_FOUND
+        } else {
+            StatusCode::OK
+        };
+        assert_eq!(get(root, uri).await.0, expected, "{uri}");
+    }
+    let mut invalid = serde_json::to_value(&store).unwrap();
+    invalid["places"][0]["alias"] = json!("private-marker");
+    let mut newer = store.clone();
+    newer.version += 1;
+    for bad in [invalid.to_string(), serde_json::to_string(&newer).unwrap()] {
+        fs::write(&path, &bad).unwrap();
+        for uri in routes {
+            let (status, _, body) = get(root, uri).await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{uri}");
+            assert_eq!(body["reason_code"], "places_unavailable");
+            assert_eq!(body.as_object().unwrap().len(), 3);
+            assert!(!body.to_string().contains("private-marker"));
+            assert!(!body.to_string().contains("39.7527"));
+        }
+        let (status, error) = post(root, &place, r#"{"hidden":false}"#).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(error["reason_code"], "place_edit_failed");
+        assert!(!error.to_string().contains("private-marker"));
+        assert_eq!(fs::read_to_string(&path).unwrap(), bad);
+    }
+
+    fs::remove_file(&path).unwrap();
+    fs::create_dir(&path).unwrap();
+    for uri in routes {
+        assert_eq!(get(root, uri).await.2["reason_code"], "places_unavailable");
+    }
+    fs::remove_dir(&path).unwrap();
+    store.write(root).unwrap();
+    for (uri, pointer) in routes.into_iter().zip([
+        "/entries/0/place_ref",
+        "/days/5/items/0/place_ref",
+        "/days/1/items/0/place_ref",
+        "/places/0",
+        "",
+    ]) {
+        let (status, _, body) = get(root, uri).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+        assert_eq!(body.pointer(pointer).unwrap()["hidden"], true, "{uri}");
+    }
+    assert_eq!(get(root, routes[0]).await.2["entries"][0]["on_map"], false);
+    let (status, _, missing) = get(root, "/app/map/api/place/ffffffffffff").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(missing["reason_code"], "unknown_place");
+}
+
+#[tokio::test]
+async fn a_saved_place_with_no_fresh_view_is_acknowledged() {
+    use solstone_core_location::PlaceReadError;
+    use solstone_core_location::area::AreaTierError;
+
+    for (result, reason) in [
+        (Ok(None), "unknown_place"),
+        (
+            Err(PlaceReadError::Store(
+                std::io::ErrorKind::PermissionDenied.into(),
+            )),
+            "places_unavailable",
+        ),
+        (
+            Err(PlaceReadError::Area(AreaTierError::Unavailable(
+                "missing".into(),
+            ))),
+            "area_names_unavailable",
+        ),
+    ] {
+        let response = places::saved_response(result, ENGLISH);
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let body: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(body["saved"], true);
+        assert_eq!(body["reason_code"], reason);
+        assert!(body.get("id").is_none());
+    }
+}
+
+#[tokio::test]
 async fn a_place_is_listed_described_renamed_and_hidden() {
     let journal = journal_with_a_place();
     let (status, _, list) = get(journal.path(), "/app/map/api/places").await;

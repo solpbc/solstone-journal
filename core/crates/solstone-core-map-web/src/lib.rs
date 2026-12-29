@@ -353,7 +353,10 @@ async fn day_view(
     }
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapDay, move || {
-        let store = PlaceStore::read(&journal_root);
+        let store = match PlaceStore::read_strict(&journal_root) {
+            Ok(store) => store,
+            Err(error) => return places::places_unavailable(locale, &error),
+        };
         let (accuracy, packs) = accuracy::status_and_packs(
             &journal_root,
             solstone_core_location::install::offered(),

@@ -583,6 +583,7 @@ function makeClock() {
 async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, journalClock = null, journalFormat = null, lang, browser = undefined, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
+    'map-pin-offer': element('map-pin-offer'),
     'map-shell': element('map-shell'),
     'map-view-root': element('map-view-root'),
     'map-state-gate': element('map-state-gate'),
@@ -606,10 +607,12 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
     SolQuestion: { ask: async (question) => { questions.push(question); return false; } },
     readOutcome: () => 'transient',
     writeOutcome: (error, { refused = [] }) => (refused.includes(error.reasonCode) ? 'refused' : 'unknown'),
+    solShellChrome: { mountPinOffer(host, options) { host.options = options; host.hidden = false; } },
     SurfaceState: {
+      errorDetail: () => '',
       loading: ({ text }) => `<loading>${escapeHtml(text)}</loading>`,
       empty: ({ heading, desc }) => `<empty><h>${escapeHtml(heading)}</h><p>${escapeHtml(desc)}</p></empty>`,
-      error: ({ heading }) => `<error>${escapeHtml(heading)}</error>`,
+      error: ({ heading }) => `<error>${escapeHtml(heading)}<button class="surface-state-retry"></button></error>`,
     },
     ConveyIcons: { svg: () => '' },
     CONVEY_COPY: {},
@@ -728,7 +731,7 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
       return () => ctx.polls.delete(fn);
     },
     observe(observer) { return observer; },
-    ready() {},
+    ready(state) { ctx.state = state; },
     global(name, value) {
       const had = Object.prototype.hasOwnProperty.call(window, name);
       const before = window[name];
@@ -3300,6 +3303,109 @@ async function savePlace(responses, clock = null) {
   view.sent = () => view.fetched.filter((one) => one.startsWith('POST')).length;
   return view;
 }
+
+test('month counts each literal place name and keeps the first label for its most frequent name', async () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    const visit = (date, hour, label) => ({
+      ...day.entries[0], arrival: time(hour + ':00', date), departure: time(hour + ':20', date),
+      place_ref: { owner_name: name }, area: { label },
+    });
+    const data = makeMonth({
+      '20261001': { items: [visit('20261001', '11', 'one'), visit('20261001', '12', 'two')] },
+      '20261002': { items: [visit('20261002', '11', 'three')] },
+    });
+    const view = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': data } });
+    const [area] = view.workspace.monthModel(data).choices[0].areas;
+    assert.strictEqual(area.names[0].words, name);
+    assert.strictEqual(area.names[0].days, 2);
+    assert.strictEqual(area.label, 'one');
+    assert.ok(view.elements['map-view-root'].innerHTML.includes(name));
+  }
+});
+
+test('the map pin offer follows stops in the displayed month, including those not drawn', async () => {
+  const stop = day.entries[0];
+  const crossing = end => makeMonth({}, { before: { items: [{
+    ...stop, arrival: time('23:00', '20260930'), departure: time(end, '20261001'),
+  }] } });
+  for (const [data, mode] of [
+    [makeMonth(), null],
+    [makeMonth({}, { journal_has_location: false }), null],
+    [makeMonth({ '20261002': { items: [] } }), 'location'],
+    [makeMonth({ '20261002': { items: [stop] } }), 'places'],
+    [makeMonth({ '20261002': { items: [{ ...stop, on_map: false }] } }), 'places'],
+    [makeMonth({ '20261002': { items: [{ ...stop, point: [39.75, -105, 2000] }] } }), 'places'],
+    [crossing('00:01'), 'places'],
+    [crossing('00:00'), null],
+  ]) {
+    const view = await run({ pathname: '/app/map/month/202610', responses: {
+      '/app/map/api/month/202610': data, '/app/map/api/index': {},
+    } });
+    const offer = view.elements['map-pin-offer'];
+    assert.strictEqual(view.ctx.state, mode ? 'content' : 'empty');
+    if (!mode) {
+      assert.ok(offer.hidden && !offer.options);
+      continue;
+    }
+    const key = mode === 'places' ? 'journal.window.pin.offer.map.text' : 'journal.window.pin.offer.map.location.text';
+    assert.strictEqual(offer.options.view, 'map');
+    assert.strictEqual(offer.options.message, view.page.JournalI18n.render(key));
+    assert.ok(!view.elements['map-view-root'].querySelector('[data-map-month-empty]'));
+  }
+});
+
+test('a staged day and a names refresh both pause on an unreadable place list and retry the day', async () => {
+  for (const step of [true, false]) {
+    const first = '/app/map/api/day/20261002';
+    const target = step ? '/app/map/api/day/20261003' : first;
+    const responses = {
+      [first]: { ...day, accuracy: { installed: null, job: { state: 'downloading' }, attributions: [] } },
+      '/app/map/api/accuracy': { job: { state: 'idle' }, installed: { venues: true }, attributions: [] },
+    };
+    const view = await run({ pathname: '/app/map/20261002', responses });
+    responses[target] = refuse('places_unavailable');
+    if (step) assert.strictEqual(await view.step('20261003'), 'committed');
+    else await Promise.all([...view.ctx.polls].map(fn => fn()));
+    await flush();
+    assert.ok(view.elements['map-view-root'].hidden);
+    assert.ok(view.elements['map-pin-offer'].hidden);
+    responses[target] = { ...day, day: target.slice(-8) };
+    view.elements['map-state-gate'].querySelector('.surface-state-retry').click();
+    await flush();
+    assert.strictEqual(view.fetched.at(-1), target);
+    assert.ok(!view.elements['map-view-root'].hidden);
+  }
+});
+
+test('a saved edit without a refreshed place offers a read without a second write', async () => {
+  let resolve;
+  const view = await savePlace({ [`POST ${PLACE_URL}`]: () => new Promise(done => { resolve = done; }) });
+  const sent = view.save('home desk');
+  await flush();
+  resolve({ saved: true, reason_code: 'places_unavailable', detail: 'invalid data' });
+  await sent;
+  assert.ok(!leaves(view).unfinished);
+  const button = view.elements['map-view-root'].querySelector('[data-place-reload]');
+  assert.ok(!button.hidden);
+  button.click();
+  await flush();
+  assert.strictEqual(view.sent(), 1);
+  assert.strictEqual(view.fetched.at(-1), PLACE_URL);
+});
+
+test('a late saved acknowledgement leaves a newer draft unfinished even when it matches the original name', async () => {
+  let resolve;
+  const view = await savePlace({ [`POST ${PLACE_URL}`]: () => new Promise(done => { resolve = done; }) });
+  const sent = view.save('home desk');
+  await flush();
+  const form = view.elements['map-view-root'].querySelector('[data-place-form]');
+  form.elements.name.value = PLACE.name;
+  resolve({ saved: true, reason_code: 'unknown_place' });
+  await sent;
+  assert.strictEqual(leaves(view).state.typed.name, PLACE.name);
+  assert.ok(leaves(view).unfinished);
+  assert.strictEqual(view.status(), '');
+});
 
 test('a place saved without saying so is shown as saved, and sent once', async () => {
   let now = PLACE;

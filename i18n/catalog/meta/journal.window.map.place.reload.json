@@ -1,0 +1,16 @@
+{
+  "description": "Button to read the place again without submitting another edit.",
+  "context": "Journal window, map view. Button to read the place again without submitting another edit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "384579c48d48cdb8971d5bff9af44bc88294acb0cc487188571d80c4a74046c5",
+  "max_length": 45,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "The edited place was saved, but the journal could not open it again to refresh the page.",
+  "context": "Journal window, map view. The edited place was saved, but the journal could not open it again to refresh the page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b60c60c1445950516f18e58d07b6343d05e2d7a9c9bee2fca8835485c59b2330",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -33,6 +33,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in photos, when you change months, you can no longer select a photo from the previous month while the next one loads. before, that photo could end up in your selection for the new month.
 - in the sources view, keyboard focus now stays on the same folder's link when the list refreshes. choosing "try again" could bring back the email prompt to unlock a keyring you'd already unlocked.
 - a workout could be missing beside an activity because your journal counted only the first five minutes of a ten-minute recording. it now uses the recording's full length to match them.
+- if your journal couldn't read your list of places, the map could show a place you'd hidden. now it tells you why it can't open and lets you try again.
+- a place named "constructor" could keep the whole month from opening on the map. the month now opens, and when it has stops, the suggestion to pin the map mentions places.
 - when your journal matches a photo to an activity, the model it asks is no longer told where the photo was taken if you've hidden that place on the map. the photo can still be matched by its time, your caption and what's in it. matches already made stay as they are.
 - in the more view in French, "weight" found the body view but "poids" didn't. now both work.
 - when you search your journal in another language, imported PDFs, images, calendar events, Evernote notes, Daylio notes, and body import summary lists now appear in your language just as they do when you open them, instead of falling back to English.
