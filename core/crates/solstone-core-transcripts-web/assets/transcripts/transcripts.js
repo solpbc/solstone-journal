@@ -9696,10 +9696,20 @@
     // Memories draws the whole day again, so a change waits until the owner is
     // done. It never waits when what they have open is gone or has changed, or
     // when any picture is gone: one made private leaves the screen at once.
-    let dayWaits = false;
+    // A read can finish while a dialog still holds the old inventory on
+    // screen. Preview requests must wait through that deferral as well.
+    let dayWaits, releaseDay;
+    function setDayWaiting(waiting) {
+      if (waiting) {
+        dayWaits ??= new Promise(resolve => { releaseDay = resolve; });
+      } else {
+        releaseDay?.();
+        dayWaits = releaseDay = null;
+      }
+    }
     function takeDayAgain(data, own) {
       const held = ownerMidAction() && !(own || openEntryChanged(data));
-      dayWaits = held && dayShape(data) !== drawnDayShape;
+      setDayWaiting(held && dayShape(data) !== drawnDayShape);
       if (!held) applyTodayAgain(data);
     }
 
@@ -9721,7 +9731,7 @@
     // The owner is done with what a changed day was waiting for.
     function settleDay() {
       if (!dayWaits || dayLoad !== 'ready' || ownerMidAction()) return;
-      dayWaits = false;
+      setDayWaiting(false);
       readDayAgain();
     }
 
@@ -9935,7 +9945,7 @@
         if (pendingRetryFocus === 'partial-split') pendingRetryFocus = null;
         if (dayLoad === 'ready') browser.sync('refresh');
       };
-      dayWaits = false;
+      setDayWaiting(false);
       retryingPartialDay = true;
       browser.sync('refresh');
       todayRead = fetchDayJson()
@@ -9979,7 +9989,7 @@
       retryingPartialDay = false;
       dayAsked++;
       todayRead = null;
-      dayWaits = false;
+      setDayWaiting(false);
       browser.sync('pending');
       if (!selectedSegment) {
         panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
@@ -10182,8 +10192,11 @@
         resetSegmentSelection();
       },
       reload() { changeDay(day); },
-      refreshInventory() {
-        if (!todayRead && dayLoad === 'ready') readDayAgain();
+      todayKey: journalToday,
+      async refreshInventory(start) {
+        const epoch = dayEpoch;
+        if (start && !todayRead && !dayWaits && dayLoad === 'ready') readDayAgain();
+        while (epoch === dayEpoch && (todayRead || dayWaits)) await (todayRead || dayWaits);
       },
       settleDay,
       // For a day that lists nothing: whether no day in the journal lists
@@ -10344,7 +10357,7 @@
     // poller); what belongs to the journal stays (known voices and people, the
     // calendar the date picker read).
     function changeDay(next, given = null) {
-      dayWaits = false;
+      setDayWaiting(false);
       dayScope.abort();
       dayScope = window.SolStore.createAbort();
       dayEpoch += 1;

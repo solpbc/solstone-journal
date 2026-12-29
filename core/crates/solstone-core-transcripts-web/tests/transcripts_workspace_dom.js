@@ -1060,7 +1060,7 @@ async function createEnvironment(
     }
 
     if (urlStr.includes('/api/browser/compare/') && options.compareAnswer) {
-      return options.compareAnswer(signal);
+      return options.compareAnswer(signal, new URL(urlStr, initialUrl).searchParams.get('days'));
     }
     if (urlStr.includes('/api/browser/window/')) {
       const query = new URL(urlStr, initialUrl).searchParams;
@@ -1068,7 +1068,7 @@ async function createEnvironment(
       const items = options.previewAnswer ? options.previewAnswer(picks) : picks.map(([stream, key]) => ({
         stream, key, lines: [{ text: stream }, { text: key }],
       }));
-      return Promise.resolve(items).then(value => ({ ok: true, status: 200, json: async () => ({ items: value }) }));
+      return Promise.resolve(items).then(value => ({ ok: true, status: 200, json: async () => ({ items: value, revision: options.previewRevision?.() }) }));
     }
     if (urlStr.includes('/api/browser/day/')) {
       const livePayload = () => ({
@@ -1355,7 +1355,9 @@ async function createEnvironment(
   vm.runInContext(apiSource, context);
   vm.runInContext(`{ ${shellFunction('reportingEnabled')} ${shellObject('EraseOriginals')} }`, context);
   vm.runInContext(drawerSource, context);
-  windowObj.DateNav = { controlLabel: day => day };
+  const dateContext = { window: { JournalI18n: windowObj.JournalI18n }, document: { addEventListener() {} } };
+  vm.runInNewContext(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date-nav.js'), 'utf8'), dateContext);
+  windowObj.DateNav = { ...dateContext.window.DateNav, controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
   vm.runInContext(writesSource, context);
   withWrites(windowObj);
@@ -6215,6 +6217,101 @@ test('browser keeps a 90 minute range through a round trip to previews', async (
   assert.strictEqual(query.get('span'), '90');
 });
 
+test('a week opens available days in order while Sunday waits and retries only the failed date', async () => {
+  const reads = [];
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, null, {
+    journalClock: clockAt(),
+    compareAnswer: (signal, day) => new Promise(resolve => reads.push({
+      day, signal, finish: (ok = true) => resolve({ ok, status: ok ? 200 : 500, json: async () => ({
+        days: [{ day, count: 0, cues: [] }],
+      }) }),
+    })),
+  });
+  const settle = () => new Promise(r => setTimeout(r, 10));
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  const dialog = env.doc.querySelector('.tr-b-dialog');
+  assert.deepStrictEqual(reads.map(r => r.day), ['20200112', '20200113']);
+  reads[1].finish();
+  await settle();
+  const monday = dialog.querySelectorAll('button.tr-b-option')[1];
+  assert.ok(monday.textContent.includes('20200113') && !monday.disabled);
+  assert.strictEqual(reads[2].day, '20200114');
+  reads[2].finish(false);
+  await settle();
+  assert.strictEqual(reads[3].day, '20200115');
+  reads[3].finish();
+  await settle();
+  assert.strictEqual(reads.length, 4, 'through today in the journal');
+  assert.ok(dialog.textContent.includes('20200114'));
+  await env.returned();
+  assert.deepStrictEqual(reads.slice(4).map(r => r.day), ['20200114']);
+  reads[4].finish();
+  reads[0].finish();
+  await settle();
+  const days = Array.from(dialog.querySelectorAll('button.tr-b-option'));
+  assert.strictEqual(days[1], monday);
+  assert.deepStrictEqual(days.map(b => b.querySelector('b').textContent), ['20200112', '20200113', '20200114', '20200115']);
+  assert.strictEqual(days[3].getAttribute('aria-pressed'), 'true');
+  monday.dispatchEvent({ type: 'click' });
+  assert.ok(!dialog.open);
+});
+
+test('a preview waits for a changed day held behind the open week', async () => {
+  let reads = 0, previews = 0, finish;
+  const segments = [{ ...audioAt('room', '090000_300', '09:00', '09:05'), timing: 'span', start_sec: 32400, end_sec: 32700 }];
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, segments, {
+    visibleTiles: true,
+    dayAnswer: (url, body) => {
+      const response = revision => ({ ok: true, status: 200, json: async () => ({ ...body, revision }) });
+      if (++reads === 2) return new Promise(resolve => { finish = () => resolve(response('new')); });
+      return Promise.resolve(response(reads === 1 ? 'old' : 'new'));
+    },
+    previewRevision: () => 'new',
+    previewAnswer: picks => {
+      previews++;
+      return picks.map(([stream, key]) => ({ stream, key, lines: [{ text: 'fresh cue' }] }));
+    },
+    compareAnswer: async (_, day) => ({ ok: true, status: 200, json: async () => ({ days: [{ day, count: 0 }] }) }),
+  });
+  const wait = () => new Promise(r => setTimeout(r, 150));
+  const failed = () => !env.doc.querySelector('.tr-b-failed').hidden;
+  await wait();
+  assert.strictEqual(previews, 1);
+  assert.ok(!failed());
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  finish();
+  await wait();
+  assert.strictEqual(previews, 1);
+  assert.ok(!failed() && !env.doc.querySelector('#trBrowse').textContent.includes('fresh cue'));
+  env.doc.querySelector('.tr-b-dialog').close();
+  env.doc.querySelector('.tr-b-dialog').dispatchEvent({ type: 'close' });
+  await wait();
+  assert.ok(!failed() && env.doc.querySelector('#trBrowse').textContent.includes('fresh cue'));
+});
+
+test('persistent preview drift after an unchanged read stops until a manual retry', async () => {
+  let reads = 0, previews = 0, changed = true;
+  const segments = [{ ...audioAt('room', '090000_300', '09:00', '09:05'), timing: 'span', start_sec: 32400, end_sec: 32700 }];
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, segments, {
+    visibleTiles: true,
+    dayAnswer: async (url, body) => {
+      reads++;
+      return { ok: true, status: 200, json: async () => ({ ...body, revision: 'old' }) };
+    },
+    previewRevision: () => { previews++; return changed ? 'new' : 'old'; },
+  });
+  await new Promise(r => setTimeout(r, 200));
+  assert.strictEqual(reads, 2);
+  assert.strictEqual(previews, 2);
+  const failed = env.doc.querySelector('.tr-b-failed');
+  assert.ok(!failed.hidden);
+  changed = false;
+  failed.querySelector('button').dispatchEvent({ type: 'click' });
+  await new Promise(r => setTimeout(r, 150));
+  assert.ok(failed.hidden);
+  assert.strictEqual(previews, 3);
+});
+
 test('previews and a comparison that had no answer are asked for again on return, where they stand', async () => {
   let lost = true;
   const segments = ['a', 'b'].map((stream) => ({
@@ -6223,7 +6320,7 @@ test('previews and a comparison that had no answer are asked for again on return
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, segments, {
     visibleTiles: true,
     previewAnswer: (picks) => (lost ? null : picks.map(([stream, key]) => ({ stream, key, lines: [{ text: `cue ${stream}` }] }))),
-    compareAnswer: async () => ({ ok: !lost, status: lost ? 500 : 200, json: async () => ({ days: [] }) }),
+    compareAnswer: async (_, day) => ({ ok: !lost, status: lost ? 500 : 200, json: async () => ({ days: [{ day, count: 0 }] }) }),
   });
   const failed = () => env.doc.querySelector('.tr-b-failed');
   const until = async (done) => { for (let i = 0; i < 100 && !done(); i += 1) await new Promise((r) => setTimeout(r, 10)); assert.ok(done()); };
@@ -6235,10 +6332,10 @@ test('previews and a comparison that had no answer are asked for again on return
   const compared = () => env.requested.filter((url) => url.includes('/api/browser/compare/')).length;
   env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
   await new Promise((r) => setTimeout(r, 10));
-  assert.strictEqual(compared(), 1);
+  assert.strictEqual(compared(), 7);
   lost = false;
   await env.returned();
-  assert.strictEqual(compared(), 2);
+  await until(() => compared() === 14);
   await until(() => env.doc.querySelector('#trBrowse').textContent.includes('cue b'));
   assert.ok(failed().hidden);
   assert.strictEqual(env.doc.querySelectorAll('.tr-b-row')[0], rows[0], 'the list is the one that was there');
@@ -6319,12 +6416,12 @@ test('changing view while the original day body is arriving discards both outcom
 });
 
 test('history closes and cancels a delayed comparison before painting another interval', async () => {
-  let finish;
+  const pending = [];
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660', 'analyzed', false, null, {
-    compareAnswer: () => new Promise(resolve => {
-      finish = () => resolve({ ok: true, status: 200, json: async () => ({
-        days: [{ day: '20200114', count: 1, cues: [{ text: 'previous comparison' }] }]
-      }) });
+    compareAnswer: (signal, day) => new Promise(resolve => {
+      pending.push({ signal, finish: () => resolve({ ok: true, status: 200, json: async () => ({
+        days: [{ day, count: 1, cues: [{ text: 'previous comparison' }] }]
+      }) }) });
     }),
   });
   env.doc.querySelector('#trBrowse .tr-b-arrow').dispatchEvent({ type: 'click' });
@@ -6333,8 +6430,13 @@ test('history closes and cancels a delayed comparison before painting another in
   assert.ok(dialog.open);
   env.history.back();
   await env.flushHashchanges();
-  finish();
+  assert.strictEqual(pending.length, 2);
+  for (const read of pending) {
+    assert.ok(read.signal.aborted);
+    read.finish();
+  }
   await env.flushHashchanges();
+  assert.strictEqual(pending.length, 2);
   assert.ok(!dialog.open);
   assert.ok(!dialog.textContent.includes('previous comparison'));
 });

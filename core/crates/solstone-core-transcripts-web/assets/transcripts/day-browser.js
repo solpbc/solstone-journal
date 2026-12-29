@@ -239,7 +239,7 @@
     // Previews still shown after the day changed, until they are read again.
     const stale = new Set();
     const failures = new Set();
-    let uncompared = false;
+    let retryWeek;
     const slots = new Map();
     let observer, controller, batchTimer;
     const choice = r => r && current && r.id === current.id;
@@ -528,6 +528,8 @@
     }
 
     function showDialog(name, ...nodes) {
+      weekRead?.abort();
+      retryWeek = null;
       heading.textContent = render(name);
       detail.replaceChildren(...nodes);
       dialog.showModal();
@@ -535,6 +537,7 @@
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       weekRead?.abort();
+      retryWeek = null;
       host.settleDay();
     });
     const KIND_ORDER = ['audio', 'screen', 'screenshots', 'image', 'location', 'browser', 'social', 'glow', 'folder', 'markdown', 'body'];
@@ -914,7 +917,7 @@
         stopPreviews();
         watchTiles();
       }
-      if (uncompared && dialog.open) compare();
+      if (dialog.open) retryWeek?.();
     }
     // Visible tiles share a batch, even when the same picture occurs on the
     // strip and in the list. Scrolling queues the next batch, never a fan-out.
@@ -938,11 +941,12 @@
           if (signal.aborted) return;
           if (staleRevision) {
             const revKey = displayDay + '|' + (host.state().revision || '');
-            if (retriedRevision !== revKey) {
-              retriedRevision = revKey;
-              (host.refreshInventory || host.reload)();
-              return;
-            }
+            // A redraw can replace the tile observer during the read.
+            // Every batch waits, but only the first starts a refresh.
+            const retry = retriedRevision !== revKey;
+            retriedRevision = revKey;
+            await host.refreshInventory(retry);
+            if (signal.aborted || retry) return;
             for (const r of request) failures.add(r.id);
           } else {
             for (const r of request) {
@@ -1047,31 +1051,38 @@
       }
       return list;
     }
-    async function compare() {
-      weekRead?.abort();
+    function compare() {
+      showDialog('week', element('p', '', windowText()));
       weekRead = new AbortController();
       const { signal } = weekRead;
-      uncompared = false;
-      const interval = windowText();
       const params = new URLSearchParams({ from_min: at, to_min: at + span });
       if (lane) params.set('stream', lane);
-      if (!dialog.open) showDialog('week');
-      detail.replaceChildren(element('p', '', render('loading')));
-      try {
-        const response = await host.read('/app/transcripts/api/browser/compare/' + displayDay + '?' + params, { signal });
-        if (signal.aborted || !dialog.open) return;
-        detail.replaceChildren(element('p', '', interval));
-        for (const d of response.days) {
-          const b = button('', () => {
-            dialog.close();
-            if (displayDay === d.day) return;
-            const url = new URL(window.location.href);
-            url.searchParams.delete('stream');
-            url.searchParams.set('view', 'list');
-            const href = '/app/memories/' + d.day + url.search;
-            if (!window.solRouter?.navigate?.(href)) window.location.href = href;
-          }, 'option');
-          const title = window.DateNav.controlLabel(d.day);
+      const url = '/app/transcripts/api/browser/compare/' + displayDay + '?' + params;
+      const queue = [];
+      const failed = new Set();
+      let active = 0;
+
+      // Keep each date in place, including empty days. A slow read occupies
+      // one slot while the other can keep filling in the rest of the week.
+      function enqueue(row) {
+        failed.delete(row);
+        row.b.disabled = true;
+        row.b.replaceChildren(element('b', '', row.title), element('span', '', render('loading')));
+        queue.push(row);
+      }
+      function pump() {
+        while (!signal.aborted && dialog.open && active < 2 && queue.length) {
+          active++;
+          readDate(queue.shift());
+        }
+      }
+      async function readDate(row) {
+        const { day, title, b } = row;
+        try {
+          const response = await host.read(url + '&days=' + day, { signal });
+          if (signal.aborted || !dialog.open) return;
+          const d = response.days.find(result => result.day === day);
+          if (!d) throw new Error('Missing comparison day');
           const countLabel = d.count ? entryCount(d.count) : render('none');
           const cues = box('copy', element('b', '', title), element('span', 'source', countLabel));
           for (const c of d.cues || []) {
@@ -1079,19 +1090,55 @@
             if (by) cues.append(element('small', 'by', by));
             cues.append(element('span', 'cue', c.text));
           }
-          b.append(cues);
+          b.replaceChildren(cues);
           if (d.visual?.thumb_url) {
             const media = box('media');
             thumbnail(media, { seg: d });
             b.append(media);
           }
-          detail.append(pressed(b, d.day === displayDay));
+          pressed(b, day === displayDay);
+        } catch (err) {
+          if (signal.aborted || !dialog.open) return;
+          failed.add(row);
+          b.replaceChildren(box('copy', element('b', '', title),
+            element('span', 'source', err.serverMessage || render('compareerror'))),
+            element('span', '', render('retry')));
+        } finally {
+          active--;
+          if (!signal.aborted && dialog.open) {
+            b.disabled = false;
+            pump();
+          }
         }
-      } catch (err) {
-        if (signal.aborted || !dialog.open) return;
-        uncompared = true;
-        detail.replaceChildren(element('p', '', err.serverMessage || render('compareerror')), button(render('retry'), compare));
       }
+      const sunday = window.DateNav.sundayOf(displayDay);
+      const today = host.todayKey();
+      for (let i = 0; i < 7; i++) {
+        const day = window.DateNav.stepDay(sunday, i);
+        if (day > today && day !== displayDay) continue;
+        const row = { day, title: window.DateNav.controlLabel(day) };
+        row.b = button('', () => {
+          if (failed.has(row)) {
+            enqueue(row);
+            pump();
+            return;
+          }
+          dialog.close();
+          if (displayDay === day) return;
+          const target = new URL(window.location.href);
+          target.searchParams.delete('stream');
+          target.searchParams.set('view', 'list');
+          const href = '/app/memories/' + day + target.search;
+          if (!window.solRouter?.navigate?.(href)) window.location.href = href;
+        }, 'option');
+        detail.append(row.b);
+        enqueue(row);
+      }
+      retryWeek = () => {
+        for (const row of failed) enqueue(row);
+        pump();
+      };
+      pump();
     }
 
     function step(delta) {
