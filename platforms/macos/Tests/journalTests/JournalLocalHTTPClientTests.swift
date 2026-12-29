@@ -3,57 +3,8 @@
 
 import Darwin
 import Foundation
-import Network
 import Testing
 @testable import journal
-
-/// Delivers `.ready`, takes the request, then replays the events a test names, in that order.
-private final class ScriptedConnection: UnixExchangeConnection, @unchecked Sendable {
-    enum Event { case failed, bytes(String), closed }
-    var stateUpdateHandler: (@Sendable (NWConnection.State) -> Void)?
-    private let script: [Event]
-    private let sendCompletes: Bool
-    private var queue: DispatchQueue?
-    private var pending: (@Sendable (Data?, Bool, NWError?) -> Void)?
-    private var next = 0
-
-    init(_ script: [Event], sendCompletes: Bool = true) {
-        self.script = script
-        self.sendCompletes = sendCompletes
-    }
-    func start(queue: DispatchQueue) {
-        self.queue = queue
-        queue.async { self.stateUpdateHandler?(.ready) }
-    }
-    func send(_ content: Data, completion: @escaping @Sendable (NWError?) -> Void) {
-        if sendCompletes { completion(nil) } else { queue?.async { self.stateUpdateHandler?(.failed(.posix(.EPIPE))) } }
-    }
-    func receive(_ completion: @escaping @Sendable (Data?, Bool, NWError?) -> Void) {
-        pending = completion
-        queue?.async { self.play() }
-    }
-    func cancel() {}
-    private func play() {
-        while next < script.count {
-            let event = script[next]
-            next += 1
-            switch event {
-            case .failed:
-                stateUpdateHandler?(.failed(.posix(.ENETDOWN)))
-            case .bytes(let text):
-                let done = pending
-                pending = nil
-                done?(Data(text.utf8), false, nil)
-                return
-            case .closed:
-                let done = pending
-                pending = nil
-                done?(nil, true, .posix(.ENETDOWN))
-                return
-            }
-        }
-    }
-}
 
 /// A real socket that answers once per connection and closes, the way the journal does on `Connection: close`.
 private final class ClosingSocketServer: @unchecked Sendable {
@@ -98,43 +49,8 @@ struct UnixHTTPExchangeTests {
     private let answer = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello"
     private var request: URLRequest { URLRequest(url: URL(string: "http://localhost/init")!, timeoutInterval: 5) }
 
-    private func scripted(_ script: [ScriptedConnection.Event], sendCompletes: Bool = true) async throws -> (Data, URLResponse) {
-        try await UnixHTTPExchange(connection: ScriptedConnection(script, sendCompletes: sendCompletes), request: request).run()
-    }
-
     private func exchange(_ server: ClosingSocketServer) async throws -> (Data, URLResponse) {
-        try await UnixHTTPExchange(socket: server.path, request: request).run()
-    }
-
-    @Test func aCompleteAnswerBehindTheFailedStateIsDeliveredAsTheAnswer() async throws {
-        let result = try await scripted([.failed, .bytes(answer)])
-        #expect(result.0 == Data("hello".utf8))
-        #expect((result.1 as? HTTPURLResponse)?.statusCode == 200)
-    }
-
-    @Test func aFailedStateBeforeTheSendCompletesStillReadsTheAnswer() async throws {
-        let result = try await scripted([.bytes(answer)], sendCompletes: false)
-        #expect(result.0 == Data("hello".utf8))
-    }
-
-    @Test func aFailedStateBeforeTheSendCompletesWithNothingBehindItDoesNotWaitForTheDeadline() async throws {
-        let started = Date()
-        do {
-            _ = try await scripted([.closed], sendCompletes: false)
-            Issue.record("expected the exchange to fail")
-        } catch let error as LocalHTTPError {
-            guard case .unavailable = error else { Issue.record("got \(error)"); return }
-        }
-        #expect(Date().timeIntervalSince(started) < 4)
-    }
-
-    @Test func aFailedStateWithNothingBehindItIsStillUnavailable() async throws {
-        do {
-            _ = try await scripted([.failed, .closed])
-            Issue.record("expected the exchange to fail")
-        } catch let error as LocalHTTPError {
-            guard case .unavailable = error else { Issue.record("got \(error)"); return }
-        }
+        try await JournalLocalHTTPClient.socketExchange(request, socket: server.path)
     }
 
     @Test func anAnswerFollowedByACloseIsAlwaysRead() async throws {
@@ -169,59 +85,6 @@ struct UnixHTTPExchangeTests {
 }
 
 struct JournalLocalHTTPClientTests {
-    let url = URL(string: "http://localhost/init")!
-
-    @Test func fragmentedContentLengthCompletesWithoutEOF() throws {
-        let message = Data("HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello".utf8)
-        for count in 0..<message.count {
-            #expect(try JournalHTTPFraming.parse(Data(message.prefix(count)), url: url) == nil)
-        }
-        let result = try #require(try JournalHTTPFraming.parse(message, url: url))
-        #expect(result.0 == Data("hello".utf8))
-        #expect((result.1 as? HTTPURLResponse)?.statusCode == 200)
-    }
-
-    @Test func chunkExtensionsAndTrailersAreFramedAcrossFragments() throws {
-        let message = Data("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3;test=yes\r\nabc\r\n2\r\nde\r\n0\r\nX-Finished: yes\r\n\r\n".utf8)
-        for count in 0..<message.count {
-            #expect(try JournalHTTPFraming.parse(Data(message.prefix(count)), url: url) == nil)
-        }
-        #expect(try JournalHTTPFraming.parse(message, url: url)?.0 == Data("abcde".utf8))
-        let empty = Data("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n".utf8)
-        #expect(try JournalHTTPFraming.parse(empty, url: url)?.0.isEmpty == true)
-    }
-
-    @Test func redirectDoesNotRequireAnotherConnection() throws {
-        let message = Data("HTTP/1.1 302 Found\r\nLocation: /\r\nContent-Length: 0\r\n\r\n".utf8)
-        let result = try #require(try JournalHTTPFraming.parse(message, url: url))
-        #expect((result.1 as? HTTPURLResponse)?.statusCode == 302)
-        #expect(result.1.url == url)
-    }
-
-    // The head Journal 2.0.69 sent over its local socket, captured from a released runtime.
-    @Test func repeatedListHeadersReadAsOneValue() throws {
-        let head = "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\nserver-timing: gate;dur=3.151\r\nserver-timing: app;dur=4.704\r\ncontent-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'\r\nx-frame-options: DENY\r\ncontent-length: 687\r\ndate: Fri, 06 Nov 2026 11:03:57 GMT\r\n\r\n"
-        let body = Data(repeating: 0x20, count: 687)
-        let result = try #require(try JournalHTTPFraming.parse(Data(head.utf8) + body, url: url))
-        #expect(result.0 == body)
-        let http = try #require(result.1 as? HTTPURLResponse)
-        #expect(http.statusCode == 200)
-        #expect(http.value(forHTTPHeaderField: "server-timing") == "gate;dur=3.151, app;dur=4.704")
-    }
-
-    @Test(arguments: [
-        "HTTP/1.1 200 OK\r\nContent-Length: -1\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 1\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nContent-Length: 0\r\ncontent-length: 0\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nTransfer-Encoding: chunked\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n\r\n",
-        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n",
-    ])
-    func invalidFramingIsRefused(_ message: String) {
-        #expect(throws: (any Error).self) { try JournalHTTPFraming.parse(Data(message.utf8), url: url) }
-    }
-
     @Test func aLinkIsTheSameFolderAsItsTargetHoweverItIsWritten() throws {
         let base = FileManager.default.temporaryDirectory
             .appendingPathComponent("journal-same-root-\(UUID().uuidString)", isDirectory: true)
