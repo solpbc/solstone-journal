@@ -1,4 +1,4 @@
-journal.setup.installer.cleanup.failed = इंस्टॉलरची स्वीकारण्याची तपासणी साफ करता आली नाही: { $error }
+journal.setup.installer.cleanup.failed = इंस्टॉलरची स्वीकारण्याची तपासणीची साफसफाई करता आली नाही: { $error }
 
 journal.setup.installer.control.timed.out = इंस्टॉलरच्या नियंत्रणाची वेळ संपली
 
@@ -20,13 +20,13 @@ journal.setup.installer.process.identity.invalid = इंस्टॉलरच�
 
 journal.setup.installer.process.identity.unavailable = इंस्टॉलरच्या प्रोसेसची ओळख उपलब्ध नाही
 
-journal.setup.installer.process.observation.unavailable = इंस्टॉलर प्रोसेसची स्थिती मिळवणे उपलब्ध नाही
+journal.setup.installer.process.observation.unavailable = इंस्टॉलरच्या प्रोसेसची स्थिती उपलब्ध नाही
 
 journal.setup.installer.registry.unavailable = इंस्टॉलरची रजिस्ट्री उपलब्ध नाही
 
 journal.setup.installer.still.running = इंस्टॉलर अजून सुरू आहे
 
-journal.setup.installer.stopped = इंस्टॉलर थांबला
+journal.setup.installer.stopped = इंस्टॉलर थांबवला गेला
 
 journal.setup.installer.timed.out = इंस्टॉलरच्या स्वीकारण्याच्या तपासणीची वेळ संपली
 
@@ -60,7 +60,7 @@ journal.window.describe.notification.blocked.provider.key.missing = तुमच
 
 journal.window.describe.notification.blocked.title = स्क्रीनची वर्णने पॉज केली आहेत
 
-journal.window.location.day.area.unnamed = जवळपास कोणतेही नाव असलेले शहर नाही ({ $area })
+journal.window.location.day.area.unnamed = जवळपास नाव असलेले कोणतेही शहर नसलेल्या ठिकाणी ({ $area })
 
 journal.window.location.day.checkin = चेक-इन { $location }, पोस्ट केले: { $time }.
 
@@ -82,22 +82,22 @@ journal.window.location.day.place.named = { $owner_name } येथे (तु�
 
 journal.window.location.day.readings.area = { $quantity ->
     [one] वाचन ({ $area }), { $when }: { $device } कडून { $count } वाचन.
-   *[other] वाचन ({ $area }), { $when }: { $device } कडून { $count } वाचने.
+   *[other] वाचने ({ $area }), { $when }: { $device } कडून { $count } वाचने.
 }
 
 journal.window.location.day.readings.area.approximate = { $quantity ->
     [one] वाचन ({ $area }), { $when }: { $device } कडून { $count } अंदाजे वाचन.
-   *[other] वाचन ({ $area }), { $when }: { $device } कडून { $count } अंदाजे वाचने.
+   *[other] वाचने ({ $area }), { $when }: { $device } कडून { $count } अंदाजे वाचने.
 }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
     [one] वाचन, { $when }: { $device } कडून { $count } वाचन.
-   *[other] वाचन, { $when }: { $device } कडून { $count } वाचने.
+   *[other] वाचने, { $when }: { $device } कडून { $count } वाचने.
 }
 
 journal.window.location.day.readings.unlocated.approximate = { $quantity ->
     [one] वाचन, { $when }: { $device } कडून { $count } अंदाजे वाचन.
-   *[other] वाचन, { $when }: { $device } कडून { $count } अंदाजे वाचने.
+   *[other] वाचने, { $when }: { $device } कडून { $count } अंदाजे वाचने.
 }
 
 journal.window.location.day.stay = { $device } कडून आलेल्या { $count } वाचनांवरून तुमच्या जर्नलने शोधलेला मुक्काम { $location }: पहिले वाचन { $first }, शेवटचे { $last }.
@@ -166,7 +166,7 @@ journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth
 
 journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth } अधिकृतता ट्रान्झॅक्शन आढळले नाही
 
-journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth } स्टोअरचा स्कीमा सपोर्टेड नाही
+journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth } स्टोअरच्या स्कीमाला सपोर्ट नाही
 
 journal.window.mcp.owner.diagnostic.oauth.write = { $literal_mcp } { $literal_oauth } स्टोअर लिहिता आले नाही
 
@@ -211,16 +211,16 @@ journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } 
 journal.window.mcp.owner.diagnostic.token.write = { $literal_mcp } टोकन स्टोअर लिहिता आले नाही: { $error }
 
 journal.window.more.agents.count = { $quantity ->
-    [one] { $count } कनेक्ट झाले
+    [one] { $count } कनेक्ट झाला
    *[other] { $count } कनेक्ट झाले
 }
 
 journal.window.more.coverage.start = { $date } पासून
 
-journal.window.more.dock.pins = तळाच्या बारमध्ये आधी पिन केलेले दोन व्ह्यू दिसतात.
+journal.window.more.dock.pins = तळाच्या बारमध्ये सर्वात आधी पिन केलेले दोन व्ह्यू दिसतात.
 
 journal.window.more.entities.count = { $quantity ->
-    [one] { $count } ठेवले
+    [one] { $count } ठेवला
    *[other] { $count } ठेवले
 }
 
@@ -295,8 +295,8 @@ journal.window.more.pin.status.action.unpin = { $view ->
 }
 
 journal.window.more.review.count = { $quantity ->
-    [one] तपासण्यासाठी { $count }
-   *[other] तपासण्यासाठी { $count }
+    [one] { $count } तपासण्यासाठी
+   *[other] { $count } तपासण्यासाठी
 }
 
 journal.window.more.suggestions.pending = { $count }{ $slot1 }तपासण्यासाठी
@@ -346,7 +346,7 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = सेट अप 
 
 journal.window.more.window.explanation.what.your.journal.keeps = तुमचे जर्नल काय ठेवते
 
-journal.window.more.window.explanation.your.days.as.your.journal.holds = तुमचे दिवस, जसे तुमचे जर्नल ठेवते
+journal.window.more.window.explanation.your.days.as.your.journal.holds = तुमचे दिवस, जसे तुमच्या जर्नलमध्ये ठेवले आहेत
 
 journal.window.speakers.accessible.name.apply.assignment = नेमणूक लागू करा
 
@@ -364,7 +364,7 @@ journal.window.speakers.accessible.name.segments = भाग
 
 journal.window.speakers.accessible.name.sort.voices = आवाज क्रमाने लावा
 
-journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = आवश्यक फील्ड रिकामी आहे.
+journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = हे श्रेय मध्यम खात्रीचे नाही
 
@@ -372,7 +372,7 @@ journal.window.speakers.attribution.attribution.response.detail.choose.two.diffe
 
 journal.window.speakers.attribution.attribution.response.detail.entity.speaker.is.hidden = '{ $speaker }' हा घटक लपवलेला आहे
 
-journal.window.speakers.attribution.attribution.response.detail.entity.speaker.is.not.a.person = '{ $speaker }' हा घटक व्यक्ती नाही. लपवलेली नसलेली सध्याची व्यक्ती निवडा.
+journal.window.speakers.attribution.attribution.response.detail.entity.speaker.is.not.a.person = '{ $speaker }' हा घटक व्यक्ती नाही. आधीपासून असलेली आणि न लपवलेली व्यक्ती निवडा.
 
 journal.window.speakers.attribution.attribution.response.detail.entity.speaker.not.found = '{ $speaker }' हा घटक आढळला नाही
 
@@ -402,7 +402,7 @@ journal.window.speakers.attribution.attribution.response.detail.sentence.embeddi
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = या वाक्याला अजून वक्ता नेमलेला नाही
 
-journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = लेबलमध्ये वाक्य आढळले नाही
+journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = लेबलांमध्ये वाक्य आढळले नाही
 
 journal.window.speakers.attribution.attribution.response.detail.source.was.not.a.string = स्रोत ही स्ट्रिंग नव्हती
 
@@ -412,13 +412,13 @@ journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = पाथशिवाय फक्त एका फाइलचे नाव वापरा
 
-journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = त्यातील एक मूल्य वापरता आले नाही.
+journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.speakers.attribution.attribution.response.source.name.is.invalid = स्रोताचे नाव अवैध आहे.
 
 journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied = वाक्य योग्य स्थितीत नसल्यामुळे तो बदल लागू करता आला नाही.
 
-journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = ती तारीख वापरता आली नाही.
+journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = तो दिवस वापरता आला नाही.
 
 journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be = ती JSON विनंती वाचता आली नाही.
 
@@ -444,7 +444,7 @@ journal.window.speakers.attribution.attribution.response.that.speaker.couldn.t.b
 
 journal.window.speakers.attribution.attribution.response.that.speaker.review.couldn.t.be = ती वक्ता तपासणी लोड करता आली नाही.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = तो आवाज तुमच्या आवाजासारखाच खूप वाटत असल्यामुळे सेव्ह करता आला नाही.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = तो आवाज तुमच्या आवाजासारखा खूपच वाटत असल्यामुळे सेव्ह करता आला नाही.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = तुमच्या आवाजाच्या संदर्भाकडे लक्ष देण्याची गरज असल्यामुळे तो आवाज सेव्ह करता आला नाही.
 
@@ -466,11 +466,11 @@ journal.window.speakers.button.label.needs.review = तपासणी गरज
 
 journal.window.speakers.button.label.show.sentences.and.details = वाक्ये आणि तपशील दाखवा
 
-journal.window.speakers.cli.owner.candidate.guidance = हा आवाज तुमचा असल्यास या सुचवलेल्या नावाची पुष्टी करा.
+journal.window.speakers.cli.owner.candidate.guidance = हा आवाज तुमचा असल्यास या सुचवलेल्या आवाजाची पुष्टी करा.
 
 journal.window.speakers.cli.suggest.candidate.pair = संभाव्य वक्त्यांची जोडी: साम्य { $similarity } ({ $source_intervals } विरुद्ध { $target_intervals } अंतरे)
 
-journal.window.speakers.cli.suggest.empty = वक्त्यांच्या निवड आणि मांडणीसाठी कोणत्याही सूचना आढळल्या नाहीत.
+journal.window.speakers.cli.suggest.empty = वक्त्यांच्या निवड आणि मांडणीसाठी काहीही सुचवलेले आढळले नाही.
 
 journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
     [one] जोडण्यासाठी तयार: { $name } ({ $entity_id }), { $meetings } मीटिंगमध्ये उल्लेख, दिवस: { $days }
@@ -519,7 +519,7 @@ journal.window.speakers.copy.grid.activity.one = भाग, तपासण्�
 
 journal.window.speakers.copy.grid.activity.other = भाग, तपासण्यासाठी काही नाही
 
-journal.window.speakers.copy.grid.body = ज्या दिवशी काही ओळींना अजून नाव किंवा तपासणीची गरज आहे
+journal.window.speakers.copy.grid.body = काही ओळींना अजून नाव किंवा तपासणीची गरज असलेले दिवस
 
 journal.window.speakers.copy.grid.title = तपासण्यासाठी भाग
 
@@ -623,13 +623,13 @@ journal.window.speakers.copy.overview.your.voice.learning = अजून पु�
 
 journal.window.speakers.copy.owner.build.failed = तुमचा आवाज सेव्ह करता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
-journal.window.speakers.copy.owner.candidate.effect = हा आवाज तुमचा असल्यास, मागील संभाषणांमध्ये तुमच्या ओळी "तुम्ही" म्हणून दिसतात. आजच्या आणि मागील 7 दिवसांच्या ॲक्टिव्हिटीमधील लोक आणि वर्णन यानुसार पुन्हा लिहिले जाते, आणि जुन्या ॲक्टिव्हिटी जशा आहेत तशाच राहतात.
+journal.window.speakers.copy.owner.candidate.effect = हा आवाज तुमचा असल्यास, मागील संभाषणांत तुमच्या ओळी "तुम्ही" म्हणून दिसतात. आज व मागील 7 दिवसांच्या ॲक्टिव्हिटीतील लोक आणि वर्णन त्यानुसार पुन्हा लिहिले जातात, जुन्या ॲक्टिव्हिटी तशाच राहतात.
 
 journal.window.speakers.copy.owner.candidate.title = हा तुमचा आवाज आहे का?
 
 journal.window.speakers.copy.owner.choose.heading = सेव्ह केलेल्या आवाजात काही चुकतेय का?
 
-journal.window.speakers.copy.owner.confirm.label = होय, हा मी आहे
+journal.window.speakers.copy.owner.confirm.label = होय, हा माझा आवाज आहे
 
 journal.window.speakers.copy.owner.confirmed.summary = मागील आणि नवीन संभाषणांमध्ये तुमच्या ओळींना लेबल लावण्यासाठी तुमचे जर्नल सेव्ह केलेला आवाज वापरते.
 
@@ -665,17 +665,17 @@ journal.window.speakers.copy.owner.refine.desc = पुन्हा शिकव
 
 journal.window.speakers.copy.owner.refine.title = सेव्ह केलेला आवाज तुमचाच आहे, पण बऱ्याचदा ओळखला जात नाही
 
-journal.window.speakers.copy.owner.reject.label = नाही, हा मी नाही
+journal.window.speakers.copy.owner.reject.label = नाही, हा माझा आवाज नाही
 
 journal.window.speakers.copy.owner.relabel.done = मागील संभाषणांमध्ये आता कोणत्या ओळी तुमच्या आहेत ते दिसते.
 
-journal.window.speakers.copy.owner.relabel.scope = आजच्या आणि मागील 7 दिवसांच्या ॲक्टिव्हिटीमधील लोक आणि वर्णन यानुसार पुन्हा लिहिले जाते, आणि जुन्या ॲक्टिव्हिटी जशा आहेत तशाच राहतात. यापुढील नवीन संभाषणांमध्ये तुमच्या ओळी "तुम्ही" म्हणून दिसतील.
+journal.window.speakers.copy.owner.relabel.scope = आज व मागील 7 दिवसांच्या ॲक्टिव्हिटीतील लोक आणि वर्णन त्यानुसार पुन्हा लिहिले जातात, जुन्या ॲक्टिव्हिटी तशाच राहतात. यापुढील संभाषणांत तुमच्या ओळी "तुम्ही" म्हणून दिसतील.
 
 journal.window.speakers.copy.owner.relabel.started = तुमचा आवाज सेव्ह झाला आहे. तुमचे जर्नल आता सर्व महिन्यांमधील मागील संभाषणांना पुन्हा लेबल लावत आहे, आणि तुम्ही हे पेज बंद करू शकता.
 
 journal.window.speakers.copy.owner.relabel.waiting = मागील संभाषणे एका दिवसात अपडेट होतील.
 
-journal.window.speakers.copy.owner.replace.desc = आधी सेव्ह केलेला आवाज काढून टाका, आणि मग तुमचा आवाज शिकवा. तुम्ही नवीन आवाज शिकवेपर्यंत आपोआप दिलेली वक्त्यांची लेबले काढून टाकली जातात.
+journal.window.speakers.copy.owner.replace.desc = आधी सेव्ह केलेला आवाज काढून टाका, आणि मग तुमचा आवाज शिकवा. तुम्ही नवीन आवाज शिकवेपर्यंत आपोआप दिलेली वक्त्यांची लेबले काढलेली राहतात.
 
 journal.window.speakers.copy.owner.replace.title = दुसऱ्या कोणाचा आवाज सेव्ह आहे किंवा तुम्हाला नव्याने सुरू करायचे आहे
 
@@ -697,7 +697,7 @@ journal.window.speakers.copy.owner.teach.instead.label = त्याऐवज�
 
 journal.window.speakers.copy.owner.teach.loading = शिकवण्याजोगी विधाने शोधत आहे…
 
-journal.window.speakers.copy.owner.teach.mine.label = हा मी आहे
+journal.window.speakers.copy.owner.teach.mine.label = हा माझा आवाज आहे
 
 journal.window.speakers.copy.owner.teach.not.me.label = मी नाही
 
@@ -719,25 +719,25 @@ journal.window.speakers.copy.owner.teach.title = तुमचा आवाज �
 
 journal.window.speakers.copy.owner.undo.cancel.label = सेव्ह केलेला आवाज ठेवा
 
-journal.window.speakers.copy.owner.undo.confirm.body = हे केल्याने सेव्ह केलेला आवाज कायमचा काढून टाकला जातो आणि तुम्ही नवीन आवाज शिकवेपर्यंत मागील संभाषणांमधील इतरांच्या आवाजांसह सर्व आपोआप दिलेली वक्त्यांची लेबले काढून टाकली जातात.
+journal.window.speakers.copy.owner.undo.confirm.body = हे केल्याने सेव्ह केलेला आवाज कायमचा काढून टाकला जातो. मागील संभाषणांमधील आपोआप दिलेली वक्त्यांची सर्व लेबले, इतर लोकांच्या लेबलांसह, काढली जातात आणि नवीन आवाज शिकवेपर्यंत काढलेलीच राहतात.
 
 journal.window.speakers.copy.owner.undo.confirm.label = सेव्ह केलेला आवाज काढून टाका
 
-journal.window.speakers.copy.owner.undo.confirm.safe = तुमची रेकॉर्डिंग, तुम्ही स्वतः दिलेली लेबले आणि इतर लोकांचे सेव्ह केलेले आवाज तसेच राहतात. यानंतर तुमचा आवाज शिकवल्यावर आवाजाशी जुळणाऱ्या सर्व महिन्यांमधील ओळींना आपोआप पुन्हा लेबल लागते.
+journal.window.speakers.copy.owner.undo.confirm.safe = तुमची रेकॉर्डिंग, तुम्ही स्वतः दिलेली लेबले आणि इतर लोकांचे सेव्ह केलेले आवाज तसेच राहतात. यानंतर तुमचा आवाज शिकवल्यावर सर्व महिन्यांमधील, आवाजाशी जुळणाऱ्या ओळींना आपोआप पुन्हा लेबल लागते.
 
 journal.window.speakers.copy.owner.undo.confirm.title = सेव्ह केलेला आवाज काढून टाकायचा का?
 
-journal.window.speakers.copy.owner.undo.done = सेव्ह केलेला आवाज काढून टाकला आहे. आता तुमचा आवाज शिकवा म्हणजे तुमचे जर्नल आवाजाशी जुळणाऱ्या सर्व महिन्यांमधील ओळींना आपोआप पुन्हा लेबल लावेल.
+journal.window.speakers.copy.owner.undo.done = सेव्ह केलेला आवाज काढून टाकला आहे. आता तुमचा आवाज शिकवा म्हणजे तुमचे जर्नल सर्व महिन्यांमधील, आवाजाशी जुळणाऱ्या ओळींना आपोआप पुन्हा लेबल लावेल.
 
 journal.window.speakers.copy.owner.undo.failed = तुमचा आवाज काढून टाकता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
 journal.window.speakers.copy.owner.undo.fold.item1 = काढून टाकलेला आवाज तुमचे जर्नल पुन्हा आपोआप सुचवणार नाही.
 
-journal.window.speakers.copy.owner.undo.fold.item2 = सेव्ह केलेल्या आवाजाशिवाय बोललेल्या मजकुरावरून अंदाज लावलेली नावे, तुम्ही ते दिवस पुन्हा प्रोसेस करेपर्यंत काढलेलीच राहतात.
+journal.window.speakers.copy.owner.undo.fold.item2 = सेव्ह केलेला आवाज न वापरता, बोललेल्या मजकुरावरून अंदाज लावलेली नावे, तुम्ही ते दिवस पुन्हा प्रोसेस करेपर्यंत काढलेलीच राहतात.
 
 journal.window.speakers.copy.owner.undo.fold.item3 = आजच्या आणि मागील 7 दिवसांच्या ॲक्टिव्हिटीचे वर्णन आपोआप अपडेट होते; जुने वर्णन तुम्ही ते दिवस पुन्हा प्रोसेस करेपर्यंत जसे आहे तसेच राहते.
 
-journal.window.speakers.copy.owner.undo.fold.item4 = आधी एक्सपोर्ट करण्याची गरज नाही: यातील काहीही रेकॉर्डिंग किंवा ट्रान्सक्रिप्ट काढून टाकत नाही, आणि एक्सपोर्ट इंपोर्ट केल्याने जर्नल आधीच्या स्थितीत परत जाण्याऐवजी त्यात फक्त अधिक डेटा जोडला जातो.
+journal.window.speakers.copy.owner.undo.fold.item4 = आधी एक्सपोर्ट करण्याची गरज नाही: यातील काहीही रेकॉर्डिंग किंवा ट्रान्सक्रिप्ट काढून टाकत नाही, आणि एक्सपोर्ट इंपोर्ट केल्याने जर्नल आधीच्या स्थितीत परत जात नाही, तर त्यात भर पडते.
 
 journal.window.speakers.copy.owner.undo.fold.summary = जुने वर्णन, अंदाज लावलेली नावे आणि एक्सपोर्ट
 
@@ -759,21 +759,21 @@ journal.window.speakers.copy.sample.unavailable = हा नमुना उप�
 
 journal.window.speakers.copy.sample.unverified.evidence = पडताळणी न झालेला पुरावा
 
-journal.window.speakers.copy.search.error = तुमचे लोक शोधता आले नाहीत. पुन्हा प्रयत्न करा.
+journal.window.speakers.copy.search.error = तुमच्या लोकांमध्ये शोधता आले नाही. पुन्हा प्रयत्न करा.
 
 journal.window.speakers.copy.search.label = इतर कोणीतरी
 
-journal.window.speakers.copy.search.placeholder = तुमचे लोक शोधा
+journal.window.speakers.copy.search.placeholder = तुमच्या लोकांमध्ये शोधा
 
 journal.window.speakers.copy.sheet.title = कोणाचातरी आवाज पुन्हा पुन्हा आढळत आहे
 
 journal.window.speakers.copy.shelf.candidates = या आवाजाच्या आसपास हे लोक होते:
 
-journal.window.speakers.copy.shelf.mentions = तसेच या आवाजाच्या आसपास ज्यांची नावे आली, ते जवळपास होते:
+journal.window.speakers.copy.shelf.mentions = जवळपासचे आणखी लोक, या आवाजाच्या आसपास येणाऱ्या नावांवरून:
 
-journal.window.speakers.copy.shelf.no.evidence = या आवाजाच्या आसपास इतर कोणीही नव्हते. तुमचे लोक शोधा:
+journal.window.speakers.copy.shelf.no.evidence = या आवाजाच्या आसपास इतर कोणीही नव्हते. तुमच्या लोकांमध्ये शोधा:
 
-journal.window.speakers.copy.this.is.me = हा मी आहे
+journal.window.speakers.copy.this.is.me = हा माझा आवाज आहे
 
 journal.window.speakers.copy.this.is.me.guidance = तुमचा आवाज या पेजवरील "तुमचा आवाज" कार्डमध्ये, इतर लोकांच्या आवाजांपासून वेगळा शिकवला जातो.
 
@@ -791,8 +791,8 @@ journal.window.speakers.day.discovery.more = { $count_quantity ->
 }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
-    [one] पुन्हा पुन्हा आढळणारा { $count } आवाजाचा नमुना तुम्ही नाव दिलेल्या कोणाशीही जुळत नाही. काही नमुने ऐका आणि त्यांना नाव द्या.
-   *[other] पुन्हा पुन्हा आढळणारे { $count } आवाजाचे नमुने तुम्ही नाव दिलेल्या कोणाशीही जुळत नाहीत. काही नमुने ऐका आणि त्यांना नावे द्या.
+    [one] पुन्हा पुन्हा आढळणारा { $count } आवाजाचा पॅटर्न तुम्ही नाव दिलेल्या कोणाशीही जुळत नाही. काही नमुने ऐका आणि त्यांना नाव द्या.
+   *[other] पुन्हा पुन्हा आढळणारे { $count } आवाजाचे पॅटर्न तुम्ही नाव दिलेल्या कोणाशीही जुळत नाहीत. काही नमुने ऐका आणि त्यांना नावे द्या.
 }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
@@ -876,11 +876,11 @@ journal.window.speakers.error.naming.needs.request.id = यासाठी त�
 
 journal.window.speakers.error.no.transcript.found = कोणतेही ट्रान्सक्रिप्ट आढळले नाही
 
-journal.window.speakers.error.one.of.those.values.couldn.t.be.used = त्यातील एक मूल्य वापरता आले नाही.
+journal.window.speakers.error.one.of.those.values.couldn.t.be.used = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.speakers.error.owner.confirm.identity.invalid = तुमच्या कॉन्फिगर केलेल्या मालक ओळखीकडे लक्ष देण्याची गरज असल्यामुळे त्या मालकाच्या आवाजाची पुष्टी करता आली नाही.
 
-journal.window.speakers.error.owner.confirm.review.required = या सुचवलेल्या नावाची पुष्टी वक्ते ब्राउझर पेजवर करा.
+journal.window.speakers.error.owner.confirm.review.required = या सुचवलेल्या आवाजाची पुष्टी वक्ते ब्राउझर पेजवर करा.
 
 journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = तुमच्या कॉन्फिगर केलेल्या मालक ओळखीकडे लक्ष देण्याची गरज असल्यामुळे वक्त्यांची गुणवत्ता लोड करता आली नाही.
 
@@ -890,7 +890,7 @@ journal.window.speakers.error.task.conflict = ते वक्ता टास�
 
 journal.window.speakers.error.task.not.found = ते वक्ता टास्क आढळले नाही.
 
-journal.window.speakers.error.that.day.couldn.t.be.used = ती तारीख वापरता आली नाही.
+journal.window.speakers.error.that.day.couldn.t.be.used = तो दिवस वापरता आला नाही.
 
 journal.window.speakers.error.that.month.couldn.t.be.used = तो महिना वापरता आला नाही.
 
@@ -994,8 +994,8 @@ journal.window.speakers.line.picked = { $name }, अजून सेव्ह �
 journal.window.speakers.line.search.hint = इतर कोणाला तरी शोधण्यासाठी नाव टाइप करा
 
 journal.window.speakers.line.search.more = { $count_quantity ->
-    [one] आणखी 1 जुळणी. शोध मर्यादित करण्यासाठी टाइप करत रहा.
-   *[other] आणखी { $count } जुळण्या. शोध मर्यादित करण्यासाठी टाइप करत रहा.
+    [one] आणखी 1 जुळणी. शोध मर्यादित करण्यासाठी टाइप करत राहा.
+   *[other] आणखी { $count } जुळण्या. शोध मर्यादित करण्यासाठी टाइप करत राहा.
 }
 
 journal.window.speakers.media.error.file.not.found = ती फाइल उपलब्ध नाही.
@@ -1025,9 +1025,9 @@ journal.window.speakers.owner.line.labels.error.line.not.found = ओळ { $sente
 
 journal.window.speakers.owner.line.labels.error.lock = मालकाची ओळ लेबले व्यस्त आहेत: { $detail }
 
-journal.window.speakers.owner.line.labels.error.merge.recovery.pending = मध्येच थांबलेले घटक एकत्र करण्याचे काम रिकव्हर होण्याच्या प्रतीक्षेत आहे
+journal.window.speakers.owner.line.labels.error.merge.recovery.pending = घटक एकत्र करण्याचे मध्येच थांबलेले काम रिकव्हर होण्याच्या प्रतीक्षेत आहे
 
-journal.window.speakers.owner.line.labels.error.no.lines = कोणत्याही ओळींची नावे दिलेली नाहीत
+journal.window.speakers.owner.line.labels.error.no.lines = कोणत्याही ओळींना नावे दिलेली नाहीत
 
 journal.window.speakers.owner.line.labels.error.not.a.person = { $id } ही व्यक्ती नाही
 
@@ -1134,9 +1134,9 @@ journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 हा रिकामा नसलेला हेक्स हॅश असला पाहिजे
 
-journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = सद्यस्थितीची अवस्था ही सुचवलेले नाव नाही
+journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = सद्यस्थितीची अवस्था 'सुचवलेला आवाज' अशी नाही
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = सुचवलेल्या नावाची आवृत्ती जुळत नाही किंवा पिढी जुनी झाली आहे
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = सुचवलेल्या आवाजाची आवृत्ती जुळत नाही किंवा पिढी जुनी झाली आहे
 
 journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = कॉन्फिगर केलेली मालक ओळख स्वीकारलेली नाही
 
@@ -1146,7 +1146,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key
 
 journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = आवश्यक फील्ड रिकामी आहेत
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = कोणतेही सुचवलेले नाव उपलब्ध नाही
+journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = कोणताही सुचवलेला आवाज उपलब्ध नाही
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = कोणताही डेटा दिला नाही
 
@@ -1158,17 +1158,17 @@ journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.sample.hash.verification.failed = नमुन्याच्या हॅशची पडताळणी झाली नाही
 
-journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in.active.candidate = सक्रिय सुचवलेल्या नावाच्या नमुन्यांमध्ये नमुना आढळला नाही
+journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in.active.candidate = सक्रिय सुचवलेल्या आवाजाच्या नमुन्यांमध्ये नमुना आढळला नाही
 
 journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a = पाथशिवाय फक्त एका फाइलचे नाव वापरा
 
 journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = मालकाचा सेंट्रॉइड आधीच आहे. सध्याच्या मॅन्युअल टॅगमधून तो रिफ्रेश करण्यासाठी { $slot1 } चालवा.
 
-journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = आवश्यक फील्ड रिकामी आहे.
+journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid = स्रोताचे नाव अवैध आहे.
 
-journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = ती तारीख वापरता आली नाही.
+journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = तो दिवस वापरता आला नाही.
 
 journal.window.speakers.owner.write.owner.voice.response.that.json.request.couldn.t.be = ती JSON विनंती वाचता आली नाही.
 
@@ -1178,7 +1178,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = तो भाग किंवा स्ट्रीम वापरता आला नाही.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ती वक्त्याची सूचना जुनी झाली आहे.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = वक्त्याबद्दलचे ते सुचवलेले आता जुने झाले आहे.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = तुमच्या कॉन्फिगर केलेल्या मालक ओळखीकडे लक्ष देण्याची गरज असल्यामुळे ती वक्ता कमांड चालवता आली नाही.
 
@@ -1188,11 +1188,11 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.cou
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.could.not.be = त्या वक्त्याच्या नमुन्याची डिस्कवरील पुराव्याशी पडताळणी करता आली नाही.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.does.not.have = त्या वक्त्याच्या नमुन्याकडे पुराव्याचे वैध हॅश नाहीत.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.does.not.have = त्या वक्त्याच्या नमुन्यात पुराव्याचे वैध हॅश नाहीत.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has.unverified.audio = त्या वक्त्याच्या नमुन्यात पडताळणी न झालेला ऑडिओ पुरावा आहे.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = तो वक्त्याचा नमुना सक्रिय सुचवलेल्या नावाचा भाग नाही.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = तो वक्त्याचा नमुना सक्रिय सुचवलेल्या आवाजाचा भाग नाही.
 
 journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = सध्या व्यस्त असल्यामुळे तो आवाज अपडेट करता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
@@ -1265,8 +1265,8 @@ journal.window.speakers.sample.ordinal = नमुना { $sample_number }
 journal.window.speakers.section.heading.ready.to.review = तपासण्यासाठी तयार
 
 journal.window.speakers.segment.lines.named = { $total_quantity ->
-    [one] { $total } पैकी { $named } ओळीला नाव दिले
-   *[other] { $total } पैकी { $named } ओळींना नावे दिली
+    [one] नाव दिलेली ओळ: { $total } पैकी { $named }
+   *[other] नाव दिलेल्या ओळी: { $total } पैकी { $named }
 }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
@@ -1275,8 +1275,8 @@ journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
 }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
-    [one] तपासण्यासाठी { $count }
-   *[other] तपासण्यासाठी { $count }
+    [one] { $count } तपासण्यासाठी
+   *[other] { $count } तपासण्यासाठी
 }
 
 journal.window.speakers.segment.speaker.count = { $count_quantity ->
@@ -1291,12 +1291,12 @@ journal.window.speakers.segment.speakers = { $speakers_quantity ->
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
     [one] { $start_time } ते { $end_time }, { $speakers } वक्ता, { $review_quantity ->
-        [one] तपासण्यासाठी { $needs_review }
-       *[other] तपासण्यासाठी { $needs_review }
+        [one] { $needs_review } तपासण्यासाठी
+       *[other] { $needs_review } तपासण्यासाठी
     }
    *[other] { $start_time } ते { $end_time }, { $speakers } वक्ते, { $review_quantity ->
-        [one] तपासण्यासाठी { $needs_review }
-       *[other] तपासण्यासाठी { $needs_review }
+        [one] { $needs_review } तपासण्यासाठी
+       *[other] { $needs_review } तपासण्यासाठी
     }
 }
 
@@ -1361,7 +1361,7 @@ journal.window.speakers.tooltip.back.s = 5 से मागे
 
 journal.window.speakers.tooltip.playback.speed = प्लेबॅक वेग
 
-journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ऑडिओ लोड करता आला नाही. फाइल गहाळ असू शकते किंवा तिचे स्वरूप सपोर्टेड नसेल
+journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ऑडिओ लोड करता आला नाही. फाइल गहाळ असू शकते किंवा तिच्या स्वरूपाला सपोर्ट नसेल
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = हा ऑडिओ लोड करता आला नाही
 
@@ -1436,17 +1436,17 @@ journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
 journal.window.speakers.who.search.no.person = तुमच्या जर्नलमध्ये "{ $query }" शी जुळणारी कोणीही व्यक्ती नाही
 
 journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
-    [one] पूर्ववत केल्याने या आवाजाचा काही भाग परत आला. { $restored } परत बदलले; { $skipped_quantity ->
+    [one] पूर्ववत केल्याने या आवाजाचा काही भाग परत आला. { $restored } पूर्वीसारखे झाले; { $skipped_quantity ->
         [one] { $skipped }
        *[other] { $skipped }
     } तसेच राहिले. पुन्हा प्रयत्न करा.
-   *[other] पूर्ववत केल्याने या आवाजाचा काही भाग परत आला. { $restored } परत बदलले; { $skipped_quantity ->
+   *[other] पूर्ववत केल्याने या आवाजाचा काही भाग परत आला. { $restored } पूर्वीसारखे झाले; { $skipped_quantity ->
         [one] { $skipped }
        *[other] { $skipped }
     } तसेच राहिले. पुन्हा प्रयत्न करा.
 }
 
-journal.window.speakers.who.voice.changed = तुम्ही हा आवाज उघडल्यापासून आवाजांची सूची बदलली आहे. "नाव न दिलेले आवाज" मध्ये हा आवाज पहा.
+journal.window.speakers.who.voice.changed = तुम्ही हा आवाज उघडल्यापासून आवाजांची सूची बदलली आहे. "नाव न दिलेले आवाज" मध्ये हा आवाज आहे का ते पहा.
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = माहीत असलेले आवाज लोड करता आले नाहीत
 
@@ -1524,7 +1524,7 @@ journal.window.stats.activities.accessible = ॲक्टिव्हिटी �
 
 journal.window.stats.activities.empty = अजून कोणताही ॲक्टिव्हिटी डेटा नाही
 
-journal.window.stats.backlog.action.contrast = "आता प्रोसेस करा" ने बाकी काम पूर्ण होते; "वर्णन पुन्हा लिहा" ने त्या दिवसाचे सारांश पुन्हा लिहिले जातात.
+journal.window.stats.backlog.action.contrast = "आता प्रोसेस करा" ने बाकी काम पूर्ण होते; "वर्णन पुन्हा तयार करा" ने त्या दिवसाचे सारांश पुन्हा लिहिले जातात.
 
 journal.window.stats.backlog.automatic = प्रोसेसिंग आपोआप सुरू राहते, सर्वात अलीकडच्या दिवसापासून.
 
@@ -1548,7 +1548,7 @@ journal.window.stats.backlog.process.now = आता प्रोसेस क�
 
 journal.window.stats.backlog.queued = रांगेत आहे, सध्या काम सुरू आहे
 
-journal.window.stats.backlog.reason.context.window = मॉडेलसाठी एकाच वेळी वाचण्याइतका सारांश खूप मोठा होता
+journal.window.stats.backlog.reason.context.window = मॉडेलला एकाच वेळी वाचता येईल त्यापेक्षा सारांश मोठा होता
 
 journal.window.stats.backlog.reason.retry = पूर्ण करता आले नाही, पुन्हा प्रयत्न केला जाईल
 
@@ -1575,7 +1575,7 @@ journal.window.stats.backlog.scope = मागील 30 दिवस
 
 journal.window.stats.backlog.stuck.badge = अडकले आहे
 
-journal.window.stats.backlog.stuck.description = काही दिवस आपोआप पुन्हा प्रयत्न करतात; इतरांना तुमच्या मदतीची गरज असते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
+journal.window.stats.backlog.stuck.description = काही दिवसांसाठी आपोआप पुन्हा प्रयत्न होतो; इतरांना तुमची मदत लागते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
 
 journal.window.stats.backlog.stuck.heading = मदतीची गरज असलेले दिवस
 
@@ -1648,9 +1648,9 @@ journal.window.stats.chart.other = इतर
 
 journal.window.stats.day.state.unknown = स्थिती उपलब्ध नाही
 
-journal.window.stats.empty.processing.link = { $heading_start }अजून आकडेवारी नाही. { $heading_end }{ $health_start }सिस्टमची स्थिती{ $health_end } मध्ये प्रोसेसिंगची स्थिती तपासा.
+journal.window.stats.empty.processing.link = { $heading_start }अजून आकडेवारी नाही. { $heading_end }प्रोसेसिंगची स्थिती तपासण्यासाठी { $health_start }सिस्टमची स्थिती{ $health_end } पहा.
 
-journal.window.stats.empty.processing.status.link = { $heading_start }अजून आकडेवारी नाही. { $heading_end }{ $health_start }स्थिती{ $health_end } मध्ये प्रोसेसिंग तपासा.
+journal.window.stats.empty.processing.status.link = { $heading_start }अजून आकडेवारी नाही. { $heading_end }प्रोसेसिंग तपासण्यासाठी { $health_start }स्थिती{ $health_end } पहा.
 
 journal.window.stats.facets.accessible = ॲक्टिव्हिटी असलेल्या मागील 30 दिवसांतील पैलूनुसार ॲक्टिव्हिटीची संख्या
 
@@ -1658,7 +1658,7 @@ journal.window.stats.facets.empty = अजून पैलू डेटा न�
 
 journal.window.stats.facets.unassigned = न नेमलेले
 
-journal.window.stats.heatmap.accessible = आठवड्याचा दिवस आणि तासानुसार ॲक्टिव्हिटी दाखवणारा ॲक्टिव्हिटी हीटमॅप
+journal.window.stats.heatmap.accessible = आठवड्यातील वार आणि तासानुसार ॲक्टिव्हिटी दाखवणारा ॲक्टिव्हिटी हीटमॅप
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }
 
@@ -1672,9 +1672,9 @@ journal.window.stats.heatmap.midnight = 12 am
 
 journal.window.stats.heatmap.narrow.empty = चार्ट दाखवण्यासाठी अजून ॲक्टिव्हिटी नाही.
 
-journal.window.stats.heatmap.narrow.peak.both = आठवड्याच्या दिवसांत तुमचा सर्वाधिक व्यस्त तास सुमारे { $weekday_hour } आणि वीकेंडला सुमारे { $weekend_hour } असतो. तासानुसार ग्रिडसाठी मोठी स्क्रीन लागते.
+journal.window.stats.heatmap.narrow.peak.both = कामाच्या दिवसांत तुमचा सर्वाधिक व्यस्त तास सुमारे { $weekday_hour } आणि वीकेंडला सुमारे { $weekend_hour } असतो. तासानुसार ग्रिडसाठी मोठी स्क्रीन लागते.
 
-journal.window.stats.heatmap.narrow.peak.weekday = आठवड्याच्या दिवसांत तुमचा सर्वाधिक व्यस्त तास सुमारे { $weekday_hour } असतो. तासानुसार ग्रिडसाठी मोठी स्क्रीन लागते.
+journal.window.stats.heatmap.narrow.peak.weekday = कामाच्या दिवसांत तुमचा सर्वाधिक व्यस्त तास सुमारे { $weekday_hour } असतो. तासानुसार ग्रिडसाठी मोठी स्क्रीन लागते.
 
 journal.window.stats.heatmap.narrow.peak.weekend = वीकेंडला तुमचा सर्वाधिक व्यस्त तास सुमारे { $weekend_hour } असतो. तासानुसार ग्रिडसाठी मोठी स्क्रीन लागते.
 
@@ -1696,8 +1696,8 @@ journal.window.stats.progress.count.pending = { $quantity ->
 }
 
 journal.window.stats.progress.count.processed = { $quantity ->
-    [one] { $count } प्रोसेस झाले
-   *[other] { $count } प्रोसेस झाली
+    [one] { $count } प्रोसेस झाला
+   *[other] { $count } प्रोसेस झाले
 }
 
 journal.window.stats.read.failure.retry = आकडेवारी लोड करता आली नाही. हा व्ह्यू रिफ्रेश करण्यासाठी पुन्हा प्रयत्न करा. { $retry_start }पुन्हा प्रयत्न करा{ $retry_end }
@@ -1712,7 +1712,7 @@ journal.window.stats.reprocess.unconfirmed = त्या विनंतीच�
 
 journal.window.stats.response.invalid.day.detail = अवैध तारखेचे स्वरूप
 
-journal.window.stats.response.invalid.day.error = ती तारीख वापरता आली नाही.
+journal.window.stats.response.invalid.day.error = तो दिवस वापरता आला नाही.
 
 journal.window.stats.response.invalid.month.detail = अवैध महिन्याचे स्वरूप, अपेक्षित { $slot1 }
 
@@ -1742,7 +1742,7 @@ journal.window.stats.section.heading.token.activity.last.days = टोकन ॲ
 
 journal.window.stats.tokens.cached.count = { $quantity ->
     [one] { $count } कॅशे केलेले
-   *[other] { $count } कॅशे केलेले
+   *[other] { $count } कॅशे केलेली
 }
 
 journal.window.stats.tokens.day.error = या दिवसासाठी टोकन ॲक्टिव्हिटी उपलब्ध नाही.
@@ -1833,7 +1833,7 @@ journal.window.thinking.accessible.name.provider = प्रदाता
 
 journal.window.thinking.accessible.name.provider.choices = प्रदात्याचे पर्याय
 
-journal.window.thinking.accessible.name.show.the.last = शेवटचे दाखवा
+journal.window.thinking.accessible.name.show.the.last = मागील कालावधी दाखवा
 
 journal.window.thinking.accessible.name.thinking.options = विचारप्रक्रियेचे पर्याय
 
@@ -1859,7 +1859,7 @@ journal.window.thinking.brain.unsupported = गोपनीय प्रोस�
 
 journal.window.thinking.budget.choice.tokens = { $token_budget } टोकन
 
-journal.window.thinking.budget.endpoint.current = विचारप्रक्रियेसाठी उरलेली क्षमता { $token_budget }
+journal.window.thinking.budget.endpoint.current = विचारप्रक्रियेसाठी जागा { $token_budget }
 
 journal.window.thinking.budget.key.current = विचारप्रक्रियेची मर्यादा { $token_budget }
 
@@ -1893,7 +1893,7 @@ journal.window.thinking.button.label.instructions = सूचना
 
 journal.window.thinking.button.label.output = आउटपुट
 
-journal.window.thinking.button.label.run.log = फेरींचा लॉग
+journal.window.thinking.button.label.run.log = फेऱ्यांचा लॉग
 
 journal.window.thinking.button.label.runs = फेऱ्या
 
@@ -1933,7 +1933,7 @@ journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT मधून स
 
 journal.window.thinking.chatgpt.store.unavailable = तुमचे जर्नल सध्या त्याचे ChatGPT साइन-इन उघडू शकत नाही. पुन्हा प्रयत्न करण्यासाठी हे पेज पुन्हा लोड करा. ही समस्या कायम राहिल्यास, तुमच्या जर्नलच्या कॉम्प्युटरवरील की स्टोअर (जसे linux वर कीरिंग) सुरू आणि अनलॉक असल्याची खात्री करा.
 
-journal.window.thinking.chatgpt.training = वैयक्तिक ChatGPT प्लॅनवर, तुमचे जर्नल जे पाठवते ते OpenAI स्वतःचे AI प्रशिक्षित करण्यासाठी वापरू शकते. तुम्ही { $controls_start }ChatGPT ची डेटा नियंत्रणे{ $controls_end } मध्ये "Improve the model for everyone" बंद करू शकता, पण ते यासारख्या ॲप्सना लागू होते की नाही हे OpenAI सांगत नाही.
+journal.window.thinking.chatgpt.training = वैयक्तिक ChatGPT प्लॅनवर, तुमचे जर्नल जे पाठवते ते OpenAI स्वतःचे AI प्रशिक्षित करण्यासाठी वापरू शकते. तुम्ही { $controls_start }ChatGPT च्या डेटा नियंत्रणांमध्ये{ $controls_end } "Improve the model for everyone" बंद करू शकता, पण ते यासारख्या ॲप्सना लागू होते की नाही हे OpenAI सांगत नाही.
 
 journal.window.thinking.chatgpt.unlink.confirm.action = खात्याची लिंक काढा
 
@@ -2025,7 +2025,7 @@ journal.window.thinking.confidential.off.speech.clause.manual = तुम्ह�
 
 journal.window.thinking.confidential.off.speech.clause.metered = तुमच्या जर्नलचा कॉम्प्युटर मीटर केलेल्या कनेक्शनवर असताना { $language } ट्रान्सक्रिप्शन प्रतीक्षेत राहील, किंवा तुम्ही ट्रान्सक्रिप्शन सेटिंग्जमध्ये डाउनलोड सुरू करू शकता.
 
-journal.window.thinking.confidential.off.speech.clause.needs.setup = तुम्ही ट्रान्सक्रिप्शन सेटिंग्जमध्ये { $language } स्पीच सेटअप पूर्ण करेपर्यंत { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.thinking.confidential.off.speech.clause.needs.setup = तुम्ही ट्रान्सक्रिप्शन सेटिंग्जमध्ये { $language } स्पीच सेटअप पूर्ण करेपर्यंत { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
 journal.window.thinking.confidential.off.speech.clause.ready = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते.
 
@@ -2033,21 +2033,21 @@ journal.window.thinking.confidential.off.speech.clause.ready.predecessor = इ�
 
 journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = इंस्टॉल केलेल्या { $language } स्पीच फाइल वापरून ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते. एक अपडेट पूर्ण होऊ शकले नाही; पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
 
-journal.window.thinking.confidential.off.speech.clause.suppressed = या जर्नलसाठी त्या स्पीच फाइल बंद केलेल्या असल्यामुळे { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.thinking.confidential.off.speech.clause.suppressed = या जर्नलसाठी त्या स्पीच फाइल बंद केलेल्या असल्यामुळे { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.thinking.confidential.off.speech.clause.unknown = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल { $language } स्पीच फाइल तयार आहेत की नाही याची खात्री करता आली नाही, त्यामुळे ते तपासले जाईपर्यंत { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहू शकतात.
+journal.window.thinking.confidential.off.speech.clause.unknown = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल { $language } स्पीच फाइल तयार आहेत की नाही याची खात्री करता आली नाही, त्यामुळे ते तपासले जाईपर्यंत { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहू शकतात.
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल स्पीच फाइल तयार आहेत की नाही याची खात्री करता आली नाही, त्यामुळे ते तपासले जाईपर्यंत रेकॉर्डिंग प्रतीक्षेत राहू शकतात.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.host = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकली ट्रान्सक्राइब करू शकत नसल्यामुळे { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकली ट्रान्सक्राइब करू शकत नसल्यामुळे { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ट्रान्सक्रिप्शन उपलब्ध नाही, त्यामुळे { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ट्रान्सक्रिप्शन उपलब्ध नाही, त्यामुळे { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.thinking.confidential.off.speech.clause.will.download.model.only = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } वर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $model_size } च्या { $language } मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करेल.
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } भाषेवर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $model_size } च्या { $language } मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करेल.
 
-journal.window.thinking.confidential.off.speech.clause.will.download.total = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } वर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $total_size } च्या { $language } स्पीच फाइल डाउनलोड करेल.
+journal.window.thinking.confidential.off.speech.clause.will.download.total = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } भाषेवर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $total_size } च्या { $language } स्पीच फाइल डाउनलोड करेल.
 
-journal.window.thinking.confidential.off.speech.clause.will.use.installed = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, आणि अतिरिक्त डाउनलोडशिवाय { $language } साठी आधीच असलेल्या स्पीच फाइल वापरल्या जातील.
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, आणि अतिरिक्त डाउनलोडशिवाय { $language } भाषेसाठी आधीच असलेल्या स्पीच फाइल वापरल्या जातील.
 
 journal.window.thinking.confidential.open.portal = सेवा पोर्टल उघडा
 
@@ -2117,7 +2117,7 @@ journal.window.thinking.copy.confidential.processing.is.available = गोपन
 
 journal.window.thinking.copy.confidential.processing.isn.t.active.for = तुमच्या साइन-इन नोंदणीसाठी गोपनीय प्रोसेसिंग आता सुरू नाही, त्यामुळे तुमचे जर्नल तुमची विचारप्रक्रिया तिथे पाठवत नाही. ते पुन्हा कसे मिळवायचे ते सेवा पोर्टल दाखवते, आणि तुमचे जर्नल ते स्वतःहून पुन्हा सुरू करते.
 
-journal.window.thinking.copy.confidential.processing.isn.t.on.yet = गोपनीय प्रोसेसिंग अजून चालू नाही. ते सेवा पोर्टलमध्ये पूर्णपणे चालू करा, आणि तुमचे जर्नल प्रतीक्षेत असतानाच ते स्वतःहून पूर्ण करते.
+journal.window.thinking.copy.confidential.processing.isn.t.on.yet = गोपनीय प्रोसेसिंग अजून चालू नाही. सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा, आणि तुमचे जर्नल प्रतीक्षेत असतानाच ते स्वतःहून पूर्ण करते.
 
 journal.window.thinking.copy.continue.with.chatgpt = ChatGPT सह पुढे सुरू ठेवा
 
@@ -2143,13 +2143,13 @@ journal.window.thinking.copy.couldn.t.finish.the.download.for = लोकल व
 
 journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = तुमची ChatGPT मॉडेल लोड करता आली नाहीत. पुन्हा प्रयत्न करण्यासाठी हे पेज पुन्हा लोड करा.
 
-journal.window.thinking.copy.couldn.t.reach.the.endpoint = एंडपॉइंटशी संपर्क होत नाही
+journal.window.thinking.copy.couldn.t.reach.the.endpoint = एंडपॉइंटशी संपर्क करता आला नाही
 
-journal.window.thinking.copy.couldn.t.reach.your.journal.just = आत्ताच तुमच्या जर्नलशी संपर्क होत नाही. अजून तपासत आहे…
+journal.window.thinking.copy.couldn.t.reach.your.journal.just = आत्ताच तुमच्या जर्नलशी संपर्क करता आला नाही. अजून तपासत आहे…
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = तुमच्या जर्नलच्या कॉम्प्युटरवरील GPU मेमरी वाचता आली नाही. थोड्या वेळाने पुन्हा तपासून पहा.
 
-journal.window.thinking.copy.couldn.t.refresh.the.local.status = लोकल स्थिती तपासणी रिफ्रेश करता आली नाही. तपासणी परत येईपर्यंत बदली सुरू होणार नाही.
+journal.window.thinking.copy.couldn.t.refresh.the.local.status = लोकल स्थिती तपासणी रिफ्रेश करता आली नाही. तपासणीचा निकाल येईपर्यंत पर्यायी प्रक्रिया सुरू केली जाणार नाही.
 
 journal.window.thinking.copy.couldn.t.save.that.choice.try = ती निवड सेव्ह करता आली नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
@@ -2169,7 +2169,7 @@ journal.window.thinking.copy.finish.signing.in = साइन इन करण�
 
 journal.window.thinking.copy.finish.signing.in.with.chatgpt = ChatGPT सह साइन इन करणे पूर्ण करा
 
-journal.window.thinking.copy.finish.turning.it.on.in.your = तुमच्या ब्राउझरमध्ये ते पूर्णपणे चालू करा
+journal.window.thinking.copy.finish.turning.it.on.in.your = तुमच्या ब्राउझरमध्ये ते चालू करणे पूर्ण करा
 
 journal.window.thinking.copy.finishing.the.local.change = लोकल बदल पूर्ण होत आहे
 
@@ -2255,7 +2255,7 @@ journal.window.thinking.copy.model.id = मॉडेल ID
 
 journal.window.thinking.copy.needs.attention = लक्ष देण्याची गरज आहे
 
-journal.window.thinking.copy.no.content.is.retained.no.human = कोणताही मजकूर ठेवला जात नाही · कोणतीही व्यक्ती तो तपासत नाही · प्रशिक्षणासाठी काहीही वापरले जात नाही
+journal.window.thinking.copy.no.content.is.retained.no.human = कोणताही कंटेंट ठेवला जात नाही · कोणतीही व्यक्ती तो तपासत नाही · प्रशिक्षणासाठी काहीही वापरले जात नाही
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = तुमच्या जर्नलच्या कॉम्प्युटरवर नाही का?
 
@@ -2293,7 +2293,7 @@ journal.window.thinking.copy.processing.checks.the.endpoint.works.before = प�
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = तुम्ही सेट केलेल्या एंडपॉइंटवर प्रोसेसिंग चालते. तुमचा सर्व्हर, तुमचे नियम
 
-journal.window.thinking.copy.processing.with = यासह प्रोसेसिंग
+journal.window.thinking.copy.processing.with = प्रोसेसिंगसाठी
 
 journal.window.thinking.copy.recovering = रिकव्हर होत आहे
 
@@ -2301,7 +2301,7 @@ journal.window.thinking.copy.refresh = रिफ्रेश करा
 
 journal.window.thinking.copy.remember.this.model = हे मॉडेल लक्षात ठेवा
 
-journal.window.thinking.copy.resolving = सोडवत आहे
+journal.window.thinking.copy.resolving = लागणाऱ्या गोष्टी ठरवत आहे
 
 journal.window.thinking.copy.retrying = पुन्हा प्रयत्न करत आहे
 
@@ -2317,7 +2317,7 @@ journal.window.thinking.copy.sign.in.didn.t.finish.continue = साइन-इ�
 
 journal.window.thinking.copy.sign.in.didn.t.finish.in = साइन-इन वेळेत पूर्ण झाले नाही. पुन्हा प्रयत्न करण्यासाठी ChatGPT सह पुढे सुरू ठेवा.
 
-journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = साइन-इन पूर्ण झाले, पण solstone साठी ChatGPT वापराला अनुमती दिली गेली नाही. पुन्हा "ChatGPT सह पुढे सुरू ठेवा" निवडा आणि ChatGPT विचारेल तेव्हा अनुमती द्या.
+journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = साइन-इन पूर्ण झाले, पण solstone साठी ChatGPT वापराला अनुमती मिळाली नाही. पुन्हा "ChatGPT सह पुढे सुरू ठेवा" निवडा आणि ChatGPT विचारेल तेव्हा अनुमती द्या.
 
 journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt = ChatGPT मध्ये साइन-इन थांबवले गेले. पुन्हा प्रयत्न करण्यासाठी ChatGPT सह पुढे सुरू ठेवा.
 
@@ -2357,7 +2357,7 @@ journal.window.thinking.copy.switch = बदला
 
 journal.window.thinking.copy.switch.how.processing.runs = प्रोसेसिंगची पद्धत बदलायची का?
 
-journal.window.thinking.copy.switch.to = यावर बदला
+journal.window.thinking.copy.switch.to = यावर स्विच करा
 
 journal.window.thinking.copy.terms = अटी ↗
 
@@ -2369,7 +2369,7 @@ journal.window.thinking.copy.that.s.a.different.chatgpt.account = हे आध�
 
 journal.window.thinking.copy.the.downloaded.files.couldn.t.be = डाउनलोड केलेल्या फाइलची पडताळणी करता आली नाही. पुन्हा सेटअप करा.
 
-journal.window.thinking.copy.the.gpu.didn.t.have.enough = लोकल मॉडेल सुरू करण्यासाठी GPU कडे पुरेशी मोकळी मेमरी नव्हती.
+journal.window.thinking.copy.the.gpu.didn.t.have.enough = लोकल मॉडेल सुरू करण्यासाठी GPU मध्ये पुरेशी मोकळी मेमरी नव्हती.
 
 journal.window.thinking.copy.the.key.stays.in.your.journal = की तुमच्या जर्नलमध्येच राहते. { $slot1 } ती कधीही सेट अप करत नाही किंवा पाहत नाही. एकदा पेस्ट करा; प्रोसेसिंग इथूनच ती वापरते.
 
@@ -2385,23 +2385,23 @@ journal.window.thinking.copy.there.isn.t.enough.free.disk = लोकल वि�
 
 journal.window.thinking.copy.these.are.the.models.your.chatgpt = ही मॉडेल तुमचे ChatGPT खाते देते. तुम्ही तुमची निवड कधीही बदलू शकता.
 
-journal.window.thinking.copy.they.all.work.the.same.in = ती सर्व solstone मध्ये सारखीच काम करतात. तुमच्याकडे की असलेला प्रदाता निवडा किंवा ChatGPT ने साइन इन करा.
+journal.window.thinking.copy.they.all.work.the.same.in = ते सर्व solstone मध्ये सारखेच काम करतात. तुमच्याकडे की असलेला प्रदाता निवडा किंवा ChatGPT ने साइन इन करा.
 
 journal.window.thinking.copy.thinking = विचारप्रक्रिया
 
 journal.window.thinking.copy.thinking.budget = विचारप्रक्रियेची मर्यादा
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it = विचार केल्याने परिणाम सुधारू शकतात, आणि त्यामुळे तुमचा ChatGPT वापर अधिक वेगाने संपू शकतो. त्याशिवायही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
+journal.window.thinking.copy.thinking.may.improve.results.and.it = विचार केल्याने परिणाम सुधारू शकतात आणि तुमचा ChatGPT वापर अधिक वेगाने संपू शकतो. त्याशिवायही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = विचार केल्याने परिणाम सुधारू शकतात, आणि त्यामुळे तुमच्या प्रदात्याकडून जास्त खर्च येऊ शकतो. त्याशिवायही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
+journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = विचार केल्याने परिणाम सुधारू शकतात, आणि प्रदात्याकडे खर्च जास्त येतो. त्याशिवायही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
 
-journal.window.thinking.copy.thinking.room = विचारप्रक्रियेसाठी उरलेली क्षमता
+journal.window.thinking.copy.thinking.room = विचारप्रक्रियेसाठी जागा
 
-journal.window.thinking.copy.thinking.works.on.what.goes.into = विचारप्रक्रिया तुमच्या जर्नलमध्ये येणाऱ्या गोष्टींवर काम करते, आणि त्यात भर घालण्यासाठी अजून कोणतेही डिव्हाइस पेअर केलेले नाही.
+journal.window.thinking.copy.thinking.works.on.what.goes.into = जर्नलमध्ये येणाऱ्या गोष्टींवर विचारप्रक्रिया होते, पण त्यात भर घालणारे डिव्हाइस अजून पेअर केलेले नाही.
 
 journal.window.thinking.copy.this.chatgpt.account.can.t.be = हे ChatGPT खाते प्रोसेसिंगसाठी वापरता येत नाही. दुसरे खाते वापरण्यासाठी ChatGPT सह नव्याने सुरू करा किंवा दुसरा प्रदाता निवडा.
 
-journal.window.thinking.copy.this.local.model.isn.t.supported = हे लोकल मॉडेल तुमच्या जर्नलच्या कॉम्प्युटरवर सपोर्टेड नाही.
+journal.window.thinking.copy.this.local.model.isn.t.supported = या लोकल मॉडेलला तुमच्या जर्नलच्या कॉम्प्युटरवर सपोर्ट नाही.
 
 journal.window.thinking.copy.transcribe.audio.on.the.service = सेवेवर ऑडिओ ट्रान्सक्राइब करा
 
@@ -2423,7 +2423,7 @@ journal.window.thinking.copy.turn.off = बंद करा
 
 journal.window.thinking.copy.turn.on.confidential.processing = गोपनीय प्रोसेसिंग चालू करा →
 
-journal.window.thinking.copy.turning.it.on.didn.t.finish = ते पूर्णपणे चालू झाले नाही, त्यामुळे गोपनीय प्रोसेसिंग चालू नाही. नव्याने सुरू करण्यासाठी ते पुन्हा चालू करा.
+journal.window.thinking.copy.turning.it.on.didn.t.finish = ते चालू करणे पूर्ण झाले नाही, त्यामुळे गोपनीय प्रोसेसिंग चालू नाही. नव्याने सुरू करण्यासाठी ते पुन्हा चालू करा.
 
 journal.window.thinking.copy.unavailable = उपलब्ध नाही
 
@@ -2463,7 +2463,7 @@ journal.window.thinking.copy.which.model.should.processing.use = प्रोस
 
 journal.window.thinking.copy.which.model.should.your.key.use = तुमच्या कीने कोणते मॉडेल वापरावे?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = हे बंद असताना, प्रोसेसिंग तुमच्या मॉडेलला विचार न करण्यास सांगते, तरीही काही मॉडेल विचार करतात. मॉडेलला पूर्ण करण्याची क्षमता देऊन विचार करू देण्यासाठी ते चालू करा. विचार न करताही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
+journal.window.thinking.copy.while.this.is.off.processing.asks = हे बंद असताना, प्रोसेसिंग तुमच्या मॉडेलला विचार न करण्यास सांगते, तरीही काही मॉडेल विचार करतात. मॉडेलला पूर्ण करण्याइतकी जागा देऊन विचार करू देण्यासाठी ते चालू करा. विचार न करताही चांगले काम करण्यासाठी प्रोसेसिंग ट्यून केले आहे.
 
 journal.window.thinking.copy.you.can.try.setup.again.when = तुम्ही तयार असाल तेव्हा पुन्हा सेटअप करून पाहू शकता.
 
@@ -2477,7 +2477,7 @@ journal.window.thinking.copy.your.endpoint = तुमचा एंडपॉइ�
 
 journal.window.thinking.copy.your.journal.can.t.read.its = तुमचे जर्नल त्याचे ChatGPT साइन-इन वाचू शकत नाही. ChatGPT सह नव्याने सुरू करा.
 
-journal.window.thinking.copy.your.journal.is.here.choose.how = तुमचे जर्नल येथे आहे. खाली प्रोसेसिंग कसे चालते ते निवडा.
+journal.window.thinking.copy.your.journal.is.here.choose.how = तुमचे जर्नल येथे आहे. खाली प्रोसेसिंग कसे चालावे ते निवडा.
 
 journal.window.thinking.copy.your.journal.must.verify.the.service = काहीही पाठवण्यापूर्वी तुमच्या जर्नलने सेवेची पडताळणी करणे गरजेचे आहे. पडताळणी करता न आल्यास, ते काहीही पाठवत नाही.
 
@@ -2520,7 +2520,7 @@ journal.window.thinking.endpoint.model.image.checking = { $model_name } इम�
 journal.window.thinking.endpoint.model.image.not.read = एंडपॉइंट सेव्ह झाला, पण { $model_name } ने चाचणी इमेजचा रंग सांगितला नाही, त्यामुळे स्क्रीन आणि फोटोची वर्णने अयशस्वी होऊ शकतात किंवा चुकीची येऊ शकतात. ते इमेज वाचण्यासाठी असल्यास, दुसरे मॉडेल वापरून पहा आणि मग पुन्हा सेव्ह करा.
 
 journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
-    [unreachable] एंडपॉइंट सेव्ह झाला. { $model_name } इमेज वाचू शकते का ते तपासता आले नाही: एंडपॉइंटशी संपर्क होत नाही.
+    [unreachable] एंडपॉइंट सेव्ह झाला. { $model_name } इमेज वाचू शकते का ते तपासता आले नाही: एंडपॉइंटशी संपर्क करता आला नाही.
     [timeout] एंडपॉइंट सेव्ह झाला. { $model_name } इमेज वाचू शकते का ते तपासता आले नाही: त्याने वेळेत उत्तर दिले नाही.
     [busy] एंडपॉइंट सेव्ह झाला. { $model_name } इमेज वाचू शकते का ते तपासता आले नाही: तुमचे जर्नल इतर कामात व्यस्त होते.
     [key] एंडपॉइंट सेव्ह झाला. { $model_name } इमेज वाचू शकते का ते तपासता आले नाही: त्याने की स्वीकारली नाही.
@@ -2561,7 +2561,7 @@ journal.window.thinking.field.label.model = मॉडेल
 
 journal.window.thinking.field.label.provider = प्रदाता
 
-journal.window.thinking.field.label.served.model = दिलेले मॉडेल
+journal.window.thinking.field.label.served.model = सर्व्हर देत असलेले मॉडेल
 
 journal.window.thinking.glance.byo.model = { $model_name } वापरत आहे. तुम्ही जोडलेली की तुमच्या जर्नलमध्येच राहते, कधीही शेअर केली जात नाही
 
@@ -2578,7 +2578,7 @@ journal.window.thinking.keys.checking.provider = { $provider_name } कडे �
 journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
     [rejected] ही की चालली नाही: { $provider_name } ने ती स्वीकारली नाही. दुसरी की पेस्ट करा किंवा { $provider_name } कडे ती दुरुस्त करून पुन्हा तपासा.
     [quota] ही की चालली नाही: { $provider_name } नुसार तिची मर्यादा सध्या संपली आहे. दुसरी की पेस्ट करा किंवा { $provider_name } कडे ती दुरुस्त करून पुन्हा तपासा.
-    [network] ही की चालली नाही: { $provider_name } शी संपर्क होत नाही. तुमचे कनेक्शन तपासा. दुसरी की पेस्ट करा किंवा { $provider_name } कडे ती दुरुस्त करून पुन्हा तपासा.
+    [network] ही की चालली नाही: { $provider_name } शी संपर्क करता आला नाही. तुमचे कनेक्शन तपासा. दुसरी की पेस्ट करा किंवा { $provider_name } कडे ती दुरुस्त करून पुन्हा तपासा.
    *[other] ही की चालली नाही: { $provider_name } तपासता आले नाही. दुसरी की पेस्ट करा किंवा { $provider_name } कडे ती दुरुस्त करून पुन्हा तपासा.
 }
 
@@ -2599,7 +2599,7 @@ journal.window.thinking.keys.model.checking = तुमच्या कीने
 journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
     [rejected] तुमची की काम करते, पण { $model_name } ने उत्तर दिले नाही: { $provider_name } ने ते स्वीकारले नाही.
     [quota] तुमची की काम करते, पण { $model_name } ने उत्तर दिले नाही: { $provider_name } नुसार त्याची मर्यादा सध्या संपली आहे.
-    [network] तुमची की काम करते, पण { $model_name } ने उत्तर दिले नाही: { $provider_name } शी संपर्क होत नाही. तुमचे कनेक्शन तपासा.
+    [network] तुमची की काम करते, पण { $model_name } ने उत्तर दिले नाही: { $provider_name } शी संपर्क करता आला नाही. तुमचे कनेक्शन तपासा.
    *[other] तुमची की काम करते, पण { $model_name } ने उत्तर दिले नाही: { $provider_name } तपासता आले नाही.
 }
 
@@ -2613,11 +2613,11 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API की वा�
 
 journal.window.thinking.keys.paste.provider = तुमची { $provider_name } की पेस्ट करा
 
-journal.window.thinking.keys.provider.processing.terms = { $provider_name } ला प्रोसेसिंगसाठी वापरले जाणारे तुमच्या जर्नलचे भाग दिसतील, तेही त्याच्यासोबतच्या तुमच्या स्वतःच्या करारानुसार. { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = { $provider_name } ला प्रोसेसिंगसाठी वापरले जाणारे तुमच्या जर्नलचे भाग दिसतील, त्याच्यासोबतच्या तुमच्या स्वतःच्या करारानुसार. { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } ला प्रोसेसिंगसाठी वापरले जाणारे तुमच्या जर्नलचे भाग दिसतील, तेही त्याच्यासोबतच्या तुमच्या स्वतःच्या करारानुसार.
+journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } ला प्रोसेसिंगसाठी वापरले जाणारे तुमच्या जर्नलचे भाग दिसतील, त्याच्यासोबतच्या तुमच्या स्वतःच्या करारानुसार.
 
-journal.window.thinking.keys.reason.network = { $provider_name } शी संपर्क होत नाही. तुमचे कनेक्शन तपासा
+journal.window.thinking.keys.reason.network = { $provider_name } शी संपर्क करता आला नाही. तुमचे कनेक्शन तपासा
 
 journal.window.thinking.keys.reason.quota = { $provider_name } नुसार त्याची मर्यादा सध्या संपली आहे
 
@@ -2639,7 +2639,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = लोकल सेटअप तपासता आला नाही. तुम्ही अजूनही { $active_lane } वापरू शकता.
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = कोणताही मजकूर ठेवला जात नाही · कोणतीही व्यक्ती तो तपासत नाही · प्रशिक्षणासाठी काहीही वापरले जात नाही
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = कोणताही कंटेंट ठेवला जात नाही · कोणतीही व्यक्ती तो तपासत नाही · प्रशिक्षणासाठी काहीही वापरले जात नाही
 
 journal.window.thinking.lane.current.can.continue = तुम्ही अजूनही { $active_lane } वापरू शकता.
 
@@ -2683,13 +2683,13 @@ journal.window.thinking.lane.label.your.own.model = तुमचे स्वत
 
 journal.window.thinking.lane.languages.confidential = गोपनीय प्रोसेसिंग तेच मॉडेल वापरते, प्रत्येक भाषेत त्याच क्षमतेसह.
 
-journal.window.thinking.lane.languages.local = लोकल मॉडेल इंग्रजी, स्पॅनिश, फ्रेंच, इटालियन आणि चिनीमध्ये सर्वोत्तम लिहिते. इतर भाषांमध्ये ते अधिक चुका करते, आणि थाई व बर्मीमध्ये अनेकदा चुकते. "तुमचे स्वतःचे मॉडेल" या पर्यायाचे स्वतःचे फायदे आहेत.
+journal.window.thinking.lane.languages.local = लोकल मॉडेल इंग्रजी, स्पॅनिश, फ्रेंच, इटालियन आणि चिनीमध्ये सर्वोत्तम लिहिते. इतर भाषांमध्ये ते अधिक चुका करते, आणि थाई व बर्मीमध्ये अनेकदा चुकते. तुमच्या स्वतःच्या मॉडेलची स्वतःची बलस्थाने असतात.
 
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure मधील गोपनीय GPU वर हे मॉडेल स्वतः चालवते. हार्डवेअरची सीमा क्लाउड होस्टला प्रोसेस केल्या जाणाऱ्या माहितीपासून दूर ठेवते. या मार्गात कोणताही तृतीय पक्ष AI प्रदाता नाही.
 
 journal.window.thinking.lane.retry.or.use.active = पुन्हा प्रयत्न करा किंवा { $active_lane } वापरा.
 
-journal.window.thinking.lane.schedule.display = वापर नसलेल्या वेळी · डिस्प्ले झोपेत असताना
+journal.window.thinking.lane.schedule.display = वापर नसलेल्या वेळी · डिस्प्ले स्लीपमध्ये असताना
 
 journal.window.thinking.lane.schedule.paused = वापर नसलेल्या वेळी · पॉज केले
 
@@ -2707,9 +2707,9 @@ journal.window.thinking.lane.switch.byo = प्रोसेसिंग तु�
 
 journal.window.thinking.lane.switch.keep.current = { $current_setup } वापरणे सुरू ठेवा
 
-journal.window.thinking.lane.switch.local = प्रोसेसिंग थेट तुमच्या जर्नलच्या कॉम्प्युटरवर चालेल. तुमचा { $current_setup } सेटअप सेव्ह केलेला राहतो. कधीही परत बदला.
+journal.window.thinking.lane.switch.local = प्रोसेसिंग थेट तुमच्या जर्नलच्या कॉम्प्युटरवर चालेल. तुमचा { $current_setup } सेटअप सेव्ह केलेला राहतो. कधीही परत स्विच करा.
 
-journal.window.thinking.lane.switch.local.from.endpoint = प्रोसेसिंग थेट तुमच्या जर्नलच्या कॉम्प्युटरवर चालेल. तुमचा एंडपॉइंट सेव्ह केलेला राहतो. कधीही परत बदला.
+journal.window.thinking.lane.switch.local.from.endpoint = प्रोसेसिंग थेट तुमच्या जर्नलच्या कॉम्प्युटरवर चालेल. तुमचा एंडपॉइंट सेव्ह केलेला राहतो. कधीही परत स्विच करा.
 
 journal.window.thinking.lane.unsupported.keep.active = तुमच्या जर्नलच्या कॉम्प्युटरमध्ये सपोर्ट असलेला GPU नाही, त्यामुळे लोकल मॉडेल वापरण्यासाठी खूप संथ असेल. तुम्ही अजूनही { $active_lane } वापरू शकता.
 
@@ -2747,7 +2747,7 @@ journal.window.thinking.local.standby.idle.verdict = वापरात नस�
 
 journal.window.thinking.local.standby.paused.pill = पॉज केले
 
-journal.window.thinking.local.standby.paused.reason = खालील किमान एक वापर नसलेल्या वेळेचा नियम चालू करा, नाहीतर प्रोसेसिंग पॉजच राहील.
+journal.window.thinking.local.standby.paused.reason = खालील वापर नसलेल्या वेळेचा किमान एक नियम चालू करा, नाहीतर प्रोसेसिंग पॉजच राहील.
 
 journal.window.thinking.local.standby.paused.verdict = वापर नसलेल्या वेळेचे प्रोसेसिंग पॉज आहे
 
@@ -2842,9 +2842,9 @@ journal.window.thinking.pace.unfinished.share = तुमच्या जर्�
 
 journal.window.thinking.pressure.dismiss = डिसमिस करा
 
-journal.window.thinking.pressure.local.body = अलीकडच्या लोकल विचारप्रक्रियेच्या अनेक फेऱ्या पूर्ण झाल्या नाहीत. तुम्ही प्रोसेसिंग वापर नसलेल्या वेळी हलवू शकता, कॉम्प्युटरबाहेरच्या पर्यायावर बदलू शकता किंवा वापरात नसलेल्या कॉम्प्युटरवर तुमचे जर्नल चालवू शकता.
+journal.window.thinking.pressure.local.body = अलीकडच्या लोकल विचारप्रक्रियेच्या अनेक फेऱ्या पूर्ण झाल्या नाहीत. तुम्ही प्रोसेसिंग वापर नसलेल्या वेळी हलवू शकता, कॉम्प्युटरबाहेरच्या पर्यायावर स्विच करू शकता किंवा वापरात नसलेल्या कॉम्प्युटरवर तुमचे जर्नल चालवू शकता.
 
-journal.window.thinking.pressure.local.body.gpu = लोकल मॉडेल सुरू करण्यासाठी GPU कडे पुरेशी मोकळी मेमरी नव्हती. तुम्ही प्रोसेसिंग वापर नसलेल्या वेळी हलवू शकता, कॉम्प्युटरबाहेरच्या पर्यायावर बदलू शकता किंवा वापरात नसलेल्या कॉम्प्युटरवर तुमचे जर्नल चालवू शकता.
+journal.window.thinking.pressure.local.body.gpu = लोकल मॉडेल सुरू करण्यासाठी GPU मध्ये पुरेशी मोकळी मेमरी नव्हती. तुम्ही प्रोसेसिंग वापर नसलेल्या वेळी हलवू शकता, कॉम्प्युटरबाहेरच्या पर्यायावर स्विच करू शकता किंवा वापरात नसलेल्या कॉम्प्युटरवर तुमचे जर्नल चालवू शकता.
 
 journal.window.thinking.pressure.local.heading = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल विचारप्रक्रियेवर खूप ताण येत आहे
 
@@ -2854,9 +2854,9 @@ journal.window.thinking.pressure.local.secondary = कॉम्प्युट�
 
 journal.window.thinking.pressure.local.tertiary = वापरात नसलेला कॉम्प्युटर वापरा
 
-journal.window.thinking.pressure.stt.body.fallback = मोकळ्या मेमरीच्या प्रतीक्षेत लोकल स्पीच ट्रान्सक्रिप्शन पॉज झाले आहे. तुमची रेकॉर्डिंग सुरक्षित आहेत आणि मेमरी मोकळी झाल्यावर राहिलेले काम पूर्ण करतील, किंवा कॉम्प्युटरबाहेर ट्रान्सक्राइब करण्यासाठी तुम्ही गोपनीय प्रोसेसिंग उघडू शकता.
+journal.window.thinking.pressure.stt.body.fallback = मोकळ्या मेमरीच्या प्रतीक्षेत लोकल स्पीच ट्रान्सक्रिप्शन पॉज झाले आहे. तुमची रेकॉर्डिंग सुरक्षित आहेत आणि मेमरी मोकळी झाल्यावर त्यांचे राहिलेले काम पूर्ण होईल, किंवा कॉम्प्युटरबाहेर ट्रान्सक्राइब करण्यासाठी तुम्ही गोपनीय प्रोसेसिंग उघडू शकता.
 
-journal.window.thinking.pressure.stt.body.measured = मोकळी मेमरी { $floor } GB च्या खाली ({ $available } GB मोकळी) गेल्यामुळे लोकल स्पीच ट्रान्सक्रिप्शन पॉज झाले आहे. तुमची रेकॉर्डिंग सुरक्षित आहेत आणि मेमरी मोकळी झाल्यावर राहिलेले काम पूर्ण करतील, किंवा कॉम्प्युटरबाहेर ट्रान्सक्राइब करण्यासाठी तुम्ही गोपनीय प्रोसेसिंग उघडू शकता.
+journal.window.thinking.pressure.stt.body.measured = मोकळी मेमरी { $floor } GB च्या खाली ({ $available } GB मोकळी) गेल्यामुळे लोकल स्पीच ट्रान्सक्रिप्शन पॉज झाले आहे. तुमची रेकॉर्डिंग सुरक्षित आहेत आणि मेमरी मोकळी झाल्यावर त्यांचे राहिलेले काम पूर्ण होईल, किंवा कॉम्प्युटरबाहेर ट्रान्सक्राइब करण्यासाठी तुम्ही गोपनीय प्रोसेसिंग उघडू शकता.
 
 journal.window.thinking.pressure.stt.heading = स्पीच ट्रान्सक्रिप्शन मेमरीच्या प्रतीक्षेत आहे
 
@@ -3050,8 +3050,8 @@ journal.window.thinking.runs.total = { $runs_quantity ->
 journal.window.thinking.runs.updated.days.reason = शेवटच्या दैनंदिन विचारप्रक्रियेनंतर या दिवसांमध्ये काहीतरी जोडले किंवा बदलले गेले आहे, किंवा ते अजून पूर्ण झालेले नाही.
 
 journal.window.thinking.runs.updated.days.summary = { $quantity ->
-    [one] विचारप्रक्रिया अजून 1 दिवसापर्यंत अद्ययावत झालेली नाही
-   *[other] विचारप्रक्रिया अजून { $count } दिवसांपर्यंत अद्ययावत झालेली नाही
+    [one] 1 दिवसाची विचारप्रक्रिया अजून बाकी आहे
+   *[other] { $count } दिवसांची विचारप्रक्रिया अजून बाकी आहे
 }
 
 journal.window.thinking.runs.updated.days.year = { $quantity ->
@@ -3059,9 +3059,9 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
    *[other] { $year } · { $count } दिवस
 }
 
-journal.window.thinking.schedule.awake.mac.desktop = तुमचे जर्नल या वेळेत फक्त तुमचा mac जागा असतानाच प्रोसेस करते. System Settings उघडा, Energy निवडा आणि "Prevent automatic sleeping when the display is off" चालू करा. छोट्या बॅकग्राउंड वेकमध्ये तुमचे जर्नल मॉडेलचे काम थांबवून ठेवते.
+journal.window.thinking.schedule.awake.mac.desktop = तुमचे जर्नल या वेळेत फक्त तुमचा mac जागा असतानाच प्रोसेस करते. System Settings उघडा, Energy निवडा आणि "Prevent automatic sleeping when the display is off" चालू करा. mac थोड्या वेळासाठी बॅकग्राउंडमध्ये जागा होतो तेव्हा तुमचे जर्नल मॉडेलचे काम थांबवून ठेवते.
 
-journal.window.thinking.schedule.awake.mac.laptop = तुमचे जर्नल या वेळेत फक्त तुमचा mac जागा असतानाच प्रोसेस करते. System Settings उघडा, Battery निवडा, मग Options, आणि "Prevent automatic sleeping on power adapter when the display is off" चालू करा, जे झाकण उघडे असताना प्लग इन केलेले असल्यास काम करते. छोट्या बॅकग्राउंड वेकमध्ये तुमचे जर्नल मॉडेलचे काम थांबवून ठेवते.
+journal.window.thinking.schedule.awake.mac.laptop = तुमचे जर्नल या वेळेत फक्त तुमचा mac जागा असतानाच प्रोसेस करते. System Settings उघडा, Battery निवडा, मग Options, आणि "Prevent automatic sleeping on power adapter when the display is off" चालू करा (हे कॉम्प्युटर प्लग इन असून झाकण उघडे असताना लागू होते). mac थोड्या वेळासाठी बॅकग्राउंडमध्ये जागा होतो तेव्हा तुमचे जर्नल मॉडेलचे काम थांबवून ठेवते.
 
 journal.window.thinking.schedule.awake.other = तुमचे जर्नल या वेळेत फक्त तुमच्या जर्नलचा कॉम्प्युटर जागा असतानाच प्रोसेस करते.
 
@@ -3069,11 +3069,11 @@ journal.window.thinking.schedule.battery.label = बॅटरीवर असत
 
 journal.window.thinking.schedule.battery.note = तुमच्या जर्नलचा कॉम्प्युटर प्लग इन होईपर्यंत विचारप्रक्रिया थांबवून ठेवते आणि लोकल मॉडेल मेमरीतून काढते.
 
-journal.window.thinking.schedule.display.label = डिस्प्ले झोपेत असताना
+journal.window.thinking.schedule.display.label = डिस्प्ले स्लीपमध्ये असताना
 
 journal.window.thinking.schedule.display.sub = सुरू करण्यापूर्वी डिस्प्ले बंद झाल्यावर दोन मिनिटे वाट पाहते.
 
-journal.window.thinking.schedule.display.windows = windows वर डिस्प्ले झोपेचा शोध अजून उपलब्ध नाही.
+journal.window.thinking.schedule.display.windows = windows वर डिस्प्ले स्लीप ओळखणे अजून उपलब्ध नाही.
 
 journal.window.thinking.schedule.heading = तुमचे जर्नल केव्हा प्रोसेस करते
 
@@ -3127,7 +3127,7 @@ journal.window.thinking.section.heading.where.the.thinking.happens = विच�
 
 journal.window.thinking.section.heading.your.journal.s.computer.can.t = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल विचारप्रक्रिया चालू शकत नाही
 
-journal.window.thinking.setup.spare.body = तुम्ही वापरात नसलेल्या डेस्कटॉप किंवा नेहमी सुरू राहणाऱ्या कॉम्प्युटरवरही तुमचे जर्नल चालवू शकता आणि तुमच्या नेटवर्कवरून या कॉम्प्युटरवरून त्याला कनेक्ट करू शकता. आधी येथे सेटअप पूर्ण करा, किंवा त्या कॉम्प्युटरवर थेट solstone इंस्टॉल करा.
+journal.window.thinking.setup.spare.body = तुम्ही वापरात नसलेल्या डेस्कटॉप किंवा नेहमी सुरू राहणाऱ्या कॉम्प्युटरवरही तुमचे जर्नल चालवू शकता आणि या कॉम्प्युटरवरून तुमच्या नेटवर्कमार्गे त्याला कनेक्ट करू शकता. आधी येथे सेटअप पूर्ण करा, किंवा त्या कॉम्प्युटरवर थेट solstone इंस्टॉल करा.
 
 journal.window.thinking.setup.spare.summary = त्याऐवजी तुमच्या जर्नलसाठी वापरात नसलेला कॉम्प्युटर वापरायचा का?
 
@@ -3137,7 +3137,7 @@ journal.window.thinking.spare.footer.prompt = तुमचा नेहमीच
 
 journal.window.thinking.spare.heading = वापरात नसलेल्या कॉम्प्युटरवर तुमचे जर्नल चालवा
 
-journal.window.thinking.spare.intro = तुमचा नेहमीचा कॉम्प्युटर हलका राहील आणि तुमच्या नेटवर्कवरून कनेक्ट होईल, तर तुमचे जर्नल घरातील जुन्या डेस्कटॉप किंवा नेहमी सुरू राहणाऱ्या कॉम्प्युटरवर राहू शकते. तुमचे जर्नल नेहमी खाजगी असते, फक्त तुमचे.
+journal.window.thinking.spare.intro = तुमचे जर्नल घरातील जुन्या डेस्कटॉप किंवा नेहमी सुरू राहणाऱ्या कॉम्प्युटरवर राहू शकते, तर तुमचा नेहमीचा कॉम्प्युटर हलका राहतो आणि तुमच्या नेटवर्कवरून कनेक्ट होतो. तुमचे जर्नल खाजगी आणि फक्त तुमचेच राहते.
 
 journal.window.thinking.spare.step1.action = बॅकअप उघडा
 
@@ -3207,7 +3207,7 @@ journal.window.thinking.status.text.thinking = ‹ विचारप्रक�
 
 journal.window.thinking.status.text.thoughts.that.day = त्या दिवशीचे विचार
 
-journal.window.thinking.status.text.turn.off.confidential.processing.first.then = आधी गोपनीय प्रोसेसिंग बंद करा, आणि मग बंडल केलेल्या लोकल मॉडेलवर बदला.
+journal.window.thinking.status.text.turn.off.confidential.processing.first.then = आधी गोपनीय प्रोसेसिंग बंद करा, आणि मग बंडल केलेल्या लोकल मॉडेलवर स्विच करा.
 
 journal.window.thinking.status.text.turn.on.local = लोकल चालू करा →
 
@@ -3217,7 +3217,7 @@ journal.window.thinking.status.text.use.a.google.ai.studio.key = Google AI Studi
 
 journal.window.thinking.status.text.using.endpoint.manage = एंडपॉइंट वापरत आहे · व्यवस्थापित करा →
 
-journal.window.thinking.status.text.you.can.switch.back.anytime = तुम्ही कधीही परत बदलू शकता.
+journal.window.thinking.status.text.you.can.switch.back.anytime = तुम्ही कधीही परत स्विच करू शकता.
 
 journal.window.thinking.status.text.you.re.pointed.at.your.own = तुमचा स्वतःचा एंडपॉइंट सेट केलेला आहे. बंडल केलेले मॉडेल चालवण्यासाठी तो काढून टाका
 
@@ -3283,7 +3283,7 @@ journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model = �
 
 journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider = प्रदात्याशी कनेक्ट करता आले नाही
 
-journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = पडताळणी करण्यासाठी सेवेशी संपर्क होत नाही
+journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = पडताळणी करण्यासाठी सेवेशी संपर्क करता आला नाही
 
 journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = हार्डवेअर पडताळणी उपलब्ध नाही
 
@@ -3351,7 +3351,7 @@ journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the =
 
 journal.window.thinking.thinking.component.status.unknown.unknown = अज्ञात
 
-journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = आवश्यक फील्ड रिकामी आहे.
+journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required = attempt_id आवश्यक आहे
 
@@ -3363,7 +3363,7 @@ journal.window.thinking.thinking.response.error.or.detail.confidential.processin
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = गोपनीय प्रोसेसिंग चालू करता आले नाही. पुन्हा प्रयत्न करा, आणि हे होतच राहिल्यास जर्नलची स्थिती तपासा.
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = गोपनीय प्रोसेसिंग आधीच चालू केले जात आहे. ते सेवा पोर्टलमध्ये पूर्णपणे चालू करा.
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = गोपनीय प्रोसेसिंग आधीच चालू केले जात आहे. सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा.
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.set.up = गोपनीय प्रोसेसिंग आधीच सेट अप आहे.
 
@@ -3381,7 +3381,7 @@ journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.em
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = कोणताही डेटा दिला नाही
 
-journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = त्यातील एक मूल्य वापरता आले नाही.
+journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = क्रिया आधीच सुरू आहे
 
@@ -3477,7 +3477,7 @@ journal.window.thinking.visible.text.recent.days = अलीकडचे दि�
 
 journal.window.thinking.visible.text.run.a.thinking.model.right.in = थेट तुमच्या जर्नलमध्येच विचारप्रक्रिया मॉडेल चालवा.
 
-journal.window.thinking.visible.text.run.log = फेरींचा लॉग
+journal.window.thinking.visible.text.run.log = फेऱ्यांचा लॉग
 
 journal.window.thinking.visible.text.runs.appear.here.when.processing.takes = प्रोसेसिंग सुरू झाल्यावर फेऱ्या येथे दिसतात.
 
@@ -3489,13 +3489,13 @@ journal.window.thinking.visible.text.still.working = अजून काम स�
 
 journal.window.thinking.visible.text.stored.text = साठवलेला मजकूर
 
-journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with = विचारप्रक्रिया अजून या दिवसांपर्यंत अद्ययावत झालेली नाही:
+journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with = या दिवसांची विचारप्रक्रिया अजून बाकी आहे:
 
-journal.window.thinking.visible.text.this.run.doesn.t.have.a = या फेरीकडे सेव्ह केलेले आउटपुट नाही.
+journal.window.thinking.visible.text.this.run.doesn.t.have.a = या फेरीचे सेव्ह केलेले आउटपुट नाही.
 
 journal.window.thinking.visible.text.this.run.is.still.in.progress = ही फेरी अजून सुरू आहे.
 
-journal.window.thinking.visible.text.this.uses.the.current.template.and = हे सध्याचे टेम्पलेट आणि सेटिंग्ज वापरते, या फेरीने वापरलेल्या पूर्ण सूचना नाही. प्लेसहोल्डर रिकामे असू शकतात.
+journal.window.thinking.visible.text.this.uses.the.current.template.and = हे सध्याचे टेम्पलेट आणि सेटिंग्ज वापरते, या फेरीने वापरलेल्या पूर्ण सूचना नव्हे. प्लेसहोल्डर रिकामे असू शकतात.
 
 journal.window.thinking.visible.text.thoughts.per.hour = तासानुसार विचार
 
@@ -3551,7 +3551,7 @@ journal.window.thinking.window.explanation.finish.setting.up.your.own.model.vari
 
 journal.window.thinking.window.explanation.installed.but.it.won.t.start = इंस्टॉल झाले आहे, पण तुमच्या जर्नलच्या कॉम्प्युटरवर सुरू होत नाही.
 
-journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm = इंस्टॉल झाले आहे. प्रोसेसिंग ते तयार असल्याची पुष्टी करण्याची वाट पाहत आहे.
+journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm = इंस्टॉल झाले आहे. प्रोसेसिंगकडून ते तयार असल्याची पुष्टी होण्याची वाट पाहत आहे.
 
 journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled = लोकल सेटअप रद्द करता आला नाही. थोड्या वेळाने पुन्हा तपासा.
 
@@ -3575,7 +3575,7 @@ journal.window.thinking.window.explanation.point.at.a.bar.or.select = बार�
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (लोकल)
 
-journal.window.thinking.window.explanation.some.run.details.aren.t.available = काही फेरींचा तपशील सध्या उपलब्ध नाही.
+journal.window.thinking.window.explanation.some.run.details.aren.t.available = काही फेऱ्यांचा तपशील सध्या उपलब्ध नाही.
 
 journal.window.thinking.window.explanation.that.run.isn.t.available = ती फेरी उपलब्ध नाही.
 
@@ -3617,7 +3617,7 @@ journal.window.thinking.window.state.text.not.yet = अजून नाही
 
 journal.window.thinking.window.state.text.possible.names = संभाव्य नावे
 
-journal.window.thinking.window.state.text.run.log = फेरींचा लॉग
+journal.window.thinking.window.state.text.run.log = फेऱ्यांचा लॉग
 
 journal.window.thinking.window.state.text.screen.descriptions = स्क्रीनची वर्णने
 
