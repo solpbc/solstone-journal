@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- search now finds Vietnamese words you type without their marks. type do mai and you'll find Đỗ Mai. if you do type the marks and nothing matches, search looks again without them, because text read from a screen can lose some.
 - on the sources view, loading your folders is faster on large journals.
 - on the experiences view, loading experiences is faster on large journals.
 - if your journal is in a language other than English, more of its numbers and dates now follow that language, even when your browser is set to another one.

@@ -7752,6 +7752,125 @@ fn marathi_and_hindi_search_finds_whole_words_with_their_endings_and_either_digi
 }
 
 #[test]
+fn vietnamese_search_finds_marked_words_typed_without_marks_and_never_a_part_of_them() {
+    const DAY: &str = "20250619";
+    let root = temp_root("vi-search");
+    for (index, text) in [
+        "Đỗ Mai gặp Đặng Sơn ở quán.",
+        "Mai gọi điện cho mẹ.",
+        "Nguyễn Văn An ký hợp đồng.",
+        "Nguyễn Ân nghỉ phép.",
+        "Con đường này dài.",
+        "Dương nấu cơm.",
+        "Hạ đi Huế, Hà ở nhà.",
+        "Nguye\u{302}\u{303}n Lan chuyển nhà.",
+        "Mò têp mói trên màn hình.",
+        "Đô đốc đến muộn.",
+        "Xe đi Đắk Lắk.",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        write_rel(
+            &root,
+            &format!(
+                "chronicle/{DAY}/notes/{}0000_300/note_transcript.md",
+                index + 10
+            ),
+            text,
+        );
+    }
+    scan_journal(&root, false).expect("index synthetic Vietnamese journal");
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    for (query, relax, relaxed, expected) in [
+        // Both words have to be there: Mai alone isn't Đỗ Mai.
+        ("do mai", false, false, vec!["Đỗ Mai"]),
+        ("do mai", true, false, vec!["Đỗ Mai"]),
+        ("Dang Son", false, false, vec!["Đặng Sơn"]),
+        ("nguyen", false, false, vec!["Văn An", "Nguyễn Ân", "Lan"]),
+        ("nguyen an", true, false, vec!["Văn An", "Nguyễn Ân"]),
+        ("hop dong", false, false, vec!["hợp đồng"]),
+        ("dak lak", false, false, vec!["Đắk Lắk"]),
+        ("duong", false, false, vec!["Con đường", "Dương"]),
+        ("o nha", false, false, vec!["Hà ở nhà"]),
+        // Typed with its marks, a word is that word.
+        ("Đỗ", false, false, vec!["Đỗ Mai"]),
+        ("đường", false, false, vec!["Con đường"]),
+        ("Dương", false, false, vec!["Dương"]),
+        ("Nguyễn", false, false, vec!["Văn An", "Nguyễn Ân"]),
+        // As typed, when the owner asks for that.
+        ("\"do mai\"", false, false, vec![]),
+        ("do NOT mai", false, false, vec!["Đô đốc"]),
+        // Text read from a screen can lose its marks. Only a retry ignores them.
+        ("mở tệp mới", false, false, vec![]),
+        ("mở tệp mới", true, true, vec!["Mò têp mói"]),
+        ("mở tệp mới?", true, true, vec!["Mò têp mói"]),
+        ("Nguyễn, Lan", true, true, vec!["Lan chuyển"]),
+    ] {
+        let response = owner
+            .search(
+                &SearchRequest {
+                    query: query.into(),
+                    relax,
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap();
+        let hits = &response.results;
+        assert_eq!(hits.len(), expected.len(), "query={query}: {hits:?}");
+        assert_eq!(response.relaxed, relaxed, "query={query}");
+        for part in expected {
+            assert!(
+                hits.iter().any(|hit| hit.text.contains(part)),
+                "query={query} missing {part}: {hits:?}"
+            );
+        }
+    }
+    drop(owner);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_search_says_which_retry_found_its_results() {
+    use crate::Retry::{AnyWord, Beginnings, FewerWords, WithoutMarks};
+    let (root, connection) = seeded_root("which-retry");
+    for (index, text) in ["weather report", "Mò têp mói", "running shoes"]
+        .into_iter()
+        .enumerate()
+    {
+        let path = format!("20260107/import.audio/12000{index}_60/note_transcript.md");
+        insert(&connection, text, &path, "20260107", "", "fixture", "", 0);
+        seed_classification(&connection, &path, "transcripts", "journal_wide", &[]);
+    }
+    finish_classification(&connection);
+    drop(connection);
+    let boundary = connection_boundary(&["Transcripts"], ConnectionScope::WholeJournal);
+    for (query, retry) in [
+        ("weather report", None),
+        ("mở tệp mới", Some(WithoutMarks)),
+        ("what is the weather", Some(FewerWords)),
+        ("weather umbrella", Some(AnyWord)),
+        ("runn", Some(Beginnings)),
+    ] {
+        let response = crate::search_connection(
+            &root,
+            &boundary,
+            &ConnectionSearchRequest {
+                query: query.to_string(),
+                relax: true,
+                ..ConnectionSearchRequest::default()
+            },
+            reference_date(),
+        )
+        .expect("connection search");
+        assert_eq!(response.results.len(), 1, "{query}");
+        assert_eq!(response.retry, retry, "{query}");
+    }
+    fs::remove_dir_all(root).expect("cleanup which retry");
+}
+
+#[test]
 fn telugu_search_finds_a_word_with_its_endings_and_not_one_with_another_vowel_sign() {
     const DAY: &str = "20250618";
     let root = temp_root("te-search");
@@ -7986,7 +8105,10 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
         relaxed.len(),
         1,
         "pure-Hangul query must produce only rung-2 OR and no rung-3 prefix plan: {:?}",
-        relaxed.iter().map(|plan| &plan.params).collect::<Vec<_>>()
+        relaxed
+            .iter()
+            .map(|(_, plan)| &plan.params)
+            .collect::<Vec<_>>()
     );
 
     let mixed_compilation = compile_query("회의에서? project", reference_date());
@@ -8007,10 +8129,10 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
         "mixed Hangul+English query should produce rung-2 OR and rung-3 prefix: {:?}",
         mixed_relaxed
             .iter()
-            .map(|plan| &plan.params)
+            .map(|(_, plan)| &plan.params)
             .collect::<Vec<_>>()
     );
-    let rung3_params = &mixed_relaxed[1].params;
+    let rung3_params = &mixed_relaxed[1].1.params;
     assert!(
         rung3_params.iter().any(|p| p.contains("\"project\"*")),
         "rung 3 should prefix the English atom: {rung3_params:?}"

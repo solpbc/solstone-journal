@@ -2118,8 +2118,9 @@ struct HighlightTerm {
 /// the entry is here. Its last resort does match the start of a word, so when
 /// no whole word shows, a term long enough for that marks the words it starts.
 /// Text that search splits into words itself, such as Chinese, Japanese, or Thai,
-/// keeps every occurrence; unquoted Korean terms match particle-bearing forms, and
-/// Devanagari and Telugu terms mark the whole word search matched.
+/// keeps every occurrence; unquoted Korean terms match particle-bearing forms,
+/// Devanagari and Telugu terms mark the whole word search matched, and a word typed
+/// without marks marks each Vietnamese word it stands for.
 fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Vec<(usize, usize)> {
     const MIN_START_CHARS: usize = 4;
     let joins = |inner: Option<char>, outer: Option<char>| {
@@ -2139,6 +2140,13 @@ fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Ve
             return solstone_core_indexer_query::word_spans(text, &forms[..1]);
         }
         return whole;
+    }
+    if !quoted
+        && !explicit_prefix
+        && let Some(spans) = solstone_core_indexer_query::vietnamese_word_spans(text, term)
+        && !spans.is_empty()
+    {
+        return spans;
     }
     if !quoted
         && !explicit_prefix
@@ -2803,6 +2811,21 @@ mod highlight_phrase_tests {
         assert_eq!(
             highlight("नाकाम करना, काम करना", "\"काम करना\""),
             "नाकाम करना, <strong>काम करना</strong>"
+        );
+    }
+
+    #[test]
+    fn highlight_marks_the_vietnamese_words_that_search_matched() {
+        assert_eq!(
+            highlight("Đỗ Mai, Domai, do đó", "do mai"),
+            "<strong>Đỗ</strong> <strong>Mai</strong>, Domai, <strong>do</strong> <strong>đó</strong>"
+        );
+        assert_eq!(highlight("Hạ gặp Hà", "Hạ"), "<strong>Hạ</strong> gặp Hà");
+        assert_eq!(highlight("Mò têp", "mở"), "<strong>Mò</strong> têp");
+        assert_eq!(highlight("Đỗ Mai", "\"do\""), "Đỗ Mai");
+        assert_eq!(
+            highlight("do it, redo", "do"),
+            "<strong>do</strong> it, redo"
         );
     }
 

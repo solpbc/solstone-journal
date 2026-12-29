@@ -4,6 +4,9 @@
 use solstone_core_indexer_store::word_search;
 use unicode_normalization::UnicodeNormalization;
 
+use crate::ladder::{Retry, leaves_out};
+use crate::vietnamese;
+
 #[derive(Debug)]
 struct Atom {
     text: String,
@@ -57,6 +60,7 @@ pub(super) fn compile_expression(text: &str) -> Option<String> {
         let expression = number_expression(atom)
             .or_else(|| korean_atom_expression(atom))
             .or_else(|| whole_word_expression(atom))
+            .or_else(|| unmarked_expression(atom))
             .unwrap_or_else(|| quote_atom(atom));
         output.push_str(&expression);
         previous_was_term = true;
@@ -297,6 +301,23 @@ fn whole_word_expression(atom: &Atom) -> Option<String> {
     Some(format!("({})", spelled.join(" OR ")))
 }
 
+/// A word typed without marks, with the Vietnamese words it could stand for.
+fn unmarked_expression(atom: &Atom) -> Option<String> {
+    let spelled = vietnamese::spellings(&unmarked_word(atom)?);
+    (spelled.len() > 1).then(|| format!("(\"{}\")", spelled.join("\" OR \"")))
+}
+
+/// A quoted term or one ending in `*` is searched as typed.
+fn searched_as_word(atom: &Atom) -> bool {
+    !atom.quoted && !atom.text.ends_with('*')
+}
+
+fn unmarked_word(atom: &Atom) -> Option<String> {
+    searched_as_word(atom)
+        .then(|| vietnamese::unmarked_syllable(&atom.text))
+        .flatten()
+}
+
 /// The word of a term that search follows through its endings, after whatever
 /// is joined to its front. A quoted term or one ending in `*` is searched as
 /// typed, so it has none.
@@ -320,12 +341,22 @@ fn followed_word(atom: &Atom) -> Option<(&str, Vec<word_search::Form>)> {
 pub enum QueryTerm {
     /// A word search keeps whole, with exactly the forms it accepts.
     Word(Vec<word_search::Form>),
+    /// A word that could be Vietnamese, as typed. See [`vietnamese::finds_vietnamese`].
+    Vietnamese(String),
     Text(String),
 }
 
-pub fn query_terms(query: &str) -> Vec<QueryTerm> {
+/// The pieces a query is searched by on this try.
+pub fn query_terms(query: &str, retry: Option<Retry>) -> Vec<QueryTerm> {
     let mut terms = Vec::new();
     for atom in atoms(&normalize_compile_text(query)) {
+        if leaves_out(retry, &atom.text) {
+            continue;
+        }
+        if searched_as_word(&atom) && vietnamese::without_marks(&atom.text).is_some() {
+            terms.push(QueryTerm::Vietnamese(atom.text));
+            continue;
+        }
         let (typed, followed) = match followed_word(&atom) {
             Some((before, forms)) => (before, Some(forms)),
             None => (atom.text.as_str(), None),
@@ -354,13 +385,14 @@ pub fn query_terms(query: &str) -> Vec<QueryTerm> {
 #[test]
 fn query_terms_accept_only_the_forms_search_does() {
     let shown = |query: &str| -> Vec<(String, usize, bool)> {
-        query_terms(query)
+        query_terms(query, None)
             .into_iter()
             .map(|term| match term {
                 QueryTerm::Word(forms) => {
                     let longer = forms[0].beginning;
                     (forms[0].spelling.clone(), forms.len().min(2), longer)
                 }
+                QueryTerm::Vietnamese(text) => (text, 0, true),
                 QueryTerm::Text(text) => (text, 0, false),
             })
             .collect()
@@ -384,6 +416,24 @@ fn query_terms_accept_only_the_forms_search_does() {
             word("Zoomలో", 0, false),
             word("re", 0, false),
             word("do", 0, false)
+        ]
+    );
+    assert_eq!(
+        shown("Do Mai \"do\" do*"),
+        [
+            word("Do", 0, true),
+            word("Mai", 0, true),
+            word("do", 0, false),
+            word("do*", 0, false)
+        ]
+    );
+    assert_eq!(
+        shown("Đỗ? đỗ-mai đỗ*"),
+        [
+            word("Đỗ?", 0, true),
+            word("đỗ", 0, false),
+            word("mai", 0, false),
+            word("đỗ*", 0, false)
         ]
     );
 }

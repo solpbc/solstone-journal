@@ -213,7 +213,7 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "lowercase_or_is_a_word",
         Accepted,
-        "\"this\" AND \"or\" AND \"that\"",
+        "\"this\" AND \"or\" AND (\"that\" OR \"thắt\" OR \"thặt\" OR \"thất\" OR \"thật\")",
         "this or that",
         None,
         None,
@@ -249,7 +249,7 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "quote_inside_terms",
         Accepted,
-        "\"say\" AND \"hi\" AND \"now\"",
+        "(\"say\" OR \"sắy\" OR \"sặy\" OR \"sấy\" OR \"sậy\" OR \"sằy\" OR \"sẳy\" OR \"sẵy\" OR \"sầy\" OR \"sẩy\" OR \"sẫy\") AND \"hi\" AND \"now\"",
         "say \"hi\" now",
         None,
         None,
@@ -789,7 +789,7 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "stopword_heavy",
         Accepted,
-        "\"what\" AND \"did\" AND \"i\" AND \"do\" AND \"about\" AND \"the\" AND \"meeting\"",
+        "\"what\" AND \"did\" AND \"i\" AND (\"do\" OR \"đo\" OR \"dố\" OR \"dộ\" OR \"dớ\" OR \"dợ\" OR \"dồ\" OR \"dổ\" OR \"dỗ\" OR \"dờ\" OR \"dở\" OR \"dỡ\" OR \"đố\" OR \"độ\" OR \"đớ\" OR \"đợ\" OR \"đồ\" OR \"đổ\" OR \"đỗ\" OR \"đờ\" OR \"đở\" OR \"đỡ\") AND \"about\" AND (\"the\" OR \"thế\" OR \"thệ\" OR \"thề\" OR \"thể\" OR \"thễ\") AND \"meeting\"",
         "what did i do about the meeting",
         None,
         None,
@@ -798,7 +798,7 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "single_stopword",
         Accepted,
-        "\"the\"",
+        "(\"the\" OR \"thế\" OR \"thệ\" OR \"thề\" OR \"thể\" OR \"thễ\")",
         "the",
         None,
         None,
@@ -1141,6 +1141,28 @@ fn or_and_interior_quotes_remain_valid_fts() {
     let quote_expression = expression(&quote_compiled.outcome);
     assert!(quote_expression.contains("\"\""));
     let _ = match_count(&connection, quote_expression);
+}
+
+#[test]
+fn only_a_word_that_could_be_vietnamese_is_searched_in_more_than_one_spelling() {
+    for (query, expected) in [
+        ("di", r#"("di" OR "đi")"#),
+        ("Tet?", r#"("tet" OR "tết" OR "tệt")"#),
+        ("mi", r#""mi""#),
+        // Also an English word. The other spellings match nothing in English text.
+        (
+            "that",
+            r#"("that" OR "thắt" OR "thặt" OR "thất" OR "thật")"#,
+        ),
+        ("\"di\"", r#""di""#),
+        ("di*", r#""di"*"#),
+        ("đi", r#""đi""#),
+        ("meeting di", r#""meeting" AND ("di" OR "đi")"#),
+        ("re-di", r#""re-di""#),
+    ] {
+        let compiled = compile_query(query, reference_date());
+        assert_eq!(expression(&compiled.outcome), expected, "query={query}");
+    }
 }
 
 #[test]

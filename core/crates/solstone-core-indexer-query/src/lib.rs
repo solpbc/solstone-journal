@@ -17,6 +17,7 @@ mod own_memory;
 mod predicate;
 mod temporal;
 mod types;
+mod vietnamese;
 mod visual_stills;
 
 #[cfg(test)]
@@ -48,7 +49,7 @@ pub use execute::{
     search_connection_with_admissions, search_connection_with_possible_names, search_counts,
     search_counts_connection,
 };
-pub use ladder::retries_whole_word_prefix;
+pub use ladder::{Retry, retries_whole_word_prefix};
 pub use own_memory::{
     MemoryOriginalRow, OwnMemoryDateFilters, OwnMemoryOpenError, OwnMemoryQuery,
     OwnMemoryQueryMode, compile_own_memory_query, inspect_own_memory_index,
@@ -71,6 +72,7 @@ pub use types::{
     Order, OwnerBoundary, QueryBoundary, SearchHit, SearchMetadata, SearchRequest, SearchResponse,
     TransactionSearch,
 };
+pub use vietnamese::{finds_vietnamese, vietnamese_word_spans};
 pub use visual_stills::{VisualStillFtsHit, find_visual_still_token_hits};
 
 #[cfg(test)]

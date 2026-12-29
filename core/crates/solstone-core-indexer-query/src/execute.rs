@@ -17,7 +17,7 @@ use rusqlite::{
 use solstone_core_indexer_store::db::AUTHORED_CHAT_PATH_PREDICATE;
 
 use crate::compile::{CompileOutcome, QueryCompilation, compile_query};
-use crate::ladder::{relaxed_candidate_plans, relaxed_plan};
+use crate::ladder::{Retry, relaxed_candidate_plans, relaxed_plan};
 use crate::matching::{self, BASE_MATCH as MATCH_CLAUSE, WordCoverage};
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 use crate::temporal::TemporalExtraction;
@@ -430,7 +430,7 @@ fn search_connection_on_open(
             None
         };
     let word_coverage = connection.word_coverage(&cleaned_query)?;
-    let (mut plan, relaxed) = resolve_plan_with_boundary(
+    let (mut plan, retry) = resolve_plan_with_boundary(
         connection,
         &owner_request,
         reference_date,
@@ -534,7 +534,8 @@ fn search_connection_on_open(
     Ok(ConnectionSearchResponse {
         results,
         order,
-        relaxed,
+        relaxed: retry.is_some(),
+        retry,
         cleaned_query,
         coverage_complete: word_coverage && resolve_coverage(connection)?,
         speech_transcripts_indexed: connection.speech_transcripts_indexed(),
@@ -549,6 +550,7 @@ fn empty_connection_response(cleaned_query: String) -> ConnectionSearchResponse 
         results: Vec::new(),
         order: Order::Recency,
         relaxed: false,
+        retry: None,
         cleaned_query,
         coverage_complete: false,
         speech_transcripts_indexed: false,
@@ -853,7 +855,8 @@ fn search_on_connection(
 ) -> Result<SearchResponse, IndexAccessError> {
     let cleaned_query = compilation.temporal.remaining_text.clone();
     let word_coverage = connection.word_coverage(&cleaned_query)?;
-    let (plan, relaxed) = resolve_plan(connection, request, reference_date, compilation)?;
+    let (plan, retry) = resolve_plan(connection, request, reference_date, compilation)?;
+    let relaxed = retry.is_some();
     let order = order_for_plan(plan.has_live_match_expression);
     let results = connection.fetch_hits(&plan, request.limit, request.offset, order)?;
     let results = if let Some(journal) = connection.journal_root() {
@@ -906,7 +909,7 @@ fn resolve_plan(
     request: &SearchRequest,
     reference_date: Date,
     compilation: crate::QueryCompilation,
-) -> Result<(SqlPlan, bool), IndexAccessError> {
+) -> Result<(SqlPlan, Option<Retry>), IndexAccessError> {
     connection.set_body_entries(if request.body_owner_words {
         BodyEntries::All
     } else {
@@ -999,7 +1002,7 @@ fn resolve_plan_with_boundary(
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
     calendar_filter: Option<&CalendarQueryFilter>,
-) -> Result<(SqlPlan, bool), IndexAccessError> {
+) -> Result<(SqlPlan, Option<Retry>), IndexAccessError> {
     let words =
         matching::words_available(&connection.connection, &compilation.temporal.remaining_text)
             .map_err(|error| connection.classify(error))?;
@@ -1015,19 +1018,19 @@ fn resolve_plan_with_boundary(
         request,
         options,
     );
-    let mut relaxed = false;
+    let mut retry = None;
     // A date browse has no words to relax. Probing it would run the same
     // scan again, including every live admission, before fetching the page.
     if request.relax
         && !compilation.temporal.remaining_text.trim().is_empty()
         && !connection.any_row(&plan)?
-        && let Some(candidate) =
+        && let Some((found_by, candidate)) =
             relaxed_plan(connection, &compilation, request, reference_date, options)?
     {
         plan = candidate;
-        relaxed = true;
+        retry = Some(found_by);
     }
-    Ok((plan, relaxed))
+    Ok((plan, retry))
 }
 
 /// Derive ordering only from the final plan's executable MATCH state.
@@ -1834,8 +1837,8 @@ impl OwnerIndex {
         let word_coverage = self
             .connection
             .word_coverage(&compilation.temporal.remaining_text)?;
-        let (plan, relaxed) = resolve_plan(&mut self.connection, request, reference, compilation)?;
-        let mut counts = self.connection.aggregate_counts(&plan, relaxed)?;
+        let (plan, retry) = resolve_plan(&mut self.connection, request, reference, compilation)?;
+        let mut counts = self.connection.aggregate_counts(&plan, retry.is_some())?;
         counts.degraded = self.connection.degraded_for_query(&word_coverage)?;
         Ok(ResolvedCounts {
             counts,
@@ -4427,7 +4430,7 @@ impl QueryConnection {
         if self.any_row(&initial_plan)? {
             return Ok(Some(false));
         }
-        for rung in relaxed_plans {
+        for (_, rung) in relaxed_plans {
             let rung_body = SqlPlan {
                 where_clause: format!("{} AND {WITHHELD_BODY_PATH_CLAUSE}", rung.where_clause),
                 params: rung.params.clone(),

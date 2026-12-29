@@ -2950,7 +2950,7 @@ fn search(
         }
         let batch_order = response.order;
         let batch_query = response.cleaned_query.clone();
-        let batch_relaxed = response.relaxed;
+        let batch_retry = response.retry;
         let batch_covered = response.coverage_complete;
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
@@ -3187,7 +3187,7 @@ fn search(
                     if !filtered_text_matches_query(
                         &filtered,
                         &batch_query,
-                        batch_relaxed,
+                        batch_retry,
                         batch_covered,
                     ) {
                         live_dropped |= !probing_more;
@@ -3206,7 +3206,7 @@ fn search(
                         || !filtered_text_matches_query(
                             &filtered,
                             &batch_query,
-                            batch_relaxed,
+                            batch_retry,
                             batch_covered,
                         )
                     {
@@ -4579,17 +4579,20 @@ fn body_file_day(path: &str) -> Option<&str> {
 ///
 /// A form that search itself wouldn't accept must not pass here. The hit could
 /// then rest on a withheld word alone, and showing it would confirm that word.
+/// `retry` is the one that found the hit, if the search as typed didn't.
 /// `every_entry_read` says whether search could use its word forms on every
-/// entry; until it can, some were matched by the typed word only. `relaxed`
-/// doesn't say which retry ran, so a word found only by the prefix retry is
-/// dropped.
+/// entry; until it can, some were matched by the typed word only. Words that
+/// are matched whole can't be told from longer ones that begin with them, so
+/// one found only by that retry is dropped.
 fn filtered_text_matches_query(
     text: &str,
     query: &str,
-    relaxed: bool,
+    retry: Option<solstone_core_indexer_query::Retry>,
     every_entry_read: bool,
 ) -> bool {
-    use solstone_core_indexer_query::{QueryTerm, query_terms, word_spans};
+    use solstone_core_indexer_query::{
+        QueryTerm, Retry, finds_vietnamese, query_terms, word_spans,
+    };
     use unicode_normalization::UnicodeNormalization as _;
     let tokens = |text: &str| -> Vec<String> {
         text.split(|c: char| !c.is_alphanumeric())
@@ -4600,7 +4603,7 @@ fn filtered_text_matches_query(
     // The query's terms come back composed.
     let words = tokens(&text.nfc().collect::<String>());
     let mut found = Vec::new();
-    for term in query_terms(query) {
+    for term in query_terms(query, retry) {
         match term {
             QueryTerm::Word(mut forms) => {
                 if !every_entry_read {
@@ -4609,6 +4612,7 @@ fn filtered_text_matches_query(
                 }
                 found.push(!word_spans(text, &forms).is_empty());
             }
+            QueryTerm::Vietnamese(word) => found.push(finds_vietnamese(text, &word, retry)),
             QueryTerm::Text(term) => found.extend(tokens(&term).iter().map(|token| {
                 words.iter().any(|word| {
                     word.starts_with(token) || (word.len() >= 3 && token.starts_with(word.as_str()))
@@ -4616,42 +4620,71 @@ fn filtered_text_matches_query(
             })),
         }
     }
-    if relaxed {
-        found.is_empty() || found.contains(&true)
-    } else {
-        !found.contains(&false)
+    match retry {
+        None | Some(Retry::WithoutMarks | Retry::FewerWords) => !found.contains(&false),
+        Some(Retry::AnyWord | Retry::Beginnings | Retry::DatesOnly) => {
+            found.is_empty() || found.contains(&true)
+        }
     }
 }
 
 #[cfg(test)]
 #[test]
 fn a_filtered_document_is_matched_only_by_the_forms_search_accepts() {
-    for (text, query, relaxed, matches) in [
-        ("నీటి బిల్లు", "నీరు", false, true),
-        ("పుస్తకాలు సర్దాను", "పుస్తకం", false, true),
-        ("పేట దాటాం", "పాట", false, false),
-        ("పాటించాలి", "పాట", false, false),
-        ("పాటించాలి", "పాట*", false, true),
-        ("ఇంట్లో ఉన్నాం", "\"ఇల్లు\"", false, false),
-        ("ఇంట్లో ఉన్నాం", "ఇల్లు*", false, false),
-        ("ఇంట్లో రవి", "ఇల్లు-రవి", false, false),
-        ("ఇల్లు రవికి", "ఇల్లు-రవి", false, true),
-        ("మాట్లాడాను", "మాట్లాడ", false, false),
-        ("మాట్లాడాను", "మాట్లాడ", true, false),
-        ("పాటించాలి", "పాట ఊరు", true, false),
-        ("नीले लड़के आए", "लड़का", false, true),
-        ("नीले लड़के आए", "\"लड़का\"", false, false),
-        ("तोंड धुतले", "तो घर", true, false),
-        ("పాటలు Zoom", "పాట zoom", false, true),
-        ("పాటలు", "పాట zoom", false, false),
-        ("పాటలు", "పాట zoom", true, true),
-        ("Release notes", "release-note", false, true),
-        ("Release notes", "\"release notes\"", false, true),
-        ("cafe\u{301} notes", "cafe\u{301}", false, true),
-        ("Release notes", "?!", false, true),
+    use solstone_core_indexer_query::Retry::{AnyWord, Beginnings, FewerWords, WithoutMarks};
+    for (text, query, retry, matches) in [
+        ("నీటి బిల్లు", "నీరు", None, true),
+        ("పుస్తకాలు సర్దాను", "పుస్తకం", None, true),
+        ("పేట దాటాం", "పాట", None, false),
+        ("పాటించాలి", "పాట", None, false),
+        ("పాటించాలి", "పాట*", None, true),
+        ("ఇంట్లో ఉన్నాం", "\"ఇల్లు\"", None, false),
+        ("ఇంట్లో ఉన్నాం", "ఇల్లు*", None, false),
+        ("ఇంట్లో రవి", "ఇల్లు-రవి", None, false),
+        ("ఇల్లు రవికి", "ఇల్లు-రవి", None, true),
+        ("మాట్లాడాను", "మాట్లాడ", None, false),
+        ("మాట్లాడాను", "మాట్లాడ", Some(Beginnings), false),
+        ("పాటించాలి", "పాట ఊరు", Some(AnyWord), false),
+        ("नीले लड़के आए", "लड़का", None, true),
+        ("नीले लड़के आए", "\"लड़का\"", None, false),
+        ("तोंड धुतले", "तो घर", Some(AnyWord), false),
+        ("పాటలు Zoom", "పాట zoom", None, true),
+        ("పాటలు", "పాట zoom", None, false),
+        ("పాటలు", "పాట zoom", Some(AnyWord), true),
+        ("Release notes", "release-note", None, true),
+        ("Release notes", "\"release notes\"", None, true),
+        ("cafe\u{301} notes", "cafe\u{301}", None, true),
+        ("Đỗ Mai đến", "do mai", None, true),
+        ("Mai đến", "do mai", None, false),
+        ("Đỗ Mai đến", "\"do mai\"", None, false),
+        ("Đỗ Mai đến", "Đô Mai", None, false),
+        ("Mò têp mói", "mở tệp mới", None, false),
+        ("Mò têp mói", "mở tệp mới?", Some(WithoutMarks), true),
+        // Search would have found these only by a word that isn't shown.
+        ("heart rate", "he", None, false),
+        ("nguy hiểm", "nguyet", None, false),
+        ("nguy hiểm", "nguyet tháng", Some(AnyWord), false),
+        ("hệt nhau", "hệ tháng", Some(AnyWord), false),
+        ("đo đạc", "do* tháng", Some(AnyWord), false),
+        ("things to do", "thing", Some(Beginnings), true),
+        ("running 5 km", "how was my run?", Some(Beginnings), true),
+        ("trẻ em", "trễ kinh", Some(WithoutMarks), false),
+        ("trẻ em", "trễ kinh tháng", Some(AnyWord), false),
+        ("tháng tư", "trễ kinh tháng", Some(AnyWord), true),
+        ("nguy hiểm", "nguyệt", None, false),
+        ("đi làm", "là", None, false),
+        ("Hạ ngủ", "hà", None, true),
+        ("the weather", "the flow", Some(FewerWords), false),
+        (
+            "weather report",
+            "what is the weather today",
+            Some(FewerWords),
+            false,
+        ),
+        ("Release notes", "?!", None, true),
     ] {
         assert_eq!(
-            filtered_text_matches_query(text, query, relaxed, true),
+            filtered_text_matches_query(text, query, retry, true),
             matches,
             "{query} in {text}"
         );
@@ -4660,7 +4693,7 @@ fn a_filtered_document_is_matched_only_by_the_forms_search_accepts() {
     for (text, matches) in [("ఇంట్లో ఉన్నాం", false), ("ఇల్లు కొన్నాం", true)]
     {
         assert_eq!(
-            filtered_text_matches_query(text, "ఇల్లు", false, false),
+            filtered_text_matches_query(text, "ఇల్లు", None, false),
             matches
         );
     }
