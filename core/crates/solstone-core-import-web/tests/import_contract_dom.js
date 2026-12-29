@@ -1990,6 +1990,21 @@ module.exports = async function importContractCases(crateDir) {
     same(p.doc.activeElement, panel, 'and focused');
   });
 
+  await test('the count at the top is written the way the journal writes numbers, whatever the browser is set to', async () => {
+    for (const [formatLocale, written] of [['mr-u-nu-latn', '12,34,567'], ['de', '1.234.567'], [undefined, (1234567).toLocaleString()]]) {
+      const p = makePage(env, '/app/import/', { answers: journal({
+        'GET /app/import/api/list': () => ({ ...listAnswer([importRow('20261101_101500', 'success')]), history_total: 1234567 }),
+      }) });
+      p.loadScripts();
+      p.window.JournalI18n = { ...p.window.JournalI18n, formatLocale };
+      p.place();
+      await p.mount();
+      await settle();
+      const said = p.byId('importHistoryJumpCount').textContent;
+      assert.ok(said.includes(written), `${formatLocale}: ${said}`);
+    }
+  });
+
   await test('a line at the top says how many imports there are, and leads to them', async () => {
     const rows = [
       importRow('20261101_101500', 'success'),

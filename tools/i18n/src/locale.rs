@@ -154,11 +154,12 @@ pub fn is_standard_formatting_locale(tag: &str) -> bool {
 
 /// The tag to give number and date formatters for a catalog locale.
 ///
-/// Marathi's default digits depend on the platform: Apple writes 0-9 and CLDR
-/// writes Devanagari. Our messages use 0-9, so the tag names those digits.
+/// Marathi and Burmese default to non-Latin digits on CLDR/ICU runtimes.
+/// Our messages use 0-9, so the tag names those digits.
 pub fn formatting_tag(tag: &str) -> &str {
     match tag {
         "mr" => "mr-u-nu-latn",
+        "my" => "my-u-nu-latn",
         _ => tag,
     }
 }

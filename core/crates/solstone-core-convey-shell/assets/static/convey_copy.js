@@ -360,6 +360,10 @@
     }),
   ));
 
+  // Browsers disagree about which digits Marathi and Burmese use, so those
+  // languages name the 0-9 digits used in our messages.
+  const formattedLanguage = language === 'mr' || language === 'my' ? `${language}-u-nu-latn` : language;
+
   window.JournalI18n = Object.freeze({
     render,
     renderEnglish,
@@ -383,10 +387,9 @@
     locale: language,
     // What a view hands to the browser's own formatters. A language the browser
     // lacks falls back to a day-first date and a 24-hour clock, not to whatever
-    // language the browser itself is in. Browsers disagree about which digits
-    // Marathi uses, so it names the ones in our messages.
-    formatLocale: language === sourceLocale ? undefined : !hasLocalDates ? [language, 'en-GB']
-      : language === 'mr' ? 'mr-u-nu-latn' : language,
+    // language the browser itself is in.
+    formatLocale: language === sourceLocale ? undefined : !hasLocalDates ? [formattedLanguage, 'en-GB']
+      : formattedLanguage,
   });
   window.CONVEY_COPY = conveyCopy;
 })();

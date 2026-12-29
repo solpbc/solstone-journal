@@ -441,8 +441,8 @@ mod tests {
     #[test]
     fn help_and_mode_conflict_omit_rollback_and_keep_usage_in_every_supported_locale() {
         let locales = [
-            "en-US", "de", "es-419", "fr", "hi", "id", "it", "ja", "ko", "my", "pt-BR", "te", "th",
-            "zh-Hans",
+            "en-US", "de", "es-419", "fr", "hi", "id", "it", "ja", "ko", "mr", "my", "pt-BR", "te",
+            "th", "zh-Hans",
         ];
         let live_flags = [
             "--check",

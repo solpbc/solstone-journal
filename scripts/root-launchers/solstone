@@ -63,6 +63,7 @@ write_launcher_error() {
         [iI][tT]) language='it' ;;
         [jJ][aA]) language='ja' ;;
         [kK][oO]) language='ko' ;;
+        [mM][rR]) language='mr' ;;
         [mM][yY]) language='my' ;;
         [pP][tT]-[bB][rR]) language='pt-BR' ;;
         [tT][eE]) language='te' ;;
@@ -143,6 +144,14 @@ write_launcher_error() {
         'ko:unix:missing') printf '%s\n' 'solstone: 함께 있어야 할 네이티브 solstone-core-sol 프로그램 파일이 없습니다: '"$3"'. solstone 및 solstone-core-sol 항목을 다시 설치하세요.' >&2 ;;
         'ko:mac:executable') printf '%s\n' 'solstone: 함께 있어야 할 네이티브 solstone-core-sol 프로그램 파일을 실행할 수 없습니다: '"$3"'. 저널 앱을 다시 설치하세요.' >&2 ;;
         'ko:unix:executable') printf '%s\n' 'solstone: 함께 있어야 할 네이티브 solstone-core-sol 프로그램 파일을 실행할 수 없습니다: '"$3"'. solstone 및 solstone-core-sol 항목을 다시 설치하세요.' >&2 ;;
+        'mr:mac:cycle') printf '%s\n' 'solstone: नेटिव्ह लाँचर सिम्बॉलिक लिंकमध्ये चक्र आढळले. journal ॲप पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:unix:cycle') printf '%s\n' 'solstone: नेटिव्ह लाँचर सिम्बॉलिक लिंकमध्ये चक्र आढळले. solstone आणि solstone-core-sol पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:mac:dangling') printf '%s\n' 'solstone: नेटिव्ह लाँचर सिम्बॉलिक लिंकचे लक्ष्य नाही: '"$3"'. journal ॲप पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:unix:dangling') printf '%s\n' 'solstone: नेटिव्ह लाँचर सिम्बॉलिक लिंकचे लक्ष्य नाही: '"$3"'. solstone आणि solstone-core-sol पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:mac:missing') printf '%s\n' 'solstone: सोबतची नेटिव्ह solstone-core-sol फाइल गहाळ आहे: '"$3"'. journal ॲप पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:unix:missing') printf '%s\n' 'solstone: सोबतची नेटिव्ह solstone-core-sol फाइल गहाळ आहे: '"$3"'. solstone आणि solstone-core-sol पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:mac:executable') printf '%s\n' 'solstone: सोबतची नेटिव्ह solstone-core-sol फाइल एक्झिक्युटेबल नाही: '"$3"'. journal ॲप पुन्हा इंस्टॉल करा.' >&2 ;;
+        'mr:unix:executable') printf '%s\n' 'solstone: सोबतची नेटिव्ह solstone-core-sol फाइल एक्झिक्युटेबल नाही: '"$3"'. solstone आणि solstone-core-sol पुन्हा इंस्टॉल करा.' >&2 ;;
         'my:mac:cycle') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
         'my:unix:cycle') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
         'my:mac:dangling') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်က မရှိသည့် နေရာကို ညွှန်းနေသည်: '"$3"'။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;

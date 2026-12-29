@@ -199,7 +199,7 @@
     const date = new Date(value);
     return global.JournalI18n.formatDate(date, {
       year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone,
-    }) || date.toLocaleString(undefined, { timeZone });
+    }) || date.toLocaleString(global.JournalI18n?.formatLocale, { timeZone });
   }
 
   function ymd(ms, timeZone) {

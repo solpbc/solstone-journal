@@ -92,7 +92,7 @@ BOOTSTRAP_PLATFORM_TAKEOVER=1
 bootstrap_init_lang() {
 	_bs_tag=${_bs_requested-}
 	case "$_bs_tag" in
-	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id|ja|ko) ;;
+	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id|ja|ko|mr) ;;
 	*) _bs_tag=en-US ;;
 	esac
 	if [ "$_bs_tag" != en-US ]; then
@@ -2996,6 +2996,201 @@ bootstrap_lookup() {
 		;;
 	ko:libz-missing)
 		_bs_lookup='libz.so.1 파일이 없습니다. 이 라이브러리를 설치하세요'
+		;;
+	mr:installed)
+		_bs_lookup='{3} येथे {1} {2} इंस्टॉल झाले'
+		;;
+	mr:path-not-updated)
+		_bs_lookup='PATH अपडेट केला नाही (--no-path)'
+		;;
+	mr:path-updated)
+		_bs_lookup='{1} मध्ये PATH अपडेट केला'
+		;;
+	mr:use-terminal-file)
+		_bs_lookup='या टर्मिनलमध्ये solstone वापरण्यासाठी: . {1}'
+		;;
+	mr:new-terminals)
+		_bs_lookup='नवीन टर्मिनलमध्ये solstone सापडते. या टर्मिनलमध्ये वापरण्यासाठी: . ~/.profile'
+		;;
+	mr:use-terminal-profile)
+		_bs_lookup='या टर्मिनलमध्ये solstone वापरण्यासाठी: . ~/.profile'
+		;;
+	mr:then-version)
+		_bs_lookup='नंतर: {1} --version'
+		;;
+	mr:finish-browser)
+		_bs_lookup='आत्ताच उघडलेल्या ब्राउझरमध्ये सेटअप पूर्ण करा. तो बंद केला तर ही कमांड चालवा: solstone journal open /init'
+		;;
+	mr:finish-command)
+		_bs_lookup='सेटअप पूर्ण करा: solstone journal open /init'
+		;;
+	mr:browser-failed)
+		_bs_lookup='ब्राउझर उघडता आला नाही. वरील कमांड चालवा.'
+		;;
+	mr:forward-ports)
+		_bs_lookup='दुसऱ्या कॉम्प्युटरवरून SSH वापरून जर्नलचे पोर्ट फॉरवर्ड करा:'
+		;;
+	mr:replace-login)
+		_bs_lookup='YOUR_LOGIN आणि JOURNAL_COMPUTER च्या जागी या कॉम्प्युटरचे SSH लॉग-इनचे नाव आणि पत्ता टाका. ते टर्मिनल उघडे ठेवा.'
+		;;
+	mr:print-url-init)
+		_bs_lookup='नंतर या कॉम्प्युटरवर solstone journal open /init --print-url चालवा आणि कमांडने दाखवलेली लिंक एका मिनिटात दुसऱ्या कॉम्प्युटरवर उघडा.'
+		;;
+	mr:next-app)
+		_bs_lookup='पुढे: या कॉम्प्युटरवर solstone ॲप जोडा.'
+		;;
+	mr:after-setup-gui)
+		_bs_lookup='सेटअपनंतर solstone journal open /app/network/ चालवा आणि पेअरिंग लिंक तयार करण्यासाठी "डिव्हाइस पेअर करा" निवडा.'
+		;;
+	mr:after-setup-headless)
+		_bs_lookup='सेटअपनंतर या कॉम्प्युटरवर solstone journal open /app/network/ --print-url चालवा, ती लिंक एका मिनिटात दुसऱ्या कॉम्प्युटरवर उघडा आणि पेअरिंग लिंक तयार करण्यासाठी "डिव्हाइस पेअर करा" निवडा.'
+		;;
+	mr:linux-app)
+		_bs_lookup='linux ॲप सेटअप: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	mr:verified-installed)
+		_bs_lookup='{3} येथे {1} {2} इंस्टॉल झाल्याची पडताळणी झाली'
+		;;
+	mr:prune-left)
+		_bs_lookup='जुन्या आवृत्त्या तशाच ठेवल्या आहेत: {1}'
+		;;
+	mr:prune-one)
+		_bs_lookup='1 जुनी आवृत्ती काढून टाकली; {1} आणि त्यापूर्वी इंस्टॉल केलेल्या दोन आवृत्त्या राहतील'
+		;;
+	mr:prune-many)
+		_bs_lookup='{1} जुन्या आवृत्त्या काढून टाकल्या; {2} आणि त्यापूर्वी इंस्टॉल केलेल्या दोन आवृत्त्या राहतील'
+		;;
+	mr:prune-retained)
+		_bs_lookup='{1} आवृत्ती डिरेक्टरी ठेवल्या; current -> {2}'
+		;;
+	mr:prune-retry)
+		_bs_lookup='जुन्या आवृत्त्या काढताना current बदलले; पुन्हा प्रयत्न करा'
+		;;
+	mr:models-unfinished)
+		_bs_lookup='setup-failed: मॉडेल इंस्टॉलेशन पूर्ण झाले नाही; {1}/bin/{2} install-models --variant auto चालवा आणि नंतर सेटअप पूर्ण करण्यासाठी हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:setup-refused)
+		_bs_lookup='कोणताही बदल करण्यापूर्वी सेटअप नाकारला गेला आणि आधीचे current लक्ष्य पूर्ववत केले; नाकारण्याचे कारण दूर करा आणि नंतर हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:setup-pending)
+		_bs_lookup='current अजूनही प्रस्तावित आवृत्तीवर आहे आणि तिच्या पोचपावतीत सेटअप प्रलंबित असल्याची नोंद आहे; हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:receipt-pending)
+		_bs_lookup='सेटअप पूर्ण झाला पण त्याची पोचपावती अजूनही प्रलंबित आहे; हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:standalone-retired)
+		_bs_lookup='काहीही बदलले नाही. जर्नल इंस्टॉल करण्यासाठी ही कमांड चालवा: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}'
+		;;
+	mr:package-route)
+		_bs_lookup='हे इंस्टॉलेशन पॅकेज डेटाबेसच्या ताब्यात आहे; ही कमांड चालवा: {1}'
+		;;
+	mr:upgrade-missing)
+		_bs_lookup='इंस्टॉल केलेला कोणताही जर्नल मार्ग आढळला नाही; --upgrade शिवाय दस्तऐवजात दिलेली इंस्टॉल कमांड चालवा'
+		;;
+	mr:downgrade)
+		_bs_lookup='आवृत्ती खाली नेण्याला किंवा जुन्या आवृत्तीवर परत जाण्याला सपोर्ट नाही; अपडेट फक्त पुढे जातात ({1} < {2})'
+		;;
+	mr:newer-release)
+		_bs_lookup='साइन केलेल्या रिलीजशी इंस्टॉल केलेल्या फाइलची पडताळणी करता आली नाही. नवीन रिलीज इंस्टॉल करा.'
+		;;
+	mr:version-compare)
+		_bs_lookup='{1} आणि {2} यांची तुलना करता येत नाही; सध्याची आवृत्ती पुन्हा इंस्टॉल करा'
+		;;
+	mr:home-unset)
+		_bs_lookup='HOME सेट केलेले नाही'
+		;;
+	mr:macos-app)
+		_bs_lookup='macos मध्ये journal.app वापरले जाते; ते इंस्टॉल करण्यासाठी ही लिंक वापरा: https://solstone.app/install.sh'
+		;;
+	mr:os-name)
+		_bs_lookup='os={1}'
+		;;
+	mr:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	mr:prefix-not-dir)
+		_bs_lookup='निवडलेला प्रीफिक्स खरी डिरेक्टरी नाही; त्यात बदल करू नका आणि दुसरा --prefix निवडा'
+		;;
+	mr:prefix-dot-segments)
+		_bs_lookup='निवडलेल्या प्रीफिक्समध्ये . किंवा .. हे भाग आहेत; थेट पूर्ण पाथ असलेला --prefix निवडा'
+		;;
+	mr:prefix-unwritable)
+		_bs_lookup='निवडलेला प्रीफिक्स तयार करता आला नाही; लिहिण्याची परवानगी असलेला --prefix निवडा'
+		;;
+	mr:not-ours)
+		_bs_lookup='{1}/current, {1}/versions किंवा {1}/install-receipt हे पडताळलेल्या solstone-journal इंस्टॉलेशनमधील नाहीत, त्यामुळे काहीही बदलले नाही. त्यांपैकी काही आधीच्या इंस्टॉलेशनमधून उरले असतील तर ते बाजूला हलवा आणि ही कमांड पुन्हा चालवा; नाहीतर दुसरा --prefix निवडा'
+		;;
+	mr:both-routes)
+		_bs_lookup='डिरेक्टरी मार्ग आणि पॅकेज मार्ग असे दोन्ही आढळले; दोन्हीमध्ये बदल करू नका आणि त्यांपैकी एक निवडा'
+		;;
+	mr:version-not-dir)
+		_bs_lookup='निवडलेला आवृत्ती पाथ खरी डिरेक्टरी नाही; त्यात बदल करू नका आणि solstone journal setup चालवा'
+		;;
+	mr:version-provenance)
+		_bs_lookup='निवडलेल्या आवृत्तीच्या मूळ स्रोताची माहिती अपूर्ण आहे; त्या आवृत्तीत बदल करू नका आणि solstone journal setup चालवा'
+		;;
+	mr:lane-receipt)
+		_bs_lookup='हस्तांतरित केलेल्या डिरेक्टरी ट्रीमध्ये रिलीज चॅनलची पोचपावती नाही; --lane release, staging किंवा dev वापरून पुन्हा चालवा'
+		;;
+	mr:lock-stale)
+		_bs_lookup='जुने मार्ग लॉक काढून टाकता आले नाही; कोणतेही install.sh सुरू नसेल तर {1} काढून टाका आणि पुन्हा प्रयत्न करा'
+		;;
+	mr:lock-acquired)
+		_bs_lookup='इतर एका इंस्टॉलेशन प्रक्रियेने {1} घेतले आहे; ती पूर्ण होण्याची वाट पहा आणि नंतर पुन्हा प्रयत्न करा'
+		;;
+	mr:lock-held)
+		_bs_lookup='इतर एखादी इंस्टॉलेशन प्रक्रिया {1} वापरत असण्याची शक्यता आहे; ती पूर्ण होण्याची वाट पहा, किंवा कोणतेही install.sh सुरू नसेल तर तीच लॉक डिरेक्टरी काढून टाका आणि पुन्हा प्रयत्न करा'
+		;;
+	mr:path-changed)
+		_bs_lookup='इंस्टॉलेशनदरम्यान निवडलेला आवृत्ती पाथ बदलला; पुन्हा प्रयत्न करा'
+		;;
+	mr:path-changed-leave)
+		_bs_lookup='इंस्टॉलेशनदरम्यान निवडलेला आवृत्ती पाथ बदलला; त्यात बदल करू नका आणि पुन्हा प्रयत्न करा'
+		;;
+	mr:versions-changed)
+		_bs_lookup='इंस्टॉलेशनदरम्यान {1}/versions बदलले; पुन्हा प्रयत्न करा'
+		;;
+	mr:unfinished-clear)
+		_bs_lookup='{1}/versions मधून आधीचे अपूर्ण इंस्टॉलेशन साफ करता आले नाही; पुन्हा प्रयत्न करा'
+		;;
+	mr:unknown-argument)
+		_bs_lookup='अज्ञात आर्ग्युमेंट {1}'
+		;;
+	mr:installer-outdated)
+		_bs_lookup='हे install.sh (रिव्हिजन {1}) या रिलीजच्या किमान इंस्टॉलर रिव्हिजनपेक्षा ({2}) जुने आहे; नवीन इंस्टॉलर येथून घ्या: https://solstone.app/install.sh'
+		;;
+	mr:flip-unrestored)
+		_bs_lookup='current बदलणे अयशस्वी झाले; आधीचे current लक्ष्य पूर्ववत करता आले नाही; {1} तपासा आणि नंतर हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:setup-unrestored)
+		_bs_lookup='कोणताही बदल करण्यापूर्वी सेटअप नाकारला गेला; आधीचे current लक्ष्य पूर्ववत करता आले नाही; {1} तपासा आणि नंतर हीच install.sh कमांड पुन्हा चालवा'
+		;;
+	mr:adopted-tree-hint)
+		_bs_lookup='सध्याच्या डिरेक्टरी ट्रीमध्ये बदल करू नका आणि solstone journal setup चालवा; तरीही सेटअप नाकारला गेला तर दुसरा --prefix निवडा'
+		;;
+	mr:floor-still-running)
+		_bs_lookup='सध्याचे इंस्टॉलेशन बदललेले नाही आणि सुरूच आहे.'
+		;;
+	mr:libc-undetermined)
+		_bs_lookup='glibc ची आवृत्ती ठरवता आली नाही आणि जर्नलसाठी glibc 2.34 किंवा त्याहून नवीन आवृत्ती आवश्यक आहे. काहीही बदलले नाही. उपाय: Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 किंवा कोणत्याही नवीन रिलीजसारख्या glibc-आधारित linux वर इंस्टॉलर चालवा.'
+		;;
+	mr:glibc-too-old)
+		_bs_lookup='या सिस्टमवर glibc {1} आहे आणि जर्नलसाठी glibc 2.34 किंवा त्याहून नवीन आवृत्ती आवश्यक आहे. काहीही बदलले नाही. उपाय: ती आवृत्ती समाविष्ट असलेल्या रिलीजवर जा, उदाहरणार्थ Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 किंवा कोणत्याही नवीन रिलीजवर, आणि नंतर ही कमांड पुन्हा चालवा.'
+		;;
+	mr:cxx-missing)
+		_bs_lookup='libstdc++.so.6 सापडली नाही आणि जर्नलसाठी GCC 11 चे C++ रनटाइम आवश्यक आहे. काहीही बदलले नाही. उपाय: libstdc++6 (Debian, Ubuntu) किंवा libstdc++ (Fedora, RHEL) इंस्टॉल करा आणि नंतर ही कमांड पुन्हा चालवा.'
+		;;
+	mr:cxx-too-old)
+		_bs_lookup='या सिस्टमवरील C++ रनटाइम (libstdc++.so.6) GCC 11 पेक्षा जुने आहे (GLIBCXX_3.4.29 नाही) आणि जर्नलसाठी GCC 11 किंवा त्याहून नवीन आवश्यक आहे. काहीही बदलले नाही. उपाय: libstdc++6 (Debian, Ubuntu) किंवा libstdc++ (Fedora, RHEL) अपडेट करा आणि नंतर ही कमांड पुन्हा चालवा.'
+		;;
+	mr:libgomp-missing)
+		_bs_lookup='libgomp.so.1 सापडली नाही आणि जर्नलला तिची गरज आहे. काहीही बदलले नाही. उपाय: libgomp1 (Debian, Ubuntu) किंवा libgomp (Fedora, RHEL) इंस्टॉल करा आणि नंतर ही कमांड पुन्हा चालवा.'
+		;;
+	mr:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 सापडली नाही आणि जर्नलला तिची गरज आहे. काहीही बदलले नाही. उपाय: libgcc-s1 (Debian, Ubuntu) किंवा libgcc (Fedora, RHEL) इंस्टॉल करा आणि नंतर ही कमांड पुन्हा चालवा.'
+		;;
+	mr:libz-missing)
+		_bs_lookup='libz.so.1 उपलब्ध नाही; ती लायब्ररी इंस्टॉल करा'
 		;;
 	*)
 		return 1

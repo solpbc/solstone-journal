@@ -3463,4 +3463,19 @@ pass('Windows local-network bind_failed recovery, stale error clear, pairing mod
 }
 pass('the Marathi formatting tag writes dates and "days ago" in 0-9');
 
+{
+  document.documentElement.lang = 'my';
+  const { formatLocale } = await import('../ui/i18n.js?my');
+  if (formatLocale !== 'my-u-nu-latn') throw new Error(`Burmese formatLocale: ${formatLocale}`);
+  const shown = [
+    new Intl.RelativeTimeFormat(formatLocale, { numeric: 'auto' }).format(-3, 'day'),
+    new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(formatLocale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+  ].join('|');
+  if (!shown.includes('3') || !shown.includes('28') || !shown.includes('2026') || /[\u1040-\u1049]/.test(shown)) {
+    throw new Error(`Burmese digits: ${shown}`);
+  }
+  document.documentElement.lang = 'en-US';
+}
+pass('the Burmese formatting tag writes dates and "days ago" in 0-9');
+
 console.log(`DOM CASES: ${passed} passed`);

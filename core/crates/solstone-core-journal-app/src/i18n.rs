@@ -255,6 +255,22 @@ mod tests {
     }
 
     #[test]
+    fn marathi_negotiates_to_its_packaged_locale() {
+        let supported = &["en-US", "hi", "mr"];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for (input, expected) in [
+            (&["mr"][..], "mr"),
+            (&["mr-IN", "en-US"][..], "mr"),
+            (&["mr-Deva-IN"][..], "mr"),
+            (&["vi-VN", "mr-IN"][..], "mr"),
+            (&["hi-IN", "mr-IN"][..], "hi"),
+            (&["vi-VN"][..], "en-US"),
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
+        }
+    }
+
+    #[test]
     fn non_english_locale_for_omits_english_and_keeps_other_tags() {
         assert_eq!(non_english_locale_for(ENGLISH), None);
         assert_eq!(non_english_locale_for("en-XA"), Some("en-XA"));

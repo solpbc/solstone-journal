@@ -8648,7 +8648,7 @@ window.SolViews.register('thinking', (() => {
     const paceState = {data: null, range: RANGES.includes(kept?.range) ? kept.range : 'day', selected: -1, loading: null, failed: false};
     const $ = (id) => markup().querySelector(`#${id}`); // this view's markup only
 
-    const number = (value) => Math.round(value).toLocaleString();
+    const number = (value) => Math.round(value).toLocaleString(window.JournalI18n?.formatLocale);
     const percent = (part, whole) => {
       if (!whole) return '0%';
       const value = (part / whole) * 100;
@@ -8660,7 +8660,7 @@ window.SolViews.register('thinking', (() => {
       const at = new Date(start * 1000);
       const text = window.JournalClock
         ? window.JournalClock.formatInstant(at, {hour: 'numeric'})
-        : at.toLocaleString(undefined, {hour: 'numeric'});
+        : at.toLocaleString(window.JournalI18n?.formatLocale, {hour: 'numeric'});
       return window.JournalI18n.dateInSentence(text).replace(/ /g, ' ');
     };
     const whenLabel = (bar) => (bar.start === undefined

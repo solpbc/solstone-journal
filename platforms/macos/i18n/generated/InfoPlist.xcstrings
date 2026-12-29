@@ -57,6 +57,12 @@
             "value": "journal"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -145,6 +151,12 @@
             "value": "journal"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -228,6 +240,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc. All rights reserved."

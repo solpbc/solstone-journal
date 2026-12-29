@@ -5304,6 +5304,9 @@ testCase('external-navigation carries configured portal language on clicks, rewr
   const signed = 'https://services.solstone.app/enable/spp?nonce=abc&assertion=a%2Fb%3D&next=%2Fx%3Fy%3D1&next_sig=sig%2B2#top';
   assert.strictEqual(outside.portalUrl(signed), signed);
 
+  assert.strictEqual(outside.setPortalLanguage('mr'), 'mr');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=mr');
+
   assert.strictEqual(outside.setPortalLanguage('my'), 'my');
   assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=my');
   assert.strictEqual(outside.portalUrl('https://services.solstone.app'), 'https://services.solstone.app?lang=my');

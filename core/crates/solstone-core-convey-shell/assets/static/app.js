@@ -106,7 +106,7 @@ window.SurfaceState = (() => {
     if (window.JournalClock) {
       return window.JournalClock.formatInstant(date);
     }
-    return date.toLocaleString();
+    return date.toLocaleString(window.JournalI18n?.formatLocale);
   }
 
   function renderErrorActions({ retry, retryLabel, secondary, reportable, heading, apiError }) {

@@ -717,7 +717,7 @@
 
   function renderCount(id, value) {
     return window.JournalI18n.render(id, [
-      ['count', value.toLocaleString()], ['quantity', window.JournalI18n.cardinalQuantity(value)]
+      ['count', value.toLocaleString(window.JournalI18n?.formatLocale)], ['quantity', window.JournalI18n.cardinalQuantity(value)]
     ]);
   }
 
@@ -1085,9 +1085,9 @@
     // Render stats cards
     const statsGrid = document.getElementById('statsGrid');
     statsGrid.innerHTML = ''; // Clear existing content
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.days'), totalDays.toLocaleString()));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.audio'), totalAudioHours.toLocaleString()));
-    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.screen'), totalScreenHours.toLocaleString()));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.days'), totalDays.toLocaleString(window.JournalI18n?.formatLocale)));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.audio'), totalAudioHours.toLocaleString(window.JournalI18n?.formatLocale)));
+    statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.screen'), totalScreenHours.toLocaleString(window.JournalI18n?.formatLocale)));
     statsGrid.appendChild(statCard(window.JournalI18n.render('journal.window.stats.totals.tokens'), fmtTokens(totalTokens)));
     const diskCard = statCard(window.JournalI18n.render('journal.window.stats.totals.disk'), fmtBytes(totals.day_bytes || 0));
     if (stats.disk_measured_at) {

@@ -61,7 +61,7 @@ pub async fn journal_language(journal_root: PathBuf) -> Response {
 /// Languages the "your journal's language" picker offers, each in its own name
 /// and script. They aren't translated: an owner finds their language by the
 /// name they read it in.
-const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 14] = [
+const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 15] = [
     ("en-US", "English"),
     ("id", "Bahasa Indonesia"),
     ("de", "Deutsch"),
@@ -69,6 +69,7 @@ const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 14] = [
     ("fr", "français"),
     ("it", "italiano"),
     ("pt-BR", "português (Brasil)"),
+    ("mr", "मराठी"),
     ("hi", "हिन्दी"),
     ("te", "తెలుగు"),
     ("th", "ไทย"),
@@ -2425,7 +2426,7 @@ mod tests {
     fn the_language_picker_keeps_packaged_recognition_languages_independent_of_writing() {
         let all_languages = &[
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr", "pt-BR", "id",
-            "ja", "ko",
+            "ja", "ko", "mr",
         ];
         let empty = serde_json::Map::new();
         let english_only = super::journal_language_choice(&empty, &["en-US"]);
@@ -2442,7 +2443,7 @@ mod tests {
         assert_eq!(
             tags,
             [
-                "en-US", "id", "de", "es-419", "fr", "it", "pt-BR", "hi", "te", "th", "my",
+                "en-US", "id", "de", "es-419", "fr", "it", "pt-BR", "mr", "hi", "te", "th", "my",
                 "zh-Hans", "ja", "ko"
             ]
         );
@@ -2454,6 +2455,7 @@ mod tests {
             ("id", Some("id")),
             ("ja", Some("ja")),
             ("ko", Some("ko")),
+            ("mr", Some("mr")),
             ("my", None),
         ] {
             let cfg = json!({ "identity": { "language": tag } });
@@ -2579,7 +2581,7 @@ mod tests {
         )
         .await;
         assert_eq!(status, axum::http::StatusCode::OK);
-        for accepted in ["th", "ja", "ko"] {
+        for accepted in ["th", "ja", "ko", "mr"] {
             let (status, _) = post_identity(
                 root.path(),
                 json!({"section":"identity","data":{"language":accepted}}),

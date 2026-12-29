@@ -2466,6 +2466,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("id", "other", "in", Some("id")),
         ("ja", "other", "ja", Some("ja")),
         ("ko", "other", "ko", Some("ko")),
+        ("mr", "en", "mr", Some("mr")),
     ] {
         let entry = reg
             .locales
@@ -2507,19 +2508,6 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    let mr = reg
-        .locales
-        .iter()
-        .find(|l| l.tag == "mr")
-        .expect("mr registered");
-    assert_eq!(mr.tier, crate::vocab::LocaleTier::Draft);
-    assert_eq!(mr.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(mr.production, crate::vocab::ReleaseState::Withheld);
-    assert_eq!(mr.cardinal.as_deref(), Some("en"));
-    assert_eq!(mr.android_qualifier.as_deref(), Some("mr"));
-    assert_eq!(mr.webextension_folder.as_deref(), Some("mr"));
-    assert!(crate::locale::is_standard_formatting_locale("mr"));
-
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2545,14 +2533,10 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "my", "pt-BR", "te", "th",
-            "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "mr", "my", "pt-BR", "te",
+            "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
-        assert!(
-            !prod.iter().any(|l| l == "mr"),
-            "prod bundle {bundle_id} admitted mr: {prod:?}"
-        );
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
@@ -2664,7 +2648,14 @@ fn test_burmese_and_hindi_development_targets() {
     let dev = unique_temp_dir("burmese_hindi_development");
     targets("development", None, &dev);
     let classic = fs::read_to_string(dev.join("classic/link-host/api.js")).unwrap();
-    assert!(classic.contains(r#""my":"#));
+    assert!(
+        classic.contains(r#""my": { bundleLocale: "my-u-nu-latn", cardinal: "other" }"#),
+        "{classic}"
+    );
+    assert!(
+        classic.contains(r#""hi": { bundleLocale: "hi", cardinal: "one-zero" }"#),
+        "{classic}"
+    );
     let native = dev.join("webextension/link-host/_locales");
     assert!(native.join("en_US/messages.json").is_file());
     let hindi = fs::read_to_string(native.join("hi/messages.json")).unwrap();
@@ -2726,6 +2717,104 @@ fn test_burmese_and_hindi_development_targets() {
 }
 
 #[test]
+fn test_burmese_latin_digits_bundle_locale_in_js_targets() {
+    assert_eq!(crate::locale::formatting_tag("my"), "my-u-nu-latn");
+    assert_eq!(crate::locale::formatting_tag("mr"), "mr-u-nu-latn");
+    assert_eq!(crate::locale::formatting_tag("hi"), "hi");
+    assert_eq!(crate::locale::formatting_tag("th"), "th");
+    assert_eq!(crate::locale::formatting_tag("en-US"), "en-US");
+
+    let cat = build_draft_test_catalog("burmese_latin_digits_js");
+    let reg = draft_registry(&["my", "hi"]);
+    let meta = cat.join("meta/link.test.count.json");
+    let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
+    sidecar["webextension"] = false.into();
+    fs::write(&meta, serde_json::to_vec(&sidecar).unwrap()).unwrap();
+
+    for (locale, fixture) in [
+        (
+            "my",
+            "link.test.hello = မင်္ဂလာပါ\nlink.test.count = { $count ->\n   *[other] { $count } ခု\n}\n",
+        ),
+        (
+            "hi",
+            "link.test.hello = नमस्ते\nlink.test.count = { $count ->\n    [one] { $count } वस्तु\n   *[other] { $count } वस्तुएँ\n}\n",
+        ),
+    ] {
+        fs::write(cat.join(format!("translations/{locale}.ftl")), fixture).unwrap();
+        let mut err = Vec::new();
+        assert_eq!(
+            crate::cli::run_lock_with(
+                &[
+                    cat.to_str().unwrap().to_string(),
+                    "--acknowledge".to_string(),
+                    locale.to_string(),
+                ],
+                &reg,
+                &mut err,
+            ),
+            0,
+            "{}",
+            String::from_utf8_lossy(&err)
+        );
+    }
+
+    let out = unique_temp_dir("burmese_latin_digits_js_out");
+    let args = vec![
+        cat.to_str().unwrap().to_string(),
+        "--channel".to_string(),
+        "development".to_string(),
+        "--target".to_string(),
+        "esm".to_string(),
+        "--target".to_string(),
+        "classic".to_string(),
+        "--out".to_string(),
+        out.to_str().unwrap().to_string(),
+    ];
+    assert_eq!(crate::cli::run_targets_with(&args, &reg), 0);
+
+    let my_line = r#""my": { bundleLocale: "my-u-nu-latn", cardinal: "other" }"#;
+    let hi_line = r#""hi": { bundleLocale: "hi", cardinal: "one-zero" }"#;
+    for api in ["esm/link-host/api.mjs", "classic/link-host/api.js"] {
+        let text = fs::read_to_string(out.join(api)).unwrap();
+        assert!(text.contains(my_line), "{api}");
+        assert!(text.contains(hi_line), "{api}");
+    }
+
+    let runner = out.join("check_my_digits.mjs");
+    fs::write(
+        &runner,
+        r#"
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+
+const mod = await import(pathToFileURL(process.env.ESM_API_PATH).href);
+const myText = mod.render("my", "link.test.count", [["count", mod.cardinal(42)]], { useIsolating: false });
+assert.equal(myText, "42 ခု", `expected ASCII 0-9 digits in Burmese NUMBER(), got: ${myText}`);
+assert.equal(/[\u1040-\u1049]/.test(myText), false, `unexpected Myanmar digits: ${myText}`);
+const hiText = mod.render("hi", "link.test.count", [["count", mod.cardinal(42)]], { useIsolating: false });
+assert.equal(hiText, "42 वस्तुएँ", hiText);
+"#,
+    )
+    .unwrap();
+    let status = std::process::Command::new("node")
+        .arg(&runner)
+        .env("ESM_API_PATH", out.join("esm/link-host/api.mjs"))
+        .output()
+        .expect("spawn node to verify Burmese NUMBER() digits");
+    assert!(
+        status.status.success(),
+        "node check failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&status.stdout),
+        String::from_utf8_lossy(&status.stderr)
+    );
+
+    for dir in [cat, out] {
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
 fn test_marathi_plural_branches_and_latin_digits_across_targets() {
     // The two nouns share no spelling, so a wrong category shows in the text.
     const ONE: &str = "वही";
@@ -2771,10 +2860,12 @@ fn test_marathi_plural_branches_and_latin_digits_across_targets() {
     let dev = unique_temp_dir("marathi_development");
     targets("development", &all, &dev);
     let locale_line = "\"mr\": { bundleLocale: \"mr-u-nu-latn\", cardinal: \"en\" }";
+    let burmese_line = "\"my\": { bundleLocale: \"my-u-nu-latn\", cardinal: \"other\" }";
     for api in ["esm/link-host/api.mjs", "classic/link-host/api.js"] {
         let text = fs::read_to_string(dev.join(api)).unwrap();
         assert!(text.contains(locale_line), "{api}");
-        assert_eq!(text.matches("-u-nu-").count(), 1, "{api}");
+        assert!(text.contains(burmese_line), "{api}");
+        assert_eq!(text.matches("-u-nu-").count(), 2, "{api}");
     }
 
     let android = fs::read_to_string(dev.join("android/link-host/values-mr/strings.xml")).unwrap();

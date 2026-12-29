@@ -220,7 +220,7 @@
     if (window.JournalClock) {
       return window.JournalClock.formatInstant(date, { hour: '2-digit', minute: '2-digit' });
     }
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(window.JournalI18n?.formatLocale, { hour: '2-digit', minute: '2-digit' });
   }
 
   function formatDateTime(ts) {
@@ -231,7 +231,7 @@
     if (window.JournalClock) {
       return window.JournalClock.formatInstant(date);
     }
-    return date.toLocaleString();
+    return date.toLocaleString(window.JournalI18n?.formatLocale);
   }
 
   function severityIcon(severity) {

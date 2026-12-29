@@ -57,6 +57,12 @@
             "value": "터미널 앱을 열지 못했습니다. 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal उघडता आले नाही. पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -143,6 +149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에서 터미널 앱을 찾지 못했습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर Terminal सापडले नाही."
           }
         },
         "my": {
@@ -233,6 +245,12 @@
             "value": "관리자 터미널을 열지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ॲडमिन टर्मिनल उघडता आले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -321,6 +339,12 @@
             "value": "관리자 터미널 열기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ॲडमिन टर्मिनल उघडा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -404,6 +428,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -497,6 +527,12 @@
             "value": "백업은 내 저널을 안전하게 지킵니다. 내 저널에서 백업을 설정하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअप तुमचे जर्नल सुरक्षित ठेवतो. तो तुमच्या जर्नलमधून सेट अप करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -583,6 +619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 앱이 내 저널의 응답을 읽지 못했습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या जर्नलकडून आलेली माहिती journal ॲपला वाचता आली नाही."
           }
         },
         "my": {
@@ -673,6 +715,12 @@
             "value": "저널 앱이 브라우저에서 내 저널을 열지 못했습니다. 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲपला तुमच्या ब्राउझरमध्ये तुमचे जर्नल उघडता आले नाही. पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -759,6 +807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 앱이 이 mac에 있는 내 저널에 연결하지 못했습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲपला या mac वरील तुमच्या जर्नलशी कनेक्ट होता आले नाही."
           }
         },
         "my": {
@@ -849,6 +903,12 @@
             "value": "저널 앱이 내 저널의 응답을 너무 오래 기다렸습니다. 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲपने तुमच्या जर्नलची खूप वेळ वाट पाहिली. पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -935,6 +995,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 아직 저널 앱에 응답할 준비가 되지 않았습니다. 잠시 후에 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल अजून journal ॲपसाठी तयार नाही. थोड्या वेळाने पुन्हा प्रयत्न करा."
           }
         },
         "my": {
@@ -1025,6 +1091,12 @@
             "value": "기기 페어링"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस पेअर करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1111,6 +1183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करा"
           }
         },
         "my": {
@@ -1201,6 +1279,12 @@
             "value": "닫기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1287,6 +1371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "복사됨 ✓"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी केले ✓"
           }
         },
         "my": {
@@ -1377,6 +1467,12 @@
             "value": "링크 복사"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लिंक कॉपी करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1460,6 +1556,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩"
@@ -1553,6 +1655,12 @@
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ · 페어링: ⁨%3$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · ⁨%3$@⁩ रोजी पेअर केले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1639,6 +1747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · 페어링: ⁨%2$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ रोजी पेअर केले"
           }
         },
         "my": {
@@ -1729,6 +1843,12 @@
             "value": "기기를 페어링하면 내 저널에 연결됩니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस पेअर करा आणि ते तुमच्या जर्नलला जोडले जाईल."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1815,6 +1935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 기기 없음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अजून कोणतेही डिव्हाइस नाही"
           }
         },
         "my": {
@@ -1905,6 +2031,12 @@
             "value": "만료까지 ⁨%1$@⁩:⁨%2$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩:⁨%2$@⁩ मध्ये मुदत संपेल"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1991,6 +2123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기기를 페어링하려면 새 링크를 여세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस पेअर करण्यासाठी नवीन लिंक उघडा."
           }
         },
         "my": {
@@ -2081,6 +2219,12 @@
             "value": "링크 만료됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लिंकची मुदत संपली"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2167,6 +2311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기기를 불러오는 중..."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस लोड होत आहेत…"
           }
         },
         "my": {
@@ -2257,6 +2407,12 @@
             "value": "내 네트워크의 기기에 닫혀 있음"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2343,6 +2499,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "비공개 네트워크가 켜져 있으면 기기는 계속 비공개 네트워크를 통해 페어링할 수 있습니다. 휴대전화나 다른 컴퓨터를 내 네트워크를 통해 페어링하려면 내 저널을 내 네트워크에 여세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे खाजगी नेटवर्क चालू असताना डिव्हाइस त्यावरून अजूनही पेअर होऊ शकतात. तुमच्या स्वतःच्या नेटवर्कवरून फोन किंवा दुसरा कॉम्प्युटर पेअर करायचा असल्यास, तुमचे जर्नल त्या नेटवर्कसाठी उघडा."
           }
         },
         "my": {
@@ -2433,6 +2595,12 @@
             "value": "내 저널을 내 네트워크의 기기에 닫고 있습니다. 같은 네트워크의 기기가 직접 페어링하게 하려면 여기에서 다시 여세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद होत आहे. त्याच नेटवर्कवरील डिव्हाइसनी थेट पेअर व्हावे असे वाटत असल्यास ते येथे पुन्हा उघडा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2519,6 +2687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널을 내 네트워크의 기기에 열지 여부를 변경하지 못했습니다. 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही ते बदलता आले नाही. पुन्हा प्रयत्न करा."
           }
         },
         "my": {
@@ -2609,6 +2783,12 @@
             "value": "지금은 기기가 내 저널에 연결할 수 없습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस आत्ता तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2695,6 +2875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 네트워크의 기기에 열려 있음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे"
           }
         },
         "my": {
@@ -2785,6 +2971,12 @@
             "value": "내 네트워크의 기기에 열기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2871,6 +3063,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "마지막으로 확인됨: ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे दिसले ⁨%1$@⁩"
           }
         },
         "my": {
@@ -2961,6 +3159,12 @@
             "value": "마지막으로 확인됨: 방금"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे आत्ताच दिसले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3047,6 +3251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "마지막으로 확인된 시각을 알 수 없음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे कधी दिसले ते अज्ञात"
           }
         },
         "my": {
@@ -3137,6 +3347,12 @@
             "value": "연결한 적 없음"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अजून कनेक्ट झाले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3223,6 +3439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "상태 코드 ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थिती ⁨%1$@⁩"
           }
         },
         "my": {
@@ -3313,6 +3535,12 @@
             "value": "이 mac"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हा mac"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3399,6 +3627,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로컬 네트워크"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लोकल नेटवर्क"
           }
         },
         "my": {
@@ -3489,6 +3723,12 @@
             "value": "지금은 기기를 불러오지 못했습니다. 잠시 후에 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सध्या तुमची डिव्हाइस लोड करता आली नाहीत. थोड्या वेळाने पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3575,6 +3815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기기 목록이 준비되지 않음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस तयार नाहीत"
           }
         },
         "my": {
@@ -3665,6 +3911,12 @@
             "value": "저널을 시작한 다음 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल सुरू करा, नंतर पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3751,6 +4003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널이 실행 중이 아님"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल सुरू नाही"
           }
         },
         "my": {
@@ -3841,6 +4099,12 @@
             "value": "새 링크 열기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन लिंक उघडा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3927,6 +4191,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूर्ण झाले"
           }
         },
         "my": {
@@ -4017,6 +4287,12 @@
             "value": "이제 \"⁨%1$@⁩\" 기기가 내 저널에 연결할 수 있습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"⁨%1$@⁩\" आता तुमच्या जर्नलपर्यंत पोहोचू शकते"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4103,6 +4379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이제 새 기기가 내 저널에 연결할 수 있습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक नवीन डिव्हाइस आता तुमच्या जर्नलपर्यंत पोहोचू शकते"
           }
         },
         "my": {
@@ -4193,6 +4475,12 @@
             "value": "그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 직접 페어링하지 않았습니까?"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4279,6 +4567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 그 기기는 어디서나 내 저널에 연결할 수 있습니다. 직접 페어링하지 않았습니까?"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नाही का?"
           }
         },
         "my": {
@@ -4369,6 +4663,12 @@
             "value": "이 기기의 페어링을 해제하지 못했습니다. 다시 시도하거나 기기 화면에서 이 기기를 제거하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे डिव्हाइस अनपेअर करता आले नाही. पुन्हा प्रयत्न करा, किंवा \"डिव्हाइस\"मधून ते काढून टाका."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4455,6 +4755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "페어링을 해제했습니다. 다시 페어링할 때까지 그 기기는 내 저널에 연결할 수 없습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनपेअर केले. पुन्हा पेअर करेपर्यंत हे डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचू शकत नाही."
           }
         },
         "my": {
@@ -4545,6 +4851,12 @@
             "value": "이 기기 페어링 해제"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे डिव्हाइस अनपेअर करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4631,6 +4943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "페어링 코드"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेअरिंग कोड"
           }
         },
         "my": {
@@ -4721,6 +5039,12 @@
             "value": "페어링을 열지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेअरिंग उघडता आले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4807,6 +5131,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "페어링할 기기에서 이 코드를 스캔하거나 링크를 여세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्हाला जे डिव्हाइस पेअर करायचे आहे त्यावर हा कोड स्कॅन करा किंवा लिंक उघडा."
           }
         },
         "my": {
@@ -4897,6 +5227,12 @@
             "value": "페어링 링크"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेअरिंग लिंक"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4983,6 +5319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 내 네트워크의 기기에 닫혀 있어서 아직 다른 기기가 직접 연결할 수 없습니다. 페어링을 계속하려면 내 저널을 내 네트워크의 기기에 여세요. 또는 어디서나 페어링하려면 내 저널에서 비공개 네트워크를 켜세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद आहे, त्यामुळे दुसरे डिव्हाइस अजून त्याच्याशी थेट संपर्क साधू शकत नाही. पेअरिंग पुढे सुरू ठेवण्यासाठी तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल उघडा, किंवा कुठूनही पेअर करण्यासाठी तुमच्या जर्नलमध्ये तुमचे खाजगी नेटवर्क चालू करा."
           }
         },
         "my": {
@@ -5073,6 +5415,12 @@
             "value": "내 네트워크의 기기에 닫혀 있음"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5159,6 +5507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "페어링 여는 중..."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेअरिंग उघडत आहे…"
           }
         },
         "my": {
@@ -5249,6 +5603,12 @@
             "value": "기기 페어링"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस पेअर करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5335,6 +5695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस"
           }
         },
         "my": {
@@ -5425,6 +5791,12 @@
             "value": "연결된 다른 저널"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इतर जर्नल"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5511,6 +5883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제거"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काढून टाका"
           }
         },
         "my": {
@@ -5601,6 +5979,12 @@
             "value": "⁨%1$@⁩ 항목은 더 이상 내 저널에 접근할 수 없습니다. 나중에 다시 페어링할 수 있습니다.\n⁨%2$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ ला तुमच्या जर्नलचा ॲक्सेस राहणार नाही. तुम्ही नंतर पुन्हा पेअर करू शकता.\n⁨%2$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5687,6 +6071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기를 제거하지 못했습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे डिव्हाइस काढून टाकता आले नाही"
           }
         },
         "my": {
@@ -5777,6 +6167,12 @@
             "value": "⁨%1$@⁩ 항목을 제거하시겠습니까?"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ काढून टाकायचे का?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5863,6 +6259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시도"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुन्हा प्रयत्न करा"
           }
         },
         "my": {
@@ -5953,6 +6355,12 @@
             "value": "이름 없는 기기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नाव नसलेले डिव्हाइस"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6039,6 +6447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이름 없는 저널"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नाव नसलेले जर्नल"
           }
         },
         "my": {
@@ -6129,6 +6543,12 @@
             "value": "내 기기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमची डिव्हाइस"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6215,6 +6635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정 완료"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप ठीक झाला"
           }
         },
         "my": {
@@ -6305,6 +6731,12 @@
             "value": "초기 설정 완료 (⁨%1$@⁩ms)"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप ठीक झाला (⁨%1$@⁩ms)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6388,6 +6820,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
@@ -6481,6 +6919,12 @@
             "value": "진단 시작됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor सुरू झाले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6567,6 +7011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "진단: ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor: ⁨%1$@⁩"
           }
         },
         "my": {
@@ -6855,6 +7305,34 @@
             }
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "doctor: ⁨%5$@⁩ तपासणी (⁨%2$@⁩ अयशस्वी, ⁨%3$@⁩ चेतावणी, वगळलेल्या: ⁨%4$@⁩)"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "doctor: ⁨%5$@⁩ तपासण्या (⁨%2$@⁩ अयशस्वी, ⁨%3$@⁩ चेतावणी, वगळलेल्या: ⁨%4$@⁩)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7041,6 +7519,12 @@
             "value": "⁨%1$@⁩ 단계 완료 (⁨%2$@⁩)"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩ पूर्ण झाली (⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7127,6 +7611,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ 단계 완료 (⁨%2$@⁩, ⁨%3$@⁩ms)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩ पूर्ण झाली (⁨%2$@⁩, ⁨%3$@⁩ms)"
           }
         },
         "my": {
@@ -7217,6 +7707,12 @@
             "value": "실패"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अयशस्वी"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7303,6 +7799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정 실패"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप अयशस्वी"
           }
         },
         "my": {
@@ -7393,6 +7895,12 @@
             "value": "⁨%1$@⁩ 단계에서 초기 설정 실패"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ येथे सेटअप अयशस्वी"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7479,6 +7987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[형식이 잘못된 이벤트] ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[चुकीच्या स्वरूपातील इव्हेंट] ⁨%1$@⁩"
           }
         },
         "my": {
@@ -7569,6 +8083,12 @@
             "value": "정상"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठीक"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7655,6 +8175,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "건너뜀"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वगळा"
           }
         },
         "my": {
@@ -7745,6 +8271,12 @@
             "value": "⁨%1$@⁩ 단계 건너뜀"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩ वगळली"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7831,6 +8363,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ 단계 건너뜀 (⁨%2$@⁩)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩ वगळली (⁨%2$@⁩)"
           }
         },
         "my": {
@@ -7921,6 +8459,12 @@
             "value": "초기 설정 시작됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप सुरू झाला"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8007,6 +8551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정 시작됨 (버전 ⁨%1$@⁩, ⁨%2$@⁩)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप सुरू झाला (आवृत्ती ⁨%1$@⁩, ⁨%2$@⁩)"
           }
         },
         "my": {
@@ -8097,6 +8647,12 @@
             "value": "단계: ⁨%1$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी: ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8183,6 +8739,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ 단계 실패: ⁨%2$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩ अयशस्वी: ⁨%2$@⁩"
           }
         },
         "my": {
@@ -8273,6 +8835,12 @@
             "value": "단계 ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8359,6 +8927,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "알 수 없음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अज्ञात"
           }
         },
         "my": {
@@ -8449,6 +9023,12 @@
             "value": "[읽을 수 없는 줄] ⁨%1$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[पार्स न होणारी ओळ] ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8535,6 +9115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[인식할 수 없는 이벤트] ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[अपरिचित इव्हेंट] ⁨%1$@⁩"
           }
         },
         "my": {
@@ -8625,6 +9211,12 @@
             "value": "경고"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेतावणी"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8711,6 +9303,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "  경고: ⁨%1$@⁩"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  चेतावणी: ⁨%1$@⁩"
           }
         },
         "my": {
@@ -8801,6 +9399,12 @@
             "value": "  경고: ⁨%1$@⁩ (해결 방법: ⁨%2$@⁩)"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  चेतावणी: ⁨%1$@⁩ (दुरुस्ती: ⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8887,6 +9491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정이 끝나지 않았습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप पूर्ण झाला नाही"
           }
         },
         "my": {
@@ -8977,6 +9587,12 @@
             "value": "초기 설정 완료가 두 번 보고되었습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअपने दोनदा पूर्ण झाल्याचे कळवले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9063,6 +9679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정 시간이 초과되었습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप टाइमआउट झाला"
           }
         },
         "my": {
@@ -9153,6 +9775,12 @@
             "value": "거부됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नाकारले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9239,6 +9867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "허용됨"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परवानगी दिली"
           }
         },
         "my": {
@@ -9329,6 +9963,12 @@
             "value": "마이크"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मायक्रोफोन"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9415,6 +10055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "화면 기록"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्क्रीन रेकॉर्डिंग"
           }
         },
         "my": {
@@ -9505,6 +10151,12 @@
             "value": "알 수 없음, 권한 확인 중"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अज्ञात, परवानग्या तपासत आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9591,6 +10243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "시스템 설정 › 개인정보 보호 및 보안을 열고 solstone에 마이크를 허용하세요"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Settings › Privacy & Security उघडा आणि solstone साठी Microphone ला अनुमती द्या"
           }
         },
         "my": {
@@ -9681,6 +10339,12 @@
             "value": "시스템 설정 › 개인정보 보호 및 보안을 열고 solstone에 화면 및 시스템 오디오 녹음을 허용하세요"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Settings › Privacy & Security उघडा आणि solstone साठी Screen & System Audio Recording ला अनुमती द्या"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9767,6 +10431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 앱은 이 mac에서 내 저널이 계속 실행되게 합니다. 내 저널 자체는 브라우저에서 열립니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे ॲप या mac वर तुमचे जर्नल सुरू ठेवते. खुद्द तुमचे जर्नल तुमच्या ब्राउझरमध्ये उघडते."
           }
         },
         "my": {
@@ -9857,6 +10527,12 @@
             "value": "아직 아무것도 없습니다. 다음 단계에서 내 저널을 만듭니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "येथे अजून काही नाही. पुढील पायरीवर तुमचे जर्नल तयार होईल."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9940,6 +10616,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -10033,6 +10715,12 @@
             "value": "journal"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10116,6 +10804,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc. All rights reserved."
@@ -10209,6 +10903,12 @@
             "value": "내 저널이 아직 저널 앱에 응답할 준비가 되지 않았습니다. 잠시 후에 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल अजून journal ॲपसाठी तयार नाही. थोड्या वेळाने पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10295,6 +10995,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करा"
           }
         },
         "my": {
@@ -10385,6 +11091,12 @@
             "value": "초기 설정이 중지됩니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप थांबतो."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10471,6 +11183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "거기에서 이 저널의 백업을 복원하면 새 저널이 그 백업을 넘겨받고, 이 저널의 백업은 다시 켤 때까지 중지됩니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही या जर्नलचा बॅकअप तिथे रिस्टोअर केला, तर नवीन जर्नल त्याची जबाबदारी घेते, आणि तुम्ही पुन्हा चालू करेपर्यंत या जर्नलचा बॅकअप थांबतो."
           }
         },
         "my": {
@@ -10561,6 +11279,12 @@
             "value": "이 mac의 다른 저널"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वरील इतर जर्नल"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10647,6 +11371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "둘 다 표식이 같으므로 내 기기는 실행 중인 저널에 연결됩니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोन्हींची खूण एकच आहे, त्यामुळे तुमची डिव्हाइस जे सुरू आहे त्याच्यापर्यंत पोहोचतात."
           }
         },
         "my": {
@@ -10737,6 +11467,12 @@
             "value": "⁨%1$@⁩에 있는 저널은 sol pbc가 운영하는 이 암호화 백업을 공유하며, 둘 중 하나만 사용할 수 있습니다. 이 저널의 백업이 중지되면 백업 화면에서 다시 켜세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ मधील जर्नल sol pbc चालवत असलेला हाच एन्क्रिप्टेड बॅकअप शेअर करते, आणि फक्त एकच जर्नल तो वापरू शकते. या जर्नलचा बॅकअप थांबला, तर बॅकअप विभागात तो पुन्हा चालू करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10823,6 +11559,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finder에서 보기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder मध्ये दाखवा"
           }
         },
         "my": {
@@ -10913,6 +11655,12 @@
             "value": "새 저널 시작"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन जर्नल सुरू करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10999,6 +11747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩에 있는 내 저널은 중지되며 변경 없이 그곳에 남습니다. 다음으로 초기 설정이 시작되며, 이때 백업에서 복원할 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. पुढे सेटअप सुरू होतो, तिथे तुम्ही बॅकअपमधून रिस्टोअर करू शकता."
           }
         },
         "my": {
@@ -11089,6 +11843,12 @@
             "value": "새 저널을 시작하시겠습니까?"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीन जर्नल सुरू करायचे का?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11175,6 +11935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널은 중지되며 변경 없이 폴더에 남습니다. 초기 설정 중에 백업에서 복원할 수 있고, 여기에서 이 저널로 돌아올 수도 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय त्याच्या फोल्डरमध्येच राहते. सेटअपदरम्यान तुम्ही बॅकअपमधून रिस्टोअर करू शकता, आणि तुम्ही येथे या जर्नलवर परत येऊ शकता."
           }
         },
         "my": {
@@ -11265,6 +12031,12 @@
             "value": "전환"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्विच करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11351,6 +12123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩에 있는 내 저널은 중지되며 변경 없이 그곳에 남습니다. 여기에서 다시 돌아올 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ मधील तुमचे जर्नल थांबते आणि कोणत्याही बदलाशिवाय तिथेच राहते. तुम्ही येथे त्यावर परत येऊ शकता."
           }
         },
         "my": {
@@ -11441,6 +12219,12 @@
             "value": "⁨%1$@⁩에 있는 저널로 전환하시겠습니까?"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ मधील जर्नलवर स्विच करायचे का?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11527,6 +12311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 저널로 전환"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या जर्नलवर स्विच करा"
           }
         },
         "my": {
@@ -11617,6 +12407,12 @@
             "value": "대시보드 PIN 삭제"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डॅशबोर्ड PIN काढून टाका"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11703,6 +12499,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기억은 내 저널에 남습니다. 모든 기기에서 대시보드가 PIN 없이 열립니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या आठवणी तुमच्या जर्नलमध्येच राहतात. प्रत्येक डिव्हाइसवर डॅशबोर्ड PIN शिवाय उघडेल."
           }
         },
         "my": {
@@ -11793,6 +12595,12 @@
             "value": "PIN 삭제"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN काढून टाका"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11879,6 +12687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "대시보드 PIN을 삭제하지 못했습니다. 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डॅशबोर्ड PIN काढून टाकता आला नाही. पुन्हा प्रयत्न करा."
           }
         },
         "my": {
@@ -11969,6 +12783,12 @@
             "value": "대시보드 PIN이 꺼져 있습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डॅशबोर्ड PIN बंद आहे."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12055,6 +12875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "대시보드 PIN을 삭제하시겠습니까?"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डॅशबोर्ड PIN काढून टाकायचा का?"
           }
         },
         "my": {
@@ -12145,6 +12971,12 @@
             "value": "다시 시작 실패: 저널 경로를 읽지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टार्ट अयशस्वी: जर्नलचा पाथ वाचता आला नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12231,6 +13063,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시작 실패: 저널이 다시 응답하지 않았습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टार्ट अयशस्वी: जर्नल पुन्हा सुरू झाले नाही"
           }
         },
         "my": {
@@ -12321,6 +13159,12 @@
             "value": "다시 시작 실패: 저널이 다시 시작되지 않았습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टार्ट अयशस्वी: जर्नल रीस्टार्ट झाले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12407,6 +13251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "함께 제공되는 네이티브 저널 런타임이 ⁨%1$@⁩에 없습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंडल केलेला नेटिव्ह journal रनटाइम ⁨%1$@⁩ येथे नाही"
           }
         },
         "my": {
@@ -12497,6 +13347,12 @@
             "value": "저널 하위 프로세스의 진입 심사를 확인하지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलच्या चाइल्ड प्रोसेस स्वीकारण्याची तपासणी पडताळता आली नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12583,6 +13439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 하위 프로세스를 중지하는 중입니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलच्या चाइल्ड प्रोसेस थांबवण्याचे काम सुरू आहे"
           }
         },
         "my": {
@@ -12673,6 +13535,12 @@
             "value": "저널 하위 프로세스가 구성되지 않았습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलची चाइल्ड प्रोसेस कॉन्फिगर केलेली नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12759,6 +13627,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ 항목을 준비하지 못했습니다. 계속 진행합니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ तयार करता आले नाही; पुढे सुरू ठेवत आहे"
           }
         },
         "my": {
@@ -12849,6 +13723,12 @@
             "value": "함께 제공되는 네이티브 solstone 실행 파일이 ⁨%1$@⁩에 없습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंडल केलेली नेटिव्ह solstone एक्झिक्युटेबल फाइल ⁨%1$@⁩ येथे नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12935,6 +13815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에서 저널을 사용할 준비를 하지 못했습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac साठी जर्नल तयार करता आले नाही"
           }
         },
         "my": {
@@ -13025,6 +13911,12 @@
             "value": "내 저널이 1분 안에 여러 번 예기치 않게 중지되었습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल एका मिनिटात अनेकदा अचानक थांबले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13111,6 +14003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 중지되었지만, 모든 프로세스가 종료되었는지 확인하지 못했습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल थांबले, पण त्याच्या सर्व प्रोसेस बंद झाल्याची पुष्टी करता आली नाही"
           }
         },
         "my": {
@@ -13201,6 +14099,12 @@
             "value": "이 드라이브는 내 저널에 필요한 방식으로 파일을 저장할 수 없어서 내 저널을 실행할 수 없습니다. 내 저널에는 mac용으로 포맷한 드라이브를 사용하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हा ड्राइव्ह तुमच्या जर्नलला आवश्यक त्या पद्धतीने फाइल सेव्ह करू शकत नाही, त्यामुळे तुमचे जर्नल या ड्राइव्हवर चालू शकत नाही. तुमच्या जर्नलसाठी mac फॉरमॅट केलेला ड्राइव्ह वापरा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13287,6 +14191,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널을 설정하지 못했습니다. 다시 시도하고, 계속 발생하면 solstone.app에서 저널 앱을 다시 설치하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल सेट अप करता आले नाही. पुन्हा प्रयत्न करा, आणि हे पुन्हा होत राहिल्यास solstone.app वरून journal ॲप पुन्हा इंस्टॉल करा."
           }
         },
         "my": {
@@ -13377,6 +14287,12 @@
             "value": "저널이 제시간에 준비되지 않았습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल वेळेत तयार झाले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13463,6 +14379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드를 계속하려면 먼저 저널 초기 설정이 필요합니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपग्रेड पुढे सुरू ठेवण्यापूर्वी जर्नलचा सेटअप आवश्यक आहे"
           }
         },
         "my": {
@@ -13553,6 +14475,12 @@
             "value": "다른 무언가가 내 저널을 실행하도록 설정되어 있습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल चालवण्यासाठी दुसरेच काहीतरी सेट केलेले आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13639,6 +14567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 포트가 아직 사용 중입니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलचे पोर्ट अजून वापरात आहेत"
           }
         },
         "my": {
@@ -13729,6 +14663,12 @@
             "value": "저널 포트가 비어 있는지 확인하지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलचे पोर्ट मोकळे आहेत का ते पडताळता आले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13815,6 +14755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에서 다른 앱이 내 저널에 필요한 연결을 사용하고 있어서 내 저널을 시작할 수 없습니다. 여러 사람이 함께 쓰는 mac이라면 대개 다른 계정의 저널입니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर दुसरे ॲप जर्नलला आवश्यक असलेले कनेक्शन वापरत असल्याने तुमचे जर्नल सुरू होऊ शकत नाही. शेअर केलेल्या mac वर हे सहसा दुसऱ्या खात्याचे जर्नल असते."
           }
         },
         "my": {
@@ -13905,6 +14851,12 @@
             "value": "다른 무언가가 내 저널을 실행 중인지 확인하지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुसरे काहीतरी तुमचे जर्नल चालवत आहे का ते कळू शकले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13991,6 +14943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal.app에 유효한 릴리스 식별 정보가 없습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.app कडे वैध रिलीज ओळख नाही"
           }
         },
         "my": {
@@ -14081,6 +15039,12 @@
             "value": "solstone journal install-models --required-only 실패 (종료 코드 ⁨%1$@⁩, 종료 사유 ⁨%2$@⁩)"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-only अयशस्वी (एक्झिट कोड ⁨%1$@⁩, समाप्ती कारण ⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14167,6 +15131,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "백업"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअप"
           }
         },
         "my": {
@@ -14257,6 +15227,12 @@
             "value": "복사됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी केले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14343,6 +15319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "복사"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी करा"
           }
         },
         "my": {
@@ -14433,6 +15415,12 @@
             "value": "복사하지 못했습니다. 텍스트를 선택한 다음 복사하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी करता आले नाही. मजकूर निवडा आणि कॉपी करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14519,6 +15507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "디스크 사용량"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वापरलेली डिस्क"
           }
         },
         "my": {
@@ -14609,6 +15603,12 @@
             "value": "상태"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थिती"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14695,6 +15695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인할 때 저널 실행"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही लॉग इन करता तेव्हा जर्नल उघडा"
           }
         },
         "my": {
@@ -14785,6 +15791,12 @@
             "value": "위치"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थान"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14871,6 +15883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "백업 열기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअप उघडा"
           }
         },
         "my": {
@@ -14961,6 +15979,12 @@
             "value": "내 저널 열기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल उघडा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15047,6 +16071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시작"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टार्ट करा"
           }
         },
         "my": {
@@ -15137,6 +16167,12 @@
             "value": "실행 상태"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालण्याची स्थिती"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15223,6 +16259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "실행 상태 →"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालण्याची स्थिती →"
           }
         },
         "my": {
@@ -15313,6 +16355,12 @@
             "value": "시작"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरू करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15399,6 +16447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "자동 시작"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टार्टअप"
           }
         },
         "my": {
@@ -15489,6 +16543,12 @@
             "value": "중지"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "थांबवा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15575,6 +16635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 앱 ⁨%1$@⁩ 버전을 사용할 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲप ⁨%1$@⁩ उपलब्ध आहे."
           }
         },
         "my": {
@@ -15665,6 +16731,12 @@
             "value": "저널 업데이트를 확인하지 못했습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलच्या अपडेटची तपासणी अयशस्वी झाली."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15751,6 +16823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "업데이트를 확인하지 못했습니다. 앞서 저널 앱 ⁨%1$@⁩ 버전을 찾았습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपडेटची तपासणी अयशस्वी झाली. journal ॲप ⁨%1$@⁩ याआधी आढळले होते."
           }
         },
         "my": {
@@ -15841,6 +16919,12 @@
             "value": "업데이트에 확인이 필요함"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपडेटकडे लक्ष देण्याची गरज आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15927,6 +17011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 업데이트 보기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नलचे अपडेट पहा"
           }
         },
         "my": {
@@ -16017,6 +17107,12 @@
             "value": "한눈에 보는 내 저널"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल, एका नजरेत"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16103,6 +17199,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널, 표식을 아직 읽지 않음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल, खूण अजून वाचलेली नाही"
           }
         },
         "my": {
@@ -16193,6 +17295,12 @@
             "value": "이 저널을 열지 못했습니다"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे जर्नल उघडता आले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16279,6 +17387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아무것도 옮기지 않았습니다. 내 저널은 늘 여기에 있었습니다. 표식으로 알아볼 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काहीही हलवले गेले नाही. तुमचे जर्नल नेहमी येथेच होते. तुम्ही ते त्याच्या खुणेवरून ओळखता."
           }
         },
         "my": {
@@ -16369,6 +17483,12 @@
             "value": "이 저널을 여는 중"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे जर्नल उघडत आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16455,6 +17575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널을 찾았습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल सापडले"
           }
         },
         "my": {
@@ -16545,6 +17671,12 @@
             "value": "뒤로"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16631,6 +17763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "선택"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निवडा"
           }
         },
         "my": {
@@ -16721,6 +17859,12 @@
             "value": "⁨%2$@⁩ 중 ⁨%1$@⁩"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%2$@⁩ पैकी ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16807,6 +17951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계속"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुढे सुरू ठेवा"
           }
         },
         "my": {
@@ -16897,6 +18047,12 @@
             "value": "solstone 앱에서 계속"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲपमध्ये पुढे सुरू ठेवा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16983,6 +18139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기술 세부 정보"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तांत्रिक तपशील"
           }
         },
         "my": {
@@ -17073,6 +18235,12 @@
             "value": "저널 앱에 필요한 폴더를 준비하지 못했습니다. 이 mac에 공간이 있는지 확인한 다음 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲपला लागणारी फोल्डर तयार करता आली नाहीत. या mac वर जागा आहे का ते तपासा, नंतर पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17156,6 +18324,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "mr": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ / ⁨%2$@⁩"
@@ -17249,6 +18423,12 @@
             "value": "마치면 이 창이 다음 단계로 넘어갑니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही पूर्ण केल्यावर ही विंडो पुढे जाईल."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17335,6 +18515,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "브라우저에서 초기 설정 마치기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या ब्राउझरमध्ये सेटअप पूर्ण करा"
           }
         },
         "my": {
@@ -17425,6 +18611,12 @@
             "value": "이 폴더는 이 mac의 다른 저널과 겹칩니다. 다른 폴더를 선택하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे फोल्डर या mac वरील दुसऱ्या जर्नलशी ओव्हरलॅप होते. वेगळे फोल्डर निवडा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17511,6 +18703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩에 있는 저널로 돌아가기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ मधील जर्नलवर परत जा"
           }
         },
         "my": {
@@ -17601,6 +18799,12 @@
             "value": "저널을 바꾸려면 solstone 앱에서 초기 설정을 마치거나 그 단계를 건너뛰세요. 앱은 나중에 기기 화면에서 페어링할 수 있습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल बदलण्यासाठी solstone ॲपमधील सेटअप पूर्ण करा किंवा ती पायरी वगळा. तुम्ही नंतर \"डिव्हाइस\" विभागातून ते ॲप पेअर करू शकता."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17687,6 +18891,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone 앱에서 이미 초기 설정이 시작되었습니다. 앱을 열어 마치세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲपमध्ये सेटअप आधीच सुरू झाला आहे. पूर्ण करण्यासाठी ते उघडा."
           }
         },
         "my": {
@@ -17777,6 +18987,12 @@
             "value": "solstone 앱이 이미 다른 초기 설정을 마무리하고 있습니다. 그 앱에서 마치거나, 여기에서 이 저널을 여세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲपमध्ये आधीच दुसरा सेटअप पूर्ण होत आहे. ते तिथे पूर्ण करा, किंवा हे जर्नल येथे उघडा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17863,6 +19079,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱 초기 설정 건너뛰기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ॲप सेटअप वगळा"
           }
         },
         "my": {
@@ -17953,6 +19175,12 @@
             "value": "앱 초기 설정을 건너뛰지 못했습니다. 저널 앱을 종료했다가 다시 열어 초기 설정을 확인하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ॲप सेटअप वगळता आला नाही. सेटअप तपासण्यासाठी journal ॲप बंद करून पुन्हा उघडा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18039,6 +19267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone 앱이 이미 저널에 연결되어 있습니다. 그 연결을 변경하려면 solstone 앱을 여세요. 또는 여기에서 이 저널을 여세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲप आधीच एका जर्नलशी कनेक्ट झालेले आहे. ते कनेक्शन बदलण्यासाठी solstone ॲप उघडा, किंवा हे जर्नल येथे उघडा."
           }
         },
         "my": {
@@ -18129,6 +19363,12 @@
             "value": "나중에 기기 화면에서 solstone 앱을 페어링할 수 있습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही नंतर \"डिव्हाइस\" विभागातून solstone ॲप पेअर करू शकता."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18215,6 +19455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널을 바꾸기 전에 solstone 앱에서 초기 설정을 마치세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल बदलण्यापूर्वी solstone ॲपमधील सेटअप पूर्ण करा."
           }
         },
         "my": {
@@ -18305,6 +19551,12 @@
             "value": "solstone 앱에서 초기 설정을 계속하지 못했습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲपमध्ये सेटअप पुढे सुरू ठेवता आला नाही."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18391,6 +19643,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone 앱에서 초기 설정이 이어지지 않았습니다. 계속하려면 앱을 열거나, 여기에서 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲपमध्ये सेटअप पुढे सुरू झालेला नाही. पुढे सुरू ठेवण्यासाठी ते उघडा, किंवा येथे पुन्हा प्रयत्न करा."
           }
         },
         "my": {
@@ -18481,6 +19739,12 @@
             "value": "도움 받기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मदत घ्या"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18567,6 +19831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저널 앱이 이 저널을 사용할 수 있는지 확인하지 못했습니다. 다시 시도하기 전에 도움을 받으세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲपला या जर्नलचा वापर करता येईल याची पुष्टी करता आली नाही. पुन्हा प्रयत्न करण्यापूर्वी मदत घ्या."
           }
         },
         "my": {
@@ -18657,6 +19927,12 @@
             "value": "저널 폴더"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल फोल्डर"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18743,6 +20019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "위치"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थान"
           }
         },
         "my": {
@@ -18833,6 +20115,12 @@
             "value": "내 저널은 여기에서 실행할 수 없습니다. mac용으로 포맷한 드라이브에서 다른 폴더를 선택하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल येथे चालू शकत नाही. mac फॉरमॅट केलेल्या ड्राइव्हवर वेगळे फोल्डर निवडा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18919,6 +20207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인 시 시작 설정을 변경하지 못했습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"लॉग इन केल्यावर उघडा\" हे सेटिंग बदलता आले नाही."
           }
         },
         "my": {
@@ -19009,6 +20303,12 @@
             "value": "앱이 있는 이 위치에서는 로그인 시 시작을 사용할 수 없습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या ॲप स्थानावरून \"लॉग इन केल्यावर उघडा\" उपलब्ध नाही."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19095,6 +20395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이름을 일반 텍스트로 입력하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे नाव साध्या मजकुरात लिहा."
           }
         },
         "my": {
@@ -19185,6 +20491,12 @@
             "value": "저널에서 사용할 이름을 입력하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19271,6 +20583,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널은 요약과 전사문에서, 그리고 어느 목소리가 내 목소리인지 구별할 때 이 이름을 사용합니다. 설정에서 언제든 바꿀 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल हे नाव सारांश आणि ट्रान्सक्रिप्टमध्ये, तसेच कोणता आवाज तुमचा आहे ते ओळखण्यासाठी वापरते. तुम्ही ते सेटिंग्जमध्ये कधीही बदलू शकता."
           }
         },
         "my": {
@@ -19361,6 +20679,12 @@
             "value": "이름"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे नाव"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19447,6 +20771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에 내 저널을 만듭니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर तुमचे जर्नल तयार करूया"
           }
         },
         "my": {
@@ -19537,6 +20867,12 @@
             "value": "이름 또는 평소 불리는 이름"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नाव, किंवा तुम्हाला ज्या नावाने ओळखतात ते"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19623,6 +20959,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에서"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर"
           }
         },
         "my": {
@@ -19713,6 +21055,12 @@
             "value": "모델 요청은 이 mac에 머뭅니다. 계속을 선택하면 다운로드가 시작됩니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मॉडेलच्या विनंत्या या mac वरच राहतात. पुढे सुरू ठेवा दाबल्यावर डाउनलोड सुरू होईल."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19799,6 +21147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널 열기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल उघडा"
           }
         },
         "my": {
@@ -19889,6 +21243,12 @@
             "value": "초기 설정 페이지 열기"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप पेज उघडा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19975,6 +21335,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "백업에서 복원"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअपमधून रिस्टोअर करा"
           }
         },
         "my": {
@@ -20065,6 +21431,12 @@
             "value": "내 저널의 초기 설정을 마치지 못했습니다. 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या जर्नलचा सेटअप पूर्ण करता आला नाही. पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -20151,6 +21523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone 초기 설정"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone सेट अप करा"
           }
         },
         "my": {
@@ -20241,6 +21619,12 @@
             "value": "초기 설정 진행 상황을 저장하지 못했습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअपची प्रगती सेव्ह करता आली नाही."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -20327,6 +21711,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1분 정도 걸릴 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "याला एक मिनिट लागू शकतो."
           }
         },
         "my": {
@@ -20417,6 +21807,12 @@
             "value": "내 저널을 설정하는 중"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल सेट अप होत आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -20503,6 +21899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에 로그인한 후 자동으로 시작합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही या mac वर साइन इन केल्यावर आपोआप सुरू होईल."
           }
         },
         "my": {
@@ -20593,6 +21995,12 @@
             "value": "초기 설정 시작"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप सुरू करा"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -20679,6 +22087,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "7단계 중 ⁨%1$@⁩단계"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 पैकी पायरी ⁨%1$@⁩"
           }
         },
         "my": {
@@ -20769,6 +22183,12 @@
             "value": "solstone 앱"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone ॲप"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -20855,6 +22275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에서 실행됩니다. 마이크, 화면, 컴퓨터 소리는 직접 켤 때까지 각각 꺼져 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर चालते. तुमचा मायक्रोफोन, स्क्रीन आणि कॉम्प्युटरचा आवाज यांपैकी प्रत्येक तुम्ही चालू करेपर्यंत बंद राहते."
           }
         },
         "my": {
@@ -20945,6 +22371,12 @@
             "value": "생각"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विचारप्रक्रिया"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21031,6 +22463,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 보관하는 것을 이해하도록 돕습니다. 생각을 처리할 곳은 초기 설정 중이나 나중에 선택합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल जे ठेवते त्याचा अर्थ लावायला मदत करते. ती कुठे होईल हे तुम्ही सेटअपमध्ये किंवा नंतर निवडू शकता."
           }
         },
         "my": {
@@ -21121,6 +22559,12 @@
             "value": "이 단계를 마치지 못했습니다. 다시 시도하세요."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ही पायरी पूर्ण करता आली नाही. पुन्हा प्रयत्न करा."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21207,6 +22651,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시도"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुन्हा प्रयत्न करा"
           }
         },
         "my": {
@@ -21297,6 +22747,12 @@
             "value": "여기에서 설정하는 항목"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यातून काय सेट अप होते"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21383,6 +22839,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 mac에 있으며, 들어오는 모든 것을 보관합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या mac वर असते आणि यात जे जाते ते सर्व ठेवते."
           }
         },
         "my": {
@@ -21473,6 +22935,12 @@
             "value": "생각은 어디에서 처리됩니까?"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विचारप्रक्रिया कुठे होते?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21559,6 +23027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "무엇을 선택하든 내 저널은 이 mac에 남습니다. 여기서는 생각을 처리할 곳만 정합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही काहीही निवडले तरी तुमचे जर्नल या mac वरच राहते. विचारप्रक्रिया कुठे होईल तेच फक्त यातून ठरते."
           }
         },
         "my": {
@@ -21649,6 +23123,12 @@
             "value": "내 저널이 있는 곳"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल कुठे असते"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21735,6 +23215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 보관하는 모든 것은 이 mac의 이 폴더에 남습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल जे काही ठेवते ते सर्व या फोल्डरमध्ये, या mac वरच राहते."
           }
         },
         "my": {
@@ -21825,6 +23311,12 @@
             "value": "내 저널"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -21911,6 +23403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 저널이 준비된 후 내 저널 업데이트가 계속됩니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे जर्नल तयार झाल्यावर जर्नलचे अपडेट पुढे सुरू राहील."
           }
         },
         "my": {
@@ -22001,6 +23499,12 @@
             "value": "저널 앱 ⁨%1$@⁩ 버전이 다운로드되어 설치할 준비가 되었습니다."
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal ॲप ⁨%1$@⁩ डाउनलोड झाले आहे आणि इंस्टॉल करण्यासाठी तयार आहे."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22087,6 +23591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "백업"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअप"
           }
         },
         "my": {
@@ -22177,6 +23687,12 @@
             "value": "차단됨"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अडवलेले"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22263,6 +23779,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइस"
           }
         },
         "my": {
@@ -22353,6 +23875,12 @@
             "value": "실행 중"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरू आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22439,6 +23967,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "홈"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "होम"
           }
         },
         "my": {
@@ -22529,6 +24063,12 @@
             "value": "journal"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जर्नल"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22615,6 +24155,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "위치"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थान"
           }
         },
         "my": {
@@ -22705,6 +24251,12 @@
             "value": "설정되지 않음"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेट केलेले नाही"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22791,6 +24343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "실행 상태"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालण्याची स्थिती"
           }
         },
         "my": {
@@ -22881,6 +24439,12 @@
             "value": "실행 중"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरू आहे"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -22967,6 +24531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "시작 중…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरू होत आहे…"
           }
         },
         "my": {
@@ -23057,6 +24627,12 @@
             "value": "자동 시작"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टार्टअप"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -23143,6 +24719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "중지됨"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "थांबले"
           }
         },
         "my": {
@@ -23233,6 +24815,12 @@
             "value": "알 수 없음"
           }
         },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अज्ञात"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -23319,6 +24907,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "업데이트"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपडेट"
           }
         },
         "my": {

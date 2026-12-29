@@ -1478,7 +1478,7 @@
     teardownQuestion = question;
     const text = teardownQuestionText;
     const amount = (id, name, value) => value.count > 0 && text(id, [
-      ...backupCount(name, value.count, value.count.toLocaleString()),
+      ...backupCount(name, value.count, value.count.toLocaleString(window.JournalI18n?.formatLocale)),
       ['details', teardownQuestionDetails(value)],
     ]);
     const lead = document.createElement('p');
@@ -1576,7 +1576,7 @@
       ? 'journal.window.backup.consent.teardown.hosted.backup.only.days'
       : 'journal.window.backup.consent.teardown.backup.only.days';
     stakes.textContent = locationNote || window.JournalI18n.render(key, [
-      ...backupCount('days', totals.days, totals.days.toLocaleString()),
+      ...backupCount('days', totals.days, totals.days.toLocaleString(window.JournalI18n?.formatLocale)),
       ['backup_size', formatBytes(totals.bytes)],
     ]);
     if (restoreFirst) {
@@ -3312,7 +3312,7 @@
     if (totals === null) line = editCopy.confirm_days_unavailable || '';
     else if (kept) {
       line = window.JournalI18n.render('journal.window.backup.consent.destination.backup.only.days', [
-        ...backupCount('days', totals.days, totals.days.toLocaleString()),
+        ...backupCount('days', totals.days, totals.days.toLocaleString(window.JournalI18n?.formatLocale)),
         ['backup_size', formatBytes(totals.bytes)],
       ]);
     }

@@ -272,14 +272,14 @@
     },
     {
       "tag": "mr",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "en",
       "android_qualifier": "mr",
       "webextension_folder": "mr",
-      "description": "Marathi draft translation."
+      "description": "Marathi production translation."
     }
   ],
   "namespaces": [

@@ -3357,7 +3357,7 @@ function runDay(ctx, page) {
       <div class="spk-owner-panel">
         <div class="spk-owner-title">${escapeHtml(SPK_COPY.SPK_OWNER_CANDIDATE_TITLE || '')}</div>
         <div class="spk-owner-copy">
-          ${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.voice.sample.count', [...speakerCountArgs('statements', Number(data.cluster_size || 0), Number(data.cluster_size || 0).toLocaleString())]))}
+          ${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.voice.sample.count', [...speakerCountArgs('statements', Number(data.cluster_size || 0), Number(data.cluster_size || 0).toLocaleString(window.JournalI18n?.formatLocale))]))}
         </div>
         <div class="spk-owner-copy">${escapeHtml(SPK_COPY.SPK_OWNER_CANDIDATE_EFFECT || '')}</div>
         <div class="spk-owner-samples">
@@ -3699,7 +3699,7 @@ function runDay(ctx, page) {
           <summary class="spk-owner-diagnostics-summary">${window.JournalI18n.renderHtml('journal.window.speakers.disclosure.label.why.not.yet')}</summary>
           <div class="spk-owner-diagnostics-body">
             <div class="spk-owner-diagnostics-line">${escapeHtml(ownerTeachProgressText(data, OWNER_MIN || 0))}</div>
-            <div class="spk-owner-diagnostics-line">${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.recordings.audio.count', [...speakerCountArgs('recordings', Number(data.segments_available || 0), Number(data.segments_available || 0).toLocaleString())]))}</div>
+            <div class="spk-owner-diagnostics-line">${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.recordings.audio.count', [...speakerCountArgs('recordings', Number(data.segments_available || 0), Number(data.segments_available || 0).toLocaleString(window.JournalI18n?.formatLocale))]))}</div>
           </div>
         </details>`;
   }
@@ -3755,9 +3755,9 @@ function runDay(ctx, page) {
         ? (data.relabel.state === 'running'
             ? window.JournalI18n.render('journal.window.speakers.owner.relabel.undo.progress', [
                 ['completed_quantity', window.JournalI18n.cardinalQuantity(completed)],
-                ['completed', completed.toLocaleString()],
+                ['completed', completed.toLocaleString(window.JournalI18n?.formatLocale)],
                 ['total_quantity', window.JournalI18n.cardinalQuantity(total)],
-                ['total', total.toLocaleString()],
+                ['total', total.toLocaleString(window.JournalI18n?.formatLocale)],
               ])
             : (SPK_COPY.SPK_OWNER_RELABEL_WAITING || ''))
         : '';
@@ -5954,12 +5954,12 @@ function runOverview(ctx, page) {
     let line = '';
     if (relabel.state === 'running') {
       line = window.JournalI18n.render(undo ? 'journal.window.speakers.owner.relabel.undo.progress' : 'journal.window.speakers.owner.relabel.progress', [
-        ...speakerCountArgs('completed', completed, completed.toLocaleString()), ...speakerCountArgs('total', total, total.toLocaleString())
+        ...speakerCountArgs('completed', completed, completed.toLocaleString(window.JournalI18n?.formatLocale)), ...speakerCountArgs('total', total, total.toLocaleString(window.JournalI18n?.formatLocale))
       ]);
     } else if (relabel.state === 'waiting') {
       line = COPY.SPK_OWNER_RELABEL_WAITING || '';
     } else if (relabel.state === 'incomplete') {
-      line = window.JournalI18n.render('journal.window.speakers.owner.relabel.incomplete', speakerCountArgs('count', notUpdated, notUpdated.toLocaleString()));
+      line = window.JournalI18n.render('journal.window.speakers.owner.relabel.incomplete', speakerCountArgs('count', notUpdated, notUpdated.toLocaleString(window.JournalI18n?.formatLocale)));
     } else if (relabel.state === 'done') {
       line = undo ? (COPY.SPK_OWNER_UNDO_DONE || '') : (COPY.SPK_OWNER_RELABEL_DONE || '');
     }
@@ -6140,7 +6140,7 @@ function runOverview(ctx, page) {
 
     ownerPanel.innerHTML = `
       <strong>${escapeHtml(COPY.SPK_OWNER_CANDIDATE_TITLE || '')}</strong>
-      <p class="spk-overview-muted">${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.voice.sample.count', [...speakerCountArgs('statements', Number(data.cluster_size || 0), Number(data.cluster_size || 0).toLocaleString())]))}</p>
+      <p class="spk-overview-muted">${escapeHtml(window.JournalI18n.render('journal.window.speakers.owner.voice.sample.count', [...speakerCountArgs('statements', Number(data.cluster_size || 0), Number(data.cluster_size || 0).toLocaleString(window.JournalI18n?.formatLocale))]))}</p>
       <p class="spk-overview-muted">${escapeHtml(COPY.SPK_OWNER_CANDIDATE_EFFECT || '')}</p>
       <div class="spk-owner-samples">
         ${samples.map((sample, index) => {
@@ -6229,7 +6229,7 @@ function runOverview(ctx, page) {
 
   function ownerSamplesText(meta) {
     const count = Number(meta.cluster_size || 0);
-    const formatted = count.toLocaleString();
+    const formatted = count.toLocaleString(window.JournalI18n?.formatLocale);
     return meta.cluster_size_capped
       ? `${formatted} ${COPY.SPK_OVERVIEW_OWNER_SAMPLES_CAP_SUFFIX}`
       : formatted;

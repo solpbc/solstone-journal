@@ -98,7 +98,7 @@
   function sizedText(estimate) {
     const date = new Date(estimate.measured_at);
     return t(estimate.status === 'measuring' ? 'journal.window.export.sized.counting.again' : 'journal.window.export.sized.on.date', [
-      ['measured_at', global.JournalFormat ? global.JournalFormat.timestamp(date) : date.toLocaleString()],
+      ['measured_at', global.JournalFormat ? global.JournalFormat.timestamp(date) : date.toLocaleString(global.JournalI18n?.formatLocale)],
       ['days', formatDays(estimate.days_counted || 0)],
       ['files', formatFiles(estimate.breakdown.full_files || 0)],
     ]);

@@ -1,5 +1,5 @@
 {
-  "Sources/JournalRuntime/JournalCopy.generated.swift": "ea20a68f2c153463daada1e18dad1da4a9589004f58cc1f6442b8b2d347dc284",
+  "Sources/JournalRuntime/JournalCopy.generated.swift": "0027c24e2002f12161e6a75fb3e082c8e2ecfdca10ff0db11450f1d553bb54a8",
   "Sources/JournalRuntime/Localization/de.lproj/Journal.strings": "87c382bde273d3f0ef7e95017ff7a67ca33c84f9cb733ec162f02ecf2743c689",
   "Sources/JournalRuntime/Localization/de.lproj/Journal.stringsdict": "ec1ab2e6573d43c515e0075fab2f12d39e36a6524393079a5e5564464eb284d9",
   "Sources/JournalRuntime/Localization/en-US.lproj/Journal.strings": "a91dd0e67ddeb20296e2094f3f3c16323b60f8e65e42f5f2289355873e90a414",
@@ -18,6 +18,8 @@
   "Sources/JournalRuntime/Localization/ja.lproj/Journal.stringsdict": "841ba9c7e6ffbc019d6387acd49a2be75911f8f7728166467e09e43bdad1e7e6",
   "Sources/JournalRuntime/Localization/ko.lproj/Journal.strings": "9520a3becb412cd9123b47f51ee53a8a54b87bd4af3ee2d653ccc56597fd1892",
   "Sources/JournalRuntime/Localization/ko.lproj/Journal.stringsdict": "d1cf6674c1d98ab893a0c0c06f4c2ae385f582dca5cf8243f871fd79fbd4d9c6",
+  "Sources/JournalRuntime/Localization/mr.lproj/Journal.strings": "17a852c36b0bf9909a1d230d4af5969d03acfe995190152e04d34e1032f0a98f",
+  "Sources/JournalRuntime/Localization/mr.lproj/Journal.stringsdict": "643af46456e31d83e77cdffc89cecb32b496553b940fb58a28b2cadb2c06ee75",
   "Sources/JournalRuntime/Localization/my.lproj/Journal.strings": "6beef844a0c7e2d78930f15760be5b0a2b15721eafd48fe6ee98b0b369a502ee",
   "Sources/JournalRuntime/Localization/my.lproj/Journal.stringsdict": "a2f37654ffa6299612f74a448f6f2778c2894c2272e6e683841a286b8a34f450",
   "Sources/JournalRuntime/Localization/pt-BR.lproj/Journal.strings": "ab86d097ae736798c1ef3e771348fa5c5b1b389efba3c93ea8b2b620ed648b78",
@@ -317,14 +319,15 @@
   "i18n/generated/AppResources/it.lproj/InfoPlist.strings": "b829dd7fd146abe1f38d70ab44a59b5f94e299ab191ffc47ee849d6594ad0a4f",
   "i18n/generated/AppResources/ja.lproj/InfoPlist.strings": "2a815b6acefb271e2c0e93d9b9f78f38c64d5ebbce4f54afd01510355d5fc9d5",
   "i18n/generated/AppResources/ko.lproj/InfoPlist.strings": "2a815b6acefb271e2c0e93d9b9f78f38c64d5ebbce4f54afd01510355d5fc9d5",
+  "i18n/generated/AppResources/mr.lproj/InfoPlist.strings": "2a815b6acefb271e2c0e93d9b9f78f38c64d5ebbce4f54afd01510355d5fc9d5",
   "i18n/generated/AppResources/my.lproj/InfoPlist.strings": "6c03fbc11e4f2ac314bf10200d03a59956b91cf8261f413dcf774ee9bf5d0a62",
   "i18n/generated/AppResources/pt-BR.lproj/InfoPlist.strings": "b90a56478cbe8035d4b6cf4a30c4ce611a92ff8f3106c8eec69132be2c8509c3",
   "i18n/generated/AppResources/te.lproj/InfoPlist.strings": "c2284056a24712ccecff7da446b8a65d3a7e61c55b93aa5ac49299c7a8770e50",
   "i18n/generated/AppResources/th.lproj/InfoPlist.strings": "55f587b5fcf92f33bd6577a3245afa3c6c1c7de8148a49ba80985f99b6a09de8",
   "i18n/generated/AppResources/zh-Hans.lproj/InfoPlist.strings": "ccc5b868b3b9bd92470a63e3e6908783bb1e343975e389fb42a371e25a9e6a98",
-  "i18n/generated/InfoPlist.xcstrings": "9e0d9641c1f2c436ade1bd97e07361008d81f4fc8f1a434338886bbf408caca3",
-  "i18n/generated/Journal.xcstrings": "d83160065207758417c0d7e5b5a056b3d5b04ec9bdf3bbba49e05ed42482d1ac",
+  "i18n/generated/InfoPlist.xcstrings": "6e01a101f9101a81bbd58434776abd30ae59275ce6cbd6b60eebe6ba22d930fe",
+  "i18n/generated/Journal.xcstrings": "a4125ea8c42e8c55ac0224bbf9e630e1b1cc0b7dd350a362218f88c740330e52",
   "i18n/info.json": "b0e5351b91d176d0a46ba2e9605631e2415d680eb563a1e913f8a890a758f45c",
   "scripts/catalog.py": "ea16810515231511124c5ed574a11efdc27bac3c853434fd2d7f1a9974249aca",
-  "Info.plist localized fields": "229c0e1406bb17f8c744d49ae371560f1238dffcc4cc956892eb59c2982ab831"
+  "Info.plist localized fields": "8bd7dfefeb56bfb5e6b6201d27439442d4bc479769348e5ef9e04e26849f7769"
 }

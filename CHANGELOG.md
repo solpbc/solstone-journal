@@ -8,12 +8,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal now comes in Marathi. on a device set to Marathi, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Marathi. your journal is in Marathi too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 - the Bluesky and Atmosphere source now brings in your public WhiteWind articles alongside Standard.site articles. if your account is already connected with articles on, your journal picks them up on the next check.
 - transcription now works in Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, and Japanese on your journal's computer, on linux, windows, and macs with apple silicon. choose yours as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to these languages wait in your journal and aren't sent. settings says how to change that.
 - on the items view, you can now choose the first and last day to look at, with the same "from" and "through" dates search has. every tab and its count follow them.
 
 ### Changed
 
+- if your journal is in a language other than English, more of its numbers and dates now follow that language, even when your browser is set to another one.
 - when a chat covers part of a page or slide in a screen recording, your journal now asks the model to copy only the visible words from the page or slide and leave out the chat.
 - in a screen recording, your journal can now read details from a second window even when another window covers part of it.
 - an agent that can read your summaries but not your places can now find an experience by the name of a place it happened at. before, search left that experience out, even when the rest of the search matched. the agent still doesn't get the experience's list of places, though its own words may mention one.

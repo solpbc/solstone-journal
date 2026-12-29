@@ -2631,10 +2631,10 @@ test('a language the browser has no dates for still gets its own clock', async (
   assert.match(panel, /16:05/);
   assert.doesNotMatch(panel, /\b[AP]M\b/);
   // Pages that hand the browser a language give it a day-first, 24-hour one to fall back to.
-  assert.strictEqual(env.win.JournalI18n.formatLocale.join(), 'my,en-GB');
+  assert.strictEqual(env.win.JournalI18n.formatLocale.join(), 'my-u-nu-latn,en-GB');
 });
 
-test('a Marathi page names the digits its messages use, and no other language does', () => {
+test('Marathi and Burmese pages name the digits their messages use, and no other language does', () => {
   const formatLocale = (lang) => {
     const context = vm.createContext({
       document: { documentElement: { lang } },
@@ -2648,6 +2648,14 @@ test('a Marathi page names the digits its messages use, and no other language do
   assert.strictEqual((1234567.5).toLocaleString(marathi), '12,34,567.5');
   assert.strictEqual((0).toLocaleString(marathi), '0');
   assert.strictEqual(new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(marathi, { dateStyle: 'long', timeZone: 'UTC' }), '28 डिसेंबर, 2026');
+  const burmese = formatLocale('my');
+  assert.strictEqual(burmese, 'my-u-nu-latn');
+  assert.strictEqual((1234567.5).toLocaleString(burmese), '1,234,567.5');
+  assert.strictEqual((0).toLocaleString(burmese), '0');
+  const burmeseDate = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(burmese, { dateStyle: 'long', timeZone: 'UTC' });
+  assert.match(burmeseDate, /2026/);
+  assert.match(burmeseDate, /28/);
+  assert.doesNotMatch(burmeseDate, /[\u1040-\u1049]/);
   assert.strictEqual(formatLocale('hi'), 'hi');
   assert.strictEqual(formatLocale('en'), undefined);
 });

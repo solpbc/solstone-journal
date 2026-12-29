@@ -279,7 +279,7 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["ja", "ko"] {
+            for tag in ["ja", "ko", "mr"] {
                 let applied = apply_for(candidate, &cfg(Some(json!(tag))), &["en-US", "th"]);
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
@@ -291,6 +291,7 @@ mod tests {
         }
         for tag in [
             "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR", "id", "ja", "ko",
+            "mr",
         ] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
@@ -316,6 +317,11 @@ mod tests {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             let sys = applied.system_instruction.as_deref().unwrap();
             assert!(sys.contains("Korean (ko)"), "{tag}: {sys:?}");
+        }
+        for tag in ["mr", "mr-IN"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Marathi (mr)"), "{tag}: {sys:?}");
         }
     }
 
@@ -537,7 +543,8 @@ mod tests {
     fn tight_non_ascii_shapes_scale_while_ascii_only_large_low_expansion_and_burmese_stay_unscaled()
     {
         // All 6 tight prose shapes scale max_output_tokens and carry `# output_language`.
-        let with_ja_ko: Vec<&'static str> = ALL_TEN.iter().copied().chain(["ja", "ko"]).collect();
+        let packaged: Vec<&'static str> =
+            ALL_TEN.iter().copied().chain(["ja", "ko", "mr"]).collect();
         let tight_prose = [
             ("facet_description", 192_u64),
             ("observe.describe.frame", 256),
@@ -548,8 +555,8 @@ mod tests {
         ];
         for (ctx, base) in tight_prose {
             let r = req_with_budget(ctx, Some("sys"), base);
-            for tag in ["th", "ja", "ko", "hi", "te"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
+            for tag in ["th", "ja", "ko", "hi", "mr", "te"] {
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert!(matches!(applied, Cow::Owned(_)), "{ctx}/{tag}");
                 assert_eq!(
                     applied.max_output_tokens,
@@ -566,12 +573,12 @@ mod tests {
             }
             // Low-expansion Latin and Simplified Chinese keep exact English ceilings.
             for tag in ["es-419", "de", "it", "fr", "zh-Hans"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
             }
             // English and held-back Burmese (`ENGLISH_ONLY_OUTPUT_LOCALES`) stay Borrowed & unchanged.
             for tag in ["en-US", "my"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert!(matches!(applied, Cow::Borrowed(_)), "{ctx}/{tag}");
                 assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
             }
@@ -585,9 +592,10 @@ mod tests {
             ("ja", 384),
             ("ko", 384),
             ("hi", 640),
+            ("mr", 768),
             ("te", 896),
         ] {
-            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &with_ja_ko);
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &packaged);
             assert!(matches!(applied, Cow::Owned(_)), "strava/{tag}");
             assert_eq!(applied.max_output_tokens, expected, "strava/{tag}");
             assert_eq!(applied.system_instruction.as_deref(), Some("keep"));
@@ -595,7 +603,7 @@ mod tests {
             assert_eq!(applied.overflow_text, strava.overflow_text);
         }
         for tag in ["en-US", "es-419", "de", "it", "fr", "zh-Hans", "my"] {
-            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &with_ja_ko);
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &packaged);
             assert!(matches!(applied, Cow::Borrowed(_)), "strava/{tag}");
             assert_eq!(applied.max_output_tokens, 256, "strava/{tag}");
         }

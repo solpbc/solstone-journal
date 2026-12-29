@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- the journal app on your mac now comes in Marathi.
+
 ## [2.0.124 (build 178)] - 2026-12-28
 
 ### Changed

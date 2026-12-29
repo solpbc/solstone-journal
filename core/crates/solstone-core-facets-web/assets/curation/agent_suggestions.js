@@ -186,7 +186,7 @@ window.startAgentSuggestions = (ctx, kept) => {
     }
     return global.JournalClock?.formatInstant
       ? global.JournalClock.formatInstant(instant, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-      : new Date(instant).toLocaleString();
+      : new Date(instant).toLocaleString(window.JournalI18n?.formatLocale);
   }
 
   function placeText(card) {

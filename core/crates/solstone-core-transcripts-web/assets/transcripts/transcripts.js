@@ -5675,7 +5675,7 @@
       }
       const parsed = new Date(value);
       if (Number.isNaN(parsed.getTime())) return String(value);
-      return parsed.toLocaleString([], {
+      return parsed.toLocaleString(window.JournalI18n?.formatLocale, {
         month: 'short',
         day: 'numeric',
         hour: 'numeric',

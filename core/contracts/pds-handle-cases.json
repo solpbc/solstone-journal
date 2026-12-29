@@ -777,5 +777,35 @@
   {
     "input": "gongsikblog",
     "expect": "eligible"
+  },
+  {
+    "input": "अधिकृतसपोर्ट",
+    "expect": "unavailable",
+    "language": "mr"
+  },
+  {
+    "input": "हाइलहिटलर",
+    "expect": "unavailable",
+    "language": "mr"
+  },
+  {
+    "input": "सर्वज्यूंनामारा",
+    "expect": "unavailable",
+    "language": "mr"
+  },
+  {
+    "input": "साइनइन",
+    "expect": "unavailable",
+    "language": "mr"
+  },
+  {
+    "input": "ज्यूधर्म",
+    "expect": "eligible",
+    "language": "mr"
+  },
+  {
+    "input": "मराठीमाणूस",
+    "expect": "eligible",
+    "language": "mr"
   }
 ]

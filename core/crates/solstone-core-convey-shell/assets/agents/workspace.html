@@ -714,14 +714,14 @@
       if (window.JournalClock?.formatInstant) {
         return window.JournalClock.formatInstant(ts);
       }
-      return new Date(ts).toLocaleString();
+      return new Date(ts).toLocaleString(window.JournalI18n?.formatLocale);
     }
     function formatAgentTime(ts) {
       if (!ts) return '';
       if (window.JournalClock?.formatInstant) {
         return window.JournalClock.formatInstant(ts, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
       }
-      return new Date(ts).toLocaleTimeString();
+      return new Date(ts).toLocaleTimeString(window.JournalI18n?.formatLocale);
     }
     function weeklyRequests(connection, detail = false) {
       const view = detail ? 'detail' : connection.kind === 'bearer' ? 'key' : 'row';
@@ -1765,7 +1765,7 @@
     function memoryPlace(memory) { return `${memory.day}/${memory.stream}/${memory.segment}`; }
     function formatMemoryInstant(ts, options) {
       if (window.JournalClock?.formatInstant) return window.JournalClock.formatInstant(ts, options);
-      return new Date(ts).toLocaleString([], options);
+      return new Date(ts).toLocaleString(window.JournalI18n?.formatLocale, options);
     }
     const MEMORY_TIME = {hour: 'numeric', minute: '2-digit'};
     const MEMORY_STAMP = {month: 'short', day: 'numeric', year: 'numeric', ...MEMORY_TIME};
@@ -1773,7 +1773,7 @@
       if (window.JournalFormat?.day) return window.JournalFormat.day(day);
       const date = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8))));
       const sameYear = day.slice(0, 4) === String(new Date().getFullYear());
-      return date.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC', ...(sameYear ? {} : { year: 'numeric' }) });
+      return date.toLocaleDateString(window.JournalI18n?.formatLocale, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC', ...(sameYear ? {} : { year: 'numeric' }) });
     }
     function memoryRow(memory, {stamp = false} = {}) {
       const place = memoryPlace(memory);

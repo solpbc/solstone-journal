@@ -105,7 +105,7 @@
   }
 
   function number(value) {
-    return Number(value || 0).toLocaleString();
+    return Number(value || 0).toLocaleString(window.JournalI18n?.formatLocale);
   }
 
   function renderCount(id, value, args = []) {

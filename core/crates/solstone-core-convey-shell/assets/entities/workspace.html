@@ -6271,13 +6271,13 @@ function renderDetailObservationsForState() {
     footerContainer.className = 'entity-observation-disclosure-container';
     const disclosure = document.createElement('span');
     disclosure.className = 'entity-observation-disclosure-text';
-    disclosure.textContent = window.JournalI18n.render('journal.window.entities.observation.disclosure', [...entityCountArgs('visible', n, n.toLocaleString()), ...entityCountArgs('total', totalCount, totalCount.toLocaleString())]);
+    disclosure.textContent = window.JournalI18n.render('journal.window.entities.observation.disclosure', [...entityCountArgs('visible', n, n.toLocaleString(window.JournalI18n?.formatLocale)), ...entityCountArgs('total', totalCount, totalCount.toLocaleString(window.JournalI18n?.formatLocale))]);
     footerContainer.appendChild(disclosure);
     footerContainer.appendChild(document.createTextNode(' '));
     const showAllButton = document.createElement('button');
     showAllButton.type = 'button';
     showAllButton.className = 'entity-observation-show-all';
-    showAllButton.textContent = window.JournalI18n.render('journal.window.entities.observation.show.all', [...entityCountArgs('observations', totalCount, totalCount.toLocaleString())]);
+    showAllButton.textContent = window.JournalI18n.render('journal.window.entities.observation.show.all', [...entityCountArgs('observations', totalCount, totalCount.toLocaleString(window.JournalI18n?.formatLocale))]);
     showAllButton.onclick = showAllDetailObservations;
     footerContainer.appendChild(showAllButton);
     options.footer = footerContainer;
@@ -6285,7 +6285,7 @@ function renderDetailObservationsForState() {
     const showAllButton = document.createElement('button');
     showAllButton.type = 'button';
     showAllButton.className = 'entity-observation-show-all';
-    showAllButton.textContent = window.JournalI18n.render('journal.window.entities.observation.show.all', [...entityCountArgs('observations', totalCount, totalCount.toLocaleString())]);
+    showAllButton.textContent = window.JournalI18n.render('journal.window.entities.observation.show.all', [...entityCountArgs('observations', totalCount, totalCount.toLocaleString(window.JournalI18n?.formatLocale))]);
     showAllButton.onclick = showAllDetailObservations;
     options.footer = showAllButton;
   }
@@ -12823,7 +12823,7 @@ function renderEntities(searchTerm = '') {
 /// same thousands separators stats already writes (G2-50).
 function groupedCount(value) {
   const n = Number(value);
-  return Number.isFinite(n) ? n.toLocaleString() : String(value ?? '');
+  return Number.isFinite(n) ? n.toLocaleString(window.JournalI18n?.formatLocale) : String(value ?? '');
 }
 
 function journalListStateKey() {

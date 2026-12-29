@@ -4336,7 +4336,7 @@ function guideStepLabel(step) {
 
 function formattedEntryCount(count) {
   return window.JournalI18n.render('journal.window.import.progress.count.entries',
-    quantityArgs(count, 'count', 'quantity', count.toLocaleString()));
+    quantityArgs(count, 'count', 'quantity', count.toLocaleString(window.JournalI18n?.formatLocale)));
 }
 
 function formatImportStats(entriesWritten, entitiesSeeded) {
@@ -4419,11 +4419,11 @@ function buildHistoryHeader(total, totalEntriesWritten) {
   const on = importPick.on;
   const count = importPick.ids.size;
 
-  const imports = quantityArgs(total, 'imports', 'import_quantity', total.toLocaleString());
+  const imports = quantityArgs(total, 'imports', 'import_quantity', total.toLocaleString(window.JournalI18n?.formatLocale));
   const summaryText = (totalEntriesWritten === null || totalEntriesWritten === undefined)
     ? window.JournalI18n.render('journal.window.import.history.count.entries.unknown', imports)
     : window.JournalI18n.render('journal.window.import.history.count.summary', [
-      ...imports, ...quantityArgs(totalEntriesWritten, 'entries', 'entry_quantity', totalEntriesWritten.toLocaleString()),
+      ...imports, ...quantityArgs(totalEntriesWritten, 'entries', 'entry_quantity', totalEntriesWritten.toLocaleString(window.JournalI18n?.formatLocale)),
     ]);
 
   return `
@@ -5569,7 +5569,7 @@ function drawHistoryJump(count) {
   const any = Number.isInteger(count) && count > 0;
   if (any) {
     writeText(document.getElementById('importHistoryJumpCount'), window.JournalI18n.render('journal.window.import.history.count.imports',
-      quantityArgs(count, 'imports', 'import_quantity', count.toLocaleString())));
+      quantityArgs(count, 'imports', 'import_quantity', count.toLocaleString(window.JournalI18n?.formatLocale))));
   }
   if (jump.hidden === any) jump.hidden = !any;
 }
@@ -8843,7 +8843,7 @@ const APPLE_WORDS = {
 function applePreviewText(size, space) {
   const held = size.apple_health;
   const tally = (message, value) => window.JournalI18n.render(message,
-    quantityArgs(value, 'count', 'quantity', Number(value).toLocaleString()));
+    quantityArgs(value, 'count', 'quantity', Number(value).toLocaleString(window.JournalI18n?.formatLocale)));
   const parts = [];
   if (held.span) parts.push(window.JournalI18n.render('journal.window.import.preview.date.range', [['first_date', String(held.span[0])], ['last_date', String(held.span[1])]]));
   parts.push(
@@ -8859,7 +8859,7 @@ function applePreviewText(size, space) {
   if (size.listed_moves?.count) {
     const moved = size.listed_moves.count;
     parts.push(window.JournalI18n.render('journal.window.import.preview.apple.move.listed',
-      quantityArgs(moved, 'count', 'quantity', Number(moved).toLocaleString())));
+      quantityArgs(moved, 'count', 'quantity', Number(moved).toLocaleString(window.JournalI18n?.formatLocale))));
   }
   if (space) {
     parts.push(space.fits === false ? String(space.words)
@@ -9028,7 +9028,7 @@ function showArchiveMergeConfirm(source, days) {
   const body = document.createElement('p');
   const dayCount = Number(days || 0);
   body.textContent = dayCount > 0
-    ? window.JournalI18n.render('journal.window.import.journal.archive.confirm.body.days', quantityArgs(dayCount, 'days', 'days_quantity', dayCount.toLocaleString()))
+    ? window.JournalI18n.render('journal.window.import.journal.archive.confirm.body.days', quantityArgs(dayCount, 'days', 'days_quantity', dayCount.toLocaleString(window.JournalI18n?.formatLocale)))
     : window.JournalI18n.render('journal.window.import.journal.archive.confirm.body.generic');
   const note = document.createElement('p');
   note.textContent = window.JournalI18n.render('journal.window.import.guide.journal.archive.v2.note');

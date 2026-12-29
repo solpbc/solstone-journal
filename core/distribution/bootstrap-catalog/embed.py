@@ -26,6 +26,7 @@ LOCALES = (
     "id",
     "ja",
     "ko",
+    "mr",
 )
 
 

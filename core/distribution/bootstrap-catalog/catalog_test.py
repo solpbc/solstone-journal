@@ -32,6 +32,7 @@ LOCALES = (
     "id",
     "ja",
     "ko",
+    "mr",
 )
 CODES = {
     "standalone-retired": "standalone-retired",
@@ -1378,7 +1379,7 @@ exit 0
             problem = (problem or "") + " version saw the language"
         self.check("setup receives an explicit English choice", problem or None)
 
-        for tag in ("pt-BR", "id", "ja", "ko"):
+        for tag in ("pt-BR", "id", "ja", "ko", "mr"):
             code, text, records, _prefix, _home = self._spy_install(
                 ["--no-path", "--no-start"],
                 {"SOLSTONE_INSTALL_LANG": tag},

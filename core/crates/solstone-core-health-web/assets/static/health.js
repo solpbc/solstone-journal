@@ -910,7 +910,7 @@ window.SolViews.register('health', {
       host.replaceChildren();
       for (const item of data.items) {
         const row = document.createElement('p');
-        const seenAt = window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(item.last_seen * 1000) : new Date(item.last_seen * 1000).toLocaleString();
+        const seenAt = window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(item.last_seen * 1000) : new Date(item.last_seen * 1000).toLocaleString(window.JournalI18n?.formatLocale);
         row.textContent = window.JournalI18n.render('journal.window.health.local.program.requests', [['program', item.program], ['count', String(item.count)], ['last_seen', seenAt], ['quantity', window.JournalI18n.cardinalQuantity(item.count)]]);
         host.appendChild(row);
       }
@@ -2020,7 +2020,7 @@ window.SolViews.register('health', {
       if (!fresh) {
         const checkedAt = window.JournalFormat?.relativeTimestamp
           ? window.JournalFormat.relativeTimestamp(inventory.as_of_ms)
-          : new Date(inventory.as_of_ms).toLocaleString();
+          : new Date(inventory.as_of_ms).toLocaleString(window.JournalI18n?.formatLocale);
         args.push(['checked_at', checkedAt]);
       }
       const unchecked = allInspectedWithUnreadable ? uncheckedDays(uniqueUnreadable, fmtDay) : '';
@@ -2066,11 +2066,11 @@ window.SolViews.register('health', {
     history.hidden = !progress || caughtUp;
     history.textContent = '';
     if (progress && !caughtUp) {
-      const count = value => Number(value).toLocaleString();
+      const count = value => Number(value).toLocaleString(window.JournalI18n?.formatLocale);
       const day = key => (typeof key === 'string' && /^\d{8}$/.test(key) && typeof window.JournalFormat?.day === 'function')
         ? window.JournalI18n.dateInSentence(window.JournalFormat.day(key))
         : new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)))
-          .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          .toLocaleDateString(window.JournalI18n?.formatLocale, { month: 'short', day: 'numeric', year: 'numeric' });
       const range = progress.caught_up_since
         ? window.JournalI18n.render('journal.window.health.history.caught.up.since', [['day', String(day(progress.caught_up_since))]])
         : inventory.oldest_day && inventory.oldest_day <= progress.through_day
@@ -2079,7 +2079,7 @@ window.SolViews.register('health', {
         .map(([kind, owed]) => window.JournalI18n.render(`journal.window.health.history.left.${kind}`,
           [['count', count(owed)], ['quantity', window.JournalI18n.cardinalQuantity(owed)]]));
       const parts = [range, ...left];
-      if (fresh && progress.net_per_hour > 0) parts.push(window.JournalI18n.render('journal.window.health.history.rate.hourly', [['rate', String(progress.net_per_hour.toLocaleString(undefined, { maximumSignificantDigits: 3 }))]]));
+      if (fresh && progress.net_per_hour > 0) parts.push(window.JournalI18n.render('journal.window.health.history.rate.hourly', [['rate', String(progress.net_per_hour.toLocaleString(window.JournalI18n?.formatLocale, { maximumSignificantDigits: 3 }))]]));
       history.textContent = window.JournalI18n.render(fresh ? 'journal.window.health.history.summary.current'
         : 'journal.window.health.history.summary.stale', [['metrics', parts.join(' · ')], ['through_day', day(progress.through_day)]]);
       if (left.length) history.textContent += ' ' + window.JournalI18n.render('journal.window.health.history.left.excluded');
@@ -2200,7 +2200,7 @@ window.SolViews.register('health', {
     bar.setAttribute('aria-valuemax', String(total));
     bar.setAttribute('aria-valuenow', String(done));
     bar.querySelector('[data-work-backfill-fill]').style.width = total ? `${(done / total) * 100}%` : '0%';
-    const args = [['done', done.toLocaleString()], ['total', total.toLocaleString()],
+    const args = [['done', done.toLocaleString(window.JournalI18n?.formatLocale)], ['total', total.toLocaleString(window.JournalI18n?.formatLocale)],
       ['quantity', window.JournalI18n.cardinalQuantity(total)]];
     block.querySelector('[data-work-backfill-line]').textContent = paused && total === 0
       ? window.JournalI18n.render('journal.window.health.work.backfill.paused.empty')
@@ -2502,7 +2502,7 @@ window.SolViews.register('health', {
     if (window.JournalFormat && typeof window.JournalFormat.timestamp === 'function') {
       return window.JournalFormat.timestamp(date.toISOString());
     }
-    return date.toLocaleString();
+    return date.toLocaleString(window.JournalI18n?.formatLocale);
   }
 
   function formatIntegrityBytes(bytes) {
@@ -5030,7 +5030,7 @@ window.SolViews.register('health', {
       summaryEl.textContent = lines.join(' ');
     }
     const notice = section.querySelector('[data-held-work-notice]');
-    const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString();
+    const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString(window.JournalI18n?.formatLocale);
     notice.textContent = workStale ? window.JournalI18n.render('journal.window.health.work.hold.stale', [['checked_at', fmtTs(inventory.as_of_ms)]]) : current ? '' : state.heldWorkSnapshot
       ? window.JournalI18n.render('journal.window.health.work.hold.unavailable', [['checked_at', fmtTs(state.heldWorkSnapshot.observedAt)]])
       : window.JournalI18n.render('journal.window.health.visible.text.queued.work.status.is.unavailable');
@@ -7123,7 +7123,7 @@ window.SolViews.register('health', {
         id += '.checked';
         const checkedAt = window.JournalFormat?.relativeTimestamp
           ? window.JournalFormat.relativeTimestamp(state.registeredClientsObservedAt)
-          : new Date(state.registeredClientsObservedAt).toLocaleString();
+          : new Date(state.registeredClientsObservedAt).toLocaleString(window.JournalI18n?.formatLocale);
         args.push(['checked_at', checkedAt]);
       }
       if (attentionClients.length) id += '.rows';

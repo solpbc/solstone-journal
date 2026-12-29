@@ -15448,7 +15448,7 @@ function populateStorageMeasurement(data) {
   const s = data.summary;
   document.getElementById('storageSummaryRaw').textContent = s.raw_media_human;
   document.getElementById('storageSummaryDerived').textContent = s.derived_human;
-  document.getElementById('storageSummarySegments').textContent = Number(s.total_segments).toLocaleString();
+  document.getElementById('storageSummarySegments').textContent = Number(s.total_segments).toLocaleString(window.JournalI18n?.formatLocale);
   const rawCount = Number(s.segments_with_raw) || 0;
   const purgedCount = Number(s.segments_purged) || 0;
   const missingCount = Number(s.segments_missing_unrecorded) || 0;
@@ -15456,9 +15456,9 @@ function populateStorageMeasurement(data) {
   const detailEl = document.getElementById('storageSummaryDetail');
   const summaryText = window.JournalI18n.render('journal.window.settings.storage.originals.summary', [
     ['quantity', window.JournalI18n.cardinalQuantity(rawCount)],
-    ['raw', rawCount.toLocaleString()],
+    ['raw', rawCount.toLocaleString(window.JournalI18n?.formatLocale)],
     ['purged_quantity', window.JournalI18n.cardinalQuantity(purgedCount)],
-    ['purged', purgedCount.toLocaleString()]
+    ['purged', purgedCount.toLocaleString(window.JournalI18n?.formatLocale)]
   ]);
   detailEl.replaceChildren(summaryText);
   if (missingCount > 0) {
@@ -15467,7 +15467,7 @@ function populateStorageMeasurement(data) {
     missing.setAttribute('data-role', 'storage-missing-note');
     missing.textContent = window.JournalI18n.render('journal.window.settings.storage.originals.missing.note', [
       ['quantity', window.JournalI18n.cardinalQuantity(missingCount)],
-      ['count', missingCount.toLocaleString()]
+      ['count', missingCount.toLocaleString(window.JournalI18n?.formatLocale)]
     ]);
     detailEl.append(missing);
   }
@@ -15477,7 +15477,7 @@ function populateStorageMeasurement(data) {
     if (zeroByteCount > 0) {
       const noteText = window.JournalI18n.render('journal.window.settings.storage.originals.zero.byte.note', [
         ['quantity', window.JournalI18n.cardinalQuantity(zeroByteCount)],
-        ['count', zeroByteCount.toLocaleString()]
+        ['count', zeroByteCount.toLocaleString(window.JournalI18n?.formatLocale)]
       ]);
       const statusLink = document.createElement('a');
       statusLink.href = '/app/health/#integrity';
@@ -16007,9 +16007,9 @@ async function runCleanupMark() {
       const details = [
         window.JournalI18n.render('journal.window.settings.storage.mark.summary.added', [
           ['added_quantity', window.JournalI18n.cardinalQuantity(marked.length)],
-          ['added', marked.length.toLocaleString()],
+          ['added', marked.length.toLocaleString(window.JournalI18n?.formatLocale)],
           ['total_quantity', window.JournalI18n.cardinalQuantity(standingTotal)],
-          ['total', standingTotal.toLocaleString()],
+          ['total', standingTotal.toLocaleString(window.JournalI18n?.formatLocale)],
         ]),
       ];
       if (held.length) details.push(window.JournalI18n.render('journal.window.settings.storage.mark.blocked.count', [['quantity', window.JournalI18n.cardinalQuantity(held.length)], ['count', String(held.length)]]));
@@ -16021,7 +16021,7 @@ async function runCleanupMark() {
     if (reviewLink && standingTotal > 0) {
       reviewLink.textContent = window.JournalI18n.render('journal.window.settings.storage.mark.review.link', [
         ['count_quantity', window.JournalI18n.cardinalQuantity(standingTotal)],
-        ['count', standingTotal.toLocaleString()],
+        ['count', standingTotal.toLocaleString(window.JournalI18n?.formatLocale)],
       ]);
       reviewLink.hidden = false;
     }
@@ -17218,7 +17218,7 @@ function renderRemovalHistory(history) {
     more.hidden = shown >= groups.length;
     foot.textContent = history.total > entries.length
       ? window.JournalI18n.render('journal.window.settings.removal.history.visible.count', [
-      ['shown', entries.length.toLocaleString()], ['total', history.total.toLocaleString()]
+      ['shown', entries.length.toLocaleString(window.JournalI18n?.formatLocale)], ['total', history.total.toLocaleString(window.JournalI18n?.formatLocale)]
     ])
       : REMOVAL_COPY.footAll;
     foot.hidden = shown < groups.length;

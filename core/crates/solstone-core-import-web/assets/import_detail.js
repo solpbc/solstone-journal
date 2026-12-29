@@ -1023,7 +1023,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     const pushCount = (val, key) => {
       if (Number.isSafeInteger(val) && val > 0) {
         stats.push({
-          value: Number(val).toLocaleString(),
+          value: Number(val).toLocaleString(window.JournalI18n?.formatLocale),
           label: window.JournalI18n.render(key, [['quantity', Math.trunc(val)]]).trim(),
         });
       }
@@ -1096,7 +1096,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       if (![size.entries, size.days, ...(size.ready === false && size.estimated_thoughts == null ? [] : [size.estimated_thoughts])].every(n => Number.isSafeInteger(n) && n >= 0)) {
         throw new Error('incomplete review');
       }
-      const count = (key, n) => window.JournalI18n.render(key, quantityArgs(n, 'count', 'quantity', n.toLocaleString()));
+      const count = (key, n) => window.JournalI18n.render(key, quantityArgs(n, 'count', 'quantity', n.toLocaleString(window.JournalI18n?.formatLocale)));
       const summary = size.nothing_new === true ? strings.nothing_new : [
         count('journal.window.body.count.entry', size.entries),
         count('journal.window.sources.selective.estimate.days', size.days),
@@ -1126,7 +1126,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     if (size.apple_health && typeof size.apple_health === 'object') {
       const held = size.apple_health;
       const tally = (message, value) => window.JournalI18n.render(message,
-        quantityArgs(value, 'count', 'quantity', Number(value).toLocaleString()));
+        quantityArgs(value, 'count', 'quantity', Number(value).toLocaleString(window.JournalI18n?.formatLocale)));
       const parts = [];
       if (held.span) {
         parts.push(window.JournalI18n.render('journal.window.import.preview.date.range', [
@@ -1144,7 +1144,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       if (left) extraLines.push(tally('journal.window.import.preview.apple.left.out', left));
       if (size.listed_moves?.count) {
         const moved = size.listed_moves.count;
-        const moveText = window.JournalI18n.render('journal.window.import.preview.apple.move.listed', quantityArgs(moved, 'count', 'quantity', Number(moved).toLocaleString()));
+        const moveText = window.JournalI18n.render('journal.window.import.preview.apple.move.listed', quantityArgs(moved, 'count', 'quantity', Number(moved).toLocaleString(window.JournalI18n?.formatLocale)));
         extraLines.push(moveText);
       }
       const spaceFits = !space || space.fits !== false;
