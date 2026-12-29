@@ -6,7 +6,7 @@ journal.setup.journal.existing.installer = { $setup }: नॉन-इंटरॲ
 
 journal.setup.journal.path.file = { $path } येथे डिरेक्टरी अपेक्षित होती; साधी फाइल आढळली. { $option } सह पुन्हा चालवा.
 
-journal.setup.login.help = तुमच्या जर्नलच्या कॉम्प्युटरवर साइन इन केल्यावर आपोआप सुरू व्हावे.
+journal.setup.login.help = तुमच्या जर्नलच्या कॉम्प्युटरवर साइन इन केल्यावर आपोआप सुरू होते.
 
 journal.setup.login.label = तुम्ही साइन इन करता तेव्हा जर्नल सुरू करा
 
@@ -36,7 +36,7 @@ journal.setup.restore.reason.configuration.unconfirmed = तुमचे जर�
 
 journal.setup.restore.reason.integrity.failed = बॅकअप अखंडता तपासणीत अयशस्वी झाला आहे आणि खराब झालेला असू शकतो, त्यामुळे तुमचे जर्नल वापरण्यासाठी तयार नाही. त्याऐवजी नवीन जर्नल सुरू करा किंवा { $support } वर मदत घ्या.
 
-journal.setup.restore.reason.integrity.unverified = तुमचे जर्नल कॉपी झाले, पण त्यानंतरच्या तपासणीत बॅकअप सुरक्षित असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही. पुन्हा प्रयत्न करा किंवा त्याऐवजी नवीन जर्नल सुरू करा.
+journal.setup.restore.reason.integrity.unverified = तुमचे जर्नल कॉपी झाले, पण त्यानंतरच्या तपासणीत बॅकअप खराब झालेला नाही याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही. पुन्हा प्रयत्न करा किंवा त्याऐवजी नवीन जर्नल सुरू करा.
 
 journal.setup.restore.reason.space = या रिस्टोअरसाठी पुरेशी मोकळी जागा नाही, त्यामुळे काहीही बदलले नाही. थोडी जागा मोकळी करा आणि पुन्हा प्रयत्न करा.
 
@@ -56,13 +56,13 @@ journal.setup.wrapper.provision.remedy = ~/.local/bin वरील परवा�
 
 journal.setup.wrapper.retire.failed = जुन्या आवृत्तीची कमांड लाइन टूल्स काढून टाकता आली नाहीत: { $error }
 
-journal.setup.wrapper.retry = पुढच्या वेळी चालताना सेटअप पुन्हा प्रयत्न करतो.
+journal.setup.wrapper.retry = सेटअप पुढच्या वेळी चालेल तेव्हा पुन्हा प्रयत्न करेल.
 
 journal.window.agents.access.disconnect = डिस्कनेक्ट करा
 
 journal.window.agents.access.revoke = ॲक्सेस काढून घ्या
 
-journal.window.agents.access.this.device = तुमच्या जर्नलच्या त्याच डिव्हाइसवरील एजंट
+journal.window.agents.access.this.device = तुमचे जर्नल असलेल्या डिव्हाइसवरील एजंट
 
 journal.window.agents.access.your.network = तुमच्या नेटवर्कवरील एजंट
 
@@ -76,7 +76,7 @@ journal.window.agents.accessible.name.one.request = एक विनंती
 
 journal.window.agents.accessible.name.turn.off.agents.on.your.network = तुमच्या नेटवर्कवरील एजंट बंद करा
 
-journal.window.agents.accessible.name.what.kinds.of.material = कोणत्या प्रकारचा मजकूर
+journal.window.agents.accessible.name.what.kinds.of.material = कोणत्या प्रकारची माहिती
 
 journal.window.agents.accessible.name.where.is.this.agent = हा एजंट कुठे आहे
 
@@ -150,25 +150,25 @@ journal.window.agents.activity.reason.index.unreadable = शोध निर्�
 
 journal.window.agents.activity.reason.invalid.arguments = विनंतीचे आर्ग्युमेंट या टूलसाठी वैध नव्हते
 
-journal.window.agents.activity.reason.missing.activity.source = या कनेक्शनकडे व्यवहार, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, स्क्रीनवरील मजकूर, शरीर, नोट्स, दस्तऐवज किंवा फोटो ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.activity.source = या कनेक्शनच्या परवानगीत व्यवहार, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, स्क्रीनवरील मजकूर, शरीर, नोट्स, दस्तऐवज किंवा फोटो यांपैकी कोणताही प्रकार नाही
 
-journal.window.agents.activity.reason.missing.entities = या कनेक्शनकडे घटक ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.entities = या कनेक्शनच्या परवानगीत घटक हा प्रकार नाही
 
-journal.window.agents.activity.reason.missing.facets = या कनेक्शनकडे सारांश ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.facets = या कनेक्शनच्या परवानगीत सारांश हा प्रकार नाही
 
-journal.window.agents.activity.reason.missing.search = या कनेक्शनकडे शेअर केलेल्या आठवणी, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, व्यवहार, घर, स्क्रीनवरील मजकूर, शरीर, सारांश, नोट्स, दस्तऐवज, कॅलेंडर, ठिकाणे किंवा फोटो ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.search = या कनेक्शनच्या परवानगीत शेअर केलेल्या आठवणी, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, व्यवहार, घर, स्क्रीनवरील मजकूर, शरीर, सारांश, नोट्स, दस्तऐवज, कॅलेंडर, ठिकाणे किंवा फोटो यांपैकी कोणताही प्रकार नाही
 
-journal.window.agents.activity.reason.missing.segment = या कनेक्शनकडे स्क्रीनशॉट, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, व्यवहार, घर, शरीर, नोट्स, दस्तऐवज, कॅलेंडर किंवा फोटो ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.segment = या कनेक्शनच्या परवानगीत स्क्रीनशॉट, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, व्यवहार, घर, शरीर, नोट्स, दस्तऐवज, कॅलेंडर किंवा फोटो यांपैकी कोणताही प्रकार नाही
 
-journal.window.agents.activity.reason.missing.suggestion = या कनेक्शनकडे सारांश, घटक, ट्रान्सक्रिप्ट किंवा शरीर ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.suggestion = या कनेक्शनच्या परवानगीत सारांश, घटक, ट्रान्सक्रिप्ट किंवा शरीर यांपैकी कोणताही प्रकार नाही
 
-journal.window.agents.activity.reason.missing.transcripts = या कनेक्शनकडे ट्रान्सक्रिप्ट ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.transcripts = या कनेक्शनच्या परवानगीत ट्रान्सक्रिप्ट हा प्रकार नाही
 
-journal.window.agents.activity.reason.missing.week = या कनेक्शनकडे ट्रान्सक्रिप्ट आणि सारांश ही वर्गवारी नाही
+journal.window.agents.activity.reason.missing.week = या कनेक्शनच्या परवानगीत ट्रान्सक्रिप्ट आणि सारांश हा प्रकार नाही
 
 journal.window.agents.activity.reason.no.read = या कनेक्शनला वाचण्याची परवानगी नाही
 
-journal.window.agents.activity.reason.not.indexed = मागितलेला मजकूर निर्देशिकेत नाही
+journal.window.agents.activity.reason.not.indexed = मागितलेली माहिती निर्देशिकेत नाही
 
 journal.window.agents.activity.reason.operation.conflict = या ID ची क्रिया आधीच वेगळ्या आर्ग्युमेंटसह प्रोसेस झाली आहे
 
@@ -178,7 +178,7 @@ journal.window.agents.activity.reason.original.unconfirmed = एजंटला 
 
 journal.window.agents.activity.reason.outside.permission = ही विनंती या कनेक्शनच्या परवानगीबाहेर होती
 
-journal.window.agents.activity.reason.outside.scope = विनंतीने या कनेक्शनच्या परवानगीबाहेरची वर्गवारी किंवा पैलू नमूद केला
+journal.window.agents.activity.reason.outside.scope = विनंतीने या कनेक्शनच्या परवानगीबाहेरचा प्रकार किंवा पैलू नमूद केला
 
 journal.window.agents.activity.reason.paused = तो पॉज केलेला होता, त्यामुळे काहीही वाचले किंवा सेव्ह केले नाही.
 
@@ -188,7 +188,7 @@ journal.window.agents.activity.reason.person.or.activity = व्यक्ती
 
 journal.window.agents.activity.reason.read.audio.media = ऑडिओ समाविष्ट करण्यासाठी या कनेक्शनला परवानगी आवश्यक आहे
 
-journal.window.agents.activity.reason.read.body = या कनेक्शनला शरीर वाचण्याची परवानगी नाही
+journal.window.agents.activity.reason.read.body = या कनेक्शनला शरीराविषयीची माहिती वाचण्याची परवानगी नाही
 
 journal.window.agents.activity.reason.read.calendar = या कनेक्शनला कॅलेंडर वाचण्याची परवानगी नाही
 
@@ -220,9 +220,9 @@ journal.window.agents.activity.reason.read.social = या कनेक्शन
 
 journal.window.agents.activity.reason.read.transcripts = या कनेक्शनला ट्रान्सक्रिप्ट वाचण्याची परवानगी नाही
 
-journal.window.agents.activity.reason.read.womens.health = या कनेक्शनला मासिक पाळी आणि गर्भधारणा वाचण्याची परवानगी नाही
+journal.window.agents.activity.reason.read.womens.health = या कनेक्शनला मासिक पाळी आणि गर्भधारणेची माहिती वाचण्याची परवानगी नाही
 
-journal.window.agents.activity.reason.receipt.unconfirmed = स्मृतीच्या पोचपावतीची तयारी निश्चित करता आली नाही; तीच क्रिया पुन्हा करा
+journal.window.agents.activity.reason.receipt.unconfirmed = स्मृतीच्या पोचपावतीची तयारी झाल्याची खात्री करता आली नाही; तीच क्रिया पुन्हा करा
 
 journal.window.agents.activity.reason.record.read = स्मृतीतील नोंद वाचता आली नाही
 
@@ -236,9 +236,9 @@ journal.window.agents.activity.reason.response.preparation = स्मृती�
 
 journal.window.agents.activity.reason.response.serialization = स्मृतीचा प्रतिसाद सिरीअलाइझ करता आला नाही
 
-journal.window.agents.activity.reason.unenforceable = या कनेक्शनसाठी साठवलेली परवानगी या बिल्डने लागू करता आली नाही
+journal.window.agents.activity.reason.unenforceable = या कनेक्शनसाठी साठवलेली परवानगी या बिल्डला लागू करता आली नाही
 
-journal.window.agents.activity.reason.week.whole = हे कनेक्शन संपूर्ण जर्नलच्या ॲक्सेससहच आठवडा किंवा तारखांची श्रेणी वाचू शकते.
+journal.window.agents.activity.reason.week.whole = संपूर्ण जर्नलचा ॲक्सेस असेल तरच हे कनेक्शन आठवडा किंवा तारखांची श्रेणी वाचू शकते.
 
 journal.window.agents.activity.reason.whole.place = ठिकाणानुसार फिल्टर करण्यासाठी संपूर्ण जर्नलचा ॲक्सेस आवश्यक आहे
 
@@ -265,13 +265,13 @@ journal.window.agents.activity.tally.deleted = { $quantity ->
 }
 
 journal.window.agents.activity.tally.empty = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } काहीही जुळले नाही
-   *[other] { $number_start }{ $count }{ $number_end } काहीही जुळले नाही
+    [one] { $number_start }{ $count }{ $number_end } वेळा काहीही जुळले नाही
+   *[other] { $number_start }{ $count }{ $number_end } वेळा काहीही जुळले नाही
 }
 
 journal.window.agents.activity.tally.error = { $quantity ->
     [one] { $number_start }{ $count }{ $number_end } पूर्ण होऊ शकले नाही
-   *[other] { $number_start }{ $count }{ $number_end } पूर्ण होऊ शकले नाही
+   *[other] { $number_start }{ $count }{ $number_end } पूर्ण होऊ शकले नाहीत
 }
 
 journal.window.agents.activity.tally.refused = { $quantity ->
@@ -301,7 +301,7 @@ journal.window.agents.activity.tally.uncertain = { $quantity ->
 
 journal.window.agents.activity.technical.note = तुमच्या जर्नलमध्ये जशी नोंद झाली तशी विनंती आणि निकाल.
 
-journal.window.agents.activity.tool.edit.tile = टाइलसाठी सूचना
+journal.window.agents.activity.tool.edit.tile = टाइल सुचवणे
 
 journal.window.agents.activity.tool.fetch = जर्नलमधील आयटम वाचणे
 
@@ -327,13 +327,13 @@ journal.window.agents.activity.tool.read.tiles = टाइल फाइल व�
 
 journal.window.agents.activity.tool.recall.memory = एजंटच्या नोट्समध्ये शोध
 
-journal.window.agents.activity.tool.save.memory = एजंट नोट सेव्ह
+journal.window.agents.activity.tool.save.memory = एजंट नोट सेव्ह करणे
 
 journal.window.agents.activity.tool.search = जर्नलमध्ये शोध
 
-journal.window.agents.activity.tool.suggest.correction = दुरुस्तीची सूचना
+journal.window.agents.activity.tool.suggest.correction = दुरुस्ती सुचवणे
 
-journal.window.agents.agent.gone = तो एजंट आता कनेक्टेड नाही.
+journal.window.agents.agent.gone = तो एजंट आता कनेक्ट नाही.
 
 journal.window.agents.button.label.apply = लागू करा
 
@@ -401,19 +401,19 @@ journal.window.agents.button.label.turn.off = बंद करा
 
 journal.window.agents.button.label.turn.off.solstone.me = solstone.me बंद करा
 
-journal.window.agents.byo.dns.address.mismatch.detail = हे नाव{ $slot1 }{ $resolved_addresses } कडे निर्देश करते. यासाठी तुमच्या सर्व्हरवरील{ $slot2 }{ $relay_address } चे एकच A रेकॉर्ड असावे आणि इतर कोणतेही A किंवा AAAA रेकॉर्ड नसावे. तुमचा DNS प्रदाता या नावासाठी प्रॉक्सी किंवा CDN देत असल्यास, ते बंद करा.
+journal.window.agents.byo.dns.address.mismatch.detail = हे नाव{ $slot1 }{ $resolved_addresses } कडे निर्देश करते. यासाठी{ $slot2 }{ $relay_address } येथील तुमच्या सर्व्हरसाठी एकच A रेकॉर्ड असावे आणि इतर कोणतेही A किंवा AAAA रेकॉर्ड नसावीत. तुमचा DNS प्रदाता या नावासाठी प्रॉक्सी किंवा CDN देत असल्यास, ते बंद करा.
 
-journal.window.agents.byo.dns.address.nonpublic.also = हे नाव { $addresses } कडेही निर्देश करते, जे इंटरनेटवर उपलब्ध नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
+journal.window.agents.byo.dns.address.nonpublic.also = हे नाव { $addresses } कडेही निर्देश करते, पण तिथे इंटरनेटवरून पोहोचता येत नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
 
 journal.window.agents.byo.dns.address.nonpublic.also.unknown = हे नाव एका पत्त्याकडेही निर्देश करते, जो इंटरनेटवर उपलब्ध नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
 
-journal.window.agents.byo.dns.address.nonpublic.only = हे नाव { $addresses } कडे निर्देश करते, जे इंटरनेटवर उपलब्ध नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
+journal.window.agents.byo.dns.address.nonpublic.only = हे नाव { $addresses } कडे निर्देश करते, पण तिथे इंटरनेटवरून पोहोचता येत नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
 
 journal.window.agents.byo.dns.address.nonpublic.only.unknown = हे नाव एका पत्त्याकडे निर्देश करते, जो इंटरनेटवर उपलब्ध नाही. ते रेकॉर्ड काढून टाका. असे रेकॉर्ड असलेल्या नावाशी Claude कनेक्ट होणार नाही.
 
-journal.window.agents.byo.dns.caa.applies.to.domain = येथे दाखवलेला CAA रेकॉर्ड{ $slot1 }{ $domain }{ $slot2 }साठी लागू होणाऱ्या रेकॉर्डशी जुळत नाही. हा रेकॉर्ड वरच्या डोमेनवर नाही, तर थेट{ $slot3 }{ $domain }{ $slot4 }वर जोडा आणि{ $slot5 }{ $domain } वरील इतर कोणताही CAA रेकॉर्ड काढून टाका. तो आधीच तिथे असल्यास, पुन्हा कॉपी करा.
+journal.window.agents.byo.dns.caa.applies.to.domain = येथे दाखवलेले CAA रेकॉर्ड{ $slot1 }{ $domain }{ $slot2 }साठी लागू होणाऱ्या रेकॉर्डशी जुळत नाही. हे रेकॉर्ड वरच्या डोमेनवर नाही, तर थेट{ $slot3 }{ $domain }{ $slot4 }वर जोडा आणि{ $slot5 }{ $domain } वरील इतर कोणतेही CAA रेकॉर्ड काढून टाका. ते आधीच तिथे असल्यास, पुन्हा कॉपी करा.
 
-journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CAA रेकॉर्ड अजून सापडला नाही. DNS बदल लागू व्हायला काही मिनिटे लागू शकतात.
+journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CAA रेकॉर्ड अजून सापडले नाही. DNS बदल लागू व्हायला काही मिनिटे लागू शकतात.
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = हे नाव CNAME आहे. त्याच्या जागी तुमच्या सर्व्हरसाठी A रेकॉर्ड ठेवा.
 
@@ -421,7 +421,7 @@ journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns 
 
 journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = DNS तपासणीला खूप वेळ लागला. ती पुन्हा प्रयत्न करते.
 
-journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = अजून कोणताही A रेकॉर्ड सापडला नाही. DNS बदल लागू व्हायला काही मिनिटे लागू शकतात.
+journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = अजून कोणतेही A रेकॉर्ड सापडले नाही. DNS बदल लागू व्हायला काही मिनिटे लागू शकतात.
 
 journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = अजून तपासले नाही
 
@@ -437,7 +437,7 @@ journal.window.agents.byo.off.receipt = तुमचे डोमेन बं�
 
 journal.window.agents.byo.off.receipt.undo = पुन्हा चालू करा
 
-journal.window.agents.byo.off.scope.note = बंद केल्याने तुम्ही पुन्हा चालू करेपर्यंत तुमच्या डोमेनवरील एजंट थांबतात. त्यांचे पेअरिंग, तुमच्या डोमेनची सेटिंग्ज आणि सेव्ह केलेल्या एजंटच्या आठवणी ठेवल्या जातात.
+journal.window.agents.byo.off.scope.note = बंद केल्याने तुम्ही पुन्हा चालू करेपर्यंत तुमच्या डोमेनवरील एजंट थांबतात. त्यांचे पेअरिंग, तुमच्या डोमेनची सेटिंग्ज आणि एजंटच्या सेव्ह केलेल्या आठवणी ठेवल्या जातात.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = तुमच्या जर्नलकडे अजून त्याचे सर्टिफिकेट नाही.
 
@@ -445,9 +445,9 @@ journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.jour
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = तुमचा पत्ता अजून तुमच्या जर्नलपर्यंत पोहोचत नाही. तुमच्या सर्व्हरवर आणि प्रदात्याच्या फायरवॉलमध्ये पोर्ट 443 खुला असल्याची खात्री करा.
 
-journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = तुमच्या पत्त्यावर तुमच्या जर्नलऐवजी दुसऱ्याच कशाने तरी प्रतिसाद दिला. A रेकॉर्ड तुमच्या सर्व्हरकडे निर्देश करतो का आणि त्याच्यासमोर कोणतेही प्रॉक्सी किंवा CDN नाही का हे तपासा.
+journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = तुमच्या पत्त्यावर तुमच्या जर्नलऐवजी दुसऱ्याच कशाने तरी प्रतिसाद दिला. A रेकॉर्ड तुमच्या सर्व्हरकडे निर्देश करते का आणि त्याच्यासमोर कोणतेही प्रॉक्सी किंवा CDN नाही का हे तपासा.
 
-journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = तुमच्या सर्व्हरने तुमच्या जर्नलचे लॉग-इन स्वीकारले नाही. त्यावरील कमांड पुन्हा पेस्ट करा.
+journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = तुमच्या सर्व्हरने तुमच्या जर्नलचे लॉग-इन स्वीकारले नाही. सर्व्हरवर कमांड पुन्हा पेस्ट करा.
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = तुमच्या सर्व्हरशी कनेक्ट होत आहे…
 
@@ -463,7 +463,7 @@ journal.window.agents.byo.relay.unreachable.address = तुमचे जर्�
 
 journal.window.agents.byo.relay.unreachable.unknown = तुमचे जर्नल त्या पत्त्यावरील तुमच्या सर्व्हरपर्यंत पोहोचू शकत नाही. पत्ता तपासा आणि तुमचा सर्व्हर SSH स्वीकारतो का ते पहा.
 
-journal.window.agents.byo.unconnected = तुम्ही कनेक्ट करेपर्यंत आणि त्याला काय पाहू द्यायचे ते निवडेपर्यंत एजंट काहीही वाचत नाही.
+journal.window.agents.byo.unconnected = तुम्ही एजंट कनेक्ट करून त्याला काय पाहू द्यायचे ते निवडेपर्यंत तो काहीही वाचत नाही.
 
 journal.window.agents.column.heading.type = प्रकार
 
@@ -531,7 +531,7 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = { $agent_name } पुन्हा कनेक्ट करा
 
-journal.window.agents.connection.again.instructions = { $agent_name } पुन्हा सेट अप केले आहे किंवा दुसऱ्या डिव्हाइसवर हलवले आहे का? येथून ते पुन्हा कनेक्ट करा; म्हणजे तोच एजंट, त्याच्या आठवणी आणि त्याला काय पाहू द्यायचे हे सर्व तसेच राहील. नवीन एजंट कनेक्ट झाल्यावर आत्ताचे कनेक्शन काम करणे थांबवेल.
+journal.window.agents.connection.again.instructions = { $agent_name } पुन्हा सेट अप केला आहे किंवा दुसऱ्या डिव्हाइसवर हलवला आहे का? येथून तो पुन्हा कनेक्ट करा; म्हणजे तोच एजंट, त्याच्या आठवणी आणि त्याला काय पाहू द्यायचे हे सर्व तसेच राहील. नवीन एजंट कनेक्ट झाल्यावर आत्ताचे कनेक्शन काम करणे थांबवेल.
 
 journal.window.agents.connection.agents.on.this.device.and.through = तुमच्या जर्नलच्या कॉम्प्युटरवरील आणि solstone.me मार्गे जोडलेले एजंट काम करत राहतात.
 
@@ -539,11 +539,11 @@ journal.window.agents.connection.agents.on.this.device.keep.working = तुम�
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = solstone.me मार्गे जोडलेले एजंट काम करत राहतात.
 
-journal.window.agents.connection.disconnect.agent.confirmation = हा एजंट डिस्कनेक्ट करायचा का? त्याने आधीच वाचलेला मजकूर त्याच्याकडेच राहतो. त्याची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
+journal.window.agents.connection.disconnect.agent.confirmation = हा एजंट डिस्कनेक्ट करायचा का? त्याने आधीच वाचलेली माहिती त्याच्याकडेच राहते. त्याची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
 
 journal.window.agents.connection.domain = तुमचे डोमेन
 
-journal.window.agents.connection.former.heading = { $agent_name } डिस्कनेक्ट झाले.
+journal.window.agents.connection.former.heading = { $agent_name } डिस्कनेक्ट झाला.
 
 journal.window.agents.connection.journals.computer = तुमच्या जर्नलचा कॉम्प्युटर
 
@@ -554,8 +554,8 @@ journal.window.agents.connection.memory.again.instructions = { $agent_name } य
 journal.window.agents.connection.network = तुमचे नेटवर्क
 
 journal.window.agents.connection.pause.attempts.detail = { $quantity ->
-    [one] तेव्हापासून त्याने एकदा प्रयत्न केला आहे, सर्वात अलीकडे { $attempted_at } रोजी.
-   *[other] तेव्हापासून त्याने { $count } वेळा प्रयत्न केले आहेत, सर्वात अलीकडे { $attempted_at } रोजी.
+    [one] तेव्हापासून त्याने एकदा प्रयत्न केला आहे, सर्वात अलीकडे: { $attempted_at }.
+   *[other] तेव्हापासून त्याने { $count } वेळा प्रयत्न केले आहेत, सर्वात अलीकडे: { $attempted_at }.
 }
 
 journal.window.agents.connection.pause.attempts.summary = { $quantity ->
@@ -563,7 +563,7 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
    *[other] तेव्हापासून { $count } प्रयत्न, शेवटचा { $attempted_at }
 }
 
-journal.window.agents.connection.pause.description = { $agent_name } त्याच्या आठवणी आणि त्याला पाहू दिलेल्या गोष्टींसह कनेक्टेड राहतो, पण तुम्ही पुन्हा सुरू करेपर्यंत तो तुमचे जर्नल वाचू शकत नाही किंवा त्याच्या आठवणी वापरू शकत नाही.
+journal.window.agents.connection.pause.description = { $agent_name } त्याच्या आठवणी आणि त्याला पाहू दिलेल्या गोष्टींसह कनेक्ट राहतो, पण तुम्ही पुन्हा सुरू करेपर्यंत तो तुमचे जर्नल वाचू शकत नाही किंवा त्याच्या आठवणी वापरू शकत नाही.
 
 journal.window.agents.connection.pause.named = { $agent_name } पॉज करा
 
@@ -573,14 +573,14 @@ journal.window.agents.connection.permissions.heading = { $agent_name } काय
 
 journal.window.agents.connection.permissions.heading.all = { $agent_name } साठी परवानग्या
 
-journal.window.agents.connection.permissions.revoked = पुढच्या विनंतीपासून { $agent_name } चा ॲक्सेस बंद होईल. त्याने आधीच वाचलेला मजकूर त्याच्याकडेच राहतो. त्याची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
+journal.window.agents.connection.permissions.revoked = पुढच्या विनंतीपासून { $agent_name } चा ॲक्सेस बंद होईल. त्याने आधीच वाचलेली माहिती त्याच्याकडेच राहते. त्याची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->
-    [local] तुमच्या जर्नलच्या कॉम्प्युटरवरील { $agent_name } कनेक्टेड राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
-    [lan] तुमच्या नेटवर्कवरील { $agent_name } कनेक्टेड राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
-    [relay] solstone.me वरील { $agent_name } कनेक्टेड राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
-    [byo] तुमच्या स्वतःच्या डोमेनवरील { $agent_name } कनेक्टेड राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
-   *[other] { $agent_name } कनेक्टेड राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+    [local] तुमच्या जर्नलच्या कॉम्प्युटरवरील { $agent_name } कनेक्ट राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+    [lan] तुमच्या नेटवर्कवरील { $agent_name } कनेक्ट राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+    [relay] solstone.me वरील { $agent_name } कनेक्ट राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+    [byo] तुमच्या स्वतःच्या डोमेनवरील { $agent_name } कनेक्ट राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+   *[other] { $agent_name } कनेक्ट राहण्यासाठी वापरत असलेले टोकन दोनदा वापरले गेले, म्हणून तुमच्या जर्नलने त्याला डिस्कनेक्ट केले. नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
 }
 
 journal.window.agents.connection.request.more.count = { $quantity ->
@@ -594,7 +594,7 @@ journal.window.agents.connection.request.waiting = अजून काही न
 
 journal.window.agents.connection.resume.named = { $agent_name } पुन्हा सुरू करा
 
-journal.window.agents.connection.revoke.key.confirmation = या कीचा ॲक्सेस काढून घ्यायचा का? तिने आधीच वाचलेला मजकूर तिच्याकडेच राहतो. तिची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
+journal.window.agents.connection.revoke.key.confirmation = या कीचा ॲक्सेस काढून घ्यायचा का? तिने आधीच वाचलेली माहिती तिच्याकडेच राहते. तिची ॲक्टिव्हिटी आणि आठवणी तुमच्या जर्नलमध्ये राहतात.
 
 journal.window.agents.connection.route = { $route ->
     [local] तो तुमचे जर्नल चालणाऱ्या डिव्हाइसवर कनेक्ट होतो.
@@ -604,15 +604,15 @@ journal.window.agents.connection.route = { $route ->
    *[other] तो कनेक्ट होतो.
 }
 
-journal.window.agents.connection.solstone.me.address.returned = { $returned_at } रोजी तुमचा solstone.me पत्ता { $address } या जर्नलकडे परत आला. ते तुम्ही नसल्यास, सेवा पोर्टलमध्ये सपोर्टला कळवा. एजंटला तुमच्या जर्नलपर्यंत पोहोचता येत नसल्यास, नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
+journal.window.agents.connection.solstone.me.address.returned = { $returned_at } रोजी तुमचा solstone.me पत्ता { $address } या जर्नलकडे परत आला. हे तुम्ही केले नसल्यास, सेवा पोर्टलमध्ये सपोर्टला कळवा. एजंटला तुमच्या जर्नलपर्यंत पोहोचता येत नसल्यास, नवीन पेअरिंग कोडने तो पुन्हा कनेक्ट करा.
 
-journal.window.agents.connection.status.accessible.name = { $agent_name } कनेक्ट झाले आहे
+journal.window.agents.connection.status.accessible.name = { $agent_name } कनेक्ट झाला आहे
 
-journal.window.agents.connection.status.again.heading = { $agent_name } पुन्हा कनेक्ट झाले आहे.
+journal.window.agents.connection.status.again.heading = { $agent_name } पुन्हा कनेक्ट झाला आहे.
 
-journal.window.agents.connection.status.again.heading.with.key = { $agent_name }{ $agent_key } पुन्हा कनेक्ट झाले आहे.
+journal.window.agents.connection.status.again.heading.with.key = { $agent_name }{ $agent_key } पुन्हा कनेक्ट झाला आहे.
 
-journal.window.agents.connection.status.heading = { $agent_name } कनेक्ट झाले आहे.
+journal.window.agents.connection.status.heading = { $agent_name } कनेक्ट झाला आहे.
 
 journal.window.agents.connection.the.ones.you.connected.this.way = तुम्ही या पद्धतीने कनेक्ट केलेले एजंट, प्रत्येकाला काय पाहू द्यायचे यासह, तुम्ही हे पुन्हा चालू करेपर्यंत तसेच ठेवले जातात.
 
@@ -620,7 +620,7 @@ journal.window.agents.connection.this.device = हे डिव्हाइस
 
 journal.window.agents.connection.to.bring.it.back.with.its = त्याला त्याच्या आठवणींसह परत आणण्यासाठी, आधीच्या एजंटमधून पुन्हा कनेक्ट करा.
 
-journal.window.agents.connection.unreadable.support = तुमचे जर्नल त्याच्या एजंट सेटिंग्ज वाचू शकत नाही, त्यामुळे ते वाचता येईपर्यंत कोणताही एजंट तुमचे जर्नल वापरू शकत नाही. तुमचे कनेक्ट केलेले एजंट आणि प्रत्येकाला काय पाहू द्यायचे हे बदलत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा आणि हे सतत होत राहिल्यास { $support_link }.
+journal.window.agents.connection.unreadable.support = तुमचे जर्नल त्याची एजंट सेटिंग्ज वाचू शकत नाही, त्यामुळे ती वाचता येईपर्यंत कोणताही एजंट तुमचे जर्नल वापरू शकत नाही. तुमचे कनेक्ट केलेले एजंट आणि प्रत्येकाला काय पाहू द्यायचे हे बदलत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा आणि हे सतत होत राहिल्यास { $support_link }.
 
 journal.window.agents.disclosure.label.about.these.addresses = या पत्त्यांविषयी
 
@@ -642,13 +642,13 @@ journal.window.agents.error.local.network.closed = तुमचे जर्न�
 
 journal.window.agents.field.label.agent = एजंट
 
-journal.window.agents.field.label.from = यापासून
+journal.window.agents.field.label.from = पासून
 
 journal.window.agents.field.label.how.it.ended = कसे संपले
 
 journal.window.agents.field.label.ssh.port = SSH पोर्ट
 
-journal.window.agents.field.label.to = यापर्यंत
+journal.window.agents.field.label.to = पर्यंत
 
 journal.window.agents.field.label.what.it.did = काय केले
 
@@ -670,11 +670,11 @@ journal.window.agents.ideas.prompt.people.circles = या वर्षी म�
 
 journal.window.agents.ideas.prompt.photos = या वर्षीच्या फोटोंची दिवसांनुसार कॉन्टॅक्ट शीट तयार करा आणि प्रत्येक फोटोसाठी एक छोटी ओळ लिहा.
 
-journal.window.agents.ideas.prompt.places.list = माझ्या या वर्षीची ठिकाणे आणि प्रवासांची सूची तयार करा.
+journal.window.agents.ideas.prompt.places.list = या वर्षातील माझी ठिकाणे आणि प्रवास यांची सूची तयार करा.
 
 journal.window.agents.ideas.prompt.places.map = मी वर्ष कुठे घालवले याचा नकाशा तयार करा आणि मी केलेले प्रवास त्यात दाखवा.
 
-journal.window.agents.ideas.prompt.today = अलीकडे माझ्या कोणत्या विषयांवर चर्चा झाली आणि त्यात कोणते लोक किंवा विषय आले होते?
+journal.window.agents.ideas.prompt.today = अलीकडे माझे कशाबद्दल बोलणे झाले, आणि त्यात कोणते लोक किंवा विषय आले?
 
 journal.window.agents.ideas.uses.entities = घटक वापरते
 
@@ -726,7 +726,7 @@ journal.window.agents.link.label.open.the.services.portal = सेवा पो�
 
 journal.window.agents.link.label.recent.activity = अलीकडची ॲक्टिव्हिटी →
 
-journal.window.agents.link.label.see.what.it.tried = त्याने काय प्रयत्न केले ते पहा
+journal.window.agents.link.label.see.what.it.tried = त्याने काय करण्याचा प्रयत्न केला ते पहा
 
 journal.window.agents.link.label.tell.support = सपोर्टला कळवा ↗
 
@@ -734,18 +734,18 @@ journal.window.agents.local.address.taken = चालू आहे, पण ह�
 
 journal.window.agents.local.addresses.one.taken = चालू आहे, पण तुमच्या जर्नलचा एक पत्ता दुसरे काहीतरी वापरत आहे
 
-journal.window.agents.local.taken.address.warning = तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी { $address } वापरत आहे. तो पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे सुटेपर्यंत { $address } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
+journal.window.agents.local.taken.address.warning = तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी { $address } वापरत आहे. तो पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे दूर होईपर्यंत { $address } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी हा पत्ता वापरत आहे. तो पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे सुटेपर्यंत { $addresses } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
-   *[other] तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी हे पत्ते वापरत आहे. त्यातील एक पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे सुटेपर्यंत { $addresses } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
+    [one] तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी हा पत्ता वापरत आहे. तो पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे दूर होईपर्यंत { $addresses } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
+   *[other] तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी हे पत्ते वापरत आहे. त्यातील एक पत्ता वापरणारा एजंट तुमच्या जर्नलऐवजी तिथे जे आहे त्यापर्यंत पोहोचतो. ते त्या कॉम्प्युटरवरील दुसऱ्या खात्याचे जर्नल किंवा तुमच्या जर्नलचे सोंग घेणारा प्रोग्राम असू शकते. हे दूर होईपर्यंत { $addresses } मधून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
 }
 
 journal.window.agents.me.off.confirm.action = solstone.me बंद करा
 
-journal.window.agents.me.off.confirm.body = तुमच्या जर्नलच्या कॉम्प्युटरवरील, तुमच्या Wi-Fi किंवा VPN वरील किंवा तुमच्या स्वतःच्या डोमेनवरील कोणतेही एजंट काम करत राहतात. solstone.me मार्गे तुमच्या जर्नलपर्यंत पोहोचणारे एजंट कनेक्ट होणे थांबवतात आणि तुमच्या जर्नलला काहीही होत नाही. येथे हे बंद केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+journal.window.agents.me.off.confirm.body = तुमच्या जर्नलच्या कॉम्प्युटरवरील, तुमच्या Wi-Fi किंवा VPN वरील किंवा तुमच्या स्वतःच्या डोमेनवरील कोणतेही एजंट काम करत राहतात. solstone.me मार्गे तुमच्या जर्नलपर्यंत पोहोचणारे एजंट यापुढे कनेक्ट होत नाहीत आणि तुमच्या जर्नलला काहीही होत नाही. येथे हे बंद केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
-journal.window.agents.me.off.receipt = solstone.me बंद झाले. तुमचा पत्ता आणि एजंटचे पेअरिंग ठेवले आहेत.
+journal.window.agents.me.off.receipt = solstone.me बंद झाले. तुमचा पत्ता आणि एजंटचे पेअरिंग ठेवली आहेत.
 
 journal.window.agents.me.pairing.cue = नवीन एजंट कनेक्ट करण्यासाठी आधी "एजंट कनेक्ट करा" मधून एकदाच चालणारा पेअरिंग कोड लागतो.
 
@@ -755,20 +755,20 @@ journal.window.agents.memories.empty.key = या कीकडून तुम�
 
 journal.window.agents.memories.empty.pairing = या पेअरिंगकडून तुमच्या जर्नलमध्ये कोणत्याही आठवणी नाहीत.
 
-journal.window.agents.memory.agent.disconnected.lead = { $agent_name } आता कनेक्टेड नाही. तुम्ही हटवेपर्यंत त्याच्या आठवणी तुमच्या जर्नलमध्ये राहतात. तुमचे जर्नल त्यांची तपासणी करत नाही.
+journal.window.agents.memory.agent.disconnected.lead = { $agent_name } आता कनेक्ट नाही. तुम्ही हटवेपर्यंत त्याच्या आठवणी तुमच्या जर्नलमध्ये राहतात. तुमचे जर्नल त्यांची तपासणी करत नाही.
 
-journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } आता कनेक्टेड नाही. तुम्ही हटवेपर्यंत त्याच्या आठवणी तुमच्या जर्नलमध्ये राहतात. तुमचे जर्नल त्यांची तपासणी करत नाही.
+journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } आता कनेक्ट नाही. तुम्ही हटवेपर्यंत त्याच्या आठवणी तुमच्या जर्नलमध्ये राहतात. तुमचे जर्नल त्यांची तपासणी करत नाही.
 
 journal.window.agents.memory.agent.saved.lead = { $agent_name } ने स्वतःच्या शब्दांत सेव्ह केलेला मजकूर. तुमचे जर्नल हा जसा लिहिला तसाच ठेवते आणि त्याची तपासणी करत नाही.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
-    [one] आता कनेक्टेड नाही · { $count } आठवण
-   *[other] आता कनेक्टेड नाही · { $count } आठवणी
+    [one] आता कनेक्ट नाही · { $count } आठवण
+   *[other] आता कनेक्ट नाही · { $count } आठवणी
 }
 
 journal.window.agents.memory.disconnected.count.latest = { $quantity ->
-    [one] आता कनेक्टेड नाही · { $count } आठवण · शेवटची { $day }
-   *[other] आता कनेक्टेड नाही · { $count } आठवणी · शेवटची { $day }
+    [one] आता कनेक्ट नाही · { $count } आठवण · शेवटची { $day }
+   *[other] आता कनेक्ट नाही · { $count } आठवणी · शेवटची { $day }
 }
 
 journal.window.agents.memory.label.count = { $quantity ->
@@ -824,7 +824,7 @@ journal.window.agents.message.replace.this.journal.s.certificate.registration = 
 
 journal.window.agents.move.byo.connect.named = { $agent_name } तुमच्या डोमेनवर कनेक्ट करा
 
-journal.window.agents.move.byo.detail = प्रत्येक एजंट तुमच्या डोमेनवर कनेक्ट करा, त्याचे जुने कनेक्टर काढून टाका आणि मग solstone.me बंद करा. ते चालू असेपर्यंत, आज solstone.me नावावर नियंत्रण ठेवणारे { $slot1 } आणि Cloudflare तत्त्वतः त्या पत्त्यावर तुमच्या जर्नलऐवजी स्वतः समोर येऊ शकतात. { $slot2 } असे करत नाही.
+journal.window.agents.move.byo.detail = प्रत्येक एजंट तुमच्या डोमेनवर कनेक्ट करा, त्याचे जुने कनेक्टर काढून टाका आणि मग solstone.me बंद करा. ते चालू असेपर्यंत, आज solstone.me या नावावर नियंत्रण ठेवणारे { $slot1 } आणि Cloudflare तत्त्वतः त्या पत्त्यावर तुमच्या जर्नलच्या जागी स्वतः प्रतिसाद देऊ शकतात. { $slot2 } असे करत नाही.
 
 journal.window.agents.move.byo.relay.agents.count = { $quantity ->
     [one] तुमचे solstone.me देखील चालू आहे. त्यामार्गे { $agents } एजंट कनेक्ट होतो: { $agent_names }.
@@ -833,7 +833,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.name.tiles.run = Tiles (tiles.run)
 
-journal.window.agents.network.certificate.agent.variables = Claude Code सुरू करताना { $claude_variable } ला ती फाइल सेट करा. Codex CLI साठी { $codex_variable } ला ती फाइल सेट करा. TLS पडताळणी चालू ठेवा. या सेटिंग्ज फक्त या पत्त्याची गरज असलेल्या एजंटसाठी वापरा: तो तुमच्या जर्नलच्या CA ने स्वाक्षरी केलेल्या कोणत्याही सर्टिफिकेटवर विश्वास ठेवेल. या सेटिंग्जमुळे तुमचा ब्राउझर त्या CA वर विश्वास ठेवत नाही. तुमच्या जर्नलच्या कॉम्प्युटरचा नेटवर्क पत्ता बदलल्यास नवीन पत्ता वापरा; तोच CA त्याच्या नवीन सर्टिफिकेटवर स्वाक्षरी करतो.
+journal.window.agents.network.certificate.agent.variables = Claude Code सुरू करताना { $claude_variable } मध्ये ती फाइल सेट करा. Codex CLI साठी { $codex_variable } मध्ये तीच फाइल सेट करा. TLS पडताळणी चालू ठेवा. या सेटिंग्ज फक्त या पत्त्याची गरज असलेल्या एजंटसाठी वापरा: तो तुमच्या जर्नलच्या CA ने स्वाक्षरी केलेल्या कोणत्याही सर्टिफिकेटवर विश्वास ठेवेल. या सेटिंग्जमुळे तुमचा ब्राउझर त्या CA वर विश्वास ठेवत नाही. तुमच्या जर्नलच्या कॉम्प्युटरचा नेटवर्क पत्ता बदलल्यास नवीन पत्ता वापरा; तोच CA त्याच्या नवीन सर्टिफिकेटवर स्वाक्षरी करतो.
 
 journal.window.agents.notice.connected.body = तुम्ही तो कनेक्ट केला असल्यास, काहीही करण्याची गरज नाही. नसल्यास, एजंट व्ह्यूमधून तो डिस्कनेक्ट करा.
 
@@ -869,7 +869,7 @@ journal.window.agents.pair.again.heading.marked = { $agent_name }{ $agent_key } 
 
 journal.window.agents.pair.again.keeps.memories = तो त्याच्या आठवणी ठेवतो.
 
-journal.window.agents.pair.again.replaces.current = तो त्याच्या आठवणी आणि त्याला काय पाहू द्यायचे हे ठेवतो. हा कनेक्ट झाल्यावर आत्ताचा कनेक्टेड एजंट काम करणे थांबवतो.
+journal.window.agents.pair.again.replaces.current = त्याच्या आठवणी आणि त्याला काय पाहू द्यायचे हे सर्व तसेच राहते. हा कनेक्ट झाल्यावर आत्ता कनेक्ट असलेला एजंट काम करणे थांबवतो.
 
 journal.window.agents.pair.browser.check.prefix = तुमचा ब्राउझर तुमच्या जर्नलचे पेज उघडतो. पुढे सुरू ठेवण्यापूर्वी पत्ता { $address } ने सुरू होतो का ते तपासा.
 
@@ -912,7 +912,7 @@ journal.window.agents.pair.gemini.cli.configure = { $command } { $copy_button } 
 
 journal.window.agents.pair.grok.build.configure = { $command } { $copy_button } चालवा, नंतर Grok Build मध्ये { $menu_command } टाइप करा, { $server } निवडा आणि ओळख पडताळण्यासाठी { $login_key } दाबा.
 
-journal.window.agents.pair.needs.local = Tiles (tiles.run) तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवर कनेक्ट होते. आधी तुमच्या जर्नलच्या त्याच डिव्हाइसवरील एजंट चालू करा.
+journal.window.agents.pair.needs.local = Tiles (tiles.run) तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवर कनेक्ट होते. आधी तुमचे जर्नल चालणाऱ्या डिव्हाइसवरील एजंट चालू करा.
 
 journal.window.agents.pair.needs.relay = { $agent_name } वेबवरून कनेक्ट होतो, त्यामुळे आधी solstone.me (किंवा तुमचे स्वतःचे डोमेन) चालू करा.
 
@@ -924,7 +924,7 @@ journal.window.agents.pair.open.code.for.route = { $route ->
    *[other] अजून चालणारा कोड दुसऱ्या पत्त्यासाठी आहे. या एजंटसाठी नवीन तयार करा. त्यामुळे सध्याचा कोड बदलला जाईल.
 }
 
-journal.window.agents.pair.pick.agent.first = त्याचा पेअरिंग कोड आणि सेटअप पायऱ्या मिळवण्यासाठी वरून एक एजंट निवडा.
+journal.window.agents.pair.pick.agent.first = पेअरिंग कोड आणि सेटअप पायऱ्या मिळवण्यासाठी वरून एक एजंट निवडा.
 
 journal.window.agents.pair.relay.turning.on = solstone.me अजून चालू होत आहे. ते तयार झाल्यावर येथे परत या.
 
@@ -938,7 +938,7 @@ journal.window.agents.pair.tiles.helper = tiles.run वरील लोकल AI
 
 journal.window.agents.pair.which.agent = तुम्ही कोणता एजंट कनेक्ट करत आहात?
 
-journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }ने तुमच्या जर्नलचा 30 दिवस वापर न केल्यामुळे{ $slot2 }{ $pause_day }{ $slot3 }रोजी पॉज केले.
+journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }ने 30 दिवस तुमचे जर्नल वापरले नाही, म्हणून{ $slot2 }{ $pause_day }{ $slot3 }रोजी तो पॉज झाला.
 
 journal.window.agents.paused.by.owner.details = तुम्ही{ $slot1 }{ $agent_name }{ $slot2 }ला{ $slot3 }{ $pause_day } रोजी पॉज केले.
 
@@ -950,7 +950,7 @@ journal.window.agents.permission.facet.one = { $categories }{ $slot1 }निव�
 
 journal.window.agents.permission.facets.choose = हा एजंट कोणते पैलू पाहू शकतो ते निवडा
 
-journal.window.agents.permission.kind.audio.media.description = तुमच्या जर्नलकडे अजूनही रेकॉर्डिंग असल्यास, हा एजंट तुमच्या ट्रान्सक्रिप्टमधील ऑडिओ क्लिप मागू शकतो. ट्रान्सक्रिप्टची गरज आहे.
+journal.window.agents.permission.kind.audio.media.description = तुमच्या जर्नलकडे अजूनही रेकॉर्डिंग असल्यास, हा एजंट तुमच्या ट्रान्सक्रिप्टमधील ऑडिओ क्लिप मागू शकतो. ट्रान्सक्रिप्ट परवानगीही लागते.
 
 journal.window.agents.permission.kind.audio.media.label = ऑडिओ समाविष्ट करा
 
@@ -974,7 +974,7 @@ journal.window.agents.permission.kind.facets.description = तुमच्या
 
 journal.window.agents.permission.kind.facets.label = सारांश
 
-journal.window.agents.permission.kind.glows.description = तुमच्या ग्लोमधील बोललेले शब्द, टाइप केलेले विचार आणि कॅमेरा फ्रेमची वर्णने. मूळ ऑडिओ आणि कॅमेरा फ्रेम समाविष्ट नाहीत. ग्लो बंद असतानाही त्यावरून तयार झालेले सारांश आणि घटक त्यांच्या स्वतःच्या परवानग्या पाळतात.
+journal.window.agents.permission.kind.glows.description = तुमच्या ग्लोमधील बोललेले शब्द, टाइप केलेले विचार आणि कॅमेरा फ्रेमची वर्णने. मूळ ऑडिओ आणि कॅमेरा फ्रेम समाविष्ट नाहीत. ग्लो बंद असतानाही, त्यावरून तयार झालेल्या सारांश आणि घटकांना त्यांच्या स्वतःच्या परवानग्या लागू होतात.
 
 journal.window.agents.permission.kind.glows.label = ग्लो
 
@@ -982,23 +982,23 @@ journal.window.agents.permission.kind.home.description = Home Assistant मध�
 
 journal.window.agents.permission.kind.home.label = घर
 
-journal.window.agents.permission.kind.messages.description = इंपोर्ट केलेल्या चॅट आणि AI चॅटमधील लिहिलेले आणि पाठवलेले शब्द, तुम्ही ठेवायचे ठरवलेले ईमेल आणि त्या शब्दांमधून काढलेला तपशील. ईमेलच्या जोडणी फक्त नावाने दिसतात; त्यांतील मजकूर समाविष्ट नसतो. संभाषण बोललेले होते की लिहिलेले हे तुमच्या जर्नलला ओळखता येत नसल्यास ते वाचण्यासाठी एजंटला ट्रान्सक्रिप्ट आणि मेसेज दोन्ही परवानग्या लागतात.
+journal.window.agents.permission.kind.messages.description = इंपोर्ट केलेल्या चॅट आणि AI चॅटमधील लिहिलेले आणि पाठवलेले शब्द, तुम्ही ठेवायचे ठरवलेले ईमेल आणि त्या शब्दांमधून काढलेला तपशील. ईमेलच्या अटॅचमेंट फक्त नावाने दिसतात; त्यांतील मजकूर समाविष्ट नसतो. संभाषण बोललेले होते की लिहिलेले हे तुमच्या जर्नलला ओळखता येत नसल्यास ते वाचण्यासाठी एजंटला ट्रान्सक्रिप्ट आणि मेसेज दोन्ही परवानग्या लागतात.
 
 journal.window.agents.permission.kind.messages.label = मेसेज
 
-journal.window.agents.permission.kind.notes.description = तुम्ही इंपोर्ट केलेल्या नोट्स, ठळक क्षण आणि इतर एजंटांनी सेव्ह केलेल्या नोट्स.
+journal.window.agents.permission.kind.notes.description = तुम्ही इंपोर्ट केलेल्या नोट्स, हायलाइट आणि इतर एजंटांनी सेव्ह केलेल्या नोट्स.
 
 journal.window.agents.permission.kind.notes.label = नोट्स
 
-journal.window.agents.permission.kind.photos.description = तुम्ही इंपोर्ट केलेले फोटो, चित्रे आणि त्यांत तुमच्या जर्नलने केलेले वर्णन दोन्ही.
+journal.window.agents.permission.kind.photos.description = तुम्ही इंपोर्ट केलेले फोटो: ती चित्रे आणि त्यांत तुमच्या जर्नलने केलेले वर्णन, दोन्ही.
 
 journal.window.agents.permission.kind.photos.label = फोटो
 
-journal.window.agents.permission.kind.places.description = तुमच्या जर्नलच्या स्थानांच्या इतिहासातील ठिकाणे आणि वेळा, तुम्ही निवडलेल्या तपशिलाच्या पातळीनुसार. तुम्ही लपवलेली ठिकाणे बाहेर राहतात.
+journal.window.agents.permission.kind.places.description = तुमच्या जर्नलच्या स्थानांच्या इतिहासातील ठिकाणे आणि वेळा, तुम्ही निवडलेल्या तपशिलाच्या पातळीनुसार. तुम्ही लपवलेली ठिकाणे यात येत नाहीत.
 
 journal.window.agents.permission.kind.places.label = ठिकाणे
 
-journal.window.agents.permission.kind.profile.pics.description = एखाद्या व्यक्तीसाठी तुमचे जर्नल दाखवत असलेला फोटो. घटकांची गरज आहे.
+journal.window.agents.permission.kind.profile.pics.description = एखाद्या व्यक्तीसाठी तुमचे जर्नल दाखवत असलेला फोटो. घटक परवानगीही लागते.
 
 journal.window.agents.permission.kind.profile.pics.label = प्रोफाइल फोटो
 
@@ -1014,7 +1014,7 @@ journal.window.agents.permission.kind.shared.description = या एजंट�
 
 journal.window.agents.permission.kind.shared.label = शेअर केलेल्या आठवणी
 
-journal.window.agents.permission.kind.social.description = तुम्ही जोडलेल्या Bluesky, Facebook किंवा LinkedIn सारख्या सोशल मीडियावरील पोस्ट, लेख, चित्रे, जोडणी, टिप्पण्या, प्रतिक्रिया, तुमचे कनेक्शन असलेले लोक, प्रोफाइल तपशील आणि इतर ॲक्टिव्हिटी. यात सार्वजनिक नसलेल्या गोष्टी आणि तुम्ही नंतर जोडलेले कोणतेही सोशल मीडिया समाविष्ट आहेत. चॅट "मेसेज" अंतर्गत आणि इव्हेंट "कॅलेंडर" अंतर्गत येतात.
+journal.window.agents.permission.kind.social.description = तुम्ही जोडलेल्या Bluesky, Facebook किंवा LinkedIn सारख्या सोशल मीडियावरील पोस्ट, लेख, चित्रे, अटॅचमेंट, टिप्पण्या, प्रतिक्रिया, तुमच्याशी कनेक्ट असलेले लोक, प्रोफाइल तपशील आणि इतर ॲक्टिव्हिटी. यात सार्वजनिक नसलेल्या गोष्टी आणि तुम्ही नंतर जोडलेले कोणतेही सोशल मीडिया समाविष्ट आहेत. चॅट "मेसेज" अंतर्गत आणि इव्हेंट "कॅलेंडर" अंतर्गत येतात.
 
 journal.window.agents.permission.kind.social.label = सोशल मीडिया
 
@@ -1030,7 +1030,7 @@ journal.window.agents.permission.kind.transcripts.description = मोठ्य�
 
 journal.window.agents.permission.kind.transcripts.label = ट्रान्सक्रिप्ट
 
-journal.window.agents.permission.kind.womens.health.description = तुमच्या शरीर स्रोतांमधील मासिक पाळी, प्रजननक्षमता, गर्भधारणा आणि संबंधित नोंदी. शरीराची गरज आहे.
+journal.window.agents.permission.kind.womens.health.description = तुमच्या शरीर स्रोतांमधील मासिक पाळी, प्रजननक्षमता, गर्भधारणा आणि संबंधित नोंदी. शरीर परवानगीही लागते.
 
 journal.window.agents.permission.kind.womens.health.label = मासिक पाळी आणि गर्भधारणा
 
@@ -1038,13 +1038,13 @@ journal.window.agents.permission.places.precision.approx.description = अचू
 
 journal.window.agents.permission.places.precision.approx.label = सुमारे 1 किमीचे परिसर
 
-journal.window.agents.permission.places.precision.full.description = तुमची ठिकाणे, भेटी आणि स्थानाच्या वाचनांमधून ठिकाणांची नावे, वेळा आणि अचूक निर्देशांक.
+journal.window.agents.permission.places.precision.full.description = तुमची ठिकाणे, भेटी आणि स्थानाच्या नोंदी यांमधील ठिकाणांची नावे, वेळा आणि अचूक निर्देशांक.
 
 journal.window.agents.permission.places.precision.full.label = अचूक स्थाने
 
 journal.window.agents.permission.places.precision.heading = ठिकाणे चालू असताना स्थानाचा तपशील
 
-journal.window.agents.permission.places.precision.names.description = कोणतेही निर्देशांक किंवा ग्रिड भागांशिवाय ठिकाणांची नावे, परिसरांची नावे आणि वेळा.
+journal.window.agents.permission.places.precision.names.description = निर्देशांक किंवा ग्रिड भागांशिवाय ठिकाणांची नावे, परिसरांची नावे आणि वेळा.
 
 journal.window.agents.permission.places.precision.names.label = फक्त नावे
 
@@ -1108,7 +1108,7 @@ journal.window.agents.service.address.not.ready = तुमचा { $slot1 } प
 
 journal.window.agents.service.address.refused = { $slot1 } ला या जर्नलची विनंती समजली नाही. तुमचे जर्नल अपडेट केल्याने मदत होऊ शकते. तुमचे जर्नल स्वतःहून प्रयत्न करत राहते.
 
-journal.window.agents.service.bootstrap.failed = तुमचे जर्नल त्याच्या कॉम्प्युटरवर असलेल्या माहितीतून त्याचा { $slot1 } पत्ता सेट अप करू शकले नाही. यासाठी सहसा अधिक वेळाऐवजी दुरुस्तीची गरज असते. कोणती पायरी अयशस्वी झाली ते तुमच्या जर्नलच्या लॉगमध्ये आहे: { $slot2 } चालवा.
+journal.window.agents.service.bootstrap.failed = तुमचे जर्नल त्याच्या कॉम्प्युटरवर असलेल्या माहितीतून त्याचा { $slot1 } पत्ता सेट अप करू शकले नाही. यासाठी सहसा आणखी वाट पाहून चालत नाही, दुरुस्ती करावी लागते. कोणती पायरी अयशस्वी झाली ते तुमच्या जर्नलच्या लॉगमध्ये आहे: { $slot2 } चालवा.
 
 journal.window.agents.service.certificate.wait = सर्टिफिकेट अथॉरिटीची सध्याची मर्यादा संपली आहे. तुमचे जर्नल रांगेत आहे आणि स्वतःहून पुन्हा प्रयत्न करेल. काहीही करण्याची गरज नाही; ते तयार झाल्यावर येथे दिसेल.
 
@@ -1122,9 +1122,9 @@ journal.window.agents.service.retrying = जर्नल स्वतःहू�
 
 journal.window.agents.service.services.unavailable = तुमच्या जर्नलचा कॉम्प्युटर { $slot1 } पर्यंत पोहोचू शकला नाही; सर्व्हिस रीस्टार्ट झाल्यावर तो पुन्हा प्रयत्न करेल
 
-journal.window.agents.service.subscription = { $slot1 } अजून चालू नाही. तुमचे जर्नल स्वतःहून प्रयत्न करत राहते. सेवा पोर्टलमध्ये ते पूर्णपणे चालू करा.
+journal.window.agents.service.subscription = { $slot1 } अजून चालू नाही. तुमचे जर्नल स्वतःहून प्रयत्न करत राहते. सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा.
 
-journal.window.agents.service.subscription.address.kept = { $slot1 } अजून चालू नाही. तुमचा पत्ता ठेवला जातो आणि तुमचे जर्नल स्वतःहून प्रयत्न करत राहते. सेवा पोर्टलमध्ये ते पूर्णपणे चालू करा.
+journal.window.agents.service.subscription.address.kept = { $slot1 } अजून चालू नाही. तुमचा पत्ता ठेवला जातो आणि तुमचे जर्नल स्वतःहून प्रयत्न करत राहते. सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा.
 
 journal.window.agents.service.update.required = { $slot1 } साठी तुमच्या जर्नलची नवीन आवृत्ती आवश्यक आहे. ज्या कॉम्प्युटरवर जर्नल चालते तिथे ते अपडेट करा, म्हणजे तुमचा पत्ता आपोआप चालू होईल.
 
@@ -1160,13 +1160,13 @@ journal.window.agents.status.ready.here = येथे तयार
 
 journal.window.agents.status.remote.lan.port = तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे काहीतरी त्याचा एक नेटवर्क पत्ता वापरत आहे.
 
-journal.window.agents.status.remote.local.and.me = तुमच्या जर्नलच्या कॉम्प्युटरवरील आणि solstone.me मार्गे कुठूनही एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात.
+journal.window.agents.status.remote.local.and.me = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट, तसेच solstone.me वापरून कुठूनही येणारे एजंट, तुमच्या जर्नलपर्यंत पोहोचू शकतात.
 
 journal.window.agents.status.remote.local.down = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट आत्ता तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत.
 
 journal.window.agents.status.remote.local.me.offline = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me आत्ता त्यापर्यंत पोहोचत नाही.
 
-journal.window.agents.status.remote.local.me.stopped = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me त्यावर काम करत नाही.
+journal.window.agents.status.remote.local.me.stopped = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me त्यासाठी काम करत नाही.
 
 journal.window.agents.status.remote.local.only = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात.
 
@@ -1186,7 +1186,7 @@ journal.window.agents.status.text.an.earlier.agent = आधीचा एजं�
 
 journal.window.agents.status.text.checking = तपासत आहे…
 
-journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.me पूर्णपणे चालू करता आले नाही. पुन्हा प्रयत्न करा.
+journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.me चालू करणे पूर्ण करता आले नाही. पुन्हा प्रयत्न करा.
 
 journal.window.agents.status.text.couldn.t.start.turning.on.solstone = solstone.me चालू करणे सुरू करता आले नाही. पुन्हा प्रयत्न करा.
 
@@ -1214,7 +1214,7 @@ journal.window.agents.status.text.on.but.your.journal.couldn.t = चालू �
 
 journal.window.agents.status.text.on.but.your.journal.s.certificate = चालू आहे, पण तुमच्या जर्नलचे सर्टिफिकेट तयार नाही
 
-journal.window.agents.status.text.on.certificate.renewal.overdue = चालू आहे, सर्टिफिकेटचे नूतनीकरण बाकी आहे
+journal.window.agents.status.text.on.certificate.renewal.overdue = चालू आहे, सर्टिफिकेटच्या नूतनीकरणाची वेळ उलटून गेली आहे
 
 journal.window.agents.status.text.on.here.but.solstone.me.isn = येथे चालू आहे, पण solstone.me चालू नाही
 
@@ -1224,17 +1224,17 @@ journal.window.agents.status.text.on.not.reaching.it.right.now = चालू �
 
 journal.window.agents.status.text.on.not.running.right.now = चालू आहे, आत्ता सुरू नाही
 
-journal.window.agents.status.text.on.reachable.from.anywhere = चालू आहे, कुठूनही संपर्क होतो
+journal.window.agents.status.text.on.reachable.from.anywhere = चालू आहे, कुठूनही पोहोचता येते
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = चालू आहे, तुमच्या जर्नलचे पत्ते पुन्हा उघडत आहे
 
 journal.window.agents.status.text.setting.up = सेट अप होत आहे
 
-journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me अजून चालू नाही. सेवा पोर्टलमध्ये ते पूर्णपणे चालू करा आणि मग येथे पुन्हा चालू करा.
+journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me अजून चालू नाही. सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा आणि मग येथे पुन्हा चालू करा.
 
 journal.window.agents.status.text.solstone.me.isn.t.reachable.right = solstone.me शी आत्ता संपर्क होत नाही. तुमचे जर्नल स्वतःहून प्रयत्न करत राहते.
 
-journal.window.agents.status.text.solstone.me.isn.t.working.on = या जर्नलवर solstone.me काम करत नाही.
+journal.window.agents.status.text.solstone.me.isn.t.working.on = या जर्नलसाठी solstone.me काम करत नाही.
 
 journal.window.agents.status.text.solstone.me.ties.your.address.to = solstone.me तुमचा पत्ता या जर्नलच्या दुसऱ्या कॉपीशी जोडतो, त्यामुळे येथे तो पत्ता बंद राहतो.
 
@@ -1244,26 +1244,26 @@ journal.window.agents.status.text.the.journal.did.not.return.its = जर्न�
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = विनंतीची नोंद झाली आहे, पण तिचा निकाल निश्चित करता आला नाही.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = विनंतीची नोंद झाली आहे, पण तिचा निकाल निश्चित करता आला नाही. सेव्ह केलेली आठवण कदाचित आधीच साठवली गेली असेल.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = विनंतीची नोंद झाली आहे, पण तिचा निकाल निश्चित करता आला नाही. सेव्ह करायची आठवण कदाचित आधीच साठवली गेली असेल.
 
 journal.window.agents.status.text.turning.on = चालू होत आहे
 
-journal.window.agents.status.text.what.your.agents.asked.and.how = तुमच्या एजंटांनी काय विचारले आणि प्रत्येक विनंती कशी संपली. तुमच्या जर्नलमध्ये नोंद आहे. दिलेला मजकूर येथे कॉपी केलेला नाही; प्रत्येक नोंद त्याकडे निर्देश करते.
+journal.window.agents.status.text.what.your.agents.asked.and.how = तुमच्या एजंटांनी काय विचारले आणि प्रत्येक विनंती कशी संपली. तुमच्या जर्नलमध्ये नोंद आहे. दिलेली माहिती येथे कॉपी केलेली नाही; प्रत्येक नोंद तिच्याकडे निर्देश करते.
 
 journal.window.agents.status.text.your.journal.can.t.read.its = तुमचे जर्नल त्याच्या सेटिंग्ज वाचू शकत नाही
 
 journal.window.agents.status.turning.on = चालू होत आहे
 
-journal.window.agents.suggestions.agent.disabled = { $agent_name }{ $slot1 }ला सूचना बंद असल्याचे सांगितले जाते. आधीच प्रतीक्षेत असलेल्या सूचना तुमच्या तपासणीसाठी राहतात.
+journal.window.agents.suggestions.agent.disabled = { $agent_name }{ $slot1 }ला दुरुस्त्या सुचवणे बंद असल्याचे सांगितले जाते. आधीच सुचवलेल्या आणि प्रतीक्षेत असलेल्या दुरुस्त्या तुमच्या तपासणीसाठी राहतात.
 
 journal.window.agents.suggestions.agent.enabled = तुमच्या जर्नलमध्ये काही चुकल्यास { $agent_name }{ $slot1 }दुरुस्ती सुचवू शकतो. तुम्ही स्वीकारेपर्यंत काहीही बदलत नाही.
 
 journal.window.agents.suggestions.waiting.count = { $quantity ->
-    [one] { $agent_name } कडून आलेली 1 सूचना प्रतीक्षेत आहे
-   *[other] { $agent_name } कडून आलेल्या { $count } सूचना प्रतीक्षेत आहेत
+    [one] { $agent_name } ने सुचवलेली 1 दुरुस्ती प्रतीक्षेत आहे
+   *[other] { $agent_name } ने सुचवलेल्या { $count } दुरुस्त्या प्रतीक्षेत आहेत
 }
 
-journal.window.agents.tiles.disabled = { $agent_name } या कनेक्शनमधून टाइल फाइल वाचू शकत नाही किंवा टाइल सुचवू शकत नाही. आधीच्या सूचना टाइल व्ह्यूमध्ये राहतात.
+journal.window.agents.tiles.disabled = { $agent_name } या कनेक्शनमधून टाइल फाइल वाचू शकत नाही किंवा टाइल सुचवू शकत नाही. आधी सुचवलेल्या टाइल टाइल व्ह्यूमध्ये राहतात.
 
 journal.window.agents.tiles.enabled = तुम्ही हे बंद करेपर्यंत { $agent_name } कोणत्याही टाइलमधील फाइल वाचू शकतो, पण टाइल काय सेव्ह करते ते वाचू शकत नाही. तो नवीन टाइल, स्वतःच्या टाइलमधील बदल आणि इतरांच्या कॉपी सुचवू शकतो. फक्त तुम्हीच टाइल जोडू, अपडेट करू किंवा उघडू शकता.
 
@@ -1271,13 +1271,13 @@ journal.window.agents.tiles.heading = सुचवलेल्या टाइ�
 
 journal.window.agents.tiles.open.link = टाइल उघडा
 
-journal.window.agents.tiles.permission.description = कोणत्याही टाइलमधील फाइल वाचा आणि तुम्ही टाइल व्ह्यूमध्ये तपासण्यासाठी नवीन टाइल किंवा अपडेट सुचवा. टाइल काय सेव्ह करते ते वाचू शकत नाही आणि फक्त तुम्हीच टाइल जोडू किंवा अपडेट करू शकता.
+journal.window.agents.tiles.permission.description = कोणत्याही टाइलमधील फाइल वाचणे आणि तुम्ही टाइल व्ह्यूमध्ये तपासण्यासाठी नवीन टाइल किंवा अपडेट सुचवणे. टाइल काय सेव्ह करते ते एजंट वाचू शकत नाही आणि फक्त तुम्हीच टाइल जोडू किंवा अपडेट करू शकता.
 
 journal.window.agents.tiles.permission.heading = टाइल
 
 journal.window.agents.tiles.permission.label = टाइल वाचा आणि सुचवा
 
-journal.window.agents.tiles.permission.summary = टाइल वाचा आणि सुचवा
+journal.window.agents.tiles.permission.summary = टाइल वाचणे आणि सुचवणे
 
 journal.window.agents.tiles.permission.unreadable = आत्ता टाइल परवानगी वाचता आली नाही. तुमचे जर्नल ती पुन्हा वाचू शकेपर्यंत टाइलचा ॲक्सेस बंद राहतो.
 
@@ -1288,17 +1288,17 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
    *[other] { $agent_name } ने { $count } टाइल सुचवल्या
 }
 
-journal.window.agents.title.couldn.t.move.that.to.the = ते ट्रॅशमध्ये हलवता आले नाही
+journal.window.agents.title.couldn.t.move.that.to.the = ती ट्रॅशमध्ये हलवता आली नाही
 
 journal.window.agents.title.delete.this.memory = ही आठवण हटवायची का?
 
 journal.window.agents.title.erase.this.memory.now = ही आठवण आता मिटवायची का?
 
-journal.window.agents.title.moved.to.the.trash = ट्रॅशमध्ये हलवले
+journal.window.agents.title.moved.to.the.trash = ट्रॅशमध्ये हलवली
 
 journal.window.agents.title.your.journal.didn.t.answer = तुमच्या जर्नलने उत्तर दिले नाही
 
-journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = एजंटने आधीच वाचलेला कोणताही मजकूर त्याच्याकडेच राहतो.
+journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = एजंटने आधीच वाचलेली कोणतीही माहिती त्याच्याकडेच राहते.
 
 journal.window.agents.trash.copy.back.back = मागे
 
@@ -1310,33 +1310,33 @@ journal.window.agents.trash.copy.move.to.trash.move.to.trash = ट्रॅश�
 
 journal.window.agents.trash.copy.open.trash.open.trash = ट्रॅश उघडा
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = ती आता तुमच्या जर्नलमधून काढून टाकली जाते आणि परत रिकव्हर करता येत नाही.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = ती आता तुमच्या जर्नलमधून काढून टाकली जाते आणि रिकव्हर करता येत नाही.
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ती आता तुमच्या जर्नलमधून काढून टाकली जाते आणि ट्रॅशमध्ये राहते, मग मिटवली जाते. तोपर्यंत तुम्ही ती रिकव्हर करू शकता.
 
 journal.window.agents.trash.copy.recover.recover = रिकव्हर करा
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = तुमच्या जर्नलमध्ये इतरत्र त्यावरून तयार केलेले सारांश मिटवले जात नाहीत आणि त्यांत तिचा उल्लेख अजूनही असू शकतो.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = तुमच्या जर्नलमध्ये इतरत्र तिच्यावरून तयार केलेले सारांश मिटवले जात नाहीत आणि त्यांत तिचा उल्लेख अजूनही असू शकतो.
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = तुमच्या जर्नलमध्ये इतरत्र त्यावरून तयार केलेले सारांश आहेत तिथेच राहतात आणि त्यांत तिचा उल्लेख अजूनही असू शकतो.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = तुमच्या जर्नलमध्ये इतरत्र तिच्यावरून तयार केलेले सारांश आहेत तिथेच राहतात आणि त्यांत तिचा उल्लेख अजूनही असू शकतो.
 
-journal.window.agents.visible.text.a.code.is.already.open.but = एक कोड आधीच चालणारा आहे, पण कोड फक्त एकदाच दाखवले जातात. नवीन कोड तयार करा आणि तुमच्या एजंटमधून पुन्हा कनेक्ट करा.
+journal.window.agents.visible.text.a.code.is.already.open.but = एक कोड आधीपासून चालू आहे, पण कोड फक्त एकदाच दाखवले जातात. नवीन कोड तयार करा आणि तुमच्या एजंटमधून पुन्हा कनेक्ट करा.
 
-journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = असे डोमेन किंवा सबडोमेन ज्याचे DNS तुम्हाला A रेकॉर्ड आणि CAA रेकॉर्ड जोडायला देते
+journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = असे डोमेन किंवा सबडोमेन ज्याच्या DNS मध्ये तुम्हाला A रेकॉर्ड आणि CAA रेकॉर्ड जोडता येतात
 
 journal.window.agents.visible.text.a.key.you.created.doesn.t = तुम्ही तयार केलेली की या पत्त्यांवर काम करत नाही, त्यामुळे ती तुमच्या नेटवर्कवरील एजंटला देऊ नका.
 
-journal.window.agents.visible.text.a.linux.server.on.the.internet = सार्वजनिक IPv4 पत्ता, ॲडमिन अधिकारांचे SSH खाते आणि पोर्ट 443 खुला असलेला इंटरनेटवरील Linux सर्व्हर. कोणताही प्रदाता चालतो.
+journal.window.agents.visible.text.a.linux.server.on.the.internet = सार्वजनिक IPv4 पत्ता, ॲडमिन अधिकार असलेले SSH खाते आणि खुला पोर्ट 443 असलेला इंटरनेटवरील Linux सर्व्हर. कोणताही प्रदाता चालतो.
 
-journal.window.agents.visible.text.a.record.points.at.your.server = A रेकॉर्ड तुमच्या सर्व्हरकडे निर्देश करतो
+journal.window.agents.visible.text.a.record.points.at.your.server = A रेकॉर्ड तुमच्या सर्व्हरकडे निर्देश करते
 
-journal.window.agents.visible.text.a.tunnel.that.ends.https.can = HTTPS येथे संपवणारे टनेल तुमच्या एजंटचा डेटा वाचू शकते आणि तुमच्या जर्नलपर्यंत पोहोचण्यासाठी त्याचे क्रेडेंशियल पुन्हा वापरू शकते.
+journal.window.agents.visible.text.a.tunnel.that.ends.https.can = HTTPS स्वतःकडेच संपवणारे टनेल तुमच्या एजंटचा डेटा वाचू शकते आणि तुमच्या जर्नलपर्यंत पोहोचण्यासाठी त्याचे क्रेडेंशियल पुन्हा वापरू शकते.
 
 journal.window.agents.visible.text.access = ॲक्सेस
 
 journal.window.agents.visible.text.add = जोडा
 
-journal.window.agents.visible.text.add.these.two.records.for = यासाठी हे दोन रेकॉर्ड जोडा:
+journal.window.agents.visible.text.add.these.two.records.for = ही दोन रेकॉर्ड जोडा, या नावासाठी
 
 journal.window.agents.visible.text.address = पत्ता
 
@@ -1344,21 +1344,21 @@ journal.window.agents.visible.text.agents.connected.through.solstone.me.can = so
 
 journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = solstone.me मार्गे कनेक्ट केलेले एजंट त्यांच्या पुढच्या विनंतीपासून तुमच्या जर्नलपर्यंत पोहोचू शकणार नाहीत.
 
-journal.window.agents.visible.text.agents.on.other.devices.on.your = तुमच्या Wi-Fi किंवा VPN वरील इतर डिव्हाइसवरील एजंट हे पत्ते वापरू शकतात. त्या डिव्हाइसच्या नेटवर्कवरीलच पत्ता वापरा. तुम्ही पेअरिंग कोडने कनेक्ट करेपर्यंत आणि त्याला काय पाहू द्यायचे ते निवडेपर्यंत एजंट काहीही वाचत नाही.
+journal.window.agents.visible.text.agents.on.other.devices.on.your = तुमच्या Wi-Fi किंवा VPN वरील इतर डिव्हाइसवरील एजंट हे पत्ते वापरू शकतात. त्या डिव्हाइसच्या नेटवर्कवरीलच पत्ता वापरा. तुम्ही पेअरिंग कोडने एजंट कनेक्ट करून त्याला काय पाहू द्यायचे ते निवडेपर्यंत तो काहीही वाचत नाही.
 
-journal.window.agents.visible.text.agents.on.the.same.device.as = तुमच्या जर्नलच्या त्याच डिव्हाइसवरील एजंट
+journal.window.agents.visible.text.agents.on.the.same.device.as = तुमचे जर्नल असलेल्या डिव्हाइसवरील एजंट
 
 journal.window.agents.visible.text.agents.on.this.device.can.t = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत. तुम्ही कनेक्ट केलेले एजंट, प्रत्येकाला काय पाहू द्यायचे यासह, तुम्ही हे पुन्हा चालू करेपर्यंत तसेच ठेवले जातात.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट काही सेकंदांत तुमच्या जर्नलपर्यंत पोहोचणे थांबवतात.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट काही सेकंदांत तुमच्या जर्नलपर्यंत पोहोचू शकणार नाहीत.
 
 journal.window.agents.visible.text.agents.on.your.network = तुमच्या नेटवर्कवरील एजंट
 
-journal.window.agents.visible.text.agents.you.connected.on.your.network = तुम्ही तुमच्या नेटवर्कवर कनेक्ट केलेले एजंट काही सेकंदांत तुमच्या जर्नलपर्यंत पोहोचणे थांबवतात.
+journal.window.agents.visible.text.agents.you.connected.on.your.network = तुम्ही तुमच्या नेटवर्कवर कनेक्ट केलेले एजंट काही सेकंदांत तुमच्या जर्नलपर्यंत पोहोचू शकणार नाहीत.
 
-journal.window.agents.visible.text.an.agent.anywhere.test.this.route = कुठूनही असलेला एजंट · ही मार्ग पद्धत एजंटच्या नेटवर्कवरून तपासा
+journal.window.agents.visible.text.an.agent.anywhere.test.this.route = कुठेही असलेला एजंट · हा मार्ग एजंटच्या नेटवर्कवरून तपासून पहा
 
-journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = कुठूनही असलेला एजंट, solstone.me मार्गे
+journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = कुठेही असलेला एजंट, solstone.me मार्गे
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = तुमच्या Wi-Fi किंवा VPN वरील दुसऱ्या डिव्हाइसवरील एजंट · त्या डिव्हाइसच्या नेटवर्कवरील पत्ता वापरा
 
@@ -1366,9 +1366,9 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = तो वा
 
 journal.window.agents.visible.text.and = आणि
 
-journal.window.agents.visible.text.any.device.on.a.network.this = तुमच्या जर्नलच्या कॉम्प्युटरच्या नेटवर्कवरील कोणतेही डिव्हाइस त्यांच्यापर्यंत पोहोचू शकते, ज्यात कॅफे किंवा हॉटेलच्या Wi-Fi वरील इतर लोक किंवा VPN सेवेचे इतर ग्राहक समाविष्ट आहेत, पण संपूर्ण इंटरनेटवरून नाही.
+journal.window.agents.visible.text.any.device.on.a.network.this = तुमच्या जर्नलच्या कॉम्प्युटरच्या नेटवर्कवरील कोणतेही डिव्हाइस त्यांच्यापर्यंत पोहोचू शकते, ज्यात कॅफे किंवा हॉटेलच्या Wi-Fi वरील इतर लोक किंवा VPN सेवेचे इतर ग्राहक समाविष्ट आहेत, पण उर्वरित इंटरनेटवरून नाही.
 
-journal.window.agents.visible.text.both.records.found = दोन्ही रेकॉर्ड सापडले
+journal.window.agents.visible.text.both.records.found = दोन्ही रेकॉर्ड सापडली
 
 journal.window.agents.visible.text.can.suggest.corrections = दुरुस्त्या सुचवू शकतो
 
@@ -1376,7 +1376,7 @@ journal.window.agents.visible.text.certificates.are.rationed.each.week.and = स
 
 journal.window.agents.visible.text.check.the.address.starts.with = पत्ता याने सुरू होतो का ते तपासा:
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = तुम्ही निवडलेल्या मर्यादेत त्याला तुमचे जर्नल शोधायला आणि वाचायला देण्यासाठी एक एजंट कनेक्ट करा.
+journal.window.agents.visible.text.connect.one.to.let.it.search = एजंट कनेक्ट करा, म्हणजे तो तुम्ही निवडलेल्या मर्यादेत तुमचे जर्नल शोधू आणि वाचू शकेल.
 
 journal.window.agents.visible.text.copied = कॉपी केले
 
@@ -1390,7 +1390,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = तु�
 
 journal.window.agents.visible.text.facets = पैलू
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = सेवा पोर्टलमध्ये ते पूर्णपणे चालू करा, म्हणजे तुमचे जर्नल ते स्वतःहून घेईल.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा, म्हणजे तुमच्या जर्नलला ते आपोआप कळेल.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = तुमचे जर्नल चालणाऱ्या डिव्हाइसवरून
 
@@ -1398,11 +1398,11 @@ journal.window.agents.visible.text.how.your.agents.reach.your.journal = तु�
 
 journal.window.agents.visible.text.if.another.device.can.t.reach = दुसरे डिव्हाइस त्यांच्यापर्यंत पोहोचू शकत नसल्यास, तुमच्या जर्नलच्या कॉम्प्युटरवरील फायरवॉल येणारी कनेक्शन अडवत आहे का ते तपासा.
 
-journal.window.agents.visible.text.if.the.device.running.your.journal = तुमचे जर्नल चालणारे डिव्हाइस त्यासोबत OpenSSH चालवू शकत असल्यास, तुम्ही नियंत्रित करत असलेल्या सार्वजनिक सर्व्हरवरून TCP पोर्ट 443 या पत्त्यावर फॉरवर्ड करा आणि एन्क्रिप्टेड बाइट्स जशा आहेत तशाच ठेवा.
+journal.window.agents.visible.text.if.the.device.running.your.journal = तुमचे जर्नल चालणारे डिव्हाइस त्यासोबत OpenSSH चालवू शकत असल्यास, तुम्ही नियंत्रित करत असलेल्या सार्वजनिक सर्व्हरवरून TCP पोर्ट 443 या पत्त्यावर फॉरवर्ड करा आणि एन्क्रिप्टेड बाइट्स जसेच्या तसे ठेवा.
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = तुम्ही या जर्नलसाठी अजून solstone.me ला अनुमती दिली नसल्यास, त्यासाठी ते बंद करून पुन्हा चालू करा. तुमचे जर्नल सुमारे दर 5 मिनिटांनी स्वतःहून प्रयत्न करत राहते.
 
-journal.window.agents.visible.text.if.your.dns.host.s.form = तुमच्या DNS प्रदात्याच्या फॉर्ममध्ये वेगवेगळी फील्ड असल्यास, flags 0, tag issue आणि मूल्य म्हणून कोट्समधील मजकूर वापरा. तो या नावासाठी प्रॉक्सी किंवा CDN देत असल्यास ते बंद करा. CAA रेकॉर्ड फक्त तुमच्या जर्नललाच या नेमक्या नावासाठी सर्टिफिकेट मिळवू देतो, पण ज्यांच्याकडे तुमच्या डोमेनचे DNS बदलण्याचा अधिकार आहे ते अजूनही त्या नावासाठी सर्टिफिकेट मिळवू शकतात.
+journal.window.agents.visible.text.if.your.dns.host.s.form = तुमच्या DNS प्रदात्याच्या फॉर्ममध्ये वेगवेगळी फील्ड असल्यास, flags 0, tag issue आणि मूल्य म्हणून कोट्समधील मजकूर वापरा. तुमचा DNS प्रदाता या नावासाठी प्रॉक्सी किंवा CDN देत असल्यास ते बंद करा. CAA रेकॉर्ड फक्त तुमच्या जर्नललाच या नेमक्या नावासाठी सर्टिफिकेट मिळवू देते, पण ज्यांच्याकडे तुमच्या डोमेनचे DNS बदलण्याचा अधिकार आहे ते अजूनही त्या नावासाठी सर्टिफिकेट मिळवू शकतात.
 
 journal.window.agents.visible.text.in.your.agent.add.your.journal = तुमच्या एजंटमध्ये तुमच्या जर्नलचा पत्ता जोडा आणि कनेक्ट करणे सुरू करा.
 
@@ -1412,9 +1412,9 @@ journal.window.agents.visible.text.it.hasn.t.tried.to.reach = तेव्हा
 
 journal.window.agents.visible.text.it.may.see = त्याला पाहू दिलेले
 
-journal.window.agents.visible.text.it.prints.ready.when.it.s = पूर्ण झाल्यावर ते "ready" छापते.
+journal.window.agents.visible.text.it.prints.ready.when.it.s = पूर्ण झाल्यावर ते "ready" असे दाखवते.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = तो त्याच्या आठवणी आणि त्याला पाहू दिलेल्या गोष्टींसह कनेक्टेड राहतो, पण तुम्ही पुन्हा सुरू करेपर्यंत तो तुमचे जर्नल वाचू शकत नाही किंवा त्याच्या आठवणी वापरू शकत नाही.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = तो त्याच्या आठवणी आणि त्याला पाहू दिलेल्या गोष्टींसह कनेक्ट राहतो, पण तुम्ही पुन्हा सुरू करेपर्यंत तो तुमचे जर्नल वाचू शकत नाही किंवा त्याच्या आठवणी वापरू शकत नाही.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = तो एकदाच चालतो आणि 10 मिनिटांनी त्याची मुदत संपते.
 
@@ -1424,17 +1424,17 @@ journal.window.agents.visible.text.local.address = लोकल पत्ता
 
 journal.window.agents.visible.text.local.socket = लोकल सॉकेट
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = आधी पेअरिंग कोड तयार करा. कोड चालणारा असतानाच तुमचे जर्नल एजंटला कनेक्ट करणे सुरू करू देते.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = आधी पेअरिंग कोड तयार करा. कोड चालू असतानाच तुमचे जर्नल एजंटला कनेक्ट करणे सुरू करू देते.
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = एजंट तुमच्या जर्नलपर्यंत पोहोचण्याचा कोणताही मार्ग आत्ता तयार नाही.
 
-journal.window.agents.visible.text.on.a.public.server.you.control = तुम्ही नियंत्रित करत असलेल्या सार्वजनिक सर्व्हरवर, OpenSSH मधून TCP पोर्ट 443 तुमच्या जर्नलच्या डिव्हाइसवरील या सॉकेटवर फॉरवर्ड करा आणि एन्क्रिप्टेड बाइट्स जशा आहेत तशाच ठेवा. SSH प्रोसेस तुमच्या जर्नलच्याच खात्याखाली सुरू असली पाहिजे.
+journal.window.agents.visible.text.on.a.public.server.you.control = तुम्ही नियंत्रित करत असलेल्या सार्वजनिक सर्व्हरवर, OpenSSH मधून TCP पोर्ट 443 तुमच्या जर्नलच्या डिव्हाइसवरील या सॉकेटवर फॉरवर्ड करा आणि एन्क्रिप्टेड बाइट्स जसेच्या तसे ठेवा. SSH प्रोसेस तुमच्या जर्नलच्याच खात्याखाली सुरू असली पाहिजे.
 
 journal.window.agents.visible.text.on.your.server.paste.this.as = सेटअप रद्द करण्यासाठी तुमच्या सर्व्हरवर हे ॲडमिन म्हणून पेस्ट करा:
 
 journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = तुमच्या सर्व्हरवर हे ॲडमिन म्हणून पेस्ट करा. ते असे खाते जोडते जे फक्त तुमच्या जर्नलची कनेक्शन पुढे पाठवू शकते आणि सर्व्हरवरील प्रोग्रामना ॲडमिन अधिकारांशिवाय पोर्ट 443 आणि त्यावरील पोर्ट वापरू देते.
 
-journal.window.agents.visible.text.only.an.agent.on.the.device = फक्त तुमचे जर्नल चालणाऱ्या डिव्हाइसवरील एजंटच हा पत्ता वापरू शकतो. तुम्ही पेअरिंग कोडने कनेक्ट करेपर्यंत आणि त्याला काय पाहू द्यायचे ते निवडेपर्यंत तो काहीही वाचत नाही.
+journal.window.agents.visible.text.only.an.agent.on.the.device = फक्त तुमचे जर्नल चालणाऱ्या डिव्हाइसवरील एजंटच हा पत्ता वापरू शकतो. तुम्ही पेअरिंग कोडने तो कनेक्ट करून त्याला काय पाहू द्यायचे ते निवडेपर्यंत तो काहीही वाचत नाही.
 
 journal.window.agents.visible.text.only.on.the.device.running.your = फक्त तुमचे जर्नल चालणाऱ्या डिव्हाइसवर
 
@@ -1466,13 +1466,13 @@ journal.window.agents.visible.text.the.last.code.was.entered.wrong = शेव�
 
 journal.window.agents.visible.text.the.ones.you.connected.are.kept = तुम्ही कनेक्ट केलेले एजंट, प्रत्येकाला काय पाहू द्यायचे यासह, तुम्ही हे पुन्हा चालू करेपर्यंत तसेच ठेवले जातात. त्यांची ॲक्टिव्हिटी तुमच्या जर्नलमध्ये राहते.
 
-journal.window.agents.visible.text.the.open.code.no.longer.works = अजून चालणारा कोड आता काम करत नाही. या एजंटसाठी नवीन तयार करा.
+journal.window.agents.visible.text.the.open.code.no.longer.works = सध्याचा कोड आता चालत नाही. या एजंटसाठी नवीन तयार करा.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = तुमच्या जर्नलचा एजंटांना सेवा देणारा भाग सुरू नाही, त्यामुळे हे पत्ते बंद आहेत.
 
 journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = तुमच्या जर्नलचा एजंटांना सेवा देणारा भाग सुरू नाही, त्यामुळे तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट त्यापर्यंत पोहोचू शकत नाहीत.
 
-journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } चालवत असलेल्या रिलेला दोन्ही बाजूंचे नेटवर्क पत्ते, ते कधी कनेक्ट होतात आणि किती डेटा जातो हे दिसते. तुमच्या पत्त्यासाठी जागी ठेवलेला नियम फक्त तुमच्या जर्नललाच त्याचे सर्टिफिकेट मिळवू देतो, रिलेला नाही. solstone.me नावावर नियंत्रण असणारे कोणीही (आज { $slot2 } आणि Cloudflare) तो नियम बदलू शकतात, स्वतःचे सर्टिफिकेट मिळवू शकतात आणि तुमचे एजंट जे वाचतात ते वाचू शकतात. { $slot3 } असे करत नाही. नवीन सर्टिफिकेट साधारणपणे सार्वजनिक सर्टिफिकेट लॉगमध्ये दिसेल. त्या पद्धतीने मिळालेल्या क्रेडेंशियलमुळे तुम्ही एजंट डिस्कनेक्ट करेपर्यंत कोणालाही तुमच्या जर्नलपर्यंत पोहोचता येईल; तुम्ही तयार केलेली की असेल, तर तिचा ॲक्सेस काढून घेईपर्यंत.
+journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } चालवत असलेल्या रिलेला दोन्ही बाजूंचे नेटवर्क पत्ते, ते कधी कनेक्ट होतात आणि किती डेटा जातो हे दिसते. तुमच्या पत्त्यासाठी जागी ठेवलेला नियम फक्त तुमच्या जर्नललाच त्याचे सर्टिफिकेट मिळवू देतो, रिलेला नाही. solstone.me नावावर नियंत्रण असणारे कोणीही (आज { $slot2 } आणि Cloudflare) तो नियम बदलू शकतात, स्वतःचे सर्टिफिकेट मिळवू शकतात आणि तुमचे एजंट जे वाचतात ते वाचू शकतात. { $slot3 } असे करत नाही. नवीन सर्टिफिकेट साधारणपणे सार्वजनिक सर्टिफिकेट लॉगमध्ये दिसेल. त्या पद्धतीने मिळालेल्या क्रेडेंशियलमुळे तुम्ही एजंट डिस्कनेक्ट करेपर्यंत एखाद्याला तुमच्या जर्नलपर्यंत पोहोचता येईल; तुम्ही तयार केलेली की असेल, तर तिचा ॲक्सेस काढून घेईपर्यंत.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = सर्व्हरच्या OpenSSH ने या फॉरवर्डला पोर्ट 443 वर सार्वजनिकपणे कनेक्शन स्वीकारू दिले पाहिजे: GatewayPorts ला yes वर सेट करा आणि त्या पोर्टवर कनेक्शन स्वीकारू शकणारे खाते वापरा.
 
@@ -1480,7 +1480,7 @@ journal.window.agents.visible.text.these.addresses.can.change.when.this = तु
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = हा पत्ता कायमचा सार्वजनिक सर्टिफिकेट लॉगमध्ये जातो.
 
-journal.window.agents.visible.text.this.code.is.no.longer.open = हा कोड आता चालत नाही. तुम्ही तो टाकला असल्यास, तुमच्या ब्राउझरमधील जर्नलच्या पेजवर पूर्ण करा.
+journal.window.agents.visible.text.this.code.is.no.longer.open = हा कोड आता चालत नाही. तुम्ही तो टाकला असल्यास, तुमच्या ब्राउझरमधील जर्नलच्या पेजवर उरलेल्या पायऱ्या पूर्ण करा.
 
 journal.window.agents.visible.text.this.device.has.no.local.network = तुमच्या जर्नलच्या कॉम्प्युटरकडे आत्ता तुमचे जर्नल वापरू शकेल असा कोणताही लोकल नेटवर्क किंवा VPN पत्ता नाही. तुमचे जर्नल फक्त लोकल नेटवर्क आणि VPN पत्ते वापरते, सार्वजनिक पत्ते किंवा दोन डिव्हाइसमध्ये थेट जोडलेली केबल नाही. तो कॉम्प्युटर वापरता येईल अशा नेटवर्कशी जोडला गेल्यावर जर्नल स्वतःहून त्याचे पत्ते उघडते.
 
@@ -1492,7 +1492,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = हे wind
 
 journal.window.agents.visible.text.turn.it.on = चालू करा
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = Tailscale सारख्या तुमच्या Wi-Fi किंवा VPN वरील इतर डिव्हाइसवरील एजंटांसाठी हे चालू करा. हे चालू असताना तुमच्या जर्नलच्या कॉम्प्युटरच्या नेटवर्कवरील कोणतेही डिव्हाइस त्याचे पत्ते वापरू शकते, ज्यात कॅफे किंवा हॉटेलचे Wi-Fi देखील येते. तुम्ही पेअरिंग कोडने कनेक्ट करेपर्यंत आणि त्याला काय पाहू द्यायचे ते निवडेपर्यंत एजंट काहीही वाचत नाही.
+journal.window.agents.visible.text.turn.this.on.for.agents.on = तुमच्या Wi-Fi किंवा VPN (जसे की Tailscale) वरील इतर डिव्हाइसवरील एजंटांसाठी हे चालू करा. हे चालू असताना तुमच्या जर्नलच्या कॉम्प्युटरच्या नेटवर्कवरील कोणतेही डिव्हाइस त्याचे पत्ते वापरू शकते, कॅफे किंवा हॉटेलच्या Wi-Fi वरही. तुम्ही पेअरिंग कोडने एजंट कनेक्ट करून त्याला काय पाहू द्यायचे ते निवडेपर्यंत तो काहीही वाचत नाही.
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = तुमच्या DNS प्रदात्याकडे दोन रेकॉर्ड
 
@@ -1500,9 +1500,9 @@ journal.window.agents.visible.text.until.it.can.these.addresses.stay = तोप
 
 journal.window.agents.visible.text.until.it.can.this.stays.as = तोपर्यंत हे जसे होते तसेच राहते आणि आत्ता तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत. तुमचे कनेक्ट केलेले एजंट आणि प्रत्येकाला काय पाहू द्यायचे हे बदलत नाही.
 
-journal.window.agents.visible.text.until.this.clears.don.t.enter = हे सुटेपर्यंत या पत्त्यावरून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
+journal.window.agents.visible.text.until.this.clears.don.t.enter = हे दूर होईपर्यंत या पत्त्यावरून उघडलेल्या पेजवर पेअरिंग कोड टाकू नका आणि असे कोणतेही पेज उघडे असल्यास बंद करा.
 
-journal.window.agents.visible.text.waiting.for.you.to.approve.solstone = तुम्ही सेवा पोर्टलमध्ये solstone.me मंजूर करण्याची वाट पाहत आहे. ही विनंती सुमारे 15 मिनिटे खुली राहते.
+journal.window.agents.visible.text.waiting.for.you.to.approve.solstone = सेवा पोर्टलमध्ये solstone.me साठी तुमच्या मंजुरीची वाट पाहत आहे. ही विनंती सुमारे 15 मिनिटे खुली राहते.
 
 journal.window.agents.visible.text.waiting.for.your.agent.this.updates = तुमच्या एजंटची वाट पाहत आहे. तो कनेक्ट झाल्यावर हे अपडेट होते.
 
@@ -1514,7 +1514,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = हे चालू
 
 journal.window.agents.visible.text.where.is.this.agent = हा एजंट कुठे आहे?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजंट कोणताही मार्ग वापरला तरी तो फक्त तुम्ही पाहू दिलेला मजकूरच वाचतो.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजंटने कोणताही मार्ग वापरला तरी, तो फक्त तुम्ही पाहू दिलेली माहितीच वाचतो.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = तुम्ही सेवा पोर्टलमध्ये ते मंजूर करता, मग ते येथे चालू होते.
 
@@ -1544,7 +1544,7 @@ journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = त
 
 journal.window.agents.visible.text.your.journal.lost.its.certificate.registration = तुमच्या जर्नलची सर्टिफिकेट नावनोंदणी हरवली आहे. ती बदला आणि मग CAA रेकॉर्ड खालील नवीन ओळीवर अपडेट करा.
 
-journal.window.agents.visible.text.your.journal.records.each.request.you = तुमचे जर्नल प्रत्येक विनंतीची नोंद ठेवते. तुम्ही त्याला काय पाहू द्यायचे हे कधीही बदलू शकता किंवा ते कधीही डिस्कनेक्ट करू शकता.
+journal.window.agents.visible.text.your.journal.records.each.request.you = तुमचे जर्नल प्रत्येक विनंतीची नोंद ठेवते. तुम्ही त्याला काय पाहू द्यायचे हे कधीही बदलू शकता किंवा त्याला कधीही डिस्कनेक्ट करू शकता.
 
 journal.window.agents.visible.text.your.journal.s.address = तुमच्या जर्नलचा पत्ता
 
@@ -1558,25 +1558,25 @@ journal.window.agents.visible.text.your.server = तुमचा सर्व्
 
 journal.window.agents.visible.text.your.solstone.me.address.stays.yours = तुमचा solstone.me पत्ता दोन्ही बाबतीत तुमचाच राहतो. येथे तो बंद केल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही. तिथे त्याचे व्यवस्थापन करा आणि तुम्ही परत आल्यास तोच पत्ता मिळतो.
 
-journal.window.agents.visible.text.your.whole.journal.includes.everything.now = तुमच्या संपूर्ण जर्नलमध्ये आत्ताचे सर्व आणि नंतर जोडले जाणारे सर्व काही येते, त्यात तुम्ही नंतर तयार केलेले पैलूही समाविष्ट आहेत. निवडलेले पैलू त्यांच्यातील मजकुरासोबत वाढतात; तुम्ही नंतर तयार केलेले पैलू समाविष्ट नसतात.
+journal.window.agents.visible.text.your.whole.journal.includes.everything.now = तुमच्या संपूर्ण जर्नलमध्ये आत्ताचे सर्व आणि नंतर जोडले जाणारे सर्व काही येते, त्यात तुम्ही नंतर तयार केलेले पैलूही समाविष्ट आहेत. निवडलेले पैलू त्यांतील माहितीसह वाढतात; तुम्ही नंतर तयार केलेले पैलू समाविष्ट नसतात.
 
-journal.window.agents.window.explanation.a.key.you.created.anyone.holding = तुम्ही तयार केलेली की. ज्याच्याकडे ती असेल तो तुम्ही पॉज करेपर्यंत किंवा तिचा ॲक्सेस काढून घेईपर्यंत तिला पाहू दिलेला मजकूर वाचू शकतो.
+journal.window.agents.window.explanation.a.key.you.created.anyone.holding = तुम्ही तयार केलेली की. ज्याच्याकडे ती असेल तो, तुम्ही ती पॉज करेपर्यंत किंवा तिचा ॲक्सेस काढून घेईपर्यंत, तिला पाहू दिलेली माहिती वाचू शकतो.
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = नवीन कोड तयार केला गेला आहे, त्यामुळे हा कोड आता चालत नाही. येथे नवीन कोड तयार करा आणि तुमच्या एजंटमधून पुन्हा कनेक्ट करा.
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = तुमचा एजंट जिथे MCP सर्व्हर विचारतो तिथे पत्ता जोडा आणि त्याला कनेक्ट करायला सांगा. त्याच्याकडे पत्ता आधीच असल्यास, पुन्हा कनेक्ट करायला सांगा.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ChatGPT आणि Claude सारखे कुठूनही असलेले एजंट, { $slot1 } तुमच्यासाठी चालवत असलेल्या रिलेमार्गे तुमच्या जर्नलच्या स्वतःच्या पत्त्यावर पोहोचतात.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ChatGPT आणि Claude सारखे कुठेही असलेले एजंट, { $slot1 } तुमच्यासाठी चालवत असलेल्या रिलेमार्गे तुमच्या जर्नलच्या स्वतःच्या पत्त्यावर पोहोचतात.
 
-journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = कुठूनही असलेले एजंट तुमच्या मालकीच्या डोमेनवरील पत्त्यावर तुमच्या जर्नलपर्यंत पोहोचतात.
+journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = कुठेही असलेले एजंट तुमच्या मालकीच्या डोमेनवरील पत्त्यावर तुमच्या जर्नलपर्यंत पोहोचतात.
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = एजंट solstone.me मार्गे तुमच्या जर्नलपर्यंत पोहोचू शकतात.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = तुमच्या जर्नलच्या कॉम्प्युटरवरील आणि solstone.me मार्गे कुठूनही एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट, तसेच solstone.me वापरून कुठूनही येणारे एजंट, तुमच्या जर्नलपर्यंत पोहोचू शकतात.
 
 journal.window.agents.window.explanation.agents.on.this.device.can.reach = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात.
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me त्यावर काम करत नाही.
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me त्यासाठी काम करत नाही.
 
 journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = तुमच्या जर्नलच्या कॉम्प्युटरवरील एजंट तुमच्या जर्नलपर्यंत पोहोचू शकतात. solstone.me आत्ता त्यापर्यंत पोहोचत नाही.
 
@@ -1600,7 +1600,7 @@ journal.window.agents.window.explanation.connected.to.your.server = तुमच
 
 journal.window.agents.window.explanation.connecting.to.the.relay = रिलेशी कनेक्ट होत आहे
 
-journal.window.agents.window.explanation.delete.the.a.record.at.your = तुमच्या DNS प्रदात्याकडे आधी A रेकॉर्ड हटवा, मग CAA रेकॉर्ड, किंवा दोन्ही एकत्र. तुम्ही आता वापरत नसलेल्या सर्व्हरकडे निर्देश करणारा A रेकॉर्ड तसाच ठेवू नका.
+journal.window.agents.window.explanation.delete.the.a.record.at.your = तुमच्या DNS प्रदात्याकडे आधी A रेकॉर्ड हटवा, मग CAA रेकॉर्ड, किंवा दोन्ही एकत्र. तुम्ही आता वापरत नसलेल्या सर्व्हरकडे निर्देश करणारे A रेकॉर्ड तसेच ठेवू नका.
 
 journal.window.agents.window.explanation.getting.a.certificate.for.it.its = त्याच्यासाठी सर्टिफिकेट मिळवत आहे (एका मिनिटापेक्षा कमी वेळ)
 
@@ -1628,11 +1628,11 @@ journal.window.agents.window.explanation.on.waiting.for.you = चालू आ�
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = { $slot1 } चालवते
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = तुमच्या ब्राउझरमध्ये पेअर केले. तुम्ही पॉज किंवा डिस्कनेक्ट करेपर्यंत त्याला पाहू दिलेला मजकूर तो वाचू शकतो. 30 दिवस तुमच्या जर्नलचा वापर न केल्यास, तुम्ही पुन्हा सुरू करेपर्यंत तो पॉज होतो.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = तुमच्या ब्राउझरमध्ये पेअर केले. तुम्ही त्याला पॉज किंवा डिस्कनेक्ट करेपर्यंत, त्याला पाहू दिलेली माहिती तो वाचू शकतो. 30 दिवस तुमच्या जर्नलचा वापर न केल्यास, तुम्ही पुन्हा सुरू करेपर्यंत तो पॉज होतो.
 
 journal.window.agents.window.explanation.paused.after.days.unused = 30 दिवस वापर नसल्याने पॉज केले
 
-journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } कधीही डेटाच्या मार्गात येत नाही
+journal.window.agents.window.explanation.sol.pbc.is.never.in.the = कनेक्शनच्या मार्गावर { $slot1 } कधीही नसते
 
 journal.window.agents.window.explanation.something.else.is.using.it = दुसरे काहीतरी ते वापरत आहे
 
@@ -1658,7 +1658,7 @@ journal.window.agents.window.explanation.turn.off.agents.on.this.device = तु
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = हा पत्ता फक्त तुमचे जर्नल चालणाऱ्या डिव्हाइसवरील एजंटसाठी वापरा. दुसऱ्या डिव्हाइसवरील एजंटसाठी तुमच्या नेटवर्कवरील एजंट चालू करा आणि नेटवर्क पत्ता वापरा.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.all = तुमचे जर्नल या सर्व आठवणी वाचू शकले नाही. बाकीच्या खाली आहेत.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.all = तुमच्या जर्नलला यातील सर्व आठवणी वाचता आल्या नाहीत. बाकीच्या खाली आहेत.
 
 journal.window.agents.window.explanation.your.journal.couldn.t.read.these = तुमचे जर्नल या आठवणी वाचू शकले नाही.
 
@@ -1678,7 +1678,7 @@ journal.window.agents.window.state.text.another.agent = दुसरा एज�
 
 journal.window.agents.window.state.text.anywhere.through.solstone.me = कुठूनही, solstone.me मार्गे
 
-journal.window.agents.window.state.text.both.records.found = दोन्ही रेकॉर्ड सापडले
+journal.window.agents.window.state.text.both.records.found = दोन्ही रेकॉर्ड सापडली
 
 journal.window.agents.window.state.text.change.address = पत्ता बदला
 
@@ -1792,13 +1792,13 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
 }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-    [one] तुमच्या बॅकअपमध्ये जुन्या मूळ फाइलपैकी { $days } दिवसाची ({ $backup_size }) एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या.
-   *[other] तुमच्या बॅकअपमध्ये जुन्या मूळ फाइलपैकी { $days } दिवसांची ({ $backup_size }) एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या.
+    [one] तुमच्या बॅकअपमध्ये { $days } दिवसाच्या ({ $backup_size }) जुन्या मूळ फाइलची एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या.
+   *[other] तुमच्या बॅकअपमध्ये { $days } दिवसांच्या ({ $backup_size }) जुन्या मूळ फाइलची एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या.
 }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    [one] तुमच्या बॅकअपमध्ये जुन्या मूळ फाइलपैकी { $days } दिवसाची ({ $backup_size }) एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
-   *[other] तुमच्या बॅकअपमध्ये जुन्या मूळ फाइलपैकी { $days } दिवसांची ({ $backup_size }) एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+    [one] तुमच्या बॅकअपमध्ये { $days } दिवसाच्या ({ $backup_size }) जुन्या मूळ फाइलची एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+   *[other] तुमच्या बॅकअपमध्ये { $days } दिवसांच्या ({ $backup_size }) जुन्या मूळ फाइलची एकमेव कॉपी आहे, त्यामुळे तुमचे जर्नल तो अजून हटवत नाही. आधी त्या रिस्टोअर करा आणि मग बॅकअप बंद करून हटवण्यासाठी परत या. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 }
 
 journal.window.backup.copy.action.labels.backup.now = आता बॅकअप घ्या
@@ -1861,17 +1861,17 @@ journal.window.backup.copy.destination.edit.confirm.action = नवीन ठि
 
 journal.window.backup.copy.destination.edit.confirm.days.unavailable = तुमच्या जर्नलचे किती दिवस फक्त त्या बॅकअपमध्ये आहेत हे आत्ता तपासता येत नाही.
 
-journal.window.backup.copy.destination.edit.confirm.lead = तुमचा सध्याचा बॅकअप आहे तिथेच राहतो, त्याला हात लावला जात नाही. तुम्ही बदलल्यानंतर, तुमचे जर्नल त्यात बॅकअप घेणार नाही किंवा त्यातून रिस्टोअर करणार नाही.
+journal.window.backup.copy.destination.edit.confirm.lead = तुमचा सध्याचा बॅकअप आहे तिथेच राहतो, त्याला हात लावला जात नाही. तुम्ही ठिकाण बदलल्यानंतर, तुमचे जर्नल त्यात बॅकअप घेणार नाही किंवा त्यातून रिस्टोअर करणार नाही.
 
 journal.window.backup.copy.destination.edit.confirm.title = नवीन ठिकाणी बॅकअप घ्यायचा का?
 
-journal.window.backup.copy.destination.edit.keep.hint = तुम्ही सध्या वापरत असलेली क्रेडेंशियल तशीच ठेवण्यासाठी दोन्ही रिकामे सोडा.
+journal.window.backup.copy.destination.edit.keep.hint = तुम्ही सध्या वापरत असलेली क्रेडेंशियल तशीच ठेवण्यासाठी दोन्ही रिकामी सोडा.
 
 journal.window.backup.copy.destination.edit.lead = रिपॉझिटरी, क्रेडेंशियल किंवा दोन्ही बदला. तुमची रिकव्हरी की तीच राहते.
 
 journal.window.backup.copy.destination.edit.no.change = ते आधीच तुमचे बॅकअपचे ठिकाण आहे.
 
-journal.window.backup.copy.destination.edit.partial.credentials = दोन्ही टाका किंवा सध्याची क्रेडेंशियल तशीच ठेवण्यासाठी दोन्ही रिकामे सोडा.
+journal.window.backup.copy.destination.edit.partial.credentials = दोन्ही टाका किंवा सध्याची क्रेडेंशियल तशीच ठेवण्यासाठी दोन्ही रिकामी सोडा.
 
 journal.window.backup.copy.destination.edit.refusals.access = तुमच्या स्टोरेजने ॲक्सेस नाकारला, त्यामुळे काहीही सेव्ह केले नाही. बकेटचे नाव आणि या क्रेडेंशियलना तिथे वाचता, लिहिता आणि हटवता येते का ते तपासा.
 
@@ -1931,7 +1931,7 @@ journal.window.backup.copy.destination.in.use.unsaved.first = बॅकअप �
 
 journal.window.backup.copy.destination.modes.byo.desc = तुमचे बकेट, तुमची क्रेडेंशियल. डीफॉल्ट.
 
-journal.window.backup.copy.destination.modes.byo.note = { $slot1 } कधीही डेटाच्या मार्गात येत नाही.
+journal.window.backup.copy.destination.modes.byo.note = डेटाच्या मार्गावर { $slot1 } कधीही नसते.
 
 journal.window.backup.copy.destination.modes.byo.title = तुमचे स्वतःचे
 
@@ -1983,11 +1983,11 @@ journal.window.backup.copy.hosted.manage.label = सेवा पोर्टल
 
 journal.window.backup.copy.hosted.open.portal = सेवा पोर्टल उघडा
 
-journal.window.backup.copy.hosted.setup.hint = हे { $slot1 } चालवत असलेला एन्क्रिप्टेड बॅकअप सेट अप करते. उघडणाऱ्या सेवा पोर्टलमध्ये ते पूर्णपणे चालू करा आणि मग येथे परत या. तुमचे जर्नल तुमच्या डिव्हाइसवरच राहते; फक्त एन्क्रिप्टेड कॉपीच { $slot2 } चालवत असलेल्या स्टोरेजमध्ये जाते आणि { $slot3 } ती कधीही वाचू शकत नाही.
+journal.window.backup.copy.hosted.setup.hint = हे { $slot1 } चालवत असलेला एन्क्रिप्टेड बॅकअप सेट अप करते. उघडणाऱ्या सेवा पोर्टलमध्ये ते चालू करणे पूर्ण करा आणि मग येथे परत या. तुमचे जर्नल तुमच्या डिव्हाइसवरच राहते; फक्त एन्क्रिप्टेड कॉपीच { $slot2 } चालवत असलेल्या स्टोरेजमध्ये जाते आणि { $slot3 } ती कधीही वाचू शकत नाही.
 
 journal.window.backup.copy.intro.bullets.item1 = बाहेर जाण्यापूर्वी तुमच्या डिव्हाइसवर एन्क्रिप्ट केलेले
 
-journal.window.backup.copy.intro.bullets.item2 = ऐच्छिक, नेहमी
+journal.window.backup.copy.intro.bullets.item2 = नेहमीच ऐच्छिक
 
 journal.window.backup.copy.intro.bullets.item3 = कधीही हटवा
 
@@ -2007,7 +2007,7 @@ journal.window.backup.copy.key.copy.failed = तुमची रिकव्ह�
 
 journal.window.backup.copy.key.copy.label = कॉपी करा
 
-journal.window.backup.copy.key.pm.caution = तुमची रिकव्हरी की फक्त तुम्ही विश्वास ठेवता अशा पासवर्ड मॅनेजरमध्येच साठवा. { $slot1 } कोणताही ठरावीक पासवर्ड मॅनेजर सुचवत नाही.
+journal.window.backup.copy.key.pm.caution = तुमची रिकव्हरी की फक्त तुमचा विश्वास असलेल्या पासवर्ड मॅनेजरमध्येच साठवा. { $slot1 } कोणताही ठरावीक पासवर्ड मॅनेजर सुचवत नाही.
 
 journal.window.backup.copy.key.save.failed = तुमची रिकव्हरी की सेव्ह करता आली नाही. पुढे सुरू ठेवण्यापूर्वी ती कॉपी करा किंवा लिहून ठेवा.
 
@@ -2047,7 +2047,7 @@ journal.window.backup.copy.management.rotate.confirm.cancel = सध्याच
 
 journal.window.backup.copy.management.rotate.confirm.title = तुमची रिकव्हरी की बदलायची का?
 
-journal.window.backup.copy.management.rotate.failed.changing = नवीन रिकव्हरी कीमध्ये बदल पूर्ण झाला नाही. "रिकव्हरी की पहा" निवडा आणि नवीन की सेव्ह करा, तसेच जुनीही ठेवा. त्याच नवीन कीने पूर्ण करण्यासाठी की पुन्हा बदला. तसे काम झाले नाही तर मदत घ्या.
+journal.window.backup.copy.management.rotate.failed.changing = रिकव्हरी की बदलून नवीन करणे पूर्ण झाले नाही. "रिकव्हरी की पहा" निवडा आणि नवीन की सेव्ह करा, तसेच जुनीही ठेवा. त्याच नवीन कीने पूर्ण करण्यासाठी की पुन्हा बदला. तसे काम झाले नाही तर मदत घ्या.
 
 journal.window.backup.copy.management.rotate.failed.replaced = "रिकव्हरी की पहा" निवडा आणि ती दाखवत असलेली की सेव्ह करा. तीच आता तुमचा बॅकअप उघडते.
 
@@ -2093,11 +2093,11 @@ journal.window.backup.copy.management.teardown.confirm.action = बॅकअप 
 
 journal.window.backup.copy.management.teardown.confirm.prompt = पुष्टी करण्यासाठी delete टाइप करा
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = कोणत्याही जुन्या मूळ फाइल फक्त या बॅकअपमध्ये आहेत का हे तुमचे जर्नल तपासू शकले नाही. काहीही हटवण्यापूर्वी ते पुन्हा तपासते आणि फक्त तिथेच असलेल्या फाइल आढळल्यास किंवा अजूनही तपासता न आल्यास थांबते. नाहीतर, हे तुमचा एन्क्रिप्टेड बॅकअप कायमचा हटवते आणि नवीन बॅकअप थांबवते. तुमच्या जर्नलला काहीही होत नाही. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = कोणत्याही जुन्या मूळ फाइल फक्त या बॅकअपमध्ये आहेत का हे तुमचे जर्नल तपासू शकले नाही. काहीही हटवण्यापूर्वी ते पुन्हा तपासते आणि फक्त तिथेच असू शकतील अशा फाइल आढळल्यास किंवा अजूनही तपासता न आल्यास थांबते. नाहीतर, हे तुमचा एन्क्रिप्टेड बॅकअप कायमचा हटवते आणि नवीन बॅकअप थांबवते. तुमच्या जर्नलला काहीही होत नाही. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = हे तुमचा एन्क्रिप्टेड बॅकअप कायमचा हटवते आणि नवीन बॅकअप थांबवते. तुमच्या जर्नलला काहीही होत नाही. येथे हा बॅकअप हटवल्याने सेवा पोर्टलमध्ये काहीही बदलत नाही.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = कोणत्याही जुन्या मूळ फाइल फक्त या बॅकअपमध्ये आहेत का हे तुमचे जर्नल तपासू शकले नाही. काहीही हटवण्यापूर्वी ते पुन्हा तपासते आणि फक्त तिथेच असलेल्या फाइल आढळल्यास किंवा अजूनही तपासता न आल्यास थांबते. नाहीतर, हे तुमचा एन्क्रिप्टेड बॅकअप हटवते आणि नवीन बॅकअप थांबवते; मात्र तुम्ही तिथे साफ करेपर्यंत जुन्या आवृत्त्या किंवा लॉक केलेल्या कॉपी तुमच्या स्टोरेज प्रदात्याकडे राहू शकतात. तुमच्या जर्नलला काहीही होत नाही.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = कोणत्याही जुन्या मूळ फाइल फक्त या बॅकअपमध्ये आहेत का हे तुमचे जर्नल तपासू शकले नाही. काहीही हटवण्यापूर्वी ते पुन्हा तपासते आणि फक्त तिथेच असू शकतील अशा फाइल आढळल्यास किंवा अजूनही तपासता न आल्यास थांबते. नाहीतर, हे तुमचा एन्क्रिप्टेड बॅकअप हटवते आणि नवीन बॅकअप थांबवते; मात्र तुम्ही तिथे साफ करेपर्यंत जुन्या आवृत्त्या किंवा लॉक केलेल्या कॉपी तुमच्या स्टोरेज प्रदात्याकडे राहू शकतात. तुमच्या जर्नलला काहीही होत नाही.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = हे तुमचा एन्क्रिप्टेड बॅकअप हटवते आणि नवीन बॅकअप थांबवते; मात्र तुम्ही तिथे साफ करेपर्यंत जुन्या आवृत्त्या किंवा लॉक केलेल्या कॉपी तुमच्या स्टोरेज प्रदात्याकडे राहू शकतात. तुमच्या जर्नलला काहीही होत नाही.
 
@@ -2125,7 +2125,7 @@ journal.window.backup.copy.offload.backup.only.label = फक्त बॅकअ
 
 journal.window.backup.copy.offload.disable.note = काढून टाकण्यासाठी जुन्या मूळ फाइल सूचीत घेणे थांबवते. आधीच बॅकअपमध्ये असलेल्या जुन्या मूळ फाइल आहेत तिथेच राहतात.
 
-journal.window.backup.copy.offload.enable.hint = बॅकअपची अधूनमधून तपासणी उत्तीर्ण झाल्यावर किती जुना मीडिया तुमच्या जर्नलच्या कॉम्प्युटरवरून काढता येईल ते निवडा.
+journal.window.backup.copy.offload.enable.hint = बॅकअपची अधूनमधून तपासणी यशस्वी झाल्यावर किती जुना मीडिया तुमच्या जर्नलच्या कॉम्प्युटरवरून काढता येईल ते निवडा.
 
 journal.window.backup.copy.offload.help.budget.gb = बॅकअप घेतलेल्या जुन्या मूळ फाइल काढून टाकण्याच्या सूचीत येण्यापूर्वी तुमच्या जर्नलच्या कॉम्प्युटरवर मूळ मीडियासाठी (ऑडिओ, व्हिडिओ आणि स्क्रीनची चित्रे) जास्तीत जास्त जागा.
 
@@ -2171,7 +2171,7 @@ journal.window.backup.copy.offload.messages.incomplete = काही मीड�
 
 journal.window.backup.copy.offload.messages.saved = सेव्ह केले
 
-journal.window.backup.copy.offload.not.ready = मीडिया जागा मोकळी करणे वापरण्यापूर्वी एन्क्रिप्टेड बॅकअप चालू करा आणि तुमच्या रिकव्हरी कीची पुष्टी करा.
+journal.window.backup.copy.offload.not.ready = मीडिया जागा मोकळी करण्याची सुविधा वापरण्यापूर्वी एन्क्रिप्टेड बॅकअप चालू करा आणि तुमच्या रिकव्हरी कीची पुष्टी करा.
 
 journal.window.backup.copy.offload.paused.enable.note = मीडिया जागा मोकळी करणे चालू करण्यासाठी बॅकअप पुन्हा सुरू करा.
 
@@ -2205,7 +2205,7 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = मीडिया रिस्टोअर करण्यापूर्वी तुमच्या जर्नलच्या कॉम्प्युटरला अधिक मोकळ्या जागेची गरज आहे.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = तुमच्या बॅकअपमध्ये काय आहे याच्या नोंदीचा काही भाग वाचता आला नाही, त्यामुळे काय रिस्टोअर करायचे हे तुमचे जर्नल सांगू शकत नाही.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = तुमच्या बॅकअपमध्ये काय आहे याच्या नोंदीचा काही भाग वाचता आला नाही, त्यामुळे काय रिस्टोअर करायचे हे तुमचे जर्नल ओळखू शकत नाही.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = तुमच्या जर्नलच्या जुन्या आवृत्तीने बॅकअपमध्ये हलवलेल्या मीडियाची बॅकअप कॉपी वाचता आली नाही, त्यामुळे ती रिस्टोअर झाली नाही.
 
@@ -2223,7 +2223,7 @@ journal.window.backup.copy.offload.restore.reason.labels.repo.missing = तु�
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = यातल्या काही मीडियाच्या जागी आधीच वेगळी फाइल आहे, त्यामुळे तिथे असलेली फाइल ठेवली गेली आणि बॅकअप कॉपी रिस्टोअर झाली नाही.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = तुमचे जर्नल मीडिया रिस्टोअरसह पुढे जाऊ शकले नाही.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = तुमचे जर्नल मीडिया रिस्टोअर पुढे नेऊ शकले नाही.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = काही मीडिया यावेळी तुमच्या जर्नलमध्ये परत जागी ठेवता आला नाही आणि त्याच्या जागी काहीही ठेवले नाही, त्यामुळे नंतर पुन्हा प्रयत्न करा.
 
@@ -2243,7 +2243,7 @@ journal.window.backup.copy.offload.restore.report.dispositions.published = र�
 
 journal.window.backup.copy.offload.restore.report.dispositions.unattempted = प्रयत्न केला नाही
 
-journal.window.backup.copy.offload.restore.report.dispositions.unverified = निकाल निश्चित झाला नाही
+journal.window.backup.copy.offload.restore.report.dispositions.unverified = निकालाची खात्री झाली नाही
 
 journal.window.backup.copy.offload.restore.report.files = फाइलचे निकाल
 
@@ -2263,13 +2263,13 @@ journal.window.backup.copy.offload.result.labels.unknown = निकाल उ�
 
 journal.window.backup.copy.offload.stakes = यानंतर, तुमच्या जुन्या दिवसांची एकमेव कॉपी तुमच्या बॅकअपमध्ये राहते. तुम्ही रिकव्हरी की हरवल्यास कोणीही ती परत मिळवू शकत नाही. { $slot1 } देखील नाही.
 
-journal.window.backup.copy.offload.stakes.v2 = त्यानंतर मीडिया जागा मोकळी करणे मूळ फाइल व्ह्यूमध्ये जुन्या मूळ फाइलची सूची दाखवते. तुम्ही तिथे मंजूर करेपर्यंत तुमच्या जर्नलच्या कॉम्प्युटरवरून काहीही काढून टाकले जात नाही. त्यानंतर, तुमचा एन्क्रिप्टेड बॅकअप एकमेव कॉपी ठेवतो आणि फक्त तुमची रिकव्हरी कीच ती उघडू शकते.
+journal.window.backup.copy.offload.stakes.v2 = मग मीडिया जागा मोकळी करण्याच्या प्रक्रियेत जुन्या मूळ फाइलची सूची मूळ फाइल व्ह्यूमध्ये दिसते. तुम्ही तिथे मंजूर करेपर्यंत तुमच्या जर्नलच्या कॉम्प्युटरवरून काहीही काढून टाकले जात नाही. त्यानंतर, तुमचा एन्क्रिप्टेड बॅकअप एकमेव कॉपी ठेवतो आणि फक्त तुमची रिकव्हरी कीच ती उघडू शकते.
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = मीडिया जागा मोकळी करण्याचे काम तुमच्या बॅकअपमध्ये जुन्या मूळ फाइल जोडू शकले नाही.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = मीडिया जागा मोकळी करणे चालण्यापूर्वी एन्क्रिप्टेड बॅकअपची अलीकडची यशस्वी कॉपी आवश्यक आहे.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = मीडिया जागा मोकळी करणे सुरू होण्यापूर्वी एन्क्रिप्टेड बॅकअपची अलीकडची यशस्वी कॉपी आवश्यक आहे.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = मीडिया जागा मोकळी करणे चालण्यापूर्वी एन्क्रिप्टेड बॅकअपचा सेटअप पूर्ण होणे आवश्यक आहे.
+journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = मीडिया जागा मोकळी करणे सुरू होण्यापूर्वी एन्क्रिप्टेड बॅकअपचा सेटअप पूर्ण होणे आवश्यक आहे.
 
 journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = मीडिया जागा मोकळी करण्याचे काम तुमच्या बॅकअपमध्ये काय आहे याची खात्री करू शकले नाही.
 
@@ -2279,11 +2279,11 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = मीडिय�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = अनपेक्षित कारणामुळे मीडिया जागा मोकळी करणे थांबले.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = बॅकअपची शेवटची अधूनमधून तपासणी अयशस्वी झाली. उत्तीर्ण होणाऱ्या तपासणीपर्यंत मीडिया जागा मोकळी करणे थांबेल.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = बॅकअपची शेवटची अधूनमधून तपासणी अयशस्वी झाली. एखादी तपासणी यशस्वी होईपर्यंत मीडिया जागा मोकळी करणे थांबेल.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = मीडिया जागा मोकळी करणे सुरू होण्यापूर्वी बॅकअपची अधूनमधून तपासणी उत्तीर्ण होणे आवश्यक आहे.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = मीडिया जागा मोकळी करणे सुरू होण्यापूर्वी बॅकअपची अधूनमधून तपासणी यशस्वी होणे आवश्यक आहे.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बॅकअपची अधूनमधून तपासणी बाकी आहे. नवीन तपासणी होईपर्यंत मीडिया जागा मोकळी करणे थांबेल.
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बॅकअपच्या अधूनमधून तपासणीची वेळ उलटून गेली आहे. नवीन तपासणी होईपर्यंत मीडिया जागा मोकळी करणे थांबेल.
 
 journal.window.backup.copy.offload.stalled.lead = जागा मोकळी करणे पूर्ण होऊ शकले नाही.
 
@@ -2313,7 +2313,7 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = बॅकअ�
 
 journal.window.backup.copy.operation.reason.labels.backup.running = बॅकअपचे एक काम सुरू आहे, त्यामुळे काहीही बंद केले गेले नाही किंवा हटवले गेले नाही. ते पूर्ण होईपर्यंत थांबा आणि मग पुन्हा प्रयत्न करा.
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = नवीन रिकव्हरी कीमध्ये बदल पूर्ण होण्यापूर्वीच तुमच्या बॅकअपचा सेटअप बदलला, त्यामुळे की पुन्हा बदलूनही ते पूर्ण होणार नाही. "रिकव्हरी की पहा" निवडा आणि नवीन की सेव्ह करा, तसेच जुनीही ठेवा. मग मदत घ्या.
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = रिकव्हरी की बदलून नवीन करणे पूर्ण होण्यापूर्वीच तुमच्या बॅकअपचा सेटअप बदलला, त्यामुळे की पुन्हा बदलूनही ते पूर्ण होणार नाही. "रिकव्हरी की पहा" निवडा आणि नवीन की सेव्ह करा, तसेच जुनीही ठेवा. मग मदत घ्या.
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = बॅकअप सर्व्हिसशी संपर्क होऊ शकला नाही. ती सुरू करा आणि मग पुन्हा प्रयत्न करा.
 
@@ -2341,7 +2341,7 @@ journal.window.backup.copy.operation.reason.labels.incomplete = बॅकअप�
 
 journal.window.backup.copy.operation.reason.labels.integrity.failed = तुमचे जर्नल रिस्टोअर झाले, पण बॅकअप कॉपी अखंडता तपासणीत अयशस्वी झाली आणि खराब झालेली असू शकते.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = तुमचे जर्नल रिस्टोअर झाले, पण त्यानंतरच्या तपासणीत बॅकअप सुरक्षित असल्याची खात्री करता आली नाही.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = तुमचे जर्नल रिस्टोअर झाले, पण त्यानंतरच्या तपासणीत बॅकअप खराब झालेला नाही याची खात्री करता आली नाही.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = ऋण नसलेले पूर्णांक वापरा आणि मग पुन्हा सेव्ह करा.
 
@@ -2373,7 +2373,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.refused = तु
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = त्या ठिकाणी कोणतीही बॅकअप रिपॉझिटरी सापडली नाही.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = रिपॉझिटरी तुम्ही निवडलेल्या स्टोरेज प्रकाराशी जुळत { $slot1 } किंवा { $slot2 } ने सुरू झाली पाहिजे (उदाहरणार्थ { $slot3 } किंवा { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = रिपॉझिटरी तुम्ही निवडलेल्या स्टोरेज प्रकारानुसार { $slot1 } किंवा { $slot2 } ने सुरू झाली पाहिजे (उदाहरणार्थ { $slot3 } किंवा { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = मंजुरीला खूप वेळ लागला. पुन्हा प्रयत्न करा.
 
@@ -2437,7 +2437,7 @@ journal.window.backup.copy.restore.hosted.popup.preflight.failed = साइन-
 
 journal.window.backup.copy.restore.hosted.primary = रिस्टोअर करण्यासाठी साइन इन करा →
 
-journal.window.backup.copy.restore.hosted.state.b = सेवा पोर्टलमध्ये तुम्ही रिस्टोअर मंजूर करण्याची वाट पाहत आहे…
+journal.window.backup.copy.restore.hosted.state.b = सेवा पोर्टलमध्ये रिस्टोअरसाठी तुमच्या मंजुरीची वाट पाहत आहे…
 
 journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = एन्क्रिप्टेड बॅकअप बंद होऊन 30 दिवस उलटल्यानंतर { $slot1 } ने ती कॉपी हटवली.
 
@@ -2477,7 +2477,7 @@ journal.window.backup.link.label.open.export = एक्सपोर्ट उ�
 
 journal.window.backup.notice.failure.auth.failed = तुमच्या जर्नलची की तुमच्या बॅकअप ठिकाणावरील बॅकअप उघडू शकली नाही. तो तपासण्यासाठी बॅकअप उघडा.
 
-journal.window.backup.notice.failure.binding.invalid = तुमच्या जर्नलची एन्क्रिप्टेड बॅकअपशी असलेली लिंक नाकारली गेली. तपशिलासाठी बॅकअप उघडा.
+journal.window.backup.notice.failure.binding.invalid = तुमच्या जर्नलची एन्क्रिप्टेड बॅकअपशी असलेली जोडणी नाकारली गेली. तपशिलासाठी बॅकअप उघडा.
 
 journal.window.backup.notice.failure.broker.unreachable = एन्क्रिप्टेड बॅकअपशी संपर्क होऊ शकला नाही. तपशिलासाठी बॅकअप उघडा.
 
@@ -2507,7 +2507,7 @@ journal.window.backup.notice.title.raised = बॅकअप अयशस्व�
 
 journal.window.backup.offload.capacity.suggested = सुचवलेले: { $suggested_size }
 
-journal.window.backup.offload.counting.again = { $counted_at } रोजी मोजले. आता पुन्हा मोजत आहे.
+journal.window.backup.offload.counting.again = { $counted_at } ला मोजले. आता पुन्हा मोजत आहे.
 
 journal.window.backup.offload.days.show.all = { $days_quantity ->
     [one] { $days } दिवस दाखवा
@@ -2531,7 +2531,7 @@ journal.window.backup.offload.restore.step.keep = यासाठी मदत �
 
 journal.window.backup.offload.restore.step.online = तुमच्या बॅकअपमधून काहीही काढून टाकले गेले नाही. तुमच्या जर्नलचा कॉम्प्युटर ऑनलाइन आहे का ते तपासा आणि मग पुन्हा प्रयत्न करा. असे पुन्हा झाल्यास मदत घ्या.
 
-journal.window.backup.offload.restore.step.portal = तिथे ते चालू करा आणि मग पुन्हा प्रयत्न करा. एन्क्रिप्टेड बॅकअप बंद होऊन 30 दिवस उलटल्यानंतर sol pbc त्याच्याकडील बॅकअप हटवते.
+journal.window.backup.offload.restore.step.portal = तिथे तो चालू करा आणि मग पुन्हा प्रयत्न करा. एन्क्रिप्टेड बॅकअप बंद होऊन 30 दिवस उलटल्यानंतर sol pbc त्याच्याकडील बॅकअप हटवते.
 
 journal.window.backup.offload.restore.step.restart = तुमच्या बॅकअपमधून काहीही काढून टाकले गेले नाही. तुमचे जर्नल रीस्टार्ट करा आणि मग पुन्हा प्रयत्न करा. असे पुन्हा झाल्यास मदत घ्या.
 
@@ -2552,11 +2552,11 @@ journal.window.backup.offload.stopped.step.daily = तुमच्या बॅ�
 
 journal.window.backup.offload.stopped.step.once = तुमच्या बॅकअपमधील कॉपीची तपासणी होईपर्यंत ते कोणतीही मूळ फाइल काढून टाकत नाही. असे पुन्हा झाल्यास मदत घ्या.
 
-journal.window.backup.offload.storage.elsewhere = तुमच्या जर्नलने { $dates } मधील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केले आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
+journal.window.backup.offload.storage.elsewhere = तुमच्या जर्नलने { $dates } मधील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
 
 journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
-    [one] तुमच्या जर्नलने { $days } दिवसातील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केले आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
-   *[other] तुमच्या जर्नलने { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केले आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
+    [one] तुमच्या जर्नलने { $days } दिवसातील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
+   *[other] तुमच्या जर्नलने { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
 }
 
 journal.window.backup.offload.storage.restore = तुमचे जर्नल सध्या वापरत असलेल्या बॅकअपमधील रेकॉर्डिंग रिस्टोअर करण्याचा प्रयत्न करेल.
@@ -2604,7 +2604,7 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = असमर्थित स्टोरेजचा प्रकार
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = त्यापैकी एक मूल्य वापरता आले नाही.
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = रिस्टोअर सुरू करता आले नाही.
 
@@ -2632,9 +2632,9 @@ journal.window.backup.response.backup.refusal.your.destination.changed.since = �
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = तिथला बॅकअप या जर्नलच्या कीने उघडत नाही
 
-journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = बॅकअपचे ठिकाण उपलब्ध आहे आणि सेटअपची गरज आहे
+journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = बॅकअपच्या ठिकाणाशी संपर्क होतो आणि त्याला सेटअपची गरज आहे
 
-journal.window.backup.response.destination.result.message.backup.repository.is.reachable = बॅकअप रिपॉझिटरी उपलब्ध आहे
+journal.window.backup.response.destination.result.message.backup.repository.is.reachable = बॅकअप रिपॉझिटरीशी संपर्क होतो
 
 journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = बॅकअपच्या ठिकाणापर्यंत पोहोचता आले नाही
 
@@ -2670,13 +2670,13 @@ journal.window.backup.response.offload.change.partial = मीडिया ज�
 
 journal.window.backup.response.pause.message = बॅकअप पॉज केला आहे. आधी तो पुन्हा सुरू करा.
 
-journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = तुमचे B2 बकेट हटवलेल्या फाइल फक्त लपवते; संपूर्ण बकेटसाठी लाइफसायकल नियम त्या काढून टाकत नाही तोपर्यंत, तुम्ही असा नियम जोडेपर्यंत किंवा त्या स्वतः हटवेपर्यंत या बॅकअपच्या कॉपी तिथेच राहतात.
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = संपूर्ण बकेटसाठीचा लाइफसायकल नियम त्या काढून टाकत नसल्यास, तुमचे B2 बकेट हटवलेल्या फाइल फक्त लपवते. त्यामुळे तुम्ही असा नियम जोडेपर्यंत किंवा त्या स्वतः हटवेपर्यंत या बॅकअपच्या कॉपी तिथेच राहतात.
 
-journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = तुमचे बकेट फाइल हटवण्यापासून लॉक करू शकते, त्यामुळे कोणतेही लॉक संपेपर्यंत आणि तुम्ही त्या आवृत्त्या हटवेपर्यंत किंवा तुमच्या स्टोरेज पुरवठादाराचे स्वतःचे नियम त्या काढून टाकेपर्यंत या बॅकअपच्या कॉपी तिथेच राहतात.
+journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = तुमचे बकेट, फाइल हटवल्या जाऊ नयेत म्हणून, त्या लॉक करू शकते, त्यामुळे कोणतेही लॉक संपेपर्यंत आणि तुम्ही त्या आवृत्त्या हटवेपर्यंत किंवा तुमच्या स्टोरेज प्रदात्याचे स्वतःचे नियम त्या काढून टाकेपर्यंत या बॅकअपच्या कॉपी तिथेच राहतात.
 
-journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = तुमचे स्टोरेज हटवलेल्या फाइल ठेवते का हे तुमचे जर्नल तपासू शकले नाही, त्यामुळे हा बॅकअप पूर्णपणे गेला आहे याची खात्री करण्यासाठी तुमच्या बकेटचे आवृत्ती ठेवणे, लाइफसायकल आणि लॉक सेटिंग्ज तपासा.
+journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = तुमचे स्टोरेज हटवलेल्या फाइल ठेवते का हे तुमचे जर्नल तपासू शकले नाही, त्यामुळे हा बॅकअप पूर्णपणे गेला आहे याची खात्री करण्यासाठी तुमच्या बकेटच्या आवृत्ती ठेवणे, लाइफसायकल आणि लॉक यांच्या सेटिंग्ज तपासा.
 
-journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = तुमचे स्टोरेज हटवलेल्या फाइलच्या आधीच्या आवृत्त्या ठेवते, त्यामुळे तुम्ही त्या आवृत्त्या हटवेपर्यंत किंवा तुमच्या स्टोरेज पुरवठादाराचे स्वतःचे नियम त्या काढून टाकेपर्यंत या बॅकअपच्या कॉपी तुमच्या बकेटमध्येच राहतात.
+journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = तुमचे स्टोरेज हटवलेल्या फाइलच्या आधीच्या आवृत्त्या ठेवते, त्यामुळे तुम्ही त्या आवृत्त्या हटवेपर्यंत किंवा तुमच्या स्टोरेज प्रदात्याचे स्वतःचे नियम त्या काढून टाकेपर्यंत या बॅकअपच्या कॉपी तुमच्या बकेटमध्येच राहतात.
 
 journal.window.backup.response.tool.manifest.invalid = तुमच्या जर्नलच्या इंस्टॉलेशनचा काही भाग खराब झाला आहे; तुमचे जर्नल पुन्हा इंस्टॉल करा.
 
@@ -2741,21 +2741,21 @@ journal.window.backup.status.activity.active.sentence = { $operation_kind ->
 }
 
 journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: रद्द केले
+    [setup] बॅकअप सेटअप: रद्द केला
     [rotate] रिकव्हरी की बदलणे: रद्द केले
     [stop] बॅकअप बंद करणे: रद्द केले
     [restore] रिस्टोअर: रद्द केले
     [prepare] कॉपी तयार करणे: रद्द केले
-   *[approve] आर्काइव्हची मंजुरी: रद्द केले
+   *[approve] आर्काइव्हची मंजुरी: रद्द केली
 }
 
 journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
-    [setup] बॅकअप सेटअप: रद्द केले.
+    [setup] बॅकअप सेटअप: रद्द केला.
     [rotate] रिकव्हरी की बदलणे: रद्द केले.
     [stop] बॅकअप बंद करणे: रद्द केले.
     [restore] रिस्टोअर: रद्द केले.
     [prepare] कॉपी तयार करणे: रद्द केले.
-   *[approve] आर्काइव्हची मंजुरी: रद्द केले.
+   *[approve] आर्काइव्हची मंजुरी: रद्द केली.
 }
 
 journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
@@ -2795,84 +2795,84 @@ journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
 }
 
 journal.window.backup.status.activity.completed.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: पूर्ण झाले
+    [setup] बॅकअप सेटअप: पूर्ण झाला
     [rotate] रिकव्हरी की बदलणे: पूर्ण झाले
     [stop] बॅकअप बंद करणे: पूर्ण झाले
     [restore] रिस्टोअर: पूर्ण झाले
     [prepare] कॉपी तयार करणे: पूर्ण झाले
-   *[approve] आर्काइव्हची मंजुरी: पूर्ण झाले
+   *[approve] आर्काइव्हची मंजुरी: पूर्ण झाली
 }
 
 journal.window.backup.status.activity.degraded.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: समस्यांसह पूर्ण झाले
+    [setup] बॅकअप सेटअप: समस्यांसह पूर्ण झाला
     [rotate] रिकव्हरी की बदलणे: समस्यांसह पूर्ण झाले
     [stop] बॅकअप बंद करणे: समस्यांसह पूर्ण झाले
     [restore] रिस्टोअर: समस्यांसह पूर्ण झाले
     [prepare] कॉपी तयार करणे: समस्यांसह पूर्ण झाले
-   *[approve] आर्काइव्हची मंजुरी: समस्यांसह पूर्ण झाले
+   *[approve] आर्काइव्हची मंजुरी: समस्यांसह पूर्ण झाली
 }
 
 journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
-    [setup] बॅकअप सेटअप: समस्यांसह पूर्ण झाले.
+    [setup] बॅकअप सेटअप: समस्यांसह पूर्ण झाला.
     [rotate] रिकव्हरी की बदलणे: समस्यांसह पूर्ण झाले.
     [stop] बॅकअप बंद करणे: समस्यांसह पूर्ण झाले.
     [restore] रिस्टोअर: समस्यांसह पूर्ण झाले.
     [prepare] कॉपी तयार करणे: समस्यांसह पूर्ण झाले.
-   *[approve] आर्काइव्हची मंजुरी: समस्यांसह पूर्ण झाले.
+   *[approve] आर्काइव्हची मंजुरी: समस्यांसह पूर्ण झाली.
 }
 
 journal.window.backup.status.activity.failed.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: पूर्ण होऊ शकले नाही
+    [setup] बॅकअप सेटअप: पूर्ण होऊ शकला नाही
     [rotate] रिकव्हरी की बदलणे: पूर्ण होऊ शकले नाही
     [stop] बॅकअप बंद करणे: पूर्ण होऊ शकले नाही
     [restore] रिस्टोअर: पूर्ण होऊ शकले नाही
     [prepare] कॉपी तयार करणे: पूर्ण होऊ शकले नाही
-   *[approve] आर्काइव्हची मंजुरी: पूर्ण होऊ शकले नाही
+   *[approve] आर्काइव्हची मंजुरी: पूर्ण होऊ शकली नाही
 }
 
 journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
-    [setup] बॅकअप सेटअप: पूर्ण होऊ शकले नाही.
+    [setup] बॅकअप सेटअप: पूर्ण होऊ शकला नाही.
     [rotate] रिकव्हरी की बदलणे: पूर्ण होऊ शकले नाही.
     [stop] बॅकअप बंद करणे: पूर्ण होऊ शकले नाही.
     [restore] रिस्टोअर: पूर्ण होऊ शकले नाही.
     [prepare] कॉपी तयार करणे: पूर्ण होऊ शकले नाही.
-   *[approve] आर्काइव्हची मंजुरी: पूर्ण होऊ शकले नाही.
+   *[approve] आर्काइव्हची मंजुरी: पूर्ण होऊ शकली नाही.
 }
 
 journal.window.backup.status.activity.refused.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: सुरू होऊ शकले नाही
+    [setup] बॅकअप सेटअप: सुरू होऊ शकला नाही
     [rotate] रिकव्हरी की बदलणे: सुरू होऊ शकले नाही
     [stop] बॅकअप बंद करणे: सुरू होऊ शकले नाही
     [restore] रिस्टोअर: सुरू होऊ शकले नाही
     [prepare] कॉपी तयार करणे: सुरू होऊ शकले नाही
-   *[approve] आर्काइव्हची मंजुरी: सुरू होऊ शकले नाही
+   *[approve] आर्काइव्हची मंजुरी: सुरू होऊ शकली नाही
 }
 
 journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
-    [setup] बॅकअप सेटअप: सुरू होऊ शकले नाही.
+    [setup] बॅकअप सेटअप: सुरू होऊ शकला नाही.
     [rotate] रिकव्हरी की बदलणे: सुरू होऊ शकले नाही.
     [stop] बॅकअप बंद करणे: सुरू होऊ शकले नाही.
     [restore] रिस्टोअर: सुरू होऊ शकले नाही.
     [prepare] कॉपी तयार करणे: सुरू होऊ शकले नाही.
-   *[approve] आर्काइव्हची मंजुरी: सुरू होऊ शकले नाही.
+   *[approve] आर्काइव्हची मंजुरी: सुरू होऊ शकली नाही.
 }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
-    [setup] बॅकअप सेटअप: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
-    [rotate] रिकव्हरी की बदलणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
-    [stop] बॅकअप बंद करणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
-    [restore] रिस्टोअर: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
-    [prepare] कॉपी तयार करणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
-   *[approve] आर्काइव्हची मंजुरी: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+    [setup] बॅकअप सेटअप: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+    [rotate] रिकव्हरी की बदलणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+    [stop] बॅकअप बंद करणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+    [restore] रिस्टोअर: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+    [prepare] कॉपी तयार करणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
+   *[approve] आर्काइव्हची मंजुरी: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे
 }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
-    [setup] बॅकअप सेटअप: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
-    [rotate] रिकव्हरी की बदलणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
-    [stop] बॅकअप बंद करणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
-    [restore] रिस्टोअर: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
-    [prepare] कॉपी तयार करणे: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
-   *[approve] आर्काइव्हची मंजुरी: सर्व्हिसेस पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+    [setup] बॅकअप सेटअप: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+    [rotate] रिकव्हरी की बदलणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+    [stop] बॅकअप बंद करणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+    [restore] रिस्टोअर: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+    [prepare] कॉपी तयार करणे: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
+   *[approve] आर्काइव्हची मंजुरी: सेवा पोर्टलमध्ये पूर्ण होण्याची वाट पाहत आहे.
 }
 
 journal.window.backup.status.attempt.earlier.setup = नोंद झालेल्या शेवटच्या प्रयत्नात बॅकअप सेव्ह करण्यासाठी वेगळे ठिकाण किंवा वेगळी क्रेडेंशियल वापरली होती.
@@ -2884,28 +2884,28 @@ journal.window.backup.status.backup.off.superseded = बॅकअप बंद �
 journal.window.backup.status.check.result.date.known.label = { $outcome ->
     [completed] पूर्ण झाले, { $recorded_at }
     [failed] अयशस्वी झाले, { $recorded_at }
-    [never-recorded] कोणताही पूर्ण झालेला प्रयत्न नोंद नाही, { $recorded_at }
+    [never-recorded] कोणत्याही पूर्ण झालेल्या प्रयत्नाची नोंद नाही, { $recorded_at }
    *[could-not-run] सुरू होऊ शकले नाही, { $recorded_at }
 }
 
 journal.window.backup.status.check.result.date.known.sentence = { $outcome ->
     [completed] पूर्ण झाले, { $recorded_at }.
     [failed] अयशस्वी झाले, { $recorded_at }.
-    [never-recorded] कोणताही पूर्ण झालेला प्रयत्न नोंद नाही, { $recorded_at }.
+    [never-recorded] कोणत्याही पूर्ण झालेल्या प्रयत्नाची नोंद नाही, { $recorded_at }.
    *[could-not-run] सुरू होऊ शकले नाही, { $recorded_at }.
 }
 
 journal.window.backup.status.check.result.date.unknown.label = { $outcome ->
     [completed] पूर्ण झाले, तारीख माहीत नाही
     [failed] अयशस्वी झाले, तारीख माहीत नाही
-    [never-recorded] कोणताही पूर्ण झालेला प्रयत्न नोंद नाही, तारीख माहीत नाही
+    [never-recorded] कोणत्याही पूर्ण झालेल्या प्रयत्नाची नोंद नाही, तारीख माहीत नाही
    *[could-not-run] सुरू होऊ शकले नाही, तारीख माहीत नाही
 }
 
 journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
     [completed] पूर्ण झाले, तारीख माहीत नाही.
     [failed] अयशस्वी झाले, तारीख माहीत नाही.
-    [never-recorded] कोणताही पूर्ण झालेला प्रयत्न नोंद नाही, तारीख माहीत नाही.
+    [never-recorded] कोणत्याही पूर्ण झालेल्या प्रयत्नाची नोंद नाही, तारीख माहीत नाही.
    *[could-not-run] सुरू होऊ शकले नाही, तारीख माहीत नाही.
 }
 
@@ -2946,9 +2946,9 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
 
 journal.window.backup.status.last.attempt.completed.running = तुमचा शेवटचा बॅकअप { $completed_at } ला पूर्ण झाला. सध्या एक बॅकअप सुरू आहे.
 
-journal.window.backup.status.link.failing.guide = जेव्हा बॅकअप काम करत नाही
+journal.window.backup.status.link.failing.guide = बॅकअप काम करत नसल्यास
 
-journal.window.backup.status.no.message = यासोबत कोणताही एरर मेसेज सेव्ह झालेला नाही.
+journal.window.backup.status.no.message = यासोबत त्रुटीचा कोणताही संदेश सेव्ह झालेला नाही.
 
 journal.window.backup.status.outcome.unknown = माहीत नाही
 
@@ -2973,7 +2973,7 @@ journal.window.backup.status.step.check.cannot.finish = तपासणी प�
 
 journal.window.backup.status.step.check.computer.online = तुमच्या जर्नलचा कॉम्प्युटर ऑनलाइन आहे का ते तपासा. तो ऑनलाइन असल्यास, मदत घ्या.
 
-journal.window.backup.status.step.check.not.explained = तुमच्या जर्नलच्या जुन्या आवृत्तीने ही तपासणी का अयशस्वी झाली ते सेव्ह केले नव्हते, त्यामुळे तुमचा बॅकअप खराब झाला आहे की नाही हे यावरून कळत नाही. पुढची आठवड्याची तपासणी यशस्वी झाल्यास ही सूचना निघून जाईल. त्यानंतरही ती इथेच राहिल्यास, मदत घ्या.
+journal.window.backup.status.step.check.not.explained = तुमच्या जर्नलच्या जुन्या आवृत्तीने ही तपासणी का अयशस्वी झाली ते सेव्ह केले नव्हते, त्यामुळे तुमचा बॅकअप खराब झाला आहे की नाही हे यावरून कळत नाही. पुढची साप्ताहिक तपासणी यशस्वी झाल्यास ही सूचना निघून जाईल. त्यानंतरही ती इथेच राहिल्यास, मदत घ्या.
 
 journal.window.backup.status.step.check.storage = तुमचे स्टोरेज किंवा त्याची क्रेडेंशियल बदलली असल्यास, बॅकअपमध्ये "बॅकअपचे ठिकाण बदला" निवडा. इतर कशासाठीही मदत घ्या.
 
@@ -2987,7 +2987,7 @@ journal.window.backup.status.step.leave.damaged = तपासणीत बॅ�
 
 journal.window.backup.status.step.leave.replaced.storage = ही तपासणी तुम्ही आधी वापरलेल्या स्टोरेजची होती. काही जुन्या मूळ फाइल फक्त तिथेच असू शकतात, त्यामुळे ते जसे आहे तसेच ठेवा आणि यासाठी मदत घ्या.
 
-journal.window.backup.status.step.link.again = बॅकअपमध्ये, पुन्हा जोडण्यासाठी "बॅकअप सेट अप करा" निवडा. sol pbc कडे तुमची जुनी कॉपी नसल्यास, याने नवीन कॉपी सुरू होते. जोडणे पुन्हा नाकारले गेल्यास, मदत घ्या.
+journal.window.backup.status.step.link.again = बॅकअपमध्ये, पुन्हा जोडण्यासाठी "बॅकअप सेट अप करा" निवडा. sol pbc कडे तुमची जुनी कॉपी आता नसल्यास, याने नवीन कॉपी सुरू होते. जोडणे पुन्हा नाकारले गेल्यास, मदत घ्या.
 
 journal.window.backup.status.step.moved.computer = तुम्ही तुमचे जर्नल दुसऱ्या कॉम्प्युटरवर हलवले असल्यास, इथे काही करण्याची गरज नाही. तुम्हाला या कॉम्प्युटरवरून बॅकअप घ्यायचा असल्यास किंवा तुम्हाला दुसऱ्या कॉपीबद्दल माहीत नसल्यास, बॅकअप पुन्हा सेट अप करण्यापूर्वी मदत घ्या.
 
@@ -2999,9 +2999,9 @@ journal.window.backup.status.step.stay.online = बॅकअप पूर्ण 
 
 journal.window.backup.status.step.try.by.hand = पुन्हा प्रयत्न करण्यासाठी बॅकअपमध्ये "आता बॅकअप घ्या" निवडा. हे पुन्हा झाल्यास, मदत घ्या.
 
-journal.window.backup.status.step.turn.on.in.portal = तिथे ते चालू करा आणि बॅकअप आपोआप पुन्हा सुरू होईल. एन्क्रिप्टेड बॅकअप बंद झाल्यानंतर 30 दिवसांनी sol pbc कडे असलेला बॅकअप हटवते.
+journal.window.backup.status.step.turn.on.in.portal = तिथे तो चालू करा आणि बॅकअप आपोआप पुन्हा सुरू होईल. एन्क्रिप्टेड बॅकअप बंद झाल्यानंतर 30 दिवसांनी sol pbc त्याच्याकडील बॅकअप हटवते.
 
-journal.window.backup.status.step.turn.on.in.portal.then.try = तिथे ते चालू करा, आणि नंतर बॅकअपमध्ये "आता बॅकअप घ्या" निवडा. एन्क्रिप्टेड बॅकअप बंद झाल्यानंतर 30 दिवसांनी sol pbc कडे असलेला बॅकअप हटवते.
+journal.window.backup.status.step.turn.on.in.portal.then.try = तिथे तो चालू करा, आणि नंतर बॅकअपमध्ये "आता बॅकअप घ्या" निवडा. एन्क्रिप्टेड बॅकअप बंद झाल्यानंतर 30 दिवसांनी sol pbc त्याच्याकडील बॅकअप हटवते.
 
 journal.window.backup.status.step.wait = तुमचे जर्नल स्वतःहून पुन्हा प्रयत्न करते. हे असेच राहिल्यास, मदत घ्या.
 
@@ -3021,7 +3021,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.rea
 
 journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = तुमच्या जर्नलला बॅकअप घेण्यासाठी आवश्यक असलेली सेटिंग्ज मिळाली नाहीत.
 
-journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = सर्व्हिसेस पोर्टलमध्ये एन्क्रिप्टेड बॅकअप चालू केलेला नाही.
+journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = सेवा पोर्टलमध्ये एन्क्रिप्टेड बॅकअप चालू केलेला नाही.
 
 journal.window.backup.status.window.explanation.it.ran.out.of.time = त्याची वेळ संपली.
 
@@ -3033,9 +3033,9 @@ journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = �
 
 journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = तुमचा बॅकअप दुसऱ्या एका बॅकअप कामामुळे किंवा अर्धवट राहिलेल्या कामामुळे लॉक झाला होता.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बॅकअप टूल कोणत्याही कारणाशिवाय थांबले.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बॅकअप टूल थांबले, पण त्याने कारण सांगितले नाही.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बॅकअप टूल एररसह थांबले.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बॅकअप टूल त्रुटी देऊन थांबले.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = बॅकअपची शेवटची नोंद झालेली अधूनमधून तपासणी अयशस्वी झाली.
 
@@ -3045,7 +3045,7 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = कारण नोंदवले गेले नव्हते.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = तुमच्या बॅकअप सेटिंग्जमधील रिपॉझिटरी तिच्या स्टोरेजच्या प्रकाराशी जुळण्यासाठी { $slot1 } किंवा { $slot2 } ने सुरू होत नाही, त्यामुळे बॅकअप थांबला. बॅकअपचे ठिकाण अशा रिपॉझिटरीवर बदला ज्याची सुरुवात होते: { $slot3 } किंवा { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = तुमच्या बॅकअप सेटिंग्जमधील रिपॉझिटरी तिच्या स्टोरेजच्या प्रकारानुसार { $slot1 } किंवा { $slot2 } ने सुरू होत नाही, त्यामुळे बॅकअप थांबला. { $slot3 } किंवा { $slot4 } ने सुरू होणारी रिपॉझिटरी वापरण्यासाठी बॅकअपचे ठिकाण बदला
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = हे तुमच्या जर्नलने नोंदवलेले निकाल आहेत, तुमच्या बॅकअपची नवीन तपासणी नाही.
 
@@ -3059,7 +3059,7 @@ journal.window.backup.status.window.explanation.your.backup.destination.couldn.t
 
 journal.window.backup.storage.user.backend = तुमचे स्वतःचे स्टोरेज · { $storage_backend }
 
-journal.window.backup.teardown.question.again = तुमच्या जर्नलला जे आढळले ते तुम्ही पुष्टी केलेल्या गोष्टीशी जुळत नाही, त्यामुळे हे पुन्हा तपासा. तुमच्या बॅकअपमधील काही गोष्टी इतर कुठेही नसतील. या प्रयत्नात काहीही हटवले गेले नाही.
+journal.window.backup.teardown.question.again = तुमच्या जर्नलला जे आढळले ते तुम्ही पुष्टी केलेल्या गोष्टीशी जुळत नाही, त्यामुळे हे पुन्हा तपासा. तुमच्या बॅकअपमधील काही गोष्टी कदाचित इतर कुठेही नसतील. या प्रयत्नात काहीही हटवले गेले नाही.
 
 journal.window.backup.teardown.question.copies = { $files_quantity ->
     [one] मीडिया जागा मोकळी करण्याच्या प्रक्रियेने { $files } जुनी मूळ फाइल ({ $details }) तुमच्या बॅकअपमध्ये कॉपी केली आणि तुमचे जर्नल ती सध्या असलेल्या कोणत्याही रेकॉर्डिंगशी जुळवू शकत नाही.
@@ -3074,7 +3074,7 @@ journal.window.backup.teardown.question.details.undated = { $size }, अपल�
 
 journal.window.backup.teardown.question.keep = तुमचा बॅकअप हटवल्यास हे सर्वही हटवले जाते. तुमचे जर्नल ते तुमच्या बॅकअपमधून रिस्टोअर करू शकत नाही, त्यामुळे आधी सर्वकाही रिस्टोअर केल्यानेही ते वाचणार नाही. ते ठेवण्यासाठी तुमचा बॅकअप ठेवा. काहीही न हटवता नवीन बॅकअप थांबवण्यासाठी त्याऐवजी बॅकअप पॉज करा.
 
-journal.window.backup.teardown.question.lead = तुमच्या बॅकअपमधील काही गोष्टी इतर कुठेही नसतील, म्हणून तुमचे जर्नल तुम्हाला विचारण्यासाठी थांबले. या प्रयत्नात काहीही हटवले गेले नाही.
+journal.window.backup.teardown.question.lead = तुमच्या बॅकअपमधील काही गोष्टी कदाचित इतर कुठेही नसतील, म्हणून तुमचे जर्नल तुम्हाला विचारण्यासाठी थांबले. या प्रयत्नात काहीही हटवले गेले नाही.
 
 journal.window.backup.teardown.question.others = { $backups_quantity ->
     [one] तुमच्या बॅकअपच्या स्टोरेजमध्ये { $backups } इतर बॅकअप ({ $details }) देखील आहे जो तुमचे जर्नल ओळखत नाही.
@@ -3098,7 +3098,7 @@ journal.window.backup.visible.text.checking.backup.status = बॅकअपच�
 
 journal.window.backup.visible.text.loading.backup.settings = बॅकअप सेटिंग्ज लोड होत आहेत…
 
-journal.window.backup.visible.text.need.a.one.time.portable.zip = सततच्या बॅकअपऐवजी एकदाच वापरता येणारी पोर्टेबल ZIP फाइल हवी आहे का?
+journal.window.backup.visible.text.need.a.one.time.portable.zip = सततच्या बॅकअपऐवजी फक्त एकदाच बनवायची पोर्टेबल ZIP फाइल हवी आहे का?
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = जुन्या फाइल तुमच्या जर्नलच्या कॉम्प्युटरवरून हलवल्या आहेत. तुमच्या पूर्ण बॅकअपमध्ये अजून तिथे असलेल्या फाइलही समाविष्ट आहेत.
 
@@ -3260,9 +3260,9 @@ journal.window.content.document.detail.timing = वेळ: { $value }
 
 journal.window.content.document.party.unnamed = नाव नसलेला पक्ष
 
-journal.window.content.document.section.assets = मालमत्ता
+journal.window.content.document.section.assets = मालमत्ता आणि संपत्ती
 
-journal.window.content.document.section.conditions = अटी आणि कारणे
+journal.window.content.document.section.conditions = अटी आणि त्या लागू करणाऱ्या घटना
 
 journal.window.content.document.section.dates = महत्त्वाच्या तारखा
 
@@ -3316,13 +3316,13 @@ journal.window.content.import.event.untitled = शीर्षक नसले�
 
 journal.window.content.import.links = लिंक: { $links }
 
-journal.window.content.import.loc = ठिकाण { $location }
+journal.window.content.import.loc = स्थान { $location }
 
 journal.window.content.import.location = ठिकाण: { $location }
 
-journal.window.content.import.note.line = नोंद: { $content }
+journal.window.content.import.note.line = नोट: { $content }
 
-journal.window.content.import.note.untitled = शीर्षक नसलेली नोंद
+journal.window.content.import.note.untitled = शीर्षक नसलेली नोट
 
 journal.window.content.import.page = पृष्ठ { $page }
 
@@ -3358,13 +3358,13 @@ journal.window.content.observation.observed = - { $content } (नोंद: { $d
 
 journal.window.content.possible.name = संभाव्य नाव: { $name }
 
-journal.window.content.protected.video.body = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना सुमारे { $duration } साठी { $service } ची विंडो स्क्रीनवर होती.
+journal.window.content.protected.video.body = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना { $service } ची विंडो सुमारे { $duration } स्क्रीनवर होती.
 
-journal.window.content.protected.video.body.app = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना सुमारे { $duration } साठी { $app } मधील { $service } ची विंडो स्क्रीनवर होती.
+journal.window.content.protected.video.body.app = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना { $app } मधील { $service } ची विंडो सुमारे { $duration } स्क्रीनवर होती.
 
-journal.window.content.protected.video.body.app.title = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना सुमारे { $duration } साठी { $app } मध्ये "{ $title }" नावाची { $service } ची विंडो स्क्रीनवर होती.
+journal.window.content.protected.video.body.app.title = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना { $app } मध्ये "{ $title }" नावाची { $service } ची विंडो सुमारे { $duration } स्क्रीनवर होती.
 
-journal.window.content.protected.video.body.title = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना सुमारे { $duration } साठी "{ $title }" नावाची { $service } ची विंडो स्क्रीनवर होती.
+journal.window.content.protected.video.body.title = स्क्रीन आणि ऑडिओ घेणे पॉज केले असताना "{ $title }" नावाची { $service } ची विंडो सुमारे { $duration } स्क्रीनवर होती.
 
 journal.window.content.protected.video.heading = ## संरक्षित व्हिडिओ: { $service }
 
@@ -3454,7 +3454,7 @@ journal.window.items.empty.filter = या फिल्टरशी जुळण
 
 journal.window.items.empty.folder.kind.off = { $folder } साठी { $kind } प्रकार बंद आहे. त्या डिव्हाइसवरील solstone ॲपमध्ये या फोल्डरसाठी तो चालू करा.
 
-journal.window.items.empty.journal.body = तुमचे फोल्डर, इंपोर्ट आणि डिव्हाइसमधील दस्तऐवज, नोट्स, ट्रान्सक्रिप्ट, फोटो आणि स्क्रीनशॉट तुमच्या जर्नलमध्ये आल्यावर इथे दिसतात.
+journal.window.items.empty.journal.body = तुमचे फोल्डर, इंपोर्ट आणि डिव्हाइस यांमधील दस्तऐवज, नोट्स, ट्रान्सक्रिप्ट, फोटो आणि स्क्रीनशॉट तुमच्या जर्नलमध्ये आल्यावर इथे दिसतात.
 
 journal.window.items.empty.journal.heading = प्रकारानुसार पाहण्यासाठी अजून काही नाही
 
@@ -3464,13 +3464,13 @@ journal.window.items.empty.scope.kind = { $scope } मधून अजून { $
 
 journal.window.items.empty.sub = { $sub } अंतर्गत अजून काही नाही.
 
-journal.window.items.error.item = ती गोष्ट लोड करता आली नाही.
+journal.window.items.error.item = तो आयटम लोड करता आला नाही.
 
-journal.window.items.error.list = गोष्टी लोड करता आल्या नाहीत.
+journal.window.items.error.list = आयटम लोड करता आले नाहीत.
 
-journal.window.items.error.more = आणखी गोष्टी लोड करता आल्या नाहीत. पुन्हा प्रयत्न करा.
+journal.window.items.error.more = आणखी आयटम लोड करता आले नाहीत. पुन्हा प्रयत्न करा.
 
-journal.window.items.filter.label = गोष्टी फिल्टर करा
+journal.window.items.filter.label = आयटम फिल्टर करा
 
 journal.window.items.filter.placeholder = शीर्षक, फाइल किंवा प्रीव्ह्यूने फिल्टर करा
 
@@ -3490,13 +3490,13 @@ journal.window.items.kind.screenshots = स्क्रीनशॉट
 
 journal.window.items.kind.transcripts = ट्रान्सक्रिप्ट
 
-journal.window.items.list.label = गोष्टींची सूची
+journal.window.items.list.label = आयटमची सूची
 
-journal.window.items.loading = गोष्टी लोड होत आहेत…
+journal.window.items.loading = आयटम लोड होत आहेत…
 
-journal.window.items.loading.detail = गोष्ट लोड होत आहे…
+journal.window.items.loading.detail = आयटम लोड होत आहे…
 
-journal.window.items.notice.degraded = काही गोष्टी आत्ता वाचता आल्या नाहीत, त्यामुळे ही सूची अपूर्ण असू शकते.
+journal.window.items.notice.degraded = काही आयटम आत्ता वाचता आले नाहीत, त्यामुळे ही सूची अपूर्ण असू शकते.
 
 journal.window.items.notice.degraded.days = { $days } मधील काहीतरी वाचता आले नाही, त्यामुळे ही सूची अपूर्ण असू शकते.
 
@@ -3506,15 +3506,15 @@ journal.window.items.photo.untitled = फोटो
 
 journal.window.items.reader.ai.description = तयार केलेले वर्णन
 
-journal.window.items.reader.choose = ती इथे वाचण्यासाठी एक गोष्ट निवडा.
+journal.window.items.reader.choose = इथे वाचण्यासाठी एखादा आयटम निवडा.
 
 journal.window.items.reader.close = बंद करा
 
-journal.window.items.reader.imported = { $day } इंपोर्ट केले
+journal.window.items.reader.imported = इंपोर्ट केले: { $day }
 
 journal.window.items.reader.jump.to = इथे जा
 
-journal.window.items.reader.merged.fallback = या नोंदीतील अनेक गोष्टी वेगळ्या करता आल्या नाहीत, त्यामुळे त्या इथे एकत्र दाखवल्या आहेत.
+journal.window.items.reader.merged.fallback = या नोंदीतील अनेक आयटम वेगळे करता आले नाहीत, त्यामुळे ते इथे एकत्र दाखवले आहेत.
 
 journal.window.items.reader.no.description = या प्रतिमेसाठी अजून कोणतेही वर्णन सेव्ह केलेले नाही.
 
@@ -3528,15 +3528,15 @@ journal.window.items.reader.screen.text = या स्क्रीनशॉट�
 
 journal.window.items.reader.small.copy = लहान कॉपी
 
-journal.window.items.reader.truncated = ही गोष्ट मोठी आहे, त्यामुळे इथे फक्त पहिला भाग दाखवला आहे. उरलेला भाग पाहण्यासाठी ती आठवणी व्ह्यूमध्ये उघडा.
+journal.window.items.reader.truncated = हा आयटम मोठा आहे, त्यामुळे इथे फक्त पहिला भाग दाखवला आहे. उरलेला भाग पाहण्यासाठी तो आठवणी व्ह्यूमध्ये उघडा.
 
-journal.window.items.response.error.invalid.item = त्या गोष्टीचा पत्ता ओळखता आला नाही.
+journal.window.items.response.error.invalid.item = त्या आयटमचा पत्ता ओळखता आला नाही.
 
-journal.window.items.response.error.invalid.kind = त्या गोष्टीचा प्रकार ओळखता आला नाही.
+journal.window.items.response.error.invalid.kind = त्या आयटमचा प्रकार ओळखता आला नाही.
 
 journal.window.items.response.error.invalid.scope = तो स्रोत फिल्टर ओळखता आला नाही.
 
-journal.window.items.response.error.item.not.found = ती गोष्ट आता तुमच्या जर्नलमध्ये नाही.
+journal.window.items.response.error.item.not.found = तो आयटम आता तुमच्या जर्नलमध्ये नाही.
 
 journal.window.items.response.error.owner.required = हा व्ह्यू फक्त जर्नलच्या मालकासाठी उपलब्ध आहे.
 
@@ -3576,7 +3576,7 @@ journal.window.items.sub.devices = डिव्हाइस
 
 journal.window.items.sub.folders = फोल्डर
 
-journal.window.items.sub.imported = इंपोर्ट केलेल्या
+journal.window.items.sub.imported = इंपोर्ट केलेले
 
 journal.window.items.sub.obsidian = Obsidian
 
@@ -3590,11 +3590,11 @@ journal.window.items.sub.word.other = Word आणि इतर
 
 journal.window.items.subtitle = तुमच्या जर्नलमधील दस्तऐवज, नोट्स, ट्रान्सक्रिप्ट, फोटो आणि स्क्रीनशॉट.
 
-journal.window.items.tabs.kind.label = गोष्टीचा प्रकार
+journal.window.items.tabs.kind.label = आयटमचा प्रकार
 
 journal.window.items.tabs.sub.label = प्रकारातील फिल्टर
 
-journal.window.items.title = गोष्टी
+journal.window.items.title = आयटम
 
 journal.window.pin.offer.action.pin = { $view ->
     [body] शरीर व्ह्यू पिन करा
@@ -3611,9 +3611,9 @@ journal.window.pin.offer.import.apple.text = Apple च्या आरोग्�
 
 journal.window.pin.offer.import.strava.text = तुमच्या Strava एक्सपोर्टमुळे शरीर व्ह्यूमध्ये नोंदी जोडल्या गेल्या आहेत.
 
-journal.window.pin.offer.items.text = तुमच्या जर्नलमध्ये आता प्रकारानुसार पाहण्यासाठी गोष्टी आहेत.
+journal.window.pin.offer.items.text = तुमच्या जर्नलमध्ये आता प्रकारानुसार पाहण्यासाठी आयटम आहेत.
 
-journal.window.pin.offer.map.location.text = तुमच्या जर्नलमध्ये आता नकाशात लोकेशन आहे.
+journal.window.pin.offer.map.location.text = तुमच्या जर्नलमध्ये आता नकाशात स्थान आहे.
 
 journal.window.pin.offer.map.text = तुमच्या जर्नलमध्ये आता नकाशात ठिकाणे आहेत.
 
@@ -3646,13 +3646,13 @@ journal.window.talent.pulse.gap.activity.empty = पूर्ण झालेल
 
 journal.window.talent.pulse.gap.activity.id = पूर्ण झालेल्या ॲक्टिव्हिटीमध्ये पैलू किंवा ID नाही: { $activity }
 
-journal.window.talent.pulse.gap.activity.missing = ॲक्टिव्हिटी रेकॉर्ड सापडला नाही: { $facet }/{ $activity }
+journal.window.talent.pulse.gap.activity.missing = ॲक्टिव्हिटीची नोंद सापडली नाही: { $facet }/{ $activity }
 
 journal.window.talent.pulse.gap.awareness.current = सध्याची जागरूकता वाचता आली नाही: { $error }
 
 journal.window.talent.pulse.gap.awareness.import = इंपोर्टची जागरूकता वाचता आली नाही: { $error }
 
-journal.window.talent.pulse.gap.day = पूर्ण झालेल्या भागामध्ये स्रोत दिवस नाही
+journal.window.talent.pulse.gap.day = पूर्ण झालेल्या एककामध्ये स्रोत दिवस नाही
 
 journal.window.talent.pulse.gap.recent = अलीकडचे घटक वाचता आले नाहीत: { $error }
 
