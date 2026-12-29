@@ -4,9 +4,10 @@
 //! Presentation of the visible lines in a day's location document. Text slots
 //! become ranges in the source Markdown when the writer serializes the receipt.
 
-use std::{collections::HashMap, path::Path};
+use std::{collections::HashMap, ops::Range, path::Path, sync::LazyLock};
 
 use jiff::civil::Date;
+use regex::Regex;
 use serde::{Deserialize, Serialize};
 use solstone_core_window_catalog::{Value, list, render, strings, text};
 
@@ -417,6 +418,36 @@ impl Copy<String> {
             ),
         }
     }
+}
+
+/// Where a line of a day's location document says a time, in the English it is
+/// saved in. Only where one of its sentences puts a time: the name of a place or
+/// a device can have digits like one.
+#[must_use]
+pub fn clock_times(line: &str) -> Vec<Range<usize>> {
+    static SENTENCES: LazyLock<[Regex; 4]> = LazyLock::new(|| {
+        let at = r"(?:[A-Z][a-z]+ \d{1,2} at )?(\d{2}:\d{2})";
+        [
+            format!(r"readings.*, (?:at {at}|{at} to {at}): \d+ (?:approximate )?readings? from .*\."),
+            format!(r"a visit .*: (?:arrived {at}|arrival not known), (?:left {at}|no departure reported)\."),
+            format!(r"a check-in .*, posted {at}\."),
+            format!(r"a stay your journal worked out .*: first reading {at}, last {at}\."),
+        ]
+        .map(|sentence| Regex::new(&format!("^(?:- )?{sentence}$")).expect("a valid pattern"))
+    });
+    SENTENCES
+        .iter()
+        .find_map(|sentence| sentence.captures(line))
+        .into_iter()
+        .flat_map(|found| {
+            found
+                .iter()
+                .skip(1)
+                .flatten()
+                .map(|time| time.range())
+                .collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 fn optional<T, U>(value: &Option<T>, f: impl FnOnce(&T) -> Option<U>) -> Option<Option<U>> {

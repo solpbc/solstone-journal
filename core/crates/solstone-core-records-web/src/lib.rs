@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use axum::{Router, routing::get};
 
+mod owner_text;
 mod search;
 mod talent_outputs;
 

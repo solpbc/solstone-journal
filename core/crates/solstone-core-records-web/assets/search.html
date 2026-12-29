@@ -111,8 +111,22 @@
   if(hit.experience_times)return window.JournalFormat.clockSpan(...hit.experience_times.map(time=>time?window.JournalFormat.segmentTimeOfDay(time,{omitMissing:true}):''));
   return hit.time?window.JournalFormat.segmentTimeOfDay(String(hit.time).replaceAll(':',''),{omitMissing:true})||'':'';
  }
+ // An activity's own place on its day, when the journal still knows which it is.
+ function activityLink(hit){
+  const at=/^facets\/([^/]+)\/activities\/(\d{8})\.jsonl$/.exec(String(hit.path||''));
+  if(!at||!hit.activity_id)return null;
+  const facet=encodeURIComponent(at[1]);
+  return '/app/activities/'+at[2]+'?facet='+facet+'#'+facet+'/'+encodeURIComponent(hit.activity_id);
+ }
+ // A time inside an entry's words is sent as 21\u000146, so it reads on the
+ // page's clock and no other number changes.
+ function clockTimes(value){
+  return String(value||'').replace(/(\d\d)\u0001(\d\d)/g,(_,hours,minutes)=>window.JournalFormat.segmentTimeOfDay(hours+minutes+'00'));
+ }
  function sourceLink(hit){
   if(isGlowHit(hit))return hit.glow_url;
+  const activity=activityLink(hit);
+  if(activity)return activity;
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return '/app/entities/#'+encodeURIComponent(path.slice('entity_search:'.length));
   const purchase=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/transaction_(?:rows\.jsonl|summary\.md)$/.exec(path);
@@ -130,6 +144,7 @@
  }
  function sourceLabel(hit){
   if(isGlowHit(hit))return window.JournalI18n.render('journal.window.search.glow.open');
+  if(activityLink(hit))return window.JournalI18n.render('journal.window.facets.experiences.action.open.in.activities');
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return window.JournalI18n.render('journal.window.search.link.entity');
   if(/(?:^|\/)location\.md$/.test(path))return window.JournalI18n.render('journal.window.search.link.map');
@@ -154,7 +169,7 @@
  }
  function excerpt(value){
   // The API returns escaped excerpts with strong tags. Keep only text and that emphasis.
-  const line=speakerLine(value);
+  const line=speakerLine(clockTimes(value));
   const out=document.createDocumentFragment();
   if(line.speaker)out.append(node('strong','search-speaker',line.speaker+':'),' ');
   out.append(highlightExcerpt(line.text));
@@ -934,7 +949,7 @@
    content.textContent=window.JournalI18n.render('journal.window.search.entry.loading');
    const mine=epoch;
    ctx.read('/app/search/api/entry?'+new URLSearchParams({path:entry.path,idx:entry.idx,entry_id:entry.entry_id})).then(
-    (data)=>{if(!live(mine)||!content.isConnected)return;content.replaceChildren(...(data.reindexed_since_search?[node('span','search-meta',window.JournalI18n.render('journal.window.search.entry.reindexed'))]:[]),renderEntryBody(entry.path,data.content));content.dataset.loaded='true';},
+    (data)=>{if(!live(mine)||!content.isConnected)return;content.replaceChildren(...(data.reindexed_since_search?[node('span','search-meta',window.JournalI18n.render('journal.window.search.entry.reindexed'))]:[]),renderEntryBody(entry.path,clockTimes(data.content)));content.dataset.loaded='true';},
     (error)=>{
      if(!live(mine)||!content.isConnected)return;
      const i18n=window.JournalI18n;

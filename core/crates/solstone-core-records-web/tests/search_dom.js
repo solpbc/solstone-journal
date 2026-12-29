@@ -140,7 +140,7 @@ function createSearchEnvironment() {
   class DOMParser {
     parseFromString(str) {
       const parsedDoc = { body: new Node('body') };
-      parsedDoc.body.textContent = str.replace(/<[^>]+>/g, '');
+      parsedDoc.body.append(str.replace(/<[^>]+>/g, ''));
       return parsedDoc;
     }
   }
@@ -330,6 +330,32 @@ test('words that came up again name their other times, and each opens its own mo
   assert.deepStrictEqual(times(card), many.slice(0, 3).map(link));
   assert.ok(card.querySelector('.search-also').querySelector('button').textContent.includes('3'));
   assert.strictEqual(env.window.renderHit(hit([]), '').querySelectorAll('.search-also').length, 0);
+});
+
+test('an activity opens at itself on its day, and only when the journal names it', () => {
+  const env = seededSearch();
+  const card = (more) => env.window.renderHit({
+    path: 'facets/home & garden/activities/20260403.jsonl', day: '20260403', agent_label: 'activity',
+    text: 'kiln', time: '09:15:00', idx: 1, entry_id: 1, ...more,
+  }, '/app/memories/20260403');
+  const named = card({ activity_id: 'meeting/1 #2' });
+  const facet = 'home%20%26%20garden';
+  assert.deepStrictEqual(named.querySelectorAll('a').map((a) => [a.href, a.textContent]), [[
+    `/app/activities/20260403?facet=${facet}#${facet}/meeting%2F1%20%232`,
+    env.window.JournalI18n.render('journal.window.facets.experiences.action.open.in.activities'),
+  ]]);
+  assert.strictEqual(named.querySelector('.search-citation').textContent, env.window.JournalFormat.segmentTimeOfDay('091500'));
+  assert.strictEqual(card().querySelectorAll('a').length, 0);
+});
+
+test('a time inside the words reads on the page clock and no other number changes', () => {
+  const env = seededSearch();
+  const words = (text) => env.window.renderHit({ path: '20260403/location.md', text }, '').querySelector('.search-excerpt').textContent;
+  const at = (clock) => env.window.JournalFormat.segmentTimeOfDay(clock);
+  assert.strictEqual(
+    words('near <strong>Cafe</strong> 21:15: arrived <strong>21\u000146</strong>, left 00\u000110'),
+    `near Cafe 21:15: arrived ${at('214600')}, left ${at('001000')}`,
+  );
 });
 
 test('a result that shows its whole entry offers nothing more to read', () => {

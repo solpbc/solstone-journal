@@ -74,6 +74,12 @@ fn coded_kind(text: &str) -> Option<&'static str> {
         .find_map(|(kind, written)| written.is_match(text).then_some(*kind))
 }
 
+/// The sentence shown for `text` when it is one that names accounts by code.
+#[must_use]
+pub fn shown(text: &str, locale: &str) -> Option<String> {
+    sentence(locale, coded_kind(text)?, None)
+}
+
 /// Whether an activity can hold a sentence [`project`] rewrites.
 #[must_use]
 pub fn may_hold(record: &Map<String, Value>) -> bool {
@@ -90,7 +96,7 @@ pub fn project(record: &mut Map<String, Value>, locale: &str) {
     if !may_hold(record) {
         return;
     }
-    let shown = |text: &Value| sentence(locale, coded_kind(text.as_str()?)?, None);
+    let shown = |text: &Value| shown(text.as_str()?, locale);
     for field in ["title", "description"] {
         if !activity_field_held(record, field)
             && let Some(text) = record.get_mut(field)

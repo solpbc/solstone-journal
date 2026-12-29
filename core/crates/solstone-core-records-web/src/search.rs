@@ -17,6 +17,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
+use solstone_core_format::content::{is_activity_path, owner_activity, owner_activity_ids};
 use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
 use solstone_core_indexer_query::{
@@ -31,7 +32,7 @@ use solstone_core_journal_io::bounded_read::{JournalReadError, MAX_BYTES, read_t
 use solstone_core_journal_io::is_day_key;
 use solstone_core_memory_original::{OriginalRead, read_original};
 
-use crate::talent_outputs;
+use crate::{owner_text, talent_outputs};
 
 const SHELL: &[u8] = include_bytes!("../../solstone-core-convey-shell/assets/static/shell.html");
 const WORKSPACE: &str = include_str!("../assets/search.html");
@@ -330,6 +331,11 @@ fn search_response_with_index_in(
     } else {
         BTreeMap::new()
     };
+    let mut activity_ids = if owner_view {
+        activity_hits(journal_root, &day_hits_vec)
+    } else {
+        BTreeMap::new()
+    };
     let mut day_results = Vec::new();
     let mut folded_in_all = 0_u64;
     let mut source_checks = std::collections::BTreeMap::new();
@@ -385,12 +391,17 @@ fn search_response_with_index_in(
                         projected.as_deref().unwrap_or(&hit.text),
                         locale,
                     ))
-                } else if let Some(shown) = &projected {
-                    Cow::Owned(owner_entry_text(&hit.metadata.path, shown, locale))
-                } else if let Some(sense) = sense.as_deref() {
+                } else if projected.is_none()
+                    && let Some(sense) = sense.as_deref()
+                {
                     Cow::Borrowed(sense)
                 } else if owner_view {
-                    Cow::Owned(owner_entry_text(&hit.metadata.path, &hit.text, locale))
+                    Cow::Owned(owner_entry_text(
+                        &hit.metadata.path,
+                        &hit.text,
+                        projected.as_deref(),
+                        locale,
+                    ))
                 } else {
                     search_display_text(&hit.metadata.path, &hit.text)
                 };
@@ -434,12 +445,25 @@ fn search_response_with_index_in(
                 // as `record` printed the same JSON twice on one card.
                 let experience = (owner_view && hit.metadata.agent == "experience")
                     .then(|| experience_excerpt(&display_text, &request.query)).flatten();
-                let (excerpt, excerpt_is_record, times) = if let Some((excerpt, times)) = experience {
+                let activity = (owner_view && is_activity_path(&hit.metadata.path))
+                    .then(|| owner_activity(shown_record, locale));
+                let (mut excerpt, excerpt_is_record, times) = if let Some((excerpt, times)) = experience {
                     (excerpt, true, times)
                 } else {
                     let (excerpt, raw) = excerpt_html(&display_text, readable.as_ref(), &request.query, owner_view);
                     (excerpt, raw, None)
                 };
+                // Only a line stored beside the activity matched, so it says why.
+                if let Some(activity) = &activity
+                    && !excerpt.contains("<strong>")
+                    && let Some(line) = activity
+                        .beside
+                        .iter()
+                        .map(|line| highlight(line, &request.query))
+                        .find(|line| line.contains("<strong>"))
+                {
+                    excerpt = format!("{excerpt} \u{b7} {line}");
+                }
                 let week_url = week_link(
                     journal_root,
                     &hit.metadata.agent,
@@ -502,6 +526,12 @@ fn search_response_with_index_in(
                 }
                 if owner_view && let Some(time) = moment_time(&hit.metadata.path, &hit.text) {
                     hit_obj["time"] = Value::String(time);
+                }
+                if let Some(start) = activity.and_then(|activity| activity.start) {
+                    hit_obj["time"] = Value::String(format!("{start}:00"));
+                }
+                if let Some(id) = activity_ids.remove(&hit.row_id) {
+                    hit_obj["activity_id"] = Value::String(id);
                 }
                 if whole {
                     hit_obj["whole"] = Value::Bool(true);
@@ -1036,7 +1066,7 @@ fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
         None
     };
     let text = text.map_or_else(
-        || Cow::Owned(owner_entry_text(path, &hit.text, ENGLISH)),
+        || Cow::Owned(owner_entry_text(path, &hit.text, None, ENGLISH)),
         Cow::Owned,
     );
     let words = said_words(&owner_excerpt(path, text, query));
@@ -1051,6 +1081,35 @@ fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
         keys.push(format!("{moment}\0{words}"));
     }
     (!keys.is_empty()).then_some(Said { keys, time })
+}
+
+/// The id of the activity each hit was written from, where that is certain.
+fn activity_hits(
+    root: &std::path::Path,
+    days: &[(String, Vec<SearchHit>)],
+) -> BTreeMap<i64, String> {
+    let mut files = BTreeMap::new();
+    for hit in days.iter().flat_map(|(_, hits)| hits) {
+        if is_activity_path(&hit.metadata.path) {
+            files
+                .entry(hit.metadata.path.as_str())
+                .or_insert_with(BTreeMap::new)
+                .insert(hit.metadata.idx, hit);
+        }
+    }
+    files
+        .into_iter()
+        .flat_map(|(path, hits)| {
+            owner_activity_ids(
+                root,
+                path,
+                hits.iter().map(|(idx, hit)| (*idx, hit.text.as_str())),
+            )
+            .into_iter()
+            .filter_map(|(idx, id)| Some((hits.get(&idx)?.row_id, id)))
+            .collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 /// The times beside a card's own, which comes first in `said_at`. A card names
@@ -1159,15 +1218,16 @@ async fn entry_response(
                 DisplayUse::Record,
                 std::iter::once(query.idx),
             )?;
-            let text = display.get(query.idx, entry.content()?)?;
-            Some(owner_entry_text(&query.path, text, locale))
+            let english = entry.content()?;
+            let text = display.get(query.idx, english)?;
+            Some(owner_entry_text(&query.path, english, Some(text), locale))
         });
         Ok::<_, IndexAccessError>((entry, projected))
     })
     .await;
     let shown = |projection: Option<String>, content: &str| match projection {
         Some(text) => text,
-        None if owner_display => owner_entry_text(&path, content, locale),
+        None if owner_display => owner_entry_text(&path, content, None, locale),
         None => search_display_text(&path, content).into_owned(),
     };
     match result {
@@ -1771,8 +1831,9 @@ fn search_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
 
 /// An indexed entry as the owner reads it. The page says when beside it, on
 /// the owner's clock, so a screen's own heading leaves the time out; a note on
-/// a person or project leaves out where it is filed.
-fn owner_entry_text(path: &str, text: &str, locale: &str) -> String {
+/// a person or project leaves out where it is filed, and an activity what is
+/// stored beside what it says. `shown` is the entry in the owner's language.
+fn owner_entry_text(path: &str, english: &str, shown: Option<&str>, locale: &str) -> String {
     use solstone_core_format::content::{
         is_facet_entity_path, owner_facet_entity_text,
         screen_text::{
@@ -1780,8 +1841,18 @@ fn owner_entry_text(path: &str, text: &str, locale: &str) -> String {
             screen_text_without_offsets,
         },
     };
+    let text = shown.unwrap_or(english);
     if is_facet_entity_path(path) {
         return owner_facet_entity_text(text, locale);
+    }
+    if is_activity_path(path) {
+        return owner_activity(text, locale).text;
+    }
+    if owner_text::is_location_day(path) {
+        return owner_text::with_clocks(english, text);
+    }
+    if owner_text::is_screen_account(path) {
+        return owner_text::unescaped(text);
     }
     if let Some((_, words)) = spoken_line(path, text) {
         return words.to_owned();
@@ -2049,7 +2120,7 @@ fn marked(text: &str, query: &str) -> String {
 
 /// Where the searched words show in the text, in order and never overlapping.
 fn match_spans(text: &str, query: &str) -> Vec<(usize, usize)> {
-    let lower = text.to_ascii_lowercase();
+    let lower = text.to_ascii_lowercase().replace(owner_text::CLOCK, ":");
     let mut matches = Vec::new();
     for term in highlight_terms(query) {
         if term.text.len() >= 2 {
@@ -2061,6 +2132,7 @@ fn match_spans(text: &str, query: &str) -> Vec<(usize, usize)> {
             ));
         }
     }
+    owner_text::take_whole_times(text, &mut matches);
     matches.sort_unstable();
     let mut spans: Vec<(usize, usize)> = Vec::new();
     for (start, end) in matches {
@@ -2509,7 +2581,7 @@ mod highlight_phrase_tests {
             "entity_search:example",
         ] {
             assert_eq!(search_display_text(path, text), text);
-            assert_eq!(owner_entry_text(path, text, ENGLISH), text);
+            assert_eq!(owner_entry_text(path, text, None, ENGLISH), text);
         }
         // Imported descriptions have already crossed the Markdown chunker.
         let text = "tomatoes, & <img>";
@@ -2661,10 +2733,13 @@ mod highlight_phrase_tests {
         let path = "chronicle/20260101/default/100000_300/audio.jsonl";
         let line = "[10:02:09] Mira: the kiln";
         assert_eq!(moment_time(path, line).as_deref(), Some("10:02:09"));
-        assert_eq!(owner_entry_text(path, line, ENGLISH), "Mira: the kiln");
+        assert_eq!(
+            owner_entry_text(path, line, None, ENGLISH),
+            "Mira: the kiln"
+        );
         for other in ["[laughs] the kiln", "[10:02:09]", "the kiln"] {
             assert_eq!(moment_time(path, other).as_deref(), Some("10:00:00"));
-            assert_eq!(owner_entry_text(path, other, ENGLISH), other);
+            assert_eq!(owner_entry_text(path, other, None, ENGLISH), other);
         }
     }
 
@@ -3646,6 +3721,171 @@ mod facet_reader_tests {
     }
 
     #[tokio::test]
+    async fn an_activity_reads_as_what_it_says_and_opens_at_itself() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let file = root.join("facets/home-life/activities/20260202.jsonl");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let rows = |level: f64, hidden: bool| {
+            let line = "Met with Ada Example about the kiln shelves.";
+            [
+                json!({"id": "other", "title": "Swept the porch", "hidden": true}),
+                json!({
+                    "id": "meeting/1", "activity": "meeting", "facet": "home-life",
+                    "title": line, "description": line, "level_avg": level, "hidden": hidden,
+                    "segments": ["091500_300", "092000_300"],
+                    "participation": [{"name": "Tom Sample", "role": "mentioned"}],
+                    "story": {
+                        "body": format!("You m{} The cedar one sags.", &line[1..]),
+                        "topics": ["pottery"],
+                    },
+                }),
+            ]
+            .map(|row| row.to_string())
+            .join("\n")
+        };
+        std::fs::write(&file, rows(0.5, false)).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |q: &str, owner_view, locale| {
+            search_response_in(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some(q.into()),
+                    owner_view,
+                    ..Default::default()
+                },
+                locale,
+            )
+        };
+        for locale in [ENGLISH, "fr", "ja"] {
+            let found = body_to_json(search("cedar", true, locale)).await;
+            let hit = &found["days"][0]["results"][0];
+            assert_eq!(
+                hit["text"],
+                "You met with Ada Example about the kiln shelves. The <strong>cedar</strong> one sags.",
+                "{locale}"
+            );
+            assert_eq!(
+                (&hit["time"], &hit["activity_id"], &hit["whole"]),
+                (&json!("09:15:00"), &json!("meeting/1"), &json!(true)),
+                "{locale}"
+            );
+            let entry = entry_response(
+                root.to_path_buf(),
+                EntryQuery {
+                    path: hit["path"].as_str().unwrap().to_owned(),
+                    idx: hit["idx"].as_i64().unwrap(),
+                    entry_id: hit["entry_id"].as_i64().unwrap(),
+                },
+                locale,
+                true,
+            )
+            .await;
+            assert_eq!(
+                body_to_json(entry).await["content"],
+                "You met with Ada Example about the kiln shelves. The cedar one sags."
+            );
+            // What matched only beside the story still says why it is here.
+            for (word, shown) in [
+                ("pottery", "<strong>pottery</strong>"),
+                ("\"Tom Sample\"", "<strong>Tom Sample</strong>"),
+            ] {
+                let found = body_to_json(search(word, true, locale)).await;
+                let text = found["days"][0]["results"][0]["text"].as_str().unwrap();
+                assert!(text.starts_with("You met with Ada"), "{locale}: {text}");
+                assert!(text.contains(shown), "{locale}: {text}");
+            }
+        }
+        let agent = body_to_json(search("cedar", false, ENGLISH)).await;
+        let hit = &agent["days"][0]["results"][0];
+        assert!(hit["text"].as_str().unwrap().contains("Facet: home-life"));
+        assert!(hit["activity_id"].is_null() && hit["time"].is_null());
+
+        // Written again since it was indexed, it is still the only one that
+        // says this. Hidden since, it isn't offered.
+        for (rows, id) in [
+            (rows(0.75, false), json!("meeting/1")),
+            (rows(0.5, true), json!(null)),
+        ] {
+            std::fs::write(&file, rows).unwrap();
+            let found = body_to_json(search("cedar", true, ENGLISH)).await;
+            let hit = &found["days"][0]["results"][0];
+            assert_eq!(hit["activity_id"], id);
+            assert!(!hit["text"].as_str().unwrap().contains("Facet"), "{hit}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_place_has_its_times_marked_and_a_match_takes_a_whole_time() {
+        let path = "20260202/location.md";
+        let line = "- a visit your phone reported at Cafe 21:15: arrived 21:46, left 22:10.";
+        assert_eq!(
+            owner_entry_text(path, line, None, ENGLISH),
+            "- a visit your phone reported at Cafe 21:15: arrived 21\u{1}46, left 22\u{1}10."
+        );
+        assert_eq!(search_display_text(path, line), line);
+        let shown = |query| {
+            let text = owner_entry_text(path, line, None, ENGLISH);
+            excerpt_html(&text, None, query, true).0
+        };
+        assert!(shown("46").ends_with("arrived <strong>21\u{1}46</strong>, left 22\u{1}10."));
+        assert!(shown("\"arrived 21:46\"").contains("<strong>arrived 21\u{1}46</strong>, left"));
+        assert!(shown("cafe").contains("<strong>Cafe</strong> 21:15: arrived 21\u{1}46"));
+
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        std::fs::create_dir_all(root.join("chronicle/20260202")).unwrap();
+        std::fs::write(
+            root.join("chronicle").join(path),
+            format!("# location on Monday, February 2, 2026\n\n{line}\n"),
+        )
+        .unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        for (owner_view, time) in [(true, "arrived 21\u{1}46"), (false, "arrived 21:46")] {
+            let found = body_to_json(search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("cafe".into()),
+                    owner_view,
+                    ..Default::default()
+                },
+            ))
+            .await;
+            let hit = &found["days"][0]["results"][0];
+            assert!(hit["text"].as_str().unwrap().contains(time), "{hit}");
+            let entry = entry_response(
+                root.to_path_buf(),
+                EntryQuery {
+                    path: hit["path"].as_str().unwrap().to_owned(),
+                    idx: hit["idx"].as_i64().unwrap(),
+                    entry_id: hit["entry_id"].as_i64().unwrap(),
+                },
+                ENGLISH,
+                owner_view,
+            )
+            .await;
+            let entry = body_to_json(entry).await;
+            assert!(entry["content"].as_str().unwrap().contains(time), "{entry}");
+        }
+    }
+
+    #[test]
+    fn an_escaped_screen_entry_reads_as_words_and_stays_html_safe() {
+        let path = "20260202/desk/090000_300/talents/screen.md";
+        let stored = r#"\"Two <b>pies</b> for one\"\n\u2022 \"Ask about the cedar table\"\n\u2022 \"Closed on Monday\""#;
+        let shown = owner_entry_text(path, stored, None, ENGLISH);
+        assert_eq!(
+            excerpt_html(&shown, None, "cedar", true).0,
+            "&quot;Two &lt;b&gt;pies&lt;/b&gt; for one&quot; \u{2022} &quot;Ask about the <strong>cedar</strong> table&quot; \u{2022} &quot;Closed on Monday&quot;"
+        );
+        assert_eq!(search_display_text(path, stored), stored);
+        // Text read off the screen is kept as it was there.
+        let read = "20260202/desk/090000_300/talents/screen_text.md";
+        let line = solstone_core_format::markdown::literal_text(stored);
+        assert_eq!(owner_entry_text(read, &line, None, ENGLISH), stored);
+    }
+
+    #[tokio::test]
     async fn transactions_filter_applies_before_counts_and_day_limit() {
         let journal = tempfile::tempdir().unwrap();
         let root = journal.path();
@@ -4043,7 +4283,14 @@ mod facet_reader_tests {
                 .await,
             )
             .await;
-            if locale == ENGLISH {
+            if path_suffix.starts_with("activities/") {
+                // The owner reads what it says, in any language, and an agent
+                // reads the stored record.
+                assert_eq!(oh["text"], "<strong>Creek</strong> Sync");
+                assert_eq!(entry_owner["content"], "### Creek Sync");
+                assert_ne!(ah["text"], oh["text"]);
+                assert_ne!(entry_raw["content"], entry_owner["content"]);
+            } else if locale == ENGLISH {
                 assert_eq!(oh["text"], ah["text"]);
                 assert_eq!(entry_owner["content"], entry_raw["content"]);
             } else {

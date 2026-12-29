@@ -44,6 +44,8 @@ pub use registry::*;
 mod morning_briefing;
 mod observations;
 pub use observations::parse_indexed_observation_day;
+mod owner_activity;
+pub use owner_activity::{OwnerActivity, is_activity_path, owner_activity, owner_activity_ids};
 
 /// Return the canonical index path glob for entity observation files.
 #[must_use]
