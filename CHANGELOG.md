@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when your retention settings marked everything on the originals view, it now says so at the top, with a link to those settings.
 - when a security notice about one of your devices is resolved or withdrawn, its heading now names the device.
 - when you ask an agent about the places you visited over a whole year, your journal returns the first results faster.
+- on linux, the speakers view loads faster when you have years of recordings.
 
 ### Fixed
 

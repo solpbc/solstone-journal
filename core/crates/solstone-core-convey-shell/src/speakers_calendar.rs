@@ -41,7 +41,9 @@ pub(crate) struct Segment {
 
 type DayCounts = BTreeMap<String, usize>;
 
-const SPEAKERS_SCAN_WORKERS: usize = 4;
+// The overview reads two calendars at once. More workers on musl spend
+// most of their time contending for the allocator during directory walks.
+const SPEAKERS_SCAN_WORKERS: usize = if cfg!(target_env = "musl") { 2 } else { 4 };
 
 pub async fn index(
     locale: Option<axum::Extension<ResponseLocale>>,
@@ -275,11 +277,10 @@ pub(crate) fn speaker_segment_counts(
         .filter(|day| month.is_none_or(|month| day.starts_with(month)))
         .collect();
     let count_day = |day: &str| -> Result<usize, CatalogBuildError> {
-        Ok(iter_segments(root, day)?
+        Ok(catalog_day(root, day)?
             .into_iter()
             .filter(|segment| {
-                parse_segment(&segment.time_key).is_some()
-                    && has_audio_embedding_source(&segment.path)
+                segment_times(&segment.key).is_some() && has_audio_embedding_source(&segment.path)
             })
             .count())
     };
@@ -301,7 +302,7 @@ pub(crate) fn speaker_grid_counts(
     let scan_day = |day: &str| -> Result<(usize, usize), CatalogBuildError> {
         let mut activity_count = 0;
         let mut needs_review_count = 0;
-        for segment in iter_segments(root, day)? {
+        for segment in catalog_day(root, day)? {
             if !has_audio_embedding_source(&segment.path) {
                 continue;
             }
@@ -457,10 +458,15 @@ pub(crate) fn iter_segments(
     Ok(segments)
 }
 
-pub(crate) fn parse_segment(key: &str) -> Option<(String, String, u64)> {
+fn segment_times(key: &str) -> Option<(u64, u64, u64)> {
     let (start, length) = solstone_core_format::segment::segment_start_and_length(key)?;
     // One that runs past midnight ends on the next day's clock, at full length.
     let end = start.checked_add(length)? % 86_400;
+    Some((start, end, length))
+}
+
+pub(crate) fn parse_segment(key: &str) -> Option<(String, String, u64)> {
+    let (start, end, length) = segment_times(key)?;
     let clock = |at: u64| format!("{:02}:{:02}", at / 3_600, at % 3_600 / 60);
     Some((clock(start), clock(end), length))
 }
@@ -831,6 +837,7 @@ mod tests {
 
     #[test]
     fn a_segment_past_midnight_keeps_its_length_and_ends_the_next_day() {
+        assert!(parse_segment("000001_18446744073709551615").is_none());
         let times = |key: &str| parse_segment(key).expect("segment key parses");
         assert_eq!(
             times("235812_302"),
