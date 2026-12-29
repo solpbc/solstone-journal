@@ -829,7 +829,7 @@ journal.window.map.month.stops.undrawn.over.margin =
 
 journal.window.map.month.strip.faded.bar = 흐려지는 막대에는 도착이나 출발 시각이 없습니다.
 
-journal.window.map.month.strip.visits.and.stays = 채워진 막대는 휴대전화가 보고한 방문이고, 윤곽선 막대는 내 저널이 추정한 머문 곳입니다.
+journal.window.map.month.strip.visits.and.stays = 채워진 막대는 보고된 방문이고, 윤곽선 막대는 내 저널이 추정한 머문 곳입니다.
 
 journal.window.map.month.time.all.day = 종일
 
@@ -981,11 +981,11 @@ journal.window.map.visible.text.days.here = 여기에 있던 날
 
 journal.window.map.visible.text.days.with.a.stop = 들른 곳이 있는 날
 
-journal.window.map.visible.text.each.area.is.about.across = 각 구역은 너비가 약 { $distance }이며, 그 안의 들른 곳이 들어 있습니다: 휴대전화가 보고한 방문과 내 저널이 추정한 머문 곳.
+journal.window.map.visible.text.each.area.is.about.across = 각 구역은 너비가 약 { $distance }이며, 보고된 방문과 내 저널이 추정한 머문 곳이 모두 포함됩니다.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 위의 모든 항목은 기억 화면에서 열립니다. 거기에서 다른 구간과 같은 방법으로 해당 구간을 삭제할 수 있습니다. 삭제한 구간은 지도 화면과 검색에서 사라집니다.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = 채워진 막대는 휴대전화가 보고한 방문이고, 윤곽선 막대는 내 저널이 추정한 머문 곳입니다. 모든 위치 지점은 각 날짜의 페이지에 있습니다.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = 채워진 막대는 보고된 방문이고, 윤곽선 막대는 내 저널이 추정한 머문 곳입니다. 위치 지점을 보려면 날짜를 선택하세요.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = 위치 지점의 시각은 그 행의 첫 위치 지점과 마지막 위치 지점의 시각입니다. 어디에 얼마나 오래 있었는지를 뜻하지는 않습니다.
 
@@ -1025,7 +1025,7 @@ journal.window.map.visible.text.one.stop.one.row = 들른 곳에 내 기기가 �
 
 journal.window.map.visible.text.saved = 저장했습니다.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = 음영은 가장 옅은 1일부터 2~3일, 4~7일, 8~14일을 거쳐 가장 짙은 15일 이상까지 이어집니다.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = 다섯 단계의 음영은 이곳에 들른 날의 수를 나타냅니다. 각 단계는 1일, 2~3일, 4~7일, 8~14일, 15일 이상입니다.
 
 journal.window.map.visible.text.show.fewer = 적게 보기
 
@@ -1092,7 +1092,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = 달력에�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = 지도나 목록에서 구역을 선택하거나 달력에서 날짜를 선택하세요.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = 각 막대는 휴대전화가 보고한 방문입니다.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = 각 막대는 보고된 방문입니다.
 
 journal.window.map.window.explanation.from.a.checkin = 체크인에서
 
@@ -1455,7 +1455,7 @@ journal.window.search.entry.close = 항목 닫기
 
 journal.window.search.entry.loading = 항목을 불러오는 중…
 
-journal.window.search.entry.open = 일치한 항목 읽기
+journal.window.search.entry.open = 더 읽기
 
 journal.window.search.entry.reindexed = 검색한 뒤에 이 파일이 다시 색인되어, 이 내용이 결과와 일치하지 않을 수 있습니다
 
@@ -3176,9 +3176,9 @@ journal.window.transcripts.speech.wait.failed.body = 내 저널이 있는 컴퓨
 
 journal.window.transcripts.speech.wait.failed.heading = { $language } 음성 인식 파일을 준비하지 못했습니다
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다. 로컬 { $language } 시범 언어를 시험해 보려면 생각 화면에서 오디오 전사를 내 저널이 있는 컴퓨터로 바꾸세요.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 { $language } 음성을 전사하려면 생각 화면에서 "서비스에서 오디오 전사" 스위치를 끄세요.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사할 수 없으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사할 수 없으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다
 
@@ -3228,7 +3228,7 @@ journal.window.transcripts.speech.wait.unknown.body = 지금은 내 저널이 �
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language } 음성 인식 파일을 확인하지 못했습니다
 
-journal.window.transcripts.speech.wait.unsupported.language.body = 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다. 아래에서 이 녹음의 언어를 다른 언어로 선택할 수 있습니다.
+journal.window.transcripts.speech.wait.unsupported.language.body = 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않습니다. 아래에서 이 녹음의 언어를 다른 언어로 선택할 수 있습니다.
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } 전사를 사용할 수 없습니다
 
@@ -3650,3 +3650,47 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = 사진 및 버튼 누름
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = 이 구간에는 위치만 있습니다.
+
+journal.window.map.place.reload = 이 장소 다시 불러오기
+
+journal.window.map.place.saved.unavailable = 저장되었습니다. 내 저널이 이 장소를 다시 열지 못했습니다.
+
+journal.window.map.response.places.unavailable = 내 저널이 장소 목록을 읽지 못해, 어떤 장소를 숨겼는지 지도에서 알 수 없습니다.
+
+journal.window.search.hit.also = 그 밖에 { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+   *[other] { $count }개 더
+}
+
+journal.window.search.status.none.transactions = 일치하는 거래가 없습니다.
+
+journal.window.search.transactions.everything = 전체 검색
+
+journal.window.transcripts.folder.group.all = 모두 { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+   *[other] 파일 { $files }개
+}
+
+journal.window.transcripts.folder.group.mostly = 대부분 { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+   *[other] { $from }에서 { $folder } 폴더로 옮긴 파일 { $files }개
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+   *[other] { $folder } 폴더의 파일 { $files }개
+}
+
+journal.window.transcripts.folder.group.show = 파일 보기
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+   *[other] { $folders } 외 폴더 { $more }개
+}
+
+journal.window.transcripts.folder.verb.lastchanged = 마지막으로 변경됨
+
+journal.window.transcripts.folder.verb.moved = 이동됨
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind 글

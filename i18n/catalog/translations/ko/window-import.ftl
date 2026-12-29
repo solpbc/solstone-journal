@@ -1946,7 +1946,7 @@ journal.window.import.journal.archive.start.merge = 합치기 시작
 
 journal.window.import.keep.description = Google 테이크아웃 내보내기 파일에서 Google Keep 메모, 체크리스트, 첨부 파일, Blogger 블로그 가져오기
 
-journal.window.import.keep.guide = Google 테이크아웃에서 Keep을 선택하고 ZIP 파일로 내보내세요. 여기서 그 ZIP 파일을 선택하세요. 들어올 메모를 검토하고 첨부 파일의 사본을 보관할지 선택할 수 있습니다.
+journal.window.import.keep.guide = Google 테이크아웃에서 Keep, Blogger 또는 둘 다를 선택하고 ZIP 파일로 내보내세요. 여기서 그 ZIP 파일을 선택해 들어올 내용을 검토하세요. Keep 메모의 경우 첨부 파일의 사본을 보관할지도 선택할 수 있습니다.
 
 journal.window.import.keep.name = Google 테이크아웃
 
@@ -3753,3 +3753,9 @@ journal.window.security.notice.device.unnamed.title = 내 기기 중 한 대의 
 journal.window.security.notice.journal.title = 내 저널에 보안 업데이트가 준비되었습니다
 
 journal.window.security.notice.restart.title = 보안 업데이트를 마치려면 다시 시작하세요
+
+journal.window.notifications.security.original = 원래 알림: { $title }
+
+journal.window.notifications.security.resolved = 보안 업데이트 알림 해결됨
+
+journal.window.notifications.security.withdrawn = 보안 업데이트 알림 철회됨

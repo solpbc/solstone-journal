@@ -265,8 +265,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = 내 저널이 { $dates }의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
-    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
-   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] 내 저널이 { $days }개 날짜의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = 내 저널이 이전 저장소에 백업한 일부 녹음·녹화가 복원되지 않았습니다.
@@ -274,8 +273,7 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = { $dates }의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
-    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
-   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+   *[other] { $days }개 날짜의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
 }
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = 복원이 깔끔하게 끝나지 않았습니다. 나중에 다시 시도하세요.
@@ -2742,25 +2740,25 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = 라우터 스킬 상태는 소스 체크아웃에서만 확인할 수 있습니다
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = 그 자리에 { "solstone" } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = 라우터 스킬 디렉터리를 사용할 수 없습니다
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c = { "solstone skills install --project ." } 명령을 실행하세요
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = run { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e696e7374616c6c2e70726f6a656374 = { $command } 명령을 실행하세요
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e666f726569676e = { $skill } 스킬이 다른 위치를 가리킵니다: { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6d697373696e67 = { $path } 경로에 { $skill } 스킬이 없습니다
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $skill } outdated at { $path }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e6f75746461746564 = { $path } 경로의 { $skill } 스킬이 이전 버전입니다
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616c65 = { $path } 경로에 오래된 라우터 스킬 링크가 있습니다
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = 라우터 스킬 { "solstone" }, journal 항목이 설치되어 있으며 최신 상태입니다
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = run { $command } to update the rest; move { $paths } aside first if you want { "solstone" }'s there
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = 나머지를 업데이트하려면 { $command } 명령을 실행하세요. 그 자리에 { "solstone" } 스킬을 두려면 먼저 { $paths } 항목을 다른 곳으로 옮기세요
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = 기본값
 
@@ -3454,11 +3452,11 @@ m6a6f75726e616c2e636c692e686f73742e636f727465782e7573616765 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e646f776e2e68656c70 = usage: { "solstone journal down [-h]" }{ "\u000a" }{ "\u000a" }저널 서비스를 중지합니다.{ "\u000a" }{ "\u000a" }옵션:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }이 도움말 메시지를 표시하고 종료{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = could not list experiences for facet { $facet }: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e66616365742e6661696c6564 = { $facet } 패싯의 경험 목록을 표시하지 못했습니다: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = could not list facets: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661636574732e6661696c6564 = 패싯 목록을 표시하지 못했습니다: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = could not list experiences: { $error }
+m6a6f75726e616c2e636c692e686f73742e657870657269656e6365732e6c6973742e6661696c6564 = 경험 목록을 표시하지 못했습니다: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e66616365742e63616e646964617465732e68656c70 = usage: { "solstone journal facet-candidates [-h] [-v] [-d]" }{ "\u000a" }{ "\u000a" }반복되는 패싯 검토 후보를 저장합니다.{ "\u000a" }{ "\u000a" }옵션:{ "\u000a" }{ "  " }{ "-h, --help" }{ "     " }이 도움말 메시지를 표시하고 종료{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "  " }자세한 출력 활성화{ "\u000a" }{ "  " }{ "-d, --debug" }{ "    " }디버그 로깅 활성화{ "\u000a" }
 
@@ -5618,7 +5616,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }저장하기 전에 크기를 표시합니다. --dry-run 플래그를 사용하면 아무것도 저장하지 않습니다.
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                감지된 타임스탬프 사용
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            동기화할 수 있는 가져오기 도구 백엔드 목록 표시
 
@@ -9614,7 +9612,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [단계 { $index }/{ $total }] { $name } 건너뜀: { $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } warning: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } 경고: { $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = 현재 디렉터리를 확인하지 못했습니다: { $error }
 
@@ -10918,9 +10916,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }저널을 통해 미디어 가져오기{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` 형식은 지원하지 않습니다. 대신 `{ "--timestamp" }` 옵션을 사용하세요.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` 옵션은 내 저널이 있는 기기에서 `{ "solstone journal importer" }` 명령으로만 사용할 수 있습니다.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: 저널에 연결하지 못했습니다. '{ "solstone journal up" }' 명령으로 저널을 시작한 다음 다시 시도하세요.{ "\u000a" }
 
@@ -10960,7 +10958,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = usage: {
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = 오류: 패싯을 삭제하려면 { "--yes" } 옵션이 필요합니다.
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = your running journal is older than this command, so nothing was changed. restart your journal on the computer it runs on, then try again. if you see this again, the version on that computer is older too, so update { "solstone" } there and restart your journal once more.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = 실행 중인 내 저널이 이 명령보다 이전 버전이므로 아무것도 변경되지 않았습니다. 저널이 실행되는 컴퓨터에서 저널을 다시 시작한 다음 다시 시도하세요. 이 메시지가 다시 표시되면 그 컴퓨터에 설치된 버전도 이전 버전이므로, 거기서 { "solstone" }도 업데이트하고 저널을 한 번 더 다시 시작하세요.
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: 네이티브 실행 프로그램의 심볼릭 링크 순환이 감지되었습니다. 저널 앱을 다시 설치하세요.
 
@@ -11444,9 +11442,9 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = �
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = 교체함: { $agent } { $skill } -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = move { $paths } aside if you want { "solstone" }'s there, then run { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = 그 자리에 { "solstone" } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = kept what was already at { $paths }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = { $paths }에 이미 있던 항목을 그대로 두었습니다
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e616273656e74 = 건너뜀: { $agent } { $skill } (제거할 것이 없음)
 
@@ -11456,13 +11454,13 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e736b69702e636f6e666967 = 건너�
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e616273656e74 = { $agent } { $skill } 설치 안 됨
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } conflict
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e636f6e666c696374 = { $agent } { $skill } 충돌
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e686561646572 = 에이전트   스킬                 상태
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e696e7374616c6c6564 = { $agent } { $skill } 설치됨
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } outdated
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7374617475732e6f75746461746564 = { $agent } { $skill } 이전 버전
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e737562636f6d6d616e642e696e76616c6964 = { "solstone skills" }: 오류: 알 수 없는 하위 명령 { $command_name }
 
@@ -11486,7 +11484,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = 사용
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = 사용법: { "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (existing link preserved; move { $path } aside if you want { "solstone" }'s instead, then run { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = 경고: { $agent } { $skill } -> { $path } (기존 링크를 보존함. 대신 { "solstone" } 스킬을 두려면 { $path } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = 경고: { $agent } { $skill } -> { $path } (대상에 있던 내용을 보존함)
 
@@ -11494,7 +11492,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e72657469726564 = 
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e7374616c65 = 경고: { $agent } { $skill } -> { $path } (오래된 대상에 있던 내용을 보존함)
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = warning { $agent } { $skill } -> { $path } (points elsewhere; kept)
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e756e696e7374616c6c2e636f6e666c696374 = 경고: { $agent } { $skill } -> { $path } (다른 위치를 가리켜 그대로 둠)
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e6773 = 경고:
 
@@ -13545,8 +13543,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
-    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
-   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+   *[other] 아직 다시 전사할 수 없는 전사문 { $count }개를 유지했습니다. 무엇을 기다리는지는 전사 설정에서 확인할 수 있습니다. 준비되면 이 명령을 다시 실행하세요
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = 네이티브 재시도 입력이 변경되었습니다

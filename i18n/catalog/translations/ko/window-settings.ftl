@@ -3312,7 +3312,7 @@ journal.window.settings.spoken.readiness.failed = 내 저널이 있는 컴퓨터
 
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } 음성 속 영어 단어는 들리는 대로 데바나가리 문자로 표시됩니다.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = 기밀 컴퓨팅은 { $language } 전사를 지원하지 않습니다. { $language } 언어로 설정된 녹음 파일은 내 저널에서 대기하며 외부로 전송되지 않습니다. 로컬 { $language } 시범 언어를 사용해 보려면 생각 페이지에서 오디오 전사를 내 저널이 있는 컴퓨터로 바꾸세요.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = 기밀 컴퓨팅은 { $language } 전사를 지원하지 않습니다. { $language } 언어로 설정된 녹음 파일은 내 저널에서 대기하며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 전사하려면 생각 페이지에서 "서비스에서 오디오 전사" 스위치를 끄세요.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = 기밀 컴퓨팅은 { $language } 전사를 지원하지 않습니다. { $language } 언어로 설정된 녹음 파일은 내 저널에서 대기하며 외부로 전송되지 않습니다.
 
@@ -3536,7 +3536,7 @@ journal.window.settings.transcribe.language.name.th = 태국어
 
 journal.window.settings.transcribe.language.name.zh.hans = 표준 중국어(간체)
 
-journal.window.settings.transcribe.languages.body = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 중국어, 힌디어, 태국어, 텔루구어, 버마어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 다른 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
+journal.window.settings.transcribe.languages.body = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 더 많은 언어를 지원하기 위해 작업하고 있습니다. 그 밖의 언어로 된 음성에는 아직 읽을 수 있는 전사문이 없습니다.
 
 journal.window.settings.transcribe.languages.detail.list = 그리스어, 네덜란드어, 덴마크어, 독일어, 라트비아어, 러시아어, 루마니아어, 리투아니아어, 몰타어, 불가리아어, 스웨덴어, 스페인어, 슬로바키아어, 슬로베니아어, 에스토니아어, 영어, 우크라이나어, 이탈리아어, 체코어, 크로아티아어, 포르투갈어, 폴란드어, 프랑스어, 핀란드어 및 헝가리어.
 
@@ -4357,3 +4357,7 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = 규칙�
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 값은 문자열 목록이어야 합니다
 
 journal.window.settings.vision.detail.unknown.category = 알 수 없는 카테고리:{ $slot1 }{ $name }
+
+journal.window.settings.transcribe.languages.body.with.local = 전사는 영어와 기타 유럽 언어 24개에서, 내 저널이 있는 컴퓨터와 기밀 컴퓨팅 모두에서 작동합니다. { $languages } 전사도 작동하지만, 내 저널이 있는 컴퓨터에서만 가능합니다. 더 많은 언어를 지원하기 위해 작업하고 있습니다. 그 밖의 언어로 된 음성에는 아직 읽을 수 있는 전사문이 없습니다.
+
+journal.window.settings.transcribe.languages.detail.local = 내 저널이 있는 컴퓨터에서만: { $languages }.

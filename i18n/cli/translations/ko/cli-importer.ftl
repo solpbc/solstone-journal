@@ -1645,7 +1645,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }단일 스트림 
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }저장하기 전에 크기를 표시합니다. --dry-run 플래그를 사용하면 아무것도 저장하지 않습니다.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         감지된 타임스탬프 사용. AUTO는 파일 경로가 아니라 참고 정보
+journal.cli.importer.help.opt.auto = { $indent }--auto                감지된 타임스탬프 사용
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            동기화할 수 있는 가져오기 도구 백엔드 목록 표시
 
@@ -3462,3 +3462,17 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } 플래그에는
 journal.cli.think.wait.cortex = cortex 대기 실패: { $error }
 
 journal.cli.think.wait.failed = 대기 실패: { $error }
+
+journal.cli.doctor.skill.state.conflict.fix = 그 자리에 { $brand } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
+
+journal.cli.doctor.skill.state.install.project = { $command } 명령을 실행하세요
+
+journal.cli.doctor.skill.state.link.outdated = { $path } 경로의 { $skill } 스킬이 이전 버전입니다
+
+journal.cli.doctor.skill.state.mixed.fix = 나머지를 업데이트하려면 { $command } 명령을 실행하세요. 그 자리에 { $brand } 스킬을 두려면 먼저 { $paths } 항목을 다른 곳으로 옮기세요
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } 경고: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+   *[other] 아직 다시 전사할 수 없는 전사문 { $count }개를 유지했습니다. 무엇을 기다리는지는 전사 설정에서 확인할 수 있습니다. 준비되면 이 명령을 다시 실행하세요
+}

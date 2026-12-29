@@ -1536,7 +1536,7 @@ journal.window.health.service.names.think.background.analysis = 백그라운드 
 
 journal.window.health.speech.packs.explanation.failed = 다시 시도하려면 전사 설정을 여세요.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 대기 중인 오디오는 내 저널에 남으며 외부로 전송되지 않습니다. 시범 { $language } 언어를 시험해 보려면 생각 페이지에서 오디오 전사를 내 저널이 있는 컴퓨터로 전환하세요.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 대기 중인 오디오는 내 저널에 남으며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 { $language } 음성을 전사하려면 생각 페이지에서 "서비스에서 오디오 전사" 스위치를 끄세요.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 대기 중인 오디오는 내 저널에 남으며 외부로 전송되지 않습니다.
 
@@ -3904,3 +3904,5 @@ journal.window.view.year.keywords = 연도, 해, 캘린더, 달력, 장소, 사�
 journal.window.view.year.label = 연도
 
 journal.window.view.year.source = 내 저널이 보관하는 내용에서 집계됨
+
+journal.window.home.languages.hosted.unavailable.body = { $language } 언어로 설정된 오디오는 내 저널에서 대기하며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 전사하려면 생각 페이지에서 "서비스에서 오디오 전사" 스위치를 끄세요.

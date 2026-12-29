@@ -2319,7 +2319,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 이미 �
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }저널을 통해 미디어 가져오기{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` 옵션은 저널 호스트에서만 사용할 수 있습니다. 저널 호스트에서 `{ $solstone_journal_importer }` 명령으로 실행하세요.
+journal.cli.sol.import.host.option = `{ $option }` 옵션은 내 저널이 있는 기기에서 `{ $solstone_journal_importer }` 명령으로만 사용할 수 있습니다.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: 저널에 연결하지 못했습니다. '{ $solstone_journal_up }' 명령으로 저널을 시작한 다음 다시 시도하세요.{ $line_break }
 
@@ -3664,3 +3664,27 @@ journal.cli.top.waiting.services = (서비스 대기 중)
 journal.cli.top.waiting.status = (상태 대기 중)
 
 journal.cli.top.waiting.think = (생각 대기 중)
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+   *[other] 내 저널이 { $days }개 날짜의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+   *[other] { $days }개 날짜의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
+}
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` 형식은 지원하지 않습니다. 대신 `{ $timestamp }` 옵션을 사용하세요.
+
+journal.cli.sol.journal.retention.older = 실행 중인 내 저널이 이 명령보다 이전 버전이므로 아무것도 변경되지 않았습니다. 저널이 실행되는 컴퓨터에서 저널을 다시 시작한 다음 다시 시도하세요. 이 메시지가 다시 표시되면 그 컴퓨터에 설치된 버전도 이전 버전이므로, 거기서 { $brand }도 업데이트하고 저널을 한 번 더 다시 시작하세요.
+
+journal.cli.sol.skills.setup.warning.fix = 그 자리에 { $brand } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
+
+journal.cli.sol.skills.setup.warning.message = { $paths }에 이미 있던 항목을 그대로 두었습니다
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } 충돌
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } 이전 버전
+
+journal.cli.sol.skills.warning.conflict = 경고: { $agent } { $skill } -> { $path } (기존 링크를 보존함. 대신 { $brand } 스킬을 두려면 { $path } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요)
+
+journal.cli.sol.skills.warning.uninstall.conflict = 경고: { $agent } { $skill } -> { $path } (다른 위치를 가리켜 그대로 둠)

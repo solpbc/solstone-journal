@@ -236,7 +236,7 @@ journal.window.sources.bluesky.activity.like = { $account } 계정에서 { $subj
 
 journal.window.sources.bluesky.activity.repost = { $account } 계정에서 { $subject } 계정의 게시물을 재게시했습니다.
 
-journal.window.sources.bluesky.catalog.desc = Bluesky와 Atmosphere 계정의 공개 게시물, 답글, 반응, Standard.site 글
+journal.window.sources.bluesky.catalog.desc = Bluesky와 Atmosphere 계정의 공개 게시물, 답글, 반응, Standard.site 및 WhiteWind 글
 
 journal.window.sources.bluesky.confirm.action.cancel = 추가하지 않고 취소
 
@@ -386,7 +386,7 @@ journal.window.sources.bluesky.footer.edits = 이미 내 저널에 있는 게시
 
 journal.window.sources.bluesky.footer.trash = 내 저널에서 게시물, 글 또는 활동을 삭제하려면 기억 화면에서 해당 날짜의 항목을 열어 휴지통으로 옮기세요. 삭제한 항목은 이후 동기화에서 다시 들어오지 않습니다.
 
-journal.window.sources.bluesky.kind.article = Standard.site 글
+journal.window.sources.bluesky.kind.article = 글
 
 journal.window.sources.bluesky.kind.like = 좋아요
 
@@ -398,11 +398,11 @@ journal.window.sources.bluesky.kind.repost = 재게시
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = 내가 관리하는 계정의 공개 게시물, 답글, 인용, 반응, Standard.site 글을 내 저널로 가져오세요.
+journal.window.sources.bluesky.page.lede = 내가 관리하는 계정의 공개 게시물, 답글, 인용, 반응, Standard.site 및 WhiteWind 글을 내 저널로 가져오세요.
 
 journal.window.sources.bluesky.page.title = Bluesky와 Atmosphere
 
-journal.window.sources.bluesky.prog.col.article = Standard.site 글 읽는 중
+journal.window.sources.bluesky.prog.col.article = 글 읽는 중
 
 journal.window.sources.bluesky.prog.col.like = 좋아요 읽는 중
 
@@ -3314,3 +3314,7 @@ journal.window.tiles.update.receipt.dismissed = { $name } 타일의 새 버전�
 journal.window.tiles.update.wasm.hint = 이 새 버전은 WebAssembly를 사용하는 것 같습니다. solstone 앱의 타일 화면에서는 WebAssembly가 지원되지 않습니다.
 
 journal.window.tiles.wasm.hint = WebAssembly를 사용하는 것 같습니다. solstone 앱의 타일 화면에서는 WebAssembly가 지원되지 않습니다.
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } 계정에서 제목 없는 글을 게시했습니다.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 계정에서 제목 없는 글을 게시했습니다. 작성자: { $writer }.

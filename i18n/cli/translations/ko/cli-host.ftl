@@ -3343,3 +3343,9 @@ journal.cli.talent.work.key = 잘못된 Work 소스 구간: { $segment }
 journal.cli.talent.work.read = Work 구간 결과를 읽지 못했습니다: { $error }
 
 journal.cli.talent.work.unavailable = Work 소스 구간을 사용할 수 없습니다: { $day }/{ $segment }
+
+journal.cli.host.experiences.list.facet.failed = { $facet } 패싯의 경험 목록을 표시하지 못했습니다: { $error }
+
+journal.cli.host.experiences.list.facets.failed = 패싯 목록을 표시하지 못했습니다: { $error }
+
+journal.cli.host.experiences.list.failed = 경험 목록을 표시하지 못했습니다: { $error }

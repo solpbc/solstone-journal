@@ -1286,7 +1286,7 @@ journal.window.speakers.visible.text.unknown.speaker = 이름 없는 목소리
 journal.window.speakers.voice.analysis.error = 목소리 패턴을 분석하지 못했습니다: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-   *[other] 이 목소리는 대화 { $count }개에 나왔고, 모두 내 저널에 보관되어 있습니다. 누구인지 알려 주면 이제부터 이 사람을 알아봅니다.
+   *[other] 이 목소리는 대화 { $count }개에 나왔습니다. 누구인지 알려 주면 내 저널이 이 목소리를 다시 알아보는 데 도움이 됩니다.
 }
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" 님을 새로운 사람으로 추가
@@ -3436,3 +3436,13 @@ journal.window.thinking.window.state.text.tool.calls = 도구 호출
 journal.window.thinking.window.state.text.under = 1% 미만
 
 journal.window.thinking.window.state.text.your.endpoint = 내 엔드포인트
+
+journal.window.thinking.runs.all.day = { $day }의 실행
+
+journal.window.thinking.runs.find.experiences = 패싯에서 경험 찾기
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = 겹치는 경험 확인
+
+journal.window.thinking.runs.suggest.facts = 개체 정보 제안

@@ -595,3 +595,7 @@ journal.windows.updates.week = 매주
 journal.windows.what.happened = 무슨 일이 있었는지
 
 journal.windows.your.devices = 내 기기
+
+journal.windows.open.page.again = 페이지 다시 열어 보기
+
+journal.windows.page.unopened = 내 저널 페이지가 아직 브라우저에서 열리지 않았습니다. 빈 탭이 보이면 닫아도 됩니다.

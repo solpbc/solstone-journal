@@ -3618,3 +3618,13 @@ journal.window.talent.story.speech.numbered = 저널이 누구인지 식별하�
 journal.window.talent.story.speech.owner = 내가 한 말: "{ $quote }"
 
 journal.window.talent.story.speech.unknown = 식별되지 않은 화자가 한 말: "{ $quote }"
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+   *[other] 내 저널이 { $days }개 날짜의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+   *[other] { $days }개 날짜의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
+}
+
+journal.window.items.notice.degraded.days = { $days }의 일부 항목을 읽지 못해, 이 목록이 불완전할 수 있습니다.
