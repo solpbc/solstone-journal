@@ -716,21 +716,6 @@
     window.solstoneOutside?.setPortalLanguage?.(shell.language ?? null);
   }
 
-  async function loadBackground(app) {
-    if (!app.background_url) return;
-    try {
-      const response = await fetch(app.background_url, { credentials: 'same-origin' });
-      if (!response.ok) {
-        throw new Error(window.JournalI18n.render('journal.window.shared.api.request.failed.http', [['http_status', String(response.status)]]));
-      }
-      const code = await response.text();
-      new Function(code)();
-    } catch (err) {
-      window.AppServices?.markBackgroundFailing?.(app.name, err);
-      window.logError?.(err, { context: 'app-bg-register', app: app.name });
-    }
-  }
-
   // The shell's state as the rest of the shell reads it: the app definitions
   // that ship in this bundle, for the apps this journal serves (named by
   // `/api/shell`), with the per-request part beside them.
@@ -741,6 +726,15 @@
 
   function localizeApp(app) {
     const text = (value) => typeof value === "string" && value.startsWith("journal.window.") ? window.JournalI18n.render(value) : value;
+    // The bundle carries the keyword message ID followed by the English terms.
+    // Split the translation as registry.rs does, keeping both sets searchable.
+    const keywords = new Set();
+    for (const entry of app.keywords) {
+      for (const word of text(entry).split(/[,،、，]/)) {
+        const term = word.trim();
+        if (term) keywords.add(term);
+      }
+    }
     const nav = app.date_nav;
     const dateNav = nav && {
       ...nav,
@@ -755,6 +749,7 @@
       label: text(app.label),
       description: text(app.description),
       source: text(app.source),
+      keywords: [...keywords],
       date_nav: dateNav
     };
   }
@@ -894,10 +889,6 @@
       }
       await window.solRouter.openDay(app);
       window.resolveSolShellReady(shell);
-
-      for (const backgroundApp of shell.apps || []) {
-        await loadBackground(backgroundApp);
-      }
 
       if (!app.workspace_url) {
         throw new Error('Workspace unavailable');

@@ -364,23 +364,6 @@ window.SurfaceState = (() => {
   };
 })();
 
-/**
- * Translate a raw browser network-failure message (e.g. "Failed to fetch",
- * "NetworkError when attempting to fetch resource", "Load failed") into a
- * plain-language reason. A background task's own errors (a real HTTP status,
- * a server-provided message) pass through unchanged.
- */
-function toOwnerFacingTaskError(message) {
-  if (/failed to fetch|networkerror|load failed|err_/i.test(String(message || ''))) {
-    return window.JournalI18n.render('journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some');
-  }
-  return message;
-}
-
-/**
- * App Services Framework
- * Global API for apps to register background services, update badges, and show notifications
- */
 const MARKDOWN_URL_ATTRIBUTES = new Set([
   'background', 'cite', 'data', 'href', 'longdesc', 'poster', 'src', 'xlink:href'
 ]);
@@ -1113,27 +1096,6 @@ function installNoticeController() {
 }
 
 window.AppServices = {
-  services: {},
-  _tasks: {},
-
-  /**
-   * Register an app background service
-   * @param {string} appName - Name of the app
-   * @param {object} service - Service object with initialize() method
-   */
-  register(appName, service) {
-    this.services[appName] = service;
-    if (service.initialize) {
-      try {
-        service.initialize();
-      } catch (err) {
-        console.error(`[AppServices] Failed to initialize ${appName} service:`, err);
-      }
-    }
-  },
-
-  markBackgroundFailing(_appName, _error) {},
-
   /**
    * Run fn now if the page is in view, or as soon as it comes into view.
    */
@@ -1204,140 +1166,6 @@ window.AppServices = {
       pause();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  },
-
-  registerTask(appName, taskName, {
-    run,
-    intervalMs,
-    onSuccess,
-    onError,
-    failuresBeforeFailing = 3
-  }) {
-    if (typeof run !== 'function') {
-      throw new Error('AppServices.registerTask requires a run() function');
-    }
-
-    if (!this._tasks[appName]) {
-      this._tasks[appName] = {};
-    }
-
-    const health = {
-      disabled: false,
-      failing: false,
-      lastError: '',
-      lastRunAt: null,
-      lastSuccessAt: null,
-      consecutiveFailures: 0,
-      intervalId: null
-    };
-    this._tasks[appName][taskName] = health;
-
-    const apiJsonForTask = (url, opts) => window.apiJson(url, { ...(opts || {}), noAuthRedirect: true, scope: 'shell' });
-
-    const runTask = async () => {
-      health.lastRunAt = Date.now();
-
-      try {
-        const result = await run({ apiJson: apiJsonForTask });
-        health.disabled = false;
-        health.lastError = '';
-        health.lastSuccessAt = Date.now();
-        health.consecutiveFailures = 0;
-        if (health.failing) {
-          health.failing = false;
-        }
-        if (typeof onSuccess === 'function') {
-          onSuccess(result);
-        }
-        return result;
-      } catch (error) {
-        const message = error instanceof window.ApiError && error.serverMessage
-          ? error.serverMessage
-          : window.JournalI18n.render('journal.window.shared.app.request.failed');
-        health.lastError = message;
-
-        if (error instanceof window.ApiError && error.status === 403) {
-          health.disabled = true;
-          health.failing = false;
-          if (health.intervalId) {
-            window.clearInterval(health.intervalId);
-            health.intervalId = null;
-          }
-          if (typeof onError === 'function') {
-            onError(error);
-          }
-          return undefined;
-        }
-
-        health.disabled = false;
-        health.consecutiveFailures += 1;
-        if (typeof onError === 'function') {
-          onError(error);
-        }
-
-        if (health.consecutiveFailures >= failuresBeforeFailing && !health.failing) {
-          health.failing = true;
-          this.notifications.show({
-            app: 'system',
-            title: window.JournalI18n.render('journal.window.shared.app.notice.background.task', [['app_name', String(String(appName).toLowerCase())]]),
-            message: toOwnerFacingTaskError(message),
-            dismissible: true,
-            autoDismiss: false,
-            buttons: [
-              {
-                label: window.JournalI18n.render('journal.window.shared.app.label.try.now'),
-                onClick: () => runNow(),
-                dismiss: false
-              },
-              {
-                label: window.JournalI18n.render('journal.window.shared.app.label.disable'),
-                onClick: () => {
-                  health.disabled = true;
-                  if (health.intervalId) {
-                    window.clearInterval(health.intervalId);
-                    health.intervalId = null;
-                  }
-                }
-              }
-            ]
-          });
-        }
-
-        throw error;
-      }
-    };
-
-    const stop = () => {
-      if (health.intervalId) {
-        window.clearInterval(health.intervalId);
-        health.intervalId = null;
-      }
-    };
-
-    const runNow = () => runTask();
-    const ignoreTaskRejection = () => {
-      // runTask already updates task health and owner-visible failure state.
-    };
-
-    if (Number.isFinite(intervalMs) && intervalMs > 0) {
-      health.intervalId = window.setInterval(() => {
-        runTask().catch(ignoreTaskRejection);
-      }, intervalMs);
-    }
-
-    runTask().catch(ignoreTaskRejection);
-
-    return {
-      stop,
-      runNow,
-      getHealth() {
-        return { ...health };
-      }
-    };
-  },
-
-  getTaskHealth(appName) {
-    return { ...(this._tasks[appName] || {}) };
   },
 
   /**
@@ -2802,47 +2630,6 @@ window.AppServices = {
     return container.innerHTML;
   },
 
-  /**
-   * Badge system for apps.
-   */
-  badges: {
-    /**
-     * App badge state for background producers.
-     */
-    app: {
-      _data: {},  // {appName: count}
-
-      /**
-       * Set badge count for an app
-       * @param {string} appName - Name of the app
-       * @param {number} count - Badge count (0 or falsy to hide)
-       */
-      set(appName, count) {
-        if (count && count > 0) {
-          this._data[appName] = count;
-        } else {
-          delete this._data[appName];
-        }
-      },
-
-      /**
-       * Clear badge for an app
-       * @param {string} appName - Name of the app
-       */
-      clear(appName) {
-        delete this._data[appName];
-      },
-
-      /**
-       * Get badge count for an app
-       * @param {string} appName - Name of the app
-       * @returns {number} Badge count (0 if not set)
-       */
-      get(appName) {
-        return this._data[appName] || 0;
-      },
-    }
-  },
   findSolSourceSpans,
   buildSolSourceHref,
   classifySolReference,

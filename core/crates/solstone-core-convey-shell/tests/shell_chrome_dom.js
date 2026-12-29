@@ -487,15 +487,11 @@ function shellFixture(options = {}) {
   shell.pin_offers_seen = Object.prototype.hasOwnProperty.call(options, 'pinOffersSeen')
     ? options.pinOffersSeen.slice()
     : [];
-  if (options.boot) {
-    const support = shell.apps.find((app) => app.name === 'support');
-    if (support) support.background_url = '/app/support/background';
-  }
   return shell;
 }
 
 function createHarness(options = {}) {
-  const fixtureOptions = { boot: options.boot };
+  const fixtureOptions = {};
   if (Object.prototype.hasOwnProperty.call(options, 'pinned')) {
     fixtureOptions.pinned = options.pinned;
   }
@@ -506,7 +502,6 @@ function createHarness(options = {}) {
   const fetchCalls = [];
   const surfaceCalls = [];
   const logErrors = [];
-  const backgroundFailures = [];
   const readyCalls = [];
   const marks = [];
   const warnings = [];
@@ -539,6 +534,7 @@ function createHarness(options = {}) {
     });
   };
   const document = new Document();
+  if (options.locale) document.documentElement.lang = options.locale;
   addStaticElement(document, 'nav', { id: 'app-rail', class: 'app-rail', 'aria-label': 'views' });
   addStaticElement(document, 'nav', { id: 'app-dock', class: 'app-dock', 'aria-label': 'views' });
   addStaticElement(document, 'span', { id: 'status-live-region', role: 'status', class: 'visually-hidden' });
@@ -621,9 +617,6 @@ function createHarness(options = {}) {
       },
     };
     window.logError = (error, context) => { logErrors.push({ error, context }); };
-    window.AppServices = {
-      markBackgroundFailing(appName, error) { backgroundFailures.push({ appName, error }); },
-    };
   }
   window.window = window;
   window.top = window;
@@ -649,7 +642,6 @@ function createHarness(options = {}) {
   });
   const read = (file) => fs.readFileSync(path.join(crateDir, 'assets/static', file), 'utf8');
   const surfaceStub = window.SurfaceState;
-  const servicesStub = window.AppServices;
   if (options.api) {
     const stubApiJson = window.apiJson;
     vm.runInContext(read('api.js'), context, { filename: 'api.js' });
@@ -659,7 +651,6 @@ function createHarness(options = {}) {
   vm.runInContext(read('app.js'), context, { filename: 'app.js' });
   if (options.boot) {
     window.SurfaceState = surfaceStub;
-    Object.assign(window.AppServices, servicesStub);
   }
   vm.runInContext(read('journal-web-host.js'), context, { filename: 'journal-web-host.js' });
   if (options.capable) {
@@ -723,7 +714,6 @@ function createHarness(options = {}) {
     fetchCalls,
     surfaceCalls,
     logErrors,
-    backgroundFailures,
     readyCalls,
     marks,
     warnings,
@@ -1237,6 +1227,43 @@ asyncCase('more page filter finds a word typed without its accents, joined lette
   // A vowel sign or a voicing mark is part of the word, not an accent on it.
   assert.deepStrictEqual(found('zz का'), []);
   assert.deepStrictEqual(found('zz か'), []);
+});
+
+asyncCase('More filters the keywords resolved at boot, never their message ID', async () => {
+  const id = 'journal.window.view.body.keywords';
+  const fallback = 'journal.window.view.map.keywords';
+  const shell = shellFixture();
+  // The bundled table carries an ID followed by English terms.
+  const body = shell.apps.find((app) => app.name === 'body');
+  body.keywords = [id, 'sample-english', 'shared-term'];
+  shell.apps.find((app) => app.name === 'map').keywords = [fallback, 'sample-map'];
+  const harness = createHarness({ shell, boot: true, locale: 'fr', fetchResponses: bootFetches() });
+  const copy = harness.window.JournalI18n;
+  harness.window.JournalI18n = {
+    ...copy,
+    render(key, args) {
+      if (key === id) return ' sample-local ، shared-term、 ，sample-local, autre ';
+      if (key === fallback) return 'sample-map';
+      return copy.render(key, args);
+    },
+  };
+  await harness.boot();
+  const ready = harness.readyCalls.at(-1);
+  harness.window.whenShellReady = (callback) => callback(ready);
+  const root = await paintMore(harness);
+  const input = root.querySelector('#more-filter');
+  function found(query) {
+    input.value = query;
+    input.dispatchEvent(event('input'));
+    return root.querySelectorAll('.more-card:not([hidden])').map((card) => card.getAttribute('data-app-name'));
+  }
+  assert.deepStrictEqual(found('sample-local'), ['body']);
+  assert.deepStrictEqual(found('sample-english'), ['body']);
+  assert.deepStrictEqual(found(id), []);
+  assert.deepStrictEqual(Array.from(ready.apps.find((app) => app.name === 'body').keywords),
+    ['sample-local', 'shared-term', 'autre', 'sample-english']);
+  assert.deepStrictEqual(Array.from(ready.apps.find((app) => app.name === 'map').keywords), ['sample-map']);
+  assert.strictEqual(body.keywords[0], id);
 });
 
 asyncCase('more page filter uses a generated keyword and escape clears it', async () => {
@@ -2073,7 +2100,6 @@ asyncCase('a pin save that lands after leaving updates the rail and not the old 
 
 function bootFetches() {
   return {
-    '/app/support/background': { status: 200, body: '' },
     '/app/home/workspace': { status: 200, body: '<div data-workspace="home"></div>' },
   };
 }
@@ -2340,7 +2366,6 @@ asyncCase('more boots with its own title', async () => {
     pathname: '/app/more/',
     pinned: ['search'],
     fetchResponses: {
-      '/app/support/background': { status: 200, body: '' },
       '/app/more/workspace': { status: 200, body: '<div data-workspace="more"></div>' },
     },
   });
@@ -2511,7 +2536,6 @@ asyncCase('generic workspace failures still reach the shell error state', async 
   const harness = createHarness({
     boot: true,
     fetchResponses: {
-      '/app/support/background': { status: 200, body: '' },
       '/app/home/workspace': { status: 500, body: '<h1>server error</h1>' },
     },
   });
@@ -2615,7 +2639,6 @@ asyncCase('converted workspace mounts normally', async () => {
   const harness = createHarness({
     boot: true,
     fetchResponses: {
-      '/app/support/background': { status: 200, body: '' },
       '/app/home/workspace': { status: 200, body: workspace },
     },
   });
@@ -2748,7 +2771,6 @@ asyncCase('boot proceeds after labels timeout and late response installs stream 
         json: () => labelsPromise,
         text: () => labelsPromise.then((body) => JSON.stringify(body)),
       },
-      '/app/support/background': { status: 200, body: '' },
       '/app/home/workspace': { status: 200, body: '<div id="home-workspace">home</div>' },
     },
   });

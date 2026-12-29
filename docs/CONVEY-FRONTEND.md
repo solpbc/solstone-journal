@@ -64,9 +64,8 @@ serving path.
   `Content-Encoding: gzip`, one `Vary: accept-encoding` and the `"<tag>-gzip"`
   validator, as on-the-fly compression gave. JSON reads and filled templates
   are still compressed per response.
-- **`AppServices`** (`static/app.js`) is the shared client runtime: service
-  and task registration, notifications, `renderMarkdown` (marked + DOMPurify),
-  `escapeHtml`. Notifications stand at the foot of the page,
+- **`AppServices`** (`static/app.js`) is the shared client runtime for
+  notifications, `renderMarkdown` (marked + DOMPurify), and `escapeHtml`. Notifications stand at the foot of the page,
   above whatever is pinned there. That is measured, so a view that pins a bar of its
   own to the bottom has nothing to register. Until they are closed the page goes on
   after the view by `--notice-room`, so a view that fills the window keeps its height. A
@@ -649,8 +648,7 @@ Notes:
   `more`. `rail_group` is `"management"` or `null`. The side rail's top group
   is home, then `pinned`, then more.
 - `workspace_url` always points at the static workspace fragment route.
-  `background_url` points at the static background fragment route when present;
-  a `null` `background_url` means the app registers no background service.
+  `background_url` is always `null`.
 - The shell endpoint carries **state the chrome needs on every page**, nothing
   app-specific. App state never rides on `/api/shell`.
 
@@ -667,9 +665,6 @@ Notes:
   used to interpolate becomes a field on the state endpoint.
 - **Scoped styles:** fragment CSS stays prefixed per app (e.g. `.tr-`) as
   today.
-- **Background services** register via
-  `AppServices.register(appName, service)` from the app's background script,
-  loaded by the shell from `background_url`.
 
 ## Rendering rules
 

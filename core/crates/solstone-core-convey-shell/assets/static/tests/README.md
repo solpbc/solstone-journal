@@ -16,4 +16,3 @@ Open these HTML files directly in a browser; each assertion reports pass/fail in
 - `support.html`: exact local report card, editable recent lines, and fragment-only handoff
 - `surface-state.html`
 - `ws-listen.html`
-- `register-task.html`
