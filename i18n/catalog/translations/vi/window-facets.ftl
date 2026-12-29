@@ -2239,7 +2239,7 @@ journal.window.facets.experiences.people.row.invited = đã mời { $date }
 
 journal.window.facets.experiences.people.signin.required = đăng nhập bằng Atmosphere ở trên để liên kết với ai đó hoặc tạo nhóm.
 
-journal.window.facets.experiences.people.start.group = tạo một nhóm
+journal.window.facets.experiences.people.start.group = tạo nhóm
 
 journal.window.facets.experiences.people.unbuilt = bản dựng này chưa có mục mọi người và nhóm.
 
