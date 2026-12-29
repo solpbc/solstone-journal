@@ -153,12 +153,12 @@ journal.window.chrome.view.status.document.title = { $view ->
     [body] cơ thể - journal
     [curation] đề xuất - journal
     [entities] thực thể - journal
-    [health] tình trạng - journal
+    [health] trạng thái - journal
     [home] hôm nay - journal
     [import] nhập - journal
     [map] bản đồ - journal
     [more] thêm - journal
-    [network] mạng - journal
+    [network] kết nối mạng - journal
     [search] tìm kiếm - journal
     [settings] cài đặt - journal
     [sources] nguồn - journal
@@ -212,7 +212,7 @@ journal.window.entities.connections.calendar.heading = chỉ từ lịch của b
 journal.window.entities.connections.calendar.last.day = { $day }
 
 journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
-   *[other] { $names } xuất hiện trong cùng các mục
+   *[other] { $names } tên xuất hiện trong cùng các mục
 }
 
 journal.window.entities.connections.came.up.word = trong cùng các mục
@@ -287,9 +287,9 @@ journal.window.entities.copy.conn.horizon = kết nối từ thời gian ở cù
 
 journal.window.entities.copy.conn.horizon.one = kết nối từ thời gian ở cùng địa điểm chỉ lùi lại đến { $slot1 }. 1 ngày trước đó vẫn còn trong nhật ký của bạn; các kết nối đó chưa được tạo.
 
-journal.window.entities.copy.conn.index.action = kiểm tra tình trạng hệ thống →
+journal.window.entities.copy.conn.index.action = kiểm tra trạng thái hệ thống →
 
-journal.window.entities.copy.conn.index.status.action = kiểm tra tình trạng nhật ký →
+journal.window.entities.copy.conn.index.status.action = kiểm tra trạng thái nhật ký →
 
 journal.window.entities.copy.conn.index.unavailable = hiện không có kết nối.
 
@@ -431,7 +431,7 @@ journal.window.entities.copy.faces.confirmed.lede = bạn đã chọn ảnh hồ
 
 journal.window.entities.copy.faces.disabled = đề xuất ảnh hồ sơ đang tắt nên chưa có gì thay đổi.
 
-journal.window.entities.copy.faces.dismissed.lede = bạn đã không chọn ảnh hồ sơ nào cho { $slot1 }. nếu xuất hiện khuôn mặt khác có thể là { $slot2 }, ảnh có thể hiện ở đây.
+journal.window.entities.copy.faces.dismissed.lede = bạn đã chọn không dùng ảnh hồ sơ cho { $slot1 }. nếu xuất hiện khuôn mặt khác có thể là { $slot2 }, ảnh có thể hiện ở đây.
 
 journal.window.entities.copy.faces.done.chosen = đã lưu ảnh hồ sơ cho { $slot1 }.
 
@@ -455,11 +455,11 @@ journal.window.entities.copy.faces.load.failed = không tải được các khu�
 
 journal.window.entities.copy.faces.merge.reason = khuôn mặt từ các cuộc họp gợi ý đây có thể là cùng một người.
 
-journal.window.entities.copy.faces.none = không có ảnh nào
+journal.window.entities.copy.faces.none = không ảnh nào đúng
 
 journal.window.entities.copy.faces.not.them = không phải { $slot1 }
 
-journal.window.entities.copy.faces.possible.lede = những khuôn mặt từ cuộc họp này có thể là { $slot1 }. chưa ảnh nào được dùng cho đến khi bạn chọn.
+journal.window.entities.copy.faces.possible.lede = những khuôn mặt từ các cuộc họp của bạn có thể là { $slot1 }. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
 journal.window.entities.copy.faces.possible.title = chọn ảnh hồ sơ cho { $slot1 }
 
@@ -501,7 +501,7 @@ journal.window.entities.copy.faces.use = dùng ảnh hồ sơ này
 
 journal.window.entities.copy.faces.yes = đúng, dùng ảnh hồ sơ này
 
-journal.window.entities.copy.grid.clear.range = bỏ khoảng
+journal.window.entities.copy.grid.clear.range = bỏ chọn khoảng ngày
 
 journal.window.entities.copy.grid.day.one = ngày
 
@@ -523,7 +523,7 @@ journal.window.entities.copy.grid.unit.one = ghi chú
 
 journal.window.entities.copy.grid.unit.other = ghi chú
 
-journal.window.entities.copy.hide.pane.help = chuyển thực thể này sang mục ẩn để hiện lại khi cần. ghi chú đã lưu và lượt nhận diện tên trong khía cạnh rời tìm kiếm, và tác nhân đã kết nối không thể truy cập.
+journal.window.entities.copy.hide.pane.help = chuyển thực thể này sang mục đã ẩn, nơi bạn có thể hiện lại. ghi chú đã lưu và lượt nhận diện tên trong khía cạnh sẽ không vào tìm kiếm, và tác nhân đã kết nối không thể truy cập.
 
 journal.window.entities.copy.obs.disclosure = đang hiện { $slot1 } ghi chú gần nhất trong { $slot2 }
 
@@ -667,7 +667,7 @@ journal.window.entities.curation.facets.subtitle = nơi { $entity_name } thuộc
 
 journal.window.entities.curation.lifecycle.delete.button = xóa
 
-journal.window.entities.curation.lifecycle.delete.desc = chuyển { $entity_name } và ghi chú đã lưu vào thùng rác, nơi bạn có thể lấy lại trước khi bị xóa hẳn. nếu tên này xuất hiện trong những ngày sau, nhật ký có thể nhận diện lại. để dừng điều đó, hãy dùng ẩn.
+journal.window.entities.curation.lifecycle.delete.desc = chuyển { $entity_name } và ghi chú đã lưu vào thùng rác, nơi bạn có thể lấy lại trước khi bị xóa hẳn. nếu tên này xuất hiện trong những ngày sau, nhật ký có thể nhận diện lại. để ngăn điều đó, hãy ẩn thay vì xóa.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = ẩn thay vì xóa
 
@@ -679,7 +679,7 @@ journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } đan
 
 journal.window.entities.curation.lifecycle.hide.button = ẩn
 
-journal.window.entities.curation.lifecycle.hide.desc = gỡ { $entity_name } khỏi mọi khía cạnh và manh mối. ghi chú đã lưu về { $entity_name } và lượt nhận diện tên trong khía cạnh sẽ rời tìm kiếm và tác nhân đã kết nối, và nhật ký sẽ không đưa tên này trở lại hay hiện trong các khía cạnh đó. bạn có thể hiện lại { $entity_name } lúc nào cũng được trong mục đã ẩn.
+journal.window.entities.curation.lifecycle.hide.desc = gỡ { $entity_name } khỏi mọi khía cạnh và manh mối. ghi chú đã lưu về { $entity_name } và lượt nhận diện tên trong khía cạnh sẽ không còn trong tìm kiếm, tác nhân đã kết nối cũng không truy cập được, và nhật ký sẽ không đưa tên này trở lại hay hiện trong các khía cạnh đó. bạn có thể hiện lại { $entity_name } lúc nào cũng được trong mục đã ẩn.
 
 journal.window.entities.curation.lifecycle.hide.title = ẩn khỏi nhật ký của bạn
 
@@ -873,7 +873,7 @@ journal.window.entities.detail.hero.clue.badge = manh mối khía cạnh
 
 journal.window.entities.detail.hero.clue.title = tên này giúp xếp khoảnh khắc vào { $facet }.
 
-journal.window.entities.detail.hero.duplicate.review = xem lại gộp
+journal.window.entities.detail.hero.duplicate.review = xem lại việc gộp
 
 journal.window.entities.detail.hero.duplicate.title = có thể trùng: { $other_name }
 
@@ -929,7 +929,7 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = không hiện lại được { $entity_name }. chưa có gì thay đổi.
 
-journal.window.entities.edit.type.leave.person.warning = đổi khỏi loại người sẽ tắt tính năng tự động khớp người nói và khớp khuôn mặt cho ảnh hồ sơ của mục này. mẫu đã lưu vẫn ở trong nhật ký nếu bạn chuyển lại.
+journal.window.entities.edit.type.leave.person.warning = đổi loại từ người sang loại khác sẽ tắt tính năng tự động khớp người nói và khớp khuôn mặt cho ảnh hồ sơ của mục này. mẫu đã lưu vẫn ở trong nhật ký nếu bạn chuyển lại.
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = nếu sau này nhật ký tìm thấy lại tên này, tên này sẽ được thêm như một thực thể mới.
 
@@ -963,9 +963,9 @@ journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = mục n
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = nhật ký của bạn cần ít nhất một khía cạnh chưa tắt tiếng.
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = thao tác này xóa hẳn phần sau của thực thể:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = thao tác này xóa hẳn những thứ riêng của thực thể:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = thao tác này chuyển phần sau của thực thể:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = thao tác này chuyển những thứ riêng của thực thể:
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = chuyển vào thùng rác
 
@@ -983,7 +983,7 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = đ�
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = thực thể này được gỡ khỏi nhật ký của bạn ngay và không lấy lại được.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = thực thể này được gỡ khỏi nhật ký của bạn ngay và chờ trong thùng rác để bị xóa hẳn. cho đến lúc đó, bạn có thể lấy lại.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = thực thể này được gỡ khỏi nhật ký của bạn ngay và nằm trong thùng rác chờ xóa hẳn. cho đến lúc đó, bạn có thể lấy lại thực thể này.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = các thực thể này được gỡ khỏi nhật ký của bạn ngay và không lấy lại được.
 
@@ -1021,7 +1021,7 @@ journal.window.entities.faces.chosen.alt = ảnh hồ sơ của { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = bạn đã chọn ảnh hồ sơ này cho { $entity_name }.
 
-journal.window.entities.faces.dismissed.lede = bạn đã không chọn ảnh hồ sơ nào cho { $entity_name }. nếu xuất hiện khuôn mặt khác có thể là { $entity_name }, ảnh có thể hiện ở đây.
+journal.window.entities.faces.dismissed.lede = bạn đã chọn không dùng ảnh hồ sơ cho { $entity_name }. nếu xuất hiện khuôn mặt khác có thể là { $entity_name }, ảnh có thể hiện ở đây.
 
 journal.window.entities.faces.done.chosen = đã lưu ảnh hồ sơ cho { $entity_name }.
 
@@ -1037,15 +1037,15 @@ journal.window.entities.faces.from.day = từ cuộc họp ngày { $day }
 
 journal.window.entities.faces.from.photo.day = từ ảnh ngày { $day }
 
-journal.window.entities.faces.meeting.alt.photos = khuôn mặt từ cuộc họp ngày { $day } có thể là { $entity_name }
+journal.window.entities.faces.meeting.alt.photos = ảnh hồ sơ từ cuộc họp ngày { $day } có thể là { $entity_name }
 
 journal.window.entities.faces.not.them = không phải { $entity_name }
 
 journal.window.entities.faces.photo.alt = ảnh hồ sơ từ ảnh ngày { $day } có thể là { $entity_name }
 
-journal.window.entities.faces.possible.lede = những khuôn mặt từ cuộc họp này có thể là { $entity_name }. chưa ảnh nào được dùng cho đến khi bạn chọn.
+journal.window.entities.faces.possible.lede = những khuôn mặt từ các cuộc họp của bạn có thể là { $entity_name }. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
-journal.window.entities.faces.possible.lede.photos = những ảnh hồ sơ từ cuộc họp hoặc ảnh chụp này có thể là { $entity_name }. chưa ảnh nào được dùng cho đến khi bạn chọn.
+journal.window.entities.faces.possible.lede.photos = những ảnh hồ sơ từ các cuộc họp hoặc ảnh chụp của bạn có thể là { $entity_name }. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
 journal.window.entities.faces.possible.title = chọn ảnh hồ sơ cho { $entity_name }
 
@@ -1053,7 +1053,7 @@ journal.window.entities.faces.self.chosen.alt = ảnh hồ sơ của bạn
 
 journal.window.entities.faces.self.confirmed.lede = bạn đã chọn ảnh này làm ảnh hồ sơ.
 
-journal.window.entities.faces.self.dismissed.lede = bạn đã không chọn ảnh hồ sơ cho mình. nếu xuất hiện ảnh hồ sơ khác có thể là bạn, ảnh có thể hiện ở đây.
+journal.window.entities.faces.self.dismissed.lede = bạn đã chọn không dùng ảnh hồ sơ cho chính mình. nếu xuất hiện ảnh hồ sơ khác có thể là bạn, ảnh có thể hiện ở đây.
 
 journal.window.entities.faces.self.done.chosen = đã lưu ảnh hồ sơ của bạn.
 
@@ -1069,9 +1069,9 @@ journal.window.entities.faces.self.not.them = không phải tôi
 
 journal.window.entities.faces.self.photo.alt = ảnh hồ sơ từ ảnh ngày { $day } có thể là bạn
 
-journal.window.entities.faces.self.possible.lede = những ảnh hồ sơ từ cuộc họp này có thể là bạn. chưa ảnh nào được dùng cho đến khi bạn chọn.
+journal.window.entities.faces.self.possible.lede = những ảnh hồ sơ từ các cuộc họp của bạn có thể là bạn. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
-journal.window.entities.faces.self.possible.lede.photos = những ảnh hồ sơ từ cuộc họp hoặc ảnh chụp này có thể là bạn. chưa ảnh nào được dùng cho đến khi bạn chọn.
+journal.window.entities.faces.self.possible.lede.photos = những ảnh hồ sơ từ các cuộc họp hoặc ảnh chụp của bạn có thể là bạn. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
 journal.window.entities.faces.self.possible.lede.photos.only = những ảnh hồ sơ từ ảnh chụp của bạn có thể là bạn. chưa ảnh nào được dùng cho đến khi bạn chọn.
 
@@ -1175,7 +1175,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
    *[other] { $existing } mục đã ẩn hoặc không còn.
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }ẩn{ $action_end } { $description_start }chuyển thực thể này sang mục ẩn, nơi bạn có thể hiện lại. ghi chú đã lưu và lượt nhận diện tên trong khía cạnh sẽ không vào tìm kiếm, và tác nhân đã kết nối không thể truy cập.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }ẩn{ $action_end } { $description_start }chuyển thực thể này sang mục đã ẩn, nơi bạn có thể hiện lại. ghi chú đã lưu và lượt nhận diện tên trong khía cạnh sẽ không vào tìm kiếm, và tác nhân đã kết nối không thể truy cập.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
    *[other] đã ẩn { $hidden } thực thể.
@@ -1311,7 +1311,7 @@ journal.window.entities.merge.evidence.name.variant = hai tên gần giống nha
 
 journal.window.entities.merge.evidence.same.email = cả hai có cùng địa chỉ email
 
-journal.window.entities.merge.evidence.shared.alias = cả hai đều còn gọi là cùng một tên
+journal.window.entities.merge.evidence.shared.alias = cả hai đều được biết đến bằng cùng một tên
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
    *[other] đã giữ riêng { $total } cặp.
@@ -1481,7 +1481,7 @@ journal.window.entities.response.delete.refusal.gone = thực thể đó không 
 
 journal.window.entities.response.delete.refusal.link.unreadable = không đọc được liên kết khía cạnh
 
-journal.window.entities.response.delete.refusal.principal = bạn không thể tự xóa chính bạn
+journal.window.entities.response.delete.refusal.principal = bạn không thể xóa chính mình
 
 journal.window.entities.response.delete.refusal.record.damaged = không cập nhật được bản ghi thực thể đã xóa của nhật ký
 
@@ -1731,7 +1731,7 @@ journal.window.entities.response.facet.entity.missing = "{ $entity_name }" chưa
 
 journal.window.entities.response.ids.count.invalid = số lượng id không hợp lệ: { $id_count }
 
-journal.window.entities.response.label.too.long = giữ nhãn tối đa { $maximum } ký tự.
+journal.window.entities.response.label.too.long = nhãn chỉ dài tối đa { $maximum } ký tự.
 
 journal.window.entities.response.merge.refusal.both.principal = không gộp được: cả hai đều được đánh dấu là bạn.
 
@@ -1811,7 +1811,7 @@ journal.window.entities.state.edit.unavailable = không có sẵn
 
 journal.window.entities.text.couldn.t.hide.them = không ẩn được các mục đó.
 
-journal.window.entities.text.hiding.stopped.partway.undo.puts.back = đã dừng ẩn giữa chừng. hoàn tác để hiện lại mọi mục đã ẩn.
+journal.window.entities.text.hiding.stopped.partway.undo.puts.back = đã dừng ẩn giữa chừng. hoàn tác sẽ hiện lại mọi mục vừa ẩn.
 
 journal.window.entities.text.loading = đang tải…
 
@@ -1847,7 +1847,7 @@ journal.window.entities.title.your.journal.didn.t.answer = nhật ký không ph�
 
 journal.window.entities.tooltip.add.to.facet = thêm vào khía cạnh
 
-journal.window.entities.tooltip.cannot.hide.yourself = không thể tự ẩn chính bạn
+journal.window.entities.tooltip.cannot.hide.yourself = không thể ẩn chính mình
 
 journal.window.entities.tooltip.entity.is.hidden.and.detached.from = đã ẩn và giữ ở ngoài khía cạnh này
 
@@ -2023,7 +2023,7 @@ journal.window.entities.visible.text.only.in.facets.you.muted = chỉ có trong 
 
 journal.window.entities.visible.text.pairs.that.might.be.the.same = các cặp có thể là cùng một người hoặc sự vật. không thể hoàn tác việc gộp.
 
-journal.window.entities.visible.text.people.places.and.things.you.re = mọi người, địa điểm và sự vật bạn đang chăm sóc
+journal.window.entities.visible.text.people.places.and.things.you.re = mọi người, địa điểm và sự vật bạn đang quan tâm
 
 journal.window.entities.visible.text.review.the.group = xem lại nhóm
 
@@ -2039,7 +2039,7 @@ journal.window.entities.visible.text.select.a.facet.to.add.entities = chọn m�
 
 journal.window.entities.visible.text.still.working = vẫn đang chạy…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = các mục này chuyển sang mục đã ẩn để hiện lại khi cần. tác nhân đã kết nối không thể truy cập. thực thể của chính bạn không bao giờ ở trong nhóm này.
+journal.window.entities.visible.text.they.move.to.hidden.where.you = các mục này chuyển sang mục đã ẩn, nơi bạn có thể hiện lại. tác nhân đã kết nối không thể truy cập. thực thể của chính bạn không bao giờ ở trong nhóm này.
 
 journal.window.entities.visible.text.try.again = thử lại
 
@@ -2153,15 +2153,15 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = cá
 
 journal.window.network.address.home.address.hostname.unsupported = mục này cần địa chỉ IP. để kết nối tới nhật ký của bạn theo tên từ bất cứ đâu, bật mạng riêng.
 
-journal.window.network.address.home.invalid.port = dùng địa chỉ kết nối được tới nhật ký của bạn, kèm cổng { $port }: địa chỉ trong mạng riêng của bạn, như 192.168.1.44:{ $port }, hoặc địa chỉ công khai bạn đã thiết lập.
+journal.window.network.address.home.invalid.port = dùng địa chỉ kết nối được tới nhật ký của bạn, kèm cổng { $port }: địa chỉ trên mạng của riêng bạn, như 192.168.1.44:{ $port }, hoặc địa chỉ công khai bạn đã thiết lập.
 
 journal.window.network.app.onoff.label = mạng
 
-journal.window.network.app.onoff.sub.byo = đang bật, kết nối qua mạng riêng của bạn
+journal.window.network.app.onoff.sub.byo = đang bật, kết nối được qua mạng của riêng bạn
 
 journal.window.network.app.onoff.sub.byo.closed = đang bật, đã đóng với thiết bị trên mạng của bạn
 
-journal.window.network.app.onoff.sub.hosted = đang bật, kết nối từ bất cứ đâu
+journal.window.network.app.onoff.sub.hosted = đang bật, kết nối được từ bất cứ đâu
 
 journal.window.network.brandlock.line = nhật ký của bạn luôn riêng tư, chỉ là của bạn.
 
@@ -2193,7 +2193,7 @@ journal.window.network.computer.linux.note = trên linux, bạn cũng có thể 
 
 journal.window.network.computer.step.one = gửi liên kết ghép nối bên dưới sang máy tính đó và mở ở đó
 
-journal.window.network.computer.step.two = chọn "mở trong ứng dụng solstone", hoặc dán liên kết vào ứng dụng solstone nơi ứng dụng hỏi liên kết
+journal.window.network.computer.step.two = chọn "mở trong ứng dụng solstone", hoặc dán liên kết vào chỗ ứng dụng solstone yêu cầu
 
 journal.window.network.connection.line.labels.connected.connected.now = hiện đã kết nối
 
@@ -2237,7 +2237,7 @@ journal.window.network.device.alerts.manage = quản lý trong cài đặt
 
 journal.window.network.device.alerts.registered = đã đăng ký nhận cảnh báo
 
-journal.window.network.device.back = quay lại mạng
+journal.window.network.device.back = quay lại kết nối mạng
 
 journal.window.network.device.delivery.attention = nhật ký không nhận được dữ liệu tải lên từ thiết bị này
 
@@ -2378,13 +2378,13 @@ journal.window.network.free.detail.p2 = máy tính chạy nhật ký vẫn cần
 
 journal.window.network.free.detail.p3 = nếu dịch vụ của { $slot1 } không kết nối được một thời gian, kết nối từ xa có thể tạm dừng cho đến khi dịch vụ hoạt động lại. truy cập mạng cục bộ và VPN không bị ảnh hưởng.
 
-journal.window.network.free.detail.p4 = tắt mạng riêng sẽ dừng kết nối từ xa và dừng nhật ký gia hạn quyền truy cập máy chủ chuyển tiếp.
+journal.window.network.free.detail.p4 = tắt mạng riêng sẽ dừng kết nối từ xa, và nhật ký sẽ ngừng gia hạn quyền truy cập máy chủ chuyển tiếp.
 
-journal.window.network.free.detail.summary = cách bảo vệ dữ liệu
+journal.window.network.free.detail.summary = cách bảo vệ kết nối này
 
-journal.window.network.free.disable.confirm = tắt mạng riêng? nhật ký của bạn vẫn an toàn, các thiết bị vẫn đã ghép nối và vẫn có thể kết nối tới nhật ký qua Wi-Fi hoặc VPN của bạn. tắt đi sẽ dừng kết nối từ bất cứ đâu, đóng các kết nối máy chủ chuyển tiếp đang mở và dừng nhật ký gia hạn quyền truy cập máy chủ chuyển tiếp. bạn có thể bật lại lúc nào cũng được.
+journal.window.network.free.disable.confirm = tắt mạng riêng? nhật ký của bạn vẫn an toàn, các thiết bị vẫn được ghép nối và vẫn có thể kết nối tới nhật ký qua Wi-Fi hoặc VPN của riêng bạn. tắt đi sẽ dừng kết nối từ bất cứ đâu, đóng các kết nối máy chủ chuyển tiếp đang mở, và nhật ký sẽ ngừng gia hạn quyền truy cập máy chủ chuyển tiếp. bạn có thể bật lại lúc nào cũng được.
 
-journal.window.network.free.disable.confirm.closed = tắt mạng riêng? nhật ký của bạn vẫn an toàn và các thiết bị vẫn đã ghép nối, dù thiết bị khác sẽ không kết nối được tới nhật ký khi quyền truy cập mạng cục bộ đang đóng. tắt đi sẽ dừng kết nối từ bất cứ đâu, đóng các kết nối máy chủ chuyển tiếp đang mở và dừng nhật ký gia hạn quyền truy cập máy chủ chuyển tiếp. bạn có thể bật lại lúc nào cũng được hoặc mở quyền truy cập mạng cục bộ.
+journal.window.network.free.disable.confirm.closed = tắt mạng riêng? nhật ký của bạn vẫn an toàn và các thiết bị vẫn được ghép nối, dù thiết bị khác sẽ không kết nối được tới nhật ký khi quyền truy cập mạng cục bộ đang đóng. tắt đi sẽ dừng kết nối từ bất cứ đâu, đóng các kết nối máy chủ chuyển tiếp đang mở, và nhật ký sẽ ngừng gia hạn quyền truy cập máy chủ chuyển tiếp. bạn có thể bật lại lúc nào cũng được hoặc mở quyền truy cập mạng cục bộ.
 
 journal.window.network.free.enrollments.paused.detail = nhật ký sẽ tiếp tục thử, hoặc bạn có thể hủy để giữ tắt. truy cập mạng cục bộ và VPN không bị ảnh hưởng.
 
@@ -2424,7 +2424,7 @@ journal.window.network.free.turnon.cta = bật mạng riêng
 
 journal.window.network.heading.can.t.reach.pairing.service = hiện không kết nối được tới nhật ký của bạn
 
-journal.window.network.heading.couldn.t.load.network = không tải được mạng
+journal.window.network.heading.couldn.t.load.network = không tải được trang kết nối mạng
 
 journal.window.network.heading.your.devices.couldn.t.be.loaded = không tải được các thiết bị của bạn.
 
@@ -2474,7 +2474,7 @@ journal.window.network.local.network.paired.closed.note = thiết bị có thể
 
 journal.window.network.local.network.this.pc = đã đóng với thiết bị trên mạng của bạn
 
-journal.window.network.local.network.this.pc.note = ứng dụng solstone trên máy tính này vẫn có thể ghép nối từ "ghép nối thiết bị", và thiết bị khác cũng vậy khi mạng riêng đã bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho thiết bị đó.
+journal.window.network.local.network.this.pc.note = ứng dụng solstone trên máy tính này vẫn có thể ghép nối từ "ghép nối thiết bị", và thiết bị khác cũng vậy khi mạng riêng đã bật. để ghép nối điện thoại hoặc máy tính khác qua mạng của riêng bạn, mở nhật ký cho thiết bị đó.
 
 journal.window.network.local.network.windows.asks.note = sau đó windows có thể hỏi journal có được dùng mạng không, và trên tài khoản thường quản trị viên phải cho phép.
 
@@ -2486,7 +2486,7 @@ journal.window.network.mode.byo.name = của riêng bạn
 
 journal.window.network.mode.byo.summary = mặc định: qua Wi-Fi hoặc VPN của riêng bạn, không bao giờ qua { $company }.
 
-journal.window.network.mode.byo.summary.closed = qua Wi-Fi hoặc VPN của riêng bạn khi bạn mở cho thiết bị, không bao giờ qua { $company }.
+journal.window.network.mode.byo.summary.closed = qua Wi-Fi hoặc VPN của riêng bạn sau khi bạn mở nhật ký cho thiết bị, không bao giờ qua { $company }.
 
 journal.window.network.mode.hosted.desc = kết nối tới nhật ký từ bất cứ đâu, qua máy chủ chuyển tiếp do { $company } vận hành cho bạn.
 
@@ -2496,7 +2496,7 @@ journal.window.network.mode.hosted.setup.cta = thiết lập máy chủ chuyển
 
 journal.window.network.mode.hosted.setup.note = máy chủ chuyển tiếp chỉ truyền lưu lượng đã mã hóa mà không thể đọc.
 
-journal.window.network.notice.pair.body = nếu không phải bạn ghép nối, hãy hủy ghép nối thiết bị trong màn hình mạng.
+journal.window.network.notice.pair.body = nếu không phải bạn ghép nối, hãy hủy ghép nối thiết bị trong trang kết nối mạng.
 
 journal.window.network.offered.busy = thao tác dịch vụ đang chạy. thử lại sau giây lát.
 
@@ -2588,7 +2588,7 @@ journal.window.network.phone.step.one = mở ứng dụng solstone trên điện
 
 journal.window.network.phone.step.two = hoặc hướng camera điện thoại vào mã và nhấn vào liên kết
 
-journal.window.network.private.link.disable.confirm = tắt mạng riêng? thiết bị chỉ kết nối được tới nhật ký qua Wi-Fi hoặc VPN của bạn cho đến khi bạn bật lại. các thiết bị vẫn giữ ghép nối. tắt ở đây không thay đổi gì trong trang quản lý dịch vụ.
+journal.window.network.private.link.disable.confirm = tắt mạng riêng? thiết bị chỉ kết nối được tới nhật ký qua Wi-Fi hoặc VPN của riêng bạn cho đến khi bạn bật lại. các thiết bị vẫn giữ ghép nối. tắt ở đây không thay đổi gì trong trang quản lý dịch vụ.
 
 journal.window.network.private.link.disable.confirm.closed = tắt mạng riêng? thiết bị khác sẽ không kết nối được tới nhật ký khi quyền truy cập mạng cục bộ đang tắt. các thiết bị vẫn giữ ghép nối, và tắt ở đây không thay đổi gì trong trang quản lý dịch vụ.
 
@@ -2606,7 +2606,7 @@ journal.window.network.private.link.needs.repair = mạng riêng cần được 
 
 journal.window.network.private.link.needs.subscription.cta = mở trang quản lý dịch vụ
 
-journal.window.network.private.link.needs.subscription.detail = đã lưu sự đồng ý của bạn. bật xong trong trang quản lý dịch vụ trong vòng một giờ, rồi nhật ký sẽ tự nhận ra.
+journal.window.network.private.link.needs.subscription.detail = đã lưu sự đồng ý của bạn. hãy hoàn tất việc bật trong trang quản lý dịch vụ trong vòng một giờ, nhật ký sẽ tự nhận ra.
 
 journal.window.network.private.link.needs.subscription.headline = mạng riêng chưa bật
 
@@ -2652,7 +2652,7 @@ journal.window.network.reach.host.address.clear.label = xóa
 
 journal.window.network.reach.host.address.disclosure = dùng địa chỉ khác
 
-journal.window.network.reach.host.address.note = đây có thể là địa chỉ trên mạng của bạn, VPN của bạn, hoặc địa chỉ công khai bạn tự thiết lập, ví dụ bằng cách chuyển tiếp cổng trên bộ định tuyến.
+journal.window.network.reach.host.address.note = đây có thể là địa chỉ trên mạng của riêng bạn, VPN của bạn, hoặc địa chỉ công khai bạn tự thiết lập, ví dụ bằng cách chuyển tiếp cổng trên bộ định tuyến.
 
 journal.window.network.reach.selector.hint = lựa chọn là của bạn, đổi lúc nào cũng được. dù chọn cách nào, dữ liệu đồng bộ đều được mã hóa đầu cuối và chỉ các thiết bị của bạn đọc được.
 
@@ -2706,7 +2706,7 @@ journal.window.network.status.text.journal.id.copied = đã sao chép id nhật 
 
 journal.window.network.status.text.open.the.services.portal = mở trang quản lý dịch vụ
 
-journal.window.network.status.text.time.unavailable = không có thời gian
+journal.window.network.status.text.time.unavailable = không rõ thời gian
 
 journal.window.network.status.text.try.again = thử lại
 
@@ -2720,11 +2720,11 @@ journal.window.network.success.remove.label = hủy ghép nối thiết bị nà
 
 journal.window.network.success.removed = đã hủy ghép nối. thiết bị không thể kết nối tới nhật ký của bạn cho đến khi ghép nối lại.
 
-journal.window.network.success.verify.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. bạn không ghép nối thiết bị này?
+journal.window.network.success.verify.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. không phải bạn ghép nối thiết bị này?
 
-journal.window.network.success.verify.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. bạn không ghép nối thiết bị này?
+journal.window.network.success.verify.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. không phải bạn ghép nối thiết bị này?
 
-journal.window.network.success.verify.note.this.computer = nếu ứng dụng solstone hỏi, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên ứng dụng đó. bạn không ghép nối thiết bị này?
+journal.window.network.success.verify.note.this.computer = nếu ứng dụng solstone hỏi, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên ứng dụng đó. không phải bạn ghép nối thiết bị này?
 
 journal.window.network.text.loading.network = đang tải mạng…
 
@@ -2754,7 +2754,7 @@ journal.window.network.visible.text.device.details.haven.t.been.shared = chưa c
 
 journal.window.network.visible.text.device.id = id thiết bị
 
-journal.window.network.visible.text.journal = nhật ký
+journal.window.network.visible.text.journal = của bạn
 
 journal.window.network.visible.text.last.added = thêm lần cuối
 
@@ -2774,7 +2774,7 @@ journal.window.network.visible.text.unavailable = không có sẵn
 
 journal.window.network.visible.text.use.this = dùng địa chỉ này
 
-journal.window.network.visible.text.your = của bạn
+journal.window.network.visible.text.your = nhật ký
 
 journal.window.network.window.closed.button = đã hết thời gian ghép nối. mở lại
 
@@ -2880,7 +2880,7 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
 
 journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: đã thay đổi trong Oura từ đó và nhật ký chưa chuyển xong sang thời gian mới; lần nhập lại ngày này sẽ hoàn tất
 
-journal.window.stored.body.summary.hole.deferred = - { $endpoint }, { $place }: Oura đã chuyển mục này sang bên kia nửa đêm; nhật ký giữ thời gian đã lưu ban đầu
+journal.window.stored.body.summary.hole.deferred = - { $endpoint }, { $place }: Oura đã chuyển mục này qua nửa đêm sang ngày khác; nhật ký giữ thời gian đã lưu ban đầu
 
 journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: chưa thêm: có thể đã nằm trong phần nhật ký không đọc được; lần nhập lại ngày này sẽ thử lại
 
@@ -2891,11 +2891,11 @@ journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $pla
 journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: không đọc được phần nhật ký chứa mục này; lần nhập lại ngày này sẽ thử lại
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
-   *[other] { $count } bản ghi đã nhập vào một buổi tập bạn đã ẩn nên cũng bị ẩn.
+   *[other] { $count } bản ghi đã được gộp vào một buổi tập bạn đã ẩn nên cũng bị ẩn.
 }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
-   *[other] { $count } phần nhật ký của bạn đã có khía cạnh từ lần nhập trước nên phần lần nhập này thêm vào cũng đọc được dưới khía cạnh đó.
+   *[other] { $count } phần nhật ký của bạn đã có khía cạnh từ lần nhập trước nên phần lần nhập này thêm vào cũng đọc được trong khía cạnh đó.
 }
 
 journal.window.stored.body.summary.kept.unfiled = một số mục trước đó vẫn không có khía cạnh. chỉ tác nhân có quyền đọc toàn bộ nhật ký mới đọc được.
@@ -2905,7 +2905,7 @@ journal.window.stored.body.summary.listed.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
-   *[other] chưa chuyển mục nào đã liệt kê: có { $count } bản ghi đáng lẽ chuyển nhưng chưa hiển thị mục nào.
+   *[other] chưa chuyển mục nào đã liệt kê: có { $count } bản ghi đáng lẽ chuyển nhưng bạn chưa được xem bản ghi nào.
 }
 
 journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
@@ -2913,7 +2913,7 @@ journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
 }
 
 journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
-   *[other] phần còn lại đã liệt kê giữ nguyên: tổng cộng { $count } bản ghi đáng lẽ chuyển nhưng chưa hiển thị mục nào.
+   *[other] phần còn lại đã liệt kê giữ nguyên: tổng cộng { $count } bản ghi đáng lẽ chuyển nhưng bạn chưa được xem bản ghi nào.
 }
 
 journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
@@ -3001,7 +3001,7 @@ journal.window.stored.body.summary.refiled = { $quantity ->
 journal.window.stored.body.summary.replaced = lần nhập này đã bị thay thế bằng lần nhập sau trước khi hoàn tất.
 
 journal.window.stored.body.summary.retained.revisions = { $quantity ->
-   *[other] { $count } mục đã cập nhật vẫn ở dưới { $facets }, nơi đã được xếp trước đó.
+   *[other] { $count } mục đã cập nhật vẫn ở trong { $facets }, nơi đã được xếp trước đó.
 }
 
 journal.window.stored.body.summary.retained.unfiled = { $quantity ->
@@ -3036,9 +3036,9 @@ journal.window.stored.body.summary.stage.row.too.large = quá lớn để giữ 
 
 journal.window.stored.body.summary.stage.span.too.long = kéo dài quá khoảng thời gian cho phép
 
-journal.window.stored.body.summary.stage.time = không có thời gian nhật ký đọc được
+journal.window.stored.body.summary.stage.time = nhật ký không đọc được thời gian
 
-journal.window.stored.body.summary.stage.type = không có loại nhật ký đọc được
+journal.window.stored.body.summary.stage.type = nhật ký không đọc được loại
 
 journal.window.stored.body.summary.strava.added.and.updated = { $quantity ->
    *[other] { $added }, { $updated } buổi tập đã đổi từ lần nhập trước và đã được cập nhật.
@@ -3079,11 +3079,11 @@ journal.window.stored.body.summary.strava.filed = { $quantity ->
 journal.window.stored.body.summary.strava.filed.one.moved = 1 buổi tập giờ được xếp vào { $facet }. buổi tập đã chuyển từ khía cạnh khác.
 
 journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
-   *[other] { $count } buổi tập giờ được xếp vào { $facet }. { $moved } buổi tập đã chuyển từ khía cạnh khác.
+   *[other] { $count } buổi tập giờ được xếp vào { $facet }. trong đó, { $moved } buổi tập đã chuyển từ khía cạnh khác.
 }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
-   *[other] { $count } buổi tập vẫn ở dưới { $facet }, nơi đã được xếp trước đó.
+   *[other] { $count } buổi tập vẫn ở trong { $facet }, nơi đã được xếp trước đó.
 }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
@@ -3099,11 +3099,11 @@ journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
-   *[other] { $count } buổi tập đã có trên màn hình hoạt động đã chuyển sang khía cạnh của lần nhập này, từ { $facets }.
+   *[other] { $count } buổi tập đã chuyển sang khía cạnh của lần nhập này, từ { $facets }.
 }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
-   *[other] chưa chuyển mục nào đã xếp: có { $count } buổi tập đáng lẽ chuyển nhưng chưa hiển thị mục nào.
+   *[other] chưa chuyển mục nào đã xếp: có { $count } buổi tập đáng lẽ chuyển nhưng bạn chưa được xem buổi tập nào.
 }
 
 journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
@@ -3167,11 +3167,11 @@ journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
 journal.window.stored.body.summary.strava.records.refused = lần này không liệt kê hết được mọi buổi tập trên màn hình hoạt động. nhập lại sẽ thử một lần nữa.
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
-   *[other] { $count } buổi tập vừa có trên màn hình hoạt động cho ngày tương ứng.
+   *[other] { $count } buổi tập vừa được liệt kê trên màn hình hoạt động vào ngày tương ứng.
 }
 
 journal.window.stored.body.summary.strava.replaced = { $quantity ->
-   *[other] { $count } buổi tập đã được đặt lại đúng thời gian, ở chỗ phiên bản nhật ký trước đặt sai giờ.
+   *[other] { $count } buổi tập đã được đặt lại đúng giờ; phiên bản trước của nhật ký từng đặt sai giờ.
 }
 
 journal.window.stored.body.summary.strava.section.activities = ## hoạt động
@@ -3185,11 +3185,11 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-   *[other] { $count } phần nhật ký của bạn đã nhận khía cạnh từ mục Oura được chuyển vào, nên nội dung bên trong đọc được dưới khía cạnh đó.
+   *[other] { $count } phần nhật ký của bạn đã nhận khía cạnh của mục mà Oura chuyển vào đó, nên nội dung bên trong đọc được trong khía cạnh ấy.
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-   *[other] - { $endpoint }: { $count } mục chưa thêm; nhật ký không biết có nằm trong phần bạn đã xóa từ { $days } hay không
+   *[other] - { $endpoint }: { $count } mục chưa thêm; nhật ký không biết có nằm trong phần bạn đã xóa của { $days } hay không
 }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->
@@ -3485,12 +3485,12 @@ journal.window.system.health.backlog.verdict.caught.up = nhật ký của bạn 
 
 journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
    *[other] { $stuck_days } ngày cần bạn xem qua. { $pending_quantity ->
-       *[other] còn { $pending_days } ngày đang xử lý phần còn chờ.
+       *[other] vẫn đang xử lý phần còn chờ của { $pending_days } ngày nữa.
     }
 }
 
 journal.window.system.health.backlog.verdict.pending = { $quantity ->
-   *[other] còn { $count } ngày đang xử lý phần còn chờ.
+   *[other] vẫn đang xử lý phần còn chờ của { $count } ngày.
 }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
@@ -3527,7 +3527,7 @@ journal.window.system.health.index.failed.deletions = không gỡ được một
 
 journal.window.system.health.index.failed.files = không thêm được một số cập nhật nhật ký vào tìm kiếm.
 
-journal.window.system.health.index.newer.generation = phiên bản solstone mới hơn vừa cập nhật tìm kiếm nên phiên bản này sẽ không thêm thay đổi mới vào đó.
+journal.window.system.health.index.newer.generation = lần cập nhật tìm kiếm gần nhất là của một phiên bản solstone mới hơn, nên phiên bản này sẽ không thêm thay đổi mới vào đó.
 
 journal.window.system.health.index.ok = tìm kiếm đã cập nhật đầy đủ với nhật ký của bạn.
 
@@ -3535,7 +3535,7 @@ journal.window.system.health.index.queued.unavailable = tìm kiếm hiện khôn
 
 journal.window.system.health.index.repair = tìm kiếm đã dừng cập nhật và cần sửa.
 
-journal.window.system.health.index.repeated.rebuild = tìm kiếm phải dựng lại hơn một lần trong tuần này; ổ đĩa có thể đang gặp sự cố.
+journal.window.system.health.index.repeated.rebuild = tìm kiếm phải dựng lại hơn một lần trong tuần này; đó có thể là dấu hiệu ổ đĩa sắp hỏng.
 
 journal.window.system.health.index.retained.count = { $quantity ->
    *[other] tìm kiếm vẫn hiển thị { $count } mục không còn trong nhật ký của bạn.
@@ -3557,9 +3557,9 @@ journal.window.system.health.not.yet.search = tìm kiếm sẽ xử lý phần c
 
 journal.window.system.health.unfinished.template.many.days = { $slot1 } hoạt động chưa xử lý xong. cũ nhất: { $slot2 }
 
-journal.window.system.health.unfinished.template.many.one.day = { $slot1 } hoạt động ngày { $slot2 } chưa xử lý xong
+journal.window.system.health.unfinished.template.many.one.day = { $slot1 } hoạt động của { $slot2 } chưa xử lý xong
 
-journal.window.system.health.unfinished.template.one = một hoạt động ngày { $slot1 } chưa xử lý xong
+journal.window.system.health.unfinished.template.one = một hoạt động của { $slot1 } chưa xử lý xong
 
 journal.window.time.duration.day.count = { $quantity ->
    *[other] { $count } ngày
