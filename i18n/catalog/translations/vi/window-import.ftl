@@ -44,7 +44,7 @@ journal.setup.refusal.proposal.id.is.required = cần có { $proposal_id_value }
 
 journal.setup.refusal.retention.days.must.be.a.positive.integer = retention_days phải là số nguyên dương
 
-journal.setup.refusal.retry.continues.the.same.backup.restore = thử lại sẽ tiếp tục cùng lần khôi phục bản sao lưu đó.
+journal.setup.refusal.retry.continues.the.same.backup.restore = thử lại sẽ tiếp tục đúng lần khôi phục bản sao lưu đó.
 
 journal.setup.refusal.service.unavailable = dịch vụ không có sẵn
 
@@ -138,7 +138,7 @@ journal.window.body.day.invalid = không dùng được ngày đó.
 
 journal.window.body.day.invalid.detail = ngày không hợp lệ
 
-journal.window.body.day.nearby.with.data = các ngày gần đây có dữ liệu: { $nearby_days }
+journal.window.body.day.nearby.with.data = các ngày lân cận có dữ liệu: { $nearby_days }
 
 journal.window.body.document.dated = cho ngày này: { $name } { $value }
 
@@ -430,7 +430,7 @@ journal.window.body.empty.choice.garmin = kết nối Garmin
 
 journal.window.body.empty.choice.oura = kết nối Oura
 
-journal.window.body.empty.choice.strava = nhập bản tải xuống từ Strava
+journal.window.body.empty.choice.strava = nhập tệp tải xuống từ Strava
 
 journal.window.body.empty.computer = Apple Health, Oura và Garmin cần nhật ký chạy trên máy tính.
 
@@ -442,7 +442,7 @@ journal.window.body.error.day.detail = ngày không hợp lệ
 
 journal.window.body.error.day.invalid = không dùng được ngày đó.
 
-journal.window.body.error.hidden.body = Body phải là một đối tượng JSON
+journal.window.body.error.hidden.body = nội dung yêu cầu phải là một đối tượng JSON
 
 journal.window.body.error.hidden.days.empty = days phải nêu ít nhất một ngày
 
@@ -466,13 +466,13 @@ journal.window.body.error.month.invalid = tháng không hợp lệ
 
 journal.window.body.error.unreadable = màn hình cơ thể không đọc được nhật ký của bạn.
 
-journal.window.body.error.window.bounds = Window cần dấu thời gian ISO hợp lệ cho from và to.
+journal.window.body.error.window.bounds = khoảng thời gian cần dấu thời gian ISO hợp lệ cho from và to.
 
-journal.window.body.error.window.order = thời điểm kết thúc của Window phải sau thời điểm bắt đầu.
+journal.window.body.error.window.order = thời điểm kết thúc của khoảng thời gian phải sau thời điểm bắt đầu.
 
 journal.window.body.error.window.span =
     { $quantity ->
-        *[other] khoảng thời gian phải tối đa { $maximum_days } ngày.
+        *[other] khoảng thời gian không được dài quá { $maximum_days } ngày.
     }
 
 journal.window.body.experience.continuing.generic = trải nghiệm đang tiếp diễn
@@ -521,7 +521,7 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = hiện lại ngày này
 
-journal.window.body.hide.copy.no.answer.hide.day = dữ liệu cơ thể của { $day } có thể đã bị ẩn rồi.
+journal.window.body.hide.copy.no.answer.hide.day = dữ liệu cơ thể của { $day } có thể đã được ẩn rồi.
 
 journal.window.body.hide.copy.no.answer.unhide.day = dữ liệu cơ thể của { $day } có thể đã được hiện lại rồi.
 
@@ -549,7 +549,7 @@ journal.window.body.hide.previous.day.carryover = phần còn lại của đêm 
 
 journal.window.body.import.again.apple.health = nhập lại từ bản xuất Apple Health mới để đưa dữ liệu vào.
 
-journal.window.body.import.again.dexcom = hiện chưa có trình nhập cho Dexcom Clarity nên dữ liệu vẫn giữ nguyên.
+journal.window.body.import.again.dexcom = hiện không có trình nhập cho Dexcom Clarity nên dữ liệu vẫn giữ nguyên.
 
 journal.window.body.import.again.oura = nhập lại từ tài khoản Oura của bạn để đưa dữ liệu vào.
 
@@ -693,9 +693,9 @@ journal.window.body.metric.hrv.sdnn = biến thiên nhịp tim SDNN
 
 journal.window.body.metric.hydration = lượng nước
 
-journal.window.body.metric.menstrual.cycle.day = ngày trong kỳ kinh nguyệt
+journal.window.body.metric.menstrual.cycle.day = ngày trong chu kỳ kinh nguyệt
 
-journal.window.body.metric.menstrual.cycle.summary = tóm tắt kỳ kinh nguyệt
+journal.window.body.metric.menstrual.cycle.summary = tóm tắt chu kỳ kinh nguyệt
 
 journal.window.body.metric.nutrition = dinh dưỡng
 
@@ -827,7 +827,7 @@ journal.window.body.window.state.text.loading.body.data = đang tải dữ liệ
 
 journal.window.body.window.state.text.loading.body.day = đang tải dữ liệu cơ thể của ngày…
 
-journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = nhập lại bản tải xuống từ Strava sẽ đưa buổi tập này về lại. ngày bạn đã ẩn vẫn tiếp tục ẩn khi nhập lại.
+journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = nhập lại tệp tải xuống từ Strava sẽ đưa buổi tập này về lại. ngày bạn đã ẩn vẫn tiếp tục ẩn khi nhập lại.
 
 journal.window.body.workout.copy.back.back = quay lại
 
@@ -903,7 +903,7 @@ journal.window.import.body.facet.shared.ask.named = xếp các buổi tập vào
 
 journal.window.import.body.facet.shared.ask.unmute = khía cạnh cơ thể của bạn đang tắt tiếng. bật lại cho các buổi tập của bạn?
 
-journal.window.import.body.facet.shared.files.named = thao tác này xếp mọi buổi tập trong bản tải xuống này vào { $facet_name }, kể cả buổi tập đã có trên màn hình hoạt động. bản xem trước cho biết bao nhiêu mục sẽ được chuyển.
+journal.window.import.body.facet.shared.files.named = thao tác này xếp mọi buổi tập trong tệp tải xuống này vào { $facet_name }, kể cả buổi tập đã có trên màn hình hoạt động. bản xem trước cho biết bao nhiêu mục sẽ được chuyển.
 
 journal.window.import.body.facet.shared.heading = khía cạnh
 
@@ -1111,9 +1111,9 @@ journal.window.import.consent.removal.again.oura.erase = lượt đồng bộ Ou
 
 journal.window.import.consent.removal.again.oura.move = lượt đồng bộ Oura bình thường sẽ bỏ qua những gì thao tác này xóa. lượt đồng bộ bạn yêu cầu đúng các ngày đó sẽ đưa dữ liệu về lại.
 
-journal.window.import.consent.removal.again.strava.erase = nhập lại bản tải xuống từ Strava sẽ đưa về các buổi tập mà thao tác này xóa hẳn.
+journal.window.import.consent.removal.again.strava.erase = nhập lại tệp tải xuống từ Strava sẽ đưa về các buổi tập mà thao tác này xóa hẳn.
 
-journal.window.import.consent.removal.again.strava.move = nhập lại bản tải xuống từ Strava sẽ đưa về các buổi tập mà thao tác này xóa.
+journal.window.import.consent.removal.again.strava.move = nhập lại tệp tải xuống từ Strava sẽ đưa về các buổi tập mà thao tác này xóa.
 
 journal.window.import.consent.removal.multiple.erase =
     { $quantity ->
@@ -1245,9 +1245,9 @@ journal.window.import.daylio.edited =
 
 journal.window.import.daylio.fold.ask = { $when } diễn ra hai lần. bạn muốn chọn lần nào?
 
-journal.window.import.daylio.fold.earlier = lần trước
+journal.window.import.daylio.fold.earlier = lần đầu
 
-journal.window.import.daylio.fold.later = lần sau
+journal.window.import.daylio.fold.later = lần thứ hai
 
 journal.window.import.daylio.interrupted = bản nhập đã dừng trước khi xong. tệp vẫn ở đây để thử lại.
 
@@ -1403,7 +1403,7 @@ journal.window.import.detail.heading.timestamp = bản nhập: { $date } · { $c
 
 journal.window.import.detail.merge.body.days.hidden =
     { $quantity ->
-        *[other] { $count } ngày dữ liệu cơ thể đã bị ẩn trong tệp nén nên cũng được ẩn trong nhật ký này.
+        *[other] { $count } ngày dữ liệu cơ thể đã được ẩn trong tệp nén nên cũng được ẩn trong nhật ký này.
     }
 
 journal.window.import.detail.merge.clock.hours =
@@ -1619,7 +1619,7 @@ journal.window.import.guide.apple.journal.line5 = nén thư mục { $slot1 } th�
 
 journal.window.import.guide.apple.journal.line7 = trước khi bạn nhập
 
-journal.window.import.guide.apple.journal.line9 = bản nhập này đọc các mục, câu gợi ý, tâm trạng, địa điểm, thẻ buổi tập, ảnh và bản ghi âm giọng nói của bạn. bản ghi âm giọng nói được chép lời trong nền. để đưa cả ảnh HEIC vào, nhập thư mục qua ứng dụng solstone trên iphone, ipad hoặc mac của bạn để chuyển sang JPEG trước khi vào nhật ký. tải trực tiếp tệp .zip sẽ bỏ qua ảnh HEIC và báo có bao nhiêu ảnh bị bỏ qua.
+journal.window.import.guide.apple.journal.line9 = bản nhập này đọc các mục, câu gợi ý, tâm trạng, địa điểm, thẻ buổi tập, ảnh và bản ghi âm giọng nói của bạn. bản ghi âm giọng nói được chép lời trong nền. để đưa cả ảnh HEIC vào, nhập thư mục qua ứng dụng solstone trên iphone, ipad hoặc mac của bạn; ứng dụng chuyển ảnh sang JPEG trước khi đưa vào nhật ký. tải trực tiếp tệp .zip sẽ bỏ qua ảnh HEIC và báo có bao nhiêu ảnh bị bỏ qua.
 
 journal.window.import.guide.chatgpt.line1 = xuất lịch sử { $slot1 } của bạn
 
@@ -1673,7 +1673,7 @@ journal.window.import.guide.daylio.title = lấy bản xuất { $slot1 } của b
 
 journal.window.import.guide.facebook.download = { $slot1 } sẽ báo khi tệp của bạn sẵn sàng. tải xuống sớm vì các liên kết sẽ hết hạn.
 
-journal.window.import.guide.facebook.encrypted = các cuộc trò chuyện { $slot1 } được mã hóa đầu cuối nằm trong một bản tải xuống riêng. bản nhập này không thể đưa tệp { $slot2 } đó vào.
+journal.window.import.guide.facebook.encrypted = các cuộc trò chuyện { $slot1 } được mã hóa đầu cuối nằm trong một tệp tải xuống riêng. bản nhập này không thể đưa tệp { $slot2 } đó vào.
 
 journal.window.import.guide.facebook.format = chọn { $slot1 } làm định dạng và toàn bộ thời gian làm khoảng ngày. hai mục này có thể đang đặt khác.
 
@@ -1681,7 +1681,7 @@ journal.window.import.guide.facebook.left = nhật ký giữ bản sao nhỏ c�
 
 journal.window.import.guide.facebook.open = trên { $slot1 }, mở cài đặt và tìm tùy chọn xuất thông tin của bạn. chọn xuất về thiết bị của bạn.
 
-journal.window.import.guide.facebook.several = nếu bạn nhận được nhiều tệp { $slot1 }, bắt đầu bằng tệp có bài đăng hoặc cuộc trò chuyện. bạn có thể thêm các tệp chỉ có ảnh và video vào trước khi bắt đầu nhập.
+journal.window.import.guide.facebook.several = nếu bạn nhận được nhiều tệp { $slot1 }, bắt đầu bằng tệp có bài đăng hoặc cuộc trò chuyện. bạn có thể thêm các tệp chỉ có ảnh và video vào bản nhập đó trước khi bắt đầu nhập.
 
 journal.window.import.guide.facebook.sign.in = nhật ký của bạn không giữ tệp { $slot1 } sau khi nhập. tệp bạn tải xuống có thể chứa thông tin đăng nhập { $slot2 } đã lưu, nên xóa tệp đó khi xong.
 
@@ -1781,7 +1781,7 @@ journal.window.import.guide.mem.also = mỗi ghi chú vào đúng ngày bạn t�
 
 journal.window.import.guide.mem.choose = chọn "{ $slot1 }" rồi bắt đầu xuất.
 
-journal.window.import.guide.mem.discard = nhật ký của bạn xóa bản sao tệp { $slot1 } sau khi nhập. giữ lại tệp bạn đã tải xuống. { $slot2 } đóng cửa vào 15 tháng 1, 2027 và sau ngày đó bạn không thể xuất lại được.
+journal.window.import.guide.mem.discard = nhật ký của bạn xóa bản sao tệp { $slot1 } sau khi nhập. giữ lại tệp bạn đã tải xuống. { $slot2 } đóng cửa vào ngày 15 tháng 1 năm 2027 và sau ngày đó bạn không thể xuất lại được.
 
 journal.window.import.guide.mem.download = khi sẵn sàng, tải tệp { $slot1 } xuống và đưa vào nguyên vẹn. không giải nén.
 
@@ -1791,13 +1791,13 @@ journal.window.import.guide.mem.open = trong { $slot1 } trên máy tính, mở c
 
 journal.window.import.guide.step.number = bước { $step_number }
 
-journal.window.import.guide.strava.line1 = lấy bản tải xuống { $slot1 } của bạn
+journal.window.import.guide.strava.line1 = lấy tệp tải xuống { $slot1 } của bạn
 
-journal.window.import.guide.strava.line10 = bản tải xuống có thể lớn vì chứa cả ảnh và nhiều thứ khác. bản nhập này chỉ mở danh sách buổi tập bên trong, tức { $slot1 }. nếu không muốn tải lên phần còn lại, giải nén và chỉ tải lên tệp đó.
+journal.window.import.guide.strava.line10 = tệp tải xuống có thể lớn vì chứa cả ảnh và nhiều thứ khác. bản nhập này chỉ mở danh sách buổi tập bên trong, tức { $slot1 }. nếu không muốn tải lên phần còn lại, giải nén và chỉ tải lên tệp đó.
 
 journal.window.import.guide.strava.line12 = trước khi bạn nhập
 
-journal.window.import.guide.strava.line14 = các buổi tập này được giữ trong thư mục nhật ký của bạn nên sẽ đi cùng thư mục đó khi sao chép, và bản sao lưu được mã hóa cũng bao gồm nếu bạn dùng. bản tải xuống { $slot1 } gốc không được giữ lại sau khi nhập.
+journal.window.import.guide.strava.line14 = các buổi tập này được giữ trong thư mục nhật ký của bạn nên sẽ đi cùng thư mục đó khi sao chép, và bản sao lưu được mã hóa cũng bao gồm nếu bạn dùng. tệp tải xuống { $slot1 } gốc không được giữ lại sau khi nhập.
 
 journal.window.import.guide.strava.line3 = đăng nhập tại strava.com trên máy tính. { $slot1 } chỉ cho tải xuống trên trang web, không có trong ứng dụng
 
@@ -1865,7 +1865,7 @@ journal.window.import.history.archive.processing =
 
 journal.window.import.history.archive.rejected =
     { $quantity ->
-        *[other] từ chối { $count } phần
+        *[other] đã từ chối { $count } phần
     }
 
 journal.window.import.history.archive.remaining =
@@ -2049,10 +2049,10 @@ journal.window.import.journal.archive.confirm.action = gộp vào nhật ký
 
 journal.window.import.journal.archive.confirm.body.days =
     { $days_quantity ->
-        *[other] thêm { $days } ngày, mọi người, khía cạnh và các lần nhập vào nhật ký này. lần gộp này không thể hoàn tác hoặc gỡ như một lần nhập riêng lẻ. cài đặt, kết nối và bản sao lưu của nhật ký này vẫn giữ nguyên.
+        *[other] thêm { $days } ngày, cùng những người, khía cạnh và các lần nhập vào nhật ký này. lần gộp này không thể hoàn tác hoặc gỡ như một lần nhập riêng lẻ. cài đặt, kết nối và bản sao lưu của nhật ký này vẫn giữ nguyên.
     }
 
-journal.window.import.journal.archive.confirm.body.generic = thêm các ngày, mọi người, khía cạnh và các lần nhập vào nhật ký này. lần gộp này không thể hoàn tác hoặc gỡ như một lần nhập riêng lẻ. cài đặt, kết nối và bản sao lưu của nhật ký này vẫn giữ nguyên.
+journal.window.import.journal.archive.confirm.body.generic = thêm các ngày, những người, khía cạnh và các lần nhập vào nhật ký này. lần gộp này không thể hoàn tác hoặc gỡ như một lần nhập riêng lẻ. cài đặt, kết nối và bản sao lưu của nhật ký này vẫn giữ nguyên.
 
 journal.window.import.journal.archive.confirm.cancel = giữ riêng
 
@@ -2094,7 +2094,7 @@ journal.window.import.link.label.open.export = mở trang xuất
 
 journal.window.import.link.label.see.it.in.the.body.app = xem trong màn hình cơ thể →
 
-journal.window.import.link.label.see.when.your.devices.last.added.something = xem lần cuối các thiết bị thêm dữ liệu →
+journal.window.import.link.label.see.when.your.devices.last.added.something = xem các thiết bị thêm dữ liệu lần cuối khi nào →
 
 journal.window.import.link.label.view.import.details = xem chi tiết bản nhập
 
@@ -2389,12 +2389,12 @@ journal.window.import.progress.stage.saving = đang lưu…
 
 journal.window.import.progress.thinking.held =
     { $quantity ->
-        *[other] { $count } đang chờ xem lại · { $health_link_start }xem trong mục tình trạng{ $health_link_end }
+        *[other] { $count } đang chờ xem lại · { $health_link_start }xem trong mục trạng thái{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.held.status =
     { $quantity ->
-        *[other] { $count } đang chờ xem lại · { $health_link_start }xem trong mục tình trạng{ $health_link_end }
+        *[other] { $count } đang chờ xem lại · { $health_link_start }xem trong mục trạng thái{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
@@ -2478,7 +2478,7 @@ journal.window.import.removal.receipt.erased.imports =
 
 journal.window.import.removal.receipt.gone.more =
     { $quantity ->
-        *[other] thêm { $no_longer_listed } mục không còn trong danh sách.
+        *[other] { $no_longer_listed } mục nữa không còn trong danh sách.
     }
 
 journal.window.import.removal.receipt.import.erase.failed = không xóa hẳn được bản nhập đó
@@ -2560,12 +2560,12 @@ journal.window.import.removal.receipt.still =
 
 journal.window.import.removal.shared.erase =
     { $quantity ->
-        *[other] vào { $shared_days } ngày, một phần dữ liệu từ bản nhập này vẫn ở lại và không bị xóa hẳn vì một bản nhập trước trong nhật ký của bạn đã đưa dữ liệu đó vào trước. phần đó sẽ đi cùng bản nhập trước.
+        *[other] có { $shared_days } ngày mà một phần dữ liệu từ bản nhập này vẫn ở lại và không bị xóa hẳn, vì một bản nhập trước trong nhật ký của bạn đã đưa dữ liệu đó vào trước. phần đó sẽ đi cùng bản nhập trước.
     }
 
 journal.window.import.removal.shared.move =
     { $quantity ->
-        *[other] vào { $shared_days } ngày, một phần dữ liệu từ bản nhập này vẫn ở lại vì một bản nhập trước trong nhật ký của bạn đã đưa dữ liệu đó vào trước. phần đó sẽ đi cùng bản nhập trước.
+        *[other] có { $shared_days } ngày mà một phần dữ liệu từ bản nhập này vẫn ở lại, vì một bản nhập trước trong nhật ký của bạn đã đưa dữ liệu đó vào trước. phần đó sẽ đi cùng bản nhập trước.
     }
 
 journal.window.import.removal.waiting.many.imports =
@@ -2589,7 +2589,7 @@ journal.window.import.response.error.a.required.field.is.missing = thiếu một
 
 journal.window.import.response.error.add.already.there = các ảnh trong tệp { $slot1 } đó đã được thêm rồi.
 
-journal.window.import.response.error.add.encrypted.chats = tệp { $slot1 } đó là bản tải xuống riêng của các cuộc trò chuyện được mã hóa, hiện chưa đưa vào được.
+journal.window.import.response.error.add.encrypted.chats = tệp { $slot1 } đó là tệp tải xuống riêng của các cuộc trò chuyện được mã hóa, hiện chưa đưa vào được.
 
 journal.window.import.response.error.add.holds.records = tệp { $slot1 } đó chứa bài đăng, cuộc trò chuyện hoặc hoạt động khác nên phải là một bản nhập riêng. mọi ảnh bên trong đi kèm bản nhập này đều không thêm được.
 
@@ -2599,7 +2599,7 @@ journal.window.import.response.error.add.none.wanted = không có ảnh nào tro
 
 journal.window.import.response.error.add.not.waiting = tệp { $slot1 } đó chưa được thêm vì bản nhập này đã bắt đầu, đã bỏ hoặc đã thay đổi ở nơi khác. quay lại các bản nhập để xem trạng thái hiện tại.
 
-journal.window.import.response.error.add.several.folders = tệp { $slot1 } đó chứa nhiều hơn một bản tải xuống nên chưa thêm gì. thêm từng tệp { $slot1 } đúng như { $slot2 } đã xuất cho bạn.
+journal.window.import.response.error.add.several.folders = tệp { $slot1 } đó chứa nhiều hơn một tệp tải xuống nên chưa thêm gì. thêm từng tệp { $slot1 } đúng như { $slot2 } đã xuất cho bạn.
 
 journal.window.import.response.error.add.too.large = nếu thêm tệp { $slot1 } đó, bản nhập này sẽ quá lớn. chọn khoảng ngày ngắn hơn ở đây rồi thêm lại { $slot1 }, hoặc bắt đầu với những gì đang có.
 
@@ -2653,7 +2653,7 @@ journal.window.import.response.error.this.import.s.source.or.date = nguồn ho�
 
 journal.window.import.response.error.this.journal.couldn.t.be.exported = không xuất được nhật ký này.
 
-journal.window.import.response.error.this.looks.like.a.strava.download = tệp này trông giống bản tải xuống { $slot1 } nên nhật ký không giữ lại. dùng thẻ { $slot2 } để chỉ đọc các buổi tập của bạn.
+journal.window.import.response.error.this.looks.like.a.strava.download = tệp này trông giống tệp tải xuống { $slot1 } nên nhật ký không giữ lại. dùng thẻ { $slot2 } để chỉ đọc các buổi tập của bạn.
 
 journal.window.import.response.error.your.journal.can.t.open.heic = nhật ký của bạn không mở trực tiếp được ảnh { $slot1 } hoặc { $slot2 }. thêm qua ứng dụng solstone trên điện thoại hoặc máy tính, hoặc chuyển đổi sang { $slot3 } trước.
 
@@ -2722,7 +2722,7 @@ journal.window.import.response.evernote.preview.dated = { $notes }, từ { $firs
 
 journal.window.import.response.evernote.preview.encrypted =
     { $quantity ->
-        *[other] { $count } ghi chú có phần được mã hóa sẽ bị bỏ qua.
+        *[other] { $count } ghi chú có một phần được mã hóa; phần đó sẽ bị bỏ qua.
     }
 
 journal.window.import.response.evernote.preview.undated = { $notes }. { $attachments }.
@@ -2813,7 +2813,7 @@ journal.window.import.source.apple.journal.upload.prompt = tải lên { $slot1 }
 
 journal.window.import.source.apple.notes.name = { $slot1 }
 
-journal.window.import.source.audio.archive.description = đưa các bản ghi âm { $slot1 } vào cùng thời điểm tạo bản ghi âm gốc
+journal.window.import.source.audio.archive.description = đưa các bản ghi âm { $slot1 } vào kèm thời điểm ghi âm gốc
 
 journal.window.import.source.audio.archive.name = kho âm thanh cũ
 
@@ -2915,7 +2915,7 @@ journal.window.import.source.recording.name = âm thanh cuộc họp
 
 journal.window.import.source.recording.upload.prompt = tải lên tệp âm thanh, video hoặc hình ảnh
 
-journal.window.import.source.strava.description = nhập các buổi tập từ bản tải xuống { $slot1 }
+journal.window.import.source.strava.description = nhập các buổi tập từ tệp tải xuống { $slot1 }
 
 journal.window.import.source.strava.name = { $slot1 }
 
@@ -3242,7 +3242,7 @@ journal.window.import.takeoutphotos.idle.heading = không có ảnh Google Takeo
 
 journal.window.import.takeoutphotos.leftout.ambiguous = ngày hoặc kết quả khớp chưa rõ
 
-journal.window.import.takeoutphotos.leftout.busymoments = ảnh chụp thừa trong khoảnh khắc đông đúc
+journal.window.import.takeoutphotos.leftout.busymoments = ảnh thừa trong những lúc chụp dồn dập
 
 journal.window.import.takeoutphotos.leftout.footer = không giữ lại nội dung ảnh nào cho những mục đã bỏ qua. bản xuất của bạn không bị thay đổi.
 
@@ -3300,7 +3300,7 @@ journal.window.import.takeoutphotos.range.empty = không có ảnh nào được
 
 journal.window.import.takeoutphotos.range.heading = chọn ngày muốn đưa vào
 
-journal.window.import.takeoutphotos.range.oneyear = năm qua
+journal.window.import.takeoutphotos.range.oneyear = 1 năm qua
 
 journal.window.import.takeoutphotos.range.sixmonths = 6 tháng qua
 
@@ -3308,7 +3308,7 @@ journal.window.import.takeoutphotos.range.thirtydays = 30 ngày qua
 
 journal.window.import.takeoutphotos.recap.leftout =
     { $quantity ->
-        *[other] { $display } ảnh đã chọn trước đó từng bị bỏ qua trong nhật ký nên vẫn để ở ngoài.
+        *[other] { $display } ảnh đã chọn từng bị bỏ qua trong nhật ký nên vẫn để ở ngoài.
     }
 
 journal.window.import.takeoutphotos.recap.matched =
@@ -3323,7 +3323,7 @@ journal.window.import.takeoutphotos.recap.received =
 
 journal.window.import.takeoutphotos.recap.suppressed =
     { $quantity ->
-        *[other] { $display } ảnh đã chọn trước đó từng bị gỡ khỏi nhật ký nên vẫn để ở ngoài.
+        *[other] { $display } ảnh đã chọn từng bị gỡ khỏi nhật ký nên vẫn để ở ngoài.
     }
 
 journal.window.import.takeoutphotos.resuming.lostack = tất cả ảnh đã chọn đều đã được ghi nhận trong nhật ký. xác nhận để hoàn tất bản nhập này mà không gửi thêm ảnh.
@@ -3631,7 +3631,7 @@ journal.window.loading.entities = đang tải thực thể…
 
 journal.window.loading.facets = đang tải khía cạnh…
 
-journal.window.loading.health = đang tải tình trạng…
+journal.window.loading.health = đang tải trạng thái…
 
 journal.window.loading.home = đang tải ngày của bạn…
 
@@ -3659,7 +3659,7 @@ journal.window.loading.speakers = đang tải người nói…
 
 journal.window.loading.stats = đang tải thống kê…
 
-journal.window.loading.status = đang tải tình trạng…
+journal.window.loading.status = đang tải trạng thái…
 
 journal.window.loading.support = đang tải hỗ trợ…
 
@@ -3671,7 +3671,7 @@ journal.window.loading.transcripts = đang tải bản chép lời…
 
 journal.window.loading.year = đang tải năm…
 
-journal.window.local.access.consent.needed = mở truy cập cục bộ sẽ cho phép mọi tài khoản trên máy tính chạy nhật ký và mọi chương trình đang chạy ở đó mở nhật ký của bạn mà không cần hỏi. xác nhận để bật.
+journal.window.local.access.consent.needed = mở truy cập trên máy chạy nhật ký sẽ cho phép mọi tài khoản trên máy đó, và mọi chương trình đang chạy ở đó, mở nhật ký của bạn mà không cần hỏi. xác nhận để bật.
 
 journal.window.local.access.heading = mở nhật ký của bạn
 
@@ -3679,13 +3679,13 @@ journal.window.local.access.instruction.other = mở nhật ký của bạn từ
 
 journal.window.local.access.instruction.windows = nếu nhật ký này là của bạn, mở từ ứng dụng journal, hoặc chạy { $open_command } trong terminal.
 
-journal.window.local.access.invalid.open = nêu rõ quyền truy cập cục bộ có mở hay không: { $slot1 } hoặc { $slot2 }.
+journal.window.local.access.invalid.open = nêu rõ truy cập trên máy chạy nhật ký có mở hay không: { $slot1 } hoặc { $slot2 }.
 
 journal.window.local.access.link.expired = liên kết này đã được dùng hoặc đã hết hạn.
 
 journal.window.local.access.save.failed = không lưu được lựa chọn của bạn. thử lại.
 
-journal.window.local.access.unavailable = lựa chọn này cần kết nối riêng của nhật ký, hiện chưa chạy trên máy tính chạy nhật ký của bạn. quyền truy cập cục bộ vẫn mở cho đến khi kết nối đó chạy lại.
+journal.window.local.access.unavailable = lựa chọn này cần kết nối riêng của nhật ký, hiện chưa chạy trên máy tính chạy nhật ký của bạn. truy cập trên máy chạy nhật ký vẫn mở cho đến khi kết nối đó chạy lại.
 
 journal.window.not.found.detail = không tìm thấy URL được yêu cầu trên máy chủ. nếu bạn tự nhập URL, kiểm tra lại chính tả rồi thử lại.
 
@@ -3731,9 +3731,9 @@ journal.window.notifications.device.windows.stopped.named.body = việc tiếp n
 
 journal.window.notifications.device.windows.stopped.named.title = việc tiếp nhận gặp sự cố trên { $device_name }
 
-journal.window.notifications.device.windows.stopped.resolved.named.body = việc tiếp nhận trên { $device_name } từng gặp sự cố và đã tự hết sau đó. mở ứng dụng solstone trên { $device_name } nếu bạn muốn kiểm tra.
+journal.window.notifications.device.windows.stopped.resolved.named.body = việc tiếp nhận trên { $device_name } từng gặp sự cố và đã hết sau đó. mở ứng dụng solstone trên { $device_name } nếu bạn muốn kiểm tra.
 
-journal.window.notifications.device.windows.stopped.resolved.unnamed.body = việc tiếp nhận trên PC đó từng gặp sự cố và đã tự hết sau đó. mở ứng dụng solstone trên PC đó nếu bạn muốn kiểm tra.
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = việc tiếp nhận trên PC đó từng gặp sự cố và đã hết sau đó. mở ứng dụng solstone trên PC đó nếu bạn muốn kiểm tra.
 
 journal.window.notifications.device.windows.stopped.unnamed.body = việc tiếp nhận trên PC đó gặp sự cố. mở ứng dụng solstone trên PC đó để kiểm tra chuyện gì đã xảy ra.
 
@@ -3752,7 +3752,7 @@ journal.window.notifications.door.cta = mở thông báo
 
 journal.window.notifications.door.unknown = thông báo gần đây
 
-journal.window.notifications.door.zero = đã xử lý xong tất cả
+journal.window.notifications.door.zero = không còn thông báo nào chưa đọc
 
 journal.window.notifications.empty = chưa có thông báo nào
 
@@ -3779,7 +3779,7 @@ journal.window.notifications.locked = nhật ký này đã khóa
 
 journal.window.notifications.mark.all =
     { $count ->
-        *[other] đánh dấu cả { $count } là đã đọc
+        *[other] đánh dấu tất cả là đã đọc ({ $count })
     }
 
 journal.window.notifications.mark.read = đánh dấu đã đọc
@@ -3809,7 +3809,7 @@ journal.window.notifications.open.device = kiểm tra thiết bị này
 
 journal.window.notifications.open.network = mở mạng
 
-journal.window.notifications.open.status = mở tình trạng
+journal.window.notifications.open.status = mở trạng thái
 
 journal.window.notifications.open.storage = mở cài đặt lưu trữ
 
@@ -3847,7 +3847,7 @@ journal.window.notifications.remove.confirm.ok = gỡ
 
 journal.window.notifications.remove.confirm.title = gỡ thông báo này khỏi danh sách của bạn?
 
-journal.window.notifications.remove.note = thao tác này chỉ gỡ khỏi danh sách này. sự cố không tự hết.
+journal.window.notifications.remove.note = thao tác này chỉ gỡ khỏi danh sách này, không giải quyết sự cố.
 
 journal.window.notifications.remove.short = gỡ
 
@@ -3901,7 +3901,7 @@ journal.window.notifications.settings.devices.pause = tạm dừng cảnh báo
 
 journal.window.notifications.settings.devices.paused = đã tạm dừng cảnh báo
 
-journal.window.notifications.settings.devices.paused.note = tiếp tục chỉ bỏ tạm dừng cảnh báo từ nhật ký. cảnh báo vẫn cần được bật trong cài đặt của thiết bị đó.
+journal.window.notifications.settings.devices.paused.note = thao tác tiếp tục chỉ bỏ tạm dừng cảnh báo từ nhật ký. cảnh báo vẫn cần được bật trong cài đặt của thiết bị đó.
 
 journal.window.notifications.settings.devices.registered = đăng ký nhận lần cuối { $time }
 
@@ -3946,7 +3946,7 @@ journal.window.notifications.undo.action = hoàn tác
 
 journal.window.notifications.undo.text =
     { $count ->
-        *[other] đã đánh dấu { $count } thông báo là đã đọc. thông báo mới đến vẫn giữ chưa đọc.
+        *[other] đã đánh dấu { $count } thông báo là đã đọc. thông báo mới đến vẫn chưa đọc.
     }
 
 journal.window.notifications.unread = chưa đọc
@@ -3962,7 +3962,7 @@ journal.window.notifications.week.deleted.body = bản nhìn lại tuần qua đ
 
 journal.window.notifications.week.deleted.title = tuần này không còn trong nhật ký của bạn
 
-journal.window.notifications.week.failed.body = thông báo này vẫn giữ chưa đọc cho đến khi tuần tải lên trên màn hình.
+journal.window.notifications.week.failed.body = thông báo này vẫn chưa đọc cho đến khi tuần tải lên trên màn hình.
 
 journal.window.notifications.week.failed.title = không tải được tuần này
 
