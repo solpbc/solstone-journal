@@ -9163,3 +9163,52 @@ test('recording every older missing original sends nothing when its list can\'t 
   assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.shared.write.not.sent')]);
   assert.ok(page.free());
 });
+
+test('automatic-retry waiting days stay calm on status while owner-actionable stuck rows alarm', async () => {
+  const retryWaitHolds = [
+    { day: '20260103', reason: 'retry_wait', count: 1 },
+    { day: '20260104', reason: 'retry_wait', count: 1 },
+  ];
+  const pendingVerdict = '2 days are still catching up.';
+  const calmPage = await openWell({
+    [STATE_READ]: stateWith({
+      ...workWith({ inventory: { ...PAGE_READS[STATE_READ].work.inventory, holds: retryWaitHolds } }),
+      ...backlogWith({
+        verdict: pendingVerdict,
+        pending_days: 2,
+        oldest_pending_day: '20260103',
+        stuck_rows: [],
+      }),
+    }),
+  });
+  assert.deepStrictEqual([...headline(calmPage), noteOf(calmPage)], ['HEALTH_GLANCE_OK', false, null]);
+  const verdictLine = calmPage.el('#backlogVerdict .backlog-verdict-line');
+  assert.ok(
+    verdictLine.textContent.includes(pendingVerdict),
+    'status shows the pending catching-up verdict',
+  );
+  assert.strictEqual(
+    verdictLine.querySelector('a')?.getAttribute('href'),
+    '#processingHolds',
+    'multi-day pending verdict links to held work',
+  );
+  assert.strictEqual(calmPage.doc.querySelectorAll('.held-work-row').length, 2, 'both retry_wait holds stay visible');
+
+  // Negative twin: when a day is stuck for an owner-actionable reason, stuck_rows surfaces it as failing.
+  const actionableReason = 'your AI provider turned down your key. check it on the thinking page';
+  const stuckPage = await openWell({
+    [STATE_READ]: stateWith({
+      ...workWith({ inventory: { ...PAGE_READS[STATE_READ].work.inventory, holds: retryWaitHolds } }),
+      ...backlogWith({
+        verdict: '1 day needs a hand, 1 more day is still catching up.',
+        pending_days: 1,
+        stuck_rows: [{ day: '20260104', reason: actionableReason, reason_code: 'provider_key_invalid' }],
+      }),
+    }),
+  });
+  assert.deepStrictEqual([...headline(stuckPage), noteOf(stuckPage)], ['HEALTH_GLANCE_WORK_RETRY', true, null]);
+  const stuckRow = stuckPage.doc
+    .querySelectorAll('.held-work-row')
+    .find(item => item.querySelector('p').textContent.includes(actionableReason));
+  assert.ok(stuckRow, 'owner-actionable stuck day is rendered with its recovery reason');
+});

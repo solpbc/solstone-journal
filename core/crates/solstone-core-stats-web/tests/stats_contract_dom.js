@@ -1860,5 +1860,105 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(idModelText.includes('gpt-6-mini'), `model name must stay unlocalized: ${idModelText}`);
   });
 
+  await test('pending automatic-retry days stay out of days-that-need-a-hand and show retry guidance without stacking generic copy', async () => {
+    const retryCopy = 'waiting to retry automatically. no action needed yet';
+    const fallbackCopy = 'a processing step keeps failing. try again';
+    const answer = statsAnswer();
+    Object.assign(answer.stats.backlog, {
+      pending_days: 3,
+      stuck_days: 0,
+      degraded: false,
+      days: [
+        {
+          day: '20261109',
+          state: 'pending',
+          segments: 0,
+          units: 1,
+          reason: 'catchup_backoff',
+          reason_code: 'catchup_backoff',
+          reason_copy: retryCopy,
+          backoff_stuck: true,
+          why: [{ mode: 'daily', name: 'morning_briefing', why: 'failed', reason_code: 'provider_unavailable' }],
+        },
+        {
+          day: '20261110',
+          state: 'pending',
+          segments: 0,
+          units: 1,
+          reason: 'catchup_backoff',
+          reason_code: 'catchup_backoff',
+          reason_copy: retryCopy,
+          backoff_stuck: true,
+          why: [{ mode: 'daily', name: 'morning_briefing', why: 'failed', reason_code: 'context_window_exceeded' }],
+        },
+        {
+          day: '20261111',
+          state: 'pending',
+          segments: 1,
+          units: 0,
+          reason: null,
+          reason_copy: fallbackCopy,
+          why: [{ mode: 'segment', name: 'documents', why: 'never_attempted' }],
+        },
+      ],
+    });
+    Object.assign(answer.stats.journal_status, {
+      verdict: '3 days are still catching up.',
+      pending_days: 3,
+    });
+    const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+    assert.strictEqual(p.errors.length, 0);
+    assert.strictEqual(p.q('.backlog-needs-hand'), null, 'pending automatic-retry days must not render needs-a-hand bucket');
+
+    const retryPlain = p.q('[data-backlog-row="20261109"]');
+    assert.ok(retryPlain, 'plain automatic-retry day renders in processing details');
+    assert.strictEqual(retryPlain.querySelector('.backlog-row-copy').textContent, retryCopy);
+    assert.strictEqual(retryPlain.querySelector('.backlog-row-reason'), null, 'generic WHY_FAILED is omitted beside retry copy');
+
+    const retrySpecific = p.q('[data-backlog-row="20261110"]');
+    assert.ok(retrySpecific, 'specific-reason automatic-retry day renders in processing details');
+    assert.strictEqual(retrySpecific.querySelector('.backlog-row-copy').textContent, retryCopy);
+    assert.ok(
+      retrySpecific.querySelector('.backlog-row-reason')?.textContent.length > 0,
+      'specific mapped unit reason still surfaces',
+    );
+
+    const ordinary = p.q('[data-backlog-row="20261111"]');
+    assert.ok(ordinary, 'ordinary pending day renders in processing details');
+    assert.notStrictEqual(
+      ordinary.querySelector('.backlog-row-copy').textContent,
+      fallbackCopy,
+      'ordinary pending day must not leak server fallback reason_copy',
+    );
+    assert.ok(
+      ordinary.querySelector('.backlog-row-reason')?.textContent.length > 0,
+      'ordinary pending day keeps its unit reason',
+    );
+
+    // Negative twin: a stuck day still renders the days-that-need-a-hand bucket.
+    const stuckAnswer = statsAnswer();
+    Object.assign(stuckAnswer.stats.backlog, {
+      pending_days: 0,
+      stuck_days: 1,
+      degraded: false,
+      days: [
+        {
+          day: '20261110',
+          state: 'stuck',
+          segments: 0,
+          units: 1,
+          reason: 'failing_step',
+          reason_code: 'provider_key_invalid',
+          reason_copy: 'your AI provider turned down your key. check it on the thinking page',
+          backoff_stuck: true,
+          why: [{ mode: 'daily', name: 'morning_briefing', why: 'failed', reason_code: 'provider_key_invalid' }],
+        },
+      ],
+    });
+    const stuckPage = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': stuckAnswer }) });
+    assert.strictEqual(stuckPage.errors.length, 0);
+    assert.ok(stuckPage.q('.backlog-needs-hand'), 'stuck day still renders needs-a-hand bucket');
+  });
+
   return cases;
 };

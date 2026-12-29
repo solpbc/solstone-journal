@@ -763,6 +763,13 @@
     return whyLabel(unit && unit.why, C);
   }
 
+  function isAutomaticRetryPending(day) {
+    return Boolean(
+      day && day.state === 'pending'
+        && (day.reason === 'catchup_backoff' || day.reason_code === 'catchup_backoff')
+    );
+  }
+
   // The single most useful reason to surface directly on a collapsed backlog
   // row, without expanding "work remaining" (G2-14). Real backlog days can
   // carry several why[] units where only some have a specific, mapped
@@ -772,7 +779,9 @@
   function topReasonLabel(day, C) {
     if (!Array.isArray(day.why) || day.why.length === 0) return null;
     const specific = day.why.find(unit => unit && unit.reason_code && UNIT_REASON_COPY[unit.reason_code]);
-    return unitReasonLabel(specific || day.why[0], C);
+    if (specific) return unitReasonLabel(specific, C);
+    if (isAutomaticRetryPending(day)) return null;
+    return unitReasonLabel(day.why[0], C);
   }
 
   // The server gives each backlog day the same reason /app/health shows.
@@ -788,7 +797,12 @@
 
   function dayCopy(day, C) {
     if (day.state === 'stuck') return C.DAY_BADGE;
-    if (day.state === 'pending') return C.CATCHING_UP_DAY;
+    if (day.state === 'pending') {
+      if (isAutomaticRetryPending(day) && typeof day.reason_copy === 'string' && day.reason_copy) {
+        return day.reason_copy;
+      }
+      return C.CATCHING_UP_DAY;
+    }
     if (day.state === 'complete') return C.VERDICT_CAUGHT_UP;
     return window.JournalI18n.render('journal.window.stats.day.state.unknown');
   }

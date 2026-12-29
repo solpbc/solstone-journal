@@ -103,3 +103,38 @@ pub const DETERMINISTIC_FAILURE_REASON_CODES: &[&str] = &[
     "token_budget_exceeded",
     "wall_clock_exceeded",
 ];
+
+/// Failure reason codes that require owner action even while a day is in
+/// automatic `daily-catchup` backoff. Backoff days without one of these (and
+/// without a stuck unit or stuck repair) stay pending rather than asking the
+/// owner for a hand.
+pub const OWNER_ACTIONABLE_BACKOFF_REASON_CODES: &[&str] = &[
+    // Auth and access issues that retries cannot clear.
+    "confidential_access_ended",
+    "provider_key_invalid",
+    "provider_key_missing",
+    "chatgpt_sign_in_required",
+    "chatgpt_not_eligible",
+    // Non-retryable reasoning ceiling.
+    "thinking_consumed_budget",
+    // Deterministic request refusal (retrying won't help).
+    "provider_request_rejected",
+    // Permanent setup, hardware, or artifact-integrity failures.
+    "model_not_found",
+    "unsupported_model",
+    "model_missing",
+    "local_model_missing",
+    "binary_missing",
+    "ram_insufficient",
+    "gpu_unavailable",
+    "gpu_probe_failed",
+    "unsupported_platform",
+    "host_unfit",
+    "cuda_runtime_incomplete",
+    "sha256_mismatch",
+    "archive_path_traversal",
+];
+
+pub fn is_owner_actionable_backoff_reason(code: &str) -> bool {
+    OWNER_ACTIONABLE_BACKOFF_REASON_CODES.contains(&code)
+}

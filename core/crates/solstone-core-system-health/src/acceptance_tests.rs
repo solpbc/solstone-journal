@@ -11,10 +11,10 @@ mod tests {
     use tempfile::TempDir;
 
     use crate::{
-        BACKLOG_STATE_COMPLETE, FilesystemHealthLogSource, FilesystemSegmentSource, HealthError,
-        HealthLogSource, SummaryFreshness, aggregate_unfinished_activities,
-        evaluate_backlog_status, format_summary_age, parse_summary_time, read_backlog_view,
-        select_unfinished_template, summary_freshness,
+        BACKLOG_STATE_COMPLETE, BACKLOG_STATE_PENDING, BacklogDay, FilesystemHealthLogSource,
+        FilesystemSegmentSource, HealthError, HealthLogSource, SummaryFreshness,
+        aggregate_unfinished_activities, evaluate_backlog_status, format_summary_age,
+        parse_summary_time, read_backlog_view, select_unfinished_template, summary_freshness,
     };
 
     fn configure_daily_work(journal: &Path, enabled: Option<&str>) {
@@ -522,6 +522,105 @@ mod tests {
         assert_eq!(judge(unread, 12), (1, Some("20261226".to_owned())));
         let stuck = json!([{"day": "20261226", "state": "stuck", "not_sensed": 0}]);
         assert_eq!(judge(stuck, 12), (0, Some("20261226".to_owned())));
+    }
+
+    #[test]
+    fn automatic_retry_backoff_day_is_not_hidden_as_awaiting_its_night() {
+        let now = Timestamp::new(1_800_000_000, 0).unwrap();
+        let generated = solstone_core_time::utc_rfc3339(now);
+        // Serialize real BacklogDay values through BacklogView so the wire JSON
+        // schema (`backoff_stuck`, `reason`) is exercised end to end.
+        let backoff_day = BacklogDay {
+            daily_coverage: None,
+            day: "20261225".to_owned(),
+            state: BACKLOG_STATE_PENDING.to_owned(),
+            segments: 0,
+            units: 0,
+            not_sensed: 0,
+            why: Vec::new(),
+            reason: Some(crate::REASON_CATCHUP_BACKOFF.to_owned()),
+            reason_code: Some(crate::REASON_CATCHUP_BACKOFF.to_owned()),
+            provider: None,
+            model: None,
+            error: None,
+            backoff: Some(crate::BackoffSummary {
+                backoff_stuck: true,
+                attempts: 3,
+                consecutive_non_completion: 3,
+                last_outcome: "timeout".to_owned(),
+                next_retry_at: 2.0,
+            }),
+            segment_repair: None,
+            capped_daily: None,
+            unfinished_activities: None,
+        };
+        let ordinary_today = BacklogDay {
+            daily_coverage: None,
+            day: "20261226".to_owned(),
+            state: BACKLOG_STATE_PENDING.to_owned(),
+            segments: 1,
+            units: 0,
+            not_sensed: 0,
+            why: Vec::new(),
+            reason: None,
+            reason_code: None,
+            provider: None,
+            model: None,
+            error: None,
+            backoff: None,
+            segment_repair: None,
+            capped_daily: None,
+            unfinished_activities: None,
+        };
+        let view = crate::BacklogView {
+            window: 30,
+            days: vec![backoff_day, ordinary_today],
+            pending_days: 2,
+            stuck_days: 0,
+            oldest_pending_day: Some("20261225".to_owned()),
+            errors: Vec::new(),
+            degraded: false,
+            malformed_line_count: 0,
+            indexer_phase: None,
+        };
+        let serialized = serde_json::to_value(&view).unwrap();
+        let status = evaluate_backlog_status(
+            serialized.as_object(),
+            Some(&generated),
+            now,
+            date(2026, 12, 26).at(9, 0, 0, 0),
+        );
+        // Before 10:00 local, yesterday's active backoff day stays visible and
+        // pending, while today's ordinary pending day still awaits its night.
+        assert_eq!(
+            status.days_awaiting_their_night,
+            vec!["20261226".to_owned()]
+        );
+        assert_eq!(status.pending_days, 1);
+        assert_eq!(status.oldest_pending_day.as_deref(), Some("20261225"));
+        let caught_up_verdict = solstone_core_window_catalog::text(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.system.health.backlog.verdict.all.caught.up",
+        );
+        assert_ne!(status.verdict, caught_up_verdict);
+        let stuck_verdict = solstone_core_window_catalog::render(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.system.health.backlog.verdict.stuck",
+            &[
+                ("count", solstone_core_window_catalog::Value::String("1")),
+                ("quantity", solstone_core_window_catalog::Value::Cardinal(1)),
+            ],
+        );
+        assert_ne!(status.verdict, stuck_verdict);
+        let expected_pending_verdict = solstone_core_window_catalog::render(
+            solstone_core_window_catalog::ENGLISH,
+            "journal.window.system.health.backlog.verdict.pending",
+            &[
+                ("count", solstone_core_window_catalog::Value::String("1")),
+                ("quantity", solstone_core_window_catalog::Value::Cardinal(1)),
+            ],
+        );
+        assert_eq!(status.verdict, expected_pending_verdict);
     }
 
     #[test]

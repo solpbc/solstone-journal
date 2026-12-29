@@ -234,4 +234,101 @@ mod tests {
             assert_eq!(rows[0]["reason_code"], code);
         }
     }
+
+    #[test]
+    fn pending_catchup_backoff_days_are_not_included_in_stuck_rows() {
+        use jiff::Timestamp;
+        use solstone_core_system_health::{
+            FilesystemHealthLogSource, FilesystemSegmentSource, HealthObservation,
+            read_backlog_view,
+        };
+
+        let tmp = tempfile::TempDir::new().unwrap();
+        let root = tmp.path();
+        let now = Timestamp::new(1_800_000_000, 0).unwrap();
+        let generated = solstone_core_time::utc_rfc3339(now);
+
+        let (talent, apps) = solstone_core_system::daily_coverage::package_roots().unwrap();
+        let configs =
+            solstone_core_system::daily_coverage::daily_configs(root, &talent, &apps).unwrap();
+        let overrides = configs
+            .into_iter()
+            .map(|config| {
+                let key = match config.key.split_once(':') {
+                    Some((app, name)) => format!("talent.{app}.{name}"),
+                    None => format!("talent.system.{}", config.key),
+                };
+                (key, json!({"disabled": config.key != "morning_briefing"}))
+            })
+            .collect::<serde_json::Map<String, serde_json::Value>>();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "identity": {"timezone": "UTC"},
+                "talent_overrides": overrides,
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        for day in ["20270112", "20270113"] {
+            let marker = root
+                .join("chronicle")
+                .join(day)
+                .join("health/stream.updated");
+            std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+            std::fs::write(&marker, "stream\n").unwrap();
+        }
+        // Day 20270112: automatic-retry backoff with no owner-actionable failure.
+        // Day 20270113: automatic-retry backoff with owner-actionable provider_key_invalid.
+        std::fs::write(
+            root.join("chronicle/20270113/health/001.jsonl"),
+            r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_key_invalid"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("health")).unwrap();
+        std::fs::write(
+            root.join("health/catchup-state.json"),
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "entries": {
+                    "20270112:daily-catchup": {
+                        "entered_backoff_at": 1,
+                        "attempts": 3,
+                        "consecutive_non_completion": 3,
+                        "last_outcome": "error",
+                        "reason_code": "daily_catchup_failed",
+                        "next_retry_at": 2
+                    },
+                    "20270113:daily-catchup": {
+                        "entered_backoff_at": 1,
+                        "attempts": 3,
+                        "consecutive_non_completion": 3,
+                        "last_outcome": "error",
+                        "reason_code": "daily_catchup_failed",
+                        "next_retry_at": 2
+                    }
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let view = read_backlog_view(
+            &FilesystemHealthLogSource::new(root),
+            &FilesystemSegmentSource,
+            root,
+            30,
+            now,
+        )
+        .unwrap();
+        assert_eq!(view.pending_days, 1);
+        assert_eq!(view.stuck_days, 1);
+        let observation = serde_json::to_value(HealthObservation::new(&generated, &view)).unwrap();
+        let rows = stuck_rows(observation["backlog"].as_object(), ENGLISH);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["day"], "20270113");
+        assert_eq!(rows[0]["reason_code"], "provider_key_invalid");
+    }
 }

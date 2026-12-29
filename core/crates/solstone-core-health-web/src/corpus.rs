@@ -305,6 +305,9 @@ fn ac3_replays_all_captured_health_cases_through_the_shell() {
                         assert!(actual["backlog"]["copy"]["action_redo_scratch"].is_string());
                         actual["backlog"]["copy"]["action_redo_scratch"] =
                             wanted["backlog"]["copy"]["action_redo_scratch"].clone();
+                        assert!(actual["backlog"]["copy"]["bucket_description"].is_string());
+                        actual["backlog"]["copy"]["bucket_description"] =
+                            wanted["backlog"]["copy"]["bucket_description"].clone();
                         assert!(actual["integrity"]["state"].is_string());
                         assert!(actual["integrity"]["findings"].is_array());
                         actual.as_object_mut().unwrap().remove("integrity");

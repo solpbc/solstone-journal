@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, text};
 
 use crate::not_yet::overnight_window_ahead;
-use crate::vocabulary::{BACKLOG_STATE_PENDING, BACKLOG_STATE_STUCK};
+use crate::vocabulary::{BACKLOG_STATE_PENDING, BACKLOG_STATE_STUCK, REASON_CATCHUP_BACKOFF};
 use crate::{cardinal_quantity, render_count};
 
 pub const BACKLOG_FRESHNESS_MAX_AGE_HOURS: i64 = 36;
@@ -255,13 +255,18 @@ pub fn evaluate_backlog_status(
 
 /// A day waits for the night that writes it up, so it isn't catching up until
 /// that night is over. One with recordings left unread long past their usual
-/// wait counts whatever the hour, and so does a stuck day.
+/// wait counts whatever the hour, and so does a stuck day or one already
+/// waiting in automatic-retry backoff.
 fn days_awaiting_their_night(backlog: &Map<String, Value>, local_now: DateTime) -> Vec<&str> {
     let days = backlog.get("days").and_then(Value::as_array);
     days.into_iter()
         .flatten()
         .filter(|day| day["state"] == BACKLOG_STATE_PENDING)
         .filter(|day| parse_count(day.get("not_sensed")) == 0)
+        .filter(|day| {
+            day.get("backoff_stuck") != Some(&Value::Bool(true))
+                && day.get("reason").and_then(Value::as_str) != Some(REASON_CATCHUP_BACKOFF)
+        })
         .filter_map(|day| day["day"].as_str())
         .filter(|day| {
             Date::strptime("%Y%m%d", day).is_ok_and(|day| overnight_window_ahead(day, local_now))

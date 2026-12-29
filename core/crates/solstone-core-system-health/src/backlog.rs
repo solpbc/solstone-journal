@@ -342,19 +342,35 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                 };
                 let representative = representative_reason_unit(&why);
                 let mut reason_code = representative.and_then(|unit| unit.reason_code.clone());
-                let representative_provider = representative.and_then(|unit| unit.provider.clone());
-                let representative_model = representative.and_then(|unit| unit.model.clone());
+                let mut representative_provider =
+                    representative.and_then(|unit| unit.provider.clone());
+                let mut representative_model = representative.and_then(|unit| unit.model.clone());
+                let mut backoff_stuck_for_owner = false;
                 if reason.is_none() && backoff.is_some() {
-                    if reason_code.as_deref() == Some("confidential_access_ended") {
-                        reason = Some("confidential_access_ended".to_owned());
+                    if let Some(unit) = owner_actionable_backoff_unit(&why) {
+                        let code = unit
+                            .reason_code
+                            .as_deref()
+                            .expect("owner-actionable unit has reason_code");
+                        reason = Some(if code == "confidential_access_ended" {
+                            "confidential_access_ended".to_owned()
+                        } else {
+                            REASON_FAILING_STEP.to_owned()
+                        });
+                        reason_code = Some(code.to_owned());
+                        representative_provider = unit.provider.clone();
+                        representative_model = unit.model.clone();
+                        backoff_stuck_for_owner = true;
                     } else {
                         reason = Some(REASON_CATCHUP_BACKOFF.to_owned());
                         reason_code = Some(REASON_CATCHUP_BACKOFF.to_owned());
+                        representative_provider = None;
+                        representative_model = None;
                     }
                 }
-                let state = if why.iter().any(|unit| unit.stuck) || backoff.is_some() {
+                let state = if why.iter().any(|unit| unit.stuck) || backoff_stuck_for_owner {
                     BACKLOG_STATE_STUCK
-                } else if segment_depth > 0 || !why.is_empty() {
+                } else if segment_depth > 0 || !why.is_empty() || backoff.is_some() {
                     BACKLOG_STATE_PENDING
                 } else {
                     BACKLOG_STATE_COMPLETE
@@ -434,6 +450,9 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                         .map_or(0, |r| r.failure_count as usize),
                     },
                 });
+                let loop1_backoff_classified =
+                    day.backoff.is_some() && !day.why.iter().any(|unit| unit.stuck);
+                let mut loop2_conflict_or_ambiguous = false;
                 for unit in &coverage.units {
                     if unit.state
                         != solstone_core_system::daily_coverage::CoverageState::Outstanding
@@ -514,10 +533,50 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                         lifecycle_state,
                     });
                     if conflicting || ambiguous_started {
+                        loop2_conflict_or_ambiguous = true;
                         day.state = BACKLOG_STATE_STUCK.to_owned();
+                        if day.reason.as_deref() == Some(REASON_CATCHUP_BACKOFF) {
+                            day.reason = Some(REASON_FAILING_STEP.to_owned());
+                        }
                         if let Some(reason) = unit.reason_code.as_ref() {
                             day.reason_code = Some(reason.clone());
+                        } else if day.reason_code.as_deref() == Some(REASON_CATCHUP_BACKOFF) {
+                            day.reason_code = None;
                         }
+                    }
+                }
+                if loop1_backoff_classified
+                    && day.state != BACKLOG_STATE_UNKNOWN
+                    && let Some((code, provider, model)) = owner_actionable_backoff_unit(&day.why)
+                        .map(|unit| {
+                            (
+                                unit.reason_code
+                                    .clone()
+                                    .expect("owner-actionable unit has reason_code"),
+                                unit.provider.clone(),
+                                unit.model.clone(),
+                            )
+                        })
+                {
+                    if !loop2_conflict_or_ambiguous {
+                        day.state = BACKLOG_STATE_STUCK.to_owned();
+                        day.reason = Some(if code == "confidential_access_ended" {
+                            "confidential_access_ended".to_owned()
+                        } else {
+                            REASON_FAILING_STEP.to_owned()
+                        });
+                        day.reason_code = Some(code);
+                        day.provider = provider;
+                        day.model = model;
+                    } else if code == "confidential_access_ended" {
+                        day.reason = Some("confidential_access_ended".to_owned());
+                        day.reason_code = Some(code);
+                        day.provider = provider;
+                        day.model = model;
+                    } else if day.reason_code.is_none() {
+                        day.reason_code = Some(code);
+                        day.provider = provider;
+                        day.model = model;
                     }
                 }
                 day.units = day.why.len();
@@ -935,6 +994,35 @@ fn non_segment_failed_units(
         })
         .map(|(unit, state)| failed_backlog_unit(unit, state, stream_updated_ms))
         .collect()
+}
+
+fn owner_actionable_backoff_unit(why: &[BacklogUnit]) -> Option<&BacklogUnit> {
+    why.iter()
+        .filter(|unit| {
+            unit.why == WHY_FAILED
+                && unit
+                    .reason_code
+                    .as_deref()
+                    .is_some_and(crate::is_owner_actionable_backoff_reason)
+        })
+        .min_by(|left, right| {
+            (
+                left.reason_code.as_deref() != Some("confidential_access_ended"),
+                &left.mode,
+                &left.name,
+                left.facet.as_deref().unwrap_or(""),
+                left.stream.as_deref().unwrap_or(""),
+                left.segment.as_deref().unwrap_or(""),
+            )
+                .cmp(&(
+                    right.reason_code.as_deref() != Some("confidential_access_ended"),
+                    &right.mode,
+                    &right.name,
+                    right.facet.as_deref().unwrap_or(""),
+                    right.stream.as_deref().unwrap_or(""),
+                    right.segment.as_deref().unwrap_or(""),
+                ))
+        })
 }
 
 fn representative_reason_unit(why: &[BacklogUnit]) -> Option<&BacklogUnit> {

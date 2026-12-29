@@ -131,11 +131,6 @@ async fn assert_case(router: axum::Router, case: &Value, phase: &str, root: &tem
         body.remove("admin_terminal");
     }
     let mut wanted = expected["body"].clone();
-    replace_text(
-        &mut wanted,
-        "these days stopped on their own and can't pick back up without you — here's why, and what to try.",
-        "some days retry automatically; others need your help. each day shows its current status.",
-    );
     // Generator metadata is the talent registry's own frontmatter, so it comes
     // from the live registry: renaming, adding or retiring a talent does not
     // drift this reference.

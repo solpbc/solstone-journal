@@ -11243,7 +11243,7 @@ journal.window.health.backlog.action.process.now = prioritize day
 
 journal.window.health.backlog.action.redo.scratch = redo write-ups
 
-journal.window.health.backlog.bucket.description = some days retry automatically; others need your help. each day shows its current status.
+journal.window.health.backlog.bucket.description = these days couldn't finish on their own. each day shows its current status.
 
 journal.window.health.backlog.bucket.heading = days that need a hand
 
@@ -17604,7 +17604,7 @@ journal.window.stats.backlog.scope = last 30 days
 
 journal.window.stats.backlog.stuck.badge = stuck
 
-journal.window.stats.backlog.stuck.description = some days retry automatically; others need your help. each day shows its current status.
+journal.window.stats.backlog.stuck.description = these days couldn't finish on their own. each day shows its current status.
 
 journal.window.stats.backlog.stuck.heading = days that need a hand
 

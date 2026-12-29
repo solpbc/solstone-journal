@@ -1997,4 +1997,235 @@ mod tests {
         assert_eq!(sibling_glance["severity"], "amber");
         assert_eq!(sibling_glance["issues"].as_array().unwrap().len(), 1);
     }
+
+    #[test]
+    fn composed_backlog_observation_keeps_automatic_retry_calm_on_home_and_flags_actionable_or_stuck_days()
+     {
+        use solstone_core_system_health::{
+            FilesystemHealthLogSource, FilesystemSegmentSource, HEALTH_OBSERVATION_FILE,
+            HealthObservation, read_backlog_view,
+        };
+
+        let n = now();
+        let now_ms = n.as_millisecond();
+        let generated = solstone_core_time::utc_rfc3339(n);
+        let active_capture = json!({
+            "status": "active",
+            "registry": "registry_complete",
+            "clients": [{
+                "name": "MacBook",
+                "cid": "sha256:mac",
+                "failing": false,
+                "status": "active",
+                "reach": "active",
+                "capture_elapsed_ms": 5_000,
+                "source_delivery": {}
+            }],
+            "unassessed": [],
+        });
+
+        let configure_morning_briefing = |root: &std::path::Path| {
+            let (talent, apps) = solstone_core_system::daily_coverage::package_roots().unwrap();
+            let configs =
+                solstone_core_system::daily_coverage::daily_configs(root, &talent, &apps).unwrap();
+            let overrides = configs
+                .into_iter()
+                .map(|config| {
+                    let key = match config.key.split_once(':') {
+                        Some((app, name)) => format!("talent.{app}.{name}"),
+                        None => format!("talent.system.{}", config.key),
+                    };
+                    (key, json!({"disabled": config.key != "morning_briefing"}))
+                })
+                .collect::<serde_json::Map<String, Value>>();
+            std::fs::create_dir_all(root.join("config")).unwrap();
+            std::fs::write(
+                root.join("config/journal.json"),
+                serde_json::to_vec(&json!({
+                    "setup": {"completed_at": now_ms / 1000 - 86_400},
+                    "identity": {"timezone": "UTC"},
+                    "talent_overrides": overrides,
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+        };
+
+        let write_incomplete_and_backoff = |root: &std::path::Path, days: &[&str]| {
+            let mut entries = serde_json::Map::new();
+            for day in days {
+                let marker = root
+                    .join("chronicle")
+                    .join(day)
+                    .join("health/stream.updated");
+                std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+                std::fs::write(&marker, "stream\n").unwrap();
+                entries.insert(
+                    format!("{day}:daily-catchup"),
+                    json!({
+                        "entered_backoff_at": 1,
+                        "attempts": 3,
+                        "consecutive_non_completion": 3,
+                        "last_outcome": "error",
+                        "reason_code": "daily_catchup_failed",
+                        "next_retry_at": 2
+                    }),
+                );
+            }
+            let state = root.join("health/catchup-state.json");
+            std::fs::create_dir_all(state.parent().unwrap()).unwrap();
+            std::fs::write(
+                state,
+                serde_json::to_vec(&json!({"version": 1, "entries": entries})).unwrap(),
+            )
+            .unwrap();
+        };
+
+        let evaluate_home = |root: &std::path::Path| {
+            let view = read_backlog_view(
+                &FilesystemHealthLogSource::new(root),
+                &FilesystemSegmentSource,
+                root,
+                30,
+                n,
+            )
+            .unwrap();
+            let observation = HealthObservation::new(&generated, &view);
+            std::fs::write(
+                root.join(HEALTH_OBSERVATION_FILE),
+                serde_json::to_vec(&observation).unwrap(),
+            )
+            .unwrap();
+            let ctx = crate::HomeContext::new(root, n);
+            let backlog = crate::readers::load_backlog_source(&ctx);
+            let glance = build_health_glance(
+                &active_capture,
+                Some("5 seconds ago"),
+                &backlog,
+                &Value::Null,
+                n,
+                None,
+            );
+            (view, glance)
+        };
+
+        // 1. Two days waiting on automatic retry for non-actionable causes stay calm on Home.
+        {
+            let tmp = tempfile::TempDir::new().unwrap();
+            let root = tmp.path();
+            configure_morning_briefing(root);
+            write_incomplete_and_backoff(root, &["20260512", "20260513"]);
+            let (view, glance) = evaluate_home(root);
+            assert_eq!(view.pending_days, 2);
+            assert_eq!(view.stuck_days, 0);
+            assert_eq!(view.days.len(), 2);
+            assert!(view.days.iter().all(|day| day.backoff.is_some()));
+            assert_eq!(glance["verdict"], "ok");
+            assert!(
+                glance["issues"].as_array().unwrap().is_empty(),
+                "automatic-retry-only backlog must not raise Home issues: {glance}"
+            );
+        }
+
+        // 2a. Owner-actionable backoff day (Loop 1 provider_key_invalid) asks for a hand on Home.
+        {
+            let tmp = tempfile::TempDir::new().unwrap();
+            let root = tmp.path();
+            configure_morning_briefing(root);
+            write_incomplete_and_backoff(root, &["20260513"]);
+            let health_dir = root.join("chronicle/20260513/health");
+            std::fs::create_dir_all(&health_dir).unwrap();
+            std::fs::write(
+                health_dir.join("001.jsonl"),
+                r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_key_invalid"}"#,
+            )
+            .unwrap();
+            let (_, glance) = evaluate_home(root);
+            assert_eq!(glance["verdict"], "attention", "{glance}");
+            assert_eq!(glance["severity"], "red", "{glance}");
+            let issues = glance["issues"].as_array().unwrap();
+            assert_eq!(issues.len(), 1);
+            assert_eq!(
+                issues[0]["text"],
+                text(ENGLISH, "journal.window.home.health.backlog.day.needs.help")
+            );
+        }
+
+        // 2b. Owner-actionable backoff day via Loop 2 daily-only confidential_access_ended asks for a hand.
+        {
+            let tmp = tempfile::TempDir::new().unwrap();
+            let root = tmp.path();
+            configure_morning_briefing(root);
+            write_incomplete_and_backoff(root, &["20260513"]);
+            let coverage =
+                solstone_core_system::daily_coverage::read_daily_coverage(root, "20260513")
+                    .unwrap();
+            let unit = coverage
+                .units
+                .iter()
+                .find(|u| u.identity.name == "morning_briefing")
+                .unwrap();
+            let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+                unit.identity.clone(),
+                &unit.evidence_revision,
+                &unit.contract_digest,
+            );
+            record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+            record.reason_code = Some("confidential_access_ended".to_owned());
+            record.failure_count = 1;
+            solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+
+            let (_, glance) = evaluate_home(root);
+            assert_eq!(glance["verdict"], "attention", "{glance}");
+            assert_eq!(glance["severity"], "red", "{glance}");
+            let issues = glance["issues"].as_array().unwrap();
+            assert_eq!(issues.len(), 1);
+            assert_eq!(
+                issues[0]["text"],
+                text(ENGLISH, "journal.window.home.health.backlog.day.needs.help")
+            );
+        }
+
+        // 3. Genuinely stuck day (3x unit failure) still asks for a hand on Home.
+        {
+            let tmp = tempfile::TempDir::new().unwrap();
+            let root = tmp.path();
+            configure_morning_briefing(root);
+            let seg = root.join("chronicle/20260513/120000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            std::fs::write(seg.join("screen.jsonl"), "{\"timestamp\":0}\n").unwrap();
+            let health_dir = root.join("chronicle/20260513/health");
+            std::fs::create_dir_all(&health_dir).unwrap();
+            std::fs::write(
+                health_dir.join("001.jsonl"),
+                [
+                    r#"{"event":"sense.complete","ts":1,"mode":"segment","stream":"_default","segment":"120000_60","density":"active"}"#,
+                    &format!(r#"{{"event":"talent.fail","ts":{},"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}}"#, now_ms - 3_000),
+                    &format!(r#"{{"event":"talent.fail","ts":{},"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}}"#, now_ms - 2_000),
+                    &format!(r#"{{"event":"talent.fail","ts":{},"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}}"#, now_ms - 1_000),
+                ]
+                .join("\n"),
+            )
+            .unwrap();
+            let marker = health_dir.join("stream.updated");
+            std::fs::write(&marker, "stream\n").unwrap();
+            std::fs::File::open(&marker)
+                .unwrap()
+                .set_times(std::fs::FileTimes::new().set_modified(
+                    std::time::SystemTime::UNIX_EPOCH
+                        + std::time::Duration::from_millis(u64::try_from(now_ms - 1_000).unwrap()),
+                ))
+                .unwrap();
+
+            let (_, glance) = evaluate_home(root);
+            assert_eq!(glance["verdict"], "attention", "{glance}");
+            assert_eq!(glance["severity"], "red", "{glance}");
+            let issues = glance["issues"].as_array().unwrap();
+            assert_eq!(issues.len(), 1);
+            assert_eq!(
+                issues[0]["text"],
+                text(ENGLISH, "journal.window.home.health.backlog.day.needs.help")
+            );
+        }
+    }
 }

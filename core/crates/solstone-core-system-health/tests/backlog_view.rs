@@ -447,7 +447,7 @@ fn failed_terminal_read_is_a_local_unknown() {
 }
 
 #[test]
-fn backoff_makes_an_otherwise_empty_incomplete_day_stuck() {
+fn backoff_keeps_an_otherwise_empty_incomplete_day_pending() {
     let temporary = TempDir::new().unwrap();
     let root = temporary.path();
     let day = "20990101";
@@ -464,8 +464,14 @@ fn backoff_makes_an_otherwise_empty_incomplete_day_stuck() {
     )
     .unwrap();
     let result = view(root, 1);
-    assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+    assert_eq!(result.days[0].state, BACKLOG_STATE_PENDING);
+    assert_eq!(result.pending_days, 1);
+    assert_eq!(result.stuck_days, 0);
     assert_eq!(result.days[0].reason.as_deref(), Some("catchup_backoff"));
+    assert_eq!(
+        result.days[0].reason_code.as_deref(),
+        Some("catchup_backoff")
+    );
     assert_eq!(
         result.days[0].backoff.as_ref().unwrap().last_outcome,
         "timeout"
@@ -490,7 +496,12 @@ fn a_backoff_left_from_before_the_days_outputs_were_made_is_not_stuck() {
         .to_string(),
     )
     .unwrap();
-    assert_eq!(view(root, 1).days[0].state, BACKLOG_STATE_STUCK);
+    let initial = view(root, 1);
+    assert_eq!(initial.days[0].state, BACKLOG_STATE_PENDING);
+    assert_eq!(initial.pending_days, 1);
+    assert_eq!(initial.stuck_days, 0);
+    assert!(initial.days[0].backoff.is_some());
+    assert_eq!(initial.days[0].reason.as_deref(), Some("catchup_backoff"));
 
     let coverage = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
     let unit = coverage
@@ -722,6 +733,625 @@ fn catchup_backoff_with_confidential_access_ended_preserves_reason_code() {
             solstone_core_window_catalog::ENGLISH,
             "journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking"
         )
+    );
+}
+
+fn write_daily_catchup_backoff(root: &Path, day: &str) {
+    let state = root.join("health/catchup-state.json");
+    fs::create_dir_all(state.parent().unwrap()).unwrap();
+    fs::write(
+        state,
+        json!({"version": 1, "entries": {format!("{day}:daily-catchup"): {
+            "entered_backoff_at": 1,
+            "attempts": 3,
+            "consecutive_non_completion": 3,
+            "last_outcome": "error",
+            "reason_code": "daily_catchup_failed",
+            "next_retry_at": 2
+        }}})
+        .to_string(),
+    )
+    .unwrap();
+}
+
+fn two_daily_talent_roots(root: &Path, day: &str) -> (PathBuf, PathBuf) {
+    let talent = root.join("test-talents");
+    let apps = root.join("test-apps");
+    fs::create_dir_all(&talent).unwrap();
+    fs::create_dir_all(apps.join("entities/talent")).unwrap();
+    fs::write(
+        talent.join("morning_briefing.md"),
+        "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"output\":\"json\",\"schedule\":\"daily\",\"priority\":50,\"hook\":{\"pre\":\"morning_briefing\"}\n}\nBrief the morning.\n",
+    )
+    .unwrap();
+    fs::write(
+        apps.join("entities/talent/entity_suggest.md"),
+        "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"output\":\"json\",\"schedule\":\"daily\",\"priority\":57,\"multi_facet\":true,\"hook\":{\"pre\":\"entities:entity_suggest\",\"post\":\"entities:entity_suggest\"}\n}\nPropose durable facts.\n",
+    )
+    .unwrap();
+    let work = root.join("facets/work");
+    fs::create_dir_all(&work).unwrap();
+    fs::write(work.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        serde_json::to_vec(&json!({"identity":{"timezone":"UTC"}})).unwrap(),
+    )
+    .unwrap();
+    let talents_dir = root.join("chronicle").join(day).join("talents");
+    fs::create_dir_all(&talents_dir).unwrap();
+    fs::write(talents_dir.join("flow.md"), "# Flow\nMorning check-in.\n").unwrap();
+    let seg_talents = root.join("chronicle").join(day).join("120000_60/talents");
+    fs::create_dir_all(&seg_talents).unwrap();
+    fs::write(seg_talents.join("facets.json"), r#"[{"facet":"work"}]"#).unwrap();
+    let coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+        root, day, &talent, &apps,
+    )
+    .unwrap();
+    assert_eq!(
+        coverage.units.len(),
+        2,
+        "expected two synthetic daily units, got {}",
+        coverage.units.len()
+    );
+    assert!(
+        coverage.units.iter().all(|u| u.state.is_owed()),
+        "expected both synthetic daily units to be owed: {:?}",
+        coverage.units
+    );
+    (talent, apps)
+}
+
+fn view_with_roots(root: &Path, window: usize, talent: &Path, apps: &Path) -> BacklogView {
+    solstone_core_system_health::read_backlog_view_with_roots(
+        &FilesystemHealthLogSource::new(root),
+        &FilesystemSegmentSource,
+        root,
+        window,
+        now(),
+        talent,
+        apps,
+    )
+    .unwrap()
+}
+
+#[test]
+fn non_actionable_backoff_reasons_stay_pending_across_loop1_and_loop2() {
+    for code in [
+        "provider_unavailable",
+        "wall_clock_exceeded",
+        "thinking_engine_not_chosen",
+        "install_busy",
+        "chatgpt_usage_limit",
+        "provider_quota_exceeded",
+    ] {
+        // Loop 1: activity failure with a non-actionable reason under active backoff.
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[&format!(
+                r#"{{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"{code}","provider":"openai","model":"gpt-x"}}"#
+            )],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_PENDING, "loop1 {code}");
+        assert_eq!(result.pending_days, 1, "loop1 {code}");
+        assert_eq!(result.stuck_days, 0, "loop1 {code}");
+        assert_eq!(
+            result.days[0].reason.as_deref(),
+            Some("catchup_backoff"),
+            "loop1 {code}"
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("catchup_backoff"),
+            "loop1 {code}"
+        );
+        assert!(result.days[0].provider.is_none(), "loop1 {code}");
+        assert!(result.days[0].model.is_none(), "loop1 {code}");
+        assert!(result.days[0].backoff.is_some(), "loop1 {code}");
+
+        // Loop 2: daily-only Outstanding failure with a non-actionable reason under active backoff.
+        let daily_tmp = TempDir::new().unwrap();
+        let daily_root = daily_tmp.path();
+        incomplete(daily_root, day, NOW_MS);
+        owe_a_daily_output(daily_root, day);
+        let coverage =
+            solstone_core_system::daily_coverage::read_daily_coverage(daily_root, day).unwrap();
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "morning_briefing")
+            .unwrap();
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            unit.identity.clone(),
+            &unit.evidence_revision,
+            &unit.contract_digest,
+        );
+        record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        record.reason_code = Some(code.to_owned());
+        record.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(daily_root, &record).unwrap();
+        write_daily_catchup_backoff(daily_root, day);
+
+        let daily_result = view(daily_root, 1);
+        assert_eq!(
+            daily_result.days[0].state, BACKLOG_STATE_PENDING,
+            "loop2 {code}"
+        );
+        assert_eq!(daily_result.pending_days, 1, "loop2 {code}");
+        assert_eq!(daily_result.stuck_days, 0, "loop2 {code}");
+        assert_eq!(
+            daily_result.days[0].reason.as_deref(),
+            Some("catchup_backoff"),
+            "loop2 {code}"
+        );
+        assert_eq!(
+            daily_result.days[0].reason_code.as_deref(),
+            Some("catchup_backoff"),
+            "loop2 {code}"
+        );
+        assert!(daily_result.days[0].backoff.is_some(), "loop2 {code}");
+    }
+}
+
+#[test]
+fn owner_actionable_backoff_reasons_mark_day_stuck_in_loop1_and_loop2() {
+    let backoff_copy = backlog_day_reason_copy(
+        json!({"reason": "catchup_backoff", "reason_code": "catchup_backoff"})
+            .as_object()
+            .unwrap(),
+    );
+
+    // Loop 1: activity/flush failures carrying owner-actionable codes.
+    for code in [
+        "confidential_access_ended",
+        "provider_key_invalid",
+        "chatgpt_sign_in_required",
+        "thinking_consumed_budget",
+        "provider_request_rejected",
+        "model_not_found",
+    ] {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[&format!(
+                r#"{{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"{code}","provider":"openai","model":"gpt-x"}}"#
+            )],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK, "loop1 {code}");
+        assert_eq!(result.stuck_days, 1, "loop1 {code}");
+        assert_eq!(result.pending_days, 0, "loop1 {code}");
+        assert_ne!(
+            result.days[0].reason.as_deref(),
+            Some("catchup_backoff"),
+            "loop1 {code}"
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some(code),
+            "loop1 {code}"
+        );
+        assert_eq!(result.days[0].provider.as_deref(), Some("openai"));
+        assert_eq!(result.days[0].model.as_deref(), Some("gpt-x"));
+        let day_value = serde_json::to_value(&result.days[0]).unwrap();
+        assert_ne!(
+            backlog_day_reason_copy(day_value.as_object().unwrap()),
+            backoff_copy,
+            "loop1 {code}"
+        );
+    }
+
+    // Loop 2: daily-only Outstanding failures (non-1-capped owner-actionable codes).
+    for code in [
+        "confidential_access_ended",
+        "provider_key_invalid",
+        "chatgpt_sign_in_required",
+        "thinking_consumed_budget",
+    ] {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        let coverage =
+            solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "morning_briefing")
+            .unwrap();
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            unit.identity.clone(),
+            &unit.evidence_revision,
+            &unit.contract_digest,
+        );
+        record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        record.reason_code = Some(code.to_owned());
+        record.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK, "loop2 {code}");
+        assert_eq!(result.stuck_days, 1, "loop2 {code}");
+        assert_eq!(result.pending_days, 0, "loop2 {code}");
+        assert_ne!(
+            result.days[0].reason.as_deref(),
+            Some("catchup_backoff"),
+            "loop2 {code}"
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some(code),
+            "loop2 {code}"
+        );
+        let day_value = serde_json::to_value(&result.days[0]).unwrap();
+        assert_ne!(
+            backlog_day_reason_copy(day_value.as_object().unwrap()),
+            backoff_copy,
+            "loop2 {code}"
+        );
+    }
+}
+
+#[test]
+fn owner_actionable_unit_beats_earlier_non_actionable_unit_and_confidential_wins() {
+    // Alphabetically earlier non-actionable `activity` unit must not hide `flush/provider_key_invalid`.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[
+                r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_unavailable","provider":"local","model":"m1"}"#,
+                r#"{"event":"talent.fail","ts":2100,"mode":"flush","name":"story","facet":"work","reason_code":"provider_key_invalid","provider":"openai","model":"gpt-x"}"#,
+            ],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("provider_key_invalid")
+        );
+        assert_eq!(result.days[0].provider.as_deref(), Some("openai"));
+        assert_eq!(result.days[0].model.as_deref(), Some("gpt-x"));
+    }
+
+    // Loop 1 non-actionable `activity` unit + Loop 2 daily `confidential_access_ended`.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[
+                r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_unavailable"}"#,
+            ],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        let coverage =
+            solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "morning_briefing")
+            .unwrap();
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            unit.identity.clone(),
+            &unit.evidence_revision,
+            &unit.contract_digest,
+        );
+        record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        record.reason_code = Some("confidential_access_ended".to_owned());
+        record.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(
+            result.days[0].reason.as_deref(),
+            Some("confidential_access_ended")
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("confidential_access_ended")
+        );
+    }
+
+    // `confidential_access_ended` wins over an alphabetically earlier actionable code.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[
+                r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_key_invalid"}"#,
+                r#"{"event":"talent.fail","ts":2100,"mode":"flush","name":"story","facet":"work","reason_code":"confidential_access_ended"}"#,
+            ],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(
+            result.days[0].reason.as_deref(),
+            Some("confidential_access_ended")
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("confidential_access_ended")
+        );
+    }
+
+    // Cross-loop: Loop 1 `activity/provider_key_invalid` (with provider/model) yields to
+    // Loop 2 `daily/confidential_access_ended`, clearing stale Loop 1 provider/model metadata.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let day = "20990101";
+        health(
+            root,
+            day,
+            &[
+                r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"provider_key_invalid","provider":"openai","model":"gpt-x"}"#,
+            ],
+        );
+        incomplete(root, day, NOW_MS);
+        owe_a_daily_output(root, day);
+        let coverage =
+            solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+        let unit = coverage
+            .units
+            .iter()
+            .find(|u| u.identity.name == "morning_briefing")
+            .unwrap();
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            unit.identity.clone(),
+            &unit.evidence_revision,
+            &unit.contract_digest,
+        );
+        record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        record.reason_code = Some("confidential_access_ended".to_owned());
+        record.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view(root, 1);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(
+            result.days[0].reason.as_deref(),
+            Some("confidential_access_ended")
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("confidential_access_ended")
+        );
+        assert!(result.days[0].provider.is_none());
+        assert!(result.days[0].model.is_none());
+    }
+}
+
+#[test]
+fn loop2_conflict_and_ambiguous_started_clear_catchup_backoff_and_preserve_actionable_siblings() {
+    let day = "20990101";
+
+    // Case A: Conflicting unit alongside an owed sibling keeping live backoff.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        incomplete(root, day, NOW_MS);
+        let (talent, apps) = two_daily_talent_roots(root, day);
+        let coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+            root, day, &talent, &apps,
+        )
+        .unwrap();
+        let first = &coverage.units[0];
+        let mut conflict = solstone_core_journal_io::DailyUnitRecord::new(
+            first.identity.clone(),
+            &first.evidence_revision,
+            &first.contract_digest,
+        );
+        conflict.status = solstone_core_journal_io::DailyUnitStatus::Conflicting;
+        conflict.reason_code = Some("daily_owner_conflict".into());
+        conflict.owner_conflict_kind = Some("promotion_owner_state".into());
+        conflict.failure_count = 2;
+        solstone_core_journal_io::save_daily_unit_record(root, &conflict).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view_with_roots(root, 1, &talent, &apps);
+        assert!(result.days[0].backoff.is_some());
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_ne!(result.days[0].reason.as_deref(), Some("catchup_backoff"));
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("daily_owner_conflict")
+        );
+    }
+
+    // Case B: ambiguous_started with reason_code: None clears both reason and reason_code from catchup_backoff.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        incomplete(root, day, NOW_MS);
+        let (talent, apps) = two_daily_talent_roots(root, day);
+        let coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+            root, day, &talent, &apps,
+        )
+        .unwrap();
+        let first = &coverage.units[0];
+        let mut started = solstone_core_journal_io::DailyUnitRecord::new(
+            first.identity.clone(),
+            &first.evidence_revision,
+            &first.contract_digest,
+        );
+        started.receipts.push(json!({
+            "kind": "owner_action",
+            "action_id": "attempt-1",
+            "state": "started"
+        }));
+        solstone_core_journal_io::save_daily_unit_record(root, &started).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view_with_roots(root, 1, &talent, &apps);
+        assert!(result.days[0].backoff.is_some());
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_ne!(result.days[0].reason.as_deref(), Some("catchup_backoff"));
+        assert_ne!(
+            result.days[0].reason_code.as_deref(),
+            Some("catchup_backoff")
+        );
+        assert!(result.days[0].reason_code.is_none());
+    }
+
+    // Case C: Conflicting unit + sibling confidential_access_ended keeps confidential_access_ended.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        incomplete(root, day, NOW_MS);
+        let (talent, apps) = two_daily_talent_roots(root, day);
+        let coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+            root, day, &talent, &apps,
+        )
+        .unwrap();
+        let first = &coverage.units[0];
+        let second = &coverage.units[1];
+        let mut conflict = solstone_core_journal_io::DailyUnitRecord::new(
+            first.identity.clone(),
+            &first.evidence_revision,
+            &first.contract_digest,
+        );
+        conflict.status = solstone_core_journal_io::DailyUnitStatus::Conflicting;
+        conflict.reason_code = Some("daily_owner_conflict".into());
+        conflict.owner_conflict_kind = Some("promotion_owner_state".into());
+        conflict.failure_count = 2;
+        solstone_core_journal_io::save_daily_unit_record(root, &conflict).unwrap();
+
+        let mut ended = solstone_core_journal_io::DailyUnitRecord::new(
+            second.identity.clone(),
+            &second.evidence_revision,
+            &second.contract_digest,
+        );
+        ended.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        ended.reason_code = Some("confidential_access_ended".into());
+        ended.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(root, &ended).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view_with_roots(root, 1, &talent, &apps);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(
+            result.days[0].reason.as_deref(),
+            Some("confidential_access_ended")
+        );
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("confidential_access_ended")
+        );
+    }
+
+    // Case D: ambiguous_started (reason_code: None) + sibling provider_key_invalid surfaces provider_key_invalid.
+    {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        incomplete(root, day, NOW_MS);
+        let (talent, apps) = two_daily_talent_roots(root, day);
+        let coverage = solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+            root, day, &talent, &apps,
+        )
+        .unwrap();
+        let first = &coverage.units[0];
+        let second = &coverage.units[1];
+        let mut started = solstone_core_journal_io::DailyUnitRecord::new(
+            first.identity.clone(),
+            &first.evidence_revision,
+            &first.contract_digest,
+        );
+        started.receipts.push(json!({
+            "kind": "owner_action",
+            "action_id": "attempt-2",
+            "state": "started"
+        }));
+        solstone_core_journal_io::save_daily_unit_record(root, &started).unwrap();
+
+        let mut bad_key = solstone_core_journal_io::DailyUnitRecord::new(
+            second.identity.clone(),
+            &second.evidence_revision,
+            &second.contract_digest,
+        );
+        bad_key.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        bad_key.reason_code = Some("provider_key_invalid".into());
+        bad_key.failure_count = 1;
+        solstone_core_journal_io::save_daily_unit_record(root, &bad_key).unwrap();
+        write_daily_catchup_backoff(root, day);
+
+        let result = view_with_roots(root, 1, &talent, &apps);
+        assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+        assert_eq!(result.days[0].reason.as_deref(), Some("failing_step"));
+        assert_eq!(
+            result.days[0].reason_code.as_deref(),
+            Some("provider_key_invalid")
+        );
+    }
+}
+
+#[test]
+fn genuinely_stuck_unit_stays_stuck_even_with_transient_reason_and_backoff() {
+    let temporary = TempDir::new().unwrap();
+    let root = temporary.path();
+    let day = "20990101";
+    let seg = root.join("chronicle").join(day).join("120000_60");
+    fs::create_dir_all(&seg).unwrap();
+    fs::write(seg.join("screen.jsonl"), "{\"timestamp\":0}\n").unwrap();
+    health(
+        root,
+        day,
+        &[
+            r#"{"event":"sense.complete","ts":1,"mode":"segment","stream":"_default","segment":"120000_60","density":"active"}"#,
+            r#"{"event":"talent.fail","ts":2000,"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}"#,
+            r#"{"event":"talent.fail","ts":3000,"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}"#,
+            r#"{"event":"talent.fail","ts":4000,"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"provider_unavailable"}"#,
+        ],
+    );
+    incomplete(root, day, 4_000);
+    owe_a_daily_output(root, day);
+    write_daily_catchup_backoff(root, day);
+
+    let result = view(root, 1);
+    assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+    assert_eq!(result.stuck_days, 1);
+    assert_eq!(result.days[0].reason.as_deref(), Some("failing_step"));
+    assert_eq!(
+        result.days[0].reason_code.as_deref(),
+        Some("provider_unavailable")
     );
 }
 
