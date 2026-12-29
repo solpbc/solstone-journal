@@ -1,8 +1,8 @@
-journal.cli.doctor.backlog.backfill.consolidation.failed = cập nhật thực thể lịch sử cũ thất bại: { $error }
+journal.cli.doctor.backlog.backfill.consolidation.failed = không cập nhật được thực thể từ lịch sử cũ: { $error }
 
 journal.cli.doctor.backlog.backfill.consolidation.fix = sửa nguyên nhân lỗi trên, gỡ { $path } nếu có, rồi khởi động lại nhật ký để thử lại
 
-journal.cli.doctor.backlog.backfill.consolidation.unreadable = không đọc được trạng thái cập nhật thực thể lịch sử cũ: { $error }
+journal.cli.doctor.backlog.backfill.consolidation.unreadable = không đọc được trạng thái cập nhật thực thể từ lịch sử cũ: { $error }
 
 journal.cli.doctor.backlog.band = { $recording_count ->
     *[other] nhóm { $band }: { $recordings } đoạn sẵn sàng / còn { $recordings_left }, { $outputs } { $output_count ->
@@ -11,7 +11,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         *[other] hoạt động
     }, { $requests } { $request_count ->
         *[other] yêu cầu của chủ của nhật ký
-    }, { $permission } đang chờ quyền, { $prerequisites } đang chờ điều kiện trước
+    }, { $permission } đang chờ quyền, { $prerequisites } đang chờ điều kiện tiên quyết
 }
 
 journal.cli.doctor.backlog.caught = đã xử lý xong
@@ -93,7 +93,7 @@ journal.cli.doctor.backlog.pending.counts = { $pending_count ->
 journal.cli.doctor.backlog.pending.oldest = { $pending_count ->
     *[other] { $pending } ngày đang chờ, { $stuck } { $stuck_count ->
         *[other] ngày
-    } bị kẹt; cũ nhất chưa xong { $day }
+    } bị kẹt; ngày chưa xong cũ nhất: { $day }
 }
 
 journal.cli.doctor.backlog.resolve = { $name } đã dừng ở { $location }; giải quyết xung đột trước khi xử lý lại ngày cũ
@@ -104,14 +104,14 @@ journal.cli.doctor.backlog.retry = { $name } đã dừng ở { $location }; ch�
 
 journal.cli.doctor.backlog.retry.reason = { $name } đã dừng ở { $location } với lý do { $reason }; chạy { $command }
 
-journal.cli.doctor.backlog.review.started = { $name } có thể đã bắt đầu thay đổi xem lại thực thể nhưng chưa xác nhận hoàn tất ở { $location }; giải quyết thay đổi đang dở trước khi xử lý lại
+journal.cli.doctor.backlog.review.started = { $name } có thể đã bắt đầu thay đổi trong lượt xem lại thực thể nhưng chưa xác nhận hoàn tất ở { $location }; giải quyết thay đổi đang dở trước khi xử lý lại
 
 journal.cli.doctor.backlog.stuck = bị kẹt: { $days }
 
 journal.cli.doctor.backlog.unfinished = { $activity_count ->
-    *[other] { $activities } hoạt động trên { $days } { $day_count ->
-        *[other] ngày đã hoàn tất
-    } chưa xử lý xong
+    *[other] { $activities } hoạt động thuộc { $days } { $day_count ->
+        *[other] ngày đã qua
+    } không xử lý xong được
 }
 
 journal.cli.doctor.backlog.unknown = không rõ: { $days }
@@ -122,10 +122,10 @@ journal.cli.doctor.backlog.unknown.count = { $quantity ->
 
 journal.cli.doctor.backup.association = { $association ->
     [unbound] không rõ thiết lập đi kèm; chỉ là lịch sử
-    [unknown] không có thiết lập đi kèm hiện tại
+    [unknown] không xác định được liên kết với thiết lập hiện tại
     [superseded] thiết lập đã bị thay thế; chỉ là lịch sử
     [current] khớp với thiết lập đã chọn
-   *[invalid] không có thiết lập đi kèm đã ghi nhận
+   *[invalid] không xác định được liên kết với thiết lập đã ghi nhận
 }
 
 journal.cli.doctor.backup.attempt.incomplete = { $outcome ->
@@ -135,9 +135,9 @@ journal.cli.doctor.backup.attempt.incomplete = { $outcome ->
 }
 
 journal.cli.doctor.backup.attempt.locked = { $outcome ->
-    [success] sao lưu đang bật; lần thử gần nhất đã ghi nhận: sao chép xong lúc { $date }; kho sao lưu đang bị khóa; { $history }; { $association }
-    [incomplete] sao lưu đang bật; lần thử gần nhất đã ghi nhận: bản sao chưa đầy đủ lúc { $date }; kho sao lưu đang bị khóa; { $history }; { $association }
-   *[failed] sao lưu đang bật; lần thử gần nhất đã ghi nhận: thất bại lúc { $date }; kho sao lưu đang bị khóa; { $history }; { $association }
+    [success] sao lưu đang bật; lần thử gần nhất đã ghi nhận: sao chép xong lúc { $date }; kho sao lưu bị khóa; { $history }; { $association }
+    [incomplete] sao lưu đang bật; lần thử gần nhất đã ghi nhận: bản sao chưa đầy đủ lúc { $date }; kho sao lưu bị khóa; { $history }; { $association }
+   *[failed] sao lưu đang bật; lần thử gần nhất đã ghi nhận: thất bại lúc { $date }; kho sao lưu bị khóa; { $history }; { $association }
 }
 
 journal.cli.doctor.backup.attempt.ordinary = { $outcome ->
@@ -183,13 +183,13 @@ journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     *[other] bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, đã qua { $seconds } giây; bản sao chưa đầy đủ, một số tệp chưa được sao chép; chưa rõ phạm vi và trạng thái xác minh hiện tại
 }
 
-journal.cli.doctor.backup.history.incomplete.undated = bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, không rõ tuổi; bản sao chưa đầy đủ, một số tệp chưa được sao chép; chưa rõ phạm vi và trạng thái xác minh hiện tại
+journal.cli.doctor.backup.history.incomplete.undated = bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, không rõ đã cũ bao lâu; bản sao chưa đầy đủ, một số tệp chưa được sao chép; chưa rõ phạm vi và trạng thái xác minh hiện tại
 
 journal.cli.doctor.backup.history.success.dated = { $quantity ->
     *[other] bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, đã qua { $seconds } giây; chưa rõ phạm vi và trạng thái xác minh hiện tại
 }
 
-journal.cli.doctor.backup.history.success.undated = bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, không rõ tuổi; chưa rõ phạm vi và trạng thái xác minh hiện tại
+journal.cli.doctor.backup.history.success.undated = bản sao thành công gần nhất (lịch sử): bản chụp { $snapshot } lúc { $date }, không rõ đã cũ bao lâu; chưa rõ phạm vi và trạng thái xác minh hiện tại
 
 journal.cli.doctor.backup.history.unknown = không rõ lần sao chép thành công gần nhất
 
@@ -229,7 +229,7 @@ journal.cli.doctor.brain.unknown = không rõ: không có trạng thái bộ nã
 
 journal.cli.doctor.brain.unknown.reason = không rõ: { $reason }
 
-journal.cli.doctor.capture.health.active = { $rollup }; ứng dụng { $brand } trên mọi thiết bị đã từng thêm vào nhật ký của bạn đều là bản mới nhất
+journal.cli.doctor.capture.health.active = { $rollup }; ứng dụng { $brand } trên mọi thiết bị đã từng thêm vào nhật ký của bạn đều đang theo kịp
 
 journal.cli.doctor.capture.health.data.unavailable = { $rollup }; không có dữ liệu hoạt động của thiết bị
 
@@ -269,11 +269,11 @@ journal.cli.doctor.client.delivery.stall.no.senders = ứng dụng { $brand } ch
 
 journal.cli.doctor.client.delivery.stall.quiet = không ghi nhận tệp tải lên nào bị từ chối; xem danh sách thiết bị để biết thời điểm gửi gần nhất
 
-journal.cli.doctor.client.ingest.health.healthy = không có thiết bị nào nạp vào thất bại
+journal.cli.doctor.client.ingest.health.healthy = không có thiết bị nào gặp lỗi khi nạp vào
 
-journal.cli.doctor.client.ingest.health.rejection = thiết bị { $device } nạp vào thất bại: { $reason }, { $attempts } lần từ { $since }
+journal.cli.doctor.client.ingest.health.rejection = thiết bị { $device } không nạp vào được: { $reason }, { $attempts } lần từ { $since }
 
-journal.cli.doctor.client.ingest.health.repair = cập nhật hoặc khởi động lại thiết bị, rồi xác nhận một tệp tải lên hợp lệ xóa lỗi từ chối
+journal.cli.doctor.client.ingest.health.repair = cập nhật hoặc khởi động lại thiết bị, rồi kiểm tra xem một lượt tải lên hợp lệ có xóa được lỗi từ chối không
 
 journal.cli.doctor.client.transport.refusal.healthy = không có thiết bị nào bị từ chối yêu cầu trong 7 ngày qua
 
@@ -329,7 +329,7 @@ journal.cli.doctor.device.day.listing.record.malformed = không có luồng dữ
 
 journal.cli.doctor.device.day.listing.registry.error = không có luồng dữ liệu thiết bị: không đọc được sổ luồng dữ liệu: { $error }
 
-journal.cli.doctor.device.day.listing.repair = thiết bị đồng bộ ngày đó sẽ được báo rằng nhật ký không đọc được; ứng dụng { $brand } cũ hơn bản sửa 2026-09 hiển thị trạng thái đó là ngoại tuyến; hãy kiểm tra các đoạn trong thư mục luồng dữ liệu đã nêu và tệp { $events_file }
+journal.cli.doctor.device.day.listing.repair = thiết bị đồng bộ ngày đó sẽ được báo rằng nhật ký không đọc được ngày đó; ứng dụng { $brand } cũ hơn bản sửa 2026-09 hiển thị trạng thái đó là ngoại tuyến; hãy kiểm tra các đoạn trong thư mục luồng dữ liệu đã nêu và tệp { $events_file }
 
 journal.cli.doctor.device.day.listing.streams.unbound = chưa có luồng dữ liệu thiết bị nào được gắn
 
@@ -343,15 +343,15 @@ journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } nữa
 
 journal.cli.doctor.devices.unavailable = không có bản ghi thiết bị: { $error }
 
-journal.cli.doctor.disk.space.layout.unsupported = thư mục gốc cài đặt đã phân giải không phải cây cài đặt theo bố cục chuẩn
+journal.cli.doctor.disk.space.layout.unsupported = thư mục gốc bản cài đã phân giải không phải cây bản cài theo bố cục chuẩn
 
 journal.cli.doctor.disk.space.package.install = bản cài theo gói được thay thế tại chỗ khi cập nhật nên không cần bản sao thứ hai
 
-journal.cli.doctor.disk.space.root.unresolved = không phân giải được thư mục gốc của bản cài từ thư mục bin cài đặt: { $path }
+journal.cli.doctor.disk.space.root.unresolved = không phân giải được thư mục gốc của bản cài từ thư mục bin của bản cài: { $path }
 
-journal.cli.doctor.disk.space.size.overflow = tràn số khi tính kích thước cây cài đặt tại { $path }
+journal.cli.doctor.disk.space.size.overflow = tràn số khi tính kích thước cây bản cài tại { $path }
 
-journal.cli.doctor.disk.space.size.unreadable = không đo được cây cài đặt tại { $path }: { $error }
+journal.cli.doctor.disk.space.size.unreadable = không đo được cây bản cài tại { $path }: { $error }
 
 journal.cli.doctor.disk.space.space.available = còn { $free_gib } { $gib } trống trên hệ thống tệp chứa { $path } ({ $required_gib } { $gib } cho bản sao thứ hai của bản cài này và chỗ dự phòng)
 
@@ -365,7 +365,7 @@ journal.cli.doctor.durability.action.recovered = không cần thao tác: bản g
 
 journal.cli.doctor.durability.action.refused = nhật ký sẽ không khởi động cho đến khi lỗi này hết; từng dòng trên cho biết lỗi tự hết sau khi khởi động lại máy tính hay cần trợ giúp
 
-journal.cli.doctor.durability.action.restored.v2 = nhận trợ giúp để đưa lại hoặc gỡ các tệp mà bản khôi phục không khớp được với bản ghi âm: { $support_link }
+journal.cli.doctor.durability.action.restored.v2 = nhận trợ giúp để đưa lại hoặc gỡ các tệp mà lần khôi phục không khớp được với bản ghi âm hay bản ghi màn hình nào: { $support_link }
 
 journal.cli.doctor.durability.action.unreadable = kiểm tra các đường dẫn dưới mục "không kiểm tra được"; mọi bản ghi đã khôi phục nằm cạnh bản gốc và được liệt kê ở đây
 
@@ -374,7 +374,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
     [escalated] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, đã ngừng (escalated: true)
     [retired] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, đã ngừng
     [unacknowledged] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, chưa từng xác nhận
-    [spawn] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, khởi chạy thất bại
+    [spawn] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, không khởi chạy được
     [unidentified] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, không xác định được
     [rejected] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, đã từ chối và dọn tiến trình
    *[reused] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: trình trợ giúp { $identity }, PID đã được người dùng khác dùng lại
@@ -385,7 +385,7 @@ journal.cli.doctor.durability.admission.service = { $finding ->
     [escalated] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, đã ngừng (escalated: true)
     [retired] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, đã ngừng
     [unacknowledged] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, chưa từng xác nhận
-    [spawn] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, khởi chạy thất bại
+    [spawn] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, không khởi chạy được
     [unidentified] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, không xác định được
     [rejected] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, đã từ chối và dọn tiến trình
    *[reused] lần chạy nhật ký { $generation } chương trình được cho chạy { $admission }: dịch vụ { $identity }, PID đã được người dùng khác dùng lại
@@ -411,7 +411,7 @@ journal.cli.doctor.durability.heading.closed = các lần chạy đã được l
 
 journal.cli.doctor.durability.heading.refused = các lần khởi động bị từ chối ({ $count }):
 
-journal.cli.doctor.durability.heading.restored = tệp mà bản khôi phục không khớp được với bản ghi âm ({ $count }):
+journal.cli.doctor.durability.heading.restored = tệp mà lần khôi phục không khớp được với bản ghi âm hay bản ghi màn hình nào ({ $count }):
 
 journal.cli.doctor.durability.heading.unreadable = không kiểm tra được ({ $count }):
 
@@ -431,9 +431,9 @@ journal.cli.doctor.durability.unresolved = lần chạy nhật ký { $generation
 
 journal.cli.doctor.executable.directory = không xác định được thư mục chứa tệp chạy: { $path }
 
-journal.cli.doctor.execution.error = chạy mục kiểm tra thất bại: { $kind }
+journal.cli.doctor.execution.error = không chạy được mục kiểm tra: { $kind }
 
-journal.cli.doctor.execution.error.detail = chạy mục kiểm tra thất bại: { $kind }: { $error }
+journal.cli.doctor.execution.error.detail = không chạy được mục kiểm tra: { $kind }: { $error }
 
 journal.cli.doctor.facet.fix = { $unrouted_quantity ->
     *[other] các đoạn đó đang thiếu trong danh sách hoạt động; kiểm tra khai báo khía cạnh bằng `{ $doctor_command }` và các lần chạy sense gần đây bằng `{ $logs_command }`
@@ -455,7 +455,7 @@ journal.cli.doctor.help = cách dùng: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.doctor.holds.partition = phân vùng đang bị giữ { $partition }
 
-journal.cli.doctor.holds.partition.stopped = phân vùng { $partition } đang chạy khi nhật ký dừng; nhật ký sẽ giữ lại ở lần khởi động tới cho đến khi các tiến trình kết thúc
+journal.cli.doctor.holds.partition.stopped = phân vùng { $partition } đang chạy khi nhật ký dừng; nhật ký sẽ giữ phân vùng này lại ở lần khởi động tới cho đến khi các tiến trình của phân vùng kết thúc
 
 journal.cli.doctor.holds.record.empty = tệp bản ghi rỗng
 
@@ -499,21 +499,21 @@ journal.cli.doctor.index.fix.warnings = chạy { $command } và kiểm tra cản
 
 journal.cli.doctor.journal.absent = không có nhật ký trên máy
 
-journal.cli.doctor.journal.caught.up.backlog.unavailable = không xác định đầy đủ được; lỗi đọc phần còn chờ: { $error }
+journal.cli.doctor.journal.caught.up.backlog.unavailable = không xác định đầy đủ được; không đọc được phần còn chờ: { $error }
 
-journal.cli.doctor.journal.caught.up.chronicle.entry.unavailable = không xác định đầy đủ được; lỗi đọc mục chronicle: { $error }
+journal.cli.doctor.journal.caught.up.chronicle.entry.unavailable = không xác định đầy đủ được; không đọc được mục chronicle: { $error }
 
-journal.cli.doctor.journal.caught.up.chronicle.unavailable = không xác định đầy đủ được; lỗi đọc chronicle: { $error }
+journal.cli.doctor.journal.caught.up.chronicle.unavailable = không xác định đầy đủ được; không đọc được chronicle: { $error }
 
-journal.cli.doctor.journal.caught.up.configs.unavailable = không xác định đầy đủ được; lỗi đọc cấu hình hàng ngày: { $error }
+journal.cli.doctor.journal.caught.up.configs.unavailable = không xác định đầy đủ được; không đọc được cấu hình hàng ngày: { $error }
 
 journal.cli.doctor.journal.caught.up.coverage.unavailable = không xác định được phạm vi đơn vị xử lý hàng ngày vào { $day }: { $error }
 
 journal.cli.doctor.journal.caught.up.definitions.unavailable = không xác định đầy đủ được; không tìm thấy định nghĩa xử lý hàng ngày: { $error }
 
-journal.cli.doctor.journal.caught.up.facets.day.unavailable = không xác định đầy đủ được; lỗi kiểm tra khía cạnh đang hoạt động cho { $day }: { $error }
+journal.cli.doctor.journal.caught.up.facets.day.unavailable = không xác định đầy đủ được; không kiểm tra được khía cạnh đang hoạt động cho { $day }: { $error }
 
-journal.cli.doctor.journal.caught.up.facets.unavailable = không xác định đầy đủ được; lỗi đọc khía cạnh: { $error }
+journal.cli.doctor.journal.caught.up.facets.unavailable = không xác định đầy đủ được; không đọc được khía cạnh: { $error }
 
 journal.cli.doctor.journal.caught.up.inspect = mở trang trạng thái để xem việc đang chờ và các xác nhận chi tiêu nếu có; xử lý lại một ngày cũ để ưu tiên ngay sau hôm nay
 
@@ -535,9 +535,9 @@ journal.cli.doctor.journal.caught.up.unit.unreadable = không xác định đầ
 
 journal.cli.doctor.journal.caught.up.unit.version = không đọc được tệp đơn vị xử lý hàng ngày { $file_name } vào ngày { $day }: phiên bản bản ghi { $version } không được hỗ trợ
 
-journal.cli.doctor.journal.caught.up.units.entry.unavailable = không xác định đầy đủ được; lỗi đọc mục đơn vị xử lý hàng ngày cho { $day }: { $error }
+journal.cli.doctor.journal.caught.up.units.entry.unavailable = không xác định đầy đủ được; không đọc được mục đơn vị xử lý hàng ngày cho { $day }: { $error }
 
-journal.cli.doctor.journal.caught.up.units.unavailable = không xác định đầy đủ được; lỗi đọc thư mục đơn vị xử lý hàng ngày cho { $day }: { $error }
+journal.cli.doctor.journal.caught.up.units.unavailable = không xác định đầy đủ được; không đọc được thư mục đơn vị xử lý hàng ngày cho { $day }: { $error }
 
 journal.cli.doctor.journal.dir.writable.move = chuyển hoặc gỡ { $path }, rồi chạy lại
 
@@ -551,15 +551,15 @@ journal.cli.doctor.journal.dir.writable.unwritable = không ghi được thư m�
 
 journal.cli.doctor.journal.dir.writable.writable = thư mục nhật ký ghi được: { $path }
 
-journal.cli.doctor.journal.disk.space.available = còn { $free } trống tại nơi giữ nhật ký của bạn ({ $path }; cảnh báo dưới { $floor })
+journal.cli.doctor.journal.disk.space.available = còn { $free } trống ở nơi chứa nhật ký của bạn ({ $path }; cảnh báo dưới { $floor })
 
-journal.cli.doctor.journal.disk.space.low = chỉ còn { $free } trống tại nơi giữ nhật ký của bạn ({ $path }; đã dùng { $used }%; cảnh báo dưới { $floor })
+journal.cli.doctor.journal.disk.space.low = chỉ còn { $free } trống ở nơi chứa nhật ký của bạn ({ $path }; đã dùng { $used }%; cảnh báo dưới { $floor })
 
-journal.cli.doctor.journal.disk.space.low.fix = giải phóng dung lượng trên ổ đĩa nơi giữ nhật ký của bạn
+journal.cli.doctor.journal.disk.space.low.fix = giải phóng dung lượng trên ổ đĩa chứa nhật ký của bạn
 
-journal.cli.doctor.journal.disk.space.unknown = không kiểm tra được dung lượng trống tại nơi giữ nhật ký của bạn ({ $path })
+journal.cli.doctor.journal.disk.space.unknown = không kiểm tra được dung lượng trống ở nơi chứa nhật ký của bạn ({ $path })
 
-journal.cli.doctor.journal.disk.space.unknown.error = không kiểm tra được dung lượng trống tại nơi giữ nhật ký của bạn ({ $path }): { $error }
+journal.cli.doctor.journal.disk.space.unknown.error = không kiểm tra được dung lượng trống ở nơi chứa nhật ký của bạn ({ $path }): { $error }
 
 journal.cli.doctor.journal.disk.space.unknown.fix = đảm bảo truy cập được { $path } và tự kiểm tra dung lượng trống trên ổ đĩa đó
 
@@ -629,7 +629,7 @@ journal.cli.doctor.package.executable.parent = tệp chạy không có thư mụ
 
 journal.cli.doctor.package.layout = không tìm thấy thư mục gốc mô-đun xử lý đóng gói từ thư mục tệp chạy { $directory }{ $newline }cấp cha đã duyệt { $ancestor }{ $newline }đề xuất site-packages: { $site }{ $newline }đề xuất bản mã nguồn ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }mỏ neo chia sẻ bố cục { $bundle }, { $layout }, { $template }: { $install }{ $newline }đề xuất gói Apple { $journal_payload }: { $embedded }
 
-journal.cli.doctor.package.missing = thư mục gốc cài đặt { $root } thiếu thư mục { $path }
+journal.cli.doctor.package.missing = thư mục gốc bản cài { $root } thiếu thư mục { $path }
 
 journal.cli.doctor.package.none = không có
 
@@ -637,27 +637,27 @@ journal.cli.doctor.package.target = { $newline }thư mục đích Cargo { $targe
 
 journal.cli.doctor.package.unavailable = không tìm thấy thư mục gốc mô-đun xử lý đóng gói từ thư mục tệp chạy { $directory }
 
-journal.cli.doctor.parakeet.coreml.configured = kiểm tra parakeet thất bại: bộ nhớ đệm đã cài { $installed } không khớp cấu hình { $configured }
+journal.cli.doctor.parakeet.coreml.configured = kiểm tra parakeet không đạt: bộ nhớ đệm đã cài { $installed } không khớp cấu hình { $configured }
 
-journal.cli.doctor.parakeet.coreml.digest = kiểm tra parakeet thất bại: mã băm tài nguyên không khớp cho { $file }: cần { $expected }, thấy { $found }
+journal.cli.doctor.parakeet.coreml.digest = kiểm tra parakeet không đạt: mã băm tài nguyên không khớp cho { $file }: cần { $expected }, thấy { $found }
 
-journal.cli.doctor.parakeet.coreml.failed = kiểm tra parakeet thất bại: { $error }
+journal.cli.doctor.parakeet.coreml.failed = kiểm tra parakeet không đạt: { $error }
 
-journal.cli.doctor.parakeet.coreml.missing = kiểm tra parakeet thất bại: thiếu tài nguyên: { $file }
+journal.cli.doctor.parakeet.coreml.missing = kiểm tra parakeet không đạt: thiếu tài nguyên: { $file }
 
-journal.cli.doctor.parakeet.coreml.missing.error = kiểm tra parakeet thất bại: thiếu tài nguyên: { $file }: { $error }
+journal.cli.doctor.parakeet.coreml.missing.error = kiểm tra parakeet không đạt: thiếu tài nguyên: { $file }: { $error }
 
-journal.cli.doctor.parakeet.coreml.sentinel = kiểm tra parakeet thất bại: tệp báo hiệu chưa sẵn sàng tại { $path }
+journal.cli.doctor.parakeet.coreml.sentinel = kiểm tra parakeet không đạt: tệp báo hiệu chưa sẵn sàng tại { $path }
 
-journal.cli.doctor.parakeet.coreml.size = kiểm tra parakeet thất bại: kích thước tài nguyên không khớp cho { $file }: cần { $expected }, thấy { $found }
+journal.cli.doctor.parakeet.coreml.size = kiểm tra parakeet không đạt: kích thước tài nguyên không khớp cho { $file }: cần { $expected }, thấy { $found }
 
-journal.cli.doctor.parakeet.coreml.unreadable = kiểm tra parakeet thất bại: không đọc được { $file }: { $error }
+journal.cli.doctor.parakeet.coreml.unreadable = kiểm tra parakeet không đạt: không đọc được { $file }: { $error }
 
-journal.cli.doctor.parakeet.cpp.executable = kiểm tra { $parakeet_cpp } thất bại: { $name } không chạy được tại { $path }
+journal.cli.doctor.parakeet.cpp.executable = kiểm tra { $parakeet_cpp } không đạt: { $name } không chạy được tại { $path }
 
-journal.cli.doctor.parakeet.cpp.missing = kiểm tra { $parakeet_cpp } thất bại: thiếu { $name } tại { $path }
+journal.cli.doctor.parakeet.cpp.missing = kiểm tra { $parakeet_cpp } không đạt: thiếu { $name } tại { $path }
 
-journal.cli.doctor.parakeet.cpp.model = kiểm tra { $parakeet_cpp } thất bại: thiếu mô hình tại { $path }
+journal.cli.doctor.parakeet.cpp.model = kiểm tra { $parakeet_cpp } không đạt: thiếu mô hình tại { $path }
 
 journal.cli.doctor.parakeet.cpp.pin = tệp ghim { $parakeet_cpp } thiếu { $key }
 
@@ -677,7 +677,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = cài môi trường 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = không khởi động được { $backend_name }: không có môi trường chạy { $openmp } ({ $runtime_file })
 
-journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } chỉ được hỗ trợ trên Linux và Windows
+journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } chỉ được hỗ trợ trên linux và windows
 
 journal.cli.doctor.parakeet.helper.missing = không kết nối được tới trình trợ giúp { $parakeet }: nhật ký của bạn đang chạy nhưng trình trợ giúp thì không
 
@@ -705,9 +705,9 @@ journal.cli.doctor.path.repair = sửa chủ sở hữu và quyền của { $pat
 
 journal.cli.doctor.platform.unsupported = không được hỗ trợ trên { $platform }
 
-journal.cli.doctor.progress.check = { $seconds } giây đang kiểm tra { $name }
+journal.cli.doctor.progress.check = đang kiểm tra { $name } ({ $seconds } giây)
 
-journal.cli.doctor.progress.hash = { $seconds } giây đang xác minh { $member }: { $hashed } trên { $total } { $megabytes }
+journal.cli.doctor.progress.hash = đang xác minh { $member } ({ $seconds } giây): { $hashed } trên { $total } { $megabytes }
 
 journal.cli.doctor.search.log.finished = không đọc được lượt kiểm tra tìm kiếm đã hoàn tất gần nhất: { $error }
 
@@ -743,7 +743,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = không có dịch vụ nhật ký trên máy
 
-journal.cli.doctor.service.conflict.warning = giải quyết cảnh báo xung đột trình giám sát macOS trước khi thay đổi nhật ký của bạn
+journal.cli.doctor.service.conflict.warning = giải quyết cảnh báo xung đột trình giám sát macos trước khi thay đổi nhật ký của bạn
 
 journal.cli.doctor.service.crash.list = liên tục khởi động lại vì lỗi: { $services }
 
@@ -818,7 +818,7 @@ journal.cli.doctor.source.default = mặc định
 journal.cli.doctor.sources.days.more = { $days }, và { $more } ngày nữa
 
 journal.cli.doctor.sources.fold.failed = { $quantity ->
-    *[other] { $count } ngày chưa xử lý xong ({ $days })
+    *[other] { $count } ngày xử lý không hoàn tất ({ $days })
 }
 
 journal.cli.doctor.sources.statistics.refresh = chạy { $command }; nếu còn tiếp diễn, kiểm tra log của nhật ký
@@ -883,7 +883,7 @@ journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
     *[other] giải quyết xung đột trình giám sát macOS trước: gỡ trình khởi chạy lạ trỏ tới { $app_path }: { $commands }; rồi chạy lại { $doctor_command }
 }
 
-journal.cli.doctor.supervisor.conflict.unsupported = không được hỗ trợ trên Windows
+journal.cli.doctor.supervisor.conflict.unsupported = không được hỗ trợ trên windows
 
 journal.cli.doctor.sync.directory.required = mục con trong thư mục phẳng không phải thư mục: { $path }
 
@@ -909,7 +909,7 @@ journal.cli.doctor.sync.heartbeat = bản cài: cần bạn xem{ $newline }có t
 
 journal.cli.doctor.sync.identity.changed = danh tính thư mục phẳng đã thay đổi: { $path }
 
-journal.cli.doctor.sync.io = { $operation } thất bại cho { $path }: { $reason }
+journal.cli.doctor.sync.io = không thực hiện được { $operation } cho { $path }: { $reason }
 
 journal.cli.doctor.sync.kind.blockdevice = thiết bị khối
 
@@ -959,7 +959,7 @@ journal.cli.doctor.task.pace.about.cap = có tác vụ đang chạy lâu; tác v
 
 journal.cli.doctor.task.pace.healthy = các tác vụ chạy đúng nhịp
 
-journal.cli.doctor.task.pace.retry.wait = suy nghĩ thất bại vài lần. nhật ký của bạn đang chờ vài phút trước khi thử lại.
+journal.cli.doctor.task.pace.retry.wait = suy nghĩ không thành công vài lần. nhật ký của bạn đang chờ vài phút trước khi thử lại.
 
 journal.cli.doctor.task.pace.status.unavailable = không có trạng thái trình giám sát
 
@@ -972,10 +972,10 @@ journal.cli.doctor.tasks.duration = { $task } ({ $seconds } giây trên hạn m�
 journal.cli.doctor.tasks.long = đang chạy lâu: { $tasks }
 
 journal.cli.doctor.transcription.unretryable = { $quantity ->
-    *[other] { $count } bản ghi âm nhật ký sẽ không tự thử lại ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+    *[other] { $count } bản ghi âm mà nhật ký sẽ không tự thử lại ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
 }
 
-journal.cli.doctor.unretryable.transcribe.input.clear = 0 bản ghi âm nhật ký sẽ không tự thử lại (trình xử lý: { $handler }, { $reason_key }: { $reason_code })
+journal.cli.doctor.unretryable.transcribe.input.clear = 0 bản ghi âm mà nhật ký sẽ không tự thử lại (trình xử lý: { $handler }, { $reason_key }: { $reason_code })
 
 journal.cli.doctor.unretryable.transcribe.input.days.unreadable = không đọc được các ngày chronicle: { $error }
 
@@ -999,7 +999,7 @@ journal.cli.doctor.unretryable.transcribe.input.row.large = hàng đầu tiên t
 
 journal.cli.doctor.unretryable.transcribe.input.row.unavailable = không xác định được hàng đầu tiên trong { $path } hoặc hàng vượt giới hạn byte
 
-journal.cli.doctor.unretryable.transcribe.input.scan.failed = không xác định được số bản ghi âm nhật ký sẽ không tự thử lại ({ $reason })
+journal.cli.doctor.unretryable.transcribe.input.scan.failed = không xác định được số bản ghi âm mà nhật ký sẽ không tự thử lại ({ $reason })
 
 journal.cli.doctor.unretryable.transcribe.input.segments.unreadable = không liệt kê được các đoạn cho ngày { $day }: { $error }
 
@@ -1021,7 +1021,7 @@ journal.cli.doctor.vad.missing = thiếu tệp nhị phân trình trợ giúp { 
 
 journal.cli.doctor.vad.parent = tệp chạy hiện tại không có thư mục cha để tra cứu trình trợ giúp { $vad }
 
-journal.cli.doctor.vad.probe.log = kiểm tra thử trình trợ giúp { $vad } thất bại: { $error }
+journal.cli.doctor.vad.probe.log = không kiểm tra thử được trình trợ giúp { $vad }: { $error }
 
 journal.cli.doctor.vad.ready = trình trợ giúp { $vad } khởi chạy được (quy ước giao tiếp closed-stdin)
 
@@ -1047,13 +1047,13 @@ journal.cli.doctor.windows.onnx.platform = việc xác minh gói { $onnx } trên
 
 journal.cli.doctor.windows.onnx.verification = không xác minh được dữ liệu gửi kèm đã ký của ứng dụng { $onnx }: { $error }
 
-journal.cli.doctor.windows.parakeet.executable = không xác định được tệp chạy nhật ký đang chạy: { $error }
+journal.cli.doctor.windows.parakeet.executable = không xác định được tệp chạy journal đang chạy: { $error }
 
-journal.cli.doctor.windows.parakeet.layout = tệp chạy nhật ký đang chạy không nằm trong thư mục bin của gói: { $path }
+journal.cli.doctor.windows.parakeet.layout = tệp chạy journal đang chạy không nằm trong thư mục bin của gói: { $path }
 
 journal.cli.doctor.windows.parakeet.member = dữ liệu gửi kèm đã ký của ứng dụng { $parakeet_name } từ chối { $member }: { $error }
 
-journal.cli.doctor.windows.parakeet.parent = tệp chạy nhật ký đang chạy không có thư mục chứa: { $path }
+journal.cli.doctor.windows.parakeet.parent = tệp chạy journal đang chạy không có thư mục chứa: { $path }
 
 journal.cli.doctor.windows.parakeet.platform = việc xác minh gói { $parakeet_name } trên Windows cần môi trường chạy Windows
 
@@ -1087,7 +1087,7 @@ journal.cli.importer.arg.source.zone.scope = đối số không nhận diện đ
 
 journal.cli.importer.arg.unrecognized = đối số không nhận diện được: { $arguments }
 
-journal.cli.importer.arg.usage = cách dùng: solstone journal importer [-h] [tùy chọn] media [timestamp]
+journal.cli.importer.arg.usage = cách dùng: solstone journal importer [-h] [options] media [timestamp]
 
 journal.cli.importer.audio.archive.admitted.line1 = tệp nén { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
@@ -1101,9 +1101,9 @@ journal.cli.importer.audio.archive.complete.run = { $operation ->
    *[unchanged] lần chạy kho âm thanh cũ, không còn gì để lưu: { $run_id }
 }
 
-journal.cli.importer.audio.archive.dry.run.resume = dùng --audio-archive-status để kiểm tra lần chạy đã cho phép
+journal.cli.importer.audio.archive.dry.run.resume = dùng --audio-archive-status để kiểm tra lần chạy đã được chấp nhận
 
-journal.cli.importer.audio.archive.failed = kho âm thanh cũ thất bại: { $error }
+journal.cli.importer.audio.archive.failed = không xử lý được kho âm thanh cũ: { $error }
 
 journal.cli.importer.audio.archive.folder.needs.zone = thư mục cần --source-zone
 
@@ -1129,7 +1129,7 @@ journal.cli.importer.audio.archive.left.out.reason = { $reason ->
    *[other] lý do khác
 }
 
-journal.cli.importer.audio.archive.members.failed = tệp thành viên kho âm thanh cũ thất bại: { $error }
+journal.cli.importer.audio.archive.members.failed = không liệt kê được tệp thành viên của kho âm thanh cũ: { $error }
 
 journal.cli.importer.audio.archive.members.included = đã đưa vào
 
@@ -1147,7 +1147,7 @@ journal.cli.importer.audio.archive.span.none = không có
 
 journal.cli.importer.audio.archive.span.range = từ { $first } đến { $last }
 
-journal.cli.importer.audio.archive.status.failed = trạng thái kho âm thanh cũ thất bại: { $error }
+journal.cli.importer.audio.archive.status.failed = không lấy được trạng thái kho âm thanh cũ: { $error }
 
 journal.cli.importer.audio.archive.status.summary = trạng thái kho âm thanh cũ: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
@@ -1159,15 +1159,15 @@ journal.cli.importer.audio.dropped.notice = không nhập được một phần 
 
 journal.cli.importer.audio.dropped.range = từ { $start } đến { $end }
 
-journal.cli.importer.audio.failed = nhập âm thanh thất bại: { $error }
+journal.cli.importer.audio.failed = không nhập được âm thanh: { $error }
 
 journal.cli.importer.audio.manifest.failed = đã lưu bản nhập âm thanh vào nhật ký của bạn, nhưng không đánh dấu được tệp này đã nhập, nên nhập lại sẽ thêm lần thứ hai: { $error }
 
-journal.cli.importer.audio.processing.failed = xử lý bản nhập âm thanh thất bại: { $segments }
+journal.cli.importer.audio.processing.failed = không xử lý được bản nhập âm thanh: { $segments }
 
 journal.cli.importer.audio.processing.stalled = bản nhập âm thanh vẫn đang xử lý khi trình nhập hết chờ: { $segments }
 
-journal.cli.importer.audio.runtime.failed = môi trường chạy nhập âm thanh thất bại: { $error }
+journal.cli.importer.audio.runtime.failed = môi trường chạy nhập âm thanh gặp lỗi: { $error }
 
 journal.cli.importer.backends.header = backend có thể đồng bộ:
 
@@ -1248,7 +1248,7 @@ journal.cli.importer.body.apple.card.only = --import-id chỉ dùng khi lưu b�
 journal.cli.importer.body.apple.preview.intro = đây có vẻ là bản xuất Apple Health. khi lưu sẽ đọc { $head }, và { $tail }.
 
 journal.cli.importer.body.apple.preview.moves = { $quantity ->
-    *[other] chọn có có thể chuyển tối đa { $count } bản ghi đã có trong danh sách dưới khía cạnh khác.
+    *[other] nếu chọn có, tối đa { $count } bản ghi đã có trong danh sách dưới khía cạnh khác có thể được chuyển.
 }
 
 journal.cli.importer.body.apple.preview.span = phạm vi từ { $first } đến { $last }: { $workouts }, { $nights } ghép từ các giai đoạn ngủ, { $mindful }, { $readings }, { $daily } và { $logged }.
@@ -1282,11 +1282,11 @@ journal.cli.importer.body.facet.ask.make.body = tạo khía cạnh cơ thể cho
 journal.cli.importer.body.facet.ask.unmute = khía cạnh cơ thể đang tắt tiếng. bật tiếng lại cho buổi tập, giấc ngủ và dữ liệu cơ thể khác?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-    *[other] chọn có có thể chuyển tối đa { $count } bản ghi đã có trong danh sách trên màn hình hoạt động từ { $from }.
+    *[other] nếu chọn có, tối đa { $count } bản ghi đã có trong danh sách trên màn hình hoạt động có thể được chuyển khỏi { $from }.
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
-    *[other] chọn có sẽ chuyển { $count } buổi tập đã xếp từ { $from }.
+    *[other] nếu chọn có, { $count } buổi tập đã xếp sẽ được chuyển khỏi { $from }.
 }
 
 journal.cli.importer.body.facet.no.means.body = nếu bạn chọn không, buổi tập và giấc ngủ mới không hiện trên màn hình hoạt động, và tác nhân AI bị giới hạn ở một số khía cạnh sẽ không thấy. tìm kiếm và màn hình cơ thể vẫn hiển thị.
@@ -1449,7 +1449,7 @@ journal.cli.importer.facebook.added = mục đã thêm: { $value }
 
 journal.cli.importer.facebook.album = ảnh thêm lên Facebook
 
-journal.cli.importer.facebook.albumpicturesadded = ảnh chỉ có trong album của bạn, mỗi ảnh ở ngày thêm lên Facebook: { $value }
+journal.cli.importer.facebook.albumpicturesadded = ảnh chỉ có trong album của bạn được đưa vào, mỗi ảnh theo ngày được thêm lên Facebook: { $value }
 
 journal.cli.importer.facebook.albumpicturesleft = ảnh trong album không đưa vào vì nhật ký không xác định được ảnh nào cũng có trên bài đăng: { $value }
 
@@ -1497,7 +1497,7 @@ journal.cli.importer.facebook.heldlater = còn trò chuyện cần hỏi bạn, 
 
 journal.cli.importer.facebook.heldseparate = không, là trò chuyện riêng
 
-journal.cli.importer.facebook.heldthat = đúng, cùng trò chuyện với { $value }
+journal.cli.importer.facebook.heldthat = đúng, chính là trò chuyện { $value }
 
 journal.cli.importer.facebook.heldwaiting = trò chuyện không đưa vào cho đến khi bạn trả lời: { $value }
 
@@ -1625,7 +1625,7 @@ journal.cli.importer.force.day.notice = lưu ý: tệp này có ngày { $fresh }
 
 journal.cli.importer.force.pdf.day.notice = lưu ý: tên tệp này có ngày { $fresh }, còn lần nhập trước dùng ngày { $stored }. ngày trong chính PDF có thể chọn một ngày khác. dùng --timestamp để đặt ngày. các đoạn đã có không bị di chuyển.
 
-journal.cli.importer.generic.text.complete = nhập văn bản thường hoàn tất: đoạn={ $segments }
+journal.cli.importer.generic.text.complete = nhập văn bản thường hoàn tất: segments={ $segments }
 
 journal.cli.importer.generic.text.untimed.line1 = không tìm thấy thời gian từng lượt nói trong tệp này nên được đưa vào thành một đoạn ở thời điểm bắt đầu nhập, giữ nguyên từng dòng.
 
@@ -1697,7 +1697,7 @@ journal.cli.importer.help.opt.source = { $indent }--source SOURCE       bắt bu
 
 journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    múi giờ cho kho âm thanh cũ theo thư mục hoặc giờ địa phương (vd. America/New_York)
 
-journal.cli.importer.help.opt.timestamp = { $indent }tệp .txt/.md thường dùng cờ này, hoặc --auto để nhận dấu thời gian phát hiện được (--timestamp YYYYMMDD_HHMMSS, hoặc ngày giờ kèm độ lệch múi giờ như 2025-11-02T01:30:00-07:00)
+journal.cli.importer.help.opt.timestamp = { $indent }tệp văn bản thường .txt/.md dùng cờ này, hoặc --auto để nhận dấu thời gian phát hiện được (--timestamp YYYYMMDD_HHMMSS, hoặc ngày giờ kèm độ lệch múi giờ như 2025-11-02T01:30:00-07:00)
 
 journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         bật đầu ra chi tiết
 
@@ -1809,7 +1809,7 @@ journal.cli.importer.linkedin.articleundated = bản xuất không ghi bài vi�
 
 journal.cli.importer.linkedin.badrows = mục không đưa vào vì không đọc được: { $value }
 
-journal.cli.importer.linkedin.basic = bản xuất này không có bài đăng, bình luận hay cảm xúc. nếu bạn yêu cầu kho dữ liệu đầy đủ hơn, LinkedIn sẽ gửi những phần đó trong email thứ hai, chậm nhất sau hai ngày. hãy nhập thêm tệp ZIP đó, chỉ phần mới được thêm vào.
+journal.cli.importer.linkedin.basic = bản xuất này không có bài đăng, bình luận hay cảm xúc. nếu bạn yêu cầu kho dữ liệu đầy đủ hơn, LinkedIn sẽ gửi những phần đó trong email thứ hai, chậm nhất là hai ngày sau. hãy nhập thêm tệp ZIP đó, chỉ phần mới được thêm vào.
 
 journal.cli.importer.linkedin.career = hồ sơ LinkedIn của bạn
 
@@ -1955,7 +1955,7 @@ journal.cli.importer.list.desc.day.one = mục và tệp đính kèm từ bản 
 
 journal.cli.importer.list.desc.daylio = tâm trạng, hoạt động và ghi chú từ bản xuất { $slot1 } { $slot2 }
 
-journal.cli.importer.list.desc.document = nhập tài liệu với bước trích xuất văn bản và ảnh nền bằng tiến trình xử lý
+journal.cli.importer.list.desc.document = nhập tài liệu với bước trích xuất văn bản và ảnh raster bằng tiến trình xử lý
 
 journal.cli.importer.list.desc.evernote = ghi chú từ bản xuất Evernote
 
@@ -1973,7 +1973,7 @@ journal.cli.importer.list.desc.strava = buổi tập từ bản tải xuống St
 
 journal.cli.importer.list.header = trình nhập tệp:
 
-journal.cli.importer.mem.absent = tệp ghi chú của bạn liên kết tới nhưng không có trong ZIP: { $value }
+journal.cli.importer.mem.absent = tệp mà ghi chú của bạn liên kết tới nhưng không có trong ZIP: { $value }
 
 journal.cli.importer.mem.added = ghi chú đã thêm: { $value }
 
@@ -1995,7 +1995,7 @@ journal.cli.importer.mem.recordings = bản ghi âm và video không đưa vào:
 
 journal.cli.importer.mem.span = ngày của các ghi chú này: { $value }
 
-journal.cli.importer.mem.texts = tệp văn bản không ghi chú nào liên kết tới, không đưa vào: { $value }
+journal.cli.importer.mem.texts = tệp văn bản mà không ghi chú nào liên kết tới, không đưa vào: { $value }
 
 journal.cli.importer.mem.undated = ghi chú không đưa vào vì không có ngày dùng được: { $value }
 
@@ -2029,7 +2029,7 @@ journal.cli.importer.oura.connect.failed.declined = Oura không kết nối nên
 
 journal.cli.importer.oura.connect.failed.exchange = Oura không chấp nhận kết nối nên không lưu gì. kiểm tra client secret trên trang ứng dụng của bạn tại Oura rồi chạy lại.
 
-journal.cli.importer.oura.connect.failed.timeout = việc đăng nhập Oura không xong trong năm phút nên không lưu gì. chạy lại để thử lại.
+journal.cli.importer.oura.connect.failed.timeout = việc đăng nhập Oura không hoàn tất trong năm phút nên không lưu gì. chạy lại để thử lại.
 
 journal.cli.importer.plaud.begin.invalid.redirect = redirect URI phản hồi Plaud không hợp lệ
 
@@ -2043,7 +2043,7 @@ journal.cli.importer.plaud.connect.detail.callback.invalid = địa chỉ đăng
 
 journal.cli.importer.plaud.connect.detail.cancelled = đã hủy đăng nhập
 
-journal.cli.importer.plaud.connect.detail.denied = việc đăng nhập chưa được phê duyệt
+journal.cli.importer.plaud.connect.detail.denied = việc đăng nhập không được phê duyệt
 
 journal.cli.importer.plaud.connect.detail.exchange.failed = không hoàn tất được việc đăng nhập
 
@@ -2067,19 +2067,19 @@ journal.cli.importer.plaud.connect.waiting = đang chờ { $provider } hoàn t�
 
 journal.cli.importer.plaud.failure.audio.not.ready = liên kết tải âm thanh chưa sẵn sàng; sẽ thử lại ở lần đồng bộ sau
 
-journal.cli.importer.plaud.failure.catalogue = gọi danh mục thất bại
+journal.cli.importer.plaud.failure.catalogue = không lấy được danh mục
 
-journal.cli.importer.plaud.failure.download = tải xuống thất bại
+journal.cli.importer.plaud.failure.download = không tải xuống được
 
-journal.cli.importer.plaud.failure.manifest = đối chiếu bản nhập thất bại
+journal.cli.importer.plaud.failure.manifest = không đối chiếu được bản nhập
 
-journal.cli.importer.plaud.failure.pipeline = nhập thất bại
+journal.cli.importer.plaud.failure.pipeline = không nhập được
 
 journal.cli.importer.plaud.failure.temporary.url = không lấy được URL tải xuống
 
 journal.cli.importer.plaud.failure.token.refused = thông tin đăng nhập đã hết hạn hoặc bị thu hồi; hãy đăng nhập lại trong cài đặt
 
-journal.cli.importer.plaud.preview.complete = xem trước đồng bộ Plaud hoàn tất: tệp={ $files }
+journal.cli.importer.plaud.preview.complete = xem trước đồng bộ Plaud hoàn tất: files={ $files }
 
 journal.cli.importer.plaud.sync.busy = nhật ký của bạn đang kiểm tra { $provider } rồi. thử lại sau khi xong.
 
@@ -2087,7 +2087,7 @@ journal.cli.importer.plaud.sync.missing.credential = chưa cấu hình thông ti
 
 journal.cli.importer.plaud.sync.operation = Plaud { $detail }
 
-journal.cli.importer.plaud.sync.state.failed = trạng thái đồng bộ Plaud thất bại: { $message }
+journal.cli.importer.plaud.sync.state.failed = không lưu được trạng thái đồng bộ Plaud: { $message }
 
 journal.cli.importer.preview.chatgpt = { $messages } từ bản xuất ChatGPT
 
@@ -2109,25 +2109,25 @@ journal.cli.importer.preview.ics.none = không tìm thấy dữ liệu ICS
 
 journal.cli.importer.preview.image.one = 1 hình ảnh ({ $format }, { $width }×{ $height })
 
-journal.cli.importer.registry.archive.error.and.record.failed = nhập { $source } thất bại: { $error }; không ghi nhận được lần thử: { $record_error }
+journal.cli.importer.registry.archive.error.and.record.failed = không nhập được { $source }: { $error }; không ghi nhận được lần thử: { $record_error }
 
-journal.cli.importer.registry.archive.missing.facts = nhập { $source } thất bại: thiếu dữ kiện lần thử cho { $attempt }
+journal.cli.importer.registry.archive.missing.facts = không nhập được { $source }: thiếu dữ kiện lần thử cho { $attempt }
 
-journal.cli.importer.registry.archive.missing.provenance = nhập { $source } thất bại: thiếu nguồn gốc cho lần thử { $attempt }
+journal.cli.importer.registry.archive.missing.provenance = không nhập được { $source }: thiếu nguồn gốc cho lần thử { $attempt }
 
-journal.cli.importer.registry.archive.record.attempt.failed = nhập { $source } thất bại: không ghi nhận được lần thử: { $error }
+journal.cli.importer.registry.archive.record.attempt.failed = không nhập được { $source }: không ghi nhận được lần thử: { $error }
 
-journal.cli.importer.registry.archive.record.completed.failed = nhập { $source } thất bại: không ghi nhận được lần thử đã hoàn tất: { $error }
+journal.cli.importer.registry.archive.record.completed.failed = không nhập được { $source }: không ghi nhận được lần thử đã hoàn tất: { $error }
 
-journal.cli.importer.registry.archive.record.merge.failed = nhập { $source } thất bại: không ghi nhận được kết quả gộp: { $error }
+journal.cli.importer.registry.archive.record.merge.failed = không nhập được { $source }: không ghi nhận được kết quả gộp: { $error }
 
-journal.cli.importer.registry.attempt.superseded = nhập { $source } thất bại: lần thử { $import_id }:{ $generation } đã bị thay thế
+journal.cli.importer.registry.attempt.superseded = không nhập được { $source }: lần thử { $import_id }:{ $generation } đã bị thay thế
 
-journal.cli.importer.registry.evernote.attachments.failed = nhập Evernote thất bại. { $error }
+journal.cli.importer.registry.evernote.attachments.failed = không nhập được Evernote. { $error }
 
-journal.cli.importer.registry.found.nothing = nhập { $source } thất bại: không tìm thấy gì để nhập
+journal.cli.importer.registry.found.nothing = không nhập được { $source }: không tìm thấy gì để nhập
 
-journal.cli.importer.registry.gemini.folder.unreadable = nhập Gemini thất bại. không đọc được thư mục xuất đã lưu.
+journal.cli.importer.registry.gemini.folder.unreadable = không nhập được Gemini. không đọc được thư mục bản xuất đã lưu.
 
 journal.cli.importer.registry.originals.choice.unreadable = không đọc được lựa chọn giữ bản gốc. mở lại bản nhập để thử lại.
 
@@ -2135,11 +2135,11 @@ journal.cli.importer.registry.originals.cleanup.failed = đã lưu vào nhật k
 
 journal.cli.importer.registry.originals.keep.failed = không giữ được bản sao của bản gốc. thử lại.
 
-journal.cli.importer.registry.preview.failed = xem trước bản nhập thất bại: { $error }
+journal.cli.importer.registry.preview.failed = không xem trước được bản nhập: { $error }
 
 journal.cli.importer.registry.strava.discard.failed = không gỡ được bản tải xuống Strava đã chuẩn bị: { $error }
 
-journal.cli.importer.registry.strava.filing.failed = nhập { $source } thất bại: không xếp được các buổi tập: { $error }
+journal.cli.importer.registry.strava.filing.failed = không nhập được { $source }: không xếp được các buổi tập: { $error }
 
 journal.cli.importer.registry.strava.release.failed = không gỡ được các buổi tập xếp sai thời điểm
 
@@ -2150,7 +2150,7 @@ journal.cli.importer.registry.summary.pdf = đã nhập { $documents }
 journal.cli.importer.registry.unconfirmed = đã lưu bản nhập { $source } vào nhật ký của bạn, nhưng không xác nhận được các mục đã sẵn sàng để tìm kiếm; hãy chạy lại
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    *[other] { $count } buổi tập đã có trong danh sách trên màn hình hoạt động sẽ chuyển sang khía cạnh của bản nhập này từ { $from }
+    *[other] { $count } buổi tập đã có trong danh sách trên màn hình hoạt động sẽ chuyển từ { $from } sang khía cạnh của bản nhập này
 }
 
 journal.cli.importer.size.recordings.across = { $recordings } trên { $days }
@@ -2165,15 +2165,15 @@ journal.cli.importer.skipped.no.date = đã bỏ qua lần nhập: không đọc
 
 journal.cli.importer.source.archive.already.present = lần nhập { $source } không gộp gì: nội dung bản xuất đã có sẵn
 
-journal.cli.importer.source.archive.complete = nhập { $source } hoàn tất: đoạn_đã_chép={ $segments_copied } bản_nhập_đã_chép={ $imports_copied } thực_thể_đã_tạo={ $entities_created } thực_thể_đã_gộp={ $entities_merged } khía_cạnh_đã_tạo={ $facets_created } khía_cạnh_đã_gộp={ $facets_merged }
+journal.cli.importer.source.archive.complete = nhập { $source } hoàn tất: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
 
 journal.cli.importer.source.archive.incomplete = lần nhập { $source } chưa hoàn tất: { $detail }
 
-journal.cli.importer.source.complete = nhập { $source } hoàn tất: mục_đã_ghi={ $entries } tệp_đã_tạo={ $files } lỗi={ $errors } tóm_tắt={ $summary }
+journal.cli.importer.source.complete = nhập { $source } hoàn tất: entries_written={ $entries } files_created={ $files } errors={ $errors } summary={ $summary }
 
-journal.cli.importer.source.failed = nhập { $source } thất bại: { $detail }
+journal.cli.importer.source.failed = không nhập được { $source }: { $detail }
 
-journal.cli.importer.source.preview = xem trước { $source }: khoảng_ngày={ $start }..{ $end } mục={ $items } thực_thể={ $entities } tóm_tắt={ $summary }
+journal.cli.importer.source.preview = xem trước { $source }: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
 
 journal.cli.importer.summary.archive = bản xuất nhật ký: { $days }, { $entities }, { $facets } ({ $warnings })
 
@@ -2205,7 +2205,7 @@ journal.cli.importer.summary.image.none = không tìm thấy hình ảnh đọc 
 
 journal.cli.importer.sync.available = backend có sẵn: { $backends }
 
-journal.cli.importer.sync.complete = đồng bộ { $backend } hoàn tất: đã lưu={ $saved } lỗi={ $errors }
+journal.cli.importer.sync.complete = đồng bộ { $backend } hoàn tất: saved={ $saved } errors={ $errors }
 
 journal.cli.importer.sync.unknown.backend = không rõ backend đồng bộ: { $backend }
 
@@ -2213,9 +2213,9 @@ journal.cli.importer.telegram.actions = thông báo từ Telegram, như ai đó 
 
 journal.cli.importer.telegram.edits = khi cùng một tin nhắn có nội dung khác nhau, nhật ký giữ cả hai phiên bản.
 
-journal.cli.importer.telegram.extra = chi tiết khác nhật ký không nhận diện được: { $value }
+journal.cli.importer.telegram.extra = chi tiết khác mà nhật ký không nhận diện được: { $value }
 
-journal.cli.importer.telegram.format = trong Telegram Desktop, xuất trò chuyện dạng JSON. chọn result.json, hoặc nén thư mục xuất thành ZIP rồi chọn tệp ZIP để gồm cả ảnh.
+journal.cli.importer.telegram.format = trong Telegram Desktop, xuất trò chuyện dạng JSON. chọn result.json, hoặc nén thư mục bản xuất thành ZIP rồi chọn tệp ZIP để gồm cả ảnh.
 
 journal.cli.importer.telegram.limits = Telegram bỏ qua trò chuyện bí mật. một số nhóm và kênh có thể chỉ hiện tin nhắn của bạn.
 
@@ -2241,11 +2241,11 @@ journal.cli.importer.telegram.reach = lùi lại bao xa khi đưa trò chuyện 
 
 journal.cli.importer.telegram.reactions = tin nhắn có cảm xúc không hiện trong văn bản: { $value }
 
-journal.cli.importer.telegram.unread = trò chuyện hoặc tin nhắn nhật ký không đọc được: { $value }
+journal.cli.importer.telegram.unread = trò chuyện hoặc tin nhắn mà nhật ký không đọc được: { $value }
 
 journal.cli.importer.telegram.unwritten = trò chuyện không đưa vào vì không có tin nhắn nào của bạn trong tệp này hoặc lần nhập trước: { $value }
 
-journal.cli.importer.text.failed = nhập văn bản thất bại: { $error }
+journal.cli.importer.text.failed = không nhập được văn bản: { $error }
 
 journal.cli.importer.text.unconfirmed = đã lưu bản nhập văn bản vào nhật ký của bạn, nhưng không xác nhận được các mục đã sẵn sàng để tìm kiếm; hãy chạy lại
 
@@ -2257,7 +2257,7 @@ journal.cli.importer.tiktok.comment = bình luận của bạn
 
 journal.cli.importer.tiktok.favorites = đưa liên kết video yêu thích vào: { $value }
 
-journal.cli.importer.tiktok.fields = trường nhật ký không đưa vào: { $value }
+journal.cli.importer.tiktok.fields = trường mà nhật ký không đưa vào: { $value }
 
 journal.cli.importer.tiktok.files = tệp khác không đưa vào, gồm cả ảnh và video: { $value }
 
@@ -2277,11 +2277,11 @@ journal.cli.importer.tiktok.reach = lùi lại bao xa khi đưa trò chuyện Ti
 
 journal.cli.importer.tiktok.saved = mục yêu thích
 
-journal.cli.importer.tiktok.sections = mục lớn nhật ký không đưa vào: { $value }
+journal.cli.importer.tiktok.sections = mục lớn mà nhật ký không đưa vào: { $value }
 
 journal.cli.importer.tiktok.several = tệp ZIP này chứa nhiều hơn một bản xuất TikTok. chọn từng tệp JSON một.
 
-journal.cli.importer.tiktok.unreadable = mục nhật ký không đọc được: { $value }
+journal.cli.importer.tiktok.unreadable = mục mà nhật ký không đọc được: { $value }
 
 journal.cli.importer.tiktok.watch = đưa lịch sử xem vào: { $value }
 
@@ -2299,7 +2299,7 @@ journal.cli.importer.whatsapp.invalid = chọn một trò chuyện xuất từ W
 
 journal.cli.importer.whatsapp.legacy = đây có phải trò chuyện bạn đã đưa vào dạng văn bản không? nếu phải, các tin nhắn khớp sẽ ở nguyên vị trí hiện tại, không có giờ gửi gốc.
 
-journal.cli.importer.whatsapp.mixed = một số ngày ghi ngày trước, một số ghi tháng trước. chọn một thứ tự cho mọi ngày. tin nhắn có ngày không khớp sẽ không được đưa vào.
+journal.cli.importer.whatsapp.mixed = một số ngày tháng ghi ngày trước tháng, số khác ghi tháng trước ngày. chọn một thứ tự cho mọi ngày tháng. tin nhắn có ngày không khớp sẽ không được đưa vào.
 
 journal.cli.importer.whatsapp.notices = thông báo trò chuyện không đưa vào: { $value }
 
@@ -2363,7 +2363,7 @@ journal.cli.setup.clean.confirm.keep.journal = { $indent }- nhật ký của b�
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- quyền micrô hoặc ghi màn hình trên macOS
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- quyền micrô hoặc ghi màn hình trên macos
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -2419,9 +2419,9 @@ journal.cli.setup.clean.confirm.marker.keep = giữ
 
 journal.cli.setup.clean.confirm.marker.remove = gỡ
 
-journal.cli.setup.clean.confirm.note.none = bản thân nhật ký của bạn không bị đụng tới. nếu có bước nào thất bại, việc dọn dẹp sẽ dừng và các bước sau bị bỏ qua; nếu mọi bước đều xong, bản cài này sẽ được đánh dấu đã gỡ cài đặt.
+journal.cli.setup.clean.confirm.note.none = bản thân nhật ký của bạn không bị đụng tới. nếu có bước nào không thành công, việc dọn dẹp sẽ dừng và các bước sau bị bỏ qua; nếu mọi bước đều xong, bản cài này sẽ được đánh dấu đã gỡ cài đặt.
 
-journal.cli.setup.clean.confirm.note.remove = bản thân nhật ký của bạn không bị đụng tới. nếu có bước nào thất bại, việc dọn dẹp sẽ dừng và các bước sau bị bỏ qua.
+journal.cli.setup.clean.confirm.note.remove = bản thân nhật ký của bạn không bị đụng tới. nếu có bước nào không thành công, việc dọn dẹp sẽ dừng và các bước sau bị bỏ qua.
 
 journal.cli.setup.clean.confirm.reason.journal = thuộc nhật ký của bạn
 
@@ -2445,7 +2445,7 @@ journal.cli.setup.clean.confirm.reason.skill.modified = khác với skill của 
 
 journal.cli.setup.clean.confirm.reason.skill.other = không phải skill của bản cài này
 
-journal.cli.setup.clean.confirm.reason.unverified = không xác minh được mục này; bước này có thể thất bại
+journal.cli.setup.clean.confirm.reason.unverified = không xác minh được mục này; bước này có thể không thành công
 
 journal.cli.setup.clean.confirm.reason.worktree = bỏ qua trong git worktree
 
@@ -2455,7 +2455,7 @@ journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: 
 
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }không có vị trí dịch vụ: { $error }
 
-journal.cli.setup.clean.confirm.target.windows.task = tác vụ nền Windows
+journal.cli.setup.clean.confirm.target.windows.task = tác vụ nền windows
 
 journal.cli.setup.clean.journal.line = nhật ký: { $path }
 
@@ -2467,7 +2467,7 @@ journal.cli.setup.clean.outcome.already.complete = đã gỡ cài đặt hoàn t
 
 journal.cli.setup.clean.outcome.cancelled = đã hủy
 
-journal.cli.setup.clean.outcome.complete = gỡ cài đặt hoàn toàn xong: đã gỡ { $removed }, đã vắng từ trước { $already_absent }, được giữ lại { $preserved }, bỏ qua { $skipped }, thất bại { $failed }
+journal.cli.setup.clean.outcome.complete = gỡ cài đặt hoàn toàn xong: đã gỡ { $removed }, đã không còn từ trước { $already_absent }, được giữ lại { $preserved }, bỏ qua { $skipped }, thất bại { $failed }
 
 journal.cli.setup.clean.outcome.no.eligible = không có tệp thiết lập hợp lệ nào để gỡ
 
@@ -2475,7 +2475,7 @@ journal.cli.setup.clean.outcome.not.tty = không phải tty; chạy lại với 
 
 journal.cli.setup.clean.outcome.service.unavailable = không có vị trí dịch vụ: { $error }
 
-journal.cli.setup.clean.outcome.stopped.failed = đã dừng gỡ cài đặt hoàn toàn sau một bước thất bại
+journal.cli.setup.clean.outcome.stopped.failed = đã dừng gỡ cài đặt hoàn toàn sau khi một bước không thành công
 
 journal.cli.setup.clean.preflight.census.error = không đọc được bản kiểm đếm danh tính bản cài: { $error }
 
@@ -2483,7 +2483,7 @@ journal.cli.setup.clean.preflight.census.unreadable = không đọc được b�
 
 journal.cli.setup.clean.preflight.config.mismatch = cấu hình journal không khớp danh tính bản cài
 
-journal.cli.setup.clean.preflight.failed = kiểm tra trước khi gỡ cài đặt hoàn toàn thất bại: { $error }
+journal.cli.setup.clean.preflight.failed = không kiểm tra được trước khi gỡ cài đặt hoàn toàn: { $error }
 
 journal.cli.setup.clean.preflight.overlap = bộ lưu trữ danh tính trùng với nhật ký được bảo vệ
 
@@ -2541,7 +2541,7 @@ journal.cli.setup.error.sign.in.windows.only = solstone journal setup: --initial
 
 journal.cli.setup.host.journal.binding.changed = bản cài đã lưu của nhật ký đã thay đổi
 
-journal.cli.setup.host.packaged.speech.unavailable = không có bằng chứng gói lời nói đóng gói
+journal.cli.setup.host.packaged.speech.unavailable = không có bằng chứng cho phần lời nói đóng gói
 
 journal.cli.setup.identity.adopted.no.marker = bản ghi đã tiếp quản không có tệp đánh dấu tiếp quản
 
@@ -2555,13 +2555,13 @@ journal.cli.setup.identity.finish.setup.first = hoàn tất thiết lập nhật
 
 journal.cli.setup.identity.foreign.artifacts = tệp lệnh bao hoặc dịch vụ hiện có gắn với bản cài khác
 
-journal.cli.setup.identity.generation.decimal = thế hệ không phải số thập phân dạng chuẩn
+journal.cli.setup.identity.generation.decimal = số lần cài không phải số thập phân dạng chuẩn
 
-journal.cli.setup.identity.generation.nonzero = thế hệ phải khác 0
+journal.cli.setup.identity.generation.nonzero = số lần cài phải khác 0
 
-journal.cli.setup.identity.generation.overflow = tràn số thế hệ
+journal.cli.setup.identity.generation.overflow = số lần cài bị tràn
 
-journal.cli.setup.identity.generation.range = thế hệ nằm ngoài phạm vi
+journal.cli.setup.identity.generation.range = số lần cài nằm ngoài phạm vi
 
 journal.cli.setup.identity.guard.duplicate = trùng trường chốt kiểm tra danh tính { $field }
 
@@ -2575,11 +2575,11 @@ journal.cli.setup.identity.guard.missing = các trường chốt kiểm tra danh
 
 journal.cli.setup.identity.guard.root.mismatch = chốt kiểm tra tệp được tạo không khớp thư mục gốc được cho chạy
 
-journal.cli.setup.identity.guarded.no.record = tệp lệnh bao hoặc dịch vụ hiện có có chốt kiểm tra nhưng không tìm thấy bản ghi cài đặt khớp trong bộ lưu trữ danh tính
+journal.cli.setup.identity.guarded.no.record = tệp lệnh bao hoặc dịch vụ hiện có có chốt kiểm tra nhưng không tìm thấy bản ghi về bản cài khớp trong bộ lưu trữ danh tính
 
 journal.cli.setup.identity.home.unset = chưa đặt HOME
 
-journal.cli.setup.identity.io.create.home = tạo thư mục chính thiết lập: { $error }
+journal.cli.setup.identity.io.create.home = không tạo được thư mục chính cho thiết lập: { $error }
 
 journal.cli.setup.identity.legacy.manifest.invalid = bằng chứng tệp kê khai cũ sai định dạng hoặc không đọc được
 
@@ -2609,11 +2609,11 @@ journal.cli.setup.identity.root.unavailable = không có thư mục gốc bản 
 
 journal.cli.setup.identity.tombstoned.no.marker = bản ghi đã đánh dấu xóa không có tệp đánh dấu tiếp quản
 
-journal.cli.setup.identity.uncertain.artifacts = liên kết tệp được tạo sai định dạng hoặc chưa rõ nghĩa
+journal.cli.setup.identity.uncertain.artifacts = liên kết tệp được tạo sai định dạng hoặc không rõ ràng
 
 journal.cli.setup.identity.windows.path.odd = đường dẫn Windows có số byte lẻ
 
-journal.cli.setup.identity.windows.platform.mismatch = nền tảng Windows không khớp bản dựng Windows này
+journal.cli.setup.identity.windows.platform.mismatch = nền tảng của người chủ không khớp bản dựng Windows này
 
 journal.cli.setup.identity.wrapper.journal.unsafe = đường dẫn nhật ký thực tế không biểu diễn an toàn được trong tệp lệnh bao được quản lý
 
@@ -2639,17 +2639,17 @@ journal.cli.setup.narrate.complete.installed = solstone đã cài xong.
 
 journal.cli.setup.narrate.complete.set.up = solstone đã thiết lập xong.
 
-journal.cli.setup.narrate.model.recovery.direct = chưa cài xong mô hình. chạy { $journal } install-models --variant { $variant }, rồi { $journal } setup.
+journal.cli.setup.narrate.model.recovery.direct = việc cài mô hình không hoàn tất. chạy { $journal } install-models --variant { $variant }, rồi { $journal } setup.
 
-journal.cli.setup.narrate.model.recovery.installer = chưa cài xong mô hình. chạy { $journal } install-models --variant { $variant }.
+journal.cli.setup.narrate.model.recovery.installer = việc cài mô hình không hoàn tất. chạy { $journal } install-models --variant { $variant }.
 
-journal.cli.setup.narrate.prior.clean.force = solstone journal setup chạy sạch lần cuối vào { $completed_at }; chạy lại mọi bước (--force).
+journal.cli.setup.narrate.prior.clean.force = solstone journal setup chạy xong không lỗi lần gần nhất vào { $completed_at }; chạy lại mọi bước (--force).
 
-journal.cli.setup.narrate.prior.clean.verify = solstone journal setup chạy sạch lần cuối vào { $completed_at }; đang xác minh trạng thái hiện tại.
+journal.cli.setup.narrate.prior.clean.verify = solstone journal setup chạy xong không lỗi lần gần nhất vào { $completed_at }; đang xác minh trạng thái hiện tại.
 
 journal.cli.setup.narrate.prior.force.hint = dùng --force để chạy lại mọi bước vô điều kiện.
 
-journal.cli.setup.narrate.prior.incomplete.header = solstone journal setup lần chạy gần nhất vào { $started_at } để lại các bước chưa xong sau:
+journal.cli.setup.narrate.prior.incomplete.header = lần chạy solstone journal setup gần nhất vào { $started_at } còn các bước chưa xong sau:
 
 journal.cli.setup.narrate.prior.incomplete.hint = chạy lại sẽ xác minh trạng thái và chạy lại các bước chưa xong.
 
@@ -2657,7 +2657,7 @@ journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (thất
 
 journal.cli.setup.narrate.sol.keeps.journal = solstone trên máy Mac này đã giữ nhật ký này rồi nên thiết lập không cài trình khởi chạy nền.{ $line_break }chạy solstone journal doctor nếu thấy bất thường.
 
-journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } thất bại: { $message }
+journal.cli.setup.narrate.step.failed = solstone journal setup: bước { $name } không thành công: { $message }
 
 journal.cli.setup.narrate.step.running = [bước { $index }/{ $total }] đang chạy { $name }...
 
@@ -2747,7 +2747,7 @@ journal.cli.setup.prompt.proceed = tiếp tục? [y/N]:
 
 journal.cli.setup.retarget.config.unreadable = không đọc được cài đặt nhật ký đã lưu: { $error }
 
-journal.cli.setup.retarget.rollback.failed = thiết lập thất bại và không khôi phục được bản cài đã lưu trước đó của nhật ký: { $error }
+journal.cli.setup.retarget.rollback.failed = thiết lập không thành công và không khôi phục được bản cài đã lưu trước đó của nhật ký: { $error }
 
 journal.cli.setup.service.restart.exited = khởi động lại dịch vụ thoát với mã { $code }
 
@@ -2765,15 +2765,15 @@ journal.cli.speakers.backfill.error.flags.mismatch = cờ xử lý bù bất bi�
 
 journal.cli.speakers.backfill.error.invalid.flags = cờ xử lý bù không hợp lệ: { $detail }
 
-journal.cli.speakers.backfill.error.journal.root = cho phép chạy thư mục gốc của nhật ký thất bại: { $error }
+journal.cli.speakers.backfill.error.journal.root = không cho phép chạy được với thư mục gốc của nhật ký: { $error }
 
-journal.cli.speakers.backfill.error.ledger = thao tác sổ chuyển dữ liệu thất bại: { $error }
+journal.cli.speakers.backfill.error.ledger = không thực hiện được thao tác trên sổ: { $error }
 
-journal.cli.speakers.backfill.error.lock = khóa thực thi xử lý bù thất bại: { $error }
+journal.cli.speakers.backfill.error.lock = không lấy được khóa thực thi xử lý bù: { $error }
 
 journal.cli.speakers.backfill.error.not.found = không tìm thấy thao tác xử lý bù: { $id }
 
-journal.cli.speakers.backfill.error.scan = quét xử lý bù thất bại: { $error }
+journal.cli.speakers.backfill.error.scan = không quét được để xử lý bù: { $error }
 
 journal.cli.speakers.owner.voice.error.identity.invalid = danh tính chủ của nhật ký đã cấu hình không được cho chạy
 
@@ -2781,15 +2781,15 @@ journal.cli.speakers.owner.voice.error.no.candidate = không có mẫu giọng n
 
 journal.cli.speakers.owner.voice.error.no.saved.voice = chưa lưu giọng nói của chủ của nhật ký
 
-journal.cli.speakers.owner.voice.error.stale.candidate = phiên bản mẫu giọng nói được đề xuất không khớp hoặc thế hệ đã cũ
+journal.cli.speakers.owner.voice.error.stale.candidate = phiên bản mẫu giọng nói được đề xuất không khớp hoặc mẫu được đề xuất đã cũ
 
 journal.cli.speakers.pool.error.centroid.width = độ rộng tâm cụm của nhóm đề xuất không khớp
 
-journal.cli.speakers.pool.error.lock = khóa nhóm đề xuất thất bại: { $error }
+journal.cli.speakers.pool.error.lock = không khóa được nhóm đề xuất: { $error }
 
-journal.cli.speakers.pool.error.read = đọc nhóm đề xuất thất bại: { $error }
+journal.cli.speakers.pool.error.read = không đọc được nhóm đề xuất: { $error }
 
-journal.cli.speakers.pool.error.write = ghi nhóm đề xuất thất bại: { $error }
+journal.cli.speakers.pool.error.write = không ghi được nhóm đề xuất: { $error }
 
 journal.cli.speakers.pool.refusal.days.unreadable = đã từ chối xử lý bù danh sách giọng nói: không liệt kê được các ngày trong nhật ký
 
@@ -2897,7 +2897,7 @@ journal.cli.think.daily.snapshot.changed = bằng chứng hàng ngày đã thay 
 
 journal.cli.think.daily.snapshot.changed.after = bằng chứng hàng ngày hoặc quy ước giao tiếp đã thay đổi khi đang chuẩn bị
 
-journal.cli.think.daily.snapshot.freeze = chuẩn bị đầu vào hàng ngày: { $error }
+journal.cli.think.daily.snapshot.freeze = không chuẩn bị được đầu vào hàng ngày: { $error }
 
 journal.cli.think.daily.snapshot.parent = thư mục gốc mô-đun xử lý không có thư mục cha
 
@@ -2913,13 +2913,13 @@ journal.cli.think.health.directory = không đọc được thư mục { $path }
 
 journal.cli.think.health.marker = lỗi tệp đánh dấu tình trạng: { $detail }
 
-journal.cli.think.health.marker.atomic = đặt tệp đánh dấu tình trạng vào vị trí thất bại: { $error }
+journal.cli.think.health.marker.atomic = không đặt được tệp đánh dấu tình trạng vào vị trí: { $error }
 
-journal.cli.think.health.marker.fingerprint = đọc mã nhận diện tệp đánh dấu tình trạng thất bại: { $detail }
+journal.cli.think.health.marker.fingerprint = không đọc được mã nhận diện tệp đánh dấu tình trạng: { $detail }
 
 journal.cli.think.health.marker.io = lỗi I/O tệp đánh dấu tình trạng tại { $path }: { $error }
 
-journal.cli.think.health.marker.lock = khóa tệp đánh dấu tình trạng thất bại: { $error }
+journal.cli.think.health.marker.lock = không khóa được tệp đánh dấu tình trạng: { $error }
 
 journal.cli.think.health.marker.malformed = tệp đánh dấu tình trạng sai định dạng: { $path }
 
@@ -2935,9 +2935,9 @@ journal.cli.think.health.source = lỗi nguồn log tình trạng: { $detail }
 
 journal.cli.think.help = cách dùng: { $syntax }
 
-journal.cli.think.host.sense.missing = không có trình thực thi Sense do sol pbc vận hành
+journal.cli.think.host.sense.missing = chương trình đang chạy lệnh không cung cấp trình thực thi Sense
 
-journal.cli.think.intent.gone = yêu cầu xóa dữ liệu không còn đang chờ
+journal.cli.think.intent.gone = yêu cầu làm lại từ đầu không còn đang chờ
 
 journal.cli.think.log.activity.join = { $command }: đoạn muộn { $day }/{ $segment } đã vào hoạt động đang mở của luồng
 
@@ -2961,7 +2961,7 @@ journal.cli.think.log.day.local = ngày theo giờ địa phương không hợp 
 
 journal.cli.think.log.display.metadata = không lưu được siêu dữ liệu hiển thị cho { $path }: { $error }
 
-journal.cli.think.log.failed = log lượt chạy suy nghĩ { $path } thất bại: { $detail }
+journal.cli.think.log.failed = log lượt chạy suy nghĩ { $path } gặp lỗi: { $detail }
 
 journal.cli.think.log.failure.lock = khóa lỗi log lượt chạy suy nghĩ đã hỏng
 
@@ -2977,11 +2977,11 @@ journal.cli.think.log.provider = { $left ->
 
 journal.cli.think.log.provider.record = không có nhà cung cấp suy nghĩ; { $left } đoạn chờ lượt chạy tiếp theo
 
-journal.cli.think.log.reconciliation = đối chiếu thử lại thất bại: { $error }
+journal.cli.think.log.reconciliation = không đối chiếu được các lần thử lại: { $error }
 
 journal.cli.think.log.segment.turn = suy nghĩ { $day }/{ $segment } không có lượt giữ khóa: { $error }
 
-journal.cli.think.log.work.discovery = tìm việc: lượt quét mất { $elapsed } ms trên { $inspected } trên { $days } ngày; đã xếp hạng { $handed } tác vụ cho hàng chờ
+journal.cli.think.log.work.discovery = tìm việc: lượt quét { $inspected } trên { $days } ngày mất { $elapsed } ms; đã xếp hạng { $handed } tác vụ cho hàng chờ
 
 journal.cli.think.markdown.entities = thực thể Sense
 
@@ -3037,7 +3037,7 @@ journal.cli.think.markdown.speaker = người nói { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · terminal
 
-journal.cli.think.markdown.terminal.notice = chữ trong terminal. chỉ cho biết điều nhìn thấy, không phải điều bạn đọc, gõ hay làm. che mật khẩu và thông tin bí mật khác chỉ ở mức tối đa; phần bạn bỏ khỏi mô tả màn hình không bị gỡ khỏi chữ này.
+journal.cli.think.markdown.terminal.notice = chữ trong terminal. chỉ cho biết điều nhìn thấy, không phải điều bạn đọc, gõ hay làm. việc che mật khẩu và thông tin bí mật khác chỉ là cố gắng hết sức, không bảo đảm che được hết; phần bạn bỏ khỏi mô tả màn hình không bị gỡ khỏi chữ này.
 
 journal.cli.think.markdown.topics = chủ đề
 
@@ -3045,11 +3045,11 @@ journal.cli.think.outcome.completed = { $command }: { $count } đã hoàn tất
 
 journal.cli.think.outcome.failed = { $command }: { $count } thất bại
 
-journal.cli.think.phase.daily.prerequisites = tác vụ hàng ngày đang chờ điều kiện trước của đoạn
+journal.cli.think.phase.daily.prerequisites = tác vụ hàng ngày đang chờ điều kiện tiên quyết của đoạn
 
 journal.cli.think.phase.exit = thoát { $code }
 
-journal.cli.think.phase.segment.prerequisites = điều kiện trước của đoạn đã thay đổi
+journal.cli.think.phase.segment.prerequisites = điều kiện tiên quyết của đoạn đã thay đổi
 
 journal.cli.think.plan.activity.count = đoạn: { $segments }
 
@@ -3183,9 +3183,9 @@ journal.cli.think.plan.weekly = ngày { $day }: các tác nhân hàng tuần
 
 journal.cli.think.preflight.disk = nhật ký của bạn đã hết dung lượng trên ổ đĩa ({ $detail }). cách sửa: giải phóng dung lượng trên ổ đĩa đó, rồi khởi động lại nhật ký.
 
-journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; dùng đường dẫn có quản lý hoặc dừng sạch tiến trình đó
+journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; hãy chạy qua trình giám sát hoặc dừng sạch tiến trình đó
 
-journal.cli.think.preflight.held.unavailable = { $reason }: { $owner }; dùng đường dẫn có quản lý hoặc dừng sạch tiến trình hiện tại
+journal.cli.think.preflight.held.unavailable = { $reason }: { $owner }; hãy chạy qua trình giám sát hoặc dừng sạch tiến trình hiện tại
 
 journal.cli.think.priority.environment = mức ưu tiên công việc không hợp lệ: { $error }
 
@@ -3263,12 +3263,12 @@ journal.cli.think.retry.talent.segment.missing = đoạn không còn tồn tại
 
 journal.cli.think.retry.talent.skipped = không thử lại được mô-đun xử lý đang giữ
 
-journal.cli.think.routing.log.malformed = không đọc được khôi phục tuyến từ log tình trạng sai định dạng
+journal.cli.think.routing.log.malformed = không đọc được thông tin khôi phục tuyến từ log tình trạng sai định dạng
 
 journal.cli.think.routing.source.invalid = nguồn tuyến được giữ lại không hợp lệ
 
 journal.cli.think.segment.ambiguous = { $count ->
-    *[other] đoạn chưa rõ nghĩa { $day }/{ $segment }: { $count } luồng dữ liệu dùng chung tên này
+    *[other] đoạn { $day }/{ $segment } bị trùng tên: { $count } luồng dữ liệu dùng chung tên này
 }
 
 journal.cli.think.sense.complete = đã hoàn tất xử lý lô
@@ -3286,7 +3286,7 @@ journal.cli.think.sense.day = { $sense_batch_flag } cần { $day_flag }
 journal.cli.think.sense.day.missing = không tìm thấy thư mục ngày: { $path }
 
 journal.cli.think.sense.deferred = { $quantity ->
-    *[other] đã để lại sau việc xử lý lô: { $deferred } trên { $ran } trình xử lý đang chờ; các tệp chưa xong sẽ thử lại
+    *[other] đã để việc xử lý lô lại sau: { $deferred } trên { $ran } trình xử lý đang chờ; các tệp chưa xong sẽ thử lại
 }
 
 journal.cli.think.sense.dry.empty = không tìm thấy tệp chưa xử lý
@@ -3375,19 +3375,19 @@ journal.cli.think.sense.worker.authority = quyền khởi chạy { $handler } kh
 
 journal.cli.think.sense.worker.deferred = để lại sau (mã thoát { $code })
 
-journal.cli.think.sense.worker.detail = sense: ngày={ $day } luồng={ $stream } đoạn={ $segment } tệp={ $file } lỗi={ $error }
+journal.cli.think.sense.worker.detail = sense: day={ $day } stream={ $stream } segment={ $segment } file={ $file } error={ $error }
 
 journal.cli.think.sense.worker.exit = { $handler } thoát với mã { $code }
 
 journal.cli.think.sense.worker.failed = thất bại (mã thoát { $code })
 
-journal.cli.think.sense.worker.launch = khởi chạy { $handler } thất bại
+journal.cli.think.sense.worker.launch = không khởi chạy được { $handler }
 
-journal.cli.think.sense.worker.launch.failed = sense: khởi chạy { $handler } thất bại: { $error }
+journal.cli.think.sense.worker.launch.failed = sense: không khởi chạy được { $handler }: { $error }
 
-journal.cli.think.sense.worker.log.tail = sense: log chẩn đoán trình xử lý={ $log } cuối={ $tail }
+journal.cli.think.sense.worker.log.tail = sense: chẩn đoán trình xử lý log={ $log } tail={ $tail }
 
-journal.cli.think.sense.worker.log.unreadable = sense: không đọc được log chẩn đoán trình xử lý={ $log }: { $error }
+journal.cli.think.sense.worker.log.unreadable = sense: không đọc được chẩn đoán trình xử lý log={ $log }: { $error }
 
 journal.cli.think.sense.worker.output.incomplete = { $handler } thoát với mã 0 nhưng kết quả chưa xong (kết quả phân tích chưa đầy đủ): { $path }
 
@@ -3399,7 +3399,7 @@ journal.cli.think.sense.worker.output.unreadable = { $handler } thoát với mã
 
 journal.cli.think.sense.worker.pool = không có nhóm xử lý { $handler }
 
-journal.cli.think.sense.worker.program.executable = { $handler } bộ điều phối current_exe thất bại: { $error }
+journal.cli.think.sense.worker.program.executable = không lấy được current_exe của bộ điều phối { $handler }: { $error }
 
 journal.cli.think.sense.worker.program.missing = thiếu bộ điều phối { $handler }: { $path }
 
@@ -3407,15 +3407,15 @@ journal.cli.think.sense.worker.program.nonexecutable = bộ điều phối { $ha
 
 journal.cli.think.sense.worker.program.nonregular = bộ điều phối { $handler } không phải tệp: { $path }
 
-journal.cli.think.sense.worker.status = sense: trình xử lý={ $handler } tệp={ $file } kết quả={ $outcome } log={ $log }
+journal.cli.think.sense.worker.status = sense: handler={ $handler } file={ $file } outcome={ $outcome } log={ $log }
 
-journal.cli.think.sense.worker.survivors = sense: chưa dọn xong cây tiến trình trình xử lý={ $handler } lý do={ $reason } còn lại={ $count }
+journal.cli.think.sense.worker.survivors = sense: chưa dọn xong cây tiến trình handler={ $handler } reason={ $reason } survivors={ $count }
 
-journal.cli.think.sense.worker.termination = sense: dừng có quản lý thất bại trình xử lý={ $handler }: { $error }
+journal.cli.think.sense.worker.termination = sense: dừng có quản lý không thành công handler={ $handler }: { $error }
 
 journal.cli.think.sense.worker.timeout = { $handler } hết thời gian chờ watchdog_timeout sau { $seconds } giây
 
-journal.cli.think.sense.worker.watchdog = trình canh tiến trình hoặc lệnh chờ tiến trình thất bại
+journal.cli.think.sense.worker.watchdog = trình canh tiến trình hoặc lệnh chờ tiến trình gặp lỗi
 
 journal.cli.think.settle.save = chưa lưu được trạng thái hoàn tất hoạt động: { $error }
 
@@ -3471,6 +3471,6 @@ journal.cli.think.validation.weekly.incompatible = { $weekly_flag } không dùng
 
 journal.cli.think.validation.work.intent = { $work_intent_flag } cần yêu cầu hàng ngày làm lại từ đầu
 
-journal.cli.think.wait.cortex = chờ cortex thất bại: { $error }
+journal.cli.think.wait.cortex = chờ cortex không thành công: { $error }
 
-journal.cli.think.wait.failed = chờ thất bại: { $error }
+journal.cli.think.wait.failed = chờ không thành công: { $error }
