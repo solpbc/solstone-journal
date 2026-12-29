@@ -22520,6 +22520,10 @@ journal.window.talent.story.speech.numbered = Speaker { $speaker }, whom the jou
 
 journal.window.talent.story.speech.owner = You said: "{ $quote }"
 
+journal.window.talent.story.speech.someone = Someone said: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
 journal.window.talent.story.speech.unknown = An unidentified speaker said: "{ $quote }"
 
 journal.window.settings.plaud.description = your { $provider } recordings come into your journal as audio at the times they happened. with hourly sync on, new recordings follow within the hour.

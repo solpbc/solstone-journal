@@ -1,0 +1,25 @@
+{
+  "description": "A further quotation in a row of them from people the journal can't place.",
+  "context": "$said is the speech.someone sentence with the quotations so far, already in the reader's language. The next quotation follows it, and the speaker isn't introduced again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "said",
+      "type": "string"
+    },
+    {
+      "name": "quote",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

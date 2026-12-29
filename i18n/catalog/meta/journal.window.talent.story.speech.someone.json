@@ -1,0 +1,21 @@
+{
+  "description": "Introduces the words of someone the journal can't place, once for all they say in a row.",
+  "context": "The title or the text of an activity made of short recorded speech. Further quotations can follow it (speech.someone.more).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quote",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

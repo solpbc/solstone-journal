@@ -101,7 +101,14 @@ pub(crate) fn source_document(
             .concat(),
         _ => return None,
     };
-    let mut body = Document::default();
+    quoting_document(quotes)
+}
+
+/// The words in `quotes`, in order, each introduced by who said them. People the
+/// journal can't place are introduced once for all they say in a row.
+fn quoting_document(quotes: Vec<(Framing, &str)>) -> Option<Document> {
+    let mut said: Vec<Copy> = Vec::new();
+    let mut length = 0;
     for (framing, text) in quotes {
         let text = text.trim();
         if text.is_empty()
@@ -112,12 +119,28 @@ pub(crate) fn source_document(
         {
             return None;
         }
+        let quotation = framing.quotation(text);
+        // Measured with every line introduced on its own, so that introducing a
+        // run once doesn't let a longer source in.
+        length += usize::from(length > 0) + quotation.render("en-US").chars().count();
+        match (quotation, said.last_mut()) {
+            (Copy::UnknownSpeech { quote }, Some(Copy::SomeoneSaid { quotes })) => {
+                quotes.push(quote);
+            }
+            (Copy::UnknownSpeech { quote }, _) => said.push(Copy::SomeoneSaid {
+                quotes: vec![quote],
+            }),
+            (quotation, _) => said.push(quotation),
+        }
+    }
+    let mut body = Document::default();
+    for quotation in said {
         if !body.is_empty() {
             body.push_str(" ");
         }
-        body.push_talent(framing.quotation(text));
+        body.push_talent(quotation);
     }
-    (body.chars().count() <= MAX_STORY_BODY_CHARS).then_some(body)
+    (length <= MAX_STORY_BODY_CHARS).then_some(body)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -796,8 +819,14 @@ pub(crate) fn apply_story_cancellable(
     // only say what that segment held: an activity's last segment can miss a
     // show an earlier one recognized, or belong to what came next. A line the
     // owner wrote or edited stays theirs.
+    let body_line = value["body"]
+        .as_str()
+        .map(|body| match value.get("_body_display") {
+            Some(receipt) => Document::activity_line_source(body, receipt),
+            None => body,
+        });
     if record.get("source").and_then(Value::as_str) != Some("user")
-        && let Some(line) = observed.or_else(|| value["body"].as_str().and_then(activity_line))
+        && let Some(line) = observed.or_else(|| body_line.and_then(activity_line))
     {
         for field in ["title", "description"] {
             if !solstone_core_facets::activity_field_held(&record, field) {
@@ -840,10 +869,7 @@ pub(crate) fn apply_story_cancellable(
         "story_published",
     );
     let receipt = value.get("_body_display").and_then(|body| {
-        let end = value["body"]
-            .as_str()
-            .and_then(first_sentence)
-            .map(str::len);
+        let end = body_line.and_then(first_sentence).map(str::len);
         solstone_core_format::talent_display::story_receipt(&published, body, end)
     });
     if let Some(receipt) = receipt {
@@ -2140,6 +2166,129 @@ mod tests {
         shifted.chunks[1].1 = shifted.records[1].clone();
         shifted.voice_named = [7].into();
         assert!(spoken_lines(&shifted, false, true).is_none());
+    }
+
+    #[test]
+    fn a_run_nobody_is_named_for_is_introduced_once_and_its_line_stops_after_two() {
+        let someone = |quotes: &[&str]| Copy::SomeoneSaid {
+            quotes: quotes.iter().map(|quote| (*quote).to_owned()).collect(),
+        };
+        let owner = |quote: &str| Copy::OwnerSpeech {
+            quote: quote.to_owned(),
+        };
+        let unplaced = |quotes: &[&'static str]| {
+            quotes
+                .iter()
+                .map(|quote| (Framing::Unknown, *quote))
+                .collect::<Vec<_>>()
+        };
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let destination =
+            solstone_core_facets::observe_facet_write_identity(root.path(), "work").unwrap();
+        let four = ["Is it done?", "Not yet.", "Try Monday.", "Fine."];
+        // What was said, all of it as the story has it, and as the line has it.
+        let cases = [
+            (
+                "alone",
+                unplaced(&four[..1]),
+                vec![someone(&four[..1])],
+                vec![someone(&four[..1])],
+            ),
+            (
+                "run",
+                unplaced(&four),
+                vec![someone(&four)],
+                vec![someone(&four[..2])],
+            ),
+            (
+                "answered",
+                [
+                    vec![(Framing::Owner, "Hello.")],
+                    unplaced(&four[..3]),
+                    vec![(Framing::Owner, "Bye.")],
+                    unplaced(&four[3..]),
+                ]
+                .concat(),
+                vec![
+                    owner("Hello."),
+                    someone(&four[..3]),
+                    owner("Bye."),
+                    someone(&four[3..]),
+                ],
+                vec![owner("Hello."), someone(&four[..2])],
+            ),
+        ];
+        let render = |copies: &[Copy], locale: &str| {
+            copies
+                .iter()
+                .map(|copy| copy.render(locale))
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        for (id, quotes, all, line) in cases {
+            let _ = solstone_core_facets::append_activity_record(
+                root.path(),
+                "work",
+                "20260101",
+                json!({"id": id, "activity": "meeting", "segments": ["190000_300"]})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            )
+            .unwrap();
+            let document = quoting_document(quotes).unwrap();
+            let story = json!({"body": &*document, "_body_display": document.talent_receipt(),
+                "topics": [], "confidence": 0.8, "relations": []});
+            apply_story(
+                root.path(),
+                "conversation",
+                "work",
+                &destination,
+                "20260101",
+                id,
+                &story,
+            )
+            .unwrap();
+            let stored =
+                solstone_core_facets::get_activity_record(root.path(), "work", "20260101", id)
+                    .unwrap()
+                    .unwrap();
+            let path = solstone_core_format::talent_display::activity_path(
+                root.path(),
+                "work",
+                "20260101",
+            );
+            let receipts = solstone_core_format::talent_display::read(root.path(), &path).unwrap();
+            for tag in ["en-US", "en-XA"] {
+                let locale = solstone_core_window_catalog::packaged_locale(Some(tag));
+                let mut shown = stored.clone();
+                solstone_core_format::talent_display::project_story(&mut shown, &receipts, locale);
+                assert_eq!(shown["story"]["body"], render(&all, locale), "{id} {tag}");
+                assert_eq!(shown["description"], shown["title"], "{id} {tag}");
+                let title = shown["title"].as_str().unwrap();
+                if id == "answered" {
+                    // A line the owner opens drops them, as every line does.
+                    assert!(title.ends_with(&render(&line[1..], locale)), "{title}");
+                } else {
+                    assert_eq!(title, render(&line, locale), "{id} {tag}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn introducing_a_run_once_lets_no_longer_source_in() {
+        let quote = "x".repeat(MAX_QUOTE_CHARS.min(200));
+        let introduced = Copy::UnknownSpeech {
+            quote: quote.clone(),
+        }
+        .render("en-US");
+        // As many as fit with each introduced on its own, then one more.
+        let fit = (MAX_STORY_BODY_CHARS + 1) / (introduced.chars().count() + 1);
+        let quotes = |count| vec![(Framing::Unknown, quote.as_str()); count];
+        assert!(quoting_document(quotes(fit)).is_some());
+        assert!(quoting_document(quotes(fit + 1)).is_none());
     }
 
     #[test]

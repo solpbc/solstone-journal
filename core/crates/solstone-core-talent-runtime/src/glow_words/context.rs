@@ -1518,7 +1518,9 @@ pub fn gather_day_context(
             }
         };
         if desc.is_empty()
-            || desc.starts_with("An unidentified speaker said:")
+            || solstone_core_format::talent_display::someone_said_openings()
+                .iter()
+                .any(|opening| desc.starts_with(opening.as_str()))
             || OPS_STRESS_ACTIVITY_RE.is_match(desc)
         {
             continue;

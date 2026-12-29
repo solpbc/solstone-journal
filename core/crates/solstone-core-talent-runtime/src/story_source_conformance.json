@@ -129,7 +129,7 @@
         "relations": []
       },
       "expect": {
-        "body": "An unidentified speaker said: \"The archive check passed. I moved all 12 folders afterward. The move is complete. I have not opened them to verify their contents.\""
+        "body": "Someone said: \"The archive check passed. I moved all 12 folders afterward. The move is complete. I have not opened them to verify their contents.\""
       }
     },
     {
@@ -199,7 +199,7 @@
         "relations": []
       },
       "expect": {
-        "body": "An unidentified speaker said: \"We shipped the Birch build.\""
+        "body": "Someone said: \"We shipped the Birch build.\""
       }
     },
     {
@@ -879,7 +879,7 @@
         "relations": []
       },
       "expect": {
-        "body": "An unidentified speaker said: \"The Birch build shipped.\""
+        "body": "Someone said: \"The Birch build shipped.\""
       }
     },
     {

@@ -3,6 +3,8 @@
 
 //! Display provenance for text supplied by a Pulse or Story writer.
 
+use std::sync::OnceLock;
+
 use serde::{Deserialize, Serialize};
 use solstone_core_window_catalog::{strings, text};
 
@@ -29,7 +31,10 @@ pub enum Copy<T = String> {
     AgentMessage { date: T, quote: T },
     OwnerSpeech { quote: T },
     NamedSpeech { name: T, quote: T },
+    // How each quotation from someone the journal can't place was written before
+    // a run of them was introduced once. Saved receipts still hold it.
     UnknownSpeech { quote: T },
+    SomeoneSaid { quotes: Vec<T> },
     NumberedSpeech { speaker: T, quote: T },
     ScreenNotes,
     Recorded { date: T },
@@ -47,6 +52,7 @@ impl<T> Copy<T> {
                 | Self::OwnerSpeech { .. }
                 | Self::NamedSpeech { .. }
                 | Self::UnknownSpeech { .. }
+                | Self::SomeoneSaid { .. }
                 | Self::NumberedSpeech { .. }
                 | Self::ScreenNotes
                 | Self::Recorded { .. }
@@ -109,6 +115,9 @@ impl<T> Copy<T> {
                 quote: f(quote)?,
             },
             Self::UnknownSpeech { quote } => Copy::UnknownSpeech { quote: f(quote)? },
+            Self::SomeoneSaid { quotes } => Copy::SomeoneSaid {
+                quotes: quotes.iter().map(f).collect::<Option<Vec<_>>>()?,
+            },
             Self::NumberedSpeech { speaker, quote } => Copy::NumberedSpeech {
                 speaker: f(speaker)?,
                 quote: f(quote)?,
@@ -228,6 +237,31 @@ impl Copy {
                 "journal.window.talent.story.speech.unknown",
                 [("quote", quote)],
             ),
+            Self::SomeoneSaid { quotes } => {
+                let mut quotes = quotes.iter();
+                let first = quotes.next().map_or("", String::as_str);
+                quotes.fold(
+                    strings(
+                        locale,
+                        "journal.window.talent.story.speech.someone",
+                        [("quote", first)],
+                    ),
+                    |said, quote| {
+                        // What is said so far is the journal's own sentence, not
+                        // a value to keep apart from it.
+                        strings(
+                            locale,
+                            "journal.window.talent.story.speech.someone.more",
+                            [("said", &said), ("quote", quote)],
+                        )
+                        .replacen(
+                            &format!("\u{2068}{said}\u{2069}"),
+                            &said,
+                            1,
+                        )
+                    },
+                )
+            }
             Self::NumberedSpeech { speaker, quote } => strings(
                 locale,
                 "journal.window.talent.story.speech.numbered",
@@ -252,6 +286,25 @@ impl Copy {
             ),
         }
     }
+}
+
+/// How a stored sentence opens when the journal can't place who spoke: as it is
+/// written now, and as older activities have it. Stored text is in English.
+pub fn someone_said_openings() -> &'static [String; 2] {
+    static OPENINGS: OnceLock<[String; 2]> = OnceLock::new();
+    OPENINGS.get_or_init(|| {
+        let quote = String::new();
+        [
+            Copy::SomeoneSaid {
+                quotes: vec![quote.clone()],
+            },
+            Copy::UnknownSpeech { quote },
+        ]
+        .map(|copy| {
+            let sentence = copy.render(solstone_core_window_catalog::ENGLISH);
+            sentence.trim_end_matches(['"', ' ']).to_owned()
+        })
+    })
 }
 
 use crate::localized_chunks::LocalizedChunks;
@@ -549,6 +602,16 @@ pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Localiz
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn speech_from_someone_unknown_is_told_by_how_stored_sentences_open() {
+        // The second is written in activities already saved. Rewording the
+        // message it was made from would leave them unrecognised.
+        assert_eq!(
+            someone_said_openings(),
+            &["Someone said:", "An unidentified speaker said:"]
+        );
+    }
 
     #[test]
     fn story_receipt_follows_the_saved_edit_and_owner_holds() {

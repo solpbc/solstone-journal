@@ -2269,6 +2269,34 @@ fn person_disambiguation_survives_quiet_day_and_owner_first_name_collision() {
 }
 
 #[test]
+fn speech_the_journal_cannot_place_is_left_out_in_either_wording() {
+    let dir = init_journal("Daniel Park", json!({}));
+    let root = dir.path();
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    let openings = solstone_core_format::talent_display::someone_said_openings();
+    for (index, opening) in openings.iter().enumerate() {
+        write_activity(
+            root,
+            "personal",
+            "20261206",
+            json!({"id": format!("said_{index}"), "stream": "watch_audio", "activity": "social",
+                "description": format!("{opening} \"The kiln is warm.\"")}),
+        );
+    }
+    write_activity(
+        root,
+        "personal",
+        "20261206",
+        json!({"id": "kept", "stream": "watch_audio", "activity": "social",
+            "description": "Glazed two bowls at the studio."}),
+    );
+    let ctx = gather_day_context(root, "20261206", &WordsLedger::default(), &catalog, &owner);
+    assert!(ctx.today_text.contains("Glazed two bowls"));
+    assert!(!ctx.today_text.contains("kiln"), "{}", ctx.today_text);
+}
+
+#[test]
 fn detached_personal_entity_link_is_excluded_and_renamed_active_link_is_included() {
     let dir = init_journal("Samantha Lee", json!({}));
     let root = dir.path();

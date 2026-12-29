@@ -764,6 +764,35 @@ impl Document {
         receipt.resolve(source)?.render(source, locale, None)
     }
 
+    /// How much of `source` an activity's line can take. A run of quotations from
+    /// people the journal can't place reads on in the Story, and the line stops
+    /// after the second one.
+    #[must_use]
+    pub fn activity_line_source<'a>(source: &'a str, receipt: &serde_json::Value) -> &'a str {
+        const KEPT: usize = 2;
+        use crate::talent_display::Copy;
+        serde_json::from_value::<Receipt<std::ops::Range<usize>>>(receipt.clone())
+            .ok()
+            .and_then(|receipt| receipt.resolve(source))
+            .and_then(|receipt| {
+                receipt.spans.into_iter().find_map(|span| {
+                    let Message::Talent {
+                        copy: Copy::SomeoneSaid { mut quotes },
+                    } = span.copy
+                    else {
+                        return None;
+                    };
+                    if quotes.len() <= KEPT {
+                        return None;
+                    }
+                    quotes.truncate(KEPT);
+                    let kept = Copy::SomeoneSaid { quotes }.render(ENGLISH);
+                    source.get(..span.start + kept.len())
+                })
+            })
+            .unwrap_or(source)
+    }
+
     pub(crate) fn project_talent_prefix(
         source: &str,
         end: usize,
@@ -811,6 +840,26 @@ impl Document {
                     | Copy::NamedSpeech { quote, .. }
                     | Copy::UnknownSpeech { quote }
                     | Copy::NumberedSpeech { quote, .. } => quote,
+                    // A line may also end between two quotations of one run.
+                    Copy::SomeoneSaid { quotes } => {
+                        let stop = end - span.start;
+                        let Message::Talent {
+                            copy: Copy::SomeoneSaid { quotes: places },
+                        } = span.copy.bind_fields(source.get(span.start..span.end)?)?
+                        else {
+                            return None;
+                        };
+                        let last = places.iter().rposition(|place| place.start <= stop)?;
+                        let place = &places[last];
+                        if stop > place.end + 1 {
+                            return None;
+                        }
+                        quotes.truncate(last + 1);
+                        quotes[last].truncate(stop.min(place.end) - place.start);
+                        projected.push_str(&short.render(locale));
+                        cursor = end;
+                        continue;
+                    }
                     _ => return None,
                 };
                 let quote_end = span.end.checked_sub(1)?;

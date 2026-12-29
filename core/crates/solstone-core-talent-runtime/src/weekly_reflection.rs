@@ -83,8 +83,12 @@ static PLACEHOLDER_RE: OnceLock<Regex> = OnceLock::new();
 
 fn placeholder_regex() -> &'static Regex {
     PLACEHOLDER_RE.get_or_init(|| {
-        Regex::new(r"(?i)\b(?:speaker[ _-]*[0-9]+|unknown speaker|unidentified speaker)\b")
-            .expect("valid regex")
+        let [now, _] = solstone_core_format::talent_display::someone_said_openings();
+        Regex::new(&format!(
+            r"(?i)\b(?:(?:speaker[ _-]*[0-9]+|unknown speaker|unidentified speaker)\b|{})",
+            regex::escape(now),
+        ))
+        .expect("valid regex")
     })
 }
 
@@ -1838,6 +1842,12 @@ mod tests {
         assert_eq!(cands_ph.len(), 1);
         assert_eq!(cands_ph[0].text, "loudspeaker 3 announcement");
         assert!(!cands_ph[0].placeholder);
+        // Speech the journal can't place, as it is written now and as it was.
+        for opening in solstone_core_format::talent_display::someone_said_openings() {
+            let said = Value::String(format!("{opening} \"Ship it.\""));
+            let found = extract_candidates("20260308", &[said]);
+            assert!(found[0].placeholder, "{opening}");
+        }
 
         let mixed = vec![
             Value::Number(42.into()),

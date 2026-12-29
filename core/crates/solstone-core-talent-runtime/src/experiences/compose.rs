@@ -91,12 +91,21 @@ fn re_speaker_literal() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"(?i)\bSpeaker\s+\d+\b").unwrap())
 }
 
+/// The openings of speech the journal can't place, today's and older ones.
+fn someone_said_pattern() -> String {
+    solstone_core_format::talent_display::someone_said_openings()
+        .each_ref()
+        .map(|opening| regex::escape(opening))
+        .join("|")
+}
+
 fn re_verbatim_dump() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(
-            r#"(?m)(^>\s|\b[A-Z][a-z]+:\s+"|\bSpeaker\s+\d+:|An unidentified speaker said:|whom the journal has not identified,\s+said:)"#,
-        )
+        Regex::new(&format!(
+            r#"(?m)(^>\s|\b[A-Z][a-z]+:\s+"|\bSpeaker\s+\d+:|{}|whom the journal has not identified,\s+said:)"#,
+            someone_said_pattern(),
+        ))
         .unwrap()
     })
 }
@@ -104,9 +113,10 @@ fn re_verbatim_dump() -> &'static Regex {
 fn re_verbatim_dump_structural() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(
-            r"(?m)(^>\s|\bSpeaker\s+\d+:|An unidentified speaker said:|whom the journal has not identified,\s+said:)",
-        )
+        Regex::new(&format!(
+            r"(?m)(^>\s|\bSpeaker\s+\d+:|{}|whom the journal has not identified,\s+said:)",
+            someone_said_pattern(),
+        ))
         .unwrap()
     })
 }
@@ -2956,6 +2966,15 @@ mod tests {
             );
             let localized = inspect_prose_violations_for_language(text, Some(lang));
             assert_eq!(localized, ProseViolations::default(), "{lang}: {text}");
+        }
+
+        // Speech the journal can't place is a dump in either wording it has had.
+        for opening in solstone_core_format::talent_display::someone_said_openings() {
+            let text = format!("Quel giorno. {opening} \"Va bene.\"");
+            for language in [None, Some("it")] {
+                let found = inspect_prose_violations_for_language(&text, language);
+                assert_eq!(found.verbatim_dump, [opening.as_str()], "{language:?}");
+            }
         }
 
         // Structural guards stay active for non-English output.
