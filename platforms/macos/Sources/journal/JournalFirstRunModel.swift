@@ -176,7 +176,7 @@ final class JournalFirstRunModel {
         hide()
     }
 
-    #if DEBUG
+    #if DEBUG || SOLSTONE_TEST_SUPPORT
     func applySnapshotState(
         route: JournalFirstRunRoute,
         setupState: JournalSetupState? = nil,
