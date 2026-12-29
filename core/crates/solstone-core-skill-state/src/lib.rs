@@ -223,7 +223,7 @@ pub fn classify_project_router_entry(
         });
     }
     let raw_target = fs::read_link(&link)?;
-    let entry = if raw_target == Path::new(&expected_target) {
+    let entry = if raw_target.as_os_str() == OsStr::new(&expected_target) {
         ProjectRouterEntry::CurrentLink
     } else if is_owned_outdated_project_skill_target(
         &norm_project_root,
@@ -508,29 +508,24 @@ fn pyproject_declares_solstone(path: &Path) -> bool {
     let Ok(file) = fs::File::open(path) else {
         return false;
     };
+    const LIMIT: usize = 16 * 1024;
     let mut text = String::new();
-    if file.take(16 * 1024).read_to_string(&mut text).is_err() {
+    if file
+        .take(LIMIT as u64 + 1)
+        .read_to_string(&mut text)
+        .is_err()
+        || text.len() > LIMIT
+    {
         return false;
     }
-    let mut in_project = false;
-    for raw_line in text.lines() {
-        let line = raw_line.split('#').next().unwrap_or("").trim();
-        if line.is_empty() {
-            continue;
-        }
-        if line.starts_with('[') {
-            in_project = line == "[project]";
-            continue;
-        }
-        if in_project
-            && let Some((key, value)) = line.split_once('=')
-            && key.trim() == "name"
-            && matches!(value.trim(), "\"solstone\"" | "'solstone'")
-        {
-            return true;
-        }
-    }
-    false
+    let Ok(document) = text.parse::<toml_edit::DocumentMut>() else {
+        return false;
+    };
+    document
+        .get("project")
+        .and_then(|project| project.get("name"))
+        .and_then(toml_edit::Item::as_str)
+        == Some("solstone")
 }
 
 fn matches_dangling_historical_checkout_root(
@@ -1276,18 +1271,22 @@ mod tests {
                 .entry,
             ProjectRouterEntry::ForeignLink { .. }
         ));
-        fs::write(
-            checkout.join("pyproject.toml"),
-            "[project]\nname = \"unrelated\"\n",
-        )
-        .unwrap();
         fs::write(checkout.join("solstone/__init__.py"), "").unwrap();
-        assert!(matches!(
-            classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
-                .unwrap()
-                .entry,
-            ProjectRouterEntry::ForeignLink { .. }
-        ));
+        let valid = "[project]\nname = 'solstone'\n";
+        for document in [
+            "[project]\nname = 'unrelated'\ndescription = \"\"\"\nname = 'solstone'\n\"\"\""
+                .to_owned(),
+            format!("{valid}broken = ["),
+            format!("{valid}#{}", "x".repeat(16 * 1024)),
+        ] {
+            fs::write(checkout.join("pyproject.toml"), document).unwrap();
+            assert!(matches!(
+                classify_project_router_entry(&checkout_payload, &checkout_links, "journal")
+                    .unwrap()
+                    .entry,
+                ProjectRouterEntry::ForeignLink { .. }
+            ));
+        }
         fs::write(
             checkout.join("pyproject.toml"),
             "[project]\nname = \"solstone\"\n",

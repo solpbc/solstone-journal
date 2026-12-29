@@ -2440,6 +2440,17 @@ fn skill_state_fixture_branches() {
     assert!(fix.contains(&expected_cmd), "{fix}");
     assert!(!fix.contains("update the rest"), "{fix}");
 
+    let mut blocked_ancestor = fixture();
+    blocked_ancestor.payload_root = Some(root.clone());
+    assert_eq!(
+        result("skill_state", &blocked_ancestor).status,
+        Status::Skip
+    );
+    fs::write(blocked_ancestor.journal_path.join(".agents"), "file").unwrap();
+    let row = result("skill_state", &blocked_ancestor);
+    assert_eq!(row.status, Status::Warn);
+    assert!(row.fix.is_none());
+
     // Non-directory parent still reports a directory-read warning with fix: None.
     let mut blocked = fixture();
     blocked.payload_root = Some(root.clone());

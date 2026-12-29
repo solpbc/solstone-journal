@@ -7556,6 +7556,7 @@ dependencies = [
  "serde_json",
  "solstone-core-cli-copy",
  "tempfile",
+ "toml_edit",
 ]
 
 [[package]]

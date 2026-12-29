@@ -35,7 +35,10 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         context.journal_path.join(".claude/skills"),
         context.journal_path.join(".agents/skills"),
     ];
-    if parents.iter().all(|parent| !parent.exists()) {
+    if parents
+        .iter()
+        .all(|parent| matches!(parent.try_exists(), Ok(false)))
+    {
         return Ok(make_result(
             check,
             Status::Skip,

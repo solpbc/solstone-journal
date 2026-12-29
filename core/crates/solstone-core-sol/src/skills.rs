@@ -2906,6 +2906,51 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn uninstall_preserves_other_spellings_of_current_target() {
+        let temp = unique_temp("project-spellings");
+        let root = temp.path().join("payload");
+        write_versioned_payload(&root);
+        let project = temp.path().join("project");
+        let parent = project.join(PROJECT_CLAUDE_SKILLS_REL);
+        fs::create_dir_all(&parent).unwrap();
+        let journal = parent.join("journal");
+        let sibling = parent.join("solstone");
+        let expected = |name: &str| {
+            solstone_core_skill_state::expected_link_target(
+                &root.join("solstone/talent").join(name),
+                &parent,
+            )
+        };
+        let target = expected("journal");
+        for variant in [
+            format!("{target}/"),
+            target.replacen('/', "//", 1),
+            target.replacen('/', "/./", 1),
+        ] {
+            create_symlink(Path::new(&variant), &journal).unwrap();
+            create_symlink(Path::new(&expected("solstone")), &sibling).unwrap();
+            let report = uninstall_project(&root, &project, AgentSelection::All).unwrap();
+            assert!(
+                report.rows.iter().any(
+                    |row| row.path == journal && row.action == Action::WarningUninstallConflict
+                )
+            );
+            let result = report_output_with_options(report, "uninstall", Some(&project), None);
+            assert_eq!(result.exit, 0);
+            assert_eq!(
+                fs::read_link(&journal).unwrap().as_os_str(),
+                OsStr::new(&variant)
+            );
+            assert_eq!(
+                fs::symlink_metadata(&sibling).unwrap_err().kind(),
+                io::ErrorKind::NotFound
+            );
+            fs::remove_file(&journal).unwrap();
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn project_install_and_uninstall_protect_foreign_links_and_upgrade_versioned_roots() {
         let temp = unique_temp("project-collisions-and-upgrades");
         let home = temp.path().join("home");
@@ -2934,6 +2979,11 @@ mod tests {
             &claude.join("entities"),
         )
         .expect("retired stale link");
+        assert!(
+            fs::symlink_metadata(claude.join("entities"))
+                .unwrap()
+                .is_symlink()
+        );
 
         // Install from v1: foreign `journal` links survive in both agent trees, `solstone` installs,
         // retired `entities` link is removed, exit is 0 with move-aside + quoted retry guidance.
@@ -2969,7 +3019,12 @@ mod tests {
             fs::read_link(agents.join("journal")).unwrap(),
             Path::new("dangling-foreign")
         );
-        assert!(!claude.join("entities").exists());
+        assert_eq!(
+            fs::symlink_metadata(claude.join("entities"))
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::NotFound
+        );
         assert!(
             fs::read_link(claude.join("solstone"))
                 .unwrap()
@@ -3114,6 +3169,11 @@ mod tests {
             &agents.join("solstone"),
         )
         .expect("dangling v1 link for uninstall");
+        assert!(
+            fs::symlink_metadata(agents.join("solstone"))
+                .unwrap()
+                .is_symlink()
+        );
         let uninstall = run_with_context_and_display_locale(
             parse_command(&[
                 OsString::from("uninstall"),
@@ -3145,8 +3205,14 @@ mod tests {
             "{}",
             uninstall.stdout
         );
-        assert!(!claude.join("solstone").exists());
-        assert!(!agents.join("solstone").exists());
+        for parent in [&claude, &agents] {
+            assert_eq!(
+                fs::symlink_metadata(parent.join("solstone"))
+                    .unwrap_err()
+                    .kind(),
+                io::ErrorKind::NotFound
+            );
+        }
         assert_eq!(fs::read_link(claude.join("journal")).unwrap(), elsewhere);
         assert_eq!(
             fs::read_link(agents.join("journal")).unwrap(),
