@@ -890,6 +890,10 @@ journal.window.map.place.recorded.range = { $first } ते { $last }
 
 journal.window.map.place.recorded.range.today = { $first } ते आज
 
+journal.window.map.place.reload = हे ठिकाण पुन्हा लोड करा
+
+journal.window.map.place.saved.unavailable = सेव्ह केले. तुमच्या जर्नलला हे ठिकाण पुन्हा उघडता आले नाही.
+
 journal.window.map.place.stays.show.more = आणखी दाखवा ({ $remaining } बाकी)
 
 journal.window.map.place.visibility.hidden = · लपवलेले
@@ -931,6 +935,8 @@ journal.window.map.response.month.invalid.detail = महिना { $slot1 } �
 journal.window.map.response.place.unknown = ते ठिकाण तुमच्या जर्नलमध्ये नाही.
 
 journal.window.map.response.place.unknown.detail = ठिकाण सापडले नाही
+
+journal.window.map.response.places.unavailable = तुमच्या जर्नलला ठिकाणांची सूची वाचता आली नाही, त्यामुळे तुम्ही कोणती ठिकाणे लपवली आहेत हे नकाशा सांगू शकत नाही.
 
 journal.window.map.section.heading.areas.this.month = या महिन्यातील परिसर
 

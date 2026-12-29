@@ -861,17 +861,25 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
 
 journal.cli.doctor.skill.state.checkout.required = राउटर skill ची स्थिती फक्त सोर्स चेकआउटमधूनच उपलब्ध आहे
 
+journal.cli.doctor.skill.state.conflict.fix = तुम्हाला तिथे { $brand } ची skill लिंक हवी असल्यास { $paths } बाजूला ठेवा, मग { $command } चालवा
+
 journal.cli.doctor.skill.state.directories.missing = राउटर skill डिरेक्टरी उपलब्ध नाहीत
 
 journal.cli.doctor.skill.state.install = { $skills_command } चालवा
+
+journal.cli.doctor.skill.state.install.project = { $command } चालवा
 
 journal.cli.doctor.skill.state.link.foreign = { $path } येथील { $skill } दुसरीकडे निर्देश करते
 
 journal.cli.doctor.skill.state.link.missing = { $path } येथे { $skill } नाही
 
+journal.cli.doctor.skill.state.link.outdated = { $path } येथे { $skill } जुने झालेले आहे
+
 journal.cli.doctor.skill.state.link.stale = { $path } येथे जुनी झालेली राउटर skill लिंक
 
 journal.cli.doctor.skill.state.links.ready = राउटर skill { $brand }, journal इंस्टॉल आहेत आणि अद्ययावत आहेत
+
+journal.cli.doctor.skill.state.mixed.fix = बाकीच्या लिंक अपडेट करण्यासाठी { $command } चालवा; तुम्हाला तिथे { $brand } ची skill लिंक हवी असल्यास आधी { $paths } बाजूला ठेवा
 
 journal.cli.doctor.source.default = डीफॉल्ट
 
@@ -1756,7 +1764,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }एकच स्�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }सेव्ह करण्यापूर्वी आकार दाखवते; --dry-run काहीही सेव्ह करत नाही.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         आढळलेला टाइमस्टँप वापरा; AUTO हे मार्गदर्शन आहे, फाइलचा पाथ नाही
+journal.cli.importer.help.opt.auto = { $indent }--auto                आढळलेला टाइमस्टँप वापरा
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            सिंक करता येणारी इंपोर्टर बॅकएंड दाखवा
 
@@ -2772,6 +2780,8 @@ journal.cli.setup.narrate.step.running = [पायरी { $index }/{ $total }]
 journal.cli.setup.narrate.step.running.command = [पायरी { $index }/{ $total }] { $name } चालवत आहे: { $command }
 
 journal.cli.setup.narrate.step.skipped = [पायरी { $index }/{ $total }] { $name } वगळले: { $reason }
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } चेतावणी: { $message }
 
 journal.cli.setup.parser.cwd = सध्याची डिरेक्टरी शोधून काढता आली नाही: { $error }
 

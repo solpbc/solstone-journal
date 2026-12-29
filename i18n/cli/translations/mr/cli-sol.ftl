@@ -2985,9 +2985,17 @@ journal.cli.sol.skills.skip.config = { $agent } वगळले ({ $path } य�
 
 journal.cli.sol.skills.status.absent = { $agent } { $skill } इंस्टॉल केलेले नाही
 
+journal.cli.sol.skills.setup.warning.fix = तुम्हाला तिथे { $brand } ची skill लिंक हवी असल्यास { $paths } बाजूला ठेवा, मग { $command } चालवा
+
+journal.cli.sol.skills.setup.warning.message = { $paths } येथे आधीपासून जे होते ते ठेवले आहे
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } टक्कर
+
 journal.cli.sol.skills.status.header = एजंट        skill                स्थिती
 
 journal.cli.sol.skills.status.installed = { $agent } { $skill } इंस्टॉल केलेले आहे
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } जुने झालेले आहे
 
 journal.cli.sol.skills.subcommand.invalid = { $skill_command }: त्रुटी: अज्ञात सबकमांड { $command_name }
 
@@ -3016,6 +3024,10 @@ journal.cli.sol.skills.warning.existing = चेतावणी { $agent } { $sk
 journal.cli.sol.skills.warning.retired = चेतावणी { $agent } { $skill } -> { $path } (बंद केलेल्या { $retired_skill } skill शी जुळत नाही; { $path } वरील आधीचा मजकूर जतन केला आहे)
 
 journal.cli.sol.skills.warning.stale = चेतावणी { $agent } { $skill } -> { $path } (जुन्या लक्ष्यावरील आधीचा मजकूर जतन केला आहे)
+
+journal.cli.sol.skills.warning.conflict = चेतावणी { $agent } { $skill } -> { $path } (आधीची लिंक जतन केली आहे; त्याऐवजी तुम्हाला { $brand } ची लिंक हवी असल्यास { $path } बाजूला ठेवा, मग { $command } चालवा)
+
+journal.cli.sol.skills.warning.uninstall.conflict = चेतावणी { $agent } { $skill } -> { $path } (दुसरीकडे निर्देश करते; ठेवले आहे)
 
 journal.cli.sol.skills.warnings = चेतावणी:
 

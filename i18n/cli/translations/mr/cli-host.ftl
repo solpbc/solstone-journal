@@ -1003,6 +1003,12 @@ journal.cli.host.cortex.usage = वापर: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = वापर: { $syntax }{ $line_break }{ $line_break }जर्नल सर्व्हिस थांबवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }
 
+journal.cli.host.experiences.list.facet.failed = { $facet } पैलूसाठी अनुभवांची सूची मिळवता आली नाही: { $error }
+
+journal.cli.host.experiences.list.facets.failed = पैलूंची सूची मिळवता आली नाही: { $error }
+
+journal.cli.host.experiences.list.failed = अनुभवांची सूची मिळवता आली नाही: { $error }
+
 journal.cli.host.facet.candidates.help = वापर: { $syntax }{ $line_break }{ $line_break }पुन्हा पुन्हा आढळणारे सुचवलेले पैलू सूचीत ठेवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }डीबग लॉगिंग चालू करा{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
