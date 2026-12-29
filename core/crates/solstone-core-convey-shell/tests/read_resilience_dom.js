@@ -459,17 +459,22 @@ asyncCase('bounds: the page\'s own fetch reads are bounded too, and its writes a
 });
 
 asyncCase('bounds: bodyless replies release the caller, park listener and clock at headers', async () => {
-  for (const [method, status, body] of [['HEAD', 404, null], ['GET', 204, null], ['HEAD', 200, '']]) {
+  for (const [method, status] of [['HEAD', 404], ['GET', 204], ['HEAD', 200], ['GET', 200]]) {
     const page = makePage();
     const caller = new AbortController();
     const listeners = () => getEventListeners(caller.signal, 'abort').length;
     const pending = page.window.fetch('/static/0123456789abcdef/app.js', { method, signal: caller.signal });
     const call = page.server.last();
     assert.deepStrictEqual([page.clock.count(), listeners()], [1, 1]);
-    call.respond(status, body);
+    const stream = status === 200 ? call.respondStreaming() : call.respond(status, null);
     const answer = await pending;
     assert.strictEqual(answer.status, status);
-    if (body === null) assert.strictEqual(answer.body, null);
+    if (!stream) assert.strictEqual(answer.body, null);
+    if (stream && method === 'GET') {
+      assert.deepStrictEqual([page.clock.count(), listeners()], [1, 1]);
+      stream.end();
+      assert.strictEqual(await answer.text(), '');
+    }
     assert.deepStrictEqual([page.clock.count(), listeners()], [0, 0]);
     page.window.solDashboardHost = { onScreen: false };
     page.window.dispatchEvent({ type: 'sol-host-state' });
