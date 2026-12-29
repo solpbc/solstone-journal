@@ -5935,17 +5935,7 @@ function setupModalAccessibility(modalId) {
   });
 }
 
-setupModalAccessibility('colorPickerModal');
-setupModalAccessibility('iconPickerModal');
-setupModalAccessibility('customActivityModal');
-setupModalAccessibility('ownerVoiceConsentModal');
-setupModalAccessibility('facesClearModal');
-setupModalAccessibility('cleanupModal');
-setupModalAccessibility('trashConfirmModal');
-setupModalAccessibility('cleanupLogsModal');
-setupModalAccessibility('facetCreateModal');
-setupModalAccessibility('facetCluesMoveModal');
-setupModalAccessibility('facetCluesKeepOutModal');
+SETTINGS_MODALS.forEach(setupModalAccessibility);
 
 // ========== NAVIGATION ==========
 const VALID_SECTIONS = ['notices', 'about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'support', 'facets', 'lock', 'localaccess'];
@@ -7463,16 +7453,19 @@ async function sendSave(save, how) {
     watchUnloading();
   };
   const on = window.SolWrites.page();
-  const send = keepalive => on.read(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    noAuthRedirect: true,
-    ...(keepalive && { keepalive }),
-    // The page was going and the value went already. This one makes sure it lands
-    // last. When it can't go, what the journal holds is read, and settings tells.
-    ...(save.direct && { resumes: true }),
-  });
+  const send = keepalive => {
+    save.beforeSend?.();
+    return on.read(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      noAuthRedirect: true,
+      ...(keepalive && { keepalive }),
+      // The page was going and the value went already. This one makes sure it lands
+      // last. When it can't go, what the journal holds is read, and settings tells.
+      ...(save.direct && { resumes: true }),
+    });
+  };
   const done = result => {
     const newest = fieldSending.get(field) === save.sending;
     if (newest) fieldSending.delete(field);
@@ -9660,12 +9653,12 @@ function buildCluesAddPanel(slug, facetTitle, facet) {
   input.addEventListener('input', () => {
     const q = input.value;
     clearTimeout(searchTimer);
+    const seq = ++searchSeq;
     if (!q.trim()) {
       results.replaceChildren();
       return;
     }
     renderMatches(q, []);
-    const seq = ++searchSeq;
     searchTimer = setTimeout(async () => {
       try {
         const resp = await settingsFetch(`/app/entities/api/journal?q=${encodeURIComponent(q.trim())}&limit=6`);
@@ -10944,9 +10937,7 @@ function setStorageControlsDisabled(disabled) {
   document.querySelectorAll('#retentionDaysField .settings-preset-btn').forEach((el) => {
     el.disabled = disabled;
   });
-  document.querySelectorAll('#logRetentionDaysField .settings-preset-btn').forEach((el) => {
-    el.disabled = disabled;
-  });
+  updateLogRetentionUI();
   const daysInput = document.getElementById('retentionDaysInput');
   if (daysInput) {
     daysInput.disabled = disabled;
@@ -10955,7 +10946,7 @@ function setStorageControlsDisabled(disabled) {
   if (dontRetain) {
     dontRetain.disabled = disabled;
   }
-  ['logRetentionEnabled', 'logRetentionDaysInput', 'cleanupLogsBtn'].forEach((id) => {
+  ['logRetentionEnabled', 'cleanupLogsBtn'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.disabled = disabled;
   });
@@ -15262,8 +15253,12 @@ async function loadStorage() {
   const timeRevision = maintenanceTimeRevision;
   let takeTimeUp = null;
   const snapshot = emptyAudio.generation;
+  const logsAtStart = logRevision;
   try {
-    storageData = await settingsApi(STORAGE_CONFIG_URL);
+    const data = await settingsApi(STORAGE_CONFIG_URL);
+    if (logsAtStart !== logRevision) data.retention.journal_logs = storageData.retention.journal_logs;
+    else logRevision++;
+    storageData = data;
     setLoadState('storageLoadState');
     storageLoadedOnce = true;
     const time = document.getElementById('maintenanceTime');
@@ -15502,7 +15497,9 @@ function populateStorageMeasurement(data) {
 // anything else isn't saved yet, or couldn't be, and stays.
 const picked = (days, box) => `${document.getElementById(days).value} ${document.getElementById(box).checked}`;
 let originalsDrawn = null;
-let logsKeptDrawn = null;
+let logRevision = 0;
+let editingLogDays = false;
+const logField = key => `storage:journal_logs:${key}`;
 
 function populateStorage(data, snapshot) {
   if (originalsDrawn === null || picked('retentionDaysInput', 'retentionDontRetain') === originalsDrawn) drawOriginals();
@@ -15513,8 +15510,7 @@ function populateStorage(data, snapshot) {
   }
   renderEmptyAudio();
 
-  if (logsKeptDrawn === null || picked('logRetentionDaysInput', 'logRetentionEnabled') === logsKeptDrawn) populateLogRetention(data.retention?.journal_logs || {});
-  else updateLogRetentionUI();
+  populateLogRetention();
   populateStreamOverrides(data.streams || [], data.retention?.per_stream || {});
 }
 
@@ -15681,13 +15677,14 @@ const storageUnsaved = new Map();
 // back what the journal holds under a choice that wasn't; typed days stay. `take`
 // is the part of the journal's settings it is about: as sent, or as read.
 function saveStorage(id, data, {
-  wait = 0, draw, undo = null, field = null,
+  wait = 0, draw, undo = null, field = null, beforeSend = null,
   holds = kept => settingsHolds(kept, data),
   take = kept => Object.fromEntries(Object.entries(data).map(([key, sent]) => [key, kept ? kept[key] : sent])),
 }) {
   const el = document.getElementById(id);
   const setting = Object.keys(data)[0];
   const save = {
+    beforeSend,
     field: field || `storage:${setting}`,
     // A kind names one setting. A stream's name can't be in it.
     kind: field ? undefined : setting,
@@ -15699,6 +15696,7 @@ function saveStorage(id, data, {
     readUrl: STORAGE_CONFIG_URL,
     holds: config => holds(config?.retention),
     start: () => {
+      if (id === 'logRetentionField' && storageUnsaved.has(id) && storageUnsaved.get(id) !== save.field) return;
       storageUnsaved.delete(id);
       prepareFieldErrorHost(el);
     },
@@ -15706,7 +15704,9 @@ function saveStorage(id, data, {
       if (saveLeft(result, 'storage')) return;
       const saved = result.state === 'saved';
       if (storageData && (saved || save.read)) {
-        storageData.retention = { ...storageData.retention, ...take(saved ? null : save.read.retention || {}) };
+        const read = save.read?.retention;
+        const update = take(saved ? null : read || {}, result.value?.retention ?? read);
+        storageData.retention = { ...storageData.retention, ...update };
       }
       // A newer choice is on its way: it speaks for itself.
       if (fieldSending.has(save.field)) return;
@@ -15719,6 +15719,9 @@ function saveStorage(id, data, {
         return;
       }
       undo?.();
+      if (field === logField('enabled') && storageUnsaved.get(id) === logField('days')) {
+        return tellUnsaved(result, settingsUnsaved(result));
+      }
       storageUnsaved.set(id, save.field);
       showSaveError(prepareFieldErrorHost(el), settingsUnsaved(result), result);
     },
@@ -15726,16 +15729,17 @@ function saveStorage(id, data, {
   queueSave(save, wait);
 }
 
-function populateLogRetention(config) {
+function populateLogRetention() {
+  const config = storageData?.retention?.journal_logs || {};
   const enabledInput = document.getElementById('logRetentionEnabled');
   const daysInput = document.getElementById('logRetentionDaysInput');
   if (!enabledInput || !daysInput) return;
 
-  enabledInput.checked = config.enabled !== false;
-  const days = Number.isFinite(config.days) && config.days >= 1 ? config.days : 30;
-  daysInput.value = days;
+  if (!fieldSending.has(logField('enabled'))) enabledInput.checked = config.enabled !== false;
+  if (!fieldSending.has(logField('days')) && !editingLogDays) {
+    daysInput.value = Number.isFinite(config.days) && config.days >= 1 ? config.days : 30;
+  }
   updateLogRetentionUI();
-  logsKeptDrawn = picked('logRetentionDaysInput', 'logRetentionEnabled');
 }
 
 function updateLogRetentionUI() {
@@ -15746,7 +15750,7 @@ function updateLogRetentionUI() {
   const presetButtons = document.querySelectorAll('#logRetentionDaysField .settings-preset-btn');
   if (!enabledInput || !daysInput || !daysField || !statusEl) return;
 
-  const enabled = enabledInput.checked;
+  const enabled = enabledInput.checked && !storageControlsDisabled;
   const days = parseInt(daysInput.value, 10);
   const validDays = Number.isFinite(days) && days >= 1;
   // What the journal does now, whatever is picked and not saved yet.
@@ -15767,21 +15771,40 @@ function updateLogRetentionUI() {
   });
 }
 
-function saveLogRetentionConfig(wait = 0) {
-  const el = document.getElementById('logRetentionField');
-  const days = parseInt(document.getElementById('logRetentionDaysInput').value, 10);
-  if (!Number.isFinite(days) || days < 1) {
+function saveLogRetentionConfig(key, wait = 0) {
+  const input = document.getElementById('logRetentionDaysInput');
+  const days = input.value;
+  const value = key === 'days' ? parseInt(days, 10) : document.getElementById('logRetentionEnabled').checked;
+  if (key === 'days') editingLogDays = !!wait;
+  if (key === 'days' && (!Number.isFinite(value) || value < 1)) {
+    const el = document.getElementById('logRetentionField');
+    storageUnsaved.set(el.id, logField('days'));
     prepareFieldErrorHost(el);
     showFieldStatus(el, 'error', window.JournalI18n.render('journal.window.settings.settings.feedback.enter.a.positive.number.of.days'));
     return;
   }
-  // The box is only written while it still holds what was sent: the owner can be
-  // typing the next number, and empty in between it sends nothing.
-  const draw = () => (parseInt(document.getElementById('logRetentionDaysInput').value, 10) === days
-    ? populateLogRetention(storageData?.retention?.journal_logs || {})
-    : updateLogRetentionUI());
-  saveStorage('logRetentionField', { journal_logs: { enabled: document.getElementById('logRetentionEnabled').checked, days } }, {
-    wait, draw, undo: wait ? updateLogRetentionUI : draw,
+  let revision;
+  const change = { [key]: value };
+  saveStorage('logRetentionField', { journal_logs: change }, {
+    field: logField(key),
+    wait,
+    beforeSend() { revision = logRevision; },
+    take(kept, reply) {
+      // A later refresh or the other control may already have confirmed a
+      // newer sibling value. In that case only this key belongs to the reply.
+      const logs = (kept || reply)?.journal_logs;
+      const current = storageData.retention.journal_logs;
+      const unchanged = revision === logRevision;
+      logRevision++;
+      if (unchanged && logs) return { journal_logs: logs };
+      const own = logs ? { [key]: logs[key] } : kept ? {} : change;
+      return { journal_logs: { ...current, ...own } };
+    },
+    draw() {
+      if (key === 'days' && input.value === days) editingLogDays = false;
+      populateLogRetention();
+    },
+    undo: populateLogRetention,
   });
 }
 
@@ -15887,16 +15910,16 @@ function setupStorageListeners() {
     btn.addEventListener('click', () => {
       document.getElementById('logRetentionDaysInput').value = btn.dataset.days;
       updateLogRetentionUI();
-      saveLogRetentionConfig();
+      saveLogRetentionConfig('days');
     });
   });
   document.getElementById('logRetentionDaysInput').addEventListener('input', () => {
     updateLogRetentionUI();
-    saveLogRetentionConfig(500);
+    saveLogRetentionConfig('days', 500);
   });
   document.getElementById('logRetentionEnabled').addEventListener('change', () => {
     updateLogRetentionUI();
-    saveLogRetentionConfig();
+    saveLogRetentionConfig('enabled');
   });
 
   // Cleanup button

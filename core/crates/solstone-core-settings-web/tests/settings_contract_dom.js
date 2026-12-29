@@ -6286,7 +6286,8 @@ module.exports = async function settingsContractCases(crateDir) {
         return { success: true, config: kept.config, key_validation: {} };
       }
       if (path === '/app/settings/api/storage') {
-        const { per_stream_change: change, ...rest } = sent;
+        const { per_stream_change: change, journal_logs: logs, ...rest } = sent;
+        if (logs) Object.assign(kept.storage.retention.journal_logs, logs);
         Object.assign(kept.storage.retention, rest);
         // Made to the streams it names, in the rules the journal has.
         const rules = { ...kept.storage.retention.per_stream };
@@ -7104,6 +7105,162 @@ module.exports = async function settingsContractCases(crateDir) {
     p.journal.mode = null;
     for (let i = 0; i < 6; i += 1) { p.journal.late.splice(0).forEach((answer) => answer()); await settle(); }
   };
+
+  const logDays = 'logRetentionDaysInput';
+  const logSwitch = 'logRetentionEnabled';
+  const switchLogs = (p, checked) => {
+    const box = p.byId(logSwitch);
+    box.checked = checked;
+    p.doc.dispatch(box, { type: 'change' });
+  };
+  const logsShown = p => [p.byId(logSwitch).checked, String(p.byId(logDays).value), p.byId(logDays).disabled];
+
+  await test('two storage windows edit separate log choices, even when the answer is lost', async () => {
+    for (const mode of [null, 'commit-500']) for (const daysFirst of [true, false]) {
+      const a = await keptPage('/app/settings/#storage');
+      const b = await keptPage('/app/settings/#storage', kept => { kept.storage = a.journal.kept.storage; });
+      b.journal.mode = mode;
+      const days = p => typed(p, logDays, '73');
+      const off = p => switchLogs(p, false);
+      (daysFirst ? days : off)(a);
+      await waited(a);
+      (daysFirst ? off : days)(b);
+      await waited(b);
+      assert.deepStrictEqual([a, b].flatMap(p => bodies(p, 'storage').map(body => body.journal_logs)),
+        daysFirst ? [{days: 73}, {enabled: false}] : [{enabled: false}, {days: 73}]);
+      assert.deepStrictEqual(a.journal.kept.storage.retention.journal_logs, {enabled: false, days: 73});
+      assert.deepStrictEqual(logsShown(b), [false, '73', true]);
+      const line = lineOf(b, 'logRetentionStatus');
+      switchLogs(b, true);
+      await waited(b);
+      assert.ok(lineOf(b, 'logRetentionStatus').includes('73') && !line.includes('73'));
+      a.leave(); b.leave();
+    }
+  });
+
+  await test('log days still being typed and a switch both survive a delayed answer', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    p.journal.mode = 'held';
+    typed(p, logDays, '3');
+    await waited(p);
+    typed(p, logDays, '60');
+    switchLogs(p, false);
+    await waited(p);
+    p.journal.late.pop()();
+    await settle();
+    await answered(p);
+    assert.deepStrictEqual(bodies(p, 'storage').map(body => body.journal_logs), [{days: 3}, {enabled: false}, {days: 60}]);
+    assert.deepStrictEqual(logsShown(p), [false, '60', true]);
+    assert.deepStrictEqual(p.journal.kept.storage.retention.journal_logs, {enabled: false, days: 60});
+    p.leave();
+  });
+
+  await test('a blank or refused log draft survives a switch, and refused switches roll back', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    typed(p, logDays, '');
+    switchLogs(p, false);
+    await settle();
+    assert.deepStrictEqual(logsShown(p), [false, '', true]);
+    switchLogs(p, true);
+    await settle();
+    p.journal.mode = 'refuse';
+    typed(p, logDays, '92');
+    await waited(p);
+    p.journal.mode = null;
+    switchLogs(p, false);
+    await settle();
+    assert.deepStrictEqual(logsShown(p), [false, '92', true]);
+    assert.ok(p.q('#logRetentionField [data-control-save-error]'));
+    p.journal.mode = 'refuse';
+    switchLogs(p, true);
+    await settle();
+    assert.deepStrictEqual(logsShown(p), [false, '92', true]);
+    assert.deepStrictEqual(p.journal.kept.storage.retention.journal_logs, {enabled: false, days: 30});
+    p.journal.mode = null;
+    switchLogs(p, true);
+    await settle();
+    assert.deepStrictEqual(logsShown(p), [true, '92', false]);
+    assert.ok(p.q('#logRetentionField [data-control-save-error]'));
+    p.leave();
+  });
+
+  await test('a refused log switch stays reported when the days finish saving', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    typed(p, logDays, '60');
+    p.journal.mode = 'refuse';
+    switchLogs(p, false);
+    await settle();
+    p.journal.mode = null;
+    await waited(p);
+    assert.deepStrictEqual(logsShown(p), [true, '60', false]);
+    assert.ok(p.q('#logRetentionField [data-control-save-error]'));
+    p.leave();
+  });
+
+  await test('a log refresh shows the saved switch without wiping unfinished days', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    typed(p, logDays, '');
+    p.journal.kept.storage.retention.journal_logs = { enabled: false, days: 87 };
+    await returned(p);
+    assert.deepStrictEqual(logsShown(p), [false, '', true]);
+    assert.ok(p.qa('#logRetentionDaysField .settings-preset-btn').every(button => button.disabled));
+    switchLogs(p, true);
+    await settle();
+    assert.deepStrictEqual(logsShown(p), [true, '', false]);
+    assert.ok(lineOf(p, 'logRetentionStatus').includes('87'));
+    p.leave();
+  });
+
+  await test('an older log reply cannot reverse a switch already confirmed in the same page', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    p.journal.mode = 'held';
+    typed(p, logDays, '49');
+    await waited(p);
+    p.journal.mode = null;
+    switchLogs(p, false);
+    await settle();
+    assert.deepStrictEqual(bodies(p, 'storage').at(-1), {journal_logs: {enabled: false}});
+    assert.deepStrictEqual(logsShown(p), [false, '49', true]);
+    await answered(p);
+    assert.deepStrictEqual(logsShown(p), [false, '49', true]);
+    assert.ok(!lineOf(p, 'logRetentionStatus').includes('49'));
+    p.leave();
+  });
+
+  await test('a log switch changed elsewhere during the typing delay comes back with the next save', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    p.journal.mode = 'held';
+    typed(p, logDays, '3');
+    await waited(p);
+    p.journal.kept.storage.retention.journal_logs.enabled = false;
+    typed(p, logDays, '60');
+    await answered(p);
+    await waited(p);
+    assert.deepStrictEqual(logsShown(p), [false, '60', true]);
+    assert.deepStrictEqual(p.journal.kept.storage.retention.journal_logs, {enabled: false, days: 60});
+    p.leave();
+  });
+
+  await test('a cleared clue search stays empty when its reply arrives and the next search works', async () => {
+    const p = await keptPage(`/app/settings/${CHANGES['a clue moved'].at}`);
+    p.press(p.byId('facetCluesAddBtn'));
+    await settle();
+    const searches = [];
+    p.holds.push(call => call.url.startsWith('/app/entities/api/journal?') && !!searches.push(call));
+    const results = () => p.qa('#facetCluesAddResults button');
+    for (const name of ['Dana', 'Cora']) {
+      typed(p, 'facetCluesAddInput', name.slice(0, 2));
+      await waited(p);
+      const search = searches.shift();
+      assert.ok(search);
+      if (name === 'Dana') typed(p, 'facetCluesAddInput', '');
+      search.answer({entities: [{name, entity_id: name.toLowerCase()}]});
+      await settle();
+      if (name === 'Dana') assert.deepStrictEqual([results().length, lineOf(p, 'facetCluesAddResults')], [0, '']);
+      else assert.ok(results().length && lineOf(p, 'facetCluesAddResults').includes(name));
+    }
+    p.leave();
+  });
 
   await test('two windows on a kind of screen: each saves the half that was changed in it, and leaves the other one', async () => {
     const both = { importance: 'low', extraction: 'my own words' };

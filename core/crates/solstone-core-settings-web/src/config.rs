@@ -694,7 +694,7 @@ async fn update_inner(
             solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
         );
 
-    let (
+    let ConfigMutationValues {
         config,
         changed_fields,
         previous_identity_names,
@@ -703,7 +703,8 @@ async fn update_inner(
         new_identity_language,
         old_ocr_auto_download,
         new_ocr_auto_download,
-    ) = if touches_speech_packs {
+        ..
+    } = if touches_speech_packs {
         let locale_owned = locale.to_owned();
         let journal_root_blocking = journal_root.clone();
         let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
@@ -778,16 +779,7 @@ async fn update_inner(
             } else {
                 drop(policy_lock);
             }
-            Ok((
-                values.config,
-                values.changed_fields,
-                Vec::new(),
-                Vec::new(),
-                values.old_identity_language,
-                values.new_identity_language,
-                values.old_ocr_auto_download,
-                values.new_ocr_auto_download,
-            ))
+            Ok(values)
         })
         .await;
         match blocking_result {
@@ -816,16 +808,7 @@ async fn update_inner(
         });
         match result {
             Ok(value) => match value.value {
-                Ok(values) => (
-                    values.config,
-                    values.changed_fields,
-                    values.previous_identity_names,
-                    values.previous_identity_emails,
-                    values.old_identity_language,
-                    values.new_identity_language,
-                    values.old_ocr_auto_download,
-                    values.new_ocr_auto_download,
-                ),
+                Ok(values) => values,
                 Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
                     return owner_voice_consent_required(locale);
                 }
@@ -927,19 +910,7 @@ async fn update_inner(
     }
 }
 
-type ConfigBlockingResult = Result<
-    (
-        Map<String, Value>,
-        Map<String, Value>,
-        Vec<String>,
-        Vec<String>,
-        Option<String>,
-        Option<String>,
-        bool,
-        bool,
-    ),
-    Box<Response>,
->;
+type ConfigBlockingResult = Result<ConfigMutationValues, Box<Response>>;
 
 struct ConfigMutationValues {
     config: Map<String, Value>,

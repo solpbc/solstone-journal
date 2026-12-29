@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if you have settings open in two windows, changing how many days to keep operational logs in one no longer turns log removal back on after you switched it off in the other. switching it off also leaves the days you chose alone.
+- when you clear a name you're looking up in a facet's clues, matches for that name no longer come back after the box is empty.
 - in photos, when you change months, you can no longer select a photo from the previous month while the next one loads. before, that photo could end up in your selection for the new month.
 - in the sources view, keyboard focus now stays on the same folder's link when the list refreshes. choosing "try again" could bring back the email prompt to unlock a keyring you'd already unlocked.
 - a workout could be missing beside an activity because your journal counted only the first five minutes of a ten-minute recording. it now uses the recording's full length to match them.
