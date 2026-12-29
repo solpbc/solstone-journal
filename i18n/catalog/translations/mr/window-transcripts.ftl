@@ -2981,6 +2981,8 @@ journal.window.transcripts.social.kind.reply = Bluesky उत्तर
 
 journal.window.transcripts.social.kind.repost = रीपोस्ट केले
 
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind लेख
+
 journal.window.transcripts.social.liked.by = { $account } यांनी लाइक केले
 
 journal.window.transcripts.social.no.text = पोस्टचा मजकूर नाही

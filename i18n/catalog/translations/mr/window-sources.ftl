@@ -230,13 +230,17 @@ journal.window.sources.bluesky.action.verify = खाते पुन्हा �
 
 journal.window.sources.bluesky.activity.article = { $account } यांनी "{ $title }" प्रकाशित केले.
 
+journal.window.sources.bluesky.activity.article.untitled = { $account } यांनी शीर्षक नसलेला लेख प्रकाशित केला.
+
 journal.window.sources.bluesky.activity.credited.article = { $account } यांनी "{ $title }" प्रकाशित केले, श्रेय: { $writer }.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } यांनी शीर्षक नसलेला लेख प्रकाशित केला, श्रेय: { $writer }.
 
 journal.window.sources.bluesky.activity.like = { $account } यांनी { $subject } यांच्या पोस्टला लाइक केले.
 
 journal.window.sources.bluesky.activity.repost = { $account } यांनी { $subject } यांची पोस्ट रीपोस्ट केली.
 
-journal.window.sources.bluesky.catalog.desc = तुमच्या Bluesky आणि Atmosphere खात्यांवरील सार्वजनिक पोस्ट, उत्तरे, प्रतिक्रिया आणि Standard.site लेख
+journal.window.sources.bluesky.catalog.desc = तुमच्या Bluesky आणि Atmosphere खात्यांवरील सार्वजनिक पोस्ट, उत्तरे, प्रतिक्रिया, तसेच Standard.site आणि WhiteWind लेख
 
 journal.window.sources.bluesky.confirm.action.cancel = न जोडता रद्द करा
 
@@ -390,7 +394,7 @@ journal.window.sources.bluesky.footer.edits = तुमच्या जर्न
 
 journal.window.sources.bluesky.footer.trash = तुमच्या जर्नलमधून पोस्ट, लेख किंवा कृती हटवण्यासाठी, आठवणी व्ह्यूमध्ये तो आयटम त्याच्या दिवसावर उघडा आणि ट्रॅशमध्ये हलवा. हटवलेले आयटम पुढच्या सिंकमध्ये परत येणार नाहीत.
 
-journal.window.sources.bluesky.kind.article = Standard.site लेख
+journal.window.sources.bluesky.kind.article = लेख
 
 journal.window.sources.bluesky.kind.like = लाइक
 
@@ -402,11 +406,11 @@ journal.window.sources.bluesky.kind.repost = रीपोस्ट
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = तुम्ही नियंत्रित करत असलेल्या खात्यांवरील सार्वजनिक पोस्ट, उत्तरे, कोट्स, प्रतिक्रिया आणि Standard.site लेख तुमच्या जर्नलमध्ये आणा.
+journal.window.sources.bluesky.page.lede = तुम्ही नियंत्रित करत असलेल्या खात्यांवरील सार्वजनिक पोस्ट, उत्तरे, कोट्स, प्रतिक्रिया, तसेच Standard.site आणि WhiteWind लेख तुमच्या जर्नलमध्ये आणा.
 
 journal.window.sources.bluesky.page.title = Bluesky आणि Atmosphere
 
-journal.window.sources.bluesky.prog.col.article = Standard.site लेख वाचत आहे
+journal.window.sources.bluesky.prog.col.article = लेख वाचत आहे
 
 journal.window.sources.bluesky.prog.col.like = लाइक वाचत आहे
 
