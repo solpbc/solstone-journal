@@ -41,6 +41,17 @@ pub fn categories_for_analysis(
     categories
 }
 
+fn extraction_text(category: &str, phone: Option<PhoneScreen>) -> String {
+    match phone {
+        Some(device) => device.extraction_text(category),
+        // A foreground chat can otherwise be mistaken for the work app.
+        None if category == "productivity" => {
+            "Read only the presentation, spreadsheet, document editor, task board or dashboard in this screenshot. It may be in the background. Start with its title.".to_owned()
+        }
+        None => format!("Analyze this {category} screenshot."),
+    }
+}
+
 pub fn request(
     frame_id: u64,
     category: &CategoryMeta,
@@ -65,10 +76,7 @@ pub fn request(
         context: category.context.clone(),
         contents: vec![
             ContentPart::Text {
-                text: phone.map_or_else(
-                    || format!("Analyze this {} screenshot.", category.name),
-                    |phone| phone.extraction_text(category.name),
-                ),
+                text: extraction_text(category.name, phone),
             },
             ContentPart::Image {
                 mime_type: "image/png".to_owned(),
@@ -175,6 +183,20 @@ mod tests {
             .iter()
             .map(|category| category.name)
             .collect()
+    }
+
+    #[test]
+    fn only_desktop_productivity_needs_the_background_hint() {
+        let phone = super::PhoneScreen::from_segment_meta(&json!({"platform":"ios"})).unwrap();
+        assert!(super::extraction_text("productivity", None).contains("background"));
+        assert_eq!(
+            super::extraction_text("productivity", Some(phone)),
+            phone.extraction_text("productivity")
+        );
+        assert_eq!(
+            super::extraction_text("reading", None),
+            "Analyze this reading screenshot."
+        );
     }
 
     #[test]

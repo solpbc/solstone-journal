@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when a chat covers part of a page or slide in a screen recording, your journal now asks the model to copy only the visible words from the page or slide and leave out the chat.
 - in a screen recording, your journal can now read details from a second window even when another window covers part of it.
 - an agent that can read your summaries but not your places can now find an experience by the name of a place it happened at. before, search left that experience out, even when the rest of the search matched. the agent still doesn't get the experience's list of places, though its own words may mention one.
 - search now reads vowel signs in Hindi and Telugu, so काम no longer brings up कुमार, and పాట no longer brings up పేట. a word is also found with its common endings: ఇల్లు finds ఇంట్లో. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
