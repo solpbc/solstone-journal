@@ -3312,7 +3312,7 @@ journal.window.settings.spoken.readiness.failed = ジャーナルのコンピュ
 
 journal.window.settings.spoken.readiness.hindi.script.note = { $language }の発話に含まれる英単語は、発音どおりのデーヴァナーガリー文字で表示されます。
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。ジャーナルのコンピューターで文字起こしするには、思考画面で「サービス上で音声を文字起こし」をオフにしてください。
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。ジャーナルのコンピューターで文字起こしするには、思考ページで「サービス上で音声を文字起こし」をオフにしてください。
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。
 
@@ -3536,7 +3536,7 @@ journal.window.settings.transcribe.language.name.th = タイ語
 
 journal.window.settings.transcribe.language.name.zh.hans = 中国語（簡体字）
 
-journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。さらに多くの言語への対応を進めています。上記以外の言語の発話には、まだ読める文字起こしがありません。
+journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。さらに多くの言語への対応を進めています。対応していない言語の発話には、まだ読める文字起こしがありません。
 
 journal.window.settings.transcribe.languages.detail.list = イタリア語、ウクライナ語、英語、エストニア語、オランダ語、ギリシャ語、クロアチア語、スウェーデン語、スペイン語、スロバキア語、スロベニア語、チェコ語、デンマーク語、ドイツ語、ハンガリー語、フィンランド語、フランス語、ブルガリア語、ポーランド語、ポルトガル語、マルタ語、ラトビア語、リトアニア語、ルーマニア語、ロシア語。
 
@@ -4358,6 +4358,6 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redactは文字
 
 journal.window.settings.vision.detail.unknown.category = 不明なカテゴリ:{ $slot1 }{ $name }
 
-journal.window.settings.transcribe.languages.body.with.local = 文字起こしは、英語とほかの24のヨーロッパ言語では、ジャーナルのコンピューターとコンフィデンシャル処理で動作します。{ $languages }でも動作しますが、ジャーナルのコンピューターでのみです。さらに多くの言語への対応を進めています。上記以外の言語の発話には、まだ読める文字起こしがありません。
+journal.window.settings.transcribe.languages.body.with.local = 文字起こしは、英語とほかの24のヨーロッパ言語では、ジャーナルのコンピューターとコンフィデンシャル処理で動作します。{ $languages }でも、ジャーナルのコンピューターでのみ動作します。さらに多くの言語への対応を進めています。対応していない言語の発話には、まだ読める文字起こしがありません。
 
 journal.window.settings.transcribe.languages.detail.local = ジャーナルのコンピューターでのみ: { $languages }。

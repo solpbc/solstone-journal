@@ -3472,5 +3472,5 @@ journal.cli.doctor.skill.state.mixed.fix = { $command }を実行して残りを�
 journal.cli.setup.narrate.step.warning = solstone journal setup: { $name }の警告: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
-   *[other] まだもう一度文字起こしできない文字起こしを{ $count }件残しました。何を待っているかは、文字起こし設定で確認できます。準備ができたら、もう一度実行してください
+   *[other] まだもう一度文字起こしできないため、文字起こしを{ $count }件残しました。何を待っているかは、文字起こし設定で確認できます。準備ができたら、もう一度実行してください
 }

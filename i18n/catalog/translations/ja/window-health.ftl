@@ -1492,7 +1492,7 @@ journal.window.health.service.names.think.background.analysis = バックグラ�
 
 journal.window.health.speech.packs.explanation.failed = 文字起こし設定を開いて再試行してください。
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。{ $language }をジャーナルのコンピューターで文字起こしするには、思考画面で「サービス上で音声を文字起こし」をオフにしてください。
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。{ $language }をジャーナルのコンピューターで文字起こしするには、思考ページで「サービス上で音声を文字起こし」をオフにしてください。
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 待機中の音声はジャーナルに残り、外へ送信されません。
 
@@ -3971,4 +3971,4 @@ journal.window.body.metric.menstrual.cycle.day = 月経周期（何日目）
 
 journal.window.body.metric.nutrition = 栄養
 
-journal.window.home.languages.hosted.unavailable.body = { $language }に設定された音声はジャーナルで待機し、外へ送信されません。ジャーナルのコンピューターで文字起こしするには、思考画面で「サービス上で音声を文字起こし」をオフにしてください。
+journal.window.home.languages.hosted.unavailable.body = { $language }に設定された音声はジャーナルで待機し、外へ送信されません。ジャーナルのコンピューターで文字起こしするには、思考ページで「サービス上で音声を文字起こし」をオフにしてください。

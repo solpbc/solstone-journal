@@ -3054,7 +3054,7 @@ journal.window.transcripts.speech.wait.failed.body = ジャーナルのコンピ
 
 journal.window.transcripts.speech.wait.failed.heading = { $language }の音声認識ファイルを準備できませんでした
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = この録音ファイルはジャーナルに残り、外部には送信されません。{ $language }をジャーナルのコンピューターで文字起こしするには、思考画面で「サービス上で音声を文字起こし」をオフにしてください。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = この録音ファイルはジャーナルに残り、外部には送信されません。{ $language }をジャーナルのコンピューターで文字起こしするには、思考ページで「サービス上で音声を文字起こし」をオフにしてください。
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = コンフィデンシャル処理では{ $language }を文字起こしできないため、この録音ファイルはジャーナルに残り、外部には送信されません。
 
