@@ -2840,6 +2840,10 @@ case "${SOLSTONE_LANDING_SCENARIO:-valid}" in
     printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=5\n'
     printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
     ;;
+  stopped)
+    printf 'ERROR: Windows landing test package::solstone-core-time failed (exit 101)\n'
+    kill -TERM "$PPID"
+    ;;
 esac
 "#,
     );
@@ -2905,6 +2909,43 @@ esac
             "scenario {scenario} unexpectedly passed"
         );
     }
+
+    // Stopped while the box is still running, and signalled again during the
+    // cleanup: what the box printed so far is shown once, and nothing is left.
+    let signalling = temp.path.join(".git/signalling-shims");
+    fs::create_dir(&signalling).expect("create signalling shim directory");
+    write_executable(
+        &signalling.join("cat"),
+        "#!/bin/sh\nkill -TERM \"$PPID\"\nPATH=/usr/bin:/bin exec cat \"$@\"\n",
+    );
+    let path = format!(
+        "{}:{}",
+        signalling.display(),
+        fixture_path(&temp.path.join("scripts"))
+    );
+    let stopped = run_landing(&[
+        ("WIN_CI_PACKAGES", "solstone-core-time"),
+        ("SOLSTONE_LANDING_SCENARIO", "stopped"),
+        ("PATH", &path),
+    ]);
+    let stopped_stdout = String::from_utf8_lossy(&stopped.stdout);
+    assert_eq!(stopped.status.code(), Some(143), "{stopped_stdout}");
+    assert_eq!(
+        stopped_stdout
+            .matches("package::solstone-core-time failed")
+            .count(),
+        1,
+        "{stopped_stdout}"
+    );
+    let captures = fs::read_dir(temp.path.join("target"))
+        .expect("read target")
+        .map(|entry| entry.expect("target entry").file_name())
+        .filter(|name| {
+            name.to_string_lossy()
+                .starts_with("win-host-ci-landing.ssh")
+        })
+        .collect::<Vec<_>>();
+    assert!(captures.is_empty(), "{captures:?}");
 
     // Unsafe input injection refused before scp/ssh.
     for (k, v) in [

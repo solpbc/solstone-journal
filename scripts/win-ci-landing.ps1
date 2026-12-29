@@ -5,7 +5,9 @@
 # `solstone-ci windows-landing-plan`. Runs Windows clippy (default + classified
 # features), prebuilds required fixture binaries, runs unit + Windows
 # integration tests for the selected crates, and enforces non-zero executed
-# test counts. PowerShell 5.1 and ASCII compatible.
+# test counts. A clippy or fixture build failure stops the run. A red test run
+# does not: the rest still run, and the end names every red package.
+# PowerShell 5.1 and ASCII compatible.
 
 param(
     [Parameter(Mandatory = $true)][string]$PlanPath,
@@ -82,6 +84,8 @@ $passedByPackage = @{}
 foreach ($pkg in $packages) {
     $passedByPackage[[string]$pkg] = 0
 }
+$redPackages = @()
+$redReasons = @()
 
 $runIndex = 0
 foreach ($run in @($plan.test_runs)) {
@@ -100,6 +104,8 @@ foreach ($run in @($plan.test_runs)) {
     if ($features.Count -gt 0) {
         $testArgs += @('--features', ($features -join ','))
     }
+    # A library failure must not hide the same package's program tests.
+    $testArgs += '--no-fail-fast'
     $testArgs += '--'
     if ($TestFilter) {
         $testArgs += $TestFilter
@@ -130,35 +136,34 @@ foreach ($run in @($plan.test_runs)) {
         foreach ($line in $outLines) { Write-Output $line }
     }
 
-    if ($code -ne 0) {
-        Write-Output "ERROR: Windows landing test $label failed (exit $code)"
-        exit $code
-    }
-
     $runPassed = 0
     $summaryCount = 0
+    $failedSummary = ''
     foreach ($line in $outLines) {
         $trimmed = ([string]$line).TrimEnd("`r")
         if ($trimmed -match '^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out;') {
             $summaryCount++
-            $verdict = $Matches[1]
-            $passed = [int]$Matches[2]
-            $failed = [int]$Matches[3]
-            if ($verdict -ne 'ok' -or $failed -ne 0) {
-                Write-Output "ERROR: Windows landing test $label reported failure summary: $trimmed"
-                exit 1
+            $runPassed += [int]$Matches[2]
+            if (($Matches[1] -ne 'ok' -or [int]$Matches[3] -ne 0) -and -not $failedSummary) {
+                $failedSummary = $trimmed
             }
-            $runPassed += $passed
         }
     }
-    if ($summaryCount -eq 0) {
-        Write-Output "ERROR: Windows landing test $label produced no libtest summary lines"
-        exit 1
-    }
     $isIntegrationSuite = ($targetFlags.Count -ge 1 -and $targetFlags[0] -eq '--test')
-    if (-not $TestFilter -and $isIntegrationSuite -and $runPassed -le 0) {
-        Write-Output "ERROR: Windows landing integration suite $label executed 0 tests"
-        exit 1
+    $reason = ''
+    if ($code -ne 0) {
+        $reason = "Windows landing test $label failed (exit $code)"
+    } elseif ($failedSummary) {
+        $reason = "Windows landing test $label reported failure summary: $failedSummary"
+    } elseif ($summaryCount -eq 0) {
+        $reason = "Windows landing test $label produced no libtest summary lines"
+    } elseif (-not $TestFilter -and $isIntegrationSuite -and $runPassed -le 0) {
+        $reason = "Windows landing integration suite $label executed 0 tests"
+    }
+    if ($reason) {
+        Write-Output "ERROR: $reason"
+        $redPackages += $pkg
+        $redReasons += $reason
     }
 
     $totalPassed += $runPassed
@@ -168,11 +173,20 @@ foreach ($run in @($plan.test_runs)) {
 if (-not $TestFilter) {
     foreach ($pkg in $packages) {
         $count = [int]$passedByPackage[[string]$pkg]
-        if ($count -le 0) {
-            Write-Output "ERROR: package $pkg executed 0 Windows tests (clippy passed, but no unit or Windows integration tests ran; include a dependent crate with tests or run the full gate)"
-            exit 1
+        if ($count -le 0 -and $redPackages -notcontains [string]$pkg) {
+            $redPackages += [string]$pkg
+            $redReasons += "package $pkg executed 0 Windows tests (clippy passed, but no unit or Windows integration tests ran; include a dependent crate with tests or run the full gate)"
         }
     }
+}
+
+if ($redReasons.Count -gt 0) {
+    Write-Output "=== Windows landing: $($redReasons.Count) failed, $runIndex test runs finished ==="
+    foreach ($reason in $redReasons) {
+        Write-Output "ERROR: $reason"
+    }
+    Write-Output "ERROR: Windows landing red packages: $(@($redPackages | Select-Object -Unique) -join ',')"
+    exit 1
 }
 
 if ($totalPassed -le 0) {

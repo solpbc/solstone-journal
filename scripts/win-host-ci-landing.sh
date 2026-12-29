@@ -8,6 +8,7 @@ GIT=${GIT:-git}
 SCP=${SCP:-scp}
 SSH=${SSH:-ssh}
 ssh_output_file=
+ssh_output_shown=0
 packages_raw=${WIN_CI_PACKAGES:-}
 test_filter=${WIN_CI_TEST_FILTER:-}
 sync_shallow=${WIN_SYNC_SHALLOW:-0}
@@ -128,7 +129,9 @@ sync_lock_held=0
 
 cleanup() {
   original_status=$1
-  trap - EXIT HUP INT TERM
+  # Stopping the run signals this script more than once; finish cleaning up.
+  trap - EXIT
+  trap '' HUP INT TERM
   set +e
   if [ "$sync_lock_held" -eq 1 ] && [ -n "${sync_lock_path:-}" ]; then
     : > "$sync_lock_path"
@@ -137,6 +140,8 @@ cleanup() {
     : > "$host_lock_path"
   fi
   if [ -n "$ssh_output_file" ]; then
+    # A run stopped at its time limit still says which tests were red.
+    [ "$ssh_output_shown" -eq 1 ] || cat "$ssh_output_file"
     rm -f "$ssh_output_file"
   fi
   exit "$original_status"
@@ -301,6 +306,7 @@ else
   ssh_status=$?
 fi
 cat "$ssh_output_file"
+ssh_output_shown=1
 if [ "$ssh_status" -ne 0 ]; then
   echo "ERROR: win-host-ci-landing: ssh failed (exit $ssh_status)" >&2
   exit "$ssh_status"

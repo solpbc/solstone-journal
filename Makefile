@@ -1119,7 +1119,7 @@ win-host-ci: require-win-remote-host
 	@WIN_REMOTE_HOST="$(WIN_REMOTE_HOST)" GIT="$(GIT)" SCP="$(SCP)" SSH="$(SSH)" sh scripts/win-host-ci.sh
 
 win-host-ci-landing: require-win-remote-host
-	@WIN_REMOTE_HOST="$(WIN_REMOTE_HOST)" GIT="$(GIT)" SCP="$(SCP)" SSH="$(SSH)" sh scripts/win-host-ci-landing.sh
+	@exec env WIN_REMOTE_HOST="$(WIN_REMOTE_HOST)" GIT="$(GIT)" SCP="$(SCP)" SSH="$(SSH)" sh scripts/win-host-ci-landing.sh
 
 # Final native Windows rail. This intentionally requires a clean commit and a
 # disposable cloud host; win-host-ci remains the direct local development loop.
