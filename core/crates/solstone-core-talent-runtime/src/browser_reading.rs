@@ -12,6 +12,7 @@ use serde_json::{Map, Value};
 
 use crate::floor_reading::{
     FloorReading, FloorReadingOutcome, browser_built_event, browser_not_built_event, floor_budget,
+    shares_of,
 };
 
 /// Room that leaves a file's reading with only its repeats removed.
@@ -222,26 +223,6 @@ fn read_files(
         file_count,
         None,
     ))
-}
-
-/// One cap across the files' needs: each gets what it needs, up to the largest cap the room allows.
-fn shares_of(needs: &[u32], room: u32) -> Vec<u32> {
-    let total = |cap: u32| -> u64 {
-        needs
-            .iter()
-            .map(|need| u64::from((*need).min(cap)))
-            .sum::<u64>()
-    };
-    let (mut low, mut high) = (0, needs.iter().copied().max().unwrap_or(0));
-    while low < high {
-        let middle = low + (high - low).div_ceil(2);
-        if total(middle) <= u64::from(room) {
-            low = middle;
-        } else {
-            high = middle - 1;
-        }
-    }
-    needs.iter().map(|need| (*need).min(low)).collect()
 }
 
 #[cfg(test)]

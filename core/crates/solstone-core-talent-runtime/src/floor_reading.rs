@@ -97,6 +97,7 @@ pub(crate) fn document_built_event(
     talent: &str,
     raw_tokens: u32,
     budget_tokens: u32,
+    files: usize,
     pages: usize,
     reading_tokens: u32,
     reading: &FloorReading,
@@ -109,6 +110,7 @@ pub(crate) fn document_built_event(
         "reason": "built",
         "raw_tokens": raw_tokens,
         "budget_tokens": budget_tokens,
+        "files": files,
         "pages": pages,
         "reading_tokens": reading_tokens,
         "pages_not_whole": reading.pages_not_whole,
@@ -122,6 +124,7 @@ pub(crate) fn document_not_built_event(
     reason: &'static str,
     raw_tokens: u32,
     budget_tokens: u32,
+    files: usize,
     pages: usize,
 ) -> Value {
     json!({
@@ -132,6 +135,7 @@ pub(crate) fn document_not_built_event(
         "reason": reason,
         "raw_tokens": raw_tokens,
         "budget_tokens": budget_tokens,
+        "files": files,
         "pages": pages,
     })
 }
@@ -168,4 +172,24 @@ pub(crate) fn floor_budget(config: &Map<String, Value>) -> Option<u32> {
             .saturating_sub(max_output_tokens)
             .saturating_sub(preserved + 2 * FRAMING_TOKENS),
     )
+}
+
+/// One cap across the files' needs: each gets what it needs, up to the largest cap the room allows.
+pub(crate) fn shares_of(needs: &[u32], room: u32) -> Vec<u32> {
+    let total = |cap: u32| -> u64 {
+        needs
+            .iter()
+            .map(|need| u64::from((*need).min(cap)))
+            .sum::<u64>()
+    };
+    let (mut low, mut high) = (0, needs.iter().copied().max().unwrap_or(0));
+    while low < high {
+        let middle = low + (high - low).div_ceil(2);
+        if total(middle) <= u64::from(room) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    needs.iter().map(|need| (*need).min(low)).collect()
 }

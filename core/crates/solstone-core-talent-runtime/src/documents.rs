@@ -1,17 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::ops::Range;
+
 use serde_json::{Map, Value};
+use solstone_core_format::content::AdmittedCategory;
+use solstone_core_transcripts::TranscriptLayout;
 
 use crate::contract::GateDecision;
 use crate::floor_reading::{
-    FloorReading, FloorReadingOutcome, document_built_event, document_not_built_event, floor_budget,
+    FloorReading, FloorReadingOutcome, document_built_event, document_not_built_event,
+    floor_budget, shares_of,
 };
+use crate::prepare::SPARSE_INPUT_NOTE;
 use crate::{ExecutionContext, PreparedTalent, StageError};
 
 /// A page's opening lines, at the least, worth showing a reader.
 const MIN_EXCERPT_TOKENS: u32 = 60;
 const PAGE_HEADING: &str = "\n## Page ";
+/// The longest note about what a shortened file shows, in tokens.
+const NOTE_TOKENS: u32 = 96;
+/// Under this much room, a file's opening says more than scattered passages.
+const MIN_SAMPLED_TOKENS: u32 = 512;
+/// The longest passage of a file with no pages, near the length of a short page.
+const PASSAGE_CHARS: usize = 1_500;
+const GAP: &str = " …\n\n";
 
 pub fn gate(
     prepared: &PreparedTalent,
@@ -40,10 +53,108 @@ fn gate_stream_in(locale: &str, stream: Option<&str>) -> GateDecision {
     }
 }
 
-/// Prepare a floor reading for a long imported document, paired with its
-/// content-free `floor_reading` run-log event. Returns no reading and no event
-/// when the document fits with its whole reply.
-pub(crate) fn prepare(talent: &str, config: &Map<String, Value>) -> FloorReadingOutcome {
+/// Where each file sits in the transcript.
+///
+/// A document or a note is a file in any segment. In a watched folder's segment
+/// everything is, so a long transcript or a large batch of pictures shares the
+/// room too. The renderer says where an entry starts and what kind it is,
+/// because a file can hold a line shaped like any heading.
+pub(crate) fn files(
+    transcript: &str,
+    from_folder: bool,
+    layout: &TranscriptLayout,
+) -> Vec<Range<usize>> {
+    // The layout is measured before the note about limited input goes in front.
+    let shift = if transcript.starts_with(SPARSE_INPUT_NOTE) {
+        SPARSE_INPUT_NOTE.len()
+    } else {
+        0
+    };
+    let mut files = Vec::new();
+    for (entry, kind) in layout.entries.iter().zip(&layout.kinds) {
+        if !from_folder
+            && !matches!(
+                kind,
+                Some(AdmittedCategory::Documents | AdmittedCategory::Notes)
+            )
+        {
+            continue;
+        }
+        let start = entry + shift;
+        let end = layout
+            .entries
+            .iter()
+            .chain(&layout.groups)
+            .map(|next| next + shift)
+            .filter(|next| *next > start)
+            .min()
+            .unwrap_or(transcript.len());
+        let Some(heading) = transcript
+            .get(start..end)
+            .and_then(|entry| entry.find('\n'))
+        else {
+            continue;
+        };
+        let mut from = start + heading + 1;
+        let joints: &[usize] = &match kind {
+            Some(AdmittedCategory::Documents) => document_joints(&transcript[from..end]),
+            Some(AdmittedCategory::Notes) => note_joints(&transcript[from..end]),
+            _ => Vec::new(),
+        };
+        let body = from;
+        for joint in joints {
+            files.push(from..body + joint);
+            from = body + joint;
+        }
+        files.push(from..end);
+    }
+    files
+}
+
+/// Where the second and later documents of one window start, each at its title.
+/// The writer puts a rule between them, and a document's own text can hold a
+/// rule before a heading, so the title must also be one the writer makes: over
+/// a type line, or the name of a plain text file.
+fn document_joints(text: &str) -> Vec<usize> {
+    const RULE: &str = "\n---\n\n";
+    text.match_indices(&format!("{RULE}# "))
+        .map(|(at, _)| at + RULE.len())
+        .filter(|at| {
+            let (title, rest) = text[*at..].split_once('\n').unwrap_or_default();
+            let title = title.to_ascii_lowercase();
+            rest.starts_with("\n**Type:** Document\n")
+                || [".md", ".markdown", ".txt", ".log"]
+                    .iter()
+                    .any(|extension| title.ends_with(extension))
+        })
+        .collect()
+}
+
+/// Where the second and later notes of one window start: a title over the line
+/// that names the note's file.
+fn note_joints(text: &str) -> Vec<usize> {
+    text.match_indices("\n\n## ")
+        .map(|(at, _)| at + 2)
+        .filter(|at| {
+            text[*at..]
+                .split_once('\n')
+                .is_some_and(|(_, rest)| rest.starts_with("Source: "))
+        })
+        .collect()
+}
+
+/// Prepare a floor reading for a segment whose files are over the floor window,
+/// paired with its content-free `floor_reading` run-log event.
+/// Returns no reading and no event when the segment fits with its whole reply
+/// or holds no such file.
+pub(crate) fn prepare(
+    talent: &str,
+    config: &Map<String, Value>,
+    files: &[Range<usize>],
+) -> FloorReadingOutcome {
+    if files.is_empty() {
+        return FloorReadingOutcome::none();
+    }
     let Some(budget) = floor_budget(config) else {
         return FloorReadingOutcome::none();
     };
@@ -54,36 +165,129 @@ pub(crate) fn prepare(talent: &str, config: &Map<String, Value>) -> FloorReading
     if raw_tokens <= budget {
         return FloorReadingOutcome::none();
     }
-    read_to_budget(talent, transcript, raw_tokens, budget)
+    let declined = if ["messages", "span", "activity"]
+        .iter()
+        .any(|key| config.contains_key(*key))
+    {
+        Some("excluded_request_shape")
+    } else {
+        // The model reads the corrected spelling, which these ranges don't match.
+        crate::product_names::model_text(config).map(|_| "product_names_view")
+    };
+    if let Some(reason) = declined {
+        return FloorReadingOutcome::event_only(document_not_built_event(
+            talent,
+            reason,
+            raw_tokens,
+            budget,
+            files.len(),
+            page_count(transcript, files),
+        ));
+    }
+    read_to_budget(talent, transcript, files, raw_tokens, budget)
+}
+
+/// The numbered pages these files hold.
+fn page_count(transcript: &str, files: &[Range<usize>]) -> usize {
+    files
+        .iter()
+        .map(|file| split_pages(&transcript[file.clone()]).1.len())
+        .sum()
 }
 
 fn read_to_budget(
     talent: &str,
     transcript: &str,
+    files: &[Range<usize>],
     raw_tokens: u32,
     budget: u32,
 ) -> FloorReadingOutcome {
-    let (head, pages) = split_pages(transcript);
-    let page_count = pages.len();
-    if page_count < 2 {
-        return FloorReadingOutcome::event_only(document_not_built_event(
-            talent,
-            "too_few_pages",
-            raw_tokens,
-            budget,
-            page_count,
-        ));
-    }
     let count = solstone_core_tokens::count;
-    // The note is counted at its longest form: every page range it can name.
-    let Some(room) = budget.checked_sub(count(head) + 96) else {
-        return FloorReadingOutcome::event_only(document_not_built_event(
+    let pages = page_count(transcript, files);
+    let not_built = |reason| {
+        FloorReadingOutcome::event_only(document_not_built_event(
             talent,
-            "header_exceeds_budget",
+            reason,
             raw_tokens,
             budget,
-            page_count,
-        ));
+            files.len(),
+            pages,
+        ))
+    };
+    // The headings, and whatever in the segment isn't a file, stay whole.
+    let mut rest = String::new();
+    let mut at = 0;
+    for file in files {
+        rest.push_str(&transcript[at..file.start]);
+        at = file.end;
+    }
+    rest.push_str(&transcript[at..]);
+    let Some(mut room) = budget.checked_sub(count(&rest)) else {
+        return not_built("other_text_exceeds_budget");
+    };
+    let needs: Vec<u32> = files
+        .iter()
+        .map(|file| count(&transcript[file.clone()]))
+        .collect();
+    for _ in 0..3 {
+        let mut reading = FloorReading {
+            text: String::new(),
+            pages_not_whole: 0,
+            chars_left_out: 0,
+        };
+        let mut at = 0;
+        for ((file, need), share) in files.iter().zip(&needs).zip(shares_of(&needs, room)) {
+            reading.text.push_str(&transcript[at..file.start]);
+            at = file.end;
+            let text = &transcript[file.clone()];
+            if *need <= share {
+                reading.text.push_str(text);
+                continue;
+            }
+            let sampled = sample(text, share);
+            reading.text.push_str(&sampled.text);
+            reading.pages_not_whole += sampled.pages_not_whole;
+            reading.chars_left_out += sampled.chars_left_out;
+        }
+        reading.text.push_str(&transcript[at..]);
+        let reading_tokens = count(&reading.text);
+        if reading_tokens <= budget {
+            let event = document_built_event(
+                talent,
+                raw_tokens,
+                budget,
+                files.len(),
+                pages,
+                reading_tokens,
+                &reading,
+            );
+            return FloorReadingOutcome::built(reading, event);
+        }
+        // Tokenizing the joined text can cost a little more than its parts.
+        room = room.saturating_sub(reading_tokens - budget);
+    }
+    not_built("shrink_exceeded_budget")
+}
+
+/// One file within its share: its opening and its end whole, and opening lines
+/// from pages spread evenly between. Never over the share.
+fn sample(file: &str, share: u32) -> FloorReading {
+    let count = solstone_core_tokens::count;
+    let (head, pages) = split_pages(file);
+    // Without pages to go by, the file is read as consecutive passages. A few
+    // late headings shaped like pages leave most of the text in the header.
+    let paged = pages.len() >= 2 && count(head) <= share / 4;
+    let head = if paged { head } else { "" };
+    let room = share.saturating_sub(count(head) + NOTE_TOKENS);
+    if room < MIN_SAMPLED_TOKENS {
+        return opening_only(file, share);
+    }
+    let pages = if paged {
+        pages
+    } else {
+        // Short enough that the last one fits the room kept for the end.
+        let chars = file.chars().count() * (room / 10) as usize / count(file).max(1) as usize;
+        split_passages(file, chars.clamp(1, PASSAGE_CHARS))
     };
     let tokens: Vec<u32> = pages.iter().map(|page| count(page)).collect();
     let (mut first, mut front_room) = (0, room / 2);
@@ -114,35 +318,44 @@ fn read_to_budget(
         (between_room / shown as u32) as usize * 3
     };
     loop {
-        let reading = assemble(head, &pages, first, last, &chosen, excerpt_chars);
-        let reading_tokens = count(&reading.text);
-        if reading_tokens <= budget {
-            let event = document_built_event(
-                talent,
-                raw_tokens,
-                budget,
-                page_count,
-                reading_tokens,
-                &reading,
-            );
-            return FloorReadingOutcome::built(reading, event);
+        let reading = assemble(head, &pages, paged, first, last, &chosen, excerpt_chars);
+        if count(&reading.text) <= share {
+            return reading;
         }
         if excerpt_chars == 0 {
-            return FloorReadingOutcome::event_only(document_not_built_event(
-                talent,
-                "excerpts_exceed_budget",
-                raw_tokens,
-                budget,
-                page_count,
-            ));
+            return opening_only(file, share);
         }
         excerpt_chars = excerpt_chars * 9 / 10;
+    }
+}
+
+/// A share too small to sample from still says what the file is.
+fn opening_only(file: &str, share: u32) -> FloorReading {
+    let mut chars = share as usize * 3;
+    loop {
+        let text = if chars == 0 {
+            String::new()
+        } else {
+            page_opening(file, chars)
+        };
+        if chars == 0 || solstone_core_tokens::count(&text) <= share {
+            return FloorReading {
+                pages_not_whole: 1,
+                chars_left_out: file.chars().count().saturating_sub(text.chars().count()),
+                text,
+            };
+        }
+        chars = chars * 9 / 10;
     }
 }
 
 fn split_pages(transcript: &str) -> (&str, Vec<&str>) {
     let mut starts: Vec<usize> = transcript
         .match_indices(PAGE_HEADING)
+        .filter(|(at, heading)| {
+            let number = transcript[at + heading.len()..].split('\n').next();
+            number.is_some_and(|number| number.parse::<u32>().is_ok())
+        })
         .map(|(at, _)| at + 1)
         .collect();
     let Some(&start) = starts.first() else {
@@ -156,9 +369,35 @@ fn split_pages(transcript: &str) -> (&str, Vec<&str>) {
     (&transcript[..start], pages)
 }
 
+/// Consecutive passages of at most `chars`, each ending at the best break
+/// in its second half: before a heading, then a blank line, a line, a sentence
+/// or a word. Text with none of those is cut where it stands.
+fn split_passages(file: &str, chars: usize) -> Vec<&str> {
+    let mut passages = Vec::new();
+    let mut rest = file;
+    while let Some((end, _)) = rest.char_indices().nth(chars) {
+        let cut = [("\n#", 1), ("\n\n", 2), ("\n", 1), (". ", 2), (" ", 1)]
+            .iter()
+            .find_map(|(mark, kept)| {
+                rest[..end]
+                    .rfind(mark)
+                    .filter(|at| *at >= end / 2)
+                    .map(|at| at + kept)
+            })
+            .unwrap_or(end);
+        passages.push(&rest[..cut]);
+        rest = &rest[cut..];
+    }
+    if !rest.is_empty() {
+        passages.push(rest);
+    }
+    passages
+}
+
 fn assemble(
     head: &str,
     pages: &[&str],
+    paged: bool,
     first: usize,
     last: usize,
     chosen: &[usize],
@@ -177,23 +416,37 @@ fn assemble(
         let kept = excerpt.as_deref().unwrap_or_default();
         chars_left_out += page.chars().count().saturating_sub(kept.chars().count());
         body.push_str(kept);
+        // A page names itself; a passage needs the gap after it marked.
+        if !paged && kept.is_empty() && !body.ends_with(GAP) {
+            body.push_str(GAP);
+        }
     }
-    let mut complete = Vec::new();
-    if first > 0 {
-        complete.push(format!("1-{first}"));
-    }
-    if last < pages.len() {
-        complete.push(format!("{}-{}", last + 1, pages.len()));
-    }
-    let complete = if complete.is_empty() {
-        "No page is complete".to_owned()
+    let note = if paged {
+        let mut complete = Vec::new();
+        if first > 0 {
+            complete.push(format!("1-{first}"));
+        }
+        if last < pages.len() {
+            complete.push(format!("{}-{}", last + 1, pages.len()));
+        }
+        let complete = if complete.is_empty() {
+            "No page is complete".to_owned()
+        } else {
+            format!("Pages {} are complete", complete.join(" and "))
+        };
+        format!(
+            "[Long document, {} pages. {complete}. Other pages show only their opening lines, and some are not shown.]\n\n",
+            pages.len(),
+        )
     } else {
-        format!("Pages {} are complete", complete.join(" and "))
+        let complete = match (first > 0, last < pages.len()) {
+            (true, true) => "Its beginning and end are complete. Between them",
+            (true, false) => "Its beginning is complete. After that",
+            (false, true) => "Its end is complete. Before that",
+            (false, false) => "In this reading",
+        };
+        format!("[Long document. {complete}, only some passages show their opening lines.]\n\n")
     };
-    let note = format!(
-        "[Long document, {} pages. {complete}. Other pages show only their opening lines, and some are not shown.]\n\n",
-        pages.len(),
-    );
     FloorReading {
         text: format!("{head}{note}{body}"),
         pages_not_whole: last - first,
@@ -211,7 +464,7 @@ fn page_opening(page: &str, chars: usize) -> String {
         .rfind(". ")
         .filter(|at| *at >= cut.len() / 2)
         .map_or(cut.len(), |at| at + 1);
-    format!("{} …\n\n", cut[..end].trim_end())
+    format!("{}{GAP}", cut[..end].trim_end())
 }
 
 #[cfg(test)]
@@ -222,6 +475,17 @@ mod tests {
     use std::fs;
 
     const BUDGET: u32 = 20_000;
+
+    /// The reading of one file that fills the whole transcript.
+    fn read(text: &str) -> FloorReadingOutcome {
+        read_to_budget(
+            "documents",
+            text,
+            std::slice::from_ref(&(0..text.len())),
+            solstone_core_tokens::count(text),
+            BUDGET,
+        )
+    }
 
     fn document(pages: usize, sentences: usize) -> String {
         let mut text = format!(
@@ -237,6 +501,11 @@ mod tests {
             text.push_str(&format!("Closing of page {page}.\n"));
         }
         text
+    }
+
+    fn prepare_whole(config: &Map<String, Value>) -> FloorReadingOutcome {
+        let whole = 0..config["transcript"].as_str().unwrap().len();
+        prepare("documents", config, std::slice::from_ref(&whole))
     }
 
     fn assert_closed_document_event(event: &Value) {
@@ -260,6 +529,7 @@ mod tests {
                 "reason",
                 "raw_tokens",
                 "budget_tokens",
+                "files",
                 "pages",
                 "reading_tokens",
                 "pages_not_whole",
@@ -281,6 +551,7 @@ mod tests {
                 "reason",
                 "raw_tokens",
                 "budget_tokens",
+                "files",
                 "pages",
             ]);
             assert_eq!(keys, expected);
@@ -291,8 +562,7 @@ mod tests {
     fn a_long_document_keeps_its_ends_and_samples_between_them_within_the_floor() {
         for (pages, sentences) in [(30, 60), (100, 60), (500, 60), (3, 4_000)] {
             let text = document(pages, sentences);
-            let raw = solstone_core_tokens::count(&text);
-            let outcome = read_to_budget("documents", &text, raw, BUDGET);
+            let outcome = read(&text);
             let reading = outcome.reading.expect("sampled");
             let event = outcome.event.expect("event");
             assert_closed_document_event(&event);
@@ -317,10 +587,7 @@ mod tests {
     #[test]
     fn a_document_of_many_pages_reads_its_first_page_whole_and_says_what_it_shows() {
         let text = document(100, 60);
-        let raw = solstone_core_tokens::count(&text);
-        let reading = read_to_budget("documents", &text, raw, BUDGET)
-            .reading
-            .expect("sampled");
+        let reading = read(&text).reading.expect("sampled");
         assert!(reading.text.contains("Closing of page 1.\n"));
         assert!(reading.text.contains("Closing of page 100.\n"));
         assert!(reading.text.contains("Opening of page 50."));
@@ -344,10 +611,7 @@ mod tests {
                     text.push('\n');
                 }
             }
-            let raw = solstone_core_tokens::count(&text);
-            let reading = read_to_budget("documents", &text, raw, BUDGET)
-                .reading
-                .expect("sampled");
+            let reading = read(&text).reading.expect("sampled");
             assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
             assert!(reading.text.contains("## Page 1\n"), "{oversized}");
             assert!(reading.text.contains("## Page 400\n"), "{oversized}");
@@ -362,7 +626,7 @@ mod tests {
         config.insert("max_output_tokens".into(), json!(9984));
         config.insert("prompt".into(), json!("Read it."));
         config.insert("transcript".into(), json!(document(100, 60)));
-        let outcome = prepare("documents", &config);
+        let outcome = prepare_whole(&config);
         let reading = outcome.reading.expect("sampled");
         let event = outcome.event.expect("event");
         assert_closed_document_event(&event);
@@ -389,94 +653,124 @@ mod tests {
     }
 
     #[test]
-    fn document_floor_events_cover_under_floor_too_few_pages_header_overflow_and_content_free() {
-        let sentinel_header = "SENTINEL_DOC_HEADER_77123";
-        let sentinel_body = "SENTINEL_DOC_BODY_88123";
+    fn a_floor_event_says_what_was_read_and_never_what_it_said() {
+        let sentinel = "SENTINEL_77123";
         let mut config = Map::new();
         config.insert("max_output_tokens".into(), json!(9984));
         config.insert("prompt".into(), json!("Read it."));
 
-        // Under floor: no reading and no event.
+        // Under the floor, or with no file in the segment: no reading and no event.
         config.insert("transcript".into(), json!(document(5, 20)));
-        let outcome = prepare("documents", &config);
-        assert!(outcome.reading.is_none());
-        assert!(outcome.event.is_none());
+        let outcome = prepare_whole(&config);
+        assert!(outcome.reading.is_none() && outcome.event.is_none());
+        config.insert("transcript".into(), json!(document(100, 60)));
+        let outcome = prepare("documents", &config, &[]);
+        assert!(outcome.reading.is_none() && outcome.event.is_none());
 
-        // Over floor with 0 pages: too_few_pages, pages=0.
-        config.insert(
-            "transcript".into(),
-            json!(format!("{sentinel_header}\n{}", "word ".repeat(60_000))),
-        );
-        let outcome = prepare("documents", &config);
-        assert!(outcome.reading.is_none());
-        let ev0 = outcome.event.expect("event");
-        assert_closed_document_event(&ev0);
-        assert_eq!(ev0["built"], json!(false));
-        assert_eq!(ev0["reason"], json!("too_few_pages"));
-        assert_eq!(ev0["pages"], json!(0));
-        assert!(!ev0.to_string().contains(sentinel_header));
+        // No pages, one page, a header larger than the room, and an ordinary long PDF.
+        for (text, pages) in [
+            (format!("{sentinel}\n{}", "word ".repeat(60_000)), 0),
+            (
+                format!("# {sentinel}\n\n## Page 1\n\n{}", "word ".repeat(35_000)),
+                1,
+            ),
+            (
+                format!(
+                    "# {sentinel}\n{}\n## Page 1\n\nFirst.\n## Page 2\n\nSecond.\n",
+                    "preamble ".repeat(30_000)
+                ),
+                2,
+            ),
+            (format!("# {sentinel}\n{}", document(100, 60)), 100),
+        ] {
+            config.insert("transcript".into(), json!(text));
+            let outcome = prepare_whole(&config);
+            let reading = outcome.reading.expect("sampled");
+            let event = outcome.event.expect("event");
+            assert_closed_document_event(&event);
+            assert_eq!(event["built"], json!(true), "{pages}");
+            assert_eq!(event["files"], json!(1), "{pages}");
+            assert_eq!(event["pages"], json!(pages));
+            assert!(!event.to_string().contains(sentinel), "{pages}");
+            assert!(reading.text.contains(sentinel), "{pages}");
+            assert_eq!(
+                reading.input_budget().unwrap()["dropped_chars"],
+                json!(reading.chars_left_out)
+            );
+        }
 
-        // Over floor with 1 page: boundary of pages.len() < 2.
-        config.insert(
-            "transcript".into(),
-            json!(format!(
-                "## 2026-11-03 12:00:00 - 12:00:00\n\n### Transcript\n# {sentinel_header}\n\n## Page 1\n\n{sentinel_body} {}",
-                "word ".repeat(35_000)
-            )),
-        );
-        let outcome = prepare("documents", &config);
+        // What isn't a file already fills the room.
+        let text = format!("{}\n{}", "picture ".repeat(30_000), document(100, 60));
+        let file = text.find("## 2026").unwrap()..text.len();
+        config.insert("transcript".into(), json!(text));
+        let outcome = prepare("sense", &config, std::slice::from_ref(&file));
         assert!(outcome.reading.is_none());
-        let ev1 = outcome.event.expect("event");
-        assert_closed_document_event(&ev1);
-        assert_eq!(ev1["built"], json!(false));
-        assert_eq!(ev1["reason"], json!("too_few_pages"));
-        assert_eq!(ev1["pages"], json!(1));
-        assert!(!ev1.to_string().contains(sentinel_header));
-        assert!(!ev1.to_string().contains(sentinel_body));
-
-        // Over floor with huge header before ## Page 1: header_exceeds_budget.
-        config.insert(
-            "transcript".into(),
-            json!(format!(
-                "## 2026-11-03 12:00:00 - 12:00:00\n\n### Transcript\n# {sentinel_header}\n{}\n## Page 1\n\n{sentinel_body}\n## Page 2\n\nSecond page.\n",
-                "preamble ".repeat(30_000)
-            )),
-        );
-        let outcome = prepare("documents", &config);
-        assert!(outcome.reading.is_none());
-        let ev_head = outcome.event.expect("event");
-        assert_closed_document_event(&ev_head);
-        assert_eq!(ev_head["built"], json!(false));
-        assert_eq!(ev_head["reason"], json!("header_exceeds_budget"));
-        assert_eq!(ev_head["pages"], json!(2));
-        assert!(!ev_head.to_string().contains(sentinel_header));
-        assert!(!ev_head.to_string().contains(sentinel_body));
-
-        // Built event also stays content-free.
-        config.insert(
-            "transcript".into(),
-            json!(format!("# {sentinel_header}\n{}", document(100, 60))),
-        );
-        let outcome = prepare("documents", &config);
-        let reading = outcome.reading.expect("sampled");
-        let ev_built = outcome.event.expect("event");
-        assert_closed_document_event(&ev_built);
-        assert_eq!(ev_built["built"], json!(true));
-        assert!(!ev_built.to_string().contains(sentinel_header));
-        assert_eq!(reading.input_budget().unwrap()["clipped"], true);
-        assert_eq!(
-            reading.input_budget().unwrap()["dropped_chars"],
-            json!(reading.chars_left_out)
-        );
+        let event = outcome.event.expect("event");
+        assert_closed_document_event(&event);
+        assert_eq!(event["reason"], json!("other_text_exceeds_budget"));
     }
 
     #[test]
-    fn sense_on_over_floor_single_page_import_document_preserves_document_failure_event() {
+    fn a_file_with_no_pages_is_read_from_its_beginning_to_its_end() {
+        let sentences = |from: usize| {
+            (from..from + 9_000)
+                .map(|line| format!("Sentence {line} says something plain."))
+                .collect::<Vec<_>>()
+        };
+        for joint in ["\n\n", "\n", " ", ""] {
+            let text = sentences(0).join(joint);
+            let reading = read(&text).reading.expect("sampled");
+            assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
+            assert!(reading.text.starts_with("[Long document."), "{joint:?}");
+            assert!(reading.text.contains("Sentence 0 says"), "{joint:?}");
+            assert!(
+                reading
+                    .text
+                    .ends_with("Sentence 8999 says something plain.")
+            );
+            let middle =
+                (4_000..5_000).any(|line| reading.text.contains(&format!("Sentence {line} says")));
+            assert!(middle, "{joint:?}");
+        }
+        // Nothing to break on, in a script where a character is several bytes.
+        let text = format!("始{}終", "記".repeat(89_998));
+        let reading = read(&text).reading.expect("sampled");
+        assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
+        assert!(reading.text.contains('始') && reading.text.ends_with('終'));
+    }
+
+    #[test]
+    fn many_long_files_each_keep_their_opening() {
+        let mut text = String::new();
+        let mut files = Vec::new();
+        for file in 0..150 {
+            let start = text.len();
+            text.push_str(&format!(
+                "# Title {file}.\n\n{}\n",
+                "The trustee shall hold this share. ".repeat(400)
+            ));
+            files.push(start..text.len());
+        }
+        let raw = solstone_core_tokens::count(&text);
+        let reading = read_to_budget("sense", &text, &files, raw, BUDGET)
+            .reading
+            .expect("sampled");
+        assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
+        for file in 0..150 {
+            assert!(reading.text.contains(&format!("# Title {file}.")), "{file}");
+        }
+    }
+
+    /// Sense prepared over a real segment folder holding these files.
+    fn sense_over(stream: &str, segment: &str, files: &[(&str, String)]) -> PreparedTalent {
         let root = tempfile::tempdir().unwrap();
         let journal = root.path().join("journal");
         let talent_root = root.path().join("talents");
         let templates_dir = root.path().join("templates");
-        let seg_dir = journal.join("chronicle/20261103/import.document/120000_0");
+        let seg_dir = journal
+            .join("chronicle/20261103")
+            .join(stream)
+            .join(segment);
         for path in [
             &talent_root,
             &templates_dir,
@@ -511,14 +805,16 @@ mod tests {
             json!({"providers":{"active":{"provider":"test","model":"test-model"}}}).to_string(),
         )
         .unwrap();
+        fs::create_dir_all(journal.join("streams")).unwrap();
+        let source = stream.split_once('_').map_or(stream, |(_, source)| source);
         fs::write(
-            seg_dir.join("document_transcript.md"),
-            format!(
-                "# Single Page Contract\n\n**Pages:** 1\n\n## Page 1\n\n{}\n",
-                "The clause applies throughout the term. ".repeat(4_000)
-            ),
+            journal.join("streams").join(format!("{stream}.json")),
+            json!({"name": stream, "kind": "observer", "source": source}).to_string(),
         )
         .unwrap();
+        for (name, text) in files {
+            fs::write(seg_dir.join(name), text).unwrap();
+        }
         let paths = crate::prepare::RuntimePaths {
             talent_root,
             apps_root: root.path().join("apps"),
@@ -528,27 +824,265 @@ mod tests {
         let req = json!({
             "name": "sense",
             "day": "20261103",
-            "stream": "import.document",
-            "segment": "120000_0",
+            "stream": stream,
+            "segment": segment,
         })
         .as_object()
         .unwrap()
         .clone();
-        let prepared =
-            crate::prepare::prepare(req, &paths, &context, crate::prepare::PrepareMode::Execute)
-                .expect("prepare");
-        assert!(prepared.floor_reading.is_none());
-        let ev = prepared
-            .floor_reading_event
-            .as_ref()
-            .expect("document failure event must not be clobbered by browser_reading");
-        assert_closed_document_event(ev);
-        assert_eq!(ev["talent"], json!("sense"));
-        assert_eq!(ev["built"], json!(false));
-        assert_eq!(ev["reason"], json!("too_few_pages"));
-        assert_eq!(ev["pages"], json!(1));
-        assert!(!prepared.topic_input_kinds.as_ref().is_some_and(|k| {
-            k.contains(&solstone_core_format::content::AdmittedCategory::ScreenText)
+        crate::prepare::prepare(req, &paths, &context, crate::prepare::PrepareMode::Execute)
+            .expect("prepare")
+    }
+
+    const FOLDER: &str = "laptop_folder_0123456789ab";
+
+    fn pdf(name: &str, pages: usize, sentences: usize) -> String {
+        let mut text = format!(
+            "# {name}\n\n**Type:** Document\n**Pages:** {pages}\n**Source:** {name}.pdf\n\n---\n"
+        );
+        for page in 1..=pages {
+            text.push_str(&format!(
+                "\n## Page {page}\n\nOpening of {name} page {page}. {}Closing of {name} page {page}.\n",
+                "The clause applies throughout the term. ".repeat(sentences)
+            ));
+        }
+        text
+    }
+
+    fn built(prepared: &PreparedTalent, files: usize) -> &str {
+        let event = prepared.floor_reading_event.as_ref().expect("event");
+        assert_closed_document_event(event);
+        assert_eq!(event["talent"], json!("sense"));
+        assert_eq!(event["built"], json!(true));
+        assert_eq!(event["files"], json!(files));
+        let text = &prepared.floor_reading.as_ref().expect("reading").text;
+        assert!(
+            u64::from(solstone_core_tokens::count(text))
+                <= event["budget_tokens"].as_u64().unwrap()
+        );
+        text
+    }
+
+    #[test]
+    fn a_folders_long_pdf_is_sampled_and_the_short_ones_beside_it_stay_whole() {
+        let (short, long, last) = (
+            pdf("lease", 2, 40),
+            pdf("deed", 78, 160),
+            pdf("map", 4, 100),
+        );
+        let prepared = sense_over(
+            FOLDER,
+            "120000_300",
+            &[(
+                "document_transcript.md",
+                [short.as_str(), long.as_str(), last.as_str()].join("\n---\n\n"),
+            )],
+        );
+        let text = built(&prepared, 3);
+        assert!(text.contains(short.trim_end()));
+        assert!(text.contains(last.trim_end()));
+        assert!(text.contains("# deed\n"));
+        assert!(text.contains("Closing of deed page 1."));
+        assert!(text.contains("Closing of deed page 78."));
+        assert!(text.contains("Opening of deed page 4"));
+        assert!(!text.contains("Closing of deed page 40."));
+    }
+
+    #[test]
+    fn a_folder_segment_keeps_a_picture_and_a_short_document_whole_beside_long_files() {
+        let picture = "A red kite above a stone bridge.";
+        let letter = pdf("letter", 1, 20);
+        let turns = |count: usize| {
+            let mut rows = "{\"folder\":{\"source\":\"folder\"}}\n".to_owned();
+            for turn in 0..count {
+                rows.push_str(&format!(
+                    "{}\n",
+                    json!({"start": "00:00:00", "speaker": "Maya Chen", "source": "folder",
+                        "text": format!("Turn {turn} is about the crossing by the school.")})
+                ));
+            }
+            rows
+        };
+        let prepared = sense_over(
+            FOLDER,
+            "120000_300",
+            &[
+                (
+                    "photo_0123456789ab.jsonl",
+                    format!(
+                        "{{\"raw\":\"photo_0123456789ab.jpg\",\"kind\":\"image\"}}\n{{\"start\":\"00:00:00\",\"text\":\"{picture}\"}}\n"
+                    ),
+                ),
+                ("document_transcript.md", letter.clone()),
+                (
+                    "note_transcript.md",
+                    format!(
+                        "## plan\nSource: plan.md\n\nFirst words of the plan. {}Last words of the plan.\n",
+                        "Order folding tables before Thursday. ".repeat(6_000)
+                    ),
+                ),
+                ("folder_transcript.jsonl", turns(3_000)),
+            ],
+        );
+        let text = built(&prepared, 4);
+        assert!(text.contains(letter.trim_end()));
+        assert!(text.contains(picture));
+        for kept in [
+            "First words of the plan.",
+            "Last words of the plan.",
+            "Turn 0 is about",
+            "Turn 2999 is about",
+        ] {
+            assert!(text.contains(kept), "{kept}");
+        }
+    }
+
+    #[test]
+    fn the_note_about_limited_input_does_not_move_where_files_start() {
+        let letter = pdf("letter", 1, 1_500);
+        let plan = format!(
+            "## plan\nSource: plan.md\n\nFirst words. {}Last words.\n",
+            "Order folding tables before Thursday. ".repeat(4_000)
+        );
+        let prepared = sense_over(
+            FOLDER,
+            "120000_300",
+            &[
+                ("document_transcript.md", letter.clone()),
+                ("note_transcript.md", plan.clone()),
+            ],
+        );
+        let transcript = prepared.config["transcript"].as_str().unwrap();
+        assert!(transcript.starts_with(SPARSE_INPUT_NOTE));
+        // Every entry's heading is followed at once by its own sampled file.
+        let text = built(&prepared, 2);
+        let entries: Vec<_> = text
+            .split("\n### ")
+            .skip(1)
+            .map(|entry| entry.split_once('\n').unwrap().1.trim_start())
+            .collect();
+        assert_eq!(entries.len(), 2);
+        for entry in entries {
+            assert!(entry.starts_with("[Long document."), "{}", &entry[..60]);
+        }
+    }
+
+    #[test]
+    fn a_file_with_a_small_share_still_shows_its_end() {
+        let text = format!(
+            "It begins here. {}It ends here.",
+            "The ferry leaves from the north pier at dawn. ".repeat(3_000)
+        );
+        for share in [650, 900, 1_400, 2_200] {
+            let reading = sample(&text, share);
+            assert!(solstone_core_tokens::count(&reading.text) <= share);
+            assert!(reading.text.contains("It begins here."), "{share}");
+            assert!(reading.text.ends_with("It ends here."), "{share}");
+        }
+    }
+
+    #[test]
+    fn every_picture_in_a_large_batch_is_read_from_its_start() {
+        let files: Vec<_> = (0..60)
+            .map(|index| {
+                (
+                    format!("photo_{index:012x}.jsonl"),
+                    format!(
+                        "{{\"raw\":\"photo_{index:012x}.jpg\",\"kind\":\"image\"}}\n{}\n",
+                        json!({"start": "00:00:00",
+                            "text": format!("Picture {index} opens. {}", "A gull stands on the harbor wall. ".repeat(90))})
+                    ),
+                )
+            })
+            .collect();
+        let named: Vec<_> = files
+            .iter()
+            .map(|(name, text)| (name.as_str(), text.clone()))
+            .collect();
+        let prepared = sense_over(FOLDER, "120000_300", &named);
+        let text = built(&prepared, 60);
+        for index in 0..60 {
+            assert!(text.contains(&format!("Picture {index} opens.")), "{index}");
+        }
+    }
+
+    #[test]
+    fn a_joined_file_is_split_only_where_the_writer_joined_it() {
+        let book = "# Tales\n\n**Type:** Document\n**Format:** epub\n**Source:** tales.epub\n\n---\n\n# One\n\nA.\n\n---\n\n# Two\n\nB.\n";
+        let text = [book, &pdf("deed", 2, 1), "# notes/plan.md\n\nC.\n", book].join("\n---\n\n");
+        let titles: Vec<_> = document_joints(&text)
+            .into_iter()
+            .map(|at| text[at..].lines().next().unwrap())
+            .collect();
+        assert_eq!(titles, ["# deed", "# notes/plan.md", "# Tales"]);
+
+        let notes = solstone_core_format::obsidian::render_transcript(&[
+            note("a.md", "First.\n\n## Not a note\nStill the first."),
+            note("b/c.md", "Second."),
+        ]);
+        let titles: Vec<_> = note_joints(&notes)
+            .into_iter()
+            .map(|at| notes[at..].lines().next().unwrap())
+            .collect();
+        assert_eq!(titles, ["## c"]);
+    }
+
+    fn note(path: &str, body: &str) -> solstone_core_format::obsidian::NoteEntry {
+        solstone_core_format::obsidian::NoteEntry {
+            path: path.to_owned(),
+            status: None,
+            body: body.to_owned(),
+        }
+    }
+
+    #[test]
+    fn late_headings_shaped_like_pages_do_not_cost_a_file_its_end() {
+        let text = format!(
+            "# Guide\n\nIt begins here. {}\n## Page 1\n\nMargins.\n## Page 2\n\nIt ends here.\n",
+            "Set the type in one column. ".repeat(9_000)
+        );
+        let reading = read(&text).reading.expect("sampled");
+        assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
+        assert!(reading.text.contains("It begins here."));
+        assert!(reading.text.contains("It ends here."));
+    }
+
+    #[test]
+    fn a_request_the_reading_would_not_match_is_declined() {
+        let mut config = Map::new();
+        config.insert("max_output_tokens".into(), json!(9984));
+        config.insert("prompt".into(), json!("Read it."));
+        config.insert("transcript".into(), json!(document(100, 60)));
+        for (key, value, reason) in [
+            ("activity", json!({"id": "a1"}), "excluded_request_shape"),
+            (
+                crate::product_names::VIEW_KEY,
+                json!({"text": "Corrected."}),
+                "product_names_view",
+            ),
+        ] {
+            let mut config = config.clone();
+            config.insert(key.into(), value);
+            let outcome = prepare_whole(&config);
+            assert!(outcome.reading.is_none());
+            let event = outcome.event.expect("event");
+            assert_closed_document_event(&event);
+            assert_eq!(event["reason"], json!(reason));
+        }
+    }
+
+    #[test]
+    fn an_imported_document_with_one_long_page_is_read_from_its_beginning_to_its_end() {
+        let prepared = sense_over(
+            "import.document",
+            "120000_0",
+            &[("document_transcript.md", pdf("contract", 1, 5_000))],
+        );
+        let text = built(&prepared, 1);
+        assert!(text.contains("Opening of contract page 1."));
+        assert!(text.contains("Closing of contract page 1."));
+        assert!(!prepared.topic_input_kinds.as_ref().is_some_and(|kinds| {
+            kinds.contains(&solstone_core_format::content::AdmittedCategory::ScreenText)
         }));
     }
 }

@@ -602,6 +602,7 @@ fn test_case_5_fixed_budget_sample_to_budget() {
     let layout = TranscriptLayout {
         groups: vec![0],
         entries: vec![transcript.find("### Screen Activity").unwrap()],
+        ..Default::default()
     };
     let journal = Path::new("/var/tmp");
     let total_tokens = solstone_core_tokens::count(transcript);
@@ -1399,6 +1400,7 @@ fn preview_entry_count_and_source_count_are_independent() {
         let layout = TranscriptLayout {
             groups: vec![0],
             entries,
+            ..Default::default()
         };
         for (locale, expected) in [
             (Some(solstone_core_cli_copy::ENGLISH), display),

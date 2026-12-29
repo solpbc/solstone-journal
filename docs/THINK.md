@@ -85,7 +85,8 @@ its original media where that is kept, and what matters in a segment usually
 recurs often enough to be picked up. Speech transcripts are exempt: a segment's
 transcript is small and spoken words always matter, so it is read whole.
 Terminal, browsing and every new source need a sampling step, designed with the
-source ([Terminal segments](#terminal-segments), [Browser segments](#browser-segments)). Fitting that trims an input is a last-resort guard that records how
+source ([Terminal segments](#terminal-segments), [Browser segments](#browser-segments),
+[Documents](#documents)). Fitting that trims an input is a last-resort guard that records how
 much it left out as `partial_input`. It is never the design.
 
 **Later talents build on segment results.** Activity, daily and cadence talents
@@ -235,7 +236,13 @@ A browser segment reads whole whenever the window holds it with the talent's who
 
 ## Documents
 
-An imported document reads whole whenever the window holds it with the talent's whole reply. Past that, Documents and Sense read a smaller version the Generate boundary selects ([GENERATE.md](GENERATE.md) § `overflow_text`), so a larger window still reads every page. It is built for the floor window whatever the document's size: the document's header, its first pages up to half the room, where parties, dates and definitions are, its last pages up to an eighth, where signatures and schedules are, and the rest shared among the opening lines of pages spread evenly between them. A note at the top says which pages are complete. The result records what was left out as `partial_input`. Whenever an imported document exceeds the floor budget, a `floor_reading` event records whether that reading was built (or why not), its size, and what it left out. Generic fitting, which keeps the newest entries, would keep only a long document's last pages.
+A segment's documents and notes read whole whenever the window holds them with the talent's whole reply. That covers an imported document, the files a watched folder brings in, notes, and files attached to an email. Past that, Sense reads a smaller version the Generate boundary selects ([GENERATE.md](GENERATE.md) § `overflow_text`), so a larger window still reads every page. Documents reads an imported document the same way.
+
+The smaller version is built for the floor window, file by file. Documents or notes that arrived in one window are told apart by the headers their writer gives them. In a watched folder's segment, pictures' descriptions and transcripts are files too. One cap applies to every file, the largest that fits, so a short file stays whole beside a long one. Anything else in the segment stays whole.
+
+A file over the cap keeps its header, its first pages up to half its room, where parties, dates and definitions are, its last pages up to an eighth, where signatures and schedules are, and the rest shared among the opening lines of pages spread evenly between them. A file without `## Page N` headings, such as a Word file, a text file or a long note, is read the same way over consecutive passages, each ending at a natural break. A file whose room is too small for that shows its opening. A line at the top of a sampled file says what is complete. Transcripts from a watched folder that share a window are read as one file, because nothing on disk marks where one ends.
+
+The result records what was left out as `partial_input`. Whenever such a segment exceeds the floor budget, a `floor_reading` event records whether that reading was built (or why not), how many files and numbered pages it covered, its size, and how many pages or passages it left incomplete. Generic fitting, which keeps the newest entries, would keep only the last pages of the last file.
 
 ## Architecture
 

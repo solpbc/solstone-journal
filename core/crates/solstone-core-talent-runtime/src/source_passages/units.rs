@@ -351,6 +351,7 @@ mod tests {
                 text.find("### Browser").unwrap(),
                 text.rfind("### Written").unwrap(),
             ],
+            ..Default::default()
         };
         let units = source_units_from_layout(text, "work", &layout);
         assert_eq!(units.len(), 2);

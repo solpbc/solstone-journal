@@ -475,6 +475,7 @@ pub(crate) fn prepare_in(
             );
         }
     }
+    let mut from_folder = false;
     let import_facet = (name == "sense")
         .then(|| crate::import_facet::chosen(&entry_sources, &context.journal, &composed))
         .flatten();
@@ -601,13 +602,15 @@ pub(crate) fn prepare_in(
                 composed.insert("max_output_tokens".to_owned(), Value::from(2048_u64));
             }
         }
+        let source = binding
+            .as_ref()
+            .and_then(|binding| binding.get("source"))
+            .and_then(Value::as_str);
+        from_folder = source.is_some_and(solstone_core_format::folder::is_folder_source_name);
         let folder_rules = crate::folder_files::rules(
             &context.journal,
             &composed,
-            binding
-                .as_ref()
-                .and_then(|binding| binding.get("source"))
-                .and_then(Value::as_str),
+            source,
             topic_input_kinds.as_ref(),
         );
         if use_static_sense {
@@ -819,13 +822,19 @@ pub(crate) fn prepare_in(
     if prepared.name == "work" && !prepared.story_input_fitted {
         crate::terminal_reading::prepare_for_work(&mut prepared);
     }
-    if matches!(prepared.name.as_str(), "documents" | "sense")
-        && prepared.config.get("stream").and_then(Value::as_str) == Some("import.document")
-    {
-        let outcome = crate::documents::prepare(&prepared.name, &prepared.config);
-        prepared.floor_reading = outcome.reading;
-        prepared.floor_reading_event = outcome.event;
-    }
+    let document_files = if matches!(prepared.name.as_str(), "documents" | "sense") {
+        crate::documents::files(
+            prepared
+                .config
+                .get("transcript")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
+            from_folder,
+            &entry_layout,
+        )
+    } else {
+        Vec::new()
+    };
     if matches!(prepared.name.as_str(), "sense" | "screen") {
         prepared.entry_sources = entry_sources;
         let report = crate::terminal_reading::prepare(&mut prepared, context);
@@ -844,6 +853,14 @@ pub(crate) fn prepare_in(
                 kinds.insert(solstone_core_format::content::AdmittedCategory::ScreenText);
             }
         }
+    }
+    if prepared.terminal_reading.is_none()
+        && prepared.floor_reading.is_none()
+        && prepared.floor_reading_event.is_none()
+    {
+        let outcome = crate::documents::prepare(&prepared.name, &prepared.config, &document_files);
+        prepared.floor_reading = outcome.reading;
+        prepared.floor_reading_event = outcome.event;
     }
     prepared.passage_layout = passage_digest.map(|digest| (digest, entry_layout));
     Ok(prepared)

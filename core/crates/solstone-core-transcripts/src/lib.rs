@@ -294,6 +294,8 @@ pub struct TranscriptLayout {
     pub groups: Vec<usize>,
     /// Each entry's `### ` heading, one per entry in `sources`.
     pub entries: Vec<usize>,
+    /// The permission each entry was admitted under, one per entry in `entries`.
+    pub kinds: Vec<Option<AdmittedCategory>>,
 }
 
 /// A numeric speaker occurrence the canonical speech formatter actually rendered.
@@ -2915,6 +2917,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
     let mut source_ranges = Vec::new();
     let mut group_lines = Vec::new();
     let mut entry_lines = Vec::new();
+    let mut entry_kinds = Vec::new();
     let mut input_kinds = Some(BTreeSet::new());
     let mut glow_channels = BTreeSet::new();
     for group in groups {
@@ -2971,6 +2974,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
             }
             glow_channels.extend(entry.glow_channel);
             entry_lines.push(entry_heading_line);
+            entry_kinds.push(entry.input_kind);
             sources.push(entry.source);
             let (trimmed, trimmed_start) =
                 if matches!(entry.prefix, "memory_original" | "written" | "conversation") {
@@ -3054,6 +3058,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
             .into_iter()
             .map(|line| line_offsets[line])
             .collect(),
+        kinds: entry_kinds,
     };
     ScreenTranscript {
         text,
