@@ -15,6 +15,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_format::content::kinds::PlacesPrecision;
 use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments};
 use solstone_core_location::accuracy::StopWords;
+use solstone_core_location::area::AreaName;
 use solstone_core_location::day::{DayLocation, Entry, LocalTime, Point};
 use solstone_core_location::h3_cell::{ApproxCell, res8_cell};
 use solstone_core_location::lately::Since;
@@ -96,6 +97,45 @@ fn place_name_for_stop(known: Option<&Place>, stop_words: Option<&StopWords>) ->
     words.near.first().map(|near| format!("near {}", near.name))
 }
 
+struct StopFields<'a> {
+    name: Option<String>,
+    id: Option<&'a str>,
+    area: Option<String>,
+}
+
+fn stop_fields<'a>(
+    store: &'a PlaceStore,
+    point: &Point,
+    place: Option<&StopWords>,
+    area: &AreaName,
+) -> Option<StopFields<'a>> {
+    let known = store.known_place(point).filter(|p| !p.hidden);
+    let name = place_name_for_stop(known, place);
+    let area = area.label();
+    (name.is_some() || area.is_some()).then(|| StopFields {
+        name,
+        id: known.filter(|p| !p.dormant).map(|p| p.id.as_str()),
+        area,
+    })
+}
+
+impl StopFields<'_> {
+    fn into_item(self, kind: &str) -> Map<String, Value> {
+        let mut obj = Map::new();
+        obj.insert("kind".to_owned(), json!(kind));
+        if let Some(name) = self.name {
+            obj.insert("place".to_owned(), json!(name));
+        }
+        if let Some(id) = self.id {
+            obj.insert("place_id".to_owned(), json!(id));
+        }
+        if let Some(area) = self.area {
+            obj.insert("area".to_owned(), json!(area));
+        }
+        obj
+    }
+}
+
 fn ordered_unique_cells(points: &[Point]) -> Vec<ApproxCell> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
@@ -140,6 +180,18 @@ pub(crate) fn build_entry_item(
     if reach == Reach::Whole {
         return None;
     }
+    let finish_stop = |mut obj: Map<String, Value>, device: usize, point: &Point| {
+        if for_fetch {
+            obj.insert("device".to_owned(), json!(day.device_phrase(device)));
+            if precision == PlacesPrecision::Full
+                && let Some(acc) = point.accuracy_m
+            {
+                obj.insert("accuracy_m".to_owned(), json!(round1(acc)));
+            }
+        }
+        attach_point_precision(&mut obj, precision, point.latitude, point.longitude);
+        Some(Value::Object(obj))
+    };
     match entry {
         Entry::Unreadable { .. } => None,
         Entry::Visit {
@@ -151,45 +203,19 @@ pub(crate) fn build_entry_item(
             point,
             ..
         } => {
-            let known = solstone_core_location::accuracy::margin_m(point.accuracy_m)
-                .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
-                .filter(|p| !p.hidden);
-            let place_label = place_name_for_stop(known, place.as_ref());
-            let area_label = area.label();
-            if place_label.is_none() && area_label.is_none() {
-                return None;
-            }
-            let mut obj = Map::new();
+            let fields = stop_fields(store, point, place.as_ref(), area)?;
             let kind = match day.devices[*device].platform {
                 solstone_core_location::record::Platform::CheckIn => "check_in",
                 _ => "visit",
             };
-            obj.insert("kind".to_owned(), json!(kind));
-            if let Some(name) = place_label {
-                obj.insert("place".to_owned(), json!(name));
-            }
-            if let Some(known) = known.filter(|p| !p.dormant) {
-                obj.insert("place_id".to_owned(), json!(known.id));
-            }
-            if let Some(area_label) = area_label {
-                obj.insert("area".to_owned(), json!(area_label));
-            }
+            let mut obj = fields.into_item(kind);
             if let Some(start) = arrival {
                 put_end(&mut obj, "start", start, &day.day);
             }
             if let Some(end) = departure {
                 put_end(&mut obj, "end", end, &day.day);
             }
-            if for_fetch {
-                obj.insert("device".to_owned(), json!(day.device_phrase(*device)));
-                if precision == PlacesPrecision::Full
-                    && let Some(acc) = point.accuracy_m
-                {
-                    obj.insert("accuracy_m".to_owned(), json!(round1(acc)));
-                }
-            }
-            attach_point_precision(&mut obj, precision, point.latitude, point.longitude);
-            Some(Value::Object(obj))
+            finish_stop(obj, *device, point)
         }
         Entry::Stay {
             device,
@@ -201,40 +227,13 @@ pub(crate) fn build_entry_item(
             point,
             ..
         } => {
-            let known = solstone_core_location::accuracy::margin_m(point.accuracy_m)
-                .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
-                .filter(|p| !p.hidden);
-            let place_label = place_name_for_stop(known, place.as_ref());
-            let area_label = area.label();
-            if place_label.is_none() && area_label.is_none() {
-                return None;
-            }
-            let mut obj = Map::new();
-            obj.insert("kind".to_owned(), json!("stay"));
-            if let Some(name) = place_label {
-                obj.insert("place".to_owned(), json!(name));
-            }
-            if let Some(known) = known.filter(|p| !p.dormant) {
-                obj.insert("place_id".to_owned(), json!(known.id));
-            }
-            if let Some(area_label) = area_label {
-                obj.insert("area".to_owned(), json!(area_label));
-            }
+            let mut obj = stop_fields(store, point, place.as_ref(), area)?.into_item("stay");
             put_end(&mut obj, "start", first, &day.day);
             if first.utc != last.utc {
                 put_end(&mut obj, "end", last, &day.day);
             }
             obj.insert("count".to_owned(), json!(*count));
-            if for_fetch {
-                obj.insert("device".to_owned(), json!(day.device_phrase(*device)));
-                if precision == PlacesPrecision::Full
-                    && let Some(acc) = point.accuracy_m
-                {
-                    obj.insert("accuracy_m".to_owned(), json!(round1(acc)));
-                }
-            }
-            attach_point_precision(&mut obj, precision, point.latitude, point.longitude);
-            Some(Value::Object(obj))
+            finish_stop(obj, *device, point)
         }
         Entry::Readings {
             device,
@@ -417,23 +416,18 @@ pub(crate) fn build_compact_week_day_places(
         if reach == Reach::Whole {
             continue;
         }
-        match entry {
-            Entry::Unreadable { .. } => {}
+        let area = match entry {
+            Entry::Unreadable { .. } => continue,
             Entry::Visit {
                 area, place, point, ..
             }
             | Entry::Stay {
                 area, place, point, ..
             } => {
-                let known = solstone_core_location::accuracy::margin_m(point.accuracy_m)
-                    .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
-                    .filter(|p| !p.hidden);
-                let place_label = place_name_for_stop(known, place.as_ref());
-                let area_label = area.label();
-                if place_label.is_none() && area_label.is_none() {
+                let Some(fields) = stop_fields(store, point, place.as_ref(), area) else {
                     continue;
-                }
-                if let Some(label) = place_label
+                };
+                if let Some(label) = fields.name
                     && seen_places.insert(label.clone())
                 {
                     if places.len() < MAX_WEEK_DAY_PLACES {
@@ -442,29 +436,18 @@ pub(crate) fn build_compact_week_day_places(
                         more = true;
                     }
                 }
-                if let Some(label) = area_label
-                    && seen_areas.insert(label.clone())
-                {
-                    if areas.len() < MAX_WEEK_DAY_PLACES {
-                        areas.push(label);
-                    } else {
-                        more = true;
-                    }
-                }
+                fields.area
             }
-            Entry::Readings { area, .. } => {
-                if reach == Reach::Part {
-                    continue;
-                }
-                if let Some(label) = area.label()
-                    && seen_areas.insert(label.clone())
-                {
-                    if areas.len() < MAX_WEEK_DAY_PLACES {
-                        areas.push(label);
-                    } else {
-                        more = true;
-                    }
-                }
+            Entry::Readings { area, .. } if reach != Reach::Part => area.label(),
+            Entry::Readings { .. } => continue,
+        };
+        if let Some(label) = area
+            && seen_areas.insert(label.clone())
+        {
+            if areas.len() < MAX_WEEK_DAY_PLACES {
+                areas.push(label);
+            } else {
+                more = true;
             }
         }
     }

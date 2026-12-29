@@ -416,8 +416,7 @@ fn describe(
             point,
             ..
         } => {
-            let known = crate::accuracy::margin_m(point.accuracy_m)
-                .and_then(|margin| store.place_for(point.latitude, point.longitude, margin));
+            let known = store.known_place(point);
             let words = known
                 .and_then(|place| place.owner_name_in(locale))
                 .map(|name| {

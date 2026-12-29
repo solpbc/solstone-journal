@@ -37,6 +37,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::LockOptions;
 
+use crate::day::Point;
 use crate::lately::Since;
 use crate::pack::distance_m;
 use crate::stops::Report;
@@ -257,6 +258,11 @@ impl PlaceStore {
 
     pub fn get(&self, id: &str) -> Option<&Place> {
         self.places.iter().find(|place| place.id == id)
+    }
+
+    pub fn known_place(&self, point: &Point) -> Option<&Place> {
+        let margin = crate::accuracy::margin_m(point.accuracy_m)?;
+        self.place_for(point.latitude, point.longitude, margin)
     }
 
     /// The place a stay belongs to: the only one whose centre is close enough.

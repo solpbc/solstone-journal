@@ -21,7 +21,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_convey_http::window_catalog::{response_locale, text};
-use solstone_core_location::accuracy::{StopWords, margin_m};
+use solstone_core_location::accuracy::StopWords;
 use solstone_core_location::day::{Device, LocalTime, Point};
 use solstone_core_location::lately::Lately;
 use solstone_core_location::places::PlaceStore;
@@ -488,10 +488,7 @@ fn device_json(view: &DayLocation, index: usize, device: &Device, locale: &str) 
 
 /// The place a visit or stay belongs to, as the owner sees it.
 pub(crate) fn place_ref(store: &PlaceStore, point: &Point, locale: &str) -> Value {
-    let Some(margin) = margin_m(point.accuracy_m) else {
-        return Value::Null;
-    };
-    match store.place_for(point.latitude, point.longitude, margin) {
+    match store.known_place(point) {
         Some(place) => json!({
             "id": place.id,
             "owner_name": place.owner_name_in(locale),

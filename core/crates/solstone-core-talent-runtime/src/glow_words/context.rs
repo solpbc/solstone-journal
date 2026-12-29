@@ -18,7 +18,6 @@ use solstone_core_facets::{
     load_experiences, observe_declared_facet_inventory,
 };
 use solstone_core_format::content::{is_body_record, is_strava_reading};
-use solstone_core_location::accuracy::margin_m;
 use solstone_core_location::body_records::{ComposedBody, Face, day_faces, face_still_there};
 use solstone_core_location::day::Entry as LocationEntry;
 use solstone_core_location::glow::{clean_location_label, excluded, excluded_keys};
@@ -1104,9 +1103,7 @@ pub(crate) fn extract_fallback_location_places(
             | LocationEntry::Visit {
                 area, place, point, ..
             } => {
-                if let Some(owner_place) = margin_m(point.accuracy_m)
-                    .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
-                {
+                if let Some(owner_place) = store.known_place(point) {
                     if excluded(owner_place) {
                         continue;
                     }

@@ -333,7 +333,7 @@ fn by_precision(a: &Entry, b: &Entry, store: &PlaceStore) -> Ordering {
         let (Entry::Visit { place, point, .. } | Entry::Stay { place, point, .. }) = entry else {
             return ([false; 4], f64::INFINITY);
         };
-        let known = known_place(point, store);
+        let known = store.known_place(point);
         let words = place.as_ref();
         (
             [
@@ -351,11 +351,6 @@ fn by_precision(a: &Entry, b: &Entry, store: &PlaceStore) -> Ordering {
         .then_with(|| margin_b.total_cmp(&margin_a))
 }
 
-fn known_place<'a>(point: &Point, store: &'a PlaceStore) -> Option<&'a crate::places::Place> {
-    crate::accuracy::margin_m(point.accuracy_m)
-        .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
-}
-
 /// A spot with what the owner's places say of it.
 struct Spot<'a> {
     point: Point,
@@ -368,7 +363,7 @@ impl<'a> Spot<'a> {
         Self {
             point: *point,
             hidden: store.hides(point.latitude, point.longitude),
-            place: known_place(point, store),
+            place: store.known_place(point),
         }
     }
 

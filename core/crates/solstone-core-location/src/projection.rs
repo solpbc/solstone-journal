@@ -550,8 +550,7 @@ fn naming(
     point: &Point,
 ) -> Option<Location<String>> {
     let area = long_name(area)?;
-    let owner_place = crate::accuracy::margin_m(point.accuracy_m)
-        .and_then(|margin| store.place_for(point.latitude, point.longitude, margin));
+    let owner_place = store.known_place(point);
     let owner_name = owner_place.and_then(|place| {
         place.name.clone().map(OwnerName::Literal).or_else(|| {
             place.alias.map(|alias| match alias {
