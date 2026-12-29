@@ -2493,6 +2493,8 @@ journal.cli.sol.import.usage.error = वापर: { $solstone_import_h_timestam
 
 journal.cli.sol.journal.facet.delete.yes = त्रुटी: पैलू हटवण्यासाठी { $yes } आवश्यक आहे.
 
+journal.cli.sol.journal.retention.older = तुमचे सुरू असलेले जर्नल या कमांडपेक्षा जुने आहे, त्यामुळे काहीही बदलले नाही. तुमचे जर्नल ज्या कॉम्प्युटरवर चालते तिथे ते रीस्टार्ट करा, मग पुन्हा प्रयत्न करा. हे पुन्हा दिसल्यास, त्या कॉम्प्युटरवरील आवृत्तीही जुनी आहे, त्यामुळे तिथे { $brand } अपडेट करा आणि तुमचे जर्नल पुन्हा एकदा रीस्टार्ट करा.
+
 journal.cli.sol.launcher.cycle.mac = { $solstone_name }: नेटिव्ह लाँचर सिम्बॉलिक लिंकमध्ये चक्र आढळले. journal ॲप पुन्हा इंस्टॉल करा.
 
 journal.cli.sol.launcher.cycle.unix = { $solstone_name }: नेटिव्ह लाँचर सिम्बॉलिक लिंकमध्ये चक्र आढळले. { $solstone_name } आणि { $sibling } पुन्हा इंस्टॉल करा.
