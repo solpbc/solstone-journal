@@ -656,8 +656,23 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
     let Some(groups) = groups.as_array_mut().filter(|groups| !groups.is_empty()) else {
         return;
     };
-    let scan = solstone_core_entity::scan_identity_census(root);
-    let Some(census) = scan.as_ref().ok().filter(|scan| scan.complete) else {
+    let scan = solstone_core_entity::read_identity_group_map(root);
+    let map = scan.as_ref().ok().filter(|map| map.losers.is_empty());
+    // The directory map omits unreadable records. Before removing a missing
+    // match or checking a collision, require a complete durable census.
+    let needs_census = groups
+        .iter()
+        .filter_map(|group| group["candidates"].as_array())
+        .flatten()
+        .filter_map(|candidate| candidate["id"].as_str())
+        .any(|id| {
+            map.and_then(|m| m.groups.get(id))
+                .is_none_or(|dirs| dirs.len() != 1)
+        });
+    let census = needs_census.then(|| solstone_core_entity::scan_identity_census(root));
+    let checked = census.as_ref().and_then(|result| result.as_ref().ok());
+    let uncertain = needs_census && checked.is_none_or(|scan| !scan.complete);
+    let Some(map) = map.filter(|_| !uncertain) else {
         log::debug!("Keeping suggested matches because the identity census was incomplete");
         // Keep the question, including any type we can still verify.
         for group in groups {
@@ -714,25 +729,41 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
             continue;
         };
         candidates.retain_mut(|candidate| {
-            let Some(entity) = candidate["id"]
-                .as_str()
-                .and_then(|id| census.get_entity(id))
-            else {
+            let Some(id) = candidate["id"].as_str() else {
                 return false;
             };
-            if entity.blocked {
+            let Some(dirs) = map.groups.get(id) else {
                 return false;
+            };
+            // The route checks the resolved identity. The store also checks
+            // its census, which can pick another folder for a duplicate id.
+            let Ok(Some(identity)) = read_entity_identity(root, &dirs[0]) else {
+                return true;
+            };
+            if identity.entity_id() != id {
+                return true;
+            }
+            if solstone_core_entity::entity_is_hidden(identity.value()) {
+                return false;
+            }
+            let kind = identity.value().get("type").and_then(Value::as_str);
+            let mut is_person = kind == Some("Person");
+            if dirs.len() > 1 {
+                let Some(other) = checked.and_then(|scan| scan.get_entity(id)) else {
+                    return true;
+                };
+                if other.blocked {
+                    return false;
+                }
+                is_person &= other.entity_type.as_deref() == Some("Person");
             }
             let excluded: Vec<_> = checks
                 .iter()
                 .filter_map(|(member, facet, person)| {
-                    let linked = facet.as_ref().is_none_or(|name| {
-                        facets[name]
-                            .as_ref()
-                            .is_ok_and(|ids| ids.contains(&entity.id))
-                    });
-                    (!linked || (*person && entity.entity_type.as_deref() != Some("Person")))
-                        .then_some(member)
+                    let linked = facet
+                        .as_ref()
+                        .is_none_or(|name| facets[name].as_ref().is_ok_and(|ids| ids.contains(id)));
+                    (!linked || (*person && !is_person)).then_some(member)
                 })
                 .collect();
             if excluded.len() == checks.len() {
@@ -741,8 +772,8 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
             if !excluded.is_empty() {
                 candidate["excluded_members"] = json!(excluded);
             }
-            if let Some(kind) = &entity.entity_type {
-                candidate["type"] = Value::String(kind.clone());
+            if let Some(kind) = kind {
+                candidate["type"] = Value::String(kind.to_owned());
             }
             true
         });
@@ -2646,6 +2677,35 @@ mod tests {
             .map(|member| member["normalized_query"].as_str().expect("name"))
             .collect();
         assert_eq!(names, ["near", "between", "far"]);
+    }
+
+    #[test]
+    fn a_speaker_choice_must_pass_both_identity_checks_when_folders_share_an_id() {
+        let root = crate::test_support::phase_root("populated");
+        let person = json!({"id":"alex","type":"Person"});
+        let company = json!({"id":"alex","type":"Company"});
+        let blocked = json!({"id":"alex","type":"Person","blocked":true});
+        for (first, last, count) in [
+            (&person, &person, 1),
+            (&blocked, &person, 0),
+            (&person, &blocked, 0),
+            (&company, &person, 0),
+            (&person, &company, 0),
+        ] {
+            for (dir, row) in [("a", first), ("z", last)] {
+                crate::test_support::write(
+                    &root.path().join("entities").join(dir).join("entity.json"),
+                    &row.to_string(),
+                );
+            }
+            let mut groups = json!([{
+                "members": [{"ambiguity_id":"a","scope":{"kind":"journal"},
+                    "origins":[{"lane":"talent.speaker_attribution"}]}],
+                "candidates": [{"id":"alex"}]
+            }]);
+            prepare_candidates(root.path(), &mut groups);
+            assert_eq!(groups[0]["candidates"].as_array().unwrap().len(), count);
+        }
     }
 
     #[test]
