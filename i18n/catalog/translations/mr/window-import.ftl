@@ -74,7 +74,7 @@ journal.setup.refusal.this.journal.isn.t.ready.to.use = हे जर्नल �
 
 journal.setup.refusal.unknown.action = अज्ञात क्रिया
 
-journal.setup.refusal.unknown.thinking.choice = अज्ञात विचारप्रक्रिया निवड
+journal.setup.refusal.unknown.thinking.choice = विचारप्रक्रियेची अज्ञात निवड
 
 journal.setup.refusal.whole.journal.restore.is.pending = संपूर्ण जर्नल रिस्टोअर प्रतीक्षेत आहे
 
@@ -111,8 +111,8 @@ journal.window.body.count.entry = { $quantity ->
 }
 
 journal.window.body.count.interval = { $quantity ->
-    [one] { $count } टप्पा
-   *[other] { $count } टप्पे
+    [one] { $count } कालावधी
+   *[other] { $count } कालावधी
 }
 
 journal.window.body.count.reading = { $quantity ->
@@ -126,15 +126,15 @@ journal.window.body.date.clock.morning = { $hour }:{ $minute } AM
 
 journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
-journal.window.body.date.full = {$month}{ $slot1 }{$day},{ $slot2 }{$year}
+journal.window.body.date.full = {$day}{ $slot1 }{$month},{ $slot2 }{$year}
 
 journal.window.body.date.month.year = {$month}{ $slot1 }{$year}
 
 journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
-journal.window.body.date.with.clock = {$month}{ $slot1 }{$day},{ $slot2 }{$year},{ $slot3 }{$time}
+journal.window.body.date.with.clock = {$day}{ $slot1 }{$month},{ $slot2 }{$year},{ $slot3 }{$time}
 
-journal.window.body.day.invalid = ती तारीख वापरता आली नाही.
+journal.window.body.day.invalid = तो दिवस वापरता आला नाही.
 
 journal.window.body.day.invalid.detail = अवैध दिवस
 
@@ -181,93 +181,93 @@ journal.window.body.document.heading = शरीर डेटा: { $weekday }, 
 journal.window.body.document.heading.raw = शरीर डेटा: { $day }
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
-    [one] { $name }: { $count } टप्पा, { $start }
-   *[other] { $name }: { $count } टप्पे, { $start }
+    [one] { $name }: { $count } कालावधी, { $start }
+   *[other] { $name }: { $count } कालावधी, { $start }
 }
 
 journal.window.body.document.tally.count.plain.count = { $quantity ->
-    [one] { $name }: { $count } टप्पा
-   *[other] { $name }: { $count } टप्पे
+    [one] { $name }: { $count } कालावधी
+   *[other] { $name }: { $count } कालावधी
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
-    [one] { $name }: { $count } टप्पा, { $start } ते { $end }
-   *[other] { $name }: { $count } टप्पे, { $start } ते { $end }
+    [one] { $name }: { $count } कालावधी, { $start } ते { $end }
+   *[other] { $name }: { $count } कालावधी, { $start } ते { $end }
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
-    [one] { $name }: { $count } टप्पा, { $start } ({ $recorder })
-   *[other] { $name }: { $count } टप्पे, { $start } ({ $recorder })
+    [one] { $name }: { $count } कालावधी, { $start } ({ $recorder })
+   *[other] { $name }: { $count } कालावधी, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.count = { $quantity ->
-    [one] { $name }: { $count } टप्पा ({ $recorder })
-   *[other] { $name }: { $count } टप्पे ({ $recorder })
+    [one] { $name }: { $count } कालावधी ({ $recorder })
+   *[other] { $name }: { $count } कालावधी ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
-    [one] { $name }: { $count } टप्पा, { $start } ते { $end } ({ $recorder })
-   *[other] { $name }: { $count } टप्पे, { $start } ते { $end } ({ $recorder })
+    [one] { $name }: { $count } कालावधी, { $start } ते { $end } ({ $recorder })
+   *[other] { $name }: { $count } कालावधी, { $start } ते { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.count.value.plain.at = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा, { $start }
-   *[other] { $name }: { $value }, { $count } टप्पे, { $start }
+    [one] { $name }: { $value }, { $count } कालावधी, { $start }
+   *[other] { $name }: { $value }, { $count } कालावधी, { $start }
 }
 
 journal.window.body.document.tally.count.value.plain.count = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा
-   *[other] { $name }: { $value }, { $count } टप्पे
+    [one] { $name }: { $value }, { $count } कालावधी
+   *[other] { $name }: { $value }, { $count } कालावधी
 }
 
 journal.window.body.document.tally.count.value.plain.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा, { $start } ते { $end }
-   *[other] { $name }: { $value }, { $count } टप्पे, { $start } ते { $end }
+    [one] { $name }: { $value }, { $count } कालावधी, { $start } ते { $end }
+   *[other] { $name }: { $value }, { $count } कालावधी, { $start } ते { $end }
 }
 
 journal.window.body.document.tally.count.value.recorder.at = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा, { $start } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } टप्पे, { $start } ({ $recorder })
+    [one] { $name }: { $value }, { $count } कालावधी, { $start } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } कालावधी, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.count.value.recorder.count = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा ({ $recorder })
-   *[other] { $name }: { $value }, { $count } टप्पे ({ $recorder })
+    [one] { $name }: { $value }, { $count } कालावधी ({ $recorder })
+   *[other] { $name }: { $value }, { $count } कालावधी ({ $recorder })
 }
 
 journal.window.body.document.tally.count.value.recorder.range = { $quantity ->
-    [one] { $name }: { $value }, { $count } टप्पा, { $start } ते { $end } ({ $recorder })
-   *[other] { $name }: { $value }, { $count } टप्पे, { $start } ते { $end } ({ $recorder })
+    [one] { $name }: { $value }, { $count } कालावधी, { $start } ते { $end } ({ $recorder })
+   *[other] { $name }: { $value }, { $count } कालावधी, { $start } ते { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } (मालकांनी टाकलेले)
-   *[other] { $name }: { $count } नोंदी, { $start } (मालकांनी टाकलेले)
+    [one] { $name }: { $count } नोंद, { $start } (मालकांनी टाकलेली)
+   *[other] { $name }: { $count } नोंदी, { $start } (मालकांनी टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
-    [one] { $name }: { $count } नोंद (मालकांनी टाकलेले)
-   *[other] { $name }: { $count } नोंदी (मालकांनी टाकलेले)
+    [one] { $name }: { $count } नोंद (मालकांनी टाकलेली)
+   *[other] { $name }: { $count } नोंदी (मालकांनी टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } ते { $end } (मालकांनी टाकलेले)
-   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } (मालकांनी टाकलेले)
+    [one] { $name }: { $count } नोंद, { $start } ते { $end } (मालकांनी टाकलेली)
+   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } (मालकांनी टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } (मालकांनी { $recorder } मध्ये टाकलेले)
-   *[other] { $name }: { $count } नोंदी, { $start } (मालकांनी { $recorder } मध्ये टाकलेले)
+    [one] { $name }: { $count } नोंद, { $start } (मालकांनी { $recorder } मध्ये टाकलेली)
+   *[other] { $name }: { $count } नोंदी, { $start } (मालकांनी { $recorder } मध्ये टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-    [one] { $name }: { $count } नोंद (मालकांनी { $recorder } मध्ये टाकलेले)
-   *[other] { $name }: { $count } नोंदी (मालकांनी { $recorder } मध्ये टाकलेले)
+    [one] { $name }: { $count } नोंद (मालकांनी { $recorder } मध्ये टाकलेली)
+   *[other] { $name }: { $count } नोंदी (मालकांनी { $recorder } मध्ये टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } ते { $end } (मालकांनी { $recorder } मध्ये टाकलेले)
-   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } (मालकांनी { $recorder } मध्ये टाकलेले)
+    [one] { $name }: { $count } नोंद, { $start } ते { $end } (मालकांनी { $recorder } मध्ये टाकलेली)
+   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } (मालकांनी { $recorder } मध्ये टाकलेल्या)
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
@@ -286,18 +286,18 @@ journal.window.body.document.tally.logged.plain.range = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.recorder.at = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } ({ $recorder } कडून मिळालेले)
-   *[other] { $name }: { $count } नोंदी, { $start } ({ $recorder } कडून मिळालेले)
+    [one] { $name }: { $count } नोंद, { $start } ({ $recorder } कडून मिळालेली)
+   *[other] { $name }: { $count } नोंदी, { $start } ({ $recorder } कडून मिळालेल्या)
 }
 
 journal.window.body.document.tally.logged.recorder.count = { $quantity ->
-    [one] { $name }: { $count } नोंद ({ $recorder } कडून मिळालेले)
-   *[other] { $name }: { $count } नोंदी ({ $recorder } कडून मिळालेले)
+    [one] { $name }: { $count } नोंद ({ $recorder } कडून मिळालेली)
+   *[other] { $name }: { $count } नोंदी ({ $recorder } कडून मिळालेल्या)
 }
 
 journal.window.body.document.tally.logged.recorder.range = { $quantity ->
-    [one] { $name }: { $count } नोंद, { $start } ते { $end } ({ $recorder } कडून मिळालेले)
-   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } ({ $recorder } कडून मिळालेले)
+    [one] { $name }: { $count } नोंद, { $start } ते { $end } ({ $recorder } कडून मिळालेली)
+   *[other] { $name }: { $count } नोंदी, { $start } ते { $end } ({ $recorder } कडून मिळालेल्या)
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
@@ -361,63 +361,63 @@ journal.window.body.document.tally.reading.value.recorder.range = { $quantity ->
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा, { $start }
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे, { $start }
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start }
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start }
 }
 
 journal.window.body.document.tally.stage.plain.count = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा, { $start } ते { $end }
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे, { $start } ते { $end }
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ते { $end }
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ते { $end }
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा, { $start } ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे, { $start } ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.count = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $count } टप्पा, { $start } ते { $end } ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $count } टप्पे, { $start } ते { $end } ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ते { $end } ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $count } कालावधी, { $start } ते { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.value.plain.at = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा, { $start }
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे, { $start }
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start }
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start }
 }
 
 journal.window.body.document.tally.stage.value.plain.count = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी
 }
 
 journal.window.body.document.tally.stage.value.plain.range = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा, { $start } ते { $end }
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे, { $start } ते { $end }
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ते { $end }
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ते { $end }
 }
 
 journal.window.body.document.tally.stage.value.recorder.at = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा, { $start } ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे, { $start } ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.value.recorder.count = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
-    [one] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पा, { $start } ते { $end } ({ $recorder })
-   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } टप्पे, { $start } ते { $end } ({ $recorder })
+    [one] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ते { $end } ({ $recorder })
+   *[other] झोपेचा टप्पा { $name }: { $value }, { $count } कालावधी, { $start } ते { $end } ({ $recorder })
 }
 
 journal.window.body.document.words.owner = मालकांच्या शब्दांत: { $words }
@@ -440,7 +440,7 @@ journal.window.body.empty.workouts.import.resources = तुमचे जर्�
 
 journal.window.body.error.day.detail = अवैध दिवस
 
-journal.window.body.error.day.invalid = ती तारीख वापरता आली नाही.
+journal.window.body.error.day.invalid = तो दिवस वापरता आला नाही.
 
 journal.window.body.error.hidden.body = Body हा JSON ऑब्जेक्ट असला पाहिजे
 
@@ -458,7 +458,7 @@ journal.window.body.error.hidden.unsaved = तो बदल सेव्ह क�
 
 journal.window.body.error.invalid.request = त्यांपैकी एक मूल्य वापरता आले नाही.
 
-journal.window.body.error.limit.integer = मर्यादा पूर्णांक असली पाहिजे
+journal.window.body.error.limit.integer = limit पूर्णांक असले पाहिजे
 
 journal.window.body.error.limit.minimum = limit किमान 1 असले पाहिजे
 
@@ -471,8 +471,8 @@ journal.window.body.error.window.bounds = कालावधीसाठी व�
 journal.window.body.error.window.order = कालावधीची समाप्ती सुरुवातीनंतरची असली पाहिजे.
 
 journal.window.body.error.window.span = { $quantity ->
-    [one] कालावधीची मर्यादा { $maximum_days } दिवस किंवा त्यापेक्षा कमी असली पाहिजे.
-   *[other] कालावधीची मर्यादा { $maximum_days } दिवस किंवा त्यापेक्षा कमी असली पाहिजे.
+    [one] कालावधी { $maximum_days } दिवस किंवा त्यापेक्षा कमी असला पाहिजे.
+   *[other] कालावधी { $maximum_days } दिवस किंवा त्यापेक्षा कमी असला पाहिजे.
 }
 
 journal.window.body.experience.continuing.generic = अनुभव सुरू आहे
@@ -555,9 +555,9 @@ journal.window.body.import.again.oura = ते आणण्यासाठी �
 
 journal.window.body.import.old.day = आधीच्या{ $slot1 }{$source}{ $slot2 }इंपोर्टकडे या दिवसाचा शरीराचा डेटा आहे, जो ठेवला आहे पण येथे वाचला जात नाही.{ $slot3 }{$action}
 
-journal.window.body.import.old.listing = {$span}{ $slot1 }मधील{ $slot2 }{$source}, ठेवले आहे पण येथे वाचले जात नाही.{ $slot3 }{$action}
+journal.window.body.import.old.listing = {$source}:{ $slot1 }{$span}.{ $slot2 }डेटा ठेवला आहे, पण येथे वाचला जात नाही.{ $slot3 }{$action}
 
-journal.window.body.import.old.month = आधीच्या{ $slot1 }{$source}{ $slot2 }इंपोर्टकडे{ $slot3 }{$month} चा शरीराचा डेटा आहे, जो ठेवला आहे पण येथे वाचला जात नाही, त्यामुळे या पेजवर दिसत नाही.{ $slot4 }{$action}
+journal.window.body.import.old.month = आधीच्या{ $slot1 }{$source}{ $slot2 }इंपोर्टकडे या महिन्याचा शरीराचा डेटा आहे:{ $slot3 }{$month}. तो ठेवला आहे पण येथे वाचला जात नाही, त्यामुळे या पेजवर दिसत नाही.{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
@@ -631,19 +631,19 @@ journal.window.body.logged.who.by = {$source}{ $slot1 }मध्ये तुम
 
 journal.window.body.logged.who.you = तुम्ही
 
-journal.window.body.message.it.may.already.be.back.in = ते कदाचित आधीच तुमच्या जर्नलमध्ये परत आले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.body.message.it.may.already.be.back.in = तो कदाचित आधीच तुमच्या जर्नलमध्ये परत आला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.body.message.it.may.already.be.erased.reload = ते कदाचित आधीच मिटवले गेले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.body.message.it.may.already.be.erased.reload = तो कदाचित आधीच मिटवला गेला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.body.message.it.may.already.be.in.the = ते कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.body.message.it.may.already.be.in.the = तो कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.body.message.it.s.back.in.your.journal = ते तुमच्या जर्नलमध्ये परत आले आहे.
+journal.window.body.message.it.s.back.in.your.journal = तो तुमच्या जर्नलमध्ये परत आला आहे.
 
-journal.window.body.message.it.s.in.the.trash.you = ते ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.body.message.it.s.in.the.trash.you = तो ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.body.message.it.s.still.in.the.trash = ते अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.body.message.it.s.still.in.the.trash = तो अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.body.message.it.s.still.in.your.journal = ते अजूनही तुमच्या जर्नलमध्ये आहे.
+journal.window.body.message.it.s.still.in.your.journal = तो अजूनही तुमच्या जर्नलमध्ये आहे.
 
 journal.window.body.metric.basal.body.temperature = मूलभूत शारीरिक तापमान
 
@@ -659,11 +659,11 @@ journal.window.body.metric.body.mass = शरीराचे वजन
 
 journal.window.body.metric.body.temperature = शरीराचे तापमान
 
-journal.window.body.metric.cardiovascular.age = हृदय व रक्तवाहिन्यांचे वय
+journal.window.body.metric.cardiovascular.age = हृदय आणि रक्तवाहिन्यांचे वय
 
 journal.window.body.metric.daily.movement = दैनंदिन हालचाल
 
-journal.window.body.metric.daily.readiness = दैनंदिन सज्जता
+journal.window.body.metric.daily.readiness = दैनंदिन तयारी
 
 journal.window.body.metric.daily.resilience = दैनंदिन ताणसहनशक्ती
 
@@ -685,7 +685,7 @@ journal.window.body.metric.distance.cycling = सायकलिंगचे अ
 
 journal.window.body.metric.distance.swimming = पोहण्याचे अंतर
 
-journal.window.body.metric.distance.walking.running = चालणे आणि धावण्याचे अंतर
+journal.window.body.metric.distance.walking.running = चालण्याचे आणि धावण्याचे अंतर
 
 journal.window.body.metric.fitness.age = फिटनेस वय
 
@@ -731,7 +731,7 @@ journal.window.body.section.heading.counts = संख्या
 
 journal.window.body.section.heading.earlier.imports.kept.but.not.read = आधीचे इंपोर्ट, ठेवलेले पण येथे वाचले जात नाहीत
 
-journal.window.body.section.heading.every.day.held = असलेले सर्व दिवस
+journal.window.body.section.heading.every.day.held = डेटा असलेले सर्व दिवस
 
 journal.window.body.section.heading.for.this.date = या तारखेसाठी
 
@@ -741,7 +741,7 @@ journal.window.body.section.heading.logged = जोडलेले
 
 journal.window.body.section.heading.readings = मोजमापे
 
-journal.window.body.section.heading.sources.held = असलेले स्रोत
+journal.window.body.section.heading.sources.held = जर्नलमधील स्रोत
 
 journal.window.body.section.heading.strava = Strava
 
@@ -757,7 +757,7 @@ journal.window.body.stage.asleep.light = हलकी झोप
 
 journal.window.body.stage.asleep.rem = REM झोप
 
-journal.window.body.stage.asleep.unspecified = अनिश्चित झोप
+journal.window.body.stage.asleep.unspecified = अनिर्दिष्ट झोप
 
 journal.window.body.stage.awake = जागे
 
@@ -767,7 +767,7 @@ journal.window.body.status.text.couldn.t.load.body.day = शरीराचा �
 
 journal.window.body.status.text.couldn.t.load.your.body.data = तुमचा शरीराचा डेटा लोड करता आला नाही
 
-journal.window.body.strava.commute = रोजचा प्रवास
+journal.window.body.strava.commute = कामावर येणे-जाणे
 
 journal.window.body.strava.distance = {$distance}{ $slot1 }किमी
 
@@ -787,7 +787,7 @@ journal.window.body.strava.heart.average = हृदयाचे ठोके �
 
 journal.window.body.strava.heart.maximum = हृदयाचे ठोके कमाल{ $slot1 }{$value}{ $slot2 }bpm
 
-journal.window.body.strava.manual = हाताने टाकले
+journal.window.body.strava.manual = हाताने भरलेले
 
 journal.window.body.strava.moving.hours = हालचालीची वेळ { $hours } ता
 
@@ -805,7 +805,7 @@ journal.window.body.strava.workout = वर्कआउट
 
 journal.window.body.title.couldn.t.erase.that.workout = तो वर्कआउट मिटवता आला नाही
 
-journal.window.body.title.couldn.t.move.that.to.the = ते ट्रॅशमध्ये हलवता आले नाही
+journal.window.body.title.couldn.t.move.that.to.the = तो ट्रॅशमध्ये हलवता आला नाही
 
 journal.window.body.title.couldn.t.recover.that.workout = तो वर्कआउट रिकव्हर करता आला नाही
 
@@ -813,7 +813,7 @@ journal.window.body.title.delete.this.workout = हा वर्कआउट ह
 
 journal.window.body.title.erase.this.workout.now = हा वर्कआउट आता मिटवायचा का?
 
-journal.window.body.title.moved.to.the.trash = ट्रॅशमध्ये हलवले
+journal.window.body.title.moved.to.the.trash = ट्रॅशमध्ये हलवला
 
 journal.window.body.title.workout.erased.from.your.journal = वर्कआउट तुमच्या जर्नलमधून मिटवला
 
@@ -847,9 +847,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = ट्रॅश�
 
 journal.window.body.workout.copy.open.trash.open.trash = ट्रॅश उघडा
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि परत मिळवता येत नाही.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि परत मिळवता येत नाही.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि ट्रॅशमध्ये प्रतीक्षा करते, मग ते मिटवले जाते. तोपर्यंत तुम्ही ते रिकव्हर करू शकता.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि ट्रॅशमध्ये राहतो, मग तो मिटवला जातो. तोपर्यंत तुम्ही तो रिकव्हर करू शकता.
 
 journal.window.body.workout.copy.recover.recover = रिकव्हर करा
 
@@ -867,9 +867,9 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 journal.window.body.workout.strava.figures = Strava ची आकडेवारी: { $figures }
 
 journal.window.body.workout.trash.recovers.until.when = { $when ->
-    [today] तुम्ही रिकव्हर न केल्यास आज मिटवले जाईल.
-    [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवले जाईल.
-   *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवले जाईल.
+    [today] तुम्ही रिकव्हर न केल्यास आज मिटवला जाईल.
+    [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवला जाईल.
+   *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवला जाईल.
 }
 
 journal.window.import.accessible.label.notebook = नोटबुक
@@ -890,13 +890,13 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = तुमचा एक्सपोर्ट वाचत आहे…
 
-journal.window.import.body.facet.apple.ask.make.body = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यासाठी शरीर पैलू तयार करायचा का?
+journal.window.import.body.facet.apple.ask.make.body = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यांसाठी शरीर पैलू तयार करायचा का?
 
 journal.window.import.body.facet.apple.ask.named = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा तुम्ही नाव दिलेल्या { $facet_name } या पैलूखाली ठेवायचा का?
 
-journal.window.import.body.facet.apple.ask.unmute = तुमचा शरीर पैलू म्यूट केलेला आहे. तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यासाठी तो पुन्हा चालू करायचा का?
+journal.window.import.body.facet.apple.ask.unmute = तुमचा शरीर पैलू म्यूट केलेला आहे. तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यांसाठी तो पुन्हा चालू करायचा का?
 
-journal.window.import.body.facet.apple.files.named = हे या एक्सपोर्टमधील सर्व काही { $facet_name } खाली ठेवते, ज्यात ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेल्या नोंदींचा समावेश आहे. त्यांपैकी जास्तीत जास्त किती नोंदी हलवल्या जाऊ शकतात, ते प्रिव्ह्यूमध्ये दिसेल.
+journal.window.import.body.facet.apple.files.named = हे या एक्सपोर्टमधील सर्व काही { $facet_name } या पैलूखाली ठेवते, ज्यात ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेल्या नोंदींचा समावेश आहे. त्यांपैकी जास्तीत जास्त किती नोंदी हलवल्या जाऊ शकतात, ते प्रीव्ह्यूमध्ये दिसेल.
 
 journal.window.import.body.facet.apple.no.means = तुम्ही नाही म्हटल्यास, नवीन वर्कआउट आणि झोप ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केली जात नाहीत आणि काही पैलूंपुरते मर्यादित एजंट ती पाहू शकणार नाहीत. शोध आणि शरीर व्ह्यूमध्ये ती अजूनही दिसतात.
 
@@ -910,7 +910,7 @@ journal.window.import.body.facet.shared.ask.named = तुमचे वर्क
 
 journal.window.import.body.facet.shared.ask.unmute = तुमचा शरीर पैलू म्यूट केलेला आहे. तुमच्या वर्कआउटसाठी तो पुन्हा चालू करायचा का?
 
-journal.window.import.body.facet.shared.files.named = हे या डाउनलोडमधील प्रत्येक वर्कआउट { $facet_name } खाली ठेवते, ज्यात ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेली वर्कआउटदेखील येतात. त्यांपैकी किती हलवली जातील, ते प्रिव्ह्यूमध्ये दिसेल.
+journal.window.import.body.facet.shared.files.named = हे या डाउनलोडमधील प्रत्येक वर्कआउट { $facet_name } या पैलूखाली ठेवते, ज्यात ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेले वर्कआउटदेखील येतात. त्यांपैकी किती हलवले जातील, ते प्रीव्ह्यूमध्ये दिसेल.
 
 journal.window.import.body.facet.shared.heading = पैलू
 
@@ -926,19 +926,19 @@ journal.window.import.body.facet.shared.offer.changed = तुम्ही प�
 
 journal.window.import.body.facet.shared.this.import = या इंपोर्टसाठी पैलू
 
-journal.window.import.body.facet.shared.unanswered = आधी पैलूच्या प्रश्नाचे उत्तर द्या, मग पुन्हा प्रिव्ह्यू पहा.
+journal.window.import.body.facet.shared.unanswered = आधी पैलूच्या प्रश्नाचे उत्तर द्या, मग पुन्हा प्रीव्ह्यू पहा.
 
 journal.window.import.body.facet.shared.yes = होय
 
-journal.window.import.body.history.busy = { $reason }{ $slot1 }ते पूर्ण झाल्यावर एक्सपोर्ट पुन्हा इंपोर्ट करा.
+journal.window.import.body.history.busy = { $reason }{ $slot1 }तो पूर्ण झाल्यावर एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
-journal.window.import.body.history.carried = पूर्ण होण्याआधीच थांबले.{ $slot1 }{ $time } च्या तुमच्या इंपोर्टने हे काम पुढे नेले.
+journal.window.import.body.history.carried = पूर्ण होण्याआधीच थांबला.{ $slot1 }{ $time } च्या तुमच्या इंपोर्टने हे काम पुढे नेले.
 
-journal.window.import.body.history.carried.running = पूर्ण होण्याआधीच थांबले.{ $slot1 }{ $time } च्या तुमच्या इंपोर्टने हे काम पुढे नेले आहे, जे आत्ता सुरू आहे.
+journal.window.import.body.history.carried.running = पूर्ण होण्याआधीच थांबला.{ $slot1 }{ $time } च्या तुमच्या इंपोर्टने हे काम पुढे नेले आहे, जे आत्ता सुरू आहे.
 
-journal.window.import.body.history.followed.done = पूर्ण होण्याआधीच थांबले.{ $slot1 }{ $time }{ $slot2 }चा तुमचा इंपोर्ट यानंतर चालला.
+journal.window.import.body.history.followed.done = पूर्ण होण्याआधीच थांबला.{ $slot1 }{ $time }{ $slot2 }चा तुमचा इंपोर्ट यानंतर चालला.
 
-journal.window.import.body.history.followed.running = पूर्ण होण्याआधीच थांबले.{ $slot1 }{ $time }{ $slot2 }चा तुमचा इंपोर्ट आत्ता सुरू आहे.
+journal.window.import.body.history.followed.running = पूर्ण होण्याआधीच थांबला.{ $slot1 }{ $time }{ $slot2 }चा तुमचा इंपोर्ट आत्ता सुरू आहे.
 
 journal.window.import.body.history.partly.saved.many = तुमच्या जर्नलचे{ $slot1 }{ $count } भाग सेव्ह होऊन पूर्ण झाले नाहीत. कोणताही { $slot2 } एक्सपोर्ट पुन्हा इंपोर्ट केल्यास त्यांचा पुन्हा प्रयत्न केला जातो.
 
@@ -946,9 +946,9 @@ journal.window.import.body.history.partly.saved.one = तुमच्या ज�
 
 journal.window.import.body.history.partly.saved.unknown = तुमच्या जर्नलचे काही भाग सेव्ह होऊन पूर्ण झाले नाहीत. कोणताही { $slot1 } एक्सपोर्ट पुन्हा इंपोर्ट केल्यास त्यांचा पुन्हा प्रयत्न केला जातो.
 
-journal.window.import.body.history.stopped.default = ते पूर्ण होण्याआधीच थांबले. पूर्ण करण्यासाठी एक्सपोर्ट पुन्हा इंपोर्ट करा.
+journal.window.import.body.history.stopped.default = तो पूर्ण होण्याआधीच थांबला. पूर्ण करण्यासाठी एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
-journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
+journal.window.import.body.history.time.label = { $day }{ $slot1 }{ $month },{ $slot2 }{ $clock }
 
 journal.window.import.body.label.didnt.start = सुरू झाले नाही
 
@@ -960,7 +960,7 @@ journal.window.import.body.label.saved = सेव्ह केले
 
 journal.window.import.body.label.stopped = थांबले
 
-journal.window.import.body.phase.words.place.sorting.what.it.read = वाचलेल्याची क्रमवारी लावत आहे
+journal.window.import.body.phase.words.place.sorting.what.it.read = वाचलेली माहिती क्रमाने लावत आहे
 
 journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = आधीच्या इंपोर्टने काय ठेवले ते तपासत आहे
 
@@ -972,7 +972,7 @@ journal.window.import.body.phase.words.write.saving = सेव्ह करत 
 
 journal.window.import.body.status.reason.busy = दुसरा { $slot1 } इंपोर्ट सुरू होता, त्यामुळे हा सुरू झाला नाही.
 
-journal.window.import.body.status.reason.disk.full = हे पूर्ण होण्याआधीच तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवरील डिस्क भरली.
+journal.window.import.body.status.reason.disk.full = तो पूर्ण होण्याआधीच तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवरील डिस्क भरली.
 
 journal.window.import.body.status.reason.export.incomplete = हा एक्सपोर्ट अपूर्ण वाटतो, त्यामुळे त्यातील काहीही सेव्ह केले नाही. { $slot1 } मधून तो पुन्हा एक्सपोर्ट करा आणि नवीन प्रत इंपोर्ट करा.
 
@@ -980,31 +980,31 @@ journal.window.import.body.status.reason.export.too.large = हा एक्स�
 
 journal.window.import.body.status.reason.export.unreadable = हा एक्सपोर्ट वाचता आला नाही. { $slot1 } मधून तो पुन्हा एक्सपोर्ट करा आणि नवीन प्रत इंपोर्ट करा.
 
-journal.window.import.body.status.reason.facet = त्यासाठी निवडलेला पैलू म्यूट केलेला आहे किंवा काढून टाकला आहे, त्यामुळे काहीही आणले नाही.
+journal.window.import.body.status.reason.facet = त्यासाठी निवडलेला पैलू म्यूट केलेला आहे किंवा आता नाही, त्यामुळे काहीही आणले नाही.
 
 journal.window.import.body.status.reason.go.ahead = त्याला तुमची संमती नव्हती, त्यामुळे काहीही आणले नाही.
 
 journal.window.import.body.status.reason.no.room = हे सुरू करण्यासाठी तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवर पुरेशी जागा नव्हती, त्यामुळे काहीही आणले नाही. जागा मोकळी करा आणि एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
-journal.window.import.body.status.reason.not.started = ते सुरू झाले नाही, त्यामुळे काहीही आणले नाही.
+journal.window.import.body.status.reason.not.started = तो सुरू झाला नाही, त्यामुळे काहीही आणले नाही.
 
 journal.window.import.body.status.reason.not.this.import = या इंपोर्टमध्ये तो एक्सपोर्ट नाही, त्यामुळे काहीही आणले नाही.
 
-journal.window.import.body.status.reason.other = ते पूर्ण होण्याआधीच थांबले.
+journal.window.import.body.status.reason.other = तो पूर्ण होण्याआधीच थांबला.
 
 journal.window.import.body.status.reason.permission = जर्नलला एक्सपोर्ट उघडण्याची परवानगी नव्हती.
 
-journal.window.import.body.status.reason.preview.again = प्रिव्ह्यूनंतर पैलू, टाइम झोन किंवा एक्सपोर्ट बदलला, त्यामुळे काहीही आणले नाही. { $slot1 } कार्डवरून एक्सपोर्ट पुन्हा इंपोर्ट करा.
+journal.window.import.body.status.reason.preview.again = प्रीव्ह्यूनंतर पैलू, टाइम झोन किंवा एक्सपोर्ट बदलला, त्यामुळे काहीही आणले नाही. { $slot1 } कार्डवरून एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
 journal.window.import.body.status.reason.whole.export = { $slot1 } इंपोर्ट नेहमी संपूर्ण एक्सपोर्ट वाचतो, त्यामुळे काहीही आणले नाही.
 
-journal.window.import.body.status.reason.windows.not.saving = तुमच्या जर्नलचे सलग खूप भाग सेव्ह करता आले नाहीत, त्यामुळे ते थांबले.
+journal.window.import.body.status.reason.windows.not.saving = तुमच्या जर्नलचे सलग खूप भाग सेव्ह करता आले नाहीत, त्यामुळे तो थांबला.
 
 journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }जागा मोकळी करा आणि एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }पूर्ण करण्यासाठी एक्सपोर्ट पुन्हा इंपोर्ट करा.
 
-journal.window.import.body.status.upload.limit.mac = हा एक्सपोर्ट 4.3 { $slot1 } पेक्षा मोठा आहे, आणि हे पेज जास्तीत जास्त तेवढेच अपलोड करते. त्याऐवजी journal ॲपच्या "Journal" मेनूमधून "Open Admin Terminal" निवडा आणि हे चालवा: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = हा एक्सपोर्ट 4.3 { $slot1 } पेक्षा मोठा आहे, आणि हे पेज जास्तीत जास्त तेवढेच अपलोड करते. त्याऐवजी journal ॲपच्या journal मेनूमधून "ॲडमिन टर्मिनल उघडा" निवडा आणि हे चालवा: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = हा एक्सपोर्ट 4.3 { $slot1 } पेक्षा मोठा आहे, आणि हे पेज जास्तीत जास्त तेवढेच अपलोड करते. त्याऐवजी तुमचे जर्नल चालणाऱ्या कॉम्प्युटरवरील टर्मिनलमध्ये हे चालवा: { $slot2 }
 
@@ -1024,7 +1024,7 @@ journal.window.import.button.label.next = पुढे
 
 journal.window.import.button.label.prev = मागे
 
-journal.window.import.button.label.preview.import = इंपोर्ट प्रिव्ह्यू पहा
+journal.window.import.button.label.preview.import = इंपोर्ट प्रीव्ह्यू पहा
 
 journal.window.import.button.label.validate = तपासा
 
@@ -1048,7 +1048,7 @@ journal.window.import.column.heading.file = फाइल
 
 journal.window.import.column.heading.imported.at = इंपोर्टची वेळ
 
-journal.window.import.column.heading.imported.to = इंपोर्ट केले येथे
+journal.window.import.column.heading.imported.to = येथे इंपोर्ट केले
 
 journal.window.import.column.heading.source = स्रोत
 
@@ -1064,9 +1064,9 @@ journal.window.import.consent.import.removal.foundmany.detected.entities.drop.th
 
 journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो आणि त्यांतील आवाजाचे कोणतेही नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
 
-journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = हे या इंपोर्टचे स्वतःचे खालील घटक मिटवते:
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = हे या इंपोर्टचे स्वतःचे पुढील आयटम मिटवते:
 
-journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = हे या इंपोर्टचे स्वतःचे खालील घटक ट्रॅशमध्ये हलवते:
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = हे या इंपोर्टचे स्वतःचे पुढील आयटम ट्रॅशमध्ये हलवते:
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = ट्रॅशमध्ये हलवा
 
@@ -1074,13 +1074,13 @@ journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.o
 
 journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = हे प्रत्येक इंपोर्टचे स्वतःचे भाग, त्याने ठेवलेली कोणतीही मूळ फाइल आणि तुमच्या इंपोर्ट इतिहासातील त्याची ओळ ट्रॅशमध्ये हलवते.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि परत मिळवता येत नाही.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि परत मिळवता येत नाही.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि ट्रॅशमध्ये प्रतीक्षा करते, मग ते मिटवले जाते. तोपर्यंत तुम्ही ते रिकव्हर करू शकता.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि ट्रॅशमध्ये राहतो, मग तो मिटवला जातो. तोपर्यंत तुम्ही तो रिकव्हर करू शकता.
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि परत मिळवता येत नाहीत.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये प्रतीक्षा करतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक इंपोर्ट रिकव्हर करू शकता.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये राहतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक इंपोर्ट रिकव्हर करू शकता.
 
 journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = त्यांनी आणलेला काही डेटा कदाचित राहील, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
 
@@ -1090,7 +1090,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = त्याने आणलेला काही डेटा कदाचित राहील आणि मिटवला जाणार नाही, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = त्यातून तयार झालेल्या ॲक्टिव्हिटी आता ते काढून टाकतात आणि त्याच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ती पुन्हा लिहिते.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = त्यातून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्याचा संदर्भ काढून टाकला जातो आणि त्याच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = तुमच्या जर्नलमध्ये इतरत्र त्यातून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक मिटवले जात नाहीत आणि त्यांत अजूनही त्याचा उल्लेख असू शकतो.
 
@@ -1100,7 +1100,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = तुमच्या जर्नलमध्ये इतरत्र त्यांतून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक आहेत तेथेच राहतात आणि त्यांत अजूनही त्यांचा उल्लेख असू शकतो.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांतून तयार झालेल्या ॲक्टिव्हिटी आता त्यांना काढून टाकतात आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ती पुन्हा लिहिते.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांतून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
 
 journal.window.import.consent.import.removal.title.delete.this.import = हा इंपोर्ट हटवायचा का?
 
@@ -1177,7 +1177,7 @@ journal.window.import.content.type.document = दस्तऐवज
 
 journal.window.import.content.type.event = इव्हेंट
 
-journal.window.import.content.type.highlight.group = ठळक क्षण
+journal.window.import.content.type.highlight.group = हायलाइट
 
 journal.window.import.content.type.image = इमेज
 
@@ -1215,7 +1215,7 @@ journal.window.import.day.one.unsupported = तुमचे जर्नल व�
 
 journal.window.import.day.one.verify = तुमच्या जर्नलला या एक्सपोर्टमधील एका अटॅचमेंटची पडताळणी करता आली नाही.
 
-journal.window.import.day.one.version = तुमचे जर्नल 1.0 स्वरूपातील { $slot1 } { $slot2 } एक्सपोर्ट वाचू शकते.
+journal.window.import.day.one.version = तुमचे जर्नल स्वरूप आवृत्ती 1.0 मधील { $slot1 } { $slot2 } एक्सपोर्ट वाचू शकते.
 
 journal.window.import.daylio.added = { $count ->
     [one] { $count } नोंद जोडली.
@@ -1230,13 +1230,13 @@ journal.window.import.daylio.choice.include = { $sample } आणा
 
 journal.window.import.daylio.choice.keep = { $sample } साठी तुमच्या जर्नलमध्ये आधीच असलेली नोंद ठेवा
 
-journal.window.import.daylio.choice.keep.on = ही नोंद { $when } वरच ठेवा
+journal.window.import.daylio.choice.keep.on = ही नोंद या वेळेवरच ठेवा: { $when }
 
-journal.window.import.daylio.choice.move.to = ही नोंद { $when } वर हलवा
+journal.window.import.daylio.choice.move.to = ही नोंद या वेळेवर हलवा: { $when }
 
 journal.window.import.daylio.choice.omit = { $sample } वगळा
 
-journal.window.import.daylio.choice.replace = { $sample } या प्रिव्ह्यूमध्ये दाखवलेल्या वेळेवर हलवा.
+journal.window.import.daylio.choice.replace = { $sample } या प्रीव्ह्यूमध्ये दाखवलेल्या वेळेवर हलवा.
 
 journal.window.import.daylio.conflict = ते दिवस बदलले आहेत. काहीही सेव्ह केले नाही.
 
@@ -1289,9 +1289,9 @@ journal.window.import.daylio.review.update = { $count ->
 
 journal.window.import.daylio.row.date = नोंद { $record } मधील तारीख वाचता आली नाही.
 
-journal.window.import.daylio.row.fields = नोंद { $record } मध्ये CSV हेडरपेक्षा वेगळी कॉलम संख्या आहे.
+journal.window.import.daylio.row.fields = नोंद { $record } मधील कॉलमची संख्या CSV हेडरपेक्षा वेगळी आहे.
 
-journal.window.import.daylio.row.gap = निवडलेल्या टाइम झोनमध्ये घड्याळांनी नोंद { $record } मधील वेळ पुढे ढकलून वगळली.
+journal.window.import.daylio.row.gap = निवडलेल्या टाइम झोनमध्ये घड्याळे पुढे गेल्यामुळे नोंद { $record } मधील वेळ आलीच नाही.
 
 journal.window.import.daylio.row.time = नोंद { $record } मधील वेळ वाचता आली नाही.
 
@@ -1302,7 +1302,7 @@ journal.window.import.daylio.skipped = { $count ->
    *[other] { $count } नोंदी वगळल्या.
 }
 
-journal.window.import.daylio.stale = हे प्रिव्ह्यू आता तुमच्या जर्नलशी जुळत नाही. इंपोर्ट पुन्हा तपासा.
+journal.window.import.daylio.stale = हा प्रीव्ह्यू आता तुमच्या जर्नलशी जुळत नाही. इंपोर्ट पुन्हा तपासा.
 
 journal.window.import.daylio.unchanged = कोणत्याही नवीन नोंदी जोडल्या गेल्या नाहीत.
 
@@ -1312,7 +1312,7 @@ journal.window.import.daylio.zone.unknown = { $zone } हा टाइम झो
 
 journal.window.import.detail.audio.gap.part = रेकॉर्डिंगमध्ये { $start } ते { $end }
 
-journal.window.import.detail.audio.gap.recording = { $recorded } पासूनच्या रेकॉर्डिंगमध्ये { $start } ते { $end }
+journal.window.import.detail.audio.gap.recording = { $recorded } रोजीच्या रेकॉर्डिंगमध्ये { $start } ते { $end }
 
 journal.window.import.detail.audio.gap.said = { $quantity ->
     [one] रेकॉर्डिंगचा काही भाग वाचता आला नाही, त्यामुळे तो तुमच्या जर्नलमध्ये नाही. रेकॉर्डिंगचा उर्वरित भाग जर्नलमध्ये आहे.
@@ -1331,8 +1331,8 @@ journal.window.import.detail.content.attendees = { $quantity ->
 journal.window.import.detail.content.duration.minutes = { $minutes } मि
 
 journal.window.import.detail.content.highlights = { $quantity ->
-    [one] { $count } ठळक क्षण
-   *[other] { $count } ठळक क्षण
+    [one] { $count } हायलाइट
+   *[other] { $count } हायलाइट
 }
 
 journal.window.import.detail.content.messages = { $quantity ->
@@ -1409,8 +1409,8 @@ journal.window.import.detail.failed.lead.timeout = पूर्ण होण्�
 journal.window.import.detail.heading.timestamp = इंपोर्ट: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-    [one] संग्रहात शरीराच्या डेटाचा 1 दिवस लपवलेला होता, त्यामुळे तो या जर्नलमध्येही लपवला आहे.
-   *[other] संग्रहात शरीराच्या डेटाचे { $count } दिवस लपवलेले होते, त्यामुळे ते या जर्नलमध्येही लपवले आहेत.
+    [one] आर्काइव्हमध्ये शरीराच्या डेटाचा 1 दिवस लपवलेला होता, त्यामुळे तो या जर्नलमध्येही लपवला आहे.
+   *[other] आर्काइव्हमध्ये शरीराच्या डेटाचे { $count } दिवस लपवलेले होते, त्यामुळे ते या जर्नलमध्येही लपवले आहेत.
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
@@ -1418,7 +1418,7 @@ journal.window.import.detail.merge.clock.hours = { $quantity ->
    *[other] { $source } चे { $count } तास चुकीच्या वेळेत दिसू शकतात: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये ते सेव्ह झाले होते.
 }
 
-journal.window.import.detail.merge.clock.under.hour = { $source } मधील एका तासापेक्षा कमी वेळ चुकीचा दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये तो सेव्ह झाला होता.
+journal.window.import.detail.merge.clock.under.hour = { $source } मधील एका तासापेक्षा कमी कालावधीचा डेटा चुकीच्या वेळेत दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये तो सेव्ह झाला होता.
 
 journal.window.import.detail.merge.copied = { $quantity ->
     [one] { $count } कॉपी केले
@@ -1484,7 +1484,7 @@ journal.window.import.detail.merge.staged.omitted = { $quantity ->
    *[other] आणखी { $count } वेगळे रोखून ठेवले
 }
 
-journal.window.import.detail.outcome.next.check.before.reimport = ती पुन्हा इंपोर्ट करण्यापूर्वी या फाइलमधील काहीही आधीच तेथे आहे का ते पाहण्यासाठी तुमचे जर्नल तपासा.
+journal.window.import.detail.outcome.next.check.before.reimport = ही फाइल पुन्हा इंपोर्ट करण्यापूर्वी, तिच्यातील काही तुमच्या जर्नलमध्ये आधीच आहे का ते तपासा.
 
 journal.window.import.detail.outcome.next.detect = फाइल नेहमीप्रमाणे उघडते का आणि तिचे स्वरूप सपोर्ट केलेले आहे का ते तपासा, नंतर ती पुन्हा इंपोर्ट करण्याचा प्रयत्न करा.
 
@@ -1494,9 +1494,9 @@ journal.window.import.detail.outcome.next.failed.generic = फाइल आण�
 
 journal.window.import.detail.outcome.next.interrupted = हा इंपोर्ट सुरू असताना तुमचे जर्नल कदाचित रीस्टार्ट झाले असेल. पुन्हा इंपोर्ट करण्यापूर्वी या फाइलमधील काहीही आधीच तेथे आहे का ते तपासा.
 
-journal.window.import.detail.outcome.next.publication.failed = तुमच्या जर्नलकडे मोकळी जागा आहे का ते तपासा आणि ती पुन्हा इंपोर्ट करण्यापूर्वी या फाइलमधील काहीही आधीच तेथे आहे का ते पहा.
+journal.window.import.detail.outcome.next.publication.failed = तुमच्या जर्नलकडे मोकळी जागा आहे का ते तपासा आणि ही फाइल पुन्हा इंपोर्ट करण्यापूर्वी तिच्यातील काहीही आधीच तेथे आहे का ते पहा.
 
-journal.window.import.detail.outcome.next.reload.or.check = हे पेज रिफ्रेश करा किंवा या फाइलमधील काहीही आधीच तेथे आहे का ते पाहण्यासाठी तुमचे जर्नल तपासा.
+journal.window.import.detail.outcome.next.reload.or.check = हे पेज पुन्हा लोड करा किंवा या फाइलमधील काहीही आधीच तेथे आहे का ते पाहण्यासाठी तुमचे जर्नल तपासा.
 
 journal.window.import.detail.outcome.next.timeout = पुन्हा प्रयत्न करण्यापूर्वी या फाइलमधील काहीही आधीच तेथे आहे का ते पाहण्यासाठी तुमचे जर्नल तपासा.
 
@@ -1552,7 +1552,7 @@ journal.window.import.drop.fallback = { $source } · { $filename }
 
 journal.window.import.drop.heading = फाइल येथे सोडा
 
-journal.window.import.drop.open.existing = असलेला इंपोर्ट उघडा
+journal.window.import.drop.open.existing = आधीचा इंपोर्ट उघडा
 
 journal.window.import.drop.override.error = इंपोर्टर बदलता आला नाही. पुन्हा प्रयत्न करा.
 
@@ -1604,7 +1604,7 @@ journal.window.import.guide.apple.health.line11 = इंपोर्ट कर�
 
 journal.window.import.guide.apple.health.line13 = हा इंपोर्ट वर्कआउट, झोप, माइंडफुल वेळ, हृदयाचे ठोके आणि इतर मोजमापे, पावले आणि अंतर यांसारख्या दिवसाच्या एकूण बेरजा आणि अन्न व लक्षणे यांसारख्या जोडलेल्या नोंदी वाचतो. एक्सपोर्टमधील बाकी सर्व काही वगळले जाते आणि सारांशात वगळलेल्या इतर प्रकारच्या नोंदींची नावे दिली जातात. ही माहिती तुमच्या जर्नल फोल्डरमध्ये ठेवली जाते, त्यामुळे ते फोल्डर जेथे कॉपी केले जाईल तेथे ती जाते आणि तुम्ही एन्क्रिप्टेड बॅकअप वापरत असल्यास त्यात तिचा समावेश होतो. इंपोर्टनंतर एक्सपोर्ट फाइल स्वतः ठेवली जात नाही.
 
-journal.window.import.guide.apple.health.line15 = तोच एक्सपोर्ट पुन्हा इंपोर्ट केल्याने फक्त तुम्ही हटवलेली माहिती परत येते आणि नवीन एक्सपोर्टमध्ये नवीन माहितीदेखील जोडली जाते. शरीर व्ह्यूवर तुम्ही लपवलेला दिवस लपलेलाच राहतो.
+journal.window.import.guide.apple.health.line15 = तोच एक्सपोर्ट पुन्हा इंपोर्ट केल्याने फक्त तुम्ही हटवलेली माहिती परत येते आणि नंतरचा एक्सपोर्ट इंपोर्ट केल्यास नवीन माहितीदेखील जोडली जाते. शरीर व्ह्यूवर तुम्ही लपवलेला दिवस लपलेलाच राहतो.
 
 journal.window.import.guide.apple.health.line3.v2 = तुमच्या iPhone वर **आरोग्य** ॲप उघडा
 
@@ -1612,7 +1612,7 @@ journal.window.import.guide.apple.health.line4.v2 = **सारांश** व�
 
 journal.window.import.guide.apple.health.line5.v2 = **सर्व आरोग्य डेटा एक्सपोर्ट करा**, नंतर **एक्सपोर्ट करा** वर टॅप करा. मोठा इतिहास असल्यास याला थोडा वेळ लागू शकतो, त्यामुळे पूर्ण होईपर्यंत ॲप उघडे ठेवा
 
-journal.window.import.guide.apple.health.line6 = तुम्ही ज्या डिव्हाइसवरून अपलोड करत आहात त्या डिव्हाइसवर { $slot1 } पाठवा. Mac वर { $slot2 } वापरणे किंवा "फाइल्स" ॲपमध्ये सेव्ह करून कॉपी करणे, दोन्ही चालते
+journal.window.import.guide.apple.health.line6 = तुम्ही ज्या डिव्हाइसवरून अपलोड करत आहात त्या डिव्हाइसवर { $slot1 } पाठवा. { $slot2 } ने Mac वर पाठवणे किंवा "फाइल्स" ॲपमध्ये सेव्ह करून कॉपी करणे, दोन्ही पद्धती चालतात
 
 journal.window.import.guide.apple.health.line7 = येथे अपलोड करा
 
@@ -1622,7 +1622,7 @@ journal.window.import.guide.apple.journal.line1 = तुमचा { $slot1 } ए
 
 journal.window.import.guide.apple.journal.line11 = तोच एक्सपोर्ट पुन्हा इंपोर्ट केल्यास येथे आधीच असलेल्या नोंदी, फोटो आणि रेकॉर्डिंग वगळली जातात आणि नवीन एक्सपोर्टमध्ये काय बदलले किंवा नवीन आले ते जोडले जाते. इंपोर्टनंतर एक्सपोर्ट फाइल स्वतः ठेवली जात नाही.
 
-journal.window.import.guide.apple.journal.line3.v2 = तुमच्या iPhone किंवा iPad वर **सेटिंग्ज** उघडा, **ॲप्स** वर टॅप करा, **डायरी** वर टॅप करा, नंतर **सर्व जर्नल नोंदी एक्सपोर्ट करा** वर टॅप करा आणि { $slot1 } फोल्डर **फाइल्स** मध्ये सेव्ह करा.
+journal.window.import.guide.apple.journal.line3.v2 = तुमच्या iPhone किंवा iPad वर **सेटिंग** उघडा, **ॲप्स** वर टॅप करा, **डायरी** वर टॅप करा, नंतर **सर्व जर्नल नोंदी एक्सपोर्ट करा** वर टॅप करा आणि { $slot1 } फोल्डर **फाइल्स** मध्ये सेव्ह करा.
 
 journal.window.import.guide.apple.journal.line4.v2 = तुमच्या Mac वर **Journal** उघडा, **File > Export** निवडा आणि { $slot1 } फोल्डर सेव्ह करा.
 
@@ -1630,7 +1630,7 @@ journal.window.import.guide.apple.journal.line5 = येथे अपलोड �
 
 journal.window.import.guide.apple.journal.line7 = इंपोर्ट करण्यापूर्वी
 
-journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रॉम्प्ट, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केले जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा, जे ते जर्नलमध्ये जाण्यापूर्वी JPEG मध्ये बदलते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
+journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रॉम्प्ट, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केली जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा. ते ॲप हे फोटो जर्नलमध्ये जाण्यापूर्वी JPEG मध्ये बदलते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
 
 journal.window.import.guide.chatgpt.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
 
@@ -1686,13 +1686,13 @@ journal.window.import.guide.facebook.download = तुमच्या फाइ�
 
 journal.window.import.guide.facebook.encrypted = एंड-टू-एंड एन्क्रिप्ट केलेल्या { $slot1 } चॅट्स वेगळ्या डाउनलोडमध्ये येतात. हा इंपोर्ट ती { $slot2 } आणू शकत नाही.
 
-journal.window.import.guide.facebook.format = स्वरूप म्हणून { $slot1 } आणि तारखांची श्रेणी म्हणून "all time" निवडा. त्या कदाचित वेगळ्या सेट केलेल्या असतील.
+journal.window.import.guide.facebook.format = स्वरूप म्हणून { $slot1 } आणि तारखांची श्रेणी म्हणून "all time" निवडा. हे दोन्ही पर्याय कदाचित वेगळे सेट केलेले असतील.
 
 journal.window.import.guide.facebook.left = तुमचे जर्नल तुमच्या पोस्ट आणि अल्बममधील फोटोंच्या लहान प्रती ठेवते आणि तुम्ही निवडल्यास तुमच्या चॅट्समधील फोटोंच्याही ठेवते. हा इंपोर्ट व्हिडिओ, { $slot1 } व्हॉइस मेसेज किंवा पूर्ण आकाराचे फोटो आणत नाही.
 
-journal.window.import.guide.facebook.open = { $slot1 } वर सेटिंग्ज उघडा आणि तुमची माहिती एक्सपोर्ट करण्याचा पर्याय शोधा. ती तुमच्या डिव्हाइसवर एक्सपोर्ट करणे निवडा.
+journal.window.import.guide.facebook.open = { $slot1 } वर सेटिंग्ज उघडा आणि तुमची माहिती एक्सपोर्ट करण्याचा पर्याय शोधा. ती तुमच्या डिव्हाइसवर एक्सपोर्ट करण्याचा पर्याय निवडा.
 
-journal.window.import.guide.facebook.several = तुम्हाला एकापेक्षा जास्त { $slot1 } मिळाल्यास, ज्याच्यात तुमच्या पोस्ट किंवा चॅट्स आहेत तिने सुरुवात करा. इंपोर्ट सुरू करण्यापूर्वी फक्त फोटो आणि व्हिडिओ असलेल्या फाइल तुम्ही त्यात जोडू शकता.
+journal.window.import.guide.facebook.several = तुम्हाला एकापेक्षा जास्त { $slot1 } मिळाल्यास, जिच्यात तुमच्या पोस्ट किंवा चॅट्स आहेत तिने सुरुवात करा. इंपोर्ट सुरू करण्यापूर्वी फक्त फोटो आणि व्हिडिओ असलेल्या फाइल तुम्ही त्यात जोडू शकता.
 
 journal.window.import.guide.facebook.sign.in = इंपोर्टनंतर तुमचे जर्नल { $slot1 } ठेवत नाही. तुम्ही डाउनलोड केलेल्या फाइलमध्ये सेव्ह केलेले { $slot2 } साइन-इन असू शकते, त्यामुळे काम झाल्यावर ती हटवा.
 
@@ -1764,7 +1764,7 @@ journal.window.import.guide.journal.archive.line8 = दुसरे जर्न
 
 journal.window.import.guide.journal.archive.v2.heading = दुसऱ्या जर्नलचा एक्सपोर्ट एकत्र करा
 
-journal.window.import.guide.journal.archive.v2.intro = एकत्र केल्याने या जर्नलमध्ये डेटा जोडला जातो; कोणताही बदल पूर्ववत करता येत नाही.
+journal.window.import.guide.journal.archive.v2.intro = एकत्र केल्याने या जर्नलमध्ये डेटा जोडला जातो; त्याने काहीही आधीच्या स्थितीत परत जात नाही.
 
 journal.window.import.guide.journal.archive.v2.note = ही .zip फाइल तुमच्या जर्नलची वाचता येणारी प्रत आहे. एकत्र करणे पूर्ण झाल्यावर ती तुमच्या डाउनलोड्समधून काढून टाका.
 
@@ -1772,11 +1772,11 @@ journal.window.import.guide.journal.archive.v2.step1 = दुसऱ्या ज
 
 journal.window.import.guide.journal.archive.v2.step2 = ती .zip फाइल या कॉम्प्युटरवर आणा आणि खाली अपलोड करा.
 
-journal.window.import.guide.journal.archive.v2.step3 = तिच्यात काय आहे हे तपासण्यासाठी प्रिव्ह्यू निवडा, नंतर या जर्नलमध्ये एकत्र करण्यासाठी पुष्टी करा.
+journal.window.import.guide.journal.archive.v2.step3 = तिच्यात काय आहे हे तपासण्यासाठी प्रीव्ह्यू निवडा, नंतर या जर्नलमध्ये एकत्र करण्यासाठी पुष्टी करा.
 
 journal.window.import.guide.linkedin.also = हा इंपोर्ट तुमचे लेख, शिफारसी, प्रोफाइल आणि तुम्ही ज्या चॅट्समध्ये लिहिले होते त्यादेखील आणतो.
 
-journal.window.import.guide.linkedin.choose = मोठा डेटा संग्रह निवडा आणि त्याची विनंती करा. लहान पर्यायांमध्ये तुमच्या पोस्ट, टिप्पण्या आणि प्रतिक्रिया वगळल्या जातात.
+journal.window.import.guide.linkedin.choose = मोठा डेटा आर्काइव्ह निवडा आणि त्याची विनंती करा. लहान पर्यायांमध्ये तुमच्या पोस्ट, टिप्पण्या आणि प्रतिक्रिया वगळल्या जातात.
 
 journal.window.import.guide.linkedin.discard = इंपोर्टनंतर तुमचे जर्नल { $slot1 } ठेवत नाही. तुम्ही डाउनलोड केलेल्या फाइलमध्ये अजूनही तुमचे मेसेज आणि खात्याचा तपशील असू शकतो, त्यामुळे काम झाल्यावर ती हटवा.
 
@@ -1794,7 +1794,7 @@ journal.window.import.guide.mem.choose = "{ $slot1 }" निवडा आणि 
 
 journal.window.import.guide.mem.discard = इंपोर्टनंतर तुमचे जर्नल { $slot1 } ची स्वतःची प्रत हटवते. तुम्ही डाउनलोड केलेली प्रत ठेवा. { $slot2 } 15 जानेवारी, 2027 रोजी बंद होत आहे आणि त्यानंतर तुम्ही पुन्हा एक्सपोर्ट करू शकणार नाही.
 
-journal.window.import.guide.mem.download = ते तयार झाल्यावर { $slot1 } डाउनलोड करा आणि जशी आहे तशी आणा. अनझिप करू नका.
+journal.window.import.guide.mem.download = ती तयार झाल्यावर { $slot1 } डाउनलोड करा आणि जशी आहे तशी आणा. अनझिप करू नका.
 
 journal.window.import.guide.mem.left = रेकॉर्डिंग, PDF आणि इतर फाइल अजून येत नाहीत. तुमची रेकॉर्डिंग ठेवण्यासाठी ऑडिओ रेकॉर्डिंग निवडून दुसरा एक्सपोर्ट करा आणि ती { $slot1 } ठेवा.
 
@@ -1810,7 +1810,7 @@ journal.window.import.guide.strava.line12 = इंपोर्ट करण्�
 
 journal.window.import.guide.strava.line14 = हे वर्कआउट तुमच्या जर्नल फोल्डरमध्ये ठेवले जातात, त्यामुळे ते फोल्डर जेथे कॉपी केले जाईल तेथे ते जातात आणि तुम्ही एन्क्रिप्टेड बॅकअप वापरत असल्यास त्यात त्यांचा समावेश होतो. इंपोर्टनंतर तुमचा { $slot1 } डाउनलोड स्वतः ठेवला जात नाही.
 
-journal.window.import.guide.strava.line3 = कॉम्प्युटरवर strava.com वर साइन इन करा. { $slot1 } डाउनलोड फक्त त्यांच्या वेबसाइटवर देते, ॲपमध्ये नाही
+journal.window.import.guide.strava.line3 = कॉम्प्युटरवर strava.com वर साइन इन करा. { $slot1 } हा डाउनलोड फक्त वेबसाइटवर देते, ॲपमध्ये नाही
 
 journal.window.import.guide.strava.line4 = वरच्या उजव्या कोपऱ्यातील तुमच्या नावावर माउस न्या आणि { $slot1 } निवडा
 
@@ -1928,7 +1928,7 @@ journal.window.import.history.load.more.count = { $total_quantity ->
     }
 }
 
-journal.window.import.history.stalled.import = अडकले आहे: मागील 10 मिनिटांत कोणतेही अपडेट नाही. इंपोर्ट ID: { $import_id }.
+journal.window.import.history.stalled.import = अडकला आहे: मागील 10 मिनिटांत कोणतेही अपडेट नाही. इंपोर्ट ID: { $import_id }.
 
 journal.window.import.import.delete.copy.back.back = मागे
 
@@ -1950,19 +1950,19 @@ journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = शर�
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = हे अजून इंपोर्ट होत असल्याने हलवले गेले नाही. पूर्ण झाल्यावर पुन्हा प्रयत्न करा.
 
-journal.window.import.import.delete.copy.message.it.may.already.be.back.in = ते कदाचित आधीच तुमच्या जर्नलमध्ये परत आले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = तो कदाचित आधीच तुमच्या जर्नलमध्ये परत आला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = ते कदाचित आधीच मिटवले गेले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = तो कदाचित आधीच मिटवला गेला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.import.import.delete.copy.message.it.may.already.be.in.the = ते कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.import.import.delete.copy.message.it.may.already.be.in.the = तो कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = ते तुमच्या जर्नलमध्ये परत आले आहे.
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = तो तुमच्या जर्नलमध्ये परत आला आहे.
 
-journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = ते ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = तो ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = ते अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = तो अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = ते अजूनही तुमच्या जर्नलमध्ये आहे.
+journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = तो अजूनही तुमच्या जर्नलमध्ये आहे.
 
 journal.window.import.import.delete.copy.message.they.may.already.be.back.in = ते कदाचित आधीच तुमच्या जर्नलमध्ये परत आले असतील. तपासण्यासाठी पुन्हा लोड करा.
 
@@ -1974,7 +1974,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = ते अजूनही ट्रॅशमध्ये आहेत. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = त्यातील जे भाग स्वतःहून ट्रॅशमध्ये प्रतीक्षेत आहेत, ते यासोबत मिटवले जातात.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = त्यातील जे भाग वेगळे ट्रॅशमध्ये प्रतीक्षेत आहेत, ते यासोबत मिटवले जातात.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = ट्रॅश उघडा
 
@@ -1982,9 +1982,9 @@ journal.window.import.import.delete.copy.originals.go.many = त्यांच�
 
 journal.window.import.import.delete.copy.originals.go.one = त्याच्या भागांचे ट्रॅशमधील मूळ मीडिया यासोबत मिटवले जाते.
 
-journal.window.import.import.delete.copy.originals.stay.many = त्यांच्या भागांमधील खराब झालेले मूळ मीडिया त्यांच्या मिटवण्याच्या तारखेपर्यंत ट्रॅशमध्ये राहते. हे इंपोर्ट मिटवल्यानंतर तुम्ही ते रिकव्हर करू शकत नाही.
+journal.window.import.import.delete.copy.originals.stay.many = त्यांच्या भागांमधील खराब झालेले मूळ मीडिया मिटवण्याच्या ठरलेल्या तारखेपर्यंत ट्रॅशमध्ये राहते. हे इंपोर्ट मिटवल्यानंतर तुम्ही ते रिकव्हर करू शकत नाही.
 
-journal.window.import.import.delete.copy.originals.stay.one = त्याच्या भागांमधील खराब झालेले मूळ मीडिया त्यांच्या मिटवण्याच्या तारखेपर्यंत ट्रॅशमध्ये राहते. हा इंपोर्ट मिटवल्यानंतर तुम्ही ते रिकव्हर करू शकत नाही.
+journal.window.import.import.delete.copy.originals.stay.one = त्याच्या भागांमधील खराब झालेले मूळ मीडिया मिटवण्याच्या ठरलेल्या तारखेपर्यंत ट्रॅशमध्ये राहते. हा इंपोर्ट मिटवल्यानंतर तुम्ही ते रिकव्हर करू शकत नाही.
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = त्याने ठेवलेली कोणतीही मूळ फाइल
 
@@ -2004,13 +2004,13 @@ journal.window.import.import.delete.copy.shared.note = हे तसेच र�
 
 journal.window.import.import.delete.copy.title.couldn.t.erase.those = ते मिटवता आले नाहीत
 
-journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = ते ट्रॅशमध्ये हलवता आले नाही
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = तो ट्रॅशमध्ये हलवता आला नाही
 
 journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = ते ट्रॅशमध्ये हलवता आले नाहीत
 
 journal.window.import.import.delete.copy.title.couldn.t.recover.those = ते रिकव्हर करता आले नाहीत
 
-journal.window.import.import.delete.copy.title.moved.to.the.trash = ट्रॅशमध्ये हलवले
+journal.window.import.import.delete.copy.title.moved.to.the.trash = ट्रॅशमध्ये हलवला
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = तुमच्या जर्नलकडून प्रतिसाद मिळाला नाही
 
@@ -2040,7 +2040,7 @@ journal.window.import.import.source.names.text.text = मजकूर
 
 journal.window.import.import.view.choose.the.time.zone.in.the = रेकॉर्डिंगच्या फाइलनावांमधील टाइम झोन निवडा किंवा मॅनिफेस्ट फाइलनाव टाका.
 
-journal.window.import.import.view.could.not.read.the.archive.size = संग्रहाचा आकार वाचता आला नाही
+journal.window.import.import.view.could.not.read.the.archive.size = आर्काइव्हचा आकार वाचता आला नाही
 
 journal.window.import.import.view.could.not.read.the.import.size = इंपोर्टचा आकार वाचता आला नाही
 
@@ -2117,7 +2117,7 @@ journal.window.import.link.label.see.when.your.devices.last.added.something = �
 
 journal.window.import.link.label.view.import.details = इंपोर्ट तपशील पहा
 
-journal.window.import.link.label.view.imported.content = इंपोर्ट केलेला मजकूर पहा
+journal.window.import.link.label.view.imported.content = इंपोर्ट केलेला कंटेंट पहा
 
 journal.window.import.option.label.all.months = सर्व महिने
 
@@ -2153,7 +2153,7 @@ journal.window.import.ox.detail.context.hint = हे काय आहे या
 
 journal.window.import.ox.detail.context.label = संदर्भ (ऐच्छिक)
 
-journal.window.import.ox.detail.discard.body = हे सुरू न केलेली फाइल तुमच्या जर्नलमधून काढून टाकते. अजून काहीही इंपोर्ट झालेले नाही.
+journal.window.import.ox.detail.discard.body = यामुळे सुरू न केलेली फाइल तुमच्या जर्नलमधून काढून टाकली जाते. अजून काहीही इंपोर्ट झालेले नाही.
 
 journal.window.import.ox.detail.discard.button = प्रतीक्षेतील प्रत टाकून द्या
 
@@ -2171,7 +2171,7 @@ journal.window.import.ox.detail.expired.recovery = तुम्ही ती sol
 
 journal.window.import.ox.detail.expiry.note = सुरू न करता बाहेर पडल्यास, तुमचे जर्नल एका तासानंतर प्रतीक्षेतील प्रत काढून टाकते.
 
-journal.window.import.ox.detail.facet.label = हे कोणत्या पैलूमध्ये जावे?
+journal.window.import.ox.detail.facet.label = हे आयटम कोणत्या पैलूमध्ये जावेत?
 
 journal.window.import.ox.detail.found.heading = तुमच्या जर्नलला काय सापडले
 
@@ -2185,7 +2185,7 @@ journal.window.import.ox.detail.space.available = सुमारे { $need } �
 
 journal.window.import.ox.detail.space.insufficient = हे आणण्यासाठी तुमच्या जर्नलच्या ठिकाणी पुरेशी मोकळी जागा नाही. तेथे जागा मोकळी करा आणि पुन्हा प्रयत्न करा.
 
-journal.window.import.ox.detail.try.preview.again = पुन्हा प्रिव्ह्यू पहा
+journal.window.import.ox.detail.try.preview.again = पुन्हा प्रीव्ह्यू पहा
 
 journal.window.import.ox.discard.already.started = इंपोर्ट आधीच सुरू झाला आहे किंवा प्रोसेस झाला आहे
 
@@ -2219,7 +2219,7 @@ journal.window.import.ox.tray.in.journal.stage = तुमच्या जर्
 
 journal.window.import.ox.tray.review.action = तपासा आणि पुष्टी करा
 
-journal.window.import.ox.tray.review.detail = तुमच्या जर्नलमध्ये सेव्ह केले. सुरू करण्यासाठी प्रिव्ह्यू पहा आणि पुष्टी करा.
+journal.window.import.ox.tray.review.detail = तुमच्या जर्नलमध्ये सेव्ह केले. सुरू करण्यासाठी प्रीव्ह्यू पहा आणि पुष्टी करा.
 
 journal.window.import.ox.tray.review.heading = तुमच्या तपासणीच्या प्रतीक्षेत
 
@@ -2232,13 +2232,13 @@ journal.window.import.ox.tray.view.import = इंपोर्ट पहा
 journal.window.import.ox.tray.waiting = solstone ॲपमध्ये प्रतीक्षेत
 
 journal.window.import.preview.apple.daily.totals = { $quantity ->
-    [one] { $count } दिवसाची एकूण बेरीज
-   *[other] { $count } दिवसांच्या एकूण बेरजा
+    [one] { $count } दैनंदिन एकूण बेरीज
+   *[other] { $count } दैनंदिन एकूण बेरजा
 }
 
 journal.window.import.preview.apple.daily.totals.label = { $quantity ->
-    [one] दिवसाची एकूण बेरीज
-   *[other] दिवसांच्या एकूण बेरजा
+    [one] दैनंदिन एकूण बेरीज
+   *[other] दैनंदिन एकूण बेरजा
 }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
@@ -2267,7 +2267,7 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    [one] होय म्हटल्यास ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेली { $count } नोंद या इंपोर्टच्या पैलूमध्ये हलवली जाऊ शकते
+    [one] होय म्हटल्यास ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेली जास्तीत जास्त { $count } नोंद या इंपोर्टच्या पैलूमध्ये हलवली जाऊ शकते
    *[other] होय म्हटल्यास ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेल्या जास्तीत जास्त { $count } नोंदी या इंपोर्टच्या पैलूमध्ये हलवल्या जाऊ शकतात
 }
 
@@ -2336,8 +2336,8 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = सुमारे { $needed } मोकळी जागा हवी आहे, आणि { $free } उपलब्ध आहे
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    [one] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेला { $count } वर्कआउट { $sources } मधून या इंपोर्टच्या पैलूमध्ये जाईल
-   *[other] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेले { $count } वर्कआउट { $sources } मधून या इंपोर्टच्या पैलूमध्ये जातील
+    [one] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेला { $count } वर्कआउट या इंपोर्टच्या पैलूमध्ये जाईल (सध्याचे पैलू: { $sources })
+   *[other] ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीबद्ध असलेले { $count } वर्कआउट या इंपोर्टच्या पैलूमध्ये जातील (सध्याचे पैलू: { $sources })
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2346,8 +2346,8 @@ journal.window.import.progress.archive.left.out = { $quantity ->
 }
 
 journal.window.import.progress.archive.processed = { $quantity ->
-    [one] { $count } प्रोसेस झाले
-   *[other] { $count } प्रोसेस झाली
+    [one] { $count } प्रोसेस झाला
+   *[other] { $count } प्रोसेस झाले
 }
 
 journal.window.import.progress.archive.processing = { $quantity ->
@@ -2400,7 +2400,7 @@ journal.window.import.progress.items.ratio = { $total_quantity ->
 
 journal.window.import.progress.reading.source = { $source } वाचत आहे…
 
-journal.window.import.progress.repeat.document = दुसरे डॉक्युमेंट इंपोर्ट करा
+journal.window.import.progress.repeat.document = दुसरा दस्तऐवज इंपोर्ट करा
 
 journal.window.import.progress.repeat.image = दुसरी इमेज इंपोर्ट करा
 
@@ -2447,7 +2447,7 @@ journal.window.import.removal.date.imported = इंपोर्ट केले
 
 journal.window.import.removal.items.body.day = या दिवसाचा शरीराचा डेटा: { $day }
 
-journal.window.import.removal.items.body.span = { $first_day } ते { $last_day } चा शरीराचा डेटा
+journal.window.import.removal.items.body.span = शरीराचा डेटा: { $first_day } ते { $last_day }
 
 journal.window.import.removal.items.originals = { $quantity ->
     [one] त्याने ठेवलेली मूळ फाइल
@@ -2460,8 +2460,8 @@ journal.window.import.removal.items.segment.day = { $quantity ->
 }
 
 journal.window.import.removal.items.segment.span = { $quantity ->
-    [one] { $first_day } ते { $last_day } मधील { $segment_count } भाग
-   *[other] { $first_day } ते { $last_day } मधील { $segment_count } भाग
+    [one] { $segment_count } भाग: { $first_day } ते { $last_day }
+   *[other] { $segment_count } भाग: { $first_day } ते { $last_day }
 }
 
 journal.window.import.removal.items.workout.day = { $quantity ->
@@ -2470,8 +2470,8 @@ journal.window.import.removal.items.workout.day = { $quantity ->
 }
 
 journal.window.import.removal.items.workout.span = { $quantity ->
-    [one] { $first_day } ते { $last_day } मधील { $workout_count } वर्कआउट
-   *[other] { $first_day } ते { $last_day } मधील { $workout_count } वर्कआउट
+    [one] { $workout_count } वर्कआउट: { $first_day } ते { $last_day }
+   *[other] { $workout_count } वर्कआउट: { $first_day } ते { $last_day }
 }
 
 journal.window.import.removal.receipt.erase.when.many = { $when ->
@@ -2481,9 +2481,9 @@ journal.window.import.removal.receipt.erase.when.many = { $when ->
 }
 
 journal.window.import.removal.receipt.erase.when.one = { $when ->
-    [today] तुम्ही रिकव्हर न केल्यास आज मिटवले जाईल.
-    [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवले जाईल.
-   *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवले जाईल.
+    [today] तुम्ही रिकव्हर न केल्यास आज मिटवला जाईल.
+    [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवला जाईल.
+   *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवला जाईल.
 }
 
 journal.window.import.removal.receipt.erased.import = इंपोर्ट तुमच्या जर्नलमधून मिटवला
@@ -2589,25 +2589,25 @@ journal.window.import.removal.receipt.still = { $quantity ->
 
 journal.window.import.removal.shared.erase = { $quantity ->
     [one] 1 दिवशी याने आणलेला काही डेटा राहतो आणि मिटवला जात नाही, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
-   *[other] { $shared_days } दिवशी याने आणलेला काही डेटा राहतो आणि मिटवला जात नाही, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
+   *[other] { $shared_days } दिवसांमध्ये याने आणलेला काही डेटा राहतो आणि मिटवला जात नाही, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
 }
 
 journal.window.import.removal.shared.move = { $quantity ->
     [one] 1 दिवशी याने आणलेला काही डेटा राहतो, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
-   *[other] { $shared_days } दिवशी याने आणलेला काही डेटा राहतो, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
+   *[other] { $shared_days } दिवसांमध्ये याने आणलेला काही डेटा राहतो, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
 }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
-    [one] त्यांच्यातील जो भाग स्वतःहून ट्रॅशमध्ये प्रतीक्षेत आहे, तो त्यांच्यासोबत मिटवला जातो.
-   *[other] त्यांच्यातील जे { $waiting_segments } भाग स्वतःहून ट्रॅशमध्ये प्रतीक्षेत आहेत, ते त्यांच्यासोबत मिटवले जातात.
+    [one] त्यांच्यातील जो भाग वेगळा ट्रॅशमध्ये प्रतीक्षेत आहे, तो त्यांच्यासोबत मिटवला जातो.
+   *[other] त्यांच्यातील जे { $waiting_segments } भाग वेगळे ट्रॅशमध्ये प्रतीक्षेत आहेत, ते त्यांच्यासोबत मिटवले जातात.
 }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
-    [one] त्याच्यातील जो भाग स्वतःहून ट्रॅशमध्ये प्रतीक्षेत आहे, तो त्याच्यासोबत मिटवला जातो.
-   *[other] त्याच्यातील जे { $waiting_segments } भाग स्वतःहून ट्रॅशमध्ये प्रतीक्षेत आहेत, ते त्याच्यासोबत मिटवले जातात.
+    [one] त्याच्यातील जो भाग वेगळा ट्रॅशमध्ये प्रतीक्षेत आहे, तो त्याच्यासोबत मिटवला जातो.
+   *[other] त्याच्यातील जे { $waiting_segments } भाग वेगळे ट्रॅशमध्ये प्रतीक्षेत आहेत, ते त्याच्यासोबत मिटवले जातात.
 }
 
-journal.window.import.response.apple.insufficient.space = या इंपोर्टसाठी सुमारे{ $slot1 }{ $need }{ $slot2 }मोकळी जागा लागते आणि सिस्टमनुसार या डिस्कवर{ $slot3 }{ $free }{ $slot4 }मोकळी आहे. सुमारे{ $slot5 }{ $difference }मोकळे करा, मग ते सुरू करा.
+journal.window.import.response.apple.insufficient.space = या इंपोर्टसाठी सुमारे{ $slot1 }{ $need }{ $slot2 }मोकळी जागा लागते आणि सिस्टमनुसार या डिस्कवर{ $slot3 }{ $free }{ $slot4 }मोकळी आहे. सुमारे{ $slot5 }{ $difference }मोकळी करा, मग तो इंपोर्ट सुरू करा.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
     [one] 1 HEIC फोटो वगळला गेला. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा.
@@ -2632,7 +2632,7 @@ journal.window.import.response.error.add.several.folders = त्या { $slot1
 
 journal.window.import.response.error.add.too.large = त्या { $slot1 } सह हा इंपोर्ट खूप मोठा होईल. येथे लहान तारखांची श्रेणी निवडून ती { $slot1 } पुन्हा जोडा, किंवा जे आहे त्यासह सुरू करा.
 
-journal.window.import.response.error.add.unreadable = ती { $slot1 } किंवा त्यातून लागणारे फोटो वाचता आले नाहीत. ती पुन्हा डाउनलोड करा, मग येथे जोडा.
+journal.window.import.response.error.add.unreadable = ती { $slot1 } किंवा तिच्यातून लागणारे फोटो वाचता आले नाहीत. ती पुन्हा डाउनलोड करा, मग येथे जोडा.
 
 journal.window.import.response.error.could.not.read.progress = इंपोर्ट प्रगती वाचता आली नाही
 
@@ -2642,9 +2642,9 @@ journal.window.import.response.error.something.changed.so.choose.the.source = �
 
 journal.window.import.response.error.that.action.isn.t.available.in = सध्याच्या स्थितीत ती क्रिया उपलब्ध नाही.
 
-journal.window.import.response.error.that.archive.couldn.t.be.previewed = त्या संग्रहाचे प्रिव्ह्यू तयार करता आले नाही.
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = त्या आर्काइव्हचा प्रीव्ह्यू तयार करता आला नाही.
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = ते हटवणे वाचता आले नाही, त्यामुळे काहीही हटवले गेले नाही.
+journal.window.import.response.error.that.delete.couldn.t.be.read = हटवण्याची ती विनंती वाचता आली नाही, त्यामुळे काहीही हटवले गेले नाही.
 
 journal.window.import.response.error.that.file.is.too.large.to = ती फाइल आणण्यासाठी खूप मोठी आहे.
 
@@ -2660,7 +2660,7 @@ journal.window.import.response.error.that.import.metadata.couldn.t.be = त्�
 
 journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = त्या इंपोर्टचा मेटाडेटा वाचता आला नाही.
 
-journal.window.import.response.error.that.imported.content.couldn.t.be = तो इंपोर्ट केलेला मजकूर वाचता आला नाही.
+journal.window.import.response.error.that.imported.content.couldn.t.be = तो इंपोर्ट केलेला कंटेंट वाचता आला नाही.
 
 journal.window.import.response.error.the.import.could.not.be.prepared = इंपोर्ट तयार करता आला नाही.
 
@@ -2688,7 +2688,7 @@ journal.window.import.response.error.your.journal.can.t.open.heic = तुमच
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = तुमच्या जर्नलला ते हटवणे पूर्ण करता आले नाही. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = तुमच्या जर्नलला ते ट्रॅशमध्ये हलवता आले नाही, त्यामुळे काहीही हटवले गेले नाही.
+journal.window.import.response.error.your.journal.couldn.t.move.that = तुमच्या जर्नलला तो ट्रॅशमध्ये हलवता आला नाही, त्यामुळे काहीही हटवले गेले नाही.
 
 journal.window.import.response.error.your.journal.s.background.service.isn = तुमच्या जर्नलची पार्श्वभूमीतील सेवा सुरू नाही. ती सुरू करा, मग पुन्हा प्रयत्न करा.
 
@@ -2704,7 +2704,7 @@ journal.window.import.response.evernote.count.note = { $quantity ->
 
 journal.window.import.response.evernote.empty = या एक्सपोर्टमध्ये नोट्स नाहीत.
 
-journal.window.import.response.evernote.ended.empty = हा एक्सपोर्ट लवकर संपला. 0 नोट्स आल्या.
+journal.window.import.response.evernote.ended.empty = हा एक्सपोर्ट मध्येच संपला. 0 नोट्स आल्या.
 
 journal.window.import.response.evernote.finish.already.in.journal = या नोट्स आधीच तुमच्या जर्नलमध्ये आहेत.
 
@@ -2736,8 +2736,8 @@ journal.window.import.response.evernote.finish.dated.after.today = { $quantity -
 }
 
 journal.window.import.response.evernote.finish.ended.early = { $quantity ->
-    [one] हा एक्सपोर्ट लवकर संपला. 1 नोट आली.
-   *[other] हा एक्सपोर्ट लवकर संपला. { $count } नोट्स आल्या.
+    [one] हा एक्सपोर्ट मध्येच संपला. 1 नोट आली.
+   *[other] हा एक्सपोर्ट मध्येच संपला. { $count } नोट्स आल्या.
 }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
@@ -2745,7 +2745,7 @@ journal.window.import.response.evernote.finish.no.date = { $quantity ->
    *[other] { $count } नोट्सना तारीख नसल्याने त्या वगळल्या गेल्या.
 }
 
-journal.window.import.response.evernote.notebook = हे नाव शेअर करणाऱ्या नोट्स एकत्र राहतात.
+journal.window.import.response.evernote.notebook = हेच नाव असलेल्या नोट्स एकत्र राहतात.
 
 journal.window.import.response.evernote.preview.dated = { $notes }, { $first } ते { $last }. { $attachments }.
 
@@ -2768,13 +2768,13 @@ journal.window.import.response.preview.apple.go.ahead = { $slot1 } एक्स�
 
 journal.window.import.response.preview.apple.other.records = { $slot1 } नोंदी
 
-journal.window.import.response.preview.archive.other.files = इतर संग्रह फाइल
+journal.window.import.response.preview.archive.other.files = इतर आर्काइव्ह फाइल
 
 journal.window.import.response.preview.embedded.body = { $slot1 } एक्सपोर्ट आणि { $slot2 } डेटा कॉम्प्युटरवरील जर्नल आणते, त्यामुळे काहीही आणले नाही.
 
 journal.window.import.response.preview.force.day = सूचना: या फाइलची तारीख{ $slot1 }{ $fileday } आहे आणि आधीच्या एका इंपोर्टने{ $slot2 }{ $previous } वापरले होते. हा { $slot3 } इंपोर्ट{ $slot4 }{ $planned } वापरेल. आधीचे भाग हलवले जात नाहीत.{ $slot5 }
 
-journal.window.import.response.removal.set.failed = तुमच्या जर्नलला ते ट्रॅशमध्ये हलवता आले नाही.
+journal.window.import.response.removal.set.failed = तुमच्या जर्नलला तो ट्रॅशमध्ये हलवता आला नाही.
 
 journal.window.import.response.removal.set.held = { $reason }.
 
@@ -2954,7 +2954,7 @@ journal.window.import.stage.names.audio.segmenting.splitting.audio = ऑडि�
 
 journal.window.import.stage.names.cleanup.finishing.up = काम पूर्ण करत आहे…
 
-journal.window.import.stage.names.detection.detecting.content.type = मजकुराचा प्रकार ओळखत आहे…
+journal.window.import.stage.names.detection.detecting.content.type = कंटेंटचा प्रकार ओळखत आहे…
 
 journal.window.import.stage.names.entities.merging.entities = घटक एकत्र करत आहे…
 
@@ -3080,7 +3080,7 @@ journal.window.import.strings.checking.status.checking.status = स्थित�
 
 journal.window.import.strings.collision.title.owner.identity.differs.between.journals = दोन जर्नलमधील मालकांची ओळख वेगळी आहे
 
-journal.window.import.strings.completed.at.completed.at = पूर्ण झालेली वेळ
+journal.window.import.strings.completed.at.completed.at = पूर्ण झाल्याची वेळ
 
 journal.window.import.strings.completed.completed = पूर्ण झाले
 
@@ -3112,7 +3112,7 @@ journal.window.import.strings.error.error = त्रुटी
 
 journal.window.import.strings.facets.facets = पैलू
 
-journal.window.import.strings.failed.at.failed.at = अयशस्वी झालेली वेळ
+journal.window.import.strings.failed.at.failed.at = अयशस्वी झाल्याची वेळ
 
 journal.window.import.strings.failed.failed = अयशस्वी
 
@@ -3150,13 +3150,13 @@ journal.window.import.strings.original.file.original.file = मूळ फाइ�
 
 journal.window.import.strings.pending.pending = प्रतीक्षेत
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फोटोमध्ये तारीख नाही · इंपोर्टच्या वेळेवर ठेवला
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फोटोमध्ये तारीख नाही · इंपोर्टच्या वेळेनुसार ठेवला
 
-journal.window.import.strings.preparing.preview.preparing.preview = प्रिव्ह्यू तयार करत आहे…
+journal.window.import.strings.preparing.preview.preparing.preview = प्रीव्ह्यू तयार करत आहे…
 
-journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = प्रिव्ह्यू तयार करता आले नाही. पुन्हा प्रयत्न करा.
+journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = प्रीव्ह्यू तयार करता आला नाही. पुन्हा प्रयत्न करा.
 
-journal.window.import.strings.preview.import.preview.import = इंपोर्ट प्रिव्ह्यू पहा
+journal.window.import.strings.preview.import.preview.import = इंपोर्ट प्रीव्ह्यू पहा
 
 journal.window.import.strings.processing.facts.processing.facts = प्रोसेसिंगची माहिती
 
@@ -3206,7 +3206,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = इंपोर्टची पुष्टी झाली नाही
 
-journal.window.import.strings.untimed.transcript = या फाइलमध्ये बोलण्याच्या वेळा सापडल्या नाहीत, त्यामुळे ती प्रत्येक ओळ जशी होती तशी इंपोर्टच्या सुरुवातीच्या वेळेला एक भाग म्हणून ठेवली गेली. तुमच्या ट्रान्सक्रिप्टमधील वेळा जर्नलला अजून वाचता येत नसतील, तर { $ask_start }ती सुविधा जोडण्यास आम्हाला सांगा{ $ask_end }.
+journal.window.import.strings.untimed.transcript = या फाइलमध्ये बोलण्याच्या वेळा सापडल्या नाहीत, त्यामुळे ती इंपोर्टच्या सुरुवातीच्या वेळेला एक भाग म्हणून ठेवली गेली, प्रत्येक ओळ जशी लिहिली होती तशीच. तुमच्या ट्रान्सक्रिप्टमधील वेळा जर्नलला अजून वाचता येत नसतील, तर { $ask_start }ती सुविधा जोडण्यास आम्हाला सांगा{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = अपलोडची माहिती
 
@@ -3271,9 +3271,9 @@ journal.window.import.takeoutphotos.idle.heading = कोणतेही Google 
 
 journal.window.import.takeoutphotos.leftout.ambiguous = अस्पष्ट तारीख किंवा जुळणी
 
-journal.window.import.takeoutphotos.leftout.busymoments = गर्दीच्या क्षणांतील जास्तीचे फोटो
+journal.window.import.takeoutphotos.leftout.busymoments = गडबडीच्या क्षणांतील जास्तीचे फोटो
 
-journal.window.import.takeoutphotos.leftout.footer = वगळलेल्या कोणत्याही गोष्टीचा फोटो मजकूर ठेवला जात नाही. तुमचा एक्सपोर्ट अबाधित राहतो.
+journal.window.import.takeoutphotos.leftout.footer = वगळलेल्या कोणत्याही आयटमचा फोटो कंटेंट ठेवला जात नाही. तुमचा एक्सपोर्ट अबाधित राहतो.
 
 journal.window.import.takeoutphotos.leftout.localdups = या एक्सपोर्टमधील डुप्लिकेट प्रती
 
@@ -3302,7 +3302,7 @@ journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
 
 journal.window.import.takeoutphotos.leftout.uncertain = अनिश्चित मूळ किंवा तपशील
 
-journal.window.import.takeoutphotos.leftout.undated = घेतल्याची तारीख नाही
+journal.window.import.takeoutphotos.leftout.undated = काढल्याची तारीख नाही
 
 journal.window.import.takeoutphotos.leftout.undatednote = विश्वसनीय तारीख नसलेले आयटम बाहेरच राहतात
 
@@ -3355,7 +3355,7 @@ journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
    *[other] निवडलेले { $display } फोटो यापूर्वी तुमच्या जर्नलमधून काढून टाकले गेले होते आणि ते बाहेरच राहिले.
 }
 
-journal.window.import.takeoutphotos.resuming.lostack = निवडलेले सर्व फोटो तुमच्या जर्नलमध्ये आधीच मोजले गेले आहेत. आणखी फोटो न पाठवता हा इंपोर्ट पूर्ण करण्यासाठी पुष्टी करा.
+journal.window.import.takeoutphotos.resuming.lostack = निवडलेल्या सर्व फोटोंचा हिशेब तुमच्या जर्नलमध्ये आधीच लागला आहे. आणखी फोटो न पाठवता हा इंपोर्ट पूर्ण करण्यासाठी पुष्टी करा.
 
 journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
     [one] 1 फोटो आणायचा बाकी आहे.
@@ -3369,18 +3369,18 @@ journal.window.import.takeoutphotos.stale.heading = ही तपासणी �
 journal.window.import.takeoutphotos.stalenotice = ही तपासणी बदलली आहे, त्यामुळे ताजी संख्या खाली दाखवली आहे.
 
 journal.window.import.takeoutphotos.summary.plain = { $quantity ->
-    [one] तुमच्या जर्नलने 1 आठवणीतील फोटो निवडला.
-   *[other] तुमच्या जर्नलने { $display } आठवणीतील फोटो निवडले.
+    [one] तुमच्या जर्नलने 1 संस्मरणीय फोटो निवडला.
+   *[other] तुमच्या जर्नलने { $display } संस्मरणीय फोटो निवडले.
 }
 
 journal.window.import.takeoutphotos.summary.single = { $quantity ->
-    [one] तुमच्या जर्नलने 1 आठवणीतील फोटो निवडला ({ $date }).
-   *[other] तुमच्या जर्नलने { $display } आठवणीतील फोटो निवडले ({ $date }).
+    [one] तुमच्या जर्नलने 1 संस्मरणीय फोटो निवडला ({ $date }).
+   *[other] तुमच्या जर्नलने { $display } संस्मरणीय फोटो निवडले ({ $date }).
 }
 
-journal.window.import.takeoutphotos.summary.span = तुमच्या जर्नलने { $display } आठवणीतील फोटो निवडले ({ $earliest } ते { $latest }).
+journal.window.import.takeoutphotos.summary.span = तुमच्या जर्नलने { $display } संस्मरणीय फोटो निवडले ({ $earliest } ते { $latest }).
 
-journal.window.import.takeoutphotos.tgznote = पुष्टी केल्यानंतर TGZ संग्रहांसाठी तुमच्या कॉम्प्युटरवर दुसरी लोकल वाचन फेरी लागते.
+journal.window.import.takeoutphotos.tgznote = पुष्टी केल्यानंतर TGZ आर्काइव्हसाठी तुमच्या कॉम्प्युटरवर दुसरी लोकल वाचन फेरी लागते.
 
 journal.window.import.takeoutphotos.thinkingnotsetup = विचारप्रक्रिया अजून सेट केलेली नाही. हे फोटो तरीही आत्ता येऊ शकतात आणि वर्णनाची प्रतीक्षा करू शकतात.
 
@@ -3393,7 +3393,7 @@ journal.window.import.takeoutphotos.units.days = { $quantity ->
    *[other] { $display } दिवस
 }
 
-journal.window.import.takeoutphotos.units.gloss = प्रत्येक नवीन फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकता. आधीपासून असलेल्या हुबेहूब प्रतीशी जुळल्यास, तुमचे जर्नल दुसरी प्रत न जोडता तो येताच लिंक करते. जुने दिवस अलीकडील दिवसांमागे, नवीन दिवसांपासून सुरू होऊन चालतात. तुमचा एक्सपोर्ट तुमची मुख्य प्रत म्हणून आहे तेथेच राहतो.
+journal.window.import.takeoutphotos.units.gloss = प्रत्येक नवीन फोटोचे एकदा वर्णन केले जाते जेणेकरून तुम्ही तो शोधू शकता. आधीपासून असलेल्या हुबेहूब प्रतीशी जुळल्यास, तुमचे जर्नल दुसरी प्रत न जोडता तो येताच लिंक करते. अलीकडील दिवस आधी होतात. जुने दिवस त्यांच्यानंतर, नवीनकडून जुन्याकडे या क्रमाने होतात. तुमचा एक्सपोर्ट तुमची मुख्य प्रत म्हणून आहे तेथेच राहतो.
 
 journal.window.import.takeoutphotos.units.heading = हा इंपोर्ट काय प्रोसेस करेल
 
@@ -3436,7 +3436,7 @@ journal.window.import.transfer.discard.action = अपलोड टाकून 
 
 journal.window.import.transfer.discard.body.device = आत्तापर्यंत तुमच्या जर्नलमध्ये अपलोड झालेले { $sent } टाकून दिले जातात, त्यामुळे तुम्हाला अपलोड पुन्हा सुरू करावे लागेल. तुमच्या { $device } वर काहीही बदलत नाही.
 
-journal.window.import.transfer.discard.body.empty = हा अपलोड थांबवतो, त्यामुळे तुम्हाला तो पुन्हा सुरू करावा लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
+journal.window.import.transfer.discard.body.empty = यामुळे हे अपलोड थांबते, त्यामुळे तुम्हाला ते पुन्हा सुरू करावे लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
 
 journal.window.import.transfer.discard.body.generic = आत्तापर्यंत तुमच्या जर्नलमध्ये अपलोड झालेले { $sent } टाकून दिले जातात, त्यामुळे तुम्हाला अपलोड पुन्हा सुरू करावे लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
 
@@ -3444,7 +3444,7 @@ journal.window.import.transfer.discard.keep.paused = पॉज केलेल�
 
 journal.window.import.transfer.discard.keep.uploading = अपलोड चालू ठेवा
 
-journal.window.import.transfer.discard.title = हा अपलोड टाकून द्यायचा का?
+journal.window.import.transfer.discard.title = हे अपलोड टाकून द्यायचे का?
 
 journal.window.import.transfer.error.expired = हा अपूर्ण इंपोर्ट आता खुला नाही. पुन्हा सुरू करण्यासाठी प्रयत्न करा.
 
@@ -3488,9 +3488,9 @@ journal.window.import.upload.duplicate.running = हा इंपोर्ट �
 
 journal.window.import.upload.duplicate.running.named = हा इंपोर्ट { $import_id } म्हणून आधीच सुरू आहे.
 
-journal.window.import.upload.duplicate.saved = ही फाइल आधीच वेगळी सेव्ह करून ठेवली होती.
+journal.window.import.upload.duplicate.saved = ही फाइल आधीच प्रक्रियेच्या प्रतीक्षेत ठेवली आहे.
 
-journal.window.import.upload.duplicate.saved.named = ही फाइल { $import_id } म्हणून आधीच वेगळी सेव्ह करून ठेवली होती.
+journal.window.import.upload.duplicate.saved.named = ही फाइल { $import_id } म्हणून आधीच प्रक्रियेच्या प्रतीक्षेत ठेवली आहे.
 
 journal.window.import.upload.saved.named = { $name }: सेव्ह झाले
 
@@ -3508,9 +3508,9 @@ journal.window.import.visible.text.contains.gaps = खंड आहेत
 
 journal.window.import.visible.text.content = मजकूर
 
-journal.window.import.visible.text.couldn.t.check.status.reload.to = स्थिती तपासता आली नाही. पुन्हा प्रयत्न करण्यासाठी रिफ्रेश करा.
+journal.window.import.visible.text.couldn.t.check.status.reload.to = स्थिती तपासता आली नाही. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
-journal.window.import.visible.text.couldn.t.load.import.details = इंपोर्ट तपशील लोड करता आला नाही.
+journal.window.import.visible.text.couldn.t.load.import.details = इंपोर्टचे तपशील लोड करता आले नाहीत.
 
 journal.window.import.visible.text.couldn.t.load.more.imports = आणखी इंपोर्ट लोड करता आले नाहीत.
 
@@ -3538,7 +3538,7 @@ journal.window.import.visible.text.folder.saved.but.import.setup.could = फो�
 
 journal.window.import.visible.text.import.id = इंपोर्ट ID:
 
-journal.window.import.visible.text.leave.this.empty.to.use.recording = रेकॉर्डिंगच्या फाइलनावांसाठी हे रिकामे ठेवा. मॅनिफेस्ट आणि त्याची रेकॉर्डिंग निवडलेल्या फोल्डरमध्ये एकत्र असली पाहिजेत. मॅनिफेस्ट स्वतःच्या वेळा देऊ शकतो.
+journal.window.import.visible.text.leave.this.empty.to.use.recording = रेकॉर्डिंगची फाइलनावे वापरायची असल्यास हे रिकामे ठेवा. मॅनिफेस्ट आणि त्याची रेकॉर्डिंग निवडलेल्या फोल्डरमध्ये एकत्र असली पाहिजेत. मॅनिफेस्ट स्वतःच्या वेळा देऊ शकतो.
 
 journal.window.import.visible.text.loading = लोड होत आहे…
 
@@ -3562,13 +3562,13 @@ journal.window.import.visible.text.overview.unavailable = आढावा उप
 
 journal.window.import.visible.text.paste.text.or.drop.a.file = मजकूर पेस्ट करा किंवा फाइल येथे सोडा. ती जर्नलमध्ये जाण्यापूर्वी तुम्ही तारखेची पुष्टी कराल.
 
-journal.window.import.visible.text.preparing.preview = प्रिव्ह्यू तयार करत आहे…
+journal.window.import.visible.text.preparing.preview = प्रीव्ह्यू तयार करत आहे…
 
-journal.window.import.visible.text.preview.import = इंपोर्ट प्रिव्ह्यू पहा
+journal.window.import.visible.text.preview.import = इंपोर्ट प्रीव्ह्यू पहा
 
-journal.window.import.visible.text.preview.then.merge.your.archive = प्रिव्ह्यू पहा, नंतर तुमचा संग्रह एकत्र करा
+journal.window.import.visible.text.preview.then.merge.your.archive = प्रीव्ह्यू पहा, नंतर तुमचा आर्काइव्ह एकत्र करा
 
-journal.window.import.visible.text.preview.your.recordings = तुमच्या रेकॉर्डिंगचे प्रिव्ह्यू पहा
+journal.window.import.visible.text.preview.your.recordings = तुमच्या रेकॉर्डिंगचा प्रीव्ह्यू पहा
 
 journal.window.import.visible.text.progress = प्रगती
 
@@ -3590,7 +3590,7 @@ journal.window.import.visible.text.status.unavailable = स्थिती उ�
 
 journal.window.import.visible.text.still.working = काम अजून सुरू आहे…
 
-journal.window.import.visible.text.the.zip.includes.your.settings.and = या ZIP मध्ये तुमची सेटिंग्ज आणि क्रेडेन्शियल्स असतात. प्रोसेसिंग लॉग, पुन्हा तयार करता येणारे इंडेक्स आणि कॅशे, लॉक आणि तात्पुरत्या फाइल वगळल्या जातात. एकत्र केल्यावर ज्या जर्नलमध्ये माहिती येते त्याची सेटिंग्ज आणि कनेक्शन तशीच राहतात.
+journal.window.import.visible.text.the.zip.includes.your.settings.and = या ZIP मध्ये तुमची सेटिंग्ज आणि क्रेडेंशियल असतात. प्रोसेसिंग लॉग, पुन्हा तयार करता येणारे इंडेक्स आणि कॅशे, लॉक आणि तात्पुरत्या फाइल वगळल्या जातात. एकत्र केल्यावर ज्या जर्नलमध्ये माहिती येते त्याची सेटिंग्ज आणि कनेक्शन तशीच राहतात.
 
 journal.window.import.visible.text.this.import.could.not.be.confirmed = या इंपोर्टची पुष्टी करता आली नाही. पुन्हा निवडण्यापूर्वी तुमचे इंपोर्ट तपासा.
 
@@ -3618,7 +3618,7 @@ journal.window.import.waiting.heading = तुमच्या तपासणी
 
 journal.window.import.waiting.review = तपासा
 
-journal.window.import.window.explanation.could.not.preview.this.import = या इंपोर्टचे प्रिव्ह्यू तयार करता आले नाही
+journal.window.import.window.explanation.could.not.preview.this.import = या इंपोर्टचा प्रीव्ह्यू तयार करता आला नाही
 
 journal.window.import.window.explanation.failed.to.save.import = इंपोर्ट सेव्ह करता आला नाही
 
@@ -3748,9 +3748,9 @@ journal.window.notifications.device.windows.permission.named.body = { $device_na
 
 journal.window.notifications.device.windows.permission.named.title = { $device_name } वरील एका स्रोताला तुमच्या परवानगीची गरज होती
 
-journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } वरील एका स्रोताला Windows मध्ये परवानगीची गरज होती आणि ती नंतर सुटली. त्याचे स्रोत तपासायचे असल्यास { $device_name } वरील solstone ॲप उघडा.
+journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } वरील एका स्रोताला Windows मध्ये परवानगीची गरज होती आणि ती गरज नंतर दूर झाली. त्याचे स्रोत तपासायचे असल्यास { $device_name } वरील solstone ॲप उघडा.
 
-journal.window.notifications.device.windows.permission.resolved.unnamed.body = त्या PC वरील एका स्रोताला Windows मध्ये परवानगीची गरज होती आणि ती नंतर सुटली. त्याचे स्रोत तपासायचे असल्यास त्या PC वरील solstone ॲप उघडा.
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = त्या PC वरील एका स्रोताला Windows मध्ये परवानगीची गरज होती आणि ती गरज नंतर दूर झाली. त्याचे स्रोत तपासायचे असल्यास त्या PC वरील solstone ॲप उघडा.
 
 journal.window.notifications.device.windows.permission.unnamed.body = त्या PC वरील एका स्रोताला Windows मध्ये परवानगीची गरज होती. त्याचे स्रोत तपासण्यासाठी त्या PC वरील solstone ॲप उघडा.
 
@@ -3783,7 +3783,7 @@ journal.window.notifications.door.unknown = अलीकडील नोटि�
 
 journal.window.notifications.door.zero = सर्व अद्ययावत आहे
 
-journal.window.notifications.empty = अजून कोणतीही नोटिफिकेशन नाही
+journal.window.notifications.empty = अजून कोणतीही नोटिफिकेशन नाहीत
 
 journal.window.notifications.failed = ही सूचना उघडता आली नाही
 
@@ -3844,7 +3844,7 @@ journal.window.notifications.open.storage = स्टोरेज सेटि�
 
 journal.window.notifications.open.thinking = विचारप्रक्रिया उघडा
 
-journal.window.notifications.page.lede = तुमच्या जर्नलमध्ये सेव्ह केलेले. येथे एखादे वाचल्याने तुमच्या ब्राउझरमधील त्याचा अलर्ट बंद होतो.
+journal.window.notifications.page.lede = तुमच्या जर्नलमध्ये सेव्ह केलेली. येथे एखादे वाचल्याने तुमच्या ब्राउझरमधील त्याचा अलर्ट बंद होतो.
 
 journal.window.notifications.page.title = नोटिफिकेशन
 
@@ -3858,7 +3858,7 @@ journal.window.notifications.placeholder.body = तुम्ही नोटि�
 
 journal.window.notifications.placeholder.title = नोटिफिकेशन निवडा
 
-journal.window.notifications.read = वाचलेली
+journal.window.notifications.read = वाचलेले
 
 journal.window.notifications.registration = ही डिव्हाइस अलर्ट दाखवू शकतात. तसे असो वा नसो, सूचना या सूचीत राहतात.
 
@@ -3886,13 +3886,13 @@ journal.window.notifications.retry = पुन्हा प्रयत्न �
 
 journal.window.notifications.security.original = मूळ सूचना: { $title }
 
-journal.window.notifications.security.resolved = सुरक्षा अपडेटची सूचना सुटली
+journal.window.notifications.security.resolved = सुरक्षा अपडेटच्या सूचनेचे निराकरण झाले
 
 journal.window.notifications.security.withdrawn = सुरक्षा अपडेटची सूचना मागे घेतली
 
 journal.window.notifications.settings.browser.default = या ब्राउझरमध्ये जर्नल टॅब उघडा असताना सिस्टमचे बॅनर दाखवा.
 
-journal.window.notifications.settings.browser.denied = या ब्राउझरने या पत्त्यासाठी नोटिफिकेशन ब्लॉक केली आहेत. तुमच्या ब्राउझर सेटिंग्जमध्ये या साइटसाठी नोटिफिकेशनना अनुमती द्या, नंतर हा व्ह्यू रिफ्रेश करा.
+journal.window.notifications.settings.browser.denied = या ब्राउझरने या पत्त्यासाठी नोटिफिकेशन ब्लॉक केली आहेत. तुमच्या ब्राउझर सेटिंग्जमध्ये या साइटसाठी नोटिफिकेशनना अनुमती द्या, नंतर हा व्ह्यू पुन्हा लोड करा.
 
 journal.window.notifications.settings.browser.embedded = तुमचे जर्नल solstone ॲपमध्ये उघडते तेव्हा ते ॲप या डिव्हाइसचे अलर्ट सांभाळते.
 
@@ -3950,7 +3950,7 @@ journal.window.notifications.stale = संख्या जुनी असू �
 
 journal.window.notifications.stale.saved = { $time } ची सेव्ह केलेली नोटिफिकेशन दाखवत आहे. न वाचलेली संख्या जुनी असू शकते.
 
-journal.window.notifications.state.resolved = सुटले
+journal.window.notifications.state.resolved = निराकरण झाले
 
 journal.window.notifications.state.withdrawn = मागे घेतले
 
