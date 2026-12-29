@@ -2663,7 +2663,7 @@ journal.cli.setup.identity.finish.setup.first = जर्नलचे फोल�
 
 journal.cli.setup.identity.foreign.artifacts = रॅपर किंवा सर्व्हिसच्या आधीच्या फाइल दुसऱ्या इंस्टॉलेशनशी जोडलेल्या आहेत
 
-journal.cli.setup.identity.generation.decimal = पिढी अधिकृत दशांश स्वरूपात नाही
+journal.cli.setup.identity.generation.decimal = पिढी प्रमाण दशांश स्वरूपात नाही
 
 journal.cli.setup.identity.generation.nonzero = पिढी शून्यापेक्षा मोठी असणे आवश्यक आहे
 
