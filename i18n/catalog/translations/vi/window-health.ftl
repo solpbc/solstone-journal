@@ -1,4 +1,4 @@
-journal.setup.doctor.blocked = chốt kiểm tra doctor thất bại
+journal.setup.doctor.blocked = một mục kiểm tra bắt buộc của doctor không đạt
 
 journal.setup.doctor.failed.status = doctor đã hoàn tất với trạng thái { $status }
 
@@ -14,7 +14,7 @@ journal.setup.mark.error = không tải được dấu nhận biết của nhậ
 
 journal.setup.mark.help = dấu nhận biết riêng cho nhật ký của bạn. điện thoại hoặc máy tính khác bạn ghép nối cũng hiện dấu này để bạn kiểm tra.
 
-journal.setup.mark.permanence = tiếp tục sẽ đặt đây làm dấu nhận biết vĩnh viễn cho nhật ký của bạn.
+journal.setup.mark.permanence = tiếp tục sẽ đặt dấu này làm dấu nhận biết vĩnh viễn cho nhật ký của bạn.
 
 journal.setup.mark.title = dấu nhận biết của nhật ký
 
@@ -64,9 +64,9 @@ journal.window.activity.type.workout = buổi tập
 
 journal.window.activity.type.writing = viết
 
-journal.window.calendar.note.added = đã thêm sự kiện trên lịch
+journal.window.calendar.note.added = đã thêm sự kiện vào lịch
 
-journal.window.calendar.note.added.titled = đã thêm sự kiện trên lịch: { $title }
+journal.window.calendar.note.added.titled = đã thêm sự kiện vào lịch: { $title }
 
 journal.window.calendar.note.attendee.owner = { $name }, bạn
 
@@ -94,9 +94,9 @@ journal.window.calendar.note.notes = ghi chú: { $notes }
 
 journal.window.calendar.note.recorded = đã ghi nhận: { $date }, { $time } ({ $offset })
 
-journal.window.calendar.note.removed = đã gỡ sự kiện trên lịch
+journal.window.calendar.note.removed = đã gỡ sự kiện khỏi lịch
 
-journal.window.calendar.note.removed.titled = đã gỡ sự kiện trên lịch: { $title }
+journal.window.calendar.note.removed.titled = đã gỡ sự kiện khỏi lịch: { $title }
 
 journal.window.calendar.note.repeats = lặp lại: { $repeats }
 
@@ -156,7 +156,7 @@ journal.window.export.breakdown.rest.title = phần còn lại
 
 journal.window.export.breakdown.status.backup = chỉ có trong bản sao lưu
 
-journal.window.export.breakdown.status.included = được gồm
+journal.window.export.breakdown.status.included = được đưa vào
 
 journal.window.export.breakdown.status.none = không có
 
@@ -164,7 +164,7 @@ journal.window.export.breakdown.status.omitted = không đưa vào
 
 journal.window.export.breakdown.status.unreadable = không đọc được bản ghi
 
-journal.window.export.breakdown.summary = những gì được gồm và không đưa vào
+journal.window.export.breakdown.summary = những gì được đưa vào và không đưa vào
 
 journal.window.export.breakdown.unknown = không rõ
 
@@ -194,9 +194,9 @@ journal.window.export.days.formatted = { $quantity ->
    *[other] { $count } ngày
 }
 
-journal.window.export.disambig.backup = sao lưu: các bản sao được mã hóa chạy định kỳ. thiết lập hoặc khôi phục tại trang sao lưu.
+journal.window.export.disambig.backup = sao lưu: các bản sao được mã hóa, tạo định kỳ. thiết lập hoặc khôi phục tại trang sao lưu.
 
-journal.window.export.disambig.export = xuất: một tệp ZIP di động tạo một lần của nhật ký này, gồm cả cài đặt và thông tin xác thực của bạn.
+journal.window.export.disambig.export = xuất: một tệp ZIP mang theo được, tạo một lần từ nhật ký này, gồm cả cài đặt và thông tin xác thực của bạn.
 
 journal.window.export.disambig.merge = gộp: kết hợp các ngày, thực thể, khía cạnh và bản nhập từ nhật ký khác vào nhật ký này mà không đổi cài đặt và kết nối ở đây. bắt đầu tại màn hình nhập.
 
@@ -216,17 +216,17 @@ journal.window.export.err.busy.title = đang xử lý bản sao khác
 
 journal.window.export.err.checksum.action = thử lưu lại
 
-journal.window.export.err.checksum.body = tệp tải xuống không vượt qua kiểm tra hợp lệ nên tệp sẵn có tại vị trí đó được giữ nguyên. thử lưu lại.
+journal.window.export.err.checksum.body = tệp tải xuống không xác minh được nên tệp sẵn có tại vị trí đó được giữ nguyên. thử lưu lại.
 
 journal.window.export.err.checksum.title = tệp đã lưu không khớp với nhật ký của bạn
 
 journal.window.export.err.copy.unconfirmed.action = kiểm tra bản sao hiện tại
 
-journal.window.export.err.copy.unconfirmed.body = không xác nhận được đây vẫn là cùng bản sao đã chuẩn bị nên lượt lưu chưa xong đã bị xóa và tệp sẵn có tại vị trí đó được giữ nguyên. kiểm tra bản sao hiện tại trước khi lưu lại.
+journal.window.export.err.copy.unconfirmed.body = không xác nhận được đây vẫn là đúng bản sao đã chuẩn bị nên lượt lưu chưa xong đã bị xóa và tệp sẵn có tại vị trí đó được giữ nguyên. kiểm tra bản sao hiện tại trước khi lưu lại.
 
 journal.window.export.err.copy.unconfirmed.title = không xác nhận được bản sao đã chuẩn bị này
 
-journal.window.export.err.dest.write.body = ổ đĩa đã ngắt kết nối hoặc từ chối ghi nên chưa lưu được tiến độ ở đó. kết nối lại ổ đĩa hoặc chọn vị trí khác.
+journal.window.export.err.dest.write.body = ổ đĩa đã ngắt kết nối hoặc từ chối ghi nên không lưu được tiến độ ở đó. kết nối lại ổ đĩa hoặc chọn vị trí khác.
 
 journal.window.export.err.dest.write.title = không ghi xong vào ổ đĩa đã chọn
 
@@ -278,7 +278,7 @@ journal.window.export.files.formatted = { $quantity ->
    *[other] { $count } tệp
 }
 
-journal.window.export.measuring.initial = đang đếm nhật ký của bạn. nhật ký lớn có thể mất khá lâu.
+journal.window.export.measuring.initial = đang đếm nội dung trong nhật ký của bạn. nhật ký lớn có thể mất khá lâu.
 
 journal.window.export.mode.full.label = bản sao đầy đủ
 
@@ -296,9 +296,9 @@ journal.window.export.mode.light.summary = không đưa vào âm thanh và video
 
 journal.window.export.mode.needs.space = cần thêm dung lượng
 
-journal.window.export.mode.savings = giảm { $size } âm thanh và video đã xử lý
+journal.window.export.mode.savings = không đưa vào { $size } âm thanh và video đã xử lý
 
-journal.window.export.move.step1 = lưu hoặc tải xuống bản sao này và xác nhận đã xong (các ứng dụng solstone bản mới sẽ tự xác minh khi bạn dùng "lưu bản sao…"; nếu không, hãy kiểm tra mã kiểm tra SHA-256).
+journal.window.export.move.step1 = lưu hoặc tải xuống bản sao này và xác nhận đã xong (các ứng dụng solstone bản mới sẽ tự xác minh khi bạn dùng "lưu bản sao…"; nếu không, hãy đối chiếu mã kiểm tra SHA-256).
 
 journal.window.export.move.step2 = dừng nhật ký cũ trước khi khởi động nhật ký mới. đừng chạy cả hai cùng lúc.
 
@@ -312,23 +312,23 @@ journal.window.export.offload.degraded.body = một số bản ghi âm và video
 
 journal.window.export.offload.degraded.title = không đọc được toàn bộ sổ chuyển tệp phương tiện sang bản sao lưu
 
-journal.window.export.offload.healthy.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. cài đặt sao lưu và sổ chuyển dữ liệu vẫn được gồm, nên nhật ký sau khi khôi phục vẫn lấy lại được những ngày đó nếu bạn có bản sao lưu và khóa khôi phục.
+journal.window.export.offload.healthy.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. cài đặt sao lưu và sổ chuyển dữ liệu vẫn được đưa vào, nên nhật ký sau khi khôi phục vẫn lấy lại được những ngày đó nếu bạn có bản sao lưu và khóa khôi phục.
 
 journal.window.export.offload.healthy.link = khôi phục các ngày từ bản sao lưu trước
 
-journal.window.export.offload.healthy.title = bản sao lưu của bạn giữ bản duy nhất của { $days } bản ghi âm và video cũ hơn
+journal.window.export.offload.healthy.title = bản sao lưu của bạn là nơi duy nhất còn giữ bản ghi âm và video cũ hơn của { $days }
 
-journal.window.export.offload.paused.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. bản sao lưu hiện đã tạm dừng, nên hãy tiếp tục hoặc kiểm tra bản sao lưu trước khi ngừng dùng nhật ký này.
+journal.window.export.offload.paused.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. sao lưu hiện đang tạm dừng, nên hãy tiếp tục sao lưu hoặc kiểm tra bản sao lưu trước khi ngừng dùng nhật ký này.
 
-journal.window.export.offload.paused.title = bản sao lưu đã tạm dừng đang giữ bản duy nhất của { $days } bản ghi âm và video cũ hơn
+journal.window.export.offload.paused.title = bản sao lưu đang tạm dừng là nơi duy nhất còn giữ bản ghi âm và video cũ hơn của { $days }
 
 journal.window.export.offload.unconfirmed.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. nhật ký không xác nhận được bản sao lưu có khôi phục được những bản đó hay không. trước khi ngừng dùng nhật ký này, hãy mở sao lưu và thử khôi phục.
 
-journal.window.export.offload.unconfirmed.title = không xác nhận được có thể khôi phục { $days } bản ghi âm và video cũ hơn hay không
+journal.window.export.offload.unconfirmed.title = không xác nhận được có thể khôi phục bản ghi âm và video cũ hơn của { $days } hay không
 
 journal.window.export.offload.unreachable.body = { $size } bản ghi âm và video đã chuyển sang bản sao lưu không có trong nhật ký này và sẽ không có trong tệp ZIP này. vì hiện không kết nối được bản sao lưu, hãy kiểm tra bản sao lưu trước khi ngừng dùng nhật ký này.
 
-journal.window.export.offload.unreachable.title = bản sao lưu không kết nối được đang giữ bản duy nhất của { $days } bản ghi âm và video cũ hơn
+journal.window.export.offload.unreachable.title = bản sao lưu đang không kết nối được là nơi duy nhất còn giữ bản ghi âm và video cũ hơn của { $days }
 
 journal.window.export.open.backup = mở sao lưu
 
@@ -356,9 +356,9 @@ journal.window.export.ready.checksum.copied = đã sao chép
 
 journal.window.export.ready.checksum.copy = sao chép mã kiểm tra
 
-journal.window.export.ready.contents.full = được gồm: { $days }, { $files }, âm thanh và video gốc trong nhật ký này, ảnh, bản nhập đã giữ, cài đặt và thông tin xác thực.
+journal.window.export.ready.contents.full = gồm: { $days }, { $files }, âm thanh và video gốc trong nhật ký này, ảnh, bản nhập đã giữ, cài đặt và thông tin xác thực.
 
-journal.window.export.ready.contents.light = được gồm: { $days }, { $files }, bản chép lời, bản tóm tắt, ảnh, bản nhập đã giữ, tệp phương tiện chưa xử lý, cài đặt và thông tin xác thực. không đưa vào: { $omitted_size } âm thanh và video đã xử lý ({ $omitted_files }).
+journal.window.export.ready.contents.light = gồm: { $days }, { $files }, bản chép lời, bản tóm tắt, ảnh, bản nhập đã giữ, tệp phương tiện chưa xử lý, cài đặt và thông tin xác thực. không đưa vào: { $omitted_size } âm thanh và video đã xử lý ({ $omitted_files }).
 
 journal.window.export.ready.contents.summary = kiểm tra nội dung bản sao này
 
@@ -386,9 +386,9 @@ journal.window.export.ready.save = lưu bản sao…
 
 journal.window.export.ready.title = bản sao đã sẵn sàng
 
-journal.window.export.sized.counting.again = đã đếm { $measured_at } · { $days } · { $files }. đang đếm lại.
+journal.window.export.sized.counting.again = đã đếm lúc { $measured_at } · { $days } · { $files }. đang đếm lại.
 
-journal.window.export.sized.on.date = đã đếm { $measured_at } · { $days } · { $files }
+journal.window.export.sized.on.date = đã đếm lúc { $measured_at } · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } còn { $free } trống. ngay cả bản sao nhỏ hơn cũng cần khoảng { $light }. giải phóng dung lượng trên { $drive }, hoặc xuất trực tiếp ra ổ đĩa ngoài từ terminal quyền quản trị của ứng dụng journal trên máy mac của bạn.
 
@@ -404,21 +404,21 @@ journal.window.export.space.cli.other = từ terminal trên máy tính chạy nh
 
 journal.window.export.space.cli.summary = xuất trực tiếp ra ổ đĩa ngoài
 
-journal.window.export.space.device.desktop.body = bản sao này lớn { $needed }, và ổ đĩa đó còn { $free } trống. chọn ổ đĩa khác, hoặc chuẩn bị bản sao không kèm tệp phương tiện đã xử lý ({ $light }).
+journal.window.export.space.device.desktop.body = bản sao này có dung lượng { $needed }, và ổ đĩa đó còn { $free } trống. chọn ổ đĩa khác, hoặc chuẩn bị bản sao không kèm tệp phương tiện đã xử lý ({ $light }).
 
-journal.window.export.space.device.desktop.body.light = bản sao này lớn { $needed }, và ổ đĩa đó còn { $free } trống. chọn ổ đĩa khác có nhiều dung lượng trống hơn.
+journal.window.export.space.device.desktop.body.light = bản sao này có dung lượng { $needed }, và ổ đĩa đó còn { $free } trống. chọn ổ đĩa khác có nhiều dung lượng trống hơn.
 
 journal.window.export.space.device.desktop.title = không đủ dung lượng trống trên ổ đĩa đã chọn
 
-journal.window.export.space.device.mobile.body = bản sao này lớn { $needed }, và thiết bị này còn { $free } trống. chọn bản sao không kèm tệp phương tiện đã xử lý ({ $light }), lưu ra ổ đĩa ngoài, hoặc tải xuống từ máy tính.
+journal.window.export.space.device.mobile.body = bản sao này có dung lượng { $needed }, và thiết bị này còn { $free } trống. chọn bản sao không kèm tệp phương tiện đã xử lý ({ $light }), lưu ra ổ đĩa ngoài, hoặc tải xuống từ máy tính.
 
-journal.window.export.space.device.mobile.body.light = bản sao này lớn { $needed }, và thiết bị này còn { $free } trống. giải phóng dung lượng, lưu ra ổ đĩa ngoài, hoặc tải xuống từ máy tính.
+journal.window.export.space.device.mobile.body.light = bản sao này có dung lượng { $needed }, và thiết bị này còn { $free } trống. giải phóng dung lượng, lưu ra ổ đĩa ngoài, hoặc tải xuống từ máy tính.
 
 journal.window.export.space.device.mobile.title = không đủ dung lượng trống trên thiết bị này
 
 journal.window.export.space.ok = { $drive }: còn { $free } trống · cần khoảng { $needed } để chuẩn bị bản sao này
 
-journal.window.export.space.switch.light = chuyển sang không kèm tệp phương tiện đã xử lý
+journal.window.export.space.switch.light = chuyển sang bản không kèm tệp phương tiện đã xử lý
 
 journal.window.export.space.tight.macos = chuẩn bị bản sao đầy đủ cần khoảng { $needed } trên { $drive }, và đang còn { $free } trống. bạn có thể chuẩn bị bản sao không kèm tệp phương tiện đã xử lý ({ $light }) tại đây, hoặc ghi bản sao đầy đủ trực tiếp ra ổ đĩa ngoài từ terminal quyền quản trị của ứng dụng journal trên máy mac của bạn.
 
@@ -426,7 +426,7 @@ journal.window.export.space.tight.other = chuẩn bị bản sao đầy đủ c�
 
 journal.window.export.space.tight.title = không đủ dung lượng trống trên { $drive } cho bản sao đầy đủ
 
-journal.window.export.subtitle = chuẩn bị một tệp ZIP di động của nhật ký để giữ hoặc chuyển sang máy tính khác.
+journal.window.export.subtitle = chuẩn bị một tệp ZIP mang theo được của nhật ký để giữ hoặc chuyển sang máy tính khác.
 
 journal.window.export.title = xuất
 
@@ -500,7 +500,7 @@ journal.window.health.accessible.label.services.all.running = dịch vụ: tất
 
 journal.window.health.accessible.label.services.need.attention = dịch vụ: cần bạn xem
 
-journal.window.health.accessible.label.services.status.unavailable = dịch vụ: không có trạng thái
+journal.window.health.accessible.label.services.status.unavailable = dịch vụ: không có sẵn trạng thái
 
 journal.window.health.accessible.label.services.warning = dịch vụ: cảnh báo
 
@@ -508,9 +508,9 @@ journal.window.health.accessible.label.stale = đã cũ
 
 journal.window.health.accessible.label.stale.not.responding = đã cũ, không phản hồi
 
-journal.window.health.accessible.name.health.loading = tình trạng: đang tải
+journal.window.health.accessible.name.health.loading = trạng thái: đang tải
 
-journal.window.health.accessible.name.health.summary.metrics = số liệu tóm tắt tình trạng
+journal.window.health.accessible.name.health.summary.metrics = số liệu tóm tắt trạng thái
 
 journal.window.health.accessible.name.queues.loading = hàng chờ: đang tải
 
@@ -560,13 +560,13 @@ journal.window.health.action.that.work.has.changed.since.this.list.was.checked =
 
 journal.window.health.action.that.work.is.no.longer.set.aside = công việc đó không còn được để riêng
 
-journal.window.health.action.the.background.service.could.not.be.reached.the.safety = không kết nối được dịch vụ nền. vẫn giữ tạm giữ để an toàn.
+journal.window.health.action.the.background.service.could.not.be.reached.the.safety = không kết nối được dịch vụ nền. vẫn đang tạm giữ để an toàn.
 
 journal.window.health.action.the.retry.could.not.be.checked = không kiểm tra được lần thử lại.
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = vẫn đang tạm giữ để an toàn. đang kiểm tra lại trạng thái nhật ký.
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = nguồn vẫn không đọc được thành tệp phương tiện dùng được. thay thế nguồn trước khi thử lại
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = vẫn không đọc được tệp phương tiện dùng được từ nguồn này. thay nguồn trước khi thử lại
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = công việc này vẫn đang bị tạm giữ sau khi kiểm tra nguồn
 
@@ -586,7 +586,7 @@ journal.window.health.backlog.action.process.now = ưu tiên ngày này
 
 journal.window.health.backlog.action.redo.scratch = làm lại bài tổng hợp
 
-journal.window.health.backlog.bucket.description = những ngày này không tự xong được. mỗi ngày đều hiện trạng thái hiện tại.
+journal.window.health.backlog.bucket.description = những ngày này không tự xong được. mỗi ngày đều cho biết trạng thái hiện tại.
 
 journal.window.health.backlog.bucket.heading = những ngày cần giúp
 
@@ -614,13 +614,13 @@ journal.window.health.backlog.search.prune.guarded = { $quantity ->
 
 journal.window.health.backlog.search.prune.guarded.generic = tìm kiếm vẫn giữ các mục cho những ngày hiện không có trong nhật ký của bạn.
 
-journal.window.health.backlog.search.review.integrity = xem lại trong tính toàn vẹn của nhật ký
+journal.window.health.backlog.search.review.integrity = xem lại trong phần tính toàn vẹn của nhật ký
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
 journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }xem phần đang chờ →{ $waiting_link_end }
 
-journal.window.health.brain.brain.record.unavailable = không có bản ghi bộ não
+journal.window.health.brain.brain.record.unavailable = không có sẵn bản ghi bộ não
 
 journal.window.health.brain.check.again = kiểm tra lại
 
@@ -682,7 +682,7 @@ journal.window.health.device.capture.offline.adding = { $device } đang thêm v�
 
 journal.window.health.device.capture.offline.last.added = { $device } thêm vào nhật ký của bạn lần cuối { $age }.
 
-journal.window.health.device.delivery.last.known = lần gần nhất đã biết: { $status }
+journal.window.health.device.delivery.last.known = gần nhất biết được: { $status }
 
 journal.window.health.device.delivery.unavailable = không kiểm tra được trạng thái gửi.
 
@@ -790,7 +790,7 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.inspect = kiểm tra thiết bị
 
-journal.window.health.glance.devices.manage.manage.in.network = quản lý trong mạng →
+journal.window.health.glance.devices.manage.manage.in.network = quản lý trong trang kết nối mạng →
 
 journal.window.health.glance.devices.not.adding.recently = cần bạn xem
 
@@ -800,7 +800,7 @@ journal.window.health.glance.devices.security = { $quantity ->
    *[other] ứng dụng solstone trên { $count } thiết bị cần bản cập nhật bảo mật: { $devices }.
 }
 
-journal.window.health.glance.devices.see.see.your.devices.in.network = xem thiết bị của bạn trong mạng →
+journal.window.health.glance.devices.see.see.your.devices.in.network = xem thiết bị của bạn trong trang kết nối mạng →
 
 journal.window.health.glance.devices.silent = { $quantity ->
    *[other] { $count } thiết bị gần đây chưa thêm gì vào nhật ký của bạn: { $devices }.
@@ -812,7 +812,7 @@ journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = một tr
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = hiện không rõ tình trạng gửi từ một số thiết bị của bạn.
 
-journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = hiện không có trạng thái gửi của thiết bị.
+journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = hiện không có sẵn trạng thái gửi của thiết bị.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = không kết nối được các dịch vụ của nhật ký. kiểm tra xem nhật ký có đang chạy không.
 
@@ -826,9 +826,9 @@ journal.window.health.glance.integrity.attention = { $quantity ->
    *[other] { $count } sự cố toàn vẹn của nhật ký cần bạn xem.
 }
 
-journal.window.health.glance.integrity.incomplete = lần kiểm tra tính toàn vẹn gần nhất chưa hoàn tất.
+journal.window.health.glance.integrity.incomplete = lần kiểm tra tính toàn vẹn gần nhất không hoàn tất.
 
-journal.window.health.glance.integrity.unavailable = không đọc được lần kiểm tra tính toàn vẹn gần nhất.
+journal.window.health.glance.integrity.unavailable = không đọc được kết quả kiểm tra tính toàn vẹn gần nhất.
 
 journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = máy tính chạy nhật ký của bạn chưa báo về.
 
@@ -846,7 +846,7 @@ journal.window.health.glance.work.retry = { $quantity ->
 
 journal.window.health.heading.checking.device.activity = đang kiểm tra hoạt động thiết bị…
 
-journal.window.health.heading.device.activity.is.unavailable.right.now = hiện không có hoạt động thiết bị.
+journal.window.health.heading.device.activity.is.unavailable.right.now = hiện không có sẵn thông tin về hoạt động của thiết bị.
 
 journal.window.health.heading.health.state.couldn.t.be.loaded = không tải được tình trạng
 
@@ -856,7 +856,7 @@ journal.window.health.heading.no.devices.are.linked.to.your = chưa có thiết 
 
 journal.window.health.heading.status.state.couldn.t.be.loaded = không tải được trạng thái
 
-journal.window.health.history.caught.up.since = lịch sử đã xử lý xong đến { $day }
+journal.window.health.history.caught.up.since = lịch sử đã xử lý xong, ngược về đến { $day }
 
 journal.window.health.history.cost.consent = hoàn tất { $recordings } đoạn cũ hơn, { $day_outputs } kết quả theo ngày và { $activities } hoạt động sẽ dùng mô hình bạn đã chọn và có thể phát sinh phí từ nhà cung cấp của bạn. việc hôm nay được ưu tiên trước.
 
@@ -910,7 +910,7 @@ journal.window.health.integrity.badge.unavailable = không có sẵn
 
 journal.window.health.integrity.check.failed = hiện không chạy được kiểm tra tính toàn vẹn. thử lại.
 
-journal.window.health.integrity.coverage.body = kiểm tra cài đặt, bản ghi thực thể và khía cạnh đã ngừng dùng, định nghĩa khía cạnh, từng dòng của tệp bản chép lời và log đã lưu, trạng thái chỉ mục tìm kiếm, tệp đến đã để riêng, dung lượng ổ đĩa, và xem các tệp gốc dự kiến có còn đó và không trống hay không. chạy "xác minh tệp gốc" để kiểm tra mã kiểm tra đã lưu trên ổ đĩa.
+journal.window.health.integrity.coverage.body = kiểm tra cài đặt, bản ghi thực thể và khía cạnh đã ngừng dùng, định nghĩa khía cạnh, từng dòng của tệp bản chép lời và log đã lưu, trạng thái chỉ mục tìm kiếm, tệp đến đã để riêng, dung lượng ổ đĩa, và xem các tệp gốc dự kiến có còn đó và không trống hay không. chạy "xác minh tệp gốc" để đối chiếu mã kiểm tra đã lưu trên ổ đĩa.
 
 journal.window.health.integrity.coverage.trigger = kiểm tra này bao gồm những gì
 
@@ -1012,15 +1012,15 @@ journal.window.health.integrity.finding.checksum.mismatch.body.segment = tệp g
 
 journal.window.health.integrity.finding.checksum.mismatch.title = tệp gốc đã thay đổi trên ổ đĩa
 
-journal.window.health.integrity.finding.damaged.core.body.config = không đọc sạch được tệp cài đặt chính của nhật ký. khôi phục từ bản sao lưu nếu có.
+journal.window.health.integrity.finding.damaged.core.body.config = không đọc được trọn vẹn tệp cài đặt chính của nhật ký. khôi phục từ bản sao lưu nếu có.
 
-journal.window.health.integrity.finding.damaged.core.body.entities.retired = không đọc sạch được bản ghi các thực thể đã gộp và đã xóa. khôi phục từ bản sao lưu nếu có.
+journal.window.health.integrity.finding.damaged.core.body.entities.retired = không đọc được trọn vẹn bản ghi các thực thể đã gộp và đã xóa. khôi phục từ bản sao lưu nếu có.
 
-journal.window.health.integrity.finding.damaged.core.body.facet = không đọc sạch được tệp định nghĩa khía cạnh. khôi phục từ bản sao lưu hoặc xem lại khía cạnh trong cài đặt.
+journal.window.health.integrity.finding.damaged.core.body.facet = không đọc được trọn vẹn tệp định nghĩa khía cạnh. khôi phục từ bản sao lưu hoặc xem lại khía cạnh trong cài đặt.
 
-journal.window.health.integrity.finding.damaged.core.body.facets.retired = không đọc sạch được bản ghi các khía cạnh đã gộp và đã đổi tên. khôi phục từ bản sao lưu nếu có.
+journal.window.health.integrity.finding.damaged.core.body.facets.retired = không đọc được trọn vẹn bản ghi các khía cạnh đã gộp và đã đổi tên. khôi phục từ bản sao lưu nếu có.
 
-journal.window.health.integrity.finding.damaged.core.body.other = không đọc sạch được một bản ghi của nhật ký. khôi phục từ bản sao lưu nếu có.
+journal.window.health.integrity.finding.damaged.core.body.other = không đọc được trọn vẹn một bản ghi của nhật ký. khôi phục từ bản sao lưu nếu có.
 
 journal.window.health.integrity.finding.damaged.core.title = không đọc được tệp bản ghi của nhật ký
 
@@ -1062,9 +1062,9 @@ journal.window.health.integrity.finding.heal.recurrence.body = phải sửa lặ
 
 journal.window.health.integrity.finding.heal.recurrence.title = nhật ký phải tự sửa nhiều hơn một lần trong tuần này
 
-journal.window.health.integrity.finding.low.disk.body = { $free } trống (đã dùng { $used }%). bản ghi mới và cập nhật tìm kiếm có thể bị đứng nếu ổ đĩa đầy.
+journal.window.health.integrity.finding.low.disk.body = { $free } trống (đã dùng { $used }%). bản ghi âm và video mới, cùng cập nhật tìm kiếm, có thể bị đứng nếu ổ đĩa đầy.
 
-journal.window.health.integrity.finding.low.disk.body.short = bản ghi mới và cập nhật tìm kiếm có thể bị đứng nếu ổ đĩa đầy.
+journal.window.health.integrity.finding.low.disk.body.short = bản ghi âm và video mới, cùng cập nhật tìm kiếm, có thể bị đứng nếu ổ đĩa đầy.
 
 journal.window.health.integrity.finding.low.disk.title = ổ đĩa chứa nhật ký sắp hết dung lượng
 
@@ -1102,13 +1102,13 @@ journal.window.health.integrity.finding.search.action.rebuild = dựng lại tì
 
 journal.window.health.integrity.finding.search.action.update = cập nhật tìm kiếm ngay
 
-journal.window.health.integrity.finding.search.body.check.overdue = chạy cập nhật tìm kiếm để các thay đổi và lần gỡ gần đây luôn mới nhất.
+journal.window.health.integrity.finding.search.body.check.overdue = chạy cập nhật tìm kiếm để tìm kiếm luôn theo kịp các thay đổi và lần gỡ gần đây.
 
-journal.window.health.integrity.finding.search.body.edges.failed = tìm kiếm toàn văn vẫn hoạt động, nhưng cập nhật kết nối thất bại nhiều lần.
+journal.window.health.integrity.finding.search.body.edges.failed = tìm kiếm toàn văn vẫn hoạt động, nhưng không cập nhật được kết nối sau nhiều lần thử.
 
 journal.window.health.integrity.finding.search.body.newer.generation = cập nhật nhật ký để tìm kiếm tiếp tục cập nhật chỉ mục này.
 
-journal.window.health.integrity.finding.search.body.prune.guarded = nhiều ngày biến mất cùng lúc nên tìm kiếm vẫn giữ các mục của những ngày đó phòng khi ổ đĩa chưa kết nối. xóa khi bạn chắc chắn những ngày đó đã được gỡ có chủ ý.
+journal.window.health.integrity.finding.search.body.prune.guarded = nhiều ngày biến mất cùng lúc nên tìm kiếm vẫn giữ các mục của những ngày đó phòng khi ổ đĩa chưa kết nối. hãy xóa các mục đó khi bạn chắc chắn những ngày đó đã được gỡ có chủ ý.
 
 journal.window.health.integrity.finding.search.body.rebuild = dựng lại tìm kiếm từ nhật ký trong nền. tìm kiếm sẽ chưa đầy đủ cho đến khi xong, và không có gì trong nhật ký thay đổi.
 
@@ -1164,7 +1164,7 @@ journal.window.health.integrity.finding.zero.byte.title = tệp trống
 
 journal.window.health.integrity.heading = tính toàn vẹn của nhật ký
 
-journal.window.health.integrity.headline.incomplete = lần kiểm tra tính toàn vẹn chưa xong.
+journal.window.health.integrity.headline.incomplete = lượt kiểm tra tính toàn vẹn không hoàn tất.
 
 journal.window.health.integrity.headline.maintenance = { $quantity ->
    *[other] { $count } mục bảo trì cần xem lại.
@@ -1194,7 +1194,7 @@ journal.window.health.integrity.headline.ok.checksums.partial = các bản ghi c
 
 journal.window.health.integrity.headline.ok.routine = các bản ghi của nhật ký có vẻ nguyên vẹn.
 
-journal.window.health.integrity.headline.unavailable = không đọc được lần kiểm tra tính toàn vẹn gần nhất.
+journal.window.health.integrity.headline.unavailable = không đọc được kết quả kiểm tra tính toàn vẹn gần nhất.
 
 journal.window.health.integrity.link.open.backup = mở trạng thái sao lưu
 
@@ -1229,7 +1229,7 @@ journal.window.health.integrity.meta.incomplete.both = { $total_quantity ->
 }
 
 journal.window.health.integrity.meta.incomplete.budget = { $total_quantity ->
-   *[other] đã kiểm tra { $checked } / { $total } ngày trước khi hết giới hạn thời gian. { $quantity ->
+   *[other] đã kiểm tra { $checked } / { $total } ngày trước khi hết thời gian cho phép. { $quantity ->
        *[other] { $remaining } ngày chưa được kiểm tra.
     }
 }
@@ -1386,15 +1386,15 @@ journal.window.health.ocr.packs.state.failed = không tải xong tệp chữ tr�
 
 journal.window.health.ocr.packs.state.low.disk = không đủ dung lượng trống cho tệp chữ trên màn hình và trong PDF { $language }
 
-journal.window.health.ocr.packs.state.offline = đang chờ thử tải lại văn bản { $language }
+journal.window.health.ocr.packs.state.offline = đang chờ thử tải lại tệp chữ { $language }
 
-journal.window.health.ocr.packs.state.offline.manual = không kết nối được updates.solstone.app để tải tệp văn bản { $language }
+journal.window.health.ocr.packs.state.offline.manual = không kết nối được updates.solstone.app để tải tệp chữ { $language }
 
 journal.window.health.ocr.packs.state.unknown = không kiểm tra được tệp chữ trên màn hình và trong PDF { $language }
 
 journal.window.health.ocr.packs.state.verifying = đang kiểm tra tệp chữ trên màn hình và trong PDF { $language }
 
-journal.window.health.ocr.packs.state.waiting.metered = đã tạm dừng tải xuống văn bản { $language } trên mạng có giới hạn dữ liệu
+journal.window.health.ocr.packs.state.waiting.metered = đã tạm dừng tải tệp chữ { $language } trên mạng có giới hạn dữ liệu
 
 journal.window.health.option.label.all.services = mọi dịch vụ
 
@@ -1406,13 +1406,13 @@ journal.window.health.option.label.stderr = stderr
 
 journal.window.health.option.label.stdout = stdout
 
-journal.window.health.report.failed = báo cáo tình trạng thất bại
+journal.window.health.report.failed = không tạo được báo cáo tình trạng
 
 journal.window.health.report.invalid = giá trị yêu cầu không hợp lệ
 
 journal.window.health.report.missing = thiếu trường bắt buộc
 
-journal.window.health.report.unavailable = không có báo cáo tình trạng
+journal.window.health.report.unavailable = không có sẵn báo cáo tình trạng
 
 journal.window.health.schedule.names.brain.processing.check = kiểm tra xử lý
 
@@ -1434,11 +1434,11 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = dọn dẹp log
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = xử lý bù xóa âm thanh
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = xử lý phần còn chờ: xóa âm thanh
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = xử lý bù đặt tên người nói
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = xử lý phần còn chờ: đặt tên người nói
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = xử lý bù danh sách giọng nói
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = xử lý phần còn chờ: danh sách giọng nói
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = đề xuất người nói
 
@@ -1458,16 +1458,16 @@ journal.window.health.schedule.next.unnamed = lần chạy theo lịch tiếp th
 
 journal.window.health.schedule.summary.due = { $due_quantity ->
    *[other] { $scheduled_quantity ->
-       *[other] { $count } theo lịch
+       *[other] { $count } tác vụ theo lịch
     } · { $due } đến hạn ngay
 }
 
 journal.window.health.schedule.summary.idle = { $quantity ->
-   *[other] { $count } theo lịch
+   *[other] { $count } tác vụ theo lịch
 }
 
 journal.window.health.schedule.summary.next = { $quantity ->
-   *[other] { $count } theo lịch · tiếp theo { $when }
+   *[other] { $count } tác vụ theo lịch · tiếp theo { $when }
 }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -1485,7 +1485,7 @@ journal.window.health.search.checked.updated = { $quantity ->
 }
 
 journal.window.health.search.queued = { $quantity ->
-   *[other] { $count } cập nhật đang xếp hàng
+   *[other] { $count } lượt cập nhật đang xếp hàng
 }
 
 journal.window.health.search.removals = { $quantity ->
@@ -1544,7 +1544,7 @@ journal.window.health.speech.packs.explanation.low.disk = cần khoảng { $requ
 
 journal.window.health.speech.packs.explanation.manual = tính năng tự tải gói nhận dạng lời nói đang tắt cho nhật ký này. cài { $language } trong cài đặt chép lời.
 
-journal.window.health.speech.packs.explanation.metered = tự động tải xuống sẽ tạm dừng trên kết nối có giới hạn dữ liệu. máy tính chạy nhật ký sẽ tải tệp nhận dạng lời nói { $language } khi vào mạng không giới hạn dữ liệu cho các bản ghi âm đang chờ hoặc mới đặt sang { $language }, hoặc bạn có thể bắt đầu tải xuống trong cài đặt chép lời.
+journal.window.health.speech.packs.explanation.metered = tự động tải xuống sẽ tạm dừng trên kết nối có giới hạn dữ liệu. máy tính chạy nhật ký sẽ tải tệp nhận dạng lời nói { $language } cho các bản ghi âm đang chờ hoặc bản ghi âm mới đặt là { $language } khi vào mạng không giới hạn dữ liệu, hoặc bạn có thể bắt đầu tải xuống trong cài đặt chép lời.
 
 journal.window.health.speech.packs.explanation.not.offered.yet = nhật ký sẽ giữ các bản ghi âm và tự động chép lời khi tính năng chép lời { $language } sẵn sàng cho nhật ký của bạn.
 
@@ -1558,7 +1558,7 @@ journal.window.health.speech.packs.explanation.unknown = hiện không đọc đ
 
 journal.window.health.speech.packs.explanation.unknown.generic = hiện không đọc được trạng thái tệp nhận dạng lời nói trên máy.
 
-journal.window.health.speech.packs.explanation.unsupported.language = chưa có tính năng chép lời { $language } trong bản phát hành này. các bản ghi âm đang chờ vẫn nằm trong nhật ký của bạn.
+journal.window.health.speech.packs.explanation.unsupported.language = bản phát hành này không có tính năng chép lời { $language }. các bản ghi âm đang chờ vẫn nằm trong nhật ký của bạn.
 
 journal.window.health.speech.packs.explanation.update.failed = tệp nhận dạng lời nói { $language } đã cài vẫn chép lời bình thường. mở cài đặt chép lời để thử cập nhật lại.
 
@@ -1662,11 +1662,11 @@ journal.window.health.status.day = ngày
 
 journal.window.health.status.default = mặc định
 
-journal.window.health.status.delivery.unknown = không rõ việc gửi
+journal.window.health.status.delivery.unknown = không rõ tình trạng gửi
 
-journal.window.health.status.didn.t.finish = chưa hoàn tất
+journal.window.health.status.didn.t.finish = không hoàn tất
 
-journal.window.health.status.didn.t.finish.importing = chưa nhập xong
+journal.window.health.status.didn.t.finish.importing = không nhập xong
 
 journal.window.health.status.due.now = đến hạn ngay
 
@@ -1696,7 +1696,7 @@ journal.window.health.status.no.devices = không có thiết bị
 
 journal.window.health.status.no.recorded.days = chưa có ngày nào
 
-journal.window.health.status.not.adding = không thêm
+journal.window.health.status.not.adding = không thêm gì
 
 journal.window.health.status.ok = ok
 
@@ -1758,13 +1758,13 @@ journal.window.health.storage.privacy.changed = nơi lưu trữ nhật ký đã 
 
 journal.window.health.storage.privacy.heading = quyền riêng tư thư mục nhật ký
 
-journal.window.health.storage.privacy.private = thư mục nhật ký của bạn là riêng tư đối với tài khoản của bạn trên máy tính đó.
+journal.window.health.storage.privacy.private = thư mục nhật ký của bạn ở chế độ riêng tư, dành riêng cho tài khoản của bạn trên máy tính đó.
 
 journal.window.health.storage.privacy.save.failed = không lưu được lựa chọn của bạn. thử lại.
 
 journal.window.health.storage.privacy.unavailable = không kiểm tra được quyền riêng tư thư mục nhật ký của bạn.
 
-journal.window.health.storage.privacy.warning = các tài khoản khác trên máy tính chạy nhật ký có thể đọc được nhật ký của bạn. không đặt được thư mục này thành riêng tư trên ổ đĩa này. bạn có thể giữ trên ổ đĩa này hoặc chuyển sang ổ đĩa giữ thư mục riêng tư.
+journal.window.health.storage.privacy.warning = các tài khoản khác trên máy tính chạy nhật ký có thể đọc được nhật ký của bạn. không đặt được thư mục này thành riêng tư trên ổ đĩa này. bạn có thể giữ trên ổ đĩa này hoặc chuyển sang ổ đĩa giữ được thư mục ở chế độ riêng tư.
 
 journal.window.health.talent.names.entities.detection.entity.detection = nhận diện thực thể
 
@@ -1776,7 +1776,7 @@ journal.window.health.talent.names.screen.screen.descriptions = mô tả màn h�
 
 journal.window.health.text.checking.backup.status = đang kiểm tra trạng thái sao lưu…
 
-journal.window.health.thinking.brain.checked = { $lane }, kiểm tra lúc { $age }
+journal.window.health.thinking.brain.checked = { $lane }, đã kiểm tra { $age }
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
@@ -1786,7 +1786,7 @@ journal.window.health.thinking.check.progress.segments = đoạn: { $completed }
 
 journal.window.health.thinking.check.running = đang chạy: { $agents }
 
-journal.window.health.thinking.last.run.finished = lần chạy cuối xong { $age }
+journal.window.health.thinking.last.run.finished = lần chạy gần nhất xong { $age }
 
 journal.window.health.thinking.recent.errors = { $quantity ->
    *[other] { $count } lỗi gần đây
@@ -1796,7 +1796,7 @@ journal.window.health.thinking.tokens.today = { $quantity ->
    *[other] đã dùng { $count } token hôm nay
 }
 
-journal.window.health.visible.text.active.imports = bản nhập đang chạy
+journal.window.health.visible.text.active.imports = lần nhập đang chạy
 
 journal.window.health.visible.text.active.runs = lần chạy đang hoạt động
 
@@ -1820,7 +1820,7 @@ journal.window.health.visible.text.checking.this.work = đang kiểm tra công v
 
 journal.window.health.visible.text.checking.what.is.left = đang kiểm tra phần còn lại…
 
-journal.window.health.visible.text.clear = xóa
+journal.window.health.visible.text.clear = bỏ lọc
 
 journal.window.health.visible.text.clock.skew = lệch giờ
 
@@ -1840,7 +1840,7 @@ journal.window.health.visible.text.everything.is.idle = mọi thứ đang rảnh
 
 journal.window.health.visible.text.finishing.older.recordings.and.day.updates = hoàn tất các đoạn cũ hơn và cập nhật theo ngày sẽ dùng mô hình bạn đã chọn và có thể phát sinh phí từ nhà cung cấp của bạn. việc hôm nay được ưu tiên trước.
 
-journal.window.health.visible.text.health = tình trạng
+journal.window.health.visible.text.health = trạng thái
 
 journal.window.health.visible.text.hide = ▼ ẩn
 
@@ -1860,7 +1860,7 @@ journal.window.health.visible.text.no.recent.errors = không có lỗi gần đ�
 
 journal.window.health.visible.text.no.recent.errors.variant2 = không có lỗi gần đây.
 
-journal.window.health.visible.text.none.since.this.journal.started = không có từ khi nhật ký này khởi động.
+journal.window.health.visible.text.none.since.this.journal.started = chưa có chương trình nào kể từ khi nhật ký này khởi động.
 
 journal.window.health.visible.text.ok = ok
 
@@ -1870,7 +1870,7 @@ journal.window.health.visible.text.on.the.computer.running.your.journal = trên 
 
 journal.window.health.visible.text.processing.details = chi tiết xử lý
 
-journal.window.health.visible.text.processing.status.unavailable = không có trạng thái xử lý.
+journal.window.health.visible.text.processing.status.unavailable = không có sẵn trạng thái xử lý.
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = các chương trình kết nối tới nhật ký không qua trình duyệt, kể từ khi nhật ký khởi động. danh sách này ở lại trên máy tính chạy nhật ký.
 
@@ -1882,9 +1882,9 @@ journal.window.health.visible.text.recent.errors = lỗi gần đây
 
 journal.window.health.visible.text.retry = thử lại
 
-journal.window.health.visible.text.retry.failed = thử lại thất bại
+journal.window.health.visible.text.retry.failed = không thử lại được
 
-journal.window.health.visible.text.retry.sent = đã gửi thử lại
+journal.window.health.visible.text.retry.sent = đã gửi yêu cầu thử lại
 
 journal.window.health.visible.text.retrying = đang thử lại…
 
@@ -1902,7 +1902,7 @@ journal.window.health.visible.text.screen = màn hình
 
 journal.window.health.visible.text.service.logs = log dịch vụ
 
-journal.window.health.visible.text.service.status.unavailable = không có trạng thái dịch vụ
+journal.window.health.visible.text.service.status.unavailable = không có sẵn trạng thái dịch vụ
 
 journal.window.health.visible.text.services = dịch vụ
 
@@ -1974,7 +1974,7 @@ journal.window.health.vitals.connection.quiet.since = không có cập nhật tr
 
 journal.window.health.vitals.connection.updated = đã cập nhật { $age }
 
-journal.window.health.vitals.health.accessible = tình trạng: { $status }
+journal.window.health.vitals.health.accessible = trạng thái: { $status }
 
 journal.window.health.vitals.heartbeat.stopped = { $quantity ->
    *[other] { $warning_start }{ $count } lần chạy nhật ký đã ngừng báo về:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
@@ -1989,7 +1989,7 @@ journal.window.health.vitals.queues.accessible = hàng chờ: { $status }
 journal.window.health.vitals.schedules.accessible = lịch chạy: { $status }
 
 journal.window.health.vitals.schedules.count = { $quantity ->
-   *[other] { $count } theo lịch
+   *[other] { $count } tác vụ theo lịch
 }
 
 journal.window.health.vitals.service.active = { $service }: đang hoạt động
@@ -2028,7 +2028,7 @@ journal.window.health.vitals.thinking.running = { $quantity ->
    *[other] { $count } đang chạy
 }
 
-journal.window.health.window.explanation.analysis.has.failed.repeatedly = phân tích thất bại nhiều lần.
+journal.window.health.window.explanation.analysis.has.failed.repeatedly = không phân tích được sau nhiều lần thử.
 
 journal.window.health.window.explanation.choose.a.model.in.thinking.before = chọn mô hình trong màn hình suy nghĩ trước khi chạy công việc này.
 
@@ -2054,13 +2054,13 @@ journal.window.health.window.explanation.the.model.repeatedly.returned.an.unusab
 
 journal.window.health.window.explanation.the.recording.could.not.be.read = không đọc được bản ghi âm hoặc video. thay thế nguồn trước khi thử lại.
 
-journal.window.health.window.explanation.the.recording.has.no.audio.stream = bản ghi không có luồng âm thanh.
+journal.window.health.window.explanation.the.recording.has.no.audio.stream = bản ghi âm hoặc video này không có luồng âm thanh.
 
 journal.window.health.window.explanation.this.processing.step.has.been.set = bước xử lý này đã được để riêng.
 
 journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = bản ghi âm này vượt giới hạn xử lý âm thanh trên thiết bị này. bản gốc vẫn được giữ lại. dùng bản ghi ngắn hơn, giảm số rãnh âm thanh, hoặc xử lý trên máy tính.
 
-journal.window.health.window.explanation.this.recording.is.larger.than.the = bản ghi này lớn hơn giới hạn 16 mib trên thiết bị này. bản gốc vẫn được giữ lại. dùng bản ghi nhỏ hơn hoặc xử lý trên máy tính.
+journal.window.health.window.explanation.this.recording.is.larger.than.the = bản ghi âm này lớn hơn giới hạn 16 mib trên thiết bị này. bản gốc vẫn được giữ lại. dùng bản ghi âm nhỏ hơn hoặc xử lý trên máy tính.
 
 journal.window.health.window.explanation.waiting.before.another.attempt = đang chờ trước lần thử tiếp theo.
 
@@ -2108,7 +2108,7 @@ journal.window.health.work.backfill.wait.emailaction = mở nguồn email để 
 
 journal.window.health.work.backfill.wait.model = chọn mô hình trong màn hình suy nghĩ để tiếp tục xử lý.
 
-journal.window.health.work.backfill.wait.offhours = các mục cũ hơn đang chờ khung giờ ngoài giờ để xử lý.
+journal.window.health.work.backfill.wait.offhours = các mục cũ hơn đang chờ xử lý ngoài giờ.
 
 journal.window.health.work.backfill.wait.restore = quá trình xử lý đang chờ nhật ký khôi phục xong.
 
@@ -2158,9 +2158,9 @@ journal.window.health.work.band.recordings = { $quantity ->
    *[other] { $count } mục đang chờ đoạn
 }
 
-journal.window.health.work.done = nhật ký của bạn đã xử lý xong đến { $day }.
+journal.window.health.work.done = nhật ký của bạn đã xử lý xong, ngược về đến { $day }.
 
-journal.window.health.work.done.aside = nhật ký của bạn đã xử lý xong đến { $day }, trừ các mục đã để riêng bên dưới.
+journal.window.health.work.done.aside = nhật ký của bạn đã xử lý xong, ngược về đến { $day }, trừ các mục đã để riêng bên dưới.
 
 journal.window.health.work.hold.allow.older.work = cho phép xử lý việc cũ hơn →
 
@@ -2195,7 +2195,7 @@ journal.window.health.work.hold.reason.count = { $quantity ->
 }
 
 journal.window.health.work.hold.retry.all.body = { $quantity ->
-   *[other] sẽ thử lại { $count } mục đã để riêng. nếu vẫn không chạy được thì mục đó vẫn để riêng.
+   *[other] sẽ thử lại { $count } mục đã để riêng. mục nào vẫn không chạy được thì vẫn để riêng.
 }
 
 journal.window.health.work.hold.retry.all.cancel = giữ để riêng
@@ -2226,7 +2226,7 @@ journal.window.health.work.hold.silent.files = { $quantity ->
    *[other] { $day }: { $count } tệp không có rãnh âm thanh nên thử lại cũng không giúp ích.
 }
 
-journal.window.health.work.hold.stale = mục đã để riêng được kiểm tra lần cuối { $checked_at }. đang kiểm tra lại trạng thái.
+journal.window.health.work.hold.stale = công việc đã để riêng được kiểm tra lần cuối { $checked_at }. đang kiểm tra lại trạng thái.
 
 journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] { $total } mục đang tạm giữ trên toàn bộ nhật ký.
@@ -2248,7 +2248,7 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
    *[other] { $scope }: { $count } tác vụ đang tạm giữ ở lần kiểm tra trước.
 }
 
-journal.window.health.work.hold.unavailable = không có trạng thái công việc đang xếp hàng. trạng thái biết gần nhất, kiểm tra { $checked_at }.
+journal.window.health.work.hold.unavailable = không có sẵn trạng thái công việc đang xếp hàng. trạng thái gần nhất biết được, kiểm tra { $checked_at }.
 
 journal.window.health.work.hold.unreadable.files = { $quantity ->
    *[other] { $day }: không đọc được { $count } tệp, và thử lại cũng không giúp ích.
@@ -2273,7 +2273,7 @@ journal.window.health.work.inspection.incomplete.days = { $quantity ->
 journal.window.health.work.inspection.stale = { $quantity ->
    *[other] đã kiểm tra { $checked_quantity ->
        *[other] { $checked }
-    } / { $total } ngày ({ $range }). tiến độ biết gần nhất, kiểm tra { $checked_at }.
+    } / { $total } ngày ({ $range }). tiến độ gần nhất biết được, kiểm tra { $checked_at }.
 }
 
 journal.window.health.work.inspection.unreadable = { $quantity ->
@@ -2282,7 +2282,7 @@ journal.window.health.work.inspection.unreadable = { $quantity ->
     }
 }
 
-journal.window.health.work.retry.wait = suy nghĩ thất bại vài lần. nhật ký đang chờ vài phút trước khi thử lại.
+journal.window.health.work.retry.wait = suy nghĩ đã vài lần không chạy được. nhật ký đang chờ vài phút trước khi thử lại.
 
 journal.window.health.work.unchecked.days = không kiểm tra được { $days }.
 
@@ -2316,7 +2316,7 @@ journal.window.home.action.open.it = mở mục này →
 
 journal.window.home.action.open.your.week = mở tuần của bạn →
 
-journal.window.home.action.see.health = xem tình trạng →
+journal.window.home.action.see.health = xem trạng thái →
 
 journal.window.home.action.see.status = xem trạng thái →
 
@@ -2334,13 +2334,13 @@ journal.window.home.activity.source.computer = từ máy tính của bạn
 
 journal.window.home.activity.source.computer.named = từ máy tính của bạn ({ $device })
 
-journal.window.home.activity.source.ipad = từ iPad của bạn
+journal.window.home.activity.source.ipad = từ ipad của bạn
 
-journal.window.home.activity.source.ipad.named = từ iPad của bạn ({ $device })
+journal.window.home.activity.source.ipad.named = từ ipad của bạn ({ $device })
 
-journal.window.home.activity.source.iphone = từ iPhone của bạn
+journal.window.home.activity.source.iphone = từ iphone của bạn
 
-journal.window.home.activity.source.iphone.named = từ iPhone của bạn ({ $device })
+journal.window.home.activity.source.iphone.named = từ iphone của bạn ({ $device })
 
 journal.window.home.activity.source.mac = từ máy mac của bạn
 
@@ -2369,7 +2369,7 @@ journal.window.home.activity.source.watch.named = từ đồng hồ của bạn 
 journal.window.home.activity.title.fallback = hoạt động chưa đặt tên
 
 journal.window.home.attention.agent.errors.count = { $quantity ->
-   *[other] { $count } lỗi tác nhân hôm nay. xem điều gì đã xảy ra
+   *[other] { $count } lỗi tác nhân hôm nay. hỏi xem chuyện gì đã xảy ra
 }
 
 journal.window.home.attention.heading = đang chờ bạn
@@ -2631,11 +2631,11 @@ journal.window.home.integrity.issue.zero.byte = { $quantity ->
 
 journal.window.home.integrity.not.checked.yet = chưa chạy lần kiểm tra tính toàn vẹn nào.
 
-journal.window.home.integrity.unavailable = không đọc được lần kiểm tra tính toàn vẹn gần nhất.
+journal.window.home.integrity.unavailable = không đọc được kết quả kiểm tra tính toàn vẹn gần nhất.
 
 journal.window.home.languages.hosted.unavailable.action = mở trang suy nghĩ
 
-journal.window.home.languages.hosted.unavailable.body = âm thanh đặt sang { $language } sẽ chờ trong nhật ký và không bị gửi ra ngoài. để chép lời trên máy tính chạy nhật ký, hãy tắt "chép lời âm thanh trên dịch vụ" trong màn hình suy nghĩ.
+journal.window.home.languages.hosted.unavailable.body = âm thanh đặt là { $language } sẽ chờ trong nhật ký và không bị gửi ra ngoài. để chép lời trên máy tính chạy nhật ký, hãy tắt "chép lời âm thanh trên dịch vụ" trong màn hình suy nghĩ.
 
 journal.window.home.languages.hosted.unavailable.heading = nhận dạng lời nói { $language } chưa có trên xử lý bảo mật
 
@@ -2655,9 +2655,9 @@ journal.window.home.link.label.cancel.on.the.thinking.page = hủy trên trang s
 
 journal.window.home.link.label.check.journal.status = kiểm tra trạng thái nhật ký →
 
-journal.window.home.link.label.check.system.health = kiểm tra tình trạng hệ thống →
+journal.window.home.link.label.check.system.health = kiểm tra trạng thái hệ thống →
 
-journal.window.home.link.label.health = tình trạng →
+journal.window.home.link.label.health = trạng thái →
 
 journal.window.home.link.label.name.voices.in.speakers = đặt tên giọng nói trong trang người nói →
 
@@ -2722,19 +2722,19 @@ journal.window.home.needs.voice.unusable = không thiết lập được giọng
 journal.window.home.night.briefing.not.written = hôm qua chưa có bài tổng hợp.
 
 journal.window.home.night.gap.additional = { $quantity ->
-   *[other] …và { $count } mục nữa chưa xong.
+   *[other] …và { $count } mục nữa không hoàn tất.
 }
 
 journal.window.home.night.gap.runs.failed = { $quantity ->
-   *[other] { $count } lần chạy { $label } chưa xong.
+   *[other] { $count } lần chạy { $label } không hoàn tất.
 }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-   *[other] { $count } lần chạy bản tóm tắt hàng ngày chưa xong.
+   *[other] { $count } lần chạy bản tóm tắt hàng ngày không hoàn tất.
 }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
-   *[other] { $count } lần chạy tài liệu chưa xong.
+   *[other] { $count } lần chạy tài liệu không hoàn tất.
 }
 
 journal.window.home.night.gap.runs.lost = { $quantity ->
@@ -2753,9 +2753,9 @@ journal.window.home.night.notes.not.written = chưa viết hết ghi chú hôm q
 
 journal.window.home.night.processing.did.not.finish = một số xử lý trong đêm chưa xong.
 
-journal.window.home.night.review.did.not.finish = lượt rà soát trong đêm chưa xong.
+journal.window.home.night.review.did.not.finish = lượt rà soát trong đêm không hoàn tất.
 
-journal.window.home.night.status.unavailable = không có trạng thái xử lý hôm qua.
+journal.window.home.night.status.unavailable = không có sẵn trạng thái xử lý hôm qua.
 
 journal.window.home.night.work.did.not.finish = một số việc trong đêm chưa xong.
 
@@ -2809,7 +2809,7 @@ journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = không thể hoàn tác.
 
-journal.window.home.originals.confirm.delete.named.stream.second = bản sao lưu có một bản sao nhưng không kiểm tra được từ đây.
+journal.window.home.originals.confirm.delete.named.stream.second = trong bản sao lưu của bạn có một bản sao, nhưng từ đây không kiểm tra được.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
    *[other] không có mục nào khác bị xóa theo.
@@ -2881,7 +2881,7 @@ journal.window.home.originals.copy.confirm.cancel = hủy
 
 journal.window.home.originals.copy.confirm.go.trash = chuyển vào thùng rác
 
-journal.window.home.originals.copy.confirm.recover.body = thao tác này hoàn tất mọi lượt xóa đã dừng giữa chừng. bản gốc chưa bị xóa sẽ quay lại đoạn tương ứng. phần còn lại vẫn bị xóa, và những mục cài đặt thời gian giữ đánh dấu sẽ nằm trong thùng rác.
+journal.window.home.originals.copy.confirm.recover.body = thao tác này hoàn tất mọi lượt xóa đã dừng giữa chừng. bản gốc chưa bị xóa sẽ quay lại đoạn tương ứng. phần còn lại vẫn bị xóa, và những mục do cài đặt thời gian giữ đánh dấu sẽ nằm trong thùng rác.
 
 journal.window.home.originals.copy.confirm.recover.go = hoàn tất các lượt xóa
 
@@ -2901,7 +2901,7 @@ journal.window.home.originals.copy.done.declined.unknown = chưa có gì bị x�
 
 journal.window.home.originals.copy.done.kept.offload = giữ lại lúc này. mục này sẽ quay lại sau lần sao lưu tiếp theo.
 
-journal.window.home.originals.copy.done.kept.policy = giữ lại lúc này. mục này sẽ quay lại ở lần dựng lại phần danh sách này.
+journal.window.home.originals.copy.done.kept.policy = giữ lại lúc này. mục này sẽ quay lại khi phần danh sách này được dựng lại lần tới.
 
 journal.window.home.originals.copy.done.open.trash = mở thùng rác
 
@@ -2927,9 +2927,9 @@ journal.window.home.originals.copy.operation.completed = đã xóa xong.
 
 journal.window.home.originals.copy.operation.held = việc xóa chưa hoàn tất hẳn.
 
-journal.window.home.originals.copy.operation.record.unavailable = không có bản ghi xóa.
+journal.window.home.originals.copy.operation.record.unavailable = không có sẵn bản ghi xóa.
 
-journal.window.home.originals.copy.operation.refused = chưa bắt đầu xóa.
+journal.window.home.originals.copy.operation.refused = lượt xóa không bắt đầu.
 
 journal.window.home.originals.copy.operation.running = đang xóa.
 
@@ -2945,7 +2945,7 @@ journal.window.home.originals.copy.operation.unavailable = không kiểm tra đ�
 
 journal.window.home.originals.copy.operation.unknown = không rõ phần nào đã xóa và phần nào chưa.
 
-journal.window.home.originals.copy.page.selection = lựa chọn chỉ áp dụng cho trang này và sẽ xóa khi bạn đổi trang.
+journal.window.home.originals.copy.page.selection = lựa chọn chỉ áp dụng cho trang này và sẽ mất khi bạn đổi trang.
 
 journal.window.home.originals.copy.row.delete = xóa bản gốc
 
@@ -2971,7 +2971,7 @@ journal.window.home.originals.group.keep.count = { $quantity ->
    *[other] { $original_count } bản gốc ({ $size }) vẫn nằm nguyên chỗ cũ.
 }
 
-journal.window.home.originals.group.keep.heading = giữ lại lúc này các bản gốc từ { $group_name }?
+journal.window.home.originals.group.keep.heading = tạm giữ các bản gốc từ { $group_name }?
 
 journal.window.home.originals.group.keep.retention = những bản được cài đặt thời gian giữ đánh dấu sẽ quay lại danh sách này ở lần dựng lại tiếp theo, tức mỗi ngày một lần.
 
@@ -2982,7 +2982,7 @@ journal.window.home.originals.group.left.count = { $quantity ->
 journal.window.home.originals.group.left.none = không còn mục nào cần quyết định ở đây.
 
 journal.window.home.originals.group.left.out = { $quantity ->
-    *[other] { $recording_count } bản ghi âm hoặc màn hình không nằm trong mục này. hãy xem lại từng mục một.
+    *[other] { $recording_count } bản ghi âm hoặc bản ghi màn hình không nằm trong mục này. hãy xem lại từng mục một.
     }
 
 journal.window.home.originals.group.nothing.done = chưa có gì bị xóa hoặc gỡ khỏi danh sách.
@@ -3013,7 +3013,7 @@ journal.window.home.originals.group.stopped.days = đã dừng vì số ngày b�
 
 journal.window.home.originals.group.stopped.hidden = đã dừng vì trang này không còn ở trên màn hình.
 
-journal.window.home.originals.group.stopped.left = { $group_name }: đã dừng khi bạn rời trang này. có thể đã xử lý xong những bản gốc đang chạy dở. danh sách ở đây là phần còn lại.
+journal.window.home.originals.group.stopped.left = { $group_name }: đã dừng khi bạn rời trang này. có thể đã xử lý xong những bản gốc đang làm dở. danh sách ở đây là phần còn lại.
 
 journal.window.home.originals.group.stopped.look = xem lại riêng mục này:
 
@@ -3023,16 +3023,16 @@ journal.window.home.originals.group.stopped.owner = bạn đã dừng thao tác 
 
 journal.window.home.originals.group.stopped.partial = đã dừng vì một trong các mục này không chạy đúng như dự kiến.
 
-journal.window.home.originals.group.stopped.refused = không bắt đầu được đợt bản gốc tiếp theo. có thể có thứ khác đang dùng các bản gốc này, chẳng hạn như bản sao lưu hoặc nhật ký của bạn đang mở ở cửa sổ khác.
+journal.window.home.originals.group.stopped.refused = không bắt đầu được đợt bản gốc tiếp theo. có thể có thứ khác đang dùng các bản gốc này, chẳng hạn như một lượt sao lưu đang chạy hoặc nhật ký của bạn đang mở ở cửa sổ khác.
 
-journal.window.home.originals.group.stopped.unknown = đã dừng vì không rõ điều gì đã xảy ra với các mục cuối cùng.
+journal.window.home.originals.group.stopped.unknown = đã dừng vì không rõ điều gì đã xảy ra với các mục vừa xử lý.
 
 journal.window.home.originals.group.stopped.unread = đã dừng vì không đọc được các mục tiếp theo.
 
-journal.window.home.originals.group.stopping = đang dừng. chờ hoàn tất các mục đang chạy dở.
+journal.window.home.originals.group.stopping = đang dừng. chờ hoàn tất các mục đang xử lý dở.
 
 journal.window.home.originals.group.unfinished = { $quantity ->
-    *[other] chưa xóa xong { $recording_count } bản ghi. bạn có thể hoàn tất từ danh sách bên dưới.
+    *[other] chưa xóa xong { $recording_count } bản ghi âm hoặc bản ghi màn hình. bạn có thể hoàn tất từ danh sách bên dưới.
     }
 
 journal.window.home.originals.group.unread = không đọc được các bản gốc này. chưa có gì bị xóa.
@@ -3052,7 +3052,7 @@ journal.window.home.originals.receipt.deleted = { $quantity ->
     }
 
 journal.window.home.originals.receipt.kept = { $quantity ->
-    *[other] tạm giữ { $original_count } mục.
+    *[other] đã tạm giữ { $original_count } mục.
     }
 
 journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
@@ -3072,7 +3072,7 @@ journal.window.home.originals.receipt.not.removed = { $quantity ->
     }
 
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
-    *[other] { $original_count } bản gốc đã bị xóa hoặc chuyển vào thùng rác. không đọc được thùng rác nên không rõ kết quả nào.
+    *[other] { $original_count } bản gốc đã bị xóa hoặc chuyển vào thùng rác. không đọc được thùng rác nên không rõ là trường hợp nào.
     }
 
 journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
@@ -3080,7 +3080,7 @@ journal.window.home.originals.receipt.refused.named = { $original_name }: { $rea
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-    *[other] bản gốc sẽ xóa hẳn vào { $erase_day }, và dung lượng được trả lại khi đó. bạn có thể xóa hẳn sớm hơn từ thùng rác.
+    *[other] bản gốc sẽ bị xóa hẳn vào { $erase_day }, và dung lượng được trả lại khi đó. bạn có thể xóa hẳn sớm hơn từ thùng rác.
     }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
@@ -3092,7 +3092,7 @@ journal.window.home.originals.row.contents.count = { $quantity ->
     }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-    *[other] { $original_count } bản gốc đã có bản sao lưu sao chép ra ngoài thiết bị của bạn.
+    *[other] { $original_count } bản gốc đã được bản sao lưu chép ra khỏi thiết bị của bạn.
     }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
@@ -3227,7 +3227,7 @@ journal.window.home.status.service.restarting = { $service } liên tục dừng 
 
 journal.window.home.status.service.stopped = { $service } đã dừng và không tự khởi động lại.
 
-journal.window.home.status.transcripts.today = xem hôm nay trong ký ức
+journal.window.home.status.transcripts.today = xem hôm nay trong màn hình ký ức
 
 journal.window.home.text.backup.status.is.unavailable = không có sẵn trạng thái sao lưu.
 
@@ -3239,7 +3239,7 @@ journal.window.home.text.queued.work.status.is.unavailable = không có sẵn tr
 
 journal.window.home.text.service.status.is.unavailable = không có sẵn trạng thái dịch vụ.
 
-journal.window.home.text.the.backup.key.couldn.t.open = khóa sao lưu không mở được nơi lưu bản sao lưu của bạn. kiểm tra sao lưu trong mục tình trạng.
+journal.window.home.text.the.backup.key.couldn.t.open = khóa sao lưu không mở được nơi lưu bản sao lưu của bạn. kiểm tra sao lưu trong mục trạng thái.
 
 journal.window.home.time.ago.day = { $quantity ->
     *[other] { $count } ngày trước
@@ -3293,7 +3293,7 @@ journal.window.home.today.facets.measured.count = { $quantity ->
     *[other] thời gian theo từng khía cạnh · đã đo cho { $measured_count } trên { $activity_count } hoạt động
     }
 
-journal.window.home.today.nothing.written.yet = hôm nay chưa có gì được viết lại. nhật ký của bạn sẽ thêm vào đây trong ngày.
+journal.window.home.today.nothing.written.yet = chưa có bài tổng hợp nào cho hôm nay. nhật ký của bạn sẽ thêm vào đây trong ngày.
 
 journal.window.home.today.summary.not.written.yet = chưa viết bản tóm tắt hôm nay.
 
@@ -3337,9 +3337,9 @@ journal.window.home.visible.text.no.named.connections.yet = chưa có kết nố
 
 journal.window.home.visible.text.no.speech.was.found.in.the = không tìm thấy lời nói trong đoạn từ
 
-journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ngày hôm qua không có gì để viết lại.
+journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ngày hôm qua không có gì để tổng hợp.
 
-journal.window.home.visible.text.nothing.from.yesterday.was.written.up = ngày hôm qua chưa có gì được viết lại.
+journal.window.home.visible.text.nothing.from.yesterday.was.written.up = ngày hôm qua chưa có gì được tổng hợp.
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = chưa có nội dung có âm thanh nào vào nhật ký của bạn. hãy bật micrô trong ứng dụng solstone để thử.
 
@@ -3351,7 +3351,7 @@ journal.window.home.visible.text.on.your.journal.s.computer.run = trên máy tí
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = chỉ tuần này thay đổi. ký ức vẫn ở lại trong nhật ký của bạn.
 
-journal.window.home.visible.text.opens.where.it.came.from.so = mở nơi xuất phát để bạn kiểm tra.
+journal.window.home.visible.text.opens.where.it.came.from.so = mở nguồn gốc để bạn kiểm tra.
 
 journal.window.home.visible.text.previous = trước
 
@@ -3379,9 +3379,9 @@ journal.window.home.visible.text.waiting.for.the.next.segment.this = đang chờ
 
 journal.window.home.visible.text.was.written.out = đã được viết ra.
 
-journal.window.home.visible.text.what.this.summary.covers.wasn.t = phạm vi bản tóm tắt này bao gồm đã không được lưu kèm.
+journal.window.home.visible.text.what.this.summary.covers.wasn.t = không lưu kèm thông tin về những gì bản tóm tắt này bao gồm.
 
-journal.window.home.visible.text.yesterday.is.being.written.up = đang viết lại ngày hôm qua…
+journal.window.home.visible.text.yesterday.is.being.written.up = đang viết bài tổng hợp hôm qua…
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = nhật ký của bạn giữ mọi thứ cho đến khi bạn làm vậy.
 
@@ -3457,7 +3457,7 @@ journal.window.home.week.day.long.tuesday = thứ ba
 
 journal.window.home.week.day.long.wednesday = thứ tư
 
-journal.window.home.week.day.open.activities = mở trong hoạt động
+journal.window.home.week.day.open.activities = mở trong trang hoạt động
 
 journal.window.home.week.day.short.fri = T6
 
@@ -3539,7 +3539,7 @@ journal.window.home.week.peek.briefing = từ bản tóm tắt hàng ngày cho{ 
 
 journal.window.home.week.peek.moment = mở khoảnh khắc đó →
 
-journal.window.home.week.peek.thinking = mở trong suy nghĩ →
+journal.window.home.week.peek.thinking = mở trong trang suy nghĩ →
 
 journal.window.home.week.said.heading = điều bạn đã nói
 
@@ -3585,7 +3585,7 @@ journal.window.home.window.explanation.reload.to.try.again = tải lại để t
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = hiện không có sẵn trạng thái dịch vụ.
 
-journal.window.home.window.explanation.this.is.where.your.day.comes = đây là nơi ngày của bạn kết nối lại với nhau: chuyện gì đã xảy ra được viết lại, cùng con người và sự việc liên quan. các mục sẽ hiện ở đây khi những gì bạn chia sẻ với ứng dụng solstone đi vào nhật ký của bạn.
+journal.window.home.window.explanation.this.is.where.your.day.comes = đây là nơi ghép lại một ngày của bạn: chuyện gì đã xảy ra, viết thành bài tổng hợp, cùng con người và sự việc liên quan. các mục sẽ hiện ở đây khi những gì bạn chia sẻ với ứng dụng solstone đi vào nhật ký của bạn.
 
 journal.window.home.window.explanation.time.in.each.facet = thời gian theo từng khía cạnh
 
@@ -3607,7 +3607,7 @@ journal.window.home.yesterday.activities.heading = hoạt động
 
 journal.window.home.yesterday.experiences.heading = trải nghiệm
 
-journal.window.sol.link.capability.runtime.unavailable = ứng dụng journal không có môi trường chạy trên máy này
+journal.window.sol.link.capability.runtime.unavailable = ứng dụng journal không cung cấp môi trường chạy trên máy này
 
 journal.window.sol.link.fit.blocked.gpu.absent = máy tính này không có GPU được hỗ trợ cho suy nghĩ trên máy, nên mô hình của riêng bạn đã được chọn sẵn ở đây.
 
@@ -3653,7 +3653,7 @@ journal.window.view.activities.keywords = ngày, lịch, khía cạnh, đã làm
 
 journal.window.view.activities.label = hoạt động
 
-journal.window.view.activities.source = do nhật ký của bạn viết lại từ những gì bạn chia sẻ
+journal.window.view.activities.source = do nhật ký của bạn tổng hợp từ những gì bạn chia sẻ
 
 journal.window.view.agents.description = kết nối tác nhân AI để đọc và tìm trong nhật ký của bạn, trong phạm vi bạn chọn
 
@@ -3711,7 +3711,7 @@ journal.window.view.entities.keywords = mọi người, tên, tổ chức, công
 
 journal.window.view.entities.label = thực thể
 
-journal.window.view.entities.source = những tên nhật ký của bạn tìm thấy trong nội dung đang giữ
+journal.window.view.entities.source = những tên mà nhật ký của bạn tìm thấy trong nội dung đang giữ
 
 journal.window.view.experiences.date.count = { $quantity ->
     *[other] { $count } trải nghiệm
@@ -3737,17 +3737,17 @@ journal.window.view.health.description = xem nhật ký của bạn có theo k�
 
 journal.window.view.health.keywords = trạng thái, tình trạng, lỗi, xử lý, hoạt động, sự cố, hỏng, chậm, cập nhật, phiên bản
 
-journal.window.view.health.label = tình trạng
+journal.window.view.health.label = trạng thái
 
 journal.window.view.health.source = các kiểm tra của chính nhật ký
 
-journal.window.view.home.description = hôm nay và hôm qua đã được viết lại, cùng bất cứ điều gì nhật ký cần ở bạn
+journal.window.view.home.description = bài tổng hợp hôm nay và hôm qua, cùng bất cứ điều gì nhật ký cần ở bạn
 
 journal.window.view.home.keywords = hôm nay, trang chính, hôm qua, bản tóm tắt, tuần
 
 journal.window.view.home.label = hôm nay
 
-journal.window.view.home.source = do nhật ký viết lại từ mọi thứ bên trong
+journal.window.view.home.source = do nhật ký viết từ mọi thứ bên trong
 
 journal.window.view.import.description = đưa cuộc trò chuyện, lịch, ghi chú, âm thanh và buổi tập vào nhật ký
 
@@ -3803,7 +3803,7 @@ journal.window.view.network.label = kết nối mạng
 
 journal.window.view.network.source = thiết bị của bạn
 
-journal.window.view.notifications.description = đọc nhìn lại tuần qua, thông báo quyền truy cập và cảnh báo lưu trong nhật ký của bạn.
+journal.window.view.notifications.description = đọc phần nhìn lại tuần qua, thông báo quyền truy cập và cảnh báo lưu trong nhật ký của bạn.
 
 journal.window.view.notifications.keywords = thông báo, cảnh báo, lịch sử
 
@@ -3843,7 +3843,7 @@ journal.window.view.speakers.date.one = đoạn
 
 journal.window.view.speakers.date.other = đoạn
 
-journal.window.view.speakers.description = các giọng nói trong âm thanh của bạn: dạy giọng của bạn, đặt tên người khác, sửa xem ai đã nói gì
+journal.window.view.speakers.description = các giọng nói trong âm thanh của bạn: dạy nhận giọng của bạn, đặt tên người khác, sửa lại ai đã nói gì
 
 journal.window.view.speakers.keywords = giọng nói, người nói, ai, đã nói
 
@@ -3899,7 +3899,7 @@ journal.window.view.transcripts.label = bản chép lời
 
 journal.window.view.transcripts.source = từ micrô và màn hình của bạn qua ứng dụng solstone, và từ các bản nhập
 
-journal.window.view.year.description = cả một năm trong một nơi: từng ngày, cùng từng địa điểm và tên theo tuần
+journal.window.view.year.description = cả một năm cùng lúc: từng ngày, cùng từng địa điểm và tên theo tuần
 
 journal.window.view.year.keywords = năm, lịch, địa điểm, mọi người, tên, tuần
 
