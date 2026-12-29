@@ -1872,13 +1872,6 @@ mod tests {
         ) -> Result<solstone_core_sol_client::transport::HttpResponse, ClientError> {
             Err(ClientError::unreachable(None))
         }
-
-        fn open_sse(
-            &self,
-            _request: solstone_core_sol_client::transport::SseRequest,
-        ) -> Result<solstone_core_sol_client::transport::SseStream, ClientError> {
-            Err(ClientError::unreachable(None))
-        }
     }
 
     struct EmptyStdinProvider;

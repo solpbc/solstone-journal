@@ -135,9 +135,13 @@ fn get_status(transport: &UreqHttpTransport) -> Result<HttpResponse, ClientError
     })
 }
 
-fn open_events(transport: &UreqHttpTransport) -> Result<SseStream, ClientError> {
-    transport.open_sse(SseRequest {
-        path: "/app/health/api/events".into(),
+fn request_with_open_timeout(transport: &UreqHttpTransport) -> Result<HttpResponse, ClientError> {
+    transport.request(ApiRequest {
+        method: HttpMethod::Get,
+        path: "/app/network/api/status".into(),
+        params: vec![],
+        json: None,
+        headers: vec![],
         policy: TimeoutPolicy::SseOpen,
     })
 }
@@ -488,7 +492,7 @@ fn stopped_default_endpoint_returns_unreachable_without_contacting_implicit_port
             Err(ClientError::Unreachable { .. })
         ));
         assert!(matches!(
-            open_events(&transport),
+            request_with_open_timeout(&transport),
             Err(ClientError::Unreachable { .. })
         ));
     }
@@ -535,7 +539,7 @@ fn explicit_missing_or_empty_socket_fails_closed_with_and_without_root() {
             Err(ClientError::LocalTargetUnavailable)
         ));
         assert!(matches!(
-            open_events(&transport_missing),
+            request_with_open_timeout(&transport_missing),
             Err(ClientError::LocalTargetUnavailable)
         ));
 
@@ -559,7 +563,7 @@ fn explicit_missing_or_empty_socket_fails_closed_with_and_without_root() {
             Err(ClientError::LocalTargetUnavailable)
         ));
         assert!(matches!(
-            open_events(&transport_empty),
+            request_with_open_timeout(&transport_empty),
             Err(ClientError::LocalTargetUnavailable)
         ));
     }
@@ -603,7 +607,7 @@ fn explicit_and_supervised_tcp_distinguish_refused_from_wrong_root() {
         |_| panic!("explicit TCP does not call socket_for_journal"),
     );
     assert!(matches!(
-        open_events(&explicit_stopped),
+        request_with_open_timeout(&explicit_stopped),
         Err(ClientError::Unreachable { .. })
     ));
 
@@ -620,7 +624,7 @@ fn explicit_and_supervised_tcp_distinguish_refused_from_wrong_root() {
         |_| Ok(None),
     );
     assert!(matches!(
-        open_events(&supervised_stopped),
+        request_with_open_timeout(&supervised_stopped),
         Err(ClientError::Unreachable { .. })
     ));
 

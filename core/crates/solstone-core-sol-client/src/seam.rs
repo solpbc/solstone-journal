@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::ClientError;
 pub use crate::transport::{
-    ApiRequest, HttpResponse, SseRequest, SseStream, TimeoutPolicy, UploadError, UploadRequest,
-    UploadSource, memory_sse_stream, ordered_query_pairs,
+    ApiRequest, HttpResponse, TimeoutPolicy, UploadError, UploadRequest, UploadSource,
+    ordered_query_pairs,
 };
 
 pub trait HttpTransport {
@@ -31,7 +31,6 @@ pub trait HttpTransport {
         })?;
         Ok(self.upload(request)?)
     }
-    fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError>;
 }
 
 pub trait Clock {
@@ -479,10 +478,6 @@ pub enum ExpectedHttpCall {
         expected: UploadRequest,
         result: Result<HttpResponse, ClientError>,
     },
-    Sse {
-        expected: SseRequest,
-        chunks: Vec<Vec<u8>>,
-    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -500,10 +495,6 @@ pub enum RecordedHttpCall {
         files: Vec<RecordedMultipartFile>,
         data: Vec<(String, String)>,
         headers: Vec<(String, String)>,
-        timeout_policy: String,
-    },
-    Sse {
-        path: String,
         timeout_policy: String,
     },
 }
@@ -882,20 +873,6 @@ impl HttpTransport for ScriptedHttpTransport {
                 result
             }
             other => panic!("expected HTTP upload call, got {other:?}"),
-        }
-    }
-
-    fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError> {
-        self.recorded.borrow_mut().push(RecordedHttpCall::Sse {
-            path: request.path.clone(),
-            timeout_policy: request.policy.label().to_string(),
-        });
-        match self.calls.borrow_mut().pop_front() {
-            Some(ExpectedHttpCall::Sse { expected, chunks }) => {
-                assert_eq!(request, expected);
-                Ok(memory_sse_stream(chunks, request.policy))
-            }
-            other => panic!("expected HTTP SSE call, got {other:?}"),
         }
     }
 }

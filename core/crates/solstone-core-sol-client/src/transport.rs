@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::io::{Cursor, Read};
+use std::io::Read;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -189,23 +189,10 @@ pub struct UploadRequest<B = Vec<u8>> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SseRequest {
-    pub path: String,
-    pub policy: TimeoutPolicy,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpResponse {
     pub status: u16,
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
-    pub policy: TimeoutPolicy,
-}
-
-pub struct SseStream {
-    pub status: u16,
-    pub headers: Vec<(String, String)>,
-    pub body: Box<dyn Read + Send>,
     pub policy: TimeoutPolicy,
 }
 
@@ -796,29 +783,6 @@ impl HttpTransport for UreqHttpTransport {
             &request.path,
         )?)
     }
-
-    fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError> {
-        self.check_local_target()?;
-        assert!(
-            request.path.starts_with('/'),
-            "convey path must start with '/'"
-        );
-        let url = build_url(&self.base_url, &request.path, &[]);
-        let policy = request.policy;
-        let response = self
-            .agent(policy)
-            .get(&url)
-            .call()
-            .map_err(|error| map_ureq_error(error, policy, HttpMethod::Get, &request.path))?;
-        let status = response.status().as_u16();
-        let headers = collect_headers(response.headers());
-        Ok(SseStream {
-            status,
-            headers,
-            body: Box::new(response.into_body().into_reader()),
-            policy,
-        })
-    }
 }
 
 fn agent_for(policy: TimeoutPolicy) -> ureq::Agent {
@@ -1021,17 +985,6 @@ pub fn selected_http_client_surface() -> (&'static str, usize) {
         std::mem::size_of::<ureq::http::Response<ureq::Body>>()
             + std::mem::size_of::<ureq::Error>(),
     )
-}
-
-#[must_use]
-pub fn memory_sse_stream(chunks: Vec<Vec<u8>>, policy: TimeoutPolicy) -> SseStream {
-    let bytes = chunks.into_iter().flatten().collect::<Vec<_>>();
-    SseStream {
-        status: 200,
-        headers: vec![],
-        body: Box::new(Cursor::new(bytes)),
-        policy,
-    }
 }
 
 #[cfg(test)]
@@ -1507,16 +1460,17 @@ mod delete_body_tests {
             BlockingPipeServer::flush_file(&c);
             drop(c);
 
-            // 4. Streaming SSE
+            // 4. Delayed multi-write JSON response under TimeoutPolicy::SseOpen
             let mut c = server.accept().unwrap();
-            let _ = read_req(&mut c);
+            let head = read_req(&mut c);
+            assert!(head.starts_with("POST /api/long HTTP/1.1"));
             c.write_all(
-                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: first\n\n",
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"part\":",
             )
             .unwrap();
             BlockingPipeServer::flush_file(&c);
             std::thread::sleep(Duration::from_millis(60));
-            c.write_all(b"data: second\n\n").unwrap();
+            c.write_all(b"\"done\"}").unwrap();
             BlockingPipeServer::flush_file(&c);
             drop(c);
 
@@ -1581,15 +1535,18 @@ mod delete_body_tests {
             .unwrap();
         assert_eq!(uploaded.status, 201);
 
-        let mut sse = selected
-            .open_sse(SseRequest {
-                path: "/api/events".to_owned(),
+        let long = selected
+            .request(ApiRequest {
+                method: HttpMethod::Post,
+                path: "/api/long".to_owned(),
+                params: vec![],
+                json: Some(serde_json::json!({})),
+                headers: vec![],
                 policy: TimeoutPolicy::SseOpen,
             })
             .unwrap();
-        let mut sse_text = String::new();
-        sse.body.read_to_string(&mut sse_text).unwrap();
-        assert!(sse_text.contains("data: first") && sse_text.contains("data: second"));
+        assert_eq!(long.status, 200);
+        assert_eq!(long.body, br#"{"part":"done"}"#);
 
         let pipe_for_journal = pipe.clone();
         let selected = UreqHttpTransport::for_environment_with(

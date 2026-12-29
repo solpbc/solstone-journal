@@ -19,5 +19,4 @@ pub mod qr;
 pub mod resident;
 pub mod seam;
 pub mod secret_input;
-pub mod sse;
 pub mod transport;

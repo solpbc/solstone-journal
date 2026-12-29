@@ -10,9 +10,7 @@ use solstone_core_callosum::CallosumOneShotSender;
 use solstone_core_sol_client::command::{CommandContext, CommandOutput};
 use solstone_core_sol_client::error::ClientError;
 use solstone_core_sol_client::seam::{HttpTransport, NotificationSink, NotificationSinkError};
-use solstone_core_sol_client::transport::{
-    ApiRequest, HttpResponse, SseRequest, SseStream, UploadRequest,
-};
+use solstone_core_sol_client::transport::{ApiRequest, HttpResponse, UploadRequest};
 
 use crate::Outcome;
 use crate::host::resolution_failure;
@@ -108,10 +106,6 @@ impl HttpTransport for NotifyHttpTransport {
     }
 
     fn upload(&self, _request: UploadRequest) -> Result<HttpResponse, ClientError> {
-        unreachable!("journal notify never invokes HttpTransport")
-    }
-
-    fn open_sse(&self, _request: SseRequest) -> Result<SseStream, ClientError> {
         unreachable!("journal notify never invokes HttpTransport")
     }
 }

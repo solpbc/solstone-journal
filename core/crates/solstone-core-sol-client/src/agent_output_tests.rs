@@ -5,7 +5,7 @@ use crate::aggregate::handler_for;
 use crate::command::{CommandContext, CommandOutput};
 use crate::error::ClientError;
 use crate::seam::HttpTransport;
-use crate::transport::{ApiRequest, HttpResponse, SseRequest, SseStream, UploadRequest};
+use crate::transport::{ApiRequest, HttpResponse, UploadRequest};
 use pulldown_cmark::{Event, Options, Parser, Tag};
 use serde_json::{Value, json};
 use std::cell::RefCell;
@@ -29,9 +29,6 @@ impl HttpTransport for Replies {
     }
     fn upload(&self, _: UploadRequest) -> Result<HttpResponse, ClientError> {
         panic!("unexpected upload")
-    }
-    fn open_sse(&self, _: SseRequest) -> Result<SseStream, ClientError> {
-        panic!("unexpected stream")
     }
 }
 fn run(path: &[&str], args: &[&str], responses: Vec<(&'static str, Value)>) -> CommandOutput {

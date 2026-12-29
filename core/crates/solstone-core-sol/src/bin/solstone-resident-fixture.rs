@@ -9,9 +9,7 @@ use solstone_core_sol_client::command::{CommandContext, CommandOutput};
 use solstone_core_sol_client::error::ClientError;
 use solstone_core_sol_client::resident::ResidentCommand;
 use solstone_core_sol_client::seam::HttpTransport;
-use solstone_core_sol_client::transport::{
-    ApiRequest, HttpResponse, SseRequest, SseStream, UploadRequest,
-};
+use solstone_core_sol_client::transport::{ApiRequest, HttpResponse, UploadRequest};
 
 const EXIT_TEMPFAIL: i32 = 75;
 
@@ -24,10 +22,6 @@ impl HttpTransport for FixtureTransport {
 
     fn upload(&self, _request: UploadRequest) -> Result<HttpResponse, ClientError> {
         panic!("resident fixture must not issue HTTP uploads")
-    }
-
-    fn open_sse(&self, _request: SseRequest) -> Result<SseStream, ClientError> {
-        panic!("resident fixture must not open SSE streams")
     }
 }
 
