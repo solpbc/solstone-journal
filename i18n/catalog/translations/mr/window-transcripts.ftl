@@ -3069,7 +3069,7 @@ journal.window.transcripts.speaker.copy.line.only.body = तुमचे उत�
 
 journal.window.transcripts.speaker.copy.line.only.link = वक्ते
 
-journal.window.transcripts.speaker.copy.line.owner = तुमच्या जर्नलला अजून माहीत नाही की तुम्ही कोणती व्यक्ती आहात, त्यामुळे ते ओळींवर त्या तुमच्या असल्याची खूण करू शकत नाही.
+journal.window.transcripts.speaker.copy.line.owner = तुम्ही कोणती व्यक्ती आहात हे तुमच्या जर्नलला अजून माहीत नाही, त्यामुळे ओळी तुमच्या असल्याची खूण करता येत नाही.
 
 journal.window.transcripts.speaker.copy.line.person = ती व्यक्ती निवडता येत नाही. दुसरी कोणतीतरी व्यक्ती किंवा तुमच्या ओळखीची नसलेली व्यक्ती निवडा.
 
