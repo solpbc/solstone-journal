@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = dấu thời gian
 
 journal.cli.grab.level4.empty = không có khung hình đủ điều kiện trong phần phân tích màn hình này.
 
-journal.cli.grab.level4.footer = kiểm tra:      { $inspect_command }{ $line_break }lưu một khung: { $save_one_command }{ $line_break }lưu nhiều:     { $save_many_command }{ $line_break }{ $line_break }cách trích xuất hoạt động:{ $line_break }  để lưu khung hình, grab giải mã video từ đầu đến frame_id cao nhất{ $line_break }  bạn yêu cầu. khi lưu 7,12,23 trong một lần, số khung hình giải mã bằng{ $line_break }  khi chỉ lưu 23. yêu cầu các khung hình từ cùng màn hình trong một lần.{ $line_break }  dùng tên tệp hình ảnh cho PATH, kể cả khi lưu nhiều khung hình.
+journal.cli.grab.level4.footer = kiểm tra:      { $inspect_command }{ $line_break }lưu một khung: { $save_one_command }{ $line_break }lưu nhiều:     { $save_many_command }{ $line_break }{ $line_break }cách grab trích xuất khung hình:{ $line_break }  để lưu khung hình, grab giải mã video từ đầu đến frame_id cao nhất{ $line_break }  bạn yêu cầu. khi lưu 7,12,23 trong một lần, số khung hình phải giải mã{ $line_break }  bằng với khi chỉ lưu 23. yêu cầu khung hình từ cùng màn hình trong một lần.{ $line_break }  dùng tên tệp hình ảnh cho PATH, kể cả khi lưu nhiều khung hình.
 
 journal.cli.grab.level4.legacy = không có khung hình nào được phân tích: tệp dùng lược đồ trước frame_id
 
@@ -1668,7 +1668,7 @@ journal.cli.journal.facet.record.link.invalid = liên kết thực thể của k
 
 journal.cli.journal.facet.record.malformed.activity = không đọc được định nghĩa hoạt động tại { $path } dòng { $line }: { $reason }
 
-journal.cli.journal.facet.record.malformed.observation = ghi nhận sai định dạng { $source } dòng { $line }: { $reason }
+journal.cli.journal.facet.record.malformed.observation = ghi nhận sai định dạng trong { $source } tại dòng { $line }: { $reason }
 
 journal.cli.journal.facet.record.marker.invalid = tệp đánh dấu hoàn tất sửa liên kết thực thể của khía cạnh bị trống hoặc sai định dạng: { $path }
 
