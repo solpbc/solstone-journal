@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - if you stopped your journal in run state, clicking the journal app in the Dock could start it again. clicking the Dock icon now brings the window forward and leaves a stopped journal stopped.
+- if your journal is large, opening the location pane could leave disk used on "unknown" for several seconds. the location pane now loads disk used faster.
 
 ## [2.0.124 (build 178)] - 2026-12-28
 
