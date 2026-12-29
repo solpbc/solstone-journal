@@ -965,8 +965,17 @@ async fn ac10_config_busy_routes() {
         ),
         ("/app/settings/api/validate-keys", json!({})),
         ("/app/settings/api/vision", json!({"max_extractions":10})),
+        (
+            "/app/settings/api/vision",
+            json!({"category_change":{"social":{"importance":"low"}}}),
+        ),
+        (
+            "/app/settings/api/storage",
+            json!({"per_stream_change":{"tmux":null}}),
+        ),
     ] {
         let root = crate::test_support::phase_root("rich");
+        let before = fs::read(root.path().join("config/journal.json")).expect("config");
         let _lock = hold_lock(
             root.path().join("config/journal.json"),
             LockOptions::default(),
@@ -985,6 +994,8 @@ async fn ac10_config_busy_routes() {
         .await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{path}");
         assert_eq!(response["reason_code"], "config_busy", "{path}");
+        let after = fs::read(root.path().join("config/journal.json")).expect("config");
+        assert_eq!(after, before, "{path}");
     }
 }
 

@@ -1825,6 +1825,144 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.strictEqual(nameOn(gone, 1), '', 'nor is it put on another recording');
   });
 
+  // ---- a day with more segments than one page of the list
+
+  const MANY = Array.from({ length: 45 }, (_, i) => {
+    const minute = String(i).padStart(2, '0');
+    return { ...segment(0), key: `08${minute}00_60`, start: `08:${minute}`, end: `08:${minute}`, duration: 60 };
+  });
+  // The day as the journal answers for it. A voice is heard in 30 of them.
+  const manySegments = () => {
+    const base = journal(env.copy);
+    return (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (!u.pathname.startsWith('/app/speakers/api/segments/')) return base(url, opts);
+      const all = u.searchParams.get('speaker') ? MANY.filter((_, i) => i % 3) : MANY;
+      const offset = Number(u.searchParams.get('offset') || 0);
+      return { segments: all.slice(offset, offset + Number(u.searchParams.get('limit'))), total: all.length };
+    };
+  };
+  const shownKeys = (p) => segmentItems(p).map((item) => item.textContent);
+  const pages = (p) => p.reads('/app/speakers/api/segments/').map((c) => new URL(c.url, ORIGIN).searchParams);
+  const more = (p) => p.byId('spkLoadMoreBtn');
+  const moreShown = (p) => p.byId('spkLoadMore').style.display !== 'none';
+  const canPress = (p) => !more(p).disabled && !p.window.SolFocus.isBusy(more(p));
+  const listReads = (c) => c.url.startsWith('/app/speakers/api/segments/');
+
+  await test('"show more" goes on to the end of the day, a page a press, and then it goes', async () => {
+    const p = await boot(env, `/app/speakers/${DAY}`, { answers: manySegments() });
+    const counts = [segmentItems(p).length];
+    more(p).focus();
+    for (let i = 0; i < 2; i += 1) {
+      assert.ok(moreShown(p) && canPress(p), `it can be pressed with ${counts.at(-1)} shown`);
+      assert.ok(p.doc.activeElement === more(p), 'and it still has focus');
+      more(p).click();
+      assert.ok(p.doc.activeElement === more(p), 'also while more is on its way');
+      await settle();
+      counts.push(segmentItems(p).length);
+    }
+    assert.ok(p.doc.activeElement === segmentItems(p)[40], 'focus goes on to the first one the last press brought');
+    assert.deepStrictEqual(counts, [20, 40, 45]);
+    assert.strictEqual(new Set(shownKeys(p)).size, 45, 'each once');
+    assert.ok(!moreShown(p));
+    p.leave();
+  });
+
+  await test('"show more" asks once while it waits, and works again after an error', async () => {
+    const p = await boot(env, `/app/speakers/${DAY}`, { answers: manySegments() });
+    p.holds.push(listReads);
+    more(p).click();
+    more(p).click();
+    await settle();
+    assert.strictEqual(pages(p).length, 2, 'the first page, and one more');
+    p.calls.filter(listReads).pop().answer({ error: 'no' }, 500);
+    await settle();
+    p.holds.length = 0;
+    for (const count of [40, 45]) {
+      more(p).click();
+      await settle();
+      assert.strictEqual(segmentItems(p).length, count);
+    }
+    p.leave();
+  });
+
+  await test('a filter taken off while more is on its way: the late page is not drawn, and "show more" belongs to the whole day', async () => {
+    for (const reload of ['answered', 'failed']) {
+      const p = await boot(env, `/app/speakers/${DAY}?speaker=ada`, { answers: manySegments() });
+      p.holds.push(listReads);
+      more(p).click();
+      p.q('[data-spk-clear-filter]').click();
+      await settle();
+      const [late, fresh] = p.calls.filter(listReads).slice(-2);
+      more(p).click();
+      await settle();
+      assert.strictEqual(pages(p).length, 3, `${reload}: nothing more is asked for until the day is read`);
+      if (reload === 'failed') fresh.answer({ error: 'no' }, 500);
+      else fresh.answer(manySegments()(fresh.url));
+      await settle();
+      late.answer(manySegments()(late.url));
+      await settle();
+      assert.strictEqual(segmentItems(p).length, 20, `${reload}: the late page is not added`);
+      p.holds.length = 0;
+      const counts = [];
+      while (moreShown(p) && counts.length < 4) {
+        assert.ok(canPress(p), `${reload}: it can be pressed`);
+        more(p).click();
+        await settle();
+        counts.push(segmentItems(p).length);
+      }
+      assert.deepStrictEqual([counts.at(-1), new Set(shownKeys(p)).size], [45, 45], reload);
+      p.leave();
+    }
+  });
+
+  await test('"show more" pressed while the day is being read after its filter was taken off adds nothing to the old list', async () => {
+    const p = await boot(env, `/app/speakers/${DAY}?speaker=ada`, { answers: manySegments() });
+    p.holds.push(listReads);
+    p.q('[data-spk-clear-filter]').click();
+    more(p).click();
+    more(p).click();
+    await settle();
+    assert.deepStrictEqual(pages(p).slice(1).map((asked) => [asked.get('speaker'), asked.get('offset')]), [[null, '0'], [null, '0']]);
+    p.calls.filter(listReads).slice(1).forEach((c) => c.answer(manySegments()(c.url)));
+    await settle();
+    p.holds.length = 0;
+    more(p).click();
+    await settle();
+    assert.deepStrictEqual([segmentItems(p).length, new Set(shownKeys(p)).size], [40, 40]);
+    p.leave();
+  });
+
+  await test("an address opened after a filter was taken off and the day couldn't be read: the day is read, and the filter's list is not added to", async () => {
+    const p = await boot(env, `/app/speakers/${DAY}?speaker=ada`, { answers: manySegments() });
+    p.holds.push(listReads);
+    p.q('[data-spk-clear-filter]').click();
+    await settle();
+    p.calls.filter(listReads).pop().answer({ error: 'no' }, 500);
+    await settle();
+    p.holds.length = 0;
+    p.window.history.pushState(null, '', `/app/speakers/${DAY}#${encodeURIComponent(JSON.stringify([DAY, 'named', 'mic', '084400_60']))}`);
+    p.window.fire({ type: 'hashchange' });
+    await settle();
+    assert.deepStrictEqual([segmentItems(p).length, new Set(shownKeys(p)).size], [45, 45]);
+    assert.ok(p.q('.spk-segment.active'));
+    p.leave();
+  });
+
+  await test('an address of a segment on the third page still opens it, and more can be asked for on the way there', async () => {
+    const p = await boot(env, `/app/speakers/${DAY}`, { answers: manySegments() });
+    more(p).click();
+    await settle();
+    const links = segmentItems(p).length;
+    assert.strictEqual(links, 40);
+    p.leave();
+    const third = encodeURIComponent(JSON.stringify([DAY, 'named', 'mic', '084400_60']));
+    const q = await boot(env, `/app/speakers/${DAY}#${third}`, { answers: manySegments() });
+    assert.strictEqual(segmentItems(q).length, 45);
+    assert.ok(q.q('.spk-segment.active'), q.byId('spkSegmentList').textContent.slice(0, 200));
+    q.leave();
+  });
+
   await test('a day\'s place is that day\'s only', async () => {
     const p = await leaveDay();
     const place = p.kept().state;

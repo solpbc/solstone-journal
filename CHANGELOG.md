@@ -69,6 +69,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the journal app on windows, when a setup heading took two lines in Hindi, Telugu or Thai, its letters could touch the line above or below. the lines now have more room.
 - on the map's month view, a stop on the night the clocks change could go missing, or its area could show the wrong number of hours. now it's there, and the area's hours are right. on any day, if two of your devices were set to different time zones, the hours they shared could count twice, and now count once.
 - in Hindi and Telugu, numbers from 100,000 up on the body view and in status notices on the today view now group as 12,34,567 instead of 1,234,567.
+- in vision settings, changing how much a kind of screen matters no longer undoes your instruction for it, or the other way round. that could happen with settings open in two windows.
+- in storage settings, changing the override for one stream no longer undoes another stream's. that could happen with settings open in two windows, or when you changed several quickly and the connection dropped. an override that was undone stays undone, so check yours if you've set any.
+- when you recover a facet and something else from the trash together, such as a recording, and both would replace something already in your journal, "recover and replace?" now covers both. before, it only mentioned the facet.
+- in speakers, "load more segments" now keeps working until every recording from that day is listed. before, it worked once, and then not again until you reopened the view.
 
 ## [2.0.124] - 2026-12-28
 

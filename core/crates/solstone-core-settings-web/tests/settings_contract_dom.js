@@ -1835,6 +1835,31 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.deepStrictEqual(sent(), [['recover', 't2', 't3']]);
   });
 
+  await test('a facet already asked about, and a recording that came to replace something since: asked again about both, and cancel sends nothing', async () => {
+    const facet = { id: 'f1', kind: 'facet', title: 'Spare', erase_at: '2099-11-15T00:00:00.000Z', replaces: true };
+    const { p, kept, press, sent, asked } = await changingTrash([facet, trashItem('t1')]);
+    for (const box of p.qa('#trashList input[type="checkbox"]')) {
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+    }
+    const lines = () => Array.from(p.byId('trashConfirmBody').children).map((line) => line.textContent);
+    await press(p.byId('trashRecoverBtn'));
+    const [forFacet, ...more] = lines();
+    assert.deepStrictEqual([Boolean(forFacet), more], [true, []], 'the facet alone');
+    const keep = p.byId('trashConfirmCancel').textContent;
+    kept.items = [facet, { ...trashItem('t1'), replaces: true }];
+    await press(p.byId('trashConfirmErase'));
+    assert.ok(asked());
+    assert.deepStrictEqual([lines().length, lines()[0]], [2, forFacet], 'the facet, and what else is replaced');
+    assert.notStrictEqual(p.byId('trashConfirmCancel').textContent, keep);
+    await press(p.byId('trashConfirmCancel'));
+    assert.deepStrictEqual([asked(), sent()], [false, []]);
+    await press(p.byId('trashRecoverBtn'));
+    assert.strictEqual(lines().length, 2);
+    await press(p.byId('trashConfirmErase'));
+    assert.deepStrictEqual(sent(), [['recover', 'f1', 't1']]);
+  });
+
   await test('nothing else in the trash can be started while a replace question is on its way', async () => {
     const { p, kept, press, sent, rowButton, asked } = await changingTrash([trashItem('t1'), trashItem('t2')]);
     kept.items[0].replaces = true;
@@ -5925,8 +5950,23 @@ module.exports = async function settingsContractCases(crateDir) {
     return made;
   };
 
-  // A journal that keeps kinds of screen as the real one does: a PUT replaces a
-  // kind's whole choice, or drops it for null, and answers with everything.
+  // Kinds of screen changed as the journal does it. A whole choice replaces a kind's,
+  // or drops it for null. A change is made to the halves it names, in the choice the
+  // journal has, and null takes one out.
+  const kindsChanged = (kept, { categories = {}, category_change: change = {} }) => {
+    for (const [name, choice] of Object.entries(categories)) {
+      if (choice === null) delete kept[name];
+      else kept[name] = choice;
+    }
+    for (const [name, halves] of Object.entries(change)) {
+      const made = Object.fromEntries(Object.entries({ ...kept[name], ...halves }).filter(([, half]) => half !== null));
+      if (Object.keys(made).length) kept[name] = made;
+      else delete kept[name];
+    }
+  };
+
+  // A journal that keeps kinds of screen as the real one does, and answers a PUT with
+  // everything.
   function visionJournal() {
     const base = journal();
     const kinds = {
@@ -5940,16 +5980,13 @@ module.exports = async function settingsContractCases(crateDir) {
       if (u.pathname !== '/app/settings/api/vision') return base(url, opts);
       const sent = opts?.body ? JSON.parse(opts.body) : {};
       saved.redact = ruleChanged(saved.redact, sent);
-      for (const [name, choice] of Object.entries(sent.categories || {})) {
-        if (choice === null) delete saved.categories[name];
-        else saved.categories[name] = choice;
-      }
+      kindsChanged(saved.categories, sent);
       return JSON.parse(JSON.stringify({ max_extractions: 20, category_defaults: kinds, ...saved }));
     };
     return { answers, saved };
   }
   const kindRow = (p, name) => p.q(`.vision-kind[data-category="${name}"]`);
-  const kindSends = (p) => p.writes().filter((c) => c.url === '/app/settings/api/vision').map((c) => JSON.parse(c.body).categories);
+  const kindSends = (p) => p.writes().filter((c) => c.url === '/app/settings/api/vision').map((c) => JSON.parse(c.body)).map((sent) => sent.category_change ?? sent.categories);
   const pick = (p, select, value) => { select.focus(); select.value = value; p.doc.dispatch(select, { type: 'change' }); };
   const returned = async (p) => {
     for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.hidden = state === 'hidden'; p.doc.fire({ type: 'visibilitychange' }); }
@@ -5965,7 +6002,8 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(level.value, 'high');
     pick(p, level, 'low');
     await settle();
-    assert.deepStrictEqual(kindSends(p), [{ calendar: { importance: 'low', extraction: 'read the day view' } }]);
+    assert.deepStrictEqual(kindSends(p), [{ calendar: { importance: 'low' } }]);
+    assert.deepStrictEqual(saved.categories.calendar, { importance: 'low', extraction: 'read the day view' });
     assert.deepStrictEqual(order(), before);
     assert.ok(p.doc.activeElement === level, `the menu keeps focus: ${focusOn(p)}`);
     // Back at its default level only the instruction is still the owner's.
@@ -6248,7 +6286,16 @@ module.exports = async function settingsContractCases(crateDir) {
         return { success: true, config: kept.config, key_validation: {} };
       }
       if (path === '/app/settings/api/storage') {
-        Object.assign(kept.storage.retention, sent);
+        const { per_stream_change: change, ...rest } = sent;
+        Object.assign(kept.storage.retention, rest);
+        // Made to the streams it names, in the rules the journal has.
+        const rules = { ...kept.storage.retention.per_stream };
+        for (const [name, rule] of Object.entries(change || {})) {
+          if (rule === null) delete rules[name];
+          else rules[name] = { ...rules[name], ...rule };
+        }
+        if (change) kept.storage.retention.per_stream = rules;
+        if (change) return { success: true, retention: kept.storage.retention, per_stream_change_applied: true };
         if (sent.empty_audio) kept.storage.retention.keep_empty_audio = sent.empty_audio === 'keep';
         return { success: true, retention: kept.storage.retention };
       }
@@ -6259,10 +6306,7 @@ module.exports = async function settingsContractCases(crateDir) {
       if (path === '/app/settings/api/vision') {
         kept.vision.redact = ruleChanged(kept.vision.redact, sent);
         if (sent.max_extractions) kept.vision.max_extractions = sent.max_extractions;
-        for (const [name, choice] of Object.entries(sent.categories || {})) {
-          if (choice === null) delete kept.vision.categories[name];
-          else kept.vision.categories[name] = choice;
-        }
+        kindsChanged(kept.vision.categories, sent);
         return kept.vision;
       }
       if (path === '/app/settings/api/local-access') {
@@ -7035,13 +7079,251 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
-  await test('taking out the last override of a stream is told by the whole list, not by what is left of it', async () => {
+  await test("taking out a stream's override is told by its being gone, not by what is left of the list", async () => {
     const p = await keptPage('/app/settings/#storage', (kept) => { kept.storage.retention.per_stream = { field: { raw_media: 'processed', raw_media_days: null } }; });
     p.journal.mode = 'none';
     picked(p, p.qa('.stream-override-select')[0], '');
     await settle();
     assert.ok(p.said().includes(p.unsettled('unconfirmed')));
     assert.strictEqual(p.qa('.stream-override-select')[0].value, 'processed');
+    p.leave();
+  });
+
+  const levelOf = (p, kind = 'social') => kindRow(p, kind).querySelector('.vision-kind-level');
+  const wordsOf = (p, kind = 'social') => kindRow(p, kind).querySelector('.vision-kind-text');
+  const writes = async (p, words, kind = 'social') => {
+    const text = wordsOf(p, kind);
+    text.value = words;
+    p.doc.dispatch(text, { type: 'input' });
+    p.doc.dispatch(text, { type: 'blur', bubbles: false });
+    await settle();
+  };
+  // What was sent, all of it: a change names what was changed and nothing else.
+  const bodies = (p, url) => p.writes().filter((c) => c.url === `/app/settings/api/${url}`).map((c) => JSON.parse(c.body));
+  const answered = async (p) => {
+    p.journal.mode = null;
+    for (let i = 0; i < 6; i += 1) { p.journal.late.splice(0).forEach((answer) => answer()); await settle(); }
+  };
+
+  await test('two windows on a kind of screen: each saves the half that was changed in it, and leaves the other one', async () => {
+    const both = { importance: 'low', extraction: 'my own words' };
+    const changes = { words: (p) => writes(p, both.extraction), level: async (p) => { pick(p, levelOf(p), both.importance); await settle(); } };
+    for (const [first, second] of [['words', 'level'], ['level', 'words']]) for (const mode of [null, 'commit-500']) {
+      const a = await keptPage('/app/settings/#vision');
+      const b = await keptPage('/app/settings/#vision', (kept) => { kept.vision = a.journal.kept.vision; });
+      await changes[first](a);
+      b.journal.mode = mode;
+      await changes[second](b);
+      await waited(b);
+      assert.deepStrictEqual(a.journal.kept.vision.categories.social, both, `${first}, then ${second}`);
+      assert.deepStrictEqual({ importance: levelOf(b).value, extraction: wordsOf(b).value }, both, 'and the second window shows both');
+      assert.ok(!b.said().includes(b.unsettled('unconfirmed')));
+      const sends = { words: { extraction: both.extraction }, level: { importance: both.importance } };
+      assert.deepStrictEqual([a, b].map((p) => bodies(p, 'vision')), [first, second].map((half) => [{ category_change: { social: sends[half] } }]));
+      [a, b].forEach((p) => p.leave());
+    }
+  });
+
+  await test('one half of a kind of screen put back to its default leaves the half another window changed', async () => {
+    for (const half of ['level', 'words']) {
+      const a = await keptPage('/app/settings/#vision', (kept) => { kept.vision.categories.social = { importance: 'low', extraction: 'my own words' }; });
+      const b = await keptPage('/app/settings/#vision', (kept) => { kept.vision = a.journal.kept.vision; });
+      if (half === 'level') await writes(a, 'newer words');
+      else { pick(a, levelOf(a), 'high'); await settle(); }
+      if (half === 'level') { pick(b, levelOf(b), 'normal'); await settle(); }
+      else await writes(b, '');
+      assert.deepStrictEqual(a.journal.kept.vision.categories.social, half === 'level' ? { extraction: 'newer words' } : { importance: 'high' });
+      assert.deepStrictEqual(bodies(b, 'vision'), [{ category_change: { social: half === 'level' ? { importance: null } : { extraction: null } } }]);
+      [a, b].forEach((p) => p.leave());
+    }
+  });
+
+  await test('a kind of screen put back to its default: what was chosen before it stays gone, and what is chosen after it stays', async () => {
+    for (const after of ['level', 'words']) {
+      const p = await keptPage('/app/settings/#vision', (kept) => { kept.vision.categories.social = { importance: 'high', extraction: 'old words' }; });
+      p.journal.mode = 'late';
+      if (after === 'level') await writes(p, 'typed before');
+      else { pick(p, levelOf(p), 'low'); await settle(); }
+      p.press(kindRow(p, 'social').querySelector('.vision-kind-reset'));
+      if (after === 'level') pick(p, levelOf(p), 'low');
+      else await writes(p, 'typed after');
+      await answered(p);
+      assert.deepStrictEqual(p.journal.kept.vision.categories.social, after === 'level' ? { importance: 'low' } : { extraction: 'typed after' });
+      assert.deepStrictEqual([levelOf(p).value, wordsOf(p).value], after === 'level' ? ['low', 'read each new thread'] : ['normal', 'typed after']);
+      p.leave();
+    }
+  });
+
+  await test('a kind of screen put back to its default is seen to be saved when only the answer is lost', async () => {
+    const p = await keptPage('/app/settings/#vision', (kept) => { kept.vision.categories.social = { importance: 'high', extraction: 'old words' }; });
+    p.journal.mode = 'commit-500';
+    p.press(kindRow(p, 'social').querySelector('.vision-kind-reset'));
+    await waited(p);
+    assert.ok(!p.said().includes(p.unsettled('unconfirmed')));
+    assert.deepStrictEqual([levelOf(p).value, wordsOf(p).value], ['normal', 'read each new thread']);
+    assert.deepStrictEqual(bodies(p, 'vision'), [{ categories: { social: null } }]);
+    p.leave();
+    // One the journal never made isn't taken for it.
+    const lost = await keptPage('/app/settings/#vision', (kept) => { kept.vision.categories.social = { importance: 'high', extraction: 'old words' }; });
+    lost.journal.mode = 'none';
+    lost.press(kindRow(lost, 'social').querySelector('.vision-kind-reset'));
+    await waited(lost);
+    assert.ok(lost.said().includes(lost.unsettled('unconfirmed')));
+    assert.deepStrictEqual([levelOf(lost).value, wordsOf(lost).value], ['high', 'old words']);
+    lost.leave();
+  });
+
+  const streamRow = (p, name) => p.qa('.stream-override-row').find((row) => row.querySelector('.stream-override-name').textContent === name);
+  const streamPick = (p, name, mode) => picked(p, streamRow(p, name).querySelector('.stream-override-select'), mode);
+  const streamShows = (p) => Object.fromEntries(p.qa('.stream-override-row').map((row) => [row.querySelector('.stream-override-name').textContent, row.querySelector('.stream-override-select').value]));
+  const KEEP = { raw_media: 'keep', raw_media_days: null };
+  const PROCESSED = { raw_media: 'processed', raw_media_days: null };
+  const threeStreams = (kept) => { kept.storage.streams = ['field', 'desk', 'tablet'].map((name) => ({ name })); };
+
+  await test('two windows on the storage rules of two streams: both stay, with one for a stream that is not listed', async () => {
+    const a = await keptPage('/app/settings/#storage', (kept) => { threeStreams(kept); kept.storage.retention.per_stream = { gone: KEEP, tablet: KEEP }; });
+    const b = await keptPage('/app/settings/#storage', (kept) => { kept.storage = a.journal.kept.storage; });
+    streamPick(a, 'field', 'keep');
+    await settle();
+    streamPick(b, 'desk', 'processed');
+    await settle();
+    const rules = () => a.journal.kept.storage.retention.per_stream;
+    assert.deepStrictEqual(rules(), { gone: KEEP, tablet: KEEP, field: KEEP, desk: PROCESSED });
+    // One goes back to the rule for all of them, from the window that never saw the others.
+    streamPick(a, 'tablet', '');
+    await settle();
+    assert.deepStrictEqual(rules(), { gone: KEEP, field: KEEP, desk: PROCESSED });
+    // The same with its answer lost: that it has gone is what says it was saved.
+    b.journal.mode = 'commit-500';
+    streamPick(b, 'desk', '');
+    await waited(b);
+    assert.deepStrictEqual([rules(), streamShows(b).desk], [{ gone: KEEP, field: KEEP }, '']);
+    assert.ok(!b.said().includes(b.unsettled('unconfirmed')));
+    assert.deepStrictEqual([a, b].map((p) => bodies(p, 'storage')), [
+      [{ per_stream_change: { field: KEEP } }, { per_stream_change: { tablet: null } }],
+      [{ per_stream_change: { desk: PROCESSED } }, { per_stream_change: { desk: null } }],
+    ]);
+    [a, b].forEach((p) => p.leave());
+  });
+
+  await test('two more streams changed while the first one is out, and every answer lost: all three are kept and shown', async () => {
+    const p = await keptPage('/app/settings/#storage', threeStreams);
+    p.journal.mode = 'late';
+    streamPick(p, 'field', 'keep');
+    await settle();
+    streamPick(p, 'desk', 'processed');
+    streamPick(p, 'tablet', 'keep');
+    await settle();
+    // Each lands, and its answer doesn't come.
+    p.journal.mode = 'commit-500';
+    p.journal.late.length = 0;
+    p.held().filter((c) => c.method === 'PUT').forEach((c) => { p.journal.commit(c); c.fail(new TypeError('Failed to fetch')); });
+    await waited(p);
+    await readsOver(p);
+    assert.deepStrictEqual(p.journal.kept.storage.retention.per_stream, { field: KEEP, desk: PROCESSED, tablet: KEEP });
+    assert.deepStrictEqual(streamShows(p), { field: 'keep', desk: 'processed', tablet: 'keep' });
+    assert.ok(!p.said().includes(p.unsettled('unconfirmed')));
+    p.leave();
+  });
+
+  await test("a stream's rule that was refused goes back on its own row, and stays told when another one is saved", async () => {
+    const p = await keptPage('/app/settings/#storage', (kept) => { threeStreams(kept); kept.storage.retention.per_stream = { field: KEEP }; });
+    p.journal.mode = 'late';
+    streamPick(p, 'field', 'processed');
+    streamPick(p, 'desk', 'processed');
+    await settle();
+    const told = () => p.q('#retentionModeField [data-control-save-error]')?.textContent;
+    p.journal.late.shift();
+    p.journal.sent[0].answer({ error: 'one value was invalid', reason_code: 'invalid_config_value', detail: 'not that' }, 400);
+    await settle();
+    const ended = { field: 'keep', desk: 'processed', tablet: '' };
+    assert.deepStrictEqual(streamShows(p), ended);
+    assert.ok(told());
+    await answered(p);
+    assert.deepStrictEqual([streamShows(p), p.journal.kept.storage.retention.per_stream], [ended, { field: KEEP, desk: PROCESSED }]);
+    assert.ok(told(), 'the one that was not saved is still told');
+    p.journal.mode = 'refuse';
+    streamPick(p, 'field', '');
+    await settle();
+    assert.deepStrictEqual(streamShows(p), ended, 'its own rule is still known once another was saved');
+    p.journal.mode = null;
+    streamPick(p, 'field', 'processed');
+    await settle();
+    assert.strictEqual(told(), undefined);
+    p.leave();
+  });
+
+  await test("a stream's rule on its way stays on its row over a return, the last of two picks counts, and another window's is drawn", async () => {
+    const p = await keptPage('/app/settings/#storage', threeStreams);
+    p.journal.mode = 'late';
+    streamPick(p, 'field', 'keep');
+    streamPick(p, 'field', 'processed');
+    await returned(p);
+    // Another window's rule comes with what is read once the picks have ended.
+    p.journal.kept.storage.retention.per_stream = { desk: KEEP };
+    assert.strictEqual(streamShows(p).field, 'processed');
+    await answered(p);
+    await readsOver(p);
+    assert.deepStrictEqual([streamShows(p), p.journal.kept.storage.retention.per_stream], [{ field: 'processed', desk: 'keep', tablet: '' }, { desk: KEEP, field: PROCESSED }]);
+    p.leave();
+  });
+
+  await test("days typed for a stream while its first save is out stay, and are saved when the owner leaves the box", async () => {
+    for (const ending of ['saved', 'not known']) {
+      const p = await keptPage('/app/settings/#storage', threeStreams);
+      p.q('#streamOverridesMount details').open = true;
+      p.journal.mode = ending === 'saved' ? 'late' : 'commit-500';
+      streamPick(p, 'desk', 'days');
+      const { select, days } = { select: streamRow(p, 'desk').querySelector('.stream-override-select'), days: streamRow(p, 'desk').querySelector('.stream-override-days') };
+      days.focus();
+      days.value = '3';
+      p.doc.dispatch(days, { type: 'input' });
+      if (ending === 'saved') await answered(p);
+      else await waited(p);
+      assert.deepStrictEqual([select.value, String(days.value), days.style.display], ['days', '3', ''], ending);
+      assert.ok(p.doc.activeElement === days, 'and the box keeps focus');
+      p.journal.mode = null;
+      days.value = '30';
+      p.doc.dispatch(days, { type: 'change' });
+      await settle();
+      assert.deepStrictEqual(p.journal.kept.storage.retention.per_stream, { desk: { raw_media: 'days', raw_media_days: 30 } });
+      assert.strictEqual(String(days.value), '30');
+      p.leave();
+    }
+  });
+
+  await test("a return after a stream's rule was saved, and one that brings another window's, leave the focus and the days being typed", async () => {
+    const p = await keptPage('/app/settings/#storage', (kept) => { threeStreams(kept); kept.storage.retention.per_stream = { field: KEEP, desk: KEEP }; });
+    p.q('#streamOverridesMount details').open = true;
+    const days = streamRow(p, 'field').querySelector('.stream-override-days');
+    streamPick(p, 'field', 'days');
+    await settle();
+    days.focus();
+    days.value = '30';
+    p.doc.dispatch(days, { type: 'input' });
+    for (const other of [null, { tablet: PROCESSED }]) {
+      Object.assign(p.journal.kept.storage.retention.per_stream, other);
+      await returned(p);
+      await readsOver(p);
+      assert.ok(p.doc.activeElement === days && days.isConnected, 'the box is the same one');
+      assert.strictEqual(String(days.value), '30');
+    }
+    assert.deepStrictEqual(streamShows(p), { field: 'days', desk: 'keep', tablet: 'processed' });
+    p.doc.dispatch(days, { type: 'change' });
+    await settle();
+    assert.strictEqual(p.journal.kept.storage.retention.per_stream.field.raw_media_days, 30);
+    p.leave();
+  });
+
+  await test("a stream's rule that couldn't be confirmed and is saved after all is on its row, and its error goes", async () => {
+    const p = await keptPage('/app/settings/#storage', threeStreams);
+    p.journal.mode = 'late';
+    streamPick(p, 'desk', 'keep');
+    const error = () => Boolean(p.q('#retentionModeField [data-control-save-error]'));
+    for (let i = 0; i < 40 && !error(); i += 1) { p.clock.advance(5000); await settle(); }
+    assert.deepStrictEqual([error(), streamShows(p).desk], [true, '']);
+    await answered(p);
+    assert.deepStrictEqual([error(), streamShows(p).desk], [false, 'keep']);
     p.leave();
   });
 

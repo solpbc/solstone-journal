@@ -220,7 +220,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     const p = makePage(env, address, { answers: j.answers });
     // The page's time moves with the case's clock.
     p.context.Date = class extends Date { static now() { return 1_800_000_000_000 + p.clock.now(); } };
-    p.window.SolFocus = { keepAfterPick() {} };
+    p.window.SolFocus = require('../assets/static/focus.js');
     p.window.Drawer = { preserveOpen: (_el, draw) => draw() };
     p.sounds = [];
     p.context.Audio = class {

@@ -7,7 +7,7 @@ use axum::{body::Bytes, response::Response};
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::window_catalog::{strings, text};
 use solstone_core_journal_config_write::{
-    JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
+    JournalConfigMutation, LockError, LockOptions, mutate_journal_config, object_at,
 };
 
 use crate::{
@@ -146,6 +146,24 @@ impl<'a> RedactChange<'a> {
     }
 }
 
+/// A category's entry with only the halves sent changed, or null once nothing is
+/// left in it. A half sent as null goes back to its default.
+fn changed_category(held: Option<&Value>, sent: &Value) -> Value {
+    let mut entry = held.and_then(Value::as_object).cloned().unwrap_or_default();
+    for (half, value) in sent.as_object().into_iter().flatten() {
+        if value.is_null() {
+            entry.remove(half);
+        } else {
+            entry.insert(half.clone(), value.clone());
+        }
+    }
+    if entry.is_empty() {
+        Value::Null
+    } else {
+        Value::Object(entry)
+    }
+}
+
 pub async fn update(
     locale: &str,
     journal_root: PathBuf,
@@ -201,8 +219,14 @@ pub async fn update(
         None => None,
     };
     let registry = solstone_core_describe_categories::category_registry();
-    if let Some(categories) = request.get("categories") {
-        let Some(categories) = categories.as_object() else {
+    // Whole entries, or one half of an entry and not the other.
+    let whole = request.get("categories");
+    let change = request.get("category_change");
+    if let Some(categories) = whole.or(change) {
+        let Some(categories) = categories
+            .as_object()
+            .filter(|_| whole.is_none() || change.is_none())
+        else {
             return invalid_config_value(
                 locale,
                 text(
@@ -211,7 +235,7 @@ pub async fn update(
                 ),
             );
         };
-        for (name, override_value) in categories {
+        for (name, entry) in categories {
             if registry.get(name).is_none() {
                 return invalid_config_value(
                     locale,
@@ -222,47 +246,55 @@ pub async fn update(
                     ),
                 );
             };
-            if !override_value.is_null() {
-                let Some(value) = override_value.as_object() else {
-                    return invalid_config_value(
+            if entry.is_null() && change.is_none() {
+                continue;
+            }
+            // A half this journal doesn't know can't be changed, so none is.
+            let known = |key: &String| matches!(key.as_str(), "importance" | "extraction");
+            let Some(entry) = entry
+                .as_object()
+                .filter(|entry| change.is_none() || entry.keys().all(known))
+            else {
+                return invalid_config_value(
+                    locale,
+                    text(
                         locale,
-                        text(
-                            locale,
-                            "journal.window.settings.vision.detail.category.config.must.be.an.object",
-                        ),
-                    );
-                };
-                if let Some(importance) = value.get("importance")
-                    && !matches!(
-                        importance.as_str(),
-                        Some("high" | "normal" | "low" | "ignore")
-                    )
-                {
-                    return invalid_config_value(
+                        "journal.window.settings.vision.detail.category.config.must.be.an.object",
+                    ),
+                );
+            };
+            let half = |key| {
+                entry
+                    .get(key)
+                    .filter(|value| change.is_none() || !value.is_null())
+            };
+            if let Some(importance) = half("importance")
+                && !matches!(
+                    importance.as_str(),
+                    Some("high" | "normal" | "low" | "ignore")
+                )
+            {
+                return invalid_config_value(
+                    locale,
+                    strings(
                         locale,
-                        strings(
-                            locale,
-                            "journal.window.settings.vision.detail.importance",
-                            [
-                                ("name", name),
-                                ("importance", importance.as_str().unwrap_or_default()),
-                            ],
-                        ),
-                    );
-                }
-                if value
-                    .get("extraction")
-                    .is_some_and(|value| !value.is_string())
-                {
-                    return invalid_config_value(
+                        "journal.window.settings.vision.detail.importance",
+                        [
+                            ("name", name),
+                            ("importance", importance.as_str().unwrap_or_default()),
+                        ],
+                    ),
+                );
+            }
+            if half("extraction").is_some_and(|value| !value.is_string()) {
+                return invalid_config_value(
+                    locale,
+                    strings(
                         locale,
-                        strings(
-                            locale,
-                            "journal.window.settings.vision.detail.extraction",
-                            [("name", name)],
-                        ),
-                    );
-                }
+                        "journal.window.settings.vision.detail.extraction",
+                        [("name", name)],
+                    ),
+                );
             }
         }
     }
@@ -322,13 +354,12 @@ pub async fn update(
             }
             describe.insert("redact".to_owned(), value);
         }
-        if let Some(categories) = request.get("categories").and_then(Value::as_object) {
-            let categories_target = describe
-                .entry("categories".to_owned())
-                .or_insert_with(|| Value::Object(Map::new()))
-                .as_object_mut()
-                .expect("object");
+        if let Some(categories) = whole.or(change).and_then(Value::as_object) {
+            let categories_target = object_at(describe, "categories");
             for (name, value) in categories {
+                // Made in the entry as it is now, under the lock, like a rule.
+                let made = change.map(|_| changed_category(categories_target.get(name), value));
+                let value = made.as_ref().unwrap_or(value);
                 match value {
                     Value::Null => {
                         if let Some(old) = categories_target.remove(name) {
@@ -547,6 +578,161 @@ mod tests {
             let before = file(root.path());
             assert_eq!(put(root.path(), sent.clone()).await.0, 400, "{sent}");
             assert_eq!(file(root.path()), before, "{sent}");
+            assert_eq!(action_log(root.path()), "", "{sent}");
+        }
+    }
+
+    // A journal that has this entry for one kind of screen.
+    fn with_category(entry: &Value) -> tempfile::TempDir {
+        let root = crate::test_support::phase_root("rich");
+        let mut config = config(root.path());
+        config["describe"]["categories"] = json!({"gaming": {"importance": "low"}});
+        if !entry.is_null() {
+            config["describe"]["categories"]["social"] = entry.clone();
+        }
+        let path = root.path().join("config/journal.json");
+        std::fs::write(path, config.to_string()).expect("config");
+        root
+    }
+
+    #[tokio::test]
+    async fn one_half_of_a_category_is_changed_in_the_entry_the_journal_has() {
+        let both = json!({"importance": "low", "extraction": "my own words"});
+        for (held, sent, made) in [
+            (
+                &both,
+                json!({"importance": "high"}),
+                json!({"importance": "high", "extraction": "my own words"}),
+            ),
+            (
+                &both,
+                json!({"extraction": "newer"}),
+                json!({"importance": "low", "extraction": "newer"}),
+            ),
+            (
+                &both,
+                json!({"importance": null}),
+                json!({"extraction": "my own words"}),
+            ),
+            (
+                &both,
+                json!({"extraction": null}),
+                json!({"importance": "low"}),
+            ),
+            (
+                &both,
+                json!({"importance": null, "extraction": null}),
+                Value::Null,
+            ),
+            (&both, json!({"importance": "low"}), both.clone()),
+            (&both, json!({}), both.clone()),
+            (
+                &json!({"importance": "low"}),
+                json!({"importance": null}),
+                Value::Null,
+            ),
+            (
+                &Value::Null,
+                json!({"importance": "ignore"}),
+                json!({"importance": "ignore"}),
+            ),
+            (&Value::Null, json!({"importance": null}), Value::Null),
+            (
+                &json!("not an entry"),
+                json!({"importance": "low"}),
+                json!({"importance": "low"}),
+            ),
+            (
+                &json!({"importance": "low", "note": "kept"}),
+                json!({"importance": null}),
+                json!({"note": "kept"}),
+            ),
+        ] {
+            let root = with_category(held);
+            let (status, reply) =
+                put(root.path(), json!({"category_change": {"social": sent}})).await;
+            assert_eq!(status, 200, "{held} {sent}");
+            for categories in [
+                &reply["categories"],
+                &config(root.path())["describe"]["categories"],
+            ] {
+                assert_eq!(categories["social"], made, "{held} {sent}");
+                assert_eq!(categories.get("social").is_some(), !made.is_null());
+                assert_eq!(categories["gaming"], json!({"importance": "low"}));
+            }
+            let log = action_log(root.path());
+            assert_eq!(log.is_empty(), *held == made, "{held} {sent}: {log}");
+            if !log.is_empty() {
+                let entry: Value = serde_json::from_str(log.trim()).expect("one entry");
+                let field = &entry["params"]["changed_fields"]["categories.social"];
+                assert_eq!((&field["old"], &field["new"]), (held, &made));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_category_is_saved_over_a_list_that_cannot_be_used() {
+        for held in [
+            Value::Null,
+            json!("not a list"),
+            json!({"social": "not an entry"}),
+        ] {
+            for sent in ["categories", "category_change"] {
+                let root = with_category(&Value::Null);
+                let mut config = config(root.path());
+                config["describe"]["categories"] = held.clone();
+                let path = root.path().join("config/journal.json");
+                std::fs::write(&path, config.to_string()).expect("config");
+                let low = json!({"social": {"importance": "low"}});
+                assert_eq!(
+                    put(root.path(), json!({ sent: low })).await.0,
+                    200,
+                    "{held}"
+                );
+                let after = self::config(root.path());
+                assert_eq!(after["describe"]["categories"], low, "{held}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_whole_category_is_still_replaced_and_a_bad_change_leaves_the_file_alone() {
+        let both = json!({"importance": "low", "extraction": "my own words"});
+        for (sent, made) in [
+            (json!({"importance": "high"}), json!({"importance": "high"})),
+            (Value::Null, Value::Null),
+        ] {
+            let root = with_category(&both);
+            let sent = json!({"categories": {"social": sent}, "redact_change": {"from": null, "to": "a rule"}});
+            assert_eq!(put(root.path(), sent).await.0, 200);
+            let describe = &config(root.path())["describe"];
+            assert_eq!(describe["categories"]["social"], made);
+            assert!(
+                describe["redact"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!("a rule"))
+            );
+        }
+        for sent in [
+            json!({"category_change": "social"}),
+            json!({"category_change": {"social": null}}),
+            json!({"category_change": {"social": "low"}}),
+            json!({"category_change": {"not a category": {"importance": "low"}}}),
+            json!({"category_change": {"social": {"importance": "loud"}}}),
+            json!({"category_change": {"social": {"importance": 1}}}),
+            json!({"category_change": {"social": {"extraction": ["words"]}}}),
+            json!({"category_change": {"social": {"importance": "high", "level": "high"}}}),
+            json!({"category_change": {"gaming": {"importance": "high"}, "social": {"extraction": 1}}}),
+            json!({"category_change": {"social": {"importance": "high"}}, "categories": {}}),
+            // The older field takes no null for a half.
+            json!({"categories": {"social": {"importance": null}}}),
+        ] {
+            let root = with_category(&both);
+            let file = || std::fs::read(root.path().join("config/journal.json")).expect("config");
+            let before = file();
+            assert_eq!(put(root.path(), sent.clone()).await.0, 400, "{sent}");
+            assert_eq!(file(), before, "{sent}");
             assert_eq!(action_log(root.path()), "", "{sent}");
         }
     }

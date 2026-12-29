@@ -1292,7 +1292,7 @@ summary.spk-discovery-title {
   background: var(--hairline);
 }
 
-.spk-load-more-btn:disabled {
+.spk-load-more-btn[aria-disabled="true"] {
   opacity: 0.65;
   cursor: wait;
 }
@@ -2730,6 +2730,7 @@ function runDay(ctx, page) {
   let segments = [];
   let segmentTotal = 0;
   let segmentsComplete = false;
+  let segmentsFilter = ''; // the voice the list on screen was read for
   let selectedSegment = null;
   let selectedSource = null;
   let audioPlayer = null;
@@ -4562,6 +4563,7 @@ function runDay(ctx, page) {
         const nextSegments = validatedSegments(data.segments);
         page.take('shown');
         segments = nextSegments;
+        segmentsFilter = speakerFilter;
         segmentTotal = data.total || 0;
         segmentsRead();
         renderSegmentList();
@@ -4607,6 +4609,7 @@ function runDay(ctx, page) {
       .catch((err) => {
         if (requestSeq !== segmentsRequestSeq) return false;
         segmentsComplete = false;
+        updateLoadMore();
         if (segments.length === 0) {
           segmentList.innerHTML = `<li>${window.SurfaceState.error({
             heading: window.JournalI18n.render('journal.window.speakers.heading.couldn.t.load.segments'),
@@ -4624,10 +4627,13 @@ function runDay(ctx, page) {
   }
 
   function loadMoreSegments() {
+    const btn = document.getElementById('spkLoadMoreBtn');
+    if (window.SolFocus.isBusy(btn)) return false;
+    window.SolFocus.setBusy(btn, true);
+    // Its filter was cleared, and the whole day hasn't been read: read it now.
+    if (segmentsFilter !== speakerFilter) return loadSegments();
     const requestSeq = segmentsRequestSeq + 1;
     segmentsRequestSeq = requestSeq;
-    const btn = document.getElementById('spkLoadMoreBtn');
-    if (btn) btn.disabled = true;
     return apiJson(segmentsApiUrl(SEGMENT_PAGE, segments.length))
       .then(data => {
         if (requestSeq !== segmentsRequestSeq) return false;
@@ -4637,20 +4643,27 @@ function runDay(ctx, page) {
         segmentTotal = data.total || 0;
         segmentsRead();
         renderSegmentList();
+        const held = document.activeElement === btn;
         updateLoadMore();
+        // The last page takes the button away: the first recording it brought is next.
+        const next = newSegments.length && segmentIdentity(newSegments[0]);
+        window.SolFocus.refocus(document, held, [...segmentList.querySelectorAll('.spk-segment')]
+          .filter(item => item.dataset.segmentIdentity === next));
         return true;
       })
       .catch((err) => {
         if (requestSeq !== segmentsRequestSeq) return false;
         segmentsComplete = false;
+        updateLoadMore();
         setSegmentsStatus(window.JournalI18n.render('journal.window.speakers.window.explanation.couldn.t.load.more.segments'), err.serverMessage);
         window.logError(err, { context: 'speakers: loadMoreSegments failed' });
-        if (btn) btn.disabled = false;
         return false;
       });
   }
 
   function loadUntilFound(key, requestSeq) {
+    // Reading the whole day goes on to look for the address by itself.
+    if (segmentsFilter !== speakerFilter) return loadSegments();
     const activeSeq = requestSeq || segmentsRequestSeq + 1;
     segmentsRequestSeq = activeSeq;
     return apiJson(segmentsApiUrl(SEGMENT_PAGE, segments.length))
@@ -4677,16 +4690,20 @@ function runDay(ctx, page) {
       .catch((err) => {
         if (activeSeq !== segmentsRequestSeq) return false;
         segmentsComplete = false;
+        updateLoadMore();
         setSegmentsStatus(window.JournalI18n.render('journal.window.speakers.window.explanation.couldn.t.load.more.segments'), err.serverMessage);
         window.logError(err, { context: 'speakers: loadUntilFound failed' });
         return false;
       });
   }
 
+  // Every read that still counts ends here, so a press one of them overtook
+  // doesn't leave the button busy.
   function updateLoadMore() {
     const container = document.getElementById('spkLoadMore');
     const btn = document.getElementById('spkLoadMoreBtn');
     if (!container || !btn) return;
+    window.SolFocus.setBusy(btn, false);
 
     if (segmentTotal > 20 && segments.length < segmentTotal) {
       container.style.display = '';

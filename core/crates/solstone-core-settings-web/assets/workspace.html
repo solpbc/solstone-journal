@@ -3428,7 +3428,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 @media (max-width: 480px) {
   #facetDeleteModal .trash-dlg-foot button { min-height: 44px; padding-left: 12px; padding-right: 12px; max-width: 100%; white-space: normal; text-align: center; }
 }
-@media (max-width: 480px) { .trash-row, .trash-all { min-height: 44px; } .trash-bar-actions button, .trash-confirm-actions button { min-height: 44px; } .trash-row input, .trash-all input { width: 20px; height: 20px; } }
+@media (max-width: 480px) { .trash-row, .trash-all { min-height: 44px; } .trash-confirm-actions { flex-wrap: wrap; } .trash-bar-actions button, .trash-confirm-actions button { min-height: 44px; } .trash-row input, .trash-all input { width: 20px; height: 20px; } }
 </style>
 
 <script src="/app/backup/static/backup-status.js"></script>
@@ -14165,8 +14165,7 @@ function oneAtATime() {
   inTurn.busy = () => last !== null;
   return inTurn;
 }
-// Each write holds a kind's whole choice: an older one landing last would undo a
-// newer one.
+// A kind's writes go in order: an older one landing last would undo a newer one.
 const kindInTurn = oneAtATime();
 // By kind, what stands for its `sentText` in the change that has it.
 const kindWent = new Map();
@@ -14175,32 +14174,42 @@ const kindWent = new Map();
 function saveVisionCategory(row, { edited = false, reset = false, went = null } = {}) {
   const name = row.dataset.category;
   const text = row.querySelector('.vision-kind-text');
-  const saved = visionCategorySaved(name);
-  const { defaultLevel, defaultText } = saved;
-  let choice = null;
-  if (!reset) {
-    choice = {};
-    // Only what differs from the default is saved.
-    let level = row.querySelector('.vision-kind-level').value;
-    let words = text.value.trim();
-    // The half the owner left as it was drawn is the journal's.
-    if (!row.dataset.picked) level = saved.level;
-    if (words === row.dataset.drawnText) words = saved.text;
-    if (level !== defaultLevel) choice.importance = level;
-    if (words && words !== defaultText) choice.extraction = words;
-    if (!choice.importance && !choice.extraction) choice = null;
+  const { defaultLevel, defaultText } = visionCategorySaved(name);
+  // Only the halves changed here are sent, and one at its default as null: the
+  // journal may have the other half from another window. One sent before stays in
+  // until it is saved, as it may not be.
+  const change = {};
+  const words = text.value.trim();
+  const ownWords = words !== row.dataset.drawnText;
+  if (reset) {
+    // It gives up what was picked or typed before it.
+    delete row.dataset.picked;
+    row.dataset.drawnText = words;
+    typedIn.delete(text);
+  } else {
+    const level = row.querySelector('.vision-kind-level').value;
+    if (row.dataset.picked) change.importance = level === defaultLevel ? null : level;
+    if (ownWords) change.extraction = words === defaultText ? null : words || null;
   }
-  row.dataset.sentText = reset ? defaultText : text.value.trim();
-  row.dataset.resets = String(reset);
-  // A reset gives up what was typed before it.
-  if (reset) typedIn.delete(text);
-  else if (row.dataset.sentText !== row.dataset.drawnText) typedIn.add(text);
+  const body = reset ? { categories: { [name]: null } } : { category_change: { [name]: change } };
+  const shown = read => {
+    if (!read?.categories) return false;
+    const kept = read.categories[name];
+    return reset ? !kept : settingsHolds(kept || {}, change);
+  };
   // What the owner typed stays in the box until it is saved, and nothing else does.
+  const sentText = reset ? defaultText : words;
   const keeps = saved => typedIn.has(text) && (!saved || text.value.trim() !== sentText);
   const carries = went || {};
-  kindWent.set(name, carries);
-  backWords.went(text.id, row.dataset.sentText, carries);
-  const { sentText } = row.dataset;
+  row.dataset.resets = String(reset);
+  if (reset || ownWords) {
+    row.dataset.sentText = sentText;
+    if (!reset) typedIn.add(text);
+    kindWent.set(name, carries);
+    backWords.went(text.id, sentText, carries);
+  } else {
+    delete row.dataset.sentText;
+  }
   const turn = String(Number(row.dataset.turn || 0) + 1);
   row.dataset.turn = turn;
   return kindInTurn(async where => {
@@ -14208,7 +14217,7 @@ function saveVisionCategory(row, { edited = false, reset = false, went = null } 
       saveLeft({ state: 'not_sent' }, 'vision');
       return;
     }
-    const result = await changeVision(name, { categories: { [name]: choice } }, read => settingsSame(read?.categories?.[name], choice), {
+    const result = await changeVision(name, body, shown, {
       where,
       carries,
       late: result => {
@@ -15254,7 +15263,6 @@ async function loadStorage() {
   let takeTimeUp = null;
   const snapshot = emptyAudio.generation;
   try {
-    const streams = storageData && JSON.stringify([storageData.streams, storageData.retention?.per_stream]);
     storageData = await settingsApi(STORAGE_CONFIG_URL);
     setLoadState('storageLoadState');
     storageLoadedOnce = true;
@@ -15277,7 +15285,7 @@ async function loadStorage() {
         if (one.went) sayNotSaved(one, readAnew(loadStorage), () => time.value === one.now && (time.value !== time.defaultValue || takesBack(time)), () => showFieldStatus(time, 'error', notSaved()), went => { takeTimeUp = () => saveMaintenanceTime(went); });
       });
     }
-    populateStorage(storageData, snapshot, streams);
+    populateStorage(storageData, snapshot);
     setStorageControlsDisabled(false);
     takeTimeUp?.();
     void measureStorage();
@@ -15496,7 +15504,7 @@ const picked = (days, box) => `${document.getElementById(days).value} ${document
 let originalsDrawn = null;
 let logsKeptDrawn = null;
 
-function populateStorage(data, snapshot, streams = null) {
+function populateStorage(data, snapshot) {
   if (originalsDrawn === null || picked('retentionDaysInput', 'retentionDontRetain') === originalsDrawn) drawOriginals();
 
   if (!emptyAudio.busy && (snapshot === undefined || snapshot === emptyAudio.generation)) {
@@ -15507,7 +15515,7 @@ function populateStorage(data, snapshot, streams = null) {
 
   if (logsKeptDrawn === null || picked('logRetentionDaysInput', 'logRetentionEnabled') === logsKeptDrawn) populateLogRetention(data.retention?.journal_logs || {});
   else updateLogRetentionUI();
-  if (JSON.stringify([data.streams, data.retention?.per_stream]) !== streams) populateStreamOverrides(data.streams || [], data.retention?.per_stream || {});
+  populateStreamOverrides(data.streams || [], data.retention?.per_stream || {});
 }
 
 // The controls, from what the journal holds.
@@ -15555,7 +15563,38 @@ function updateRetentionUI() {
   });
 }
 
+function streamOverrideRow(name) {
+  const row = Array.from(document.querySelectorAll('#streamOverridesList .stream-override-row'))
+    .find(row => row.querySelector('.stream-override-name').textContent === name);
+  return row && { select: row.querySelector('.stream-override-select'), days: row.querySelector('.stream-override-days') };
+}
+
+const streamOverrideField = name => `storage:per_stream:${name}`;
+
+// A stream's row shows the rule on its way to the journal, or else the one the
+// journal has. Days the owner is still typing stay.
+function drawStreamOverride(name) {
+  const row = streamOverrideRow(name);
+  if (!row) return;
+  const { select, days } = row;
+  const field = streamOverrideField(name);
+  const rules = fieldSending.has(field) ? newestSaves.get(field).body.per_stream_change : storageData?.retention?.per_stream;
+  const { raw_media: mode = '', raw_media_days: kept } = rules?.[name] || {};
+  const typing = mode === 'days' && days.value !== days.defaultValue;
+  if (select.value !== mode) select.value = mode;
+  days.setAttribute('value', kept || '');
+  if (!typing) days.value = kept || '';
+  days.style.display = mode === 'days' ? '' : 'none';
+}
+
 function populateStreamOverrides(streams, perStream) {
+  // The rows stay as long as the streams do, with the focus and what is being typed.
+  const drawn = Array.from(document.querySelectorAll('#streamOverridesList .stream-override-name'), el => el.textContent);
+  if (drawn.length && settingsSame(drawn, streams.map(stream => stream.name))) {
+    drawn.forEach(name => drawStreamOverride(name));
+    updateStreamOverridesLine();
+    return;
+  }
   const mount = document.getElementById('streamOverridesMount');
   const props = window.SettingsRender.buildStreamOverridesDrawerProps(streams, perStream);
 
@@ -15569,12 +15608,7 @@ function populateStreamOverrides(streams, perStream) {
   });
   const list = document.getElementById('streamOverridesList');
 
-  streams.forEach(stream => {
-    const name = stream.name;
-    const override = perStream[name] || {};
-    const mode = override.raw_media || '';
-    const days = override.raw_media_days || '';
-
+  streams.forEach(({ name }) => {
     const row = document.createElement('div');
     row.className = 'stream-override-row';
     const nameSpan = document.createElement('span');
@@ -15587,26 +15621,19 @@ function populateStreamOverrides(streams, perStream) {
       + `<option value="keep">${window.JournalI18n.renderHtml('journal.window.settings.option.label.keep.everything')}</option>`
       + `<option value="days">${window.JournalI18n.renderHtml('journal.window.settings.option.label.list.originals.for.removal.after.n')}</option>`
       + `<option value="processed">${window.JournalI18n.renderHtml('journal.window.settings.option.label.list.originals.for.removal.after.processing')}</option>`;
-    select.value = mode;
 
     const daysInput = document.createElement('input');
     daysInput.type = 'number';
     daysInput.className = 'stream-override-days';
     daysInput.min = '1';
     daysInput.placeholder = window.JournalI18n.render('journal.window.settings.field.or.control.label.days');
-    daysInput.value = days;
-    daysInput.style.display = mode === 'days' ? '' : 'none';
 
-    select.addEventListener('change', () => {
-      daysInput.style.display = select.value === 'days' ? '' : 'none';
-      saveStreamOverrides();
-    });
-    daysInput.addEventListener('change', () => saveStreamOverrides());
+    select.addEventListener('change', () => saveStreamOverride(name));
+    daysInput.addEventListener('change', () => saveStreamOverride(name));
 
-    row.appendChild(nameSpan);
-    row.appendChild(select);
-    row.appendChild(daysInput);
+    row.append(nameSpan, select, daysInput);
     list.appendChild(row);
+    drawStreamOverride(name);
   });
 }
 
@@ -15622,61 +15649,77 @@ function updateStreamOverridesLine() {
   el.innerHTML = window.Drawer.formatLine(text);
 }
 
-function saveStreamOverrides() {
-  const rows = document.querySelectorAll('#streamOverridesList .stream-override-row');
-  const perStream = {};
-  rows.forEach(row => {
-    const name = row.querySelector('.stream-override-name').textContent;
-    const mode = row.querySelector('.stream-override-select').value;
-    const days = row.querySelector('.stream-override-days').value;
-    if (mode) {
-      const entry = { raw_media: mode };
-      if (mode === 'days' && days) {
-        entry.raw_media_days = parseInt(days);
-      } else {
-        entry.raw_media_days = null;
-      }
-      perStream[name] = entry;
-    }
+// One stream's rule, and no other's: another window may have changed those.
+function saveStreamOverride(name) {
+  const { select, days } = streamOverrideRow(name);
+  const mode = select.value;
+  const rule = mode ? { raw_media: mode, raw_media_days: mode === 'days' && days.value ? parseInt(days.value, 10) : null } : null;
+  const draw = () => {
+    drawStreamOverride(name);
+    updateStreamOverridesLine();
+  };
+  saveStorage('retentionModeField', { per_stream_change: { [name]: rule } }, {
+    field: streamOverrideField(name),
+    holds: kept => (rule ? settingsHolds(kept?.per_stream?.[name], rule) : Boolean(kept) && !kept.per_stream?.[name]),
+    take: kept => {
+      const { [name]: held, ...others } = storageData.retention?.per_stream || {};
+      const now = kept ? kept.per_stream?.[name] : rule;
+      return { per_stream: now ? { ...others, [name]: now } : others };
+    },
+    draw,
+    undo: draw,
   });
-  saveStorage('retentionModeField', { per_stream: perStream }, {
-    holds: kept => settingsSame(kept?.per_stream || {}, perStream),
-    draw: updateStreamOverridesLine,
-    undo: () => populateStreamOverrides(storageData.streams || [], storageData.retention?.per_stream || {}),
-  });
+  drawStreamOverride(name);
+  // What was sent isn't being typed any more.
+  days.setAttribute('value', days.value);
 }
 
+// By the line that tells of storage choices, the one whose save it says failed.
+const storageUnsaved = new Map();
+
 // One storage choice that saves itself. `draw` shows it saved, and `undo` puts
-// back what the journal holds under a choice that wasn't; typed days stay.
-function saveStorage(id, data, { wait = 0, draw, undo = null, holds = kept => settingsHolds(kept, data) }) {
+// back what the journal holds under a choice that wasn't; typed days stay. `take`
+// is the part of the journal's settings it is about: as sent, or as read.
+function saveStorage(id, data, {
+  wait = 0, draw, undo = null, field = null,
+  holds = kept => settingsHolds(kept, data),
+  take = kept => Object.fromEntries(Object.entries(data).map(([key, sent]) => [key, kept ? kept[key] : sent])),
+}) {
   const el = document.getElementById(id);
   const setting = Object.keys(data)[0];
-  const field = `storage:${setting}`;
   const save = {
-    field,
-    kind: setting,
+    field: field || `storage:${setting}`,
+    // A kind names one setting. A stream's name can't be in it.
+    kind: field ? undefined : setting,
     sending: JSON.stringify(data),
     url: STORAGE_URL,
     body: data,
-    subject: field,
+    subject: field || `storage:${setting}`,
     refused: STORAGE_REFUSED,
     readUrl: STORAGE_CONFIG_URL,
     holds: config => holds(config?.retention),
-    start: () => prepareFieldErrorHost(el),
+    start: () => {
+      storageUnsaved.delete(id);
+      prepareFieldErrorHost(el);
+    },
     done(result) {
       if (saveLeft(result, 'storage')) return;
       const saved = result.state === 'saved';
       if (storageData && (saved || save.read)) {
-        storageData.retention = { ...storageData.retention, ...(saved ? data : save.read.retention) };
+        storageData.retention = { ...storageData.retention, ...take(saved ? null : save.read.retention || {}) };
       }
       // A newer choice is on its way: it speaks for itself.
-      if (fieldSending.has(field)) return;
+      if (fieldSending.has(save.field)) return;
       if (saved) {
         draw();
+        // The line still says what became of another choice.
+        if (storageUnsaved.has(id) && storageUnsaved.get(id) !== save.field) return;
+        storageUnsaved.delete(id);
         showFieldStatus(el, 'saved');
         return;
       }
       undo?.();
+      storageUnsaved.set(id, save.field);
       showSaveError(prepareFieldErrorHost(el), settingsUnsaved(result), result);
     },
   };
@@ -17996,7 +18039,9 @@ function trashConfirmCopy(act, items) {
       const k = facetReplacing.length;
       title = TRASH_COPY.replaceTitle;
       paragraphs.push(one ? TRASH_COPY.replaceOne : k === 1 ? TRASH_COPY.replaceSomeOne : TRASH_COPY.replaceSomeMany({ k }));
-      return { title, paragraphs, confirm: TRASH_COPY.replaceConfirm, cancel: TRASH_COPY.cancel };
+      const others = items.filter(trashReplacesAny).length - k;
+      if (others > 0) paragraphs.push(TRASH_COPY.replaceItemBodyMany({ k: others }));
+      return { title, paragraphs, confirm: TRASH_COPY.replaceConfirm, cancel: others > 0 ? TRASH_COPY.replaceKeepNewer : TRASH_COPY.cancel };
     }
     const replacing = items.filter(trashReplacesAny);
     const k = replacing.length;

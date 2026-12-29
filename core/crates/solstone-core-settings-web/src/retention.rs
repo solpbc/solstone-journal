@@ -409,6 +409,31 @@ pub(crate) fn describe_mark_receipt(before: &Value, after: &Value, stream: Optio
     json!({"marked":marked,"standing_total":after_marks.len(),"held":held,"no_media":no_media,"not_eligible":not_eligible,"unreadable_days":after.get("plan").and_then(|value| value.get("unreadable_days")).cloned().unwrap_or_else(|| json!([]))})
 }
 
+/// The streams' rules with only the fields sent changed, or none when they were so
+/// already. Null takes a stream's rule out.
+fn changed_streams(held: Option<&Value>, sent: &Map<String, Value>) -> Option<Map<String, Value>> {
+    let held = held.and_then(Value::as_object).cloned().unwrap_or_default();
+    let mut streams = held.clone();
+    for (name, change) in sent {
+        match change.as_object() {
+            None => {
+                streams.remove(name);
+            }
+            Some(fields) if fields.is_empty() => {}
+            Some(fields) => {
+                let mut rule = streams
+                    .get(name)
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                rule.extend(fields.clone());
+                streams.insert(name.clone(), Value::Object(rule));
+            }
+        }
+    }
+    (streams != held).then_some(streams)
+}
+
 pub async fn update(
     locale: &str,
     journal_root: PathBuf,
@@ -459,9 +484,15 @@ pub async fn update(
             ),
         );
     }
+    // The whole list, or what changes for the streams named and no other.
+    let whole = request.get("per_stream");
+    let change = request.get("per_stream_change");
     let mut per_stream = None;
-    if let Some(value) = request.get("per_stream") {
-        let Some(streams) = value.as_object() else {
+    if let Some(value) = whole.or(change) {
+        let Some(streams) = value
+            .as_object()
+            .filter(|_| whole.is_none() || change.is_none())
+        else {
             return invalid_config_value(
                 locale,
                 text(
@@ -472,8 +503,26 @@ pub async fn update(
         };
         let mut normalized = Map::new();
         for (name, value) in streams {
-            let Some(stream) = value.as_object() else {
-                continue;
+            // A field this journal doesn't know can't be changed, so none is.
+            let known = |key: &String| matches!(key.as_str(), "raw_media" | "raw_media_days");
+            let Some(stream) = value
+                .as_object()
+                .filter(|stream| change.is_none() || stream.keys().all(known))
+            else {
+                if change.is_none() {
+                    continue;
+                }
+                if value.is_null() {
+                    normalized.insert(name.clone(), Value::Null);
+                    continue;
+                }
+                return invalid_config_value(
+                    locale,
+                    text(
+                        locale,
+                        "journal.window.settings.retention.detail.per.stream.must.be.an.object",
+                    ),
+                );
             };
             if let Some(mode) = stream.get("raw_media")
                 && !matches!(mode.as_str(), Some("keep" | "days" | "processed"))
@@ -577,8 +626,15 @@ pub async fn update(
             retention.insert("empty_audio".to_owned(), value.clone());
         }
 
-        if let Some(value) = &per_stream {
-            let value = Value::Object(value.clone());
+        // One stream's change is made in the list as it is now, under the lock.
+        let per_stream = match change {
+            Some(_) => per_stream
+                .as_ref()
+                .and_then(|sent| changed_streams(old.get("per_stream"), sent)),
+            None => per_stream.clone(),
+        };
+        if let Some(value) = per_stream {
+            let value = Value::Object(value);
             if old.get("per_stream") != Some(&value) {
                 changed.insert(
                     "per_stream".to_owned(),
@@ -635,7 +691,13 @@ pub async fn update(
             {
                 return settings_operation_failed(locale);
             }
-            json_response(json!({"success":true,"retention":transaction.value.1}))
+            let mut answer = json!({"success":true,"retention":transaction.value.1});
+            // A journal that doesn't know a change to one stream ignores it and still
+            // answers with success. This says that it was made, or was so already.
+            if change.is_some() {
+                answer["per_stream_change_applied"] = json!(true);
+            }
+            json_response(answer)
         }
         Err(solstone_core_journal_config_write::ConfigMutationError::Lock(LockError::Timeout(
             _,

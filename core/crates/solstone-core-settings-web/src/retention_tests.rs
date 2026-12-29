@@ -18,6 +18,7 @@ use tempfile::TempDir;
 use tokio::sync::{Mutex, MutexGuard};
 use tower::ServiceExt;
 
+use solstone_core_convey_http::window_catalog::ENGLISH;
 use solstone_core_retention::policy::{policy_from_retention, policy_would_release};
 
 #[cfg(all(test, unix, feature = "full-tests"))]
@@ -739,6 +740,233 @@ fn ac2_per_stream_replaces_the_prior_map_including_tmux() {
     // The full conformance assertion already implies this, but the deletion is
     // the behavior this route must preserve, so state the absence directly.
     assert!(config["retention"]["per_stream"].get("tmux").is_none());
+}
+
+fn put_storage(root: &Path, sent: &Value) -> (StatusCode, Value) {
+    run_async(send(
+        crate::routes(root.to_owned()),
+        "PUT",
+        "/app/settings/api/storage",
+        Some(sent),
+    ))
+}
+
+fn config_file(root: &Path) -> Vec<u8> {
+    fs::read(root.join("config/journal.json")).expect("config")
+}
+
+fn kept_streams(root: &Path) -> Value {
+    let config: Value = serde_json::from_slice(&config_file(root)).expect("config JSON");
+    config["retention"]["per_stream"].clone()
+}
+
+#[test]
+fn one_streams_rule_is_changed_in_the_list_the_journal_has() {
+    let rule = json!({"raw_media": "days", "raw_media_days": 14});
+    let gone = json!({"raw_media": "keep", "raw_media_days": null});
+    // What is held for the stream, what is sent, what is then stored, and what is read.
+    for (held, sent, stored, read) in [
+        (
+            Some(&rule),
+            json!({"raw_media": "processed"}),
+            json!({"raw_media": "processed", "raw_media_days": 14}),
+            Some(("processed", json!(14))),
+        ),
+        (
+            Some(&rule),
+            json!({"raw_media_days": 30}),
+            json!({"raw_media": "days", "raw_media_days": 30}),
+            Some(("days", json!(30))),
+        ),
+        (
+            Some(&rule),
+            json!({"raw_media_days": null}),
+            json!({"raw_media": "days", "raw_media_days": null}),
+            Some(("days", Value::Null)),
+        ),
+        (
+            Some(&rule),
+            json!({"raw_media": "days", "raw_media_days": 30}),
+            json!({"raw_media": "days", "raw_media_days": 30}),
+            Some(("days", json!(30))),
+        ),
+        (
+            Some(&rule),
+            json!({"raw_media": "keep", "raw_media_days": null}),
+            gone.clone(),
+            Some(("keep", Value::Null)),
+        ),
+        (
+            Some(&rule),
+            rule.clone(),
+            rule.clone(),
+            Some(("days", json!(14))),
+        ),
+        (
+            Some(&rule),
+            json!({}),
+            rule.clone(),
+            Some(("days", json!(14))),
+        ),
+        (Some(&rule), Value::Null, Value::Null, None),
+        (
+            None,
+            json!({"raw_media": "processed", "raw_media_days": null}),
+            json!({"raw_media": "processed", "raw_media_days": null}),
+            Some(("processed", Value::Null)),
+        ),
+        (
+            None,
+            json!({"raw_media": "keep"}),
+            json!({"raw_media": "keep"}),
+            Some(("keep", Value::Null)),
+        ),
+        // Days alone are stored, and without a mode the stream keeps everything.
+        (
+            None,
+            json!({"raw_media_days": 30}),
+            json!({"raw_media_days": 30}),
+            Some(("keep", json!(30))),
+        ),
+        (
+            None,
+            json!({"raw_media_days": null}),
+            json!({"raw_media_days": null}),
+            Some(("keep", Value::Null)),
+        ),
+        (None, json!({}), Value::Null, None),
+        (None, Value::Null, Value::Null, None),
+    ] {
+        // One that isn't in the list of streams has a rule too.
+        let mut streams = json!({"unlisted": gone});
+        if let Some(rule) = held {
+            streams["desk"] = rule.clone();
+        }
+        let root = root_from_config(
+            &json!({"retention": {"raw_media": "processed", "per_stream": streams}}),
+        );
+        let before = config_file(root.path());
+        let change = json!({"per_stream_change": {"desk": sent}});
+        // The same change again is one that is so already.
+        for again in [false, true] {
+            let (status, body) = put_storage(root.path(), &change);
+            assert_eq!(status, StatusCode::OK, "{held:?} {sent}");
+            assert_eq!(
+                body["per_stream_change_applied"], true,
+                "{held:?} {sent} {again}"
+            );
+            let after = kept_streams(root.path());
+            assert_eq!(body["retention"]["per_stream"], after);
+            assert_eq!(
+                after.get("desk"),
+                Some(&stored).filter(|rule| !rule.is_null()),
+                "{held:?} {sent}"
+            );
+            assert_eq!(after["unlisted"], gone);
+        }
+        if streams == kept_streams(root.path()) {
+            assert_eq!(
+                config_file(root.path()),
+                before,
+                "nothing to write: {held:?} {sent}"
+            );
+        }
+        let (_, view) = run_async(send(
+            crate::routes(root.path().to_owned()),
+            "GET",
+            "/app/settings/api/storage/config",
+            None,
+        ));
+        let shown = view["retention"]["per_stream"].get("desk");
+        let expected = read.map(|(mode, days)| json!({"raw_media": mode, "raw_media_days": days}));
+        assert_eq!(shown, expected.as_ref(), "{held:?} {sent}");
+    }
+}
+
+#[test]
+fn a_streams_rule_is_saved_over_a_list_that_cannot_be_used() {
+    let sent = json!({"per_stream_change": {"desk": {"raw_media": "keep"}, "tablet": null}});
+    for retention in [
+        json!({}),
+        json!({"per_stream": null}),
+        json!({"per_stream": "not a list"}),
+        json!({"per_stream": {"desk": "not a rule"}}),
+    ] {
+        let root = root_from_config(&json!({"retention": retention}));
+        assert_eq!(
+            put_storage(root.path(), &sent).0,
+            StatusCode::OK,
+            "{retention}"
+        );
+        assert_eq!(
+            kept_streams(root.path()),
+            json!({"desk": {"raw_media": "keep"}}),
+            "{retention}"
+        );
+    }
+}
+
+#[test]
+fn a_bad_change_to_a_stream_is_refused_and_no_other_save_says_one_was_made() {
+    let config = json!({"retention": {"per_stream": {"desk": {"raw_media": "keep"}}}});
+    for sent in [
+        json!({"per_stream_change": null}),
+        json!({"per_stream_change": ["desk"]}),
+        json!({"per_stream_change": {"desk": "keep"}}),
+        json!({"per_stream_change": {"desk": {"raw_media": "some"}}}),
+        json!({"per_stream_change": {"desk": {"raw_media": null}}}),
+        json!({"per_stream_change": {"desk": {"mode": "keep"}}}),
+        json!({"per_stream_change": {"desk": {"raw_media_days": 0}}}),
+        json!({"per_stream_change": {"tablet": {"raw_media": "keep"}, "desk": {"raw_media_days": "x"}}}),
+        json!({"per_stream_change": {"desk": null}, "per_stream": {}}),
+    ] {
+        let root = root_from_config(&config);
+        let before = config_file(root.path());
+        assert_eq!(
+            put_storage(root.path(), &sent).0,
+            StatusCode::BAD_REQUEST,
+            "{sent}"
+        );
+        assert_eq!(config_file(root.path()), before, "{sent}");
+    }
+    for sent in [
+        json!({"per_stream": {"tablet": {"raw_media": "keep"}}}),
+        json!({"raw_media": "keep"}),
+    ] {
+        let root = root_from_config(&config);
+        let (status, body) = put_storage(root.path(), &sent);
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.get("per_stream_change_applied").is_none(), "{sent}");
+    }
+}
+
+// Asked of the save itself: the routes don't let a request get as far as this.
+#[test]
+fn a_change_to_part_of_a_setting_leaves_a_config_that_was_cut_short_as_it_is() {
+    let whole = json!({"retention": {"per_stream": {"desk": {"raw_media": "keep"}}}}).to_string();
+    let cut = &whole.as_bytes()[..whole.len() / 2];
+    for vision in [false, true] {
+        let sent = if vision {
+            json!({"category_change": {"social": {"importance": "low"}}})
+        } else {
+            json!({"per_stream_change": {"desk": null}})
+        };
+        let root = root_from_config(&json!({}));
+        fs::write(root.path().join("config/journal.json"), cut).expect("config");
+        let (journal, body) = (root.path().to_owned(), Body::from(sent.to_string()));
+        let status = run_async(async {
+            let body = to_bytes(body, usize::MAX).await.expect("body");
+            let options = solstone_core_journal_io::LockOptions::default();
+            let answer = if vision {
+                crate::vision::update(ENGLISH, journal, options, body).await
+            } else {
+                crate::retention::update(ENGLISH, journal, options, body).await
+            };
+            answer.status()
+        });
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{sent}");
+        assert_eq!(config_file(root.path()), cut, "{sent}");
+    }
 }
 
 #[test]

@@ -780,6 +780,16 @@ for (const lang of ['de', 'en']) {
     const K2 = (items) => Array.from(api.trashConfirmCopy('replace', items).paragraphs);
     assert.deepStrictEqual(K2([fac('a', { replaces: true }), ent('b')]), [C.replaceSomeOne]);
     assert.deepStrictEqual(K2([fac('a', { replaces: true }), fac('b', { replaces: true })]), [C.replaceSomeMany({ k: 2 })]);
+    // A facet and something else: a line for each, and the second counts no facet
+    // and nothing that comes back beside what is there.
+    const facets = [fac('a', { replaces: true }), fac('b', { replaces: true })];
+    const others = [seg('c', { replaces: true }), imp('d', { replaces: true })];
+    assert.deepStrictEqual(K2([facets[0], others[0]]), [C.replaceSomeOne, C.replaceItemBodyMany({ k: 1 })]);
+    assert.deepStrictEqual(K2([others[1], ...facets, seg('e'), others[0], ent('g')]), [C.replaceSomeMany({ k: 2 }), C.replaceItemBodyMany({ k: 2 })]);
+    assert.deepStrictEqual(K2([fac('f'), ...others]), [C.replaceItemBodyMany({ k: 2 })], 'a facet that replaces nothing adds no line');
+    const both = api.trashConfirmCopy('replace', [facets[0], others[0]]);
+    assert.deepStrictEqual([both.title, both.confirm, both.cancel], [C.replaceTitle, C.replaceConfirm, C.replaceKeepNewer]);
+    assert.strictEqual(api.trashConfirmCopy('replace', [facets[0], ent('g')]).cancel, C.cancel);
     byId.trashSelectAll.fire('change');
     byId.trashRecoverBtn.fire('click');
     answers['/app/settings/api/trash/recover'] = { done: ['f1', 'e1', 'f2'], failed: [] };
