@@ -19,7 +19,7 @@ use crate::hold_entity_trust_lock;
 
 pub const PREFIX_CUTOFF: f64 = 35.0;
 pub const TYPO_FLOOR: f64 = 93.0;
-pub const ENTITY_REVIEW_POLICY_VERSION: u64 = 2;
+pub const ENTITY_REVIEW_POLICY_VERSION: u64 = 3;
 pub const REVIEW_SWEEP_RECEIPT_RELATIVE_PATH: &str = "health/entity-review-sweep.json";
 
 /// Return whether a normalized query is a recognized placeholder: a label
@@ -234,10 +234,101 @@ pub(crate) fn typo_scope_is_current(
     Ok(links.iter().any(|link| !link.detached()))
 }
 
+/// Which names a question can be answered with. Reads each facet's links once.
+pub(crate) struct ReviewChoices<'a> {
+    journal_root: &'a Path,
+    census: &'a IdentityCensus,
+    attached: HashMap<String, Option<HashSet<String>>>,
+}
+
+impl<'a> ReviewChoices<'a> {
+    pub(crate) fn new(journal_root: &'a Path, census: &'a IdentityCensus) -> Self {
+        Self {
+            journal_root,
+            census,
+            attached: HashMap::new(),
+        }
+    }
+
+    /// Suggested names that still exist but can't be the answer: hidden ones
+    /// and, for a question about one facet, names that facet doesn't have.
+    /// `None` when the facet's links can't be read, so nothing is known.
+    pub(crate) fn unavailable(&mut self, row: &Map<String, Value>) -> Option<BTreeSet<String>> {
+        if row.get("status").and_then(Value::as_str) != Some("open") {
+            return Some(BTreeSet::new());
+        }
+        let census = self.census;
+        let present: Vec<&str> = row
+            .get("ranked_candidates")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|candidate| candidate.get("id").and_then(Value::as_str))
+            .filter(|id| census.is_proved_present(id))
+            .collect();
+        let mut unavailable: BTreeSet<String> = present
+            .iter()
+            .filter(|id| census.get_entity(id).is_some_and(|entity| entity.blocked))
+            .map(|id| (*id).to_owned())
+            .collect();
+        let scope = row.get("scope");
+        if let Some(facet) = scope
+            .filter(|scope| scope["kind"] != "journal")
+            .and_then(|scope| scope.get("facet"))
+            .and_then(Value::as_str)
+            && unavailable.len() < present.len()
+        {
+            let root = self.journal_root;
+            let attached = self
+                .attached
+                .entry(facet.to_owned())
+                .or_insert_with(|| attached_ids(root, facet))
+                .as_ref()?;
+            unavailable.extend(
+                present
+                    .iter()
+                    .filter(|id| !attached.contains(**id))
+                    .map(|id| (*id).to_owned()),
+            );
+        }
+        Some(unavailable)
+    }
+}
+
+/// The names a facet has. `None` when any of its links can't be read.
+fn attached_ids(journal_root: &Path, facet: &str) -> Option<HashSet<String>> {
+    let links = super::facet_links::LinkDirs::for_facet(journal_root, facet);
+    let mut ids = HashSet::new();
+    for dir in links.link_folders().ok()? {
+        if let Some(link) = links.read_link(&dir).ok()?
+            && !link.detached()
+        {
+            ids.insert(link.entity_id);
+        }
+    }
+    Some(ids)
+}
+
+/// Whether the owner already brought a question back that was set aside for
+/// this reason and these names. Fewer of the same names is still the same
+/// question: deleting one of them takes it out of the list.
+fn is_released(released: &HashSet<(String, String)>, reason: &str, evidence_key: &str) -> bool {
+    let names = |key: &str| -> BTreeSet<String> {
+        let (_, names) = key.split_once(':').unwrap_or_default();
+        names.split(',').map(str::to_owned).collect()
+    };
+    let asked = names(evidence_key);
+    released.iter().any(|(released_reason, released_key)| {
+        released_reason == reason && asked.is_subset(&names(released_key))
+    })
+}
+
 /// Evaluate and apply automatic review policies to one ambiguity row.
-pub fn apply_ambiguity_review_policy(
+/// `unavailable` holds the suggested names that exist but can't be chosen.
+pub(crate) fn apply_ambiguity_review_policy(
     row: &mut Map<String, Value>,
     census: &IdentityCensus,
+    unavailable: &BTreeSet<String>,
     typo_acceptance_enabled: bool,
     now: &str,
 ) {
@@ -293,6 +384,7 @@ pub fn apply_ambiguity_review_policy(
         .collect();
     let all_proved =
         census.complete && (proved_present.len() + proved_absent.len() == candidate_ids.len());
+    let none_available = proved_present.iter().all(|id| unavailable.contains(id));
 
     let is_speaker_only = !origins.is_empty()
         && origins.iter().all(|origin| {
@@ -309,8 +401,8 @@ pub fn apply_ambiguity_review_policy(
     let mut qualifying_suppression: Option<(&'static str, String)> = None;
 
     {
-        // Missing candidates cannot be answered in any lane.
-        if census.complete && all_proved && proved_present.is_empty() && !candidate_ids.is_empty() {
+        // With no name left to choose, the question can't be answered in any lane.
+        if census.complete && all_proved && none_available && !candidate_ids.is_empty() {
             let mut sorted_ids = candidate_ids.clone();
             sorted_ids.sort();
             qualifying_suppression = Some(("stale", format!("stale:{}", sorted_ids.join(","))));
@@ -419,7 +511,7 @@ pub fn apply_ambiguity_review_policy(
 
             // Check if a new qualifying suppression applies and is not released
             if let Some((new_reason, new_key)) = qualifying_suppression
-                && !released_keys.contains(&(new_reason.to_owned(), new_key.clone()))
+                && !is_released(&released_keys, new_reason, &new_key)
             {
                 let review_mut = ensure_review_object(row, false);
                 review_mut.insert(
@@ -445,7 +537,7 @@ pub fn apply_ambiguity_review_policy(
             }
         }
     } else if let Some((new_reason, new_key)) = qualifying_suppression
-        && !released_keys.contains(&(new_reason.to_owned(), new_key.clone()))
+        && !is_released(&released_keys, new_reason, &new_key)
     {
         let review_mut = ensure_review_object(row, false);
         review_mut.insert(
@@ -1338,6 +1430,53 @@ pub enum ReviewRestoreTarget {
     },
 }
 
+fn review_questions(
+    journal_root: &Path,
+    rows: &mut [Value],
+    census: &IdentityCensus,
+    typo_enabled: bool,
+    now: &str,
+) -> Result<(), EntityWriteError> {
+    let mut choices = ReviewChoices::new(journal_root, census);
+    for row in rows.iter_mut().filter_map(Value::as_object_mut) {
+        let Some(unavailable) = choices.unavailable(row) else {
+            continue;
+        };
+        let allow_typo = typo_scope_is_current(journal_root, row, census, typo_enabled)?;
+        apply_ambiguity_review_policy(row, census, &unavailable, allow_typo, now);
+    }
+    Ok(())
+}
+
+/// Look again at every question about a name, because names are deleted,
+/// hidden and moved after a question is asked. It sets aside what can no
+/// longer be answered and reopens what can, never answers a question, and
+/// leaves the file alone when nothing changed.
+pub fn refresh_entity_review_policy(journal_root: &Path) -> Result<(), EntityWriteError> {
+    let _trust = hold_entity_trust_lock(journal_root)?;
+    let before = super::ambiguity::read_ambiguities(journal_root, MalformedPolicy::Raise)?;
+    if before.is_empty() {
+        return Ok(());
+    }
+    let census = scan_identity_census(journal_root).map_err(EntityWriteError::Read)?;
+    if !census.complete {
+        return Err(EntityWriteError::CensusIncomplete {
+            detail: "identity census is incomplete".to_owned(),
+        });
+    }
+    let now = ambiguity_now_iso();
+    let mut after = before.clone();
+    review_questions(journal_root, &mut after, &census, false, &now)?;
+    if after == before {
+        return Ok(());
+    }
+    mutate_ambiguities(journal_root, |rows| {
+        review_questions(journal_root, rows, &census, false, &now)?;
+        Ok(Value::Null)
+    })?;
+    Ok(())
+}
+
 /// One-shot startup sweep executing review policy across ambiguities and merge candidates.
 pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWriteError> {
     let _trust = hold_entity_trust_lock(journal_root)?;
@@ -1346,7 +1485,8 @@ pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWrite
         Err(err) => return Err(EntityWriteError::Read(err.into())),
     };
 
-    if receipt_path.exists()
+    let swept_before = receipt_path.exists();
+    if swept_before
         && let Ok(value) = read_json::<Value>(&receipt_path, Value::Null, MalformedPolicy::Raise)
         && value.get("policy_version").and_then(Value::as_u64) == Some(ENTITY_REVIEW_POLICY_VERSION)
     {
@@ -1360,16 +1500,17 @@ pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWrite
         });
     }
 
+    // Only a journal's first sweep answers a question. One after an upgrade
+    // looks again at what can be answered, and leaves the answer to its owner.
     let config_read = read_journal_config(journal_root).ok();
-    let typo_enabled =
-        entity_tier8_typo_acceptance_enabled(config_read.as_ref().and_then(|r| r.config.as_ref()));
+    let typo_enabled = !swept_before
+        && entity_tier8_typo_acceptance_enabled(
+            config_read.as_ref().and_then(|r| r.config.as_ref()),
+        );
 
     let now = ambiguity_now_iso();
     mutate_ambiguities(journal_root, |rows| {
-        for row in rows.iter_mut().filter_map(Value::as_object_mut) {
-            let allow_typo = typo_scope_is_current(journal_root, row, &census, typo_enabled)?;
-            apply_ambiguity_review_policy(row, &census, allow_typo, &now);
-        }
+        review_questions(journal_root, rows, &census, typo_enabled, &now)?;
         Ok(Value::Null)
     })?;
 

@@ -734,7 +734,7 @@
     return `
       <article class="curation-item" data-curation-item ${placeAttr('ambiguity', group)} data-kind="ambiguity_group" data-waiting="${waiting}" data-group-key="${escapeHtml(key)}" data-revision="${escapeHtml(group.revision)}">
         <p class="curation-body" id="${escapeHtml(questionId)}"${several ? '' : ` ${memberIds(names[0]?.members || [])}`}>${question}</p>
-        ${!candidates.length ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.response.candidate.absent')}</p>` : ''}
+        ${!candidates.length ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer')}</p>` : ''}
         ${several ? `<div class="curation-names" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${names.map(({name, members}) => `<label class="curation-select"><span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" ${memberIds(members)}></span><span class="curation-body">${escapeHtml(name)}</span></label>`).join('')}
         </div>

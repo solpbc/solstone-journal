@@ -28,12 +28,12 @@ use crate::{
     publish_identity_change, read_ambiguities, read_entity_identity, read_identity_map,
     read_prepared_history, read_visible_history, reconcile_prepared_history_reporting,
     record_ambiguity_choice, record_ambiguity_group_choice, record_ambiguity_observation,
-    repair_entity_identities, rescope_facet_ambiguities, restore_review,
-    retire_obsolete_identity_map_cache, save_entity_identity, save_entity_identity_in_folder,
-    save_entity_identity_with_map, save_entity_identity_with_timeout,
-    set_forced_history_apply_failure, set_forced_identity_write_failure,
-    set_repair_identity_write_failure_on_attempt, sweep_entity_review_policy,
-    write_history_event_json_for_test,
+    refresh_entity_review_policy, remove_entity_ambiguity_references, repair_entity_identities,
+    rescope_facet_ambiguities, restore_review, retire_obsolete_identity_map_cache,
+    save_entity_identity, save_entity_identity_in_folder, save_entity_identity_with_map,
+    save_entity_identity_with_timeout, set_forced_history_apply_failure,
+    set_forced_identity_write_failure, set_repair_identity_write_failure_on_attempt,
+    sweep_entity_review_policy, write_history_event_json_for_test,
 };
 
 const ENTITY_STORE_FIXTURE: &str = include_str!(concat!(
@@ -3263,6 +3263,252 @@ fn review_policy_participation_stale_candidates_are_unanswerable() {
 
     let row = record_ambiguity_observation(temporary.path(), &obs).unwrap();
     assert_eq!(row["review"]["suppression"]["reason"], "stale");
+}
+
+fn question(scope: Value, ids: &[&str]) -> AmbiguityObservation {
+    AmbiguityObservation {
+        scope,
+        query: "Robin".to_owned(),
+        normalized_query: "robin".to_owned(),
+        observed_tier: 5,
+        ranked_candidates: ids
+            .iter()
+            .map(|id| json!({"id": id, "name": id, "tier": 5, "score": 80.0}))
+            .collect(),
+        origin: json!({"lane": "talent.participation", "record_id": "first"}),
+    }
+}
+
+fn save_name(root: &Path, id: &str, hidden: bool) {
+    save_entity_identity(
+        root,
+        id,
+        &json!({"id": id, "name": id, "type": "Person", "blocked": hidden}),
+        None,
+    )
+    .unwrap();
+}
+
+fn only_question(root: &Path) -> Value {
+    let rows = read_ambiguities(root, MalformedPolicy::Raise).unwrap();
+    assert_eq!(rows.len(), 1);
+    rows.into_iter().next().unwrap()
+}
+
+fn set_aside_reason(row: &Value) -> Option<&str> {
+    row.pointer("/review/suppression/reason")
+        .and_then(Value::as_str)
+}
+
+#[test]
+fn a_question_whose_only_name_is_hidden_is_set_aside_until_it_is_shown_again() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", false);
+    save_name(root, "robin_b", true);
+    let journal = json!({"kind": "journal"});
+
+    let row =
+        record_ambiguity_observation(root, &question(journal.clone(), &["robin_a", "robin_b"]))
+            .unwrap();
+    assert_eq!(set_aside_reason(&row), None, "one name can still be chosen");
+
+    save_name(root, "robin_a", true);
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), Some("stale"));
+
+    save_name(root, "robin_a", false);
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), None);
+}
+
+#[test]
+fn a_facet_question_is_set_aside_when_the_facet_has_none_of_its_names() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", false);
+    let link = root.join("facets/work/entities/robin_a/entity.json");
+    fs::create_dir_all(link.parent().unwrap()).unwrap();
+    fs::write(&link, br#"{"entity_id":"robin_a"}"#).unwrap();
+    let work = json!({"kind": "facet", "facet": "work"});
+    let again = question(work, &["robin_a"]);
+    let row = record_ambiguity_observation(root, &again).unwrap();
+    assert_eq!(set_aside_reason(&row), None);
+    fs::write(&link, b"not json").unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), None);
+    record_ambiguity_observation(root, &again).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), None);
+
+    fs::write(&link, br#"{"entity_id":"robin_a","detached":true}"#).unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    let aside = only_question(root);
+    assert_eq!(set_aside_reason(&aside), Some("stale"));
+
+    // Links that can't be read say nothing, so the question stays as it was.
+    fs::write(&link, b"not json").unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(only_question(root), aside);
+    let seen_again = record_ambiguity_observation(root, &again).unwrap();
+    assert_eq!(seen_again["review"], aside["review"]);
+
+    fs::write(&link, br#"{"entity_id":"robin_a"}"#).unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), None);
+}
+
+#[test]
+fn a_question_brought_back_by_the_owner_stays_after_its_name_is_gone() {
+    for hidden in [true, false] {
+        let temporary = TempDir::new();
+        let root = temporary.path();
+        save_name(root, "robin_a", false);
+        let row =
+            record_ambiguity_observation(root, &question(json!({"kind": "journal"}), &["robin_a"]))
+                .unwrap();
+        assert_eq!(set_aside_reason(&row), None);
+        let path = root.join("entities/ambiguities.jsonl");
+
+        // Nothing changed, so nothing is written.
+        let written = fs::metadata(&path).unwrap().modified().unwrap();
+        refresh_entity_review_policy(root).unwrap();
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), written);
+
+        if hidden {
+            save_name(root, "robin_a", true);
+        } else {
+            fs::remove_dir_all(root.join("entities/robin_a")).unwrap();
+        }
+        refresh_entity_review_policy(root).unwrap();
+        assert_eq!(set_aside_reason(&only_question(root)), Some("stale"));
+
+        restore_review(
+            root,
+            &ReviewRestoreTarget::Ambiguity {
+                ambiguity_id: row["ambiguity_id"].as_str().unwrap().to_owned(),
+            },
+        )
+        .unwrap()
+        .unwrap();
+        refresh_entity_review_policy(root).unwrap();
+        assert_eq!(set_aside_reason(&only_question(root)), None, "{hidden}");
+    }
+}
+
+#[test]
+fn a_hidden_name_still_counts_when_the_rest_are_weak_matches() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", true);
+    save_name(root, "robin_b", false);
+    let mut weak = question(json!({"kind": "journal"}), &["robin_a", "robin_b"]);
+    weak.observed_tier = 7;
+    for (candidate, score) in weak.ranked_candidates.iter_mut().zip([60.0, 20.0]) {
+        candidate["tier"] = json!(7);
+        candidate["score"] = json!(score);
+    }
+    let row = record_ambiguity_observation(root, &weak).unwrap();
+    assert_eq!(set_aside_reason(&row), None, "robin_b can still be chosen");
+}
+
+#[test]
+fn a_hidden_person_still_counts_in_a_question_about_a_speaker() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", true);
+    save_entity_identity(
+        root,
+        "robin_b",
+        &json!({"id": "robin_b", "name": "Robin B", "type": "Organization"}),
+        None,
+    )
+    .unwrap();
+    let mut speaker = question(json!({"kind": "journal"}), &["robin_a", "robin_b"]);
+    speaker.origin = json!({"lane": "apps.speakers.attribution", "speaker_id": "spk_1"});
+    let row = record_ambiguity_observation(root, &speaker).unwrap();
+    assert_eq!(set_aside_reason(&row), None);
+}
+
+#[test]
+fn a_question_brought_back_by_the_owner_stays_when_one_of_its_names_is_deleted() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", true);
+    save_name(root, "robin_b", true);
+    let row = record_ambiguity_observation(
+        root,
+        &question(json!({"kind": "journal"}), &["robin_a", "robin_b"]),
+    )
+    .unwrap();
+    assert_eq!(set_aside_reason(&row), Some("stale"));
+    restore_review(
+        root,
+        &ReviewRestoreTarget::Ambiguity {
+            ambiguity_id: row["ambiguity_id"].as_str().unwrap().to_owned(),
+        },
+    )
+    .unwrap()
+    .unwrap();
+
+    remove_entity_ambiguity_references(root, "robin_b").unwrap();
+    fs::remove_dir_all(root.join("entities/robin_b")).unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    let kept = only_question(root);
+    assert_eq!(kept["ranked_candidates"].as_array().unwrap().len(), 1);
+    assert_eq!(set_aside_reason(&kept), None);
+
+    // A name it never had is new evidence.
+    save_name(root, "robin_c", true);
+    let more = question(json!({"kind": "journal"}), &["robin_a", "robin_c"]);
+    let row = record_ambiguity_observation(root, &more).unwrap();
+    assert_eq!(set_aside_reason(&row), Some("stale"));
+}
+
+#[test]
+fn an_upgrade_looks_at_every_question_again_and_answers_none() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    let journal = json!({"kind": "journal"});
+    save_name(root, "robin_a", false);
+    record_ambiguity_observation(root, &question(journal.clone(), &["robin_a"])).unwrap();
+    save_name(root, "robin_a", true);
+    save_name(root, "charlie", false);
+    let mut typo = question(journal, &["charlie"]);
+    typo.query = "Charli".to_owned();
+    typo.normalized_query = "charli".to_owned();
+    typo.observed_tier = 8;
+    typo.ranked_candidates[0]["tier"] = json!(8);
+    typo.ranked_candidates[0]["score"] = json!(95.0);
+    record_ambiguity_observation(root, &typo).unwrap();
+
+    write_text(
+        root,
+        "config/journal.json",
+        r#"{"entities":{"accept_tier8_typos":true}}"#,
+    );
+    write_text(
+        root,
+        "health/entity-review-sweep.json",
+        r#"{"schema_version":1,"policy_version":2,"completed_at":"2026-12-01T00:00:00Z"}"#,
+    );
+    sweep_entity_review_policy(root).unwrap();
+    // Nor does the look after each day.
+    refresh_entity_review_policy(root).unwrap();
+
+    let rows = read_ambiguities(root, MalformedPolicy::Raise).unwrap();
+    let asked = |query: &str| {
+        rows.iter()
+            .find(|row| row["normalized_query"] == query)
+            .unwrap()
+    };
+    assert_eq!(set_aside_reason(asked("robin")), Some("stale"));
+    assert_eq!(asked("charli")["status"], "open");
+
+    // Without that receipt this is a first sweep, which may answer it.
+    fs::remove_file(root.join("health/entity-review-sweep.json")).unwrap();
+    sweep_entity_review_policy(root).unwrap();
+    let rows = read_ambiguities(root, MalformedPolicy::Raise).unwrap();
+    assert!(rows.iter().any(|row| row["status"] == "resolved"));
 }
 
 #[test]

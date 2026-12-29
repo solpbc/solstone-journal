@@ -939,9 +939,16 @@ pub fn record_ambiguity_observation_checked(
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Value, EntityWriteError> {
     let (_trust, census, typo_enabled) = ambiguity_policy_inputs(journal_root)?;
+    let mut choices = super::review_policy::ReviewChoices::new(journal_root, &census);
     mutate_ambiguities_checked(journal_root, checkpoint, |rows| {
-        let index =
-            apply_ambiguity_observation(journal_root, rows, observation, &census, typo_enabled)?;
+        let index = apply_ambiguity_observation(
+            journal_root,
+            rows,
+            observation,
+            &census,
+            &mut choices,
+            typo_enabled,
+        )?;
         Ok(rows[index].clone())
     })
 }
@@ -963,9 +970,17 @@ pub fn record_ambiguity_observations(
         return Ok(0);
     }
     let (_trust, census, typo_enabled) = ambiguity_policy_inputs(journal_root)?;
+    let mut choices = super::review_policy::ReviewChoices::new(journal_root, &census);
     mutate_ambiguities_checked(journal_root, &|| Ok(()), |rows| {
         for observation in observations {
-            apply_ambiguity_observation(journal_root, rows, observation, &census, typo_enabled)?;
+            apply_ambiguity_observation(
+                journal_root,
+                rows,
+                observation,
+                &census,
+                &mut choices,
+                typo_enabled,
+            )?;
         }
         Ok(observations.len())
     })
@@ -990,6 +1005,7 @@ fn apply_ambiguity_observation(
     rows: &mut Vec<Value>,
     observation: &AmbiguityObservation,
     census: &super::census::IdentityCensus,
+    choices: &mut super::review_policy::ReviewChoices<'_>,
     typo_enabled: bool,
 ) -> Result<usize, EntityWriteError> {
     let scope_key = ambiguity_scope_key(&observation.scope)?;
@@ -1058,7 +1074,16 @@ fn apply_ambiguity_observation(
             census,
             typo_enabled,
         )?;
-        super::review_policy::apply_ambiguity_review_policy(object, census, allow_typo, &now);
+        // Links that can't be read say nothing, so the question stays as it was.
+        if let Some(unavailable) = choices.unavailable(object) {
+            super::review_policy::apply_ambiguity_review_policy(
+                object,
+                census,
+                &unavailable,
+                allow_typo,
+                &now,
+            );
+        }
         return Ok(index);
     }
 
@@ -1105,7 +1130,14 @@ fn apply_ambiguity_observation(
     row.insert("audit".to_owned(), Value::Object(audit));
     let allow_typo =
         super::review_policy::typo_scope_is_current(journal_root, &row, census, typo_enabled)?;
-    super::review_policy::apply_ambiguity_review_policy(&mut row, census, allow_typo, &now);
+    let unavailable = choices.unavailable(&row).unwrap_or_default();
+    super::review_policy::apply_ambiguity_review_policy(
+        &mut row,
+        census,
+        &unavailable,
+        allow_typo,
+        &now,
+    );
     let row = Value::Object(row);
     rows.push(row);
     Ok(rows.len() - 1)

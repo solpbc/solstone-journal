@@ -1004,6 +1004,57 @@ async fn daily_complete_submits_heartbeat_when_pid_file_is_absent() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn daily_complete_sets_aside_a_question_whose_only_name_was_hidden() {
+    use solstone_core_entity::{
+        AmbiguityObservation, MalformedPolicy, read_ambiguities, record_ambiguity_observation,
+        save_entity_identity,
+    };
+    let journal = TempJournal::new();
+    let _stub_marker = journal.install_journal_stub();
+    let save = |hidden: bool| {
+        let name = json!({"id": "robin", "name": "Robin", "type": "Person", "blocked": hidden});
+        save_entity_identity(&journal.0, "robin", &name, None).expect("name saved");
+    };
+    save(false);
+    let question = AmbiguityObservation {
+        scope: json!({"kind": "journal"}),
+        query: "Robyn".to_owned(),
+        normalized_query: "robyn".to_owned(),
+        observed_tier: 5,
+        ranked_candidates: vec![json!({"id": "robin", "name": "Robin", "tier": 5, "score": 80.0})],
+        origin: json!({"lane": "talent.participation", "record_id": "first"}),
+    };
+    record_ambiguity_observation(&journal.0, &question).expect("question saved");
+    let set_aside = || {
+        let rows = read_ambiguities(&journal.0, MalformedPolicy::Raise).expect("questions");
+        rows[0].pointer("/review/suppression/reason") == Some(&json!("stale"))
+    };
+    let mut child = start(&journal, None, &[]);
+    let socket = journal.0.join("health/callosum.sock");
+    wait_for_socket(&mut child, &socket);
+    // The sweep at startup comes first, while the name can still be chosen.
+    let until = |done: &dyn Fn() -> bool, what: &str| {
+        let started = Instant::now();
+        while !done() {
+            assert!(started.elapsed() < Duration::from_secs(20), "{what}");
+            thread::sleep(Duration::from_millis(20));
+        }
+    };
+    let swept = journal.0.join("health/entity-review-sweep.json");
+    until(&|| swept.exists(), "the startup sweep finishes");
+    assert!(!set_aside());
+
+    save(true);
+    let (_reader, mut write) = connect(&socket).await;
+    send_message(
+        &mut write,
+        json!({"tract": "think", "event": "daily_complete"}),
+    )
+    .await;
+    until(&set_aside, "the question is set aside");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn drain_message_discovers_durable_owner_request_over_socket() {
     let journal = TempJournal::new();
     journal.enable_thinking();

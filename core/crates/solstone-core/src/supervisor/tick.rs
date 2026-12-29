@@ -1187,6 +1187,12 @@ fn handle_think_daily_complete(state: &mut SupervisorState, message: &CallosumEn
     if message.tract != "think" || message.event != "daily_complete" {
         return;
     }
+    let journal = state.journal.clone();
+    std::thread::spawn(move || {
+        if let Err(error) = solstone_core_entity::refresh_entity_review_policy(&journal) {
+            log::warn!("supervisor: questions about names not looked at again: {error}");
+        }
+    });
     let heartbeat_pid = state.journal.join("health/heartbeat.pid");
     #[cfg(unix)]
     if let Ok(contents) = std::fs::read_to_string(&heartbeat_pid)
