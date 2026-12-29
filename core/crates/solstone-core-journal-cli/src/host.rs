@@ -4,8 +4,12 @@
 use std::fs;
 use std::path::Path;
 
+use solstone_core_journal::{
+    JournalResolutionError, resolve_current_journal, resolve_current_journal_report,
+};
+
 use crate::Outcome;
-use crate::layout::{resolve_current_journal, resolve_project_root};
+use crate::layout::resolve_project_root;
 
 const EXIT_IOERR: u8 = 74;
 const EXIT_TEMPFAIL: u8 = 75;
@@ -22,27 +26,16 @@ pub(crate) fn is_help_only(args: &[std::ffi::OsString]) -> bool {
 }
 
 pub(crate) fn path() -> Outcome {
-    let journal = match resolve_current_journal() {
-        Ok(journal) => journal,
-        Err(error) => return resolution_failure(error),
-    };
-    let Some(path) = journal.path.to_str() else {
-        return Outcome::LocalFailure {
+    match resolve_current_journal_report() {
+        Ok(journal) => Outcome::LocalSuccess {
+            stdout: format!("{}\n", journal.path),
+            stderr: String::new(),
+        },
+        Err(error) => Outcome::LocalFailure {
             stdout: String::new(),
-            stderr: format!(
-                "{}\n",
-                solstone_core_cli_copy::render_for(
-                    crate::terminal_language(),
-                    "journal.cli.journal.host.path.utf8",
-                    &[]
-                )
-            ),
+            stderr: format!("{}\n", error.native_message(crate::terminal_language())),
             exit: EXIT_TEMPFAIL,
-        };
-    };
-    Outcome::LocalSuccess {
-        stdout: format!("{path}\n"),
-        stderr: String::new(),
+        },
     }
 }
 
@@ -213,7 +206,7 @@ pub(crate) fn root() -> Outcome {
     }
 }
 
-pub(crate) fn resolution_failure(error: crate::layout::JournalResolutionError) -> Outcome {
+pub(crate) fn resolution_failure(error: JournalResolutionError) -> Outcome {
     Outcome::LocalFailure {
         stdout: String::new(),
         stderr: format!("{}\n", error.native_message(crate::terminal_language())),

@@ -60,6 +60,12 @@ pub struct ResolvedJournal {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedJournalUtf8 {
+    pub path: String,
+    pub source: Source,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigError {
     Decode,
 }
@@ -67,6 +73,55 @@ pub enum ConfigError {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HomeError {
     Unavailable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JournalResolutionError {
+    Config,
+    Home,
+}
+
+impl JournalResolutionError {
+    pub fn native_message(&self, locale: &str) -> String {
+        let id = match self {
+            Self::Config => "journal.cli.journal.resolution.config",
+            Self::Home => "journal.cli.journal.resolution.home",
+        };
+        solstone_core_cli_copy::render_for(locale, id, &[])
+    }
+
+    pub fn local_message(&self, locale: &str) -> String {
+        let id = match self {
+            Self::Config => "journal.cli.journal.local.resolution.config",
+            Self::Home => "journal.cli.journal.local.resolution.home",
+        };
+        solstone_core_cli_copy::render_for(locale, id, &[])
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JournalPathReportError {
+    Resolution(JournalResolutionError),
+    NonUtf8Path,
+}
+
+impl JournalPathReportError {
+    pub fn native_message(&self, locale: &str) -> String {
+        match self {
+            Self::Resolution(error) => error.native_message(locale),
+            Self::NonUtf8Path => solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.journal.host.path.utf8",
+                &[],
+            ),
+        }
+    }
+}
+
+impl From<JournalResolutionError> for JournalPathReportError {
+    fn from(error: JournalResolutionError) -> Self {
+        Self::Resolution(error)
+    }
 }
 
 #[derive(Debug)]
@@ -171,6 +226,105 @@ pub fn detect_checkout_root(root: &Path) -> Option<PathBuf> {
     } else {
         None
     }
+}
+
+pub fn detect_checkout_root_from_executable(executable: &Path) -> Option<PathBuf> {
+    let executable_dir = executable.parent()?;
+    if installed_site_packages_from_executable_dir(executable_dir).is_some() {
+        return None;
+    }
+    executable_dir.ancestors().find_map(detect_checkout_root)
+}
+
+/// Resolve the active journal folder for public journal commands.
+///
+/// Order: non-empty `SOLSTONE_JOURNAL` -> `<home>/.config/solstone/config.toml` ->
+/// source checkout above the running executable (excluding installed Python
+/// `site-packages`/`dist-packages`) -> `<home>/journal`.
+pub fn resolve_current_journal() -> Result<ResolvedJournal, JournalResolutionError> {
+    let env_journal = std::env::var_os("SOLSTONE_JOURNAL");
+    resolve_current_journal_from(env_journal.as_deref(), discover_current_home, || {
+        std::env::current_exe().ok()
+    })
+}
+
+pub fn resolve_current_journal_with(
+    env_journal: Option<&OsStr>,
+    home_env: Option<&OsStr>,
+    passwd_home: Option<&Path>,
+    executable: Option<&Path>,
+) -> Result<ResolvedJournal, JournalResolutionError> {
+    resolve_current_journal_from(
+        env_journal,
+        || discover_home(home_env, passwd_home),
+        || executable.map(Path::to_path_buf),
+    )
+}
+
+pub fn resolve_current_journal_report() -> Result<ResolvedJournalUtf8, JournalPathReportError> {
+    into_utf8_report(resolve_current_journal()?)
+}
+
+pub fn resolve_current_journal_report_with(
+    env_journal: Option<&OsStr>,
+    home_env: Option<&OsStr>,
+    passwd_home: Option<&Path>,
+    executable: Option<&Path>,
+) -> Result<ResolvedJournalUtf8, JournalPathReportError> {
+    into_utf8_report(resolve_current_journal_with(
+        env_journal,
+        home_env,
+        passwd_home,
+        executable,
+    )?)
+}
+
+fn resolve_current_journal_from(
+    env_journal: Option<&OsStr>,
+    discover_home: impl FnOnce() -> Result<PathBuf, HomeError>,
+    current_executable: impl FnOnce() -> Option<PathBuf>,
+) -> Result<ResolvedJournal, JournalResolutionError> {
+    if let Some(path) = env_journal.filter(|value| *value != OsStr::new("")) {
+        return Ok(ResolvedJournal {
+            path: PathBuf::from(path),
+            source: Source::Env,
+        });
+    }
+
+    let home = discover_home().map_err(|HomeError::Unavailable| JournalResolutionError::Home)?;
+    let config_journal =
+        read_config_journal(&home).map_err(|ConfigError::Decode| JournalResolutionError::Config)?;
+    let checkout_root = if config_journal
+        .as_deref()
+        .map(python_strip)
+        .is_some_and(|value| !value.is_empty())
+    {
+        None
+    } else {
+        current_executable()
+            .as_deref()
+            .and_then(detect_checkout_root_from_executable)
+    };
+    Ok(resolve_journal_path(
+        env_journal,
+        config_journal.as_deref(),
+        checkout_root.as_deref(),
+        &home,
+    ))
+}
+
+fn into_utf8_report(
+    resolved: ResolvedJournal,
+) -> Result<ResolvedJournalUtf8, JournalPathReportError> {
+    let path = resolved
+        .path
+        .into_os_string()
+        .into_string()
+        .map_err(|_| JournalPathReportError::NonUtf8Path)?;
+    Ok(ResolvedJournalUtf8 {
+        path,
+        source: resolved.source,
+    })
 }
 
 pub fn installed_site_packages_from_executable_dir(executable_dir: &Path) -> Option<PathBuf> {
@@ -1474,5 +1628,366 @@ mod tests {
             asserted_cases += 1;
         }
         assert_eq!(asserted_cases, cases.len());
+    }
+
+    fn write_config_bytes(home: &Path, bytes: &[u8]) {
+        let config_dir = home.join(".config").join("solstone");
+        fs::create_dir_all(&config_dir).expect("create config dir");
+        fs::write(config_dir.join("config.toml"), bytes).expect("write config.toml");
+    }
+
+    fn seed_checkout_markers(root: &Path) {
+        fs::create_dir_all(root).expect("create checkout root");
+        fs::write(
+            root.join("pyproject.toml"),
+            "[project]\nname = \"solstone\"\n",
+        )
+        .expect("write pyproject.toml");
+        fs::create_dir_all(root.join(".git")).expect("create .git dir");
+    }
+
+    #[test]
+    fn public_resolver_env_wins_before_home_or_corrupt_config() {
+        let temp = unique_temp("public-env-wins");
+        let home = temp.join("home");
+        write_config_bytes(&home, &[0xff]);
+
+        let with_corrupt_home = resolve_current_journal_report_with(
+            Some(OsStr::new("/override/journal")),
+            Some(home.as_os_str()),
+            None,
+            None,
+        )
+        .expect("env override must bypass invalid utf-8 config.toml");
+        assert_eq!(
+            with_corrupt_home,
+            ResolvedJournalUtf8 {
+                path: "/override/journal".to_owned(),
+                source: Source::Env,
+            }
+        );
+
+        let with_missing_home = resolve_current_journal_report_with(
+            Some(OsStr::new("/override/no-home")),
+            None,
+            None,
+            None,
+        )
+        .expect("env override must bypass missing home");
+        assert_eq!(
+            with_missing_home,
+            ResolvedJournalUtf8 {
+                path: "/override/no-home".to_owned(),
+                source: Source::Env,
+            }
+        );
+
+        let with_tilde_home = resolve_current_journal_report_with(
+            Some(OsStr::new("/override/tilde-home")),
+            Some(OsStr::new("~unavailable")),
+            None,
+            None,
+        )
+        .expect("env override must bypass tilde-leading home");
+        assert_eq!(
+            with_tilde_home,
+            ResolvedJournalUtf8 {
+                path: "/override/tilde-home".to_owned(),
+                source: Source::Env,
+            }
+        );
+
+        let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn public_resolver_empty_env_and_config_precedence_and_fallthrough() {
+        let temp = unique_temp("public-config-precedence");
+        let home = temp.join("home");
+        let checkout = temp.join("checkout");
+        seed_checkout_markers(&checkout);
+        let checkout_exe = checkout.join("core/target/debug/solstone");
+        fs::create_dir_all(checkout_exe.parent().expect("exe parent")).expect("create exe dir");
+
+        let configured = temp.join("configured-journal");
+        let configured_toml = format!("journal = {:?}\n", configured.to_string_lossy());
+        write_config_bytes(&home, configured_toml.as_bytes());
+
+        // Empty SOLSTONE_JOURNAL falls through to valid config.toml, beating checkout.
+        let resolved = resolve_current_journal_report_with(
+            Some(OsStr::new("")),
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+        )
+        .expect("empty env should fall through to valid config");
+        assert_eq!(resolved.source, Source::Config);
+        assert_eq!(resolved.path, configured.to_string_lossy());
+
+        // Malformed UTF-8 TOML falls through to checkout.
+        write_config_bytes(&home, b"journal = [unterminated\n");
+        let resolved = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+        )
+        .expect("malformed utf-8 toml should fall through to checkout");
+        assert_eq!(resolved.source, Source::Source);
+        assert_eq!(resolved.path, checkout.join("journal").to_string_lossy());
+
+        // Missing config.toml falls through to checkout or default.
+        fs::remove_file(home.join(".config/solstone/config.toml")).expect("remove config.toml");
+        let resolved = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+        )
+        .expect("missing config should fall through to checkout");
+        assert_eq!(resolved.source, Source::Source);
+        assert_eq!(resolved.path, checkout.join("journal").to_string_lossy());
+
+        // Unreadable config.toml (directory at file path) falls through to default when no checkout.
+        fs::create_dir_all(home.join(".config/solstone/config.toml"))
+            .expect("create directory at config.toml");
+        let resolved =
+            resolve_current_journal_report_with(None, Some(home.as_os_str()), None, None)
+                .expect("unreadable config.toml should fall through to home default");
+        assert_eq!(resolved.source, Source::Default);
+        assert_eq!(resolved.path, home.join("journal").to_string_lossy());
+
+        // Invalid UTF-8 byte in config.toml fails closed.
+        fs::remove_dir(home.join(".config/solstone/config.toml")).expect("remove config dir");
+        write_config_bytes(&home, &[0xff]);
+        assert_eq!(
+            resolve_current_journal_report_with(
+                None,
+                Some(home.as_os_str()),
+                None,
+                Some(&checkout_exe),
+            ),
+            Err(JournalPathReportError::Resolution(
+                JournalResolutionError::Config
+            ))
+        );
+
+        let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn public_resolver_missing_home_native_fallback_and_unavailable_failure() {
+        let temp = unique_temp("public-home-fallback");
+        let native_home = temp.join("native-home");
+        fs::create_dir_all(&native_home).expect("create native home");
+
+        // Missing HOME with injected native home resolves <native_home>/journal.
+        let resolved = resolve_current_journal_report_with(None, None, Some(&native_home), None)
+            .expect("native home fallback should resolve default");
+        assert_eq!(resolved.source, Source::Default);
+        assert_eq!(resolved.path, native_home.join("journal").to_string_lossy());
+
+        // Missing HOME with injected native home reads <native_home>/.config/solstone/config.toml.
+        let configured = temp.join("native-configured");
+        let configured_toml = format!("journal = {:?}\n", configured.to_string_lossy());
+        write_config_bytes(&native_home, configured_toml.as_bytes());
+        let resolved = resolve_current_journal_report_with(None, None, Some(&native_home), None)
+            .expect("native home fallback should read config.toml");
+        assert_eq!(resolved.source, Source::Config);
+        assert_eq!(resolved.path, configured.to_string_lossy());
+
+        // Missing HOME without native home fails closed.
+        assert_eq!(
+            resolve_current_journal_report_with(None, None, None, None),
+            Err(JournalPathReportError::Resolution(
+                JournalResolutionError::Home
+            ))
+        );
+
+        // Tilde-leading HOME fails closed even if passwd home were provided.
+        assert_eq!(
+            resolve_current_journal_report_with(
+                None,
+                Some(OsStr::new("~unavailable")),
+                Some(&native_home),
+                None,
+            ),
+            Err(JournalPathReportError::Resolution(
+                JournalResolutionError::Home
+            ))
+        );
+
+        let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn public_resolver_checkout_vs_installed_and_site_packages_exclusion() {
+        let temp = unique_temp("public-checkout-layouts");
+        let home = temp.join("home");
+        fs::create_dir_all(&home).expect("create home");
+
+        // Source checkout executable several levels deep returns <checkout>/journal.
+        let checkout = temp.join("repo");
+        seed_checkout_markers(&checkout);
+        let deep_exe = checkout.join("core/target/debug/solstone");
+        fs::create_dir_all(deep_exe.parent().expect("deep parent")).expect("create deep dir");
+        let resolved = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&deep_exe),
+        )
+        .expect("deep checkout executable should select checkout/journal");
+        assert_eq!(resolved.source, Source::Source);
+        assert_eq!(resolved.path, checkout.join("journal").to_string_lossy());
+
+        // Installed prefix executable outside any checkout returns <home>/journal.
+        let installed_exe = temp.join("prefix/bin/solstone");
+        fs::create_dir_all(installed_exe.parent().expect("installed parent"))
+            .expect("create installed bin dir");
+        let resolved = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&installed_exe),
+        )
+        .expect("installed executable should select home/journal");
+        assert_eq!(resolved.source, Source::Default);
+        assert_eq!(resolved.path, home.join("journal").to_string_lossy());
+
+        // Installed site-packages executable inside a checkout excludes the checkout.
+        let venv_exe = checkout.join(".venv/bin/solstone");
+        let site_pkg = checkout.join(".venv/lib/python3.12/site-packages/solstone");
+        fs::create_dir_all(venv_exe.parent().expect("venv bin")).expect("create venv bin");
+        fs::create_dir_all(&site_pkg).expect("create site-packages");
+        fs::write(site_pkg.join("__init__.py"), "").expect("write __init__.py");
+        assert_eq!(detect_checkout_root_from_executable(&venv_exe), None);
+        let resolved = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&venv_exe),
+        )
+        .expect("site-packages executable inside checkout must exclude checkout");
+        assert_eq!(resolved.source, Source::Default);
+        assert_eq!(resolved.path, home.join("journal").to_string_lossy());
+
+        let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn public_resolver_error_messages_localize_in_fr_and_ja() {
+        let errors = [
+            JournalPathReportError::Resolution(JournalResolutionError::Config),
+            JournalPathReportError::Resolution(JournalResolutionError::Home),
+            JournalPathReportError::NonUtf8Path,
+        ];
+        for error in errors {
+            let en = error.native_message(solstone_core_cli_copy::ENGLISH);
+            let fr = error.native_message("fr");
+            let ja = error.native_message("ja");
+            assert!(!en.is_empty(), "{error:?}");
+            assert!(!fr.is_empty(), "{error:?}");
+            assert!(!ja.is_empty(), "{error:?}");
+            assert_ne!(
+                fr, en,
+                "French diagnostic should differ from English: {error:?}"
+            );
+            assert_ne!(
+                ja, en,
+                "Japanese diagnostic should differ from English: {error:?}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn public_resolver_rejects_non_utf8_selected_paths_but_allows_non_utf8_unselected_home() {
+        let temp = unique_temp("public-non-utf8");
+        fs::create_dir_all(&temp).expect("create temp root");
+        let mut non_utf8_name = b"dir-".to_vec();
+        non_utf8_name.push(0xff);
+        let bad_home = temp.join(OsString::from_vec(non_utf8_name));
+
+        // Non-UTF-8 SOLSTONE_JOURNAL is rejected (no filesystem write needed).
+        let mut bad_env = temp.as_os_str().as_bytes().to_vec();
+        bad_env.extend_from_slice(b"/env-");
+        bad_env.push(0xfe);
+        let bad_env = OsString::from_vec(bad_env);
+        assert_eq!(
+            resolve_current_journal_report_with(Some(&bad_env), None, None, None),
+            Err(JournalPathReportError::NonUtf8Path)
+        );
+
+        // Non-UTF-8 HOME default is rejected (no filesystem write needed).
+        assert_eq!(
+            resolve_current_journal_report_with(None, Some(bad_home.as_os_str()), None, None),
+            Err(JournalPathReportError::NonUtf8Path)
+        );
+
+        // Negative twin 1: non-UTF-8 HOME with valid UTF-8 SOLSTONE_JOURNAL succeeds.
+        let ok_env = resolve_current_journal_report_with(
+            Some(OsStr::new("/tmp/valid-utf8-env")),
+            Some(bad_home.as_os_str()),
+            None,
+            None,
+        )
+        .expect("valid UTF-8 SOLSTONE_JOURNAL must succeed under non-UTF-8 HOME");
+        assert_eq!(
+            ok_env,
+            ResolvedJournalUtf8 {
+                path: "/tmp/valid-utf8-env".to_owned(),
+                source: Source::Env,
+            }
+        );
+
+        // On-disk non-UTF-8 fixtures (APFS on macOS rejects invalid UTF-8 names with EILSEQ=92).
+        let bad_checkout = temp.join(OsString::from_vec(b"checkout-\xfe".to_vec()));
+        match fs::create_dir_all(&bad_checkout) {
+            Ok(()) => {
+                seed_checkout_markers(&bad_checkout);
+                let bad_checkout_exe = bad_checkout.join("core/target/debug/solstone");
+                fs::create_dir_all(bad_checkout_exe.parent().expect("bad checkout exe parent"))
+                    .expect("create bad checkout exe dir");
+                let good_home = temp.join("good-home");
+                fs::create_dir_all(&good_home).expect("create good home");
+                assert_eq!(
+                    resolve_current_journal_report_with(
+                        None,
+                        Some(good_home.as_os_str()),
+                        None,
+                        Some(&bad_checkout_exe),
+                    ),
+                    Err(JournalPathReportError::NonUtf8Path)
+                );
+            }
+            Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {}
+            Err(error) => panic!("create non-utf8 checkout dir: {error}"),
+        }
+
+        match fs::create_dir_all(&bad_home) {
+            Ok(()) => {
+                // Negative twin 2: non-UTF-8 HOME with valid UTF-8 journal in config.toml succeeds.
+                write_config_bytes(&bad_home, b"journal = \"/tmp/valid-utf8-config\"\n");
+                let ok_cfg = resolve_current_journal_report_with(
+                    None,
+                    Some(bad_home.as_os_str()),
+                    None,
+                    None,
+                )
+                .expect("valid UTF-8 config.toml must succeed under non-UTF-8 HOME");
+                assert_eq!(
+                    ok_cfg,
+                    ResolvedJournalUtf8 {
+                        path: "/tmp/valid-utf8-config".to_owned(),
+                        source: Source::Config,
+                    }
+                );
+            }
+            Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {}
+            Err(error) => panic!("create non-utf8 home dir: {error}"),
+        }
+
+        let _ = fs::remove_dir_all(&temp);
     }
 }

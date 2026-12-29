@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use crate::{Outcome, layout::resolve_current_journal};
+use crate::Outcome;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
+use solstone_core_journal::resolve_current_journal;
 use std::{
     ffi::OsString,
     fs::{self, File},

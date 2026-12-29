@@ -12,9 +12,10 @@ use solstone_core_sol_client::error::ClientError;
 use solstone_core_sol_client::seam::{HttpTransport, NotificationSink, NotificationSinkError};
 use solstone_core_sol_client::transport::{ApiRequest, HttpResponse, UploadRequest};
 
+use solstone_core_journal::resolve_current_journal;
+
 use crate::Outcome;
 use crate::host::resolution_failure;
-use crate::layout::resolve_current_journal;
 use crate::notify_handler;
 
 const EXIT_TEMPFAIL: u8 = 75;

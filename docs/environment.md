@@ -2,15 +2,31 @@
 
 ## Journal Path
 
-`solstone-core-journal::resolve_journal_path` is the resolver. Do not set
-`SOLSTONE_JOURNAL` from application code.
+Public path commands (`solstone journal path` and `solstone journal config show`)
+share `solstone-core-journal::resolve_current_journal_report`, backed by
+`solstone-core-journal::resolve_journal_path`. Do not set `SOLSTONE_JOURNAL`
+from application code.
 
 Order:
 
-1. `SOLSTONE_JOURNAL` when set and non-empty → `env`
+1. `SOLSTONE_JOURNAL` when set and non-empty → `env` (wins before home lookup or reading `config.toml`)
 2. `~/.config/solstone/config.toml` `journal = "..."` → `config`
-3. checkout root `journal/` when the process knows it is in a source tree → `source`
+3. checkout root `journal/` when the running executable lives inside a source checkout (`pyproject.toml` + `.git`), excluding installed `site-packages`/`dist-packages` prefixes → `source`
 4. `~/journal` → `default`
+
+Missing `config.toml` or malformed UTF-8 TOML falls through to the next step.
+Both `solstone journal path` and `solstone journal config show` fail closed with
+exit code 75 and empty stdout (never printing a fallback or lossy path) when:
+
+- `~/.config/solstone/config.toml` contains invalid UTF-8 bytes
+- the home directory is unavailable (or `HOME` starts with `~`) and `SOLSTONE_JOURNAL` is unset or empty
+- the selected journal path contains non-UTF-8 bytes
+
+Recovery:
+
+- invalid UTF-8 in `config.toml`: repair or remove `~/.config/solstone/config.toml` so it is valid UTF-8, or pass `SOLSTONE_JOURNAL=/path/to/journal`
+- unavailable home directory: set `HOME` to a valid UTF-8 directory, or pass `SOLSTONE_JOURNAL=/path/to/journal`
+- non-UTF-8 selected path: point `SOLSTONE_JOURNAL` or `journal = "..."` in `~/.config/solstone/config.toml` to a valid UTF-8 directory
 
 Who may set `SOLSTONE_JOURNAL`:
 
@@ -23,9 +39,10 @@ subprocesses spawned by app code.
 
 Use:
 
-- `solstone journal config show` — resolved path and source
-- `solstone journal config journal <path>` — rewrite the wrapper's embedded path
-- `solstone journal service <install|start|stop|restart|status|logs>` — service lifecycle
+- `solstone journal path`: resolved path only
+- `solstone journal config show`: resolved path, source, and wrapper status
+- `solstone journal config journal <path>`: rewrite the wrapper's embedded path
+- `solstone journal service <install|start|stop|restart|status|logs>`: service lifecycle
 
 ## Service Installation
 

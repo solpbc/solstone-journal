@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the terminal, `solstone journal config show` could report a different journal folder than `solstone journal path`. it could also quietly fall back to another folder or print a garbled path when your config file couldn't be read as UTF-8, your home folder wasn't available, or the selected path wasn't valid UTF-8. both commands now agree on which journal folder is active and stop with an error in those cases. if you see that error, save `~/.config/solstone/config.toml` as UTF-8 or remove it, or set `HOME` (if your home folder wasn't found) or `SOLSTONE_JOURNAL` to a UTF-8 path.
 - in the terminal, `solstone journal experiences list` could exit cleanly with an empty or partial list when it couldn't read your facets folder or one facet's experiences. now it stops with an error and prints no list, in both plain and `--json` output, so a read failure isn't mistaken for having no experiences.
 - a Plaud sign-in could still connect your journal after you cancelled it. your journal now checks that the sign-in is still open before saving the connection. if the sources view gets no answer when you cancel, it keeps checking how that sign-in ended.
 - if your journal couldn't confirm that Garmin or Granola disconnected, a late reply to an earlier check could clear the warning. the warning now stays until you hear back about the disconnect or take another action.

@@ -4,6 +4,7 @@
 //! Native owner-facing `journal config`.
 
 use std::env;
+use std::ffi::OsStr;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -15,7 +16,8 @@ use solstone_core_installation_identity::{
     journal_token_from_path, namespace_name, root_token_from_path,
 };
 use solstone_core_journal::{
-    Source, detect_checkout_root, read_config_journal, resolve_journal_path,
+    JournalPathReportError, Source, discover_home, read_config_journal,
+    resolve_current_journal_report_with,
 };
 use solstone_core_setup::{
     identity_evidence::gather_artifact_evidence,
@@ -1432,73 +1434,120 @@ fn wrapper_status(alias: &Path) -> (&'static str, Option<String>) {
     }
 }
 
-fn wrapper_next(status: &str, alias: &Path) -> Option<String> {
+fn wrapper_next_in(status: &str, alias: &Path, locale: &str) -> Option<String> {
     (status == "unmanaged").then(|| {
         solstone_core_cli_copy::display_for(
-            crate::host_locale(),
+            locale,
             "journal.cli.host.config.wrapper.next.move.path.aside.then.run",
             [("path", &alias.display())],
         )
     })
 }
 
-fn show_source(source: Source, embedded: Option<&str>, env_journal: Option<&str>) -> String {
+fn show_source_in(
+    source: Source,
+    embedded: Option<&str>,
+    env_journal: Option<&str>,
+    locale: &str,
+) -> String {
     match source {
         Source::Env if embedded == env_journal => "wrapper-embedded".to_owned(),
         Source::Env => "caller-override".to_owned(),
         Source::Config => solstone_core_cli_copy::render_for(
-            crate::host_locale(),
+            locale,
             "journal.cli.host.config.show.source.user.toml",
             &[],
         ),
         Source::Default => solstone_core_cli_copy::render_for(
-            crate::host_locale(),
+            locale,
             "journal.cli.host.config.show.source.built.in.default",
             &[],
         ),
         Source::Source => solstone_core_cli_copy::render_for(
-            crate::host_locale(),
+            locale,
             "journal.cli.host.config.show.source.source.tree.fallback",
             &[],
         ),
     }
 }
-fn show() -> ExitCode {
-    let h = home();
-    let wrapper_path = wrapper_paths(&h).solstone;
-    let wrapper = wrapper_status(&wrapper_path);
-    let cfg = read_config_journal(&h).ok().flatten();
-    let root = env::current_dir()
-        .ok()
-        .and_then(|p| detect_checkout_root(&p));
-    let resolved = resolve_journal_path(
-        env::var_os("SOLSTONE_JOURNAL").as_deref(),
-        cfg.as_deref(),
-        root.as_deref(),
-        &h,
+
+fn render_show_with(
+    env_journal: Option<&OsStr>,
+    home_env: Option<&OsStr>,
+    passwd_home: Option<&Path>,
+    executable: Option<&Path>,
+    locale: &str,
+) -> Result<String, JournalPathReportError> {
+    render_show_with_wrapper_probe(
+        env_journal,
+        home_env,
+        passwd_home,
+        executable,
+        locale,
+        wrapper_status,
+    )
+}
+
+fn render_show_with_wrapper_probe(
+    env_journal: Option<&OsStr>,
+    home_env: Option<&OsStr>,
+    passwd_home: Option<&Path>,
+    executable: Option<&Path>,
+    locale: &str,
+    mut inspect_wrapper: impl FnMut(&Path) -> (&'static str, Option<String>),
+) -> Result<String, JournalPathReportError> {
+    let resolved =
+        resolve_current_journal_report_with(env_journal, home_env, passwd_home, executable)?;
+    let (wrapper_path, wrapper) = match discover_home(home_env, passwd_home) {
+        Ok(discovered_home) => {
+            let alias = wrapper_paths(&discovered_home).solstone;
+            let status = inspect_wrapper(&alias);
+            (Some(alias), status)
+        }
+        Err(_) => (None, ("absent", None)),
+    };
+    let env_path = (resolved.source == Source::Env).then_some(resolved.path.as_str());
+    let source = show_source_in(resolved.source, wrapper.1.as_deref(), env_path, locale);
+    let mut output = format!(
+        "path: {}\nsource: {}\nwrapper-status: {}\n",
+        resolved.path, source, wrapper.0
     );
-    let source = show_source(
-        resolved.source,
-        wrapper.1.as_deref(),
-        env::var("SOLSTONE_JOURNAL").ok().as_deref(),
-    );
-    println!(
-        "path: {}\nsource: {}\nwrapper-status: {}",
-        resolved.path.display(),
-        source,
-        wrapper.0
-    );
-    if let Some(next) = wrapper_next(wrapper.0, &wrapper_path) {
-        println!(
-            "{}",
-            solstone_core_cli_copy::display_for(
-                crate::host_locale(),
-                "journal.cli.host.config.show.next.next",
-                [("next", &next)]
-            )
-        );
+    if let Some(next) = wrapper_path
+        .as_deref()
+        .and_then(|alias| wrapper_next_in(wrapper.0, alias, locale))
+    {
+        output.push_str(&solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.host.config.show.next.next",
+            [("next", &next)],
+        ));
+        output.push('\n');
     }
-    ExitCode::SUCCESS
+    Ok(output)
+}
+
+fn show() -> ExitCode {
+    let env_journal = env::var_os("SOLSTONE_JOURNAL");
+    let home_env = env::var_os("HOME");
+    let passwd_home = home_env.is_none().then(env::home_dir).flatten();
+    let executable = env::current_exe().ok();
+    let locale = crate::host_locale();
+    match render_show_with(
+        env_journal.as_deref(),
+        home_env.as_deref(),
+        passwd_home.as_deref(),
+        executable.as_deref(),
+        locale,
+    ) {
+        Ok(output) => {
+            print!("{output}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("{}", error.native_message(locale));
+            ExitCode::from(crate::EXIT_TEMPFAIL)
+        }
+    }
 }
 fn journal(o: ConfigJournalOptions) -> ExitCode {
     journal_in(o, home())
@@ -2444,24 +2493,25 @@ mod tests {
 
     #[test]
     fn show_source_covers_all_reference_labels() {
+        let en = solstone_core_cli_copy::ENGLISH;
         assert_eq!(
-            show_source(Source::Env, Some("/wrapper"), Some("/wrapper")),
+            show_source_in(Source::Env, Some("/wrapper"), Some("/wrapper"), en),
             "wrapper-embedded"
         );
         assert_eq!(
-            show_source(Source::Env, Some("/wrapper"), Some("/caller")),
+            show_source_in(Source::Env, Some("/wrapper"), Some("/caller"), en),
             "caller-override"
         );
         assert_eq!(
-            show_source(Source::Config, None, None),
+            show_source_in(Source::Config, None, None, en),
             "user config (~/.config/solstone/config.toml)"
         );
         assert_eq!(
-            show_source(Source::Default, None, None),
+            show_source_in(Source::Default, None, None, en),
             "built-in default (~/journal)"
         );
         assert_eq!(
-            show_source(Source::Source, None, None),
+            show_source_in(Source::Source, None, None, en),
             "source-tree fallback"
         );
     }
@@ -2492,23 +2542,25 @@ mod tests {
 
     #[test]
     fn only_unmanaged_wrapper_status_has_a_recovery_action() {
+        let en = solstone_core_cli_copy::ENGLISH;
         let alias = Path::new("/home/owner/.local/bin/solstone");
         for status in ["absent", "legacy-symlink", "managed"] {
-            assert_eq!(wrapper_next(status, alias), None);
+            assert_eq!(wrapper_next_in(status, alias, en), None);
         }
-        let next =
-            wrapper_next("unmanaged", alias).expect("unmanaged wrapper should name recovery");
+        let next = wrapper_next_in("unmanaged", alias, en)
+            .expect("unmanaged wrapper should name recovery");
         assert!(next.contains(&alias.display().to_string()));
         assert!(next.contains("solstone journal setup"));
     }
 
     #[test]
     fn native_resolution_has_no_unconfigured_error_state() {
-        let resolved = resolve_journal_path(None, None, None, Path::new("/home/owner"));
+        let resolved =
+            solstone_core_journal::resolve_journal_path(None, None, None, Path::new("/home/owner"));
         assert_eq!(resolved.source, Source::Default);
         assert_eq!(resolved.path, PathBuf::from("/home/owner/journal"));
         assert_eq!(
-            show_source(resolved.source, None, None),
+            show_source_in(resolved.source, None, None, solstone_core_cli_copy::ENGLISH),
             "built-in default (~/journal)"
         );
     }
@@ -3218,5 +3270,461 @@ mod tests {
         );
         assert_eq!(exit, ExitCode::from(1));
         assert!(!foreign_target.exists());
+    }
+
+    fn write_show_config(home: &Path, bytes: &[u8]) {
+        let dir = home.join(".config").join("solstone");
+        fs::create_dir_all(&dir).expect("create config dir");
+        fs::write(dir.join("config.toml"), bytes).expect("write config.toml");
+    }
+
+    fn seed_show_checkout(root: &Path) -> PathBuf {
+        fs::create_dir_all(root.join(".git")).expect("create .git");
+        fs::write(
+            root.join("pyproject.toml"),
+            "[project]\nname = \"solstone\"\n",
+        )
+        .expect("write pyproject.toml");
+        let exe = root.join("core/target/debug/solstone-core");
+        fs::create_dir_all(exe.parent().expect("exe parent")).expect("create exe dir");
+        exe
+    }
+
+    fn write_managed_show_wrapper(home: &Path, journal: &Path, bin: &Path) -> PathBuf {
+        let alias = wrapper_paths(home).solstone;
+        fs::create_dir_all(alias.parent().expect("wrapper parent")).expect("create wrapper dir");
+        let journal_token = journal_token_from_path(journal).expect("test journal token");
+        // On Windows, `TestRoot::new` canonicalizes to a `\\?\` verbatim path while
+        // `journal_token_from_path` strips `\\?\` to the ordinary spelling compared
+        // by `render_wrapper` and `parse_wrapper`.
+        let embedded_journal = journal_token.to_path_buf();
+        let guard = solstone_core_installation_identity::GuardFields {
+            namespace: solstone_core_installation_identity::NamespaceName::parse(
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            )
+            .expect("test namespace"),
+            id: solstone_core_installation_identity::InstallationId::parse(
+                "ffeeddccbbaa99887766554433221100",
+            )
+            .expect("test installation id"),
+            generation: solstone_core_installation_identity::Generation::new(1)
+                .expect("test generation"),
+            journal_token,
+        };
+        fs::write(
+            &alias,
+            render_wrapper(WrapperCommand::Solstone, &embedded_journal, bin, &guard)
+                .expect("render managed wrapper"),
+        )
+        .expect("write managed wrapper");
+        embedded_journal
+    }
+
+    fn parse_show_path(output: &str) -> &str {
+        output
+            .lines()
+            .find_map(|line| line.strip_prefix("path: "))
+            .expect("config show output must contain a literal `path: ` line")
+    }
+
+    #[test]
+    fn render_show_agrees_with_shared_resolver_across_layouts_and_config_states() {
+        let en = solstone_core_cli_copy::ENGLISH;
+        let root = test_root("render-show-layouts");
+        let home = root.join("home");
+        fs::create_dir_all(&home).expect("create home");
+        let checkout = root.join("checkout");
+        let checkout_exe = seed_show_checkout(&checkout);
+        let installed_exe = root.join("installed/bin/solstone-core");
+        fs::create_dir_all(installed_exe.parent().expect("installed bin"))
+            .expect("create installed bin");
+        let venv_exe = checkout.join(".venv/bin/solstone-core");
+        let site_pkg = checkout.join(".venv/lib/python3.12/site-packages/solstone");
+        fs::create_dir_all(venv_exe.parent().expect("venv bin")).expect("create venv bin");
+        fs::create_dir_all(&site_pkg).expect("create site-packages");
+        fs::write(site_pkg.join("__init__.py"), "").expect("write __init__.py");
+
+        // Valid config.toml wins over checkout.
+        let configured = root.join("configured");
+        let cfg_toml = format!("journal = {:?}\n", configured.to_string_lossy());
+        write_show_config(&home, cfg_toml.as_bytes());
+        let expected = resolve_current_journal_report_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+        )
+        .expect("shared resolver config");
+        let rendered =
+            render_show_with(None, Some(home.as_os_str()), None, Some(&checkout_exe), en)
+                .expect("render show config");
+        assert_eq!(parse_show_path(&rendered), expected.path);
+        assert!(rendered.contains("source: user config (~/.config/solstone/config.toml)\n"));
+        assert!(rendered.contains("wrapper-status: absent\n"));
+
+        // Malformed UTF-8 TOML falls through to checkout for checkout exe, home default for installed and site-packages exe.
+        write_show_config(&home, b"journal = [broken\n");
+        for (exe, expected_source) in [
+            (&checkout_exe, "source-tree fallback"),
+            (&installed_exe, "built-in default (~/journal)"),
+            (&venv_exe, "built-in default (~/journal)"),
+        ] {
+            let expected =
+                resolve_current_journal_report_with(None, Some(home.as_os_str()), None, Some(exe))
+                    .expect("shared resolver malformed fallthrough");
+            let rendered = render_show_with(None, Some(home.as_os_str()), None, Some(exe), en)
+                .expect("render show malformed fallthrough");
+            assert_eq!(parse_show_path(&rendered), expected.path);
+            assert!(
+                rendered.contains(&format!("source: {expected_source}\n")),
+                "{rendered}"
+            );
+        }
+
+        // Invalid UTF-8 config.toml fails closed without env override.
+        write_show_config(&home, &[0xff]);
+        assert_eq!(
+            render_show_with(None, Some(home.as_os_str()), None, Some(&checkout_exe), en,),
+            Err(JournalPathReportError::Resolution(
+                solstone_core_journal::JournalResolutionError::Config
+            ))
+        );
+
+        // Env override over 0xff config.toml with valid HOME + matching managed wrapper reports wrapper-embedded.
+        let override_dir = root.join("override-journal");
+        let solstone_bin = root.join("installed/bin/solstone");
+        let embedded_override = write_managed_show_wrapper(&home, &override_dir, &solstone_bin);
+        let override_os = embedded_override.as_os_str();
+        let expected = resolve_current_journal_report_with(
+            Some(override_os),
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+        )
+        .expect("shared resolver env over corrupt config");
+        let rendered = render_show_with(
+            Some(override_os),
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+            en,
+        )
+        .expect("render show env over corrupt config");
+        assert_eq!(parse_show_path(&rendered), expected.path);
+        assert!(
+            rendered.contains("source: wrapper-embedded\n"),
+            "{rendered}"
+        );
+        assert!(rendered.contains("wrapper-status: managed\n"), "{rendered}");
+
+        // Env override differing from managed wrapper reports caller-override.
+        let other_dir = root.join("other-override");
+        let rendered = render_show_with(
+            Some(other_dir.as_os_str()),
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+            en,
+        )
+        .expect("render show caller-override");
+        assert_eq!(parse_show_path(&rendered), other_dir.to_string_lossy());
+        assert!(rendered.contains("source: caller-override\n"), "{rendered}");
+        assert!(rendered.contains("wrapper-status: managed\n"), "{rendered}");
+    }
+
+    #[test]
+    fn render_show_uses_discovered_native_home_and_skips_wrapper_probes_when_home_unavailable() {
+        let en = solstone_core_cli_copy::ENGLISH;
+        let root = test_root("render-show-home");
+        let native_home = root.join("native-home");
+        let native_journal = native_home.join("custom");
+        let bin = root.join("bin/solstone");
+        fs::create_dir_all(&native_home).expect("create native home");
+        let embedded_native = write_managed_show_wrapper(&native_home, &native_journal, &bin);
+
+        // Missing HOME with injected native home resolves both path and <native_home>/.local/bin/solstone wrapper.
+        let rendered = render_show_with(None, None, Some(&native_home), None, en)
+            .expect("native home default");
+        assert_eq!(
+            parse_show_path(&rendered),
+            native_home.join("journal").to_string_lossy()
+        );
+        assert!(rendered.contains("wrapper-status: managed\n"), "{rendered}");
+
+        let rendered = render_show_with(
+            Some(embedded_native.as_os_str()),
+            None,
+            Some(&native_home),
+            None,
+            en,
+        )
+        .expect("native home env matching managed wrapper");
+        assert_eq!(
+            parse_show_path(&rendered),
+            embedded_native.to_string_lossy()
+        );
+        assert!(
+            rendered.contains("source: wrapper-embedded\n"),
+            "{rendered}"
+        );
+        assert!(rendered.contains("wrapper-status: managed\n"), "{rendered}");
+
+        // Unavailable HOME without env fails closed.
+        assert_eq!(
+            render_show_with(None, None, None, None, en),
+            Err(JournalPathReportError::Resolution(
+                solstone_core_journal::JournalResolutionError::Home
+            ))
+        );
+        assert_eq!(
+            render_show_with(
+                None,
+                Some(OsStr::new("~unavailable")),
+                Some(&native_home),
+                None,
+                en
+            ),
+            Err(JournalPathReportError::Resolution(
+                solstone_core_journal::JournalResolutionError::Home
+            ))
+        );
+
+        // Unavailable HOME with env succeeds with zero wrapper-lookup probes (never checks /.local/bin/solstone).
+        let mut probe_count = 0usize;
+        let rendered = render_show_with_wrapper_probe(
+            Some(OsStr::new("/override/only")),
+            None,
+            None,
+            None,
+            en,
+            |_alias| {
+                probe_count += 1;
+                ("unmanaged", None)
+            },
+        )
+        .expect("unavailable home with env should succeed");
+        assert_eq!(
+            probe_count, 0,
+            "must never probe wrapper when home is unavailable"
+        );
+        assert_eq!(
+            rendered,
+            "path: /override/only\nsource: caller-override\nwrapper-status: absent\n"
+        );
+    }
+
+    #[test]
+    fn render_show_preserves_wrapper_statuses_and_localizes_in_fr_and_ja() {
+        let root = test_root("render-show-locales");
+        let home = root.join("home");
+        fs::create_dir_all(&home).expect("create home");
+        let checkout = root.join("checkout");
+        let checkout_exe = seed_show_checkout(&checkout);
+
+        // Unmanaged wrapper emits localized next: line while keeping literal path: line.
+        let alias = wrapper_paths(&home).solstone;
+        fs::create_dir_all(alias.parent().expect("alias parent")).expect("create alias dir");
+        fs::write(&alias, "#!/bin/sh\necho custom\n").expect("write unmanaged file");
+
+        let default_en = render_show_with(None, Some(home.as_os_str()), None, None, "en-US")
+            .expect("en default");
+        let default_fr =
+            render_show_with(None, Some(home.as_os_str()), None, None, "fr").expect("fr default");
+        let default_ja =
+            render_show_with(None, Some(home.as_os_str()), None, None, "ja").expect("ja default");
+        let alias_display = alias.display().to_string();
+        for rendered in [&default_en, &default_fr, &default_ja] {
+            assert_eq!(
+                parse_show_path(rendered),
+                home.join("journal").to_string_lossy()
+            );
+            assert!(
+                rendered.contains("wrapper-status: unmanaged\n"),
+                "{rendered}"
+            );
+            assert_eq!(
+                rendered.lines().count(),
+                4,
+                "unmanaged wrapper must emit path, source, wrapper-status, and next lines: {rendered}"
+            );
+            let next_line = rendered.lines().nth(3).expect("4th line must be next");
+            assert!(
+                next_line.contains(&alias_display),
+                "next line should name unmanaged alias path: {next_line}"
+            );
+        }
+        assert_ne!(
+            default_fr.lines().nth(1),
+            default_en.lines().nth(1),
+            "French default source line must differ from English"
+        );
+        assert_ne!(
+            default_ja.lines().nth(1),
+            default_en.lines().nth(1),
+            "Japanese default source line must differ from English"
+        );
+        assert_ne!(
+            default_fr.lines().nth(3),
+            default_en.lines().nth(3),
+            "French unmanaged next line must differ from English"
+        );
+        assert_ne!(
+            default_ja.lines().nth(3),
+            default_en.lines().nth(3),
+            "Japanese unmanaged next line must differ from English"
+        );
+
+        // Source-tree fallback and user config localize source: while keeping literal `path: <path>`.
+        let source_en = render_show_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+            "en-US",
+        )
+        .expect("en source");
+        let source_fr = render_show_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+            "fr",
+        )
+        .expect("fr source");
+        let source_ja = render_show_with(
+            None,
+            Some(home.as_os_str()),
+            None,
+            Some(&checkout_exe),
+            "ja",
+        )
+        .expect("ja source");
+        for rendered in [&source_en, &source_fr, &source_ja] {
+            assert_eq!(
+                parse_show_path(rendered),
+                checkout.join("journal").to_string_lossy()
+            );
+        }
+        assert_ne!(
+            source_fr.lines().nth(1),
+            source_en.lines().nth(1),
+            "French source-tree label should differ from English"
+        );
+        assert_ne!(
+            source_ja.lines().nth(1),
+            source_en.lines().nth(1),
+            "Japanese source-tree label should differ from English"
+        );
+
+        let configured = root.join("configured");
+        write_show_config(
+            &home,
+            format!("journal = {:?}\n", configured.to_string_lossy()).as_bytes(),
+        );
+        let cfg_en =
+            render_show_with(None, Some(home.as_os_str()), None, None, "en-US").expect("en config");
+        let cfg_fr =
+            render_show_with(None, Some(home.as_os_str()), None, None, "fr").expect("fr config");
+        let cfg_ja =
+            render_show_with(None, Some(home.as_os_str()), None, None, "ja").expect("ja config");
+        for rendered in [&cfg_en, &cfg_fr, &cfg_ja] {
+            assert_eq!(parse_show_path(rendered), configured.to_string_lossy());
+        }
+        assert_ne!(cfg_fr.lines().nth(1), cfg_en.lines().nth(1));
+        assert_ne!(cfg_ja.lines().nth(1), cfg_en.lines().nth(1));
+
+        // Legacy symlink status preserved on Unix.
+        #[cfg(unix)]
+        {
+            fs::remove_file(&alias).expect("remove unmanaged file");
+            std::os::unix::fs::symlink("old-solstone", &alias).expect("create legacy symlink");
+            let rendered = render_show_with(None, Some(home.as_os_str()), None, None, "en-US")
+                .expect("legacy symlink show");
+            assert!(
+                rendered.contains("wrapper-status: legacy-symlink\n"),
+                "{rendered}"
+            );
+            assert_eq!(
+                rendered.lines().count(),
+                3,
+                "no next line for legacy-symlink"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn render_show_rejects_non_utf8_selected_paths_and_allows_non_utf8_unselected_home() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::{OsStrExt, OsStringExt};
+
+        let en = solstone_core_cli_copy::ENGLISH;
+        let root = test_root("render-show-non-utf8");
+        let bad_home = root.join(OsString::from_vec(b"home-\xff".to_vec()));
+
+        // Non-UTF-8 env path rejected (no filesystem write needed).
+        let mut bad_env = root.as_os_str().as_bytes().to_vec();
+        bad_env.extend_from_slice(b"/env-\xfe");
+        let bad_env = OsString::from_vec(bad_env);
+        assert_eq!(
+            render_show_with(Some(&bad_env), Some(bad_home.as_os_str()), None, None, en),
+            Err(JournalPathReportError::NonUtf8Path)
+        );
+
+        // Non-UTF-8 HOME default rejected (no filesystem write needed).
+        assert_eq!(
+            render_show_with(None, Some(bad_home.as_os_str()), None, None, en),
+            Err(JournalPathReportError::NonUtf8Path)
+        );
+
+        // Negative twin 1: non-UTF-8 HOME with valid UTF-8 SOLSTONE_JOURNAL succeeds.
+        let ok_env = render_show_with(
+            Some(OsStr::new("/tmp/valid-env-show")),
+            Some(bad_home.as_os_str()),
+            None,
+            None,
+            en,
+        )
+        .expect("valid UTF-8 env must succeed under non-UTF-8 HOME");
+        assert_eq!(parse_show_path(&ok_env), "/tmp/valid-env-show");
+        assert!(ok_env.contains("source: caller-override\n"), "{ok_env}");
+
+        // On-disk non-UTF-8 fixtures (APFS on macOS rejects invalid UTF-8 names with EILSEQ=92).
+        let bad_checkout = root.join(OsString::from_vec(b"checkout-\xfe".to_vec()));
+        match fs::create_dir_all(&bad_checkout) {
+            Ok(()) => {
+                let bad_checkout_exe = seed_show_checkout(&bad_checkout);
+                let good_home = root.join("good-home");
+                fs::create_dir_all(&good_home).expect("create good home");
+                assert_eq!(
+                    render_show_with(
+                        None,
+                        Some(good_home.as_os_str()),
+                        None,
+                        Some(&bad_checkout_exe),
+                        en,
+                    ),
+                    Err(JournalPathReportError::NonUtf8Path)
+                );
+            }
+            Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {}
+            Err(error) => panic!("create non-utf8 checkout dir: {error}"),
+        }
+
+        match fs::create_dir_all(&bad_home) {
+            Ok(()) => {
+                // Negative twin 2: non-UTF-8 HOME with valid UTF-8 journal in config.toml succeeds.
+                write_show_config(&bad_home, b"journal = \"/tmp/valid-config-show\"\n");
+                let ok_cfg = render_show_with(None, Some(bad_home.as_os_str()), None, None, en)
+                    .expect("valid UTF-8 config must succeed under non-UTF-8 HOME");
+                assert_eq!(parse_show_path(&ok_cfg), "/tmp/valid-config-show");
+                assert!(
+                    ok_cfg.contains("source: user config (~/.config/solstone/config.toml)\n"),
+                    "{ok_cfg}"
+                );
+            }
+            Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {}
+            Err(error) => panic!("create non-utf8 home dir: {error}"),
+        }
     }
 }

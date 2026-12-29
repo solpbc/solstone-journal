@@ -3189,3 +3189,541 @@ fn process_tokens_are_native_cutovers() {
         "export must be intercepted by journal-cli rather than native-process dispatch"
     );
 }
+
+mod public_journal_path_agreement {
+    use super::*;
+    use std::ffi::{OsStr, OsString};
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+
+    struct StagedBinaries {
+        solstone: PathBuf,
+        core_journal: PathBuf,
+        core: PathBuf,
+        bin_dir: PathBuf,
+    }
+
+    fn stage_binaries(bin_dir: &Path) -> StagedBinaries {
+        fs::create_dir_all(bin_dir).expect("create staged bin dir");
+        let dispatcher = workspace_dispatcher_artifact();
+        let core_artifact = workspace_binary_artifacts()
+            .get("solstone-core")
+            .expect("solstone-core artifact");
+        let solstone = bin_dir.join("solstone");
+        let core_journal = bin_dir.join("solstone-core-journal");
+        let core = bin_dir.join("solstone-core");
+        copy_artifact(dispatcher, &solstone);
+        copy_artifact(dispatcher, &core_journal);
+        copy_artifact(core_artifact, &core);
+        StagedBinaries {
+            solstone,
+            core_journal,
+            core,
+            bin_dir: bin_dir.to_path_buf(),
+        }
+    }
+
+    fn run_clean(
+        binary: &Path,
+        args: &[&str],
+        cwd: &Path,
+        bin_dir: &Path,
+        home: Option<&OsStr>,
+        env_journal: Option<&OsStr>,
+        locale: Option<&str>,
+    ) -> std::process::Output {
+        let mut command = Command::new(binary);
+        command
+            .args(args)
+            .current_dir(cwd)
+            .env("PATH", bin_dir)
+            .env_remove("SOLSTONE_JOURNAL")
+            .env_remove("SOLSTONE_LOCALE")
+            .env_remove("HOME")
+            .env_remove("LANG")
+            .env_remove("LC_ALL")
+            .env_remove("LC_MESSAGES")
+            .env_remove("SOL_SUPERVISOR_SPAWNED");
+        if let Some(home) = home {
+            command.env("HOME", home);
+        }
+        if let Some(journal) = env_journal {
+            command.env("SOLSTONE_JOURNAL", journal);
+        }
+        if let Some(locale) = locale {
+            command.env("LANG", locale).env("LC_ALL", locale);
+        }
+        command
+            .output()
+            .unwrap_or_else(|error| panic!("run {} {:?}: {error}", binary.display(), args))
+    }
+
+    fn write_config(home: &Path, bytes: &[u8]) {
+        let config_dir = home.join(".config/solstone");
+        fs::create_dir_all(&config_dir).expect("create config dir");
+        fs::write(config_dir.join("config.toml"), bytes).expect("write config.toml");
+    }
+
+    fn seed_checkout(root: &Path) {
+        fs::create_dir_all(root.join(".git")).expect("create .git");
+        fs::write(
+            root.join("pyproject.toml"),
+            "[project]\nname = \"solstone\"\n",
+        )
+        .expect("write pyproject.toml");
+    }
+
+    fn write_managed_wrapper(home: &Path, journal: &Path, sol_bin: &Path) {
+        let alias = solstone_core_setup::wrapper::wrapper_paths(home).solstone;
+        fs::create_dir_all(alias.parent().expect("wrapper parent")).expect("create wrapper dir");
+        let guard = solstone_core_installation_identity::GuardFields {
+            namespace: solstone_core_installation_identity::NamespaceName::parse(
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            )
+            .expect("test namespace"),
+            id: solstone_core_installation_identity::InstallationId::parse(
+                "ffeeddccbbaa99887766554433221100",
+            )
+            .expect("test installation id"),
+            generation: solstone_core_installation_identity::Generation::new(1)
+                .expect("test generation"),
+            journal_token: solstone_core_installation_identity::journal_token_from_path(journal)
+                .expect("test journal token"),
+        };
+        let content = solstone_core_setup::wrapper::render_wrapper(
+            solstone_core_setup::wrapper::WrapperCommand::Solstone,
+            journal,
+            sol_bin,
+            &guard,
+        )
+        .expect("render managed wrapper");
+        fs::write(&alias, content).expect("write managed wrapper");
+        make_executable(&alias);
+    }
+
+    fn parse_config_show_path(stdout: &[u8]) -> String {
+        let text = String::from_utf8(stdout.to_vec()).expect("config show stdout must be UTF-8");
+        text.lines()
+            .find_map(|line| line.strip_prefix("path: "))
+            .unwrap_or_else(|| panic!("config show output missing `path: ` line:\n{text}"))
+            .to_owned()
+    }
+
+    fn assert_both_agree_success(
+        bins: &StagedBinaries,
+        cwd: &Path,
+        home: Option<&OsStr>,
+        env_journal: Option<&OsStr>,
+        locale: Option<&str>,
+        expected_path: &str,
+    ) -> String {
+        let sol_path = run_clean(
+            &bins.solstone,
+            &["journal", "path"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let sol_show = run_clean(
+            &bins.solstone,
+            &["journal", "config", "show"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let core_path = run_clean(
+            &bins.core_journal,
+            &["path"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let core_show = run_clean(
+            &bins.core_journal,
+            &["config", "show"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        for (label, out) in [
+            ("solstone journal path", &sol_path),
+            ("solstone journal config show", &sol_show),
+            ("solstone-core-journal path", &core_path),
+            ("solstone-core-journal config show", &core_show),
+        ] {
+            assert_eq!(
+                out.status.code(),
+                Some(0),
+                "{label} exited {:?}, stderr: {}",
+                out.status.code(),
+                String::from_utf8_lossy(&out.stderr)
+            );
+            assert!(
+                out.stderr.is_empty(),
+                "{label} stderr not empty: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        assert_eq!(sol_path.stdout, format!("{expected_path}\n").as_bytes());
+        assert_eq!(core_path.stdout, sol_path.stdout);
+        assert_eq!(core_show.stdout, sol_show.stdout);
+        assert_eq!(parse_config_show_path(&sol_show.stdout), expected_path);
+        String::from_utf8(sol_show.stdout).expect("config show stdout UTF-8")
+    }
+
+    fn assert_both_agree_exit_75(
+        bins: &StagedBinaries,
+        cwd: &Path,
+        home: Option<&OsStr>,
+        env_journal: Option<&OsStr>,
+        locale: Option<&str>,
+    ) -> String {
+        let sol_path = run_clean(
+            &bins.solstone,
+            &["journal", "path"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let sol_show = run_clean(
+            &bins.solstone,
+            &["journal", "config", "show"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let core_path = run_clean(
+            &bins.core_journal,
+            &["path"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        let core_show = run_clean(
+            &bins.core_journal,
+            &["config", "show"],
+            cwd,
+            &bins.bin_dir,
+            home,
+            env_journal,
+            locale,
+        );
+        for (label, out) in [
+            ("solstone journal path", &sol_path),
+            ("solstone journal config show", &sol_show),
+            ("solstone-core-journal path", &core_path),
+            ("solstone-core-journal config show", &core_show),
+        ] {
+            assert_eq!(out.status.code(), Some(75), "{label} must exit 75");
+            assert!(
+                out.stdout.is_empty(),
+                "{label} stdout must be empty on exit 75, got {:?}",
+                String::from_utf8_lossy(&out.stdout)
+            );
+            assert!(!out.stderr.is_empty(), "{label} stderr must be non-empty");
+        }
+        assert_eq!(
+            sol_show.stderr, sol_path.stderr,
+            "config show and path should report the same localized diagnostic"
+        );
+        assert_eq!(core_path.stderr, sol_path.stderr);
+        assert_eq!(core_show.stderr, sol_show.stderr);
+        String::from_utf8(sol_show.stderr).expect("stderr UTF-8")
+    }
+
+    #[test]
+    fn public_journal_path_and_config_show_agree_across_layouts_errors_and_locales() {
+        let temp = tempfile::Builder::new()
+            .prefix("solstone-public-path-agreement-")
+            .tempdir()
+            .expect("create temp root outside any checkout");
+        let root = fs::canonicalize(temp.path()).expect("canonicalize temp root");
+        assert!(
+            solstone_core_journal::detect_checkout_root_from_executable(
+                &root.join("probe/bin/solstone")
+            )
+            .is_none(),
+            "test root must live outside any source checkout: {}",
+            root.display()
+        );
+        let outside_cwd = root.join("outside-cwd");
+        let home = root.join("home");
+        fs::create_dir_all(&outside_cwd).expect("create outside cwd");
+        fs::create_dir_all(&home).expect("create home");
+
+        // 1. Source checkout binary executed from a cwd outside the checkout.
+        let checkout = root.join("checkout");
+        seed_checkout(&checkout);
+        let checkout_bins = stage_binaries(&checkout.join("core/target/debug"));
+
+        // Malformed UTF-8 TOML -> both agree on <checkout>/journal.
+        write_config(&home, b"journal = [broken\n");
+        let show = assert_both_agree_success(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            None,
+            None,
+            &checkout.join("journal").to_string_lossy(),
+        );
+        assert!(show.contains("source: source-tree fallback\n"), "{show}");
+
+        // Valid config.toml -> both agree on configured path.
+        let configured = root.join("configured-journal");
+        write_config(
+            &home,
+            format!("journal = {:?}\n", configured.to_string_lossy()).as_bytes(),
+        );
+        let show = assert_both_agree_success(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            None,
+            None,
+            &configured.to_string_lossy(),
+        );
+        assert!(
+            show.contains("source: user config (~/.config/solstone/config.toml)\n"),
+            "{show}"
+        );
+
+        // Private host `solstone-core journal-path` control: omits checkout when no config/env,
+        // and exits 75 on 0xff config.toml.
+        fs::remove_file(home.join(".config/solstone/config.toml")).expect("remove config");
+        let private_default = run_clean(
+            &checkout_bins.core,
+            &["journal-path"],
+            &outside_cwd,
+            &checkout_bins.bin_dir,
+            Some(home.as_os_str()),
+            None,
+            None,
+        );
+        assert_eq!(private_default.status.code(), Some(0));
+        assert_eq!(
+            String::from_utf8(private_default.stdout).expect("private stdout"),
+            format!("default\t{}\n", home.join("journal").display())
+        );
+
+        // Invalid UTF-8 config.toml -> both public commands and private control exit 75.
+        write_config(&home, &[0xff]);
+        let err_en = assert_both_agree_exit_75(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            None,
+            None,
+        );
+        let private_corrupt = run_clean(
+            &checkout_bins.core,
+            &["journal-path"],
+            &outside_cwd,
+            &checkout_bins.bin_dir,
+            Some(home.as_os_str()),
+            None,
+            None,
+        );
+        assert_eq!(private_corrupt.status.code(), Some(75));
+        assert!(private_corrupt.stdout.is_empty());
+        assert!(!private_corrupt.stderr.is_empty());
+
+        // Non-English locale (`fr_FR.UTF-8`): exit 75 stderr is localized, and success keeps literal `path: `.
+        let err_fr = assert_both_agree_exit_75(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            None,
+            Some("fr_FR.UTF-8"),
+        );
+        assert_ne!(
+            err_fr, err_en,
+            "French error stderr should differ from English"
+        );
+
+        // SOLSTONE_JOURNAL over 0xff config.toml with matching vs differing managed wrapper.
+        let override_journal = root.join("override-journal");
+        write_managed_wrapper(&home, &override_journal, &checkout_bins.solstone);
+        let show_embedded = assert_both_agree_success(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            Some(override_journal.as_os_str()),
+            None,
+            &override_journal.to_string_lossy(),
+        );
+        assert!(
+            show_embedded.contains("source: wrapper-embedded\n"),
+            "{show_embedded}"
+        );
+        assert!(
+            show_embedded.contains("wrapper-status: managed\n"),
+            "{show_embedded}"
+        );
+
+        let caller_override = root.join("caller-override");
+        let show_caller = assert_both_agree_success(
+            &checkout_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            Some(caller_override.as_os_str()),
+            None,
+            &caller_override.to_string_lossy(),
+        );
+        assert!(
+            show_caller.contains("source: caller-override\n"),
+            "{show_caller}"
+        );
+        assert!(
+            show_caller.contains("wrapper-status: managed\n"),
+            "{show_caller}"
+        );
+
+        // 2. Installed binary outside any checkout executed from cwd INSIDE a source checkout.
+        let installed_bins = stage_binaries(&root.join("installed-prefix/bin"));
+        write_config(&home, b"journal = [broken\n");
+        let show_installed = assert_both_agree_success(
+            &installed_bins,
+            &checkout,
+            Some(home.as_os_str()),
+            None,
+            None,
+            &home.join("journal").to_string_lossy(),
+        );
+        assert!(
+            show_installed.contains("source: built-in default (~/journal)\n"),
+            "{show_installed}"
+        );
+
+        // French locale on success: literal `path: <path>` stays identical, `source:` differs.
+        let show_installed_fr = assert_both_agree_success(
+            &installed_bins,
+            &checkout,
+            Some(home.as_os_str()),
+            None,
+            Some("fr_FR.UTF-8"),
+            &home.join("journal").to_string_lossy(),
+        );
+        assert_ne!(
+            show_installed_fr.lines().nth(1),
+            show_installed.lines().nth(1),
+            "French source line should differ from English"
+        );
+
+        write_config(&home, &[0xff]);
+        assert_both_agree_exit_75(
+            &installed_bins,
+            &checkout,
+            Some(home.as_os_str()),
+            None,
+            None,
+        );
+
+        // 3. Installed .venv site-packages layout inside a source checkout excludes the checkout.
+        let venv_bins = stage_binaries(&checkout.join(".venv/bin"));
+        let site_pkg = checkout.join(".venv/lib/python3.12/site-packages/solstone");
+        fs::create_dir_all(&site_pkg).expect("create site-packages");
+        fs::write(site_pkg.join("__init__.py"), "").expect("write __init__.py");
+        write_config(&home, b"journal = [broken\n");
+        let show_venv = assert_both_agree_success(
+            &venv_bins,
+            &checkout,
+            Some(home.as_os_str()),
+            None,
+            None,
+            &home.join("journal").to_string_lossy(),
+        );
+        assert!(
+            show_venv.contains("source: built-in default (~/journal)\n"),
+            "{show_venv}"
+        );
+
+        // 4. Unavailable HOME (`~unavailable`) without and with SOLSTONE_JOURNAL.
+        assert_both_agree_exit_75(
+            &installed_bins,
+            &outside_cwd,
+            Some(OsStr::new("~unavailable")),
+            None,
+            None,
+        );
+        let show_no_home = assert_both_agree_success(
+            &installed_bins,
+            &outside_cwd,
+            Some(OsStr::new("~unavailable")),
+            Some(caller_override.as_os_str()),
+            None,
+            &caller_override.to_string_lossy(),
+        );
+        assert!(
+            show_no_home.contains("source: caller-override\n"),
+            "{show_no_home}"
+        );
+        assert!(
+            show_no_home.contains("wrapper-status: absent\n"),
+            "{show_no_home}"
+        );
+        assert_eq!(show_no_home.lines().count(), 3);
+
+        // 5. Non-UTF-8 bytes in SOLSTONE_JOURNAL and HOME, plus valid UTF-8 negative twins.
+        let mut bad_env = root.as_os_str().as_bytes().to_vec();
+        bad_env.extend_from_slice(b"/env-\xff");
+        let bad_env = OsString::from_vec(bad_env);
+        assert_both_agree_exit_75(
+            &installed_bins,
+            &outside_cwd,
+            Some(home.as_os_str()),
+            Some(&bad_env),
+            None,
+        );
+
+        let bad_home = root.join(OsString::from_vec(b"home-\xfe".to_vec()));
+        assert_both_agree_exit_75(
+            &installed_bins,
+            &outside_cwd,
+            Some(bad_home.as_os_str()),
+            None,
+            None,
+        );
+
+        assert_both_agree_success(
+            &installed_bins,
+            &outside_cwd,
+            Some(bad_home.as_os_str()),
+            Some(caller_override.as_os_str()),
+            None,
+            &caller_override.to_string_lossy(),
+        );
+
+        // APFS on macOS rejects creating non-UTF-8 directory entries with EILSEQ (92).
+        match fs::create_dir_all(&bad_home) {
+            Ok(()) => {
+                write_config(
+                    &bad_home,
+                    format!("journal = {:?}\n", configured.to_string_lossy()).as_bytes(),
+                );
+                assert_both_agree_success(
+                    &installed_bins,
+                    &outside_cwd,
+                    Some(bad_home.as_os_str()),
+                    None,
+                    None,
+                    &configured.to_string_lossy(),
+                );
+            }
+            Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {}
+            Err(error) => panic!("create non-utf8 home dir: {error}"),
+        }
+    }
+}

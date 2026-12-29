@@ -53,8 +53,9 @@ use solstone_core_journal_archive::{
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, write_bytes_exclusive};
 use solstone_core_journal_io::{DirEntryKind, append_jsonl};
 
+use solstone_core_journal::resolve_current_journal;
+
 use crate::Outcome;
-use crate::layout::resolve_current_journal;
 
 const EXIT_FAILED: u8 = 1;
 const EXIT_USAGE: u8 = 64;
