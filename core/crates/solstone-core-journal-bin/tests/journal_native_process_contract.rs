@@ -22,7 +22,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 #[path = "../../solstone-core-journal-cli/src/processes.rs"]
 mod production_processes;
 
-use production_processes::{NATIVE_PROCESS_SPECS, NativeProcessSpec, PROCESS_SPECS};
+use production_processes::{NATIVE_PROCESS_SPECS, NativeProcessSpec};
 use solstone_core_cli::{
     CHECK_HELP, CHECK_USAGE, DESCRIBE_USAGE, HEALTH_USAGE, INSTALL_MODELS_HELP,
     INSTALL_MODELS_USAGE, INSTALL_PROVIDER_HELP, INSTALL_PROVIDER_USAGE, MCP_USAGE, SCHEDULE_USAGE,
@@ -1357,13 +1357,14 @@ fn native_process_dispatch_and_poison_liveness_contract() {
         probe_tokens, native_tokens,
         "native process probe-table mismatch; verdicts={verdicts:?}"
     );
-    let process_tokens = PROCESS_SPECS
+    let expected_tokens = solstone_core_journal_cli::manifest::JOURNAL_HOST_COMMANDS
         .iter()
-        .map(|spec| spec.token)
+        .copied()
+        .chain(["check", "contract", "doctor"])
         .collect::<BTreeSet<_>>();
     assert_eq!(
-        process_tokens, native_tokens,
-        "every PROCESS_SPECS token must have a NATIVE_PROCESS_SPECS row"
+        expected_tokens, native_tokens,
+        "NATIVE_PROCESS_SPECS must match the boundary command set plus universal commands"
     );
 }
 

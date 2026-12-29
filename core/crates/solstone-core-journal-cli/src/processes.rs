@@ -2,57 +2,15 @@
 // Copyright (c) 2026 sol pbc
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ProcessKind {
-    Service,
-    Universal,
-    Alias,
-}
-
-impl ProcessKind {
-    #[allow(dead_code)]
-    pub(crate) const fn surface(self) -> &'static str {
-        match self {
-            Self::Service | Self::Alias => "service",
-            Self::Universal => "universal",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub(crate) const fn census_kind(self) -> &'static str {
-        match self {
-            Self::Alias => "alias",
-            Self::Service | Self::Universal => "command",
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ProcessSpec {
-    pub(crate) token: &'static str,
-    pub(crate) module: &'static str,
-    pub(crate) preset_argv: &'static [&'static str],
-    pub(crate) kind: ProcessKind,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct NativeProcessSpec {
     pub(crate) token: &'static str,
     pub(crate) binary: &'static str,
     pub(crate) preset_argv: &'static [&'static str],
 }
 
-const EMPTY: &[&str] = &[];
-const SERVICE: &[&str] = &["service"];
-const UP: &[&str] = &["up"];
-const DOWN: &[&str] = &["down"];
-const MCP: &[&str] = &["mcp"];
-const SPL_SERVICE: &[&str] = &["spl", "service"];
-const SUPERVISOR_SERVICE: &[&str] = &["supervisor"];
-const DESCRIBE_MODE: &[&str] = &["--describe"];
-
-/// Process verbs whose landed implementation can replace Python at the
-/// journal boundary. Keep this mapping explicit: a native crate alone is not
-/// proof that the owner-facing grammar is ready to cut over.
+/// Forwarded `solstone journal <cmd>` process verbs and their sibling native
+/// binary and fixed argument prefix. Order in this table sets the order shown
+/// under `service and pipeline commands:` in `solstone journal --help`.
 pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
     NativeProcessSpec {
         token: "backup",
@@ -60,44 +18,14 @@ pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
         preset_argv: &["backup"],
     },
     NativeProcessSpec {
-        token: "maintenance",
+        token: "importer",
         binary: "solstone-core",
-        preset_argv: &["maintenance"],
+        preset_argv: &["importer"],
     },
     NativeProcessSpec {
-        token: "brain",
+        token: "think",
         binary: "solstone-core",
-        preset_argv: &["\u{1f}solstone-journal-brain-owner-v1", "brain"],
-    },
-    NativeProcessSpec {
-        token: "config",
-        binary: "solstone-core",
-        preset_argv: &["config"],
-    },
-    NativeProcessSpec {
-        token: "depict",
-        binary: "solstone-core-depict",
-        preset_argv: EMPTY,
-    },
-    NativeProcessSpec {
-        token: "describe",
-        binary: "solstone-core-describe",
-        preset_argv: DESCRIBE_MODE,
-    },
-    NativeProcessSpec {
-        token: "spl",
-        binary: "solstone-core",
-        preset_argv: SPL_SERVICE,
-    },
-    NativeProcessSpec {
-        token: "mcp",
-        binary: "solstone-core",
-        preset_argv: MCP,
-    },
-    NativeProcessSpec {
-        token: "supervisor",
-        binary: "solstone-core",
-        preset_argv: SUPERVISOR_SERVICE,
+        preset_argv: &["think"],
     },
     NativeProcessSpec {
         token: "start",
@@ -105,24 +33,19 @@ pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
         preset_argv: &["start"],
     },
     NativeProcessSpec {
+        token: "supervisor",
+        binary: "solstone-core",
+        preset_argv: &["supervisor"],
+    },
+    NativeProcessSpec {
         token: "schedule",
         binary: "solstone-core",
         preset_argv: &["schedule"],
     },
     NativeProcessSpec {
-        token: "convey",
+        token: "maintenance",
         binary: "solstone-core",
-        preset_argv: &["convey"],
-    },
-    NativeProcessSpec {
-        token: "health",
-        binary: "solstone-core",
-        preset_argv: &["health"],
-    },
-    NativeProcessSpec {
-        token: "heartbeat",
-        binary: "solstone-core",
-        preset_argv: &["heartbeat"],
+        preset_argv: &["maintenance"],
     },
     NativeProcessSpec {
         token: "top",
@@ -130,44 +53,29 @@ pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
         preset_argv: &["top"],
     },
     NativeProcessSpec {
-        token: "cortex",
+        token: "health",
         binary: "solstone-core",
-        preset_argv: &["cortex"],
+        preset_argv: &["health"],
     },
     NativeProcessSpec {
-        token: "talent",
+        token: "doctor",
         binary: "solstone-core",
-        preset_argv: &["talent"],
-    },
-    NativeProcessSpec {
-        token: "share",
-        binary: "solstone-core",
-        preset_argv: &["share"],
-    },
-    NativeProcessSpec {
-        token: "experiences",
-        binary: "solstone-core",
-        preset_argv: &["experiences"],
-    },
-    NativeProcessSpec {
-        token: "service",
-        binary: "solstone-core",
-        preset_argv: SERVICE,
-    },
-    NativeProcessSpec {
-        token: "up",
-        binary: "solstone-core",
-        preset_argv: UP,
-    },
-    NativeProcessSpec {
-        token: "down",
-        binary: "solstone-core",
-        preset_argv: DOWN,
+        preset_argv: &["doctor"],
     },
     NativeProcessSpec {
         token: "check",
         binary: "solstone-core",
         preset_argv: &["check"],
+    },
+    NativeProcessSpec {
+        token: "contract",
+        binary: "solstone-core",
+        preset_argv: &["contract"],
+    },
+    NativeProcessSpec {
+        token: "config",
+        binary: "solstone-core",
+        preset_argv: &["config"],
     },
     NativeProcessSpec {
         token: "install-models",
@@ -183,56 +91,6 @@ pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
         token: "thinking",
         binary: "solstone-core",
         preset_argv: &["thinking"],
-    },
-    NativeProcessSpec {
-        token: "grab",
-        binary: "solstone-core",
-        preset_argv: &["grab"],
-    },
-    NativeProcessSpec {
-        token: "contract",
-        binary: "solstone-core",
-        preset_argv: &["contract"],
-    },
-    NativeProcessSpec {
-        token: "doctor",
-        binary: "solstone-core",
-        preset_argv: &["doctor"],
-    },
-    NativeProcessSpec {
-        token: "setup",
-        binary: "solstone-core",
-        preset_argv: &["setup"],
-    },
-    NativeProcessSpec {
-        token: "transcribe",
-        binary: "solstone-core",
-        preset_argv: &["transcribe"],
-    },
-    NativeProcessSpec {
-        token: "sense",
-        binary: "solstone-core",
-        preset_argv: &["sense"],
-    },
-    NativeProcessSpec {
-        token: "facet-candidates",
-        binary: "solstone-core",
-        preset_argv: &["facet-candidates"],
-    },
-    NativeProcessSpec {
-        token: "navigate",
-        binary: "solstone-core",
-        preset_argv: &["navigate"],
-    },
-    NativeProcessSpec {
-        token: "open",
-        binary: "solstone-core",
-        preset_argv: &["open"],
-    },
-    NativeProcessSpec {
-        token: "importer",
-        binary: "solstone-core",
-        preset_argv: &["importer"],
     },
     NativeProcessSpec {
         token: "settings",
@@ -270,287 +128,116 @@ pub(crate) const NATIVE_PROCESS_SPECS: &[NativeProcessSpec] = &[
         preset_argv: &["backfill-facet-ids"],
     },
     NativeProcessSpec {
-        token: "think",
-        binary: "solstone-core",
-        preset_argv: &["think"],
-    },
-];
-
-pub(crate) const PROCESS_SPECS: &[ProcessSpec] = &[
-    ProcessSpec {
-        token: "backup",
-        module: "solstone.think.backup_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "importer",
-        module: "solstone.think.importers.cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "think",
-        module: "solstone.think.thinking",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "start",
-        module: "solstone.think.start",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "supervisor",
-        module: "solstone.think.supervisor",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "schedule",
-        module: "solstone.think.scheduler",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "maintenance",
-        module: "solstone.think.maintenance_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "top",
-        module: "solstone.think.top",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "health",
-        module: "solstone.think.health_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "doctor",
-        module: "solstone.think.doctor",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Universal,
-    },
-    ProcessSpec {
-        token: "check",
-        module: "solstone.think.check",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Universal,
-    },
-    ProcessSpec {
-        token: "contract",
-        module: "solstone.think.contract_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Universal,
-    },
-    ProcessSpec {
-        token: "config",
-        module: "solstone.think.config_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "install-models",
-        module: "solstone.think.install_models",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "install-provider",
-        module: "solstone.think.install_provider",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "thinking",
-        module: "solstone.think.thinking_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "settings",
-        module: "solstone.think.settings_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "streams",
-        module: "solstone.think.streams",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "segment",
-        module: "solstone.think.segment",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "journal-stats",
-        module: "solstone.think.journal_stats",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "reprocess",
-        module: "solstone.think.reprocess",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "backfill-processing-records",
-        module: "solstone.think.backfill_processing_records",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
-        token: "backfill-facet-ids",
-        module: "solstone.think.backfill_facet_ids",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
-    },
-    ProcessSpec {
         token: "transcribe",
-        module: "solstone.observe.transcribe",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["transcribe"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "describe",
-        module: "solstone.observe.describe",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core-describe",
+        preset_argv: &["--describe"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "depict",
-        module: "solstone.observe.depict",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core-depict",
+        preset_argv: &[],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "sense",
-        module: "solstone.observe.sense",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["sense"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "grab",
-        module: "solstone.observe.grab",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["grab"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "brain",
-        module: "solstone.think.brain_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["\u{1f}solstone-journal-brain-owner-v1", "brain"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "facet-candidates",
-        module: "solstone.think.facet_candidates_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["facet-candidates"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "cortex",
-        module: "solstone.think.cortex",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["cortex"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "talent",
-        module: "solstone.think.talent_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["talent"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "share",
-        module: "solstone.think.share_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["share"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "experiences",
-        module: "solstone.think.experiences_cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["experiences"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "spl",
-        module: "solstone.think.spl_native",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["spl", "service"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "mcp",
-        module: "solstone.think.mcp_endpoint",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["mcp"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "navigate",
-        module: "solstone.think.tools.navigate",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["navigate"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "open",
-        module: "solstone.think.open",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["open"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "heartbeat",
-        module: "solstone.think.heartbeat",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["heartbeat"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "convey",
-        module: "solstone.convey.cli",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["convey"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "service",
-        module: "solstone.think.service",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["service"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "setup",
-        module: "solstone.think.setup",
-        preset_argv: EMPTY,
-        kind: ProcessKind::Service,
+        binary: "solstone-core",
+        preset_argv: &["setup"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "up",
-        module: "solstone.think.service",
-        preset_argv: UP,
-        kind: ProcessKind::Alias,
+        binary: "solstone-core",
+        preset_argv: &["up"],
     },
-    ProcessSpec {
+    NativeProcessSpec {
         token: "down",
-        module: "solstone.think.service",
-        preset_argv: DOWN,
-        kind: ProcessKind::Alias,
+        binary: "solstone-core",
+        preset_argv: &["down"],
     },
 ];
-
-pub(crate) fn process_spec_for(token: &str) -> Option<&'static ProcessSpec> {
-    PROCESS_SPECS.iter().find(|spec| spec.token == token)
-}
 
 pub(crate) fn native_process_spec_for(token: &str) -> Option<&'static NativeProcessSpec> {
     NATIVE_PROCESS_SPECS.iter().find(|spec| spec.token == token)
 }
 
 pub(crate) fn process_tokens() -> impl Iterator<Item = &'static str> {
-    PROCESS_SPECS.iter().map(|spec| spec.token)
+    NATIVE_PROCESS_SPECS.iter().map(|spec| spec.token)
 }

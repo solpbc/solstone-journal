@@ -416,7 +416,7 @@ pub fn evaluate_args(args: &[OsString]) -> JournalCommand {
             }
         };
     }
-    if matches!(value, "archive" | "facet" | "lock" | "news") {
+    if matches!(value, "archive" | "facet" | "lock") {
         let Some(leaf) = rest.first().and_then(|leaf| leaf.to_str()) else {
             return JournalCommand::Unknown;
         };
@@ -584,9 +584,28 @@ pub use help::JOURNAL_USAGE;
 fn dispatch_process(
     token: &'static str,
     owner_argv: &[OsString],
-    _verbose: bool,
+    verbose: bool,
     spawner: &dyn ProcessSpawner,
 ) -> Outcome {
+    dispatch_process_with_resolver(
+        token,
+        owner_argv,
+        verbose,
+        spawner,
+        runner::sibling_native_for_current_executable,
+    )
+}
+
+fn dispatch_process_with_resolver<F>(
+    token: &'static str,
+    owner_argv: &[OsString],
+    _verbose: bool,
+    spawner: &dyn ProcessSpawner,
+    resolve: F,
+) -> Outcome
+where
+    F: FnOnce(&str) -> Result<std::path::PathBuf, runner::NativeExecutableError>,
+{
     let Some(native) = processes::native_process_spec_for(token) else {
         return Outcome::ProcessFailure {
             stderr: format!(
@@ -600,7 +619,7 @@ fn dispatch_process(
             exit: 70,
         };
     };
-    let executable = match runner::sibling_native_for_current_executable(native.binary) {
+    let executable = match resolve(native.binary) {
         Ok(executable) => executable,
         Err(error) => {
             let exit = match error {
@@ -755,12 +774,15 @@ mod tests {
         assert!(!directory.starts_with(root));
     }
     use crate::manifest::{
-        JOURNAL_COMMAND_COUNT, JOURNAL_HOST_COMMAND_COUNT, all_leaf_paths, process_command_tokens,
+        JOURNAL_COMMAND_COUNT, JOURNAL_HOST_COMMAND_COUNT, JOURNAL_HOST_COMMANDS, LOCAL_PATHS,
+        ROOT_COMMANDS, all_leaf_paths, process_command_tokens,
     };
-    use crate::processes::{NATIVE_PROCESS_SPECS, PROCESS_SPECS, native_process_spec_for};
+    use crate::processes::{NATIVE_PROCESS_SPECS, native_process_spec_for};
     use std::cell::RefCell;
     use std::collections::BTreeSet;
+    #[cfg(windows)]
     use std::path::Path;
+    use std::path::PathBuf;
 
     fn args(values: &[&str]) -> Vec<OsString> {
         values.iter().map(OsString::from).collect()
@@ -862,10 +884,22 @@ mod tests {
                 verbose: false,
             }
         );
-        assert_eq!(
-            evaluate_args(&args(&["solstone.think.supervisor"])),
-            JournalCommand::DottedModule
-        );
+        let dotted = evaluate_args(&args(&["solstone.think.supervisor"]));
+        assert_eq!(dotted, JournalCommand::DottedModule);
+        assert_eq!(dispatch(dotted, &PanicSpawner), Outcome::Rejected);
+        for retired_or_unknown in [
+            args(&["news"]),
+            args(&["news", "write"]),
+            args(&["unknown-command"]),
+        ] {
+            let parsed = evaluate_args(&retired_or_unknown);
+            assert_eq!(parsed, JournalCommand::Unknown, "{retired_or_unknown:?}");
+            assert_eq!(
+                dispatch(parsed, &PanicSpawner),
+                Outcome::Rejected,
+                "{retired_or_unknown:?}"
+            );
+        }
     }
 
     #[cfg(unix)]
@@ -921,34 +955,147 @@ mod tests {
         assert_eq!(JOURNAL_HOST_COMMAND_COUNT, 41);
     }
 
+    fn expected_native_launch(token: &str) -> (&'static str, Vec<OsString>) {
+        match token {
+            "brain" => (
+                "solstone-core",
+                args(&["\u{1f}solstone-journal-brain-owner-v1", "brain"]),
+            ),
+            "depict" => ("solstone-core-depict", vec![]),
+            "describe" => ("solstone-core-describe", args(&["--describe"])),
+            "spl" => ("solstone-core", args(&["spl", "service"])),
+            other => ("solstone-core", args(&[other])),
+        }
+    }
+
     #[test]
-    fn native_process_specs_bypass_python_with_exact_argv() {
+    fn forwarded_process_dispatch_routes_every_verb_with_expected_binary_and_argv() {
         let spawner = RecordingSpawner::default();
         let owner_argv = args(&["opaque", "--help", "has space"]);
         for spec in NATIVE_PROCESS_SPECS {
-            assert_eq!(
-                dispatch_native_process(
-                    spec,
-                    Path::new(&format!("/native/{}", spec.binary)),
-                    &owner_argv,
-                    &spawner,
-                ),
-                Outcome::ProcessLaunched,
-                "{}",
-                spec.token
-            );
+            let mut raw = vec![OsString::from(spec.token)];
+            raw.extend(owner_argv.iter().cloned());
+            let JournalCommand::Known {
+                token,
+                rest,
+                verbose,
+            } = evaluate_args(&raw)
+            else {
+                panic!("expected JournalCommand::Known for {}", spec.token);
+            };
+            assert_eq!(token, spec.token);
+            assert_eq!(rest, owner_argv);
+            assert!(!verbose);
+            let outcome =
+                dispatch_process_with_resolver(token, &rest, verbose, &spawner, |binary| {
+                    Ok(PathBuf::from(format!("/native/{binary}")))
+                });
+            assert_eq!(outcome, Outcome::ProcessLaunched, "{}", spec.token);
         }
         let calls = spawner.calls.borrow();
         assert_eq!(calls.len(), NATIVE_PROCESS_SPECS.len());
         for (spec, (program, argv)) in NATIVE_PROCESS_SPECS.iter().zip(calls.iter()) {
-            assert_eq!(program, OsStr::new(&format!("/native/{}", spec.binary)));
-            let expected = [
-                spec.preset_argv.iter().map(OsString::from).collect(),
-                owner_argv.clone(),
-            ]
-            .concat();
+            let (expected_binary, expected_preset) = expected_native_launch(spec.token);
+            assert_eq!(
+                program,
+                OsStr::new(&format!("/native/{expected_binary}")),
+                "{}",
+                spec.token
+            );
+            let expected = [expected_preset, owner_argv.clone()].concat();
             assert_eq!(*argv, expected, "{}", spec.token);
         }
+
+        let describe_spawner = RecordingSpawner::default();
+        for (raw_args, expected_argv) in [
+            (
+                args(&["describe", "screen.webm", "-j", "2"]),
+                args(&["--describe", "screen.webm", "-j", "2"]),
+            ),
+            (
+                args(&["describe", "--frames-only", "screen.webm"]),
+                args(&["--frames-only", "screen.webm"]),
+            ),
+            (
+                args(&["describe", "screen.webm", "--frames-only"]),
+                args(&["screen.webm", "--frames-only"]),
+            ),
+        ] {
+            let JournalCommand::Known {
+                token,
+                rest,
+                verbose,
+            } = evaluate_args(&raw_args)
+            else {
+                panic!("expected JournalCommand::Known for describe");
+            };
+            assert_eq!(
+                dispatch_process_with_resolver(
+                    token,
+                    &rest,
+                    verbose,
+                    &describe_spawner,
+                    |binary| Ok(PathBuf::from(format!("/native/{binary}")))
+                ),
+                Outcome::ProcessLaunched
+            );
+            let calls = describe_spawner.calls.borrow();
+            let (program, argv) = calls.last().expect("recorded describe call");
+            assert_eq!(program, OsStr::new("/native/solstone-core-describe"));
+            assert_eq!(*argv, expected_argv);
+        }
+    }
+
+    #[test]
+    fn missing_and_non_executable_siblings_fail_closed_with_exit_70() {
+        let missing = dispatch_process_with_resolver(
+            "think",
+            &args(&["--json"]),
+            false,
+            &PanicSpawner,
+            |binary| {
+                Err(NativeExecutableError::Missing {
+                    path: PathBuf::from(format!("/missing/{binary}")),
+                })
+            },
+        );
+        match missing {
+            Outcome::ProcessFailure { stderr, exit } => {
+                assert_eq!(exit, 70);
+                assert!(stderr.contains("native-helper-missing:"), "{stderr}");
+                assert!(stderr.contains("/missing/solstone-core"), "{stderr}");
+            }
+            other => panic!("expected ProcessFailure for missing sibling, got {other:?}"),
+        }
+
+        let non_executable = dispatch_process_with_resolver(
+            "depict",
+            &args(&["--json"]),
+            false,
+            &PanicSpawner,
+            |binary| {
+                Err(NativeExecutableError::NonExecutable {
+                    path: PathBuf::from(format!("/nonexec/{binary}")),
+                })
+            },
+        );
+        match non_executable {
+            Outcome::ProcessFailure { stderr, exit } => {
+                assert_eq!(exit, 70);
+                assert!(stderr.contains("native-helper-not-executable:"), "{stderr}");
+                assert!(stderr.contains("/nonexec/solstone-core-depict"), "{stderr}");
+            }
+            other => panic!("expected ProcessFailure for non-executable sibling, got {other:?}"),
+        }
+
+        let unknown = dispatch_process_with_resolver(
+            "not-a-process",
+            &args(&["--json"]),
+            false,
+            &PanicSpawner,
+            |_| panic!("unknown process token must not resolve sibling"),
+        );
+        assert!(matches!(unknown, Outcome::ProcessFailure { exit: 70, .. }));
     }
 
     #[test]
@@ -970,22 +1117,65 @@ mod tests {
     }
 
     #[test]
-    fn native_process_specs_are_unique_explicit_census_cutovers() {
+    fn native_process_specs_are_unique_disjoint_and_drive_help_order() {
         let tokens = NATIVE_PROCESS_SPECS
             .iter()
             .map(|spec| spec.token)
             .collect::<BTreeSet<_>>();
         assert_eq!(tokens.len(), NATIVE_PROCESS_SPECS.len());
         for spec in NATIVE_PROCESS_SPECS {
-            assert!(
-                PROCESS_SPECS
-                    .iter()
-                    .any(|historical| historical.token == spec.token),
-                "native token {} must retain its historical census row",
-                spec.token
-            );
             assert_eq!(native_process_spec_for(spec.token), Some(spec));
         }
+
+        let root_tokens = ROOT_COMMANDS.iter().copied().collect::<BTreeSet<_>>();
+        assert!(
+            root_tokens.is_disjoint(&tokens),
+            "forwarded process tokens must be disjoint from ROOT_COMMANDS"
+        );
+        let local_groups = LOCAL_PATHS
+            .iter()
+            .map(|path| path.group)
+            .collect::<BTreeSet<_>>();
+        assert!(
+            local_groups.is_disjoint(&tokens),
+            "forwarded process tokens must be disjoint from LOCAL_PATHS groups"
+        );
+
+        let expected = JOURNAL_HOST_COMMANDS
+            .iter()
+            .copied()
+            .chain(["check", "contract", "doctor"])
+            .collect::<BTreeSet<_>>();
+        assert_eq!(tokens, expected);
+
+        let help_text = help::render_help();
+        let common_section = help_text
+            .split("common commands:\n")
+            .nth(1)
+            .and_then(|rest| rest.split("\n\nlocal and maintenance commands:\n").next())
+            .expect("common commands section in journal --help");
+        let common_tokens = common_section
+            .lines()
+            .map(|line| line.split_whitespace().next().expect("common token"))
+            .collect::<Vec<_>>();
+        let expected_common_processes = ["open", "mcp", "up", "down", "setup", "doctor"];
+        assert_eq!(
+            common_tokens,
+            vec!["open", "mcp", "status", "up", "down", "setup", "doctor"]
+        );
+
+        let process_section = help_text
+            .split("service and pipeline commands:\n")
+            .nth(1)
+            .and_then(|rest| rest.split("\n\noptions:\n").next())
+            .expect("service and pipeline commands section in journal --help");
+        let rendered_processes = process_section.lines().map(str::trim).collect::<Vec<_>>();
+        let expected_processes = NATIVE_PROCESS_SPECS
+            .iter()
+            .map(|spec| spec.token)
+            .filter(|token| !expected_common_processes.contains(token))
+            .collect::<Vec<_>>();
+        assert_eq!(rendered_processes, expected_processes);
     }
 
     #[test]

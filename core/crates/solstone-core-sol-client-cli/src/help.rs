@@ -493,9 +493,89 @@ fn push_line(output: &mut String, line: &str) {
 }
 
 #[cfg(test)]
+fn validate_call_groups(groups: &[String], entries: &[InventoryEntry]) -> Result<(), String> {
+    use std::collections::BTreeSet;
+
+    let mut seen = BTreeSet::new();
+    for group in groups {
+        if !seen.insert(group.as_str()) {
+            return Err(format!("duplicate call group `{group}`"));
+        }
+    }
+
+    let sol_call_entries = entries
+        .iter()
+        .filter(|entry| entry.surface == "sol-call" && !entry.path.is_empty())
+        .collect::<Vec<_>>();
+
+    let mut expected_groups = BTreeSet::new();
+    for entry in &sol_call_entries {
+        expected_groups.insert(entry.path[0]);
+    }
+
+    for group in groups {
+        let matching = sol_call_entries
+            .iter()
+            .filter(|entry| entry.path[0] == group.as_str())
+            .collect::<Vec<_>>();
+        if matching.is_empty() {
+            return Err(format!(
+                "advertised call group `{group}` has no sol-call inventory entries"
+            ));
+        }
+        let has_dispatchable_child = matching
+            .iter()
+            .any(|entry| entry.path.len() >= 2 && matches!(entry.entry_type, "http" | "local"));
+        let has_moved_stub_leaf = matching
+            .iter()
+            .any(|entry| entry.path.len() == 1 && entry.entry_type == "moved-stub");
+        if !has_dispatchable_child && !has_moved_stub_leaf {
+            return Err(format!(
+                "advertised call group `{group}` has no dispatchable sol-call command or moved-stub compatibility entry"
+            ));
+        }
+    }
+
+    for expected in expected_groups {
+        if !seen.contains(expected) {
+            return Err(format!(
+                "sol-call inventory group `{expected}` is missing from root call_groups"
+            ));
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::BTreeSet;
+    use crate::{DispatchSeams, Outcome, dispatch_sol_call_with_seams, evaluate_args};
+    use solstone_core_sol_client::seam::ScriptedHttpTransport;
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::ffi::OsString;
+
+    fn synthetic_entry(
+        surface: &'static str,
+        path: &'static [&'static str],
+        entry_type: &'static str,
+    ) -> InventoryEntry {
+        InventoryEntry {
+            surface,
+            path,
+            kind: "command",
+            help: "synthetic",
+            authority_path: "synthetic/authority.toml",
+            params_json: "[]",
+            entry_type,
+            operation_id: "synthetic.op",
+            method: None,
+            route: None,
+            contract_operation_id: None,
+            handler: "synthetic",
+            resident: false,
+        }
+    }
 
     #[test]
     fn status_top_level_help_is_inventory_driven() {
@@ -515,9 +595,209 @@ mod tests {
     }
 
     #[test]
-    fn root_call_groups_come_from_fixture() {
-        assert_eq!(root_call_groups().len(), 15);
-        assert!(root_call_groups().contains(&"journal".to_string()));
+    fn root_call_groups_match_sol_call_inventory_and_render_help() {
+        let groups = root_call_groups();
+        assert!(!groups.is_empty(), "root call_groups must not be empty");
+        validate_call_groups(&groups, aggregate::entries())
+            .expect("root call_groups must match sol-call inventory");
+        assert!(groups.contains(&"journal".to_string()));
+        assert!(!groups.contains(&"import".to_string()));
+
+        for group in &groups {
+            let output = render_sol_call_help_for(ENGLISH, &[group.clone(), "--help".to_string()])
+                .unwrap_or_else(|| panic!("expected help output for call group `{group}`"));
+            assert_eq!(output.exit, 0, "group `{group}` help exit");
+            assert!(output.stderr.is_empty(), "group `{group}` help stderr");
+            assert!(!output.stdout.is_empty(), "group `{group}` help stdout");
+        }
+    }
+
+    #[test]
+    fn validate_call_groups_rejects_drift_in_both_directions() {
+        let base_groups = root_call_groups();
+        let base_entries = aggregate::entries();
+
+        let mut with_phantom = base_groups.clone();
+        with_phantom.push("import".to_string());
+        let phantom_err = validate_call_groups(&with_phantom, base_entries)
+            .expect_err("phantom call group must fail validation");
+        assert!(phantom_err.contains("import"), "{phantom_err}");
+
+        let without_body = base_groups
+            .iter()
+            .filter(|group| group.as_str() != "body")
+            .cloned()
+            .collect::<Vec<_>>();
+        let omitted_err = validate_call_groups(&without_body, base_entries)
+            .expect_err("omitted inventory group must fail validation");
+        assert!(omitted_err.contains("body"), "{omitted_err}");
+
+        let mut with_duplicate = base_groups.clone();
+        with_duplicate.push("journal".to_string());
+        let dup_err = validate_call_groups(&with_duplicate, base_entries)
+            .expect_err("duplicate call group must fail validation");
+        assert!(dup_err.contains("journal"), "{dup_err}");
+
+        let mut entries_with_bare_http = base_entries.to_vec();
+        entries_with_bare_http.push(synthetic_entry("sol-call", &["orphan"], "http"));
+        let mut groups_with_orphan = base_groups.clone();
+        groups_with_orphan.push("orphan".to_string());
+        let bare_err = validate_call_groups(&groups_with_orphan, &entries_with_bare_http)
+            .expect_err("non-moved-stub bare leaf must fail validation");
+        assert!(bare_err.contains("orphan"), "{bare_err}");
+
+        let mut entries_with_nondispatchable = base_entries.to_vec();
+        entries_with_nondispatchable.push(synthetic_entry(
+            "sol-call",
+            &["ghost", "run"],
+            "retired",
+        ));
+        let mut groups_with_ghost = base_groups;
+        groups_with_ghost.push("ghost".to_string());
+        let nondispatchable_err =
+            validate_call_groups(&groups_with_ghost, &entries_with_nondispatchable)
+                .expect_err("group with only non-dispatchable leaves must fail validation");
+        assert!(
+            nondispatchable_err.contains("ghost"),
+            "{nondispatchable_err}"
+        );
+    }
+
+    #[test]
+    fn root_and_call_help_omit_call_import_in_english_and_es_419() {
+        let expected_groups = root_call_groups();
+        let en_root = render_root_help_for(ENGLISH);
+        let es_root = render_root_help_for("es-419");
+        assert_ne!(es_root, en_root, "es-419 root help must localize");
+
+        for (locale, text) in [(ENGLISH, &en_root), ("es-419", &es_root)] {
+            assert!(
+                !text.lines().any(|line| line.trim() == "call import"),
+                "{locale} root help must not advertise `call import`:\n{text}"
+            );
+            assert!(
+                text.lines().any(|line| line.starts_with("  import  ")),
+                "{locale} root help must preserve top-level `import`:\n{text}"
+            );
+            let apps_heading =
+                format!("{}\n", render_for(locale, "journal.cli.sol.help.apps", &[]));
+            let apps_section = text
+                .split(&apps_heading)
+                .nth(1)
+                .unwrap_or_else(|| panic!("missing apps heading in {locale} root help:\n{text}"));
+            let rendered_groups = apps_section
+                .lines()
+                .filter(|line| !line.is_empty())
+                .map(|line| {
+                    line.strip_prefix("  call ")
+                        .unwrap_or_else(|| panic!("unexpected apps line `{line}` in {locale}"))
+                        .to_string()
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(rendered_groups, expected_groups, "{locale} root call order");
+        }
+
+        let en_call = render_call_root_help_for(ENGLISH);
+        let es_call = render_call_root_help_for("es-419");
+        assert_ne!(es_call, en_call, "es-419 call help must localize");
+
+        for (label, text) in [("en-US", &en_call), ("es-419", &es_call)] {
+            assert!(
+                !text.lines().any(|line| line.trim() == "import"),
+                "{label} call help must not advertise `import`:\n{text}"
+            );
+            let rendered_groups = text
+                .lines()
+                .filter_map(|line| line.strip_prefix("  "))
+                .map(str::to_string)
+                .collect::<Vec<_>>();
+            assert_eq!(rendered_groups, expected_groups, "{label} call group order");
+        }
+    }
+
+    #[test]
+    fn import_and_navigate_discovery_and_unsupported_call_import_behavior() {
+        let import_help = render_top_level_help("import", &["--help".to_string()])
+            .expect("top-level import --help");
+        assert_eq!(import_help.exit, 0);
+        assert!(import_help.stderr.is_empty());
+        assert!(
+            import_help
+                .stdout
+                .contains("Usage: solstone import [args...]")
+        );
+
+        let journal_import_help = render_sol_call_help(&[
+            "journal".to_string(),
+            "import".to_string(),
+            "--help".to_string(),
+        ])
+        .expect("call journal import --help");
+        assert_eq!(journal_import_help.exit, 0);
+        assert!(journal_import_help.stderr.is_empty());
+        assert!(
+            journal_import_help
+                .stdout
+                .contains("Usage: solstone call journal import [args...]")
+        );
+
+        let navigate_help = render_sol_call_help(&["navigate".to_string(), "--help".to_string()])
+            .expect("call navigate --help");
+        assert_eq!(navigate_help.exit, 0);
+        assert!(navigate_help.stderr.is_empty());
+        assert!(
+            navigate_help
+                .stdout
+                .contains("Usage: solstone call navigate [args...]")
+        );
+
+        assert!(render_sol_call_help(&["import".to_string(), "--help".to_string()]).is_none());
+        assert_eq!(
+            evaluate_args(&[OsString::from("call"), OsString::from("import")]),
+            Outcome::Unsupported {
+                args: vec![OsString::from("import")],
+            }
+        );
+
+        let env = BTreeMap::from([("SOLSTONE_LOCALE".to_string(), "es-419".to_string())]);
+        let transport = ScriptedHttpTransport::new(vec![]);
+        let seams = || DispatchSeams {
+            transport: &transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+        };
+        let expected_en = format!(
+            "{}\n",
+            render_for(ENGLISH, "journal.cli.sol.dispatch.unsupported.command", &[])
+        );
+        let expected_es = format!(
+            "{}\n",
+            render_for(
+                "es-419",
+                "journal.cli.sol.dispatch.unsupported.command",
+                &[]
+            )
+        );
+        assert_ne!(expected_es, expected_en);
+
+        let json_out = dispatch_sol_call_with_seams(
+            &["import".to_string(), "--json".to_string()],
+            &env,
+            "",
+            seams(),
+        );
+        assert_eq!(json_out.exit, 64);
+        assert!(json_out.stdout.is_empty());
+        assert_eq!(json_out.stderr, expected_en);
+
+        let localized_out =
+            dispatch_sol_call_with_seams(&["import".to_string()], &env, "", seams());
+        assert_eq!(localized_out.exit, 64);
+        assert!(localized_out.stdout.is_empty());
+        assert_eq!(localized_out.stderr, expected_es);
     }
 
     #[test]

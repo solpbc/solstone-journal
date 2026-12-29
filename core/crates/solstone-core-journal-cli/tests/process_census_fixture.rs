@@ -67,19 +67,17 @@ fn census_digest(commands: &[Value], aliases: &[Value]) -> Result<String, String
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-fn production_digest() -> String {
-    let mut hasher = Sha256::new();
-    for spec in production_processes::PROCESS_SPECS {
-        hash_field(&mut hasher, spec.kind.census_kind());
-        hash_field(&mut hasher, spec.token);
-        hash_field(&mut hasher, spec.module);
-        hash_field(&mut hasher, spec.kind.surface());
-        hasher.update((spec.preset_argv.len() as u64).to_be_bytes());
-        for arg in spec.preset_argv {
-            hash_field(&mut hasher, arg);
-        }
+fn expected_native_launch(token: &'static str) -> (&'static str, Vec<&'static str>) {
+    match token {
+        "brain" => (
+            "solstone-core",
+            vec!["\u{1f}solstone-journal-brain-owner-v1", "brain"],
+        ),
+        "depict" => ("solstone-core-depict", vec![]),
+        "describe" => ("solstone-core-describe", vec!["--describe"]),
+        "spl" => ("solstone-core", vec!["spl", "service"]),
+        other => ("solstone-core", vec![other]),
     }
-    format!("{:x}", hasher.finalize())
 }
 
 fn validate_fixture(fixture: &Value) -> Result<(), String> {
@@ -133,19 +131,6 @@ fn validate_fixture(fixture: &Value) -> Result<(), String> {
     {
         return Err("unexpected alias tokens or surfaces".to_owned());
     }
-    let service_tokens: BTreeSet<_> = service_commands
-        .iter()
-        .copied()
-        .chain(alias_tokens.iter().copied())
-        .collect();
-    if service_tokens
-        != solstone_core_cli_boundary::JOURNAL_HOST_COMMANDS
-            .iter()
-            .copied()
-            .collect()
-    {
-        return Err("service tokens differ from the boundary manifest".to_owned());
-    }
 
     let command_tokens = token_set(commands)?;
     if !command_tokens.is_disjoint(&alias_tokens) || command_tokens.len() + alias_tokens.len() != 44
@@ -187,15 +172,65 @@ fn process_census_is_hash_bound_and_complete() {
 
 #[test]
 fn production_process_table_matches_the_hash_bound_census() {
-    assert_eq!(production_processes::PROCESS_SPECS.len(), 44);
-    assert_eq!(production_processes::process_tokens().count(), 44);
-    for spec in production_processes::PROCESS_SPECS {
+    let fixture: Value = serde_json::from_str(PROCESS_CENSUS_JSON).expect("parse process census");
+    let commands = entries(&fixture, "commands").expect("census commands");
+    let aliases = entries(&fixture, "aliases").expect("census aliases");
+    let census_order = commands
+        .iter()
+        .chain(aliases)
+        .map(|entry| text(entry, "token").expect("census token"))
+        .collect::<Vec<_>>();
+    let census_set = census_order.iter().copied().collect::<BTreeSet<_>>();
+
+    let live_tokens = production_processes::NATIVE_PROCESS_SPECS
+        .iter()
+        .map(|spec| spec.token)
+        .collect::<Vec<_>>();
+    let live_set = live_tokens.iter().copied().collect::<BTreeSet<_>>();
+    assert_eq!(
+        live_set.len(),
+        production_processes::NATIVE_PROCESS_SPECS.len(),
+        "NATIVE_PROCESS_SPECS tokens must be unique"
+    );
+    assert_eq!(
+        production_processes::process_tokens().collect::<Vec<_>>(),
+        live_tokens
+    );
+
+    let expected_tokens = solstone_core_cli_boundary::JOURNAL_HOST_COMMANDS
+        .iter()
+        .copied()
+        .chain(["check", "contract", "doctor"])
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        live_set, expected_tokens,
+        "NATIVE_PROCESS_SPECS must match JOURNAL_HOST_COMMANDS plus universal commands"
+    );
+
+    let retained_order = live_tokens
+        .iter()
+        .copied()
+        .filter(|token| census_set.contains(token))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        retained_order, census_order,
+        "historical census tokens must retain their help order in NATIVE_PROCESS_SPECS"
+    );
+
+    for spec in production_processes::NATIVE_PROCESS_SPECS {
         assert_eq!(
-            production_processes::process_spec_for(spec.token),
+            production_processes::native_process_spec_for(spec.token),
             Some(spec)
         );
+        let (expected_binary, expected_preset) = expected_native_launch(spec.token);
+        assert_eq!(spec.binary, expected_binary, "{}", spec.token);
+        assert_eq!(
+            spec.preset_argv,
+            expected_preset.as_slice(),
+            "{}",
+            spec.token
+        );
     }
-    assert_eq!(production_digest(), EXPECTED_CENSUS_SHA256);
 }
 
 #[test]

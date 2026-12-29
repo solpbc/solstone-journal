@@ -9,13 +9,13 @@ The CLI has two tiers with distinct purposes:
 | Tier | Pattern | Framework | Purpose |
 |------|---------|-----------|---------|
 | **Top-level** | `solstone <cmd>` / `solstone journal <cmd>` | One native Rust program | API-only journal access under `solstone`; same-device services and local authorities under `solstone journal` |
-| **Call** | `solstone call <app> <cmd>` | Native authority inventory | Tool-callable functions — what agents and humans invoke for data operations |
+| **Call** | `solstone call <app> <cmd>` | Native authority inventory | Tool-callable functions for data operations invoked by scripts and owners |
 
 ### The boundary
 
 **If an owner CLI workflow or in-journal script needs a journal-access data operation → `solstone call`.** Local coding agents (Claude Code, Codex, Gemini CLI, Grok Build) connect through the journal's MCP server (`solstone mcp` / `core/payload/solstone/talent/solstone/SKILL.md`) with owner-controlled permissions instead of bypassing MCP over the owner socket.
 
-**If it's system plumbing or local-only host control → `solstone journal <cmd>`.** Processing pipelines, supervisor, services, capture — things that cron or systemd runs. These commands always act on the journal on this computer and never reach a connected journal.
+**If it's system plumbing or local-only host control → `solstone journal <cmd>`.** Processing pipelines, supervisor, services, capture: things that cron or systemd runs. These commands always act on the journal on this computer and never reach a connected journal.
 
 **Interactive entry points** (`solstone help`) are top-level for discoverability.
 
@@ -36,10 +36,11 @@ Authority declarations live under
 `core/native-sol/think/native/<command>/authority.toml`. Rust handlers live under
 `core/crates/solstone-core-sol-client/native/think/<command>/command.rs`.
 
-The public API-root commands are `solstone call`, `solstone import`, and
-`solstone status`. `solstone status` queries journal network status through the native
-HTTP boundary; it is distinct from `solstone journal status`, which reports local
-journal state.
+The public API-root commands are `solstone about` (a direct match arm in
+`solstone_core_sol::run`), `solstone call`, `solstone import`, `solstone link`,
+and `solstone status`. `solstone status` queries journal network status through
+the native HTTP boundary; it is distinct from `solstone journal status`, which
+reports local journal state.
 
 `solstone import FILE` shows the planned recordings and days before it queues
 work. `--dry-run` stages the source and shows that preview without starting
@@ -54,9 +55,11 @@ thinking progress after recordings have been saved, with a link to health for
 work that has been set aside.
 
 The `solstone journal` family's command grammar and local operations live in
-`solstone-core-journal-cli`; its closed process census maps every retained
-service name to its historical owner module. The native dispatch table in
-`processes.rs` maps retained service names to sibling binaries:
+`solstone-core-journal-cli`. `NATIVE_PROCESS_SPECS` in
+`core/crates/solstone-core-journal-cli/src/processes.rs` is the single closed
+table that maps forwarded `solstone journal` commands to sibling native
+binaries and fixed argument prefixes, and sets the order shown under
+`service and pipeline commands:` in `solstone journal --help`:
 
 ```rust
 NativeProcessSpec {
@@ -66,17 +69,17 @@ NativeProcessSpec {
 }
 ```
 
-`NATIVE_PROCESS_SPECS` in
-`core/crates/solstone-core-journal-cli/src/processes.rs` maps retained
-services to sibling native binaries. Owner arguments are forwarded only after
-fixed positions. Local writers (`archive`, `facet`, and `news`) are Rust.
+Owner arguments are forwarded only after fixed positions. Same-device root
+commands and local command groups (`lock`, `archive`, `facet`, and `recovery`)
+run in process in Rust.
 On the computer that stores the journal, `solstone journal lock reset` clears a
 forgotten dashboard PIN, including while the journal is stopped. This uses the
 configured journal directory. Set `SOLSTONE_JOURNAL` to select a different
 local journal. The dashboard opens without a PIN on every device afterward.
 
-Fixed aliases provide `solstone journal up` and `solstone journal down`. There
-are no retained Python services.
+`solstone journal up` and `solstone journal down` are registered in
+`NATIVE_PROCESS_SPECS` alongside `service`. There are no retained Python
+services.
 
 on windows, `solstone link join` can pair on the same computer while the
 journal's local network is closed and save no direct address. after a request
@@ -128,9 +131,10 @@ through the native HTTP boundary. For local commands that touch no journal data
 and have no `solstone call` oracle path, use a direct match arm in
 `solstone_core_sol::run` alongside `root` and `skills`. `update` is a direct match arm in `solstone_core_sol::run`. It does not read or write the journal and it has no native authority.
 
-For host-only commands, use the `solstone journal` family. Register retained
-processes and explicit native cutovers in `processes.rs`; implement direct
-journal mutations in Rust under `local_ops.rs` and the relevant owner crate.
+For host-only commands, use the `solstone journal` family. Register forwarded
+native processes in `NATIVE_PROCESS_SPECS` in `processes.rs`; implement
+same-device in-process commands in Rust under `local_ops.rs` (and `manifest.rs`)
+and the relevant owner crate.
 
 ### Files to maintain
 
@@ -138,7 +142,7 @@ journal mutations in Rust under `local_ops.rs` and the relevant owner crate.
 |------|-----------|
 | `core/native-sol/think/native/<command>/authority.toml` | Declare the public native command |
 | `core/crates/solstone-core-sol-client/native/think/<command>/command.rs` | Implement the native handler |
-| `core/crates/solstone-core-journal-cli/src/processes.rs` | Register a retained process or an explicit native cutover |
+| `core/crates/solstone-core-journal-cli/src/processes.rs` | Register a forwarded native journal command in `NATIVE_PROCESS_SPECS` |
 | `core/crates/solstone-core-journal-cli/src/local_ops.rs` | Compose a same-device Rust authority |
 
 ## Home Assistant
@@ -199,7 +203,9 @@ This is the happy path for most new commands.
 2. **Implement `core/crates/solstone-core-sol-client/native/apps/<name>/command.rs`**
    and bind the handler declared by the authority.
 
-3. **Regenerate the inventory** with `make build-native-sol-inventory`.
+3. **Regenerate the inventory** with `make build-native-sol-inventory`. If this
+   adds a new top-level `solstone call <app>` group, also add `<app>` to
+   `call_groups` in `core/fixtures/native-sol/root-contract-v1.json`.
 
 4. **Update the app command fragment** if it documents the changed behavior.
    These optional references live at `core/payload/solstone/apps/*/talent/*/SKILL.md`:
@@ -232,19 +238,16 @@ List items for a day.
 - `-f, --facet`: facet name (default: `SOL_FACET` env).
 ```
 
-5. **Update the `solstone` router's short app map** if this is a new app agents
-   should use. The command list comes from `solstone call <app> --help`.
-
-6. **Run `make skills`** to refresh the installed `solstone` + `journal`
-   router skill symlinks.
+5. **Run `make skills`** if you changed a router skill to refresh the installed
+   `solstone` + `journal` router skill symlinks.
 
 ### Local-only think tools
 
 Use a `solstone journal <cmd>` entry when the command is meaningful only on
 the journal host.
 
-1. **Implement the owner crate** and its binary.
-2. **Register a `NativeProcessSpec`** in `core/crates/solstone-core-journal-cli/src/processes.rs`.
+1. **Implement the owner crate** and wire its command into the native sibling binary.
+2. **Register a `NativeProcessSpec`** in `core/crates/solstone-core-journal-cli/src/processes.rs`, and keep `JOURNAL_HOST_COMMANDS` (`solstone-core-cli-boundary`) and the probes in `core/crates/solstone-core-journal-bin/tests/journal_native_process_contract.rs` in sync.
 3. **Optionally update a router skill** if agents need additional guidance.
 
 ### Files to maintain for a new call command
@@ -253,8 +256,9 @@ the journal host.
 |------|-----------|-----------|
 | `core/native-sol/apps/<name>/native/authority.toml` | Native command path, params, and route contract | Yes |
 | `core/crates/solstone-core-sol-client/native/apps/<name>/command.rs` | Native handler implementation | Yes |
+| `core/fixtures/native-sol/root-contract-v1.json` | Add `<name>` to `call_groups` | When adding a new `solstone call` app group |
 | `core/payload/solstone/apps/<name>/talent/<name>/SKILL.md` | Optional app reference guidance | If it documents the changed behavior |
-| `core/payload/solstone/talent/solstone/SKILL.md` | Short routing map for agent use | When adding an app agents should use |
+| `core/payload/solstone/talent/solstone/SKILL.md` | MCP connect guide (points explicit owner CLI requests to `--help`) | Only if MCP or CLI guidance changes |
 
 ## Conventions
 
@@ -413,19 +417,20 @@ The Journal MCP endpoint is listed in the [current command inventory](#current-c
 `solstone journal doctor` diagnoses journal-host health. It is role-aware: on a machine
 without a local journal directory or installed journal service, folder and
 service checks emit `skip` (`no local journal` / `no local journal service`)
-instead of false failures. Its battery is:
+instead of false failures. Key checks in its battery include (run
+`solstone journal doctor --json` or see [DOCTOR.md](DOCTOR.md) for the complete
+list):
 
-- `disk_space` — advisory.
+- `disk_space`: advisory.
 - `config_dir_readable`, `journal_dir_writable`, `service_identity`,
-  `service_running`, `journal_sync` — blockers.
-- `supervisor_conflict` — blocker; macOS only; fails when `journal.app` and the
-  legacy LaunchAgent are both supervising one journal, or when a foreign
-  persistent LaunchAgent relaunches `/Applications/solstone.app`. Proven-conflict
-  actions are `solstone journal service uninstall` for the legacy service and one-line
-  `remove foreign launchers targeting /Applications/solstone.app` commands for
-  foreign launcher plists; other diagnoses remain visible with their actions
-  withheld until the topology is resolved.
-- `launchd_stale_plist` — advisory on macOS; skipped on Linux. See
+  `service_running`, `journal_sync`: blockers.
+- `supervisor_conflict`: blocker; macOS only; fails when a foreign persistent
+  (`KeepAlive`) LaunchAgent in `~/Library/LaunchAgents` outside
+  `org.solpbc.solstone` and `org.solpbc.solstone.*` targets
+  `/Applications/solstone.app`. Proven-conflict actions emit one-line removal
+  commands for those foreign launcher plists while replacing other diagnoses'
+  actions with that conflict guidance until the topology is resolved.
+- `launchd_stale_plist`: advisory on macOS; skipped on Linux and Windows. See
   [DOCTOR.md](DOCTOR.md) for the legacy-service remedy.
 
 Journal-host blocker failures include invalid service config, service identity
@@ -454,7 +459,7 @@ when the check runner raised an ordinary exception.
 | `step.started` | `solstone journal setup --jsonl` | A setup step starts. |
 | `step.completed` | `solstone journal setup --jsonl` | A setup step finishes with `outcome: "ok"` or `outcome: "skipped"`. |
 | `step.failed` | `solstone journal setup --jsonl` | A setup step fails or reaches a dead end. |
-| `step.warning` | `solstone journal setup --jsonl` | Setup translates advisory diagnostics, dropped doctor lines, or non-fatal wrapper-provisioning failures. |
+| `step.warning` | `solstone journal setup --jsonl` | Setup translates advisory diagnostics, dropped doctor lines, or non-fatal step warnings (such as brain warnings, legacy-launcher cleanup failures, or a retained legacy `journal` wrapper). |
 | `doctor.started` | doctor `--jsonl` | Doctor diagnostics begin. |
 | `check.completed` | doctor `--jsonl` | One diagnostic check finishes. Status is long form: `ok`, `warning`, `failed`, or `skipped`. |
 | `doctor.completed` | doctor `--jsonl` | Doctor diagnostics finish with `status: "ok"`, `"warning"`, or `"failed"`. |
@@ -470,11 +475,16 @@ wants completed health failures should compute `failed - errors`.
 | `doctor_timeout` | Doctor exceeds its timeout. |
 | `journal_dir_invalid` | The requested journal path is a regular file. |
 | `journal_existing_blocked` | Non-interactive setup refuses to auto-claim an existing journal. |
+| `installation_identity_refused` | Setup refuses an invalid or conflicting installation identity binding. |
+| `installation_identity_unavailable` | Setup cannot read or write the installation identity binding due to an I/O error. |
 | `legacy_supervisor_lock_refused` | Setup found a legacy supervisor lock but could not confirm it was inactive and safe to upgrade. |
 | `service_up_failed` | Service installation succeeded but service startup failed. |
 | `setup_unhandled_exception` | A setup step raised an unexpected exception. |
 | `step_subprocess_failed` | A setup subprocess exited non-zero. |
 | `step_subprocess_timeout` | A setup subprocess exceeded its timeout. |
+| `wrapper_provision_failed` | Provisioning `~/.local/bin/solstone` failed on Linux. |
+
+Authoritative setup event, error-code, and skip-reason enums live in `core/crates/solstone-core-setup/src/events.rs`.
 
 Setup exits 80 when `install_models` is its only failed step, including under
 `--installer-transaction`. Other failed steps keep their generic failure
@@ -483,18 +493,19 @@ an explicit `--step-timeout-seconds` still does.
 
 Step names are fixed and ordered: `doctor`, `journal`, `install_models`, `skills_user`, `skills_journal`, `wrapper`, `service`, `brain`.
 
-Skipped, warning, or resumed reasons are fixed: `--skip-models`, `--skip-brain`, `--skip-models implies --skip-brain`, `--skip-skills`, `--skip-service`, `--skip-wrapper`, `a provider is already configured`, `provider config is not in the expected shape`, `local provider unavailable on this host`, `local bootstrap did not start`, `choose "install local model" on the thinking page once you've created your journal`, `the journal already lives on this mac`, `prior_run_ok`, `resumed_after_restart`, `unattended_update`.
+Skipped, warning, or resumed reasons are fixed: `--skip-models`, `--skip-brain`, `--skip-models implies --skip-brain`, `--skip-skills`, `--skip-service`, `--skip-wrapper`, `Windows packages expose the commands directly; POSIX wrappers are not applicable`, `the journal app's admin terminal provides the commands on a mac; no wrappers are written`, `agent skills are not installed on windows yet`, `a provider is already configured`, `provider config is not in the expected shape`, `local provider unavailable on this host`, `local bootstrap did not start`, `choose "install local model" on the thinking page once you've created your journal`, `the journal already lives on this mac`, `prior_run_ok`, `resumed_after_restart`, `unattended_update`.
 
-The `wrapper` setup step provisions both managed wrappers in-process for source
-and packaged installs. It backs up a replaced alias under
-`~/.local/share/solstone/setup-backups/` before overwriting it. When
-`--skip-wrapper` is passed, no wrapper is written. Where setup is replacing a
-previous-version install, the launchers it positively recognizes as that
-install's (`sol`, `journal`, `solstone`, `mlx-vlm-server`) are still backed up
-there and removed; anything else at those paths is left alone. If that cleanup
-cannot complete, setup emits `step.warning` and still exits successfully.
-Provisioning failures emit `step.warning` and setup still exits successfully so
-the next run can repair the wrappers.
+The `wrapper` setup step provisions `~/.local/bin/solstone` in-process on Linux
+for source and packaged installs (skipped on macOS and Windows). It backs up a
+replaced alias under `~/.local/share/solstone/setup-backups/` before overwriting
+it. When `--skip-wrapper` is passed, no wrapper is written. Provisioning
+failures emit `step.failed` with `wrapper_provision_failed` and exit non-zero.
+Where setup is replacing a previous-version install, the launchers it positively
+recognizes as that install's (`sol`, `journal`, `solstone`, `mlx-vlm-server`)
+are backed up there and removed; anything else at those paths is left alone. If
+that legacy-launcher cleanup cannot complete (or if a legacy `journal` wrapper
+must stay for an existing service unit), setup emits `step.warning` and still
+exits successfully.
 
 ### Doctor pass-through
 
@@ -503,11 +514,11 @@ the next run can repair the wrappers.
 Example stream excerpt for setup readiness:
 
 ```jsonl
-{"event":"setup.started","ts":"2026-05-11T20:00:00Z","version":"0.0.0+source","mode":"non_interactive"}
+{"event":"setup.started","ts":"2026-05-11T20:00:00Z","started_at":"2026-05-11T20:00:00Z","version":"0.0.0+source","mode":"non_interactive"}
 {"event":"step.started","ts":"2026-05-11T20:00:00Z","step":"doctor","index":1,"total":8}
-{"event":"doctor.started","ts":"2026-05-11T20:00:00Z","version":"0.0.0+source","port":5015,"feature":""}
+{"event":"doctor.started","ts":"2026-05-11T20:00:00Z","started_at":"2026-05-11T20:00:00Z","version":"0.0.0+source","port":5015}
 {"event":"check.completed","ts":"2026-05-11T20:00:01Z","name":"disk_space","severity":"advisory","status":"ok","detail":"Free space is sufficient","fix":"","execution_error":null}
-{"event":"doctor.completed","ts":"2026-05-11T20:00:01Z","status":"ok","duration_ms":120,"summary":{"total":10,"failed":0,"warnings":0,"skipped":0,"errors":0}}
+{"event":"doctor.completed","ts":"2026-05-11T20:00:01Z","started_at":"2026-05-11T20:00:00Z","status":"ok","duration_ms":120,"summary":{"total":7,"failed":0,"warnings":0,"skipped":0,"errors":0}}
 {"event":"step.completed","ts":"2026-05-11T20:00:01Z","step":"doctor","outcome":"ok","duration_ms":121}
 {"event":"step.completed","ts":"2026-05-11T20:00:04Z","step":"service","outcome":"ok","duration_ms":900}
 {"event":"setup.completed","ts":"2026-05-11T20:00:04Z","status":"ok","duration_ms":4000}
@@ -578,17 +589,17 @@ not the codebase. See [APPS.md](APPS.md).
 
 ### Local journal (`solstone journal <cmd>`)
 
+Run `solstone journal --help` for the live command list.
+
 | Group | Commands |
 |-------|----------|
-| Think (processing) | `import`, `think`, `planner`, `indexer`, `supervisor`, `schedule`, `maintenance`, `top`, `health`, `status`, `notify`, `heartbeat` |
-| Service | `service` (+ aliases `up`, `down`, `start`), `navigate`, `identity`, `settings`, `install-provider`, `thinking set-lane`, `thinking chatgpt {sign-in,sign-out,status,models}` |
-| Observe (capture) | `transcribe`, `describe`, `sense` |
-| Talent (AI agents) | `agents`, `cortex`, `talent`, `share {match,package}` (read-only linked-share preview), `call`, `engage`, `providers` |
-| Convey (web UI) | `convey` |
-| Schedule (read-only) | `schedule` |
-| Specialized | `config`, `mcp` ([endpoint](#journal-mcp-endpoint)), `skills`, `streams`, `journal-stats`, `reprocess`, `formatter` |
-| Installation | `doctor` |
-| Help | `help` |
+| Service & host lifecycle | `service` (+ aliases `up`, `down`), `start`, `supervisor`, `open`, `setup`, `doctor`, `check`, `contract`, `config`, `heartbeat`, `convey`, `spl` |
+| Processing & storage | `backup`, `importer`, `think`, `schedule`, `maintenance`, `top`, `health`, `install-models`, `install-provider`, `thinking` (`set-lane`, `chatgpt {sign-in,sign-out,status,models}`), `settings`, `streams`, `segment`, `journal-stats`, `reprocess`, `backfill-processing-records`, `backfill-facet-ids` |
+| Observe (capture) | `transcribe`, `describe`, `depict`, `sense`, `grab` |
+| Brain, talent & agent access | `brain`, `facet-candidates`, `cortex`, `talent`, `share` (`{match,package}` read-only linked-share preview), `experiences`, `mcp` ([endpoint](#journal-mcp-endpoint)), `navigate` |
+| Local root commands (in-process) | `--path`, `path`, `status`, `root`, `init`, `notify`, `indexer`, `about`, `setup-copy`, `pds` (when built with `journal-pds`) |
+| Local maintenance groups (in-process) | `lock reset`, `archive {export,merge}`, `facet {doctor,merge}`, `recovery {status,retry,stop}` |
+| Help & version | `help` (`-h`, `--help`), `--version` (`-V`) |
 
 `solstone journal install-provider local` and `solstone journal install-provider parakeet` are native.
 
@@ -600,16 +611,24 @@ not the codebase. See [APPS.md](APPS.md).
 
 ### Call (`solstone call <app> <cmd>`)
 
+Run `solstone call --help` and `solstone call <app> --help` for the live command list and flags. Top-level `solstone import` imports files or archives; `solstone call journal import <id>` inspects metadata for one existing import (there is no `solstone call import` group).
+
 | App | Source | Commands |
 |-----|--------|----------|
 | `activities` | `core/native-sol/apps/activities/native/authority.toml` | list, get, create, update, mute, unmute |
-| `entities` | `core/native-sol/apps/entities/native/authority.toml` | list, move, detect, attach, update, aka, record-merge-candidate, merge-candidates, accept-merge-candidate, dismiss-merge-candidate, merge, ambiguities, resolve-ambiguity, resolve-ambiguity-group, entity-history, restore-version, network, history, overview, observations, observe, search, review, restore-review, sweep-review |
-| `speakers` | `core/native-sol/apps/speakers/native/authority.toml` | status, owner-ready, detect, tag-owner, confirm-owner, reject-owner, rebuild-owner, identify, identify-operation, identify-operations, identify-undo, suggest, discover, presence, sentences, day-segments, attribute-segment, correct, propagate-correction, merge-names, resolve-names, keep-separate-list, dismiss-cluster, dismissals, bootstrap, build-from-tags, seed-from-imports, link-import, backfill, backfill-status, backfill-resume, backfill-last-seen, repair, repair-status, repair-resume, wipe |
-| `transcripts` | `core/native-sol/apps/transcripts/native/authority.toml` | scan, read, segments, speakers, stats |
-| `settings` | `core/native-sol/apps/settings/native/authority.toml` | show, keys (show/set/clear/validate), identity (show/set), processing (show/set), transcribe (show/set-backend), convey status. Thinking provider selection lives in the Thinking view; local provider install lives at `solstone journal install-provider local`. |
 | `awareness` | `core/native-sol/apps/awareness/native/authority.toml` | status, imports, log, log-read |
-| `link` | `core/native-sol/apps/network/native/authority.toml` | authorized-clients, list, local-network (close/open/status), observer-pause, pair, private-link (disable/setup/status), set-label, status, unpair |
+| `body` | `core/native-sol/apps/body/native/authority.toml` | status, day, window |
+| `entities` | `core/native-sol/apps/entities/native/authority.toml` | list, move, delete, detect, attach, update, aka, record-merge-candidate, merge-candidates, accept-merge-candidate, dismiss-merge-candidate, merge, ambiguities, resolve-ambiguity, resolve-ambiguity-group, entity-history, restore-version, network, history, overview, observations, observe, search, review, restore-review, sweep-review |
+| `facets` | `core/native-sol/apps/facets/native/authority.toml` | list-candidates, accept, dismiss |
+| `link` | `core/native-sol/apps/network/native/authority.toml` | authorized-clients, list, local-network (close/open/status), observer-pause, pair, private-link (cancel/disable/setup/status), set-label, status, unpair |
+| `settings` | `core/native-sol/apps/settings/native/authority.toml` | show, keys (show/set/clear/validate), identity (show/set), processing (show/set), transcribe (show/set-backend), convey status. Thinking provider selection lives under `thinking` (`solstone call thinking providers`) and in the Thinking view; local provider install lives at `solstone journal install-provider local`. |
+| `speakers` | `core/native-sol/apps/speakers/native/authority.toml` | status, owner-ready, detect, tag-owner, confirm-owner, reject-owner, rebuild-owner, identify, identify-operation, identify-operations, identify-undo, suggest, discover, presence, sentences, day-segments, attribute-segment, correct, propagate-correction, merge-names, resolve-names, keep-separate-list, dismiss-cluster, dismissals, bootstrap, build-from-tags, seed-from-imports, link-import, backfill, backfill-status, backfill-resume, backfill-last-seen, repair, repair-status, repair-resume, wipe |
+| `thinking` | `core/native-sol/apps/thinking/native/authority.toml` | clear-local-endpoint, confidential (disable/enable/recheck/status), keys (clear/set/show/validate), local (availability/bootstrap/bootstrap-cancel/bootstrap-status/models/readiness/status), providers (set-active/show), set-local-endpoint |
+| `transcripts` | `core/native-sol/apps/transcripts/native/authority.toml` | scan, read, segments, speakers, stats |
+| `health` | `core/native-sol/think/tools/native/health/authority.toml` | summary, full, for-range, pipeline |
 | `journal` | `core/native-sol/think/tools/native/journal/authority.toml` | agents, facet (create/delete/mute/rename/show/unmute/update), facets, import, imports, read, retention (config/list), search, storage-summary |
+| `navigate` | `core/native-sol/think/native/moved/authority.toml` | compatibility redirect to `solstone journal navigate` (exits 2) |
+| `profile` | `core/native-sol/think/tools/native/profile/authority.toml` | brief, cadence, full, list-active |
 
 `solstone call link set-label <cid> [--label <label>] [--clear]` sets or clears the journal owner override label for a paired device. Native `solstone link` publishes the caller device's description on usable bridge startup and reconnect transitions (`set_bound_port`, `carrier_open_succeeded`) without a continuous hostname watcher.
 
@@ -626,8 +645,10 @@ Project skill installation installs exactly two router skills into both `journal
 - App command fragments: `core/payload/solstone/apps/<name>/talent/<name>/SKILL.md`
 There is no in-repo `vit` skill. App fragments document behavior beyond what
 `--help` shows (e.g., checking entity context before attaching a new
-relationship). The two installed router skills give a short route to the right
-app and direct agents to live CLI help for its current commands and flags.
+relationship). `solstone/SKILL.md` is the MCP connect guide (pointing explicit
+owner CLI requests to `solstone --help`, `solstone journal --help`, and
+`solstone call <app> --help`), and `journal/SKILL.md` covers `solstone journal`
+and `solstone call journal`.
 
 ### Keeping skills in sync
 

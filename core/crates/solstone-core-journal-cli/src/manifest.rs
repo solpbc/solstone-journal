@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use crate::processes::{process_spec_for, process_tokens};
+use crate::processes::{NATIVE_PROCESS_SPECS, native_process_spec_for, process_tokens};
 
 pub use solstone_core_cli_boundary::{JOURNAL_HOST_COMMAND_COUNT, JOURNAL_HOST_COMMANDS};
 
@@ -67,7 +67,7 @@ pub(crate) const LOCAL_PATHS: &[LocalPath] = &[
     },
 ];
 pub const JOURNAL_COMMAND_COUNT: usize =
-    ROOT_COMMANDS.len() + crate::processes::PROCESS_SPECS.len() + LOCAL_PATHS.len();
+    ROOT_COMMANDS.len() + NATIVE_PROCESS_SPECS.len() + LOCAL_PATHS.len();
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Primitive {
@@ -104,7 +104,7 @@ pub(crate) fn known_token(value: &str) -> Option<&'static str> {
         .iter()
         .copied()
         .find(|token| *token == value)
-        .or_else(|| process_spec_for(value).map(|spec| spec.token))
+        .or_else(|| native_process_spec_for(value).map(|spec| spec.token))
 }
 
 pub(crate) fn local_for(group: &str, leaf: &str) -> Option<&'static str> {
