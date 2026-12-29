@@ -1,0 +1,21 @@
+{
+  "description": "Heading of a device's security notice after the notice itself was withdrawn.",
+  "context": "Journal window, Notifications list and detail. device_name is the name the device gave itself.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "92b59cc48564c643b6e991b788459d28ee40afe42583506c64a3d4ae69c32f02",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

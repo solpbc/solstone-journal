@@ -34351,7 +34351,11 @@ journal.window.backup.offload.storage.restore = your journal will try to restore
 
 journal.window.notifications.security.resolved = security update notice resolved
 
+journal.window.notifications.security.resolved.device = security update notice for "{ $device_name }" resolved
+
 journal.window.notifications.security.withdrawn = security update notice withdrawn
+
+journal.window.notifications.security.withdrawn.device = security update notice for "{ $device_name }" withdrawn
 
 journal.window.notifications.security.original = original notice: { $title }
 

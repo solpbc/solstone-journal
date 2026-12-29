@@ -1,0 +1,21 @@
+{
+  "description": "Heading of a device's security notice after the device was updated or removed.",
+  "context": "Journal window, Notifications list and detail. device_name is the name the device gave itself.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "916662d3a89ce7649177839f188a27e7833442ba46100877e7731348eaef3a99",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -859,6 +859,23 @@ mod tests {
         assert!(report.flags.is_empty());
     }
 
+    /// The notices page reads the device's name back out of the stored title.
+    #[test]
+    fn a_device_notice_ends_with_the_device_name_in_quotes() {
+        let devices = [device(
+            "sha256:a",
+            "studio mac",
+            "app.solstone.observer",
+            "2.0.63",
+        )];
+        let report = compare(Some(&advisory()), "linux", "2.0.74", &devices);
+        let title = raise(&report.flags[0])["title"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert!(title.ends_with(r#" on "studio mac""#), "{title}");
+    }
+
     /// Records each announcement and applies it the way the journal's
     /// owner-notice listener does, so episodes persist as they would.
     fn applying(journal: &Path, sent: &RefCell<Vec<Value>>) -> impl Fn(&Path, &Value) {

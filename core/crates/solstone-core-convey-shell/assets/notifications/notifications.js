@@ -91,10 +91,22 @@
     return '';
   }
 
+  // A device's notice is stored in English and ends with its name in quotes.
+  // Without the name, several settled notices would read exactly alike.
   function settledSecurityTitle(item) {
     if (!item.settled || item.kind !== 'security_update') return '';
-    if (item.state === 'resolved') return text('journal.window.notifications.security.resolved');
-    if (item.state === 'withdrawn') return text('journal.window.notifications.security.withdrawn');
+    const device = / on "(.+)"$/.exec(String(item.title || ''))?.[1];
+    const named = device ? [['device_name', device]] : null;
+    if (item.state === 'resolved') {
+      return named
+        ? text('journal.window.notifications.security.resolved.device', named)
+        : text('journal.window.notifications.security.resolved');
+    }
+    if (item.state === 'withdrawn') {
+      return named
+        ? text('journal.window.notifications.security.withdrawn.device', named)
+        : text('journal.window.notifications.security.withdrawn');
+    }
     return '';
   }
 

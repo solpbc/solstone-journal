@@ -2273,6 +2273,14 @@ async function main() {
     assert.notStrictEqual(heading(withdrawn), heading(gone));
     assert.strictEqual(rowTitle(withdrawn), heading(withdrawn));
     assert.ok(withdrawn.querySelector('.notices-message').textContent.includes(original));
+    items[0].title = 'a security update is ready for the solstone app on "studio "2""';
+    const named = await open(ID1);
+    assert.ok(heading(named).includes('studio "2"'), 'a device notice says which device');
+    assert.strictEqual(rowTitle(named), heading(named));
+    items[0].state = 'resolved';
+    const namedGone = await open(ID1);
+    assert.ok(heading(namedGone).includes('studio "2"'));
+    assert.notStrictEqual(heading(namedGone), heading(named));
     items[0].kind = 'backup';
     items[0].title = 'Earlier backup';
     assert.strictEqual(heading(await open(ID1)), items[0].title);
