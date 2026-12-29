@@ -15852,7 +15852,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6a6f75726e616c2e617263686976652e737
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6465736372697074696f6e = trae tus notas, listas y archivos adjuntos de Google Keep y tus blogs de Blogger desde una exportación de Google Takeout
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = en Google Takeout, selecciona Keep, Blogger o ambos y expórtalo como un ZIP. elige ese ZIP aquí para revisar qué entra. en las notas de Keep, también puedes elegir si conservas copias de los archivos adjuntos.
+m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6775696465 = en Google Takeout, selecciona Keep, Blogger o ambos y exporta la selección como un ZIP. elige ese ZIP aquí para revisar qué entra. en las notas de Keep, también puedes elegir si conservas copias de los archivos adjuntos.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6b6565702e6e616d65 = Google Takeout
 
@@ -34038,7 +34038,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e636f6d706c657
    *[other] todas las { $runs_count } ejecuciones en este día se completaron.
 }
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e646179 = ejecuciones de { $day }
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616c6c2e646179 = ejecuciones del { $day }
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e72756e732e616e737765722e7472756e6361746564 = el modelo alcanzó su límite antes de terminar la respuesta.
 

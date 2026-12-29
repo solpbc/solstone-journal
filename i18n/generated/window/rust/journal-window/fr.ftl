@@ -35901,9 +35901,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e6d6f73746c79 = surtout en { $extensions }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e6d6f766564 = { $i18nCategory ->
-    [one] { $files } fichier de { $from } vers { $folder }
-    [many] { $files } de fichiers de { $from } vers { $folder }
-   *[other] { $files } fichiers de { $from } vers { $folder }
+    [one] { $files } fichier du dossier { $from } vers { $folder }
+    [many] { $files } de fichiers du dossier { $from } vers { $folder }
+   *[other] { $files } fichiers du dossier { $from } vers { $folder }
 }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e666f6c6465722e67726f75702e706c616365 = { $i18nCategory ->

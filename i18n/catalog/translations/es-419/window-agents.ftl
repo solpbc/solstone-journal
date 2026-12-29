@@ -4189,7 +4189,7 @@ journal.window.backup.status.schedule.running = hay una copia de seguridad en cu
 
 journal.window.items.show.newer = mostrar más recientes ({ $remaining } por mostrar)
 
-journal.window.thinking.runs.all.day = ejecuciones de { $day }
+journal.window.thinking.runs.all.day = ejecuciones del { $day }
 
 journal.window.thinking.runs.find.experiences = buscar experiencias en una faceta
 

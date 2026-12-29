@@ -5616,7 +5616,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }Menampilkan ukuran sebelum menyimpan; --dry-run tidak menyimpan apa pun.
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                Gunakan stempel waktu yang terdeteksi
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                gunakan stempel waktu yang terdeteksi
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            Tampilkan layanan pengimpor yang dapat disinkronkan
 
@@ -9612,7 +9612,7 @@ m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e72756e6e696e672e6
 
 m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e736b6970706564 = [langkah { $index }/{ $total }] { $name } dilewati: { $reason }
 
-m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: { $name } peringatan: { $message }
+m6a6f75726e616c2e636c692e73657475702e6e6172726174652e737465702e7761726e696e67 = solstone journal setup: peringatan { $name }: { $message }
 
 m6a6f75726e616c2e636c692e73657475702e7061727365722e637764 = tidak dapat menentukan direktori saat ini: { $error }
 

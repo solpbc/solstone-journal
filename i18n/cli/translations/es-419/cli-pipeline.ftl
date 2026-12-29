@@ -4188,7 +4188,7 @@ journal.cli.backup.offload.restore.storage.unknown.days = {
        *[other] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
 }
 
-journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } advertencia: { $message }
+journal.cli.setup.narrate.step.warning = solstone journal setup: advertencia en { $name }: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = {
     $quantity ->

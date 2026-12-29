@@ -3979,7 +3979,7 @@ journal.cli.journal.facet.retire.trashed = Facette '{ $name }' liegt im Papierko
 
 journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` wird nicht unterstützt. verwende stattdessen `{ $timestamp }`.
 
-journal.cli.sol.journal.retention.older = dein laufendes Journal ist älter als dieser Befehl, daher wurde nichts geändert. starte dein Journal auf dem Computer neu, auf dem es läuft, und versuch es noch einmal. falls du das wieder siehst, ist auch die Version auf diesem Computer älter; aktualisiere { $brand } dort und starte dein Journal noch einmal neu.
+journal.cli.sol.journal.retention.older = dein laufendes Journal ist älter als dieser Befehl, daher wurde nichts geändert. starte dein Journal auf dem Computer neu, auf dem es läuft, und versuch es noch einmal. falls du das wieder siehst, ist auch die Version auf dem Computer deines Journals älter; aktualisiere { $brand } dort und starte dein Journal noch einmal neu.
 
 journal.cli.sol.skills.setup.warning.fix = verschiebe { $paths } beiseite, falls du dort die Version von { $brand } möchtest, und führe dann { $command } aus
 

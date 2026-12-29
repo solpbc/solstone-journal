@@ -1870,7 +1870,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Aceita Ogg Opus m
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Mostra o tamanho antes de salvar; --dry-run não salva nada.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto                Usar a data e hora detectadas
+journal.cli.importer.help.opt.auto = { $indent }--auto                usar a data e hora detectadas
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Listar os serviços de importação sincronizáveis
 

@@ -4786,7 +4786,7 @@ journal.window.import.keep.description = trae tus notas, listas y archivos adjun
 
 journal.window.import.keep.pick = elige tu archivo ZIP de Google Takeout
 
-journal.window.import.keep.guide = en Google Takeout, selecciona Keep, Blogger o ambos y expórtalo como un ZIP. elige ese ZIP aquí para revisar qué entra. en las notas de Keep, también puedes elegir si conservas copias de los archivos adjuntos.
+journal.window.import.keep.guide = en Google Takeout, selecciona Keep, Blogger o ambos y exporta la selección como un ZIP. elige ese ZIP aquí para revisar qué entra. en las notas de Keep, también puedes elegir si conservas copias de los archivos adjuntos.
 
 journal.window.import.source.blog.name = blogs antiguos
 

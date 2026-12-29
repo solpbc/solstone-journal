@@ -558,4 +558,4 @@ journal.windows.updates.prefs.save.failed = మీ అప్‌డేట్ స�
 
 journal.windows.open.page.again = పేజీని మళ్ళీ తెరవడానికి ప్రయత్నించండి
 
-journal.windows.page.unopened = మీ జర్నల్ పేజీ ఇంకా మీ బ్రౌజర్‌లో తెరవలేదు. ఖాళీ ట్యాబ్ కనిపిస్తే, దాన్ని మూసివేయవచ్చు.
+journal.windows.page.unopened = మీ జర్నల్ పేజీ ఇంకా మీ బ్రౌజర్‌లో తెరుచుకోలేదు. ఖాళీ ట్యాబ్ కనిపిస్తే, దాన్ని మూసివేయవచ్చు.

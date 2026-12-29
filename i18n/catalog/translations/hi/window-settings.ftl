@@ -7070,7 +7070,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } आपके जर्
 
 journal.window.sources.bluesky.page.title = Bluesky और Atmosphere
 
-journal.window.sources.bluesky.page.lede = आपके नियंत्रण वाले खातों से सार्वजनिक पोस्ट, जवाब, कोट, प्रतिक्रियाएँ, और Standard.site और WhiteWind लेख अपने जर्नल में लाएँ।
+journal.window.sources.bluesky.page.lede = अपने नियंत्रण वाले खातों से सार्वजनिक पोस्ट, जवाब, कोट, प्रतिक्रियाएँ, और Standard.site और WhiteWind लेख अपने जर्नल में लाएँ।
 
 journal.window.sources.bluesky.trust.surface = साइन इन करना सिर्फ़ यह साबित करता है कि यह खाता आपके नियंत्रण में है। आपका जर्नल सीधे आपके खाते के होस्ट से सार्वजनिक पोस्ट, लेख और क्रियाएँ पढ़ता है और आपके खाते पर कभी कुछ पोस्ट, लाइक या बदलाव नहीं करता। sol pbc साइन-इन और सिंक में शामिल नहीं है।
 

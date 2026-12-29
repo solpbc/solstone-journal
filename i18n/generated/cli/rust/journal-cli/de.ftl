@@ -5766,7 +5766,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }Zeigt die Größe vor dem Speichern; --dry-run speichert nichts.
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                Den erkannten Zeitstempel verwenden
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                den erkannten Zeitstempel verwenden
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            Abgleichbare Importer-Backends auflisten
 
@@ -11325,7 +11325,7 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e75736167652e6572726f72 = Verwendu
 
 m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e66616365742e64656c6574652e796573 = Fehler: { "--yes" } ist erforderlich, um eine Facette zu löschen.
 
-m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = dein laufendes Journal ist älter als dieser Befehl, daher wurde nichts geändert. starte dein Journal auf dem Computer neu, auf dem es läuft, und versuch es noch einmal. falls du das wieder siehst, ist auch die Version auf diesem Computer älter; aktualisiere { "solstone" } dort und starte dein Journal noch einmal neu.
+m6a6f75726e616c2e636c692e736f6c2e6a6f75726e616c2e726574656e74696f6e2e6f6c646572 = dein laufendes Journal ist älter als dieser Befehl, daher wurde nichts geändert. starte dein Journal auf dem Computer neu, auf dem es läuft, und versuch es noch einmal. falls du das wieder siehst, ist auch die Version auf dem Computer deines Journals älter; aktualisiere { "solstone" } dort und starte dein Journal noch einmal neu.
 
 m6a6f75726e616c2e636c692e736f6c2e6c61756e636865722e6379636c652e6d6163 = { "solstone" }: nativer Symlink-Zyklus des Starters erkannt. Installiere die Journal-App neu.
 

@@ -2923,8 +2923,8 @@ journal.window.speakers.visible.text.unknown.speaker = పేరు లేని
 journal.window.speakers.voice.analysis.error = గొంతు ప్యాటర్న్‌లు విశ్లేషించలేకపోయింది: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-    [one] ఈ గొంతు 1 సంభాషణలో వచ్చింది. దీనికి పేరు పెట్టడం వల్ల మీ జర్నల్ దీన్ని మళ్ళీ గుర్తించడంలో సహాయపడుతుంది.
-   *[other] ఈ గొంతు { $count } సంభాషణల్లో వచ్చింది. దీనికి పేరు పెట్టడం వల్ల మీ జర్నల్ దీన్ని మళ్ళీ గుర్తించడంలో సహాయపడుతుంది.
+    [one] ఈ గొంతు 1 సంభాషణలో వచ్చింది. దీనికి పేరు పెట్టడం, దీన్ని మళ్ళీ గుర్తించడంలో మీ జర్నల్‌కు సహాయపడుతుంది.
+   *[other] ఈ గొంతు { $count } సంభాషణల్లో వచ్చింది. దీనికి పేరు పెట్టడం, దీన్ని మళ్ళీ గుర్తించడంలో మీ జర్నల్‌కు సహాయపడుతుంది.
 }
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" అనే కొత్త వ్యక్తిని చేర్చండి

@@ -4250,7 +4250,7 @@ journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` n’est pas 
 
 journal.cli.sol.journal.retention.older = ton journal en cours d’exécution est plus ancien que cette commande ; rien n’a donc été modifié. redémarre ton journal sur l’ordinateur où il s’exécute, puis réessaie. si ce message réapparaît, la version sur cet ordinateur est aussi plus ancienne ; mets donc { $brand } à jour sur cet ordinateur et redémarre ton journal une nouvelle fois.
 
-journal.cli.sol.skills.setup.warning.fix = déplace { $paths } de côté si tu veux y placer la version de { $brand }, puis exécute { $command }
+journal.cli.sol.skills.setup.warning.fix = mets { $paths } de côté si tu veux y placer la version de { $brand }, puis exécute { $command }
 
 journal.cli.sol.skills.setup.warning.message = le contenu déjà présent à { $paths } a été conservé
 
@@ -4258,6 +4258,6 @@ journal.cli.sol.skills.status.conflict = { $agent } { $skill } en conflit
 
 journal.cli.sol.skills.status.outdated = { $agent } { $skill } obsolète
 
-journal.cli.sol.skills.warning.conflict = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; déplace { $path } de côté si tu veux y placer la version de { $brand }, puis exécute { $command })
+journal.cli.sol.skills.warning.conflict = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; mets { $path } de côté si tu veux y placer la version de { $brand }, puis exécute { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = avertissement { $agent } { $skill } -> { $path } (pointe ailleurs ; conservé)

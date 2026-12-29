@@ -1670,7 +1670,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Mendukung Ogg Opu
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Menampilkan ukuran sebelum menyimpan; --dry-run tidak menyimpan apa pun.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto                Gunakan stempel waktu yang terdeteksi
+journal.cli.importer.help.opt.auto = { $indent }--auto                gunakan stempel waktu yang terdeteksi
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Tampilkan layanan pengimpor yang dapat disinkronkan
 
@@ -3976,7 +3976,7 @@ journal.cli.doctor.skill.state.link.outdated = { $skill } usang di { $path }
 
 journal.cli.doctor.skill.state.mixed.fix = jalankan { $command } untuk memperbarui selebihnya; pindahkan { $paths } ke tempat lain terlebih dahulu jika Anda ingin menggunakan versi { $brand } di sana
 
-journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } peringatan: { $message }
+journal.cli.setup.narrate.step.warning = solstone journal setup: peringatan { $name }: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] { $count } transkrip yang belum dapat ditranskripsi ulang dipertahankan. pengaturan transkripsi menampilkan apa yang sedang ditunggu. jalankan perintah ini lagi setelah transkrip tersebut siap

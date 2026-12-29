@@ -5942,9 +5942,9 @@ journal.window.transcripts.folder.group.files = { $files_quantity ->
 journal.window.transcripts.folder.group.mostly = surtout en { $extensions }
 
 journal.window.transcripts.folder.group.moved = { $files_quantity ->
-    [one] { $files } fichier de { $from } vers { $folder }
-    [many] { $files } de fichiers de { $from } vers { $folder }
-   *[other] { $files } fichiers de { $from } vers { $folder }
+    [one] { $files } fichier du dossier { $from } vers { $folder }
+    [many] { $files } de fichiers du dossier { $from } vers { $folder }
+   *[other] { $files } fichiers du dossier { $from } vers { $folder }
 }
 
 journal.window.transcripts.folder.group.place = { $files_quantity ->

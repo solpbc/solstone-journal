@@ -1359,7 +1359,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Unterstützt Ogg 
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Zeigt die Größe vor dem Speichern; --dry-run speichert nichts.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto                Den erkannten Zeitstempel verwenden
+journal.cli.importer.help.opt.auto = { $indent }--auto                den erkannten Zeitstempel verwenden
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Abgleichbare Importer-Backends auflisten
 

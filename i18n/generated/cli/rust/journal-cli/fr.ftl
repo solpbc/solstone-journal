@@ -2920,7 +2920,7 @@ m6a6f75726e616c2e636c692e646f63746f722e736572766963652e72756e6e696e672e756e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636865636b6f75742e7265717569726564 = l’état des skills de routage est disponible seulement depuis une copie de travail source
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = déplace { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e636f6e666c6963742e666978 = mets { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6469726563746f726965732e6d697373696e67 = répertoires des skills de routage indisponibles
 
@@ -2938,7 +2938,7 @@ m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b2e7374616
 
 m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6c696e6b732e7265616479 = les skills de routage { "solstone" }, journal sont installés et à jour
 
-m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = exécute { $command } pour mettre à jour le reste ; déplace d’abord { $paths } de côté si tu veux y placer la version de { "solstone" }
+m6a6f75726e616c2e636c692e646f63746f722e736b696c6c2e73746174652e6d697865642e666978 = exécute { $command } pour mettre à jour le reste ; mets d’abord { $paths } de côté si tu veux y placer la version de { "solstone" }
 
 m6a6f75726e616c2e636c692e646f63746f722e736f757263652e64656661756c74 = par défaut
 
@@ -12314,7 +12314,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e72656d6f76652e73796d6c696e6b = re
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7265706c6163652e646f6e65 = { $agent } { $skill } remplacé -> { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = déplace { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e666978 = mets { $paths } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e73657475702e7761726e696e672e6d657373616765 = le contenu déjà présent à { $paths } a été conservé
 
@@ -12356,7 +12356,7 @@ m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e747265652e7370656369616c = les en
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7573616765 = Utilisation : { "solstone skills <install|uninstall|list> [args...]" }
 
-m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; déplace { $path } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command })
+m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e636f6e666c696374 = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; mets { $path } de côté si tu veux y placer la version de { "solstone" }, puis exécute { $command })
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e7761726e696e672e6578697374696e67 = avertissement { $agent } { $skill } -> { $path } (contenu existant conservé à la cible)
 

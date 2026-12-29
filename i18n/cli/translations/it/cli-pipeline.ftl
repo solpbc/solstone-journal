@@ -4137,7 +4137,7 @@ journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
    *[other] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
 }
 
-journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } avviso: { $message }
+journal.cli.setup.narrate.step.warning = solstone journal setup: avviso per { $name }: { $message }
 
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     [one] conservata { $count } trascrizione che non può ancora essere trascritta di nuovo. le impostazioni di trascrizione mostrano cosa sta aspettando. esegui di nuovo questo comando quando sarà pronta
