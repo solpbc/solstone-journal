@@ -3086,7 +3086,7 @@ journal.window.search.entry.close = ปิดรายการ
 
 journal.window.search.entry.loading = กำลังโหลดรายการ…
 
-journal.window.search.entry.open = อ่านรายการที่พบ
+journal.window.search.entry.open = อ่านเพิ่มเติม
 
 journal.window.search.entry.reindexed = ไฟล์นี้ถูกทำดัชนีใหม่หลังจากที่คุณค้นหา เนื้อหาจึงอาจต่างจากผลการค้นหา
 
@@ -4497,7 +4497,7 @@ journal.window.health.speech.packs.explanation.update.failed = ไฟล์เ�
 
 journal.window.health.speech.packs.explanation.update.metered = ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงถอดเสียงได้ตามปกติ เปิดการตั้งค่าการถอดเสียงเพื่อดาวน์โหลดอัปเดตบนการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล หรือรอเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณและไม่ส่งออกไป หากต้องการถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ให้ปิด "ถอดเสียงบนบริการ" ในหน้าการคิด
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
 
@@ -5081,3 +5081,17 @@ journal.window.shared.typed.unsaved = ข้อความที่คุณพ
 journal.setup.request.failed = ทำขั้นตอนนี้ไม่เสร็จ ลองอีกครั้ง
 
 journal.setup.request.unanswered = ไม่มีการตอบกลับ
+
+journal.window.home.languages.hosted.unavailable.body = เสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณและไม่ส่งออกไป หากต้องการถอดเสียงบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ให้ปิด "ถอดเสียงบนบริการ" ในหน้าการคิด
+
+journal.window.items.notice.degraded.days = อ่านบางรายการจาก { $days } ไม่ได้ รายการนี้จึงอาจไม่ครบถ้วน
+
+journal.window.search.hit.also = รวมถึง { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+   *[other] อีก { $count } เวลา
+}
+
+journal.window.search.status.none.transactions = ไม่พบธุรกรรมที่ตรงกัน
+
+journal.window.search.transactions.everything = ค้นหาทั้งหมด

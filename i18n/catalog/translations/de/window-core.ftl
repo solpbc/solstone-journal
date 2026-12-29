@@ -3324,7 +3324,7 @@ journal.window.search.entry.close = Eintrag schließen
 
 journal.window.search.entry.loading = Eintrag wird geladen…
 
-journal.window.search.entry.open = passenden Eintrag lesen
+journal.window.search.entry.open = weiterlesen
 
 journal.window.search.entry.reindexed = diese Datei wurde nach deiner Suche erneut indexiert, deshalb passt das vielleicht nicht zum Ergebnis
 
@@ -4800,7 +4800,7 @@ journal.window.health.speech.packs.explanation.update.failed = die installierten
 
 journal.window.health.speech.packs.explanation.update.metered = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung über die getaktete Verbindung herunterzuladen, oder warte auf ein nicht getaktetes Netzwerk.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. um { $language } auf dem Computer deines Journals zu transkribieren, schalte "Audio über den Dienst transkribieren" in der Ansicht Denken aus.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet.
 
@@ -5397,3 +5397,18 @@ journal.window.shared.typed.unsaved = du hast das hier getippt, und es ist nicht
 journal.setup.request.failed = dieser Schritt konnte nicht abgeschlossen werden. versuch es noch einmal.
 
 journal.setup.request.unanswered = keine Antwort
+
+journal.window.home.languages.hosted.unavailable.body = Audio, das auf { $language } eingestellt ist, wartet in deinem Journal und wird nicht nach außen gesendet. um es auf dem Computer deines Journals zu transkribieren, schalte "Audio über den Dienst transkribieren" in der Ansicht Denken aus.
+
+journal.window.items.notice.degraded.days = etwas von { $days } konnte nicht gelesen werden, daher ist diese Liste möglicherweise unvollständig.
+
+journal.window.search.hit.also = auch { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] { $count } weitere
+   *[other] { $count } weitere
+}
+
+journal.window.search.status.none.transactions = keine passenden Transaktionen.
+
+journal.window.search.transactions.everything = alles durchsuchen

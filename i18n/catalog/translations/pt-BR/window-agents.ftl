@@ -3748,3 +3748,17 @@ journal.window.backup.offload.storage.restore = seu diário vai tentar restaurar
 journal.window.backup.offload.storage.skipped = algumas gravações das quais seu diário fez backup em um armazenamento anterior não voltaram.
 
 journal.window.backup.offload.storage.unknown = seu diário não consegue dizer qual backup guarda algumas gravações de { $dates }. mantenha qualquer armazenamento de backup anterior até saber.
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    [one] seu diário fez backup de algumas gravações de { $days } dia em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+    [many] seu diário fez backup de algumas gravações de { $days } de dias diferentes em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+   *[other] seu diário fez backup de algumas gravações de { $days } dias diferentes em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    [one] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } dia. mantenha qualquer armazenamento de backup anterior até saber.
+    [many] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } de dias diferentes. mantenha qualquer armazenamento de backup anterior até saber.
+   *[other] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } dias diferentes. mantenha qualquer armazenamento de backup anterior até saber.
+}
+
+journal.window.items.notice.degraded.days = não foi possível ler algo de { $days }, então esta lista pode estar incompleta.

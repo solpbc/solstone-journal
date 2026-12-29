@@ -574,3 +574,7 @@ journal.windows.setup.name.label = ton nom
 journal.windows.setup.name.placeholder = prénom, ou comment on t’appelle
 journal.windows.updates.action.failed = impossible d’effectuer cette action de mise à jour. réessaie.
 journal.windows.updates.prefs.save.failed = impossible d’enregistrer tes paramètres de mise à jour. vérifie le fichier de paramètres de l’app et réessaie.
+
+journal.windows.open.page.again = réessayer d’ouvrir la page
+
+journal.windows.page.unopened = la page de ton journal ne s’est pas encore ouverte dans ton navigateur. si tu vois un onglet vide, tu peux le fermer.

@@ -2649,7 +2649,7 @@ journal.window.speakers.visible.text.unknown.speaker = 未命名的声音
 journal.window.speakers.voice.analysis.error = 无法分析声音模式：{ $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-    *[other] 这个声音出现在 { $count } 段对话里，全部保存在你的 journal 中。说明这是谁，之后就能自动认出。
+    *[other] 这个声音出现在 { $count } 段对话里。为它命名有助于你的 journal 再次认出它。
 }
 
 journal.window.speakers.who.create.named.person = 将“{ $person_name }”添加为新的人
@@ -4301,9 +4301,9 @@ journal.window.transcripts.speech.wait.failed.body = 你的 journal 所在的电
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing 不支持转写{ $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing 不支持转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 这段录音会留在你的 journal 里，不会被发送出去。要在你的 journal 所在的电脑上转写{ $language }，在思考视图中关闭“由该服务转写音频”。
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing 无法转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing 无法转写{ $language }，因此这段录音会留在你的 journal 里，不会被发送出去。
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = 语音转写未启用
 
@@ -4315,7 +4315,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = 这段录音会
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language }转写不可用
 
-journal.window.transcripts.speech.wait.unsupported.language.body = 这段录音会留在你的 journal 里，没有被发送出去。你可以在下方为这段录音选择其他语言。
+journal.window.transcripts.speech.wait.unsupported.language.body = 这段录音会留在你的 journal 里，不会被发送出去。你可以在下方为这段录音选择其他语言。
 
 journal.window.transcripts.speech.wait.unknown.heading = 无法检查{ $language }语音文件
 
@@ -4963,3 +4963,37 @@ journal.window.transcripts.browse.partial.resolved = 这一天的所有条目已
 journal.window.transcripts.speech.wait.not.offered.yet.body = 这份录音文件会留在你的 journal 里。等待期间，它不会被送出转写。等{ $language }转写在你的 journal 中就绪后，它会自动转写。如果里面说的是其他语言，在下方选择。
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = 等待{ $language }转写
+
+journal.window.notifications.security.original = 原始通知：{ $title }
+
+journal.window.notifications.security.resolved = 安全更新通知已解决
+
+journal.window.notifications.security.withdrawn = 安全更新通知已撤回
+
+journal.window.transcripts.folder.group.all = 全部为 { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    *[other] { $files } 个文件
+}
+
+journal.window.transcripts.folder.group.mostly = 多为 { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    *[other] { $files } 个文件从 { $from } 移至 { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    *[other] { $folder } 中的 { $files } 个文件
+}
+
+journal.window.transcripts.folder.group.show = 显示文件
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    *[other] { $folders } 以及另外 { $more } 个文件夹
+}
+
+journal.window.transcripts.folder.verb.lastchanged = 上次更改
+
+journal.window.transcripts.folder.verb.moved = 已移动
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind 文章

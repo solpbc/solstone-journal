@@ -3274,7 +3274,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - स्थानीय प्रोसेसिंग
 
-journal.window.settings.transcribe.languages.body = बोली को टेक्स्ट में बदलने की सुविधा अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें चीनी, हिंदी, थाई, तेलुगु और बर्मी शामिल हैं। तब तक, दूसरी भाषाओं में कही गई बात के लिए पढ़ने लायक टेक्स्ट नहीं होगा।
+journal.window.settings.transcribe.languages.body = बोली को टेक्स्ट में बदलने की सुविधा अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। हम और भाषाओं पर काम कर रहे हैं। किसी भी दूसरी भाषा में कही गई बात के लिए अभी पढ़ने लायक टेक्स्ट नहीं होगा।
 
 journal.window.settings.transcribe.languages.detail.list = अंग्रेज़ी, इतालवी, एस्टोनियाई, क्रोएशियाई, ग्रीक, चेक, जर्मन, डच, डेनिश, पुर्तगाली, पोलिश, फ़िनिश, फ़्रेंच, बुल्गारियाई, माल्टीज़, यूक्रेनी, रूसी, रोमानियाई, लातवियाई, लिथुआनियाई, स्पेनिश, स्लोवाक, स्लोवेनियाई, स्वीडिश और हंगेरियाई।
 
@@ -6368,7 +6368,7 @@ journal.window.settings.spoken.readiness.low.disk = { $language } की बो�
 
 journal.window.settings.spoken.readiness.failed = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें तैयार नहीं हो सकीं। नीचे "बोली पैक" में फिर कोशिश करें।
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती। { $language } के लिए सेट रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करेंगी और बाहर नहीं भेजी जाएँगी। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें।
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती। { $language } के लिए सेट रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करेंगी और बाहर नहीं भेजी जाएँगी। इन्हें अपने जर्नल के कंप्यूटर पर टेक्स्ट में बदलने के लिए, विश्लेषण व्यू में "सेवा पर ऑडियो को टेक्स्ट में बदलें" बंद करें।
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती। { $language } के लिए सेट रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करेंगी और बाहर नहीं भेजी जाएँगी।
 
@@ -7040,7 +7040,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } ने "
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = आपके Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, प्रतिक्रियाएँ और Standard.site लेख
+journal.window.sources.bluesky.catalog.desc = आपके Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, प्रतिक्रियाएँ, और Standard.site और WhiteWind लेख
 
 journal.window.sources.bluesky.row.ready = अपनी सार्वजनिक पोस्ट, लेख और प्रतिक्रियाएँ लाने के लिए Bluesky या Atmosphere खाता कनेक्ट करें।
 
@@ -7070,7 +7070,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } आपके जर्
 
 journal.window.sources.bluesky.page.title = Bluesky और Atmosphere
 
-journal.window.sources.bluesky.page.lede = आपके नियंत्रण वाले खातों से सार्वजनिक पोस्ट, जवाब, कोट, प्रतिक्रियाएँ और Standard.site लेख अपने जर्नल में लाएँ।
+journal.window.sources.bluesky.page.lede = आपके नियंत्रण वाले खातों से सार्वजनिक पोस्ट, जवाब, कोट, प्रतिक्रियाएँ, और Standard.site और WhiteWind लेख अपने जर्नल में लाएँ।
 
 journal.window.sources.bluesky.trust.surface = साइन इन करना सिर्फ़ यह साबित करता है कि यह खाता आपके नियंत्रण में है। आपका जर्नल सीधे आपके खाते के होस्ट से सार्वजनिक पोस्ट, लेख और क्रियाएँ पढ़ता है और आपके खाते पर कभी कुछ पोस्ट, लाइक या बदलाव नहीं करता। sol pbc साइन-इन और सिंक में शामिल नहीं है।
 
@@ -7158,7 +7158,7 @@ journal.window.sources.bluesky.confirm.group.reactions = आपकी प्र�
 
 journal.window.sources.bluesky.kind.post = पोस्ट, जवाब और कोट
 
-journal.window.sources.bluesky.kind.article = Standard.site लेख
+journal.window.sources.bluesky.kind.article = लेख
 
 journal.window.sources.bluesky.kind.repost = रीपोस्ट
 
@@ -7212,7 +7212,7 @@ journal.window.sources.bluesky.prog.open = आइटम लाए जा रह�
 
 journal.window.sources.bluesky.prog.col.post = पोस्ट पढ़ी जा रही हैं
 
-journal.window.sources.bluesky.prog.col.article = Standard.site लेख पढ़े जा रहे हैं
+journal.window.sources.bluesky.prog.col.article = लेख पढ़े जा रहे हैं
 
 journal.window.sources.bluesky.prog.col.repost = रीपोस्ट पढ़े जा रहे हैं
 
@@ -8048,3 +8048,11 @@ journal.window.settings.logs.response.saved = आपका बदलाव स�
 journal.window.settings.logs.response.unreadable = ये कार्रवाइयाँ पढ़ी नहीं जा सकीं।
 
 journal.window.settings.spoken.readiness.not.offered.yet = { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए नई ऑडियो रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करती हैं, चाहे उनमें कोई भी भाषा बोली गई हो। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी। अगर आप मुख्य रूप से कोई दूसरी भाषा बोलते हैं, तो नई ऑडियो रिकॉर्डिंग के लिए ऊपर उसे चुनें।
+
+journal.window.settings.transcribe.languages.body.with.local = बोली को टेक्स्ट में बदलने की सुविधा अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है, आपके जर्नल के कंप्यूटर और गोपनीय प्रोसेसिंग दोनों पर। यह { $languages } में भी काम करती है, सिर्फ़ आपके जर्नल के कंप्यूटर पर। हम और भाषाओं पर काम कर रहे हैं। किसी भी दूसरी भाषा में कही गई बात के लिए अभी पढ़ने लायक टेक्स्ट नहीं होगा।
+
+journal.window.settings.transcribe.languages.detail.local = सिर्फ़ आपके जर्नल के कंप्यूटर पर: { $languages }।
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } ने बिना शीर्षक वाला एक लेख प्रकाशित किया।
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } ने बिना शीर्षक वाला एक लेख प्रकाशित किया, जिसका श्रेय { $writer } को दिया गया।

@@ -1108,13 +1108,13 @@ journal.cli.importer.facebook.reachall = အားလုံး
 
 journal.cli.importer.facebook.reachchoose = မည်သည့်အချိန်အထိ ဆိုသည်ကို ရွေးပါ
 
-journal.cli.importer.facebook.reachfive = ပြီးခဲ့သည့် ၅ နှစ်
+journal.cli.importer.facebook.reachfive = ပြီးခဲ့သည့် 5 နှစ်
 
 journal.cli.importer.facebook.reachnone = ချတ်များကို မထည့်သွင်းပါ
 
-journal.cli.importer.facebook.reachone = ပြီးခဲ့သည့် ၁ နှစ်
+journal.cli.importer.facebook.reachone = ပြီးခဲ့သည့် 1 နှစ်
 
-journal.cli.importer.facebook.reachthree = ပြီးခဲ့သည့် ၃ နှစ်
+journal.cli.importer.facebook.reachthree = ပြီးခဲ့သည့် 3 နှစ်
 
 journal.cli.importer.facebook.reaction = Facebook တုံ့ပြန်မှု
 
@@ -1188,7 +1188,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }အသံဒေ�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }မသိမ်းမီ ပမာဏကို ပြမည်။ --dry-run က ဘာမှ မသိမ်းပါ။
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         တွေ့ရှိထားသည့် အချိန်မှတ်ကို သုံးပါ။ AUTO သည် လမ်းညွှန်ချက်ဖြစ်ပြီး ဖိုင်လမ်းကြောင်း မဟုတ်ပါ
+journal.cli.importer.help.opt.auto = { $indent }--auto                တွေ့ရှိထားသည့် ရက်စွဲနှင့် အချိန်ကို သုံးပါ
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            ထပ်တူညှိနိုင်သည့် ထည့်သွင်းကိရိယာ ဘက်အန်းဒ်များကို စာရင်းပြပါ
 
@@ -3942,3 +3942,17 @@ journal.cli.backup.offload.restore.storage.elsewhere = သင့်ဂျာန�
 journal.cli.backup.offload.restore.storage.skipped = သင့်ဂျာနယ်က ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ ပြန်မရပါ။
 
 journal.cli.backup.offload.restore.storage.unknown = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } သတိပေးချက်: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+   *[other] ပြန်စာသားမပြောင်းနိုင်သေးသည့် အသံမှ ကူးထားသည့်စာ { $count } ခုကို သိမ်းထားသည်။ မည်သည်ကို စောင့်နေကြောင်း အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ပြထားသည်။ အဆင်သင့်ဖြစ်လျှင် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ
+}

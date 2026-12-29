@@ -1394,9 +1394,9 @@ journal.window.speakers.visible.text.unknown.speaker = voz sem nome
 journal.window.speakers.voice.analysis.error = não foi possível analisar os padrões de voz: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-    [one] essa voz apareceu em { $count } conversa, guardada no seu diário. diga quem é, e essa pessoa passa a ser reconhecida de agora em diante.
-    [many] essa voz apareceu em { $count } de conversas, todas guardadas no seu diário. diga quem é, e essa pessoa passa a ser reconhecida de agora em diante.
-   *[other] essa voz apareceu em { $count } conversas, todas guardadas no seu diário. diga quem é, e essa pessoa passa a ser reconhecida de agora em diante.
+    [one] esta voz apareceu em { $count } conversa. dar um nome a ela ajuda o seu diário a reconhecê-la de novo.
+    [many] esta voz apareceu em { $count } de conversas. dar um nome a ela ajuda o seu diário a reconhecê-la de novo.
+   *[other] esta voz apareceu em { $count } conversas. dar um nome a ela ajuda o seu diário a reconhecê-la de novo.
 }
 
 journal.window.speakers.who.create.named.person = adicionar "{ $person_name }" como uma pessoa nova
@@ -3858,3 +3858,13 @@ journal.window.speakers.copy.off.list.done = ela saiu da lista e volta se aparec
 journal.window.speakers.day.up = voltar para quem falou
 
 journal.window.speakers.known.fix.lines = corrigir quem disse o quê
+
+journal.window.thinking.runs.all.day = execuções de { $day }
+
+journal.window.thinking.runs.find.experiences = encontrar vivências em uma faceta
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = verificar se há vivências sobrepostas
+
+journal.window.thinking.runs.suggest.facts = sugerir fatos sobre entidades

@@ -3480,3 +3480,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = 确保 { $path } 可访问�
 journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } 的安装已被另一个不同目标的安装取代。原安装的结果未知，当前状态输出对应的是取代后的那次安装。
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = 由于当前状态没有目标，已无法继续跟进 { $provider } 的这次安装。该安装的结果未知。
+
+journal.cli.doctor.skill.state.conflict.fix = 如果想在那里使用 { $brand } 的版本，先将 { $paths } 移到别处，然后运行 { $command }
+
+journal.cli.doctor.skill.state.install.project = 运行 { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $path } 处的 { $skill } 已过时
+
+journal.cli.doctor.skill.state.mixed.fix = 运行 { $command } 更新其余项；如果想在那里使用 { $brand } 的版本，先将 { $paths } 移到别处
+
+journal.cli.host.experiences.list.facet.failed = 无法列出分面 { $facet } 的经历：{ $error }
+
+journal.cli.host.experiences.list.facets.failed = 无法列出分面：{ $error }
+
+journal.cli.host.experiences.list.failed = 无法列出经历：{ $error }

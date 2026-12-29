@@ -2113,7 +2113,7 @@ journal.window.import.journal.archive.start.merge = começar a mesclagem
 
 journal.window.import.keep.description = importe suas notas, checklists e anexos do Google Keep e seus blogs do Blogger a partir de uma exportação do Google Takeout
 
-journal.window.import.keep.guide = no Google Takeout, selecione o Keep e exporte-o como ZIP. escolha o ZIP aqui. você pode revisar quais notas vão entrar e escolher se quer guardar cópias dos anexos delas.
+journal.window.import.keep.guide = no Google Takeout, selecione Keep, Blogger ou ambos e exporte como ZIP. escolha o ZIP aqui para revisar o que entra. para notas do Keep, você também pode escolher se quer guardar cópias dos anexos.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -4349,3 +4349,9 @@ journal.window.import.leave.file.question = o arquivo que você escolheu não fo
 journal.setup.request.failed = não foi possível concluir essa etapa. tente novamente.
 
 journal.setup.request.unanswered = sem resposta
+
+journal.window.notifications.security.original = aviso original: { $title }
+
+journal.window.notifications.security.resolved = aviso de atualização de segurança resolvido
+
+journal.window.notifications.security.withdrawn = aviso de atualização de segurança retirado

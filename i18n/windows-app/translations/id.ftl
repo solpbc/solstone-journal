@@ -595,3 +595,7 @@ journal.windows.updates.week = setiap minggu
 journal.windows.what.happened = apa yang terjadi
 
 journal.windows.your.devices = perangkat Anda
+
+journal.windows.open.page.again = coba buka halaman lagi
+
+journal.windows.page.unopened = halaman jurnal Anda belum terbuka di browser. jika melihat tab kosong, Anda dapat menutupnya.

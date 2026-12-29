@@ -3328,7 +3328,7 @@ journal.window.search.entry.close = ఎంట్రీని మూసివే�
 
 journal.window.search.entry.loading = ఎంట్రీ లోడ్ అవుతోంది…
 
-journal.window.search.entry.open = దొరికిన ఎంట్రీని చదవండి
+journal.window.search.entry.open = మరింత చదవండి
 
 journal.window.search.entry.reindexed = మీ వెతకడం తర్వాత ఈ ఫైల్ మళ్ళీ ఇండెక్స్ అయింది, కాబట్టి ఇది ఫలితంతో సరిపోకపోవచ్చు
 
@@ -4805,7 +4805,7 @@ journal.window.health.speech.packs.explanation.update.failed = ఇన్‌స�
 
 journal.window.health.speech.packs.explanation.update.metered = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో అప్‌డేట్ డౌన్‌లోడ్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి, లేదా డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్ కోసం వేచి ఉండండి.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. { $language } భాషను మీ జర్నల్ కంప్యూటర్‌లో ట్రాన్స్క్రిప్ట్ చేయడానికి, ఆలోచన వ్యూలో "సేవ ద్వారా ఆడియోను ట్రాన్స్క్రిప్ట్ చేయండి" ఆఫ్ చేయండి.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు.
 
@@ -5402,3 +5402,18 @@ journal.window.shared.typed.unsaved = మీరు ఇక్కడ టైప్ 
 journal.setup.request.failed = ఆ దశను పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
 journal.setup.request.unanswered = స్పందన లేదు
+
+journal.window.home.languages.hosted.unavailable.body = { $language } భాషకు సెట్ చేసిన ఆడియో మీ జర్నల్‌లో వేచి ఉంటుంది, బయటకు పంపబడదు. దాన్ని మీ జర్నల్ కంప్యూటర్‌లో ట్రాన్స్క్రిప్ట్ చేయడానికి, ఆలోచన వ్యూలో "సేవ ద్వారా ఆడియోను ట్రాన్స్క్రిప్ట్ చేయండి" ఆఫ్ చేయండి.
+
+journal.window.items.notice.degraded.days = { $days } నాటి ఏదో అంశాన్ని చదవలేకపోయింది, కాబట్టి ఈ జాబితా అసంపూర్ణంగా ఉండవచ్చు.
+
+journal.window.search.hit.also = ఇంకా { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] మరో { $count }
+   *[other] మరో { $count }
+}
+
+journal.window.search.status.none.transactions = ఏ లావాదేవీలూ సరిపోలలేదు.
+
+journal.window.search.transactions.everything = అన్నింటిలో వెతకండి

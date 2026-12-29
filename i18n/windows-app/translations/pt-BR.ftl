@@ -597,3 +597,7 @@ journal.windows.updates.week = toda semana
 journal.windows.what.happened = o que aconteceu
 
 journal.windows.your.devices = seus dispositivos
+
+journal.windows.open.page.again = tentar abrir a página novamente
+
+journal.windows.page.unopened = a página do seu diário ainda não abriu no seu navegador. se você vir uma aba em branco, pode fechá-la.

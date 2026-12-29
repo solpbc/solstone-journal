@@ -4952,7 +4952,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = une barre en dégradé n’a pas d’arrivée ou de départ.
 
-journal.window.map.month.strip.visits.and.stays = barres pleines : visites signalées par ton téléphone. barres creuses : séjours déduits par ton journal.
+journal.window.map.month.strip.visits.and.stays = barres pleines : arrêts signalés. barres creuses : séjours déduits par ton journal.
 
 journal.window.map.month.time.all.day = toute la journée
 
@@ -5094,11 +5094,11 @@ journal.window.map.visible.text.days.here = jours ici
 
 journal.window.map.visible.text.days.with.a.stop = jours avec un arrêt
 
-journal.window.map.visible.text.each.area.is.about.across = chaque zone fait environ { $distance } de large et regroupe ses arrêts, les visites signalées par ton téléphone et les séjours déduits par ton journal.
+journal.window.map.visible.text.each.area.is.about.across = chaque zone fait environ { $distance } de large. elle inclut les arrêts signalés et tout séjour déduit par ton journal.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = chaque élément ci-dessus s’ouvre dans la vue souvenirs, où tu supprimes ses segments comme les autres. un segment supprimé disparaît de la vue carte et de la recherche.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = barres pleines : visites signalées par ton téléphone. barres creuses : séjours déduits par ton journal. chaque relevé figure sur la page du jour.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = barres pleines : arrêts signalés. barres creuses : séjours déduits par ton journal. choisis un jour pour voir ses relevés.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = pour les relevés, les heures sont celles du premier et du dernier de la ligne. elles ne disent pas combien de temps tu étais quelque part.
 
@@ -5136,7 +5136,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = sur la carte, une série d
 
 journal.window.map.visible.text.saved = enregistré.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = du plus clair au plus foncé : 1 jour, 2 à 3, 4 à 7, 8 à 14, puis 15 jours ou plus.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = les cinq nuances indiquent le nombre de jours avec un arrêt ici. les tranches sont : 1 jour, 2 à 3 jours, 4 à 7 jours, 8 à 14 jours et 15 jours ou plus.
 
 journal.window.map.visible.text.show.fewer = afficher moins
 
@@ -5204,7 +5204,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = choisis un 
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = choisis une zone sur la carte ou dans la liste, ou un jour dans le calendrier.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = chaque barre est une visite signalée par ton téléphone.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = chaque barre indique un arrêt signalé.
 
 journal.window.map.window.explanation.from.a.checkin = d’après un check-in
 
@@ -5760,3 +5760,9 @@ journal.window.entities.folder.labels.show.fewer = afficher moins
 journal.window.entities.response.label.too.long = limite le libellé à { $maximum } caractères.
 
 journal.window.entities.visible.text.label.hint = un ou deux mots pour décrire qui ou ce que c’est, comme ami, chat ou banque. si ce champ est vide, ton journal peut le remplir, même avec un mot que tu as effacé. ton journal ne modifie jamais un libellé que tu as saisi.
+
+journal.window.map.place.reload = recharger ce lieu
+
+journal.window.map.place.saved.unavailable = enregistré. ton journal n’a pas pu rouvrir ce lieu.
+
+journal.window.map.response.places.unavailable = ton journal n’a pas pu lire ta liste de lieux ; la carte ne peut donc pas savoir lesquels tu as masqués.

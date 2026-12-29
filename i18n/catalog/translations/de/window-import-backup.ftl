@@ -2667,7 +2667,7 @@ journal.window.import.journal.archive.start.merge = Zusammenführen starten
 
 journal.window.import.keep.description = deine Google Keep-Notizen, Checklisten, Anhänge und Blogger-Blogs aus einem Google Takeout-Export übernehmen
 
-journal.window.import.keep.guide = wähle in Google Takeout ("Google Datenexport") Google Keep ("Google Notizen") aus und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
+journal.window.import.keep.guide = wähle in Google Takeout ("Google Datenexport") Google Keep ("Google Notizen"), Blogger oder beides aus und exportiere als ZIP. wähle die ZIP-Datei hier aus, um zu prüfen, was übernommen wird. bei Google Keep-Notizen kannst du außerdem wählen, ob Kopien von Anhängen behalten werden.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -5170,3 +5170,13 @@ journal.window.backup.offload.storage.restore = dein Journal wird versuchen, die
 journal.window.backup.offload.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
 
 journal.window.backup.offload.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen ({ $dates }) enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    [one] dein Journal hat einige Aufnahmen von { $days } Tag in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+   *[other] dein Journal hat einige Aufnahmen von { $days } verschiedenen Tagen in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    [one] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } Tag enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+   *[other] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } verschiedenen Tagen enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+}

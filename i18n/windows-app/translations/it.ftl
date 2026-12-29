@@ -574,3 +574,7 @@ journal.windows.setup.name.label = il tuo nome
 journal.windows.setup.name.placeholder = nome, o come preferisci che ti chiamino
 journal.windows.updates.action.failed = non è stato possibile completare quell'azione di aggiornamento. riprova.
 journal.windows.updates.prefs.save.failed = non è stato possibile salvare le impostazioni di aggiornamento. controlla il file delle impostazioni dell'app e riprova.
+
+journal.windows.open.page.again = riprova ad aprire la pagina
+
+journal.windows.page.unopened = la pagina del tuo diario non si è ancora aperta nel browser. se vedi una scheda vuota, puoi chiuderla.

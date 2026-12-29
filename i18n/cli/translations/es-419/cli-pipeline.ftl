@@ -2980,7 +2980,7 @@ journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Obligato
 
 journal.cli.importer.help.opt.force = { $indent }--force               Volver a importar. Los segmentos previos de una grabación se conservan y la grabación queda duplicada. Las fuentes de datos del cuerpo crean una importación aparte
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Usar la marca de tiempo detectada. AUTO orienta la detección y no es la ruta del archivo
+journal.cli.importer.help.opt.auto = { $indent }--auto                usar la marca de tiempo detectada
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Mostrar lo que se importaría sin escribir en el diario
 
@@ -4173,3 +4173,26 @@ journal.cli.backup.offload.restore.storage.elsewhere = tu diario guardó en copi
 journal.cli.backup.offload.restore.storage.skipped = algunas grabaciones que tu diario guardó en copia de seguridad en un almacenamiento anterior no volvieron.
 
 journal.cli.backup.offload.restore.storage.unknown = tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $dates }. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = {
+    $days_quantity ->
+        [one] tu diario guardó en copia de seguridad algunas grabaciones de { $days } día en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+        [many] tu diario guardó en copia de seguridad algunas grabaciones de { $days } de días diferentes en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+       *[other] tu diario guardó en copia de seguridad algunas grabaciones de { $days } días diferentes en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = {
+    $days_quantity ->
+        [one] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } día. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+        [many] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } de días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+       *[other] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } advertencia: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = {
+    $quantity ->
+        [one] se conservó { $count } transcripción que todavía no puede volver a transcribirse. la configuración de transcripción muestra qué está esperando. vuelve a ejecutar esto cuando esté lista
+        [many] se conservaron { $count } de transcripciones que todavía no pueden volver a transcribirse. la configuración de transcripción muestra qué están esperando. vuelve a ejecutar esto cuando estén listas
+       *[other] se conservaron { $count } transcripciones que todavía no pueden volver a transcribirse. la configuración de transcripción muestra qué están esperando. vuelve a ejecutar esto cuando estén listas
+}

@@ -236,7 +236,7 @@ journal.window.sources.bluesky.activity.like = { $account } menyukai postingan d
 
 journal.window.sources.bluesky.activity.repost = { $account } memposting ulang postingan dari { $subject }.
 
-journal.window.sources.bluesky.catalog.desc = postingan publik, balasan, reaksi dan artikel Standard.site dari akun Bluesky dan Atmosphere Anda
+journal.window.sources.bluesky.catalog.desc = postingan publik, balasan, reaksi, serta artikel Standard.site dan WhiteWind dari akun Bluesky dan Atmosphere Anda
 
 journal.window.sources.bluesky.confirm.action.cancel = batal tanpa menambahkan akun
 
@@ -390,7 +390,7 @@ journal.window.sources.bluesky.footer.edits = edit pada postingan atau artikel y
 
 journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel, atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di tampilan kenangan lalu pindahkan ke tong sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
 
-journal.window.sources.bluesky.kind.article = artikel Standard.site
+journal.window.sources.bluesky.kind.article = artikel
 
 journal.window.sources.bluesky.kind.like = suka
 
@@ -402,11 +402,11 @@ journal.window.sources.bluesky.kind.repost = posting ulang
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = masukkan postingan publik, balasan, kutipan, reaksi dan artikel Standard.site dari akun yang Anda kendalikan ke jurnal Anda.
+journal.window.sources.bluesky.page.lede = masukkan postingan publik, balasan, kutipan, reaksi, serta artikel Standard.site dan WhiteWind dari akun yang Anda kendalikan ke jurnal Anda.
 
 journal.window.sources.bluesky.page.title = Bluesky dan Atmosphere
 
-journal.window.sources.bluesky.prog.col.article = membaca artikel Standard.site
+journal.window.sources.bluesky.prog.col.article = membaca artikel
 
 journal.window.sources.bluesky.prog.col.like = membaca suka
 
@@ -3411,3 +3411,7 @@ journal.window.tiles.suggested.action.add.named = tambahkan { $name }
 journal.window.tiles.suggested.action.add.pin.named = tambahkan dan sematkan { $name }
 
 journal.window.tiles.suggested.action.dismiss.named = tutup { $name }
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } menerbitkan artikel tanpa judul.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } menerbitkan artikel tanpa judul, dengan atribusi kepada { $writer }.

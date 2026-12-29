@@ -4786,7 +4786,7 @@ journal.window.import.keep.description = trae tus notas, listas y archivos adjun
 
 journal.window.import.keep.pick = elige tu archivo ZIP de Google Takeout
 
-journal.window.import.keep.guide = en Google Takeout, selecciona Keep y expórtalo como un ZIP. elige ese ZIP aquí. puedes revisar qué notas entrarán y elegir si conservas copias de sus archivos adjuntos.
+journal.window.import.keep.guide = en Google Takeout, selecciona Keep, Blogger o ambos y expórtalo como un ZIP. elige ese ZIP aquí para revisar qué entra. en las notas de Keep, también puedes elegir si conservas copias de los archivos adjuntos.
 
 journal.window.import.source.blog.name = blogs antiguos
 
@@ -5640,3 +5640,17 @@ journal.window.backup.offload.storage.restore = tu diario intentará restaurar l
 journal.window.backup.offload.storage.skipped = algunas grabaciones que tu diario guardó en copia de seguridad en un almacenamiento anterior no volvieron.
 
 journal.window.backup.offload.storage.unknown = tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $dates }. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+
+journal.window.backup.offload.storage.elsewhere.days = {
+    $days_quantity ->
+        [one] tu diario guardó en copia de seguridad algunas grabaciones de { $days } día en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+        [many] tu diario guardó en copia de seguridad algunas grabaciones de { $days } de días diferentes en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+       *[other] tu diario guardó en copia de seguridad algunas grabaciones de { $days } días diferentes en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+}
+
+journal.window.backup.offload.storage.unknown.days = {
+    $days_quantity ->
+        [one] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } día. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+        [many] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } de días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+       *[other] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
+}

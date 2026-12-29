@@ -2561,10 +2561,10 @@ journal.window.speakers.visible.text.unknown.speaker = voce senza nome
 journal.window.speakers.voice.analysis.error = non è stato possibile analizzare gli schemi vocali: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-        [one] questa voce è comparsa in 1 conversazione, conservata nel tuo diario. di' chi è e da ora in poi verrà riconosciuta.
-       [many] questa voce è comparsa in { $count } di conversazioni, tutte conservate nel tuo diario. di' chi è e da ora in poi verrà riconosciuta.
-       *[other] questa voce è comparsa in { $count } conversazioni, tutte conservate nel tuo diario. di' chi è e da ora in poi verrà riconosciuta.
-    }
+    [one] questa voce è comparsa in 1 conversazione. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
+    [many] questa voce è comparsa in { $count } di conversazioni. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
+   *[other] questa voce è comparsa in { $count } conversazioni. darle un nome aiuta il tuo diario a riconoscerla di nuovo.
+}
 
 journal.window.speakers.who.create.named.person = aggiungi "{ $person_name }" come persona nuova
 
@@ -5107,9 +5107,9 @@ journal.window.transcripts.speech.wait.failed.body = qualcosa ha interrotto la c
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = l'elaborazione confidenziale non trascrive in { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = l'elaborazione confidenziale non trascrive in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = questa registrazione resta nel tuo diario e non viene inviata fuori. per trascrivere in { $language } sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non viene inviata fuori.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = la trascrizione del parlato non è attiva
 
@@ -5121,7 +5121,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = questa registra
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = la trascrizione in { $language } non è disponibile
 
-journal.window.transcripts.speech.wait.unsupported.language.body = questa registrazione resta nel tuo diario e non è stata inviata fuori. puoi scegliere un'altra lingua per questa registrazione qui sotto.
+journal.window.transcripts.speech.wait.unsupported.language.body = questa registrazione resta nel tuo diario e non viene inviata fuori. puoi scegliere un'altra lingua per questa registrazione qui sotto.
 
 journal.window.transcripts.speech.wait.unknown.heading = non è stato possibile controllare i file del parlato per { $language }
 
@@ -5999,3 +5999,45 @@ journal.window.transcripts.browse.partial.resolved = tutti gli elementi di quest
 journal.window.transcripts.speech.wait.not.offered.yet.body = questa registrazione audio resta nel tuo diario. mentre attende, non viene inviata altrove per la trascrizione. non appena la trascrizione in { $language } sarà pronta per il tuo diario, verrà trascritta automaticamente. se nella registrazione si parla un'altra lingua, sceglila qui sotto.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = in attesa della trascrizione in { $language }
+
+journal.window.notifications.security.original = avviso originale: { $title }
+
+journal.window.notifications.security.resolved = avviso di aggiornamento di sicurezza risolto
+
+journal.window.notifications.security.withdrawn = avviso di aggiornamento di sicurezza ritirato
+
+journal.window.transcripts.folder.group.all = tutti { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    [one] { $files } file
+    [many] { $files } di file
+   *[other] { $files } file
+}
+
+journal.window.transcripts.folder.group.mostly = soprattutto { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    [one] { $files } file da { $from } a { $folder }
+    [many] { $files } di file da { $from } a { $folder }
+   *[other] { $files } file da { $from } a { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    [one] { $files } file in { $folder }
+    [many] { $files } di file in { $folder }
+   *[other] { $files } file in { $folder }
+}
+
+journal.window.transcripts.folder.group.show = mostra i file
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    [one] { $folders } e { $more } altra cartella
+    [many] { $folders } e { $more } di altre cartelle
+   *[other] { $folders } e { $more } altre cartelle
+}
+
+journal.window.transcripts.folder.verb.lastchanged = ultima modifica
+
+journal.window.transcripts.folder.verb.moved = spostato
+
+journal.window.transcripts.social.kind.whitewind.article = articolo WhiteWind

@@ -3876,7 +3876,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - లోకల్ ప్రాసెసింగ్
 
-journal.window.settings.transcribe.languages.body = ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో పని చేస్తుంది. చైనీస్, హిందీ, థాయ్, తెలుగు, బర్మీస్ సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, ఇతర భాషల్లోని మాటలకు చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
+journal.window.settings.transcribe.languages.body = ట్రాన్స్‌క్రిప్షన్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో పని చేస్తుంది. మరిన్ని భాషలపై మేము పని చేస్తున్నాము. ఇతర భాషల్లోని మాటలకు ఇంకా చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
 
 journal.window.settings.transcribe.languages.detail.list = ఇంగ్లీష్, ఇటాలియన్, ఉక్రేనియన్, ఎస్టోనియన్, క్రొయేషియన్, గ్రీక్, చెక్, జర్మన్, డచ్, డానిష్, పోర్చుగీస్, పోలిష్, ఫిన్నిష్, ఫ్రెంచ్, బల్గేరియన్, మాల్టీస్, రష్యన్, రొమేనియన్, లాట్వియన్, లిథువేనియన్, స్పానిష్, స్లోవాక్, స్లోవేనియన్, స్వీడిష్, హంగేరియన్.
 
@@ -6899,7 +6899,7 @@ journal.window.settings.spoken.readiness.low.disk = { $language } మాటల �
 
 journal.window.settings.spoken.readiness.failed = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లను సిద్ధం చేయలేకపోయింది. కింద మాటల ప్యాక్‌లలో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు. { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు మీ జర్నల్‌లోనే వేచి ఉంటాయి, బయటకు పంపబడవు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు. { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు మీ జర్నల్‌లోనే వేచి ఉంటాయి, బయటకు పంపబడవు. వాటిని మీ జర్నల్ కంప్యూటర్‌లో ట్రాన్స్క్రిప్ట్ చేయడానికి, ఆలోచన వ్యూలో "సేవ ద్వారా ఆడియోను ట్రాన్స్క్రిప్ట్ చేయండి" ఆఫ్ చేయండి.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు. { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు మీ జర్నల్‌లోనే వేచి ఉంటాయి, బయటకు పంపబడవు.
 
@@ -7627,7 +7627,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } "{ $titl
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = మీ Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, ప్రతిస్పందనలు, Standard.site వ్యాసాలు
+journal.window.sources.bluesky.catalog.desc = మీ Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, ప్రతిస్పందనలు, Standard.site, WhiteWind వ్యాసాలు
 
 journal.window.sources.bluesky.row.ready = మీ పబ్లిక్ పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనలను తీసుకురావడానికి Bluesky లేదా Atmosphere ఖాతాను కనెక్ట్ చేయండి.
 
@@ -7657,7 +7657,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } ఇప్పటిక�
 
 journal.window.sources.bluesky.page.title = Bluesky, Atmosphere
 
-journal.window.sources.bluesky.page.lede = మీ నియంత్రణలో ఉన్న ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, ప్రతిస్పందనలు, Standard.site వ్యాసాలను మీ జర్నల్‌లోకి తీసుకురండి.
+journal.window.sources.bluesky.page.lede = మీ నియంత్రణలో ఉన్న ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, ప్రతిస్పందనలు, Standard.site, WhiteWind వ్యాసాలను మీ జర్నల్‌లోకి తీసుకురండి.
 
 journal.window.sources.bluesky.trust.surface = సైన్ ఇన్ చేయడం వల్ల ఈ ఖాతా మీ నియంత్రణలో ఉందని మాత్రమే నిరూపితమవుతుంది. మీ జర్నల్ నేరుగా మీ ఖాతా హోస్ట్ నుండి పబ్లిక్ పోస్ట్‌లు, వ్యాసాలు, చర్యలను చదువుతుంది; మీ ఖాతాలో ఎప్పుడూ పోస్ట్ చేయదు, లైక్ చేయదు, ఏదీ మార్చదు. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
 
@@ -7745,7 +7745,7 @@ journal.window.sources.bluesky.confirm.group.reactions = మీ ప్రతి�
 
 journal.window.sources.bluesky.kind.post = పోస్ట్‌లు, రిప్లైలు, కోట్‌లు
 
-journal.window.sources.bluesky.kind.article = Standard.site వ్యాసాలు
+journal.window.sources.bluesky.kind.article = వ్యాసాలు
 
 journal.window.sources.bluesky.kind.repost = రీపోస్ట్‌లు
 
@@ -7799,7 +7799,7 @@ journal.window.sources.bluesky.prog.open = అంశాలను తీసుక
 
 journal.window.sources.bluesky.prog.col.post = పోస్ట్‌లను చదువుతోంది
 
-journal.window.sources.bluesky.prog.col.article = Standard.site వ్యాసాలను చదువుతోంది
+journal.window.sources.bluesky.prog.col.article = వ్యాసాలను చదువుతోంది
 
 journal.window.sources.bluesky.prog.col.repost = రీపోస్ట్‌లను చదువుతోంది
 
@@ -8637,3 +8637,11 @@ journal.window.settings.logs.response.saved = మీ మార్పు సే�
 journal.window.settings.logs.response.unreadable = ఈ చర్యలను చదవడం సాధ్యం కాలేదు.
 
 journal.window.settings.spoken.readiness.not.offered.yet = { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి ఏ భాష మాట్లాడినా కొత్త ఆడియో రికార్డింగ్‌లు మీ జర్నల్‌లో వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి. మీరు ఎక్కువగా వేరే భాష మాట్లాడేవారైతే, కొత్త ఆడియో రికార్డింగ్‌ల కోసం పైన దాన్ని ఎంచుకోండి.
+
+journal.window.settings.transcribe.languages.body.with.local = ట్రాన్స్‌క్రిప్షన్ ఇంగ్లీష్, మరో 24 యూరోపియన్ భాషల్లో మీ జర్నల్ కంప్యూటర్‌లో, కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. { $languages } కోసం ఇది మీ జర్నల్ కంప్యూటర్‌లో మాత్రమే పని చేస్తుంది. మరిన్ని భాషలపై పని చేస్తున్నాం. ఇతర భాషల మాటలకు ఇంకా చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
+
+journal.window.settings.transcribe.languages.detail.local = మీ జర్నల్ కంప్యూటర్‌లో మాత్రమే: { $languages }.
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } శీర్షిక లేని వ్యాసాన్ని ప్రచురించారు.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } శీర్షిక లేని వ్యాసాన్ని ప్రచురించారు, రచయితగా { $writer } పేర్కొనబడ్డారు.

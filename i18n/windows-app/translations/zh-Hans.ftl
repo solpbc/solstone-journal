@@ -554,3 +554,7 @@ journal.windows.setup.name.label = 你的姓名
 journal.windows.setup.name.placeholder = 名字，或平时大家对你的称呼
 journal.windows.updates.action.failed = 无法完成该更新操作。重试。
 journal.windows.updates.prefs.save.failed = 无法保存你的更新设置。检查你的应用设置文件后重试。
+
+journal.windows.open.page.again = 再次尝试打开页面
+
+journal.windows.page.unopened = 你的 journal 页面尚未在浏览器中打开。如果看到空白标签页，可以关闭它。

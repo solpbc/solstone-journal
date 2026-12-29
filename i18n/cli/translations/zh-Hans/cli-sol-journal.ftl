@@ -2562,7 +2562,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 已暂�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }通过 journal 导入媒体{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` 需要 journal 主机。在 journal 主机上用 `{ $solstone_journal_importer }` 运行。
+journal.cli.sol.import.host.option = `{ $option }` 只能在你的 journal 所在的设备上配合 `{ $solstone_journal_importer }` 使用。
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: 无法连接 journal。用 '{ $solstone_journal_up }' 启动它，然后重试。{ $line_break }
 
@@ -3794,3 +3794,19 @@ journal.cli.sol.call.thinking.key.set = 已设置密钥
 journal.cli.journal.help.overview.v3 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }显示版本{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }启用详细模式
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' 在回收站里；在设置里恢复它，或者先抹掉它，再让这个名称退役
+
+journal.cli.sol.import.host.guidance.v2 = 不支持 `{ $auto } { $guidance }`。改用 `{ $timestamp }`。
+
+journal.cli.sol.journal.retention.older = 正在运行的 journal 版本低于此命令，因此未作任何更改。在运行该 journal 的电脑上重启它，然后重试。如果再次看到此提示，说明那台电脑上的版本也较旧，在那台电脑上更新 { $brand } 并再次重启 journal。
+
+journal.cli.sol.skills.setup.warning.fix = 如果想在那里使用 { $brand } 的版本，先将 { $paths } 移到别处，然后运行 { $command }
+
+journal.cli.sol.skills.setup.warning.message = 已保留 { $paths } 处原有的内容
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } 冲突
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } 已过时
+
+journal.cli.sol.skills.warning.conflict = 警告 { $agent } { $skill } -> { $path }（已保留现有链接；如果想改用 { $brand } 的版本，先将 { $path } 移到别处，然后运行 { $command }）
+
+journal.cli.sol.skills.warning.uninstall.conflict = 警告 { $agent } { $skill } -> { $path }（指向其他位置；已保留）

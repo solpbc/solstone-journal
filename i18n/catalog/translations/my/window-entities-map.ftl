@@ -4232,7 +4232,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = ဖျော့သွားသည့် ဘားတွင် ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိပါ။
 
-journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့် ဘားများက ဖုန်းပို့သည့် သွားရောက်မှု၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာများ ဖြစ်သည်။
+journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာများ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာများ ဖြစ်သည်။
 
 journal.window.map.month.time.all.day = တစ်နေ့လုံး
 
@@ -4374,11 +4374,11 @@ journal.window.map.visible.text.days.here = ဤနေရာတွင် ရှ�
 
 journal.window.map.visible.text.days.with.a.stop = နားခဲ့သည့် ရက်များ
 
-journal.window.map.visible.text.each.area.is.about.across = ဒေသတစ်ခုစီ အကျယ် { $distance } ခန့် ရှိသည်။ ထိုအတွင်း ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
+journal.window.map.visible.text.each.area.is.about.across = ဒေသတစ်ခုစီ အကျယ် { $distance } ခန့် ရှိသည်။ ထိုအတွင်း ပေးပို့သည့် နားခဲ့ရာများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ မှတ်တမ်းတိုင်းကို အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်နိုင်ပြီး အခြားအရာများကဲ့သို့ ၎င်း၏ အပိုင်းများကို ဖျက်နိုင်သည်။ ဖျက်လိုက်သည့် အပိုင်းသည် မြေပုံ မြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားခံရသည်။
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ဖုန်းပို့သည့် သွားရောက်မှု၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်တိုင်း ရက်စာမျက်နှာတွင် ရှိသည်။
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ပေးပို့သည့် နားခဲ့ရာ၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်ကြည့်ရန် ရက်ရွေးပါ။
 
 journal.window.map.visible.text.for.readings.the.times.are.the = စာရင်းတစ်တန်းတွင် ပြထားသည့် အချိန်များက ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်၏ အချိန်များ ဖြစ်သည်။ မည်သည့်နေရာတွင် မည်မျှကြာခဲ့သည်ကို မဖော်ပြပါ။
 
@@ -4416,7 +4416,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = မြေပုံတွ�
 
 journal.window.map.visible.text.saved = သိမ်းပြီး။
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = 1 ရက်အတွက် အဖျော့ဆုံး၊ 2 မှ 3 ရက်၊ 4 မှ 7 ရက်၊ 8 မှ 14 ရက်နှင့် 15 ရက်နှင့်အထက်အတွက် အရင့်ဆုံးအထိ အရောင်ပြသည်။
+journal.window.map.visible.text.shades.run.from.day.lightest.through = အရောင် 5 ဆင့်က ဤနေရာတွင် နားခဲ့သည့် ရက်အရေအတွက်ကို ပြသည်။ အပိုင်းအခြားများသည် 1 ရက်၊ 2 မှ 3 ရက်၊ 4 မှ 7 ရက်၊ 8 မှ 14 ရက်နှင့် 15 ရက်နှင့်အထက် ဖြစ်သည်။
 
 journal.window.map.visible.text.show.fewer = အနည်းငယ်သာ ပြ
 
@@ -4482,7 +4482,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = ပြက�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = မြေပုံ သို့မဟုတ် စာရင်းမှ ဒေသတစ်ခု ရွေးပါ။ ပြက္ခဒိန်မှ ရက်တစ်ရက်ကိုလည်း ရွေးနိုင်သည်။
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = ဘားတစ်ခုစီက ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုတစ်ခုကို ပြသည်။
+journal.window.map.window.explanation.each.bar.is.a.visit.your = ဘားတစ်ခုစီက ပေးပို့သည့် နားခဲ့ရာတစ်ခုကို ပြသည်။
 
 journal.window.map.window.explanation.from.a.checkin = check-in မှ
 
@@ -4965,3 +4965,9 @@ journal.window.entities.folder.labels.show.fewer = လျှော့ပြ
 journal.window.entities.response.label.too.long = အညွှန်းကို စာလုံး { $maximum } လုံး သို့မဟုတ် ထိုထက်နည်းအောင် ထားပါ။
 
 journal.window.entities.visible.text.label.hint = ဤအရာသည် မည်သူ သို့မဟုတ် မည်သည့်အရာ ဖြစ်ကြောင်း ဖော်ပြသည့် စကားလုံး တစ်လုံး နှစ်လုံး (ဥပမာ မိတ်ဆွေ၊ ကြောင် သို့မဟုတ် ဘဏ်) ဖြစ်သည်။ အလွတ်ဖြစ်နေပါက သင်ရှင်းလင်းထားသည့် စကားလုံး ဖြစ်နေလျှင်ပင် သင့်ဂျာနယ်က ဖြည့်ထားနိုင်သည်။ သင်ရိုက်ထည့်ထားသည့် အညွှန်းကို သင့်ဂျာနယ်က မည်သည့်အခါမျှ မပြောင်းပါ။
+
+journal.window.map.place.reload = ဤနေရာကို ပြန်ဖွင့်
+
+journal.window.map.place.saved.unavailable = သိမ်းပြီး။ ဂျာနယ်က ဤနေရာကို ပြန်မဖွင့်နိုင်ပါ။
+
+journal.window.map.response.places.unavailable = သင့်ဂျာနယ်က နေရာစာရင်းကို မဖတ်နိုင်သောကြောင့် မည်သည့်နေရာများကို ဖျောက်ထားသည်ကို မြေပုံက မသိနိုင်ပါ။

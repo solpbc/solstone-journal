@@ -4910,3 +4910,13 @@ journal.window.backup.status.link.failing.guide = quand la sauvegarde ne fonctio
 journal.window.backup.status.schedule.running = une sauvegarde est en cours.
 
 journal.window.items.show.newer = afficher les plus récents (encore { $remaining })
+
+journal.window.thinking.runs.all.day = exécutions pour { $day }
+
+journal.window.thinking.runs.find.experiences = recherche d’expériences dans une facette
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = vérification des chevauchements d’expériences
+
+journal.window.thinking.runs.suggest.facts = suggestion de faits sur les entités

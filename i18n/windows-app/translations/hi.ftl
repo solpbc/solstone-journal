@@ -573,3 +573,7 @@ journal.windows.setup.name.label = आपका नाम
 journal.windows.setup.name.placeholder = पहला नाम, या आपका प्रचलित नाम
 journal.windows.updates.action.failed = अपडेट की वह कार्रवाई पूरी नहीं हो सकी। फिर कोशिश करें।
 journal.windows.updates.prefs.save.failed = अपडेट सेटिंग्स सहेजी नहीं जा सकीं। अपनी ऐप सेटिंग्स फ़ाइल जाँचें और फिर कोशिश करें।
+
+journal.windows.open.page.again = पेज फिर खोलने की कोशिश करें
+
+journal.windows.page.unopened = आपके जर्नल का पेज अभी तक आपके ब्राउज़र में नहीं खुला है। अगर कोई खाली टैब दिखे, तो उसे बंद कर सकते हैं।

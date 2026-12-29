@@ -1321,7 +1321,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }支持单流单�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }保存前显示大小；--dry-run 不保存任何内容。
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         采用检测到的时间戳；AUTO 是说明，不是文件路径
+journal.cli.importer.help.opt.auto = { $indent }--auto                采用检测到的时间戳
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            列出可同步的导入器后端
 
@@ -3939,3 +3939,17 @@ journal.cli.backup.offload.restore.storage.elsewhere = 你的 journal 将 { $dat
 journal.cli.backup.offload.restore.storage.skipped = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
 
 journal.cli.backup.offload.restore.storage.unknown = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    *[other] 你的 journal 将 { $days } 个不同日期的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    *[other] 你的 journal 无法判断 { $days } 个不同日期的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } 警告：{ $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    *[other] 已保留 { $count } 份暂时无法重新转写的转写。转写设置会显示它们正在等待什么。就绪后再运行一次
+}

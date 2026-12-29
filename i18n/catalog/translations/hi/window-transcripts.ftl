@@ -2984,11 +2984,10 @@ journal.window.speakers.visible.text.unknown.speaker = बिना नाम �
 
 journal.window.speakers.voice.analysis.error = आवाज़ के पैटर्न का विश्लेषण नहीं हो सका: { $detail }
 
-journal.window.speakers.who.conversations =
-    { $count_quantity ->
-        [one] यह आवाज़ { $count } बातचीत में मिली है, जो आपके जर्नल में रखी है। बताएँ यह कौन है, ताकि आगे से आवाज़ पहचानी जाए।
-       *[other] यह आवाज़ { $count } बातचीतों में मिली है, जो आपके जर्नल में रखी हैं। बताएँ यह कौन है, ताकि आगे से आवाज़ पहचानी जाए।
-    }
+journal.window.speakers.who.conversations = { $count_quantity ->
+    [one] यह आवाज़ { $count } बातचीत में आई। इसका नाम रखने से आपके जर्नल को इसे फिर पहचानने में मदद मिलती है।
+   *[other] यह आवाज़ { $count } बातचीतों में आई। इसका नाम रखने से आपके जर्नल को इसे फिर पहचानने में मदद मिलती है।
+}
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" को नए व्यक्ति के तौर पर जोड़ें
 
@@ -4826,7 +4825,7 @@ journal.window.transcripts.speech.wait.failed.body = किसी कारण �
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें।
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी जाती। अपने जर्नल के कंप्यूटर पर { $language } की बोली को टेक्स्ट में बदलने के लिए, विश्लेषण व्यू में "सेवा पर ऑडियो को टेक्स्ट में बदलें" बंद करें।
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है।
 
@@ -5559,3 +5558,41 @@ journal.window.transcripts.browse.partial.resolved = इस दिन की स
 journal.window.transcripts.speech.wait.not.offered.yet.body = यह ऑडियो रिकॉर्डिंग आपके जर्नल में रहती है। इंतज़ार करते समय इसे टेक्स्ट में बदलने के लिए बाहर नहीं भेजा जाता। आपके जर्नल के लिए { $language } की बोली को टेक्स्ट में बदलना तैयार होते ही यह अपने आप टेक्स्ट में बदल दी जाएगी। अगर इसमें कोई और भाषा बोली गई है, तो नीचे उसे चुनें।
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } बोली को टेक्स्ट में बदलने की प्रतीक्षा
+
+journal.window.notifications.security.original = मूल सूचना: { $title }
+
+journal.window.notifications.security.resolved = सुरक्षा अपडेट की सूचना हल हो गई
+
+journal.window.notifications.security.withdrawn = सुरक्षा अपडेट की सूचना वापस ली गई
+
+journal.window.transcripts.folder.group.all = सभी { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    [one] { $files } फ़ाइल
+   *[other] { $files } फ़ाइलें
+}
+
+journal.window.transcripts.folder.group.mostly = ज़्यादातर { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    [one] { $from } से { $folder } में { $files } फ़ाइल
+   *[other] { $from } से { $folder } में { $files } फ़ाइलें
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    [one] { $folder } में { $files } फ़ाइल
+   *[other] { $folder } में { $files } फ़ाइलें
+}
+
+journal.window.transcripts.folder.group.show = फ़ाइलें दिखाएँ
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    [one] { $folders } और { $more } अन्य फ़ोल्डर
+   *[other] { $folders } और { $more } अन्य फ़ोल्डर
+}
+
+journal.window.transcripts.folder.verb.lastchanged = आखिरी बदलाव
+
+journal.window.transcripts.folder.verb.moved = ले जाई गई
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind लेख

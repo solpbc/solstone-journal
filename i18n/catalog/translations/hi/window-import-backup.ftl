@@ -2665,7 +2665,7 @@ journal.window.import.journal.archive.start.merge = मिलाना शुर
 
 journal.window.import.keep.description = Google Takeout एक्सपोर्ट से अपने Google Keep के नोट, चेकलिस्ट, अटैचमेंट और Blogger के ब्लॉग यहाँ लाएँ
 
-journal.window.import.keep.guide = Google Takeout में Keep चुनें और उसे ZIP के रूप में एक्सपोर्ट करें। यहाँ वह ZIP चुनें। आप समीक्षा कर सकते हैं कि कौन-से नोट आएँगे और चुन सकते हैं कि उनके अटैचमेंट की प्रतियाँ रखनी हैं या नहीं।
+journal.window.import.keep.guide = Google Takeout में Keep, Blogger, या दोनों चुनें और ZIP के रूप में एक्सपोर्ट करें। क्या आएगा इसकी समीक्षा के लिए यहाँ वह ZIP चुनें। Keep नोट के लिए आप यह भी चुन सकते हैं कि अटैचमेंट की प्रतियाँ रखनी हैं या नहीं।
 
 journal.window.import.keep.name = Google Takeout
 
@@ -5178,3 +5178,13 @@ journal.window.backup.offload.storage.restore = आपका जर्नल अ
 journal.window.backup.offload.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
 
 journal.window.backup.offload.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    [one] आपके जर्नल ने { $days } दिन की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+   *[other] आपके जर्नल ने { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    [one] आपका जर्नल यह नहीं बता सकता कि { $days } दिन की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+   *[other] आपका जर्नल यह नहीं बता सकता कि { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+}

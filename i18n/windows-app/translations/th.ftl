@@ -572,3 +572,7 @@ journal.windows.setup.name.label = ชื่อของคุณ
 journal.windows.setup.name.placeholder = ชื่อจริง หรือชื่อที่คุณใช้เรียก
 journal.windows.updates.action.failed = ดำเนินการอัปเดตนั้นไม่สำเร็จ ลองอีกครั้ง
 journal.windows.updates.prefs.save.failed = บันทึกการตั้งค่าการอัปเดตไม่ได้ ตรวจสอบไฟล์การตั้งค่าแอปแล้วลองอีกครั้ง
+
+journal.windows.open.page.again = ลองเปิดหน้าอีกครั้ง
+
+journal.windows.page.unopened = หน้า journal ของคุณยังไม่ได้เปิดในเบราว์เซอร์ หากเห็นแท็บว่าง คุณปิดแท็บนั้นได้

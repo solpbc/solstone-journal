@@ -2893,7 +2893,7 @@ journal.window.search.entry.close = chiudi l'elemento
 
 journal.window.search.entry.loading = caricamento dell'elemento…
 
-journal.window.search.entry.open = leggi l'elemento corrispondente
+journal.window.search.entry.open = leggi di più
 
 journal.window.search.entry.reindexed = questo file è stato indicizzato di nuovo dopo la tua ricerca, quindi potrebbe non corrispondere al risultato
 
@@ -5285,7 +5285,7 @@ journal.window.health.speech.packs.explanation.update.failed = i file del parlat
 
 journal.window.health.speech.packs.explanation.update.metered = i file del parlato già installati per { $language } continuano a trascrivere come al solito. apri le impostazioni di trascrizione per scaricare l'aggiornamento sulla connessione a consumo, oppure attendi una rete non a consumo.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l'audio in attesa resta nel tuo diario e non viene inviato fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l'audio in attesa resta nel tuo diario e non viene inviato fuori. per trascrivere in { $language } sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = l'audio in attesa resta nel tuo diario e non viene inviato fuori.
 
@@ -5912,3 +5912,19 @@ journal.window.tiles.suggested.action.dismiss.named = ignora { $name }
 journal.setup.request.failed = non è stato possibile completare quel passaggio. riprova.
 
 journal.setup.request.unanswered = nessuna risposta
+
+journal.window.home.languages.hosted.unavailable.body = l'audio impostato su { $language } resta in attesa nel tuo diario e non viene inviato fuori. per trascriverlo sul computer del tuo diario, disattiva "trascrivi l'audio tramite il servizio" nella vista di ragionamento.
+
+journal.window.items.notice.degraded.days = non è stato possibile leggere qualcosa di { $days }, quindi questo elenco potrebbe essere incompleto.
+
+journal.window.search.hit.also = anche { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] { $count } in più
+    [many] { $count } in più
+   *[other] { $count } in più
+}
+
+journal.window.search.status.none.transactions = nessuna transazione corrisponde.
+
+journal.window.search.transactions.everything = cerca tutto

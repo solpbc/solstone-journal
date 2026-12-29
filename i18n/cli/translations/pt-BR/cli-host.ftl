@@ -3433,3 +3433,9 @@ journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }c
 journal.cli.host.install.provider.observe.existing.with.different.target = a instalação de { $provider } foi substituída por outra para um destino diferente. o resultado da instalação original é desconhecido, e a saída de estado é da instalação que a substituiu.
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = não é mais possível acompanhar a instalação de { $provider } porque o estado atual não tem destino. o resultado dessa instalação é desconhecido.
+
+journal.cli.host.experiences.list.facet.failed = não foi possível listar as vivências da faceta { $facet }: { $error }
+
+journal.cli.host.experiences.list.facets.failed = não foi possível listar as facetas: { $error }
+
+journal.cli.host.experiences.list.failed = não foi possível listar as vivências: { $error }

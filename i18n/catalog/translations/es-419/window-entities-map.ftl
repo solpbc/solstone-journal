@@ -4045,7 +4045,7 @@ journal.window.map.month.live.showing.choice = mostrando{ $slot1 }{ $name }
 
 journal.window.map.month.map.nothing.drawn = aquí no hay nada dibujado
 
-journal.window.map.month.strip.visits.and.stays = las barras rellenas son visitas que reportó tu teléfono. las barras con contorno son estancias que dedujo tu diario.
+journal.window.map.month.strip.visits.and.stays = las barras rellenas muestran paradas reportadas. las barras con contorno muestran estancias que dedujo tu diario.
 
 journal.window.map.month.time.all.day = todo el día
 
@@ -4173,11 +4173,11 @@ journal.window.map.visible.text.days.here = días aquí
 
 journal.window.map.visible.text.days.with.a.stop = días con una parada
 
-journal.window.map.visible.text.each.area.is.about.across = cada área mide alrededor de { $distance } de ancho e incluye sus paradas: las visitas que reportó tu teléfono y las estancias que dedujo tu diario.
+journal.window.map.visible.text.each.area.is.about.across = cada área mide alrededor de { $distance } de ancho. incluye las paradas reportadas y cualquier estancia que dedujo tu diario.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = cada registro de arriba se abre en la vista recuerdos, donde eliminas sus segmentos como cualquier otro. un segmento eliminado sale de la vista mapa y de la búsqueda.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = las barras rellenas son visitas que reportó tu teléfono. las de contorno son estancias que dedujo tu diario. cada lectura aparece en la página de su día.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = las barras rellenas muestran paradas reportadas. las de contorno muestran estancias que dedujo tu diario. elige un día para ver sus lecturas.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = en las lecturas, las horas indican cuándo se tomaron la primera y la última lectura de la fila. no indican cuánto tiempo estuviste en un lugar.
 
@@ -4215,7 +4215,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = en el mapa, una serie de l
 
 journal.window.map.visible.text.saved = se guardó.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = los sombreados van de 1 día, el más claro, pasando por 2 a 3, 4 a 7 y 8 a 14, hasta 15 días o más, el más oscuro.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = los cinco sombreados muestran cuántos días hiciste una parada aquí. los rangos son 1 día, 2 a 3 días, 4 a 7 días, 8 a 14 días y 15 días o más.
 
 journal.window.map.visible.text.show.fewer = mostrar menos
 
@@ -4277,7 +4277,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = elige un d�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = elige un área en el mapa o en la lista, o un día en el calendario.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra es una visita que reportó tu teléfono.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra muestra una parada reportada.
 
 journal.window.map.window.explanation.from.a.checkin = de un check-in
 
@@ -5895,3 +5895,9 @@ journal.window.entities.folder.labels.show.fewer = mostrar menos
 journal.window.entities.response.label.too.long = mantén la etiqueta en { $maximum } caracteres o menos.
 
 journal.window.entities.visible.text.label.hint = una o dos palabras para indicar quién o qué es, como amigo, gato o banco. si está vacía, tu diario puede completarla, incluso con una palabra que borraste. tu diario nunca cambia una que escribiste.
+
+journal.window.map.place.reload = recargar este lugar
+
+journal.window.map.place.saved.unavailable = se guardó. tu diario no pudo volver a abrir este lugar.
+
+journal.window.map.response.places.unavailable = tu diario no pudo leer tu lista de lugares, así que el mapa no puede saber cuáles ocultaste.

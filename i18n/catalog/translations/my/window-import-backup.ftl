@@ -2581,7 +2581,7 @@ journal.window.import.journal.archive.start.merge = ပေါင်းစည်�
 
 journal.window.import.keep.description = Google Takeout ထုတ်ယူမှုမှ Google Keep မှတ်စုများ၊ စစ်ဆေးရန်စာရင်းများ၊ ပူးတွဲဖိုင်များနှင့် Blogger ဘလော့ဂ်များကို ထည့်သွင်းပါ
 
-journal.window.import.keep.guide = Google Takeout တွင် Keep ကို ရွေးပြီး ZIP အဖြစ် ထုတ်ယူပါ။ ထို ZIP ကို ဤနေရာတွင် ရွေးပါ။ မည်သည့်မှတ်စုများ ထည့်ဝင်မည်ကို ပြန်စစ်နိုင်ပြီး ၎င်းတို့၏ ပူးတွဲဖိုင် မိတ္တူများကို သိမ်းထားမည်လား ရွေးနိုင်သည်။
+journal.window.import.keep.guide = Google Takeout တွင် Keep၊ Blogger သို့မဟုတ် နှစ်ခုလုံးကို ရွေးပြီး ZIP အဖြစ် ထုတ်ယူပါ။ ဝင်လာမည့်အရာများကို ပြန်စစ်ရန် ထို ZIP ကို ဤနေရာတွင် ရွေးပါ။ Keep မှတ်စုများအတွက် ပူးတွဲဖိုင် မိတ္တူများကို သိမ်းထားမည်လားလည်း ရွေးနိုင်သည်။
 
 journal.window.import.keep.name = Google Takeout
 
@@ -4916,3 +4916,11 @@ journal.window.backup.offload.storage.restore = သင့်ဂျာနယ်�
 journal.window.backup.offload.storage.skipped = သင့်ဂျာနယ်က ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ ပြန်မရပါ။
 
 journal.window.backup.offload.storage.unknown = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+   *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
+}

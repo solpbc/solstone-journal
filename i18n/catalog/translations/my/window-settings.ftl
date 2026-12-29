@@ -3118,7 +3118,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
 
-journal.window.settings.transcribe.languages.body = အသံကို စာသားပြောင်းခြင်းသည် အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ တရုတ်၊ ဟိန္ဒီ၊ ထိုင်း၊ တယ်လူဂူနှင့် မြန်မာ အပါအဝင် နောက်ထပ် ဘာသာစကားများကို အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ အခြားဘာသာစကားများဖြင့် ပြောသော စကားသံတွင် ဖတ်၍ရသည့် အသံမှ ကူးထားသည့်စာ ရှိမည်မဟုတ်ပါ။
+journal.window.settings.transcribe.languages.body = အသံကို စာသားပြောင်းခြင်းသည် အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ နောက်ထပ် ဘာသာစကားများကိုလည်း လုပ်ဆောင်နေသည်။ အခြားမည်သည့် ဘာသာစကားဖြင့် ပြောသည့် စကားသံတွင်မျှ ဖတ်၍ရသည့် အသံမှ ကူးထားသည့်စာ မရှိသေးပါ။
 
 journal.window.settings.transcribe.languages.detail.list = ခရိုအေးရှား၊ ချက်၊ ဂရိ၊ ဂျာမန်၊ စပိန်၊ ဆလိုဗေးနီးယား၊ ဆလိုဗက်၊ ဆွီဒင်၊ ဒတ်ချ်၊ ဒိန်းမတ်၊ ပေါ်တူဂီ၊ ပိုလန်၊ ပြင်သစ်၊ ဖင်လန်၊ ဘူလ်ဂေးရီးယား၊ မော်လ်တာ၊ ယူကရိန်း၊ ရုရှား၊ ရိုမေးနီးယား၊ လစ်သူယေးနီးယား၊ လတ်ဗီးယား၊ ဟန်ဂေရီ၊ အီတလီ၊ အက်စ်တိုးနီးယားနှင့် အင်္ဂလိပ်။
 
@@ -5953,7 +5953,7 @@ journal.window.settings.spoken.readiness.low.disk = { $language } စကား�
 
 journal.window.settings.spoken.readiness.failed = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များကို မပြင်ဆင်နိုင်ခဲ့ပါ။ အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ထပ်စမ်းပါ။
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ။ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ။ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စာသားပြောင်းရန် စဉ်းစားမှု မြင်ကွင်းရှိ "ဝန်ဆောင်မှုတွင် အသံကို စာသားပြောင်း" ကို ပိတ်ပါ။
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ။ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။
 
@@ -6596,7 +6596,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } က { $w
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = သင့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site ဆောင်းပါးများ
+journal.window.sources.bluesky.catalog.desc = သင့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site နှင့် WhiteWind ဆောင်းပါးများ
 
 journal.window.sources.bluesky.row.ready = သင့်အများမြင် ပို့စ်များ၊ ဆောင်းပါးများနှင့် တုံ့ပြန်မှုများ ထည့်သွင်းရန် Bluesky သို့မဟုတ် Atmosphere အကောင့်တစ်ခုကို ချိတ်ဆက်ပါ။
 
@@ -6626,7 +6626,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } ဂျာနယ်ထ�
 
 journal.window.sources.bluesky.page.title = Bluesky နှင့် Atmosphere
 
-journal.window.sources.bluesky.page.lede = သင်ထိန်းချုပ်သည့် အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site ဆောင်းပါးများကို ဂျာနယ်ထဲ ထည့်သွင်းပါ။
+journal.window.sources.bluesky.page.lede = သင်ထိန်းချုပ်သည့် အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site နှင့် WhiteWind ဆောင်းပါးများကို ဂျာနယ်ထဲ ထည့်သွင်းပါ။
 
 journal.window.sources.bluesky.trust.surface = လက်မှတ်ထိုးဝင်ခြင်းသည် ဤအကောင့်ကို သင်ထိန်းချုပ်ကြောင်း သက်သေပြရုံသာ ဖြစ်သည်။ ဂျာနယ်က သင့်အကောင့်၏ လက်ခံစက်မှ အများမြင် ပို့စ်များ၊ ဆောင်းပါးများနှင့် လုပ်ဆောင်ချက်များကို တိုက်ရိုက်ဖတ်ပြီး သင့်အကောင့်တွင် ပို့စ်တင်ခြင်း၊ နှစ်သက်ခြင်း သို့မဟုတ် ပြောင်းလဲခြင်းကို မည်သည့်အခါမျှ မလုပ်ပါ။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
 
@@ -6714,7 +6714,7 @@ journal.window.sources.bluesky.confirm.group.reactions = သင့်တုံ�
 
 journal.window.sources.bluesky.kind.post = ပို့စ်များ၊ ပြန်ကြားချက်များနှင့် ကိုးကားပို့စ်များ
 
-journal.window.sources.bluesky.kind.article = Standard.site ဆောင်းပါးများ
+journal.window.sources.bluesky.kind.article = ဆောင်းပါးများ
 
 journal.window.sources.bluesky.kind.repost = ပြန်မျှဝေမှုများ
 
@@ -6768,7 +6768,7 @@ journal.window.sources.bluesky.prog.open = အရာများ ထည့်သ
 
 journal.window.sources.bluesky.prog.col.post = ပို့စ်များ ဖတ်နေသည်
 
-journal.window.sources.bluesky.prog.col.article = Standard.site ဆောင်းပါးများ ဖတ်နေသည်
+journal.window.sources.bluesky.prog.col.article = ဆောင်းပါးများ ဖတ်နေသည်
 
 journal.window.sources.bluesky.prog.col.repost = ပြန်မျှဝေမှုများ ဖတ်နေသည်
 
@@ -7577,3 +7577,11 @@ journal.window.settings.logs.response.saved = သင့်ပြောင်း�
 journal.window.settings.logs.response.unreadable = ဤလုပ်ဆောင်ချက်များကို ဖတ်မရပါ။
 
 journal.window.settings.spoken.readiness.not.offered.yet = { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံဖိုင်အသစ်များသည် မည်သည့်ဘာသာစကားဖြင့် ပြောထားသည်ဖြစ်စေ သင့်ဂျာနယ်ထဲတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။ အများအားဖြင့် အခြားဘာသာစကားဖြင့် ပြောပါက အသံဖိုင်အသစ်များအတွက် အထက်တွင် ထိုဘာသာစကားကို ရွေးပါ။
+
+journal.window.settings.transcribe.languages.body.with.local = အသံကို စာသားပြောင်းခြင်းသည် အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာနှင့် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတို့တွင် အလုပ်လုပ်သည်။ { $languages } ဖြင့် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင်သာ အလုပ်လုပ်သည်။ နောက်ထပ် ဘာသာစကားများကို လုပ်ဆောင်နေသည်။ အခြားဘာသာစကားဖြင့် ပြောသည့် စကားသံတွင် ဖတ်၍ရသည့် အသံမှ ကူးထားသည့်စာ မရှိသေးပါ။
+
+journal.window.settings.transcribe.languages.detail.local = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင်သာ: { $languages }။
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } က ခေါင်းစဉ်မပါသည့် ဆောင်းပါးတစ်ပုဒ်ကို ထုတ်ဝေခဲ့သည်။
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } က { $writer } အမည်ဖြင့် ဖော်ပြထားသည့် ခေါင်းစဉ်မပါသည့် ဆောင်းပါးတစ်ပုဒ်ကို ထုတ်ဝေခဲ့သည်။

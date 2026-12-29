@@ -2655,8 +2655,8 @@ journal.window.speakers.visible.text.unknown.speaker = အမည်မတပ်�
 journal.window.speakers.voice.analysis.error = အသံပုံစံများကို ခွဲခြမ်းစိတ်ဖြာ၍မရပါ: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-       *[other] ဤအသံကို စကားဝိုင်း { $count } ခုတွင် တွေ့ရပြီး အားလုံးကို ဂျာနယ်ထဲတွင် သိမ်းထားသည်။ မည်သူဖြစ်ကြောင်း သတ်မှတ်ပေးလျှင် ယခုမှစ၍ ထိုသူ့အသံကို မှတ်မိမည်။
-    }
+   *[other] ဤအသံသည် စကားဝိုင်း { $count } ခုတွင် ပါဝင်ခဲ့သည်။ အမည်တပ်ပေးခြင်းက သင့်ဂျာနယ်အနေဖြင့် ယင်းကို ပြန်မှတ်မိရန် ကူညီသည်။
+}
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" ကို လူအသစ်အဖြစ် ထည့်
 
@@ -4309,7 +4309,7 @@ journal.window.transcripts.speech.wait.failed.body = ဂျာနယ် ဖွ�
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ { $language } ကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စာသားပြောင်းရန် စဉ်းစားမှု မြင်ကွင်းရှိ "ဝန်ဆောင်မှုတွင် အသံကို စာသားပြောင်း" ကို ပိတ်ပါ။
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။
 
@@ -4973,3 +4973,37 @@ journal.window.transcripts.browse.partial.resolved = ဤနေ့အတွက်
 journal.window.transcripts.speech.wait.not.offered.yet.body = ဤအသံဖိုင်သည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ စောင့်နေစဉ် စာသားပြောင်းရန် အပြင်သို့ မပို့ပါ။ သင့်ဂျာနယ်အတွက် { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် ဖြစ်သည်နှင့် ယင်းကို အလိုအလျောက် စာသားပြောင်းပေးမည်။ အခြားဘာသာစကားဖြင့် ပြောထားပါက အောက်တွင် ထိုဘာသာစကားကို ရွေးပါ။
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } စာသားပြောင်းခြင်းကို စောင့်နေသည်
+
+journal.window.notifications.security.original = မူရင်း အသိပေးချက်: { $title }
+
+journal.window.notifications.security.resolved = လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ဖြေရှင်းပြီး
+
+journal.window.notifications.security.withdrawn = လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ပြန်ရုပ်သိမ်းပြီး
+
+journal.window.transcripts.folder.group.all = အားလုံး { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+   *[other] ဖိုင် { $files } ဖိုင်
+}
+
+journal.window.transcripts.folder.group.mostly = အများစု { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+   *[other] { $from } မှ { $folder } သို့ ဖိုင် { $files } ဖိုင်
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+   *[other] { $folder } တွင် ဖိုင် { $files } ဖိုင်
+}
+
+journal.window.transcripts.folder.group.show = ဖိုင်များ ပြ
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+   *[other] { $folders } နှင့် နောက်ထပ် ဖိုင်တွဲ { $more } ခု
+}
+
+journal.window.transcripts.folder.verb.lastchanged = နောက်ဆုံး ပြင်ဆင်ချိန်
+
+journal.window.transcripts.folder.verb.moved = ရွှေ့ပြီး
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind ဆောင်းပါး

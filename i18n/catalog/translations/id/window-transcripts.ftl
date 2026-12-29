@@ -821,7 +821,7 @@ journal.window.map.month.stops.undrawn.over.margin =
 
 journal.window.map.month.strip.faded.bar = bilah yang memudar tidak memiliki waktu tiba atau keberangkatan.
 
-journal.window.map.month.strip.visits.and.stays = bilah berisi adalah kunjungan yang dilaporkan ponsel Anda; bilah bergaris tepi adalah persinggahan yang dihitung jurnal Anda.
+journal.window.map.month.strip.visits.and.stays = bilah berisi menunjukkan pemberhentian yang dilaporkan. bilah bergaris tepi menunjukkan persinggahan yang dihitung jurnal Anda.
 
 journal.window.map.month.time.all.day = sepanjang hari
 
@@ -973,11 +973,11 @@ journal.window.map.visible.text.days.here = hari di sini
 
 journal.window.map.visible.text.days.with.a.stop = hari dengan pemberhentian
 
-journal.window.map.visible.text.each.area.is.about.across = setiap area selebar sekitar { $distance } dan memuat pemberhentian di dalamnya: kunjungan yang dilaporkan ponsel Anda, dan persinggahan yang dihitung jurnal Anda.
+journal.window.map.visible.text.each.area.is.about.across = setiap area selebar sekitar { $distance }. area ini mencakup pemberhentian yang dilaporkan dan persinggahan yang dihitung jurnal Anda.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = setiap item di atas terbuka di tampilan kenangan, tempat Anda menghapus segmennya dengan cara yang sama seperti segmen lain. segmen yang dihapus keluar dari tampilan peta dan pencarian.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = bilah berisi adalah kunjungan yang dilaporkan ponsel Anda; bilah bergaris tepi adalah persinggahan yang dihitung jurnal Anda. setiap pembacaan lokasi ada di halaman setiap tanggal.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = bilah berisi menunjukkan pemberhentian yang dilaporkan. bilah bergaris tepi menunjukkan persinggahan yang dihitung jurnal Anda. pilih tanggal untuk melihat pembacaan lokasinya.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = untuk pembacaan lokasi, waktunya adalah pembacaan pertama dan terakhir pada baris tersebut. waktu itu tidak menunjukkan berapa lama Anda berada di suatu tempat.
 
@@ -1017,7 +1017,7 @@ journal.window.map.visible.text.one.stop.one.row = saat lebih dari satu perangka
 
 journal.window.map.visible.text.saved = disimpan.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = gradasi warna dimulai dari 1 hari, paling terang, lalu 2 sampai 3, 4 sampai 7, dan 8 sampai 14, hingga 15 hari atau lebih, paling gelap.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = kelima gradasi warna menunjukkan berapa hari Anda berhenti di sini. rentangnya adalah 1 hari, 2 sampai 3 hari, 4 sampai 7 hari, 8 sampai 14 hari, dan 15 hari atau lebih.
 
 journal.window.map.visible.text.show.fewer = tampilkan lebih sedikit
 
@@ -1084,7 +1084,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = pilih tangg
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = pilih area di peta atau pada daftar, atau pilih tanggal di kalender.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = setiap bilah adalah kunjungan yang dilaporkan ponsel Anda.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = setiap bilah menunjukkan pemberhentian yang dilaporkan.
 
 journal.window.map.window.explanation.from.a.checkin = dari check-in
 
@@ -1447,7 +1447,7 @@ journal.window.search.entry.close = tutup entri
 
 journal.window.search.entry.loading = memuat entri…
 
-journal.window.search.entry.open = baca entri yang cocok
+journal.window.search.entry.open = baca selengkapnya
 
 journal.window.search.entry.reindexed = file ini diindeks lagi setelah pencarian Anda, sehingga ini mungkin tidak cocok dengan hasilnya
 
@@ -3150,7 +3150,7 @@ journal.window.transcripts.speech.wait.failed.body = penyiapan { $language } di 
 
 journal.window.transcripts.speech.wait.failed.heading = tidak dapat menyiapkan file ucapan { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = pemrosesan rahasia tidak mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menguji coba { $language } lokal.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsikan { $language } di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = pemrosesan rahasia tidak dapat mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar.
 
@@ -3646,3 +3646,47 @@ journal.window.transcripts.browse.partial.resolved = semua entri untuk tanggal i
 journal.window.transcripts.speech.wait.not.offered.yet.body = rekaman audio ini tetap berada di jurnal Anda. selama menunggu, rekaman ini tidak dikirim keluar untuk ditranskripsi. setelah transkripsi { $language } siap untuk jurnal Anda, rekaman ini akan ditranskripsi secara otomatis. jika bahasa lain diucapkan dalam rekaman ini, pilih bahasa tersebut di bawah.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = menunggu transkripsi { $language }
+
+journal.window.map.place.reload = muat ulang tempat ini
+
+journal.window.map.place.saved.unavailable = disimpan. jurnal Anda tidak dapat membuka ulang tempat ini.
+
+journal.window.map.response.places.unavailable = jurnal Anda tidak dapat membaca daftar tempat Anda, jadi peta tidak dapat mengetahui tempat mana yang Anda sembunyikan.
+
+journal.window.search.hit.also = juga { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+   *[other] { $count } lainnya
+}
+
+journal.window.search.status.none.transactions = tidak ada transaksi yang cocok.
+
+journal.window.search.transactions.everything = cari semuanya
+
+journal.window.transcripts.folder.group.all = semua { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+   *[other] { $files } file
+}
+
+journal.window.transcripts.folder.group.mostly = sebagian besar { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+   *[other] { $files } file dari { $from } ke { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+   *[other] { $files } file di { $folder }
+}
+
+journal.window.transcripts.folder.group.show = tampilkan file
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+   *[other] { $folders } dan { $more } folder lainnya
+}
+
+journal.window.transcripts.folder.verb.lastchanged = terakhir diubah
+
+journal.window.transcripts.folder.verb.moved = dipindahkan
+
+journal.window.transcripts.social.kind.whitewind.article = artikel WhiteWind

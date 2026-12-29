@@ -4764,3 +4764,13 @@ journal.window.backup.status.link.failing.guide = जब बैकअप का�
 journal.window.backup.status.schedule.running = अभी एक बैकअप चल रहा है।
 
 journal.window.items.show.newer = नए आइटम दिखाएँ ({ $remaining } बाकी)
+
+journal.window.thinking.runs.all.day = { $day } के रन
+
+journal.window.thinking.runs.find.experiences = किसी पहलू में अनुभव ढूँढना
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = ओवरलैप करने वाले अनुभवों की जाँच
+
+journal.window.thinking.runs.suggest.facts = पहचानी गई इकाइयों के बारे में तथ्य सुझाना

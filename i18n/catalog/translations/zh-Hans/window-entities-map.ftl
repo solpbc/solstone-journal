@@ -4228,7 +4228,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = 颜色渐浅的条形表示缺少到达或离开时间。
 
-journal.window.map.month.strip.visits.and.stays = 实心条是你的手机报告的经过；描边条是你的 journal 得出的停留。
+journal.window.map.month.strip.visits.and.stays = 实心条显示报告的停留点；描边条显示你的 journal 得出的停留。
 
 journal.window.map.month.time.all.day = 全天
 
@@ -4370,11 +4370,11 @@ journal.window.map.visible.text.days.here = 这里的天数
 
 journal.window.map.visible.text.days.with.a.stop = 有停留点的天数
 
-journal.window.map.visible.text.each.area.is.about.across = 每个区域大约 { $distance }宽，并容纳其中的停留点：你的手机报告的经过，以及你的 journal 推算出的任何停留。
+journal.window.map.visible.text.each.area.is.about.across = 每个区域大约 { $distance }宽，包括报告的停留点，以及你的 journal 推算出的任何停留。
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上面的每条记录都可以在记忆视图中打开，在那里可以像删除其他段一样删除它的段。删除后的段会从地图视图和搜索中移除。
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = 实心条形是你的手机报告的经过；描边条形是你的 journal 推算出的停留。每天的页面列出了当天的全部读数。
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = 实心条形显示报告的停留点；描边条形显示你的 journal 推算出的停留。选择一天即可查看当天的读数。
 
 journal.window.map.visible.text.for.readings.the.times.are.the = 对读数而言，显示的是该行首个和末个读数的时间。这不表示你在任何地点待了多久。
 
@@ -4412,7 +4412,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = 在地图上，一连串�
 
 journal.window.map.visible.text.saved = 已保存。
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = 深浅从最浅的 1 天，经 2 到 3、4 到 7 和 8 到 14，到最深的 15 天或更多。
+journal.window.map.visible.text.shades.run.from.day.lightest.through = 五种深浅表示你在这里停留的天数，范围分别是 1 天、2 到 3 天、4 到 7 天、8 到 14 天，以及 15 天或更多。
 
 journal.window.map.visible.text.show.fewer = 显示更少
 
@@ -4478,7 +4478,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = 在日历�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = 在地图上或列表里选择一个区域，或在日历里选择一天。
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = 每个条形是你的手机报告的一次经过。
+journal.window.map.window.explanation.each.bar.is.a.visit.your = 每个条形显示一个报告的停留点。
 
 journal.window.map.window.explanation.from.a.checkin = 来自签到
 
@@ -4958,3 +4958,9 @@ journal.window.entities.folder.labels.show.fewer = 显示更少
 journal.window.entities.response.label.too.long = 标签长度不能超过 { $maximum } 个字符。
 
 journal.window.entities.visible.text.label.hint = 用一两个词说明这是谁或是什么，比如朋友、猫或银行。留空时，你的 journal 可能会自动填入，即使是你之前清除过的词。你的 journal 不会更改你输入的标签。
+
+journal.window.map.place.reload = 重新加载此地点
+
+journal.window.map.place.saved.unavailable = 已保存。你的 journal 无法重新打开这个地点。
+
+journal.window.map.response.places.unavailable = 你的 journal 无法读取你的地点列表，因此地图无法确定你隐藏了哪些地点。

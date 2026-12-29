@@ -4064,3 +4064,13 @@ journal.window.backup.status.link.failing.guide = బ్యాకప్ పన�
 journal.window.backup.status.schedule.running = ఇప్పుడు బ్యాకప్ నడుస్తోంది.
 
 journal.window.items.show.newer = కొత్తవి చూపండి (మిగిలినవి: { $remaining })
+
+journal.window.thinking.runs.all.day = { $day } నాటి రన్‌లు
+
+journal.window.thinking.runs.find.experiences = ఫాసెట్‌లో అనుభవాలను కనుగొనడం
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = ఓవర్‌ల్యాప్ అవుతున్న అనుభవాల కోసం తనిఖీ చేయడం
+
+journal.window.thinking.runs.suggest.facts = ఎంటిటీల గురించి వాస్తవాలను సూచించడం

@@ -2899,7 +2899,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import } : déjà
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importer des médias via le journal{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` exige l’ordinateur qui héberge le journal. Lance la commande sur ce dernier avec `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` fonctionne uniquement avec `{ $solstone_journal_importer }` sur l’appareil qui héberge ton journal.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import } : impossible de joindre le journal. Démarre-le avec "{ $solstone_journal_up }" et réessaie.{ $line_break }
 
@@ -4245,3 +4245,19 @@ journal.cli.sol.call.thinking.key.set = clé définie
 journal.cli.journal.help.overview.v3 = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }commandes courantes :{ $line_break }{ $common }{ $line_break }{ $line_break }commandes locales et de maintenance :{ $line_break }{ $local }{ $line_break }{ $line_break }commandes de service et de pipeline :{ $line_break }{ $processes }{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }afficher cette aide{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }afficher la version{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }activer le mode détaillé
 
 journal.cli.journal.facet.retire.trashed = la facette "{ $name }" est dans la corbeille ; récupère-la dans les paramètres, ou efface-la d’abord pour retirer son nom
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` n’est pas pris en charge. utilise plutôt `{ $timestamp }`.
+
+journal.cli.sol.journal.retention.older = ton journal en cours d’exécution est plus ancien que cette commande ; rien n’a donc été modifié. redémarre ton journal sur l’ordinateur où il s’exécute, puis réessaie. si ce message réapparaît, la version sur cet ordinateur est aussi plus ancienne ; mets donc { $brand } à jour sur cet ordinateur et redémarre ton journal une nouvelle fois.
+
+journal.cli.sol.skills.setup.warning.fix = déplace { $paths } de côté si tu veux y placer la version de { $brand }, puis exécute { $command }
+
+journal.cli.sol.skills.setup.warning.message = le contenu déjà présent à { $paths } a été conservé
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } en conflit
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } obsolète
+
+journal.cli.sol.skills.warning.conflict = avertissement { $agent } { $skill } -> { $path } (lien existant conservé ; déplace { $path } de côté si tu veux y placer la version de { $brand }, puis exécute { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = avertissement { $agent } { $skill } -> { $path } (pointe ailleurs ; conservé)

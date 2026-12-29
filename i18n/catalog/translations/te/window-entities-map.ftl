@@ -4611,7 +4611,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = మసక బార్‌లో రాక లేదా బయలుదేరిన సమయం లేదు.
 
-journal.window.map.month.strip.visits.and.stays = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
+journal.window.map.month.strip.visits.and.stays = నిండిన బార్‌లు నివేదించిన స్టాప్‌లను చూపుతాయి. అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లను చూపుతాయి.
 
 journal.window.map.month.time.all.day = రోజంతా
 
@@ -4753,11 +4753,11 @@ journal.window.map.visible.text.days.here = ఇక్కడి రోజుల�
 
 journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉన్న రోజులు
 
-journal.window.map.visible.text.each.area.is.about.across = ప్రతి ప్రాంతం దాదాపు { $distance } వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
+journal.window.map.visible.text.each.area.is.about.across = ప్రతి ప్రాంతం దాదాపు { $distance } వెడల్పు. ఇందులో నివేదించిన స్టాప్‌లు, మీ జర్నల్ తేల్చిన ఏవైనా ఆగిన చోట్లు ఉంటాయి.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న ప్రతి నమోదును జ్ఞాపకాల వ్యూలో తెరవవచ్చు, అక్కడ దాని సెగ్మెంట్‌లను మిగతా వాటిలాగే తొలగించవచ్చు. తొలగించిన సెగ్మెంట్ మ్యాప్ వ్యూలో, వెతుకులాటలో ఇక కనిపించదు.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత అది నమోదైన రోజు పేజీలో ఉంటుంది.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు నివేదించిన స్టాప్‌లను చూపుతాయి. అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లను చూపుతాయి. దాని కొలతలు చూడడానికి ఒక రోజును ఎంచుకోండి.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = వరుసలో చూపే సమయాలు మొదటి, చివరి కొలతలవి. మీరు ఎక్కడ ఎంతసేపు ఉన్నారో అవి చెప్పవు.
 
@@ -4795,7 +4795,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = ఖచ్చితమై�
 
 journal.window.map.visible.text.saved = సేవ్ అయింది.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = రంగు ఛాయలు 1 రోజు (అతి లేతది), 2 నుండి 3, 4 నుండి 7, 8 నుండి 14, 15 లేదా అంతకంటే ఎక్కువ రోజులు (అతి ముదురు) క్రమంలో ఉంటాయి.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = ఈ ఐదు రంగు ఛాయలు మీరు ఇక్కడ ఎన్ని రోజులు ఆగారో చూపుతాయి. పరిధులు: 1 రోజు, 2 నుండి 3 రోజులు, 4 నుండి 7 రోజులు, 8 నుండి 14 రోజులు, 15 లేదా అంతకంటే ఎక్కువ రోజులు.
 
 journal.window.map.visible.text.show.fewer = తక్కువ చూపండి
 
@@ -4862,7 +4862,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = క్య�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = మ్యాప్‌పై లేదా జాబితాలో ఒక ప్రాంతం ఎంచుకోండి, లేదా క్యాలెండర్‌లో ఒక రోజు.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = ప్రతి బార్ మీ ఫోన్ నివేదించిన సందర్శన.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = ప్రతి బార్ నివేదించిన స్టాప్‌ను చూపుతుంది.
 
 journal.window.map.window.explanation.from.a.checkin = చెక్-ఇన్ నుండి
 
@@ -5376,3 +5376,9 @@ journal.window.entities.folder.labels.show.fewer = తక్కువ చూప�
 journal.window.entities.response.label.too.long = లేబుల్‌ను { $maximum } లేదా అంతకంటే తక్కువ అక్షరాలలో ఉంచండి.
 
 journal.window.entities.visible.text.label.hint = ఇది ఎవరో లేదా ఏమిటో చెప్పే ఒకటి రెండు పదాలు, ఉదాహరణకు స్నేహితులు, పిల్లి లేదా బ్యాంక్. ఇది ఖాళీగా ఉంటే, మీరు తీసివేసిన పదంతోనైనా మీ జర్నల్ దీన్ని నింపవచ్చు. మీరు టైప్ చేసినదాన్ని మీ జర్నల్ ఎప్పుడూ మార్చదు.
+
+journal.window.map.place.reload = ఈ ప్రదేశాన్ని మళ్ళీ లోడ్ చేయండి
+
+journal.window.map.place.saved.unavailable = సేవ్ అయింది. మీ జర్నల్ ఈ ప్రదేశాన్ని మళ్ళీ తెరవలేకపోయింది.
+
+journal.window.map.response.places.unavailable = మీ ప్రదేశాల జాబితాను మీ జర్నల్ చదవలేకపోయింది, కాబట్టి మీరు ఏ ప్రదేశాలను దాచారో మ్యాప్ చెప్పలేకపోతోంది.

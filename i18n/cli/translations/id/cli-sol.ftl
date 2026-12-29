@@ -2315,7 +2315,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: sudah di
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Impor media melalui jurnal{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` memerlukan host jurnal. Jalankan ini di host jurnal dengan `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` hanya dapat digunakan bersama `{ $solstone_journal_importer }` di perangkat tempat jurnal Anda berada.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: tidak dapat terhubung ke jurnal. Jalankan jurnal dengan '{ $solstone_journal_up }' lalu coba lagi.{ $line_break }
 
@@ -3663,3 +3663,27 @@ journal.cli.backup.offload.restore.storage.elsewhere = jurnal Anda mencadangkan 
 journal.cli.backup.offload.restore.storage.skipped = sebagian rekaman yang dicadangkan jurnal Anda ke penyimpanan sebelumnya tidak kembali.
 
 journal.cli.backup.offload.restore.storage.unknown = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $dates }. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+   *[other] jurnal Anda mencadangkan sebagian rekaman dari { $days } hari berbeda ke penyimpanan sebelumnya. pertahankan penyimpanan tersebut. jika Anda dapat beralih kembali ke penyimpanan tersebut, Anda dapat mencoba memulihkan rekaman itu di sana.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+   *[other] jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $days } hari berbeda. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
+}
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` tidak didukung. gunakan `{ $timestamp }` sebagai gantinya.
+
+journal.cli.sol.journal.retention.older = jurnal Anda yang sedang berjalan adalah versi yang lebih lama daripada perintah ini, jadi tidak ada yang diubah. mulai ulang jurnal Anda di komputer tempat jurnal itu berjalan, lalu coba lagi. jika pesan ini muncul lagi, versi di komputer itu juga lebih lama, jadi perbarui { $brand } di sana lalu mulai ulang jurnal Anda sekali lagi.
+
+journal.cli.sol.skills.setup.warning.fix = pindahkan { $paths } ke tempat lain jika Anda ingin menggunakan versi { $brand } di sana, lalu jalankan { $command }
+
+journal.cli.sol.skills.setup.warning.message = konten yang sudah ada di { $paths } tetap dipertahankan
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } bentrok
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } usang
+
+journal.cli.sol.skills.warning.conflict = peringatan { $agent } { $skill } -> { $path } (tautan yang ada dipertahankan; pindahkan { $path } ke tempat lain jika Anda ingin menggunakan versi { $brand } sebagai gantinya, lalu jalankan { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = peringatan { $agent } { $skill } -> { $path } (mengarah ke tempat lain; dipertahankan)

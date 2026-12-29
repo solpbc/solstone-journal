@@ -2571,7 +2571,7 @@ journal.window.import.journal.archive.start.merge = เริ่มการร�
 
 journal.window.import.keep.description = นำเข้าโน้ต เช็กลิสต์ และไฟล์แนบของ Google Keep รวมถึงบล็อก Blogger จากข้อมูลส่งออกของ Google Takeout
 
-journal.window.import.keep.guide = ใน Google Takeout เลือก Keep แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าโน้ตใดบ้าง และเลือกได้ว่าจะเก็บสำเนาไฟล์แนบหรือไม่
+journal.window.import.keep.guide = ใน Google Takeout เลือก Keep หรือ Blogger หรือทั้งสองอย่าง แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าข้อมูลใดบ้าง และสำหรับโน้ต Keep ยังเลือกได้ว่าจะเก็บสำเนาไฟล์แนบหรือไม่
 
 journal.window.import.keep.name = Google Takeout
 
@@ -4895,3 +4895,11 @@ journal.window.backup.offload.storage.restore = journal ของคุณจะ
 journal.window.backup.offload.storage.skipped = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
 
 journal.window.backup.offload.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจาก { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+   *[other] journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจากวันต่าง ๆ { $days } วันไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+   *[other] journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันต่าง ๆ { $days } วัน เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+}

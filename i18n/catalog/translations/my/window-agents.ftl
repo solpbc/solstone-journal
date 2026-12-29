@@ -4654,3 +4654,13 @@ journal.window.backup.status.link.failing.guide = အရန်သိမ်းခ
 journal.window.backup.status.schedule.running = ယခု အရန်သိမ်းခြင်း လည်ပတ်နေသည်။
 
 journal.window.items.show.newer = ပိုသစ်သည်များ ပြ ({ $remaining } ခု ကျန်)
+
+journal.window.thinking.runs.all.day = { $day } အတွက် လုပ်ဆောင်မှုများ
+
+journal.window.thinking.runs.find.experiences = ကဏ္ဍတစ်ခုထဲတွင် အတွေ့အကြုံများ ရှာဖွေခြင်း
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = ထပ်နေသည့် အတွေ့အကြုံများ စစ်ဆေးခြင်း
+
+journal.window.thinking.runs.suggest.facts = မှတ်သားထားသည့် အရာများအကြောင်း အချက်အလက်များ အကြံပြုခြင်း

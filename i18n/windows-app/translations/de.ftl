@@ -573,3 +573,7 @@ journal.windows.setup.name.label = dein Name
 journal.windows.setup.name.placeholder = Vorname oder wie du genannt wirst
 journal.windows.updates.action.failed = diese Aktion zur Aktualisierung konnte nicht abgeschlossen werden. versuch es noch einmal.
 journal.windows.updates.prefs.save.failed = deine Aktualisierungseinstellungen konnten nicht gespeichert werden. prüfe die Einstellungsdatei der App und versuch es noch einmal.
+
+journal.windows.open.page.again = Öffnen der Seite erneut versuchen
+
+journal.windows.page.unopened = die Seite deines Journals hat sich in deinem Browser noch nicht geöffnet. falls du einen leeren Tab siehst, kannst du ihn schließen.

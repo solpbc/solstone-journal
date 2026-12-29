@@ -3550,3 +3550,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = { $path } పాత్ అ�
 journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } ఇన్‌స్టాల్ స్థానంలో వేరే టార్గెట్ కోసం మరో ఇన్‌స్టాల్ వచ్చింది. అసలు ఇన్‌స్టాల్ ఫలితం తెలియదు, స్థితి అవుట్‌పుట్ కొత్త ఇన్‌స్టాల్‌కు సంబంధించినది.
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = ప్రస్తుత స్థితిలో టార్గెట్ లేనందున ఈ { $provider } ఇన్‌స్టాల్‌ను ఇక అనుసరించలేము. ఆ ఇన్‌స్టాల్ ఫలితం తెలియదు.
+
+journal.cli.doctor.skill.state.conflict.fix = అక్కడ { $brand } skill కావాలంటే { $paths } పాత్‌లను పక్కకు తరలించండి, ఆపై { $command } నడపండి
+
+journal.cli.doctor.skill.state.install.project = { $command } నడపండి
+
+journal.cli.doctor.skill.state.link.outdated = { $path } పాత్‌లో { $skill } పాతది
+
+journal.cli.doctor.skill.state.mixed.fix = మిగతా వాటిని అప్‌డేట్ చేయడానికి { $command } నడపండి; అక్కడ { $brand } skill కావాలంటే ముందు { $paths } పాత్‌లను పక్కకు తరలించండి
+
+journal.cli.host.experiences.list.facet.failed = { $facet } ఫాసెట్ అనుభవాల జాబితా చూడడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.host.experiences.list.facets.failed = ఫాసెట్‌ల జాబితా చూడడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.host.experiences.list.failed = అనుభవాల జాబితా చూడడం సాధ్యం కాలేదు: { $error }

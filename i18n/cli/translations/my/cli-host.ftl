@@ -3451,3 +3451,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = { $path } သို့ ဝ�
 journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } ထည့်သွင်းမှုကို အခြားပစ်မှတ်တစ်ခုအတွက် အခြားထည့်သွင်းမှုတစ်ခုက အစားထိုးလိုက်သည်။ မူလထည့်သွင်းမှု၏ ရလဒ်ကို မသိရသေးဘဲ အခြေအနေ အထွက်သည် အစားထိုးမှုအတွက် ဖြစ်သည်။
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = လက်ရှိ အခြေအနေတွင် ပစ်မှတ် မပါရှိတော့သဖြင့် { $provider } ထည့်သွင်းမှုကို ဆက်လက် စစ်ဆေးမရတော့ပါ။ ထိုထည့်သွင်းမှု၏ ရလဒ်ကို မသိရသေးပါ။
+
+journal.cli.doctor.skill.state.conflict.fix = ထိုနေရာတွင် { $brand } ၏ skill ကို ထားလိုပါက { $paths } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ
+
+journal.cli.doctor.skill.state.install.project = { $command } ကို လုပ်ဆောင်ပါ
+
+journal.cli.doctor.skill.state.link.outdated = { $path } ရှိ { $skill } ဗားရှင်းဟောင်း ဖြစ်နေသည်
+
+journal.cli.doctor.skill.state.mixed.fix = ကျန်သည်များကို အပ်ဒိတ်လုပ်ရန် { $command } ကို လုပ်ဆောင်ပါ။ ထိုနေရာတွင် { $brand } ၏ skill ကို ထားလိုပါက { $paths } ကို အရင် ဘေးဖယ်ထားပါ
+
+journal.cli.host.experiences.list.facet.failed = ကဏ္ဍ { $facet } အတွက် အတွေ့အကြုံများကို စာရင်းထုတ်မရပါ: { $error }
+
+journal.cli.host.experiences.list.facets.failed = ကဏ္ဍများကို စာရင်းထုတ်မရပါ: { $error }
+
+journal.cli.host.experiences.list.failed = အတွေ့အကြုံများကို စာရင်းထုတ်မရပါ: { $error }

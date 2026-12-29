@@ -3699,3 +3699,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = assure-toi que { $path } est
 journal.cli.host.install.provider.observe.existing.with.different.target = l’installation de { $provider } a été remplacée par une autre visant une cible différente. le résultat de l’installation d’origine est inconnu, et la sortie d’état correspond au remplacement.
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = l’installation de { $provider } ne peut plus être suivie, car l’état actuel n’indique aucune cible. le résultat de cette installation est inconnu.
+
+journal.cli.doctor.skill.state.conflict.fix = déplace { $paths } de côté si tu veux y placer la version de { $brand }, puis exécute { $command }
+
+journal.cli.doctor.skill.state.install.project = exécute { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $skill } obsolète dans { $path }
+
+journal.cli.doctor.skill.state.mixed.fix = exécute { $command } pour mettre à jour le reste ; déplace d’abord { $paths } de côté si tu veux y placer la version de { $brand }
+
+journal.cli.host.experiences.list.facet.failed = impossible de lister les expériences pour la facette { $facet } : { $error }
+
+journal.cli.host.experiences.list.facets.failed = impossible de lister les facettes : { $error }
+
+journal.cli.host.experiences.list.failed = impossible de lister les expériences : { $error }

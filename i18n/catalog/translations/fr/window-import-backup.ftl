@@ -2739,7 +2739,7 @@ journal.window.import.journal.archive.start.merge = lancer la fusion
 
 journal.window.import.keep.description = importe tes notes, listes de tâches et pièces jointes Google Keep, ainsi que tes blogs Blogger, depuis une exportation Google Takeout
 
-journal.window.import.keep.guide = dans Google Takeout, sélectionne Keep et exporte-le en ZIP. choisis ce ZIP ici. tu peux vérifier les notes à importer et choisir de garder ou non une copie de leurs pièces jointes.
+journal.window.import.keep.guide = dans Google Takeout, sélectionne Keep, Blogger ou les deux et exporte au format ZIP. choisis ce ZIP ici pour vérifier ce qui entre. pour les notes Keep, tu peux aussi choisir de garder ou non une copie des pièces jointes.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -5423,3 +5423,15 @@ journal.window.backup.offload.storage.restore = ton journal va essayer de restau
 journal.window.backup.offload.storage.skipped = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
 
 journal.window.backup.offload.storage.unknown = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    [one] ton journal a sauvegardé certains enregistrements datant de { $days } jour sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+    [many] ton journal a sauvegardé certains enregistrements datant de { $days } de jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+   *[other] ton journal a sauvegardé certains enregistrements datant de { $days } jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    [one] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jour. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+    [many] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } de jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+   *[other] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+}

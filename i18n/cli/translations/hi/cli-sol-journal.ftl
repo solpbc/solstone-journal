@@ -2755,7 +2755,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: पह�
 
 journal.cli.sol.import.help = इस्तेमाल: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }जर्नल के ज़रिए मीडिया इंपोर्ट करें{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` के लिए जर्नल होस्ट चाहिए। इसे जर्नल होस्ट पर `{ $solstone_journal_importer }` से चलाएँ।
+journal.cli.sol.import.host.option = `{ $option }` सिर्फ़ `{ $solstone_journal_importer }` के साथ काम करता है, उस डिवाइस पर जहाँ आपका जर्नल रहता है।
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: जर्नल से कनेक्शन नहीं बन सका। उसे '{ $solstone_journal_up }' से शुरू करें और फिर कोशिश करें।{ $line_break }
 
@@ -4061,3 +4061,19 @@ journal.cli.sol.call.thinking.key.set = कुंजी सेट है
 journal.cli.journal.help.overview.v3 = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सामान्य कमांड:{ $line_break }{ $common }{ $line_break }{ $line_break }स्थानीय और रखरखाव के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }सेवा और पाइपलाइन के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }वर्ज़न दिखाएँ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }विस्तृत मोड चालू करें
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' ट्रैश में है; इसे सेटिंग्स में वापस लाएँ, या इसका नाम इस्तेमाल से हटाने के लिए पहले इसे पूरी तरह मिटाएँ
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` समर्थित नहीं है। इसके बजाय `{ $timestamp }` इस्तेमाल करें।
+
+journal.cli.sol.journal.retention.older = चल रहा आपका जर्नल इस कमांड से पुराना है, इसलिए कुछ बदला नहीं गया। जिस कंप्यूटर पर जर्नल चल रहा है, उस पर उसे रीस्टार्ट करें और फिर कोशिश करें। अगर यह फिर दिखे, तो उस कंप्यूटर का वर्शन भी पुराना है, इसलिए वहाँ { $brand } अपडेट करें और जर्नल एक बार फिर रीस्टार्ट करें।
+
+journal.cli.sol.skills.setup.warning.fix = अगर वहाँ { $brand } का skill चाहिए तो { $paths } को अलग हटाएँ, फिर { $command } चलाएँ
+
+journal.cli.sol.skills.setup.warning.message = { $paths } पर पहले से मौजूद चीज़ रखी गई
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } टकराव
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } पुराना है
+
+journal.cli.sol.skills.warning.conflict = चेतावनी { $agent } { $skill } -> { $path } (मौजूदा लिंक सुरक्षित रखा गया; अगर इसकी जगह { $brand } का skill चाहिए तो { $path } को अलग हटाएँ, फिर { $command } चलाएँ)
+
+journal.cli.sol.skills.warning.uninstall.conflict = चेतावनी { $agent } { $skill } -> { $path } (दूसरी जगह की ओर इशारा करता है; रखा गया)

@@ -2469,7 +2469,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: já prep
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importar mídia pelo diário{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` exige o host do diário. Execute isto no host do diário com `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` só funciona com `{ $solstone_journal_importer }` onde fica o seu diário.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: não foi possível conectar ao diário. Inicie-o com '{ $solstone_journal_up }' e tente novamente.{ $line_break }
 
@@ -4065,3 +4065,31 @@ journal.cli.backup.offload.restore.storage.elsewhere = seu diário fez backup de
 journal.cli.backup.offload.restore.storage.skipped = algumas gravações das quais seu diário fez backup em um armazenamento anterior não voltaram.
 
 journal.cli.backup.offload.restore.storage.unknown = seu diário não consegue dizer qual backup guarda algumas gravações de { $dates }. mantenha qualquer armazenamento de backup anterior até saber.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    [one] seu diário fez backup de algumas gravações de { $days } dia em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+    [many] seu diário fez backup de algumas gravações de { $days } de dias diferentes em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+   *[other] seu diário fez backup de algumas gravações de { $days } dias diferentes em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    [one] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } dia. mantenha qualquer armazenamento de backup anterior até saber.
+    [many] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } de dias diferentes. mantenha qualquer armazenamento de backup anterior até saber.
+   *[other] seu diário não consegue dizer qual backup guarda algumas gravações de { $days } dias diferentes. mantenha qualquer armazenamento de backup anterior até saber.
+}
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` não é aceito. use `{ $timestamp }` em vez disso.
+
+journal.cli.sol.journal.retention.older = seu diário em execução é mais antigo que este comando, então nada foi alterado. reinicie seu diário no computador em que ele é executado e tente novamente. se você vir isto de novo, a versão nesse computador também é mais antiga, então atualize o { $brand } lá e reinicie seu diário mais uma vez.
+
+journal.cli.sol.skills.setup.warning.fix = mova { $paths } para outro lugar se quiser a versão do { $brand } ali, depois execute { $command }
+
+journal.cli.sol.skills.setup.warning.message = o que já estava em { $paths } foi preservado
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } conflito
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } desatualizada
+
+journal.cli.sol.skills.warning.conflict = aviso { $agent } { $skill } -> { $path } (link existente preservado; mova { $path } para outro lugar se quiser a versão do { $brand } no lugar dele, depois execute { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = aviso { $agent } { $skill } -> { $path } (aponta para outro lugar; mantido)

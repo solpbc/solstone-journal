@@ -4558,7 +4558,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = फीकी होती पट्टी का आने या जाने का समय नहीं है।
 
-journal.window.map.month.strip.visits.and.stays = भरी पट्टियाँ फ़ोन से दर्ज किसी जगह जाने की रिपोर्ट हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं।
+journal.window.map.month.strip.visits.and.stays = भरी पट्टियाँ रिपोर्ट किए गए पड़ाव दिखाती हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव दिखाती हैं।
 
 journal.window.map.month.time.all.day = पूरे दिन
 
@@ -4700,11 +4700,11 @@ journal.window.map.visible.text.days.here = यहाँ के दिन
 
 journal.window.map.visible.text.days.with.a.stop = पड़ाव वाले दिन
 
-journal.window.map.visible.text.each.area.is.about.across = हर इलाका लगभग { $distance } चौड़ा है। उसमें वहाँ के पड़ाव आते हैं: आपके फ़ोन ने जहाँ जाने की रिपोर्ट दी और आपके जर्नल ने जहाँ ठहराव तय किया।
+journal.window.map.visible.text.each.area.is.about.across = हर इलाका लगभग { $distance } चौड़ा है। इसमें रिपोर्ट किए गए पड़ाव और आपके जर्नल के निकाले कोई भी ठहराव शामिल हैं।
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊपर का हर रिकॉर्ड यादें व्यू में खुलता है, जहाँ इसके खंड बाकी खंडों की तरह मिटाए जा सकते हैं। मिटाया गया खंड मैप व्यू और खोज से हट जाता है।
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ फ़ोन से दर्ज किसी जगह जाने की रिपोर्ट हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं। हर रीडिंग उस दिन के पेज पर है।
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ रिपोर्ट किए गए पड़ाव दिखाती हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव दिखाती हैं। रीडिंग देखने के लिए कोई दिन चुनें।
 
 journal.window.map.visible.text.for.readings.the.times.are.the = रीडिंग के लिए दिए गए समय पंक्ति की पहली और आखिरी रीडिंग के हैं। इनसे किसी जगह बिताए गए समय का पता नहीं चलता।
 
@@ -4742,7 +4742,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = नक्शे पर ल
 
 journal.window.map.visible.text.saved = सहेजा गया।
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = 1 दिन का रंग सबसे हल्का है, फिर 2 से 3, 4 से 7 और 8 से 14 दिन आते हैं। 15 या ज़्यादा दिनों का रंग सबसे गहरा है।
+journal.window.map.visible.text.shades.run.from.day.lightest.through = रंग के पाँच शेड दिखाते हैं कि यहाँ कितने दिन पड़ाव रहा। दायरे हैं: 1 दिन, 2 से 3 दिन, 4 से 7 दिन, 8 से 14 दिन, और 15 दिन या ज़्यादा।
 
 journal.window.map.visible.text.show.fewer = कम दिखाएँ
 
@@ -4809,7 +4809,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = कैल�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = नक्शे या सूची में कोई इलाका चुनें, या कैलेंडर में कोई दिन चुनें।
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = हर पट्टी किसी जगह जाने की वह रिपोर्ट है जो आपके फ़ोन ने दी।
+journal.window.map.window.explanation.each.bar.is.a.visit.your = हर पट्टी रिपोर्ट किया गया पड़ाव दिखाती है।
 
 journal.window.map.window.explanation.from.a.checkin = चेक-इन से
 
@@ -5323,3 +5323,9 @@ journal.window.entities.folder.labels.show.fewer = कम दिखाएँ
 journal.window.entities.response.label.too.long = लेबल { $maximum } या उससे कम अक्षरों का रखें।
 
 journal.window.entities.visible.text.label.hint = यह कौन या क्या है, इसके लिए एक-दो शब्द, जैसे दोस्त, बिल्ली या बैंक। अगर यह खाली है, तो आपका जर्नल इसे अपने आप भर सकता है, उस शब्द से भी जिसे आपने हटाया था। आपका जर्नल आपके टाइप किए गए शब्द को कभी नहीं बदलता।
+
+journal.window.map.place.reload = यह जगह फिर लोड करें
+
+journal.window.map.place.saved.unavailable = सहेजा गया। आपका जर्नल यह जगह फिर नहीं खोल सका।
+
+journal.window.map.response.places.unavailable = आपका जर्नल आपकी जगहों की सूची नहीं पढ़ सका, इसलिए नक्शा यह नहीं बता सकता कि आपने कौन-सी जगहें छिपाई हैं।

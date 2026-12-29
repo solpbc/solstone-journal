@@ -2649,8 +2649,8 @@ journal.window.speakers.visible.text.unknown.speaker = เสียงที่�
 journal.window.speakers.voice.analysis.error = วิเคราะห์รูปแบบเสียงไม่ได้: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-       *[other] พบเสียงนี้ในบทสนทนา { $count } รายการที่เก็บไว้ใน journal ของคุณ ระบุว่าเป็นใคร แล้วระบบจะรู้จำบุคคลนี้ต่อจากนี้
-    }
+   *[other] พบเสียงนี้ในบทสนทนา { $count } รายการ การตั้งชื่อช่วยให้ journal ของคุณรู้จำเสียงนี้ได้อีกครั้ง
+}
 
 journal.window.speakers.who.create.named.person = เพิ่ม "{ $person_name }" เป็นคนใหม่
 
@@ -4301,9 +4301,9 @@ journal.window.transcripts.speech.wait.failed.body = มีบางอย่า
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณและไม่ส่งออกไป หากต้องการถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ให้ปิด "ถอดเสียงบนบริการ" ในหน้าการคิด
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ส่งออกไป
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = การถอดเสียงพูดไม่ได้เปิดใช้งานอยู่
 
@@ -4315,7 +4315,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = ไฟล์บ
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งาน
 
-journal.window.transcripts.speech.wait.unsupported.language.body = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป คุณเลือกภาษาอื่นสำหรับไฟล์บันทึกเสียงนี้ด้านล่างได้
+journal.window.transcripts.speech.wait.unsupported.language.body = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณและไม่ส่งออกไป คุณเลือกภาษาอื่นสำหรับไฟล์บันทึกเสียงนี้ด้านล่างได้
 
 journal.window.transcripts.speech.wait.unknown.heading = ตรวจสอบไฟล์เสียงพูดภาษา{ $language }ไม่ได้
 
@@ -4963,3 +4963,37 @@ journal.window.transcripts.browse.partial.resolved = โหลดรายกา
 journal.window.transcripts.speech.wait.not.offered.yet.body = ไฟล์เสียงที่บันทึกไว้นี้จะอยู่ใน journal ของคุณ ระหว่างที่รอ จะไม่ส่งไฟล์นี้ออกไปถอดเสียง และเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ จะถอดเสียงโดยอัตโนมัติ หากพูดภาษาอื่นในไฟล์นี้ ให้เลือกภาษานั้นด้านล่าง
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = รอการถอดเสียงภาษา{ $language }
+
+journal.window.notifications.security.original = ประกาศเดิม: { $title }
+
+journal.window.notifications.security.resolved = ประกาศอัปเดตความปลอดภัยคลี่คลายแล้ว
+
+journal.window.notifications.security.withdrawn = ถอนประกาศอัปเดตความปลอดภัยแล้ว
+
+journal.window.transcripts.folder.group.all = ทั้งหมดเป็น { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+   *[other] ไฟล์ { $files } ไฟล์
+}
+
+journal.window.transcripts.folder.group.mostly = ส่วนใหญ่เป็น { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+   *[other] ไฟล์ { $files } ไฟล์จาก { $from } ไปยัง { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+   *[other] ไฟล์ { $files } ไฟล์ใน { $folder }
+}
+
+journal.window.transcripts.folder.group.show = แสดงไฟล์
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+   *[other] { $folders } และอีก { $more } โฟลเดอร์
+}
+
+journal.window.transcripts.folder.verb.lastchanged = แก้ไขล่าสุด
+
+journal.window.transcripts.folder.verb.moved = ย้ายแล้ว
+
+journal.window.transcripts.social.kind.whitewind.article = บทความ WhiteWind

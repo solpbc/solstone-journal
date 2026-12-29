@@ -4652,3 +4652,13 @@ journal.window.backup.status.link.failing.guide = เมื่อสำรอง
 journal.window.backup.status.schedule.running = กำลังสำรองข้อมูลอยู่ตอนนี้
 
 journal.window.items.show.newer = แสดงรายการใหม่กว่า (เหลืออีก { $remaining })
+
+journal.window.thinking.runs.all.day = งานที่รันของ { $day }
+
+journal.window.thinking.runs.find.experiences = ค้นหาประสบการณ์ใน facet
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = ตรวจสอบประสบการณ์ที่ทับซ้อนกัน
+
+journal.window.thinking.runs.suggest.facts = เสนอข้อเท็จจริงเกี่ยวกับเอนทิตี

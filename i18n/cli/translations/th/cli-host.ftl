@@ -3451,3 +3451,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = ตรวจให้แน�
 journal.cli.host.install.provider.observe.existing.with.different.target = มีการติดตั้ง { $provider } อื่นสำหรับเป้าหมายที่ต่างออกไปมาแทนที่การติดตั้งนี้แล้ว ไม่ทราบผลการติดตั้งเดิม และผลลัพธ์สถานะที่แสดงเป็นของการติดตั้งที่เข้ามาแทนที่
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = ดูสถานะของการติดตั้ง { $provider } ต่อไม่ได้เพราะสถานะปัจจุบันไม่มีเป้าหมาย ไม่ทราบผลการติดตั้งนั้น
+
+journal.cli.doctor.skill.state.conflict.fix = ย้าย { $paths } ออกไปก่อนหากต้องการใช้ของ { $brand } ที่นั่น แล้วรัน { $command }
+
+journal.cli.doctor.skill.state.install.project = รัน { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $skill } ล้าสมัยที่ { $path }
+
+journal.cli.doctor.skill.state.mixed.fix = รัน { $command } เพื่ออัปเดตส่วนที่เหลือ และย้าย { $paths } ออกไปก่อนหากต้องการใช้ของ { $brand } ที่นั่น
+
+journal.cli.host.experiences.list.facet.failed = แสดงรายการประสบการณ์สำหรับ facet { $facet } ไม่ได้: { $error }
+
+journal.cli.host.experiences.list.facets.failed = แสดงรายการ facet ไม่ได้: { $error }
+
+journal.cli.host.experiences.list.failed = แสดงรายการประสบการณ์ไม่ได้: { $error }

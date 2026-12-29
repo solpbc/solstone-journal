@@ -1824,7 +1824,7 @@ journal.window.import.journal.archive.start.merge = mulai penggabungan
 
 journal.window.import.keep.description = masukkan catatan, daftar periksa, lampiran Google Keep, dan blog Blogger Anda dari ekspor Google Takeout
 
-journal.window.import.keep.guide = di Google Takeout, pilih Keep dan ekspor sebagai ZIP. pilih ZIP tersebut di sini. Anda dapat meninjau catatan mana yang akan dimasukkan dan memilih apakah akan menyimpan salinan lampirannya.
+journal.window.import.keep.guide = di Google Takeout, pilih Keep, Blogger, atau keduanya lalu ekspor sebagai ZIP. pilih ZIP tersebut di sini untuk meninjau apa yang masuk. untuk catatan Keep, Anda juga dapat memilih apakah akan menyimpan salinan lampirannya.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -3643,3 +3643,9 @@ journal.window.body.hide.data.not.hidden = data tubuh dari { $day } tidak disemb
 journal.setup.request.failed = tidak dapat menyelesaikan langkah itu. coba lagi.
 
 journal.setup.request.unanswered = tidak ada respons
+
+journal.window.notifications.security.original = pemberitahuan asli: { $title }
+
+journal.window.notifications.security.resolved = pemberitahuan pembaruan keamanan terselesaikan
+
+journal.window.notifications.security.withdrawn = pemberitahuan pembaruan keamanan ditarik kembali

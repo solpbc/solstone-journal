@@ -1297,7 +1297,7 @@ journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.an
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = local en este dispositivo
 
-journal.window.settings.transcribe.languages.body = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando para dar soporte completo a más idiomas, como chino, hindi, tailandés, telugu y birmano. mientras tanto, el habla en otros idiomas no tendrá una transcripción legible.
+journal.window.settings.transcribe.languages.body = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando en más idiomas. el habla en cualquier otro idioma todavía no tendrá una transcripción legible.
 
 journal.window.settings.transcribe.languages.detail.list = alemán, búlgaro, checo, croata, danés, eslovaco, esloveno, español, estonio, finlandés, francés, griego, húngaro, inglés, italiano, letón, lituano, maltés, neerlandés, polaco, portugués, rumano, ruso, sueco y ucraniano.
 
@@ -7069,7 +7069,7 @@ journal.window.settings.spoken.readiness.low.disk = la computadora de tu diario 
 
 journal.window.settings.spoken.readiness.failed = no se pudieron preparar los archivos de habla en { $language } en la computadora de tu diario. vuelve a intentarlo más abajo en paquetes de habla.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. para transcribirlas en la computadora de tu diario, desactiva "transcribir el audio en el servicio" en la vista de razonamiento.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera.
 
@@ -7826,7 +7826,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } publicó
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = publicaciones públicas, respuestas, reacciones y artículos de Standard.site de tus cuentas de Bluesky y Atmosphere
+journal.window.sources.bluesky.catalog.desc = publicaciones públicas, respuestas, reacciones y artículos de Standard.site y WhiteWind de tus cuentas de Bluesky y Atmosphere
 
 journal.window.sources.bluesky.row.ready = conecta una cuenta de Bluesky o Atmosphere para traer tus publicaciones públicas, artículos y reacciones.
 
@@ -7856,7 +7856,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } los elementos que ya e
 
 journal.window.sources.bluesky.page.title = Bluesky y Atmosphere
 
-journal.window.sources.bluesky.page.lede = trae a tu diario publicaciones públicas, respuestas, citas, reacciones y artículos de Standard.site de cuentas que controlas.
+journal.window.sources.bluesky.page.lede = trae a tu diario publicaciones públicas, respuestas, citas, reacciones y artículos de Standard.site y WhiteWind de cuentas que controlas.
 
 journal.window.sources.bluesky.trust.surface = iniciar sesión solo demuestra que controlas esta cuenta. tu diario lee publicaciones públicas, artículos y acciones directamente desde el servidor de tu cuenta, y nunca publica, da me gusta ni cambia nada en tu cuenta. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
@@ -7944,7 +7944,7 @@ journal.window.sources.bluesky.confirm.group.reactions = tus reacciones
 
 journal.window.sources.bluesky.kind.post = publicaciones, respuestas y citas
 
-journal.window.sources.bluesky.kind.article = artículos de Standard.site
+journal.window.sources.bluesky.kind.article = artículos
 
 journal.window.sources.bluesky.kind.repost = republicaciones
 
@@ -7998,7 +7998,7 @@ journal.window.sources.bluesky.prog.open = trayendo elementos ({ $fetched } hast
 
 journal.window.sources.bluesky.prog.col.post = leyendo publicaciones
 
-journal.window.sources.bluesky.prog.col.article = leyendo artículos de Standard.site
+journal.window.sources.bluesky.prog.col.article = leyendo artículos
 
 journal.window.sources.bluesky.prog.col.repost = leyendo republicaciones
 
@@ -8863,3 +8863,11 @@ journal.window.settings.logs.response.saved = tu cambio se guardó. puede que fa
 journal.window.settings.logs.response.unreadable = no se pudieron leer estas acciones.
 
 journal.window.settings.spoken.readiness.not.offered.yet = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones de audio nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente en cuanto esté disponible para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones de audio nuevas.
+
+journal.window.settings.transcribe.languages.body.with.local = la transcripción funciona en inglés y otros 24 idiomas europeos, en la computadora de tu diario y con el procesamiento confidencial. también funciona en { $languages }, solo en la computadora de tu diario. estamos trabajando en más idiomas. el habla en cualquier otro idioma todavía no tendrá una transcripción legible.
+
+journal.window.settings.transcribe.languages.detail.local = solo en la computadora de tu diario: { $languages }.
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } publicó un artículo sin título.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } publicó un artículo sin título, con crédito a { $writer }.

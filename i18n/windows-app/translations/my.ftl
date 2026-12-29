@@ -573,3 +573,7 @@ journal.windows.setup.name.label = သင့်အမည်
 journal.windows.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်
 journal.windows.updates.action.failed = ထိုအပ်ဒိတ် လုပ်ဆောင်ချက်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
 journal.windows.updates.prefs.save.failed = အပ်ဒိတ် ဆက်တင်များကို သိမ်းမရပါ။ အက်ပ်ဆက်တင်ဖိုင်ကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
+journal.windows.open.page.again = စာမျက်နှာကို ပြန်ဖွင့်ကြည့်
+
+journal.windows.page.unopened = သင့်ဂျာနယ်စာမျက်နှာသည် ဘရောက်ဇာတွင် မပွင့်သေးပါ။ တဘ်အလွတ်တစ်ခု မြင်ရပါက ပိတ်နိုင်သည်။

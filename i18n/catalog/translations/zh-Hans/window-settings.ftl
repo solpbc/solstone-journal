@@ -3175,7 +3175,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - 本地处理
 
-journal.window.settings.transcribe.languages.body = 转写适用于英语和其他 24 种欧洲语言。我们正在努力为更多语言提供完整支持，包括中文、印地语、泰语、泰卢固语和缅甸语。在此之前，其他语言的语音还不会有可读的转写。
+journal.window.settings.transcribe.languages.body = 转写适用于英语和其他 24 种欧洲语言。我们正在努力支持更多语言。其他语言的语音还不会有可读的转写。
 
 journal.window.settings.transcribe.languages.detail.list = 爱沙尼亚语、保加利亚语、波兰语、丹麦语、德语、俄语、法语、芬兰语、荷兰语、捷克语、克罗地亚语、拉脱维亚语、立陶宛语、罗马尼亚语、马耳他语、葡萄牙语、瑞典语、斯洛伐克语、斯洛文尼亚语、乌克兰语、西班牙语、希腊语、匈牙利语、意大利语和英语。
 
@@ -6122,7 +6122,7 @@ journal.window.settings.spoken.readiness.low.disk = 你的 journal 所在的电�
 
 journal.window.settings.spoken.readiness.failed = 无法在你的 journal 所在的电脑上准备{ $language }语音文件。在下方语音包中重试。
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。要在你的 journal 所在的电脑上转写这些录音，在思考视图中关闭“由该服务转写音频”。
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。
 
@@ -6765,7 +6765,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } 发布�
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = 来自你的 Bluesky 和 Atmosphere 账户的公开帖子、回复、互动和 Standard.site 文章
+journal.window.sources.bluesky.catalog.desc = 来自你的 Bluesky 和 Atmosphere 账户的公开帖子、回复、互动，以及 Standard.site 和 WhiteWind 文章
 
 journal.window.sources.bluesky.row.ready = 连接 Bluesky 或 Atmosphere 账户，导入你的公开帖子、文章和互动。
 
@@ -6795,7 +6795,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason }已在你的 journal �
 
 journal.window.sources.bluesky.page.title = Bluesky 和 Atmosphere
 
-journal.window.sources.bluesky.page.lede = 将你所控制账户中的公开帖子、回复、引用、互动和 Standard.site 文章导入你的 journal。
+journal.window.sources.bluesky.page.lede = 将你所控制账户中的公开帖子、回复、引用、互动，以及 Standard.site 和 WhiteWind 文章导入你的 journal。
 
 journal.window.sources.bluesky.trust.surface = 登录仅用于证明你控制这个账户。你的 journal 直接从托管你账户的服务器读取公开帖子、文章和操作，绝不会在你的账户上发帖、点赞或更改任何内容。sol pbc 不参与登录和同步。
 
@@ -6883,7 +6883,7 @@ journal.window.sources.bluesky.confirm.group.reactions = 你的互动
 
 journal.window.sources.bluesky.kind.post = 帖子、回复和引用
 
-journal.window.sources.bluesky.kind.article = Standard.site 文章
+journal.window.sources.bluesky.kind.article = 文章
 
 journal.window.sources.bluesky.kind.repost = 转发
 
@@ -6937,7 +6937,7 @@ journal.window.sources.bluesky.prog.open = 正在导入内容（目前已获取 
 
 journal.window.sources.bluesky.prog.col.post = 正在读取帖子
 
-journal.window.sources.bluesky.prog.col.article = 正在读取 Standard.site 文章
+journal.window.sources.bluesky.prog.col.article = 正在读取文章
 
 journal.window.sources.bluesky.prog.col.repost = 正在读取转发
 
@@ -7741,3 +7741,11 @@ journal.window.settings.logs.response.saved = 你的更改已保存。活动日�
 journal.window.settings.logs.response.unreadable = 无法读取这些操作。
 
 journal.window.settings.spoken.readiness.not.offered.yet = 将{ $language }语音转成文字还没准备好，所以无论录音中说的是什么语言，新的录音文件都会留在你的 journal 里。等这项功能在你的 journal 中就绪后，它们会自动转写。如果你主要说其他语言，在上方为新录音选择该语言。
+
+journal.window.settings.transcribe.languages.body.with.local = 转写适用于英语和其他 24 种欧洲语言，可在你的 journal 所在的电脑上或通过 confidential processing 运行。此外也适用于{ $languages }，但仅限在你的 journal 所在的电脑上。我们正在努力支持更多语言。其他语言的语音还不会有可读的转写。
+
+journal.window.settings.transcribe.languages.detail.local = 仅限在你的 journal 所在的电脑上：{ $languages }。
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } 发布了无标题文章。
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 发布了无标题文章，署名为 { $writer }。

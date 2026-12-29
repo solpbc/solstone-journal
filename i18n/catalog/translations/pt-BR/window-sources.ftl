@@ -234,7 +234,7 @@ journal.window.sources.bluesky.activity.like = { $account } curtiu uma publicaç
 
 journal.window.sources.bluesky.activity.repost = { $account } repostou uma publicação de { $subject }.
 
-journal.window.sources.bluesky.catalog.desc = publicações públicas, respostas, reações e artigos do Standard.site das suas contas Bluesky e Atmosphere
+journal.window.sources.bluesky.catalog.desc = publicações públicas, respostas, reações e artigos do Standard.site e do WhiteWind das suas contas Bluesky e Atmosphere
 
 journal.window.sources.bluesky.confirm.action.cancel = cancelar sem adicionar
 
@@ -368,7 +368,7 @@ journal.window.sources.bluesky.footer.edits = edições em uma publicação ou a
 
 journal.window.sources.bluesky.footer.trash = para excluir uma publicação, um artigo ou uma ação do seu diário, abra o item no dia dele na página de lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
-journal.window.sources.bluesky.kind.article = artigos do Standard.site
+journal.window.sources.bluesky.kind.article = artigos
 
 journal.window.sources.bluesky.kind.like = curtidas
 
@@ -380,11 +380,11 @@ journal.window.sources.bluesky.kind.repost = reposts
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.page.lede = traga para o seu diário publicações públicas, respostas, citações, reações e artigos do Standard.site de contas que você controla.
+journal.window.sources.bluesky.page.lede = traga para o seu diário publicações públicas, respostas, citações, reações e artigos do Standard.site e do WhiteWind de contas que você controla.
 
 journal.window.sources.bluesky.page.title = Bluesky e Atmosphere
 
-journal.window.sources.bluesky.prog.col.article = lendo artigos do Standard.site
+journal.window.sources.bluesky.prog.col.article = lendo artigos
 
 journal.window.sources.bluesky.prog.col.like = lendo curtidas
 
@@ -3513,3 +3513,7 @@ journal.window.tiles.suggested.action.add.named = adicionar { $name }
 journal.window.tiles.suggested.action.add.pin.named = adicionar e fixar { $name }
 
 journal.window.tiles.suggested.action.dismiss.named = dispensar { $name }
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } publicou um artigo sem título.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } publicou um artigo sem título, com crédito para { $writer }.

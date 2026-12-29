@@ -2561,7 +2561,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: เต�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }นำเข้าสื่อผ่าน journal{ $line_break }
 
-journal.cli.sol.import.host.option = "{ $option }" ต้องใช้บนเครื่องที่รัน journal ให้รันบนเครื่องนั้นด้วย "{ $solstone_journal_importer }"
+journal.cli.sol.import.host.option = "{ $option }" ใช้ได้เฉพาะกับ "{ $solstone_journal_importer }" บนเครื่องที่เก็บ journal ของคุณ
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: เชื่อมต่อกับ journal ไม่ได้ ให้เริ่มด้วย "{ $solstone_journal_up }" แล้วลองอีกครั้ง{ $line_break }
 
@@ -3793,3 +3793,19 @@ journal.cli.sol.call.thinking.key.set = ตั้งค่าคีย์แล�
 journal.cli.journal.help.overview.v3 = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }คำสั่งที่ใช้บ่อย:{ $line_break }{ $common }{ $line_break }{ $line_break }คำสั่งภายในเครื่องและการบำรุงรักษา:{ $line_break }{ $local }{ $line_break }{ $line_break }คำสั่งบริการและไปป์ไลน์:{ $line_break }{ $processes }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }แสดงเวอร์ชัน{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }เปิดโหมดแสดงรายละเอียด
 
 journal.cli.journal.facet.retire.trashed = "{ $name }" อยู่ในถังขยะ กู้คืนในการตั้งค่า หรือลบถาวรก่อนจึงจะเลิกใช้ชื่อนี้ได้
+
+journal.cli.sol.import.host.guidance.v2 = ไม่รองรับ "{ $auto } { $guidance }" ให้ใช้ "{ $timestamp }" แทน
+
+journal.cli.sol.journal.retention.older = journal ที่ทำงานอยู่เป็นเวอร์ชันเก่ากว่าคำสั่งนี้ จึงไม่มีการเปลี่ยนแปลง รีสตาร์ต journal บนคอมพิวเตอร์ที่ journal ทำงานอยู่ แล้วลองอีกครั้ง หากยังพบข้อความนี้อีก แสดงว่าเวอร์ชันบนคอมพิวเตอร์เครื่องนั้นเก่ากว่าด้วย ให้อัปเดต { $brand } ที่นั่นแล้วรีสตาร์ต journal อีกครั้ง
+
+journal.cli.sol.skills.setup.warning.fix = ย้าย { $paths } ออกไปก่อนหากต้องการใช้ของ { $brand } ที่นั่น แล้วรัน { $command }
+
+journal.cli.sol.skills.setup.warning.message = เก็บเนื้อหาเดิมที่มีอยู่ที่ { $paths } ไว้
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } ขัดแย้ง
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } ล้าสมัย
+
+journal.cli.sol.skills.warning.conflict = คำเตือน { $agent } { $skill } -> { $path } (เก็บลิงก์เดิมไว้ ย้าย { $path } ออกไปก่อนหากต้องการใช้ของ { $brand } แทน แล้วรัน { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = คำเตือน { $agent } { $skill } -> { $path } (ชี้ไปยังตำแหน่งอื่น เก็บไว้)

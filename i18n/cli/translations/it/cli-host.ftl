@@ -3699,3 +3699,17 @@ journal.cli.doctor.journal.disk.space.unknown.fix = assicurati che { $path } sia
 journal.cli.host.install.provider.observe.existing.with.different.target = l'installazione di { $provider } è stata sostituita da un'altra per una destinazione diversa. l'esito dell'installazione originale è sconosciuto e lo stato mostrato riguarda quella sostitutiva.
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = non è più possibile seguire l'installazione di { $provider } perché lo stato attuale non ha una destinazione. l'esito di quell'installazione è sconosciuto.
+
+journal.cli.doctor.skill.state.conflict.fix = sposta da parte { $paths } se vuoi lì quelle di { $brand }, poi esegui { $command }
+
+journal.cli.doctor.skill.state.install.project = esegui { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $skill } non aggiornata in { $path }
+
+journal.cli.doctor.skill.state.mixed.fix = esegui { $command } per aggiornare il resto; sposta prima da parte { $paths } se vuoi lì quelle di { $brand }
+
+journal.cli.host.experiences.list.facet.failed = non è stato possibile elencare le esperienze per la faccetta { $facet }: { $error }
+
+journal.cli.host.experiences.list.facets.failed = non è stato possibile elencare le faccette: { $error }
+
+journal.cli.host.experiences.list.failed = non è stato possibile elencare le esperienze: { $error }

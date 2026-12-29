@@ -3319,7 +3319,7 @@ journal.window.search.entry.close = fermer l’entrée
 
 journal.window.search.entry.loading = chargement de l’entrée…
 
-journal.window.search.entry.open = lire l’entrée trouvée
+journal.window.search.entry.open = lire la suite
 
 journal.window.search.entry.reindexed = ce fichier a été réindexé après ta recherche. son contenu peut différer du résultat
 
@@ -5104,7 +5104,7 @@ journal.window.health.speech.packs.explanation.update.failed = les fichiers voca
 
 journal.window.health.speech.packs.explanation.update.metered = les fichiers vocaux en { $language } déjà installés continuent de transcrire comme d’habitude. ouvre les paramètres de transcription pour télécharger la mise à jour sur la connexion limitée, ou attends un réseau non limité.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l’audio en attente reste dans ton journal et n’est pas envoyé à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l’audio en attente reste dans ton journal et n’est pas envoyé à l’extérieur. pour transcrire en { $language } sur l’ordinateur de ton journal, désactive "transcrire l’audio sur le service" dans la vue réflexion.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = l’audio en attente reste dans ton journal et n’est pas envoyé à l’extérieur.
 
@@ -5719,3 +5719,17 @@ journal.window.tiles.suggested.action.dismiss.named = ignorer { $name }
 journal.setup.request.failed = impossible de terminer cette étape. réessaie.
 
 journal.setup.request.unanswered = aucune réponse
+
+journal.window.home.languages.hosted.unavailable.body = l’audio réglé sur { $language } attend dans ton journal et n’est pas envoyé à l’extérieur. pour le transcrire sur l’ordinateur de ton journal, désactive "transcrire l’audio sur le service" dans la vue réflexion.
+
+journal.window.search.hit.also = aussi à { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] { $count } de plus
+    [many] { $count } de plus
+   *[other] { $count } de plus
+}
+
+journal.window.search.status.none.transactions = aucune transaction ne correspond.
+
+journal.window.search.transactions.everything = rechercher partout

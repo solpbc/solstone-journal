@@ -1488,7 +1488,7 @@ journal.window.health.service.names.think.background.analysis = analisis di lata
 
 journal.window.health.speech.packs.explanation.failed = buka pengaturan transkripsi untuk mencoba lagi.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsi { $language } di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar.
 
@@ -3971,3 +3971,5 @@ journal.window.health.speech.packs.explanation.not.offered.yet = jurnal Anda men
 journal.window.home.languages.waits.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 journal.window.home.originals.row.preview = lihat momen ini
+
+journal.window.home.languages.hosted.unavailable.body = audio yang diatur ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsi audio tersebut di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.

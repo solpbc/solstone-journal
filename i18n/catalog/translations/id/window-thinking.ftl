@@ -1285,8 +1285,8 @@ journal.window.speakers.visible.text.unknown.speaker = suara tanpa nama
 journal.window.speakers.voice.analysis.error = tidak dapat menganalisis pola suara: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-       *[other] suara ini muncul di { $count } percakapan, semuanya disimpan di jurnal Anda. sebutkan siapa ini dan ia akan dikenali mulai sekarang.
-    }
+   *[other] suara ini muncul di { $count } percakapan. memberi nama pada suara ini membantu jurnal Anda mengenalinya lagi.
+}
 
 journal.window.speakers.who.create.named.person = tambahkan "{ $person_name }" sebagai orang baru
 
@@ -3437,3 +3437,13 @@ journal.window.thinking.window.state.text.under = di bawah 1%
 journal.window.thinking.window.state.text.your.endpoint = endpoint Anda
 
 journal.setup.welcome.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio Anda menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
+
+journal.window.thinking.runs.all.day = proses untuk { $day }
+
+journal.window.thinking.runs.find.experiences = menemukan pengalaman dalam satu faset
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = memeriksa pengalaman yang tumpang tindih
+
+journal.window.thinking.runs.suggest.facts = mengusulkan fakta tentang entitas

@@ -2305,7 +2305,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: အမ�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }ဂျာနယ်မှတစ်ဆင့် မီဒီယာ တင်သွင်းပါ{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ထိုစက်တွင် `{ $solstone_journal_importer }` နှင့်အတူ ဤအမိန့်ကို သုံးပါ။
+journal.cli.sol.import.host.option = `{ $option }` သည် ဂျာနယ် ရှိသည့် စက်တွင် `{ $solstone_journal_importer }` နှင့်သာ အလုပ်လုပ်သည်။
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ '{ $solstone_journal_up }' နှင့် စတင်ပြီး ထပ်စမ်းပါ။{ $line_break }
 
@@ -3797,3 +3797,19 @@ journal.cli.sol.call.thinking.key.set = ကီး သတ်မှတ်ထား
 journal.cli.journal.help.overview.v3 = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }အသုံးများသည့် ကွန်မန်းများ:{ $line_break }{ $common }{ $line_break }{ $line_break }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ:{ $line_break }{ $local }{ $line_break }{ $line_break }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ရွေးစရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }ဗားရှင်းကို ပြပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }အသေးစိတ် မုဒ်ကို ဖွင့်ပါ
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' သည် အမှိုက်ပုံးထဲတွင် ရှိသည်၊ ဆက်တင်များတွင် ပြန်လည်ရယူပါ သို့မဟုတ် အမည်ကို သုံးစွဲမှုရပ်ရန် ဦးစွာ အပြီးဖျက်ပါ
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` ကို မပံ့ပိုးပါ။ ယင်းအစား `{ $timestamp }` ကို သုံးပါ။
+
+journal.cli.sol.journal.retention.older = လည်ပတ်နေသည့် ဂျာနယ်သည် ဤကွန်မန်းထက် ဗားရှင်းဟောင်းနေသဖြင့် မည်သည့်အရာကိုမျှ မပြောင်းလဲခဲ့ပါ။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ဂျာနယ်ကို ပြန်စပြီး ထပ်စမ်းပါ။ ဤစာကို ထပ်တွေ့ပါက ထိုကွန်ပျူတာရှိ ဗားရှင်းလည်း ဟောင်းနေခြင်း ဖြစ်သဖြင့် ထိုနေရာတွင် { $brand } ကို အပ်ဒိတ်လုပ်ပြီး ဂျာနယ်ကို နောက်တစ်ကြိမ် ပြန်စပါ။
+
+journal.cli.sol.skills.setup.warning.fix = ထိုနေရာတွင် { $brand } ၏ skill ကို ထားလိုပါက { $paths } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ
+
+journal.cli.sol.skills.setup.warning.message = { $paths } တွင် ရှိပြီးသားကို ဆက်သိမ်းထားသည်
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } ထပ်တိုက်နေသည်
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } ဗားရှင်းဟောင်းနေသည်
+
+journal.cli.sol.skills.warning.conflict = သတိပေးချက် { $agent } { $skill } -> { $path } (ရှိပြီးသား လင့်ခ်ကို သိမ်းထားသည်။ ယင်းအစား { $brand } ၏ skill ကို ထားလိုပါက { $path } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ)
+
+journal.cli.sol.skills.warning.uninstall.conflict = သတိပေးချက် { $agent } { $skill } -> { $path } (အခြားနေရာသို့ ညွှန်နေသည်။ သိမ်းထားသည်)

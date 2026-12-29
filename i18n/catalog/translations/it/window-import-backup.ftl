@@ -4722,7 +4722,7 @@ journal.window.import.guide.mem.discard = il tuo diario elimina la sua copia del
 
 journal.window.import.keep.description = importa note, elenchi di controllo, allegati di Google Keep e blog di Blogger da un'esportazione di Google Takeout
 
-journal.window.import.keep.guide = in Google Takeout, seleziona Keep ed esportalo come ZIP. scegli lo ZIP qui. puoi rivedere quali note verranno importate e scegliere se conservare copie dei relativi allegati.
+journal.window.import.keep.guide = in Google Takeout, seleziona Keep, Blogger o entrambi ed esporta come ZIP. scegli lo ZIP qui per rivedere cosa arriva. per le note di Keep, puoi anche scegliere se conservare copie degli allegati.
 
 journal.window.import.keep.name = Google Takeout
 
@@ -5424,3 +5424,15 @@ journal.window.backup.offload.storage.restore = il tuo diario proverà a riprist
 journal.window.backup.offload.storage.skipped = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 
 journal.window.backup.offload.storage.unknown = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    [one] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorno in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+    [many] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } di giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+   *[other] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    [one] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorno. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+    [many] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } di giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+   *[other] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+}

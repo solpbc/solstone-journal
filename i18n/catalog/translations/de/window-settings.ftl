@@ -3862,7 +3862,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - lokale Verarbeitung
 
-journal.window.settings.transcribe.languages.body = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an vollständiger Unterstützung für weitere, darunter Chinesisch, Hindi, Thai, Telugu und Birmanisch. bis dahin hat Gesprochenes in anderen Sprachen kein lesbares Transkript.
+journal.window.settings.transcribe.languages.body = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an weiteren Sprachen. Gesprochenes in jeder anderen Sprache hat noch kein lesbares Transkript.
 
 journal.window.settings.transcribe.languages.detail.list = Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Italienisch, Kroatisch, Lettisch, Litauisch, Maltesisch, Niederländisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch und Ungarisch.
 
@@ -6888,7 +6888,7 @@ journal.window.settings.spoken.readiness.low.disk = der Computer deines Journals
 
 journal.window.settings.spoken.readiness.failed = die Sprachdateien für { $language } konnten auf dem Computer deines Journals nicht vorbereitet werden. versuch es unten unter Sprachpakete erneut.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet. um sie auf dem Computer deines Journals zu transkribieren, schalte "Audio über den Dienst transkribieren" in der Ansicht Denken aus.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet.
 
@@ -7616,7 +7616,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } hat "{ $
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = öffentliche Beiträge, Antworten, Reaktionen und Standard.site-Artikel aus deinen Bluesky- und Atmosphere-Konten
+journal.window.sources.bluesky.catalog.desc = öffentliche Beiträge, Antworten, Reaktionen sowie Standard.site- und WhiteWind-Artikel aus deinen Bluesky- und Atmosphere-Konten
 
 journal.window.sources.bluesky.row.ready = verbinde ein Bluesky- oder Atmosphere-Konto, um deine öffentlichen Beiträge, Artikel und Reaktionen zu übernehmen.
 
@@ -7646,7 +7646,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } Einträge, die schon i
 
 journal.window.sources.bluesky.page.title = Bluesky und Atmosphere
 
-journal.window.sources.bluesky.page.lede = übernimm öffentliche Beiträge, Antworten, Zitate, Reaktionen und Standard.site-Artikel aus Konten, die du kontrollierst, in dein Journal.
+journal.window.sources.bluesky.page.lede = übernimm öffentliche Beiträge, Antworten, Zitate, Reaktionen sowie Standard.site- und WhiteWind-Artikel aus Konten, die du kontrollierst, in dein Journal.
 
 journal.window.sources.bluesky.trust.surface = die Anmeldung bestätigt nur, dass du dieses Konto kontrollierst. dein Journal liest öffentliche Beiträge, Artikel und Aktionen direkt vom Host deines Kontos; es veröffentlicht nichts, vergibt keine Likes und ändert nie etwas in deinem Konto. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
@@ -7734,7 +7734,7 @@ journal.window.sources.bluesky.confirm.group.reactions = deine Reaktionen
 
 journal.window.sources.bluesky.kind.post = Beiträge, Antworten und Zitate
 
-journal.window.sources.bluesky.kind.article = Standard.site-Artikel
+journal.window.sources.bluesky.kind.article = Artikel
 
 journal.window.sources.bluesky.kind.repost = Reposts
 
@@ -7788,7 +7788,7 @@ journal.window.sources.bluesky.prog.open = Einträge werden übernommen (bisher 
 
 journal.window.sources.bluesky.prog.col.post = Beiträge werden gelesen
 
-journal.window.sources.bluesky.prog.col.article = Standard.site-Artikel werden gelesen
+journal.window.sources.bluesky.prog.col.article = Artikel werden gelesen
 
 journal.window.sources.bluesky.prog.col.repost = Reposts werden gelesen
 
@@ -8627,3 +8627,11 @@ journal.window.settings.logs.response.saved = deine Änderung wurde gespeichert.
 journal.window.settings.logs.response.unreadable = diese Aktionen konnten nicht gelesen werden.
 
 journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Audioaufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Audioaufnahmen.
+
+journal.window.settings.transcribe.languages.body.with.local = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, auf dem Computer deines Journals und bei vertraulicher Verarbeitung. sie funktioniert außerdem in { $languages }, aber nur auf dem Computer deines Journals. wir arbeiten an weiteren Sprachen. Gesprochenes in jeder anderen Sprache hat noch kein lesbares Transkript.
+
+journal.window.settings.transcribe.languages.detail.local = nur auf dem Computer deines Journals: { $languages }.
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht.
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht, zugeschrieben an { $writer }.

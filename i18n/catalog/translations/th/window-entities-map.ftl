@@ -4229,7 +4229,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = แถบที่ค่อย ๆ จางไม่มีเวลามาถึงหรือเวลาออก
 
-journal.window.map.month.strip.visits.and.stays = แถบทึบคือการแวะที่โทรศัพท์รายงาน แถบที่มีเฉพาะเส้นขอบคือจุดที่แวะพักที่ journal ของคุณระบุ
+journal.window.map.month.strip.visits.and.stays = แถบทึบแสดงจุดแวะที่รายงานไว้ แถบที่มีเฉพาะเส้นขอบแสดงจุดที่แวะพักที่ journal ของคุณระบุ
 
 journal.window.map.month.time.all.day = ตลอดวัน
 
@@ -4371,11 +4371,11 @@ journal.window.map.visible.text.days.here = วันที่อยู่ที
 
 journal.window.map.visible.text.days.with.a.stop = วันที่มีจุดแวะ
 
-journal.window.map.visible.text.each.area.is.about.across = แต่ละพื้นที่กว้างประมาณ { $distance } และรวมจุดแวะในพื้นที่นั้น ทั้งการแวะที่โทรศัพท์รายงานและจุดที่แวะพักที่ journal ของคุณระบุ
+journal.window.map.visible.text.each.area.is.about.across = แต่ละพื้นที่กว้างประมาณ { $distance } และรวมจุดแวะที่รายงานไว้กับจุดที่แวะพักที่ journal ของคุณระบุ
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = รายการด้านบนทุกรายการเปิดในหน้าความทรงจำได้ คุณลบช่วงของรายการได้ตามปกติ ช่วงที่ลบจะออกจากหน้าแผนที่และการค้นหา
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = แถบทึบคือการแวะที่โทรศัพท์รายงาน แถบที่มีเฉพาะเส้นขอบคือจุดที่แวะพักที่ journal ของคุณระบุ หน้าของแต่ละวันแสดงทุกค่าที่วัดได้
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = แถบทึบแสดงจุดแวะที่รายงานไว้ แถบที่มีเฉพาะเส้นขอบแสดงจุดที่แวะพักที่ journal ของคุณระบุ เลือกวันเพื่อดูค่าที่วัดได้ของวันนั้น
 
 journal.window.map.visible.text.for.readings.the.times.are.the = สำหรับค่าที่วัดได้ เวลาที่แสดงคือเวลาของค่าแรกและค่าสุดท้ายในแถว ไม่ได้บอกว่าคุณอยู่ที่ใดนานเท่าไร
 
@@ -4413,7 +4413,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = ชุดตำแหน�
 
 journal.window.map.visible.text.saved = บันทึกแล้ว
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = เฉดสีเริ่มจากอ่อนที่สุดที่ 1 วัน เข้มขึ้นที่ 2 ถึง 3 วัน 4 ถึง 7 วัน และ 8 ถึง 14 วัน จนเข้มที่สุดที่ 15 วันขึ้นไป
+journal.window.map.visible.text.shades.run.from.day.lightest.through = เฉดสีทั้ง 5 ระดับแสดงจำนวนวันที่คุณแวะที่นี่ ได้แก่ 1 วัน 2 ถึง 3 วัน 4 ถึง 7 วัน 8 ถึง 14 วัน และ 15 วันขึ้นไป
 
 journal.window.map.visible.text.show.fewer = แสดงน้อยลง
 
@@ -4479,7 +4479,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = เลื�
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = เลือกพื้นที่บนแผนที่หรือในรายการ หรือเลือกวันในปฏิทิน
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = แต่ละแถบคือการแวะที่โทรศัพท์ของคุณรายงาน
+journal.window.map.window.explanation.each.bar.is.a.visit.your = แต่ละแถบแสดงจุดแวะที่รายงานไว้
 
 journal.window.map.window.explanation.from.a.checkin = จากเช็คอิน
 
@@ -4959,3 +4959,9 @@ journal.window.entities.folder.labels.show.fewer = แสดงน้อยล�
 journal.window.entities.response.label.too.long = ใช้ป้ายกำกับไม่เกิน { $maximum } อักขระ
 
 journal.window.entities.visible.text.label.hint = คำหนึ่งหรือสองคำเพื่อบอกว่าเป็นใครหรืออะไร เช่น เพื่อน แมว หรือธนาคาร หากเว้นว่างไว้ journal ของคุณอาจเติมให้เอง แม้จะเป็นคำที่คุณเคยลบออกไปแล้วก็ตาม แต่ journal จะไม่เปลี่ยนคำที่คุณพิมพ์เอง
+
+journal.window.map.place.reload = โหลดสถานที่นี้ใหม่
+
+journal.window.map.place.saved.unavailable = บันทึกแล้ว แต่ journal ของคุณเปิดสถานที่นี้อีกครั้งไม่ได้
+
+journal.window.map.response.places.unavailable = journal ของคุณอ่านรายการสถานที่ไม่ได้ แผนที่จึงบอกไม่ได้ว่าคุณซ่อนสถานที่ใดไว้

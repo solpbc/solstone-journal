@@ -1397,7 +1397,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Supporta Ogg Opus
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Mostra la dimensione prima di salvare; --dry-run non salva niente.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Adotta il timestamp rilevato; AUTO è una guida, non il percorso del file
+journal.cli.importer.help.opt.auto = { $indent }--auto                usa il timestamp rilevato
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Elenca i backend sincronizzabili dell'importatore
 
@@ -4124,3 +4124,23 @@ journal.cli.backup.offload.restore.storage.elsewhere = il tuo diario ha eseguito
 journal.cli.backup.offload.restore.storage.skipped = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 
 journal.cli.backup.offload.restore.storage.unknown = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    [one] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorno in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+    [many] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } di giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+   *[other] il tuo diario ha eseguito il backup di alcune registrazioni di { $days } giorni diversi in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    [one] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorno. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+    [many] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } di giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+   *[other] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } avviso: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] conservata { $count } trascrizione che non può ancora essere trascritta di nuovo. le impostazioni di trascrizione mostrano cosa sta aspettando. esegui di nuovo questo comando quando sarà pronta
+    [many] conservate { $count } di trascrizioni che non possono ancora essere trascritte di nuovo. le impostazioni di trascrizione mostrano cosa stanno aspettando. esegui di nuovo questo comando quando saranno pronte
+   *[other] conservate { $count } trascrizioni che non possono ancora essere trascritte di nuovo. le impostazioni di trascrizione mostrano cosa stanno aspettando. esegui di nuovo questo comando quando saranno pronte
+}

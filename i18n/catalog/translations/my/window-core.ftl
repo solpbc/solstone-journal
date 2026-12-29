@@ -3089,7 +3089,7 @@ journal.window.search.entry.close = ထည့်သွင်းချက် ပ�
 
 journal.window.search.entry.loading = ထည့်သွင်းချက် ဖွင့်နေသည်…
 
-journal.window.search.entry.open = ကိုက်ညီသည့် ထည့်သွင်းချက် ဖတ်
+journal.window.search.entry.open = ဆက်ဖတ်
 
 journal.window.search.entry.reindexed = ရှာပြီးနောက် ဤဖိုင်ကို အညွှန်းပြန်တင်ထားသဖြင့် ရလဒ်နှင့် မကိုက်ညီနိုင်ပါ
 
@@ -4501,7 +4501,7 @@ journal.window.health.speech.packs.explanation.update.failed = ထည့်သ�
 
 journal.window.health.speech.packs.explanation.update.metered = ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များသည် ပုံမှန်အတိုင်း စာသားဆက်ပြောင်းနေသည်။ ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုတွင် အပ်ဒိတ် ဒေါင်းလုဒ်လုပ်ရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။ သို့မဟုတ် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ကို စောင့်ပါ။
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = စောင့်နေသည့် အသံများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = စောင့်နေသည့် အသံများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ပါ။ { $language } ကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စာသားပြောင်းရန် စဉ်းစားမှု မြင်ကွင်းရှိ "ဝန်ဆောင်မှုတွင် အသံကို စာသားပြောင်း" ကို ပိတ်ပါ။
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = စောင့်နေသည့် အသံများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ပါ။
 
@@ -5085,3 +5085,17 @@ journal.window.shared.typed.unsaved = ဤနေရာတွင် ရိုက�
 journal.setup.request.failed = ထိုအဆင့်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
 
 journal.setup.request.unanswered = တုံ့ပြန်မှု မရှိပါ
+
+journal.window.home.languages.hosted.unavailable.body = { $language } သတ်မှတ်ထားသည့် အသံသည် ဂျာနယ်ထဲတွင် စောင့်နေပြီး အပြင်သို့ မပို့ပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စာသားပြောင်းရန် စဉ်းစားမှု မြင်ကွင်းရှိ "ဝန်ဆောင်မှုတွင် အသံကို စာသားပြောင်း" ကို ပိတ်ပါ။
+
+journal.window.items.notice.degraded.days = { $days } မှ အရာတစ်ခုခုကို မဖတ်နိုင်သောကြောင့် ဤစာရင်း မစုံလင်နိုင်ပါ။
+
+journal.window.search.hit.also = အခြား { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+   *[other] နောက်ထပ် { $count } ခု
+}
+
+journal.window.search.status.none.transactions = ကိုက်ညီသည့် ငွေကြေး လုပ်ဆောင်မှု မရှိပါ။
+
+journal.window.search.transactions.everything = အားလုံးကို ရှာဖွေ

@@ -3224,7 +3224,7 @@ journal.window.search.entry.close = 关闭条目
 
 journal.window.search.entry.loading = 正在加载条目…
 
-journal.window.search.entry.open = 阅读匹配的条目
+journal.window.search.entry.open = 阅读更多
 
 journal.window.search.entry.reindexed = 这个文件在你搜索之后又被索引了一次，所以可能与结果不一致
 
@@ -4674,7 +4674,7 @@ journal.window.health.speech.packs.explanation.update.failed = 已安装的{ $la
 
 journal.window.health.speech.packs.explanation.update.metered = 已安装的{ $language }语音文件仍正常转写。打开转写设置以在按流量计费的连接上下载更新，或等待不按流量计费的网络。
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 等待中的音频会留在你的 journal 里，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 等待中的音频会留在你的 journal 里，不会发送出去。要在你的 journal 所在的电脑上转写{ $language }，在思考视图中关闭“由该服务转写音频”。
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 等待中的音频会留在你的 journal 里，不会被发送出去。
 
@@ -5258,3 +5258,17 @@ journal.window.shared.typed.unsaved = 你在这里输入了以下内容，但尚
 journal.setup.request.failed = 无法完成该步骤。重试。
 
 journal.setup.request.unanswered = 无响应
+
+journal.window.home.languages.hosted.unavailable.body = 设定为{ $language }的音频会留在你的 journal 里等待，不会被发送出去。要在你的 journal 所在的电脑上转写，在思考视图中关闭“由该服务转写音频”。
+
+journal.window.items.notice.degraded.days = 无法读取 { $days } 的部分内容，因此这个列表可能不完整。
+
+journal.window.search.hit.also = 还有 { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    *[other] 另外 { $count } 处
+}
+
+journal.window.search.status.none.transactions = 没有匹配的交易。
+
+journal.window.search.transactions.everything = 搜索全部内容

@@ -1397,7 +1397,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Prend en charge l
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Affiche le volume avant l’enregistrement ; --dry-run n’enregistre rien.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Utiliser la date et l’heure détectées ; AUTO est une indication, pas le chemin du fichier
+journal.cli.importer.help.opt.auto = { $indent }--auto                utiliser l’horodatage détecté
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Lister les sources d’importation pouvant être synchronisées
 
@@ -4124,3 +4124,23 @@ journal.cli.backup.offload.restore.storage.elsewhere = ton journal a sauvegardé
 journal.cli.backup.offload.restore.storage.skipped = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
 
 journal.cli.backup.offload.restore.storage.unknown = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    [one] ton journal a sauvegardé certains enregistrements datant de { $days } jour sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+    [many] ton journal a sauvegardé certains enregistrements datant de { $days } de jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+   *[other] ton journal a sauvegardé certains enregistrements datant de { $days } jours différents sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    [one] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jour. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+    [many] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } de jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+   *[other] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup : avertissement pour { $name } : { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] { $count } transcription conservée, car elle ne peut pas encore être transcrite de nouveau. les paramètres de transcription indiquent ce qu’elle attend. relance cette commande quand ce sera prêt
+    [many] { $count } de transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
+   *[other] { $count } transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
+}

@@ -3343,3 +3343,9 @@ journal.cli.talent.work.unavailable = segmen sumber Work tidak tersedia: { $day 
 journal.cli.host.install.provider.observe.existing.with.different.target = instalasi { $provider } digantikan oleh instalasi lain untuk target yang berbeda. hasil instalasi awal tidak diketahui, dan output status menunjukkan instalasi pengganti.
 
 journal.cli.host.install.provider.observe.existing.with.target.absent = instalasi { $provider } tidak dapat diikuti lagi karena status saat ini tidak memiliki target. hasil instalasi tersebut tidak diketahui.
+
+journal.cli.host.experiences.list.facet.failed = tidak dapat menampilkan daftar pengalaman untuk faset { $facet }: { $error }
+
+journal.cli.host.experiences.list.facets.failed = tidak dapat menampilkan daftar faset: { $error }
+
+journal.cli.host.experiences.list.failed = tidak dapat menampilkan daftar pengalaman: { $error }

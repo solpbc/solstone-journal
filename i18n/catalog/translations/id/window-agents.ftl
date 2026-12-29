@@ -3618,3 +3618,13 @@ journal.window.backup.offload.storage.restore = jurnal Anda akan mencoba memulih
 journal.window.backup.offload.storage.skipped = sebagian rekaman yang dicadangkan jurnal Anda ke penyimpanan sebelumnya tidak kembali.
 
 journal.window.backup.offload.storage.unknown = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $dates }. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+   *[other] jurnal Anda mencadangkan sebagian rekaman dari { $days } hari berbeda ke penyimpanan sebelumnya. pertahankan penyimpanan tersebut. jika Anda dapat beralih kembali ke penyimpanan tersebut, Anda dapat mencoba memulihkan rekaman itu di sana.
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+   *[other] jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $days } hari berbeda. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
+}
+
+journal.window.items.notice.degraded.days = sesuatu dari { $days } tidak dapat dibaca, jadi daftar ini mungkin tidak lengkap.

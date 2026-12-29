@@ -1870,7 +1870,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Aceita Ogg Opus m
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Mostra o tamanho antes de salvar; --dry-run não salva nada.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Adotar a data e hora detectadas; AUTO é uma orientação, não o caminho do arquivo
+journal.cli.importer.help.opt.auto = { $indent }--auto                Usar a data e hora detectadas
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Listar os serviços de importação sincronizáveis
 
@@ -4390,3 +4390,19 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = tarefa em segundo plano do windows
+
+journal.cli.doctor.skill.state.conflict.fix = mova { $paths } para outro lugar se quiser a versão do { $brand } ali, depois execute { $command }
+
+journal.cli.doctor.skill.state.install.project = execute { $command }
+
+journal.cli.doctor.skill.state.link.outdated = { $skill } desatualizada em { $path }
+
+journal.cli.doctor.skill.state.mixed.fix = execute { $command } para atualizar o restante; mova { $paths } para outro lugar antes se quiser a versão do { $brand } ali
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } aviso: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] manteve { $count } transcrição que ainda não pode ser transcrita de novo. as configurações de transcrição mostram o que ela está aguardando. execute isto de novo quando ela estiver pronta
+    [many] manteve { $count } de transcrições que ainda não podem ser transcritas de novo. as configurações de transcrição mostram o que elas estão aguardando. execute isto de novo quando elas estiverem prontas
+   *[other] manteve { $count } transcrições que ainda não podem ser transcritas de novo. as configurações de transcrição mostram o que elas estão aguardando. execute isto de novo quando elas estiverem prontas
+}

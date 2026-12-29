@@ -2571,7 +2571,7 @@ journal.window.import.journal.archive.start.merge = 开始合并
 
 journal.window.import.keep.description = 从 Google Takeout 导出数据中导入你的 Google Keep 笔记、清单、附件和 Blogger 博客
 
-journal.window.import.keep.guide = 在 Google Takeout 中选择 Keep 并导出为 ZIP，然后在这里选择该 ZIP 文件。你可以检查将导入哪些笔记，并选择是否保留附件的副本。
+journal.window.import.keep.guide = 在 Google Takeout 中选择 Keep、Blogger 或两者并导出为 ZIP。在这里选择该 ZIP 文件，检查将导入哪些内容。对于 Keep 笔记，你还可以选择是否保留附件的副本。
 
 journal.window.import.keep.name = Google Takeout
 
@@ -4895,3 +4895,11 @@ journal.window.backup.offload.storage.restore = 你的 journal 会尝试恢复�
 journal.window.backup.offload.storage.skipped = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
 
 journal.window.backup.offload.storage.unknown = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
+
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+    *[other] 你的 journal 将 { $days } 个不同日期的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
+}
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+    *[other] 你的 journal 无法判断 { $days } 个不同日期的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
+}

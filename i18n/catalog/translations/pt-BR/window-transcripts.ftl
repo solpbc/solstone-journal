@@ -881,7 +881,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = uma barra esmaecida está sem chegada ou saída.
 
-journal.window.map.month.strip.visits.and.stays = barras preenchidas são visitas informadas pelo seu celular; barras contornadas são estadias calculadas pelo seu diário.
+journal.window.map.month.strip.visits.and.stays = barras preenchidas mostram paradas informadas. barras contornadas mostram estadias calculadas pelo seu diário.
 
 journal.window.map.month.time.all.day = o dia todo
 
@@ -1023,11 +1023,11 @@ journal.window.map.visible.text.days.here = dias aqui
 
 journal.window.map.visible.text.days.with.a.stop = dias com parada
 
-journal.window.map.visible.text.each.area.is.about.across = cada área tem cerca de { $distance } de extensão e reúne as paradas dentro dela: as visitas informadas pelo seu celular e as estadias calculadas pelo seu diário.
+journal.window.map.visible.text.each.area.is.about.across = cada área tem cerca de { $distance } de extensão. ela inclui paradas informadas e quaisquer estadias calculadas pelo seu diário.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = todo item acima abre na página de lembranças, onde você exclui os segmentos dele como qualquer outro. um segmento excluído sai da página de mapa e da busca.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = barras preenchidas são visitas informadas pelo seu celular; barras contornadas são estadias calculadas pelo seu diário. todas as leituras estão na página de cada dia.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = barras preenchidas mostram paradas informadas. barras contornadas mostram estadias calculadas pelo seu diário. escolha um dia para ver as leituras dele.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = no caso das leituras, os horários são o da primeira e o da última leitura da linha. eles não dizem por quanto tempo você esteve em algum lugar.
 
@@ -1067,7 +1067,7 @@ journal.window.map.visible.text.one.stop.one.row = quando mais de um dos seus di
 
 journal.window.map.visible.text.saved = salvo.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = os tons vão de 1 dia, o mais claro, passando por 2 a 3, 4 a 7 e 8 a 14, até 15 ou mais dias, o mais escuro.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = os cinco tons mostram em quantos dias você parou aqui. os intervalos são 1 dia, 2 a 3 dias, 4 a 7 dias, 8 a 14 dias e 15 dias ou mais.
 
 journal.window.map.visible.text.show.fewer = mostrar menos
 
@@ -1135,7 +1135,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = escolha um 
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = escolha uma área no mapa ou na lista, ou um dia no calendário.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra é uma visita informada pelo seu celular.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra mostra uma parada informada.
 
 journal.window.map.window.explanation.from.a.checkin = de um check-in
 
@@ -1525,7 +1525,7 @@ journal.window.search.entry.close = fechar entrada
 
 journal.window.search.entry.loading = carregando a entrada…
 
-journal.window.search.entry.open = ler a entrada encontrada
+journal.window.search.entry.open = ler mais
 
 journal.window.search.entry.reindexed = este arquivo foi indexado de novo depois da sua busca, por isso isto pode não corresponder ao resultado
 
@@ -3311,9 +3311,9 @@ journal.window.transcripts.speech.wait.failed.body = algo interrompeu a configur
 
 journal.window.transcripts.speech.wait.failed.heading = não foi possível preparar os arquivos de fala em { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = o processamento confidencial não transcreve { $language }, por isso esta gravação fica no seu diário e não foi enviada para fora. para testar o piloto local de { $language }, mude no pensamento a transcrição de áudio para o computador do seu diário.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = esta gravação fica no seu diário e não é enviada para fora. para transcrever { $language } no computador do seu diário, desative "transcrever áudio no serviço" na página de pensamento.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = o processamento confidencial não consegue transcrever { $language }, por isso esta gravação fica no seu diário e não foi enviada para fora.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = o processamento confidencial não consegue transcrever { $language }, por isso esta gravação fica no seu diário e não é enviada para fora.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = o processamento confidencial não transcreve { $language }
 
@@ -3359,7 +3359,7 @@ journal.window.transcripts.speech.wait.unknown.body = não foi possível ler o e
 
 journal.window.transcripts.speech.wait.unknown.heading = não foi possível verificar os arquivos de fala em { $language }
 
-journal.window.transcripts.speech.wait.unsupported.language.body = esta gravação fica no seu diário e não foi enviada para fora. você pode escolher abaixo outro idioma para ela.
+journal.window.transcripts.speech.wait.unsupported.language.body = esta gravação fica no seu diário e não é enviada para fora. você pode escolher abaixo outro idioma para ela.
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = a transcrição em { $language } não está disponível
 
@@ -3908,3 +3908,57 @@ journal.window.transcripts.browse.partial.resolved = todas as entradas deste dia
 journal.window.transcripts.speech.wait.not.offered.yet.body = esta gravação de áudio continua no seu diário. enquanto aguarda, ela não é enviada para transcrição. assim que a transcrição em { $language } estiver pronta para o seu diário, ela é transcrita automaticamente. se outro idioma for falado nela, escolha-o abaixo.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = aguardando transcrição em { $language }
+
+journal.window.map.place.reload = recarregar este lugar
+
+journal.window.map.place.saved.unavailable = salvo. seu diário não conseguiu reabrir este lugar.
+
+journal.window.map.response.places.unavailable = seu diário não conseguiu ler sua lista de lugares, então o mapa não consegue saber quais você ocultou.
+
+journal.window.search.hit.also = também { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] mais { $count }
+    [many] mais { $count }
+   *[other] mais { $count }
+}
+
+journal.window.search.status.none.transactions = nenhum lançamento correspondeu.
+
+journal.window.search.transactions.everything = buscar em tudo
+
+journal.window.transcripts.folder.group.all = todos em { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    [one] { $files } arquivo
+    [many] { $files } de arquivos
+   *[other] { $files } arquivos
+}
+
+journal.window.transcripts.folder.group.mostly = a maioria em { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    [one] { $files } arquivo de { $from } para { $folder }
+    [many] { $files } de arquivos de { $from } para { $folder }
+   *[other] { $files } arquivos de { $from } para { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    [one] { $files } arquivo em { $folder }
+    [many] { $files } de arquivos em { $folder }
+   *[other] { $files } arquivos em { $folder }
+}
+
+journal.window.transcripts.folder.group.show = mostrar arquivos
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    [one] { $folders } e mais { $more } pasta
+    [many] { $folders } e mais { $more } de pastas
+   *[other] { $folders } e mais { $more } pastas
+}
+
+journal.window.transcripts.folder.verb.lastchanged = última alteração
+
+journal.window.transcripts.folder.verb.moved = movido
+
+journal.window.transcripts.social.kind.whitewind.article = artigo do WhiteWind

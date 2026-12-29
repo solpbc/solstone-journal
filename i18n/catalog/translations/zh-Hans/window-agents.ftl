@@ -4652,3 +4652,13 @@ journal.window.backup.status.link.failing.guide = 备份无法正常工作时
 journal.window.backup.status.schedule.running = 当前有一项备份正在运行。
 
 journal.window.items.show.newer = 显示较新的内容（还剩 { $remaining }）
+
+journal.window.thinking.runs.all.day = { $day } 的运行
+
+journal.window.thinking.runs.find.experiences = 在分面中查找经历
+
+journal.window.thinking.runs.quoted.task = “{ $task }”
+
+journal.window.thinking.runs.review.experiences = 检查重叠的经历
+
+journal.window.thinking.runs.suggest.facts = 提出有关实体的事实

@@ -4606,7 +4606,7 @@ journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = einem verblassenden Balken fehlt die Ankunft oder die Abreise.
 
-journal.window.map.month.strip.visits.and.stays = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat.
+journal.window.map.month.strip.visits.and.stays = gefüllte Balken zeigen gemeldete Halte. umrandete Balken zeigen Aufenthalte, die dein Journal ermittelt hat.
 
 journal.window.map.month.time.all.day = ganztägig
 
@@ -4748,11 +4748,11 @@ journal.window.map.visible.text.days.here = Tage hier
 
 journal.window.map.visible.text.days.with.a.stop = Tage mit einem Halt
 
-journal.window.map.visible.text.each.area.is.about.across = jeder Bereich ist etwa { $distance } breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
+journal.window.map.visible.text.each.area.is.about.across = jeder Bereich ist etwa { $distance } breit. er umfasst gemeldete Halte und alle Aufenthalte, die dein Journal ermittelt hat.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Ansicht Karte und der Suche.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = gefüllte Balken sind Besuche, die dein Telefon gemeldet hat; umrandete Balken sind Aufenthalte, die dein Journal ermittelt hat. jeder Messwert steht auf der Seite des jeweiligen Tages.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = gefüllte Balken zeigen gemeldete Halte. umrandete Balken zeigen Aufenthalte, die dein Journal ermittelt hat. wähle einen Tag, um seine Messwerte zu sehen.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = bei Messwerten zeigen die Zeiten den ersten und den letzten Messwert der Zeile. daraus lässt sich nicht ablesen, wie lange du irgendwo warst.
 
@@ -4790,7 +4790,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = auf der Karte steht ein Pu
 
 journal.window.map.visible.text.saved = gespeichert.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = die Farbtöne reichen von 1 Tag, am hellsten, über 2 bis 3, 4 bis 7 und 8 bis 14 bis zu 15 oder mehr Tagen, am dunkelsten.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = die fünf Farbtöne zeigen, an wie vielen Tagen du hier Halt gemacht hast. die Spannen sind 1 Tag, 2 bis 3 Tage, 4 bis 7 Tage, 8 bis 14 Tage und 15 Tage oder mehr.
 
 journal.window.map.visible.text.show.fewer = weniger anzeigen
 
@@ -4857,7 +4857,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = wähle eine
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = wähle einen Bereich auf der Karte oder in der Liste, oder einen Tag im Kalender.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = jeder Balken ist ein Besuch, den dein Telefon gemeldet hat.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = jeder Balken zeigt einen gemeldeten Halt.
 
 journal.window.map.window.explanation.from.a.checkin = aus einem Check-in
 
@@ -5371,3 +5371,9 @@ journal.window.entities.folder.labels.show.fewer = weniger anzeigen
 journal.window.entities.response.label.too.long = verwende höchstens { $maximum } Zeichen für die Bezeichnung.
 
 journal.window.entities.visible.text.label.hint = ein oder zwei Wörter dafür, wer oder was das ist, etwa Freund, Katze oder Bank. ist das Feld leer, füllt dein Journal es möglicherweise aus, auch mit einem Wort, das du entfernt hast. eine Bezeichnung, die du selbst eingegeben hast, ändert dein Journal nie.
+
+journal.window.map.place.reload = diesen Ort neu laden
+
+journal.window.map.place.saved.unavailable = gespeichert. dein Journal konnte diesen Ort nicht erneut öffnen.
+
+journal.window.map.response.places.unavailable = dein Journal konnte deine Liste der Orte nicht lesen, daher kann die Karte nicht erkennen, welche du ausgeblendet hast.

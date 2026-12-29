@@ -1652,7 +1652,7 @@ journal.window.health.service.names.think.background.analysis = análise em segu
 
 journal.window.health.speech.packs.explanation.failed = abra as configurações de transcrição para tentar novamente.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = o áudio que aguarda fica no seu diário e não é enviado para fora. mude a transcrição de áudio para o computador do seu diário em pensamento para experimentar o piloto local em { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = o áudio que aguarda fica no seu diário e não é enviado para fora. para transcrever { $language } no computador do seu diário, desative "transcrever áudio no serviço" na página de pensamento.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = o áudio que aguarda fica no seu diário e não é enviado para fora.
 
@@ -4906,3 +4906,5 @@ journal.window.health.speech.packs.explanation.not.offered.yet = seu diário man
 journal.window.home.languages.waits.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as novas gravações de áudio ficam aguardando no seu diário. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
 
 journal.window.home.originals.row.preview = ver este momento
+
+journal.window.home.languages.hosted.unavailable.body = o áudio com o idioma definido como { $language } aguarda no seu diário e não é enviado para fora. para transcrevê-lo no computador do seu diário, desative "transcrever áudio no serviço" na página de pensamento.

@@ -4064,3 +4064,13 @@ journal.window.backup.status.link.failing.guide = wenn die Sicherung nicht funkt
 journal.window.backup.status.schedule.running = gerade läuft eine Sicherung.
 
 journal.window.items.show.newer = neuere anzeigen ({ $remaining } übrig)
+
+journal.window.thinking.runs.all.day = Läufe für { $day }
+
+journal.window.thinking.runs.find.experiences = Erlebnisse in einer Facette finden
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = Erlebnisse auf Überschneidungen prüfen
+
+journal.window.thinking.runs.suggest.facts = Fakten über Entitäten vorschlagen

@@ -1321,7 +1321,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }รองรั�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }แสดงขนาดก่อนบันทึก โดย --dry-run จะไม่บันทึกอะไร
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         ใช้วันเวลาที่ตรวจพบ AUTO เป็นแนวทางในการเลือกวันเวลา ส่วนพาธไฟล์ระบุแยกต่างหาก
+journal.cli.importer.help.opt.auto = { $indent }--auto                ใช้ตราประทับเวลาที่ตรวจพบ
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            แสดงแบ็กเอนด์ของตัวนำเข้าที่ซิงก์ได้
 
@@ -3940,3 +3940,17 @@ journal.cli.backup.offload.restore.storage.elsewhere = journal ของคุ�
 journal.cli.backup.offload.restore.storage.skipped = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
 
 journal.cli.backup.offload.restore.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจาก { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+   *[other] journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจากวันต่าง ๆ { $days } วันไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+   *[other] journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันต่าง ๆ { $days } วัน เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } คำเตือน: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+   *[other] เก็บข้อความถอดเสียง { $count } รายการที่ยังถอดเสียงใหม่ไม่ได้ไว้ การตั้งค่าการถอดเสียงจะแสดงสิ่งที่กำลังรออยู่ รันคำสั่งนี้อีกครั้งเมื่อพร้อม
+}

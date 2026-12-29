@@ -3296,7 +3296,7 @@ journal.window.search.entry.close = प्रविष्टि बंद कर
 
 journal.window.search.entry.loading = प्रविष्टि लोड हो रही है…
 
-journal.window.search.entry.open = मिली हुई प्रविष्टि पढ़ें
+journal.window.search.entry.open = और पढ़ें
 
 journal.window.search.entry.reindexed = आपकी खोज के बाद यह फ़ाइल फिर इंडेक्स की गई, इसलिए यह नतीजे से अलग हो सकती है
 
@@ -4772,7 +4772,7 @@ journal.window.health.speech.packs.explanation.update.failed = इंस्ट�
 
 journal.window.health.speech.packs.explanation.update.metered = इंस्टॉल की गई { $language } बोली फ़ाइलें सामान्य रूप से बोली को टेक्स्ट में बदलती रहती हैं। मीटर्ड कनेक्शन पर अपडेट डाउनलोड करने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें, या बिना डेटा सीमा वाले नेटवर्क का इंतज़ार करें।
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = प्रतीक्षा में पड़ा ऑडियो आपके जर्नल में रहता है और बाहर नहीं भेजा जाता। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें।
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = प्रतीक्षा में पड़ा ऑडियो आपके जर्नल में रहता है और बाहर नहीं भेजा जाता। अपने जर्नल के कंप्यूटर पर { $language } की बोली को टेक्स्ट में बदलने के लिए, विश्लेषण व्यू में "सेवा पर ऑडियो को टेक्स्ट में बदलें" बंद करें।
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = प्रतीक्षा में पड़ा ऑडियो आपके जर्नल में रहता है और बाहर नहीं भेजा जाता।
 
@@ -5369,3 +5369,18 @@ journal.window.shared.typed.unsaved = आपने यहाँ यह टाइ
 journal.setup.request.failed = वह चरण पूरा नहीं हो सका। फिर कोशिश करें।
 
 journal.setup.request.unanswered = कोई जवाब नहीं
+
+journal.window.home.languages.hosted.unavailable.body = { $language } के लिए सेट ऑडियो आपके जर्नल में प्रतीक्षा करता है और बाहर नहीं भेजा जाता। इसे अपने जर्नल के कंप्यूटर पर टेक्स्ट में बदलने के लिए, विश्लेषण व्यू में "सेवा पर ऑडियो को टेक्स्ट में बदलें" बंद करें।
+
+journal.window.items.notice.degraded.days = { $days } का कुछ डेटा पढ़ा नहीं जा सका, इसलिए यह सूची अधूरी हो सकती है।
+
+journal.window.search.hit.also = साथ ही { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] { $count } अन्य
+   *[other] { $count } अन्य
+}
+
+journal.window.search.status.none.transactions = कोई लेन-देन मेल नहीं खाया।
+
+journal.window.search.transactions.everything = सब कुछ खोजें

@@ -3311,7 +3311,7 @@ journal.window.settings.spoken.readiness.failed = tidak dapat menyiapkan file uc
 
 journal.window.settings.spoken.readiness.hindi.script.note = kata bahasa Inggris dalam ucapan { $language } ditulis dalam aksara Devanagari sesuai pelafalannya.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk memakai uji coba lokal { $language }.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsi rekaman tersebut di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar.
 
@@ -3527,7 +3527,7 @@ journal.window.settings.transcribe.language.name.th = Thai
 
 journal.window.settings.transcribe.language.name.zh.hans = Mandarin (Tionghoa Sederhana)
 
-journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, ucapan dalam bahasa lain tidak akan memiliki transkrip yang dapat dibaca.
+journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan lebih banyak bahasa. ucapan dalam bahasa lain belum akan memiliki transkrip yang dapat dibaca.
 
 journal.window.settings.transcribe.languages.detail.list = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.
 
@@ -4362,3 +4362,7 @@ journal.window.settings.logs.response.saved = perubahan Anda sudah disimpan. per
 journal.window.settings.logs.response.unreadable = tindakan ini tidak dapat dibaca.
 
 journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman audio baru.
+
+journal.window.settings.transcribe.languages.body.with.local = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, di komputer jurnal Anda dan di pemrosesan rahasia. transkripsi juga mendukung { $languages }, hanya di komputer jurnal Anda. kami sedang mengupayakan lebih banyak bahasa. ucapan dalam bahasa lain belum akan memiliki transkrip yang dapat dibaca.
+
+journal.window.settings.transcribe.languages.detail.local = hanya di komputer jurnal Anda: { $languages }.

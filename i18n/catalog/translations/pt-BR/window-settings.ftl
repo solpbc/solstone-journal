@@ -3444,7 +3444,7 @@ journal.window.settings.spoken.readiness.failed = não foi possível preparar os
 
 journal.window.settings.spoken.readiness.hindi.script.note = palavras em inglês na fala em { $language } aparecem em devanágari conforme soam.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = o processamento confidencial não transcreve { $language }. as gravações com o idioma definido como { $language } vão esperar no seu diário e não vão ser enviadas para fora. em pensamento, mude a transcrição de áudio para o computador do seu diário para testar o piloto local de { $language }.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = o processamento confidencial não transcreve { $language }. as gravações com o idioma definido como { $language } vão esperar no seu diário e não vão ser enviadas para fora. para transcrevê-las no computador do seu diário, desative "transcrever áudio no serviço" na página de pensamento.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = o processamento confidencial não transcreve { $language }. as gravações com o idioma definido como { $language } vão esperar no seu diário e não vão ser enviadas para fora.
 
@@ -3709,7 +3709,7 @@ journal.window.settings.transcribe.language.name.th = Tailandês
 
 journal.window.settings.transcribe.language.name.zh.hans = Mandarim (chinês simplificado)
 
-journal.window.settings.transcribe.languages.body = a transcrição funciona em inglês e em outros 24 idiomas europeus. estamos trabalhando no suporte completo a mais idiomas, incluindo chinês, híndi, tailandês, télugo e birmanês. até lá, a fala em outros idiomas não vai ter uma transcrição legível.
+journal.window.settings.transcribe.languages.body = a transcrição funciona em inglês e em outros 24 idiomas europeus. estamos trabalhando em mais idiomas. a fala em qualquer outro idioma ainda não vai ter uma transcrição legível.
 
 journal.window.settings.transcribe.languages.detail.list = alemão, búlgaro, croata, dinamarquês, eslovaco, esloveno, espanhol, estoniano, finlandês, francês, grego, holandês, húngaro, inglês, italiano, letão, lituano, maltês, polonês, português, romeno, russo, sueco, tcheco e ucraniano.
 
@@ -4744,3 +4744,7 @@ journal.window.settings.logs.response.saved = sua alteração foi salva. ela pod
 journal.window.settings.logs.response.unreadable = não foi possível ler estas ações.
 
 journal.window.settings.spoken.readiness.not.offered.yet = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações de áudio ficam aguardando no seu diário, qualquer que seja o idioma falado nelas. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário. se você fala principalmente outro idioma, escolha-o acima para as novas gravações de áudio.
+
+journal.window.settings.transcribe.languages.body.with.local = a transcrição funciona em inglês e em outros 24 idiomas europeus, no computador do seu diário e no processamento confidencial. também funciona em { $languages }, somente no computador do seu diário. estamos trabalhando em mais idiomas. a fala em qualquer outro idioma ainda não vai ter uma transcrição legível.
+
+journal.window.settings.transcribe.languages.detail.local = somente no computador do seu diário: { $languages }.

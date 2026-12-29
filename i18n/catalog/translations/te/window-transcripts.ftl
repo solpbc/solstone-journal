@@ -2923,9 +2923,9 @@ journal.window.speakers.visible.text.unknown.speaker = పేరు లేని
 journal.window.speakers.voice.analysis.error = గొంతు ప్యాటర్న్‌లు విశ్లేషించలేకపోయింది: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-        [one] ఈ గొంతు 1 సంభాషణలో కనిపించింది, ఆ సంభాషణ మీ జర్నల్‌లో ఉంది. ఎవరో చెప్పండి. ఇకపై జర్నల్ వారిని గుర్తిస్తుంది.
-       *[other] ఈ గొంతు { $count } సంభాషణల్లో కనిపించింది, ఆ సంభాషణలన్నీ మీ జర్నల్‌లో ఉన్నాయి. ఎవరో చెప్పండి. ఇకపై జర్నల్ వారిని గుర్తిస్తుంది.
-    }
+    [one] ఈ గొంతు 1 సంభాషణలో వచ్చింది. దీనికి పేరు పెట్టడం వల్ల మీ జర్నల్ దీన్ని మళ్ళీ గుర్తించడంలో సహాయపడుతుంది.
+   *[other] ఈ గొంతు { $count } సంభాషణల్లో వచ్చింది. దీనికి పేరు పెట్టడం వల్ల మీ జర్నల్ దీన్ని మళ్ళీ గుర్తించడంలో సహాయపడుతుంది.
+}
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" అనే కొత్త వ్యక్తిని చేర్చండి
 
@@ -4711,9 +4711,9 @@ journal.window.transcripts.speech.wait.failed.body = మీ జర్నల్ �
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. { $language } భాషను మీ జర్నల్ కంప్యూటర్‌లో ట్రాన్స్క్రిప్ట్ చేయడానికి, ఆలోచన వ్యూలో "సేవ ద్వారా ఆడియోను ట్రాన్స్క్రిప్ట్ చేయండి" ఆఫ్ చేయండి.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌తో { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయడం సాధ్యం కాదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌తో { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయడం సాధ్యం కాదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్‌లో లేదు
 
@@ -4725,7 +4725,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = ఈ రిక�
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు
 
-journal.window.transcripts.speech.wait.unsupported.language.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు.
+journal.window.transcripts.speech.wait.unsupported.language.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు.
 
 journal.window.transcripts.speech.wait.unknown.heading = { $language } మాటల ఫైళ్లను తనిఖీ చేయలేకపోయింది
 
@@ -5444,3 +5444,41 @@ journal.window.transcripts.browse.partial.resolved = ఈ రోజు ఎంట�
 journal.window.transcripts.speech.wait.not.offered.yet.body = ఈ ఆడియో రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. వేచి ఉన్నంత వరకు, దీన్ని ట్రాన్స్‌క్రిప్షన్ కోసం బయటకు పంపరు. { $language } ట్రాన్స్‌క్రిప్షన్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే ఇది స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతుంది. ఇందులో వేరే భాష మాట్లాడి ఉంటే, కింద దాన్ని ఎంచుకోండి.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } ట్రాన్స్క్రిప్ట్ కోసం వేచి ఉంది
+
+journal.window.notifications.security.original = అసలు నోటీసు: { $title }
+
+journal.window.notifications.security.resolved = భద్రతా అప్‌డేట్ నోటీసు పరిష్కారమైంది
+
+journal.window.notifications.security.withdrawn = భద్రతా అప్‌డేట్ నోటీసు వెనక్కి తీసుకున్నారు
+
+journal.window.transcripts.folder.group.all = అన్నీ { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    [one] { $files } ఫైల్
+   *[other] { $files } ఫైళ్లు
+}
+
+journal.window.transcripts.folder.group.mostly = ఎక్కువగా { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    [one] { $from } నుండి { $folder } ఫోల్డర్‌కు { $files } ఫైల్
+   *[other] { $from } నుండి { $folder } ఫోల్డర్‌కు { $files } ఫైళ్లు
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    [one] { $folder } ఫోల్డర్‌లో { $files } ఫైల్
+   *[other] { $folder } ఫోల్డర్‌లో { $files } ఫైళ్లు
+}
+
+journal.window.transcripts.folder.group.show = ఫైళ్లు చూపండి
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    [one] { $folders }, మరో { $more } ఫోల్డర్
+   *[other] { $folders }, మరో { $more } ఫోల్డర్‌లు
+}
+
+journal.window.transcripts.folder.verb.lastchanged = చివరిగా మారింది
+
+journal.window.transcripts.folder.verb.moved = తరలింది
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind వ్యాసం

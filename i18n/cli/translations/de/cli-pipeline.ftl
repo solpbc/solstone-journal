@@ -1359,7 +1359,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }Unterstützt Ogg 
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }Zeigt die Größe vor dem Speichern; --dry-run speichert nichts.
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Den erkannten Zeitstempel übernehmen; AUTO ist ein Hinweis, nicht der Dateipfad
+journal.cli.importer.help.opt.auto = { $indent }--auto                Den erkannten Zeitstempel verwenden
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            Abgleichbare Importer-Backends auflisten
 
@@ -4027,3 +4027,20 @@ journal.cli.backup.offload.restore.storage.elsewhere = dein Journal hat einige A
 journal.cli.backup.offload.restore.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
 
 journal.cli.backup.offload.restore.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen ({ $dates }) enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    [one] dein Journal hat einige Aufnahmen von { $days } Tag in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+   *[other] dein Journal hat einige Aufnahmen von { $days } verschiedenen Tagen in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    [one] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } Tag enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+   *[other] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } verschiedenen Tagen enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } Warnung: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] { $count } Transkript behalten, das noch nicht erneut transkribiert werden kann. die Transkriptionseinstellungen zeigen, worauf es wartet. führe das erneut aus, sobald es bereit ist
+   *[other] { $count } Transkripte behalten, die noch nicht erneut transkribiert werden können. die Transkriptionseinstellungen zeigen, worauf sie warten. führe das erneut aus, sobald sie bereit sind
+}

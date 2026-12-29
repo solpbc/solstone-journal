@@ -2899,7 +2899,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: importaz
 
 journal.cli.sol.import.help = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` richiede l'host del diario. Eseguilo sull'host del diario con `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` funziona solo con `{ $solstone_journal_importer }` dove si trova il tuo diario.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: non è stato possibile connettersi al diario. Avvialo con '{ $solstone_journal_up }' e riprova.{ $line_break }
 
@@ -4245,3 +4245,19 @@ journal.cli.sol.call.thinking.key.set = chiave impostata
 journal.cli.journal.help.overview.v3 = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandi comuni:{ $line_break }{ $common }{ $line_break }{ $line_break }comandi locali e di manutenzione:{ $line_break }{ $local }{ $line_break }{ $line_break }comandi dei servizi e della pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostra questo aiuto{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }mostra la versione{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }attiva la modalità dettagliata
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' è nel cestino; recupera la faccetta nelle impostazioni o cancellala prima per ritirarne il nome
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` non è supportato. usa invece `{ $timestamp }`.
+
+journal.cli.sol.journal.retention.older = il tuo diario in esecuzione è più vecchio di questo comando, quindi non è stato modificato nulla. riavvia il tuo diario sul computer su cui è in esecuzione, poi riprova. se vedi di nuovo questo messaggio, anche la versione su quel computer è più vecchia, quindi aggiorna { $brand } lì e riavvia ancora una volta il tuo diario.
+
+journal.cli.sol.skills.setup.warning.fix = sposta da parte { $paths } se vuoi lì quelle di { $brand }, poi esegui { $command }
+
+journal.cli.sol.skills.setup.warning.message = conservato ciò che era già in { $paths }
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } in conflitto
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } non aggiornata
+
+journal.cli.sol.skills.warning.conflict = avviso { $agent } { $skill } -> { $path } (collegamento esistente preservato; sposta da parte { $path } se vuoi invece quella di { $brand }, poi esegui { $command })
+
+journal.cli.sol.skills.warning.uninstall.conflict = avviso { $agent } { $skill } -> { $path } (punta altrove; conservato)

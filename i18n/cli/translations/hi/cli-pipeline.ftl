@@ -1359,7 +1359,7 @@ journal.cli.importer.help.opt.audio.archive.line7 = { $indent }एक स्ट�
 
 journal.cli.importer.help.opt.audio.archive.line8 = { $indent }सहेजने से पहले आकार दिखाता है। --dry-run कुछ नहीं सहेजता।
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         पहचाना गया टाइमस्टैम्प अपनाएँ। AUTO एक संकेत है, फ़ाइल का पाथ नहीं।
+journal.cli.importer.help.opt.auto = { $indent }--auto                पहचाने गए टाइमस्टैम्प का इस्तेमाल करें
 
 journal.cli.importer.help.opt.backends = { $indent }--backends            सिंक वाले इंपोर्टर बैकएंड की सूची दिखाएँ
 
@@ -4027,3 +4027,20 @@ journal.cli.backup.offload.restore.storage.elsewhere = आपके जर्न
 journal.cli.backup.offload.restore.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
 
 journal.cli.backup.offload.restore.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+
+journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
+    [one] आपके जर्नल ने { $days } दिन की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+   *[other] आपके जर्नल ने { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+}
+
+journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
+    [one] आपका जर्नल यह नहीं बता सकता कि { $days } दिन की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+   *[other] आपका जर्नल यह नहीं बता सकता कि { $days } अलग-अलग दिनों की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+}
+
+journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } चेतावनी: { $message }
+
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] { $count } बातचीत का टेक्स्ट रखा गया जिसे अभी फिर टेक्स्ट में बदला नहीं जा सकता। बोली को टेक्स्ट में बदलने की सेटिंग्स बताती हैं कि यह किसका इंतज़ार कर रहा है। तैयार होने पर इसे फिर चलाएँ
+   *[other] बातचीत के { $count } टेक्स्ट रखे गए जिन्हें अभी फिर टेक्स्ट में बदला नहीं जा सकता। बोली को टेक्स्ट में बदलने की सेटिंग्स बताती हैं कि ये किसका इंतज़ार कर रहे हैं। तैयार होने पर इसे फिर चलाएँ
+}

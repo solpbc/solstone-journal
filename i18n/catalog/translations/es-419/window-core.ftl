@@ -2331,7 +2331,7 @@ journal.window.search.entry.close = cerrar la entrada
 
 journal.window.search.entry.loading = cargando la entrada…
 
-journal.window.search.entry.open = leer la entrada encontrada
+journal.window.search.entry.open = leer más
 
 journal.window.search.entry.reindexed = este archivo se indexó de nuevo después de tu búsqueda, así que esto puede no coincidir con el resultado
 
@@ -5052,7 +5052,7 @@ journal.window.health.speech.packs.explanation.update.failed = los archivos de h
 
 journal.window.health.speech.packs.explanation.update.metered = los archivos de habla en { $language } instalados siguen transcribiendo con normalidad. abre la configuración de transcripción para descargar la actualización en la conexión de uso medido, o espera a una red sin uso medido.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar la versión piloto local de { $language }.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = el audio en espera se queda en tu diario y no se envía fuera. para transcribir { $language } en la computadora de tu diario, desactiva "transcribir el audio en el servicio" en la vista de razonamiento.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = el audio en espera se queda en tu diario y no se envía fuera.
 
@@ -5662,3 +5662,20 @@ journal.window.shared.typed.unsaved = escribiste esto aquí y no se guardó: { $
 journal.setup.request.failed = no se pudo completar ese paso. vuelve a intentarlo.
 
 journal.setup.request.unanswered = sin respuesta
+
+journal.window.home.languages.hosted.unavailable.body = el audio configurado en { $language } espera en tu diario y no se envía fuera. para transcribirlo en la computadora de tu diario, desactiva "transcribir el audio en el servicio" en la vista de razonamiento.
+
+journal.window.items.notice.degraded.days = no se pudo leer algo de { $days }, así que esta lista puede estar incompleta.
+
+journal.window.search.hit.also = también { $times }
+
+journal.window.search.hit.also.more = {
+    $quantity ->
+        [one] { $count } más
+        [many] { $count } más
+       *[other] { $count } más
+}
+
+journal.window.search.status.none.transactions = no coincidió ninguna transacción.
+
+journal.window.search.transactions.everything = buscar en todo

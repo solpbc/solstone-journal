@@ -3095,7 +3095,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - ประมวลผลบนเครื่อง
 
-journal.window.settings.transcribe.languages.body = การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษาจีน ฮินดี ไทย เตลูกู และพม่า ระหว่างนี้ เสียงพูดในภาษาอื่นจะยังไม่มีข้อความถอดเสียงที่อ่านได้
+journal.window.settings.transcribe.languages.body = การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา เรากำลังพัฒนาให้รองรับภาษาอื่นเพิ่มเติม เสียงพูดในภาษาอื่นจะยังไม่มีข้อความถอดเสียงที่อ่านได้
 
 journal.window.settings.transcribe.languages.detail.list = กรีก โครเอเชีย เช็ก ดัตช์ เดนมาร์ก บัลแกเรีย โปรตุเกส โปแลนด์ ฝรั่งเศส ฟินแลนด์ มอลตา ยูเครน เยอรมัน รัสเซีย โรมาเนีย ลัตเวีย ลิทัวเนีย สเปน สโลวัก สโลวีเนีย สวีเดน อังกฤษ อิตาลี เอสโตเนีย และฮังการี
 
@@ -5925,7 +5925,7 @@ journal.window.settings.spoken.readiness.low.disk = คอมพิวเตอ�
 
 journal.window.settings.spoken.readiness.failed = เตรียมไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่สำเร็จ ลองอีกครั้งในส่วนแพ็กเสียงพูดด้านล่าง
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณและไม่ส่งออกไป หากต้องการถอดเสียงบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ให้ปิด "ถอดเสียงบนบริการ" ในหน้าการคิด
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
 
@@ -6568,7 +6568,7 @@ journal.window.sources.bluesky.activity.credited.article = { $account } เผ�
 
 journal.window.sources.bluesky.name = Bluesky
 
-journal.window.sources.bluesky.catalog.desc = โพสต์สาธารณะ การตอบกลับ การโต้ตอบ และบทความ Standard.site จากบัญชี Bluesky และ Atmosphere ของคุณ
+journal.window.sources.bluesky.catalog.desc = โพสต์สาธารณะ การตอบกลับ การโต้ตอบ รวมถึงบทความ Standard.site และ WhiteWind จากบัญชี Bluesky และ Atmosphere ของคุณ
 
 journal.window.sources.bluesky.row.ready = เชื่อมต่อบัญชี Bluesky หรือ Atmosphere เพื่อนำเข้าโพสต์สาธารณะ บทความ และการโต้ตอบของคุณ
 
@@ -6598,7 +6598,7 @@ journal.window.sources.bluesky.waiting.meta = { $reason } รายการท�
 
 journal.window.sources.bluesky.page.title = Bluesky และ Atmosphere
 
-journal.window.sources.bluesky.page.lede = นำเข้าโพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง การโต้ตอบ และบทความ Standard.site จากบัญชีที่คุณควบคุมเข้า journal ของคุณ
+journal.window.sources.bluesky.page.lede = นำเข้าโพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง การโต้ตอบ รวมถึงบทความ Standard.site และ WhiteWind จากบัญชีที่คุณควบคุมเข้า journal ของคุณ
 
 journal.window.sources.bluesky.trust.surface = การลงชื่อเข้าใช้มีไว้เพื่อยืนยันว่าคุณควบคุมบัญชีนี้เท่านั้น journal ของคุณอ่านโพสต์สาธารณะ บทความ และการกระทำต่าง ๆ จากโฮสต์บัญชีของคุณโดยตรง และจะไม่โพสต์ กดถูกใจ หรือเปลี่ยนแปลงอะไรในบัญชีของคุณ sol pbc ไม่มีส่วนเกี่ยวข้องกับการลงชื่อเข้าใช้และการซิงก์
 
@@ -6686,7 +6686,7 @@ journal.window.sources.bluesky.confirm.group.reactions = การโต้ต�
 
 journal.window.sources.bluesky.kind.post = โพสต์ การตอบกลับ และโพสต์อ้างอิง
 
-journal.window.sources.bluesky.kind.article = บทความ Standard.site
+journal.window.sources.bluesky.kind.article = บทความ
 
 journal.window.sources.bluesky.kind.repost = รีโพสต์
 
@@ -6740,7 +6740,7 @@ journal.window.sources.bluesky.prog.open = กำลังนำเข้าร�
 
 journal.window.sources.bluesky.prog.col.post = กำลังอ่านโพสต์
 
-journal.window.sources.bluesky.prog.col.article = กำลังอ่านบทความ Standard.site
+journal.window.sources.bluesky.prog.col.article = กำลังอ่านบทความ
 
 journal.window.sources.bluesky.prog.col.repost = กำลังอ่านรีโพสต์
 
@@ -7545,3 +7545,11 @@ journal.window.settings.logs.response.saved = บันทึกการเป�
 journal.window.settings.logs.response.unreadable = อ่านการดำเนินการเหล่านี้ไม่ได้
 
 journal.window.settings.spoken.readiness.not.offered.yet = การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ไฟล์เสียงที่บันทึกใหม่จึงรออยู่ใน journal ของคุณ ไม่ว่าจะพูดภาษาใดก็ตาม และจะถอดเสียงโดยอัตโนมัติเมื่อพร้อมสำหรับ journal ของคุณ หากคุณพูดภาษาอื่นเป็นหลัก ให้เลือกภาษานั้นด้านบนสำหรับไฟล์เสียงที่บันทึกใหม่
+
+journal.window.settings.transcribe.languages.body.with.local = การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนคอมพิวเตอร์ของ journal และบน confidential processing และใช้ได้กับ { $languages } เฉพาะบนคอมพิวเตอร์ของ journal เท่านั้น เรากำลังพัฒนาให้รองรับภาษาอื่นเพิ่มเติม เสียงพูดในภาษาอื่นจะยังไม่มีข้อความถอดเสียงที่อ่านได้
+
+journal.window.settings.transcribe.languages.detail.local = เฉพาะบนคอมพิวเตอร์ของ journal: { $languages }
+
+journal.window.sources.bluesky.activity.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง
+
+journal.window.sources.bluesky.activity.credited.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง โดยระบุชื่อผู้เขียนเป็น { $writer }

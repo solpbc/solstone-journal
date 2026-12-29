@@ -2925,9 +2925,9 @@ journal.window.speakers.visible.text.unknown.speaker = unbenannte Stimme
 journal.window.speakers.voice.analysis.error = Muster der Stimme konnten nicht analysiert werden: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-        [one] diese Stimme ist in 1 Gespräch vorgekommen, das in deinem Journal gespeichert ist. sag, wer das ist, und die Person wird von jetzt an erkannt.
-       *[other] diese Stimme ist in { $count } Gesprächen vorgekommen, die alle in deinem Journal gespeichert sind. sag, wer das ist, und die Person wird von jetzt an erkannt.
-    }
+    [one] diese Stimme ist in 1 Gespräch vorgekommen. sie zu benennen hilft deinem Journal, sie wiederzuerkennen.
+   *[other] diese Stimme ist in { $count } Gesprächen vorgekommen. sie zu benennen hilft deinem Journal, sie wiederzuerkennen.
+}
 
 journal.window.speakers.who.create.named.person = "{ $person_name }" als neue Person hinzufügen
 
@@ -4713,9 +4713,9 @@ journal.window.transcripts.speech.wait.failed.body = etwas hat die Einrichtung f
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = vertrauliche Verarbeitung transkribiert { $language } nicht
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = die vertrauliche Verarbeitung transkribiert { $language } nicht, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = diese Aufnahme bleibt in deinem Journal und wird nicht nach außen gesendet. um { $language } auf dem Computer deines Journals zu transkribieren, schalte "Audio über den Dienst transkribieren" in der Ansicht Denken aus.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = die vertrauliche Verarbeitung kann { $language } nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = die vertrauliche Verarbeitung kann { $language } nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wird nicht nach außen gesendet.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = Sprachtranskription ist nicht aktiv
 
@@ -4727,7 +4727,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = diese Aufnahme 
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = Transkription für { $language } ist nicht verfügbar
 
-journal.window.transcripts.speech.wait.unsupported.language.body = diese Aufnahme bleibt in deinem Journal und wurde nicht nach außen gesendet. du kannst unten eine andere Sprache für diese Aufnahme wählen.
+journal.window.transcripts.speech.wait.unsupported.language.body = diese Aufnahme bleibt in deinem Journal und wird nicht nach außen gesendet. du kannst unten eine andere Sprache für diese Aufnahme wählen.
 
 journal.window.transcripts.speech.wait.unknown.heading = Sprachdateien für { $language } konnten nicht geprüft werden
 
@@ -5446,3 +5446,41 @@ journal.window.transcripts.browse.partial.resolved = alle Einträge für diesen 
 journal.window.transcripts.speech.wait.not.offered.yet.body = diese Audioaufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf Transkription für { $language }
+
+journal.window.notifications.security.original = ursprünglicher Hinweis: { $title }
+
+journal.window.notifications.security.resolved = Hinweis zu Sicherheitsaktualisierung behoben
+
+journal.window.notifications.security.withdrawn = Hinweis zu Sicherheitsaktualisierung zurückgezogen
+
+journal.window.transcripts.folder.group.all = alle { $extensions }
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+    [one] { $files } Datei
+   *[other] { $files } Dateien
+}
+
+journal.window.transcripts.folder.group.mostly = meist { $extensions }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+    [one] { $files } Datei von { $from } nach { $folder }
+   *[other] { $files } Dateien von { $from } nach { $folder }
+}
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+    [one] { $files } Datei in { $folder }
+   *[other] { $files } Dateien in { $folder }
+}
+
+journal.window.transcripts.folder.group.show = Dateien anzeigen
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+    [one] { $folders } und { $more } weiterer Ordner
+   *[other] { $folders } und { $more } weitere Ordner
+}
+
+journal.window.transcripts.folder.verb.lastchanged = zuletzt geändert
+
+journal.window.transcripts.folder.verb.moved = verschoben
+
+journal.window.transcripts.social.kind.whitewind.article = WhiteWind-Artikel

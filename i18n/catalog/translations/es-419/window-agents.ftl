@@ -4188,3 +4188,13 @@ journal.window.backup.status.link.failing.guide = cuando la copia de seguridad n
 journal.window.backup.status.schedule.running = hay una copia de seguridad en curso ahora.
 
 journal.window.items.show.newer = mostrar más recientes ({ $remaining } por mostrar)
+
+journal.window.thinking.runs.all.day = ejecuciones de { $day }
+
+journal.window.thinking.runs.find.experiences = buscar experiencias en una faceta
+
+journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.thinking.runs.review.experiences = revisar si hay experiencias superpuestas
+
+journal.window.thinking.runs.suggest.facts = sugerir hechos sobre entidades

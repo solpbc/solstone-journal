@@ -555,3 +555,7 @@ journal.windows.setup.name.label = మీ పేరు
 journal.windows.setup.name.placeholder = మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు
 journal.windows.updates.action.failed = ఆ అప్‌డేట్ పనిని పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.updates.prefs.save.failed = మీ అప్‌డేట్ సెట్టింగ్‌లను సేవ్ చేయడం సాధ్యం కాలేదు. మీ యాప్ సెట్టింగ్‌ల ఫైల్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.windows.open.page.again = పేజీని మళ్ళీ తెరవడానికి ప్రయత్నించండి
+
+journal.windows.page.unopened = మీ జర్నల్ పేజీ ఇంకా మీ బ్రౌజర్‌లో తెరవలేదు. ఖాళీ ట్యాబ్ కనిపిస్తే, దాన్ని మూసివేయవచ్చు.

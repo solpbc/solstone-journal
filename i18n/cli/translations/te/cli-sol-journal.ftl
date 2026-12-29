@@ -3077,7 +3077,7 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: ఇప�
 
 journal.cli.sol.import.help = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా దిగుమతి చేయండి{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` కు జర్నల్ హోస్ట్ అవసరం. దీన్ని జర్నల్ హోస్ట్‌పై `{ $solstone_journal_importer }` తో రన్ చేయండి.
+journal.cli.sol.import.host.option = `{ $option }` ఆప్షన్ మీ జర్నల్ ఉన్న పరికరంలో `{ $solstone_journal_importer }` తో మాత్రమే పని చేస్తుంది.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: జర్నల్‌తో కనెక్ట్ కాలేదు. '{ $solstone_journal_up }' తో స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.{ $line_break }
 
@@ -3977,3 +3977,19 @@ journal.cli.sol.call.thinking.key.set = కీ సెట్ అయింది
 journal.cli.journal.help.overview.v3 = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }సాధారణ కమాండ్‌లు:{ $line_break }{ $common }{ $line_break }{ $line_break }లోకల్, మెయింటెనెన్స్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }సర్వీస్, పైప్‌లైన్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }వెర్షన్ చూపండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }వివరమైన మోడ్‌ను ప్రారంభించండి
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' ట్రాష్‌లో ఉంది; సెట్టింగ్‌లలో దీన్ని రీస్టోర్ చేయండి లేదా పేరును రిటైర్ చేయడానికి ముందు దీన్ని తుడిచివేయండి
+
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` ఫార్మాట్‌కు మద్దతు లేదు. బదులుగా `{ $timestamp }` వాడండి.
+
+journal.cli.sol.journal.retention.older = ప్రస్తుతం నడుస్తున్న మీ జర్నల్ ఈ కమాండ్ కంటే పాతది, కాబట్టి ఏమీ మారలేదు. జర్నల్ నడుస్తున్న కంప్యూటర్‌లో దాన్ని రీస్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ కనిపిస్తే, ఆ కంప్యూటర్‌లోని వెర్షన్ కూడా పాతదే; అక్కడ { $brand } అప్‌డేట్ చేసి, మీ జర్నల్‌ను మరోసారి రీస్టార్ట్ చేయండి.
+
+journal.cli.sol.skills.setup.warning.fix = అక్కడ { $brand } skill కావాలంటే { $paths } పాత్‌లను పక్కకు తరలించండి, ఆపై { $command } నడపండి
+
+journal.cli.sol.skills.setup.warning.message = { $paths } వద్ద ఇప్పటికే ఉన్నదాన్ని అలాగే ఉంచారు
+
+journal.cli.sol.skills.status.conflict = { $agent } { $skill } సంఘర్షణ
+
+journal.cli.sol.skills.status.outdated = { $agent } { $skill } పాతది
+
+journal.cli.sol.skills.warning.conflict = హెచ్చరిక { $agent } { $skill } -> { $path } (ఇప్పటికే ఉన్న లింక్ అలాగే ఉంచారు; బదులుగా అక్కడ { $brand } skill కావాలంటే { $path } పాత్‌ను పక్కకు తరలించి, ఆపై { $command } నడపండి)
+
+journal.cli.sol.skills.warning.uninstall.conflict = హెచ్చరిక { $agent } { $skill } -> { $path } (వేరే చోటును సూచిస్తోంది; అలాగే ఉంచారు)
