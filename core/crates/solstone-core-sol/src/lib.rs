@@ -12,6 +12,9 @@ use std::{env, fs};
 
 use serde_json::json;
 use solstone_core_sol_client::command::{CommandContext, CommandOutput, Stdin, StdinSource};
+use solstone_core_sol_client::convey_port::{
+    EXIT_CONFIG, ResolvedConveyPort, resolve_convey_port_with,
+};
 use solstone_core_sol_client::resident::{ResidentHandler, ShutdownSignal};
 use solstone_core_sol_client::seam::{
     BuildIdentityProvider, ClientItemIdProvider, Clock, FileProvider, HttpTransport,
@@ -22,7 +25,7 @@ use solstone_core_sol_client::seam::{
     LinkJoinDirectRequest, LinkJoinPairingError, LinkJoinPairingErrorKind, LinkJoinRelayRequest,
     LinkServeError, LinkServeErrorKind,
 };
-use solstone_core_sol_client::transport::{UreqHttpTransport, UreqLinkStatusProbe};
+use solstone_core_sol_client::transport::UreqLinkStatusProbe;
 use solstone_core_sol_client_cli::{
     DispatchSeams, LinkDispatch, LinkDispatchSeams, Outcome, dispatch_sol_call_streaming,
     dispatch_sol_import_with_seams, dispatch_sol_link_with_seams, dispatch_sol_status_with_seams,
@@ -39,41 +42,33 @@ pub use entry::process_main;
 pub use solstone_core_cli_boundary::{JOURNAL_HOST_COMMAND_COUNT, JOURNAL_HOST_COMMANDS};
 
 const EXIT_USAGE: u8 = 64;
-const EXIT_CONFIG: u8 = 78;
 const EXIT_TEMPFAIL: u8 = 75;
-const DEFAULT_CONVEY_PORT: i64 = 5015;
-const SOLSTONE_CONVEY_PORT_ENV: &str = "SOLSTONE_CONVEY_PORT";
 const SERVICE_MOVED_EXIT: i32 = 2;
 
-fn diagnostic_locale(args: &[OsString]) -> &'static str {
+fn diagnostic_locale_with<S: AsRef<str>>(
+    args: &[OsString],
+    get: impl Fn(&str) -> Option<S>,
+) -> &'static str {
     if args.iter().any(|arg| arg == "--json" || arg == "--jsonl") {
         solstone_core_cli_copy::ENGLISH
     } else {
-        solstone_core_cli_copy::cli_locale()
+        solstone_core_cli_copy::cli_locale_from_env(get)
     }
 }
 
-fn resolve_convey_port(
+fn diagnostic_locale(args: &[OsString]) -> &'static str {
+    diagnostic_locale_with(args, |key| env::var(key).ok())
+}
+
+fn resolve_command_port(
     env: &BTreeMap<String, String>,
     args: &[OsString],
-) -> Result<i64, CommandOutput> {
-    match env.get(SOLSTONE_CONVEY_PORT_ENV) {
-        None => Ok(DEFAULT_CONVEY_PORT),
-        Some(value) => match value.parse::<i64>() {
-            Ok(port) if (1..=65535).contains(&port) => Ok(port),
-            _ => Err(CommandOutput::failure(
-                format!(
-                    "{}\n",
-                    solstone_core_cli_copy::render_for(
-                        diagnostic_locale(args),
-                        "journal.cli.client.port.invalid",
-                        &[]
-                    )
-                ),
-                i32::from(EXIT_CONFIG),
-            )),
-        },
-    }
+) -> Result<ResolvedConveyPort, CommandOutput> {
+    resolve_convey_port_with(
+        |key| env.get(key).cloned(),
+        diagnostic_locale_with(args, |key| env.get(key)),
+    )
+    .map_err(|message| CommandOutput::failure(format!("{message}\n"), i32::from(EXIT_CONFIG)))
 }
 
 pub fn run(public_argv0: &str, args: Vec<OsString>) -> ExitCode {
@@ -171,7 +166,7 @@ fn mcp_journal_args(rest: &[OsString]) -> Vec<OsString> {
     forwarded
 }
 
-fn run_about(args: &[OsString]) -> ExitCode {
+fn about_arg_output(args: &[OsString]) -> Option<CommandOutput> {
     let usage = || {
         format!(
             "{}\n",
@@ -181,20 +176,43 @@ fn run_about(args: &[OsString]) -> ExitCode {
     if let [flag] = args
         && (flag == OsStr::new("-h") || flag == OsStr::new("--help"))
     {
-        return render_output(CommandOutput::success(usage()));
+        return Some(CommandOutput::success(usage()));
     }
     if !args.is_empty() {
-        return render_output(CommandOutput::failure(usage(), i32::from(EXIT_USAGE)));
+        return Some(CommandOutput::failure(usage(), i32::from(EXIT_USAGE)));
     }
-    let env = env::vars().collect::<BTreeMap<_, _>>();
-    let port = match resolve_convey_port(&env, args) {
+    None
+}
+
+fn run_about(args: &[OsString]) -> ExitCode {
+    run_about_with_env_provider(args, &|| env::vars().collect::<BTreeMap<_, _>>())
+}
+
+fn run_about_with_env_provider(
+    args: &[OsString],
+    env_provider: &dyn Fn() -> BTreeMap<String, String>,
+) -> ExitCode {
+    if let Some(output) = about_arg_output(args) {
+        return render_output(output);
+    }
+    let env = env_provider();
+    run_about_with_runtime(args, &env, &|port| Box::new(port.transport()))
+}
+
+fn run_about_with_runtime(
+    args: &[OsString],
+    env: &BTreeMap<String, String>,
+    transport_factory: &dyn Fn(ResolvedConveyPort) -> Box<dyn HttpTransport>,
+) -> ExitCode {
+    if let Some(output) = about_arg_output(args) {
+        return render_output(output);
+    }
+    let port = match resolve_command_port(env, args) {
         Ok(port) => port,
         Err(output) => return render_output(output),
     };
-    render_output(about_output(&UreqHttpTransport::for_environment(
-        port,
-        env.contains_key(SOLSTONE_CONVEY_PORT_ENV),
-    )))
+    let transport = transport_factory(port);
+    render_output(about_output(transport.as_ref()))
 }
 
 fn about_request(path: &str) -> solstone_core_sol_client::transport::ApiRequest {
@@ -863,12 +881,7 @@ fn run_top_level_link_with_env(
         command_args,
         stdin_provider,
         env,
-        &|port| {
-            Box::new(UreqHttpTransport::for_environment(
-                port,
-                env.contains_key(SOLSTONE_CONVEY_PORT_ENV),
-            ))
-        },
+        &|port| Box::new(port.transport()),
         link_join_pairing_seam(),
         link_serve_runner(),
     )
@@ -879,7 +892,7 @@ fn run_top_level_link_with_runtime(
     command_args: &[OsString],
     stdin_provider: &dyn StdinProvider,
     env: &BTreeMap<String, String>,
-    transport_factory: &dyn Fn(i64) -> Box<dyn HttpTransport>,
+    transport_factory: &dyn Fn(ResolvedConveyPort) -> Box<dyn HttpTransport>,
     link_pairing: &dyn LinkJoinPairingSeam,
     link_serve: &dyn LinkServeRunner,
 ) -> ExitCode {
@@ -894,7 +907,7 @@ fn run_top_level_link_with_runtime(
         Some(args) => args,
         None => return render_output(usage_error_output(command_args)),
     };
-    let port = match resolve_convey_port(env, command_args) {
+    let port = match resolve_command_port(env, command_args) {
         Ok(port) => port,
         Err(output) => return render_output(output),
     };
@@ -988,10 +1001,7 @@ fn run_dispatched_with_env(
     env: &BTreeMap<String, String>,
 ) -> ExitCode {
     run_dispatched_with_runtime(all_args, command_args, stdin_provider, env, &|port| {
-        Box::new(UreqHttpTransport::for_environment(
-            port,
-            env.contains_key(SOLSTONE_CONVEY_PORT_ENV),
-        ))
+        Box::new(port.transport())
     })
 }
 
@@ -1000,7 +1010,7 @@ fn run_dispatched_with_runtime(
     command_args: &[OsString],
     stdin_provider: &dyn StdinProvider,
     env: &BTreeMap<String, String>,
-    transport_factory: &dyn Fn(i64) -> Box<dyn HttpTransport>,
+    transport_factory: &dyn Fn(ResolvedConveyPort) -> Box<dyn HttpTransport>,
 ) -> ExitCode {
     let outcome = evaluate_args(all_args);
     if matches!(outcome, Outcome::Unsupported { .. }) {
@@ -1012,7 +1022,7 @@ fn run_dispatched_with_runtime(
             return render_output(usage_error_output(command_args));
         }
     };
-    let port = match resolve_convey_port(env, command_args) {
+    let port = match resolve_command_port(env, command_args) {
         Ok(port) => port,
         Err(output) => return render_output(output),
     };
@@ -1798,6 +1808,7 @@ mod tests {
         );
     }
 
+    use solstone_core_sol_client::convey_port::{DEFAULT_CONVEY_PORT, SOLSTONE_CONVEY_PORT_ENV};
     use solstone_core_sol_client::error::ClientError;
     use solstone_core_sol_client::link_credentials::StoreLoadOutcome;
     use solstone_core_sol_client::seam::{
@@ -1923,7 +1934,7 @@ mod tests {
         }
     }
 
-    fn observed_wrapper_ports(env: &BTreeMap<String, String>) -> Vec<i64> {
+    fn observed_wrapper_ports(env: &BTreeMap<String, String>) -> Vec<ResolvedConveyPort> {
         let ports = std::cell::RefCell::new(Vec::new());
         let factory = |port| {
             ports.borrow_mut().push(port);
@@ -1932,6 +1943,10 @@ mod tests {
         let pairing = ScriptedLinkJoinPairingSeam::new(vec![]);
         let runner = ScriptedLinkServeRunner::new(vec![]);
 
+        assert_ne!(
+            run_about_with_runtime(&[], env, &factory),
+            ExitCode::SUCCESS
+        );
         assert_ne!(
             run_dispatched_with_runtime(
                 &os_args(&["status"]),
@@ -1962,23 +1977,53 @@ mod tests {
     #[test]
     fn resolve_convey_port_defaults_when_unset() {
         assert_eq!(
-            resolve_convey_port(&BTreeMap::new(), &[]),
-            Ok(DEFAULT_CONVEY_PORT)
+            resolve_command_port(&BTreeMap::new(), &[]),
+            Ok(ResolvedConveyPort {
+                port: DEFAULT_CONVEY_PORT,
+                explicit: false,
+            })
         );
     }
 
     #[test]
     fn production_wrappers_construct_the_default_convey_target() {
+        let expected = ResolvedConveyPort {
+            port: DEFAULT_CONVEY_PORT,
+            explicit: false,
+        };
         assert_eq!(
             observed_wrapper_ports(&BTreeMap::new()),
-            vec![DEFAULT_CONVEY_PORT, DEFAULT_CONVEY_PORT]
+            vec![expected, expected, expected]
+        );
+    }
+
+    #[test]
+    fn production_wrappers_preserve_explicit_default_port() {
+        let env = BTreeMap::from([(
+            SOLSTONE_CONVEY_PORT_ENV.to_string(),
+            DEFAULT_CONVEY_PORT.to_string(),
+        )]);
+        let expected = ResolvedConveyPort {
+            port: DEFAULT_CONVEY_PORT,
+            explicit: true,
+        };
+        assert_eq!(
+            observed_wrapper_ports(&env),
+            vec![expected, expected, expected]
         );
     }
 
     #[test]
     fn production_wrappers_construct_the_assigned_convey_target() {
         let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), "6200".to_string())]);
-        assert_eq!(observed_wrapper_ports(&env), vec![6200, 6200]);
+        let expected = ResolvedConveyPort {
+            port: 6200,
+            explicit: true,
+        };
+        assert_eq!(
+            observed_wrapper_ports(&env),
+            vec![expected, expected, expected]
+        );
     }
 
     #[test]
@@ -1995,100 +2040,194 @@ mod tests {
     }
 
     #[test]
-    fn resolve_convey_port_accepts_decimal_range() {
-        for (value, expected) in [("6200", 6200), ("1", 1), ("65535", 65535)] {
-            let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), value.to_string())]);
-            assert_eq!(resolve_convey_port(&env, &[]), Ok(expected));
-        }
-    }
-
-    #[test]
-    fn resolve_convey_port_rejects_invalid_explicit_values() {
-        for value in ["", "0", "-1", "65536", "abc"] {
-            let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), value.to_string())]);
-            let output = resolve_convey_port(&env, &[]).expect_err("invalid convey port must fail");
-            assert_eq!(output.exit, i32::from(EXIT_CONFIG));
-            assert!(output.stderr.contains(SOLSTONE_CONVEY_PORT_ENV));
-            assert!(output.stderr.contains('1'));
-            assert!(output.stderr.contains("65535"));
-        }
-    }
-
-    #[test]
-    fn run_dispatched_with_env_rejects_zero_convey_port_before_runtime_work() {
-        let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), "0".to_string())]);
-        let stdin = PanicStdinProvider;
-        let factory = |_port| -> Box<dyn HttpTransport> {
-            panic!("invalid outbound port must fail before transport construction")
-        };
-
-        for (all_args, command_args) in [
-            (os_args(&["status"]), vec![]),
-            (os_args(&["import"]), vec![]),
-            (
-                os_args(&["call", "journal", "search"]),
-                os_args(&["journal", "search"]),
-            ),
+    fn about_help_and_extra_args_return_before_collecting_the_process_environment() {
+        for (args, expected) in [
+            (os_args(&["--help"]), ExitCode::SUCCESS),
+            (os_args(&["-h"]), ExitCode::SUCCESS),
+            (os_args(&["extra"]), ExitCode::from(EXIT_USAGE)),
+            (os_args(&["--json"]), ExitCode::from(EXIT_USAGE)),
+            (os_args(&["--jsonl"]), ExitCode::from(EXIT_USAGE)),
         ] {
             assert_eq!(
-                run_dispatched_with_runtime(&all_args, &command_args, &stdin, &env, &factory,),
-                ExitCode::from(EXIT_CONFIG)
+                run_about_with_env_provider(&args, &|| {
+                    panic!("about help and usage errors must not collect the process environment")
+                }),
+                expected,
+                "args={args:?}"
             );
         }
     }
 
     #[test]
-    fn run_top_level_link_with_env_rejects_zero_convey_port_before_join() {
-        let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), "0".to_string())]);
-        let all_args = os_args(&["link", "join", "--code", "not-a-code"]);
-        let command_args = os_args(&["join", "--code", "not-a-code"]);
-        let factory = |_port| -> Box<dyn HttpTransport> {
-            panic!("invalid outbound port must fail before transport construction")
-        };
-        let pairing = ScriptedLinkJoinPairingSeam::new(vec![]);
-        let runner = ScriptedLinkServeRunner::new(vec![]);
-
-        assert_eq!(
-            run_top_level_link_with_runtime(
-                &all_args,
-                &command_args,
-                &PanicStdinProvider,
-                &env,
-                &factory,
-                &pairing,
-                &runner,
-            ),
-            ExitCode::from(EXIT_CONFIG)
-        );
-        pairing.assert_done();
-        runner.assert_done();
+    fn resolve_convey_port_accepts_decimal_range() {
+        for (value, expected) in [("6200", 6200), ("5015", 5015), ("1", 1), ("65535", 65535)] {
+            let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), value.to_string())]);
+            assert_eq!(
+                resolve_command_port(&env, &[]),
+                Ok(ResolvedConveyPort {
+                    port: expected,
+                    explicit: true,
+                })
+            );
+        }
     }
 
     #[test]
-    fn run_top_level_link_with_env_rejects_zero_convey_port_before_serve() {
-        let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), "0".to_string())]);
-        let all_args = os_args(&["link", "serve", "--port", "0"]);
-        let command_args = os_args(&["serve", "--port", "0"]);
+    fn resolve_convey_port_rejects_invalid_explicit_values() {
+        for value in ["", "0", "-1", "65536", "abc", "5015 "] {
+            let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), value.to_string())]);
+            let output =
+                resolve_command_port(&env, &[]).expect_err("invalid convey port must fail");
+            assert_eq!(output.exit, i32::from(EXIT_CONFIG), "value={value:?}");
+            assert!(output.stderr.ends_with('\n'), "value={value:?}");
+            assert!(
+                output.stderr.contains(SOLSTONE_CONVEY_PORT_ENV),
+                "value={value:?}"
+            );
+            assert!(output.stderr.contains('1'), "value={value:?}");
+            assert!(output.stderr.contains("65535"), "value={value:?}");
+        }
+    }
+
+    #[test]
+    fn resolve_command_port_localizes_human_errors_and_keeps_machine_modes_english() {
+        let env = BTreeMap::from([
+            (SOLSTONE_CONVEY_PORT_ENV.to_string(), "0".to_string()),
+            ("SOLSTONE_LOCALE".to_string(), "es-419".to_string()),
+        ]);
+        let expected_spanish = format!(
+            "{}\n",
+            solstone_core_cli_copy::render_for("es-419", "journal.cli.client.port.invalid", &[])
+        );
+        let expected_english = format!(
+            "{}\n",
+            solstone_core_cli_copy::render_for(
+                solstone_core_cli_copy::ENGLISH,
+                "journal.cli.client.port.invalid",
+                &[]
+            )
+        );
+        assert_ne!(expected_spanish, expected_english);
+
+        let human = resolve_command_port(&env, &[]).expect_err("invalid port must fail");
+        assert_eq!(human.exit, i32::from(EXIT_CONFIG));
+        assert_eq!(human.stderr, expected_spanish);
+
+        for flag in ["--json", "--jsonl"] {
+            let machine = resolve_command_port(&env, &os_args(&[flag]))
+                .expect_err("invalid port must fail in machine mode");
+            assert_eq!(machine.exit, i32::from(EXIT_CONFIG));
+            assert_eq!(machine.stderr, expected_english, "flag={flag}");
+        }
+    }
+
+    #[test]
+    fn about_and_dispatched_and_link_reject_bad_convey_ports_before_runtime_work() {
+        let stdin = PanicStdinProvider;
         let factory = |_port| -> Box<dyn HttpTransport> {
             panic!("invalid outbound port must fail before transport construction")
         };
+
+        for value in ["", "0", "-1", "65536", "abc", "5015 "] {
+            let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), value.to_string())]);
+            assert_eq!(
+                run_about_with_runtime(&[], &env, &factory),
+                ExitCode::from(EXIT_CONFIG),
+                "about value={value:?}"
+            );
+            for (all_args, command_args) in [
+                (os_args(&["status"]), vec![]),
+                (os_args(&["import"]), vec![]),
+                (
+                    os_args(&["call", "journal", "search"]),
+                    os_args(&["journal", "search"]),
+                ),
+            ] {
+                assert_eq!(
+                    run_dispatched_with_runtime(&all_args, &command_args, &stdin, &env, &factory),
+                    ExitCode::from(EXIT_CONFIG),
+                    "dispatched={all_args:?} value={value:?}"
+                );
+            }
+            for (all_args, command_args) in [
+                (
+                    os_args(&["link", "join", "--code", "not-a-code"]),
+                    os_args(&["join", "--code", "not-a-code"]),
+                ),
+                (
+                    os_args(&["link", "serve", "--port", "0"]),
+                    os_args(&["serve", "--port", "0"]),
+                ),
+            ] {
+                let pairing = ScriptedLinkJoinPairingSeam::new(vec![]);
+                let runner = ScriptedLinkServeRunner::new(vec![]);
+                assert_eq!(
+                    run_top_level_link_with_runtime(
+                        &all_args,
+                        &command_args,
+                        &stdin,
+                        &env,
+                        &factory,
+                        &pairing,
+                        &runner,
+                    ),
+                    ExitCode::from(EXIT_CONFIG),
+                    "link={all_args:?} value={value:?}"
+                );
+                pairing.assert_done();
+                runner.assert_done();
+            }
+        }
+    }
+
+    #[test]
+    fn help_usage_and_unsupported_commands_precede_invalid_convey_port() {
+        let env = BTreeMap::from([(SOLSTONE_CONVEY_PORT_ENV.to_string(), "0".to_string())]);
+        let factory = |_port| -> Box<dyn HttpTransport> {
+            panic!("help, usage errors, and unsupported commands must precede transport")
+        };
+
+        for (args, expected) in [
+            (os_args(&["--help"]), ExitCode::SUCCESS),
+            (os_args(&["-h"]), ExitCode::SUCCESS),
+            (os_args(&["extra"]), ExitCode::from(EXIT_USAGE)),
+            (os_args(&["--json"]), ExitCode::from(EXIT_USAGE)),
+            (os_args(&["--jsonl"]), ExitCode::from(EXIT_USAGE)),
+        ] {
+            assert_eq!(
+                run_about_with_runtime(&args, &env, &factory),
+                expected,
+                "about args={args:?}"
+            );
+        }
+
         let pairing = ScriptedLinkJoinPairingSeam::new(vec![]);
         let runner = ScriptedLinkServeRunner::new(vec![]);
-
         assert_eq!(
             run_top_level_link_with_runtime(
-                &all_args,
-                &command_args,
+                &os_args(&["link", "--help"]),
+                &os_args(&["--help"]),
                 &PanicStdinProvider,
                 &env,
                 &factory,
                 &pairing,
                 &runner,
             ),
-            ExitCode::from(EXIT_CONFIG)
+            ExitCode::SUCCESS
         );
         pairing.assert_done();
         runner.assert_done();
+
+        assert_eq!(
+            run_dispatched_with_runtime(
+                &os_args(&["call", "does-not-exist", "list"]),
+                &os_args(&["does-not-exist", "list"]),
+                &PanicStdinProvider,
+                &env,
+                &factory,
+            ),
+            ExitCode::from(EXIT_USAGE)
+        );
     }
 
     #[test]
@@ -2136,7 +2275,13 @@ mod tests {
             ),
             ExitCode::SUCCESS
         );
-        assert_eq!(ports.into_inner(), vec![6200]);
+        assert_eq!(
+            ports.into_inner(),
+            vec![ResolvedConveyPort {
+                port: 6200,
+                explicit: true,
+            }]
+        );
         pairing.assert_done();
         runner.assert_done();
     }

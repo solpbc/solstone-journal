@@ -1241,6 +1241,52 @@ mod tests {
             ClientError::Timeout { .. }
         ));
     }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn resolved_explicit_default_port_forces_tcp_while_unset_uses_ipc_discovery() {
+        use crate::convey_port::{DEFAULT_CONVEY_PORT, resolve_convey_port_with};
+        use solstone_core_local_endpoint as endpoint;
+
+        let explicit = resolve_convey_port_with(
+            |_| Some(DEFAULT_CONVEY_PORT.to_string()),
+            solstone_core_cli_copy::ENGLISH,
+        )
+        .expect("explicit 5015 should parse");
+        assert!(explicit.explicit);
+        assert_eq!(explicit.port, DEFAULT_CONVEY_PORT);
+        let tcp_transport = UreqHttpTransport::for_environment_with(
+            explicit.port,
+            explicit.explicit,
+            |name| (name == endpoint::SOCKET_ENV).then(|| "/unused/journal.sock".into()),
+            || panic!("explicit 5015 must force TCP without socket discovery"),
+            |_| panic!("explicit 5015 must force TCP without journal socket lookup"),
+        );
+        assert_eq!(tcp_transport.base_url, "http://127.0.0.1:5015");
+        assert_eq!(tcp_transport.local_target_state, LocalTargetState::Ready);
+
+        let unset = resolve_convey_port_with(|_| None, solstone_core_cli_copy::ENGLISH)
+            .expect("unset port should default");
+        assert!(!unset.explicit);
+        assert_eq!(unset.port, DEFAULT_CONVEY_PORT);
+        let mut looked_up_socket = false;
+        let ipc_transport = UreqHttpTransport::for_environment_with(
+            unset.port,
+            unset.explicit,
+            |_| None,
+            || {
+                looked_up_socket = true;
+                Ok(None)
+            },
+            |_| Ok(None),
+        );
+        assert!(looked_up_socket);
+        assert_eq!(ipc_transport.base_url, "http://localhost");
+        assert_eq!(
+            ipc_transport.local_target_state,
+            LocalTargetState::Unavailable
+        );
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]

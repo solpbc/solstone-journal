@@ -392,3 +392,282 @@ fn status_uses_an_explicit_socket_without_a_journal_root() {
         "{request}"
     );
 }
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+fn isolated_sol_command(args: &[&str]) -> Command {
+    let mut command = Command::new(bin());
+    command.args(args);
+    for key in [
+        "HOME",
+        "SOLSTONE_LOCALE",
+        "LC_ALL",
+        "LC_MESSAGES",
+        "LANG",
+        "SOLSTONE_CONVEY_PORT",
+        "SOLSTONE_LOCAL_JOURNAL_ROOT",
+        "SOLSTONE_LOCAL_CONVEY_PORT",
+        "SOLSTONE_JOURNAL_SOCKET",
+        "SOLSTONE_JOURNAL",
+    ] {
+        command.env_remove(key);
+    }
+    command
+}
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+#[test]
+fn convey_port_invalid_values_localization_and_precedence() {
+    let english = isolated_sol_command(&["status"])
+        .env("SOLSTONE_LOCALE", "en-US")
+        .env("SOLSTONE_CONVEY_PORT", "0")
+        .output()
+        .unwrap();
+    assert_eq!(english.status.code(), Some(78));
+    let english_stderr = String::from_utf8(english.stderr).unwrap();
+    assert!(english_stderr.ends_with('\n'));
+    assert!(english_stderr.contains("SOLSTONE_CONVEY_PORT"));
+    assert!(english_stderr.contains('1'));
+    assert!(english_stderr.contains("65535"));
+
+    let spanish = isolated_sol_command(&["status"])
+        .env("SOLSTONE_LOCALE", "es-419")
+        .env("SOLSTONE_CONVEY_PORT", "0")
+        .output()
+        .unwrap();
+    assert_eq!(spanish.status.code(), Some(78));
+    let spanish_stderr = String::from_utf8(spanish.stderr).unwrap();
+    assert!(spanish_stderr.ends_with('\n'));
+    assert!(spanish_stderr.contains("SOLSTONE_CONVEY_PORT"));
+    assert_ne!(spanish_stderr, english_stderr);
+
+    for bad_port in ["", "0", "-1", "65536", "abc", "5015 "] {
+        for args in [
+            &["about"][..],
+            &["status"][..],
+            &["call", "journal", "search", "needle"][..],
+            &["link", "join", "--code", "not-a-code"][..],
+        ] {
+            let output = isolated_sol_command(args)
+                .env("SOLSTONE_LOCALE", "es-419")
+                .env("SOLSTONE_CONVEY_PORT", bad_port)
+                .output()
+                .unwrap();
+            assert_eq!(
+                output.status.code(),
+                Some(78),
+                "args={args:?} port={bad_port:?}"
+            );
+            assert_eq!(
+                String::from_utf8(output.stderr).unwrap(),
+                spanish_stderr,
+                "args={args:?} port={bad_port:?}"
+            );
+        }
+    }
+
+    for args in [
+        &["status", "--json"][..],
+        &["call", "journal", "search", "needle", "--jsonl"][..],
+        &["link", "join", "--code", "not-a-code", "--json"][..],
+    ] {
+        let output = isolated_sol_command(args)
+            .env("SOLSTONE_LOCALE", "es-419")
+            .env("SOLSTONE_CONVEY_PORT", "0")
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(78), "args={args:?}");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            english_stderr,
+            "args={args:?}"
+        );
+    }
+
+    for (args, expected_exit) in [
+        (&["about", "--help"][..], 0),
+        (&["call", "--help"][..], 0),
+        (&["status", "--help"][..], 0),
+        (&["import", "--help"][..], 0),
+        (&["link", "--help"][..], 0),
+        (&["about", "--json"][..], 64),
+        (&["about", "--jsonl"][..], 64),
+        (&["call", "does-not-exist", "list"][..], 64),
+    ] {
+        let output = isolated_sol_command(args)
+            .env("SOLSTONE_LOCALE", "es-419")
+            .env("SOLSTONE_CONVEY_PORT", "0")
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(expected_exit),
+            "args={args:?} stderr={}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+#[test]
+fn explicit_convey_port_supports_port_only_override_and_same_connection_root_verification() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::time::{Duration, Instant};
+
+    let accept_within = |listener: &TcpListener| -> std::net::TcpStream {
+        listener.set_nonblocking(true).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            match listener.accept() {
+                Ok((stream, _)) => {
+                    stream.set_nonblocking(false).unwrap();
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(4)))
+                        .unwrap();
+                    return stream;
+                }
+                Err(error)
+                    if error.kind() == std::io::ErrorKind::WouldBlock
+                        && Instant::now() < deadline =>
+                {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(error) => panic!("test listener did not receive a connection: {error}"),
+            }
+        }
+    };
+    let read_request_line = |stream: &mut std::net::TcpStream| -> String {
+        let mut reader = BufReader::new(stream);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        loop {
+            let mut header = String::new();
+            assert!(reader.read_line(&mut header).unwrap() > 0);
+            if header == "\r\n" {
+                break;
+            }
+        }
+        line
+    };
+    let write_response = |stream: &mut std::net::TcpStream, body: &[u8], extra_headers: &str| {
+        write!(
+            stream,
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n{extra_headers}\r\n",
+            body.len()
+        )
+        .unwrap();
+        stream.write_all(body).unwrap();
+        stream.flush().unwrap();
+    };
+    let about_body = serde_json::to_vec(&serde_json::json!({
+        "protocol_version": 1,
+        "version": "2.0.0",
+        "build": null,
+        "os": "linux",
+        "os_version": "24.04",
+        "arch": "x86_64",
+        "about": "journal 2.0.0 · linux 24.04 · x86_64"
+    }))
+    .unwrap();
+
+    // 1. Port-only override (no SOLSTONE_JOURNAL): dials TCP directly without runtime probe.
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let about_clone = about_body.clone();
+    let server = std::thread::spawn(move || {
+        let mut stream = accept_within(&listener);
+        assert_eq!(
+            read_request_line(&mut stream),
+            "GET /api/system/about HTTP/1.1\r\n"
+        );
+        write_response(&mut stream, &about_clone, "Connection: close\r\n");
+    });
+    let output = isolated_sol_command(&["about"])
+        .env("SOLSTONE_CONVEY_PORT", port.to_string())
+        .output()
+        .unwrap();
+    server.join().unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "journal 2.0.0 · linux 24.04 · x86_64\n"
+    );
+
+    // 2. Explicit TCP with SOLSTONE_JOURNAL: verifies /_solstone/local-runtime on the same
+    // connection, succeeds on matching root, and sends zero request bytes on mismatched root.
+    let selected = TempDir::new("sol-port-selected");
+    let other = TempDir::new("sol-port-other");
+    let selected_canon = selected.path.canonicalize().unwrap();
+    let other_canon = other.path.canonicalize().unwrap();
+
+    for (matches_root, args, expected_line) in [
+        (true, &["about"][..], "GET /api/system/about HTTP/1.1\r\n"),
+        (false, &["about"][..], ""),
+        (false, &["status"][..], ""),
+    ] {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let advertised_root = if matches_root {
+            selected_canon.clone()
+        } else {
+            other_canon.clone()
+        };
+        let record = serde_json::to_vec(&serde_json::json!({
+            "generation": "test-runtime",
+            "pid": std::process::id(),
+            "process_start_time": null,
+            "journal_root": advertised_root,
+            "tcp_port": port,
+            "socket_path": ""
+        }))
+        .unwrap();
+        let about_clone = about_body.clone();
+        let server = std::thread::spawn(move || {
+            let mut stream = accept_within(&listener);
+            assert_eq!(
+                read_request_line(&mut stream),
+                "GET /_solstone/local-runtime HTTP/1.1\r\n"
+            );
+            write_response(&mut stream, &record, "");
+            if matches_root {
+                assert_eq!(read_request_line(&mut stream), expected_line);
+                write_response(&mut stream, &about_clone, "Connection: close\r\n");
+            } else {
+                let mut byte = [0_u8; 1];
+                match stream.read(&mut byte) {
+                    Ok(0) => {}
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::BrokenPipe
+                        ) => {}
+                    other => panic!("mismatched journal must close without request: {other:?}"),
+                }
+            }
+        });
+        let output = isolated_sol_command(args)
+            .env("SOLSTONE_CONVEY_PORT", port.to_string())
+            .env("SOLSTONE_JOURNAL", &selected.path)
+            .output()
+            .unwrap();
+        server.join().unwrap();
+        if matches_root {
+            assert_eq!(
+                output.status.code(),
+                Some(0),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(
+                String::from_utf8(output.stdout).unwrap(),
+                "journal 2.0.0 · linux 24.04 · x86_64\n"
+            );
+        } else {
+            assert_ne!(output.status.code(), Some(0), "args={args:?}");
+        }
+    }
+}
