@@ -149,8 +149,8 @@ journal.mac.events.doctor.started = doctor सुरू झाले
 journal.mac.events.doctor.status = doctor: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-    [one] doctor: { $total } तपासणी ({ $failed } अयशस्वी, { $warnings } चेतावणी, { $skipped } वगळले)
-   *[other] doctor: { $total } तपासण्या ({ $failed } अयशस्वी, { $warnings } चेतावणी, { $skipped } वगळले)
+    [one] doctor: { $total } तपासणी ({ $failed } अयशस्वी, { $warnings } चेतावणी, वगळलेल्या: { $skipped })
+   *[other] doctor: { $total } तपासण्या ({ $failed } अयशस्वी, { $warnings } चेतावणी, वगळलेल्या: { $skipped })
 }
 
 journal.mac.events.done = पायरी { $step } पूर्ण झाली ({ $outcome })
