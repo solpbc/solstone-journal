@@ -784,6 +784,12 @@ mod pending_tests {
             .unwrap()
             .expect("confirmed");
         assert_eq!(confirmed_did, "did:plc:alice");
+        let handle = |did| crate::bluesky::reader::account_handle(root.path(), did);
+        assert_eq!(
+            handle("did:plc:alice").as_deref(),
+            Some("alice.bsky.social")
+        );
+        assert_eq!(handle("did:plc:bob"), None);
         assert_eq!(get_pending(root.path()).unwrap(), None);
         assert_eq!(catalog(root.path()).unwrap(), CatalogState::Connected);
         // Stale preview update cannot resurrect a confirmed setup.

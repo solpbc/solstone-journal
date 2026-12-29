@@ -179,16 +179,20 @@ fn thread(root: &Path, db: &Connection, local: &Local) -> Vec<Value> {
         })
         .collect()
 }
+/// The journal knows a name for an account it holds, and only a code for
+/// anyone else's.
+fn known_handle(db: &Connection, did: &str) -> Option<String> {
+    db.query_row("SELECT handle FROM accounts WHERE did=?", [did], |r| {
+        r.get::<_, Option<String>>(0)
+    })
+    .ok()
+    .flatten()
+}
+/// The handle of the account `did`, when the journal holds that account.
+pub fn account_handle(root: &Path, did: &str) -> Option<String> {
+    known_handle(&store::reader(root).ok()??, did)
+}
 fn summary(local: &Local, db: &Connection) -> Value {
-    // The journal knows a name for an account it holds, and only a code for
-    // anyone else's.
-    let known_handle = |did: &str| {
-        db.query_row("SELECT handle FROM accounts WHERE did=?", [did], |r| {
-            r.get::<_, Option<String>>(0)
-        })
-        .ok()
-        .flatten()
-    };
     let author = match local.record.kind {
         Kind::Article => local.record.value["contributors"]
             .as_array()
@@ -202,7 +206,7 @@ fn summary(local: &Local, db: &Connection) -> Value {
             .as_str()
             .and_then(|s| s.strip_prefix("at://"))
             .and_then(|s| s.split_once('/'))
-            .map(|(did, _)| known_handle(did).unwrap_or_else(|| did.to_owned())),
+            .map(|(did, _)| known_handle(db, did).unwrap_or_else(|| did.to_owned())),
     };
     json!({"item_kind":local.display_kind(),"collection":local.record.collection(),"account_handle":local.handle,"author_label":author,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
 }

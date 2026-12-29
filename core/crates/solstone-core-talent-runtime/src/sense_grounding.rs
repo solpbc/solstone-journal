@@ -174,7 +174,7 @@ pub(crate) fn observed_social_action(
         return only_reactions(&record, reacted, locale)
             .map(|summary| (serde_json::json!({"kind": "like"}), summary));
     }
-    let summary = social_action_text(&record, locale)?;
+    let summary = social_action_text(journal, &record, locale)?;
     Some((record, summary))
 }
 
@@ -198,24 +198,19 @@ fn only_reactions(window: &Value, reacted: &str, locale: &str) -> Option<String>
     })
 }
 
-fn social_action_text(record: &Value, locale: &str) -> Option<String> {
+fn social_action_text(journal: &Path, record: &Value, locale: &str) -> Option<String> {
     use solstone_core_window_catalog::strings;
     let account = record["handle"].as_str().or(record["did"].as_str())?;
     let value = &record["value"];
     match record["kind"].as_str()? {
         kind @ ("like" | "repost") => {
-            let uri = value["subject"]["uri"].as_str()?;
-            let (subject, _) = uri.strip_prefix("at://")?.split_once('/')?;
-            let message = if kind == "like" {
-                "journal.window.sources.bluesky.activity.like"
-            } else {
-                "journal.window.sources.bluesky.activity.repost"
-            };
-            Some(strings(
-                locale,
-                message,
-                [("account", account), ("subject", subject)],
-            ))
+            let author = value["subject"]["uri"]
+                .as_str()
+                .and_then(|uri| uri.strip_prefix("at://")?.split_once('/'))
+                .and_then(|(did, _)| {
+                    solstone_core_import::bluesky::reader::account_handle(journal, did)
+                });
+            solstone_core_format::reaction_display::sentence(locale, kind, author.as_deref())
         }
         "article" => {
             let title = value["title"]
@@ -2598,7 +2593,21 @@ mod tests {
             "meeting_detected":true, "speakers":["Sam"], "entities":[], "topics":["dashboard"],
             "places":[{"name":"publisher.example","context":"named in the post","level":"low"}],
         });
-        use solstone_core_window_catalog::{ENGLISH, strings};
+        use solstone_core_window_catalog::{ENGLISH, strings, text};
+        solstone_core_import::bluesky::store::confirm(
+            j.path(),
+            &solstone_core_oauth::atproto_client::ResolvedIdentity {
+                did: "did:plc:ada".into(),
+                handle: Some("ada.example".into()),
+                pds: "https://pds.example".into(),
+            },
+            solstone_core_import::bluesky::store::Selection {
+                kinds: Default::default(),
+                since: None,
+                future_only: false,
+            },
+        )
+        .unwrap();
         let cases = [
             (
                 "article",
@@ -2640,13 +2649,33 @@ mod tests {
                     [("account", "publisher.example"), ("writer", "Sam")],
                 ),
             ),
+            // An account the journal doesn't hold has only a code, which isn't shown.
             (
                 "like",
                 json!({"subject":{"uri":"at://did:plc:sam/app.bsky.feed.post/p"}}),
+                text(ENGLISH, "journal.window.transcripts.social.row.like"),
+            ),
+            (
+                "repost",
+                json!({"subject":{"uri":"at://did:plc:sam/app.bsky.feed.post/p"}}),
+                text(ENGLISH, "journal.window.transcripts.social.row.repost"),
+            ),
+            (
+                "like",
+                json!({"subject":{"uri":"at://did:plc:ada/app.bsky.feed.post/p"}}),
                 strings(
                     ENGLISH,
-                    "journal.window.sources.bluesky.activity.like",
-                    [("account", "publisher.example"), ("subject", "did:plc:sam")],
+                    "journal.window.transcripts.social.row.like.author",
+                    [("author", "@ada.example")],
+                ),
+            ),
+            (
+                "repost",
+                json!({"subject":{"uri":"at://did:plc:ada/app.bsky.feed.post/p"}}),
+                strings(
+                    ENGLISH,
+                    "journal.window.transcripts.social.row.repost.author",
+                    [("author", "@ada.example")],
                 ),
             ),
         ];
@@ -2662,7 +2691,7 @@ mod tests {
             assert_eq!(out["speakers"], json!([]));
             assert_eq!(out["topics"], json!([]));
             assert_eq!(out.get("places"), None);
-            if kind == "like" {
+            if kind != "article" {
                 assert_eq!(out["entities"], json!([]), "a reaction names nothing");
             }
         }

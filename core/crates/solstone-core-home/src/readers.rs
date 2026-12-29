@@ -480,6 +480,9 @@ fn displayed_activity_records(
             }
         }
     }
+    for record in &mut records {
+        solstone_core_format::reaction_display::project(record, context.locale());
+    }
     records
 }
 
@@ -1826,6 +1829,30 @@ mod tests {
         let rows = collect_activities(&context, "20260602", None);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["facet"], "muted");
+    }
+
+    #[test]
+    fn a_reaction_stored_with_codes_is_shown_in_words() {
+        let root = TempDir::new().unwrap();
+        let context = context(root.path());
+        let coded = solstone_core_window_catalog::strings(
+            "en-US",
+            "journal.window.sources.bluesky.activity.repost",
+            [("account", "ada.example"), ("subject", "did:plc:abc234")],
+        );
+        write(root.path(), "facets/work/facet.json", "{}");
+        write(
+            root.path(),
+            "facets/work/activities/20260602.jsonl",
+            &serde_json::json!({"id": "a", "activity": "social", "title": coded, "description": coded,
+                "stream": format!("import.bluesky.{}", "a".repeat(64))})
+            .to_string(),
+        );
+        let shown = displayed_activity_records(&context, "work", "20260602");
+        let words =
+            solstone_core_format::reaction_display::sentence(context.locale(), "repost", None);
+        assert_eq!(shown[0]["title"].as_str(), words.as_deref());
+        assert_eq!(shown[0]["description"].as_str(), words.as_deref());
     }
 
     #[test]

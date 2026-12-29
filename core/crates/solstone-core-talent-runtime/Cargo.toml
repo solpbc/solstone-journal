@@ -33,6 +33,7 @@ solstone-core-format.workspace = true
 solstone-core-indexer-store.workspace = true
 solstone-core-indexer-query.workspace = true
 solstone-core-home.workspace = true
+solstone-core-import.workspace = true
 solstone-core-journal.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
@@ -59,6 +60,7 @@ nix = { workspace = true, features = ["fs"] }
 
 [dev-dependencies]
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }
+solstone-core-oauth.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }

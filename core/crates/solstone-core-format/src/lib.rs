@@ -19,6 +19,7 @@ pub mod objects;
 pub mod obsidian;
 pub mod paths;
 pub mod photo_collection;
+pub mod reaction_display;
 pub mod screenshots;
 pub mod segment;
 pub mod stored_markdown;

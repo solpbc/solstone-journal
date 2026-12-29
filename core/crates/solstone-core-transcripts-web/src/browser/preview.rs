@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
-    window_catalog::{ENGLISH, response_locale, strings, text},
+    window_catalog::{ENGLISH, response_locale, text},
 };
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
@@ -32,6 +32,7 @@ use solstone_core_format::content::granola::{
 };
 use solstone_core_format::content::screen_text::{parse_heading_offset, screen_text_clock};
 use solstone_core_format::content::{Family, produce_chunks_for_locale};
+use solstone_core_format::reaction_display;
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_location::DayBeside;
 
@@ -2866,21 +2867,17 @@ fn extract_folder_preview(
     }
 }
 
-fn is_social_code(text: &str) -> bool {
-    (text.starts_with("did:") || text.starts_with("at://")) && !text.contains(char::is_whitespace)
-}
-
 /// A stored post carries lines written for search that name its account and
 /// record by code: a header, a bare address, and `role: address` references.
 /// They say nothing to the owner reading a list. The owner's own words can
 /// hold the same letters, so only a line with one of those shapes counts.
 fn is_social_record_line(line: &str) -> bool {
     let line = line.trim();
-    if is_social_code(line) {
+    if reaction_display::is_code(line) {
         return true;
     }
     if let [_, account, _] = line.split(" \u{b7} ").collect::<Vec<_>>()[..]
-        && is_social_code(account)
+        && reaction_display::is_code(account)
     {
         return true;
     }
@@ -2890,11 +2887,14 @@ fn is_social_record_line(line: &str) -> bool {
         // A reference ends with its version, and a contributor with their
         // account, each in parentheses.
         named
-            && (value.split_whitespace().next().is_some_and(is_social_code)
+            && (value
+                .split_whitespace()
+                .next()
+                .is_some_and(reaction_display::is_code)
                 || value
                     .strip_suffix(')')
                     .and_then(|value| value.rsplit_once(" ("))
-                    .is_some_and(|(_, account)| is_social_code(account)))
+                    .is_some_and(|(_, account)| reaction_display::is_code(account)))
     })
 }
 
@@ -2927,33 +2927,10 @@ pub(super) fn extract_social_preview(
         );
     };
     // A like or a repost holds a pointer to someone else's post, not its text.
-    if let Some(reaction) =
-        field("item_kind").filter(|kind| matches!(kind.as_str(), "like" | "repost"))
-    {
-        let author = field("author_label").filter(|author| !is_social_code(author));
-        let (plain, with_author) = if reaction == "like" {
-            (
-                "journal.window.transcripts.social.row.like",
-                "journal.window.transcripts.social.row.like.author",
-            )
-        } else {
-            (
-                "journal.window.transcripts.social.row.repost",
-                "journal.window.transcripts.social.row.repost.author",
-            )
-        };
-        let text = match author {
-            Some(author) => {
-                let author = if author.contains('.') && !author.starts_with('@') {
-                    format!("@{author}")
-                } else {
-                    author
-                };
-                strings(locale, with_author, [("author", &author)])
-            }
-            None => text(locale, plain),
-        };
-        push(text, lines);
+    if let Some(reaction) = field("item_kind").and_then(|kind| {
+        reaction_display::sentence(locale, &kind, field("author_label").as_deref())
+    }) {
+        push(reaction, lines);
         return;
     }
     if let Some(text) = ["text", "summary", "title"].into_iter().find_map(field) {

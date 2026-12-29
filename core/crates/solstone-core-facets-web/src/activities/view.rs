@@ -11,6 +11,7 @@ use solstone_core_facets::{
     list_activity_day_stems, list_declared_facet_names, load_activity_records_readable,
     observe_facet_declaration, place_activity_records, read_activity_definitions,
 };
+use solstone_core_format::{reaction_display, talent_display};
 use solstone_core_system::activity_state::effective_activity_stream;
 
 type Faces = BTreeMap<String, Vec<solstone_core_location::body_records::Face>>;
@@ -414,13 +415,19 @@ pub fn build_view_in(
         }
 
         let mut displayed;
-        let row = if locale != "en-US"
-            && let Some(receipts) = receipts_by_facet.entry(facet).or_insert_with(|| {
-                let path = solstone_core_format::talent_display::activity_path(root, facet, day);
-                solstone_core_format::talent_display::read(root, &path)
-            }) {
+        let receipts = receipts_by_facet.entry(facet).or_insert_with(|| {
+            (locale != "en-US")
+                .then(|| {
+                    talent_display::read(root, &talent_display::activity_path(root, facet, day))
+                })
+                .flatten()
+        });
+        let row = if receipts.is_some() || reaction_display::may_hold(row) {
             displayed = row.clone();
-            solstone_core_format::talent_display::project_story(&mut displayed, receipts, locale);
+            if let Some(receipts) = receipts {
+                talent_display::project_story(&mut displayed, receipts, locale);
+            }
+            reaction_display::project(&mut displayed, locale);
             &displayed
         } else {
             row

@@ -8259,6 +8259,7 @@ dependencies = [
  "solstone-core-generate",
  "solstone-core-generate-wire",
  "solstone-core-home",
+ "solstone-core-import",
  "solstone-core-indexer-query",
  "solstone-core-indexer-store",
  "solstone-core-journal",

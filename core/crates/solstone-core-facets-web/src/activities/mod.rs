@@ -2188,6 +2188,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_reaction_stored_with_codes_is_shown_in_words() {
+        let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let coded = "ada.example liked a post by did:plc:abc234.";
+        write(
+            &root.path().join("facets/work/activities/20260715.jsonl"),
+            &json!({"id": "a", "activity": "social", "title": coded, "description": coded,
+                "stream": format!("import.bluesky.{}", "a".repeat(64)),
+                "segments": ["090000_1"], "story": {"body": coded}})
+            .to_string(),
+        );
+        for locale in ["en-US", "de"] {
+            let shown = view::build_view_in(root.path(), "20260715", None, locale)
+                .unwrap()
+                .to_string();
+            let words = solstone_core_format::reaction_display::sentence(locale, "like", None);
+            assert!(shown.contains(&words.unwrap()), "{shown}");
+            assert!(!shown.contains("did:plc"), "{shown}");
+        }
+    }
+
+    #[tokio::test]
     async fn activities_view_contract_and_spot_check() {
         let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
         write(

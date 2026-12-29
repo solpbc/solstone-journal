@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use solstone_core_format::talent_display;
+use solstone_core_format::{reaction_display, talent_display};
 use solstone_core_segment::{effective_activity_stream, segment_removed};
 
 use crate::moment_copies::level;
@@ -86,6 +86,9 @@ fn shown_records(root: &Path, facet: &str, day: &str, locale: &str) -> Vec<Activ
             talent_display::project_story(record, &receipts, locale);
         }
     }
+    for record in &mut records {
+        reaction_display::project(record, locale);
+    }
     records
 }
 
@@ -154,6 +157,33 @@ mod tests {
             ],
         );
         assert_eq!(title(root.path()).as_deref(), Some("Most"));
+    }
+
+    #[test]
+    fn a_reaction_stored_with_codes_is_titled_in_words() {
+        let root = journal();
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let coded = "ada.example liked a post by did:plc:abc234.";
+        put(
+            root.path(),
+            "garden",
+            &[activity("a", json!({"title": coded, "stream": stream}))],
+        );
+        let file = root
+            .path()
+            .join(format!("facets/garden/activities/{DAY}.jsonl"));
+        let stored = fs::read(&file).unwrap();
+        for locale in ["en-US", "de"] {
+            assert_eq!(
+                MomentTitles::new(root.path(), locale).of(DAY, &stream, KEY),
+                reaction_display::sentence(locale, "like", None)
+            );
+        }
+        assert_eq!(
+            fs::read(&file).unwrap(),
+            stored,
+            "showing it changes nothing"
+        );
     }
 
     #[test]
