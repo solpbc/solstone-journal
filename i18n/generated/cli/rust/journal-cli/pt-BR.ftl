@@ -11758,9 +11758,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }Importar mídia pelo diário{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365 = `{ "--auto" } { "<guidance>" }` exige o host do diário. Use `{ "--timestamp" }` aqui ou execute `{ "solstone journal importer" }`.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` exige o host do diário. Execute isto no host do diário com `{ "solstone journal importer" }`.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: não foi possível conectar ao diário. Inicie-o com '{ "solstone journal up" }' e tente novamente.{ "\u000a" }
 

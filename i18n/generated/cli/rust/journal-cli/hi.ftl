@@ -11262,9 +11262,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = इस्तेमाल: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }जर्नल के ज़रिए मीडिया इंपोर्ट करें{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365 = `{ "--auto" } { "<guidance>" }` के लिए जर्नल होस्ट चाहिए। यहाँ `{ "--timestamp" }` इस्तेमाल करें या `{ "solstone journal importer" }` चलाएँ।
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` के लिए जर्नल होस्ट चाहिए। इसे जर्नल होस्ट पर `{ "solstone journal importer" }` से चलाएँ।
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: जर्नल से कनेक्शन नहीं बन सका। उसे '{ "solstone journal up" }' से शुरू करें और फिर कोशिश करें।{ "\u000a" }
 

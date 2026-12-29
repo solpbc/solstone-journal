@@ -11262,9 +11262,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = వాడే విధానం: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }జర్నల్ ద్వారా మీడియా దిగుమతి చేయండి{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365 = `{ "--auto" } { "<guidance>" }` కు జర్నల్ హోస్ట్ అవసరం. ఇక్కడ `{ "--timestamp" }` వాడండి లేదా `{ "solstone journal importer" }` రన్ చేయండి.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` కు జర్నల్ హోస్ట్ అవసరం. దీన్ని జర్నల్ హోస్ట్‌పై `{ "solstone journal importer" }` తో రన్ చేయండి.
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: జర్నల్‌తో కనెక్ట్ కాలేదు. '{ "solstone journal up" }' తో స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.{ "\u000a" }
 

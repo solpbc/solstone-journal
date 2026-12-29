@@ -939,7 +939,6 @@ journal.cli.journal.help.desc.up = अपना जर्नल शुरू क
 
 journal.cli.journal.help.overview = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }{ $old_command } अब '{ $invocation }' है। इसी कंप्यूटर पर जर्नल के साथ काम करने के लिए यह कमांड चलाएँ।{ $line_break }{ $line_break }लोकल कमांड:{ $line_break }{ $commands }{ $line_break }{ $line_break }प्रक्रियाओं के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }इस जर्नल के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }जर्नल के लिए मिला पाथ दिखाएँ।
 
 journal.cli.journal.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रोजेक्ट रूट दिखाएँ।
@@ -2756,8 +2755,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: पह�
 
 journal.cli.sol.import.help = इस्तेमाल: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }जर्नल के ज़रिए मीडिया इंपोर्ट करें{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` के लिए जर्नल होस्ट चाहिए। यहाँ `{ $timestamp }` इस्तेमाल करें या `{ $solstone_journal_importer }` चलाएँ।
-
 journal.cli.sol.import.host.option = `{ $option }` के लिए जर्नल होस्ट चाहिए। इसे जर्नल होस्ट पर `{ $solstone_journal_importer }` से चलाएँ।
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: जर्नल से कनेक्शन नहीं बन सका। उसे '{ $solstone_journal_up }' से शुरू करें और फिर कोशिश करें।{ $line_break }
@@ -2995,7 +2992,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = फ़ॉरवर्ड ह
 journal.cli.sol.link.serve.forward.relay = फ़ॉरवर्ड हो रहा है { $value_127_0_0_1 }{ $port } -> { $mark }, सिर्फ़ रिले से{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = फ़ॉरवर्ड हो रहा है { $value_127_0_0_1 }{ $port } -> आपका जर्नल, सिर्फ़ रिले से{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = इस लिंक बंडल में जर्नल की ID नहीं है, इसलिए इसका नाम नहीं दिया जा सकता। { $solstone_link_join } फिर चलाएँ।{ $line_break }
 

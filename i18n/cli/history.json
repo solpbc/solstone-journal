@@ -111475,8 +111475,8 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365",
       "namespace": "journal.cli.sol.import.host",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.sol.import.host.guidance.v2",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -111499,6 +111499,34 @@
           "name": "auto",
           "kind": "accepted-input",
           "value": "--auto"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.import.host.guidance.v2",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632",
+      "namespace": "journal.cli.sol.import.host.guidance",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "auto",
+          "kind": "accepted-input",
+          "value": "--auto"
+        },
+        {
+          "name": "guidance",
+          "kind": "accepted-input",
+          "value": "<guidance>"
+        },
+        {
+          "name": "timestamp",
+          "kind": "accepted-input",
+          "value": "--timestamp"
         }
       ],
       "selector": null

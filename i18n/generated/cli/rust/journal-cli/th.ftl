@@ -10902,9 +10902,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }นำเข้าสื่อผ่าน journal{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365 = "{ "--auto" } { "<guidance>" }" ต้องใช้บนเครื่องที่รัน journal ใช้ "{ "--timestamp" }" ที่นี่หรือรัน "{ "solstone journal importer" }"
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = "{ $option }" ต้องใช้บนเครื่องที่รัน journal ให้รันบนเครื่องนั้นด้วย "{ "solstone journal importer" }"
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: เชื่อมต่อกับ journal ไม่ได้ ให้เริ่มด้วย "{ "solstone journal up" }" แล้วลองอีกครั้ง{ "\u000a" }
 

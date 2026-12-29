@@ -925,7 +925,6 @@ journal.cli.journal.help.desc.up = starte dein Journal und warte, bis es bereit 
 
 journal.cli.journal.help.overview = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }{ $old_command } ist zu '{ $invocation }' umgezogen; nutze diesen Befehl für lokale Journal-Vorgänge.{ $line_break }{ $line_break }Lokale Befehle:{ $line_break }{ $commands }{ $line_break }{ $line_break }Prozessbefehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Lokale Journal-Befehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Diese Hilfe anzeigen{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = Verwendung: { $syntax }{ $line_break }{ $line_break }Gibt den aufgelösten Journal-Pfad aus.
 
 journal.cli.journal.help.root = Verwendung: { $syntax }{ $line_break }{ $line_break }Gibt das Projekt-Stammverzeichnis aus.
@@ -2700,8 +2699,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: bereits 
 
 journal.cli.sol.import.help = Verwendung: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importiere Medien durch das Journal{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` erfordert den Journal-Host. Verwende hier `{ $timestamp }` oder führe `{ $solstone_journal_importer }` aus.
-
 journal.cli.sol.import.host.option = `{ $option }` erfordert den Journal-Host. Führe das auf dem Journal-Host mit `{ $solstone_journal_importer }` aus.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: das Journal konnte nicht erreicht werden. Starte es mit '{ $solstone_journal_up }' und versuch es noch einmal.{ $line_break }
@@ -2938,7 +2935,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = Weiterleitung: { $value_127_
 journal.cli.sol.link.serve.forward.relay = Weiterleitung: { $value_127_0_0_1 }{ $port } -> { $mark } nur über Relay{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = Weiterleitung: { $value_127_0_0_1 }{ $port } -> dein Journal nur über Relay{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = dieses Link-Bundle hat keine Journal-ID, es kann also nicht benannt werden. führe { $solstone_link_join } erneut aus.{ $line_break }
 

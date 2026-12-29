@@ -12,7 +12,6 @@ journal.cli.journal.help.desc.status = మీ జర్నల్ ఉందో �
 
 journal.cli.journal.help.desc.up = మీ జర్నల్‌ను స్టార్ట్ చేసి, అది సిద్ధమయ్యే వరకు వేచి ఉండండి
 
-
 journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
 
 journal.cli.sol.help.computer = ఈ కంప్యూటర్
@@ -3078,8 +3077,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: ఇప�
 
 journal.cli.sol.import.help = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా దిగుమతి చేయండి{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` కు జర్నల్ హోస్ట్ అవసరం. ఇక్కడ `{ $timestamp }` వాడండి లేదా `{ $solstone_journal_importer }` రన్ చేయండి.
-
 journal.cli.sol.import.host.option = `{ $option }` కు జర్నల్ హోస్ట్ అవసరం. దీన్ని జర్నల్ హోస్ట్‌పై `{ $solstone_journal_importer }` తో రన్ చేయండి.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: జర్నల్‌తో కనెక్ట్ కాలేదు. '{ $solstone_journal_up }' తో స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.{ $line_break }
@@ -3300,7 +3297,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = { $value_127_0_0_1 }{ $port 
 journal.cli.sol.link.serve.forward.relay = { $value_127_0_0_1 }{ $port } ను -> { $mark } కు రిలే ద్వారా మాత్రమే ఫార్వార్డ్ చేస్తోంది{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = { $value_127_0_0_1 }{ $port } ను -> మీ జర్నల్‌కు రిలే ద్వారా మాత్రమే ఫార్వార్డ్ చేస్తోంది{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = ఈ లింక్ బండిల్‌కు జర్నల్ ఐడి లేదు, కాబట్టి దానికి పేరు పెట్టలేం. { $solstone_link_join } మళ్ళీ రన్ చేయండి.{ $line_break }
 

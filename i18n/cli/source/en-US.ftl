@@ -9115,9 +9115,9 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: already 
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Import media through the journal{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` requires the journal host. Use `{ $timestamp }` here or run `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` isn't supported. use `{ $timestamp }` instead.
 
-journal.cli.sol.import.host.option = `{ $option }` requires the journal host. Run this on the journal host with `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` only works with `{ $solstone_journal_importer }` where your journal lives.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: couldn't reach the journal. Start it with '{ $solstone_journal_up }' and retry.{ $line_break }
 

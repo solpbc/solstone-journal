@@ -898,7 +898,6 @@ journal.cli.journal.help.desc.up = 启动你的 journal 并等待就绪
 
 journal.cli.journal.help.overview = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }{ $old_command } 已移到 '{ $invocation }'；本机 journal 操作使用该命令。{ $line_break }{ $line_break }本机命令：{ $line_break }{ $commands }{ $line_break }{ $line_break }进程命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }journal 内命令：{ $line_break }{ $local }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }打印解析后的 journal 路径。
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }打印项目根目录。
@@ -2563,8 +2562,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 已暂�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }通过 journal 导入媒体{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` 需要 journal 主机。在这里用 `{ $timestamp }`，或运行 `{ $solstone_journal_importer }`。
-
 journal.cli.sol.import.host.option = `{ $option }` 需要 journal 主机。在 journal 主机上用 `{ $solstone_journal_importer }` 运行。
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: 无法连接 journal。用 '{ $solstone_journal_up }' 启动它，然后重试。{ $line_break }
@@ -2796,7 +2793,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = 正在将 { $value_127_0_0_1
 journal.cli.sol.link.serve.forward.relay = 正在将 { $value_127_0_0_1 }{ $port } -> { $mark } 仅经中继转发{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = 正在将 { $value_127_0_0_1 }{ $port } -> 你的 journal 仅经中继转发{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = 此链接包没有 journal id，因此无法命名。重新运行 { $solstone_link_join }。{ $line_break }
 

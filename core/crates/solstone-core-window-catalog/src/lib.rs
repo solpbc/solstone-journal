@@ -489,8 +489,8 @@ fn indian_groups(english: &str) -> String {
 
 /// A figure we wrote in English, such as "6,412.5", with the reader's own marks.
 pub fn figure(locale: &str, english: &str) -> String {
-    // The page's own scripts group Marathi this way too.
-    if locale == "mr" && english.contains(',') {
+    // The page's own scripts group Hindi, Marathi and Telugu this way too.
+    if matches!(locale, "hi" | "mr" | "te") && english.contains(',') {
         return indian_groups(english);
     }
     let Some((_, thousands, decimal)) = FIGURE_MARKS.iter().find(|(name, ..)| *name == locale)
@@ -740,18 +740,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_marathi_figure_is_grouped_as_india_groups_it() {
-        for (english, shown) in [
-            ("0", "0"),
-            ("0.5", "0.5"),
-            ("999.5", "999.5"),
-            ("1,000", "1,000"),
-            ("99,999", "99,999"),
-            ("100,000", "1,00,000"),
-            ("-1,234,567.5", "-12,34,567.5"),
-            ("12,345,678 KB", "1,23,45,678 KB"),
-        ] {
-            assert_eq!(figure("mr", english), shown);
+    fn indian_locale_figures_are_grouped_as_india_groups_them() {
+        for locale in ["hi", "mr", "te"] {
+            for (english, shown) in [
+                ("0", "0"),
+                ("0.5", "0.5"),
+                ("999.5", "999.5"),
+                ("1,000", "1,000"),
+                ("99,999", "99,999"),
+                ("100,000", "1,00,000"),
+                ("-1,234,567.5", "-12,34,567.5"),
+                ("12,345,678 KB", "1,23,45,678 KB"),
+            ] {
+                assert_eq!(figure(locale, english), shown, "{locale}: {english}");
+            }
         }
     }
 
@@ -764,8 +766,9 @@ mod tests {
             ("fr", "1\u{202f}206\u{202f}412,5 KB"),
             ("id", "1.206.412,5 KB"),
             ("ja", "1,206,412.5 KB"),
-            ("hi", "1,206,412.5 KB"),
+            ("hi", "12,06,412.5 KB"),
             ("mr", "12,06,412.5 KB"),
+            ("te", "12,06,412.5 KB"),
         ] {
             assert_eq!(figure(locale, "1,206,412.5 KB"), shown, "{locale}");
         }

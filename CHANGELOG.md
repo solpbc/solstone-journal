@@ -67,6 +67,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on windows, your browser could sometimes open a blank tab instead of your journal, and nothing told you. now, if the page hasn't opened after a minute, the journal app says so and gives you a button to try again.
 - in the journal app on windows, when a setup heading took two lines in Hindi, Telugu or Thai, its letters could touch the line above or below. the lines now have more room.
 - on the map's month view, a stop on the night the clocks change could go missing, or its area could show the wrong number of hours. now it's there, and the area's hours are right. on any day, if two of your devices were set to different time zones, the hours they shared could count twice, and now count once.
+- in Hindi and Telugu, numbers from 100,000 up on the body view and in status notices on the today view now group as 12,34,567 instead of 1,234,567.
 
 ## [2.0.124] - 2026-12-28
 

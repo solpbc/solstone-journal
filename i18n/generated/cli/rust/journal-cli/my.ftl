@@ -10902,9 +10902,9 @@ m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6475706c69636174652e7374616765642
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e68656c70 = usage: { "solstone import [-h] [--timestamp TIMESTAMP] [--setting SETTING] [--source SOURCE] [--force] [--auto [AUTO]] [--dry-run] [--backends] [--sync BACKEND] [--save] [--list-importers] [--json] [-v] [media]" }{ "\u000a" }{ "\u000a" }ဂျာနယ်မှတစ်ဆင့် မီဒီယာ တင်သွင်းပါ{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e6365 = `{ "--auto" } { "<guidance>" }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ဤနေရာတွင် `{ "--timestamp" }` သုံးပါ သို့မဟုတ် `{ "solstone journal importer" }` ကို သုံးပါ။
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e67756964616e63652e7632 = `{ "--auto" } { "<guidance>" }` isn't supported. use `{ "--timestamp" }` instead.
 
-m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ထိုစက်တွင် `{ "solstone journal importer" }` နှင့်အတူ ဤအမိန့်ကို သုံးပါ။
+m6a6f75726e616c2e636c692e736f6c2e696d706f72742e686f73742e6f7074696f6e = `{ $option }` only works with `{ "solstone journal importer" }` where your journal lives.
 
 m6a6f75726e616c2e636c692e736f6c2e696d706f72742e6a6f75726e616c2e756e726561636861626c65 = { "solstone import" }: ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ '{ "solstone journal up" }' နှင့် စတင်ပြီး ထပ်စမ်းပါ။{ "\u000a" }
 

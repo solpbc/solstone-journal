@@ -1,6 +1,6 @@
 {
-  "description": "Native import command output for import host option. Keep literal arguments and command syntax intact.",
-  "context": "Native import command output for import host option. Keep literal arguments and command syntax intact.",
+  "description": "Error from `solstone import` when an option only works with `solstone journal importer` on the device holding the journal. Keep literal arguments and command syntax intact.",
+  "context": "Printed as `solstone import: <message>` when `--backends`, `--list-importers`, `--sync`, or `--save` is passed to `solstone import`. 'where your journal lives' means the device that holds the journal. Keep literal arguments and command syntax intact.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "a92998f4b2e452b3b484c12e935a4bd56f10ea190d2656403f3a313ed405ceda",
+  "source_revision": "b5a446a14d99ee88181cc8232317889be36d1cb398d15009aba9a0e2b5ea878f",
   "max_length": 324,
   "risk": "routine",
   "auto_merge": true,

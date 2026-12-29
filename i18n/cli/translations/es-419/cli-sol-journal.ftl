@@ -12,7 +12,6 @@ journal.cli.journal.help.desc.status = mostrar si tu diario existe y cuántos d�
 
 journal.cli.journal.help.desc.up = iniciar tu diario y esperar hasta que esté listo
 
-
 journal.cli.sol.help.apps = Aplicaciones ({ $invocation }):
 
 journal.cli.sol.help.computer = Esta computadora
@@ -3233,8 +3232,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: ya se pr
 
 journal.cli.sol.import.help = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importar contenido multimedia a través del diario{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` requiere el host del diario. Usa `{ $timestamp }` aquí o ejecuta `{ $solstone_journal_importer }`.
-
 journal.cli.sol.import.host.option = `{ $option }` requiere el host del diario. Ejecuta esto en el host del diario con `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: no se pudo conectar con el diario. Inícialo con '{ $solstone_journal_up }' y vuelve a intentarlo.{ $line_break }
@@ -3462,7 +3459,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = reenviando { $value_127_0_0_
 journal.cli.sol.link.serve.forward.relay = reenviando { $value_127_0_0_1 }{ $port } -> { $mark } solo por el servidor de retransmisión{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = reenviando { $value_127_0_0_1 }{ $port } -> tu diario solo por el servidor de retransmisión{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = este paquete de vinculación no tiene id de diario, así que no se puede nombrar. vuelve a ejecutar { $solstone_link_join }.{ $line_break }
 

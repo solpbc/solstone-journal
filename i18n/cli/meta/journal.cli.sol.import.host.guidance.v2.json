@@ -1,0 +1,33 @@
+{
+  "description": "Error from `solstone import` when guidance text is passed after `--auto`. Keep literal arguments intact.",
+  "context": "Printed as `solstone import: <message>` when `--auto <guidance>` or `--auto=<guidance>` is passed to `solstone import`. That form is not supported; tell the owner to use `--timestamp` instead. Keep literal arguments intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "303e8ae6c0fbc0fe9cbaa2316c837bd441808458be254b944666b740adc1be99",
+  "max_length": 357,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "auto",
+      "kind": "accepted-input",
+      "value": "--auto"
+    },
+    {
+      "name": "guidance",
+      "kind": "accepted-input",
+      "value": "<guidance>"
+    },
+    {
+      "name": "timestamp",
+      "kind": "accepted-input",
+      "value": "--timestamp"
+    }
+  ]
+}

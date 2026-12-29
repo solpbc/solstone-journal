@@ -992,7 +992,6 @@ journal.cli.offload.stopped.broker.unreachable = pemindahan ke cadangan berhenti
 
 journal.cli.offload.stopped.creation = pemindahan ke cadangan berhenti: pembuatan usulan tidak selesai.
 
-
 journal.cli.offload.stopped.inputs.io = pemindahan ke cadangan berhenti: ada file di jurnal Anda yang tidak dapat dibuka atau dibaca.
 
 journal.cli.offload.stopped.inputs.space = pemindahan ke cadangan berhenti: ruang kosong di komputer ini tidak cukup ({ $available } tersedia, { $required } diperlukan).
@@ -2316,8 +2315,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: sudah di
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Impor media melalui jurnal{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` memerlukan host jurnal. Gunakan `{ $timestamp }` di sini atau jalankan `{ $solstone_journal_importer }`.
-
 journal.cli.sol.import.host.option = `{ $option }` memerlukan host jurnal. Jalankan ini di host jurnal dengan `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: tidak dapat terhubung ke jurnal. Jalankan jurnal dengan '{ $solstone_journal_up }' lalu coba lagi.{ $line_break }
@@ -3576,7 +3573,6 @@ journal.cli.top.error.width.unavailable = lebar terminal tidak tersedia
 journal.cli.top.footer.empty = q: Keluar
 
 journal.cli.top.footer.multi = ↑/↓: Navigasi  q: Keluar
-
 
 journal.cli.top.header.last.log = Log Terakhir
 

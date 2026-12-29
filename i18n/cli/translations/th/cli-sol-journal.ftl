@@ -898,7 +898,6 @@ journal.cli.journal.help.desc.up = เริ่มการทำงานขอ
 
 journal.cli.journal.help.overview = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ย้ายไปที่ "{ $invocation }" แล้ว ใช้คำสั่งนั้นเพื่อทำงานกับ journal บนเครื่อง{ $line_break }{ $line_break }คำสั่งภายในเครื่อง:{ $line_break }{ $commands }{ $line_break }{ $line_break }คำสั่งสำหรับโปรเซส:{ $line_break }{ $processes }{ $line_break }{ $line_break }คำสั่งสำหรับ journal บนเครื่อง:{ $line_break }{ $local }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }แสดงพาธ journal ที่ระบบระบุได้
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }แสดงรากของโปรเจกต์
@@ -2562,8 +2561,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: เต�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }นำเข้าสื่อผ่าน journal{ $line_break }
 
-journal.cli.sol.import.host.guidance = "{ $auto } { $guidance }" ต้องใช้บนเครื่องที่รัน journal ใช้ "{ $timestamp }" ที่นี่หรือรัน "{ $solstone_journal_importer }"
-
 journal.cli.sol.import.host.option = "{ $option }" ต้องใช้บนเครื่องที่รัน journal ให้รันบนเครื่องนั้นด้วย "{ $solstone_journal_importer }"
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: เชื่อมต่อกับ journal ไม่ได้ ให้เริ่มด้วย "{ $solstone_journal_up }" แล้วลองอีกครั้ง{ $line_break }
@@ -2795,7 +2792,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = กำลังส่งต�
 journal.cli.sol.link.serve.forward.relay = กำลังส่งต่อ { $value_127_0_0_1 }{ $port } -> { $mark } ผ่านรีเลย์เท่านั้น{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = กำลังส่งต่อ { $value_127_0_0_1 }{ $port } -> journal ของคุณผ่านรีเลย์เท่านั้น{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = ชุดข้อมูลลิงก์นี้ไม่มีรหัส journal จึงระบุชื่อไม่ได้ รัน { $solstone_link_join } อีกครั้ง{ $line_break }
 

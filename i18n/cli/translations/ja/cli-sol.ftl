@@ -995,7 +995,6 @@ journal.cli.offload.stopped.broker.unreachable = バックアップへの移動�
 journal.cli.offload.stopped.creation = バックアップへの移動が停止しました: 提案の作成が完了しませんでした。
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = バックアップへの移動が停止しました: サービスポータルで暗号化バックアップがオンになっていません。
 
-
 journal.cli.offload.stopped.inputs.io = バックアップへの移動が停止しました: ジャーナル内のファイルを開いたり読み取ったりできませんでした。
 
 journal.cli.offload.stopped.inputs.space = バックアップへの移動が停止しました: このコンピューターに十分な空き容量がありません (空き{ $available }、必要{ $required })。
@@ -2319,8 +2318,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 不明�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }ジャーナル経由でメディアをインポートする{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }`にはジャーナルのホストが必要です。ここでは`{ $timestamp }`を使うか、`{ $solstone_journal_importer }`を実行してください。
-
 journal.cli.sol.import.host.option = `{ $option }`にはジャーナルのホストが必要です。ジャーナルのホスト上で`{ $solstone_journal_importer }`を実行してください。
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: ジャーナルに接続できませんでした。'{ $solstone_journal_up }'で起動して再試行してください。{ $line_break }
@@ -3585,7 +3582,6 @@ journal.cli.top.error.width.unavailable = ターミナル幅は利用できま�
 journal.cli.top.footer.empty = q: 終了
 
 journal.cli.top.footer.multi = ↑/↓: 移動  q: 終了
-
 
 journal.cli.top.header.last.log = 最終ログ
 

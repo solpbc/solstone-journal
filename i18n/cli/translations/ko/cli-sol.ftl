@@ -994,9 +994,7 @@ journal.cli.offload.stopped.broker.unreachable = 공간 비우기 중지됨: { $
 
 journal.cli.offload.stopped.creation = 공간 비우기 중지됨: 제안을 만드는 작업이 끝나지 않았습니다.
 
-
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = 공간 비우기 중지됨: 서비스 포털에서 암호화 백업이 켜져 있지 않습니다.
-
 
 journal.cli.offload.stopped.inputs.io = 공간 비우기 중지됨: 내 저널의 파일을 열거나 읽지 못했습니다.
 
@@ -2321,8 +2319,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: 이미 �
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }저널을 통해 미디어 가져오기{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` 옵션은 저널 호스트에서만 사용할 수 있습니다. 여기서는 `{ $timestamp }` 옵션을 사용하거나 `{ $solstone_journal_importer }` 명령을 실행하세요.
-
 journal.cli.sol.import.host.option = `{ $option }` 옵션은 저널 호스트에서만 사용할 수 있습니다. 저널 호스트에서 `{ $solstone_journal_importer }` 명령으로 실행하세요.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: 저널에 연결하지 못했습니다. '{ $solstone_journal_up }' 명령으로 저널을 시작한 다음 다시 시도하세요.{ $line_break }
@@ -3587,7 +3583,6 @@ journal.cli.top.error.width.unavailable = 터미널 너비를 알 수 없습니�
 journal.cli.top.footer.empty = q: 종료
 
 journal.cli.top.footer.multi = ↑/↓: 이동  q: 종료
-
 
 journal.cli.top.header.last.log = 마지막 로그
 

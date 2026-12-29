@@ -890,7 +890,6 @@ journal.cli.journal.help.desc.up = ဂျာနယ်ကို စတင်ပ�
 
 journal.cli.journal.help.overview = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ကို '{ $invocation }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ $line_break }{ $line_break }စက်တွင်း အမိန့်များ:{ $line_break }{ $commands }{ $line_break }{ $line_break }ပရိုဆက်စ် အမိန့်များ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ဂျာနယ်တွင်း အမိန့်များ:{ $line_break }{ $local }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်ပြီးသည့် ဂျာနယ်လမ်းကြောင်းကို ထုတ်ပြပါ။
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }ပရောဂျက်၏ အမြစ်ဖိုင်လမ်းညွှန်ကို ထုတ်ပြပါ။
@@ -2306,8 +2305,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: အမ�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }ဂျာနယ်မှတစ်ဆင့် မီဒီယာ တင်သွင်းပါ{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ဤနေရာတွင် `{ $timestamp }` သုံးပါ သို့မဟုတ် `{ $solstone_journal_importer }` ကို သုံးပါ။
-
 journal.cli.sol.import.host.option = `{ $option }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ထိုစက်တွင် `{ $solstone_journal_importer }` နှင့်အတူ ဤအမိန့်ကို သုံးပါ။
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ '{ $solstone_journal_up }' နှင့် စတင်ပြီး ထပ်စမ်းပါ။{ $line_break }
@@ -2539,7 +2536,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = တိုက်ရိုက�
 journal.cli.sol.link.serve.forward.relay = ရီလေးမှတစ်ဆင့်သာ လွှဲပို့နေသည်: { $value_127_0_0_1 }{ $port } -> { $mark }{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = ရီလေးမှတစ်ဆင့်သာ လွှဲပို့နေသည်: { $value_127_0_0_1 }{ $port } -> သင့်ဂျာနယ်{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = ဤလင့်ခ်အထောက်အထားထဲတွင် ဂျာနယ် ID မပါသဖြင့် အမည် မသတ်မှတ်နိုင်ပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 

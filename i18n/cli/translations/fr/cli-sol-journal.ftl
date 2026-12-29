@@ -950,7 +950,6 @@ journal.cli.journal.help.desc.up = démarrer ton journal et attendre qu’il soi
 
 journal.cli.journal.help.overview = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } est devenu "{ $invocation }". Utilise cette commande pour les opérations sur le journal local.{ $line_break }{ $line_break }Commandes locales :{ $line_break }{ $commands }{ $line_break }{ $line_break }Commandes de gestion des processus :{ $line_break }{ $processes }{ $line_break }{ $line_break }Commandes propres au journal :{ $line_break }{ $local }{ $line_break }{ $line_break }Options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Afficher cette aide{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }Afficher le chemin résolu du journal.
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }Afficher la racine du projet.
@@ -2900,8 +2899,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import } : déjà
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importer des médias via le journal{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` exige l’ordinateur qui héberge le journal. Utilise `{ $timestamp }` ici ou lance `{ $solstone_journal_importer }`.
-
 journal.cli.sol.import.host.option = `{ $option }` exige l’ordinateur qui héberge le journal. Lance la commande sur ce dernier avec `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import } : impossible de joindre le journal. Démarre-le avec "{ $solstone_journal_up }" et réessaie.{ $line_break }
@@ -3145,7 +3142,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = acheminement de { $value_127
 journal.cli.sol.link.serve.forward.relay = acheminement de { $value_127_0_0_1 }{ $port } -> { $mark } par relais uniquement{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = acheminement de { $value_127_0_0_1 }{ $port } -> ton journal par relais uniquement{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = il manque l’identifiant du journal dans ce jeu d’identifiants, donc impossible de nommer ce jeu. relance { $solstone_link_join }.{ $line_break }
 

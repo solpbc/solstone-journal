@@ -950,7 +950,6 @@ journal.cli.journal.help.desc.up = avvia il tuo diario e attendi che sia pronto
 
 journal.cli.journal.help.overview = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }Uso: { $syntax }{ $line_break }{ $line_break }{ $old_command } è passato a '{ $invocation }'; usa quel comando per le operazioni del diario in locale.{ $line_break }{ $line_break }Comandi in locale:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandi dei processi:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandi locali del diario:{ $line_break }{ $local }{ $line_break }{ $line_break }Opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Mostra questo aiuto{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-
 journal.cli.journal.help.path = uso: { $syntax }{ $line_break }{ $line_break }Stampa il percorso risolto del diario.
 
 journal.cli.journal.help.root = uso: { $syntax }{ $line_break }{ $line_break }Stampa la directory radice del progetto.
@@ -2900,8 +2899,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: importaz
 
 journal.cli.sol.import.help = uso: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importa i contenuti multimediali tramite il diario{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` richiede l'host del diario. Usa `{ $timestamp }` qui o esegui `{ $solstone_journal_importer }`.
-
 journal.cli.sol.import.host.option = `{ $option }` richiede l'host del diario. Eseguilo sull'host del diario con `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: non è stato possibile connettersi al diario. Avvialo con '{ $solstone_journal_up }' e riprova.{ $line_break }
@@ -3145,7 +3142,6 @@ journal.cli.sol.link.serve.forward.either.unnamed = inoltro di { $value_127_0_0_
 journal.cli.sol.link.serve.forward.relay = inoltro di { $value_127_0_0_1 }{ $port } -> { $mark } solo tramite relay{ $line_break }
 
 journal.cli.sol.link.serve.forward.relay.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario solo tramite relay{ $line_break }
-
 
 journal.cli.sol.link.serve.mark.unnamed = questo pacchetto di link non ha un id del diario, quindi non si può nominare. esegui di nuovo { $solstone_link_join }.{ $line_break }
 

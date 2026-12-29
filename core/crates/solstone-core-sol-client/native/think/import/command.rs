@@ -37,13 +37,8 @@ fn import_with_preview(
     ctx: CommandContext<'_>,
     announce: &mut dyn FnMut(&str, bool) -> std::io::Result<()>,
 ) -> CommandOutput {
-    let locale = ctx.human_locale_before_separator(&[
-        "--timestamp",
-        "--setting",
-        "--source",
-        "--sync",
-        "--path",
-    ]);
+    let locale =
+        ctx.human_locale_before_separator(&["--timestamp", "--setting", "--source", "--sync"]);
     let parsed = match parse_args(locale, ctx.args) {
         Ok(parsed) => parsed,
         Err(error) => return argparse_error(locale, error),
@@ -88,7 +83,6 @@ struct ParsedArgs {
     backends: bool,
     sync: Option<String>,
     save: bool,
-    path: Option<String>,
     list_importers: bool,
 }
 
@@ -142,10 +136,6 @@ fn parse_args(locale: &str, args: &[String]) -> Result<ParsedArgs, String> {
             parsed.sync = Some(value.to_string());
         } else if token == "--sync" {
             parsed.sync = Some(take_value(locale, args, &mut index, "--sync")?);
-        } else if let Some(value) = token.strip_prefix("--path=") {
-            parsed.path = Some(value.to_string());
-        } else if token == "--path" {
-            parsed.path = Some(take_value(locale, args, &mut index, "--path")?);
         } else if let Some(value) = token.strip_prefix("--auto=") {
             let _ = value;
             parsed.auto = AutoArg::Guidance;
@@ -226,21 +216,10 @@ fn reject_unsupported_modes(locale: &str, parsed: &ParsedArgs) -> Option<Command
             [("option", &"--save")],
         )));
     }
-    if parsed
-        .path
-        .as_deref()
-        .is_some_and(|value| !value.is_empty())
-    {
-        return Some(rejected(display_for(
-            locale,
-            "journal.cli.sol.import.host.option",
-            [("option", &"--path")],
-        )));
-    }
     if matches!(parsed.auto, AutoArg::Guidance) {
         return Some(rejected(render_for(
             locale,
-            "journal.cli.sol.import.host.guidance",
+            "journal.cli.sol.import.host.guidance.v2",
             &[],
         )));
     }
@@ -1372,31 +1351,40 @@ mod tests {
     }
 
     #[test]
-    fn host_only_modes_reject_with_frozen_messages() {
-        let cases: Vec<(Vec<&str>, &str)> = vec![
-            (
-                vec!["--backends"],
-                "solstone import: `--backends` requires the journal host. Run this on the journal host with `solstone journal importer`.\n",
-            ),
-            (
-                vec!["--list-importers"],
-                "solstone import: `--list-importers` requires the journal host. Run this on the journal host with `solstone journal importer`.\n",
-            ),
-            (
-                vec!["--sync", "plaud"],
-                "solstone import: `--sync` requires the journal host. Run this on the journal host with `solstone journal importer`.\n",
-            ),
-            (
-                vec!["media.txt", "--save"],
-                "solstone import: `--save` requires the journal host. Run this on the journal host with `solstone journal importer`.\n",
-            ),
+    fn host_only_modes_reject_with_catalog_messages() {
+        let option_stderr = |option: &str| {
+            format!(
+                "solstone import: {}\n",
+                display_for(
+                    "en-US",
+                    "journal.cli.sol.import.host.option",
+                    [("option", &option)],
+                )
+            )
+        };
+        let cases: Vec<(Vec<&str>, String)> = vec![
+            (vec!["--backends"], option_stderr("--backends")),
+            (vec!["--list-importers"], option_stderr("--list-importers")),
+            (vec!["--sync", "plaud"], option_stderr("--sync")),
+            (vec!["media.txt", "--save"], option_stderr("--save")),
             (
                 vec!["media.txt", "--path", "/tmp/source"],
-                "solstone import: `--path` requires the journal host. Run this on the journal host with `solstone journal importer`.\n",
+                argparse_error(
+                    "en-US",
+                    display_for(
+                        "en-US",
+                        "journal.cli.sol.import.argument.unknown",
+                        [("token", &"--path")],
+                    ),
+                )
+                .stderr,
             ),
             (
                 vec!["media.txt", "--auto", "timestamps are Pacific"],
-                "solstone import: `--auto <guidance>` requires the journal host. Use `--timestamp` here or run `solstone journal importer`.\n",
+                format!(
+                    "solstone import: {}\n",
+                    render_for("en-US", "journal.cli.sol.import.host.guidance.v2", &[])
+                ),
             ),
         ];
 
@@ -1409,7 +1397,7 @@ mod tests {
                 output,
                 CommandOutput {
                     stdout: String::new(),
-                    stderr: stderr.to_string(),
+                    stderr,
                     exit: 2,
                 },
                 "{args:?}"

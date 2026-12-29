@@ -484,7 +484,6 @@ journal.cli.backup.run.failure.bucket.not.found = Falha no backup: suas credenci
 
 journal.cli.backup.run.failure.failed = Falha no backup: parou com um erro.
 
-
 journal.cli.backup.run.failure.journal.path.unresolved = Falha no backup: não foi possível encontrar seu diário.
 
 journal.cli.backup.run.failure.locked = Falha no backup: o backup no destino está bloqueado, normalmente por uma execução que ainda está em andamento ou que foi interrompida.
@@ -2470,8 +2469,6 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: já prep
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Importar mídia pelo diário{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` exige o host do diário. Use `{ $timestamp }` aqui ou execute `{ $solstone_journal_importer }`.
-
 journal.cli.sol.import.host.option = `{ $option }` exige o host do diário. Execute isto no host do diário com `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: não foi possível conectar ao diário. Inicie-o com '{ $solstone_journal_up }' e tente novamente.{ $line_break }
@@ -3845,7 +3842,6 @@ journal.cli.top.footer.empty = q: Sair
 
 journal.cli.top.footer.multi = ↑/↓: Navegar  q: Sair
 
-
 journal.cli.top.header.last.log = Último log
 
 journal.cli.top.header.mb = MB
@@ -3997,7 +3993,6 @@ journal.cli.offload.stopped.binding.superseded = a liberação de espaço parou:
 journal.cli.offload.stopped.broker.error = a liberação de espaço parou: o serviço de backup operado por { $company } não conseguiu concluir a solicitação.
 
 journal.cli.offload.stopped.broker.unreachable = a liberação de espaço parou: não foi possível conectar ao serviço de backup operado por { $company }.
-
 
 journal.cli.backup.destination.refused.access = seu armazenamento recusou o acesso. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá. nada foi salvo.
 
