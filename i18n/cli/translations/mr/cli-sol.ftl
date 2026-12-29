@@ -2446,7 +2446,9 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: अज�
 
 journal.cli.sol.import.help = वापर: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }जर्नलमधून मीडिया इंपोर्ट करा{ $line_break }
 
-journal.cli.sol.import.host.option = `{ $option }` साठी जर्नलचा होस्ट आवश्यक आहे. हे जर्नलच्या होस्टवर `{ $solstone_journal_importer }` सह चालवा.
+journal.cli.sol.import.host.guidance.v2 = `{ $auto } { $guidance }` ला सपोर्ट नाही. त्याऐवजी `{ $timestamp }` वापरा.
+
+journal.cli.sol.import.host.option = `{ $option }` फक्त तुमचे जर्नल जिथे आहे तिथे `{ $solstone_journal_importer }` सोबत काम करते.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: जर्नलशी संपर्क झाला नाही. ते '{ $solstone_journal_up }' ने सुरू करा आणि पुन्हा प्रयत्न करा.{ $line_break }
 
