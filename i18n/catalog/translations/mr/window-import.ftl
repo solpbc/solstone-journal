@@ -76,7 +76,7 @@ journal.setup.refusal.unknown.action = अज्ञात क्रिया
 
 journal.setup.refusal.unknown.thinking.choice = विचारप्रक्रियेची अज्ञात निवड
 
-journal.setup.refusal.whole.journal.restore.is.pending = संपूर्ण जर्नल रिस्टोअर प्रतीक्षेत आहे
+journal.setup.refusal.whole.journal.restore.is.pending = संपूर्ण जर्नल रिस्टोअर बाकी आहे
 
 journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = तुमच्या जर्नलची ओळख सेट करता आली नाही.
 
@@ -777,7 +777,7 @@ journal.window.body.strava.duration.minutes = {$minutes}{ $slot1 }मि
 
 journal.window.body.strava.duration.time = {$hours}{ $slot1 }ता{ $slot2 }{$minutes}{ $slot3 }मि
 
-journal.window.body.strava.elevation = चढाई{ $slot1 }{$metres}{ $slot2 }मी
+journal.window.body.strava.elevation = एकूण चढ{ $slot1 }{$metres}{ $slot2 }मी
 
 journal.window.body.strava.energy = {$value}{ $slot1 }kcal
 
@@ -1048,7 +1048,7 @@ journal.window.import.column.heading.file = फाइल
 
 journal.window.import.column.heading.imported.at = इंपोर्टची वेळ
 
-journal.window.import.column.heading.imported.to = येथे इंपोर्ट केले
+journal.window.import.column.heading.imported.to = इंपोर्टचे ठिकाण
 
 journal.window.import.column.heading.source = स्रोत
 
@@ -1630,7 +1630,7 @@ journal.window.import.guide.apple.journal.line5 = येथे अपलोड �
 
 journal.window.import.guide.apple.journal.line7 = इंपोर्ट करण्यापूर्वी
 
-journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रॉम्प्ट, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केली जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा. ते ॲप हे फोटो जर्नलमध्ये जाण्यापूर्वी JPEG मध्ये बदलते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
+journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रश्न, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केली जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा. ते ॲप हे फोटो जर्नलमध्ये जाण्यापूर्वी JPEG मध्ये बदलते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
 
 journal.window.import.guide.chatgpt.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
 
@@ -1832,7 +1832,7 @@ journal.window.import.handoff.delivered = { $name } तुमच्या जर
 
 journal.window.import.handoff.device = { $device } वरून
 
-journal.window.import.handoff.health.expiry = तुमचे जर्नल प्रतीक्षेतील प्रत काढून टाकण्यापूर्वी, एका तासाच्या आत हा एक्सपोर्ट तपासा.
+journal.window.import.handoff.health.expiry = तुमचे जर्नल प्रतीक्षेत असलेली कॉपी काढून टाकण्यापूर्वी, एका तासाच्या आत हा एक्सपोर्ट तपासा.
 
 journal.window.import.handoff.health.review = Apple Health इंपोर्ट तपासा
 
@@ -2073,7 +2073,7 @@ journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
 
 journal.window.import.journal.archive.confirm.body.generic = या जर्नलमध्ये दिवस, लोक, पैलू आणि इंपोर्ट जोडले जातात. हे एकत्र करणे पूर्ववत करता येत नाही किंवा एकच इंपोर्ट म्हणून काढून टाकता येत नाही. या जर्नलची सेटिंग्ज, कनेक्शन आणि बॅकअप जसे आहेत तसेच राहतात.
 
-journal.window.import.journal.archive.confirm.cancel = वेगळे ठेवा
+journal.window.import.journal.archive.confirm.cancel = वेगवेगळे ठेवा
 
 journal.window.import.journal.archive.confirm.title = हा एक्सपोर्ट तुमच्या जर्नलमध्ये एकत्र करायचा का?
 
@@ -2155,21 +2155,21 @@ journal.window.import.ox.detail.context.label = संदर्भ (ऐच्छ
 
 journal.window.import.ox.detail.discard.body = यामुळे सुरू न केलेली फाइल तुमच्या जर्नलमधून काढून टाकली जाते. अजून काहीही इंपोर्ट झालेले नाही.
 
-journal.window.import.ox.detail.discard.button = प्रतीक्षेतील प्रत टाकून द्या
+journal.window.import.ox.detail.discard.button = प्रतीक्षेत असलेली कॉपी टाकून द्या
 
 journal.window.import.ox.detail.discard.cancel = रद्द करा
 
 journal.window.import.ox.detail.discard.confirm = टाकून द्या
 
-journal.window.import.ox.detail.discard.title = ही प्रतीक्षेतील प्रत टाकून द्यायची का?
+journal.window.import.ox.detail.discard.title = ही प्रतीक्षेत असलेली कॉपी टाकून द्यायची का?
 
 journal.window.import.ox.detail.expired.badge = मुदत संपली
 
-journal.window.import.ox.detail.expired.body = सुरू न करता एक तास झाल्यावर ही प्रतीक्षेतील प्रत काढून टाकली गेली.
+journal.window.import.ox.detail.expired.body = सुरू न करता एक तास झाल्यावर ही प्रतीक्षेत असलेली कॉपी काढून टाकली गेली.
 
 journal.window.import.ox.detail.expired.recovery = तुम्ही ती solstone ॲपवरून जोडली असल्यास, पुन्हा पाठवण्यासाठी तेथे इंपोर्ट उघडा, किंवा फाइल पुन्हा निवडण्यासाठी इंपोर्टकडे परत जा.
 
-journal.window.import.ox.detail.expiry.note = सुरू न करता बाहेर पडल्यास, तुमचे जर्नल एका तासानंतर प्रतीक्षेतील प्रत काढून टाकते.
+journal.window.import.ox.detail.expiry.note = सुरू न करता बाहेर पडल्यास, तुमचे जर्नल एका तासानंतर प्रतीक्षेत असलेली कॉपी काढून टाकते.
 
 journal.window.import.ox.detail.facet.label = हे आयटम कोणत्या पैलूमध्ये जावेत?
 
@@ -2232,13 +2232,13 @@ journal.window.import.ox.tray.view.import = इंपोर्ट पहा
 journal.window.import.ox.tray.waiting = solstone ॲपमध्ये प्रतीक्षेत
 
 journal.window.import.preview.apple.daily.totals = { $quantity ->
-    [one] { $count } दैनंदिन एकूण बेरीज
-   *[other] { $count } दैनंदिन एकूण बेरजा
+    [one] { $count } दिवसाची एकूण बेरीज
+   *[other] { $count } दिवसाच्या एकूण बेरजा
 }
 
 journal.window.import.preview.apple.daily.totals.label = { $quantity ->
-    [one] दैनंदिन एकूण बेरीज
-   *[other] दैनंदिन एकूण बेरजा
+    [one] दिवसाची एकूण बेरीज
+   *[other] दिवसाच्या एकूण बेरजा
 }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
@@ -2322,8 +2322,8 @@ journal.window.import.preview.archive.saved = { $quantity ->
 }
 
 journal.window.import.preview.archive.source.files = { $quantity ->
-    [one] { $count } स्रोत फाइल
-   *[other] { $count } स्रोत फाइल
+    [one] { $count } मूळ फाइल
+   *[other] { $count } मूळ फाइल
 }
 
 journal.window.import.preview.date.range = { $first_date } ते { $last_date }
@@ -3010,7 +3010,7 @@ journal.window.import.status.failed.line.publication = तुमच्या ज
 
 journal.window.import.status.failed.line.timeout = पूर्ण होण्यापूर्वी वेळ संपली
 
-journal.window.import.status.pending = प्रतीक्षेत
+journal.window.import.status.pending = बाकी
 
 journal.window.import.status.running = सुरू आहे
 
@@ -3064,7 +3064,7 @@ journal.window.import.status.unconfirmed.line.timeout = पुष्टी न �
 
 journal.window.import.strings.activities.activities = ॲक्टिव्हिटी
 
-journal.window.import.strings.artifact.paths.artifact.paths = आर्टिफॅक्ट पाथ
+journal.window.import.strings.artifact.paths.artifact.paths = तयार झालेल्या फाइलचे पाथ
 
 journal.window.import.strings.body.didnt.start.didn.t.start = सुरू झाले नाही
 
@@ -3148,7 +3148,7 @@ journal.window.import.strings.nothing.to.import.nothing.to.import = इंपो
 
 journal.window.import.strings.original.file.original.file = मूळ फाइल
 
-journal.window.import.strings.pending.pending = प्रतीक्षेत
+journal.window.import.strings.pending.pending = बाकी
 
 journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फोटोमध्ये तारीख नाही · इंपोर्टच्या वेळेनुसार ठेवला
 
@@ -3164,7 +3164,7 @@ journal.window.import.strings.processing.processing = प्रोसेस क�
 
 journal.window.import.strings.profile.link.review.profile.settings = प्रोफाइल सेटिंग्ज तपासा
 
-journal.window.import.strings.raw.payload.raw.payload = मूळ डेटा
+journal.window.import.strings.raw.payload.raw.payload = मूळ पेलोड
 
 journal.window.import.strings.running.running = सुरू आहे
 
@@ -3180,7 +3180,7 @@ journal.window.import.strings.stage.stage = टप्पा
 
 journal.window.import.strings.staged.entities.staged.entities = वेगळे रोखून ठेवलेले घटक, जोडलेले नाहीत
 
-journal.window.import.strings.staging.staging = स्टेजिंग फोल्डर
+journal.window.import.strings.staging.staging = तयारी फोल्डर
 
 journal.window.import.strings.start.import.start.import = इंपोर्ट सुरू करा
 
@@ -3245,29 +3245,29 @@ journal.window.import.takeoutphotos.cancelled.nomore = आणखी फोटो
 journal.window.import.takeoutphotos.cancelled.none = तुमच्या जर्नलमध्ये काहीही जोडले गेले नाही. तुमचा एक्सपोर्ट आहे तेथेच राहतो.
 
 journal.window.import.takeoutphotos.checked = { $quantity ->
-    [one] 1 फोटो आहे त्याच जागी तपासला.
-   *[other] { $display } फोटो आहेत त्याच जागी तपासले.
+    [one] 1 फोटो आहे तिथेच तपासला.
+   *[other] { $display } फोटो आहेत तिथेच तपासले.
 }
 
 journal.window.import.takeoutphotos.confirmed.body = पुष्टी झाली. तुमच्या कॉम्प्युटरवरील solstone ॲप आता तुम्ही निवडलेले फोटो आणू शकते. प्रगती पाहण्यासाठी solstone ॲपवर परत जा. तुमचा एक्सपोर्ट तुमची मुख्य प्रत म्हणून आहे तेथेच राहतो.
 
 journal.window.import.takeoutphotos.confirmed.bodydevice = पुष्टी झाली. { $device } वरील solstone ॲप आता तुम्ही निवडलेले फोटो आणू शकते. प्रगती पाहण्यासाठी solstone ॲपवर परत जा. तुमचा एक्सपोर्ट तुमची मुख्य प्रत म्हणून आहे तेथेच राहतो.
 
-journal.window.import.takeoutphotos.confirmed.heading = तुमचे Google Takeout फोटो आणत आहे
+journal.window.import.takeoutphotos.confirmed.heading = Google Takeout मधील तुमचे फोटो आणत आहे
 
 journal.window.import.takeoutphotos.confirmed.waitingclaim = solstone ॲपने ते आणायला सुरुवात करण्याची वाट पाहत आहे.
 
 journal.window.import.takeoutphotos.fromdevice = { $device } वरून
 
-journal.window.import.takeoutphotos.heading = Google Takeout फोटो तपासा
+journal.window.import.takeoutphotos.heading = Google Takeout मधील फोटो तपासा
 
-journal.window.import.takeoutphotos.heading.finish = Google Takeout फोटो इंपोर्ट पूर्ण करा
+journal.window.import.takeoutphotos.heading.finish = Google Takeout मधील फोटोंचा इंपोर्ट पूर्ण करा
 
-journal.window.import.takeoutphotos.heading.resuming = उरलेल्या Google Takeout फोटोंची पुष्टी करा
+journal.window.import.takeoutphotos.heading.resuming = Google Takeout मधील उरलेल्या फोटोंची पुष्टी करा
 
 journal.window.import.takeoutphotos.idle.body = तुमच्या कॉम्प्युटरवरील solstone ॲपमधील इंपोर्टमधून स्कॅन सुरू करा, नंतर तेथून तपासणी लिंक उघडा.
 
-journal.window.import.takeoutphotos.idle.heading = कोणतेही Google Takeout फोटो तपासणीच्या प्रतीक्षेत नाहीत
+journal.window.import.takeoutphotos.idle.heading = Google Takeout मधील कोणतेही फोटो तपासणीच्या प्रतीक्षेत नाहीत
 
 journal.window.import.takeoutphotos.leftout.ambiguous = अस्पष्ट तारीख किंवा जुळणी
 
@@ -3279,7 +3279,7 @@ journal.window.import.takeoutphotos.leftout.localdups = या एक्सप�
 
 journal.window.import.takeoutphotos.leftout.localdupsnote = एक्सपोर्टमधील जास्तीच्या प्रती लोकल पातळीवर एकत्र केल्या
 
-journal.window.import.takeoutphotos.leftout.neardups = जवळपास सारखे फोटो
+journal.window.import.takeoutphotos.leftout.neardups = जवळजवळ सारखे फोटो
 
 journal.window.import.takeoutphotos.leftout.noise = वगळलेले इतर फोटो
 
@@ -3384,9 +3384,9 @@ journal.window.import.takeoutphotos.tgznote = पुष्टी केल्य
 
 journal.window.import.takeoutphotos.thinkingnotsetup = विचारप्रक्रिया अजून सेट केलेली नाही. हे फोटो तरीही आत्ता येऊ शकतात आणि वर्णनाची प्रतीक्षा करू शकतात.
 
-journal.window.import.takeoutphotos.unavailable.body = तुमचे जर्नल अजून Google Takeout फोटो तपासणीला सपोर्ट करत नाही. तुमचे जर्नल अपडेट करा, नंतर तुमच्या कॉम्प्युटरवरील solstone ॲपमधील इंपोर्टमधून स्कॅन सुरू करा.
+journal.window.import.takeoutphotos.unavailable.body = तुमचे जर्नल अजून Google Takeout मधील फोटोंच्या तपासणीला सपोर्ट करत नाही. तुमचे जर्नल अपडेट करा, नंतर तुमच्या कॉम्प्युटरवरील solstone ॲपमधील इंपोर्टमधून स्कॅन सुरू करा.
 
-journal.window.import.takeoutphotos.unavailable.heading = Google Takeout फोटो तपासण्यासाठी तुमचे जर्नल अपडेट करा
+journal.window.import.takeoutphotos.unavailable.heading = Google Takeout मधील फोटो तपासण्यासाठी तुमचे जर्नल अपडेट करा
 
 journal.window.import.takeoutphotos.units.days = { $quantity ->
     [one] 1 दिवस
@@ -3448,7 +3448,7 @@ journal.window.import.transfer.discard.title = हे अपलोड टाक�
 
 journal.window.import.transfer.error.expired = हा अपूर्ण इंपोर्ट आता खुला नाही. पुन्हा सुरू करण्यासाठी प्रयत्न करा.
 
-journal.window.import.transfer.error.integrity = फाइल नीट पोहोचली नाही. ती पुन्हा पाठवून पहा.
+journal.window.import.transfer.error.integrity = फाइल जशीच्या तशी पोहोचली नाही. ती पुन्हा पाठवून पहा.
 
 journal.window.import.transfer.error.no.space = आत्ता या { $total } फाइलसाठी पुरेशी जागा नाही. तुमचे जर्नल असलेल्या ठिकाणी जागा मोकळी करा किंवा अपूर्ण इंपोर्ट रद्द करा आणि पुन्हा प्रयत्न करा.
 
@@ -3694,7 +3694,7 @@ journal.window.loading.support = सपोर्ट लोड होत आह�
 
 journal.window.loading.thinking = विचारप्रक्रियेच्या सेटिंग्ज लोड होत आहेत…
 
-journal.window.loading.threads = धागे लोड होत आहेत…
+journal.window.loading.threads = वर्षभरातील नावे आणि ठिकाणे लोड होत आहेत…
 
 journal.window.loading.transcripts = ट्रान्सक्रिप्ट लोड होत आहेत…
 
