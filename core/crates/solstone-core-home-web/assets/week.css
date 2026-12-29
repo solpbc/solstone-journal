@@ -439,9 +439,10 @@ h2.week-title {
   gap: 0.35rem;
 }
 .week-day-activity-link {
+  min-height: var(--touch-min, 44px);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.45rem;
   padding: 0.35rem 0.25rem;
   color: var(--ink);
@@ -477,8 +478,7 @@ h2.week-title {
     padding: 1rem 1rem 5rem;
   }
   .week-day-open,
-  .week-day-activities-open,
-  .week-day-activity-link {
+  .week-day-activities-open {
     min-height: var(--touch-min, 44px);
     display: inline-flex;
     align-items: center;
