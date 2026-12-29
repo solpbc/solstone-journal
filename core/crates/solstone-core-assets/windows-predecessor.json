@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "candidate_release": "2.0.124",
+  "candidate_release": "2.0.125",
   "predecessor": {
     "windows_release": "2.0.123",
     "source_commit": "367eca893ad8e0c81638fefcb63dab71225188e9",
