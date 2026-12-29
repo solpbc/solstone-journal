@@ -2684,11 +2684,11 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
 }
 
 journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-   *[other] viết từ { $count } hoạt động dài nhất và mới nhất trong tổng số { $total } hoạt động hôm nay, cùng phần nhật ký đã xử lý từ { $start_time }.
+   *[other] viết từ { $count } hoạt động dài nhất và mới nhất trong tổng số { $total } hoạt động hôm nay, cùng những gì nhật ký của bạn đã xử lý kể từ { $start_time }.
 }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
-   *[other] viết từ { $count } hoạt động hôm nay và phần nhật ký đã xử lý từ { $start_time }.
+   *[other] viết từ { $count } hoạt động hôm nay và những gì nhật ký của bạn đã xử lý kể từ { $start_time }.
 }
 
 journal.window.home.narrative.coverage.overlap = các mục có thể trùng nhau; đây không phải bản tóm tắt cả ngày.
@@ -2877,9 +2877,9 @@ journal.window.home.originals.copy.card.empty = không có gì đang chờ bạn
 
 journal.window.home.originals.copy.card.loading = đang tải bản gốc…
 
-journal.window.home.originals.copy.card.subhead = âm thanh và video gốc đã đánh dấu xóa, cùng những lượt xóa chưa xong. chưa có mục đã đánh dấu nào ở đây bị xóa cho đến khi bạn xác nhận.
+journal.window.home.originals.copy.card.subhead = âm thanh và video gốc đã đánh dấu để xóa, cùng những lượt xóa bị dừng giữa chừng. những mục được đánh dấu ở đây chỉ bị xóa khi bạn xác nhận.
 
-journal.window.home.originals.copy.card.subhead.retention = { $settings_start }cài đặt thời gian giữ{ $settings_end } của bạn đã đánh dấu xóa âm thanh và video gốc này. những lượt xóa chưa xong cũng có trong danh sách. chưa có mục đã đánh dấu nào ở đây bị xóa cho đến khi bạn xác nhận.
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }cài đặt thời gian giữ{ $settings_end } của bạn đã đánh dấu âm thanh và video gốc này để xóa. những lượt xóa bị dừng giữa chừng cũng có trong danh sách. những mục được đánh dấu ở đây chỉ bị xóa khi bạn xác nhận.
 
 journal.window.home.originals.copy.card.support = liên hệ hỗ trợ để được giúp
 
