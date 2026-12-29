@@ -1556,11 +1556,18 @@ pub fn shown_span(face: &Face) -> Option<(i64, i64)> {
 /// A capture segment's span as instants: its key on the zone the device
 /// reported, else on the owner's.
 fn segment_instants(journal: &Path, day: &str, dir: &Path, key: &str) -> Option<(i64, i64)> {
-    let (start, end) = window_span(key)?;
+    // A recording's length is elapsed time. Only body imports use grid slots.
+    // Older segment names can carry a suffix after HHMMSS_LEN.
+    let name = key
+        .match_indices('_')
+        .nth(1)
+        .map_or(key, |(i, _)| &key[..i]);
+    let (start, length) = solstone_core_format::segment::segment_start_and_length(name)?;
+    let length = u32::try_from(length).ok()?.max(1);
     let date = parse_day(day)?;
     let wall = date
         .to_datetime(Time::midnight())
-        .checked_add(SignedDuration::from_secs(i64::from(start)))
+        .checked_add(SignedDuration::from_secs(i64::try_from(start).ok()?))
         .ok()?;
     let owner = solstone_core_journal_config::owner_zone(journal);
     let reported = solstone_core_callosum::read_reported_zone(journal, dir).and_then(|zone| {
@@ -1580,7 +1587,7 @@ fn segment_instants(journal: &Path, day: &str, dir: &Path, key: &str) -> Option<
             .seconds(),
     };
     let begin = Offset::UTC.to_timestamp(wall).ok()?.as_second() - i64::from(offset);
-    Some((begin, begin + i64::from(end - start)))
+    Some((begin, begin + i64::from(length)))
 }
 
 /// A capture activity's span as instants, from the segments it names. A key

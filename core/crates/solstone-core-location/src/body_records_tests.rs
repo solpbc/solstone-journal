@@ -2219,3 +2219,46 @@ fn a_group_goes_with_its_anchors_day_for_every_reader() {
     let owner = body_faces_range(root, "body", DAY, NEXT, None, false).unwrap();
     assert_eq!(owner.values().flatten().count(), 1);
 }
+
+#[test]
+fn capture_matches_use_elapsed_seconds_even_across_midnight() {
+    let root = journal();
+    let phone = root.path().join("chronicle").join(DAY).join("phone");
+    let span = |keys: &[&str]| {
+        for key in keys {
+            fs::create_dir_all(phone.join(key)).unwrap();
+        }
+        let record = json!({"stream": "phone", "segments": keys});
+        capture_instants(root.path(), DAY, record.as_object().unwrap()).unwrap()
+    };
+    let utc = |time: &str| time.parse::<Timestamp>().unwrap().as_second();
+    let ten = utc("2026-10-10T16:00:00Z");
+    let late = (ten + 360, ten + 540);
+    let early = (ten - 600, ten + 180);
+    let five = span(&["100000_300"]);
+    assert_eq!(five, (ten, ten + 300));
+    assert!(!half_cover(five, late));
+    assert!(half_cover(five, early));
+
+    let full = span(&["100000_600"]);
+    assert!(half_cover(full, late));
+    assert!(!half_cover(full, early));
+    assert_eq!(full, (ten, ten + 600));
+    assert_eq!(span(&["100200_60", "100000_600"]), full);
+    assert_eq!(span(&["100000_600_old"]), full);
+    assert_eq!(span(&["100000_0"]), (ten, ten + 1));
+
+    let midnight = utc("2026-10-11T06:00:00Z");
+    let crossing = span(&["235500_600"]);
+    assert_eq!(crossing, (midnight - 300, midnight + 300));
+    assert!(half_cover(crossing, (midnight + 60, midnight + 240)));
+
+    fs::write(
+        phone.join("100000_600").join("image_meta.json"),
+        r#"{"utc_offset_seconds":7200}"#,
+    )
+    .unwrap();
+    let reported = utc("2026-10-10T08:00:00Z");
+    assert_eq!(span(&["100000_600"]), (reported, reported + 600));
+    assert_eq!(window_span("100000_301"), Some((36000, 36300)));
+}

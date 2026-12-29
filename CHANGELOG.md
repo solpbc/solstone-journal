@@ -27,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a workout could be missing beside an activity because your journal counted only the first five minutes of a ten-minute recording. it now uses the recording's full length to match them.
 - when your journal matches a photo to an activity, the model it asks is no longer told where the photo was taken if you've hidden that place on the map. the photo can still be matched by its time, your caption and what's in it. matches already made stay as they are.
 - when you search your journal in another language, imported PDFs, images, calendar events, Evernote notes, Daylio notes, and body import summary lists now appear in your language just as they do when you open them, instead of falling back to English.
 - in Japanese, Chinese, Burmese, and Thai, lists of tags, other names, and speakers in search now use your language's own separator. the same goes for detected objects on the memories view, and on the imports view, for attendees and tags in an import's content tab and facets in import previews.
