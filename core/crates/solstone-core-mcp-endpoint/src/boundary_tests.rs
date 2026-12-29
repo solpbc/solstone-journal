@@ -33608,13 +33608,13 @@ fn an_experience_left_by_an_earlier_facet_merge_opens_with_its_activities() {
 }
 
 #[test]
-fn a_telugu_search_never_confirms_a_withheld_place() {
+fn an_experience_is_found_by_its_place_and_lists_places_only_with_the_permission() {
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
     let root = journal.path();
     setup_facets(root);
     let day = root.join("facets/alpha/experiences/20260312.jsonl");
     fs::create_dir_all(day.parent().unwrap()).unwrap();
-    let row = |id: &str, title: &str, summary: &str, places: &[&str]| {
+    let row = |id: &str, title: &str, summary: &str, place: &str| {
         json!({
             "id": id,
             "primary_facet": "alpha",
@@ -33623,17 +33623,22 @@ fn a_telugu_search_never_confirms_a_withheld_place() {
             "ended_at": "2026-03-12 18:05",
             "title": title,
             "summary": summary,
-            "locations": places,
+            "locations": [place],
         })
     };
     let rows = [
-        row("exp_home", "పండగ", "ఇంట్లో భోజనం చేశాం.", &["ఇల్లు"]),
-        row("exp_trip", "ప్రయాణం", "అందరితో మాట్లాడాను.", &["మైసూరు"]),
-        row("exp_work", "Planning", "A meeting about the budget.", &[]),
+        row(
+            "exp_cafe",
+            "Dinner",
+            "It was a long evening.",
+            "Downtown Cafe",
+        ),
+        row("exp_home", "పండగ", "ఇంట్లో భోజనం చేశాం.", "ఇల్లు"),
+        row("exp_trip", "ప్రయాణం", "అందరితో మాట్లాడాను.", "మైసూరు"),
     ];
     fs::write(&day, rows.map(|row| format!("{row}\n")).concat()).unwrap();
     solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
-    let found = |categories: &[&str], query: &str| {
+    let grant = |categories: &[&str]| {
         PermissionStore::open(root)
             .set_permission(
                 CONNECTION,
@@ -33643,22 +33648,56 @@ fn a_telugu_search_never_confirms_a_withheld_place() {
                 },
             )
             .unwrap();
-        let answer = probe(&journal, "search", json!({"query": query, "limit": 5})).unwrap();
-        answer["results"].as_array().unwrap().len()
     };
-    // The place is written ఇల్లు and the summary says ఇంట్లో.
-    for (query, with_places, without) in [
-        ("ఇల్లు", 1, 1),
-        ("\"ఇంట్లో\"", 1, 1),
-        ("\"ఇల్లు\"", 1, 0),
-        ("ఇల్లు*", 1, 0),
-        // No entry has all three, so any one of them is enough. మాట్లాడాను isn't a
-        // form of మాట్లాడ, so only the withheld place puts that entry here.
-        ("మాట్లాడ మైసూరు meeting", 2, 1),
+    for (query, id, place) in [
+        ("Downtown", "exp_cafe", "Downtown Cafe"),
+        ("Downtown evening", "exp_cafe", "Downtown Cafe"),
+        ("\"Downtown Cafe\"", "exp_cafe", "Downtown Cafe"),
+        // The summary has the place only in another form, ఇంట్లో.
+        ("\"ఇల్లు\"", "exp_home", "ఇల్లు"),
+        // మాట్లాడాను isn't a form of మాట్లాడ, so only the prefix retry finds it.
+        ("మాట్లాడ", "exp_trip", "మైసూరు"),
     ] {
-        assert_eq!(found(&["facets", "places"], query), with_places, "{query}");
-        assert_eq!(found(&["facets"], query), without, "{query}");
+        for (categories, listed) in [(&["facets", "places"][..], true), (&["facets"][..], false)] {
+            grant(categories);
+            let answer = probe(&journal, "search", json!({"query": query, "limit": 5})).unwrap();
+            let results = answer["results"].as_array().unwrap();
+            assert_eq!(results.len(), 1, "{query} {categories:?}: {answer}");
+            assert_eq!(results[0]["experience_id"], id, "{query} {categories:?}");
+            assert_eq!(
+                answer["coverage"]["live_examination_complete"], true,
+                "{query} {categories:?}: {answer}"
+            );
+            assert_ne!(
+                answer["truncated"], true,
+                "{query} {categories:?}: {answer}"
+            );
+            let opened = probe(
+                &journal,
+                "fetch",
+                json!({"reference": results[0]["reference"]}),
+            )
+            .unwrap();
+            assert_eq!(
+                opened.get("locations"),
+                listed.then(|| json!([place])).as_ref(),
+                "{query} {categories:?}: {opened}"
+            );
+            if !listed {
+                assert!(!answer["results"].to_string().contains(place), "{answer}");
+                assert!(!opened.to_string().contains(place), "{opened}");
+            }
+        }
     }
+
+    // Hidden since the index was built: its place finds nothing.
+    let hidden = fs::read_to_string(&day)
+        .unwrap()
+        .replace("\"id\":\"exp_cafe\"", "\"hidden\":true,\"id\":\"exp_cafe\"");
+    assert!(hidden.contains("\"hidden\":true"));
+    fs::write(&day, hidden).unwrap();
+    let answer = probe(&journal, "search", json!({"query": "Downtown", "limit": 5})).unwrap();
+    assert_eq!(answer["results"], json!([]), "{answer}");
 }
 
 /// The owner's log of this connection's calls, newest first.

@@ -85,24 +85,6 @@ pub(crate) fn live_experience_for_indexed_hit(
     Some((record, facet_id, facet_dir, facet_title))
 }
 
-/// Searchable narrative text of an Experience excluding `locations[]`, used to
-/// ensure search matches never probe location strings when `Places` is withheld.
-pub(crate) fn non_location_search_text(record: &ExperienceRecord) -> String {
-    let mut parts = Vec::new();
-    if !record.title.trim().is_empty() {
-        parts.push(record.title.trim());
-    }
-    if !record.summary.trim().is_empty() {
-        parts.push(record.summary.trim());
-    }
-    for m in &record.moments {
-        if !m.summary.trim().is_empty() {
-            parts.push(m.summary.trim());
-        }
-    }
-    parts.join(" ")
-}
-
 /// Admitted facet directory set for the current read snapshot.
 pub(crate) fn admitted_facet_dirs(
     journal: &Path,

@@ -3524,18 +3524,8 @@ fn search(
                         live_dropped |= !probing_more;
                         continue;
                     };
-                    if !snapshot.categories.contains(&AdmittedCategory::Places) {
-                        let non_loc = crate::experiences::non_location_search_text(&found.0);
-                        if !filtered_text_matches_query(
-                            &non_loc,
-                            &batch_query,
-                            batch_relaxed,
-                            batch_covered,
-                        ) {
-                            live_dropped |= !probing_more;
-                            continue;
-                        }
-                    }
+                    // A place name may be all that matched. The agent may read this
+                    // Experience, and its answer leaves the places out without `Places`.
                     Some(found)
                 } else {
                     None

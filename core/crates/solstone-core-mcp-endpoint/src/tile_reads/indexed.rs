@@ -198,7 +198,7 @@ pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
                     else {
                         continue;
                     };
-                    text = crate::experiences::non_location_search_text(&record);
+                    text = experience_text(&record);
                     "experiences"
                 }
                 _ => continue,
@@ -358,4 +358,21 @@ pub(super) fn encode_jpeg_within(bytes: &[u8], limit: usize) -> Option<(Vec<u8>,
         }
     }
     None
+}
+
+/// The narrative text of an Experience, without its `locations[]`.
+fn experience_text(record: &solstone_core_facets::ExperienceRecord) -> String {
+    let mut parts = Vec::new();
+    if !record.title.trim().is_empty() {
+        parts.push(record.title.trim());
+    }
+    if !record.summary.trim().is_empty() {
+        parts.push(record.summary.trim());
+    }
+    for m in &record.moments {
+        if !m.summary.trim().is_empty() {
+            parts.push(m.summary.trim());
+        }
+    }
+    parts.join(" ")
 }
