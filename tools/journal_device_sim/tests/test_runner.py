@@ -1401,7 +1401,6 @@ class RunnerTests(unittest.TestCase):
                         "visual_description": "a screen",
                         "primary": "code",
                         "secondary": "none",
-                        "overlap": True,
                     },
                     "requests": [
                         {"type": "describe", "model": "fixture", "duration": 0.1}
@@ -1428,7 +1427,10 @@ class RunnerTests(unittest.TestCase):
                 simulator._processing_oracle(segment, target, expectation),
                 (False, None),
             )
+            current = rows[1]["analysis"]
             invalid_rows = (
+                {**rows[1], "analysis": {**current, "overlap": 1}},
+                {**rows[1], "analysis": {**current, "extra": True}},
                 {"timestamp": -999, "analysis": {}},
                 {
                     **rows[1],
@@ -1451,7 +1453,6 @@ class RunnerTests(unittest.TestCase):
                         "visual_description": "a screen",
                         "primary": "unknown",
                         "secondary": "none",
-                        "overlap": True,
                     },
                     "requests": [
                         {"type": "describe", "model": "fixture", "duration": 0.1}
@@ -1468,16 +1469,18 @@ class RunnerTests(unittest.TestCase):
                     SimulationFailure, "no valid semantic artifact"
                 ):
                     simulator._processing_oracle(segment, target, expectation)
-            (target / expectation.output).write_text(
-                "".join(json.dumps(row) + "\n" for row in rows),
-                encoding="utf-8",
-            )
-            ready, proof = simulator._processing_oracle(
-                segment, target, expectation
-            )
-            self.assertTrue(ready)
-            self.assertEqual(proof["valid_semantic_rows"], 1)
-            self.assertRegex(proof["output_sha256"], r"^[0-9a-f]{64}$")
+            for analysis in (current, {**current, "overlap": True}):
+                rows[1]["analysis"] = analysis
+                (target / expectation.output).write_text(
+                    "".join(json.dumps(row) + "\n" for row in rows),
+                    encoding="utf-8",
+                )
+                ready, proof = simulator._processing_oracle(
+                    segment, target, expectation
+                )
+                self.assertTrue(ready)
+                self.assertEqual(proof["valid_semantic_rows"], 1)
+                self.assertRegex(proof["output_sha256"], r"^[0-9a-f]{64}$")
 
     def test_custody_binds_listing_name_to_event_and_segment_directory(self) -> None:
         state = FakeIngestState()

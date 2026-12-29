@@ -209,19 +209,18 @@ fn known_reason(value: &str) -> ReasonCodeValue {
     ReasonCodeValue::Known(ReasonCode::new(value).expect("known test reason code"))
 }
 
-fn category(primary: &str, secondary: &str, overlap: bool) -> String {
+fn category(primary: &str, secondary: &str) -> String {
     json!({
         "visual_description": "synthetic frame",
         "primary": primary,
         "secondary": secondary,
-        "overlap": overlap,
     })
     .to_string()
 }
 
 fn default_response(request: &GenerateRequest) -> SessionCompletion {
     match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("code", "none", true)),
+        "observe.describe.frame" => generated(request, category("code", "none")),
         "observe.extract.selection" => {
             generated(request, json!({"frame_ids":[1, 2, 3]}).to_string())
         }
@@ -431,17 +430,56 @@ fn synthetic_decode_reads_a_single_frame_without_asking_the_selection_model() {
 }
 
 #[test]
+fn selected_windows_reach_extraction_without_an_overlap_decision() {
+    for (platform, view, secondary) in [
+        (
+            "linux",
+            "Editor partly covers a chat visible on 40% of the screen.",
+            "messaging",
+        ),
+        ("macos", "Editor and calendar side by side.", "calendar"),
+        ("windows", "Editor fills the screen.", "none"),
+        ("linux", "Editor with a small clock window.", "none"),
+        ("ios", "Small live call over the editor.", "meeting"),
+        ("android", "Small live call over the editor.", "meeting"),
+    ] {
+        let test = TestRun::new("windows");
+        let factory = ScriptedFactory::new(move |request| {
+            if request.context != "observe.describe.frame" {
+                return default_response(request);
+            }
+            let answer = json!({
+                "visual_description": view, "primary": "code", "secondary": secondary
+            });
+            let schema = request.json_schema.as_ref().unwrap();
+            let checked = solstone_core_generate_wire::validate_schema_with_annotations(
+                &answer.to_string(),
+                schema,
+            );
+            assert_eq!(checked.validation["valid"], true, "{view}");
+            generated_with_finish(request, checked.text, "stop", Some(checked.validation))
+        });
+        let mut options = test.options(false, Vec::new());
+        options.capture.meta = Some(json!({"platform": platform}).as_object().unwrap().clone());
+        run_decoded(options, &factory, decoded(&[1])).expect("selected frame");
+        let frame = &test.rows()[1];
+        assert_eq!(frame["content"]["code"], "# extracted markdown");
+        if secondary == "none" {
+            assert_eq!(frame["content"].as_object().unwrap().len(), 1);
+        } else {
+            assert_eq!(frame["content"][secondary]["ok"], true, "{view}");
+        }
+    }
+}
+
+#[test]
 fn synthetic_decode_never_reads_an_ignored_category_in_detail() {
     let test = TestRun::new("ignored-category");
     // Frame 1 is gaming (built-in importance ignore) and is kept as the first
     // frame; frame 2 is code with a visible gaming secondary.
     let factory = ScriptedFactory::new(|request| match request.id.as_deref() {
-        Some(id) if id.starts_with("frame:1:") => {
-            generated(request, category("gaming", "none", true))
-        }
-        Some(id) if id.starts_with("frame:2:") => {
-            generated(request, category("code", "gaming", false))
-        }
+        Some(id) if id.starts_with("frame:1:") => generated(request, category("gaming", "none")),
+        Some(id) if id.starts_with("frame:2:") => generated(request, category("code", "gaming")),
         _ => default_response(request),
     });
 
@@ -485,7 +523,7 @@ fn opted_in_gaming_validates_and_preserves_screen_details() {
         let test = TestRun::new("gaming-details");
         let body = answer.to_string();
         let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
-            "observe.describe.frame" => generated(request, category("code", "gaming", false)),
+            "observe.describe.frame" => generated(request, category("code", "gaming")),
             "observe.describe.gaming" => {
                 assert!(request.json_output);
                 let schema = request.json_schema.as_ref().expect("gaming schema");
@@ -525,7 +563,7 @@ fn synthetic_screen_detection_failure_is_recorded_for_each_eligible_frame() {
     let test = TestRun::new("screen-detection-failure");
     let factory = ScriptedFactory::new(|request| {
         if request.context == "observe.describe.frame" {
-            generated(request, category("media", "none", true))
+            generated(request, category("media", "none"))
         } else {
             default_response(request)
         }
@@ -597,7 +635,7 @@ fn synthetic_decode_retries_and_latches_row_failures() {
 
     let extraction = TestRun::new("extraction-failure");
     let factory = ScriptedFactory::new(|request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("messaging", "none", true)),
+        "observe.describe.frame" => generated(request, category("messaging", "none")),
         "observe.describe.messaging" => generated(request, "not JSON"),
         _ => default_response(request),
     });
@@ -624,14 +662,14 @@ fn synthetic_decode_covers_selection_schema_and_category_branches() {
         "observe.describe.frame" => match request.id.as_deref() {
             Some("frame:1:attempt:0") => generated_with_finish(
                 request,
-                category("code", "none", true),
+                category("code", "none"),
                 "unknown",
                 Some(json!({"valid": false, "errors":[{"message":"synthetic"}]})),
             ),
             Some("frame:2:attempt:0") => {
-                generated(request, category("not-a-real-category", "none", true))
+                generated(request, category("not-a-real-category", "none"))
             }
-            _ => generated(request, category("code", "messaging", false)),
+            _ => generated(request, category("code", "messaging")),
         },
         "observe.extract.selection" => generated(request, "not JSON"),
         _ => default_response(request),
@@ -959,7 +997,7 @@ fn synthetic_decode_preserves_category_contracts_and_extraction_outcomes() {
         let response_primary = primary.clone();
         let factory = ScriptedFactory::new(move |request| {
             if request.context == "observe.describe.frame" {
-                generated(request, category(&response_primary, "none", true))
+                generated(request, category(&response_primary, "none"))
             } else {
                 default_response(request)
             }
@@ -987,7 +1025,7 @@ fn synthetic_decode_preserves_category_contracts_and_extraction_outcomes() {
     let secondary = TestRun::new("secondary");
     let factory = ScriptedFactory::new(|request| {
         if request.context == "observe.describe.frame" {
-            generated(request, category("code", "messaging", false))
+            generated(request, category("code", "messaging"))
         } else {
             default_response(request)
         }
@@ -1015,7 +1053,7 @@ fn synthetic_decode_preserves_category_contracts_and_extraction_outcomes() {
 
     let markdown_failure = TestRun::new("markdown-failure");
     let factory = ScriptedFactory::new(|request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("code", "none", true)),
+        "observe.describe.frame" => generated(request, category("code", "none")),
         "observe.describe.code" => generated(request, " \n"),
         _ => default_response(request),
     });
@@ -1108,7 +1146,7 @@ fn synthetic_decode_handles_session_and_phase_blockers_without_artifacts() {
 
     let extraction_test = TestRun::new("extraction-blocked");
     let extraction_factory = ScriptedFactory::new(|request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("code", "none", true)),
+        "observe.describe.frame" => generated(request, category("code", "none")),
         "observe.describe.code" => refused(request, true, true, Some("binary_missing")),
         _ => default_response(request),
     });
@@ -1146,7 +1184,9 @@ fn synthetic_decode_reenters_gaps_without_rewriting_clean_raw_rows() {
     rows[1]["analysis"] = Value::Null;
     rows[1]["enhanced"] = json!(false);
     rows[2]["enhanced"] = json!(true);
-    rows[2]["content"] = json!({});
+    rows[2]["analysis"]["secondary"] = json!("messaging");
+    rows[2]["analysis"]["overlap"] = json!(true);
+    rows[2]["content"] = json!({"code": "original"});
     rows[2]["error"] = json!("prior failure");
     let raw_reusable = "{\"timestamp\":0.0,\"analysis\":{\"visual_description\":\"kept\",\"primary\":\"code\",\"secondary\":\"none\",\"overlap\":true},\"enhanced\":false,\"frame_id\":1,\"requests\":[]}\n";
     let mut fixture = format!("{header}\n{raw_reusable}");
@@ -1166,9 +1206,9 @@ fn synthetic_decode_reenters_gaps_without_rewriting_clean_raw_rows() {
             .any(|request| request.id.as_deref() == Some("frame:2:attempt:0"))
     );
     assert!(
-        phase_requests(&requests, "observe.describe.code")
+        phase_requests(&requests, "observe.describe.messaging")
             .iter()
-            .any(|request| request.id.as_deref() == Some("extract:3:code:attempt:0"))
+            .any(|request| request.id.as_deref() == Some("extract:3:messaging:attempt:0"))
     );
     assert!(artifact_body(&test.artifact()).starts_with(raw_reusable));
     let rows = test.rows();
@@ -1178,7 +1218,8 @@ fn synthetic_decode_reenters_gaps_without_rewriting_clean_raw_rows() {
         .iter()
         .find(|row| row["frame_id"] == 3)
         .expect("third row");
-    assert_eq!(third["content"]["code"], "# extracted markdown");
+    assert_eq!(third["content"]["code"], "original");
+    assert_eq!(third["content"]["messaging"]["ok"], true);
     assert!(third.get("error").is_none());
 
     rewrite_header(&test.artifact(), |header| {
@@ -1315,7 +1356,7 @@ fn synthetic_decode_schema_invalid_extraction_fails_terminal_without_retries() {
     let test = TestRun::new("schema-invalid-extraction");
     let (body, validation) = oracle_fixture("calendar", &invalid_calendar_json());
     let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("calendar", "none", true)),
+        "observe.describe.frame" => generated(request, category("calendar", "none")),
         "observe.describe.calendar" => {
             generated_with_finish(request, &body, "stop", validation.clone())
         }
@@ -1374,7 +1415,7 @@ fn synthetic_decode_schema_valid_advisory_writes_content_successfully() {
         Some(&Value::Bool(true))
     );
     let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("calendar", "none", true)),
+        "observe.describe.frame" => generated(request, category("calendar", "none")),
         "observe.describe.calendar" => {
             generated_with_finish(request, &body, "stop", validation.clone())
         }
@@ -1397,7 +1438,7 @@ fn synthetic_decode_schema_valid_advisory_writes_content_successfully() {
 fn synthetic_decode_absent_schema_validation_accepts_json_content() {
     let test = TestRun::new("absent-schema-validation");
     let factory = ScriptedFactory::new(|request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("messaging", "none", true)),
+        "observe.describe.frame" => generated(request, category("messaging", "none")),
         _ => default_response(request),
     });
     run_decoded(test.options(false, Vec::new()), &factory, decoded(&[1]))
@@ -1418,7 +1459,7 @@ fn synthetic_decode_mixed_success_and_schema_failure_keeps_success_content_and_l
     let test = TestRun::new("mixed-success-schema-fail");
     let (calendar_body, calendar_val) = oracle_fixture("calendar", &invalid_calendar_json());
     let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("code", "calendar", false)),
+        "observe.describe.frame" => generated(request, category("code", "calendar")),
         "observe.describe.code" => generated(request, "# markdown code extracted"),
         "observe.describe.calendar" => {
             generated_with_finish(request, &calendar_body, "stop", calendar_val.clone())
@@ -1455,7 +1496,7 @@ fn synthetic_decode_double_schema_failure_latches_first_error_and_suppresses_sec
     let (calendar_body, calendar_val) = oracle_fixture("calendar", &invalid_calendar_json());
     let (messaging_body, messaging_val) = oracle_fixture("messaging", &invalid_messaging_json());
     let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("calendar", "messaging", false)),
+        "observe.describe.frame" => generated(request, category("calendar", "messaging")),
         "observe.describe.calendar" => {
             generated_with_finish(request, &calendar_body, "stop", calendar_val.clone())
         }
@@ -1986,7 +2027,7 @@ type Answer = fn(&GenerateRequest) -> SessionCompletion;
 /// One frame showing a chat beside some code. The chat reads cleanly unless `chat` says otherwise.
 fn chat_beside_code(chat: Option<Answer>, code: Answer) -> ScriptedFactory {
     ScriptedFactory::new(move |request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("messaging", "code", false)),
+        "observe.describe.frame" => generated(request, category("messaging", "code")),
         "observe.describe.messaging" => chat.unwrap_or(default_response)(request),
         "observe.describe.code" => code(request),
         _ => default_response(request),
@@ -2345,7 +2386,7 @@ fn optional_faces_fail_open_without_changing_screen_rows() {
     }
     fn meeting(request: &GenerateRequest) -> SessionCompletion {
         match request.context.as_str() {
-            "observe.describe.frame" => generated(request, category("meeting", "none", false)),
+            "observe.describe.frame" => generated(request, category("meeting", "none")),
             "observe.describe.meeting" => generated(request, json!({"participants":[{"name":"Synthetic Person","video":true,"box_2d":[0,0,1000,1000]}]}).to_string()),
             _ => default_response(request),
         }
@@ -2469,7 +2510,7 @@ fn optional_faces_fail_open_without_changing_screen_rows() {
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn meeting_response(request: &GenerateRequest) -> SessionCompletion {
     match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("meeting", "none", false)),
+        "observe.describe.frame" => generated(request, category("meeting", "none")),
         "observe.describe.meeting" => generated(
             request,
             json!({"participants":[{"name":"Synthetic Person","video":true,"box_2d":[0,0,1000,1000]}]})
@@ -3236,7 +3277,7 @@ fn descriptions_that_are_not_fresh_leave_the_waiting_notice_alone() {
         "Replace the key",
     );
     let factory = ScriptedFactory::new(|request| match request.context.as_str() {
-        "observe.describe.frame" => generated(request, category("messaging", "none", true)),
+        "observe.describe.frame" => generated(request, category("messaging", "none")),
         "observe.describe.messaging" => generated(request, "not JSON"),
         _ => default_response(request),
     });

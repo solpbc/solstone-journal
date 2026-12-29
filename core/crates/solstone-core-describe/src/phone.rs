@@ -51,7 +51,7 @@ impl PhoneScreen {
             "This frame is not a desktop. It comes from a screen recording the owner made on their own {}, so it shows a phone or tablet screen, usually one app filling it.\n\
              - Describe the app on screen, not windows on a desktop.\n\
              - A \"Screen Sharing\", \"Screen Recording\" or \"Stop Sharing\" panel, or a red recording dot or pill in the status bar, is this device recording its own screen. It is not the owner sharing their screen to a call.\n\
-             - A small call window floating over another app is picture-in-picture. When the app beneath it fills most of the screen, that app is the primary category and the call is secondary.",
+             - Before applying the size rule, check for a small live call floating over an app that fills most of the screen. In that case, choose the underlying app as primary and set secondary=\"meeting\" even if the call occupies 30% or less of the screen.",
             self.device
         )
     }

@@ -25,10 +25,6 @@ pub fn categories_for_analysis(
 ) -> Vec<&'static CategoryMeta> {
     let primary = analysis.get("primary").and_then(Value::as_str);
     let secondary = analysis.get("secondary").and_then(Value::as_str);
-    let overlap = analysis
-        .get("overlap")
-        .and_then(Value::as_bool)
-        .unwrap_or(true);
     let read = |name: &str| {
         category(name).filter(|_| resolved_importance(Some(name), overrides) != Importance::Ignore)
     };
@@ -36,8 +32,7 @@ pub fn categories_for_analysis(
     if let Some(category) = primary.and_then(read) {
         categories.push(category);
     }
-    if !overlap
-        && secondary != Some("none")
+    if secondary != Some("none")
         && secondary != primary
         && let Some(category) = secondary.and_then(read)
     {
@@ -183,14 +178,14 @@ mod tests {
     }
 
     #[test]
-    fn category_derivation_obeys_overlap_truth_table() {
+    fn secondary_is_read_regardless_of_legacy_overlap() {
         let none = BTreeMap::new();
         assert_eq!(
             names(
                 json!({"primary":"code","secondary":"messaging","overlap":true}),
                 &none
             ),
-            vec!["code"]
+            vec!["code", "messaging"]
         );
         assert_eq!(
             names(
@@ -200,22 +195,19 @@ mod tests {
             vec!["code", "messaging"]
         );
         assert_eq!(
-            names(
-                json!({"primary":"code","secondary":"none","overlap":false}),
-                &none
-            ),
+            names(json!({"primary":"code","secondary":"none"}), &none),
             vec!["code"]
         );
         assert_eq!(
             names(
-                json!({"primary":"code","secondary":"not-a-real-category","overlap":false}),
+                json!({"primary":"code","secondary":"not-a-real-category"}),
                 &none
             ),
             vec!["code"]
         );
         assert!(
             names(
-                json!({"primary":"unknown","secondary":"also-unknown","overlap":false}),
+                json!({"primary":"unknown","secondary":"also-unknown"}),
                 &none
             )
             .is_empty()
@@ -226,32 +218,17 @@ mod tests {
     fn an_ignored_category_is_never_read_and_a_repeated_secondary_is_read_once() {
         let none = BTreeMap::new();
         // gaming's built-in importance is ignore: not read as primary or secondary.
-        assert!(
-            names(
-                json!({"primary":"gaming","secondary":"none","overlap":true}),
-                &none
-            )
-            .is_empty()
-        );
+        assert!(names(json!({"primary":"gaming","secondary":"none"}), &none).is_empty());
         assert_eq!(
-            names(
-                json!({"primary":"code","secondary":"gaming","overlap":false}),
-                &none
-            ),
+            names(json!({"primary":"code","secondary":"gaming"}), &none),
             vec!["code"]
         );
         assert_eq!(
-            names(
-                json!({"primary":"gaming","secondary":"messaging","overlap":false}),
-                &none
-            ),
+            names(json!({"primary":"gaming","secondary":"messaging"}), &none),
             vec!["messaging"]
         );
         assert_eq!(
-            names(
-                json!({"primary":"terminal","secondary":"terminal","overlap":false}),
-                &none
-            ),
+            names(json!({"primary":"terminal","secondary":"terminal"}), &none),
             vec!["terminal"]
         );
 
@@ -273,16 +250,13 @@ mod tests {
         ]);
         assert_eq!(
             names(
-                json!({"primary":"browsing","secondary":"messaging","overlap":false}),
+                json!({"primary":"browsing","secondary":"messaging"}),
                 &owner
             ),
             vec!["browsing"]
         );
         assert_eq!(
-            names(
-                json!({"primary":"gaming","secondary":"none","overlap":true}),
-                &owner
-            ),
+            names(json!({"primary":"gaming","secondary":"none"}), &owner),
             vec!["gaming"]
         );
     }

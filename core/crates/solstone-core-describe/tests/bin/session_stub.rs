@@ -186,21 +186,22 @@ fn pause_after_response(pause_after: Option<usize>, seen: usize) {
 }
 
 fn categorization_response(id: &str, mode: &str) {
-    let (primary, secondary, overlap) = match mode {
-        "category_browsing" => ("browsing", "none", true),
-        "category_messaging" => ("messaging", "none", true),
-        "category_meeting" => ("meeting", "none", true),
-        "category_secondary" => ("code", "messaging", false),
-        "category_media" => ("media", "none", true),
-        "category_secondary_social" => ("code", "social", true),
-        "category_unextractable" => ("not-a-real-category", "none", true),
-        "category_schema_valid" | "category_schema_invalid" => ("code", "none", true),
-        "extraction_json_retry_then_succeed" => ("messaging", "none", true),
-        "extraction_json_unparseable" => ("messaging", "none", true),
-        "selection_skips_failed_first" => ("code", "none", true),
+    let (primary, secondary) = match mode {
+        "category_browsing" => ("browsing", "none"),
+        "category_messaging" => ("messaging", "none"),
+        "category_meeting" => ("meeting", "none"),
+        "category_secondary" => ("code", "messaging"),
+        "category_media" => ("media", "none"),
+        "category_secondary_social" => ("code", "social"),
+        "category_unextractable" => ("not-a-real-category", "none"),
+        "category_schema_valid" | "category_schema_invalid" => ("code", "none"),
+        "extraction_json_retry_then_succeed" => ("messaging", "none"),
+        "extraction_json_unparseable" => ("messaging", "none"),
+        "selection_skips_failed_first" => ("code", "none"),
         _ => unreachable!("category mode"),
     };
-    let text = json!({"visual_description":"stub","primary":primary,"secondary":secondary,"overlap":overlap}).to_string();
+    let text =
+        json!({"visual_description":"stub","primary":primary,"secondary":secondary}).to_string();
     let schema_validation = if mode == "category_schema_invalid" && id.starts_with("frame:1:") {
         json!({"valid": false, "errors": [{"path": "", "constraint": "required", "message": "stub"}]})
     } else if mode == "category_schema_valid" || mode == "category_schema_invalid" {
@@ -251,9 +252,7 @@ fn generated(id: &str) {
     generated_with_finish(id, "stop");
 }
 fn generated_with_finish(id: &str, finish_reason: &str) {
-    let text =
-        json!({"visual_description":"stub","primary":"code","secondary":"none","overlap":true})
-            .to_string();
+    let text = json!({"visual_description":"stub","primary":"code","secondary":"none"}).to_string();
     generated_text_with_finish(id, &text, finish_reason, Value::Null);
 }
 fn generated_text(id: &str, text: &str) {

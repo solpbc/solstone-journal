@@ -216,8 +216,7 @@ Example frame record:
   "analysis": {
     "visual_description": "Documentation page showing API reference.",
     "primary": "reading",
-    "secondary": "none",
-    "overlap": true
+    "secondary": "none"
   },
   "content": {
     "reading": "# API Reference\n\n## Authentication\n\nUse Bearer tokens..."
@@ -229,7 +228,7 @@ Example frame record:
 - `frame_id` – sequential frame number in the video
 - `timestamp` – time in seconds from video start
 - `requests` – list of vision API requests made for this frame (type: "describe" for initial, "category" for follow-ups)
-- `analysis` – categorization result with `primary`, `secondary`, `overlap`, and `visual_description`
+- `analysis` – categorization result with `primary`, `secondary`, and `visual_description`. Older records may also include `overlap`.
 - `content` – object containing category-specific extracted content (see below)
 - `detections` – optional detector provenance and object block with `engine`, `engine_ref`, `model`, `threshold`, `source` (`screen` or `still`), `gate`, `image`, and `objects`. `objects` is the raw, unfiltered detector output at the run threshold; each `bbox` is `[x_min, y_min, x_max, y_max]` in `image` pixels. The journal applies one read-side policy to it: on screen frames it drops `laptop`, `tv` and `cell phone` (the screen itself), keeps `person`, `car`, `bird`, `tie`, `bottle`, `cup`, `truck` and `bowl` at score 0.4 or higher (on stills, `laptop`, `tv` and `cell phone` too), and drops every other class; `solstone-core-format`'s `objects` module is the source of truth for that policy. What passes appears as an `**Objects:** person ×2, car` line in the frame's text, and per segment in `talents/objects.md`, which is searchable. When detection fails, the row carries `detection_error` (`reason_code: "rfdetr-unavailable"`) instead. Phone and camera stills keep the same block on their description row in the image's `.jsonl` sidecar.
 

@@ -1774,7 +1774,6 @@ pub(crate) fn segment_offset_millis(source_seconds: f64) -> i64 {
 
 /// A frame opts out only when available metadata names a known visible
 /// primary or secondary category whose effective importance is Ignore.
-/// The overlap bit intentionally does not suppress the secondary category.
 pub(crate) fn ignored_frame_ids(
     analyses: &BTreeMap<u64, serde_json::Value>,
     overrides: &BTreeMap<String, CategoryOverride>,

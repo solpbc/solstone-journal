@@ -218,7 +218,6 @@ pub fn request(
                 "timestamp": frame.timestamp,
                 "primary": analysis.and_then(|value| value.get("primary")).and_then(Value::as_str).unwrap_or("?"),
                 "secondary": analysis.and_then(|value| value.get("secondary")).and_then(Value::as_str).unwrap_or("none"),
-                "overlap": analysis.and_then(|value| value.get("overlap")).and_then(Value::as_bool).unwrap_or(true),
                 "visual_description": analysis.and_then(|value| value.get("visual_description")).and_then(Value::as_str).unwrap_or(""),
             })
         })
@@ -803,6 +802,27 @@ mod tests {
         assert_eq!(
             select(&NoCall, &categorized, 20, &BTreeMap::new()).unwrap(),
             vec![1, 11, 121, 421]
+        );
+    }
+
+    #[test]
+    fn selection_keeps_both_categories_without_legacy_visibility_flags() {
+        let frame = CategorizedFrame {
+            frame_id: 7,
+            timestamp: 3.0,
+            analysis: json!({
+                "primary": "code", "secondary": "messaging",
+                "visual_description": "Two windows", "overlap": true
+            }),
+        };
+        let request = super::request(&[frame], 1, &BTreeMap::new());
+        let solstone_core_generate::ContentPart::Text { text } = &request.contents[0] else {
+            panic!("expected frame summaries");
+        };
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(text).unwrap(),
+            json!([{"frame_id":7, "timestamp":3.0, "primary":"code",
+                "secondary":"messaging", "visual_description":"Two windows"}])
         );
     }
 

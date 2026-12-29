@@ -82,7 +82,6 @@ class _EndpointHandler(BaseHTTPRequestHandler):
                     "visual_description": "deterministic harness frame",
                     "primary": "code",
                     "secondary": "none",
-                    "overlap": True,
                 },
                 separators=(",", ":"),
             )

@@ -4,8 +4,7 @@
   "required": [
     "visual_description",
     "primary",
-    "secondary",
-    "overlap"
+    "secondary"
   ],
   "properties": {
     "visual_description": {
@@ -45,9 +44,6 @@
         "terminal",
         "none"
       ]
-    },
-    "overlap": {
-      "type": "boolean"
     }
   }
 }

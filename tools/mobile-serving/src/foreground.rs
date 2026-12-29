@@ -4752,7 +4752,6 @@ mod tests {
                     json!({
                         "primary": "media",
                         "secondary": "none",
-                        "overlap": false,
                         "visual_description": "kept screen description",
                         "density": "active",
                         "content_type": "writing",

@@ -2514,12 +2514,11 @@ mod tests {
         let frame_schema = json!({
             "type": "object",
             "additionalProperties": false,
-            "required": ["visual_description", "primary", "secondary", "overlap"],
+            "required": ["visual_description", "primary", "secondary"],
             "properties": {
                 "visual_description": {"type": "string"},
                 "primary": {"type": "string", "enum": ["code", "messaging"]},
-                "secondary": {"type": "string", "enum": ["code", "messaging", "none"]},
-                "overlap": {"type": "boolean"}
+                "secondary": {"type": "string", "enum": ["code", "messaging", "none"]}
             }
         });
         let pulse_schema = json!({
@@ -2655,8 +2654,7 @@ mod tests {
         let mut te_frame = json!({
             "visual_description": "ఎడమవైపు కోడ్ ఎడిటర్ మరియు కుడివైపు మెసేజింగ్ యాప్ కనిపిస్తున్నాయి.",
             "primary": "code",
-            "secondary": "messaging",
-            "overlap": false
+            "secondary": "messaging"
         })
         .to_string();
         let frame_val =

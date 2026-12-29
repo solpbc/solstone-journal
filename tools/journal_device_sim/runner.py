@@ -477,16 +477,15 @@ def _valid_describe_semantic_row(row: dict[str, Any]) -> bool:
         and 1 <= frame_id <= (2**64 - 1)
         and _finite_number(timestamp)
         and isinstance(analysis, dict)
-        and set(analysis) == {
+        and set(analysis) - {"overlap"} == {
             "visual_description",
             "primary",
             "secondary",
-            "overlap",
         }
         and isinstance(analysis.get("visual_description"), str)
         and analysis.get("primary") in _DESCRIBE_PRIMARY
         and analysis.get("secondary") in _DESCRIBE_SECONDARY
-        and isinstance(analysis.get("overlap"), bool)
+        and ("overlap" not in analysis or isinstance(analysis["overlap"], bool))
         and isinstance(requests, list)
         and bool(requests)
         and all(

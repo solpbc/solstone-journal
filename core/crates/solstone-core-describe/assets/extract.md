@@ -34,7 +34,7 @@ $extraction_guidance
 
 ## Input/Output
 
-Input: JSON array of frame objects with frame_id, timestamp, primary, secondary, overlap, and visual_description.
+Input: JSON array of frame objects with frame_id, timestamp, primary, secondary, and visual_description.
 
 Output: JSON array of selected frame_ids only.
 
