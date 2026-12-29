@@ -78,7 +78,7 @@ journal.setup.refusal.unknown.thinking.choice = विचारप्रक्�
 
 journal.setup.refusal.whole.journal.restore.is.pending = संपूर्ण जर्नल रिस्टोअर बाकी आहे
 
-journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = तुमच्या जर्नलची ओळख सेट करता आली नाही.
+journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = तुमच्या जर्नलची ओळख सेट अप करता आली नाही.
 
 journal.setup.refusal.your.journal.settings.could.not.be.read = तुमच्या जर्नलची सेटिंग्ज वाचता आली नाहीत
 
@@ -1090,7 +1090,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = त्याने आणलेला काही डेटा कदाचित राहील आणि मिटवला जाणार नाही, कारण तुमच्या जर्नलमधील आधीच्या एका इंपोर्टने तो आधी आणला होता. तो त्या इंपोर्टसोबत जातो.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = त्यातून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्याचा संदर्भ काढून टाकला जातो आणि त्याच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = त्यातून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्याचा संदर्भ काढून टाकला जातो आणि त्याच्या दिवसांचे आणि आठवड्यांचे सारांश लेखन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = तुमच्या जर्नलमध्ये इतरत्र त्यातून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक मिटवले जात नाहीत आणि त्यांत अजूनही त्याचा उल्लेख असू शकतो.
 
@@ -1100,7 +1100,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = तुमच्या जर्नलमध्ये इतरत्र त्यांतून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक आहेत तेथेच राहतात आणि त्यांत अजूनही त्यांचा उल्लेख असू शकतो.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांतून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांतून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो आणि त्यांच्या दिवसांचे आणि आठवड्यांचे सारांश लेखन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
 
 journal.window.import.consent.import.removal.title.delete.this.import = हा इंपोर्ट हटवायचा का?
 
@@ -1630,7 +1630,7 @@ journal.window.import.guide.apple.journal.line5 = येथे अपलोड �
 
 journal.window.import.guide.apple.journal.line7 = इंपोर्ट करण्यापूर्वी
 
-journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रश्न, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केली जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा. ते ॲप हे फोटो जर्नलमध्ये जाण्यापूर्वी JPEG मध्ये बदलते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
+journal.window.import.guide.apple.journal.line9 = हा इंपोर्ट तुमच्या नोंदी, प्रश्न, मूड, ठिकाणे, वर्कआउट कार्ड, फोटो आणि व्हॉइस रेकॉर्डिंग वाचतो. व्हॉइस रेकॉर्डिंग पार्श्वभूमीत ट्रान्सक्राइब केली जातात. HEIC फोटो समाविष्ट करण्यासाठी तुमच्या iPhone, iPad किंवा Mac वरील solstone ॲपमधून फोल्डर इंपोर्ट करा. ते ॲप जर्नलमध्ये जाण्यापूर्वी या फोटोंचे JPEG मध्ये रूपांतर करते. थेट .zip अपलोड केल्यास HEIC फोटो वगळले जातात आणि किती वगळले गेले ते तुम्हाला सांगितले जाते.
 
 journal.window.import.guide.chatgpt.line1 = तुमचा { $slot1 } इतिहास एक्सपोर्ट करा
 
@@ -2062,7 +2062,7 @@ journal.window.import.import.view.recordings.saved = इंपोर्ट स�
 
 journal.window.import.import.view.recordings.saved.processing.continues = रेकॉर्डिंग सेव्ह झाली; प्रोसेसिंग सुरू आहे
 
-journal.window.import.import.view.validation.failed = तपासणी अयशस्वी झाली
+journal.window.import.import.view.validation.failed = प्रमाणीकरण अयशस्वी झाले
 
 journal.window.import.journal.archive.confirm.action = जर्नलमध्ये एकत्र करा
 
@@ -2684,7 +2684,7 @@ journal.window.import.response.error.this.journal.couldn.t.be.exported = हे 
 
 journal.window.import.response.error.this.looks.like.a.strava.download = हा { $slot1 } डाउनलोड वाटतो, त्यामुळे तुमच्या जर्नलने तो ठेवला नाही. फक्त तुमचे वर्कआउट वाचण्यासाठी { $slot2 } कार्ड वापरा.
 
-journal.window.import.response.error.your.journal.can.t.open.heic = तुमचे जर्नल { $slot1 } किंवा { $slot2 } फोटो थेट उघडू शकत नाही. तुमच्या फोन किंवा कॉम्प्युटरवरील solstone ॲपमधून तो जोडा, किंवा आधी { $slot3 } मध्ये बदला.
+journal.window.import.response.error.your.journal.can.t.open.heic = तुमचे जर्नल { $slot1 } किंवा { $slot2 } फोटो थेट उघडू शकत नाही. तुमच्या फोन किंवा कॉम्प्युटरवरील solstone ॲपमधून तो जोडा, किंवा आधी त्याचे { $slot3 } मध्ये रूपांतर करा.
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = तुमच्या जर्नलला ते हटवणे पूर्ण करता आले नाही. तपासण्यासाठी पुन्हा लोड करा.
 
@@ -3048,7 +3048,7 @@ journal.window.import.status.text.the.date.is.required.before.starting = इं�
 
 journal.window.import.status.text.unknown.error = अज्ञात त्रुटी
 
-journal.window.import.status.text.validation.failed = तपासणी अयशस्वी झाली
+journal.window.import.status.text.validation.failed = प्रमाणीकरण अयशस्वी झाले
 
 journal.window.import.status.unavailable.line.storage = सेव्ह केलेली स्थिती तपासता आली नाही
 
@@ -3382,7 +3382,7 @@ journal.window.import.takeoutphotos.summary.span = तुमच्या जर�
 
 journal.window.import.takeoutphotos.tgznote = पुष्टी केल्यानंतर TGZ आर्काइव्हसाठी तुमच्या कॉम्प्युटरवर दुसरी लोकल वाचन फेरी लागते.
 
-journal.window.import.takeoutphotos.thinkingnotsetup = विचारप्रक्रिया अजून सेट केलेली नाही. हे फोटो तरीही आत्ता येऊ शकतात आणि वर्णनाची प्रतीक्षा करू शकतात.
+journal.window.import.takeoutphotos.thinkingnotsetup = विचारप्रक्रिया अजून सेट अप केलेली नाही. हे फोटो तरीही आत्ता येऊ शकतात आणि वर्णनाची प्रतीक्षा करू शकतात.
 
 journal.window.import.takeoutphotos.unavailable.body = तुमचे जर्नल अजून Google Takeout मधील फोटोंच्या तपासणीला सपोर्ट करत नाही. तुमचे जर्नल अपडेट करा, नंतर तुमच्या कॉम्प्युटरवरील solstone ॲपमधील इंपोर्टमधून स्कॅन सुरू करा.
 
@@ -3826,7 +3826,7 @@ journal.window.notifications.notice.unread = न वाचलेले
 
 journal.window.notifications.offline = आत्ता तुमच्या जर्नलशी संपर्क होत नाही
 
-journal.window.notifications.old = हे जर्नल अजून नोटिफिकेशन इतिहास ठेवत नाही
+journal.window.notifications.old = हे जर्नल अजून सूचनांचा इतिहास ठेवत नाही
 
 journal.window.notifications.open = उघडा
 
@@ -3834,7 +3834,7 @@ journal.window.notifications.open.agents = एजंट उघडा
 
 journal.window.notifications.open.backup = बॅकअप उघडा
 
-journal.window.notifications.open.device = हे डिव्हाइस तपासा
+journal.window.notifications.open.device = हे डिव्हाइस तपासून पहा
 
 journal.window.notifications.open.network = नेटवर्क उघडा
 
