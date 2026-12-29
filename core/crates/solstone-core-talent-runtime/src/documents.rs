@@ -53,7 +53,7 @@ fn gate_stream_in(locale: &str, stream: Option<&str>) -> GateDecision {
     }
 }
 
-/// Where each file sits in the transcript.
+/// Where each file sits in the transcript, and how many are documents.
 ///
 /// A document or a note is a file in any segment. In a watched folder's segment
 /// everything is, so a long transcript or a large batch of pictures shares the
@@ -63,7 +63,7 @@ pub(crate) fn files(
     transcript: &str,
     from_folder: bool,
     layout: &TranscriptLayout,
-) -> Vec<Range<usize>> {
+) -> (Vec<Range<usize>>, usize) {
     // The layout is measured before the note about limited input goes in front.
     let shift = if transcript.starts_with(SPARSE_INPUT_NOTE) {
         SPARSE_INPUT_NOTE.len()
@@ -71,6 +71,7 @@ pub(crate) fn files(
         0
     };
     let mut files = Vec::new();
+    let mut documents = 0;
     for (entry, kind) in layout.entries.iter().zip(&layout.kinds) {
         if !from_folder
             && !matches!(
@@ -97,7 +98,11 @@ pub(crate) fn files(
         };
         let mut from = start + heading + 1;
         let joints: &[usize] = &match kind {
-            Some(AdmittedCategory::Documents) => document_joints(&transcript[from..end]),
+            Some(AdmittedCategory::Documents) => {
+                let joints = document_joints(&transcript[from..end]);
+                documents += 1 + joints.len();
+                joints
+            }
             Some(AdmittedCategory::Notes) => note_joints(&transcript[from..end]),
             _ => Vec::new(),
         };
@@ -108,7 +113,7 @@ pub(crate) fn files(
         }
         files.push(from..end);
     }
-    files
+    (files, documents)
 }
 
 /// Where the second and later documents of one window start, each at its title.
@@ -1015,6 +1020,23 @@ mod tests {
             .map(|at| text[at..].lines().next().unwrap())
             .collect();
         assert_eq!(titles, ["# deed", "# notes/plan.md", "# Tales"]);
+
+        let document = format!("### Document\n{text}");
+        let plan = "### Note\n## Plan\nSource: plan.md\n\nCheck the map.";
+        let layout = TranscriptLayout {
+            entries: vec![0, document.len()],
+            kinds: vec![
+                Some(AdmittedCategory::Documents),
+                Some(AdmittedCategory::Notes),
+            ],
+            ..Default::default()
+        };
+        let transcript = format!("{SPARSE_INPUT_NOTE}{document}{plan}");
+        let (ranges, documents) = files(&transcript, true, &layout);
+        assert_eq!(documents, 4);
+        assert_eq!(ranges.len(), 5);
+        assert!(transcript[ranges[3].clone()].starts_with("# Tales"));
+        assert!(transcript[ranges[4].clone()].starts_with("## Plan"));
 
         let notes = solstone_core_format::obsidian::render_transcript(&[
             note("a.md", "First.\n\n## Not a note\nStill the first."),

@@ -476,6 +476,7 @@ pub(crate) fn prepare_in(
         }
     }
     let mut from_folder = false;
+    let mut static_folder_sense = false;
     let import_facet = (name == "sense")
         .then(|| crate::import_facet::chosen(&entry_sources, &context.journal, &composed))
         .flatten();
@@ -607,6 +608,7 @@ pub(crate) fn prepare_in(
             .and_then(|binding| binding.get("source"))
             .and_then(Value::as_str);
         from_folder = source.is_some_and(solstone_core_format::folder::is_folder_source_name);
+        static_folder_sense = from_folder && use_static_sense;
         let folder_rules = crate::folder_files::rules(
             &context.journal,
             &composed,
@@ -822,7 +824,7 @@ pub(crate) fn prepare_in(
     if prepared.name == "work" && !prepared.story_input_fitted {
         crate::terminal_reading::prepare_for_work(&mut prepared);
     }
-    let document_files = if matches!(prepared.name.as_str(), "documents" | "sense") {
+    let (document_files, documents) = if matches!(prepared.name.as_str(), "documents" | "sense") {
         crate::documents::files(
             prepared
                 .config
@@ -833,8 +835,16 @@ pub(crate) fn prepare_in(
             &entry_layout,
         )
     } else {
-        Vec::new()
+        (Vec::new(), 0)
     };
+    if static_folder_sense
+        && (2..=5).contains(&documents)
+        && let Some(Value::String(instruction)) = prepared.config.get_mut("user_instruction")
+    {
+        instruction.push_str(&format!(
+            "\n\nThese are {documents} separate documents. In activity_summary start with Saved and list all {documents} titles in order in one sentence. Use the subject when a title is uninformative. Keep the list short by leaving out details."
+        ));
+    }
     if matches!(prepared.name.as_str(), "sense" | "screen") {
         prepared.entry_sources = entry_sources;
         let report = crate::terminal_reading::prepare(&mut prepared, context);
@@ -2969,6 +2979,23 @@ mod tests {
             instruction.contains("The document here is a file from the owner's folder"),
             "{instruction}"
         );
+
+        let pair = format!(
+            "{}\n---\n\n# survey.txt\n\nThe fence is ten feet tall.\n",
+            letter.1
+        );
+        let (_, batch) = read("091500_300", &[note, (letter.0, &pair)]);
+        assert_ne!(batch, instruction);
+        assert!(!batch.contains("survey.txt"));
+        let (_, alone) = read("092500_300", &[(letter.0, &pair)]);
+        assert_eq!(batch, alone);
+        let six = [pair.as_str(); 3].join("\n---\n\n");
+        let (_, large) = read("093000_300", &[note, (letter.0, &six)]);
+        assert_eq!(large, instruction);
+
+        let (_, live) = read("093500_300", &[call, letter]);
+        let (_, live_batch) = read("094000_300", &[call, (letter.0, &pair)]);
+        assert_eq!(live_batch, live);
 
         let (transcript, instruction) = read("092000_300", &[call]);
         assert!(transcript.contains("### Transcript\n"), "{transcript}");
