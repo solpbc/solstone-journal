@@ -222,6 +222,28 @@ struct JournalLocalHTTPClientTests {
         #expect(throws: (any Error).self) { try JournalHTTPFraming.parse(Data(message.utf8), url: url) }
     }
 
+    @Test func aLinkIsTheSameFolderAsItsTargetHoweverItIsWritten() throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("journal-same-root-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let target = base.appendingPathComponent("target", isDirectory: true)
+        let other = base.appendingPathComponent("other", isDirectory: true)
+        let link = base.appendingPathComponent("link", isDirectory: true)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+
+        for (left, right) in [(link, target), (target, link), (target, target)] {
+            for slashes in [("", ""), ("/", ""), ("", "/")] {
+                #expect(JournalLocalHTTPClient.sameRoot(left.path + slashes.0, right.path + slashes.1))
+            }
+        }
+        #expect(!JournalLocalHTTPClient.sameRoot(link.path, other.path))
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: other)
+        #expect(!JournalLocalHTTPClient.sameRoot(link.path, target.path))
+    }
+
     @Test func aLinkIsOpenedOnlyWhenItIsAOneTimeLinkToTheCheckedPort() {
         let link = Data(#"{"url":"http://localhost:15415/?auth=abc","expires_in":60}"#.utf8)
         #expect(JournalLocalHTTPClient.linkAnswer(status: 200, body: link, port: 15415)

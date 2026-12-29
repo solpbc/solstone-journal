@@ -1568,6 +1568,8 @@ extension JournalFirstRunModelTests {
         }
 
         #expect(world.client.stateCalls > before)
+        let next = await holdNextRefresh(world)
+        defer { next.release() }
         #expect(world.client.actions.isEmpty)
         #expect(!world.fixture.model.showsSpeechRetry)
         let epoch = world.fixture.model.epoch
@@ -1776,6 +1778,8 @@ extension JournalFirstRunModelTests {
         }
 
         #expect(world.client.stateCalls > seen)
+        let next = await holdNextRefresh(world)
+        defer { next.release() }
         #expect(world.fixture.model.displayedProposalID == "proposal-1")
         performGate.release()
         await task.value
@@ -1835,8 +1839,217 @@ extension JournalFirstRunModelTests {
         }
 
         #expect(world.client.stateCalls > before)
+        let next = await holdNextRefresh(world)
+        defer { next.release() }
         #expect(world.fixture.model.displayedProposalID == "proposal-1")
         #expect(world.fixture.model.journalRoot.standardizedFileURL.path == world.root.standardizedFileURL.path)
+    }
+
+    /// The journal runs in, and names, the folder a link points to. The selection stays the link.
+    /// Follows a new journal's answers: no mark at first, then a name to confirm.
+    @Test func aNewJournalInALinkedFolderGoesThroughSetup() async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, probes: [.incomplete, .complete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        let unnamed = JournalSetupState.Identity(name: "", confirmed: false, hasValidName: false)
+        let named = JournalSetupState.Identity(name: "Sample Owner", confirmed: true, hasValidName: true)
+        var first = marklessUnavailableState(root: folders.target)
+        first.identity = unnamed
+        world.client.setGets([first])
+        world.client.setPerforms([
+            setupState(root: folders.target, identity: unnamed),
+            setupState(root: folders.target, identity: named),
+            setupState(root: folders.target, markState: "locked", identity: named),
+            setupState(root: folders.target, markState: "locked", saved: true, choice: "later", identity: named),
+            setupState(root: folders.target, done: true, markState: "locked", saved: true, choice: "later",
+                       identity: named),
+        ])
+        await model.reconcileActivation()
+        model.continueFromWelcome()
+        model.journalRoot = folders.link
+
+        await model.continueFromFolder()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while model.route != .ritual(.mark) || model.userOperationInFlight, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(model.route == .ritual(.mark))
+        #expect(model.displayedProposalID == "proposal-1")
+        model.updateOwnerNameInput("Sample Owner")
+        await model.commitDisplayedMark()
+        #expect(model.route == .ritual(.thinking))
+        model.selectThinking("later")
+        await model.continueThinking()
+
+        #expect(world.client.actions == [
+            .regenerateMark,
+            .saveName("Sample Owner"),
+            .commitMark(proposalID: "proposal-1"),
+            .saveThinking(choice: "later"),
+            .finalize(timezone: TimeZone.autoupdatingCurrent.identifier),
+        ])
+        #expect(model.route == .home)
+        #expect(world.fixture.config.journalRoot?.path == folders.link.path)
+        guard case .ready(let handoff) = world.fixture.mailbox.loadStep5() else {
+            Issue.record("expected step 5")
+            return
+        }
+        #expect(handoff.journalRootPath == folders.link.path)
+        expectQuietLaunch(world)
+    }
+
+    /// Reopening partway goes to the mark with a continuation record, and offers the saved link without one.
+    @Test(arguments: [false, true])
+    func reopeningWithALinkedFolderReachesTheMark(continuing: Bool) async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, configureRoot: true, supervisorLive: true,
+                                      probes: [.incomplete, .incomplete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        world.client.setGets([setupState(root: folders.target)])
+        if continuing { try seedContinuation(world.fixture.continuation, root: folders.link) }
+
+        await model.reconcileActivation()
+        if !continuing {
+            #expect(model.route == .ritual(.folder))
+            #expect(model.journalRoot.path == folders.link.path)
+            await model.continueFromFolder()
+        }
+
+        #expect(model.route == .ritual(.mark))
+        #expect(world.fixture.config.journalRoot?.path == folders.link.path)
+        if continuing {
+            #expect(world.fixture.continuation.ready(matching: folders.link)?.journalRootPath == folders.link.path)
+        }
+        expectQuietLaunch(world)
+    }
+
+    /// Whatever the selection is, a link or the folder itself, another folder's answer is refused.
+    @Test(arguments: [false, true])
+    func anAnswerFromAnotherFolderIsRefused(linked: Bool) async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: linked ? folders.link : folders.target, configureRoot: true)
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: world.root)
+        world.client.setGets([setupState(root: folders.other)])
+
+        await world.fixture.model.reconcileActivation()
+
+        #expect(world.client.stateCalls == 1)
+        #expect(world.fixture.model.setupState == nil)
+        #expect(world.fixture.model.route != .ritual(.mark))
+        expectQuietLaunch(world)
+    }
+
+    /// The link moves while the first read is out, so its answer names a folder no longer selected.
+    @Test func theFirstReadIsRefusedWhenTheLinkMovedMeanwhile() async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, configureRoot: true)
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: folders.link)
+        world.client.setGets([setupState(root: folders.target)])
+        let gate = PerformGate()
+        world.client.setStateGate(gate)
+        world.client.setHoldState(true)
+
+        let task = Task { await world.fixture.model.reconcileActivation() }
+        await gate.waitUntilEntered()
+        try folders.moveLink()
+        gate.release()
+        await task.value
+
+        #expect(world.client.stateCalls == 1)
+        #expect(world.fixture.model.setupState == nil)
+        #expect(world.fixture.model.route != .ritual(.mark))
+        expectQuietLaunch(world)
+    }
+
+    @Test func anActionIsRefusedWhenTheLinkMovedMeanwhile() async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, configureRoot: true)
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: folders.link)
+        world.client.setGets([setupState(root: folders.target)])
+        await world.fixture.model.reconcileActivation()
+        try #require(world.fixture.model.route == .ritual(.mark))
+        world.client.setPerforms([setupState(root: folders.target, markState: "locked", proposalID: "proposal-2")])
+        let gate = PerformGate()
+        world.client.gate = gate
+        world.client.setHold(true)
+
+        let task = Task { await world.fixture.model.commitDisplayedMark() }
+        await gate.waitUntilEntered()
+        try folders.moveLink()
+        gate.release()
+        await task.value
+
+        #expect(world.client.actions == [.commitMark(proposalID: "proposal-1")])
+        #expect(world.fixture.model.route == .ritual(.mark))
+        #expect(world.fixture.model.setupState?.mark.state == .proposed)
+        #expect(world.fixture.model.displayedProposalID == "proposal-1")
+        #expect(!world.fixture.model.userOperationInFlight)
+        expectQuietLaunch(world)
+    }
+
+    @Test func aRefreshIsAppliedOnlyWhileItNamesTheLinkedFolder() async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, configureRoot: true, supervisorLive: true)
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        try seedContinuation(world.fixture.continuation, root: folders.link)
+        world.client.setGets([setupState(root: folders.target)])
+        await model.reconcileActivation()
+        try #require(model.route == .ritual(.mark))
+
+        // One refresh runs at a time, so the next one asking means the last one was handled.
+        var asking = await holdNextRefresh(world)
+        func answer(_ root: URL, _ proposalID: String, moving: Bool = false) async throws {
+            world.client.setGets([setupState(root: root, proposalID: proposalID)])
+            if moving { try folders.moveLink() }
+            let answered = world.client.stateCalls + 1
+            asking.release()
+            while world.client.stateCalls < answered { await Task.yield() }
+            asking = await holdNextRefresh(world)
+        }
+        try await answer(folders.target, "proposal-2")
+        #expect(model.displayedProposalID == "proposal-2")
+        try await answer(folders.other, "proposal-3")
+        #expect(model.displayedProposalID == "proposal-2")
+        try await answer(folders.target, "proposal-4", moving: true)
+        #expect(model.displayedProposalID == "proposal-2")
+        asking.release()
+        expectQuietLaunch(world)
+    }
+
+    @Test func aPendingHandoffForALinkedFolderResumesUnchanged() async throws {
+        let folders = try LinkedFolders()
+        defer { folders.remove() }
+        let world = try makeSetupWorld(root: folders.link, configureRoot: true, done: true, probes: [.complete])
+        defer { world.refresh.release() }
+        let pending = UUID()
+        try seedContinuation(world.fixture.continuation, root: folders.link, pending: pending)
+        let record = continuationBytes(world.fixture.continuation)
+
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.handoffError != nil)
+        await world.fixture.model.retryHandoff()
+
+        guard case .ready(let handoff) = world.fixture.mailbox.loadStep5() else {
+            Issue.record("expected step 5")
+            return
+        }
+        #expect(handoff.handoffID == pending)
+        #expect(handoff.journalRootPath == folders.link.path)
+        #expect(continuationBytes(world.fixture.continuation) == record)
+        #expect(world.peer.launched == [setupPeerURL])
+        expectQuietLaunch(world)
     }
 
     @Test func cancellationDuringFinalizeDoesNotWriteOrLaunch() async throws {
@@ -1956,6 +2169,8 @@ extension JournalFirstRunModelTests {
         }
 
         #expect(world.client.stateCalls > calls)
+        let next = await holdNextRefresh(world)
+        defer { next.release() }
         #expect(world.fixture.model.displayedProposalID == "proposal-regenerated")
         await commit.value
         expectQuietLaunch(world)
@@ -2081,6 +2296,8 @@ extension JournalFirstRunModelTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(world.client.stateCalls > callsBefore)
+        let next = await holdNextRefresh(world)
+        defer { next.release() }
         #expect(world.fixture.model.ownerNameInput == "")
 
         // Empty submit sets nameFailure (not markFailure), bumps focus request, and calls zero actions.
@@ -2617,6 +2834,30 @@ private final class ReopenCallCounter: @unchecked Sendable {
     }
 }
 
+/// A link to `target`, which can be moved to `other`.
+private struct LinkedFolders {
+    let base: URL
+    var link: URL { base.appendingPathComponent("link", isDirectory: true).standardizedFileURL }
+    var target: URL { base.appendingPathComponent("target", isDirectory: true).standardizedFileURL }
+    var other: URL { base.appendingPathComponent("other", isDirectory: true).standardizedFileURL }
+
+    init() throws {
+        base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("journal-setup-link-\(UUID().uuidString)", isDirectory: true)
+        for folder in [target, other] {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+    }
+
+    func moveLink() throws {
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: other)
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: base) }
+}
+
 @MainActor
 private struct SetupWorld {
     var fixture: FirstRunModelFixture
@@ -2632,6 +2873,7 @@ private struct SetupWorld {
 
 @MainActor
 private func makeSetupWorld(
+    root suppliedRoot: URL? = nil,
     capability: Bool = true,
     configureRoot: Bool = false,
     provideCopy: Bool = true,
@@ -2664,9 +2906,11 @@ private func makeSetupWorld(
     fetchDiskUsage: JournalWindowModel.DiskUsageFetch? = nil,
     onStopSupervisor: (@Sendable () async -> Void)? = nil
 ) throws -> SetupWorld {
-    let root = FileManager.default.temporaryDirectory
+    let root = suppliedRoot ?? FileManager.default.temporaryDirectory
         .appendingPathComponent("journal-setup-root-\(UUID().uuidString)", isDirectory: true)
-    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    if suppliedRoot == nil {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
     let config = suppliedConfig ?? makeConfig()
     if configureRoot {
         config.journalRoot = root
@@ -2753,6 +2997,17 @@ private func makeSetupWorld(
         trace: trace,
         identity: identity
     )
+}
+
+/// Starts the next refresh and holds its request, by which time the one before it was handled.
+@MainActor
+private func holdNextRefresh(_ world: SetupWorld) async -> PerformGate {
+    let gate = PerformGate()
+    world.client.setStateGate(gate)
+    world.client.setHoldState(true)
+    world.refresh.release()
+    await gate.waitUntilEntered()
+    return gate
 }
 
 private func marklessUnavailableState(root: URL) -> JournalSetupState {

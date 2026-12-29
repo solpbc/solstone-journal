@@ -232,9 +232,13 @@ struct JournalLocalHTTPClient: Sendable {
         return endpoint
     }
 
+    /// Whether two paths lead to the same folder now, following links on disk. Compares paths, since
+    /// two URLs for one folder differ when only one ends in a slash. Never call it on the main actor.
     static func sameRoot(_ left: String, _ right: String) -> Bool {
-        URL(fileURLWithPath: left).resolvingSymlinksInPath().standardizedFileURL ==
-            URL(fileURLWithPath: right).resolvingSymlinksInPath().standardizedFileURL
+        func resolved(_ path: String) -> String {
+            URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+        }
+        return resolved(left) == resolved(right)
     }
 
     private func send(_ request: URLRequest, endpoint: Endpoint, language: String? = nil) async throws -> (Data, URLResponse) {

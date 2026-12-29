@@ -1405,12 +1405,12 @@ final class JournalFirstRunModel {
         var currentState = setupState
         if needsSaveName {
             do {
-                let saved = try await setupClient.perform(.saveName(trimmedName))
+                let answer = try await setupAnswer { try await $0.perform(.saveName(trimmedName)) }
                 guard stillCurrent(captured) else {
                     _ = endUserAction(captured)
                     return
                 }
-                guard stateIsConsistent(saved, root: journalRoot) else {
+                guard let saved = consistentState(answer) else {
                     _ = endUserAction(captured)
                     return
                 }
@@ -1437,9 +1437,9 @@ final class JournalFirstRunModel {
             return
         }
         do {
-            let state = try await setupClient.perform(.commitMark(proposalID: proposalID))
+            let answer = try await setupAnswer { try await $0.perform(.commitMark(proposalID: proposalID)) }
             guard endUserAction(captured) else { return }
-            guard stateIsConsistent(state, root: journalRoot) else { return }
+            guard let state = consistentState(answer) else { return }
             presentInteractiveState(state)
         } catch {
             await handleActionError(error, captured: captured, operation: .mark, conflictStaysOnMark: true)
@@ -1492,8 +1492,8 @@ final class JournalFirstRunModel {
         defer { finishWholeOperation() }
         let captured = epoch
         do {
-            let state = try await setupClient.perform(.saveThinking(choice: choice))
-            guard stateIsConsistent(state, root: journalRoot), state.thinking.saved,
+            let answer = try await setupAnswer { try await $0.perform(.saveThinking(choice: choice)) }
+            guard let state = consistentState(answer), state.thinking.saved,
                   state.thinking.choice?.rawValue == choice else {
                 if failUserAction(captured, operation: .thinkingSave) {
                     thinkingFailure = JournalFirstRunCopy.thinkingFailed
@@ -1527,11 +1527,11 @@ final class JournalFirstRunModel {
             return
         }
         do {
-            let state = try await setupClient.perform(
-                .finalize(timezone: TimeZone.autoupdatingCurrent.identifier)
-            )
+            let answer = try await setupAnswer {
+                try await $0.perform(.finalize(timezone: TimeZone.autoupdatingCurrent.identifier))
+            }
             guard endUserAction(captured) else { return }
-            if stateIsConsistent(state, root: root) {
+            if let state = consistentState(answer) {
                 setupState = state
                 displayedProposalID = state.mark.proposalID
             }
@@ -1568,9 +1568,9 @@ final class JournalFirstRunModel {
         defer { finishWholeOperation() }
         let captured = epoch
         do {
-            let state = try await setupClient.perform(.cancelThinkingDownload(attemptID: attemptID))
+            let answer = try await setupAnswer { try await $0.perform(.cancelThinkingDownload(attemptID: attemptID)) }
             guard endUserAction(captured) else { return }
-            guard stateIsConsistent(state, root: journalRoot) else { return }
+            guard let state = consistentState(answer) else { return }
             setupState = state
             displayedProposalID = state.mark.proposalID
         } catch {
@@ -1585,9 +1585,9 @@ final class JournalFirstRunModel {
         defer { finishWholeOperation() }
         let captured = epoch
         do {
-            let state = try await setupClient.perform(.retrySpeechDownload)
+            let answer = try await setupAnswer { try await $0.perform(.retrySpeechDownload) }
             guard endUserAction(captured) else { return }
-            guard stateIsConsistent(state, root: journalRoot) else { return }
+            guard let state = consistentState(answer) else { return }
             setupState = state
             displayedProposalID = state.mark.proposalID
         } catch {
@@ -1602,9 +1602,9 @@ final class JournalFirstRunModel {
         defer { finishWholeOperation() }
         let captured = epoch
         do {
-            let state = try await setupClient.perform(.startThinkingDownload)
+            let answer = try await setupAnswer { try await $0.perform(.startThinkingDownload) }
             guard endUserAction(captured) else { return }
-            guard stateIsConsistent(state, root: journalRoot) else { return }
+            guard let state = consistentState(answer) else { return }
             setupState = state
             displayedProposalID = state.mark.proposalID
         } catch {
@@ -1815,14 +1815,14 @@ final class JournalFirstRunModel {
             await landHomeIfCurrent(captured)
             return
         }
-        await presentServerStep(root: root, captured: captured)
+        await presentServerStep(captured: captured)
     }
 
-    private func presentServerStep(root: URL, captured: UInt64) async {
+    private func presentServerStep(captured: UInt64) async {
         do {
-            let state = try await setupClient.state()
+            let answer = try await setupAnswer { try await $0.state() }
             guard stillCurrent(captured) else { return }
-            guard stateIsConsistent(state, root: root) else { return }
+            guard let state = consistentState(answer) else { return }
             presentInteractiveState(state)
         } catch {
             guard stillCurrent(captured) else { return }
@@ -1953,7 +1953,7 @@ final class JournalFirstRunModel {
             case .complete:
                 await landHomeIfCurrent(captured)
             case .incomplete:
-                await presentServerStep(root: root, captured: captured)
+                await presentServerStep(captured: captured)
             }
         } catch {
             guard stillCurrent(captured) else { return }
@@ -1995,7 +1995,7 @@ final class JournalFirstRunModel {
                 if await resumeActive(allowDelivery: true, allowMint: true, captured: next) { return }
                 await landHomeIfCurrent(next)
             case .incomplete:
-                await presentServerStep(root: root, captured: next)
+                await presentServerStep(captured: next)
             }
         } catch {
             if actionOpen {
@@ -2135,13 +2135,13 @@ final class JournalFirstRunModel {
     private func sendRegenerate(captured: UInt64) async {
         let openedAction = actionInFlight && pendingOperation == .mark
         do {
-            let state = try await setupClient.perform(.regenerateMark)
+            let answer = try await setupAnswer { try await $0.perform(.regenerateMark) }
             if openedAction {
                 guard endUserAction(captured) else { return }
             } else {
                 guard stillCurrent(captured) else { return }
             }
-            guard stateIsConsistent(state, root: journalRoot) else { return }
+            guard let state = consistentState(answer) else { return }
             presentInteractiveState(state)
         } catch {
             await handleActionError(error, captured: captured, operation: .mark, conflictStaysOnMark: true)
@@ -2187,15 +2187,15 @@ final class JournalFirstRunModel {
         }
         switch envelope.reasonCode {
         case "speech_admission_pending":
-            let refreshed = try? await setupClient.state()
+            let answer = try? await setupAnswer { try await $0.state() }
             let ok = endUserAction(captured)
-            if ok, let refreshed, stateIsConsistent(refreshed, root: journalRoot) {
+            if ok, let answer, let refreshed = consistentState(answer) {
                 applyRefreshedState(refreshed)
             }
         case "proposal_conflict":
-            let refreshed = try? await setupClient.state()
+            let answer = try? await setupAnswer { try await $0.state() }
             let ok = endUserAction(captured)
-            if ok, let refreshed, stateIsConsistent(refreshed, root: journalRoot) {
+            if ok, let answer, let refreshed = consistentState(answer) {
                 setupState = refreshed
                 displayedProposalID = refreshed.mark.proposalID
                 syncOwnerNameFromState(refreshed)
@@ -2468,44 +2468,60 @@ final class JournalFirstRunModel {
 
     private func refreshOnce() async {
         let captured = epoch
-        let root = journalRoot.standardizedFileURL
         do {
-            let state = try await setupClient.state()
+            let answer = try await setupAnswer { try await $0.state() }
             guard stillCurrent(captured) else { return }
             guard !actionInFlight, wholeOperationDepth == 0 else { return }
-            guard journalRoot.standardizedFileURL.path == root.path else { return }
-            guard stateIsConsistent(state, root: root) else { return }
+            guard let state = consistentState(answer) else { return }
             applyRefreshedState(state)
         } catch {
             return
         }
     }
 
-    private func stateIsConsistent(_ state: JournalSetupState, root: URL) -> Bool {
-        guard samePath(state.journalPath, root) else { return false }
+    /// What the journal answered, and the folder that answer was confirmed to come from, if it was.
+    private struct SetupAnswer {
+        let state: JournalSetupState
+        let confirmedRoot: URL?
+    }
+
+    /// Asks the journal for its setup state, then checks which folder it named. The journal names the
+    /// folder a link leads to, so links are followed, after the answer: an answer from before a link
+    /// moved is no longer this folder's. That reads the disk, so it stays off the main actor, and
+    /// before the caller's own checks that the answer is still wanted.
+    private func setupAnswer(
+        _ request: (any JournalSetupClienting) async throws -> JournalSetupState
+    ) async throws -> SetupAnswer {
+        let root = journalRoot.standardizedFileURL
+        let state = try await request(setupClient)
+        let named = state.journalPath
+        let confirmed = await Task.detached { JournalLocalHTTPClient.sameRoot(named, root.path) }.value
+        return SetupAnswer(state: state, confirmedRoot: confirmed ? root : nil)
+    }
+
+    /// The answered state, if it came from the folder still selected and holds together.
+    private func consistentState(_ answer: SetupAnswer) -> JournalSetupState? {
+        guard answer.confirmedRoot?.path == journalRoot.standardizedFileURL.path else { return nil }
+        let state = answer.state
         switch state.mark.state {
         case .proposed:
-            guard let id = state.mark.proposalID, !id.isEmpty else { return false }
+            guard let id = state.mark.proposalID, !id.isEmpty else { return nil }
         case .unavailable:
-            guard state.mark.render == nil else { return false }
+            guard state.mark.render == nil else { return nil }
         case .locked:
-            guard let render = state.mark.render, JournalMark.validate(render) != nil else { return false }
+            guard let render = state.mark.render, JournalMark.validate(render) != nil else { return nil }
         }
         if state.thinking.saved {
-            guard state.thinking.choice != nil else { return false }
+            guard state.thinking.choice != nil else { return nil }
         } else {
-            guard state.thinking.choice == nil else { return false }
+            guard state.thinking.choice == nil else { return nil }
         }
-        return true
+        return state
     }
 
     private func canCancel(_ job: JournalSetupState.Job?) -> Bool {
         guard let job else { return false }
         return job.state == .downloading && !(job.attemptID ?? "").isEmpty
-    }
-
-    private func samePath(_ path: String, _ root: URL) -> Bool {
-        JournalSetupContinuationStore.standardizedPath(path) == root.standardizedFileURL.path
     }
 
     private func peerIdentity(_ url: URL) -> URL {
