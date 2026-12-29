@@ -78,10 +78,11 @@
       : val;
   }
 
-  // Browsers disagree about Marathi's digits, so its formatters are told which to use.
+  // Use the page's formatting locale (which names 0-9 digits where browsers default
+  // to native numerals, and provides a fallback list where date data is absent).
   function formatTag() {
     const { locale, formatLocale } = global.JournalI18n;
-    return locale === 'mr' ? formatLocale : locale || 'en-US';
+    return formatLocale || locale || 'en-US';
   }
 
   function formatCount(n) {
@@ -138,7 +139,8 @@
         year: 'numeric',
         timeZone: 'UTC',
       }).format(dt);
-      return loc.startsWith('en') ? formatted.toLowerCase() : formatted;
+      const primary = typeof loc === 'string' ? loc : global.JournalI18n.locale || 'en-US';
+      return primary.startsWith('en') ? formatted.toLowerCase() : formatted;
     } catch (_) {
       return raw;
     }

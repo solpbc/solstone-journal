@@ -209,8 +209,8 @@ pub(crate) fn save_apple(
     (run, None)
 }
 
-/// A count as a person reads a large one: 2,000,000.
-fn grouped(n: u64) -> String {
+/// A count with locale-appropriate grouping separators.
+fn grouped(locale: &str, n: u64) -> String {
     let digits = n.to_string();
     let mut out = String::new();
     for (index, digit) in digits.chars().enumerate() {
@@ -219,7 +219,22 @@ fn grouped(n: u64) -> String {
         }
         out.push(digit);
     }
-    out
+    solstone_core_cli_copy::figure(locale, &out)
+}
+
+fn preview_apple_count(locale: &str, n: u64, id: &str) -> String {
+    let formatted = grouped(locale, n);
+    solstone_core_cli_copy::render_for(
+        locale,
+        id,
+        &[
+            (
+                "quantity",
+                solstone_core_cli_copy::Value::Cardinal(i64::try_from(n).unwrap_or(i64::MAX)),
+            ),
+            ("count", solstone_core_cli_copy::Value::String(&formatted)),
+        ],
+    )
 }
 
 /// What an Apple export holds, counted in one pass that stages and writes
@@ -307,22 +322,7 @@ pub(crate) fn preview_apple(
         )
     );
     if let Some((first, last)) = &preview.span {
-        let count = |n: u64, id: &str| {
-            let formatted = grouped(n);
-            solstone_core_cli_copy::render_for(
-                locale,
-                id,
-                &[
-                    (
-                        "quantity",
-                        solstone_core_cli_copy::Value::Cardinal(
-                            i64::try_from(n).unwrap_or(i64::MAX),
-                        ),
-                    ),
-                    ("count", solstone_core_cli_copy::Value::String(&formatted)),
-                ],
-            )
-        };
+        let count = |n: u64, id: &str| preview_apple_count(locale, n, id);
         let workouts = count(preview.workouts, "journal.cli.importer.count.workout");
         let nights = count(preview.nights, "journal.cli.importer.count.night");
         let mindful = count(

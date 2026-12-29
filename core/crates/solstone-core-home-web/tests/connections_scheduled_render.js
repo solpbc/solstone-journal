@@ -258,3 +258,47 @@ const dee = { entity_id: 'dee', name: 'Dee Mention', evidence_class: 'semantic',
   const html = renderConnectionsHtml(pulse);
   assert(!html.includes('pulse-connections-evidence'), 'evidence class absent for messaged-with');
 }
+
+// Case 10: Connection moment counts follow the page's formatting locale, not hardcoded en-US
+{
+  const bigNeighbor = {
+    entity_id: 'n_big',
+    name: 'Sam Patel',
+    evidence_class: 'semantic',
+    count: 100000,
+    last_seen: '20260501',
+    kinds: [{ kind: 'works-with' }],
+  };
+  for (const [lang, expected] of [['hi', '1,00,000'], ['de', '100.000'], ['my', '100,000']]) {
+    const loc = { href: '' };
+    const doc = {
+      documentElement: { lang },
+      readyState: 'loading',
+      addEventListener() {},
+      querySelector() { return null; },
+    };
+    const win = {
+      createViewReady: () => () => {},
+      location: loc,
+      document: doc,
+      addEventListener() {},
+      JournalFormat: { day: (day) => String(day || '') },
+    };
+    win.window = win;
+    doc.defaultView = win;
+    vm.runInNewContext(withViewRuntime(source), { window: win, document: doc, console }, { filename: 'home.js' });
+    const html = win.__connections.renderConnectionsHtml({
+      connections: {
+        state: 'ok',
+        total: 1,
+        neighbors: [bigNeighbor],
+        kind_words: {},
+        attendance_kinds: ['attended-with', 'co-present', 'scheduled-with'],
+      },
+    });
+    assert(html.includes(expected), `${lang}: expected ${expected} in ${html}`);
+    if (lang === 'my') {
+      assert(!/[\u1040-\u1049]/.test(html), `my: unexpected Myanmar digits in ${html}`);
+    }
+  }
+}

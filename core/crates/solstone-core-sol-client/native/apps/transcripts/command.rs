@@ -604,8 +604,8 @@ fn truncated_output(locale: &str, text: &str, max_bytes: usize) -> CommandOutput
                     locale,
                     "journal.cli.sol.call.transcripts.truncated",
                     [
-                        ("total", &comma_usize(encoded.len())),
-                        ("maximum", &comma_usize(max_bytes))
+                        ("total", &comma_usize(locale, encoded.len())),
+                        ("maximum", &comma_usize(locale, max_bytes))
                     ]
                 )
             ),
@@ -615,7 +615,7 @@ fn truncated_output(locale: &str, text: &str, max_bytes: usize) -> CommandOutput
     stdout_line(text)
 }
 
-fn comma_usize(value: usize) -> String {
+fn comma_usize(locale: &str, value: usize) -> String {
     let raw = value.to_string();
     let mut output = String::new();
     for (index, ch) in raw.chars().rev().enumerate() {
@@ -624,7 +624,8 @@ fn comma_usize(value: usize) -> String {
         }
         output.push(ch);
     }
-    output.chars().rev().collect()
+    let grouped: String = output.chars().rev().collect();
+    solstone_core_cli_copy::figure(locale, &grouped)
 }
 
 fn pending_slot_range(start: &str) -> (String, String) {
@@ -868,12 +869,33 @@ fn stderr(value: impl AsRef<str>) -> CommandOutput {
 
 #[cfg(test)]
 mod tests {
-    use super::{pending_slot_range, slot_overlaps_range};
+    use super::{pending_slot_range, slot_overlaps_range, truncated_output};
 
     #[test]
     fn a_pending_segment_in_the_last_slot_attaches_to_a_range_ending_at_midnight() {
         let (start, end) = pending_slot_range("23:50");
         assert_eq!((start.as_str(), end.as_str()), ("23:45", "24:00"));
         assert!(slot_overlaps_range((&start, &end), ("21:00", "24:00")));
+    }
+
+    #[test]
+    fn truncated_output_formats_byte_counts_for_the_readers_locale() {
+        let body = "a".repeat(200_005);
+        for (locale, expected_total, expected_max) in [
+            ("en-US", "200,005", "200,000"),
+            ("hi", "2,00,005", "2,00,000"),
+            ("mr", "2,00,005", "2,00,000"),
+            ("te", "2,00,005", "2,00,000"),
+            ("de", "200.005", "200.000"),
+            ("fr", "200\u{202f}005", "200\u{202f}000"),
+            ("my", "200,005", "200,000"),
+        ] {
+            let out = truncated_output(locale, &body, 200_000);
+            assert!(
+                out.stderr.contains(expected_total) && out.stderr.contains(expected_max),
+                "{locale}: expected {expected_total}/{expected_max} in {:?}",
+                out.stderr
+            );
+        }
     }
 }

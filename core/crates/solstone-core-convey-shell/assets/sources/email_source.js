@@ -199,20 +199,21 @@
 
   function formatBytes(bytes) {
     const n = Number(bytes);
-    if (!Number.isFinite(n) || n <= 0) return '0 MB';
-    const mb = n / 1e6;
-    let digits = 0;
-    if (mb < 10) digits = 1;
+    const locale = (global.JournalI18n && (global.JournalI18n.formatLocale || global.JournalI18n.locale)) || 'en-US';
+    const isZero = !Number.isFinite(n) || n <= 0;
+    const mb = isZero ? 0 : n / 1e6;
+    const value = isZero ? 0 : (mb < 0.1 ? 0.1 : mb);
+    const digits = isZero ? 0 : (mb < 10 ? 1 : 0);
     try {
-      return new Intl.NumberFormat('en-US', {
+      return new Intl.NumberFormat(locale, {
         style: 'unit',
         unit: 'megabyte',
         unitDisplay: 'short',
         maximumFractionDigits: digits,
         minimumFractionDigits: 0,
-      }).format(mb < 0.1 ? 0.1 : mb);
+      }).format(value);
     } catch (_) {
-      return (mb < 0.1 ? 0.1 : mb).toFixed(digits) + ' MB';
+      return value.toFixed(digits) + ' MB';
     }
   }
 

@@ -166,6 +166,7 @@ async function settle() { for (let i = 0; i < 8; i += 1) await flush(); }
 
 function harness(manifestDir, handler, opts = {}) {
   const { doc, root } = makeDoc();
+  if (opts.lang) doc.documentElement = { lang: opts.lang };
   const requests = [];
   const ready = [];
   const dispatchedEvents = [];
@@ -7056,6 +7057,54 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(h.root.querySelector('#email-new-password').value, 'newer pass word');
     assert.ok(!JSON.stringify(h.shell.notices).includes('newer pass'));
     h.handle.dispose();
+  });
+
+  await test('attachment size formatting follows the journal locale, including zero bytes and Burmese Latin digits', async () => {
+    const scan = { complete: true, paused: false, checked: 100, total: 100, sent_found: 20, eligible_sent: 18, earliest_month: 'march 2024', bodies_read: 0 };
+    const acc = { sent_total: 20, in_journal: 0, removed_by_owner: 0, outside_choice: 18, left_out: { total: 0 } };
+    const preview = (encodedBytes) => ({
+      range: '30d', types: ['replies', 'new_messages', 'forwards'],
+      ranges: { '30d': 18, '6m': 18, '1y': 18, all: 18, none: 0 },
+      range_deltas: { '30d': 18, '6m': 18, '1y': 18, all: 18, none: 0 },
+      types_in_selected_range: { replies: 10, new_messages: 5, forwards: 3 },
+      selected_messages: 18, delta_messages: 18,
+      estimate: { segments: 12, days: 4, thoughts: 12 },
+      delta_estimate: { segments: 12, days: 4, thoughts: 12 },
+      left_out: { total: 0 }, earliest_month: 'march 2024', covered_ranges: ['30d'],
+      files: {
+        sent: { files: 1, encoded_bytes: encodedBytes, unsupported: 0, too_large: 0, uncertain: 0, images: 1, pdfs: 0, already_synced: 0 },
+        answered: { files: 0, encoded_bytes: 0, unsupported: 0, too_large: 0, uncertain: 0, images: 0, pdfs: 0, already_synced: 0 },
+        automatic_limit: 8388608,
+        hard_limit: 33554432,
+      },
+    });
+    const casesToCheck = [
+      ['en-US', 9400000, '9.4 MB'],
+      ['de', 9400000, '9,4 MB'],
+      ['fr', 9400000, '9,4\u202fMo'],
+      ['my', 9400000, '9.4 MB'],
+      ['fr', 0, '0\u202fMo'],
+      ['my', 0, '0 MB'],
+    ];
+    for (const [lang, bytes, expected] of casesToCheck) {
+      const h = harness(manifestDir, async ({ url, method }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          return { status: 200, body: { source: 'email', state: 'setting_up', phase: 'awaiting_choice', provider: 'gmail', account: 'maya.chen@gmail.com', connected: true, syncing: false, scan, sync: { active: false, done: 0, total: 0 }, accounting: acc, runs: [] } };
+        }
+        if (url.startsWith('/app/sources/api/email/choice-preview') && method === 'GET') {
+          return { status: 200, body: preview(bytes) };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      }, { lang });
+      await settle();
+      const fold = h.root.querySelector('[data-files-breakdown]');
+      assert.ok(fold !== null, `${lang}/${bytes}: expected breakdown fold`);
+      assert.ok(fold.textContent.includes(expected), `${lang}/${bytes}: expected ${JSON.stringify(expected)} in ${JSON.stringify(fold.textContent)}`);
+      if (lang === 'my') {
+        assert.doesNotMatch(fold.textContent, /[\u1040-\u1049]/, `${lang}/${bytes}: unexpected Myanmar digits`);
+      }
+      h.handle.dispose();
+    }
   });
 
   return cases;

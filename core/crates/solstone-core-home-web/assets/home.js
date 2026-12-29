@@ -2965,8 +2965,8 @@
       const count = Number(neighbor.count || 0);
       const day = formatConnectionDay(neighbor.last_seen);
       return day
-        ? window.JournalI18n.render('journal.window.home.connections.moments.recent.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString('en-US')], ['day', midSentenceDay(day)]])
-        : window.JournalI18n.render('journal.window.home.connections.moments.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString('en-US')]]);
+        ? window.JournalI18n.render('journal.window.home.connections.moments.recent.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString(window.JournalI18n.formatLocale)], ['day', midSentenceDay(day)]])
+        : window.JournalI18n.render('journal.window.home.connections.moments.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', count.toLocaleString(window.JournalI18n.formatLocale)]]);
     }
 
     // The evidence line repeated the name back under itself on every row but one,

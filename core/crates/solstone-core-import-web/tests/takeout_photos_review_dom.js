@@ -1146,6 +1146,20 @@ function sampleSelectionReady(overrides = {}) {
     cases += 1;
   }
 
+  // 20. Burmese dates and counts use the digits in our messages, including with a fallback list.
+  {
+    for (const formatLocale of ['my-u-nu-latn', ['my-u-nu-latn', 'en-GB']]) {
+      const h = makeHarness(async () => jsonResponse(200, sampleSelectionReady()));
+      h.window.JournalI18n = { ...h.i18n, locale: 'my', formatLocale };
+      h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+      await h.flush();
+      assert.match(h.root.textContent, /2019/);
+      assert.doesNotMatch(h.root.textContent, /2019-04/);
+      assert.doesNotMatch(h.root.textContent, /[\u1040-\u1049]/);
+    }
+    cases += 1;
+  }
+
   console.log(`DOM CASES: ${cases} passed`);
 })().catch((err) => {
   console.error(err);

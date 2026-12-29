@@ -60,7 +60,20 @@ pub(crate) fn ics_summary(
     days: usize,
     counts: &crate::ics_notes::CalendarNoteCounts,
 ) -> String {
-    let locale = solstone_core_cli_copy::cli_locale();
+    ics_summary_for(
+        solstone_core_cli_copy::cli_locale(),
+        entry_count,
+        days,
+        counts,
+    )
+}
+
+pub(crate) fn ics_summary_for(
+    locale: &str,
+    entry_count: u64,
+    days: usize,
+    counts: &crate::ics_notes::CalendarNoteCounts,
+) -> String {
     let events = cardinal_count(
         locale,
         "journal.cli.importer.count.calendar.event",
@@ -101,7 +114,7 @@ pub(crate) fn ics_summary(
     }
     if counts.truncated_series > 0 {
         let count_str = counts.truncated_series.to_string();
-        let limit = grouped(crate::ics_notes::MAX_SERIES_OCCURRENCES as u64);
+        let limit = grouped(locale, crate::ics_notes::MAX_SERIES_OCCURRENCES as u64);
         summary.push_str(&solstone_core_cli_copy::render_for(
             locale,
             "journal.cli.importer.summary.ics.truncated.series",
@@ -134,7 +147,7 @@ pub(crate) fn ics_summary(
         ));
     }
     if counts.over_limit > 0 {
-        let limit = grouped(crate::ics_notes::MAX_IMPORT_LINES as u64);
+        let limit = grouped(locale, crate::ics_notes::MAX_IMPORT_LINES as u64);
         summary.push_str(&solstone_core_cli_copy::display_for(
             locale,
             "journal.cli.importer.summary.ics.over.limit",
@@ -150,8 +163,8 @@ pub(crate) fn noun(count: u64, one: &'static str, many: &'static str) -> &'stati
     if count == 1 { one } else { many }
 }
 
-/// A count with thousands separators, as an owner reads it: `200,000`.
-fn grouped(value: u64) -> String {
+/// A count with locale-appropriate grouping separators, as an owner reads it.
+fn grouped(locale: &str, value: u64) -> String {
     let digits = value.to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (index, digit) in digits.chars().enumerate() {
@@ -160,7 +173,7 @@ fn grouped(value: u64) -> String {
         }
         out.push(digit);
     }
-    out
+    solstone_core_cli_copy::figure(locale, &out)
 }
 
 /// One file written into one segment of the import's stream.
@@ -747,12 +760,43 @@ fn hints(source: RegistrySource) -> StreamHints {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn counts_are_grouped_by_thousands() {
-        assert_eq!(super::grouped(0), "0");
-        assert_eq!(super::grouped(999), "999");
-        assert_eq!(super::grouped(5_000), "5,000");
-        assert_eq!(super::grouped(200_000), "200,000");
-        assert_eq!(super::grouped(1_234_567), "1,234,567");
+    fn counts_are_grouped_for_the_readers_locale() {
+        assert_eq!(super::grouped("en-US", 0), "0");
+        assert_eq!(super::grouped("en-US", 999), "999");
+        assert_eq!(super::grouped("en-US", 5_000), "5,000");
+        assert_eq!(super::grouped("en-US", 200_000), "200,000");
+        assert_eq!(super::grouped("en-US", 1_234_567), "1,234,567");
+        for locale in ["hi", "mr", "te"] {
+            assert_eq!(super::grouped(locale, 200_000), "2,00,000", "{locale}");
+            assert_eq!(super::grouped(locale, 1_234_567), "12,34,567", "{locale}");
+        }
+        assert_eq!(super::grouped("de", 200_000), "200.000");
+        assert_eq!(super::grouped("fr", 200_000), "200\u{202f}000");
+        assert_eq!(super::grouped("my", 200_000), "200,000");
+    }
+
+    #[test]
+    fn ics_summary_formats_limits_for_the_readers_locale() {
+        let counts = crate::ics_notes::CalendarNoteCounts {
+            truncated_series: 1,
+            over_limit: 1,
+            ..Default::default()
+        };
+        for (locale, series_limit, line_limit) in [
+            ("en-US", "5,000", "200,000"),
+            ("hi", "5,000", "2,00,000"),
+            ("mr", "5,000", "2,00,000"),
+            ("te", "5,000", "2,00,000"),
+            ("de", "5.000", "200.000"),
+            ("fr", "5\u{202f}000", "200\u{202f}000"),
+            ("my", "5,000", "200,000"),
+        ] {
+            let summary = super::ics_summary_for(locale, 4, 1, &counts);
+            assert!(
+                summary.contains(series_limit) && summary.contains(line_limit),
+                "{locale}: expected {series_limit} and {line_limit} in {summary:?}"
+            );
+        }
     }
 
     #[test]

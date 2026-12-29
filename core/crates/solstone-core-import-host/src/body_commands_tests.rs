@@ -697,8 +697,23 @@ mod page_start {
 
 #[test]
 fn a_large_count_reads_with_its_thousands_marked() {
-    assert_eq!(grouped(0), "0");
-    assert_eq!(grouped(999), "999");
-    assert_eq!(grouped(1_000), "1,000");
-    assert_eq!(grouped(2_000_000), "2,000,000");
+    assert_eq!(grouped("en-US", 0), "0");
+    assert_eq!(grouped("en-US", 999), "999");
+    assert_eq!(grouped("en-US", 1_000), "1,000");
+    assert_eq!(grouped("en-US", 2_000_000), "2,000,000");
+    for (locale, expected) in [
+        ("en-US", "2,000,000"),
+        ("hi", "20,00,000"),
+        ("mr", "20,00,000"),
+        ("te", "20,00,000"),
+        ("de", "2.000.000"),
+        ("fr", "2\u{202f}000\u{202f}000"),
+        ("my", "2,000,000"),
+    ] {
+        let rendered = preview_apple_count(locale, 2_000_000, "journal.cli.importer.count.reading");
+        assert!(
+            rendered.contains(expected),
+            "{locale}: expected {expected} in {rendered:?}"
+        );
+    }
 }
