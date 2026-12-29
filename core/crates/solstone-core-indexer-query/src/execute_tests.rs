@@ -2725,6 +2725,7 @@ fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
         Some(crate::Said {
             keys: source.into_iter().chain(moment).collect(),
             time: Some(path.clone()),
+            ..Default::default()
         })
     };
     let read = || {
@@ -2758,6 +2759,101 @@ fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
     let (shown, times, repeats) = read();
     assert!(shown[0].ends_with("/activity.md"), "{shown:?}");
     assert_eq!((shown.len(), times, repeats), (1, 2, 2));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_moment_is_one_hit_that_says_what_else_matched_in_it() {
+    let root = temp_root("one-moment");
+    let root = root.as_path();
+    // Best first within each moment. The third moment's best says what the
+    // first moment's does, so its next best stands for it.
+    for (name, text) in [
+        ("100000_300/talents/activity.md", "kiln kiln kiln kiln"),
+        ("100000_300/talents/topics.md", "kiln kiln fired today"),
+        (
+            "100000_300/talents/screen_text.md",
+            "kiln shelves cooled by the river while the others waited",
+        ),
+        ("110000_300/talents/activity.md", "kiln kiln kiln cold"),
+        ("120000_300/talents/activity.md", "kiln kiln kiln kiln"),
+        (
+            "120000_300/talents/topics.md",
+            "kiln glaze and shelves again",
+        ),
+        ("130000_300/talents/activity.md", "kiln note one"),
+        ("130000_300/talents/topics.md", "kiln note two"),
+    ] {
+        let path = root.join("chronicle/20260102/desk").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, text).unwrap();
+    }
+    scan_journal(root, true).unwrap();
+    let said = |hit: &crate::SearchHit| {
+        let path = &hit.metadata.path;
+        Some(crate::Said {
+            keys: vec![hit.text.clone()],
+            time: Some(path.clone()),
+            // The last moment's entries each stand on their own.
+            moment: path
+                .split_once("/talents/")
+                .map(|(moment, _)| moment.to_owned())
+                .filter(|moment| !moment.ends_with("/130000_300")),
+        })
+    };
+    let read = |limit| {
+        let mut owner_index = open_owner_index(root, OwnerBoundary).unwrap();
+        let resolved = owner_index
+            .resolve_counts(
+                &SearchRequest::new("kiln", Order::Relevance),
+                reference_date(),
+            )
+            .unwrap();
+        owner_index
+            .fetch_day_hits_said_once(
+                &resolved.plan,
+                &["20260102".to_owned()],
+                limit,
+                false,
+                &said,
+            )
+            .unwrap()
+            .remove(0)
+    };
+    let day = read(10);
+    let shown = day
+        .hits
+        .iter()
+        .map(|hit| {
+            let (_, name) = hit.metadata.path.split_once("/desk/").unwrap();
+            let names = |found: &std::collections::BTreeMap<i64, Vec<(String, String)>>| {
+                found.get(&hit.row_id).map_or(0, Vec::len)
+            };
+            (name, (names(&day.beside), names(&day.said_at)))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    assert_eq!(
+        shown,
+        std::collections::BTreeMap::from([
+            ("100000_300/talents/activity.md", (2, 2)),
+            ("110000_300/talents/activity.md", (0, 1)),
+            ("120000_300/talents/topics.md", (0, 1)),
+            ("130000_300/talents/activity.md", (0, 1)),
+            ("130000_300/talents/topics.md", (0, 1)),
+        ])
+    );
+    let beside = day
+        .beside
+        .values()
+        .flatten()
+        .map(|(agent, _)| agent.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(beside, ["topics", "screen_text"]);
+    assert_eq!(day.repeats, 3);
+    // The day has one count of its hits however many are shown.
+    for limit in 1..6 {
+        assert_eq!(read(limit).repeats, 3, "{limit}");
+    }
     fs::remove_dir_all(root).unwrap();
 }
 

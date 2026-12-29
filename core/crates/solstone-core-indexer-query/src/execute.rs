@@ -1722,11 +1722,15 @@ pub fn open_owner_index(
 
 /// What a match says, so another that says the same on its day can be told from
 /// one that doesn't.
+#[derive(Default)]
 pub struct Said {
     /// Matches that share one of these say the same.
     pub keys: Vec<String>,
     /// When it was said, where that is known.
     pub time: Option<String>,
+    /// The moment it was kept in, when that moment is one hit however many of
+    /// its entries match.
+    pub moment: Option<String>,
 }
 
 /// What a match says, or nothing for one that is always a hit of its own.
@@ -1739,8 +1743,11 @@ pub struct DayHits {
     pub hits: Vec<SearchHit>,
     /// By the row of a hit: when and where it was said, the hit's own first.
     pub said_at: BTreeMap<i64, Vec<(String, String)>>,
-    /// How many matches say what a better one on their day says, whether or not
-    /// that one is among the hits.
+    /// By the row of a hit: the agent and path of each other match in its
+    /// moment that says something else, best first.
+    pub beside: BTreeMap<i64, Vec<(String, String)>>,
+    /// How many matches say what a better one on their day says, or are in its
+    /// moment, whether or not that one is among the hits.
     pub repeats: u64,
 }
 
@@ -1753,6 +1760,8 @@ struct DayRead {
     found: DayHits,
     /// What has been said so far, each with its place in `shown`.
     said: HashMap<String, usize>,
+    /// The moments met so far, each with its place in `shown`.
+    moments: HashMap<String, usize>,
     /// The hit that shows each thing said, if one does.
     shown: Vec<Option<i64>>,
     looked: usize,
@@ -1764,6 +1773,7 @@ impl DayRead {
         Self {
             found,
             said: HashMap::new(),
+            moments: HashMap::new(),
             shown: Vec::new(),
             looked: 0,
             done: false,
@@ -1880,9 +1890,10 @@ impl OwnerIndex {
             .map(without_repeats)
     }
 
-    /// An owner's hits, where matches that say the same on one day are one hit:
-    /// the best of them, with when and where each was said. A day is read past
-    /// its limit to find them, up to `LOOK_FOR_REPEATS` matches.
+    /// An owner's hits, where matches that say the same on one day are one hit,
+    /// and so are those of one moment: the best of them, with when and where
+    /// each was said and what else matched in the moment. A day is read past its
+    /// limit to find them, up to `LOOK_FOR_REPEATS` matches.
     pub fn fetch_day_hits_said_once(
         &mut self,
         plan: &SearchPlan,
@@ -4986,34 +4997,15 @@ impl QueryConnection {
                 }
                 read.looked += 1;
             }
-            let said = said.and_then(|said| said(&hit)).map(|Said { keys, time }| {
-                let before = keys.iter().filter_map(|key| read.said.get(key).copied());
-                // One of them may have been out of date, and so not a hit.
-                let place = before.min_by_key(|place| read.shown[*place].is_none());
-                read.found.repeats += u64::from(place.is_some());
-                let place = place.unwrap_or_else(|| {
-                    read.shown.push(None);
-                    read.shown.len() - 1
-                });
-                for key in keys {
-                    read.said.entry(key).or_insert(place);
-                }
-                (place, time.map(|time| (time, hit.metadata.path.clone())))
-            });
-            if let Some((place, at)) = &said
-                && let Some(row) = read.shown[*place]
-            {
-                // Only its time is shown, so its text needs no check.
-                let said_at = read.found.said_at.entry(row).or_default();
-                said_at.extend(at.clone());
-                continue;
-            }
-            if read.found.hits.len() == per_day_limit {
-                continue;
-            }
-            if solstone_core_format::content::screen_text::is_screen_text_path(&hit.metadata.path)
-                && let Some(journal) = journal_root.as_deref()
-                && !*source_checks
+            let mut current = |hit: &SearchHit| {
+                let Some(journal) = journal_root.as_deref().filter(|_| {
+                    solstone_core_format::content::screen_text::is_screen_text_path(
+                        &hit.metadata.path,
+                    )
+                }) else {
+                    return true;
+                };
+                *source_checks
                     .entry((
                         hit.metadata.path.clone(),
                         hit.metadata.source_digest.clone(),
@@ -5028,10 +5020,62 @@ impl QueryConnection {
                         .flatten()
                         .is_some_and(|digest| Some(&digest) == hit.metadata.source_digest.as_ref())
                     })
+            };
+            let said = said
+                .and_then(|said| said(&hit))
+                .map(|Said { keys, time, moment }| {
+                    let before = keys.iter().filter_map(|key| read.said.get(key).copied());
+                    // One of them may have been out of date, and so not a hit.
+                    let same = before.min_by_key(|place| read.shown[*place].is_none());
+                    let beside = moment
+                        .as_ref()
+                        .filter(|_| same.is_none())
+                        .and_then(|moment| read.moments.get(moment).copied());
+                    read.found.repeats += u64::from(same.or(beside).is_some());
+                    let place = same.or(beside).unwrap_or_else(|| {
+                        read.shown.push(None);
+                        read.shown.len() - 1
+                    });
+                    // A moment's hit shows its own words and not those of what is
+                    // folded into it, so only its own can be said again elsewhere.
+                    if beside.is_none() {
+                        for key in keys {
+                            read.said.entry(key).or_insert(place);
+                        }
+                    }
+                    // Said before in another moment, it leaves this one to its
+                    // next best match.
+                    if same.is_none()
+                        && let Some(moment) = moment
+                    {
+                        read.moments.entry(moment).or_insert(place);
+                    }
+                    (
+                        place,
+                        beside.is_some(),
+                        time.map(|time| (time, hit.metadata.path.clone())),
+                    )
+                });
+            if let Some((place, beside, at)) = &said
+                && let Some(row) = read.shown[*place]
             {
+                if !beside {
+                    // Only its time is shown, so its text needs no check.
+                    let said_at = read.found.said_at.entry(row).or_default();
+                    said_at.extend(at.clone());
+                } else if current(&hit) {
+                    read.found
+                        .beside
+                        .entry(row)
+                        .or_default()
+                        .push((hit.metadata.agent.clone(), hit.metadata.path.clone()));
+                }
                 continue;
             }
-            if let Some((place, at)) = said {
+            if read.found.hits.len() == per_day_limit || !current(&hit) {
+                continue;
+            }
+            if let Some((place, _, at)) = said {
                 read.shown[place] = Some(hit.row_id);
                 read.found
                     .said_at

@@ -15,7 +15,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
-use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{ENGLISH, list, response_locale, strings, text};
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
 use solstone_core_format::content::{is_activity_path, owner_activity, owner_activity_ids};
 use solstone_core_format::markdown::plain_text_from_literal;
@@ -295,6 +295,7 @@ fn search_response_with_index_in(
     // What an owner's card says is on it once, with the other times it was
     // said. Two purchases can read the same and still be two.
     let mut said_at = BTreeMap::new();
+    let mut beside = BTreeMap::new();
     let read = if owner_view && !query.transactions {
         // A few more than are shown: two can still turn out to read the same.
         owner_index
@@ -309,6 +310,7 @@ fn search_response_with_index_in(
                 days.into_iter()
                     .map(|day| {
                         said_at.insert(day.day.clone(), (day.said_at, day.repeats));
+                        beside.extend(day.beside);
                         (day.day, day.hits)
                     })
                     .collect()
@@ -574,6 +576,9 @@ fn search_response_with_index_in(
                         .into_iter()
                         .map(|(time, path)| json!({"time": time, "path": path}))
                         .collect();
+                }
+                if let Some(beside) = beside.remove(&row) {
+                    hit["also_matched"] = Value::String(kinds(locale, &beside));
                 }
                 hit
             })
@@ -1070,17 +1075,60 @@ fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
         Cow::Owned,
     );
     let words = said_words(&owner_excerpt(path, text, query));
-    if words.is_empty() {
-        return None;
-    }
     let mut keys = Vec::new();
-    if time.is_some() {
+    if time.is_some() && !words.is_empty() {
         keys.push(format!("{agent}\0{stream}\0{facet}\0{words}"));
     }
     if let Some((moment, words)) = said_in_moment(path, &words) {
         keys.push(format!("{moment}\0{words}"));
     }
-    (!keys.is_empty()).then_some(Said { keys, time })
+    let moment = one_moment(path);
+    (!keys.is_empty() || moment.is_some()).then_some(Said { keys, time, moment })
+}
+
+/// The moment an entry was kept in, when that moment is one result: what the
+/// journal wrote about it, and the lines it heard or saw there.
+///
+/// Those say what one stretch of time was, and all of them open at that moment.
+/// Whatever arrived there as a thing of its own stays a result of its own and
+/// has nothing folded into it: a message, a post, a purchase, a document, a
+/// note, a page that was read. So do the lines of a longer recording, which can
+/// be about many things.
+fn one_moment(path: &str) -> Option<String> {
+    use solstone_core_format::{
+        content::{is_audio_transcript_path, screen_text::is_screen_text_path},
+        segment::segment_start_and_length,
+    };
+    /// Capture closes a moment every five minutes, give or take.
+    const CAPTURED_SECONDS: u64 = 360;
+    let (day, stream, key) = moment(path)?;
+    let captured = is_screen_text_path(path) || is_audio_transcript_path(path);
+    let one = if captured {
+        segment_start_and_length(key).is_some_and(|(_, seconds)| seconds <= CAPTURED_SECONDS)
+    } else {
+        // Each entry of the first is a document. A possible name is a guess.
+        path.contains(&format!("/{key}/talents/"))
+            && !path.ends_with("/documents.json")
+            && !solstone_core_possible_names::is_possible_names_path(path)
+    };
+    one.then(|| format!("{day}/{}/{key}", stream.unwrap_or_default()))
+}
+
+/// The kinds of entry a card stands for beside its own, best match first and
+/// each once, in the words the page has for them.
+fn kinds(locale: &str, beside: &[(String, String)]) -> String {
+    let mut kinds = Vec::new();
+    for (agent, path) in beside {
+        let kind = match path.rsplit('/').next() {
+            Some("sense.md") => text(locale, "journal.window.search.hit.names"),
+            Some("sense.json") => text(locale, "journal.window.search.agent.pulse"),
+            _ => agent_label_for_locale(locale, agent),
+        };
+        if !kinds.contains(&kind) {
+            kinds.push(kind);
+        }
+    }
+    list(locale, &kinds)
 }
 
 /// The id of the activity each hit was written from, where that is certain.
@@ -3816,6 +3864,141 @@ mod facet_reader_tests {
     }
 
     #[tokio::test]
+    async fn a_moment_is_one_result_and_what_arrived_in_it_is_its_own() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let write = |segment: &str, name: &str, words: &str| {
+            let path = root.join("chronicle/20260202").join(segment).join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, words).unwrap();
+        };
+        let lines = |lines: [&str; 3]| {
+            let mut rows = vec!["{\"model\":\"test\"}".to_owned()];
+            for (at, line) in lines.iter().enumerate() {
+                rows.push(json!({"start": format!("09:0{at}:00"), "text": line}).to_string());
+            }
+            rows.join("\n")
+        };
+        let summary =
+            |words: &str| json!({"content_type": "meeting", "activity_summary": words}).to_string();
+        // One stretch of time, kept many ways.
+        write(
+            "desk/090000_300",
+            "talents/activity.md",
+            "Kiln, kiln, kiln.",
+        );
+        write(
+            "desk/090000_300",
+            "talents/topics.md",
+            "# Topics\n\n- kiln repair\n",
+        );
+        write(
+            "desk/090000_300",
+            "talents/sense.json",
+            &summary("Looked over the kiln with a neighbor who had one like it years ago."),
+        );
+        write(
+            "desk/090000_300",
+            "audio.jsonl",
+            &lines([
+                "the kiln is cold",
+                "is the kiln broken",
+                "a new kiln costs more",
+            ]),
+        );
+        // An hour's recording is about many things.
+        write(
+            "desk/120000_3600",
+            "audio.jsonl",
+            &lines([
+                "paint for the kiln shed",
+                "lunch by the kiln",
+                "a kiln for the school",
+            ]),
+        );
+        // Messages and what was written about them.
+        write(
+            "import.chatgpt/150000_300",
+            "conversation_transcript.jsonl",
+            &lines([
+                "how hot is a kiln",
+                "how long to fire a kiln",
+                "where to buy a kiln",
+            ]),
+        );
+        write(
+            "import.chatgpt/150000_300",
+            "talents/sense.json",
+            &summary("Asked three things about a kiln."),
+        );
+        write(
+            "import.chatgpt/150000_300",
+            "talents/activity.md",
+            "Read about how a kiln is bought and fired.",
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |owner_view, limit| {
+            body_to_json(search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("kiln".into()),
+                    owner_view,
+                    limit: Some(limit),
+                    ..Default::default()
+                },
+            ))
+        };
+        let agent = search(false, 100).await;
+        let all = agent["total"].as_u64().unwrap();
+        assert_eq!(all, 14, "{agent}");
+        let found = search(true, 100).await;
+        let hits = found["days"][0]["results"].as_array().unwrap();
+        let in_moment = |key: &str| {
+            hits.iter()
+                .filter(|hit| hit["path"].as_str().unwrap().contains(key))
+                .collect::<Vec<_>>()
+        };
+        let [card] = in_moment("/090000_300/")[..] else {
+            panic!("{found}")
+        };
+        let label = |id| text(ENGLISH, id);
+        let kinds = card["also_matched"]
+            .as_str()
+            .unwrap()
+            .split(", ")
+            .collect::<Vec<_>>();
+        let mut sorted = kinds.clone();
+        sorted.sort_unstable();
+        let mut expected = [
+            "journal.window.search.agent.audio",
+            "journal.window.search.agent.pulse",
+            "journal.window.search.agent.topics",
+        ]
+        .map(label);
+        expected.sort_unstable();
+        assert_eq!(sorted, expected, "{card}");
+        for hit in in_moment("/120000_3600/") {
+            assert!(hit["also_matched"].is_null(), "{hit}");
+        }
+        assert_eq!(in_moment("/120000_3600/").len(), 3, "{found}");
+        // The three messages, and one for what was written about them.
+        assert_eq!(in_moment("/150000_300/").len(), 4, "{found}");
+
+        // The page's own numbers agree, however many it shows.
+        for limit in [1, 3, 5, 100] {
+            let found = search(true, limit).await;
+            let day = &found["days"][0];
+            let shown = day["results"].as_array().unwrap().len();
+            assert_eq!(
+                (&found["total"], &day["total"], &day["showing"]),
+                (&json!(8), &json!(8), &json!(shown)),
+                "{limit}"
+            );
+            assert_eq!(shown, limit.min(8), "{limit}");
+        }
+    }
+
+    #[tokio::test]
     async fn a_place_has_its_times_marked_and_a_match_takes_a_whole_time() {
         let path = "20260202/location.md";
         let line = "- a visit your phone reported at Cafe 21:15: arrived 21:46, left 22:10.";
@@ -4008,10 +4191,12 @@ mod facet_reader_tests {
             entry["content"],
             "## terminal\n- screen test content, & <img src=x> &lt;tag&gt;"
         );
+        // Only the screen's line has this word. A word both have is one result
+        // for the owner, who sees a moment once.
         let owner = body_to_json(search_response(
             root.clone(),
             SearchQuery {
-                q: Some("content".to_string()),
+                q: Some("img".to_string()),
                 owner_view: true,
                 ..Default::default()
             },

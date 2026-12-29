@@ -350,6 +350,8 @@
   const screenTime=recordTime||dateOnly||social?'':hitClock(hit);
   if(screenTime)meta.append(node('span','search-citation',screenTime));
   if(Array.isArray(hit.also)&&hit.also.length)meta.append(alsoTimes(hit.also));
+  // What else of the same moment matched, folded into this card.
+  if(hit.also_matched)meta.append(node('span','',window.JournalI18n.render('journal.window.search.hit.also.matched',[['kinds',String(hit.also_matched)]])));
   card.append(meta);
   if(social&&typeof social.title==='string'&&social.title.trim()){
    card.append(node('strong','search-social-title',social.title.trim()));

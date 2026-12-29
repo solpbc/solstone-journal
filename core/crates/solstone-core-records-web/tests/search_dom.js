@@ -348,6 +348,15 @@ test('an activity opens at itself on its day, and only when the journal names it
   assert.strictEqual(card().querySelectorAll('a').length, 0);
 });
 
+test('a card says what else of its moment matched, and says nothing when nothing did', () => {
+  const env = seededSearch();
+  const said = (more) => env.window.renderHit({ path: '20260403/desk/090000_300/talents/activity.md', stream: 'desk', text: 'kiln', ...more }, '')
+    .querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
+  const line = (kinds) => env.window.JournalI18n.render('journal.window.search.hit.also.matched', [['kinds', kinds]]);
+  assert.ok(said({ also_matched: 'topics, names' }).includes(line('topics, names')));
+  assert.strictEqual(said({ also_matched: 'topics' }).length, said().length + 1);
+});
+
 test('a time inside the words reads on the page clock and no other number changes', () => {
   const env = seededSearch();
   const words = (text) => env.window.renderHit({ path: '20260403/location.md', text }, '').querySelector('.search-excerpt').textContent;
