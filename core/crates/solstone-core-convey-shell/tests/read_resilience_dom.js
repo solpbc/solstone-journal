@@ -6,6 +6,7 @@
 // retry, and the stream's watchdog, all on a simulated clock.
 
 const assert = require('assert');
+const { getEventListeners } = require('node:events');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -84,11 +85,12 @@ function controlledBody() {
 function makeServer() {
   const calls = [];
   function fetch(input, init = {}) {
-    const url = new URL(String(input), ORIGIN + '/app/home/');
+    const url = new URL(input instanceof Request ? input.url : String(input), ORIGIN + '/app/home/');
     return new Promise((resolve, reject) => {
       const call = {
         url: url.pathname + url.search,
-        method: String(init.method || 'GET').toUpperCase(),
+        input,
+        method: String(init.method || input.method || 'GET').toUpperCase(),
         init,
         aborted: false,
         settled: false,
@@ -339,7 +341,7 @@ function makePage({ scripts = ['api.js'], servedBy = '' } = {}) {
     setInterval: clock.setInterval,
     clearInterval: clock.clearInterval,
     Date: FakeDate,
-    AbortController, DOMException, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
+    AbortController, DOMException, Request, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
     Promise, JSON, Map, Set, WeakMap, Error, TypeError, Math, Number, String, Object, Array,
     EventSource: FakeEventSource,
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
@@ -454,6 +456,26 @@ asyncCase('bounds: the page\'s own fetch reads are bounded too, and its writes a
   assert.strictEqual(write.done, false);
   assert.strictEqual(outside.done, false);
   assert.strictEqual(stream.done, false);
+});
+
+asyncCase('bounds: bodyless replies release the caller, park listener and clock at headers', async () => {
+  for (const [method, status, body] of [['HEAD', 404, null], ['GET', 204, null], ['HEAD', 200, '']]) {
+    const page = makePage();
+    const caller = new AbortController();
+    const listeners = () => getEventListeners(caller.signal, 'abort').length;
+    const pending = page.window.fetch('/static/0123456789abcdef/app.js', { method, signal: caller.signal });
+    const call = page.server.last();
+    assert.deepStrictEqual([page.clock.count(), listeners()], [1, 1]);
+    call.respond(status, body);
+    const answer = await pending;
+    assert.strictEqual(answer.status, status);
+    if (body === null) assert.strictEqual(answer.body, null);
+    assert.deepStrictEqual([page.clock.count(), listeners()], [0, 0]);
+    page.window.solDashboardHost = { onScreen: false };
+    page.window.dispatchEvent({ type: 'sol-host-state' });
+    caller.abort();
+    assert.strictEqual(call.aborted, false);
+  }
 });
 
 // ---- retries
@@ -1163,6 +1185,59 @@ asyncCase('early: a plain fetch adopts by its exact address too', async () => {
   assert.strictEqual(page.server.calls.length, 1);
   assert.strictEqual(read.value.status, 200);
 });
+
+asyncCase('early: a Request keeps its headers and cancellation separate from the early read', async () => {
+  const page = makePage();
+  earlyTable(page);
+  const path = '/app/home/api/pulse';
+  const early = earlyRead(page, path);
+  const caller = new AbortController();
+  const request = new Request(ORIGIN + path, { headers: { 'X-Test': 'raw' }, signal: caller.signal });
+  const read = page.window.fetch(request);
+  const call = page.server.last();
+  assert.strictEqual(call.url, path);
+  assert.strictEqual(new Headers(call.init.headers || call.input.headers).get('X-Test'), 'raw');
+  caller.abort();
+  await assert.rejects(read, { name: 'AbortError' });
+  assert.ok(call.aborted && !early.call.aborted);
+  early.call.respond(200, '{"ok":true}', JSON_TYPE);
+  assert.deepStrictEqual(await (await page.window.fetch(path)).json(), { ok: true });
+  assert.strictEqual(page.server.calls.length, 2);
+});
+
+for (const by of ['apiJson', 'fetch']) {
+  asyncCase(`early: ${by} discards the old deadline while confirming a resend`, async () => {
+    for (const outcome of ['same', 'other', 'cancel']) {
+      const page = makePage();
+      const path = '/app/home/api/pulse';
+      earlyTable(page);
+      const { call } = earlyRead(page, path);
+      await page.clock.advance(29999);
+      let confirm;
+      page.window.solDashboardLock = { sameForReads: () => new Promise(resolve => { confirm = resolve; }) };
+      const caller = new AbortController();
+      const read = settledState(page.window[by](path, { signal: caller.signal, retry: false }));
+      await flush();
+      call.respond(200, '<html>');
+      await page.clock.advance(2);
+      assert.strictEqual(page.server.calls.length, 1);
+      if (outcome === 'cancel') caller.abort();
+      confirm(outcome === 'other' ? 'other' : 'same');
+      await page.clock.advance(29999);
+      if (outcome === 'same') {
+        assert.strictEqual(page.server.calls.length, 2);
+        assert.ok(!read.done && !page.server.last().aborted);
+        page.server.last().respond(200, '{"ok":true}', JSON_TYPE);
+        await flush();
+        assert.deepStrictEqual(by === 'fetch' ? await read.value.json() : read.value, { ok: true });
+      } else {
+        assert.strictEqual(page.server.calls.length, 1);
+        assert.strictEqual(read.error?.name, outcome === 'cancel' ? 'AbortError' : 'TypeError');
+      }
+      assert.strictEqual(page.clock.count(), 0);
+    }
+  });
+}
 
 const UNUSABLE = [
   ['a redirect', () => ({ ok: true, status: 200, redirected: true, headers: new Headers(JSON_TYPE), body: null })],

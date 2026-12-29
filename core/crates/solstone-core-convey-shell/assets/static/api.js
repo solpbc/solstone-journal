@@ -565,7 +565,7 @@
   function resend(gate, ask) {
     const how = { resent: true };
     const go = () => (gate.stopped() ? gate.ask(how).then(go) : ask());
-    return () => (!gate || gate.sure(how) ? ask() : gate.ask(how).then(go));
+    return !gate || gate.sure(how) ? ask() : gate.ask(how).then(go);
   }
 
   // Resolves as the request would. `ask` makes the ordinary request. A gateway
@@ -588,8 +588,44 @@
     });
   }
 
-  function earlyFirstByteMs(entry, boundMs) {
-    return Math.max(1, boundMs - Math.max(0, Date.now() - entry.startedAt));
+  function readClock(url, bounds, controller) {
+    const arrived = arrivalsOf(url);
+    let timer = null;
+    let failure = null;
+    const stop = () => {
+      stopTimer(timer);
+      timer = null;
+    };
+    const abort = (reason) => {
+      failure = reason;
+      controller.abort(reason);
+    };
+    const arm = (kind, ms, early) => {
+      stop();
+      if (!ms) return;
+      const elapsed = early ? Math.max(0, Date.now() - early.startedAt) : 0;
+      timer = startTimer(() => abort(new ReadDeadlineError(kind, ms, url)), Math.max(1, ms - elapsed));
+    };
+    const start = (early, gate, send, usable) => {
+      const ask = () => {
+        arm('first-byte', bounds?.firstByteMs);
+        return send();
+      };
+      if (!early) return ask();
+      arm('first-byte', bounds?.firstByteMs, early);
+      return adoptEarly(early, controller.signal, () => {
+        stop();
+        return resend(gate, () => {
+          if (controller.signal.aborted) throw reasonOf(controller.signal);
+          return ask();
+        });
+      }, usable);
+    };
+    const progress = (response) => {
+      arrived(response);
+      arm('stall', bounds?.stallMs);
+    };
+    return { start, progress, stop, abort, get failure() { return failure; } };
   }
 
   // A read the next view can't draw without, made before that view replaces the
@@ -652,9 +688,7 @@
   // the stall clock. Any signal in `signals` aborts it.
   function boundedAttempt(url, fetchOptions, bounds, signals, { early: table, usable, gate } = {}) {
     const controller = new Abort();
-    const arrived = arrivalsOf(url);
-    let failure = null;
-    let timer = null;
+    const clock = readClock(url, bounds, controller);
     const live = signals.filter(Boolean);
     const onAbort = (event) => controller.abort(reasonOf(event?.target));
     live.forEach(signal => {
@@ -662,39 +696,17 @@
       else signal.addEventListener('abort', onAbort, { once: true });
     });
     const release = () => {
-      stopTimer(timer);
+      clock.stop();
       live.forEach(signal => signal.removeEventListener('abort', onAbort));
     };
-    const arm = (kind, ms, delay = ms) => {
-      stopTimer(timer);
-      if (!ms) return;
-      // A deadline aborts with its own error, which is what the read rejects
-      // with; it is never mistaken for a view that has gone.
-      timer = startTimer(() => {
-        failure = new ReadDeadlineError(kind, ms, url);
-        controller.abort(failure);
-      }, delay);
-    };
-    const ask = () => {
-      arm('first-byte', bounds?.firstByteMs);
+    const early = takeEarly(url, fetchOptions, table);
+    const started = clock.start(early, gate, () => {
       const options = { ...fetchOptions, signal: controller.signal };
       return sendOut(rawFetch(), url, window.solWindowRequest?.(url, options) ?? options, url);
-    };
-
-    let started;
-    const early = takeEarly(url, fetchOptions, table);
-    if (early) {
-      if (bounds?.firstByteMs) {
-        arm('first-byte', bounds.firstByteMs, earlyFirstByteMs(early, bounds.firstByteMs));
-      }
-      started = adoptEarly(early, controller.signal, resend(gate, ask), usable);
-    } else {
-      started = ask();
-    }
+    }, usable);
     return started.then(
       (response) => {
-        arrived(response);
-        arm('stall', bounds?.stallMs);
+        clock.progress(response);
         const readText = async () => {
           try {
             const reader = response.body && typeof response.body.getReader === 'function'
@@ -709,13 +721,12 @@
             for (;;) {
               const { done, value } = await reader.read();
               if (done) break;
-              arrived(response);
-              arm('stall', bounds?.stallMs);
+              clock.progress(response);
               text += decoder.decode(value, { stream: true });
             }
             return text + decoder.decode();
           } catch (error) {
-            throw failure || error;
+            throw clock.failure || error;
           } finally {
             release();
             if (!isRead(fetchOptions?.method)) tell('sol:change-read');
@@ -732,7 +743,7 @@
       },
       (error) => {
         release();
-        throw failure || error;
+        throw clock.failure || error;
       }
     );
   }
@@ -1044,34 +1055,34 @@
 
   // A response whose body is read through the stall clock. The fields a
   // caller reads from a fetched response stay as fetch gave them.
-  function streamedResponse(attempt) {
-    const { response, discard } = attempt;
-    if (!response.body || NULL_BODY_STATUSES.has(response.status) || typeof ReadableStream !== 'function'
-        || typeof Response !== 'function') {
+  function streamedResponse(response, clock, finish, unanswered, method) {
+    clock.progress(response);
+    if (method === 'HEAD' || response.body === null || NULL_BODY_STATUSES.has(response.status)) {
+      finish();
       return response;
     }
+    if (!response.body || typeof ReadableStream !== 'function' || typeof Response !== 'function') return response;
     const reader = response.body.getReader();
-    const stalled = attempt.stalled;
     const body = new ReadableStream({
       async pull(controller) {
         try {
           const { done, value } = await reader.read();
           if (done) {
-            attempt.finish();
+            finish();
             controller.close();
             return;
           }
-          attempt.progress();
+          clock.progress(response);
           controller.enqueue(value);
         } catch (error) {
-          attempt.finish();
-          const reason = stalled() || error;
-          attempt.unanswered(reason);
+          finish();
+          const reason = clock.failure || error;
+          unanswered(reason);
           controller.error(reason);
         }
       },
       cancel(reason) {
-        discard();
+        finish();
         return reader.cancel(reason).catch(() => {});
       }
     });
@@ -1128,7 +1139,7 @@
     };
     const send = (parked, reasked) => {
       const sent = window.solDashboardHost?.sending();
-      return fetchOnce(input, init, url, gate).then(async (response) => {
+      return fetchOnce(input, init, url, gate, method).then(async (response) => {
         if (reasked || !isLoopbackRefusal(response) || !(await window.solDashboardHost?.restoreAccess(sent))) return response;
         response.body?.cancel?.()?.catch?.(() => {});
         return ask(parked, true, true);
@@ -1180,23 +1191,18 @@
     }
   }
 
-  function fetchOnce(input, init, url, gate) {
-    const fetchImpl = nativeFetch;
-    const bounds = readBoundsFor(url);
-    const arrived = arrivalsOf(url);
+  function fetchOnce(input, init, url, gate, method) {
     const controller = new Abort();
+    const clock = readClock(url, readBoundsFor(url), controller);
     const callerSignal = init?.signal || (isRequest(input) ? input.signal : null);
-    let failure = null;
-    let timer = null;
     const parked = parking.signal;
     const finish = () => {
-      stopTimer(timer);
+      clock.stop();
       callerSignal?.removeEventListener('abort', onAbort);
       parked.removeEventListener('abort', onPark);
     };
     const onPark = () => {
-      failure = PARKED;
-      controller.abort(PARKED);
+      clock.abort(PARKED);
       finish();
     };
     if (!init?.offScreen) parked.addEventListener('abort', onPark, { once: true });
@@ -1209,52 +1215,18 @@
       if (callerSignal.aborted) controller.abort(reasonOf(callerSignal));
       else callerSignal.addEventListener('abort', onAbort, { once: true });
     }
-    const arm = (kind, ms, delay = ms) => {
-      stopTimer(timer);
-      // A deadline aborts with its own error, which is what the read rejects
-      // with; it is never mistaken for a view that has gone.
-      timer = startTimer(() => {
-        failure = new ReadDeadlineError(kind, ms, url);
-        controller.abort(failure);
-      }, delay);
-    };
     // A read that ended with no whole answer, which `readOutcome` tells. One
     // its caller stopped says nothing about the journal.
     const unanswered = (reason) => {
       if (callerSignal?.aborted || reason === null || typeof reason !== 'object') return;
       outcomes.set(reason, 'transient');
     };
-    const ask = () => {
-      arm('first-byte', bounds.firstByteMs);
-      return fetchImpl(input, { ...(init || {}), signal: controller.signal });
-    };
-    let started;
     const early = isRequest(input) ? null : takeEarly(url, init);
-    if (early) {
-      arm('first-byte', bounds.firstByteMs, earlyFirstByteMs(early, bounds.firstByteMs));
-      started = adoptEarly(early, controller.signal, resend(gate, ask));
-    } else {
-      started = ask();
-    }
-    return started.then(
-      (response) => {
-        arrived(response);
-        arm('stall', bounds.stallMs);
-        return streamedResponse({
-          response,
-          discard: finish,
-          finish,
-          unanswered,
-          progress: () => {
-            arrived(response);
-            arm('stall', bounds.stallMs);
-          },
-          stalled: () => failure
-        });
-      },
+    return clock.start(early, gate, () => nativeFetch(input, { ...init, signal: controller.signal })).then(
+      (response) => streamedResponse(response, clock, finish, unanswered, method),
       (error) => {
         finish();
-        const reason = failure || error;
+        const reason = clock.failure || error;
         unanswered(reason);
         throw reason;
       }
