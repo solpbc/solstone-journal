@@ -40,7 +40,7 @@ journal.cli.backup.config.missing.credential = thiếu thông tin xác thực sa
 
 journal.cli.backup.config.recovery.parse = khóa khôi phục phải có đúng 64 ký tự { $Crockford } sau khi dọn ký tự thừa
 
-journal.cli.backup.config.stored.keys = khóa sao lưu phải là chuỗi khi có mặt
+journal.cli.backup.config.stored.keys = khóa sao lưu phải là chuỗi nếu có
 
 journal.cli.backup.config.teardown.recovery.corrupt = bản ghi về lần tắt và xóa bản sao lưu bị hỏng hoặc không hợp lệ.
 
@@ -72,7 +72,7 @@ journal.cli.backup.destination.refused.repo.missing = không tìm thấy bản s
 
 journal.cli.backup.destination.refused.repository.key.refused = đã có một bản sao lưu ở đó nhưng khóa khôi phục của bạn không mở được. chọn đích khác. chưa lưu gì.
 
-journal.cli.backup.destination.refused.setup.cut.short = một lần thiết lập trước đó ở đó bị ngắt giữa chừng và không hoàn tất được. dùng một thư mục trống trong bucket của bạn. chưa lưu gì.
+journal.cli.backup.destination.refused.setup.cut.short = một lần thiết lập trước ở đó bị ngắt giữa chừng và không hoàn tất được. dùng một thư mục trống trong bucket của bạn. chưa lưu gì.
 
 journal.cli.backup.destination.refused.timeout = đích không phản hồi kịp. kiểm tra kho sao lưu và thông tin xác thực, rồi thử lại. chưa lưu gì.
 
@@ -80,7 +80,7 @@ journal.cli.backup.destination.setup.failed = không thiết lập được bả
 
 journal.cli.backup.destination.switch.confirm = để chuyển sang nơi khác, chạy lại với { $confirm_new_repository_flag }.
 
-journal.cli.backup.destination.switch.lead = đó là một kho sao lưu khác. bản sao lưu hiện có của bạn vẫn nằm yên ở chỗ cũ, không thay đổi, và nhật ký của bạn sẽ không sao lưu vào hay khôi phục từ kho đó.
+journal.cli.backup.destination.switch.lead = đó là một kho sao lưu khác. bản sao lưu hiện có của bạn vẫn nằm yên ở chỗ cũ, không thay đổi, và nhật ký của bạn sẽ không còn sao lưu vào hay khôi phục từ bản sao lưu cũ đó.
 
 journal.cli.backup.enable.complete = đã bật sao lưu.
 
@@ -104,7 +104,7 @@ journal.cli.backup.enable.refused.other = không mở được đích. kiểm tr
 
 journal.cli.backup.enable.refused.repository.key.refused = đã có một bản sao lưu ở đó nhưng khóa khôi phục của bạn không mở được. chọn đích khác. chưa bật gì.
 
-journal.cli.backup.enable.refused.setup.cut.short = một lần thiết lập trước đó ở đó bị ngắt giữa chừng và không hoàn tất được. dùng một thư mục trống trong bucket của bạn. chưa bật gì.
+journal.cli.backup.enable.refused.setup.cut.short = một lần thiết lập trước ở đó bị ngắt giữa chừng và không hoàn tất được. dùng một thư mục trống trong bucket của bạn. chưa bật gì.
 
 journal.cli.backup.enable.refused.timeout = đích không phản hồi kịp. kiểm tra kho sao lưu và thông tin xác thực, rồi thử lại. chưa bật gì.
 
@@ -134,7 +134,7 @@ journal.cli.backup.init.failed = không khởi tạo được kho sao lưu.
 
 journal.cli.backup.init.retained = không khởi tạo được kho sao lưu; cần xem lại trạng thái thao tác được giữ lại.
 
-journal.cli.backup.input.io = lỗi i/o trên { $stdin_stream }.
+journal.cli.backup.input.io = lỗi I/O trên { $stdin_stream }.
 
 journal.cli.backup.input.json = { $json_format } không hợp lệ trên { $stdin_stream }: { $error }
 
@@ -146,7 +146,7 @@ journal.cli.backup.offload.media.byte.overflow = tổng số byte tệp phương
 
 journal.cli.backup.offload.media.file.overflow = tổng số tệp phương tiện bị tràn số
 
-journal.cli.backup.offload.preview.held = chưa thể xem trước việc chuyển tệp phương tiện sang bản sao lưu (chỉ đọc). chưa bắt đầu chuyển gì.
+journal.cli.backup.offload.preview.held = hiện không xem trước được (chỉ đọc) việc chuyển tệp phương tiện sang bản sao lưu. chưa bắt đầu chuyển gì.
 
 journal.cli.backup.offload.restore.day.invalid = ngày không hợp lệ.
 
@@ -198,7 +198,7 @@ journal.cli.backup.offload.restore.reason.restore.conflict = một tệp khác �
 
 journal.cli.backup.offload.restore.reason.restore.held = nhật ký của bạn chưa tiếp tục khôi phục được
 
-journal.cli.backup.offload.restore.reason.restore.not.published = ít nhất một tệp chưa đưa về lại được nhật ký của bạn lần này và chưa có gì bị thay thế, thử lại sau
+journal.cli.backup.offload.restore.reason.restore.not.published = ít nhất một tệp chưa đưa về lại được nhật ký của bạn lần này và không có gì được đặt vào chỗ đó, thử lại sau
 
 journal.cli.backup.offload.restore.reason.segment.identity = nhật ký của bạn không ghép khớp được một số tệp với bản ghi âm hoặc màn hình nào nên chưa khôi phục những tệp đó
 
@@ -210,22 +210,22 @@ journal.cli.backup.offload.restore.reason.timeout = bản sao lưu phản hồi 
 
 journal.cli.backup.offload.restore.reason.unknown.code = đã dừng không rõ lý do ({ $code })
 
-journal.cli.backup.offload.restore.reason.verification.failed = một tệp đã khôi phục không khớp với dữ liệu gốc đáng có, nên có thể bị hỏng
+journal.cli.backup.offload.restore.reason.verification.failed = một tệp đã khôi phục không khớp với nội dung lẽ ra phải có, nên có thể bị hỏng
 
-journal.cli.backup.offload.restore.step.unreadable = chạy lại đúng lệnh khôi phục đó. nếu vẫn chưa lấy lại đủ, hãy tìm trợ giúp. trước khi mọi thứ trở về đủ, để nguyên bản sao lưu như hiện tại: không tắt và không đổi đích. đó có thể là bản duy nhất của phần chưa lấy lại được.
+journal.cli.backup.offload.restore.step.unreadable = chạy lại đúng lệnh khôi phục đó. nếu vẫn chưa lấy lại đủ, hãy tìm trợ giúp. cho đến khi mọi thứ trở về đủ, để nguyên bản sao lưu như hiện tại: không tắt và không đổi nơi lưu trữ. đó có thể là bản duy nhất của phần chưa lấy lại được.
 
-journal.cli.backup.offload.restore.storage.elsewhere = nhật ký của bạn đã sao lưu một số bản ghi từ { $dates } vào nơi lưu trữ trước đó. giữ nguyên nơi lưu trữ đó. nếu chuyển về lại được, bạn có thể thử khôi phục các bản ghi đó từ đó.
+journal.cli.backup.offload.restore.storage.elsewhere = nhật ký của bạn đã sao lưu một số bản ghi âm và bản ghi màn hình từ { $dates } vào nơi lưu trữ trước đó. giữ nguyên nơi lưu trữ đó. nếu chuyển về lại được, bạn có thể thử khôi phục ở đó.
 
 journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
-   *[other] nhật ký của bạn đã sao lưu một số bản ghi từ { $days } ngày khác nhau vào nơi lưu trữ trước đó. giữ nguyên nơi lưu trữ đó. nếu chuyển về lại được, bạn có thể thử khôi phục các bản ghi đó từ đó.
+   *[other] nhật ký của bạn đã sao lưu một số bản ghi âm và bản ghi màn hình từ { $days } ngày khác nhau vào nơi lưu trữ trước đó. giữ nguyên nơi lưu trữ đó. nếu chuyển về lại được, bạn có thể thử khôi phục ở đó.
 }
 
-journal.cli.backup.offload.restore.storage.skipped = một số bản ghi mà nhật ký của bạn đã sao lưu vào nơi lưu trữ trước đó chưa quay về.
+journal.cli.backup.offload.restore.storage.skipped = một số bản ghi âm và bản ghi màn hình mà nhật ký của bạn đã sao lưu vào nơi lưu trữ trước đó chưa quay về.
 
-journal.cli.backup.offload.restore.storage.unknown = nhật ký của bạn không rõ bản sao lưu nào giữ một số bản ghi từ { $dates }. giữ nguyên mọi nơi lưu trữ sao lưu trước đó cho đến khi bạn biết rõ.
+journal.cli.backup.offload.restore.storage.unknown = nhật ký của bạn không rõ bản sao lưu nào giữ một số bản ghi âm và bản ghi màn hình từ { $dates }. giữ nguyên mọi nơi lưu trữ sao lưu trước đó cho đến khi bạn biết rõ.
 
 journal.cli.backup.offload.restore.storage.unknown.days = { $days_quantity ->
-   *[other] nhật ký của bạn không rõ bản sao lưu nào giữ một số bản ghi từ { $days } ngày khác nhau. giữ nguyên mọi nơi lưu trữ sao lưu trước đó cho đến khi bạn biết rõ.
+   *[other] nhật ký của bạn không rõ bản sao lưu nào giữ một số bản ghi âm và bản ghi màn hình từ { $days } ngày khác nhau. giữ nguyên mọi nơi lưu trữ sao lưu trước đó cho đến khi bạn biết rõ.
 }
 
 journal.cli.backup.offload.restore.unfinished = quá trình khôi phục kết thúc chưa trọn vẹn, thử lại sau.
@@ -246,7 +246,7 @@ journal.cli.backup.pause.complete = đã tạm dừng sao lưu. chạy `{ $comma
 
 journal.cli.backup.pause.off = sao lưu đang tắt nên không có gì để tạm dừng.
 
-journal.cli.backup.paused = sao lưu đang tạm dừng nên chưa chạy gì. chạy `{ $resume }` để tiếp tục.
+journal.cli.backup.paused = sao lưu đang tạm dừng nên không chạy. chạy `{ $resume }` để bắt đầu lại.
 
 journal.cli.backup.payload.backend = thiếu loại nơi lưu trữ.
 
@@ -260,53 +260,53 @@ journal.cli.backup.payload.repository = thiếu kho sao lưu.
 
 journal.cli.backup.payload.unsupported = loại nơi lưu trữ không được hỗ trợ.
 
-journal.cli.backup.prune.busy = một lượt kiểm tra hoặc dọn bớt bản sao lưu khác đang chạy nên lệnh này chưa chạy. thử lại sau.
+journal.cli.backup.prune.busy = một lượt kiểm tra bản sao lưu hoặc một lượt dọn bớt khác đang chạy nên lệnh này chưa chạy. thử lại sau.
 
 journal.cli.backup.prune.complete = đã dọn bớt bản chụp theo thời gian giữ.
 
-journal.cli.backup.prune.damaged = lượt kiểm tra thấy bản sao lưu của bạn bị hỏng nên tạm hoãn việc dọn bớt. hãy tìm trợ giúp cho lỗi này và để nguyên bản sao lưu như hiện tại cho đến khi xong: không tắt và không đổi đích.
+journal.cli.backup.prune.damaged = lượt kiểm tra thấy bản sao lưu của bạn bị hỏng nên tạm hoãn việc dọn bớt. hãy tìm trợ giúp cho lỗi này và để nguyên bản sao lưu như hiện tại cho đến lúc đó: không tắt và không đổi nơi lưu trữ.
 
-journal.cli.backup.prune.detail.failure.rclone.unavailable = dọn bớt thất bại: chương trình { $rclone_program } không có sẵn. { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.rclone.unavailable = không dọn bớt được: chương trình { $rclone_program } không có sẵn. { $detail_field }{ $detail }
 
-journal.cli.backup.prune.detail.failure.restic.unavailable = dọn bớt thất bại: chương trình sao lưu { $restic_program } không có sẵn. { $detail_field }{ $detail }
+journal.cli.backup.prune.detail.failure.restic.unavailable = không dọn bớt được: chương trình sao lưu { $restic_program } không có sẵn. { $detail_field }{ $detail }
 
-journal.cli.backup.prune.failure.access = dọn bớt thất bại: đích đã từ chối quyền ghi này.
+journal.cli.backup.prune.failure.access = không dọn bớt được: đích đã từ chối quyền ghi này.
 
-journal.cli.backup.prune.failure.auth.failed = dọn bớt thất bại: khóa sao lưu không mở được đích.
+journal.cli.backup.prune.failure.auth.failed = không dọn bớt được: khóa sao lưu không mở được đích.
 
-journal.cli.backup.prune.failure.binding.invalid = dọn bớt thất bại: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
+journal.cli.backup.prune.failure.binding.invalid = không dọn bớt được: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
 
-journal.cli.backup.prune.failure.binding.superseded = dọn bớt thất bại: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
+journal.cli.backup.prune.failure.binding.superseded = không dọn bớt được: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
 
-journal.cli.backup.prune.failure.broker.error = dọn bớt thất bại: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
+journal.cli.backup.prune.failure.broker.error = không dọn bớt được: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
 
-journal.cli.backup.prune.failure.broker.unreachable = dọn bớt thất bại: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
+journal.cli.backup.prune.failure.broker.unreachable = không dọn bớt được: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
 
-journal.cli.backup.prune.failure.bucket.not.found = dọn bớt thất bại: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
+journal.cli.backup.prune.failure.bucket.not.found = không dọn bớt được: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
 
-journal.cli.backup.prune.failure.failed = dọn bớt thất bại: đã dừng vì lỗi.
+journal.cli.backup.prune.failure.failed = không dọn bớt được: đã dừng vì lỗi.
 
-journal.cli.backup.prune.failure.journal.path.unresolved = dọn bớt thất bại: không tìm thấy nhật ký của bạn.
+journal.cli.backup.prune.failure.journal.path.unresolved = không dọn bớt được: không tìm thấy nhật ký của bạn.
 
-journal.cli.backup.prune.failure.locked = dọn bớt thất bại: bản sao lưu ở đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
+journal.cli.backup.prune.failure.locked = không dọn bớt được: bản sao lưu ở đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
 
-journal.cli.backup.prune.failure.not.turned.on.in.portal = dọn bớt thất bại: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
+journal.cli.backup.prune.failure.not.turned.on.in.portal = không dọn bớt được: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
 
-journal.cli.backup.prune.failure.rclone.unavailable = dọn bớt thất bại: chương trình { $rclone_program } không có sẵn.
+journal.cli.backup.prune.failure.rclone.unavailable = không dọn bớt được: chương trình { $rclone_program } không có sẵn.
 
-journal.cli.backup.prune.failure.repo.exists = dọn bớt thất bại: đã có bản sao lưu ở đó.
+journal.cli.backup.prune.failure.repo.exists = không dọn bớt được: đã có bản sao lưu ở đó.
 
-journal.cli.backup.prune.failure.repo.missing = dọn bớt thất bại: không tìm thấy đích sao lưu.
+journal.cli.backup.prune.failure.repo.missing = không dọn bớt được: không tìm thấy đích sao lưu.
 
-journal.cli.backup.prune.failure.repository.unsupported = dọn bớt thất bại: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
+journal.cli.backup.prune.failure.repository.unsupported = không dọn bớt được: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
 
-journal.cli.backup.prune.failure.restic.unavailable = dọn bớt thất bại: chương trình sao lưu { $restic_program } không có sẵn.
+journal.cli.backup.prune.failure.restic.unavailable = không dọn bớt được: chương trình sao lưu { $restic_program } không có sẵn.
 
-journal.cli.backup.prune.failure.timeout = dọn bớt thất bại: chạy quá lâu nên đã dừng.
+journal.cli.backup.prune.failure.timeout = không dọn bớt được: chạy quá lâu nên đã dừng.
 
-journal.cli.backup.prune.failure.unknown.code = dọn bớt thất bại: đã dừng không rõ lý do ({ $code }).
+journal.cli.backup.prune.failure.unknown.code = không dọn bớt được: đã dừng không rõ lý do ({ $code }).
 
-journal.cli.backup.prune.failure.unreachable = dọn bớt thất bại: không kết nối được tới đích.
+journal.cli.backup.prune.failure.unreachable = không dọn bớt được: không kết nối được tới đích.
 
 journal.cli.backup.prune.skipped = bỏ qua dọn bớt (chưa bật hoặc chưa cấu hình).
 
@@ -314,7 +314,7 @@ journal.cli.backup.recovery.key.missing = chưa đặt khóa khôi phục.
 
 journal.cli.backup.restore.already.set.up = không bắt đầu khôi phục được: nhật ký của bạn đã thiết lập xong nên không thể khôi phục đè lên. để dùng bản sao lưu, hãy tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu.
 
-journal.cli.backup.restore.begun.backup.not.found = khôi phục thất bại: một lần khôi phục trước đó dừng giữa chừng và không tìm thấy bản sao lưu đang chép tại nơi lưu trữ bạn nhập. nếu lần đầu bạn có nhập thông tin lưu trữ thì hãy nhập lại đúng như vậy. nếu không, chạy `solstone journal recovery retry`. hoặc tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu.
+journal.cli.backup.restore.begun.backup.not.found = không khôi phục được: một lần khôi phục trước đó dừng giữa chừng và bản sao lưu mà lần đó đang chép không có ở nơi lưu trữ bạn nhập. nếu lần đầu bạn có nhập thông tin lưu trữ thì hãy nhập lại đúng như vậy. nếu không, chạy `solstone journal recovery retry`. hoặc tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu.
 
 journal.cli.backup.restore.complete = khôi phục xong: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
@@ -326,69 +326,69 @@ journal.cli.backup.restore.degraded.other = khôi phục xong nhưng có sự c�
 
 journal.cli.backup.restore.degraded.restore.summary.missing = khôi phục xong nhưng có sự cố: { $counters }; bản tóm tắt khôi phục bị thiếu hoặc sai định dạng ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.failed.counters = khôi phục thất bại: { $counters }.
+journal.cli.backup.restore.failed.counters = không khôi phục được: { $counters }.
 
-journal.cli.backup.restore.failure.access = khôi phục thất bại: đích từ chối quyền truy cập với thông tin xác thực này; { $counters }.
+journal.cli.backup.restore.failure.access = không khôi phục được: đích từ chối quyền truy cập với thông tin xác thực này; { $counters }.
 
-journal.cli.backup.restore.failure.auth.failed = khôi phục thất bại: khóa khôi phục bạn nhập không mở được bản sao lưu này; { $counters }.
+journal.cli.backup.restore.failure.auth.failed = không khôi phục được: khóa khôi phục bạn nhập không mở được bản sao lưu này; { $counters }.
 
-journal.cli.backup.restore.failure.body.rebuild.failed = khôi phục thất bại: không dựng lại được nhật ký của bạn từ các tệp đã khôi phục; { $counters }.
+journal.cli.backup.restore.failure.body.rebuild.failed = không khôi phục được: không dựng lại được nhật ký của bạn từ các tệp đã khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.bucket.not.found = khôi phục thất bại: thông tin xác thực này không mở được bucket ghi trong kho sao lưu; { $counters }.
+journal.cli.backup.restore.failure.bucket.not.found = không khôi phục được: thông tin xác thực này không mở được bucket ghi trong kho sao lưu; { $counters }.
 
-journal.cli.backup.restore.failure.credentials.refused = khôi phục thất bại: đích từ chối thông tin xác thực; { $counters }.
+journal.cli.backup.restore.failure.credentials.refused = không khôi phục được: đích từ chối thông tin xác thực; { $counters }.
 
-journal.cli.backup.restore.failure.destination.admission.failed = khôi phục thất bại: không kết nối được tới đích sao lưu; { $counters }.
+journal.cli.backup.restore.failure.destination.admission.failed = không khôi phục được: không kết nối được tới đích sao lưu; { $counters }.
 
-journal.cli.backup.restore.failure.destination.invalid = khôi phục thất bại: đích sao lưu không hợp lệ; { $counters }.
+journal.cli.backup.restore.failure.destination.invalid = không khôi phục được: đích sao lưu không hợp lệ; { $counters }.
 
-journal.cli.backup.restore.failure.destination.publish.failed = khôi phục thất bại: không lưu được nhật ký đã khôi phục vào đích; { $counters }.
+journal.cli.backup.restore.failure.destination.publish.failed = không khôi phục được: không lưu được nhật ký đã khôi phục vào đích; { $counters }.
 
-journal.cli.backup.restore.failure.full.scan.failed = khôi phục thất bại: lượt quét toàn bộ nhật ký đã khôi phục không thành công; { $counters }.
+journal.cli.backup.restore.failure.full.scan.failed = không khôi phục được: lượt quét toàn bộ nhật ký đã khôi phục không thành công; { $counters }.
 
-journal.cli.backup.restore.failure.insufficient.free.space = khôi phục thất bại: không đủ dung lượng trống cho lần khôi phục này nên chưa thay đổi gì; { $counters }.
+journal.cli.backup.restore.failure.insufficient.free.space = không khôi phục được: không đủ dung lượng trống cho lần khôi phục này nên chưa thay đổi gì; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.check.io.failed = khôi phục thất bại: không kiểm tra được các tệp đã khôi phục; { $counters }.
+journal.cli.backup.restore.failure.integrity.check.io.failed = không khôi phục được: không kiểm tra được các tệp đã khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = khôi phục thất bại: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = không khôi phục được: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = khôi phục thất bại: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng; { $counters }. chạy lại đúng lệnh khôi phục đó, hoặc tạo nhật ký mới.
+journal.cli.backup.restore.failure.integrity.unverified = không khôi phục được: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng; { $counters }. chạy lại đúng lệnh khôi phục đó, hoặc tạo nhật ký mới.
 
-journal.cli.backup.restore.failure.invalid.key = khôi phục thất bại: khóa khôi phục bạn nhập không khớp với bản sao lưu này; { $counters }.
+journal.cli.backup.restore.failure.invalid.key = không khôi phục được: khóa khôi phục bạn nhập không khớp với bản sao lưu này; { $counters }.
 
-journal.cli.backup.restore.failure.journal.already.set.up = khôi phục thất bại: nhật ký của bạn đã thiết lập xong nên không thể khôi phục đè lên. để dùng bản sao lưu, hãy tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu; { $counters }.
+journal.cli.backup.restore.failure.journal.already.set.up = không khôi phục được: nhật ký của bạn đã thiết lập xong nên không thể khôi phục đè lên. để dùng bản sao lưu, hãy tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu; { $counters }.
 
-journal.cli.backup.restore.failure.journal.snapshot.not.found = khôi phục thất bại: không tìm thấy bản sao lưu nào của nhật ký; { $counters }.
+journal.cli.backup.restore.failure.journal.snapshot.not.found = không khôi phục được: không tìm thấy bản sao lưu nào của nhật ký; { $counters }.
 
-journal.cli.backup.restore.failure.locked = khôi phục thất bại: bản sao lưu tại đích đang bận; { $counters }.
+journal.cli.backup.restore.failure.locked = không khôi phục được: bản sao lưu tại đích đang bận; { $counters }.
 
-journal.cli.backup.restore.failure.recovery.confirmation.publish.failed = khôi phục thất bại: không lưu được xác nhận khôi phục; { $counters }.
+journal.cli.backup.restore.failure.recovery.confirmation.publish.failed = không khôi phục được: không lưu được xác nhận khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.recovery.key.publish.failed = khôi phục thất bại: không lưu được khóa khôi phục; { $counters }.
+journal.cli.backup.restore.failure.recovery.key.publish.failed = không khôi phục được: không lưu được khóa khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.repo.missing = khôi phục thất bại: không có bản sao lưu nào tại đích; { $counters }.
+journal.cli.backup.restore.failure.repo.missing = không khôi phục được: không có bản sao lưu nào tại đích; { $counters }.
 
-journal.cli.backup.restore.failure.restic.unavailable = khôi phục thất bại: chương trình sao lưu { $restic_program } không có sẵn; { $counters }.
+journal.cli.backup.restore.failure.restic.unavailable = không khôi phục được: chương trình sao lưu { $restic_program } không có sẵn; { $counters }.
 
-journal.cli.backup.restore.failure.restore.failed = khôi phục thất bại: quá trình khôi phục chưa hoàn tất; { $counters }.
+journal.cli.backup.restore.failure.restore.failed = không khôi phục được: quá trình khôi phục không hoàn tất; { $counters }.
 
-journal.cli.backup.restore.failure.restore.io.failed = khôi phục thất bại: không ghi được tệp trong lúc khôi phục; { $counters }.
+journal.cli.backup.restore.failure.restore.io.failed = không khôi phục được: không ghi được tệp trong lúc khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.restore.record.failed = khôi phục thất bại: không lưu được kết quả khôi phục; { $counters }.
+journal.cli.backup.restore.failure.restore.record.failed = không khôi phục được: không lưu được kết quả khôi phục; { $counters }.
 
-journal.cli.backup.restore.failure.restore.summary.missing = khôi phục thất bại: đã khôi phục xong nhưng thiếu bản tóm tắt; { $counters }.
+journal.cli.backup.restore.failure.restore.summary.missing = không khôi phục được: đã khôi phục xong nhưng thiếu bản tóm tắt; { $counters }.
 
-journal.cli.backup.restore.failure.snapshot.catalog.invalid = khôi phục thất bại: danh sách bản sao lưu không hợp lệ; { $counters }.
+journal.cli.backup.restore.failure.snapshot.catalog.invalid = không khôi phục được: danh sách bản sao lưu không hợp lệ; { $counters }.
 
-journal.cli.backup.restore.failure.snapshot.list.failed = khôi phục thất bại: không lấy được danh sách bản sao lưu; { $counters }.
+journal.cli.backup.restore.failure.snapshot.list.failed = không khôi phục được: không lấy được danh sách bản sao lưu; { $counters }.
 
-journal.cli.backup.restore.failure.snapshot.list.io.failed = khôi phục thất bại: không đọc được danh sách bản sao lưu; { $counters }.
+journal.cli.backup.restore.failure.snapshot.list.io.failed = không khôi phục được: không đọc được danh sách bản sao lưu; { $counters }.
 
-journal.cli.backup.restore.failure.snapshot.selection.ambiguous = khôi phục thất bại: có nhiều hơn một bản sao lưu khớp nên không tự chọn được; { $counters }.
+journal.cli.backup.restore.failure.snapshot.selection.ambiguous = không khôi phục được: có nhiều hơn một bản sao lưu khớp nên không tự chọn được; { $counters }.
 
-journal.cli.backup.restore.failure.timeout = khôi phục thất bại: chạy quá lâu nên đã dừng; { $counters }.
+journal.cli.backup.restore.failure.timeout = không khôi phục được: chạy quá lâu nên đã dừng; { $counters }.
 
-journal.cli.backup.restore.failure.unknown.code = khôi phục thất bại: đã dừng không rõ lý do ({ $code }); { $counters }.
+journal.cli.backup.restore.failure.unknown.code = không khôi phục được: đã dừng không rõ lý do ({ $code }); { $counters }.
 
 journal.cli.backup.restore.hosted.choose.ambiguous = bản chụp '{ $snapshot }' khớp với nhiều hơn một bản sao lưu nên không chọn được để khôi phục.
 
@@ -414,7 +414,7 @@ journal.cli.backup.restore.hosted.error.capability = nhật ký của bạn khô
 
 journal.cli.backup.restore.hosted.error.degraded = khôi phục xong nhưng có sự cố cần bạn xem.
 
-journal.cli.backup.restore.hosted.error.failed = khôi phục thất bại.
+journal.cli.backup.restore.hosted.error.failed = không khôi phục được.
 
 journal.cli.backup.restore.hosted.error.operation.missing = quá trình khôi phục ngừng báo trạng thái trước khi hoàn tất.
 
@@ -422,7 +422,7 @@ journal.cli.backup.restore.hosted.error.portal.url = nhật ký của bạn tr�
 
 journal.cli.backup.restore.hosted.error.recovery.mismatch = bản chụp hoặc cây con đã yêu cầu không khớp với lần khôi phục đang chờ ({ $snapshot }, { $subtree }).
 
-journal.cli.backup.restore.hosted.error.recovery.not.hosted = nhật ký của bạn đang tạm dừng khi khôi phục từ nơi lưu trữ của riêng bạn, không phải sao lưu được mã hóa do { $company } vận hành. hãy chạy { $cmd }.
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = nhật ký của bạn đang tạm dừng khi khôi phục từ nơi lưu trữ của riêng bạn, không phải từ sao lưu được mã hóa do { $company } vận hành. hãy chạy { $cmd }.
 
 journal.cli.backup.restore.hosted.error.recovery.state = nhật ký của bạn đang tạm dừng trong quá trình khôi phục ({ $state }) nên chưa bắt đầu khôi phục bản sao lưu được mã hóa do { $company } vận hành được. chạy { $cmd } để kiểm tra.
 
@@ -432,7 +432,7 @@ journal.cli.backup.restore.hosted.error.subscription = sao lưu được mã hó
 
 journal.cli.backup.restore.hosted.error.timeout = hết thời gian chờ phê duyệt khôi phục.
 
-journal.cli.backup.restore.hosted.help = cách dùng: { $cmd }{ $line_break }{ $line_break }khôi phục bản sao lưu được mã hóa do { $company } vận hành khi thiết lập ban đầu hoặc khi khôi phục bị tạm dừng, qua kết nối cục bộ của nhật ký đang chạy.{ $line_break }{ $line_break }tùy chọn:{ $line_break }  { $flag_file }  đọc khóa khôi phục từ tệp{ $line_break }  { $flag_stdin }        đọc khóa khôi phục từ đầu vào chuẩn{ $line_break }  { $flag_snap }           mã bản chụp cần khôi phục (hoặc xác minh khi khôi phục){ $line_break }  { $flag_sub }       xác minh cây con dự kiến{ $line_break }  { $flag_wait }       số giây chờ phê duyệt trong trang quản lý dịch vụ (mặc định 900){ $line_break }  { $flag_poll }      số giây giữa các lần kiểm tra trạng thái (mặc định 2){ $line_break }  { $flag_no_qr }                     bỏ qua việc in mã QR trên terminal{ $line_break }  { $flag_ascii }                  vẽ mã QR trên terminal bằng ASCII thuần{ $line_break }  { $flag_json }                      in một kết quả JSON (liên kết phê duyệt in ra stderr)
+journal.cli.backup.restore.hosted.help = cách dùng: { $cmd }{ $line_break }{ $line_break }khôi phục bản sao lưu được mã hóa do { $company } vận hành khi thiết lập ban đầu hoặc khi khôi phục bị tạm dừng, qua kết nối cục bộ của nhật ký đang chạy.{ $line_break }{ $line_break }tùy chọn:{ $line_break }  { $flag_file }  đọc khóa khôi phục từ tệp{ $line_break }  { $flag_stdin }        đọc khóa khôi phục từ đầu vào chuẩn{ $line_break }  { $flag_snap }           mã bản chụp cần khôi phục (hoặc xác minh khi khôi phục){ $line_break }  { $flag_sub }       xác minh cây con dự kiến{ $line_break }  { $flag_wait }       số giây chờ phê duyệt trong trang quản lý dịch vụ (mặc định 900){ $line_break }  { $flag_poll }      số giây giữa các lần kiểm tra trạng thái (mặc định 2){ $line_break }  { $flag_no_qr }                     không in mã QR trên terminal{ $line_break }  { $flag_ascii }                  vẽ mã QR trên terminal bằng ASCII thuần{ $line_break }  { $flag_json }                      in một kết quả JSON (liên kết phê duyệt in ra stderr)
 
 journal.cli.backup.restore.hosted.portal = phê duyệt lần khôi phục trong trang quản lý dịch vụ (bằng bất kỳ trình duyệt nào): { $url }
 
@@ -446,53 +446,53 @@ journal.cli.backup.restore.hosted.usage.unknown = tùy chọn hoặc đối số
 
 journal.cli.backup.restore.hosted.waiting = đang chờ phê duyệt trong trang quản lý dịch vụ…
 
-journal.cli.backup.restore.recording.failure.body.rebuild.failed = lưu kết quả cũng thất bại: không dựng lại được nhật ký của bạn từ các tệp đã khôi phục.
+journal.cli.backup.restore.recording.failure.body.rebuild.failed = cũng không lưu được kết quả: không dựng lại được nhật ký của bạn từ các tệp đã khôi phục.
 
-journal.cli.backup.restore.recording.failure.destination.admission.failed = lưu kết quả cũng thất bại: không kết nối được tới đích sao lưu.
+journal.cli.backup.restore.recording.failure.destination.admission.failed = cũng không lưu được kết quả: không kết nối được tới đích sao lưu.
 
-journal.cli.backup.restore.recording.failure.destination.invalid = lưu kết quả cũng thất bại: đích sao lưu không hợp lệ.
+journal.cli.backup.restore.recording.failure.destination.invalid = cũng không lưu được kết quả: đích sao lưu không hợp lệ.
 
-journal.cli.backup.restore.recording.failure.destination.publish.failed = lưu kết quả cũng thất bại: không lưu được nhật ký đã khôi phục vào đích.
+journal.cli.backup.restore.recording.failure.destination.publish.failed = cũng không lưu được kết quả: không lưu được nhật ký đã khôi phục vào đích.
 
-journal.cli.backup.restore.recording.failure.full.scan.failed = lưu kết quả cũng thất bại: lượt quét toàn bộ nhật ký đã khôi phục không thành công.
+journal.cli.backup.restore.recording.failure.full.scan.failed = cũng không lưu được kết quả: lượt quét toàn bộ nhật ký đã khôi phục không thành công.
 
-journal.cli.backup.restore.recording.failure.insufficient.free.space = lưu kết quả cũng thất bại: không đủ dung lượng trống cho lần khôi phục này nên chưa thay đổi gì.
+journal.cli.backup.restore.recording.failure.insufficient.free.space = cũng không lưu được kết quả: không đủ dung lượng trống cho lần khôi phục này nên chưa thay đổi gì.
 
-journal.cli.backup.restore.recording.failure.integrity.check.io.failed = lưu kết quả cũng thất bại: không kiểm tra được các tệp đã khôi phục.
+journal.cli.backup.restore.recording.failure.integrity.check.io.failed = cũng không lưu được kết quả: không kiểm tra được các tệp đã khôi phục.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = lưu kết quả cũng thất bại: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này.
+journal.cli.backup.restore.recording.failure.integrity.failed = cũng không lưu được kết quả: bản sao lưu không vượt qua kiểm tra tính toàn vẹn và có thể đã hỏng, nên nhật ký chưa dùng bản sao lưu này.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = lưu kết quả cũng thất bại: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng.
+journal.cli.backup.restore.recording.failure.integrity.unverified = cũng không lưu được kết quả: lượt kiểm tra sau đó không xác nhận được bản sao lưu còn nguyên vẹn nên nhật ký chưa sẵn sàng để dùng.
 
-journal.cli.backup.restore.recording.failure.invalid.key = lưu kết quả cũng thất bại: khóa khôi phục bạn nhập không khớp với bản sao lưu này.
+journal.cli.backup.restore.recording.failure.invalid.key = cũng không lưu được kết quả: khóa khôi phục bạn nhập không khớp với bản sao lưu này.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = lưu kết quả cũng thất bại: nhật ký của bạn đã thiết lập xong nên không thể khôi phục đè lên. để dùng bản sao lưu, hãy tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = cũng không lưu được kết quả: nhật ký của bạn đã thiết lập xong nên không thể khôi phục đè lên. để dùng bản sao lưu, hãy tạo nhật ký mới rồi chọn khôi phục khi thiết lập ban đầu.
 
-journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = lưu kết quả cũng thất bại: không tìm thấy bản sao lưu nào của nhật ký.
+journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = cũng không lưu được kết quả: không tìm thấy bản sao lưu nào của nhật ký.
 
-journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = lưu kết quả cũng thất bại: không lưu được xác nhận khôi phục.
+journal.cli.backup.restore.recording.failure.recovery.confirmation.publish.failed = cũng không lưu được kết quả: không lưu được xác nhận khôi phục.
 
-journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = lưu kết quả cũng thất bại: không lưu được khóa khôi phục.
+journal.cli.backup.restore.recording.failure.recovery.key.publish.failed = cũng không lưu được kết quả: không lưu được khóa khôi phục.
 
-journal.cli.backup.restore.recording.failure.restic.unavailable = lưu kết quả cũng thất bại: chương trình sao lưu { $restic_program } không có sẵn.
+journal.cli.backup.restore.recording.failure.restic.unavailable = cũng không lưu được kết quả: chương trình sao lưu { $restic_program } không có sẵn.
 
-journal.cli.backup.restore.recording.failure.restore.failed = lưu kết quả cũng thất bại: quá trình khôi phục chưa hoàn tất.
+journal.cli.backup.restore.recording.failure.restore.failed = cũng không lưu được kết quả: quá trình khôi phục không hoàn tất.
 
-journal.cli.backup.restore.recording.failure.restore.io.failed = lưu kết quả cũng thất bại: không ghi được tệp trong lúc khôi phục.
+journal.cli.backup.restore.recording.failure.restore.io.failed = cũng không lưu được kết quả: không ghi được tệp trong lúc khôi phục.
 
-journal.cli.backup.restore.recording.failure.restore.record.failed = lưu kết quả cũng thất bại: không lưu được kết quả khôi phục.
+journal.cli.backup.restore.recording.failure.restore.record.failed = cũng không lưu được kết quả: không lưu được kết quả khôi phục.
 
-journal.cli.backup.restore.recording.failure.restore.summary.missing = lưu kết quả cũng thất bại: đã khôi phục xong nhưng thiếu bản tóm tắt.
+journal.cli.backup.restore.recording.failure.restore.summary.missing = cũng không lưu được kết quả: đã khôi phục xong nhưng thiếu bản tóm tắt.
 
-journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = lưu kết quả cũng thất bại: danh sách bản sao lưu không hợp lệ.
+journal.cli.backup.restore.recording.failure.snapshot.catalog.invalid = cũng không lưu được kết quả: danh sách bản sao lưu không hợp lệ.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.failed = lưu kết quả cũng thất bại: không lấy được danh sách bản sao lưu.
+journal.cli.backup.restore.recording.failure.snapshot.list.failed = cũng không lưu được kết quả: không lấy được danh sách bản sao lưu.
 
-journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = lưu kết quả cũng thất bại: không đọc được danh sách bản sao lưu.
+journal.cli.backup.restore.recording.failure.snapshot.list.io.failed = cũng không lưu được kết quả: không đọc được danh sách bản sao lưu.
 
-journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = lưu kết quả cũng thất bại: có nhiều hơn một bản sao lưu khớp nên không tự chọn được.
+journal.cli.backup.restore.recording.failure.snapshot.selection.ambiguous = cũng không lưu được kết quả: có nhiều hơn một bản sao lưu khớp nên không tự chọn được.
 
-journal.cli.backup.restore.recording.failure.unknown.code = lưu kết quả cũng thất bại: đã dừng không rõ lý do ({ $code }).
+journal.cli.backup.restore.recording.failure.unknown.code = cũng không lưu được kết quả: đã dừng không rõ lý do ({ $code }).
 
 journal.cli.backup.restore.unrecorded = khôi phục xong nhưng không lưu được kết quả: { $counters } ({ $reason_field }{ $restore_record }).
 
@@ -500,61 +500,61 @@ journal.cli.backup.resume.complete = đã tiếp tục sao lưu. lần sao lưu 
 
 journal.cli.backup.resume.not.paused = sao lưu không bị tạm dừng.
 
-journal.cli.backup.rotation.failed = đổi khóa mới thất bại: thất bại.
+journal.cli.backup.rotation.failed = không đổi được khóa mới: thất bại.
 
-journal.cli.backup.rotation.failure.access = đổi khóa mới thất bại: đích đã từ chối quyền ghi này.
+journal.cli.backup.rotation.failure.access = không đổi được khóa mới: đích đã từ chối quyền ghi này.
 
-journal.cli.backup.rotation.failure.auth.failed = đổi khóa mới thất bại: khóa sao lưu không mở được đích.
+journal.cli.backup.rotation.failure.auth.failed = không đổi được khóa mới: khóa sao lưu không mở được đích.
 
-journal.cli.backup.rotation.failure.backup.setup.changed = thiết lập sao lưu của bạn đã thay đổi trước khi hoàn tất việc đổi khóa khôi phục mới, nên đổi lại khóa cũng không hoàn tất được. chạy `{ $command_show }` để lưu khóa mới và giữ lại cả khóa cũ. sau đó hãy tìm trợ giúp.
+journal.cli.backup.rotation.failure.backup.setup.changed = thiết lập sao lưu của bạn đã thay đổi trước khi hoàn tất việc đổi sang khóa khôi phục mới, nên đổi khóa thêm lần nữa cũng không hoàn tất được. chạy `{ $command_show }` để lưu khóa mới và giữ lại cả khóa cũ. sau đó hãy tìm trợ giúp.
 
-journal.cli.backup.rotation.failure.binding.invalid = đổi khóa mới thất bại: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
+journal.cli.backup.rotation.failure.binding.invalid = không đổi được khóa mới: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
 
-journal.cli.backup.rotation.failure.binding.superseded = đổi khóa mới thất bại: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
+journal.cli.backup.rotation.failure.binding.superseded = không đổi được khóa mới: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
 
-journal.cli.backup.rotation.failure.broker.error = đổi khóa mới thất bại: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
+journal.cli.backup.rotation.failure.broker.error = không đổi được khóa mới: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
 
-journal.cli.backup.rotation.failure.broker.unreachable = đổi khóa mới thất bại: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
+journal.cli.backup.rotation.failure.broker.unreachable = không đổi được khóa mới: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
 
-journal.cli.backup.rotation.failure.bucket.not.found = đổi khóa mới thất bại: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
+journal.cli.backup.rotation.failure.bucket.not.found = không đổi được khóa mới: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
 
-journal.cli.backup.rotation.failure.credentials.refused = đổi khóa mới thất bại: đích đã từ chối thông tin xác thực.
+journal.cli.backup.rotation.failure.credentials.refused = không đổi được khóa mới: đích đã từ chối thông tin xác thực.
 
-journal.cli.backup.rotation.failure.failed = đổi khóa mới thất bại: đã dừng vì lỗi.
+journal.cli.backup.rotation.failure.failed = không đổi được khóa mới: đã dừng vì lỗi.
 
 journal.cli.backup.rotation.failure.journal.busy = một thay đổi khác trên nhật ký của bạn vẫn đang chạy. thử lại sau ít phút.
 
-journal.cli.backup.rotation.failure.journal.path.unresolved = đổi khóa mới thất bại: không tìm thấy nhật ký của bạn.
+journal.cli.backup.rotation.failure.journal.path.unresolved = không đổi được khóa mới: không tìm thấy nhật ký của bạn.
 
-journal.cli.backup.rotation.failure.locked = đổi khóa mới thất bại: bản sao lưu tại đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
+journal.cli.backup.rotation.failure.locked = không đổi được khóa mới: bản sao lưu tại đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
 
-journal.cli.backup.rotation.failure.not.turned.on.in.portal = đổi khóa mới thất bại: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = không đổi được khóa mới: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
 
 journal.cli.backup.rotation.failure.pds.recovery.bound = không thay thế được khóa khôi phục vì máy chủ dữ liệu cá nhân của nhật ký phụ thuộc vào khóa đó.
 
-journal.cli.backup.rotation.failure.rclone.unavailable = đổi khóa mới thất bại: chương trình { $rclone_program } không có sẵn.
+journal.cli.backup.rotation.failure.rclone.unavailable = không đổi được khóa mới: chương trình { $rclone_program } không có sẵn.
 
-journal.cli.backup.rotation.failure.recovery.key.refused = khóa khôi phục nhật ký đang có không mở được bản sao lưu này nên không thay thế khóa ở đây được. hãy tìm trợ giúp cho lỗi này.
+journal.cli.backup.rotation.failure.recovery.key.refused = khóa khôi phục mà nhật ký đang giữ không mở được bản sao lưu này nên không thay thế khóa ở đây được. hãy tìm trợ giúp cho lỗi này.
 
-journal.cli.backup.rotation.failure.repo.exists = đổi khóa mới thất bại: đã có bản sao lưu ở đó.
+journal.cli.backup.rotation.failure.repo.exists = không đổi được khóa mới: đã có bản sao lưu ở đó.
 
-journal.cli.backup.rotation.failure.repo.missing = đổi khóa mới thất bại: không tìm thấy đích sao lưu.
+journal.cli.backup.rotation.failure.repo.missing = không đổi được khóa mới: không tìm thấy đích sao lưu.
 
-journal.cli.backup.rotation.failure.repository.unsupported = đổi khóa mới thất bại: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
+journal.cli.backup.rotation.failure.repository.unsupported = không đổi được khóa mới: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
 
-journal.cli.backup.rotation.failure.restic.unavailable = đổi khóa mới thất bại: chương trình sao lưu { $restic_program } không có sẵn.
+journal.cli.backup.rotation.failure.restic.unavailable = không đổi được khóa mới: chương trình sao lưu { $restic_program } không có sẵn.
 
-journal.cli.backup.rotation.failure.timeout = đổi khóa mới thất bại: chạy quá lâu nên đã dừng.
+journal.cli.backup.rotation.failure.timeout = không đổi được khóa mới: chạy quá lâu nên đã dừng.
 
-journal.cli.backup.rotation.failure.unknown.code = đổi khóa mới thất bại: đã dừng không rõ lý do ({ $code }).
+journal.cli.backup.rotation.failure.unknown.code = không đổi được khóa mới: đã dừng không rõ lý do ({ $code }).
 
-journal.cli.backup.rotation.failure.unreachable = đổi khóa mới thất bại: không kết nối được tới đích.
+journal.cli.backup.rotation.failure.unreachable = không đổi được khóa mới: không kết nối được tới đích.
 
 journal.cli.backup.rotation.key = khóa khôi phục mới (viết ra và cất giữ):{ $line_break }{ $key_grid }
 
-journal.cli.backup.rotation.keys.changing = việc đổi khóa khôi phục mới chưa hoàn tất. chạy `{ $command_show }` để lưu khóa mới và giữ lại cả khóa cũ. đổi khóa mới lần nữa để hoàn tất với cùng khóa mới đó. nếu vẫn không xong, hãy tìm trợ giúp.
+journal.cli.backup.rotation.keys.changing = việc đổi sang khóa khôi phục mới chưa hoàn tất. chạy `{ $command_show }` để lưu khóa mới và giữ lại cả khóa cũ. đổi khóa mới lần nữa để hoàn tất với cùng khóa mới đó. nếu vẫn không xong, hãy tìm trợ giúp.
 
-journal.cli.backup.rotation.keys.replaced = chạy `{ $command_show }` và lưu khóa được hiện. đó là khóa mở bản sao lưu của bạn lúc này.
+journal.cli.backup.rotation.keys.replaced = chạy `{ $command_show }` và lưu khóa hiện ra. đó là khóa mở bản sao lưu của bạn lúc này.
 
 journal.cli.backup.rotation.keys.unchanged = khóa khôi phục của bạn chưa bị thay thế. giữ nguyên khóa bạn đã lưu.
 
@@ -562,73 +562,73 @@ journal.cli.backup.rotation.skipped = bỏ qua đổi khóa khôi phục (chưa 
 
 journal.cli.backup.run.complete = sao lưu xong (bản chụp { $snapshot }).
 
-journal.cli.backup.run.failure.access = sao lưu thất bại: đích đã từ chối quyền ghi này.
+journal.cli.backup.run.failure.access = không sao lưu được: đích đã từ chối quyền ghi này.
 
-journal.cli.backup.run.failure.auth.failed = sao lưu thất bại: khóa sao lưu không mở được đích.
+journal.cli.backup.run.failure.auth.failed = không sao lưu được: khóa sao lưu không mở được đích.
 
-journal.cli.backup.run.failure.binding.invalid = sao lưu thất bại: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
+journal.cli.backup.run.failure.binding.invalid = không sao lưu được: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
 
-journal.cli.backup.run.failure.binding.superseded = sao lưu thất bại: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
+journal.cli.backup.run.failure.binding.superseded = không sao lưu được: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
 
-journal.cli.backup.run.failure.broker.error = sao lưu thất bại: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
+journal.cli.backup.run.failure.broker.error = không sao lưu được: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
 
-journal.cli.backup.run.failure.broker.unreachable = sao lưu thất bại: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
+journal.cli.backup.run.failure.broker.unreachable = không sao lưu được: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
 
-journal.cli.backup.run.failure.bucket.not.found = sao lưu thất bại: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
+journal.cli.backup.run.failure.bucket.not.found = không sao lưu được: thông tin xác thực không mở được bucket ghi trong kho sao lưu.
 
-journal.cli.backup.run.failure.failed = sao lưu thất bại: đã dừng vì lỗi.
+journal.cli.backup.run.failure.failed = không sao lưu được: đã dừng vì lỗi.
 
-journal.cli.backup.run.failure.journal.path.unresolved = sao lưu thất bại: không tìm thấy nhật ký của bạn.
+journal.cli.backup.run.failure.journal.path.unresolved = không sao lưu được: không tìm thấy nhật ký của bạn.
 
-journal.cli.backup.run.failure.locked = sao lưu thất bại: bản sao lưu tại đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
+journal.cli.backup.run.failure.locked = không sao lưu được: bản sao lưu tại đích đang bị khóa, thường do một lần chạy chưa xong hoặc bị gián đoạn.
 
-journal.cli.backup.run.failure.not.turned.on.in.portal = sao lưu thất bại: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
+journal.cli.backup.run.failure.not.turned.on.in.portal = không sao lưu được: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
 
-journal.cli.backup.run.failure.rclone.unavailable = sao lưu thất bại: chương trình { $rclone_program } không có sẵn.
+journal.cli.backup.run.failure.rclone.unavailable = không sao lưu được: chương trình { $rclone_program } không có sẵn.
 
-journal.cli.backup.run.failure.repo.exists = sao lưu thất bại: đã có bản sao lưu ở đó.
+journal.cli.backup.run.failure.repo.exists = không sao lưu được: đã có bản sao lưu ở đó.
 
-journal.cli.backup.run.failure.repo.missing = sao lưu thất bại: không tìm thấy đích sao lưu.
+journal.cli.backup.run.failure.repo.missing = không sao lưu được: không tìm thấy đích sao lưu.
 
-journal.cli.backup.run.failure.repository.unsupported = sao lưu thất bại: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
+journal.cli.backup.run.failure.repository.unsupported = không sao lưu được: kho sao lưu trong cài đặt sao lưu không bắt đầu bằng { $s3_backend } hoặc { $b2_backend } cho khớp với loại nơi lưu trữ.
 
-journal.cli.backup.run.failure.restic.unavailable = sao lưu thất bại: chương trình sao lưu { $restic_program } không có sẵn.
+journal.cli.backup.run.failure.restic.unavailable = không sao lưu được: chương trình sao lưu { $restic_program } không có sẵn.
 
-journal.cli.backup.run.failure.timeout = sao lưu thất bại: chạy quá lâu nên đã dừng.
+journal.cli.backup.run.failure.timeout = không sao lưu được: chạy quá lâu nên đã dừng.
 
-journal.cli.backup.run.failure.unknown.code = sao lưu thất bại: đã dừng không rõ lý do ({ $code }).
+journal.cli.backup.run.failure.unknown.code = không sao lưu được: đã dừng không rõ lý do ({ $code }).
 
-journal.cli.backup.run.failure.unreachable = sao lưu thất bại: không kết nối được tới đích.
+journal.cli.backup.run.failure.unreachable = không sao lưu được: không kết nối được tới đích.
 
 journal.cli.backup.run.partial.snapshot.count = { $quantity ->
-   *[other] sao lưu được một phần (bản chụp { $snapshot }). không đọc được { $count } tệp nên đã bỏ khỏi bản chụp. sau khi sửa xong, chạy lại `{ $command }`.
+   *[other] sao lưu được một phần (bản chụp { $snapshot }). không đọc được { $count } tệp nên không đưa vào bản chụp. sau khi sửa xong, chạy lại `{ $command }`.
 }
 
 journal.cli.backup.run.partial.snapshot.count.reason = { $quantity ->
-   *[other] sao lưu được một phần (bản chụp { $snapshot }). không đọc được { $count } tệp nên đã bỏ khỏi bản chụp. lỗi đầu tiên: { $reason }. sau khi sửa xong, chạy lại `{ $command }`.
+   *[other] sao lưu được một phần (bản chụp { $snapshot }). không đọc được { $count } tệp nên không đưa vào bản chụp. lỗi đầu tiên: { $reason }. sau khi sửa xong, chạy lại `{ $command }`.
 }
 
-journal.cli.backup.run.partial.snapshot.unmeasured = sao lưu được một phần (bản chụp { $snapshot }). không đọc được một số tệp nên đã bỏ khỏi bản chụp. sau khi sửa xong, chạy lại `{ $command_run }`.
+journal.cli.backup.run.partial.snapshot.unmeasured = sao lưu được một phần (bản chụp { $snapshot }). không đọc được một số tệp nên không đưa vào bản chụp. sau khi sửa xong, chạy lại `{ $command_run }`.
 
 journal.cli.backup.run.partial.unconfirmed.count = { $quantity ->
-   *[other] sao lưu được một phần. không đọc được { $count } tệp nên đã bỏ khỏi bản chụp, và không xác nhận được bản chụp. sau khi sửa xong, chạy lại `{ $command }`.
+   *[other] sao lưu được một phần. không đọc được { $count } tệp nên không đưa vào bản chụp, và không xác nhận được bản chụp. sau khi sửa xong, chạy lại `{ $command }`.
 }
 
 journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
-   *[other] sao lưu được một phần. không đọc được { $count } tệp nên đã bỏ khỏi bản chụp, và không xác nhận được bản chụp. lỗi đầu tiên: { $reason }. sau khi sửa xong, chạy lại `{ $command }`.
+   *[other] sao lưu được một phần. không đọc được { $count } tệp nên không đưa vào bản chụp, và không xác nhận được bản chụp. lỗi đầu tiên: { $reason }. sau khi sửa xong, chạy lại `{ $command }`.
 }
 
-journal.cli.backup.run.partial.unconfirmed.unmeasured = sao lưu được một phần. không đọc được một số tệp nên đã bỏ khỏi bản chụp, và không xác nhận được bản chụp. sau khi sửa xong, chạy lại `{ $command_run }`.
+journal.cli.backup.run.partial.unconfirmed.unmeasured = sao lưu được một phần. không đọc được một số tệp nên không đưa vào bản chụp, và không xác nhận được bản chụp. sau khi sửa xong, chạy lại `{ $command_run }`.
 
 journal.cli.backup.run.skipped = bỏ qua sao lưu (chưa bật hoặc chưa cấu hình).
 
-journal.cli.backup.run.taken.over = sao lưu thất bại: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa nên đã tắt ở đây.
+journal.cli.backup.run.taken.over = không sao lưu được: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa nên tính năng này đang tắt ở đây.
 
 journal.cli.backup.skipped.turning.off = bản sao lưu đang được tắt và xóa nên lệnh này chưa chạy.
 
-journal.cli.backup.step.check.storage = nếu nơi lưu trữ hoặc thông tin xác thực đã đổi, chọn "đổi đích" trong nhật ký của bạn. với vấn đề khác, hãy tìm trợ giúp.
+journal.cli.backup.step.check.storage = nếu nơi lưu trữ hoặc thông tin xác thực đã đổi, chọn "đổi nơi lưu trữ" trong nhật ký của bạn. với vấn đề khác, hãy tìm trợ giúp.
 
-journal.cli.backup.step.find.storage = kiểm tra bucket và thư mục vẫn còn ở đó. nếu đã di chuyển, chọn "đổi đích" trong nhật ký của bạn. nếu đã mất, hãy tìm trợ giúp trước khi thiết lập nơi mới.
+journal.cli.backup.step.find.storage = kiểm tra bucket và thư mục vẫn còn ở đó. nếu đã di chuyển, chọn "đổi nơi lưu trữ" trong nhật ký của bạn. nếu đã mất, hãy tìm trợ giúp trước khi thiết lập nơi mới.
 
 journal.cli.backup.step.guide = khi sao lưu không chạy được: { $guide_link }
 
@@ -672,15 +672,15 @@ journal.cli.brain.arguments.invalid = { $command }: lỗi: đối số không h�
 
 journal.cli.brain.busy = suy nghĩ đang bận: một lượt kiểm tra đang chạy rồi
 
-journal.cli.brain.check.config = kiểm tra suy nghĩ thất bại: không đọc được cấu hình nhật ký: { $detail }
+journal.cli.brain.check.config = không kiểm tra được suy nghĩ: không đọc được cấu hình nhật ký: { $detail }
 
-journal.cli.brain.check.failure = kiểm tra suy nghĩ thất bại: { $detail }
+journal.cli.brain.check.failure = không kiểm tra được suy nghĩ: { $detail }
 
 journal.cli.brain.check.fingerprint.options = mã nhận diện đang hoạt động dự kiến và trạng thái vắng mặt dự kiến không thể dùng cùng nhau
 
-journal.cli.brain.check.key.missing = nhà cung cấp cần khóa, và nhật ký của bạn không xác nhận được kết quả đã lưu.
+journal.cli.brain.check.key.missing = nhà cung cấp cần khóa, và nhật ký của bạn không xác nhận được là đã lưu kết quả.
 
-journal.cli.brain.check.key.rejected = nhà cung cấp đã từ chối khóa này, và nhật ký của bạn không xác nhận được kết quả đã lưu.
+journal.cli.brain.check.key.rejected = nhà cung cấp đã từ chối khóa này, và nhật ký của bạn không xác nhận được là đã lưu kết quả.
 
 journal.cli.brain.check.open.directory = không mở được thư mục con dạng phẳng cho { $path }: { $reason }
 
@@ -910,7 +910,7 @@ journal.cli.brain.writer.credential.observations.are.not.an.object = các ghi nh
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = trạng thái tiến trình thông tin xác thực đã thay đổi khi đang kiểm tra
 
-journal.cli.brain.writer.credential.publication.reservation.is.absent = thiếu chỗ đặt trước khi đặt thông tin xác thực vào vị trí
+journal.cli.brain.writer.credential.publication.reservation.is.absent = thiếu phần giữ chỗ để đặt thông tin xác thực vào vị trí
 
 journal.cli.brain.writer.credential.rejection.changed.after.publication = lần từ chối thông tin xác thực đã thay đổi sau khi đặt vào vị trí
 
@@ -958,103 +958,103 @@ journal.cli.offload.guidance.platform = không hỗ trợ chạy chuyển sang b
 
 journal.cli.offload.guidance.start = việc chuyển sang bản sao lưu đã không bắt đầu.
 
-journal.cli.offload.guidance.tool = dùng lệnh { $solstone } đã cài kèm công cụ sao lưu đi kèm.
+journal.cli.offload.guidance.tool = dùng lệnh { $solstone } đã cài, cùng công cụ sao lưu đi kèm lệnh đó.
 
 journal.cli.offload.guidance.unfinished = việc chuyển sang bản sao lưu đã dừng trước khi hoàn tất. nhật ký sẽ không gỡ bản gốc cho đến khi kiểm tra xong bản sao trong bản sao lưu. hãy chạy lại, nếu vẫn dừng thì tìm trợ giúp.
 
-journal.cli.offload.stopped.archive.activity.busy = chuyển sang bản sao lưu đã dừng: một thao tác sao lưu hoặc khôi phục khác đang chạy.
+journal.cli.offload.stopped.archive.activity.busy = đã dừng chuyển sang bản sao lưu: một thao tác sao lưu hoặc khôi phục khác đang chạy.
 
-journal.cli.offload.stopped.archive.activity.unavailable = chuyển sang bản sao lưu đã dừng: không chuẩn bị được tác vụ sao lưu hoặc khôi phục.
+journal.cli.offload.stopped.archive.activity.unavailable = đã dừng chuyển sang bản sao lưu: không chuẩn bị được tác vụ sao lưu hoặc khôi phục.
 
-journal.cli.offload.stopped.archive.cancelled = chuyển sang bản sao lưu đã dừng: thao tác lưu trữ đã bị hủy.
+journal.cli.offload.stopped.archive.cancelled = đã dừng chuyển sang bản sao lưu: thao tác lưu trữ đã bị hủy.
 
-journal.cli.offload.stopped.archive.clock.changed = chuyển sang bản sao lưu đã dừng: đồng hồ lưu trữ bị lùi.
+journal.cli.offload.stopped.archive.clock.changed = đã dừng chuyển sang bản sao lưu: đồng hồ lưu trữ bị lùi.
 
-journal.cli.offload.stopped.archive.configuration.changed = chuyển sang bản sao lưu đã dừng: cấu hình lưu trữ đã thay đổi.
+journal.cli.offload.stopped.archive.configuration.changed = đã dừng chuyển sang bản sao lưu: cấu hình lưu trữ đã thay đổi.
 
-journal.cli.offload.stopped.archive.configuration.unavailable = chuyển sang bản sao lưu đã dừng: không đọc được cấu hình lưu trữ.
+journal.cli.offload.stopped.archive.configuration.unavailable = đã dừng chuyển sang bản sao lưu: không đọc được cấu hình lưu trữ.
 
-journal.cli.offload.stopped.archive.credentials.expired = chuyển sang bản sao lưu đã dừng: thông tin xác thực lưu trữ đã hết hạn.
+journal.cli.offload.stopped.archive.credentials.expired = đã dừng chuyển sang bản sao lưu: thông tin xác thực lưu trữ đã hết hạn.
 
-journal.cli.offload.stopped.archive.deadline.exceeded = chuyển sang bản sao lưu đã dừng: đã hết thời hạn thao tác lưu trữ.
+journal.cli.offload.stopped.archive.deadline.exceeded = đã dừng chuyển sang bản sao lưu: đã hết thời hạn thao tác lưu trữ.
 
-journal.cli.offload.stopped.archive.invalid.credential.expiry = chuyển sang bản sao lưu đã dừng: hạn dùng thông tin xác thực lưu trữ không hợp lệ.
+journal.cli.offload.stopped.archive.invalid.credential.expiry = đã dừng chuyển sang bản sao lưu: hạn dùng thông tin xác thực lưu trữ không hợp lệ.
 
-journal.cli.offload.stopped.archive.invalid.selection = chuyển sang bản sao lưu đã dừng: nguồn lưu trữ phải là danh sách không rỗng gồm các đường dẫn tuyệt đối.
+journal.cli.offload.stopped.archive.invalid.selection = đã dừng chuyển sang bản sao lưu: nguồn lưu trữ phải là danh sách không rỗng gồm các đường dẫn tuyệt đối.
 
-journal.cli.offload.stopped.archive.journal.identity.changed = chuyển sang bản sao lưu đã dừng: không xác nhận được nhật ký của bạn.
+journal.cli.offload.stopped.archive.journal.identity.changed = đã dừng chuyển sang bản sao lưu: không xác nhận được nhật ký của bạn.
 
-journal.cli.offload.stopped.archive.not.configured = chuyển sang bản sao lưu đã dừng: chưa cấu hình sao lưu kho lưu trữ.
+journal.cli.offload.stopped.archive.not.configured = đã dừng chuyển sang bản sao lưu: chưa cấu hình sao lưu kho lưu trữ.
 
-journal.cli.offload.stopped.archive.repository.identity.changed = chuyển sang bản sao lưu đã dừng: bản sao lưu không còn khớp.
+journal.cli.offload.stopped.archive.repository.identity.changed = đã dừng chuyển sang bản sao lưu: bản sao lưu không còn khớp.
 
-journal.cli.offload.stopped.archive.repository.identity.invalid = chuyển sang bản sao lưu đã dừng: không xác định được bản sao lưu.
+journal.cli.offload.stopped.archive.repository.identity.invalid = đã dừng chuyển sang bản sao lưu: không xác định được bản sao lưu.
 
-journal.cli.offload.stopped.archive.snapshot.identity.invalid = chuyển sang bản sao lưu đã dừng: bản lưu trữ không trả về mã định danh bản chụp đầy đủ.
+journal.cli.offload.stopped.archive.snapshot.identity.invalid = đã dừng chuyển sang bản sao lưu: bản lưu trữ không trả về mã định danh bản chụp đầy đủ.
 
-journal.cli.offload.stopped.archive.source.unavailable = chuyển sang bản sao lưu đã dừng: không xác nhận được các tệp lưu trữ đã chuẩn bị.
+journal.cli.offload.stopped.archive.source.unavailable = đã dừng chuyển sang bản sao lưu: không xác nhận được các tệp lưu trữ đã chuẩn bị.
 
-journal.cli.offload.stopped.archive.tool.unavailable = chuyển sang bản sao lưu đã dừng: công cụ lưu trữ không có sẵn.
+journal.cli.offload.stopped.archive.tool.unavailable = đã dừng chuyển sang bản sao lưu: công cụ lưu trữ không có sẵn.
 
-journal.cli.offload.stopped.archive.unresolved.activity = chuyển sang bản sao lưu đã dừng: nhật ký của bạn vẫn còn tác vụ sao lưu hoặc khôi phục chưa xong.
+journal.cli.offload.stopped.archive.unresolved.activity = đã dừng chuyển sang bản sao lưu: nhật ký của bạn vẫn còn tác vụ sao lưu hoặc khôi phục chưa xong.
 
-journal.cli.offload.stopped.binding.invalid = chuyển sang bản sao lưu đã dừng: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
+journal.cli.offload.stopped.binding.invalid = đã dừng chuyển sang bản sao lưu: kết nối của nhật ký tới sao lưu được mã hóa bị từ chối.
 
-journal.cli.offload.stopped.binding.superseded = chuyển sang bản sao lưu đã dừng: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
+journal.cli.offload.stopped.binding.superseded = đã dừng chuyển sang bản sao lưu: một bản sao khác của nhật ký đã tiếp quản sao lưu được mã hóa.
 
-journal.cli.offload.stopped.broker.error = chuyển sang bản sao lưu đã dừng: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
+journal.cli.offload.stopped.broker.error = đã dừng chuyển sang bản sao lưu: dịch vụ sao lưu do { $company } vận hành không hoàn tất được yêu cầu.
 
-journal.cli.offload.stopped.broker.unreachable = chuyển sang bản sao lưu đã dừng: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
+journal.cli.offload.stopped.broker.unreachable = đã dừng chuyển sang bản sao lưu: không kết nối được tới dịch vụ sao lưu do { $company } vận hành.
 
-journal.cli.offload.stopped.creation = chuyển sang bản sao lưu đã dừng: chưa tạo xong các đề xuất.
+journal.cli.offload.stopped.creation = đã dừng chuyển sang bản sao lưu: không tạo xong các đề xuất.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = chuyển sang bản sao lưu đã dừng: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = đã dừng chuyển sang bản sao lưu: sao lưu được mã hóa chưa bật trong trang quản lý dịch vụ.
 
-journal.cli.offload.stopped.inputs.io = chuyển sang bản sao lưu đã dừng: không mở hoặc đọc được một tệp trong nhật ký của bạn.
+journal.cli.offload.stopped.inputs.io = đã dừng chuyển sang bản sao lưu: không mở hoặc đọc được một tệp trong nhật ký của bạn.
 
-journal.cli.offload.stopped.inputs.space = chuyển sang bản sao lưu đã dừng: không đủ dung lượng trống trên máy tính này ({ $available } trống, cần { $required }).
+journal.cli.offload.stopped.inputs.space = đã dừng chuyển sang bản sao lưu: không đủ dung lượng trống trên máy tính này ({ $available } trống, cần { $required }).
 
-journal.cli.offload.stopped.native.start = chuyển sang bản sao lưu đã dừng: khởi chạy lưu trữ bị từ chối (trạng thái { $status }).
+journal.cli.offload.stopped.native.start = đã dừng chuyển sang bản sao lưu: khởi chạy lưu trữ bị từ chối (trạng thái { $status }).
 
-journal.cli.offload.stopped.plan.incomplete = chuyển sang bản sao lưu đã dừng: chưa chuẩn bị xong các đề xuất.
+journal.cli.offload.stopped.plan.incomplete = đã dừng chuyển sang bản sao lưu: không chuẩn bị xong các đề xuất.
 
-journal.cli.offload.stopped.planning = chuyển sang bản sao lưu đã dừng: không chuẩn bị được các đề xuất.
+journal.cli.offload.stopped.planning = đã dừng chuyển sang bản sao lưu: không chuẩn bị được các đề xuất.
 
-journal.cli.offload.stopped.readback = chuyển sang bản sao lưu đã dừng: không đọc lại được bản sao từ bản sao lưu của bạn.
+journal.cli.offload.stopped.readback = đã dừng chuyển sang bản sao lưu: không đọc lại được bản sao từ bản sao lưu của bạn.
 
-journal.cli.offload.stopped.readback.credentials.unavailable = chuyển sang bản sao lưu đã dừng: thông tin xác thực đọc bản lưu trữ không có sẵn.
+journal.cli.offload.stopped.readback.credentials.unavailable = đã dừng chuyển sang bản sao lưu: thông tin xác thực đọc bản lưu trữ không có sẵn.
 
-journal.cli.offload.stopped.readback.incomplete.discovery = chuyển sang bản sao lưu đã dừng: lượt duyệt bản lưu trữ chưa kiểm đếm đủ mọi nút.
+journal.cli.offload.stopped.readback.incomplete.discovery = đã dừng chuyển sang bản sao lưu: lượt duyệt bản lưu trữ chưa kiểm đếm đủ mọi nút.
 
-journal.cli.offload.stopped.readback.invalid.selection = chuyển sang bản sao lưu đã dừng: tệp lưu trữ đã chọn không hợp lệ.
+journal.cli.offload.stopped.readback.invalid.selection = đã dừng chuyển sang bản sao lưu: tệp lưu trữ đã chọn không hợp lệ.
 
-journal.cli.offload.stopped.readback.native.failure = chuyển sang bản sao lưu đã dừng: không chuẩn bị được tệp lưu trữ.
+journal.cli.offload.stopped.readback.native.failure = đã dừng chuyển sang bản sao lưu: không chuẩn bị được tệp lưu trữ.
 
-journal.cli.offload.stopped.readback.not.configured = chuyển sang bản sao lưu đã dừng: chưa cấu hình đọc tệp lưu trữ.
+journal.cli.offload.stopped.readback.not.configured = đã dừng chuyển sang bản sao lưu: chưa cấu hình đọc tệp lưu trữ.
 
-journal.cli.offload.stopped.readback.snapshot.node.unavailable = chuyển sang bản sao lưu đã dừng: không xác nhận được tệp lưu trữ.
+journal.cli.offload.stopped.readback.snapshot.node.unavailable = đã dừng chuyển sang bản sao lưu: không xác nhận được tệp lưu trữ.
 
-journal.cli.offload.stopped.readback.target.root.changed = chuyển sang bản sao lưu đã dừng: không chuẩn bị được tệp trong nhật ký của bạn.
+journal.cli.offload.stopped.readback.target.root.changed = đã dừng chuyển sang bản sao lưu: không chuẩn bị được tệp trong nhật ký của bạn.
 
-journal.cli.offload.stopped.readback.tool.changed = chuyển sang bản sao lưu đã dừng: công cụ lưu trữ đã cài bị thay đổi; hãy thử lại.
+journal.cli.offload.stopped.readback.tool.changed = đã dừng chuyển sang bản sao lưu: công cụ lưu trữ đã cài bị thay đổi; hãy thử lại.
 
-journal.cli.offload.stopped.readback.tool.failed = chuyển sang bản sao lưu đã dừng: lệnh đọc bản lưu trữ thất bại.
+journal.cli.offload.stopped.readback.tool.failed = đã dừng chuyển sang bản sao lưu: lệnh đọc bản lưu trữ không thành công.
 
-journal.cli.offload.stopped.readback.tool.unavailable = chuyển sang bản sao lưu đã dừng: công cụ lưu trữ đã cài không có sẵn.
+journal.cli.offload.stopped.readback.tool.unavailable = đã dừng chuyển sang bản sao lưu: công cụ lưu trữ đã cài không có sẵn.
 
-journal.cli.offload.stopped.readback.unsupported = chuyển sang bản sao lưu đã dừng: không hỗ trợ đọc tệp lưu trữ trên nền tảng này.
+journal.cli.offload.stopped.readback.unsupported = đã dừng chuyển sang bản sao lưu: không hỗ trợ đọc tệp lưu trữ trên nền tảng này.
 
-journal.cli.offload.stopped.readback.unsupported.backend = chuyển sang bản sao lưu đã dừng: đích sao lưu này không hỗ trợ đọc tệp lưu trữ.
+journal.cli.offload.stopped.readback.unsupported.backend = đã dừng chuyển sang bản sao lưu: đích sao lưu này không hỗ trợ đọc tệp lưu trữ.
 
-journal.cli.offload.stopped.readback.unsupported.tool.version = chuyển sang bản sao lưu đã dừng: phiên bản công cụ lưu trữ đã cài không được hỗ trợ.
+journal.cli.offload.stopped.readback.unsupported.tool.version = đã dừng chuyển sang bản sao lưu: phiên bản công cụ lưu trữ đã cài không được hỗ trợ.
 
-journal.cli.offload.stopped.record = chuyển sang bản sao lưu đã dừng: không lưu được bản ghi chuyển sang bản sao lưu.
+journal.cli.offload.stopped.record = đã dừng chuyển sang bản sao lưu: không lưu được bản ghi chuyển sang bản sao lưu.
 
-journal.cli.offload.stopped.selection = chuyển sang bản sao lưu đã dừng: không xác nhận được các bản ghi đã chọn.
+journal.cli.offload.stopped.selection = đã dừng chuyển sang bản sao lưu: không xác nhận được các bản ghi âm và bản ghi màn hình đã chọn.
 
-journal.cli.offload.stopped.temporary.copy = chuyển sang bản sao lưu đã dừng: không tạo được bản sao tạm.
+journal.cli.offload.stopped.temporary.copy = đã dừng chuyển sang bản sao lưu: không tạo được bản sao tạm.
 
-journal.cli.offload.stopped.unfinished.work = chuyển sang bản sao lưu đã dừng: nhật ký của bạn vẫn còn việc chưa xong.
+journal.cli.offload.stopped.unfinished.work = đã dừng chuyển sang bản sao lưu: nhật ký của bạn vẫn còn việc chưa xong.
 
 journal.cli.retention.proposal.eligible = điều kiện theo chính sách: Eligible { $open_brace } anchor: { $anchor }, age_days: { $age_days }, period: Days({ $period_days }) { $close_brace }
 
@@ -1062,7 +1062,7 @@ journal.cli.retention.proposal.forever = điều kiện theo chính sách: KeptF
 
 journal.cli.retention.proposal.no.anchor = điều kiện theo chính sách: AnchorMissing { $open_brace } anchor: { $anchor } { $close_brace }
 
-journal.cli.retention.proposal.unrecorded = lệnh gỡ thất bại trước khi lưu đề xuất
+journal.cli.retention.proposal.unrecorded = lệnh gỡ không thành công trước khi lưu đề xuất
 
 journal.cli.retention.proposal.young = điều kiện theo chính sách: TooYoung { $open_brace } anchor: { $anchor }, age_days: { $age_days }, period: Days({ $period_days }) { $close_brace }
 
@@ -1074,7 +1074,7 @@ journal.cli.retention.recovery.activity.hold = một thao tác khác trên nhậ
 
 journal.cli.retention.recovery.activity.reserved = vị trí này được giữ riêng cho một thao tác của nhật ký nên không thể gỡ
 
-journal.cli.retention.recovery.path.directory = có một thư mục ở chỗ lẽ ra là bản ghi âm hoặc màn hình
+journal.cli.retention.recovery.path.directory = có một thư mục ở chỗ lẽ ra là bản ghi âm hoặc bản ghi màn hình
 
 journal.cli.retention.recovery.path.invalid = vị trí này không trỏ tới một tệp bên trong nhật ký của bạn
 
@@ -1170,19 +1170,19 @@ journal.cli.segment.help.list = cách dùng: { $syntax }{ $break }{ $syntax_line
 
 journal.cli.segment.help.move = cách dùng: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }đối số theo vị trí:{ $break }{ $option_6 }đường dẫn đoạn: { $example_path } (ví dụ{ $break }{ $syntax_line_7 }{ $break }{ $break }tùy chọn:{ $break }{ $option_10 }hiển thị trợ giúp này rồi thoát{ $break }{ $option_11 }ngày đích ({ $day_format }){ $break }{ $option_12 }giờ mới ({ $time_format }), giữ nguyên thời lượng gốc{ $break }{ $option_13 }chỉ hiện kế hoạch, không thay đổi gì{ $break }{ $option_14 }hiển thị tiến độ chi tiết
 
-journal.cli.segment.help.move.limits = bản ghi âm hoặc màn hình có bản gốc đã chuyển sang bản sao lưu sẽ chưa chuyển chỗ được cho đến khi lấy lại: chạy `{ $command }` kèm ngày của bản đó trước. một glow không thể chuyển sang chỗ mới, chỉ chuyển về đúng chỗ ban đầu.
+journal.cli.segment.help.move.limits = bản ghi âm hoặc bản ghi màn hình có bản gốc đã chuyển sang bản sao lưu sẽ chưa chuyển chỗ được cho đến khi lấy lại: chạy `{ $command }` kèm ngày của bản đó trước. một glow không thể chuyển sang chỗ mới, chỉ chuyển về đúng chỗ ban đầu.
 
 journal.cli.segment.help.top = cách dùng: { $syntax }{ $break }{ $break }kiểm tra và quản lý các đoạn trong nhật ký{ $break }{ $break }đối số theo vị trí:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }liệt kê các đoạn của một ngày{ $break }{ $option_7 }hiển thị siêu dữ liệu đoạn{ $break }{ $option_8 }xác minh tính toàn vẹn của đoạn{ $break }{ $option_9 }chuyển đoạn sang ngày/giờ khác{ $break }{ $break }tùy chọn:{ $break }{ $option_12 }hiển thị trợ giúp này rồi thoát{ $break }{ $option_13 }bật đầu ra chi tiết{ $break }{ $option_14 }bật log gỡ lỗi
 
 journal.cli.segment.help.verify = cách dùng: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }đối số theo vị trí:{ $break }{ $option_4 }đường dẫn đoạn: { $example_path }{ $break }{ $break }tùy chọn:{ $break }{ $option_7 }hiển thị trợ giúp này rồi thoát{ $break }{ $option_8 }xác minh mọi đoạn của một ngày{ $break }{ $option_9 }xuất dạng { $json_format }
 
-journal.cli.segment.identity.default = đã từ chối danh sách đoạn: thư mục luồng dữ liệu có tên "{ $default_stream }" không biểu diễn được làm mã định danh bản ghi: { $path }
+journal.cli.segment.identity.default = đã từ chối liệt kê đoạn: thư mục luồng dữ liệu có tên "{ $default_stream }" không biểu diễn được làm mã định danh bản ghi: { $path }
 
-journal.cli.segment.identity.duplicate = đã từ chối danh sách đoạn: nhiều đoạn dùng chung luồng dữ liệu { $stream } và khóa { $key }
+journal.cli.segment.identity.duplicate = đã từ chối liệt kê đoạn: nhiều đoạn dùng chung luồng dữ liệu { $stream } và khóa { $key }
 
-journal.cli.segment.identity.encoding = đã từ chối danh sách đoạn: đường dẫn đoạn không biểu diễn được bằng { $encoding }: { $path }
+journal.cli.segment.identity.encoding = đã từ chối liệt kê đoạn: đường dẫn đoạn không biểu diễn được bằng { $encoding }: { $path }
 
-journal.cli.segment.identity.refused = đã từ chối danh sách đoạn: { $detail }
+journal.cli.segment.identity.refused = đã từ chối liệt kê đoạn: { $detail }
 
 journal.cli.segment.inspect.chain = chuỗi:
 
@@ -1252,13 +1252,13 @@ journal.cli.segment.move.directory.created = đã tạo thư mục: { $path }
 
 journal.cli.segment.move.directory.exists = đích { $destination } đã tồn tại; chưa thay đổi gì
 
-journal.cli.segment.move.directory.failed = bước 1 chuyển thư mục thất bại: { $error }; nguồn và chỉ mục vẫn là bản chuẩn
+journal.cli.segment.move.directory.failed = bước 1 chuyển thư mục không thành công: { $error }; nguồn và chỉ mục vẫn là bản chuẩn
 
 journal.cli.segment.move.directory.moved = đã chuyển thư mục: { $source } -> { $destination }
 
 journal.cli.segment.move.dry = [chạy thử] chưa thay đổi gì
 
-journal.cli.segment.move.events.none = không có { $event_file } để ghi đè
+journal.cli.segment.move.events.none = không có { $event_file } để viết lại
 
 journal.cli.segment.move.events.rewritten = { $quantity ->
    *[other] đã viết lại { $count } dòng { $event_file } (ngày: { $source_day }->{ $destination_day }, đoạn: { $source }->{ $destination })
@@ -1284,15 +1284,15 @@ journal.cli.segment.move.fail.tail.malformed = bước 4 sửa cuối luồng d�
 
 journal.cli.segment.move.fail.tail.no.record = bước 4 sửa cuối luồng dữ liệu không đồng nhất sau khi chuyển: không có bản ghi luồng dữ liệu; danh tính chưa được tạo lại
 
-journal.cli.segment.move.fail.tail.write = bước 4 sửa cuối luồng dữ liệu không đồng nhất sau khi chuyển: đặt vào vị trí trong một bước thất bại
+journal.cli.segment.move.fail.tail.write = bước 4 sửa cuối luồng dữ liệu không đồng nhất sau khi chuyển: không đặt được vào vị trí trong một bước
 
-journal.cli.segment.move.held.changed = một bản ghi khác đến sau bản này trong lúc bắt đầu chuyển, hoặc bản tiếp theo đã đổi chỗ. chưa thay đổi gì. chạy lại đúng lệnh đó.
+journal.cli.segment.move.held.changed = một bản ghi âm hoặc bản ghi màn hình khác đến sau bản này trong lúc bắt đầu chuyển, hoặc bản tiếp theo đã đổi chỗ. chưa thay đổi gì. chạy lại đúng lệnh đó.
 
-journal.cli.segment.move.held.destination = bản sao lưu vẫn đang giữ bản gốc đã chuyển đi từ một bản ghi tại { $path } nên không chuyển vào đó được. chưa thay đổi gì. chọn ngày hoặc giờ khác. nếu bạn đang chuyển một bản ghi về lại đây, hãy tìm trợ giúp trước và để nguyên bản sao lưu như hiện tại cho đến khi xong: không tắt và không đổi đích.
+journal.cli.segment.move.held.destination = bản sao lưu vẫn đang giữ bản gốc đã chuyển đi từ một bản ghi âm hoặc bản ghi màn hình tại { $path } nên không chuyển vào đó được. chưa thay đổi gì. chọn ngày hoặc giờ khác. nếu bạn đang chuyển một bản như vậy về lại đây, hãy tìm trợ giúp trước và để nguyên bản sao lưu như hiện tại cho đến lúc đó: không tắt và không đổi nơi lưu trữ.
 
-journal.cli.segment.move.held.source = một số bản gốc của { $path } đã được chuyển sang bản sao lưu, nên chuyển đoạn này sẽ làm tách khỏi các bản gốc đó. chưa thay đổi gì. để lấy lại bản gốc của ngày đó, chạy `{ $command } { $day }`, rồi mới chuyển đoạn.
+journal.cli.segment.move.held.source = một số bản gốc của { $path } đã được chuyển sang bản sao lưu, nên nếu chuyển, đoạn này sẽ mất liên kết với các bản gốc đó. chưa thay đổi gì. để lấy lại bản gốc của ngày đó, chạy `{ $command } { $day }`, rồi mới chuyển đoạn.
 
-journal.cli.segment.move.held.unknown = một phần bản ghi về nội dung trong bản sao lưu của ngày { $day } bị thiếu hoặc không đọc được, nên nhật ký không biết có an toàn để chuyển đoạn này không. chưa thay đổi gì. hãy tìm trợ giúp cho lỗi này và để nguyên bản sao lưu như hiện tại cho đến khi xong: không tắt và không đổi đích.
+journal.cli.segment.move.held.unknown = một phần bản ghi về nội dung trong bản sao lưu của ngày { $day } bị thiếu hoặc không đọc được, nên nhật ký không biết chuyển đoạn này có an toàn không. chưa thay đổi gì. hãy tìm trợ giúp cho lỗi này và để nguyên bản sao lưu như hiện tại cho đến lúc đó: không tắt và không đổi nơi lưu trữ.
 
 journal.cli.segment.move.markers.touched = đã cập nhật tệp đánh dấu tình trạng: { $days }
 
@@ -1348,7 +1348,7 @@ journal.cli.segment.relocation.location = vị trí đoạn không khớp với 
 
 journal.cli.segment.relocation.marker = không đọc được tệp đánh dấu
 
-journal.cli.segment.relocation.successor = bản ghi tiếp theo không còn nối tiếp bản này nữa nên đã để nguyên bản tiếp theo
+journal.cli.segment.relocation.successor = bản ghi âm hoặc bản ghi màn hình tiếp theo không còn nối tiếp bản này nữa nên đã để nguyên bản tiếp theo
 
 journal.cli.segment.status.pass = ĐẠT
 
@@ -1372,7 +1372,7 @@ journal.cli.sol.call.activities.exists = lỗi: hoạt động đã tồn tại:
 
 journal.cli.sol.call.activities.facet.missing = lỗi: cần có khía cạnh (truyền làm đối số hoặc đặt { $literal_1 }).
 
-journal.cli.sol.call.activities.facet.unknown = lỗi: không rõ hoạt động cho khía cạnh '{ $facet }': { $activity_type }
+journal.cli.sol.call.activities.facet.unknown = lỗi: hoạt động không rõ cho khía cạnh '{ $facet }': { $activity_type }
 
 journal.cli.sol.call.activities.kind.option = lỗi: cần có { $literal_1 }.
 
@@ -1520,7 +1520,7 @@ journal.cli.sol.call.transcripts.total.days = { $count ->
 
 journal.cli.sol.call.transcripts.truncated = [đã cắt bớt: tổng { $total } byte, { $literal_1 } { $maximum }]
 
-journal.cli.sol.call.transcripts.unknown.voice = giọng nói chưa rõ
+journal.cli.sol.call.transcripts.unknown.voice = giọng nói không rõ
 
 journal.cli.sol.call.typer.error = lỗi
 
@@ -1562,7 +1562,7 @@ journal.cli.sol.entities.attach.entity.attached = đã gắn thực thể '{ $en
 
 journal.cli.sol.entities.busy = không cập nhật được thực thể đó ngay lúc này vì đang bận. thử lại sau ít giây.
 
-journal.cli.sol.entities.delete.approval = xóa sẽ chuyển thực thể cùng các liên kết khía cạnh vào thùng rác; { $option_erase } sẽ xóa hẳn vĩnh viễn. sau khi chủ của nhật ký phê duyệt, chạy lại kèm { $option_yes }.
+journal.cli.sol.entities.delete.approval = xóa sẽ chuyển thực thể cùng các liên kết khía cạnh vào thùng rác; { $option_erase } sẽ xóa hẳn. sau khi chủ của nhật ký phê duyệt, chạy lại kèm { $option_yes }.
 
 journal.cli.sol.entities.delete.entity.erased = đã xóa hẳn '{ $entity_id }'.
 
@@ -1634,13 +1634,13 @@ journal.cli.sol.entities.list.no.entities.found = không tìm thấy thực th�
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = không thể hoàn tác lần gộp. xem trước khi không có { $option_commit }, sau đó khi chủ của nhật ký phê duyệt thì chạy lại kèm { $option_commit } { $option_yes }.
+journal.cli.sol.entities.merge.approval = không thể hoàn tác lần gộp. chạy không kèm { $option_commit } để xem trước, rồi sau khi chủ của nhật ký phê duyệt thì chạy lại kèm { $option_commit } { $option_yes }.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
 journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = không tìm thấy đề xuất gộp nào.
 
-journal.cli.sol.entities.merge.failure.default.error.operation.failed = lỗi: thao tác thất bại
+journal.cli.sol.entities.merge.failure.default.error.operation.failed = lỗi: thao tác không thành công
 
 journal.cli.sol.entities.merge.preview.aliases.added = { $spacing_2 }tên khác sẽ thêm: { $aliases }
 
@@ -1774,9 +1774,9 @@ journal.cli.sol.entities.restore.review.error.missing.required.option.target = l
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = lỗi: { $literal_target } phải là ambiguity hoặc merge_candidate
 
-journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = từ chối khôi phục mục xem lại khi thiếu { $option_yes }.
+journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = từ chối khôi phục mục cần xem lại khi thiếu { $option_yes }.
 
-journal.cli.sol.entities.restore.review.restored.review.item = đã khôi phục mục xem lại { $target }.
+journal.cli.sol.entities.restore.review.restored.review.item = đã khôi phục mục cần xem lại { $target }.
 
 journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = từ chối khôi phục phiên bản danh tính này khi thiếu { $option_yes }.
 
@@ -1910,7 +1910,7 @@ journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_
 
 journal.cli.sol.help.apps = ứng dụng ({ $invocation }):
 
-journal.cli.sol.help.authority = quyền quyết định: { $path }
+journal.cli.sol.help.authority = nguồn chuẩn: { $path }
 
 journal.cli.sol.help.command.activities.create = tạo bản ghi hoạt động tổng hợp mới từ cờ { $argv } hoặc { $json } trên { $stdin }.
 
@@ -1922,7 +1922,7 @@ journal.cli.sol.help.command.activities.mute = ẩn một bản ghi hoạt độ
 
 journal.cli.sol.help.command.activities.unmute = hiện lại một bản ghi hoạt động đã ẩn trước đó.
 
-journal.cli.sol.help.command.activities.update = áp dụng bản vá cờ { $argv } hoặc { $json } trên { $stdin } cho một bản ghi hoạt động.
+journal.cli.sol.help.command.activities.update = cập nhật một bản ghi hoạt động bằng cờ { $argv } hoặc bản vá { $json } trên { $stdin }.
 
 journal.cli.sol.help.command.awareness.imports = đọc hoặc cập nhật trạng thái nhập.
 
@@ -1970,7 +1970,7 @@ journal.cli.sol.help.command.entities.observations = liệt kê các ghi nhận 
 
 journal.cli.sol.help.command.entities.observe = thêm một ghi nhận cho một thực thể đã gắn.
 
-journal.cli.sol.help.command.entities.overview = hiển thị tổng quan các kết nối có ghi nhận dùng chung cho cả nhật ký.
+journal.cli.sol.help.command.entities.overview = hiển thị tổng quan các kết nối có ghi nhận trên cả nhật ký.
 
 journal.cli.sol.help.command.entities.record.merge.candidate = ghi nhận đề xuất gộp thực thể (biến thể nguồn -> đích chuẩn).
 
@@ -1978,7 +1978,7 @@ journal.cli.sol.help.command.entities.resolve.ambiguity = giải quyết hoặc 
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = giải quyết một nhóm thẻ chưa rõ nghĩa cho đề xuất thực thể.
 
-journal.cli.sol.help.command.entities.restore.review = khôi phục một mục xem lại đã để riêng hoặc hoàn tác một lựa chọn tự động.
+journal.cli.sol.help.command.entities.restore.review = khôi phục một mục cần xem lại đã để riêng hoặc hoàn tác một lựa chọn tự động.
 
 journal.cli.sol.help.command.entities.restore.version = khôi phục một phiên bản danh tính thông thường.
 
@@ -1986,7 +1986,7 @@ journal.cli.sol.help.command.entities.review = liệt kê các thẻ xem lại t
 
 journal.cli.sol.help.command.entities.search = tìm kiếm thực thể theo văn bản, loại, khía cạnh hoặc hoạt động.
 
-journal.cli.sol.help.command.entities.sweep.review = chạy lượt rà soát chính sách xem lại thực thể.
+journal.cli.sol.help.command.entities.sweep.review = chạy lượt rà soát thực thể theo chính sách xem lại.
 
 journal.cli.sol.help.command.entities.update = cập nhật mô tả thực thể.
 
@@ -2106,7 +2106,7 @@ journal.cli.sol.help.command.speakers.backfill = chạy gán người nói trên
 
 journal.cli.sol.help.command.speakers.backfill.last.seen = xử lý bù { $last_seen_field } trên các dòng siêu dữ liệu mẫu giọng nói hiện có.
 
-journal.cli.sol.help.command.speakers.backfill.resume = tiếp tục một lượt xử lý bù gán người nói bị gián đoạn hoặc thất bại.
+journal.cli.sol.help.command.speakers.backfill.resume = tiếp tục một lượt xử lý bù gán người nói bị gián đoạn hoặc không thành công.
 
 journal.cli.sol.help.command.speakers.backfill.status = hiển thị trạng thái của lượt xử lý bù gán người nói.
 
@@ -2126,7 +2126,7 @@ journal.cli.sol.help.command.speakers.discover = tìm các người nói chưa r
 
 journal.cli.sol.help.command.speakers.dismiss.cluster = bỏ qua một cụm tìm được hiện tại khỏi danh sách hiển thị.
 
-journal.cli.sol.help.command.speakers.dismissals = liệt kê các lượt bỏ qua cụm người nói đã gộp.
+journal.cli.sol.help.command.speakers.dismissals = liệt kê kết quả đã gộp của các lượt bỏ qua cụm người nói.
 
 journal.cli.sol.help.command.speakers.identify = xác định một cụm người nói chưa rõ đã tìm được.
 
@@ -2136,7 +2136,7 @@ journal.cli.sol.help.command.speakers.identify.operations = liệt kê các thao
 
 journal.cli.sol.help.command.speakers.identify.undo = hoàn tác một thao tác xác định người nói đã ghi xong.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = liệt kê các khai báo giữ riêng người nói đã gộp.
+journal.cli.sol.help.command.speakers.keep.separate.list = liệt kê kết quả đã gộp của các khai báo giữ riêng người nói.
 
 journal.cli.sol.help.command.speakers.link.import = liên kết tên người tham dự từ bản nhập làm tên khác cho thực thể hiện có.
 
@@ -2150,11 +2150,11 @@ journal.cli.sol.help.command.speakers.propagate.correction = xem trước hoặc
 
 journal.cli.sol.help.command.speakers.rebuild.owner = dựng lại tâm cụm giọng nói của chủ của nhật ký từ các thẻ chủ được gắn thủ công hiện tại.
 
-journal.cli.sol.help.command.speakers.reject.owner = từ chối thế hệ đề xuất giọng nói của chủ của nhật ký đang hiển thị.
+journal.cli.sol.help.command.speakers.reject.owner = từ chối bản đề xuất giọng nói của chủ của nhật ký đang hiển thị.
 
 journal.cli.sol.help.command.speakers.repair = sửa tình trạng lẫn giọng nói ngoài { $person_type } mà không học lại từ phần đó.{ $line_break }{ $line_break }rà soát danh tính và mẫu giọng nói, gỡ phần mẫu giọng nói bị lẫn ngoài { $person_type },{ $line_break }và cập nhật nhãn đoạn bằng lượt gán mới theo trạng thái hiện tại.
 
-journal.cli.sol.help.command.speakers.repair.resume = tiếp tục một thao tác sửa người nói bị gián đoạn hoặc thất bại.
+journal.cli.sol.help.command.speakers.repair.resume = tiếp tục một thao tác sửa người nói bị gián đoạn hoặc không thành công.
 
 journal.cli.sol.help.command.speakers.repair.status = hiển thị trạng thái thao tác sửa người nói.
 
@@ -2164,7 +2164,7 @@ journal.cli.sol.help.command.speakers.seed.from.imports = tạo mẫu giọng n�
 
 journal.cli.sol.help.command.speakers.sentences = liệt kê mã câu cho một nguồn xem lại người nói.
 
-journal.cli.sol.help.command.speakers.status = hiển thị trạng thái hệ thống con người nói dạng { $json }.
+journal.cli.sol.help.command.speakers.status = hiển thị trạng thái phân hệ người nói dạng { $json }.
 
 journal.cli.sol.help.command.speakers.suggest = đề xuất cơ hội chọn lọc người nói.
 
@@ -2192,7 +2192,7 @@ journal.cli.sol.help.command.thinking.keys.show = hiển thị trạng thái kh�
 
 journal.cli.sol.help.command.thinking.keys.validate = kiểm tra hợp lệ các khóa AI đã cấu hình.
 
-journal.cli.sol.help.command.thinking.local.availability = hiển thị mức sẵn sàng của mô hình trên máy.
+journal.cli.sol.help.command.thinking.local.availability = hiển thị mô hình trên máy có sẵn hay không.
 
 journal.cli.sol.help.command.thinking.local.bootstrap = bắt đầu thiết lập mô hình trên máy.
 
@@ -2411,7 +2411,7 @@ journal.cli.sol.link.bundle.endpoints.objects = các mục { $local_endpoints } 
 
 journal.cli.sol.link.bundle.exists = đường dẫn thông tin xác thực đã tồn tại: { $path }. gỡ bỏ rồi chạy lại nếu đang ghép nối lại.
 
-journal.cli.sol.link.bundle.exists.spent = đường dẫn thông tin xác thực đã tồn tại: { $path }. mã ghép nối đã dùng hết; tạo mã mới rồi chạy lại sau khi gỡ bỏ đường dẫn đó.
+journal.cli.sol.link.bundle.exists.spent = đường dẫn thông tin xác thực đã tồn tại: { $path }. mã ghép nối đã được dùng rồi; tạo mã mới rồi chạy lại sau khi gỡ bỏ đường dẫn đó.
 
 journal.cli.sol.link.bundle.files.incomplete = bộ tệp gói thông tin xác thực chưa đầy đủ
 
@@ -2433,13 +2433,13 @@ journal.cli.sol.link.confirm.done = dấu nhận biết của nhật ký đã đ
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: lỗi: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = cách dùng: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }xác nhận dấu nhận biết của nhật ký cho liên kết đang chờ.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $h_help }{ $space_5 }hiển thị trợ giúp này rồi thoát{ $line_break }{ $label_label }{ $space_2 }nhãn gói ghép nối (mặc định là liên kết duy nhất đã ghép nối){ $line_break }{ $mark_mark }{ $space_4 }hai từ của dấu nhận biết hiện trên màn hình mạng của nhật ký.{ $line_break }{ $space_17 }cần dùng khi không có terminal để hỏi bạn.{ $line_break }
+journal.cli.sol.link.confirm.help = cách dùng: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }xác nhận dấu nhận biết của nhật ký cho liên kết đang chờ.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $h_help }{ $space_5 }hiển thị trợ giúp này rồi thoát{ $line_break }{ $label_label }{ $space_2 }nhãn gói ghép nối (mặc định là liên kết duy nhất đã ghép nối){ $line_break }{ $mark_mark }{ $space_4 }hai từ của dấu nhận biết hiện trên trang kết nối mạng của nhật ký.{ $line_break }{ $space_17 }cần dùng khi không có terminal để hỏi bạn.{ $line_break }
 
 journal.cli.sol.link.confirm.success = đã ghép nối.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = cách dùng: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: lỗi: { $error }{ $line_break }
 
-journal.cli.sol.link.held = đang chờ bạn xác nhận dấu nhận biết của nhật ký. chưa có gì đang chờ đi vào nhật ký cho đến khi bạn xác nhận.{ $line_break }khi sẵn sàng, chạy: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = đang chờ bạn xác nhận dấu nhận biết của nhật ký. những gì đang chờ sẽ không đi vào nhật ký cho đến khi bạn xác nhận.{ $line_break }khi sẵn sàng, chạy: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
 journal.cli.sol.link.join.code.insecure = liên kết này dùng địa chỉ máy chủ chuyển tiếp không có HTTPS. lấy liên kết ghép nối mới từ nhật ký của bạn.
 
@@ -2449,7 +2449,7 @@ journal.cli.sol.link.join.code.malformed = liên kết ghép nối sai định d
 
 journal.cli.sol.link.join.code.nonlocal = liên kết ghép nối trỏ tới địa chỉ bên ngoài mạng cục bộ mà bên tham gia này sẽ gọi kết nối.
 
-journal.cli.sol.link.join.help = cách dùng: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $h_help }{ $space_5 }hiển thị trợ giúp này rồi thoát{ $line_break }{ $home_home }{ $space_4 }{ $url } gốc của bên nhận{ $line_break }{ $code_code }{ $space_4 }{ $url } liên kết ghép nối{ $line_break }{ $as_as_role }{ $space_3 }thẻ không bắt buộc khi tham gia{ $line_break }{ $label_label }{ $space_2 }nhãn thông tin xác thực trên máy (mặc định là tên máy này){ $line_break }{ $mark_mark }{ $space_4 }hai từ của dấu nhận biết hiện trên màn hình mạng của nhật ký.{ $line_break }{ $space_17 }cần dùng khi không có terminal để hỏi bạn.{ $line_break }
+journal.cli.sol.link.join.help = cách dùng: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $h_help }{ $space_5 }hiển thị trợ giúp này rồi thoát{ $line_break }{ $home_home }{ $space_4 }{ $url } gốc của bên nhận{ $line_break }{ $code_code }{ $space_4 }{ $url } liên kết ghép nối{ $line_break }{ $as_as_role }{ $space_3 }thẻ không bắt buộc khi tham gia{ $line_break }{ $label_label }{ $space_2 }nhãn thông tin xác thực trên máy (mặc định là tên máy này){ $line_break }{ $mark_mark }{ $space_4 }hai từ của dấu nhận biết hiện trên trang kết nối mạng của nhật ký.{ $line_break }{ $space_17 }cần dùng khi không có terminal để hỏi bạn.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = vai trò không hợp lệ; cần một trong các giá trị: { $phone }, { $observer }{ $line_break }
 
@@ -2463,7 +2463,7 @@ journal.cli.sol.link.join.required.code = thiếu các đối số bắt buộc:
 
 journal.cli.sol.link.join.response.large = phản hồi ghép nối { $local_endpoints } quá lớn.{ $line_break }
 
-journal.cli.sol.link.join.scope = { $join } và { $confirm } chỉ dùng cho kết nối cũ. hãy dùng liên kết ghép nối cho ứng dụng cũ từ nhật ký của bạn.
+journal.cli.sol.link.join.scope = { $join } và { $confirm } chỉ dùng kết nối kiểu cũ. hãy dùng liên kết ghép nối cho ứng dụng cũ từ nhật ký của bạn.
 
 journal.cli.sol.link.join.target.host = đích liên kết ghép nối thiếu tên máy chủ.
 
@@ -2493,19 +2493,19 @@ journal.cli.sol.link.mark.confirm.mismatch = chưa ghép nối.{ $line_break }b�
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } không hỏi bạn về dấu nhận biết của nhật ký ở đây được. hãy chạy trong terminal, hoặc truyền hai từ của dấu nhận biết bằng { $mark_word_word }.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.unavailable = máy tính này không tính ra được dấu nhận biết của nhật ký nên không đối chiếu được hai từ bạn nhập. đang chờ bạn xác nhận dấu nhận biết của nhật ký. chưa có gì đang chờ đi vào nhật ký cho đến khi bạn xác nhận. chạy { $solstone_link_confirm } trong terminal để tự quyết định.{ $line_break }
+journal.cli.sol.link.mark.confirm.unavailable = máy tính này không tính ra được dấu nhận biết của nhật ký nên không đối chiếu được hai từ bạn nhập. đang chờ bạn xác nhận dấu nhận biết của nhật ký. những gì đang chờ sẽ không đi vào nhật ký cho đến khi bạn xác nhận. chạy { $solstone_link_confirm } trong terminal để tự quyết định.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = chưa ghép nối.{ $line_break }hai từ dấu nhận biết bạn nhập không khớp với dấu nhận biết của nhật ký nên máy tính này chưa được ghép nối. kiểm tra lại hai từ, lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = chưa ghép nối.{ $line_break }hai từ của dấu nhận biết mà bạn nhập không khớp với dấu nhận biết của nhật ký nên máy tính này chưa được ghép nối. kiểm tra lại hai từ, lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = đã hủy ghép nối. chưa có gì máy tính này giữ được gửi tới nhật ký đó qua liên kết này. lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join } khi sẵn sàng.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = đã hủy ghép nối. chưa có gì mà máy tính này đang giữ bị gửi tới nhật ký đó qua liên kết này. lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join } khi sẵn sàng.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = chưa ghép nối.{ $line_break }bạn báo dấu nhận biết này không khớp với dấu nhận biết trên nhật ký nên máy tính này chưa được ghép nối, và chưa có gì máy tính này giữ được gửi tới nhật ký đó qua liên kết này. có thể bạn đã dán nhầm liên kết, hoặc có gì đó chưa đúng. lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }, hoặc gửi email tới { $support_solstone_app } để sol pbc hỗ trợ.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = chưa ghép nối.{ $line_break }bạn báo dấu nhận biết này không khớp với dấu nhận biết trên nhật ký nên máy tính này chưa được ghép nối, và chưa có gì mà máy tính này đang giữ bị gửi tới nhật ký đó qua liên kết này. có thể bạn đã dán nhầm liên kết, hoặc có gì đó chưa đúng. lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }, hoặc gửi email tới { $support_solstone_app } để sol pbc hỗ trợ.{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = không xác minh được.{ $line_break }máy tính này không tính ra được dấu nhận biết của nhật ký nên không đối chiếu được hai từ bạn nhập. máy tính này chưa được ghép nối, và chưa có gì máy tính này giữ được gửi tới nhật ký đó qua liên kết này. lấy liên kết ghép nối mới từ nhật ký và chạy { $solstone_link_join } trong terminal để tự quyết định.{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = không xác minh được.{ $line_break }máy tính này không tính ra được dấu nhận biết của nhật ký nên không đối chiếu được hai từ bạn nhập. máy tính này chưa được ghép nối, và chưa có gì mà máy tính này đang giữ bị gửi tới nhật ký đó qua liên kết này. lấy liên kết ghép nối mới từ nhật ký và chạy { $solstone_link_join } trong terminal để tự quyết định.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = chưa ghép nối.{ $line_break }hai từ dấu nhận biết bạn nhập không khớp với dấu nhận biết của nhật ký nên máy tính này chưa được ghép nối, và chưa có gì máy tính này giữ được gửi tới nhật ký đó qua liên kết này. kiểm tra lại hai từ, lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = chưa ghép nối.{ $line_break }hai từ của dấu nhận biết mà bạn nhập không khớp với dấu nhận biết của nhật ký nên máy tính này chưa được ghép nối, và chưa có gì mà máy tính này đang giữ bị gửi tới nhật ký đó qua liên kết này. kiểm tra lại hai từ, lấy liên kết ghép nối mới từ nhật ký và chạy lại { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = còn một bước nữa: kiểm tra dấu nhận biết của nhật ký.{ $line_break }{ $line_break }{ $space_2 }dấu nhận biết của nhật ký: { $spoken }{ $line_break }{ $line_break }nhật ký của bạn hiển thị đúng dấu nhận biết này trên màn hình mạng. cả hai phải khớp hoàn toàn.{ $line_break }có khớp với nhật ký của bạn không? gõ { $yes } hoặc { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = còn một bước nữa: kiểm tra dấu nhận biết của nhật ký.{ $line_break }{ $line_break }{ $space_2 }dấu nhận biết của nhật ký: { $spoken }{ $line_break }{ $line_break }nhật ký của bạn hiển thị đúng dấu nhận biết này trên trang kết nối mạng. cả hai phải khớp hoàn toàn.{ $line_break }có khớp với nhật ký của bạn không? gõ { $yes } hoặc { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = còn một bước nữa: kiểm tra dấu nhận biết của nhật ký.{ $line_break }{ $line_break }{ $space_2 }dấu nhận biết của nhật ký: hiện không có sẵn{ $line_break }{ $line_break }không xác minh được.{ $line_break }máy tính này không tính ra được dấu nhận biết của nhật ký nên không có gì để đối chiếu. chỉ gõ { $continue } nếu bạn chắc chắn liên kết đến từ nhật ký của bạn.{ $line_break }gõ { $continue } để vẫn ghép nối, hoặc { $cancel } để dừng:{ $line_break }
 
@@ -2535,15 +2535,15 @@ journal.cli.sol.link.open.unverified = không xác nhận được tài khoản 
 
 journal.cli.sol.link.open.usage.error = cách dùng: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: lỗi: { $error }{ $line_break }
 
-journal.cli.sol.link.pair.closed = ghép nối thất bại: thời gian ghép nối đã đóng hoặc hết hạn. tạo mã ghép nối mới rồi thử lại.
+journal.cli.sol.link.pair.closed = không ghép nối được: thời gian ghép nối đã đóng hoặc hết hạn. tạo mã ghép nối mới rồi thử lại.
 
 journal.cli.sol.link.pair.enrollment = máy chủ chuyển tiếp đã từ chối đăng ký thiết bị ({ $endpoint } { $http } { $status }).
 
-journal.cli.sol.link.pair.failed = ghép nối thất bại ({ $code }). tạo mã ghép nối mới rồi thử lại.
+journal.cli.sol.link.pair.failed = không ghép nối được ({ $code }). tạo mã ghép nối mới rồi thử lại.
 
 journal.cli.sol.link.pair.listener = không kết nối được tới cổng chờ kết nối ghép nối.
 
-journal.cli.sol.link.pair.rejected = ghép nối thất bại ({ $http } { $status }): thời gian ghép nối đã đóng hoặc mã đã được dùng.
+journal.cli.sol.link.pair.rejected = không ghép nối được ({ $http } { $status }): thời gian ghép nối đã đóng hoặc mã đã được dùng.
 
 journal.cli.sol.link.relay.abnormal = kết nối máy chủ chuyển tiếp đã đóng bất thường. thử lại hoặc dùng { $direct } trên { $lan_vpn }.
 
@@ -2559,7 +2559,7 @@ journal.cli.sol.link.relay.unauthorized = máy chủ chuyển tiếp đã từ c
 
 journal.cli.sol.link.relay.unknown = máy chủ chuyển tiếp không biết nhật ký này. chạy lại { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = hồ sơ đăng nhập trên máy chủ chuyển tiếp không có sẵn. kiểm tra trạng thái dịch vụ máy chủ chuyển tiếp hoặc dùng { $direct }.
+journal.cli.sol.link.relay.unpaid = hồ sơ đăng nhập trên máy chủ chuyển tiếp không có sẵn. kiểm tra trạng thái dịch vụ hoặc hồ sơ đăng nhập trên máy chủ chuyển tiếp, hoặc dùng { $direct }.
 
 journal.cli.sol.link.relay.upgrade = máy chủ chuyển tiếp đã từ chối nâng cấp WebSocket. kiểm tra { $relay_url } rồi thử lại.
 
@@ -2633,7 +2633,7 @@ journal.cli.sol.link.sighting.no.identity = bên phản hồi:    { $space_2 }kh
 
 journal.cli.sol.link.sighting.relay = gặp nhật ký không rõ qua máy chủ chuyển tiếp:
 
-journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }nếu bạn mới đặt lại nhật ký của bạn gần đây, hãy ghép nối lại thiết bị này.
+journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }nếu gần đây bạn đã đặt lại nhật ký, hãy ghép nối lại thiết bị này.
 
 journal.cli.sol.link.status.access.open = quyền truy cập: mọi tài khoản trên máy tính này; điểm cuối riêng tại { $endpoint }{ $line_break }
 
@@ -2665,13 +2665,13 @@ journal.cli.sol.link.transport.credential = thông tin xác thực liên kết k
 
 journal.cli.sol.link.transport.enroll.rejected = máy chủ chuyển tiếp từ chối đăng ký thiết bị với { $http } { $status }. chạy lại { $solstone_link_join } nếu chứng thực của gói ghép nối đã cũ.
 
-journal.cli.sol.link.transport.enrollment = thông tin xác thực liên kết hoặc việc đăng ký thiết bị với máy chủ chuyển tiếp thất bại. chạy lại { $solstone_link_join } nếu thử lại không khắc phục được.
+journal.cli.sol.link.transport.enrollment = không dùng được thông tin xác thực liên kết hoặc không đăng ký được thiết bị với máy chủ chuyển tiếp. chạy lại { $solstone_link_join } nếu thử lại không khắc phục được.
 
-journal.cli.sol.link.transport.framing = đóng khung luồng { $spl } thất bại khi phục vụ. thử lại; nếu còn lặp lại thì ghép nối lại.
+journal.cli.sol.link.transport.framing = không đóng khung được luồng { $spl } khi phục vụ. thử lại; nếu còn lặp lại thì ghép nối lại.
 
 journal.cli.sol.link.transport.http = không phân tích cú pháp được phản hồi nhật ký qua liên kết. cập nhật cả hai bên hoặc thử lại.
 
-journal.cli.sol.link.transport.io = lỗi i/o truyền tải liên kết khi phục vụ. kiểm tra nhật ký có kết nối được qua { $lan_vpn } hoặc máy chủ chuyển tiếp không, rồi thử lại.
+journal.cli.sol.link.transport.io = lỗi I/O truyền tải liên kết khi phục vụ. kiểm tra nhật ký có kết nối được qua { $lan_vpn } hoặc máy chủ chuyển tiếp không, rồi thử lại.
 
 journal.cli.sol.link.transport.json = không phân tích cú pháp được { $json } của máy chủ chuyển tiếp hoặc cầu nối. kiểm tra { $url } máy chủ chuyển tiếp rồi thử lại.
 
@@ -2679,7 +2679,7 @@ journal.cli.sol.link.transport.no.endpoint = không có điểm cuối nhật k�
 
 journal.cli.sol.link.transport.not.paired = thiếu thông tin xác thực liên kết. chạy { $solstone_link_join } trước { $solstone_link_serve }.
 
-journal.cli.sol.link.transport.offset = tra cứu độ lệch cục bộ thất bại. kiểm tra đồng hồ hệ thống rồi thử lại.
+journal.cli.sol.link.transport.offset = không tra cứu được độ lệch cục bộ. kiểm tra đồng hồ hệ thống rồi thử lại.
 
 journal.cli.sol.link.transport.pair.data = dữ liệu ghép nối đã lưu không hợp lệ. chạy lại { $solstone_link_join } cho thiết bị này.
 
@@ -2687,7 +2687,7 @@ journal.cli.sol.link.transport.refresh.rejected = làm mới token máy chủ ch
 
 journal.cli.sol.link.transport.rejected = nhật ký đã ghép nối đã từ chối yêu cầu liên kết với { $http } { $status }.
 
-journal.cli.sol.link.transport.tls = bắt tay liên kết bảo mật thất bại. chạy lại { $solstone_link_join } nếu chứng chỉ nhật ký hoặc việc ghép nối đã đổi.
+journal.cli.sol.link.transport.tls = không bắt tay được liên kết bảo mật. chạy lại { $solstone_link_join } nếu chứng chỉ nhật ký hoặc việc ghép nối đã đổi.
 
 journal.cli.sol.link.unpaired.instructions = thiết bị này không kết nối được tới nhật ký của bạn bằng bản ghép nối đã lưu. để ghép nối lại, dừng '{ $solstone_link_serve }', gỡ thư mục { $path }, chạy '{ $solstone_link_join_code_new_pa }', rồi khởi động lại '{ $solstone_link_serve }'.{ $line_break }
 
@@ -2707,35 +2707,35 @@ journal.cli.sol.profile.full.interactions = { $space_2 }số lần tương tác 
 
 journal.cli.sol.profile.full.interval = { $space_2 }khoảng cách trung bình (ngày): { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }lần cuối kết nối: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }lần gần nhất xuất hiện: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }số ngày ít liên lạc: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }số ngày kể từ lần liên lạc gần nhất: { $value }
 
-journal.cli.sol.profile.identity = { $name } · { $kind } · khía cạnh={ $facets } · tự thân={ $self_value } · ẩn={ $hidden }
+journal.cli.sol.profile.identity = { $name } · { $kind } · khía cạnh={ $facets } · chính chủ={ $self_value } · ẩn={ $hidden }
 
 journal.cli.sol.profile.interactions = số lần tương tác 30 ngày qua: { $value }
 
 journal.cli.sol.profile.interval = khoảng cách trung bình (ngày): { $value }
 
-journal.cli.sol.profile.last.seen = lần cuối kết nối: { $value }
+journal.cli.sol.profile.last.seen = lần gần nhất xuất hiện: { $value }
 
 journal.cli.sol.profile.name = tên: { $value }
 
 journal.cli.sol.profile.not.found = không tìm thấy hồ sơ: { $name }
 
-journal.cli.sol.profile.quiet = số ngày ít liên lạc: { $value }
+journal.cli.sol.profile.quiet = số ngày kể từ lần liên lạc gần nhất: { $value }
 
 journal.cli.sol.profile.type = loại: { $value }
 
 journal.cli.sol.resident.platform = tín hiệu tắt tiến trình không có sẵn trên nền tảng này
 
-journal.cli.sol.resident.signal = thiết lập tín hiệu thường trú gốc của { $solstone_name } thất bại: { $error }
+journal.cli.sol.resident.signal = không thiết lập được tín hiệu thường trú gốc của { $solstone_name }: { $error }
 
-journal.cli.sol.resident.startup = lượt ghi hết xuống đĩa khi khởi động thường trú gốc của { $solstone_name } thất bại: { $error }
+journal.cli.sol.resident.startup = không ghi hết được xuống đĩa khi khởi động thường trú gốc của { $solstone_name }: { $error }
 
-journal.cli.sol.root.inspect = phân giải thư mục gốc dự án gốc của { $solstone_name } thất bại: không kiểm tra được tệp chạy hiện tại: { $error }
+journal.cli.sol.root.inspect = lệnh gốc { $solstone_name }: không phân giải được thư mục gốc của dự án: không kiểm tra được tệp chạy hiện tại: { $error }
 
-journal.cli.sol.root.package = phân giải thư mục gốc dự án gốc của { $solstone_name } thất bại: không tìm thấy bản mã nguồn hoặc gói { $solstone_name } đã cài từ { $path }
+journal.cli.sol.root.package = lệnh gốc { $solstone_name }: không phân giải được thư mục gốc của dự án: không tìm thấy bản mã nguồn hoặc gói { $solstone_name } đã cài từ { $path }
 
 journal.cli.sol.skills.agent.invalid = { $skill_command }: lỗi: không hỗ trợ { $agent_flag } { $agent }
 
@@ -2745,7 +2745,7 @@ journal.cli.sol.skills.argument.invalid = { $skill_command }: lỗi: đối số
 
 journal.cli.sol.skills.bundle.linked = skill đi kèm chứa các mục liên kết hoặc đặc biệt
 
-journal.cli.sol.skills.cleanup.failed = làm mới skill của người dùng: đã cài { $path }; dọn skill cũ tại { $backup } thất bại: { $error }
+journal.cli.sol.skills.cleanup.failed = làm mới skill của người dùng: đã cài { $path }; không dọn được skill cũ tại { $backup }: { $error }
 
 journal.cli.sol.skills.config.decode = lỗi giải mã cấu hình nhật ký: { $kind }
 
@@ -2767,7 +2767,7 @@ journal.cli.sol.skills.home.absolute = thư mục chính phải là đường d�
 
 journal.cli.sol.skills.home.missing = { $solstone }: thư mục chính của skill gốc không có sẵn. đặt { $home } trỏ tới thư mục chính của bạn.
 
-journal.cli.sol.skills.identity.census = đọc kiểm đếm thất bại: { $detail }
+journal.cli.sol.skills.identity.census = không đọc được bản kiểm đếm: { $detail }
 
 journal.cli.sol.skills.identity.home.must.be.absolute = thư mục chính phải là đường dẫn tuyệt đối
 
@@ -2823,15 +2823,15 @@ journal.cli.sol.skills.path.absolute = đường dẫn phải là tuyệt đối
 
 journal.cli.sol.skills.path.ancestor.absent = không tìm thấy thư mục cấp cha nào tồn tại cho { $path }
 
-journal.cli.sol.skills.path.canonical = chuẩn hóa thư mục cấp cha { $path } thất bại: { $error }
+journal.cli.sol.skills.path.canonical = không chuẩn hóa được thư mục cấp cha { $path }: { $error }
 
-journal.cli.sol.skills.path.inspect = kiểm tra thư mục cấp cha { $path } thất bại: { $error }
+journal.cli.sol.skills.path.inspect = không kiểm tra được thư mục cấp cha { $path }: { $error }
 
 journal.cli.sol.skills.path.overlap = đường dẫn { $path } chồng lên nhật ký được bảo vệ
 
 journal.cli.sol.skills.path.resolved.overlap = đường dẫn cấp cha đã phân giải { $path } chồng lên nhật ký được bảo vệ
 
-journal.cli.sol.skills.payload.failed = { $solstone }: thư mục gốc dữ liệu gửi kèm skill gốc không có sẵn: { $detail }. hãy cài lại { $solstone } và { $core }.
+journal.cli.sol.skills.payload.failed = { $solstone }: thư mục gốc dữ liệu đi kèm của skill gốc không có sẵn: { $detail }. hãy cài lại { $solstone } và { $core }.
 
 journal.cli.sol.skills.payload.project = lỗi: cần skill dự án tại { $path }
 
@@ -2843,9 +2843,9 @@ journal.cli.sol.skills.project.agent.v2 = lỗi: không hỗ trợ { $agent_flag
 
 journal.cli.sol.skills.project.missing = cần skill dự án tại { $path }
 
-journal.cli.sol.skills.publish.rollback = đặt skill vào vị trí thất bại: { $error }; khôi phục thất bại: { $restore }; đường dẫn bản sao lưu: { $path }
+journal.cli.sol.skills.publish.rollback = không đặt được skill vào vị trí: { $error }; không khôi phục được: { $restore }; đường dẫn bản sao lưu: { $path }
 
-journal.cli.sol.skills.registry.unknown = sổ cài đặt không rõ
+journal.cli.sol.skills.registry.unknown = sổ đăng ký bản cài không rõ
 
 journal.cli.sol.skills.remove.directory = từ chối gỡ mục không phải thư mục
 
@@ -2987,7 +2987,7 @@ journal.cli.sol.speakers.bootstrap.stats.single.speaker.segments = đoạn một
 
 journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = người nói đứng đầu theo số vectơ nhúng:
 
-journal.cli.sol.speakers.bootstrap.stats.unique.speakers = người nói duy nhất: { $count }
+journal.cli.sol.speakers.bootstrap.stats.unique.speakers = số người nói khác nhau: { $count }
 
 journal.cli.sol.speakers.build.from.tags.guidance = hướng dẫn: { $guidance }
 
@@ -2999,7 +2999,7 @@ journal.cli.sol.speakers.build.from.tags.observed = đã ghi nhận: { $observed
 
 journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = tâm cụm chủ của nhật ký đã được xác nhận rồi.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = đã xác nhận tâm cụm chủ của nhật ký từ thẻ thủ công (chính: { $principal }, kích thước cụm: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = đã xác nhận tâm cụm chủ của nhật ký từ thẻ thủ công (chủ thể: { $principal }, kích thước cụm: { $cluster_size })
 
 journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = thẻ thủ công của chủ của nhật ký chưa sẵn sàng.
 
@@ -3043,7 +3043,7 @@ journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $l
 
 journal.cli.sol.speakers.follow.repair.start.repair.in.progress.segments.repaired = đang sửa: số đoạn đã sửa tới lúc này: { $count }
 
-journal.cli.sol.speakers.follow.repair.start.repair.running = đang chạy sửa: { $operation_id }
+journal.cli.sol.speakers.follow.repair.start.repair.running = lượt sửa đang chạy: { $operation_id }
 
 journal.cli.sol.speakers.identify.error.inspect.operations.with.solstone.call = kiểm tra các thao tác bằng: { $command }
 
@@ -3111,7 +3111,7 @@ journal.cli.sol.speakers.rebuild.owner.override.applied.true = đã áp dụng g
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = lượt dựng lại tâm cụm chủ của nhật ký không ghi gì.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = đã dựng lại tâm cụm chủ của nhật ký (chính: { $principal }, kích thước cụm: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = đã dựng lại tâm cụm chủ của nhật ký (chủ thể: { $principal }, kích thước cụm: { $cluster_size })
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = tâm cụm chủ của nhật ký không đổi; bằng chứng đã khớp rồi.
 
@@ -3144,11 +3144,11 @@ journal.cli.sol.speakers.repair.status.clean = sạch:     { $spacing_5 }{ $clea
 journal.cli.sol.speakers.repair.status.last.failure = lỗi gần nhất: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] để nguyên: { $count } đoạn mà câu trả lời về người nói thuộc về bản chép lời cũ hơn
+   *[other] để nguyên: { $count } đoạn mà câu trả lời của bạn về người nói thuộc về bản chép lời cũ hơn
 }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] để nguyên: { $count } đoạn có tệp, hoặc lựa chọn tên người trước đó, không dùng được
+   *[other] để nguyên: { $count } đoạn có một tệp, hoặc một lựa chọn trước đó về việc một tên chỉ ai, không dùng được
 }
 
 journal.cli.sol.speakers.repair.status.left.rerun = chạy lại lượt sửa sẽ không đổi các mục này. log của nhật ký nêu tên từng mục và lý do.
@@ -3175,7 +3175,7 @@ journal.cli.sol.speakers.resolve.names.high.similarity.pairs = cặp có độ t
 
 journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }bỏ qua vì bạn đã chọn giữ riêng ({ $count }):
 
-journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = không thể hoàn tác việc gộp biến thể tên. xem báo cáo khi không có { $option_commit }, sau đó khi chủ của nhật ký phê duyệt thì chạy lại kèm { $option_commit } { $option_yes }.
+journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = không thể hoàn tác việc gộp biến thể tên. chạy không kèm { $option_commit } để xem báo cáo, rồi sau khi chủ của nhật ký phê duyệt thì chạy lại kèm { $option_commit } { $option_yes }.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = cặp đã so sánh: { $count }
 
@@ -3213,7 +3213,7 @@ journal.cli.sol.speakers.wipe.files.b = { $quantity ->
 
 journal.cli.sol.speakers.wipe.in.the.trash = trong thùng rác
 
-journal.cli.sol.speakers.wipe.in.the.trash.erases = trong thùng rác; xóa hẳn ngày { $day }
+journal.cli.sol.speakers.wipe.in.the.trash.erases = trong thùng rác; sẽ xóa hẳn vào ngày { $day }
 
 journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] tổng{ $spacing_14 }: { $files } tệp ({ $bytes } B)
@@ -3271,7 +3271,7 @@ journal.cli.sol.update.automatic.on = cập nhật tự động đang bật. nh�
 
 journal.cli.sol.update.automatic.package.add = đã cài từ gói. để nhận bản cập nhật qua trình cập nhật của hệ thống, thêm kho gói { $brand }: { $package_url }
 
-journal.cli.sol.update.automatic.prefix = tên thư mục cài đặt không dùng được trong tệp dịch vụ.
+journal.cli.sol.update.automatic.prefix = tên thư mục bản cài không dùng được trong tệp dịch vụ.
 
 journal.cli.sol.update.automatic.run = { $result ->
     [up-to-date] cập nhật tự động: đã là bản mới nhất
@@ -3438,7 +3438,7 @@ journal.cli.sol.update.catalogue.release = danh mục phát hành không khớp 
 
 journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = danh mục phát hành không hợp lệ: bản sửa đổi danh mục sai.
 
-journal.cli.sol.update.catalogue.schema.bad.desktop.version = danh mục phát hành không hợp lệ: phiên bản màn hình nền sai.
+journal.cli.sol.update.catalogue.schema.bad.desktop.version = danh mục phát hành không hợp lệ: phiên bản cho máy tính sai.
 
 journal.cli.sol.update.catalogue.schema.bad.installer = danh mục phát hành không hợp lệ: trình cài đặt sai.
 
@@ -3464,7 +3464,7 @@ journal.cli.sol.update.catalogue.version = phiên bản nền tảng đã yêu c
 
 journal.cli.sol.update.help.v2 = cách dùng: { $syntax }{ $line_break }{ $line_break }cập nhật nhật ký và các ứng dụng { $brand } đã cài.{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }kiểm tra có bản cập nhật mới không mà không thay đổi gì{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }xuất đầu ra dạng JSON{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }luồng phát hành cần theo dõi ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }phiên bản đích cụ thể để cài{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }tạm giữ cập nhật để lần cập nhật sau không cài{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }nhả tạm giữ cập nhật{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }chấp nhận các câu hỏi khi cập nhật không giám sát{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: nhật ký có tự cập nhật mỗi ngày một lần không{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }hiển thị trợ giúp này
 
-journal.cli.sol.update.receipt.claimed.twice = thành phần { $component } đều được xác nhận theo cây và xác nhận gói nhận
+journal.cli.sol.update.receipt.claimed.twice = cả xác nhận cài theo cây và xác nhận gói đều ghi thành phần { $component }
 
 journal.cli.sol.update.receipt.duplicate.roles = có ghi nhận cả thành phần nhật ký và cli
 
@@ -3522,7 +3522,7 @@ journal.cli.sol.update.report.current.package.add = nhật ký của bạn đã 
 
 journal.cli.sol.update.report.current.package.configured = nhật ký của bạn đã là bản mới nhất. đã cài từ gói. bản cập nhật đi qua trình cập nhật của hệ thống.
 
-journal.cli.sol.update.report.held = bản cập nhật đang tạm giữ. chạy { $unhold_command } để nhả.
+journal.cli.sol.update.report.held = bản cập nhật đang tạm giữ. chạy { $unhold_command } để nhả tạm giữ.
 
 journal.cli.sol.update.report.hold.changed = không đọc được tệp tạm giữ cập nhật. chưa thay đổi gì.
 
@@ -3534,7 +3534,7 @@ journal.cli.sol.update.report.hold.save = không lưu được tệp tạm giữ
 
 journal.cli.sol.update.report.hold.unreadable = không đọc được tệp tạm giữ cập nhật.
 
-journal.cli.sol.update.report.install.directory = không xác định được thư mục cài đặt.
+journal.cli.sol.update.report.install.directory = không xác định được thư mục bản cài.
 
 journal.cli.sol.update.report.installer.arguments = đối số trình cài đặt không hợp lệ.
 
@@ -3656,7 +3656,7 @@ journal.cli.top.section.observe = đang tiếp nhận
 
 journal.cli.top.section.think = suy nghĩ
 
-journal.cli.top.section.thinking.health = tình trạng suy nghĩ
+journal.cli.top.section.thinking.health = trạng thái suy nghĩ
 
 journal.cli.top.task.status.failed = thất bại
 
@@ -3670,7 +3670,7 @@ journal.cli.top.think.agents = { $total_quantity ->
 
 journal.cli.top.think.last.failed = { $failed } thất bại
 
-journal.cli.top.think.last.prefix = gần nhất: { $success } ổn
+journal.cli.top.think.last.prefix = gần nhất: { $success } ok
 
 journal.cli.top.think.segments = đoạn { $completed }/{ $total }
 
