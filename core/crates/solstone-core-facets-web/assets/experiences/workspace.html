@@ -1401,6 +1401,14 @@ button[data-exp-open-photo] {
 }
 
 @media (max-width: 640px) {
+  /* A menu starting at the button beside the title can run off the screen. */
+  .exp-header-left { position: relative; }
+  .exp-scope-wrap { position: static; }
+  .exp-scope-listbox {
+    min-width: min(220px, 100%);
+    max-width: 100%;
+  }
+
   .exp-tip-schematic {
     grid-template-columns: 1fr;
     gap: 0.35rem;
