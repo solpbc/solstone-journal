@@ -96,7 +96,7 @@ journal.window.dashboard.lock.now = khóa
 
 journal.window.dashboard.lock.now.hint = khóa trang tổng quan ngay
 
-journal.window.dashboard.lock.other = nhật ký vừa phản hồi có thể không phải của bạn. những gì bạn đang mở chỉ tạm ẩn, không mất. thử lại. nếu vẫn thấy thông báo này, đi đến hôm nay để bắt đầu mới trong nhật ký vừa phản hồi.
+journal.window.dashboard.lock.other = nhật ký vừa phản hồi có thể không phải của bạn. những gì bạn đang mở chỉ tạm ẩn, không mất. thử lại. nếu vẫn thấy thông báo này, chuyển đến hôm nay để bắt đầu mới trong nhật ký vừa phản hồi.
 
 journal.window.dashboard.lock.prompt = nhập mã PIN nhật ký của bạn
 
