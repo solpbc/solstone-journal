@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the terminal, `solstone journal importer --json` printed plain text instead of JSON when importing a text file, skipping a file, or listing backends with `--backends`. it now prints JSON for each of those, and the help for `--auto` no longer lists an extra argument the importer ignores.
 - if you have settings open in two windows, changing how many days to keep operational logs in one no longer turns log removal back on after you switched it off in the other. switching it off also leaves the days you chose alone.
 - when you clear a name you're looking up in a facet's clues, matches for that name no longer come back after the box is empty.
 - in the export view, the checksum button could still say "copied" when a new archive was ready. it now waits until you copy that archive's checksum.

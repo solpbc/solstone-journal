@@ -747,9 +747,23 @@ fn deterministic_only_none_skips_with_no_deterministic_match() {
             detected_timestamp: None,
         }
     );
-    let msg =
-        solstone_core_import::cli_render::resolution_skipped(SkipReason::NoDeterministicMatch);
+    let msg = solstone_core_import::cli_render::resolution_skipped(
+        SkipReason::NoDeterministicMatch,
+        false,
+    );
     assert!(msg.contains("YYYYMMDD_HHMMSS"));
+    let json = solstone_core_import::cli_render::resolution_skipped(
+        SkipReason::NoDeterministicMatch,
+        true,
+    );
+    let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(
+        parsed,
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "no_deterministic_match"
+        })
+    );
 }
 
 #[test]

@@ -656,6 +656,7 @@ fn run_save(
     if !dispatch.force && already_saved(journal, &dispatch.media) {
         return success(cli_render::resolution_skipped(
             solstone_core_import::SkipReason::AlreadyImported,
+            dispatch.json,
         ));
     }
     if let Err(error) = claim_dispatch_id(journal, &mut dispatch, selected) {
@@ -962,6 +963,7 @@ fn run_apple_notes(
     if !dispatch.force && already_saved(journal, &dispatch.media) {
         return success(cli_render::resolution_skipped(
             solstone_core_import::SkipReason::AlreadyImported,
+            dispatch.json,
         ));
     }
     if let Err(error) = claim_dispatch_id(journal, &mut dispatch, selected) {
@@ -1318,6 +1320,7 @@ fn run_entry_journal(
     if !is_day_one && !dispatch.force && already_saved(journal, &dispatch.media) {
         return success(cli_render::resolution_skipped(
             solstone_core_import::SkipReason::AlreadyImported,
+            dispatch.json,
         ));
     }
     if let Err(error) = claim_dispatch_id(journal, &mut dispatch, selected) {
@@ -2377,6 +2380,7 @@ fn run_evernote(
     if !dispatch.force && already_saved(journal, &dispatch.media) {
         return success(cli_render::resolution_skipped(
             solstone_core_import::SkipReason::AlreadyImported,
+            dispatch.json,
         ));
     }
     if let Err(error) = claim_dispatch_id(journal, &mut dispatch, selected) {
@@ -8436,5 +8440,126 @@ mod tests {
                 .unwrap()
                 .contains("Registry Office import without PDFium.")
         );
+    }
+
+    #[test]
+    fn registry_already_saved_skips_preserve_json_flag() {
+        let journal = tempfile::tempdir().unwrap();
+        let media = journal.path().join("already_saved.export");
+        fs::write(&media, b"seeded already-imported payload").unwrap();
+        let hash = solstone_core_import::hash_source(&media)
+            .unwrap()
+            .into_inner();
+        let import_dir = journal.path().join("imports/seeded");
+        fs::create_dir_all(&import_dir).unwrap();
+        fs::write(
+            import_dir.join("manifest.json"),
+            format!(r#"{{"source_hash":"{hash}","entry_count":1}}"#),
+        )
+        .unwrap();
+
+        struct UnusedModel;
+        impl document::DocumentModelClient for UnusedModel {
+            fn prepare(&self) -> Result<(), String> {
+                unreachable!("already-saved skip must not prepare model")
+            }
+            fn execute(
+                &self,
+                _request: &solstone_core_generate::GenerateRequest,
+            ) -> Result<solstone_core_generate::GenerateResponse, solstone_core_generate::ClientError>
+            {
+                unreachable!("already-saved skip must not execute model")
+            }
+        }
+
+        let pdf = document::UnavailablePdfWorker::new("unused");
+        let model = UnusedModel;
+        let reindex = IndexScan {
+            journal: journal.path().to_path_buf(),
+        };
+        let seams = SourceSeams {
+            pdf: &pdf,
+            model: &model,
+            image: &solstone_core_import_sources::NullWireClient,
+            reindex: &reindex,
+        };
+
+        let make_dispatch = |source: RegistrySource, json: bool| RegistryDispatch {
+            source,
+            media: media.clone(),
+            timestamp: "20261211_131314".to_owned(),
+            dry_run: false,
+            json,
+            owner_timestamp: Some("20261211_131314".to_owned()),
+            fallback_timestamp: None,
+            force: false,
+            facet: crate::cli_argv::ImportFacet::None,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        };
+
+        for json in [false, true] {
+            let mut selected = None;
+            let runs = [
+                (
+                    "run_save",
+                    run_save(
+                        make_dispatch(RegistrySource::Ics, json),
+                        journal.path(),
+                        &mut selected,
+                    ),
+                ),
+                (
+                    "run_apple_notes",
+                    run_apple_notes(
+                        make_dispatch(RegistrySource::AppleNotes, json),
+                        journal.path(),
+                        &mut selected,
+                        &seams,
+                    ),
+                ),
+                (
+                    "run_entry_journal",
+                    run_entry_journal(
+                        make_dispatch(RegistrySource::AppleJournal, json),
+                        journal.path(),
+                        &mut selected,
+                        &seams,
+                    ),
+                ),
+                (
+                    "run_evernote",
+                    run_evernote(
+                        make_dispatch(RegistrySource::Evernote, json),
+                        journal.path(),
+                        &mut selected,
+                        &seams,
+                    ),
+                ),
+            ];
+            for (label, run) in runs {
+                assert_eq!(run.exit_code, 0, "{label} json={json}: {}", run.stderr);
+                assert!(run.stderr.is_empty(), "{label} json={json}: {}", run.stderr);
+                if json {
+                    assert_eq!(
+                        serde_json::from_str::<serde_json::Value>(&run.stdout).unwrap_or_else(
+                            |e| panic!("{label}: invalid JSON {e}: {}", run.stdout)
+                        ),
+                        serde_json::json!({
+                            "status": "skipped",
+                            "reason": "already_imported"
+                        }),
+                        "{label}"
+                    );
+                } else {
+                    assert!(
+                        run.stdout
+                            .starts_with("Import skipped: this file was already imported"),
+                        "{label}: stdout={}",
+                        run.stdout
+                    );
+                }
+            }
+        }
     }
 }

@@ -160,7 +160,7 @@ pub const NOTES_FOLDER_IMPORT_RETIRED: &str = "importing a folder of notes is go
 pub const HELP: &str = concat!(
     "usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]\n",
     "                        [--setting SETTING] [--source SOURCE] [--force]\n",
-    "                        [--auto [AUTO]] [--dry-run] [--confirm-body-save]\n",
+    "                        [--auto] [--dry-run] [--confirm-body-save]\n",
     "                        [--date-from DATE_FROM] [--date-to DATE_TO]\n",
     "                        [--deterministic-only] [--backends] [--sync BACKEND]\n",
     "                        [--save] [--window-days WINDOW_DAYS]\n",
@@ -181,7 +181,7 @@ pub const HELP: &str = concat!(
     "  --setting SETTING\n",
     "  --source SOURCE       Required for classified formats (ics, chat export, image, PDF)\n",
     "  --force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import\n",
-    "  --auto [AUTO]         Adopt the detected timestamp; AUTO is guidance, not the file path\n",
+    "  --auto                use the detected timestamp\n",
     "  --dry-run             Show what would be imported without writing to the journal\n",
     "  --confirm-body-save   Confirm this run may save sensitive body importer output\n",
     "  --date-from DATE_FROM\n  --date-to DATE_TO\n",
@@ -232,7 +232,7 @@ pub fn help_for(locale: &str) -> String {
     [
         r("journal.cli.importer.help.usage"),
         "                        [--setting SETTING] [--source SOURCE] [--force]".to_owned(),
-        "                        [--auto [AUTO]] [--dry-run] [--confirm-body-save]".to_owned(),
+        "                        [--auto] [--dry-run] [--confirm-body-save]".to_owned(),
         "                        [--date-from DATE_FROM] [--date-to DATE_TO]".to_owned(),
         "                        [--deterministic-only] [--backends] [--sync BACKEND]".to_owned(),
         "                        [--save] [--window-days WINDOW_DAYS]".to_owned(),
@@ -410,11 +410,15 @@ pub fn sync_backends() -> impl Iterator<Item = &'static str> {
     BACKENDS.iter().copied()
 }
 
-pub fn backends() -> String {
-    backends_for(solstone_core_cli_copy::cli_locale())
+pub fn backends(json: bool) -> String {
+    backends_for(solstone_core_cli_copy::cli_locale(), json)
 }
 
-fn backends_for(locale: &str) -> String {
+pub fn backends_for(locale: &str, json: bool) -> String {
+    if json {
+        let list: Vec<&'static str> = sync_backends().collect();
+        return serde_json::to_string(&list).expect("static backend list serializes") + "\n";
+    }
     let mut output = format!(
         "{}\n",
         solstone_core_cli_copy::render_for(locale, "journal.cli.importer.backends.header", &[])
@@ -425,13 +429,35 @@ fn backends_for(locale: &str) -> String {
     output
 }
 
-pub fn resolution_skipped(reason: crate::SkipReason) -> String {
+#[derive(Serialize)]
+struct ResolutionSkippedJson {
+    status: &'static str,
+    reason: &'static str,
+}
+
+pub fn resolution_skipped(reason: crate::SkipReason, json: bool) -> String {
+    resolution_skipped_for(solstone_core_cli_copy::cli_locale(), reason, json)
+}
+
+pub fn resolution_skipped_for(locale: &str, reason: crate::SkipReason, json: bool) -> String {
+    if json {
+        let code = match reason {
+            crate::SkipReason::AlreadyImported => "already_imported",
+            crate::SkipReason::NoDeterministicMatch => "no_deterministic_match",
+            crate::SkipReason::TimestampRequired => "timestamp_required",
+        };
+        let payload = ResolutionSkippedJson {
+            status: "skipped",
+            reason: code,
+        };
+        return serde_json::to_string(&payload).expect("resolution skip payload serializes") + "\n";
+    }
     let id = match reason {
         crate::SkipReason::AlreadyImported => "journal.cli.importer.skipped.already",
         crate::SkipReason::NoDeterministicMatch => "journal.cli.importer.skipped.no.date",
         crate::SkipReason::TimestampRequired => "journal.cli.importer.skipped.confirm.date",
     };
-    format!("{}\n", solstone_core_cli_copy::text(id))
+    format!("{}\n", solstone_core_cli_copy::render_for(locale, id, &[]))
 }
 
 pub fn timestamp_confirmation(timestamp: &str) -> String {
@@ -448,8 +474,47 @@ pub fn timestamp_confirmation(timestamp: &str) -> String {
 /// form, filled in as a report from the import app. The import page links the same place.
 pub const UNTIMED_TRANSCRIPT_SUPPORT_URL: &str = "https://support.solstone.app/#report=v1&app=import&state=transcript%20times%20not%20recognized";
 
-pub fn generic_text_complete(segments: usize, untimed: bool) -> String {
-    let locale = solstone_core_cli_copy::cli_locale();
+#[derive(Serialize)]
+struct GenericTextCompleteJson {
+    status: &'static str,
+    source: &'static str,
+    segments: usize,
+    untimed: bool,
+    warnings: &'static [&'static str],
+}
+
+pub fn generic_text_complete(segments: usize, untimed: bool, json: bool) -> String {
+    generic_text_complete_for(
+        solstone_core_cli_copy::cli_locale(),
+        segments,
+        untimed,
+        json,
+    )
+}
+
+pub fn generic_text_complete_for(
+    locale: &str,
+    segments: usize,
+    untimed: bool,
+    json: bool,
+) -> String {
+    if json {
+        let warnings: &'static [&'static str] = if untimed {
+            &["untimed_transcript"]
+        } else {
+            &[]
+        };
+        let payload = GenericTextCompleteJson {
+            status: "completed",
+            source: "text",
+            segments,
+            untimed,
+            warnings,
+        };
+        return serde_json::to_string(&payload)
+            .expect("generic text completion payload serializes")
+            + "\n";
+    }
     let mut output = format!(
         "{}\n",
         solstone_core_cli_copy::display_for(
@@ -659,7 +724,11 @@ mod tests {
     use serde_json::{Map, Value};
     use sha2::{Digest, Sha256};
 
-    use super::{HELP, backends_for, body_zones_differ, help_for, importers, importers_human_for};
+    use super::{
+        HELP, backends, backends_for, body_zones_differ, generic_text_complete,
+        generic_text_complete_for, help_for, importers, importers_human_for, resolution_skipped,
+        resolution_skipped_for, sync_backends,
+    };
 
     const ORACLE: &str = include_str!("../../../fixtures/import_cli_help_oracle.json");
     const GRAMMAR: &str = include_str!("../../../fixtures/import_reference_grammar.json");
@@ -750,7 +819,7 @@ mod tests {
         for (case, rendered) in [
             (
                 "gate_passed/backends",
-                backends_for(solstone_core_cli_copy::ENGLISH),
+                backends_for(solstone_core_cli_copy::ENGLISH, false),
             ),
             (
                 "gate_passed/list_importers",
@@ -794,5 +863,122 @@ mod tests {
         assert!(body_zones_differ("Oura", 0).starts_with("less than an hour of Oura"));
         assert!(body_zones_differ("Oura", 1).starts_with("1 hour of Oura"));
         assert!(body_zones_differ("Oura", 3).starts_with("3 hours of Oura"));
+    }
+
+    #[test]
+    fn generic_text_complete_json_emits_distinct_values_and_warnings() {
+        let zero = generic_text_complete(0, false, true);
+        let one = generic_text_complete(1, false, true);
+        let untimed = generic_text_complete(2, true, true);
+        for raw in [&zero, &one, &untimed] {
+            assert!(raw.ends_with('\n'), "expected trailing newline: {raw:?}");
+            assert_eq!(
+                raw.lines().count(),
+                1,
+                "expected compact single line: {raw:?}"
+            );
+        }
+        assert_eq!(
+            serde_json::from_str::<Value>(&zero).expect("zero JSON"),
+            serde_json::json!({
+                "status": "completed",
+                "source": "text",
+                "segments": 0,
+                "untimed": false,
+                "warnings": []
+            })
+        );
+        assert_eq!(
+            serde_json::from_str::<Value>(&one).expect("one JSON"),
+            serde_json::json!({
+                "status": "completed",
+                "source": "text",
+                "segments": 1,
+                "untimed": false,
+                "warnings": []
+            })
+        );
+        assert_eq!(
+            serde_json::from_str::<Value>(&untimed).expect("untimed JSON"),
+            serde_json::json!({
+                "status": "completed",
+                "source": "text",
+                "segments": 2,
+                "untimed": true,
+                "warnings": ["untimed_transcript"]
+            })
+        );
+    }
+
+    #[test]
+    fn resolution_skipped_json_covers_every_skip_reason() {
+        for (reason, expected_code) in [
+            (crate::SkipReason::AlreadyImported, "already_imported"),
+            (
+                crate::SkipReason::NoDeterministicMatch,
+                "no_deterministic_match",
+            ),
+            (crate::SkipReason::TimestampRequired, "timestamp_required"),
+        ] {
+            let rendered = resolution_skipped(reason, true);
+            assert!(rendered.ends_with('\n'), "{rendered:?}");
+            assert_eq!(rendered.lines().count(), 1, "{rendered:?}");
+            let parsed: Value = serde_json::from_str(&rendered).expect("skip JSON");
+            assert_eq!(
+                parsed,
+                serde_json::json!({
+                    "status": "skipped",
+                    "reason": expected_code
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn backends_json_lists_sync_backends_in_order() {
+        let rendered = backends(true);
+        assert!(rendered.ends_with('\n'), "{rendered:?}");
+        assert_eq!(rendered.lines().count(), 1, "{rendered:?}");
+        let parsed: Value = serde_json::from_str(&rendered).expect("backends JSON");
+        let expected: Vec<&str> = sync_backends().collect();
+        assert_eq!(parsed, serde_json::json!(expected));
+    }
+
+    #[test]
+    fn machine_json_outputs_ignore_locale_while_human_prose_localizes() {
+        let en = solstone_core_cli_copy::ENGLISH;
+        let fr = "fr";
+
+        assert_ne!(backends_for(fr, false), backends_for(en, false));
+        assert_eq!(backends_for(fr, true), backends_for(en, true));
+
+        assert_ne!(
+            generic_text_complete_for(fr, 1, false, false),
+            generic_text_complete_for(en, 1, false, false)
+        );
+        assert_eq!(
+            generic_text_complete_for(fr, 1, false, true),
+            generic_text_complete_for(en, 1, false, true)
+        );
+        assert_eq!(
+            generic_text_complete_for(fr, 2, true, true),
+            generic_text_complete_for(en, 2, true, true)
+        );
+
+        for reason in [
+            crate::SkipReason::AlreadyImported,
+            crate::SkipReason::NoDeterministicMatch,
+            crate::SkipReason::TimestampRequired,
+        ] {
+            assert_ne!(
+                resolution_skipped_for(fr, reason.clone(), false),
+                resolution_skipped_for(en, reason.clone(), false),
+                "{reason:?} human prose must localize"
+            );
+            let fr_json = resolution_skipped_for(fr, reason.clone(), true);
+            let en_json = resolution_skipped_for(en, reason, true);
+            assert_eq!(fr_json, en_json);
+            let _: Value = serde_json::from_str(&fr_json).expect("valid JSON");
+        }
     }
 }

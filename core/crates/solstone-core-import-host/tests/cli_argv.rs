@@ -560,6 +560,426 @@ fn missing_timestamp_guidance_is_not_success() {
     assert!(!journal.path().join("chronicle").exists());
 }
 
+#[test]
+fn generic_text_json_reports_completed_counts_untimed_and_repeat() {
+    let journal = journal_with_facets();
+    let note = journal.path().join("pears.txt");
+    fs::write(&note, "Synthetic pears in the garden.\n").unwrap();
+
+    let first = run_facet_import(
+        journal.path(),
+        &[
+            note.to_str().unwrap(),
+            "--timestamp",
+            "20261211_131314",
+            "--facet",
+            "desk-a",
+            "--json",
+        ],
+    );
+    assert_eq!(first.exit_code, 0, "stderr={}", first.stderr);
+    assert!(first.stderr.is_empty(), "stderr={}", first.stderr);
+    assert_eq!(first.stdout.lines().count(), 1, "stdout={}", first.stdout);
+    let first_json: Value = serde_json::from_str(&first.stdout).expect("completion JSON");
+    assert_eq!(
+        first_json,
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 1,
+            "untimed": false,
+            "warnings": []
+        })
+    );
+    assert!(
+        journal
+            .path()
+            .join("chronicle/20261211/import.text/131314_300/note_transcript.md")
+            .is_file()
+    );
+
+    // Generic text imports do not write manifest.json, so repeating with the same
+    // explicit timestamp succeeds cleanly and returns completed JSON again.
+    let repeat = run_facet_import(
+        journal.path(),
+        &[
+            note.to_str().unwrap(),
+            "--timestamp",
+            "20261211_131314",
+            "--facet",
+            "desk-a",
+            "--json",
+        ],
+    );
+    assert_eq!(repeat.exit_code, 0, "stderr={}", repeat.stderr);
+    assert!(repeat.stderr.is_empty(), "stderr={}", repeat.stderr);
+    let repeat_json: Value = serde_json::from_str(&repeat.stdout).expect("repeat JSON");
+    assert_eq!(repeat_json, first_json);
+
+    let timed = journal.path().join("meeting.md");
+    fs::write(
+        &timed,
+        "# Planning sync\n\n## 00:00:00\n**Ana Lima:** Let's begin.\n\n## 00:07:30\n**Ben Okafor:** Wrap up.\n",
+    )
+    .unwrap();
+    let timed_run = run_facet_import(
+        journal.path(),
+        &[
+            timed.to_str().unwrap(),
+            "--timestamp",
+            "20261211_100000",
+            "--json",
+        ],
+    );
+    assert_eq!(timed_run.exit_code, 0, "stderr={}", timed_run.stderr);
+    assert!(timed_run.stderr.is_empty(), "stderr={}", timed_run.stderr);
+    assert_eq!(
+        serde_json::from_str::<Value>(&timed_run.stdout).expect("timed JSON"),
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 2,
+            "untimed": false,
+            "warnings": []
+        })
+    );
+
+    let untimed = journal.path().join("exchange.log");
+    fs::write(&untimed, "Me: Soon?\nThem: Yes.\nMe: Fine.\n").unwrap();
+    let untimed_run = run_facet_import(
+        journal.path(),
+        &[
+            untimed.to_str().unwrap(),
+            "--timestamp",
+            "20261211_110000",
+            "--json",
+        ],
+    );
+    assert_eq!(untimed_run.exit_code, 0, "stderr={}", untimed_run.stderr);
+    assert!(
+        untimed_run.stderr.is_empty(),
+        "stderr={}",
+        untimed_run.stderr
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&untimed_run.stdout).expect("untimed JSON"),
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 1,
+            "untimed": true,
+            "warnings": ["untimed_transcript"]
+        })
+    );
+
+    let blank = journal.path().join("blank.txt");
+    fs::write(&blank, "   \n").unwrap();
+    let blank_run = run_facet_import(
+        journal.path(),
+        &[
+            blank.to_str().unwrap(),
+            "--timestamp",
+            "20261211_120000",
+            "--json",
+        ],
+    );
+    assert_eq!(blank_run.exit_code, 0, "stderr={}", blank_run.stderr);
+    assert!(blank_run.stderr.is_empty(), "stderr={}", blank_run.stderr);
+    assert_eq!(
+        serde_json::from_str::<Value>(&blank_run.stdout).expect("blank JSON"),
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 0,
+            "untimed": false,
+            "warnings": []
+        })
+    );
+}
+
+#[test]
+fn resolution_skip_json_covers_deterministic_manifest_and_dry_run_skips() {
+    let journal = tempfile::tempdir().unwrap();
+    let fresh = journal.path().join("pears.txt");
+    fs::write(&fresh, "Synthetic pears in the garden.\n").unwrap();
+
+    let det_skip = run_facet_import(
+        journal.path(),
+        &[fresh.to_str().unwrap(), "--deterministic-only", "--json"],
+    );
+    assert_eq!(det_skip.exit_code, 0, "stderr={}", det_skip.stderr);
+    assert!(det_skip.stderr.is_empty(), "stderr={}", det_skip.stderr);
+    assert_eq!(
+        serde_json::from_str::<Value>(&det_skip.stdout).expect("deterministic skip JSON"),
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "no_deterministic_match"
+        })
+    );
+    assert!(!journal.path().join("chronicle").exists());
+
+    // Dry-run skips keep solstone.import.size.v1 JSON unchanged.
+    let dry_skip = run_facet_import(
+        journal.path(),
+        &[
+            fresh.to_str().unwrap(),
+            "--deterministic-only",
+            "--dry-run",
+            "--json",
+        ],
+    );
+    assert_eq!(dry_skip.exit_code, 0, "stderr={}", dry_skip.stderr);
+    assert!(dry_skip.stderr.is_empty(), "stderr={}", dry_skip.stderr);
+    let dry_json: Value = serde_json::from_str(&dry_skip.stdout).expect("dry-run skip JSON");
+    assert_eq!(dry_json["schema"], "solstone.import.size.v1");
+    assert_eq!(dry_json["skipped"], 1);
+    assert_eq!(dry_json["recordings"], 0);
+
+    // Manifest-backed already-imported skip for generic text.
+    let text_hash = solstone_core_import::hash_source(&fresh)
+        .unwrap()
+        .into_inner();
+    let text_manifest_dir = journal.path().join("imports/existing-text");
+    fs::create_dir_all(&text_manifest_dir).unwrap();
+    fs::write(
+        text_manifest_dir.join("manifest.json"),
+        format!(r#"{{"source_hash":"{text_hash}","entry_count":1}}"#),
+    )
+    .unwrap();
+    let text_already = run_facet_import(
+        journal.path(),
+        &[
+            fresh.to_str().unwrap(),
+            "--timestamp",
+            "20261211_131314",
+            "--json",
+        ],
+    );
+    assert_eq!(text_already.exit_code, 0, "stderr={}", text_already.stderr);
+    assert!(
+        text_already.stderr.is_empty(),
+        "stderr={}",
+        text_already.stderr
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&text_already.stdout).expect("text already skip JSON"),
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "already_imported"
+        })
+    );
+
+    // Manifest-backed already-imported skip for generic audio through the same shared path.
+    let audio = journal.path().join("clip.m4a");
+    fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../tests/fixtures/audio/aac_single_track.m4a"),
+        &audio,
+    )
+    .unwrap();
+    let audio_hash = solstone_core_import::hash_source(&audio)
+        .unwrap()
+        .into_inner();
+    let audio_manifest_dir = journal.path().join("imports/existing-audio");
+    fs::create_dir_all(&audio_manifest_dir).unwrap();
+    fs::write(
+        audio_manifest_dir.join("manifest.json"),
+        format!(r#"{{"source_hash":"{audio_hash}","entry_count":1}}"#),
+    )
+    .unwrap();
+    let audio_already = run_facet_import(
+        journal.path(),
+        &[
+            audio.to_str().unwrap(),
+            "--timestamp",
+            "20261211_141414",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        audio_already.exit_code, 0,
+        "stderr={}",
+        audio_already.stderr
+    );
+    assert!(
+        audio_already.stderr.is_empty(),
+        "stderr={}",
+        audio_already.stderr
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&audio_already.stdout).expect("audio already skip JSON"),
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "already_imported"
+        })
+    );
+}
+
+#[test]
+fn backends_json_list_importers_and_hidden_path_option_preserve_contracts() {
+    let journal = tempfile::tempdir().unwrap();
+    let expected_backends: Vec<&str> = solstone_core_import::cli_render::sync_backends().collect();
+
+    let backends_run = run_facet_import(journal.path(), &["--backends", "--json"]);
+    assert_eq!(backends_run.exit_code, 0, "stderr={}", backends_run.stderr);
+    assert!(
+        backends_run.stderr.is_empty(),
+        "stderr={}",
+        backends_run.stderr
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&backends_run.stdout).expect("backends JSON"),
+        serde_json::json!(expected_backends)
+    );
+
+    // Hidden --path compatibility option continues parsing as a no-op.
+    let compat_run = run_facet_import(
+        journal.path(),
+        &["--path", "/tmp/ignored", "--backends", "--json"],
+    );
+    assert_eq!(compat_run.exit_code, 0, "stderr={}", compat_run.stderr);
+    assert!(compat_run.stderr.is_empty(), "stderr={}", compat_run.stderr);
+    assert_eq!(compat_run.stdout, backends_run.stdout);
+
+    let list_run = run_facet_import(journal.path(), &["--list-importers", "--json"]);
+    assert_eq!(list_run.exit_code, 0, "stderr={}", list_run.stderr);
+    assert!(list_run.stderr.is_empty(), "stderr={}", list_run.stderr);
+    let list_json: Value = serde_json::from_str(&list_run.stdout).expect("list importers JSON");
+    assert!(list_json.is_array());
+    assert!(
+        list_json
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["name"] == "journal_archive")
+    );
+}
+
+#[test]
+fn json_error_paths_keep_stdout_empty_and_preserve_exit_codes() {
+    let journal = tempfile::tempdir().unwrap();
+    let undated = journal.path().join("undated.txt");
+    fs::write(&undated, "No date here.\n").unwrap();
+
+    let missing_ts = run_facet_import(journal.path(), &[undated.to_str().unwrap(), "--json"]);
+    assert_eq!(missing_ts.exit_code, 1);
+    assert!(missing_ts.stdout.is_empty(), "stdout={}", missing_ts.stdout);
+    assert!(
+        missing_ts.stderr.contains("Could not detect timestamp"),
+        "stderr={}",
+        missing_ts.stderr
+    );
+
+    let dated = journal.path().join("20261211_131314.txt");
+    fs::write(&dated, "Has filename date.\n").unwrap();
+    let confirm_ts = run_facet_import(journal.path(), &[dated.to_str().unwrap(), "--json"]);
+    assert_eq!(confirm_ts.exit_code, 1);
+    assert!(confirm_ts.stdout.is_empty(), "stdout={}", confirm_ts.stdout);
+    assert!(
+        confirm_ts.stderr.contains("20261211_131314"),
+        "stderr={}",
+        confirm_ts.stderr
+    );
+
+    // Unconfirmed text publication: allow segment creation to complete, then stop before publish.
+    let note = journal.path().join("unconfirmed.txt");
+    fs::write(&note, "Will not finish publishing.\n").unwrap();
+    let created_transcript = journal
+        .path()
+        .join("chronicle/20261211/import.text/151515_300/note_transcript.md");
+    let stop = solstone_core_import::WorkStop::linked_with_checkpoint(
+        std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        None,
+        move || created_transcript.is_file(),
+    );
+    let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+    let unconfirmed = run_facet_import(
+        journal.path(),
+        &[
+            note.to_str().unwrap(),
+            "--timestamp",
+            "20261211_151515",
+            "--json",
+        ],
+    );
+    assert_eq!(unconfirmed.exit_code, 1);
+    assert!(
+        unconfirmed.stdout.is_empty(),
+        "stdout={}",
+        unconfirmed.stdout
+    );
+    assert_eq!(
+        solstone_core_import::project_import_result(journal.path(), "20261211_151515").status,
+        solstone_core_import::ProjectionStatus::Unconfirmed
+    );
+    assert_eq!(
+        unconfirmed.stderr,
+        format!(
+            "{}\n",
+            solstone_core_cli_copy::text("journal.cli.importer.text.unconfirmed")
+        )
+    );
+}
+
+#[test]
+fn auto_flag_three_way_behavior_with_json() {
+    let journal = tempfile::tempdir().unwrap();
+    let dated = journal.path().join("20261211_131314.txt");
+    fs::write(&dated, "Timestamp from filename.\n").unwrap();
+
+    for args in [
+        &[dated.to_str().unwrap(), "--auto", "--json"][..],
+        &[dated.to_str().unwrap(), "--auto", "guidance", "--json"][..],
+    ] {
+        let run = run_facet_import(journal.path(), args);
+        assert_eq!(run.exit_code, 0, "{args:?}: stderr={}", run.stderr);
+        assert!(run.stderr.is_empty(), "{args:?}: stderr={}", run.stderr);
+        assert_eq!(
+            serde_json::from_str::<Value>(&run.stdout).expect("auto JSON"),
+            serde_json::json!({
+                "status": "completed",
+                "source": "text",
+                "segments": 1,
+                "untimed": false,
+                "warnings": []
+            }),
+            "{args:?}"
+        );
+    }
+
+    let empty_auto = run_facet_import(
+        journal.path(),
+        &[dated.to_str().unwrap(), "--auto", "", "--json"],
+    );
+    assert_eq!(empty_auto.exit_code, 1);
+    assert!(empty_auto.stdout.is_empty(), "stdout={}", empty_auto.stdout);
+    assert!(
+        empty_auto.stderr.contains("20261211_131314"),
+        "stderr={}",
+        empty_auto.stderr
+    );
+
+    let undated = journal.path().join("no_date.txt");
+    fs::write(&undated, "No date anywhere.\n").unwrap();
+    let ignored_guidance = run_facet_import(
+        journal.path(),
+        &[undated.to_str().unwrap(), "--auto", "guidance", "--json"],
+    );
+    assert_eq!(ignored_guidance.exit_code, 1);
+    assert!(
+        ignored_guidance.stdout.is_empty(),
+        "stdout={}",
+        ignored_guidance.stdout
+    );
+    assert!(
+        ignored_guidance
+            .stderr
+            .contains("Could not detect timestamp"),
+        "stderr={}",
+        ignored_guidance.stderr
+    );
+}
+
 fn run<E, C>(args: &[&str], lookup_env: E, connectivity: C) -> CliRun
 where
     E: Fn(&str) -> Option<String>,

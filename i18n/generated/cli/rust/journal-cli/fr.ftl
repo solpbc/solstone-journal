@@ -5926,7 +5926,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e6172636
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e617564696f2e617263686976652e6c696e6538 = { $indent }Affiche le volume avant l’enregistrement ; --dry-run n’enregistre rien.
 
-m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto [AUTO]         Utiliser la date et l’heure détectées ; AUTO est une indication, pas le chemin du fichier
+m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6175746f = { $indent }--auto                use the detected timestamp
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e6f70742e6261636b656e6473 = { $indent }--backends            Lister les sources d’importation pouvant être synchronisées
 

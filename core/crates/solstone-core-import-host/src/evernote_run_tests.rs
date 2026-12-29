@@ -182,10 +182,14 @@ fn a_note_lands_once_and_a_later_export_of_a_deleted_note_returns() {
         root.path(),
     );
     assert_eq!(again.exit_code, 0, "{}", again.stderr);
-    assert!(
-        again.stdout.contains("this file was already imported"),
-        "{}",
-        again.stdout
+    let parsed: serde_json::Value =
+        serde_json::from_str(&again.stdout).expect("already-imported skip JSON");
+    assert_eq!(
+        parsed,
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "already_imported"
+        })
     );
 
     fs::remove_dir_all(root.path().join("chronicle/20200101/import.evernote")).unwrap();

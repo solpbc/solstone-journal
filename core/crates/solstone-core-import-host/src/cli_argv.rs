@@ -283,11 +283,12 @@ pub fn json_mode_before_preflight(args: &[String]) -> Result<bool, CliRun> {
         }
         Ok(
             ParsedCommand::ListImporters { json }
+            | ParsedCommand::Backends { json }
             | ParsedCommand::AudioArchiveStatus { json, .. }
             | ParsedCommand::AudioArchiveMembers { json, .. },
         ) => Ok(json),
         Ok(ParsedCommand::AudioArchive(options)) => Ok(options.json),
-        Ok(ParsedCommand::Backends | ParsedCommand::Connect { .. }) => Ok(false),
+        Ok(ParsedCommand::Connect { .. }) => Ok(false),
     }
 }
 
@@ -594,7 +595,7 @@ fn dispatch_parsed(
     match parsed {
         ParsedCommand::Help => rendered(success(cli_render::help())),
         ParsedCommand::ListImporters { json } => rendered(success(cli_render::importers(json))),
-        ParsedCommand::Backends => rendered(success(cli_render::backends())),
+        ParsedCommand::Backends { json } => rendered(success(cli_render::backends(json))),
         ParsedCommand::Connect { backend } => {
             if dispatch.embedded() && backend == "home-assistant" {
                 return rendered(failure("", "cancelled", 1));
@@ -1251,7 +1252,10 @@ fn run_import_resolved(
                     .render(options.json),
                 ))
             } else {
-                rendered(success(cli_render::resolution_skipped(reason)))
+                rendered(success(cli_render::resolution_skipped(
+                    reason,
+                    options.json,
+                )))
             }
         }
         ResolutionOutcome::Resolved {
@@ -1937,6 +1941,7 @@ fn run_text(
         TextImportOutcome::Success(work) => success(cli_render::generic_text_complete(
             work.created.len(),
             work.untimed,
+            options.json,
         )),
         TextImportOutcome::Failed { error, .. } => failure("", &format!("{error}\n"), 1),
     };
@@ -2701,7 +2706,9 @@ enum ParsedCommand {
     ListImporters {
         json: bool,
     },
-    Backends,
+    Backends {
+        json: bool,
+    },
     Connect {
         backend: String,
     },
@@ -2904,7 +2911,7 @@ fn parse_arguments(args: &[String]) -> Result<ParsedCommand, String> {
         return Ok(ParsedCommand::ListImporters { json: options.json });
     }
     if options.backends {
-        return Ok(ParsedCommand::Backends);
+        return Ok(ParsedCommand::Backends { json: options.json });
     }
     if let Some(backend) = options.connect.clone() {
         return Ok(ParsedCommand::Connect { backend });
@@ -3515,6 +3522,53 @@ mod tests {
             Some("20260312_090000")
         );
         assert!(!matches.contains_key("new"));
+    }
+
+    #[test]
+    fn json_mode_before_preflight_preserves_effective_flag_and_rejects_positionals() {
+        let owned = |args: &[&str]| args.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>();
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--backends", "--json"])),
+            Ok(true)
+        );
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--json", "--backends"])),
+            Ok(true)
+        );
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--backends"])),
+            Ok(false)
+        );
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--", "--json"])),
+            Ok(false)
+        );
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--facet", "--json", "note.txt"])),
+            Ok(false)
+        );
+        assert_eq!(
+            json_mode_before_preflight(&owned(&["--path", "/tmp/ignored", "--backends", "--json"])),
+            Ok(true)
+        );
+
+        for args in [
+            &["--auto", "--json", "note.txt"][..],
+            &["note.txt", "--auto", "--json"][..],
+        ] {
+            let owned_args = owned(args);
+            assert_eq!(
+                json_mode_before_preflight(&owned_args),
+                Ok(true),
+                "{args:?}"
+            );
+            let Ok(ParsedCommand::Import(options)) = parse_arguments(&owned_args) else {
+                panic!("expected import command for {args:?}");
+            };
+            assert!(options.json, "{args:?}");
+            assert_eq!(options.auto, Some(None), "{args:?}");
+            assert_eq!(options.media.as_deref(), Some("note.txt"), "{args:?}");
+        }
     }
 }
 

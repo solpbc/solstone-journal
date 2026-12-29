@@ -13268,7 +13268,7 @@ journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Required
 
 journal.cli.importer.help.opt.force = { $indent }--force               Import again. A recording's earlier segments stay, so it is kept twice; body sources create a separate import
 
-journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         Adopt the detected timestamp; AUTO is guidance, not the file path
+journal.cli.importer.help.opt.auto = { $indent }--auto                use the detected timestamp
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Show what would be imported without writing to the journal
 

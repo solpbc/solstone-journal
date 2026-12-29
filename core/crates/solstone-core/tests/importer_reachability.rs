@@ -1206,3 +1206,222 @@ fn spawned_unavailable_importer_is_silent() {
     assert!(output.stdout.is_empty());
     assert!(output.stderr.is_empty());
 }
+
+fn run_importer_locale(args: &[&str], journal: &TempDir, locale: &str) -> Output {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_solstone-core"));
+    command
+        .arg("importer")
+        .args(args)
+        .env("SOLSTONE_JOURNAL", journal.path())
+        .env("SOL_SKIP_SUPERVISOR_CHECK", "1")
+        .env("SOLSTONE_LOCALE", locale)
+        .env_remove("SOL_SUPERVISOR_SPAWNED")
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env_remove("LANG")
+        .env_remove("PLAUD_ACCESS_TOKEN");
+    command.output().expect("run importer")
+}
+
+#[test]
+fn json_mode_keeps_stdout_single_value_and_isolates_desktop_notices_and_locale() {
+    let journal = TempDir::new().expect("journal");
+    let pears = journal.path().join("pears.txt");
+    fs::write(&pears, "Synthetic pears in the garden.\n").expect("write pears");
+    let pears_arg = path(&pears);
+
+    // 1. --backends --json emits one compact JSON array with empty stderr.
+    let backends_en = run_importer_locale(&["--backends", "--json"], &journal, "en-US");
+    assert_eq!(backends_en.status.code(), Some(0));
+    assert!(
+        backends_en.stderr.is_empty(),
+        "stderr={}",
+        String::from_utf8_lossy(&backends_en.stderr)
+    );
+    let backends_json: Value = serde_json::from_slice(&backends_en.stdout).expect("backends JSON");
+    let expected_backends: Vec<&str> = solstone_core_import::cli_render::sync_backends().collect();
+    assert_eq!(backends_json, serde_json::json!(expected_backends));
+
+    // 2. Fresh deterministic-only skip emits single JSON on stdout and empty stderr
+    //    (non-announcing skip preview writes nothing to stderr).
+    let skip_en = run_importer_locale(
+        &[&pears_arg, "--deterministic-only", "--json"],
+        &journal,
+        "en-US",
+    );
+    assert_eq!(skip_en.status.code(), Some(0));
+    assert!(
+        skip_en.stderr.is_empty(),
+        "stderr={}",
+        String::from_utf8_lossy(&skip_en.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&skip_en.stdout).expect("skip JSON"),
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "no_deterministic_match"
+        })
+    );
+
+    // 3. Seeded already-imported audio skips via the shared path with JSON stdout and empty stderr.
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let audio = journal.path().join("clip.m4a");
+    fs::copy(
+        root.join("tests/fixtures/audio/aac_single_track.m4a"),
+        &audio,
+    )
+    .expect("copy audio");
+    let audio_hash = solstone_core_import::hash_source(&audio)
+        .expect("hash audio")
+        .into_inner();
+    let import_dir = journal.path().join("imports/seeded-audio");
+    fs::create_dir_all(&import_dir).expect("create seeded import dir");
+    fs::write(
+        import_dir.join("manifest.json"),
+        format!(r#"{{"source_hash":"{audio_hash}","entry_count":1}}"#),
+    )
+    .expect("write manifest");
+    let audio_skip = run_importer_locale(
+        &[&path(&audio), "--timestamp", "20261211_131314", "--json"],
+        &journal,
+        "en-US",
+    );
+    assert_eq!(audio_skip.status.code(), Some(0));
+    assert!(
+        audio_skip.stderr.is_empty(),
+        "stderr={}",
+        String::from_utf8_lossy(&audio_skip.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&audio_skip.stdout).expect("audio skip JSON"),
+        serde_json::json!({
+            "status": "skipped",
+            "reason": "already_imported"
+        })
+    );
+
+    // 4. Generic text completion routes announcing preview JSON to stderr and keeps
+    //    stdout as a single parseable completion JSON object.
+    let text_en = run_importer_locale(
+        &[&pears_arg, "--timestamp", "20261211_131314", "--json"],
+        &journal,
+        "en-US",
+    );
+    assert_eq!(
+        text_en.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&text_en.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&text_en.stdout).expect("text completion JSON"),
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 1,
+            "untimed": false,
+            "warnings": []
+        })
+    );
+    let preview_stderr: Value =
+        serde_json::from_slice(&text_en.stderr).expect("announcing preview JSON on stderr");
+    assert_eq!(preview_stderr["schema"], "solstone.import.size.v1");
+    assert_eq!(preview_stderr["recordings"], 1);
+
+    // 5. --force day-change notice routes to stderr without corrupting stdout JSON.
+    let force_journal = TempDir::new().expect("force journal");
+    let note = force_journal.path().join("same.txt");
+    fs::write(&note, "Same synthetic note.\n").expect("write note");
+    let old = solstone_core_import::validate_timestamp("20260101_120000").expect("old stamp");
+    solstone_core_import::bind_import_record(force_journal.path(), &old, Some(&note))
+        .expect("bind prior import");
+    let forced = run_importer_locale(
+        &[
+            &path(&note),
+            "--timestamp",
+            "20260201_120000",
+            "--force",
+            "--json",
+        ],
+        &force_journal,
+        "en-US",
+    );
+    assert_eq!(
+        forced.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&forced.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&forced.stdout).expect("forced text JSON"),
+        serde_json::json!({
+            "status": "completed",
+            "source": "text",
+            "segments": 1,
+            "untimed": false,
+            "warnings": []
+        })
+    );
+    let forced_stderr = String::from_utf8_lossy(&forced.stderr);
+    assert!(
+        forced_stderr.contains("previous import used 20260101")
+            && forced_stderr.contains("will use 20260201"),
+        "expected force day notice on stderr: {forced_stderr}"
+    );
+
+    // 6. Locale negative twin (human mode localizes in fr) + JSON byte-identity in fr.
+    let fr_journal = TempDir::new().expect("fr journal");
+    let fr_pears = fr_journal.path().join("pears.txt");
+    fs::write(&fr_pears, "Synthetic pears in the garden.\n").expect("write fr pears");
+    let fr_pears_arg = path(&fr_pears);
+
+    let backends_en_human = run_importer_locale(&["--backends"], &fr_journal, "en-US");
+    assert_eq!(backends_en_human.status.code(), Some(0));
+    let backends_fr_human = run_importer_locale(&["--backends"], &fr_journal, "fr");
+    assert_eq!(backends_fr_human.status.code(), Some(0));
+    assert_ne!(backends_fr_human.stdout, backends_en_human.stdout);
+    let backends_fr_json = run_importer_locale(&["--backends", "--json"], &fr_journal, "fr");
+    assert_eq!(backends_fr_json.status.code(), Some(0));
+    assert!(backends_fr_json.stderr.is_empty());
+    assert_eq!(backends_fr_json.stdout, backends_en.stdout);
+
+    let skip_en_human = run_importer_locale(
+        &[&fr_pears_arg, "--deterministic-only"],
+        &fr_journal,
+        "en-US",
+    );
+    assert_eq!(skip_en_human.status.code(), Some(0));
+    let skip_fr_human =
+        run_importer_locale(&[&fr_pears_arg, "--deterministic-only"], &fr_journal, "fr");
+    assert_eq!(skip_fr_human.status.code(), Some(0));
+    assert_ne!(skip_fr_human.stdout, skip_en_human.stdout);
+    let skip_fr_json = run_importer_locale(
+        &[&fr_pears_arg, "--deterministic-only", "--json"],
+        &fr_journal,
+        "fr",
+    );
+    assert_eq!(skip_fr_json.status.code(), Some(0));
+    assert!(skip_fr_json.stderr.is_empty());
+    assert_eq!(skip_fr_json.stdout, skip_en.stdout);
+
+    let text_en_human = run_importer_locale(
+        &[&fr_pears_arg, "--timestamp", "20261211_131314"],
+        &fr_journal,
+        "en-US",
+    );
+    assert_eq!(text_en_human.status.code(), Some(0));
+    let text_fr_human = run_importer_locale(
+        &[&fr_pears_arg, "--timestamp", "20261211_131314"],
+        &fr_journal,
+        "fr",
+    );
+    assert_eq!(text_fr_human.status.code(), Some(0));
+    assert_ne!(text_fr_human.stdout, text_en_human.stdout);
+    let text_fr_json = run_importer_locale(
+        &[&fr_pears_arg, "--timestamp", "20261211_131314", "--json"],
+        &fr_journal,
+        "fr",
+    );
+    assert_eq!(text_fr_json.status.code(), Some(0));
+    assert_eq!(text_fr_json.stdout, text_en.stdout);
+}

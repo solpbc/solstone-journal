@@ -1,6 +1,6 @@
 {
-  "description": "Importer CLI help --auto description.",
-  "context": "Importer CLI help --auto description.",
+  "description": "Importer CLI help --auto option line: bare --auto uses a deterministically detected timestamp.",
+  "context": "Importer CLI help --auto option line: bare --auto uses a deterministically detected timestamp (no useful guidance text is consumed by the local host).",
   "bundles": [
     "journal-cli"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "00f16f3d79a813ab56a346e7feff287bc39b83594bf6bc9276e10bba47fb8a27",
+  "source_revision": "85fae76c764580fee75f90989520dad4752bbaf6dd18becdc46bafb0d93ecbb4",
   "max_length": 294,
   "risk": "routine",
   "auto_merge": true,
