@@ -2764,3 +2764,309 @@ mod unreadable_folder {
         assert!(build().is_ok());
     }
 }
+
+/// Whether a prompt says where a photo was taken, by the places the owner hid.
+mod hidden_places {
+    use std::path::PathBuf;
+
+    use solstone_core_location::places::{PLACE_RADIUS_M, PlaceStore, store_path};
+
+    use super::super::cluster::PlannedCluster;
+    use super::*;
+
+    const DAY: &str = "20261115";
+    /// Two spots about 5 km apart.
+    const CLINIC: (f64, f64) = (39.75, -105.0);
+    const PARK: (f64, f64) = (39.795, -105.0);
+
+    fn place(id: &str, (lat, lon): (f64, f64), hidden: bool) -> Value {
+        json!({ "id": id, "latitude": lat, "longitude": lon, "hidden": hidden })
+    }
+
+    fn write_places(root: &Path, places: &[Value]) {
+        let path = store_path(root);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(
+            path,
+            serde_json::to_vec(&json!({ "version": 1, "places": places })).unwrap(),
+        )
+        .unwrap();
+    }
+
+    /// One meeting, and nothing else yet.
+    fn journal(root: &Path) {
+        init_journal(root, "UTC");
+        write_activity_rows(
+            root,
+            "work",
+            DAY,
+            &[json!({
+                "id": "a_visit",
+                "title": "site visit",
+                "stream": "watch",
+                "activity": "meeting",
+                "segments": ["140000_1800"]
+            })],
+        );
+    }
+
+    /// A photo taken during the meeting, with the place its camera recorded.
+    fn photo(root: &Path, minute: u32, caption: &str, (lat, lon): (f64, f64), h_acc: f64) {
+        let segment = format!("14{minute:02}00_1");
+        let taken = format!("2026-11-15T14:{minute:02}:00Z");
+        write_photo(
+            root,
+            DAY,
+            "import.image",
+            &segment,
+            caption.as_bytes(),
+            Some(&taken),
+            Some(0),
+            "capture",
+            PhotoTimeProvenance::Exif,
+            PhotoObservationState::Ready,
+            Some("A doorway"),
+            None,
+            Some(caption),
+            &[],
+            true,
+        );
+        let folder: PathBuf = root
+            .join("chronicle")
+            .join(DAY)
+            .join("import.image")
+            .join(segment);
+        fs::write(
+            folder.join("location.jsonl"),
+            format!(
+                "{}\n{}\n",
+                json!({
+                    "schema": "solstone.location.segment/1", "kind": "location",
+                    "source": "photo_exif", "platform": "photo", "accuracy": "full",
+                    "fix_count": 0, "gap": false,
+                }),
+                json!({
+                    "schema": "solstone.location.sighting/1", "t": taken,
+                    "lat": lat, "lon": lon, "h_acc": h_acc,
+                })
+            ),
+        )
+        .unwrap();
+    }
+
+    /// The day's one group of photos, as it would go to the model.
+    fn group(root: &Path) -> PlannedCluster {
+        let mut plan = plan_day_media(
+            root,
+            DAY,
+            DEFAULT_WINDOW_MIN,
+            None,
+            None,
+            D2_ENABLED,
+            "2026-11-15T15:00:00Z",
+        )
+        .unwrap();
+        assert_eq!(plan.clusters.len(), 1);
+        plan.clusters.remove(0)
+    }
+
+    fn says_where(root: &Path) -> bool {
+        group(root).packet_text.contains("location_hint")
+    }
+
+    #[test]
+    fn a_photo_at_a_hidden_place_is_matched_without_its_position() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        photo(root, 5, "the clinic door", CLINIC, 10.0);
+        photo(root, 10, "the park gate", PARK, 10.0);
+        write_places(
+            root,
+            &[place("clinic", CLINIC, true), place("park", PARK, false)],
+        );
+
+        let group = group(root);
+        let (clinic, park) = (&group.stills[0], &group.stills[1]);
+        assert!(
+            !group.packet_text.contains("39.7500"),
+            "{}",
+            group.packet_text
+        );
+        assert!(!clinic.evidence_anchors.contains_key("S1.loc"));
+        assert!(
+            group
+                .packet_text
+                .contains("[S2.loc] location_hint: 39.7950,-105.0000"),
+            "{}",
+            group.packet_text
+        );
+        // The hidden one is still there to match, with everything else it says.
+        assert!(group.packet_text.contains("the clinic door"));
+        assert_eq!(clinic.candidates.len(), 1);
+        assert_eq!(park.candidates.len(), 1);
+        assert_eq!(clinic.evidence_anchors["S1.caption"], "still.owner_caption");
+        assert_eq!(clinic.evidence_anchors["S1.desc"], "still.description");
+    }
+
+    #[test]
+    fn a_hidden_place_covers_its_whole_reach_as_the_camera_recorded_it() {
+        let covers = |at: (f64, f64), h_acc: f64, places: &[Value]| {
+            let tmp = tempdir().unwrap();
+            journal(tmp.path());
+            photo(tmp.path(), 5, "the door", at, h_acc);
+            write_places(tmp.path(), places);
+            !says_where(tmp.path())
+        };
+        // Too imprecise to put on a map, and still inside it.
+        assert!(covers(CLINIC, 2_000.0, &[place("clinic", CLINIC, true)]));
+        // In reach of two places, so it belongs to neither.
+        let between = (39.7502, -105.0);
+        let beside = place("cafe", (39.7504, -105.0), false);
+        assert!(covers(
+            between,
+            10.0,
+            &[beside, place("clinic", CLINIC, true)]
+        ));
+        // No stay is left there, but the owner's choice is.
+        let mut dormant = place("clinic", CLINIC, true);
+        dormant["dormant"] = json!(true);
+        assert!(covers(CLINIC, 10.0, &[dormant]));
+
+        // Four decimals would move each of these over the edge.
+        for (centre, at, inside) in [(39.75002, 39.75046, true), (39.74998, 39.75044, false)] {
+            let hidden = place("clinic", (centre, -105.0), true);
+            let rounded: f64 = format!("{at:.4}").parse().unwrap();
+            let store: PlaceStore =
+                serde_json::from_value(json!({ "version": 1, "places": [hidden.clone()] }))
+                    .unwrap();
+            assert_eq!(store.hides(at, -105.0), inside, "{PLACE_RADIUS_M} m");
+            assert_eq!(store.hides(rounded, -105.0), !inside);
+            assert_eq!(covers((at, -105.0), 10.0, &[hidden]), inside);
+        }
+    }
+
+    #[test]
+    fn hiding_or_showing_a_place_does_not_match_a_settled_day_again() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        photo(root, 5, "the clinic door", CLINIC, 10.0);
+        write_places(root, &[place("clinic", CLINIC, false)]);
+        let plan = plan_day_media(
+            root,
+            DAY,
+            DEFAULT_WINDOW_MIN,
+            None,
+            None,
+            D2_ENABLED,
+            "2026-11-15T15:00:00Z",
+        )
+        .unwrap();
+        let before = &plan.clusters[0];
+        assert!(before.packet_text.contains("39.7500,-105.0000"));
+        let mut settled = read_provenance(root, DAY).unwrap_or_default();
+        settled.record_cluster_success(
+            POLICY_VERSION,
+            &plan.prompt_sha,
+            DEFAULT_WINDOW_MIN,
+            &before.cluster_key,
+            &before.fingerprint,
+            "2026-11-15T15:00:00Z",
+        );
+        write_provenance(root, DAY, &settled).unwrap();
+        finalize_day_media(root, &plan, true, "2026-11-15T15:01:00Z").unwrap();
+
+        for hidden in [true, false] {
+            write_places(root, &[place("clinic", CLINIC, hidden)]);
+            let now = group(root);
+            assert_eq!(now.packet_text.contains("39.7500,-105.0000"), !hidden);
+            assert_eq!(now.cluster_key, before.cluster_key);
+            assert!(read_provenance(root, DAY).unwrap().cluster_is_fresh(
+                POLICY_VERSION,
+                &plan.prompt_sha,
+                DEFAULT_WINDOW_MIN,
+                &now.cluster_key,
+                &now.fingerprint,
+            ));
+            assert!(!day_needs_media_backfill(
+                root,
+                DAY,
+                &plan.prompt_sha,
+                "20261209",
+                1_796_865_000_000,
+            ));
+        }
+    }
+
+    #[test]
+    fn no_place_list_hides_nothing_and_one_that_cant_be_read_hides_every_position() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        photo(root, 5, "the clinic door", CLINIC, 10.0);
+        photo(root, 10, "the park gate", PARK, 10.0);
+        assert!(!store_path(root).exists());
+        let open = group(root);
+        assert!(open.packet_text.contains("39.7500,-105.0000"));
+        assert!(open.packet_text.contains("39.7950,-105.0000"));
+
+        write_places(root, &[]);
+        for damaged in [
+            &b"{\"version\": 1, \"places\": ["[..],
+            b"{\"version\": 9, \"places\": []}",
+        ] {
+            fs::write(store_path(root), damaged).unwrap();
+            let shut = group(root);
+            assert!(
+                !shut.packet_text.contains("location_hint"),
+                "{}",
+                shut.packet_text
+            );
+            assert!(shut.packet_text.contains("the park gate"));
+            assert_eq!(shut.fingerprint, open.fingerprint);
+        }
+    }
+
+    #[test]
+    fn matching_already_waiting_follows_what_is_hidden_when_it_runs() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        photo(root, 5, "the clinic door", CLINIC, 10.0);
+        let waiting = group(root).cluster_key;
+        write_places(root, &[place("clinic", CLINIC, true)]);
+
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let paths = crate::prepare::RuntimePaths {
+            talent_root: base.join("talent"),
+            apps_root: base.join("apps"),
+            templates_dir: base.join("think/templates"),
+        };
+        let context = crate::ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let mut prepared = crate::prepare::prepare(
+            Map::from_iter([
+                ("name".to_owned(), json!(super::super::TALENT)),
+                ("day".to_owned(), json!(DAY)),
+                ("cluster_key".to_owned(), json!(waiting)),
+            ]),
+            &paths,
+            &context,
+            crate::prepare::PrepareMode::Preview,
+        )
+        .unwrap();
+        let Ok(built) = super::super::build(
+            &mut prepared,
+            &context,
+            &solstone_core_generate::Cancellation::never(),
+        ) else {
+            panic!("the waiting group is built");
+        };
+        super::super::apply_prompt_override(&mut prepared, &built).unwrap();
+        let sent = prepared.framed_request.unwrap().text;
+        assert!(sent.contains("the clinic door"), "{sent}");
+        assert!(!sent.contains("39.75"), "{sent}");
+    }
+}

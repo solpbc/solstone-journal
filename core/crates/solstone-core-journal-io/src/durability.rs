@@ -206,7 +206,7 @@ pub const JOURNAL_ARTIFACTS: &[DurableArtifact] = &[
         path: "solstone/apps/map/places.json",
         class: DurabilityClass::MustBeValid,
         parser: ParserKind::WholeJson,
-        rationale: "the places worked out from the owner's stays, with the names they gave them and the ones they hid, written under a lock with atomic replace and read strictly by PlaceStore::read_strict; the names and hides can't be rebuilt, so a damaged one is kept as it is, no day's location words are rendered and nothing is described beside an activity",
+        rationale: "the places worked out from the owner's stays, with the names they gave them and the ones they hid, written under a lock with atomic replace and read strictly by PlaceStore::read_strict; the names and hides can't be rebuilt, so a damaged one is kept as it is, no day's location words are rendered, nothing is described beside an activity and photos are matched to activities without where they were taken",
     },
     DurableArtifact {
         id: ArtifactId::BodyHiddenDays,

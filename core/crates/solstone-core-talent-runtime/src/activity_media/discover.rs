@@ -22,6 +22,7 @@ use solstone_core_facets::{
 use solstone_core_format::segment::{segment_start_and_end_seconds, segment_start_and_length};
 use solstone_core_indexer_query::find_visual_still_token_hits;
 use solstone_core_journal_io::{contained_path, read_bytes};
+use solstone_core_location::places::PlaceStore;
 use solstone_core_segment::visual_still::{
     VisualStillKey, VisualStillKind, VisualStillObservation, adjacent_days,
     read_segment_visual_still, scan_day_visual_stills,
@@ -118,6 +119,8 @@ pub struct DayDiscovery {
     pub window_min: u32,
     pub activities: Vec<CandidateActivity>,
     pub active_stills: Vec<VisualStillObservation>,
+    /// Indexes into `active_stills` whose location hint must stay out of a prompt.
+    pub withheld_locations: BTreeSet<usize>,
     /// Map from `active_stills` index to sorted candidate pairs requiring talent judgment.
     pub talent_candidates: BTreeMap<usize, Vec<CandidatePair>>,
     /// Zero-thought deterministic links (`D1`, and `D2` when `d2_enabled`).
@@ -562,6 +565,30 @@ fn load_entity_names(journal_root: &Path) -> BTreeMap<String, String> {
         .unwrap_or_default()
 }
 
+/// The stills whose location hint must not be told to a model: those taken at a
+/// place the owner hid, or all of them when their places can't be read.
+fn withheld_locations(journal_root: &Path, stills: &[VisualStillObservation]) -> BTreeSet<usize> {
+    let hinted = || (stills.iter().enumerate()).filter(|(_, still)| still.location_hint.is_some());
+    if hinted().next().is_none() {
+        return BTreeSet::new();
+    }
+    // Only the kind of error: its text can quote what the file says.
+    let places = PlaceStore::read_strict(journal_root).inspect_err(|error| {
+        log::warn!(
+            "photos are matched without where they were taken; hidden places couldn't be read: {:?}",
+            error.kind()
+        );
+    });
+    hinted()
+        .filter(|(_, still)| match (&places, still.location_position) {
+            (Ok(places), Some((lat, lon))) => places.hides(lat, lon),
+            (Ok(_), None) => false,
+            (Err(_), _) => true,
+        })
+        .map(|(index, _)| index)
+        .collect()
+}
+
 fn shared_literal_tokens(
     still: &VisualStillObservation,
     act: &CandidateActivity,
@@ -817,6 +844,8 @@ pub fn discover_day(
         active_stills.push(still);
     }
 
+    let withheld_locations = withheld_locations(journal_root, &active_stills);
+
     // 5. Pair discovery + conservative deterministic rules D1 and D2.
     let mut deterministic_links = BTreeMap::<(String, String), Vec<ActivityMediaLink>>::new();
     let mut deterministic_still_keys = BTreeSet::new();
@@ -967,6 +996,7 @@ pub fn discover_day(
         window_min,
         activities,
         active_stills,
+        withheld_locations,
         talent_candidates,
         deterministic_links,
         deterministic_still_keys,

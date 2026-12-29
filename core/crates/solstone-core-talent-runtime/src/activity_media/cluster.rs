@@ -168,6 +168,8 @@ fn compute_cluster_fingerprint(
                 "faces": face_labels,
                 "cat": s.content_category,
                 "belonging": s.belonging_class,
+                // As recorded, even when the prompt leaves it out: hiding or
+                // showing a place must not match settled days again.
                 "loc": s.location_hint,
             })
         })
@@ -398,7 +400,9 @@ fn render_packet(
                 &names.join(", "),
             );
         }
-        if let Some(loc) = s.location_hint.as_deref() {
+        if let Some(loc) = s.location_hint.as_deref()
+            && !discovery.withheld_locations.contains(&si)
+        {
             push_anchor("loc", "still.location", "location_hint", loc);
         }
 

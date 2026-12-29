@@ -142,7 +142,7 @@ pub struct VisualStillClock {
 }
 
 /// Attributed, read-only projection of a live visual still.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VisualStillObservation {
     pub r#ref: VisualStillRef,
     pub state: VisualStillState,
@@ -170,6 +170,10 @@ pub struct VisualStillObservation {
     pub belonging_class: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub location_hint: Option<String>,
+    /// The position the hint's own row records, before the hint rounds it. What
+    /// the owner hides is decided on this, by a caller that can read their places.
+    #[serde(skip)]
+    pub location_position: Option<(f64, f64)>,
     /// Whether the sibling description markdown (`image_transcript.md` or
     /// `screenshot_transcript.md`) exists on disk for MCP entry serving.
     pub has_description_md: bool,
@@ -201,7 +205,7 @@ impl VisualStillObservation {
 }
 
 /// Live resolution result for a stored [`VisualStillRef`].
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum VisualStillResolution {
     Live(Box<VisualStillObservation>),
     NotLive(&'static str),
@@ -398,7 +402,9 @@ fn read_sense_hints(dir: &Path) -> (Vec<String>, Vec<String>, Vec<String>, Optio
     )
 }
 
-fn read_location_hint(dir: &Path) -> Option<String> {
+/// What a photo's location file says of where it was taken, and the unrounded
+/// position in the same row.
+fn read_location_hint(dir: &Path) -> Option<(String, Option<(f64, f64)>)> {
     let loc_path = dir.join("location.jsonl");
     let bytes = read_bytes(&loc_path, vec![]).ok()?;
     let text = std::str::from_utf8(&bytes).ok()?;
@@ -410,23 +416,25 @@ fn read_location_hint(dir: &Path) -> Option<String> {
         let Ok(row) = serde_json::from_str::<Value>(trimmed) else {
             continue;
         };
+        let position = row
+            .get("lat")
+            .or_else(|| row.get("latitude"))
+            .and_then(Value::as_f64)
+            .zip(
+                row.get("lon")
+                    .or_else(|| row.get("longitude"))
+                    .and_then(Value::as_f64),
+            );
         if let Some(label) = clean_opt(
             row.get("place")
                 .or_else(|| row.get("label"))
                 .or_else(|| row.get("name"))
                 .and_then(Value::as_str),
         ) {
-            return Some(label);
+            return Some((label, position));
         }
-        if let (Some(lat), Some(lon)) = (
-            row.get("lat")
-                .or_else(|| row.get("latitude"))
-                .and_then(Value::as_f64),
-            row.get("lon")
-                .or_else(|| row.get("longitude"))
-                .and_then(Value::as_f64),
-        ) {
-            return Some(format!("{lat:.4},{lon:.4}"));
+        if let Some((lat, lon)) = position {
+            return Some((format!("{lat:.4},{lon:.4}"), position));
         }
     }
     None
@@ -508,7 +516,7 @@ fn project_photo(dir: &Path, obs: PhotoObservation) -> Option<VisualStillObserva
         .into_iter()
         .collect();
     face_ids.sort();
-    let location_hint = read_location_hint(dir);
+    let (location_hint, location_position) = read_location_hint(dir).unzip();
     let device_metadata = obs
         .source
         .original_filename
@@ -540,6 +548,7 @@ fn project_photo(dir: &Path, obs: PhotoObservation) -> Option<VisualStillObserva
         content_category: None,
         belonging_class: obs.belonging_class.map(|b| b.as_str().to_owned()),
         location_hint,
+        location_position: location_position.flatten(),
         has_description_md,
         bound_screenshots_source: false,
     })
@@ -700,6 +709,7 @@ fn read_import_screenshot(
         content_category: None,
         belonging_class: None,
         location_hint: None,
+        location_position: None,
         has_description_md,
         bound_screenshots_source: false,
     }))
@@ -995,6 +1005,7 @@ fn read_device_screenshot(
         content_category: describe_cat.or(screen_cat),
         belonging_class: None,
         location_hint: None,
+        location_position: None,
         has_description_md: false,
         bound_screenshots_source: is_screenshots_stream(journal_root, stream),
     }))
