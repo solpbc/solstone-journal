@@ -117,7 +117,7 @@ journal.window.calendar.note.when.time = कधी: { $date }, { $time }
 
 journal.window.calendar.note.when.time.zoned = कधी: { $date }, { $time } ({ $zone })
 
-journal.window.calendar.note.where = कुठे: { $location }
+journal.window.calendar.note.where = ठिकाण: { $location }
 
 journal.window.day.speech.waits = { $count ->
     [one] 1 नोंदीमध्ये { $language } ट्रान्सक्रिप्शनच्या प्रतीक्षेत असलेले ऑडिओ रेकॉर्डिंग आहे. ते ट्रान्सक्राइब झाल्यावर त्यातील बोलणे या दिवसात जोडले जाईल.
@@ -946,7 +946,7 @@ journal.window.health.integrity.badge.maintenance = देखभाल
 
 journal.window.health.integrity.badge.needs.attention = लक्ष देण्याची गरज आहे
 
-journal.window.health.integrity.badge.not.checked = अजून तपासलेले नाही
+journal.window.health.integrity.badge.not.checked = अजून तपासले नाही
 
 journal.window.health.integrity.badge.ok = ठीक आहे
 
@@ -1653,7 +1653,7 @@ journal.window.health.service.names.spl.private.network = खाजगी ने
 
 journal.window.health.service.names.supervisor.system.manager = सिस्टम मॅनेजर
 
-journal.window.health.service.names.think.background.analysis = पार्श्वभूमी आढावा
+journal.window.health.service.names.think.background.analysis = पार्श्वभूमी विश्लेषण
 
 journal.window.health.speech.packs.explanation.failed = पुन्हा प्रयत्न करण्यासाठी ट्रान्सक्रिप्शन सेटिंग्ज उघडा.
 
@@ -1930,7 +1930,7 @@ journal.window.health.visible.text.audio = ऑडिओ
 
 journal.window.health.visible.text.audio.transcription = ऑडिओ ट्रान्सक्रिप्शन
 
-journal.window.health.visible.text.background.analysis = पार्श्वभूमी आढावा
+journal.window.health.visible.text.background.analysis = पार्श्वभूमी विश्लेषण
 
 journal.window.health.visible.text.check.again = पुन्हा तपासा
 
@@ -2018,7 +2018,7 @@ journal.window.health.visible.text.running = सुरू आहे
 
 journal.window.health.visible.text.saving.your.choice = तुमची निवड सेव्ह करत आहे…
 
-journal.window.health.visible.text.scene.analysis = दृश्य आढावा
+journal.window.health.visible.text.scene.analysis = दृश्य विश्लेषण
 
 journal.window.health.visible.text.schedules = वेळापत्रके
 
@@ -2160,7 +2160,7 @@ journal.window.health.vitals.thinking.running = { $quantity ->
    *[other] { $count } सुरू आहेत
 }
 
-journal.window.health.window.explanation.analysis.has.failed.repeatedly = आढावा वारंवार अयशस्वी झाला आहे.
+journal.window.health.window.explanation.analysis.has.failed.repeatedly = विश्लेषण वारंवार अयशस्वी झाले आहे.
 
 journal.window.health.window.explanation.choose.a.model.in.thinking.before = हे काम सुरू होण्यापूर्वी विचारप्रक्रियेमध्ये मॉडेल निवडा.
 
@@ -2585,7 +2585,7 @@ journal.window.home.attention.agent.errors.count = { $quantity ->
    *[other] आज एजंटच्या { $count } त्रुटी आल्या. काय झाले ते विचारा
 }
 
-journal.window.home.attention.heading = तुमच्या प्रतीक्षेत
+journal.window.home.attention.heading = तुमची वाट पाहत आहे
 
 journal.window.home.attention.import.complete = इंपोर्ट पूर्ण झाला.
 
@@ -2741,7 +2741,7 @@ journal.window.home.health.device.sources = { $device } ({ $sources })
 
 journal.window.home.health.devices.view = डिव्हाइस पहा →
 
-journal.window.home.health.empty.registry.headline = कोणत्याही डिव्हाइसवर अजून solstone ॲप सुरू नाही. तुमचे जर्नल सुरू करण्यासाठी एक सेट अप करा.
+journal.window.home.health.empty.registry.headline = अजून कोणत्याही डिव्हाइसवर solstone ॲप सुरू नाही. तुमचे जर्नल सुरू करण्यासाठी एक डिव्हाइस सेट अप करा.
 
 journal.window.home.health.no.eligible.headline = तुमच्या कोणत्याही डिव्हाइसवर सध्या जर्नलमध्ये जोडण्यासाठी solstone ॲप सेट अप केलेले नाही.
 
@@ -3471,7 +3471,7 @@ journal.window.home.setup.agent.description = { $slot1 }{ $agent }{ $slot2 }क�
 
 journal.window.home.setup.phone.download = { $slot1 }{ $site } वर तुमच्या फोनसाठी solstone घ्या, मग ते तुमच्या जर्नलशी पेअर करा.
 
-journal.window.home.setup.speech.package.repair = journal ॲप दुरुस्त करा किंवा पुन्हा इंस्टॉल करा, मग तुमचे जर्नल रीस्टार्ट करा.
+journal.window.home.setup.speech.package.repair = journal ॲप दुरुस्त करा किंवा पुन्हा इंस्टॉल करा, नंतर तुमचे जर्नल रीस्टार्ट करा.
 
 journal.window.home.shape.duplicates.count = { $quantity ->
     [one] 1 संभाव्य डुप्लिकेट
@@ -3688,7 +3688,7 @@ journal.window.home.visible.text.say.a.sentence.out.loud = एक वाक्�
 
 journal.window.home.visible.text.say.something.next = . काहीतरी बोला, म्हणजे ते पुढच्या भागात दिसेल.
 
-journal.window.home.visible.text.some.source.material.was.unavailable = काही मूळ साहित्य उपलब्ध नव्हते:
+journal.window.home.visible.text.some.source.material.was.unavailable = काही मूळ माहिती उपलब्ध नव्हती:
 
 journal.window.home.visible.text.speech.from = या वेळचे बोलणे:
 
@@ -3787,7 +3787,7 @@ journal.window.home.week.day.long.tuesday = मंगळवार
 
 journal.window.home.week.day.long.wednesday = बुधवार
 
-journal.window.home.week.day.open.activities = ॲक्टिव्हिटीमध्ये उघडा
+journal.window.home.week.day.open.activities = ॲक्टिव्हिटींमध्ये उघडा
 
 journal.window.home.week.day.short.fri = शुक्र
 
@@ -4161,7 +4161,7 @@ journal.window.view.settings.keywords = प्रोफाइल, पैलू, 
 
 journal.window.view.settings.label = सेटिंग्ज
 
-journal.window.view.sources.description = तुमच्या डिव्हाइसनी शेवटचे काही तुमच्या जर्नलमध्ये कधी जोडले.
+journal.window.view.sources.description = तुमच्या डिव्हाइसनी तुमच्या जर्नलमध्ये शेवटचे काही कधी जोडले.
 
 journal.window.view.sources.keywords = स्रोत, डिव्हाइस, ऑडिओ, स्क्रीन, जोडले, मायक्रोफोन, कॅमेरा, ईमेल, ब्राउझर, फोन, गोपनीयता
 

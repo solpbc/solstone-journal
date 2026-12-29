@@ -68,7 +68,7 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = लक्ष देण्याची गरज आहे
 
-journal.window.briefing.section.empty = कळवण्यासारखे काही नाही.
+journal.window.briefing.section.empty = कळवण्यासारखे काहीही नाही.
 
 journal.window.briefing.section.yesterday = काल
 
@@ -94,7 +94,7 @@ journal.window.chrome.console.detail.message.label = संदेश
 
 journal.window.chrome.console.detail.stack.label = स्टॅक
 
-journal.window.chrome.console.empty = या सेशनमध्ये सिस्टमचे कोणतेही संदेश नाहीत.
+journal.window.chrome.console.empty = या सेशनमध्ये कोणतेही सिस्टम संदेश नाहीत.
 
 journal.window.chrome.console.heading = सिस्टम संदेश
 
@@ -106,7 +106,7 @@ journal.window.chrome.console.summary.load.failed = या पेजचा क�
 
 journal.window.chrome.console.summary.request.failed = ती विनंती पूर्ण करता आली नाही.
 
-journal.window.chrome.console.summary.unexpected = या पेजवरील काहीतरी नीट चालले नाही.
+journal.window.chrome.console.summary.unexpected = या पेजवर काहीतरी नीट चालले नाही.
 
 journal.window.chrome.console.tab.all = सर्व
 
@@ -146,7 +146,7 @@ journal.window.chrome.report.title = हा अहवाल तपासा
 
 journal.window.chrome.retry = पुन्हा प्रयत्न करा
 
-journal.window.chrome.section.error = हा भाग लोड करता आला नाही
+journal.window.chrome.section.error = हा विभाग लोड करता आला नाही
 
 journal.window.chrome.still.working = काम अजून सुरू आहे…
 
@@ -945,7 +945,7 @@ journal.window.entities.detail.hero.clue.badge = पैलूचा धागा
 
 journal.window.entities.detail.hero.clue.title = हे नाव क्षणांची { $facet } मध्ये वर्गवारी करण्यास मदत करते.
 
-journal.window.entities.detail.hero.duplicate.review = एकत्र करण्याची तपासणी करा
+journal.window.entities.detail.hero.duplicate.review = एकत्र करणे तपासा
 
 journal.window.entities.detail.hero.duplicate.title = संभाव्य डुप्लिकेट: { $other_name }
 
@@ -1380,7 +1380,7 @@ journal.window.entities.linkedin.heading = तुमच्या LinkedIn इं
 
 journal.window.entities.linkedin.listed.both = { $day } पर्यंतची स्थिती: LinkedIn वर { $company } मध्ये { $title } असे नमूद होते
 
-journal.window.entities.linkedin.listed.one = { $day } पर्यंतची स्थिती: LinkedIn वर { $value } असे नमूद होते
+journal.window.entities.linkedin.listed.one = { $day } पर्यंतच्या स्थितीनुसार LinkedIn ने { $value } दाखवले होते
 
 journal.window.entities.linkedin.not.them = ती व्यक्ती नाही
 
@@ -1454,7 +1454,7 @@ journal.window.entities.merge.keep.done = { $total_quantity ->
    *[other] { $total } जोड्या वेगळ्या ठेवल्या.
 }
 
-journal.window.entities.merge.keep.none = वेगळे ठेवा
+journal.window.entities.merge.keep.none = वेगवेगळे ठेवा
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     [one] { $total_quantity ->
@@ -1813,7 +1813,7 @@ journal.window.entities.response.detail.limit.bounded.two.hundred = मर्य
 
 journal.window.entities.response.detail.limit.is.required = मर्यादा आवश्यक आहे
 
-journal.window.entities.response.detail.limit.must.be.an.integer = मर्यादा पूर्णांक असली पाहिजे
+journal.window.entities.response.detail.limit.must.be.an.integer = limit पूर्णांक असले पाहिजे
 
 journal.window.entities.response.detail.member.ids.is.required = { $slot1 } आवश्यक आहे
 
@@ -1831,11 +1831,11 @@ journal.window.entities.response.detail.merge.commit.failed = एकत्र �
 
 journal.window.entities.response.detail.merge.preview.failed = एकत्र करण्याचा प्रीव्ह्यू तयार करता आला नाही
 
-journal.window.entities.response.detail.missing.name.key = { $slot1 } गहाळ आहे
+journal.window.entities.response.detail.missing.name.key = { $slot1 } दिलेले नाही
 
 journal.window.entities.response.detail.name.is.required = नाव आवश्यक आहे
 
-journal.window.entities.response.detail.no.data.provided = कोणताही डेटा दिलेला नाही
+journal.window.entities.response.detail.no.data.provided = कोणताही डेटा दिला नाही
 
 journal.window.entities.response.detail.observation.content.cannot.be.empty = नोटचा मजकूर रिकामा असू शकत नाही
 
@@ -2081,7 +2081,7 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = "{ $target_name }" मध्ये एकत्र करा
 
-journal.window.entities.trust.merge.cancel = वेगळे ठेवा
+journal.window.entities.trust.merge.cancel = वेगवेगळे ठेवा
 
 journal.window.entities.trust.merge.confirm = { $source_name } हे { $target_name } मध्ये एकत्र करायचे का? एकत्र केलेले पूर्ववत करता येत नाही.
 
@@ -2414,7 +2414,7 @@ journal.window.network.check.pairing.cta = पेअरिंग तपासा
 
 journal.window.network.client.last.added.at = शेवटचे जोडले: { $timestamp }
 
-journal.window.network.computer.linux.note = linux वर तुम्ही ही लिंक { $filename } म्हणून सेव्ह करून हे चालवू शकता:
+journal.window.network.computer.linux.note = linux वर तुम्ही ही लिंक { $filename } या नावाने सेव्ह करून हेही चालवू शकता:
 
 journal.window.network.computer.step.one = खालील पेअरिंग लिंक त्या कॉम्प्युटरवर पाठवा आणि तिथे उघडा
 
@@ -2667,15 +2667,15 @@ journal.window.network.identity.id.label = जर्नल ID
 
 journal.window.network.local.network.agents.closes.note = तुम्ही एजंटमध्ये ते बंद करता तेव्हा त्यांच्यासाठी ते बंद होते.
 
-journal.window.network.local.network.agents.note = "तुमच्या नेटवर्कवरील एजंट" चालू असताना तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते.
+journal.window.network.local.network.agents.note = "तुमच्या नेटवर्कवरील एजंट" चालू असेपर्यंत तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते.
 
 journal.window.network.local.network.agents.on = "तुमच्या नेटवर्कवरील एजंट" चालू असताना तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे राहते. तुम्ही एजंटमध्ये ते बंद करता तेव्हा त्यांच्यासाठी ते बंद होते.
 
-journal.window.network.local.network.close.confirm = तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद करायचे का? आत्ता तुमच्या नेटवर्कवरून कनेक्ट केलेले कोणतेही डिव्हाइस डिस्कनेक्ट होईल.
+journal.window.network.local.network.close.confirm = तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद करायचे का? आत्ता तुमच्या नेटवर्कवरून कनेक्ट असलेले कोणतेही डिव्हाइस डिस्कनेक्ट होईल.
 
 journal.window.network.local.network.close.cta = तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद करा
 
-journal.window.network.local.network.failed = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही हे बदलता आले नाही. पुन्हा प्रयत्न करा.
+journal.window.network.local.network.failed = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही ते बदलता आले नाही. पुन्हा प्रयत्न करा.
 
 journal.window.network.local.network.firewall.blocked = Windows तुमच्या नेटवर्कवरील डिव्हाइसना तुमच्या जर्नलपर्यंत पोहोचण्यापासून रोखत आहे.
 
@@ -2689,7 +2689,7 @@ journal.window.network.local.network.open = तुमच्या नेटव�
 
 journal.window.network.local.network.open.cta = तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडा
 
-journal.window.network.local.network.open.note = त्याच नेटवर्कवरील डिव्हाइस तुमच्या जर्नलशी थेट पेअर करू शकतात.
+journal.window.network.local.network.open.note = त्याच नेटवर्कवरील डिव्हाइस तुमच्या जर्नलशी थेट पेअर होऊ शकतात.
 
 journal.window.network.local.network.other.devices.note = तुमचे खाजगी नेटवर्क चालू असताना डिव्हाइस त्यामधून पेअर करू शकतात. थेट पेअर करण्यासाठी तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल उघडा.
 
@@ -2835,7 +2835,7 @@ journal.window.network.private.link.needs.subscription.detail = तुमची 
 
 journal.window.network.private.link.needs.subscription.headline = खाजगी नेटवर्क अजून चालू नाही
 
-journal.window.network.private.link.portal.cta = मंजुरीसाठी पुढे सुरू ठेवा →
+journal.window.network.private.link.portal.cta = मंजूर करण्यासाठी पुढे जा →
 
 journal.window.network.private.link.retry.cta = पुन्हा प्रयत्न करा
 
@@ -2923,7 +2923,7 @@ journal.window.network.status.spl.online = कुठूनही तुमच्
 
 journal.window.network.status.text.checking.your.journal = तुमचे जर्नल तपासत आहे…
 
-journal.window.network.status.text.continue.to.approve = मंजुरीसाठी पुढे सुरू ठेवा →
+journal.window.network.status.text.continue.to.approve = मंजूर करण्यासाठी पुढे जा →
 
 journal.window.network.status.text.couldn.t.copy.journal.id = जर्नल ID कॉपी करता आला नाही
 
@@ -2937,7 +2937,7 @@ journal.window.network.status.text.try.again = पुन्हा प्रय�
 
 journal.window.network.success.done = पूर्ण झाले
 
-journal.window.network.success.heading.unnamed = नवीन डिव्हाइस आता तुमच्या जर्नलपर्यंत पोहोचू शकते
+journal.window.network.success.heading.unnamed = एक नवीन डिव्हाइस आता तुमच्या जर्नलपर्यंत पोहोचू शकते
 
 journal.window.network.success.remove.fail = हे डिव्हाइस अनपेअर करता आले नाही. पुन्हा प्रयत्न करा किंवा डिव्हाइस अंतर्गत ते अनपेअर करा.
 
@@ -2945,11 +2945,11 @@ journal.window.network.success.remove.label = हे डिव्हाइस �
 
 journal.window.network.success.removed = अनपेअर केले. पुन्हा पेअर करेपर्यंत हे डिव्हाइस तुमच्या जर्नलपर्यंत पोहोचू शकत नाही.
 
-journal.window.network.success.verify.note = त्या डिव्हाइसवर हीच खूण दिसते आहे याची खात्री करा, नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
+journal.window.network.success.verify.note = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
 
-journal.window.network.success.verify.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते आहे याची खात्री करा, नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नाही का?
+journal.window.network.success.verify.note.anywhere = त्या डिव्हाइसवर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. ते कुठूनही तुमच्या जर्नलपर्यंत पोहोचू शकते. तुम्ही हे पेअर केले नाही का?
 
-journal.window.network.success.verify.note.this.computer = solstone ॲपने विचारल्यास हीच खूण दिसते आहे याची खात्री करा, नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
+journal.window.network.success.verify.note.this.computer = solstone ॲपने विचारल्यास, त्यावर हीच खूण दिसते का ते तपासा, आणि नंतर तिथे उत्तर द्या. तुम्ही हे पेअर केले नाही का?
 
 journal.window.network.text.loading.network = नेटवर्क लोड होत आहे…
 
@@ -3031,7 +3031,7 @@ journal.window.network.window.state.text.another.journal = दुसरे ज�
 
 journal.window.network.window.state.text.app = ॲप
 
-journal.window.network.window.state.text.app.version = ॲप आवृत्ती
+journal.window.network.window.state.text.app.version = ॲपची आवृत्ती
 
 journal.window.network.window.state.text.device.type = डिव्हाइसचा प्रकार
 

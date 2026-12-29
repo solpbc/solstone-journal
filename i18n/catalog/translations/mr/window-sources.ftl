@@ -26,7 +26,7 @@ journal.setup.name.error.placeholder = सामान्य लेबल ना
 
 journal.setup.name.error.required = तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा.
 
-journal.setup.name.help = तुमचे जर्नल हे नाव सारांश आणि ट्रान्सक्रिप्टमध्ये, तसेच कोणता आवाज तुमचा आहे हे ओळखण्यासाठी वापरते. तुम्ही ते सेटिंग्जमध्ये कधीही बदलू शकता.
+journal.setup.name.help = तुमचे जर्नल हे नाव सारांश आणि ट्रान्सक्रिप्टमध्ये, तसेच कोणता आवाज तुमचा आहे ते ओळखण्यासाठी वापरते. तुम्ही ते सेटिंग्जमध्ये कधीही बदलू शकता.
 
 journal.setup.name.label = तुमचे नाव
 
@@ -168,7 +168,7 @@ journal.window.shell.notifications.quiet.explanation = पार्श्वभ�
 
 journal.window.shell.notifications.recent = अलीकडची नोटिफिकेशन
 
-journal.window.shell.pin.error.invalid = एक मूल्य अवैध असल्याने ते सेटिंग सेव्ह करता आले नाही.
+journal.window.shell.pin.error.invalid = एक मूल्य अवैध असल्यामुळे ती सेटिंग सेव्ह करता आली नाही.
 
 journal.window.shell.pin.error.save = तुमच्या सेटिंग्ज सेव्ह करता आल्या नाहीत.
 
@@ -192,7 +192,7 @@ journal.window.shell.state = स्थिती:
 
 journal.window.shell.status = स्थिती
 
-journal.window.shell.status.details = जर्नल स्थितीचा तपशील
+journal.window.shell.status.details = जर्नलच्या स्थितीचा तपशील
 
 journal.window.shell.status.silent.devices = { $count }{ $slot1 }डिव्हाइसनी अलीकडे काही जोडलेले नाही
 
@@ -347,11 +347,11 @@ journal.window.sources.bluesky.err.already = { $account } आधीच तुम
 
 journal.window.sources.bluesky.err.busy = दुसरे Bluesky साइन-इन आधीच सुरू आहे. ते आधी पूर्ण करा किंवा रद्द करा.
 
-journal.window.sources.bluesky.err.callback = तो वेब पत्ता या साइन-इन प्रयत्नाशी जुळला नाही. पूर्ण रीडिरेक्ट पत्ता पेस्ट करा किंवा पुन्हा सुरू करा.
+journal.window.sources.bluesky.err.callback = तो वेब पत्ता या साइन-इन प्रयत्नाशी जुळला नाही. पूर्ण रीडिरेक्ट पत्ता पेस्ट करा किंवा पुन्हा सुरुवात करा.
 
 journal.window.sources.bluesky.err.canceled = साइन-इन रद्द केले. तुमच्या जर्नलमध्ये काहीही जोडले गेले नाही.
 
-journal.window.sources.bluesky.err.expired = त्या साइन-इन प्रयत्नाची मुदत संपली. खाते पडताळण्यासाठी पुन्हा सुरू करा.
+journal.window.sources.bluesky.err.expired = त्या साइन-इन प्रयत्नाची मुदत संपली. खाते पडताळण्यासाठी पुन्हा सुरुवात करा.
 
 journal.window.sources.bluesky.err.identity = साइन इन केलेले खाते { $handle } शी जुळले नाही. तुमच्या जर्नलमध्ये काहीही जोडले गेले नाही.
 
@@ -423,7 +423,7 @@ journal.window.sources.bluesky.prog.open = आयटम आणत आहे (आ
 
 journal.window.sources.bluesky.prog.separate = येथे माहिती आणली जाते; जुन्या इतिहासाची प्रोसेसिंग वेगळी चालते आणि ती { $status_start }स्थिती{ $status_end } पेजवर पॉज करता येते. जुनी प्रोसेसिंग पॉज असली, तरी आजचे नवीन आयटम येत राहतात.
 
-journal.window.sources.bluesky.row.action.choose = काय येते ते निवडा
+journal.window.sources.bluesky.row.action.choose = काय यावे ते निवडा
 
 journal.window.sources.bluesky.row.action.connect = Bluesky कनेक्ट करा
 
@@ -617,7 +617,7 @@ journal.window.sources.catalog.sync.garmin.desc = Garmin कडील वर्�
 
 journal.window.sources.catalog.sync.granola.desc = Granola कडील मीटिंग नोट्स आणि ट्रान्सक्रिप्ट
 
-journal.window.sources.catalog.sync.photos.desc = तुमचे जर्नल तुमच्या Photos लायब्ररीमधून निवडते ते फोटो
+journal.window.sources.catalog.sync.photos.desc = तुमचे जर्नल तुमच्या Photos लायब्ररीतून निवडते ते फोटो
 
 journal.window.sources.catalog.sync.plaud.desc = Plaud कडील आवाजाची रेकॉर्डिंग
 
@@ -692,7 +692,7 @@ journal.window.sources.devices.unused.summary = { $quantity ->
    *[other] अजून काहीही न जोडलेली { $count } डिव्हाइस
 }
 
-journal.window.sources.discovery.device.active = { $devices } वर वापरले जात आहे
+journal.window.sources.discovery.device.active = { $devices } वर वापरले जाते
 
 journal.window.sources.discovery.drop.action = फाइल येथे सोडा
 
@@ -700,7 +700,7 @@ journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, P
 
 journal.window.sources.discovery.drop.title = फाइल येथे सोडा किंवा मजकूर पेस्ट करा
 
-journal.window.sources.discovery.empty = "{ $query }" शी जुळणारे काहीही आढळले नाही.
+journal.window.sources.discovery.empty = "{ $query }" शी काहीही जुळत नाही.
 
 journal.window.sources.discovery.fallback.import = इतर ॲप्समधील फाइल इंपोर्ट करा
 
@@ -747,9 +747,9 @@ journal.window.sources.email.choose.estimate.zero = 0 जुने भाग · 
 
 journal.window.sources.email.choose.folder.cap = Gmail ने अगदी गोल संख्या परत दिली आहे, जी IMAP फोल्डर मर्यादेमुळे असू शकते. जुने पाठवलेले मेल गहाळ वाटत असल्यास Gmail सेटिंग्जमध्ये Forwarding and POP/IMAP तपासा.
 
-journal.window.sources.email.choose.heading = काय येते ते निवडा
+journal.window.sources.email.choose.heading = काय यावे ते निवडा
 
-journal.window.sources.email.choose.left.out.note = हे आपोआप वगळले जातात आणि त्यांचा कोणताही मेसेज मजकूर ठेवला जात नाही.
+journal.window.sources.email.choose.left.out.note = हे आपोआप वगळले जातात आणि त्यांचा कोणताही मेसेज कंटेंट ठेवला जात नाही.
 
 journal.window.sources.email.choose.left.out.summary = आपोआप वगळलेले: { $count }
 
@@ -1285,7 +1285,7 @@ journal.window.sources.email.keyring.help = कीरिंग कसे अन�
 
 journal.window.sources.email.keyring.push.body = कशासाठी तुमची मदत हवी आहे हे पाहण्यासाठी तुमचे जर्नल उघडा.
 
-journal.window.sources.email.keyring.push.title = सिंक पॉज केले आहे
+journal.window.sources.email.keyring.push.title = सिंक पॉज केले
 
 journal.window.sources.email.keyring.row = सिंक पुन्हा सुरू करण्यासाठी { $system } वर कीरिंग अनलॉक करा.
 
@@ -1357,7 +1357,7 @@ journal.window.sources.email.microsoft.fold.revoke = डिस्कनेक्
 
 journal.window.sources.email.microsoft.fold.scan = तुमचे जर्नल Microsoft च्या मेल इंटरफेसमधून आधी हेडर वाचते, आणि नंतर फक्त तुम्ही निवडलेले मेसेज वाचून सेव्ह करते. तुम्ही निवड करेपर्यंत तुमच्या जर्नलमध्ये काहीही येत नाही.
 
-journal.window.sources.email.microsoft.fold.services = तुम्ही sol pbc चालवत असलेल्या ऐच्छिक सेवा चालू केल्यास, तुम्ही आणलेल्या मेलला प्रत्येक सेवेचे नियम लागू होतात. एन्क्रिप्टेड बॅकअप एक एन्क्रिप्टेड कॉपी ठेवतो जी फक्त तुम्हीच वाचू शकता. गोपनीय प्रोसेसिंग sol pbc चालवत असलेले गोपनीय हार्डवेअर वापरते; सेवा कोणताही कंटेंट ठेवत नाही, कोणतीही व्यक्ती तो तपासत नाही, आणि प्रशिक्षणासाठी काहीही वापरले जात नाही. खाजगी नेटवर्क तुमची डिव्हाइस आणि तुमचे जर्नल यांना आतील मजकूर न पाहू शकणाऱ्या रिलेवरून जोडते. solstone.me हा एजंट ॲपमध्ये तुम्ही ॲक्सेस दिलेल्या एजंटसाठीचा एक पत्ता आणि आतील मजकूर न पाहू शकणारा रिले आहे.
+journal.window.sources.email.microsoft.fold.services = तुम्ही sol pbc चालवत असलेल्या ऐच्छिक सेवा चालू केल्यास, तुम्ही आणलेल्या मेलला प्रत्येक सेवेचे नियम लागू होतात. एन्क्रिप्टेड बॅकअप एक एन्क्रिप्टेड कॉपी ठेवतो जी फक्त तुम्हीच वाचू शकता. गोपनीय प्रोसेसिंग sol pbc चालवत असलेले गोपनीय हार्डवेअर वापरते; सेवा कोणताही कंटेंट ठेवत नाही, कोणतीही व्यक्ती तो तपासत नाही, आणि प्रशिक्षणासाठी काहीही वापरले जात नाही. खाजगी नेटवर्क तुमची डिव्हाइस आणि तुमचे जर्नल यांना आतील कंटेंट न पाहू शकणाऱ्या रिलेवरून जोडते. एजंट ॲपमध्ये तुम्ही ॲक्सेस दिलेल्या एजंटांसाठी solstone.me हा एक पत्ता आणि आतील कंटेंट न पाहू शकणारा रिले आहे.
 
 journal.window.sources.email.microsoft.fold.storage.hardware = तुमचे Microsoft साइन-इन तुमचे जर्नल चालवणाऱ्या कॉम्प्युटरमध्ये असलेल्या कीने सुरक्षित केलेले असते, त्यामुळे ते फक्त तिथेच उघडते आणि बॅकअपमधून वगळले जाते. तुम्ही तुमचे जर्नल हलवले किंवा रिस्टोअर केले, तर जर्नलमध्ये आधीच असलेले मेल न गमावता तुम्हाला पुन्हा साइन इन करावे लागेल.
 
@@ -1500,7 +1500,7 @@ journal.window.sources.email.row.attention.unreachable = सध्या Gmail �
 
 journal.window.sources.email.row.bringing.in = { $total } पैकी { $done } मेसेज आणत आहे
 
-journal.window.sources.email.row.choose = काय येते ते निवडा
+journal.window.sources.email.row.choose = काय यावे ते निवडा
 
 journal.window.sources.email.row.connect = ईमेल कनेक्ट करा
 
@@ -1517,7 +1517,7 @@ journal.window.sources.email.row.follow.status = जुने मेल स्�
 
 journal.window.sources.email.row.in.journal = तुमच्या जर्नलमध्ये { $count }
 
-journal.window.sources.email.row.left.out.note = वगळलेल्या मेलचा कोणताही मेसेज मजकूर ठेवला जात नाही.
+journal.window.sources.email.row.left.out.note = वगळलेल्या मेलचा कोणताही मेसेज कंटेंट ठेवला जात नाही.
 
 journal.window.sources.email.row.left.out.summary = वगळलेले: { $count }
 
@@ -2065,7 +2065,7 @@ journal.window.sources.folders.photos.review.tab.undated = काढल्या
 
 journal.window.sources.folders.photos.review.tablist.label = वगळलेल्या फोटोंचे प्रकार
 
-journal.window.sources.folders.photos.row.action.choose = काय येते ते निवडा
+journal.window.sources.folders.photos.row.action.choose = काय यावे ते निवडा
 
 journal.window.sources.folders.photos.row.action.manage = फोटो व्यवस्थापित करा
 
@@ -2260,7 +2260,7 @@ journal.window.sources.ha.error.address = पेजचे नाव किंव
 
 journal.window.sources.ha.error.busy = दुसरी तपासणी किंवा साइन-इन सुरू आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
-journal.window.sources.ha.error.cancelled = हे साइन-इन संपले आहे. कनेक्ट करण्यासाठी पुन्हा सुरू करा.
+journal.window.sources.ha.error.cancelled = हे साइन-इन संपले आहे. कनेक्ट करण्यासाठी पुन्हा सुरुवात करा.
 
 journal.window.sources.ha.error.changed = पत्ता किंवा खाते बदलले आहे. पत्ता तपासा आणि पुन्हा साइन इन करा.
 
@@ -2468,7 +2468,7 @@ journal.window.sources.oura.description = तुमचे Oura खाते त�
 
 journal.window.sources.oura.disconnect = Oura डिस्कनेक्ट करायचे का? तुमचे जर्नल त्याचे साइन-इन आणि ॲप तपशील विसरून जाईल. तुमच्या जर्नलमध्ये आधीच असलेला डेटा तसाच राहतो.
 
-journal.window.sources.oura.expired = हे साइन-इन संपले आहे. पुन्हा सुरू करण्यासाठी साइन इन करा.
+journal.window.sources.oura.expired = हे साइन-इन संपले आहे. पुन्हा सुरुवात करण्यासाठी साइन इन करा.
 
 journal.window.sources.oura.failed = तुमचे जर्नल Oura शी कनेक्ट होऊ शकले नाही. तुमचे ॲप तपशील तपासा आणि पुन्हा प्रयत्न करा.
 
@@ -2510,7 +2510,7 @@ journal.window.sources.photos.attention.access.nodevice = तुमच्या 
 
 journal.window.sources.photos.attention.album = { $device } वर तुम्ही कोणते फोटो काढले याची खात्री तुमच्या जर्नलला करता आली नाही, त्यामुळे तुमचे फोटो चुकू नयेत म्हणून फोटो सिंक थांबले आहे. solstone चे अपडेट उपलब्ध आहे का ते तपासा.
 
-journal.window.sources.photos.attention.album.nodevice = तुम्ही कोणते फोटो काढले याची खात्री तुमच्या जर्नलला करता आली नाही, त्यामुळे तुमचे फोटो चुकू नयेत म्हणून फोटो सिंक थांबले आहे. solstone चे अपडेट उपलब्ध आहे का ते तपासा.
+journal.window.sources.photos.attention.album.nodevice = कोणते फोटो तुम्ही काढले याची पुष्टी तुमच्या जर्नलला करता आली नाही, त्यामुळे तुमचे फोटो सुटू नयेत म्हणून फोटो सिंक थांबले. solstone चे अपडेट आहे का ते तपासा.
 
 journal.window.sources.photos.attention.restricted = डिव्हाइसवरील निर्बंधामुळे { $device } वरील फोटो ॲक्सेस बंद आहे, त्यामुळे त्यावरून कोणतेही नवीन फोटो येत नाहीत. तुमच्या जर्नलमध्ये आधीच असलेले फोटो तसेच राहतात.
 
@@ -2573,7 +2573,7 @@ journal.window.sources.photos.choose.confirm = { $quantity ->
    *[other] { $count } फोटो आणा
 }
 
-journal.window.sources.photos.choose.heading = काय येते ते निवडा
+journal.window.sources.photos.choose.heading = काय यावे ते निवडा
 
 journal.window.sources.photos.choose.range.count = { $quantity ->
     [one] 1 फोटो
@@ -2764,7 +2764,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
    *[other] { $total } पैकी { $done } फोटो तपासले
 }
 
-journal.window.sources.photos.row.choose = काय येते ते निवडा
+journal.window.sources.photos.row.choose = काय यावे ते निवडा
 
 journal.window.sources.photos.row.follow.status = जुने दिवस स्थिती पेजवर पहा
 
@@ -2868,8 +2868,8 @@ journal.window.sources.photos.trash.modal.confirm = ट्रॅशमध्य�
 journal.window.sources.photos.trash.modal.more = इतर काय बदलते
 
 journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-    [one] यामुळे फोटो, त्याचा आढावा आणि, असल्यास, त्याचे स्थान हलवले जातात. त्यावरून तयार झालेल्या ॲक्टिव्हिटी आता तो वगळतात, आणि त्याच्या दिवसाचे व आठवड्याचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्याचा उल्लेख राहू शकतो. हटवलेला फोटो पुढच्या सिंकमध्ये परत येत नाही.
-   *[other] यामुळे प्रत्येक फोटो, त्याचा आढावा आणि, असल्यास, त्याचे स्थान हलवले जातात. त्यांच्यावरून तयार झालेल्या ॲक्टिव्हिटी आता ते वगळतात, आणि त्यांच्या दिवसांचे व आठवड्यांचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्यांचा उल्लेख राहू शकतो. हटवलेले फोटो पुढच्या सिंकमध्ये परत येत नाहीत.
+    [one] यामुळे फोटो, त्याचे विश्लेषण आणि, असल्यास, त्याचे स्थान हलवली जातात. त्यावरून तयार झालेल्या ॲक्टिव्हिटी आता तो वगळतात, आणि त्याच्या दिवसाचे आणि आठवड्याचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्याचा उल्लेख राहू शकतो. हटवलेला फोटो पुढच्या सिंकमध्ये परत येत नाही.
+   *[other] यामुळे प्रत्येक फोटो, त्याचे विश्लेषण आणि, असल्यास, त्याचे स्थान हलवली जातात. त्यांच्यावरून तयार झालेल्या ॲक्टिव्हिटी आता ते वगळतात, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधातून निघून जाते. तुम्ही निवडलेल्या विचारप्रक्रियेने तुमचे जर्नल उरलेल्या माहितीतून ते पुन्हा लिहिते. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्या मजकुरात त्यांचा उल्लेख राहू शकतो. हटवलेले फोटो पुढच्या सिंकमध्ये परत येत नाहीत.
 }
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
@@ -2978,7 +2978,7 @@ journal.window.sources.selective.estimate.thoughts = { $quantity ->
 
 journal.window.sources.selective.range.all = सर्व काही
 
-journal.window.sources.selective.range.all.since = { $month } पासून
+journal.window.sources.selective.range.all.since = { $month }पासून
 
 journal.window.sources.selective.range.already.brought.in = आधीच आणलेले
 
@@ -3064,7 +3064,7 @@ journal.window.sources.syncs.heading = सिंक
 
 journal.window.sources.syncs.last.added = शेवटचे जोडले: { $when }
 
-journal.window.sources.syncs.last.checked = शेवटचे तपासले: { $when }
+journal.window.sources.syncs.last.checked = शेवटचे तपासले { $when }
 
 journal.window.sources.syncs.lede = तुमच्या जर्नलमध्ये आयटम आणणारी कनेक्शन.
 
@@ -3266,7 +3266,7 @@ journal.window.tiles.err.registrycorrupt = तुमच्या जर्नल
 
 journal.window.tiles.err.reservedpath = ही टाइल राखीव फाइल पाथ वापरते, त्यामुळे ती जोडली नाही.
 
-journal.window.tiles.err.sessionlimit = तुमच्या जर्नलवर खूप जास्त टाइल उघड्या आहेत. वापरात नसलेली एक बंद करा किंवा थोड्या वेळाने पुन्हा प्रयत्न करा.
+journal.window.tiles.err.sessionlimit = तुमच्या जर्नलवर खूप जास्त टाइल उघड्या आहेत. तुम्ही वापरत नसलेली एक टाइल बंद करा किंवा नंतर पुन्हा प्रयत्न करा.
 
 journal.window.tiles.err.sessionnotfound = हा टाइल व्ह्यू संपला आहे. पुढे सुरू ठेवण्यासाठी टाइल पुन्हा उघडा.
 
@@ -3306,11 +3306,11 @@ journal.window.tiles.offers.public = तुम्ही ही सार्व�
 
 journal.window.tiles.offers.unavailable = करून पाहण्यासाठी टाइल लोड करता आल्या नाहीत.
 
-journal.window.tiles.origin.agent = { $agent } ने बनवलेली
+journal.window.tiles.origin.agent = { $agent } ने तयार केलेली
 
 journal.window.tiles.origin.atproto.handle = @{ $handle } कडून
 
-journal.window.tiles.origin.atproto.nohandle = एक सार्वजनिक टाइल
+journal.window.tiles.origin.atproto.nohandle = सार्वजनिक टाइल
 
 journal.window.tiles.origin.file = फाइलमधून जोडलेली
 
@@ -3318,7 +3318,7 @@ journal.window.tiles.origin.file.named = { $filename } मधून जोडल
 
 journal.window.tiles.placeholder.browser.open.mac = solstone ॲपमध्ये उघडा
 
-journal.window.tiles.placeholder.offline.body = सध्या तुमच्या जर्नलशी संपर्क होत नाही. ही टाइल उघडण्यासाठी पुन्हा कनेक्ट करा.
+journal.window.tiles.placeholder.offline.body = आत्ता तुमच्या जर्नलशी संपर्क होत नाही. ही टाइल उघडण्यासाठी पुन्हा कनेक्ट करा.
 
 journal.window.tiles.placeholder.remove = टाइल काढून टाका
 

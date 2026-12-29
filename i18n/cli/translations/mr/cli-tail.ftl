@@ -324,7 +324,7 @@ journal.cli.maintenance.trash.usage = वापर: { $id } ला कोणत�
 
 journal.cli.maintenance.usage.face = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: अज्ञात आर्ग्युमेंट: चेहऱ्यांच्या ताळमेळासाठी अनपेक्षित आर्ग्युमेंट
 
-journal.cli.maintenance.usage.unknown = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: अज्ञात आर्ग्युमेंट: { $arguments }
+journal.cli.maintenance.usage.unknown = वापर: { $syntax }{ $line_break }{ $command }: त्रुटी: ओळखता न आलेले आर्ग्युमेंट: { $arguments }
 
 journal.cli.reprocess.empty.range = { $day } ते { $through } या दिवसांसाठी डेटा नाही
 
@@ -510,7 +510,7 @@ journal.cli.schedule.cell.invalid = अवैध
 
 journal.cli.schedule.cell.midnight = मध्यरात्री
 
-journal.cli.schedule.cell.never = कधीही नाही
+journal.cli.schedule.cell.never = कधीच नाही
 
 journal.cli.schedule.cell.now = आता
 

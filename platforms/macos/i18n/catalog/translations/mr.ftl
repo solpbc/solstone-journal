@@ -56,7 +56,7 @@ journal.mac.devices.local.network.closing.note = तुमच्या नेट
 
 journal.mac.devices.local.network.failed = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही ते बदलता आले नाही. पुन्हा प्रयत्न करा.
 
-journal.mac.devices.local.network.not.reachable = डिव्हाइसचा सध्या तुमच्या जर्नलशी संपर्क होत नाही.
+journal.mac.devices.local.network.not.reachable = डिव्हाइस आत्ता तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत.
 
 journal.mac.devices.local.network.open = तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे
 
@@ -203,7 +203,7 @@ journal.mac.first.run.model.setup.timed.out = सेटअप टाइमआउ
 
 journal.mac.health.check.denied = नाकारले
 
-journal.mac.health.check.granted = अनुमती दिली
+journal.mac.health.check.granted = परवानगी दिली
 
 journal.mac.health.check.microphone = मायक्रोफोन
 
@@ -363,7 +363,7 @@ journal.mac.settings.your.journal.mark.not.read.yet = तुमचे जर्�
 
 journal.mac.setup.adopt.failed = हे जर्नल उघडता आले नाही
 
-journal.mac.setup.adopt.landing.line = काहीही हलले नाही. तुमचे जर्नल नेहमी येथेच होते. त्याच्या खुणेवरून तुम्ही ते ओळखू शकता.
+journal.mac.setup.adopt.landing.line = काहीही हलवले गेले नाही. तुमचे जर्नल नेहमी येथेच होते. तुम्ही ते त्याच्या खुणेवरून ओळखता.
 
 journal.mac.setup.adopt.opening = हे जर्नल उघडत आहे
 
@@ -427,9 +427,9 @@ journal.mac.setup.login.item.change.failed = "लॉग इन केल्य�
 
 journal.mac.setup.login.item.unavailable = या ॲप स्थानावरून "लॉग इन केल्यावर उघडा" उपलब्ध नाही.
 
-journal.mac.setup.name.error.invalid = तुमचे नाव साध्या मजकुरात द्या.
+journal.mac.setup.name.error.invalid = तुमचे नाव साध्या मजकुरात लिहा.
 
-journal.mac.setup.name.error.required = तुमच्या जर्नलने वापरावे असे नाव द्या.
+journal.mac.setup.name.error.required = तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा.
 
 journal.mac.setup.name.help = तुमचे जर्नल हे नाव सारांश आणि ट्रान्सक्रिप्टमध्ये, तसेच कोणता आवाज तुमचा आहे ते ओळखण्यासाठी वापरते. तुम्ही ते सेटिंग्जमध्ये कधीही बदलू शकता.
 

@@ -215,11 +215,11 @@ journal.cli.backup.offload.restore.reason.verification.failed = रिस्ट�
 
 journal.cli.backup.offload.restore.step.unreadable = तेच रिस्टोअर पुन्हा चालवा. त्यामुळेही सर्व परत न आल्यास मदत घ्या. सर्व परत येईपर्यंत तुमचा बॅकअप जसा आहे तसाच राहू द्या: तो बंद करू नका किंवा त्याचे ठिकाण बदलू नका. परत न आलेल्या गोष्टींची एकमेव कॉपी त्यात असू शकते.
 
-journal.cli.backup.offload.restore.storage.elsewhere = तुमच्या जर्नलने { $dates } मधील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. त्यावर पुन्हा जाता येत असल्यास ती रेकॉर्डिंग तेथे रिस्टोअर करण्याचा प्रयत्न करू शकता.
+journal.cli.backup.offload.restore.storage.elsewhere = तुमच्या जर्नलने { $dates } मधील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
 
 journal.cli.backup.offload.restore.storage.elsewhere.days = { $days_quantity ->
-    [one] तुमच्या जर्नलने { $days } दिवसातील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. त्यावर पुन्हा जाता येत असल्यास ती रेकॉर्डिंग तेथे रिस्टोअर करण्याचा प्रयत्न करू शकता.
-   *[other] तुमच्या जर्नलने { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. त्यावर पुन्हा जाता येत असल्यास ती रेकॉर्डिंग तेथे रिस्टोअर करण्याचा प्रयत्न करू शकता.
+    [one] तुमच्या जर्नलने { $days } दिवसातील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
+   *[other] तुमच्या जर्नलने { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग आधीच्या स्टोरेजवर बॅकअप केली आहेत. ते स्टोरेज ठेवा. तुम्ही त्यावर परत जाऊ शकत असल्यास, तिथे ती रेकॉर्डिंग रिस्टोअर करून पाहू शकता.
 }
 
 journal.cli.backup.offload.restore.storage.skipped = तुमच्या जर्नलने आधीच्या स्टोरेजवर बॅकअप केलेली काही रेकॉर्डिंग परत आली नाहीत.
@@ -323,7 +323,7 @@ journal.cli.backup.restore.complete = रिस्टोअर पूर्ण �
 
 journal.cli.backup.restore.degraded.integrity.failed = रिस्टोअर समस्येसह पूर्ण झाले: { $counters }; बॅकअप अखंडता तपासणीत अयशस्वी झाला आणि तो खराब झालेला असू शकतो, त्यामुळे तुमचे जर्नल या बॅकअपवर सेट केलेले नाही ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = रिस्टोअर समस्येसह पूर्ण झाले: { $counters }; नंतरच्या तपासणीत बॅकअप सुरक्षित असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल या बॅकअपवर सेट केलेले नाही ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = रिस्टोअर समस्येसह पूर्ण झाले: { $counters }; नंतरच्या तपासणीत बॅकअप शाबूत असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल या बॅकअपवर सेट केलेले नाही ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = रिस्टोअर समस्येसह पूर्ण झाले: { $counters }; अपुऱ्या पुराव्यासह रिस्टोअर पूर्ण झाले ({ $reason_field }{ $code }).
 
@@ -355,7 +355,7 @@ journal.cli.backup.restore.failure.integrity.check.io.failed = रिस्ट�
 
 journal.cli.backup.restore.failure.integrity.failed = रिस्टोअर अयशस्वी झाले: बॅकअप अखंडता तपासणीत अयशस्वी झाला आणि तो खराब झालेला असू शकतो, त्यामुळे तुमचे जर्नल या बॅकअपवर सेट केलेले नाही; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = रिस्टोअर अयशस्वी झाले: नंतरच्या तपासणीत बॅकअप सुरक्षित असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही; { $counters }. तेच रिस्टोअर पुन्हा चालवा, किंवा त्याऐवजी नवीन जर्नल सुरू करा.
+journal.cli.backup.restore.failure.integrity.unverified = रिस्टोअर अयशस्वी झाले: नंतरच्या तपासणीत बॅकअप शाबूत असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही; { $counters }. तेच रिस्टोअर पुन्हा चालवा, किंवा त्याऐवजी नवीन जर्नल सुरू करा.
 
 journal.cli.backup.restore.failure.invalid.key = रिस्टोअर अयशस्वी झाले: दिलेली रिकव्हरी की या बॅकअपशी जुळत नाही; { $counters }.
 
@@ -465,7 +465,7 @@ journal.cli.backup.restore.recording.failure.integrity.check.io.failed = नि�
 
 journal.cli.backup.restore.recording.failure.integrity.failed = निकालाची नोंद ठेवणेही अयशस्वी झाले: बॅकअप अखंडता तपासणीत अयशस्वी झाला आणि तो खराब झालेला असू शकतो, त्यामुळे तुमचे जर्नल या बॅकअपवर सेट केलेले नाही.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = निकालाची नोंद ठेवणेही अयशस्वी झाले: नंतरच्या तपासणीत बॅकअप सुरक्षित असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही.
+journal.cli.backup.restore.recording.failure.integrity.unverified = निकालाची नोंद ठेवणेही अयशस्वी झाले: नंतरच्या तपासणीत बॅकअप शाबूत असल्याची खात्री करता आली नाही, त्यामुळे तुमचे जर्नल अजून वापरण्यासाठी तयार नाही.
 
 journal.cli.backup.restore.recording.failure.invalid.key = निकालाची नोंद ठेवणेही अयशस्वी झाले: दिलेली रिकव्हरी की या बॅकअपशी जुळत नाही.
 
@@ -713,13 +713,13 @@ journal.cli.brain.heading.unknown = विचारप्रक्रिया �
 
 journal.cli.brain.heading.unknown.component = विचारप्रक्रिया अज्ञात: { $reason } ({ $component })
 
-journal.cli.brain.help.refresh = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }साध्या आउटपुटऐवजी { $json_format } द्या{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
+journal.cli.brain.help.refresh = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }साध्या आउटपुटऐवजी { $json_format } द्या{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
-journal.cli.brain.help.renew = वापर: { $syntax }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }हा मदत मेसेज दाखवा आणि बाहेर पडा
+journal.cli.brain.help.renew = वापर: { $syntax }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }हा मदत संदेश दाखवा आणि बाहेर पडा
 
-journal.cli.brain.help.root = वापर: { $syntax }{ $line_break }{ $line_break }सक्रिय मेंदूची स्थिती आणि मर्यादित रिफ्रेश CLI.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }सक्रिय मेंदूची स्थिती दाखवा{ $line_break }    { $refresh }एक मर्यादित सक्रिय मेंदू तपासणी चालवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }हा मदत मेसेज दाखवा आणि बाहेर पडा
+journal.cli.brain.help.root = वापर: { $syntax }{ $line_break }{ $line_break }सक्रिय मेंदूची स्थिती आणि मर्यादित रिफ्रेश CLI.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }सक्रिय मेंदूची स्थिती दाखवा{ $line_break }    { $refresh }एक मर्यादित सक्रिय मेंदू तपासणी चालवा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }हा मदत संदेश दाखवा आणि बाहेर पडा
 
-journal.cli.brain.help.status = वापर: { $syntax }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }साध्या आउटपुटऐवजी { $json_format } द्या
+journal.cli.brain.help.status = वापर: { $syntax }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }साध्या आउटपुटऐवजी { $json_format } द्या
 
 journal.cli.brain.hold.capacity = क्रेडेंशियल रोखून ठेवण्याची क्षमता उपलब्ध नाही
 
@@ -901,19 +901,19 @@ journal.cli.brain.writer.credential.hold.authority.is.not.an.object = क्र�
 
 journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = क्रेडेंशियल रोखून ठेवण्याचा अधिकार असलेला स्रोत वाचता येत नाही: { $error }
 
-journal.cli.brain.writer.credential.observation.authority.is.not.an.object = क्रेडेंशियलच्या मोजलेल्या मूल्याचा अधिकार असलेला स्रोत ऑब्जेक्ट नाही
+journal.cli.brain.writer.credential.observation.authority.is.not.an.object = क्रेडेंशियलविषयीच्या नोंदीचा अधिकार असलेला स्रोत ऑब्जेक्ट नाही
 
-journal.cli.brain.writer.credential.observation.authority.is.unreadable = क्रेडेंशियलच्या मोजलेल्या मूल्याचा अधिकार असलेला स्रोत वाचता येत नाही
+journal.cli.brain.writer.credential.observation.authority.is.unreadable = क्रेडेंशियलविषयीच्या नोंदीचा अधिकार असलेला स्रोत वाचता येत नाही
 
-journal.cli.brain.writer.credential.observation.changed.during.refresh = रिफ्रेशदरम्यान क्रेडेंशियलचे मोजलेले मूल्य बदलले
+journal.cli.brain.writer.credential.observation.changed.during.refresh = रिफ्रेशदरम्यान क्रेडेंशियलविषयीची नोंद बदलली
 
-journal.cli.brain.writer.credential.observation.changed.during.work = कामादरम्यान क्रेडेंशियलचे मोजलेले मूल्य बदलले
+journal.cli.brain.writer.credential.observation.changed.during.work = कामादरम्यान क्रेडेंशियलविषयीची नोंद बदलली
 
-journal.cli.brain.writer.credential.observation.identity.is.invalid = क्रेडेंशियलच्या मोजलेल्या मूल्याची ओळख अवैध आहे
+journal.cli.brain.writer.credential.observation.identity.is.invalid = क्रेडेंशियलविषयीच्या नोंदीची ओळख अवैध आहे
 
-journal.cli.brain.writer.credential.observation.lacks.original.binding = क्रेडेंशियलच्या मोजलेल्या मूल्याला मूळ जोडणी नाही
+journal.cli.brain.writer.credential.observation.lacks.original.binding = क्रेडेंशियलविषयीच्या नोंदीला मूळ जोडणी नाही
 
-journal.cli.brain.writer.credential.observations.are.not.an.object = क्रेडेंशियलची मोजलेली मूल्ये ऑब्जेक्ट नाहीत
+journal.cli.brain.writer.credential.observations.are.not.an.object = क्रेडेंशियलविषयीच्या नोंदी ऑब्जेक्ट नाहीत
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = तपासणीदरम्यान क्रेडेंशियल प्रोसेसची स्थिती बदलली
 
@@ -947,7 +947,7 @@ journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = न
 
 journal.cli.brain.writer.rejection.receipt.root.provider.changed = नाकारल्याच्या पोचपावतीतील रूट किंवा प्रदाता बदलला
 
-journal.cli.brain.writer.settled.credential.observation.changed.during.work = कामादरम्यान निश्चित केलेले क्रेडेंशियलचे मोजलेले मूल्य बदलले
+journal.cli.brain.writer.settled.credential.observation.changed.during.work = कामादरम्यान निश्चित केलेली क्रेडेंशियलविषयीची नोंद बदलली
 
 journal.cli.brain.writer.validation.result.does.not.match.its.credential = प्रमाणीकरणाचा निकाल त्याच्या क्रेडेंशियलशी जुळत नाही
 
@@ -1171,17 +1171,17 @@ journal.cli.segment.guard.binding = जर्नल तपासता आले
 
 journal.cli.segment.guard.reserved = हे स्थान जर्नलच्या एका क्रियेसाठी राखून ठेवलेले आहे आणि ते बदलता येत नाही
 
-journal.cli.segment.help.inspect = वापर: { $syntax }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_3 }भागाचा पाथ: { $example_path } (उदा.{ $break }{ $syntax_line_4 }{ $break }{ $break }पर्याय:{ $break }{ $option_7 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $break }{ $option_8 }{ $json_format } म्हणून आउटपुट द्या
+journal.cli.segment.help.inspect = वापर: { $syntax }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_3 }भागाचा पाथ: { $example_path } (उदा.{ $break }{ $syntax_line_4 }{ $break }{ $break }पर्याय:{ $break }{ $option_7 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $break }{ $option_8 }{ $json_format } म्हणून आउटपुट द्या
 
-journal.cli.segment.help.list = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_5 }{ $day_format } स्वरूपातील दिवस{ $break }{ $break }पर्याय:{ $break }{ $option_8 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $break }{ $option_9 }ठरावीक स्ट्रीमपुरते फिल्टर करा{ $break }{ $option_10 }{ $json_format } म्हणून आउटपुट द्या
+journal.cli.segment.help.list = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_5 }{ $day_format } स्वरूपातील दिवस{ $break }{ $break }पर्याय:{ $break }{ $option_8 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $break }{ $option_9 }ठरावीक स्ट्रीमपुरते फिल्टर करा{ $break }{ $option_10 }{ $json_format } म्हणून आउटपुट द्या
 
-journal.cli.segment.help.move = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_6 }भागाचा पाथ: { $example_path } (उदा.{ $break }{ $syntax_line_7 }{ $break }{ $break }पर्याय:{ $break }{ $option_10 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $break }{ $option_11 }नवीन दिवस ({ $day_format }){ $break }{ $option_12 }नवीन वेळ ({ $time_format }), मूळ कालावधी तसाच ठेवून{ $break }{ $option_13 }कोणताही बदल न करता आराखडा दाखवा{ $break }{ $option_14 }सविस्तर प्रगती दाखवा
+journal.cli.segment.help.move = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_6 }भागाचा पाथ: { $example_path } (उदा.{ $break }{ $syntax_line_7 }{ $break }{ $break }पर्याय:{ $break }{ $option_10 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $break }{ $option_11 }नवीन दिवस ({ $day_format }){ $break }{ $option_12 }नवीन वेळ ({ $time_format }), मूळ कालावधी तसाच ठेवून{ $break }{ $option_13 }कोणताही बदल न करता आराखडा दाखवा{ $break }{ $option_14 }सविस्तर प्रगती दाखवा
 
 journal.cli.segment.help.move.limits = ज्या रेकॉर्डिंगच्या मूळ फाइल तुमच्या बॅकअपमध्ये हलवल्या आहेत, त्या परत येईपर्यंत ते रेकॉर्डिंग हलवता येत नाही: आधी त्या तारखेसह `{ $command }` चालवा. ग्लो नवीन ठिकाणी हलवता येत नाही, फक्त तो पहिल्यांदा जेथे होता तेथे परत नेता येतो.
 
-journal.cli.segment.help.top = वापर: { $syntax }{ $break }{ $break }जर्नलमधील भाग तपासून पहा आणि व्यवस्थापित करा{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }दिवसाचे भाग सूचीत दाखवा{ $break }{ $option_7 }भागाचा मेटाडेटा दाखवा{ $break }{ $option_8 }भागाची अखंडता पडताळा{ $break }{ $option_9 }भाग दुसऱ्या दिवशी किंवा वेळी हलवा{ $break }{ $break }पर्याय:{ $break }{ $option_12 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $break }{ $option_13 }सविस्तर आउटपुट चालू करा{ $break }{ $option_14 }डीबग लॉगिंग चालू करा
+journal.cli.segment.help.top = वापर: { $syntax }{ $break }{ $break }जर्नलमधील भाग तपासून पहा आणि व्यवस्थापित करा{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }दिवसाचे भाग सूचीत दाखवा{ $break }{ $option_7 }भागाचा मेटाडेटा दाखवा{ $break }{ $option_8 }भागाची अखंडता पडताळा{ $break }{ $option_9 }भाग दुसऱ्या दिवशी किंवा वेळी हलवा{ $break }{ $break }पर्याय:{ $break }{ $option_12 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $break }{ $option_13 }सविस्तर आउटपुट चालू करा{ $break }{ $option_14 }डीबग लॉगिंग चालू करा
 
-journal.cli.segment.help.verify = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_4 }भागाचा पाथ: { $example_path }{ $break }{ $break }पर्याय:{ $break }{ $option_7 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $break }{ $option_8 }दिवसाचे सर्व भाग पडताळा{ $break }{ $option_9 }{ $json_format } म्हणून आउटपुट द्या
+journal.cli.segment.help.verify = वापर: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }पोझिशनल आर्ग्युमेंट:{ $break }{ $option_4 }भागाचा पाथ: { $example_path }{ $break }{ $break }पर्याय:{ $break }{ $option_7 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $break }{ $option_8 }दिवसाचे सर्व भाग पडताळा{ $break }{ $option_9 }{ $json_format } म्हणून आउटपुट द्या
 
 journal.cli.segment.identity.default = भागांची सूची नाकारली: "{ $default_stream }" हे नाव असलेली स्ट्रीम डिरेक्टरी नोंदीची ओळख म्हणून लिहिता येत नाही: { $path }
 
@@ -1672,7 +1672,7 @@ journal.cli.sol.entities.merge.preview.facet.links.moved.merged = { $spacing_2 }
 
 journal.cli.sol.entities.merge.preview.merge.preview = एकत्र करण्याचा प्रीव्ह्यू:
 
-journal.cli.sol.entities.merge.preview.observations.moved = { $spacing_2 }हलवलेली मोजलेली मूल्ये: { $observations }
+journal.cli.sol.entities.merge.preview.observations.moved = { $spacing_2 }हलवलेल्या नोंदी: { $observations }
 
 journal.cli.sol.entities.merge.preview.segment.update.errors = { $spacing_2 }भाग अपडेट त्रुटी: { $errors }
 
@@ -1817,9 +1817,9 @@ journal.cli.sol.entities.restore.review.error.missing.required.option.target = �
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = त्रुटी: { $literal_target } हे ambiguity किंवा merge_candidate असले पाहिजे
 
-journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes } शिवाय तपासणीची गोष्ट रिस्टोअर करण्यास नकार दिला आहे.
+journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $option_yes } शिवाय तपासणीचा आयटम रिस्टोअर करण्यास नकार दिला आहे.
 
-journal.cli.sol.entities.restore.review.restored.review.item = { $target } ही तपासणीची गोष्ट रिस्टोअर केली.
+journal.cli.sol.entities.restore.review.restored.review.item = { $target } हा तपासणीचा आयटम रिस्टोअर केला.
 
 journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } शिवाय ही ओळख आवृत्ती रिस्टोअर करण्यास नकार दिला आहे.
 
@@ -1828,22 +1828,22 @@ journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $
 journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     [one] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्याचा सुचवलेला घटक.
-           *[other] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्याचे सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
         }
        *[other] { $candidates_quantity ->
-            [one] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्याचा सुचवलेला घटक.
-           *[other] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्याचे सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
         }
     }
    *[other] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्याचा सुचवलेला घटक.
-           *[other] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्याचे सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
         }
        *[other] { $candidates_quantity ->
-            [one] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्याचा सुचवलेला घटक.
-           *[other] तपासणीसाठी गोष्टी: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्याचे सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
         }
     }
 }
@@ -2049,7 +2049,7 @@ journal.cli.sol.help.command.body.status = इंपोर्ट केलेल
 
 journal.cli.sol.help.command.body.window = ठरावीक कालावधीसाठी इंपोर्ट केलेला शरीराविषयीचा संदर्भ दाखवा.
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = नोंदलेल्या एका एकत्र करण्याच्या सुचवलेल्या घटकाचा प्रीव्ह्यू पहा किंवा तो स्वीकारा.
+journal.cli.sol.help.command.entities.accept.merge.candidate = एकत्र करण्यासाठी सुचवलेल्या एका नोंदलेल्या घटकाचा प्रीव्ह्यू पहा किंवा तो स्वीकारा.
 
 journal.cli.sol.help.command.entities.aka = जोडलेल्या घटकाला उपनाम जोडा.
 
@@ -2061,7 +2061,7 @@ journal.cli.sol.help.command.entities.delete = घटक आणि त्या�
 
 journal.cli.sol.help.command.entities.detect = एखाद्या पैलूमधील एका दिवसासाठी आढळलेल्या घटकाची नोंद करा.
 
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = नोंदलेला एक एकत्र करण्याचा सुचवलेला घटक डिसमिस करा.
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = एकत्र करण्यासाठी सुचवलेला एक नोंदलेला घटक डिसमिस करा.
 
 journal.cli.sol.help.command.entities.entity.history = कायमस्वरूपी ओळखीच्या आवृत्त्या दाखवा (संबंधांचा इतिहास नाही).
 
@@ -2077,9 +2077,9 @@ journal.cli.sol.help.command.entities.move = घटक एका पैलूम
 
 journal.cli.sol.help.command.entities.network = एका घटकाचे थेट नोंदलेले संबंध दाखवा.
 
-journal.cli.sol.help.command.entities.observations = जोडलेल्या घटकासाठी मोजलेली मूल्ये सूचीत दाखवा.
+journal.cli.sol.help.command.entities.observations = जोडलेल्या घटकासाठी नोंदी सूचीत दाखवा.
 
-journal.cli.sol.help.command.entities.observe = जोडलेल्या घटकाला मोजलेले मूल्य जोडा.
+journal.cli.sol.help.command.entities.observe = जोडलेल्या घटकाला नोंद जोडा.
 
 journal.cli.sol.help.command.entities.overview = सर्व नोंदलेल्या संबंधांचा आढावा दाखवा.
 
@@ -2089,11 +2089,11 @@ journal.cli.sol.help.command.entities.resolve.ambiguity = सेव्ह के
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = सुचवलेल्या घटकासाठी संदिग्धता कार्ड गट सोडवा.
 
-journal.cli.sol.help.command.entities.restore.review = बाजूला ठेवलेली तपासणीची गोष्ट रिस्टोअर करा किंवा आपोआप केलेली निवड पूर्ववत करा.
+journal.cli.sol.help.command.entities.restore.review = बाजूला ठेवलेला तपासणीचा आयटम रिस्टोअर करा किंवा आपोआप केलेली निवड पूर्ववत करा.
 
 journal.cli.sol.help.command.entities.restore.version = एक साधी ओळख आवृत्ती रिस्टोअर करा.
 
-journal.cli.sol.help.command.entities.review = गट केलेली घटक तपासणी कार्डे आणि बाजूला ठेवलेल्या गोष्टी सूचीत दाखवा.
+journal.cli.sol.help.command.entities.review = गट केलेली घटक तपासणी कार्डे आणि बाजूला ठेवलेले आयटम सूचीत दाखवा.
 
 journal.cli.sol.help.command.entities.search = मजकूर, प्रकार, पैलू किंवा ॲक्टिव्हिटीनुसार घटक शोधा.
 
@@ -2145,7 +2145,7 @@ journal.cli.sol.help.command.journal.retention.config = किती काळ �
 
 journal.cli.sol.help.command.journal.retention.list = काढून टाकण्यासाठी तयार मूळ मीडिया सूचीत दाखवा.
 
-journal.cli.sol.help.command.journal.search = जर्नलच्या शोध निर्देशिकेत शोधा.{ $line_break }{ $line_break }साध्या भाषेतील प्रश्नांऐवजी 2 ते 4 मुख्य शब्द वापरा; या कीवर्ड/{ $bm25 } निर्देशिकेत{ $line_break }{ $example_terms } सारखे प्रश्नशब्द गोंधळ वाढवतात. वाक्यरचना: कोणत्याही एका शब्दासाठी { $or_operator },{ $line_break }नेमक्या मजकुरासाठी अवतरणचिन्हातील वाक्यप्रचार आणि उपसर्ग जुळण्यासाठी { $wildcard } वापरा.{ $line_break }{ $n_flag }/{ $limit_flag } ही प्रत्येक दिवसाच्या जास्तीत जास्त परिणामांची संख्या आहे. परिणाम दिवसानुसार एकत्र दाखवले जातात,{ $line_break }नवीनतम आधी, एका पेजवर जास्तीत जास्त 20 दिवस. { $offset_flag } दिवस वगळते. { $d_flag }/{ $day_flag } हा एकच{ $line_break }नेमका दिवस असतो आणि तो { $day_from_flag } किंवा { $day_to_flag } सोबत एकत्र वापरता येत नाही. जेव्हा इतर फिल्टरमध्ये{ $line_break }(पैलू, एजंट, स्ट्रीम, वेळेचा गट) संपूर्ण जर्नलमध्ये प्रत्येक शब्दाशी काहीही जुळत नाही,{ $line_break }तेव्हा प्रतिसाद { $relaxed } म्हणून चिन्हांकित केला जातो आणि ते परिणाम कमजोर जुळण्या असतात; तो निर्णय{ $line_break }तारीख फिल्टरच्या आधी होतो, त्यामुळे रिकामा दिवस किंवा कालावधी म्हणजे त्या काळात हे शब्द नाहीतच{ $line_break }असे होत नाही. शब्द कमी करून, मग { $or_operator }, मग { $wildcard } वापरून शोध विस्तृत करा.{ $line_break }{ $json_flag } ने आउटपुट बदलत नाही कारण ते कोणत्याही परिस्थितीत { $json } च असते.{ $line_break }{ $line_break }एक परिणाम, तो निर्देशिकेत शेवटचा जसा नोंदला होता तसा, `{ $command }` ने वाचा. तिन्ही फील्ड त्याच परिणामातून कॉपी करा; त्याचा दिसणारा ID फाइल पाथ म्हणून वापरू नका.
+journal.cli.sol.help.command.journal.search = जर्नलच्या शोध निर्देशिकेत शोधा.{ $line_break }{ $line_break }साध्या भाषेतील प्रश्नांऐवजी 2 ते 4 मुख्य शब्द वापरा; या कीवर्ड/{ $bm25 } निर्देशिकेत{ $line_break }{ $example_terms } सारखे प्रश्नशब्द गोंधळ वाढवतात. वाक्यरचना: कोणत्याही एका शब्दासाठी { $or_operator },{ $line_break }नेमक्या मजकुरासाठी अवतरणचिन्हातील शब्दसमूह, आणि उपसर्ग जुळण्यासाठी { $wildcard } वापरा.{ $line_break }{ $n_flag }/{ $limit_flag } ही प्रत्येक दिवसाच्या जास्तीत जास्त परिणामांची संख्या आहे. परिणाम दिवसानुसार एकत्र दाखवले जातात,{ $line_break }नवीनतम आधी, एका पेजवर जास्तीत जास्त 20 दिवस. { $offset_flag } दिवस वगळते. { $d_flag }/{ $day_flag } हा एकच{ $line_break }नेमका दिवस असतो आणि तो { $day_from_flag } किंवा { $day_to_flag } सोबत एकत्र वापरता येत नाही. जेव्हा इतर फिल्टरमध्ये{ $line_break }(पैलू, एजंट, स्ट्रीम, वेळेचा गट) संपूर्ण जर्नलमध्ये सर्व शब्दांशी एकत्र जुळणारे काहीही सापडत नाही,{ $line_break }तेव्हा प्रतिसाद { $relaxed } म्हणून चिन्हांकित केला जातो आणि ते परिणाम कमजोर जुळण्या असतात; तो निर्णय{ $line_break }तारीख फिल्टरच्या आधी होतो, त्यामुळे रिकामा दिवस किंवा कालावधी म्हणजे त्या काळात हे शब्द नाहीतच{ $line_break }असे होत नाही. शब्द कमी करून, मग { $or_operator }, मग { $wildcard } वापरून शोध विस्तृत करा.{ $line_break }{ $json_flag } ने आउटपुट बदलत नाही कारण ते कोणत्याही परिस्थितीत { $json } च असते.{ $line_break }{ $line_break }एक परिणाम, तो निर्देशिकेत शेवटचा जसा नोंदला होता तसा, `{ $command }` ने वाचा. तिन्ही फील्ड त्याच परिणामातून कॉपी करा; त्याचा दिसणारा ID फाइल पाथ म्हणून वापरू नका.
 
 journal.cli.sol.help.command.journal.storage.summary = जर्नल स्टोरेजचा सारांश दाखवा.
 
@@ -2261,7 +2261,7 @@ journal.cli.sol.help.command.speakers.propagate.correction = मर्याद�
 
 journal.cli.sol.help.command.speakers.rebuild.owner = सध्याच्या मॅन्युअल मालक टॅगवरून मालकांच्या आवाजाचे सेंट्रॉइड पुन्हा तयार करा.
 
-journal.cli.sol.help.command.speakers.reject.owner = दाखवलेली मालकांच्या आवाजाची संभाव्य पिढी नाकारा.
+journal.cli.sol.help.command.speakers.reject.owner = दाखवलेली मालकांच्या आवाजाची सुचवलेली आवृत्ती नाकारा.
 
 journal.cli.sol.help.command.speakers.repair = { $person_type } नसलेल्या वक्त्यांची भेसळ त्यापासून पुन्हा न शिकता दुरुस्त करा.{ $line_break }{ $line_break }ओळख आणि व्हॉइसप्रिंटची पाहणी करते, { $person_type } नसलेली व्हॉइसप्रिंट भेसळ काढून टाकते,{ $line_break }आणि सध्याच्या स्थितीत नव्याने ओळख पटवून भागांची लेबले अपडेट करते.
 
@@ -2549,7 +2549,7 @@ journal.cli.sol.link.confirm.done = तुमच्या जर्नलच्�
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: त्रुटी: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = वापर: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }वाट पाहत असलेल्या लिंकसाठी जर्नलच्या खुणेची पुष्टी करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }{ $mark_mark }{ $space_4 }तुमच्या जर्नलच्या नेटवर्क व्ह्यूमध्ये दिसणारे खुणेचे दोन शब्द.{ $line_break }{ $space_17 }तुम्हाला विचारण्यासाठी टर्मिनल नसल्यास आवश्यक.{ $line_break }
+journal.cli.sol.link.confirm.help = वापर: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }वाट पाहत असलेल्या लिंकसाठी जर्नलच्या खुणेची पुष्टी करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }{ $mark_mark }{ $space_4 }तुमच्या जर्नलच्या नेटवर्क व्ह्यूमध्ये दिसणारे खुणेचे दोन शब्द.{ $line_break }{ $space_17 }तुम्हाला विचारण्यासाठी टर्मिनल नसल्यास आवश्यक.{ $line_break }
 
 journal.cli.sol.link.confirm.success = पेअर केले.{ $line_break }
 
@@ -2565,7 +2565,7 @@ journal.cli.sol.link.join.code.malformed = चुकीच्या स्वर
 
 journal.cli.sol.link.join.code.nonlocal = पेअरिंग लिंक या डिव्हाइसच्या लोकल नेटवर्कबाहेरील पत्त्याकडे निर्देश करते.
 
-journal.cli.sol.link.join.help = वापर: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $home_home }{ $space_4 }प्राप्त करणाऱ्याचे मूळ { $url }{ $line_break }{ $code_code }{ $space_4 }पेअरिंग लिंक { $url }{ $line_break }{ $as_as_role }{ $space_3 }सामील होण्यासाठी पर्यायी टॅग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल लेबल (डीफॉल्ट या कॉम्प्युटरचे होस्टनाव){ $line_break }{ $mark_mark }{ $space_4 }तुमच्या जर्नलच्या नेटवर्क व्ह्यूमध्ये दिसणारे खुणेचे दोन शब्द.{ $line_break }{ $space_17 }तुम्हाला विचारण्यासाठी टर्मिनल नसल्यास आवश्यक.{ $line_break }
+journal.cli.sol.link.join.help = वापर: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $home_home }{ $space_4 }प्राप्त करणाऱ्याचे मूळ { $url }{ $line_break }{ $code_code }{ $space_4 }पेअरिंग लिंक { $url }{ $line_break }{ $as_as_role }{ $space_3 }सामील होण्यासाठी ऐच्छिक टॅग{ $line_break }{ $label_label }{ $space_2 }लोकल क्रेडेंशियल लेबल (डीफॉल्ट या कॉम्प्युटरचे होस्टनाव){ $line_break }{ $mark_mark }{ $space_4 }तुमच्या जर्नलच्या नेटवर्क व्ह्यूमध्ये दिसणारे खुणेचे दोन शब्द.{ $line_break }{ $space_17 }तुम्हाला विचारण्यासाठी टर्मिनल नसल्यास आवश्यक.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = अवैध भूमिका; यापैकी एक अपेक्षित आहे: { $phone }, { $observer }{ $line_break }
 
@@ -2633,7 +2633,7 @@ journal.cli.sol.link.open.error = { $solstone_link_open }: त्रुटी: {
 
 journal.cli.sol.link.open.failed = { $solstone_link_serve } कडून ब्राउझर लिंक मिळवता आली नाही. पुन्हा प्रयत्न करा.{ $line_break }
 
-journal.cli.sol.link.open.help = वापर: { $solstone_link_open_usage }{ $line_break }{ $line_break }तुमच्या ब्राउझरमध्ये तुमचे सुरू असलेले जर्नल उघडा.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $path_arg }{ $space_13 }उघडायचे पेज (डीफॉल्ट: { $slash }){ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }
+journal.cli.sol.link.open.help = वापर: { $solstone_link_open_usage }{ $line_break }{ $line_break }तुमच्या ब्राउझरमध्ये तुमचे सुरू असलेले जर्नल उघडा.{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $path_arg }{ $space_13 }उघडायचे पेज (डीफॉल्ट: { $slash }){ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }
 
 journal.cli.sol.link.open.manual = ही लिंक 30 सेकंदांत तुमच्या ब्राउझरमध्ये उघडा. ती एकदाच काम करते:{ $line_break }{ $url }{ $line_break }
 
@@ -2715,7 +2715,7 @@ journal.cli.sol.link.serve.forward.relay = फक्त रिलेने प�
 
 journal.cli.sol.link.serve.forward.relay.unnamed = फक्त रिलेने पुढे पाठवत आहे: { $value_127_0_0_1 }{ $port } -> तुमचे जर्नल{ $line_break }
 
-journal.cli.sol.link.serve.help.access = वापर: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_12 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_9 }लिंक बंडल लेबल{ $line_break }{ $port_port }{ $space_11 }सेवा देण्याचा लूपबॅक पोर्ट (डीफॉल्ट: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }रिले { $url } ओव्हरराइड करा{ $line_break }{ $direct }{ $space_14 }फक्त थेट: रिलेशिवाय थेट कनेक्शनने{ $line_break }{ $space_24 }जर्नलपर्यंत पोहोचा. रिलेवर अवलंबून राहू नये म्हणून{ $line_break }{ $space_24 }जेव्हा तुमचे जर्नल थेट उपलब्ध असेल (तेच नेटवर्क/VPN){ $line_break }{ $space_24 }तेव्हा वापरा.{ $line_break }{ $relay_only }{ $space_10 }फक्त रिले: थेट कनेक्शन कधीही न वापरता{ $line_break }{ $space_24 }रिलेमधून जर्नलपर्यंत पोहोचा. तुमचे जर्नल लोकल नेटवर्कवर{ $line_break }{ $space_24 }उपलब्ध असले तरीही थेट कनेक्शनचा प्रयत्न करायचा नसेल{ $line_break }{ $space_24 }तेव्हा वापरा.{ $line_break }{ $open }{ $space_16 }खुला ॲक्सेस: या कॉम्प्युटरवरील कोणतेही खाते हा पोर्ट{ $line_break }{ $space_24 }वापरू शकते. त्याशिवाय { $solstone_link_serve } फक्त{ $line_break }{ $space_24 }तुमच्या खात्यालाच उत्तर देते: खाजगी एंडपॉइंटमधून{ $line_break }{ $space_24 }{ $solstone } कमांड आणि { $solstone_link_open } मधून{ $line_break }{ $space_24 }तुमचा ब्राउझर.{ $line_break }
+journal.cli.sol.link.serve.help.access = वापर: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_12 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_9 }लिंक बंडल लेबल{ $line_break }{ $port_port }{ $space_11 }सेवा देण्याचा लूपबॅक पोर्ट (डीफॉल्ट: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }रिले { $url } ओव्हरराइड करा{ $line_break }{ $direct }{ $space_14 }फक्त थेट: रिलेशिवाय थेट कनेक्शनने{ $line_break }{ $space_24 }जर्नलपर्यंत पोहोचा. रिलेवर अवलंबून राहू नये म्हणून{ $line_break }{ $space_24 }जेव्हा तुमचे जर्नल थेट उपलब्ध असेल (तेच नेटवर्क/VPN){ $line_break }{ $space_24 }तेव्हा वापरा.{ $line_break }{ $relay_only }{ $space_10 }फक्त रिले: थेट कनेक्शन कधीही न वापरता{ $line_break }{ $space_24 }रिलेमधून जर्नलपर्यंत पोहोचा. तुमचे जर्नल लोकल नेटवर्कवर{ $line_break }{ $space_24 }उपलब्ध असले तरीही थेट कनेक्शनचा प्रयत्न करायचा नसेल{ $line_break }{ $space_24 }तेव्हा वापरा.{ $line_break }{ $open }{ $space_16 }खुला ॲक्सेस: या कॉम्प्युटरवरील कोणतेही खाते हा पोर्ट{ $line_break }{ $space_24 }वापरू शकते. त्याशिवाय { $solstone_link_serve } फक्त{ $line_break }{ $space_24 }तुमच्या खात्यालाच उत्तर देते: खाजगी एंडपॉइंटमधून{ $line_break }{ $space_24 }{ $solstone } कमांड आणि { $solstone_link_open } मधून{ $line_break }{ $space_24 }तुमचा ब्राउझर.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = या लिंक बंडलकडे जर्नल ID नाही, त्यामुळे त्याला नाव देता येत नाही. { $solstone_link_join } पुन्हा चालवा.{ $line_break }
 
@@ -2757,7 +2757,7 @@ journal.cli.sol.link.status.access.private = ॲक्सेस: फक्त �
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: त्रुटी: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = वापर: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }लिंकची स्थिती आणि आढळलेली दूरच्या जर्नलची आवृत्ती दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत मेसेज दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }
+journal.cli.sol.link.status.help = वापर: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }लिंकची स्थिती आणि आढळलेली दूरच्या जर्नलची आवृत्ती दाखवा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $h_help }{ $space_5 }हा मदत संदेश दाखवा आणि बाहेर पडा{ $line_break }{ $label_label }{ $space_2 }लिंक बंडल लेबल (एकमेव पेअर केलेली लिंक डीफॉल्ट असते){ $line_break }
 
 journal.cli.sol.link.status.label = लेबल: { $label }{ $line_break }
 
@@ -3606,7 +3606,7 @@ journal.cli.sol.update.catalogue.signature = रिलीज कॅटलॉग 
 
 journal.cli.sol.update.catalogue.version = मागितलेली प्लॅटफॉर्म आवृत्ती अवैध आहे.
 
-journal.cli.sol.update.help.v2 = वापर: { $syntax }{ $line_break }{ $line_break }तुमचे इंस्टॉल केलेले { $brand } जर्नल आणि ॲप्स अपडेट करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }कोणताही बदल न करता अपडेट उपलब्ध आहे का ते तपासा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }JSON मध्ये आउटपुट द्या{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }वापरायचा रिलीज पर्याय ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }इंस्टॉल करायची ठरावीक आवृत्ती{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }नंतरचे अपडेट इंस्टॉल होऊ नये म्हणून अपडेट रोखून ठेवा{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }अपडेट रोखणे काढून टाका{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }अपडेटच्या प्रश्नांना आपोआप होकार द्या{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: तुमचे जर्नल दिवसातून एकदा स्वतःहून अपडेट करायचे का{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }हा मदत मेसेज दाखवा
+journal.cli.sol.update.help.v2 = वापर: { $syntax }{ $line_break }{ $line_break }तुमचे इंस्टॉल केलेले { $brand } जर्नल आणि ॲप्स अपडेट करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }कोणताही बदल न करता अपडेट उपलब्ध आहे का ते तपासा{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }JSON मध्ये आउटपुट द्या{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }वापरायचा रिलीज पर्याय ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }इंस्टॉल करायची ठरावीक आवृत्ती{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }नंतरचे अपडेट इंस्टॉल होऊ नये म्हणून अपडेट रोखून ठेवा{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }अपडेट रोखणे काढून टाका{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }अपडेटच्या प्रश्नांना आपोआप होकार द्या{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: तुमचे जर्नल दिवसातून एकदा स्वतःहून अपडेट करायचे का{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }हा मदत संदेश दाखवा
 
 journal.cli.sol.update.receipt.claimed.twice = { $component } कॉम्पोनंट डिरेक्टरी ट्री आणि पॅकेज दोन्ही पोचपावत्यांमध्ये दाखवला आहे
 

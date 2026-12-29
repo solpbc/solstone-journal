@@ -268,7 +268,7 @@ journal.windows.mark.name = { $first }, { $second } · { $words }
 
 journal.windows.mark.placeholder.words = तुमचे·जर्नल
 
-journal.windows.mark.unavailable.name = तुमच्या जर्नलची खूण, सध्या उपलब्ध नाही
+journal.windows.mark.unavailable.name = तुमच्या जर्नलची खूण, आत्ता उपलब्ध नाही
 
 journal.windows.mark.unavailable.words = खूण·उपलब्ध नाही
 
@@ -276,7 +276,7 @@ journal.windows.models.downloading = डाउनलोड होत आहे�
 
 journal.windows.models.missing = journal ॲप दुरुस्त करा किंवा पुन्हा इंस्टॉल करा, नंतर तुमचे जर्नल रीस्टार्ट करा.
 
-journal.windows.network.close.confirm = तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद करायचे का? सध्या तुमच्या नेटवर्कवरून कनेक्ट असलेले कोणतेही डिव्हाइस डिस्कनेक्ट होईल.
+journal.windows.network.close.confirm = तुमच्या नेटवर्कवरील डिव्हाइससाठी तुमचे जर्नल बंद करायचे का? आत्ता तुमच्या नेटवर्कवरून कनेक्ट असलेले कोणतेही डिव्हाइस डिस्कनेक्ट होईल.
 
 journal.windows.network.close.cta = तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद करा
 
@@ -290,7 +290,7 @@ journal.windows.network.failed = तुमचे जर्नल तुमच्
 
 journal.windows.network.load.failed = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे आहे की नाही ते तपासता आले नाही.
 
-journal.windows.network.not.reachable = डिव्हाइसचा सध्या तुमच्या जर्नलशी संपर्क होत नाही.
+journal.windows.network.not.reachable = डिव्हाइस आत्ता तुमच्या जर्नलपर्यंत पोहोचू शकत नाहीत.
 
 journal.windows.network.open = तुमच्या नेटवर्कवरील डिव्हाइससाठी उघडे
 
@@ -420,13 +420,13 @@ journal.windows.setup.journal.text = या PC वर असते आणि य
 
 journal.windows.setup.local.desc = मॉडेलच्या विनंत्या या PC वरच राहतात. पुढे सुरू ठेवा दाबल्यावर डाउनलोड सुरू होईल.
 
-journal.windows.setup.name.error.invalid = तुमचे नाव साध्या मजकुरात द्या.
+journal.windows.setup.name.error.invalid = तुमचे नाव साध्या मजकुरात लिहा.
 
-journal.windows.setup.name.error.path = फाइलचा पाथ नाही, तर नाव द्या.
+journal.windows.setup.name.error.path = फाइलचा पाथ नाही, तर नाव लिहा.
 
-journal.windows.setup.name.error.placeholder = तुम्हाला ज्या नावाने ओळखतात ते नाव द्या, सर्वसाधारण लेबल नको. इतरांपासून तुम्हाला वेगळे ओळखण्यासाठी तुमचे जर्नल हे नाव वापरते.
+journal.windows.setup.name.error.placeholder = सामान्य लेबल नाही, तर तुम्हाला ज्या नावाने ओळखतात ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
 
-journal.windows.setup.name.error.required = तुमच्या जर्नलने वापरावे असे नाव द्या.
+journal.windows.setup.name.error.required = तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा.
 
 journal.windows.setup.name.help = तुमचे जर्नल हे नाव सारांश आणि ट्रान्सक्रिप्टमध्ये, तसेच कोणता आवाज तुमचा आहे ते ओळखण्यासाठी वापरते. तुम्ही ते सेटिंग्जमध्ये कधीही बदलू शकता.
 
@@ -577,7 +577,7 @@ journal.windows.updates.last.checked = शेवटचे तपासले { $
 
 journal.windows.updates.month = दरमहा
 
-journal.windows.updates.never.checked = अपडेट कधीही तपासले नाहीत
+journal.windows.updates.never.checked = अपडेट कधीही तपासली नाहीत
 
 journal.windows.updates.prefs.save.failed = तुमची अपडेट सेटिंग्ज सेव्ह करता आली नाहीत. तुमची ॲप सेटिंग्ज फाइल तपासा आणि पुन्हा प्रयत्न करा.
 

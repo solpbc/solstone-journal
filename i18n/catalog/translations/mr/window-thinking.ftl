@@ -54,7 +54,7 @@ journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT 
 
 journal.window.describe.notification.blocked.confidential.access.ended = या जर्नलसाठी गोपनीय प्रोसेसिंग सुरू नाही. कारण पाहण्यासाठी विचारप्रक्रिया पेज उघडा
 
-journal.window.describe.notification.blocked.provider.key.invalid = तुमच्या AI प्रदात्याने तुमची की नाकारली. ती विचारप्रक्रिया पेजवर तपासा
+journal.window.describe.notification.blocked.provider.key.invalid = तुमच्या AI प्रदात्याने तुमची API की नाकारली. ती विचारप्रक्रिया पेजवर तपासा
 
 journal.window.describe.notification.blocked.provider.key.missing = तुमच्या AI प्रदात्याला कीची गरज आहे. विचारप्रक्रिया पेजवर एक की जोडा
 
@@ -301,7 +301,7 @@ journal.window.more.review.count = { $quantity ->
 
 journal.window.more.suggestions.pending = { $count }{ $slot1 }तपासण्यासाठी
 
-journal.window.more.text.no.devices.yet = अजून एकही डिव्हाइस नाही
+journal.window.more.text.no.devices.yet = अजून कोणतेही डिव्हाइस नाही
 
 journal.window.more.text.none.yet = अजून एकही नाही
 
@@ -1136,7 +1136,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = सद्यस्थितीची अवस्था 'सुचवलेला आवाज' अशी नाही
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = सुचवलेल्या आवाजाची आवृत्ती जुळत नाही किंवा पिढी जुनी झाली आहे
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = सुचवलेल्या आवाजाची आवृत्ती जुळत नाही किंवा आवृत्ती क्रमांक जुना झाला आहे
 
 journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = कॉन्फिगर केलेली मालक ओळख स्वीकारलेली नाही
 
@@ -1150,7 +1150,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = कोणताही डेटा दिला नाही
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = कोणताही मालकाचा आवाज सेव्ह केलेला नाही
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = मालकाचा कोणताही आवाज सेव्ह केलेला नाही
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = मालकाचा आवाज तयार करता आला नाही
 
@@ -1714,7 +1714,7 @@ journal.window.stats.response.invalid.day.detail = अवैध तारखे�
 
 journal.window.stats.response.invalid.day.error = तो दिवस वापरता आला नाही.
 
-journal.window.stats.response.invalid.month.detail = अवैध महिन्याचे स्वरूप, अपेक्षित { $slot1 }
+journal.window.stats.response.invalid.month.detail = महिना फॉरमॅट अवैध आहे, अपेक्षित स्वरूप { $slot1 }
 
 journal.window.stats.response.invalid.month.error = तो महिना वापरता आला नाही.
 
@@ -1925,7 +1925,7 @@ journal.window.thinking.chatgpt.model.lightness = दररोजच्या �
 
 journal.window.thinking.chatgpt.signout.confirm.action = साइन आउट करा
 
-journal.window.thinking.chatgpt.signout.confirm.body = तुम्ही पुन्हा साइन इन करेपर्यंत किंवा वेगळा सेटअप निवडेपर्यंत विचारप्रक्रिया पॉज करते. तुमची ChatGPT लिंक पुन्हा साइन इन करण्यासाठी तयार राहते आणि तुमच्या जर्नलमध्ये आधीच असलेले सर्व तसेच राहते.
+journal.window.thinking.chatgpt.signout.confirm.body = यामुळे तुम्ही पुन्हा साइन इन करेपर्यंत किंवा वेगळा सेटअप निवडेपर्यंत विचारप्रक्रिया पॉज राहते. तुमची ChatGPT जोडणी पुन्हा साइन इन करण्यासाठी तयार राहते आणि तुमच्या जर्नलमध्ये आधीच असलेले सर्व तसेच राहते.
 
 journal.window.thinking.chatgpt.signout.confirm.cancel = साइन इन केलेलेच ठेवा
 
@@ -2165,7 +2165,7 @@ journal.window.thinking.copy.default = डीफॉल्ट
 
 journal.window.thinking.copy.downloading = डाउनलोड होत आहे
 
-journal.window.thinking.copy.finish.signing.in = साइन इन करणे पूर्ण करा
+journal.window.thinking.copy.finish.signing.in = साइन इन पूर्ण करा
 
 journal.window.thinking.copy.finish.signing.in.with.chatgpt = ChatGPT सह साइन इन करणे पूर्ण करा
 
@@ -2479,7 +2479,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = तुमचे ज�
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = तुमचे जर्नल येथे आहे. खाली प्रोसेसिंग कसे चालावे ते निवडा.
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = काहीही पाठवण्यापूर्वी तुमच्या जर्नलने सेवेची पडताळणी करणे गरजेचे आहे. पडताळणी करता न आल्यास, ते काहीही पाठवत नाही.
+journal.window.thinking.copy.your.journal.must.verify.the.service = काहीही पाठवण्याआधी तुमच्या जर्नलने सेवेची पडताळणी करणे आवश्यक आहे. पडताळणी करता आली नाही, तर ते काहीही पाठवत नाही.
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = पाठवण्यापूर्वी तुमच्या जर्नलला सेवेची पुन्हा तपासणी करणे गरजेचे आहे.
 
@@ -2635,7 +2635,7 @@ journal.window.thinking.label.thinking.events = विचारप्रक्�
 
 journal.window.thinking.label.tool.calls = टूल कॉल
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = काहीही पाठवण्यापूर्वी तुमच्या जर्नलने सेवेची पडताळणी करणे गरजेचे आहे. पडताळणी करता न आल्यास, ते काहीही पाठवत नाही.
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = काहीही पाठवण्याआधी तुमच्या जर्नलने सेवेची पडताळणी करणे आवश्यक आहे. पडताळणी करता आली नाही, तर ते काहीही पाठवत नाही.
 
 journal.window.thinking.lane.check.failed.keep.active = लोकल सेटअप तपासता आला नाही. तुम्ही अजूनही { $active_lane } वापरू शकता.
 
@@ -3291,7 +3291,7 @@ journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = त�
 
 journal.window.thinking.thinking.brain.reason.no.key.added.yet = अजून एकही की जोडलेली नाही
 
-journal.window.thinking.thinking.brain.reason.not.checked.yet = अजून तपासलेले नाही
+journal.window.thinking.thinking.brain.reason.not.checked.yet = अजून तपासले नाही
 
 journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = अजून काहीही निवडलेले नाही
 
@@ -3485,7 +3485,7 @@ journal.window.thinking.visible.text.show.all.facets = सर्व पैलू
 
 journal.window.thinking.visible.text.show.all.runs = सर्व फेऱ्या दाखवा
 
-journal.window.thinking.visible.text.still.working = अजून काम सुरू आहे…
+journal.window.thinking.visible.text.still.working = काम अजून सुरू आहे…
 
 journal.window.thinking.visible.text.stored.text = साठवलेला मजकूर
 

@@ -133,7 +133,7 @@ journal.window.settings.activity.default.writing.name = लेखन
 
 journal.window.settings.activity.icon.placeholder = उदा. 🔬
 
-journal.window.settings.button.label.about = माहिती
+journal.window.settings.button.label.about = विषयी
 
 journal.window.settings.button.label.activities = ॲक्टिव्हिटी
 
@@ -433,7 +433,7 @@ journal.window.settings.clues.rules.excluded = कधीही सूचीब�
 
 journal.window.settings.clues.rules.multi = एकापेक्षा जास्त सक्रिय पैलूंमध्ये असल्यास: तुमच्या सक्रिय पैलूंमधील सेव्ह केलेल्या एकूण नोट्सपैकी निम्म्याहून जास्त नोट्स ज्या पैलूमध्ये आहेत, फक्त त्याच पैलूखाली सूचीबद्ध केले जाते. समान संख्या असलेली किंवा अजून नोट्स नसलेली शेअर केलेली नावे सर्व पैलूंच्या धाग्यांमधून बाहेर राहतात.
 
-journal.window.settings.clues.rules.mute = नवीन दिवसांसाठी एखादा पैलू आता नको आहे का? तो म्यूट केल्याने त्याचा इतिहास सुरक्षित राहतो, तेथे नवीन क्षण ठेवले जाणे थांबते आणि इतर सक्रिय पैलूंमधील शेअर केलेल्या नावांना त्याच्या नोट्स अडवून ठेवत नाहीत.
+journal.window.settings.clues.rules.mute = नवीन दिवसांसाठी एखादा पैलू आता नको आहे का? तो म्यूट केल्याने त्याचा इतिहास शाबूत राहतो, तेथे नवीन क्षण ठेवले जाणे थांबते आणि इतर सक्रिय पैलूंमधील शेअर केलेल्या नावांना त्याच्या नोट्स अडवून ठेवत नाहीत.
 
 journal.window.settings.clues.rules.order = क्रम: आधी त्या पैलूमधील सर्वाधिक सेव्ह केलेल्या नोट्स, मग सर्वात अलीकडची नोट, मग नाव. फक्त पहिली 20 नावे सूचीबद्ध होतात; उरलेली फक्त मोजली जातात.
 
@@ -528,9 +528,9 @@ journal.window.settings.config.detail.no.section.specified = कोणताह�
 
 journal.window.settings.config.detail.owner.name.invalid = तुमचे नाव साध्या मजकुरात लिहा.
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = फाइल पाथ नाही, नाव लिहा.
+journal.window.settings.config.detail.owner.name.must.not.be.a = फाइलचा पाथ नाही, तर नाव लिहा.
 
-journal.window.settings.config.detail.owner.name.placeholder = सामान्य लेबल नाही, तुम्हाला ज्या नावाने ओळखले जाते ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
+journal.window.settings.config.detail.owner.name.placeholder = सामान्य लेबल नाही, तर तुम्हाला ज्या नावाने ओळखतात ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = प्रोफाइल फोटो सुचवण्याची सुविधा फक्त कॉम्प्युटरवरील जर्नलमध्ये चालते
 
@@ -576,7 +576,7 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = आता
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = तो आता तुमच्या जर्नलमध्ये नाही.
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक अनम्यूट केलेला पैलू हवा आहे.
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक म्यूट न केलेला पैलू हवा आहे.
 
 journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक अनम्यूट केलेला पैलू हवा आहे. हा हटवण्यासाठी आधी दुसरा पैलू अनम्यूट करा किंवा जोडा.
 
@@ -646,9 +646,9 @@ journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.
 
 journal.window.settings.consent.settings.feedback.yes.open.it = होय, उघडा
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = एजंटनी आधीच वाचलेले काहीही त्यांच्याकडेच राहते.
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = एजंटांनी आधीच वाचलेले काहीही त्यांच्याकडेच राहते.
 
-journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = एजंटने आधीच वाचलेले काहीही त्याच्याकडेच राहते.
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = एजंटने आधीच वाचलेली कोणतीही माहिती त्याच्याकडेच राहते.
 
 journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = हे रिकव्हर होताना अर्ध्यातच थांबले. तुमचे जर्नल ते परत ठेवण्याचे काम पूर्ण करण्याचा प्रयत्न करत राहते.
 
@@ -1255,7 +1255,7 @@ journal.window.settings.garmin.run.invalidrequest = ती सिंकची �
 
 journal.window.settings.garmin.run.notfound = ती { $slot1 } सिंकची फेरी तुमच्या जर्नलमध्ये नाही.
 
-journal.window.settings.garmin.runs.modal.recovery = ती मिटवेपर्यंत तुम्ही सेटिंग्जमधील ट्रॅशमधून रिकव्हर करू शकता. दर तासाच्या नियमित तपासण्या त्या काढून टाकलेल्या गोष्टी स्वतःहून परत आणणार नाहीत.
+journal.window.settings.garmin.runs.modal.recovery = ती मिटवली जाईपर्यंत तुम्ही ती सेटिंग्जमधील ट्रॅशमधून रिकव्हर करू शकता. दर तासाच्या नियमित तपासण्या ते काढून टाकलेले आयटम स्वतःहून परत आणणार नाहीत.
 
 journal.window.settings.garmin.runs.modal.scope = यामुळे फक्त या सिंकच्या फेरीने स्वतःहून आणलेला डेटाच ट्रॅशमध्ये हलवला जातो. दुसऱ्या सिंकच्या फेरीने किंवा दुसऱ्या स्रोताने आणलेला डेटा तुमच्या जर्नलमध्येच राहतो.
 
@@ -1417,7 +1417,7 @@ journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = त�
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = काहीतरी चुकले. पुन्हा प्रयत्न करा आणि तसेच होत राहिल्यास स्थिती तपासा.
 
-journal.window.settings.http.detail.status = काहीतरी चुकले. पुन्हा प्रयत्न करा आणि तसेच होत राहिल्यास जर्नलची स्थिती तपासा.
+journal.window.settings.http.detail.status = काहीतरी चुकले. पुन्हा प्रयत्न करा, आणि हे होतच राहिल्यास जर्नलची स्थिती तपासा.
 
 journal.window.settings.http.facet.not.found.facet.not.found = पैलू आढळला नाही
 
@@ -1429,13 +1429,13 @@ journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t 
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = आधी दुसरा पैलू अनम्यूट करा किंवा जोडा, मग पुन्हा प्रयत्न करा
 
-journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक अनम्यूट केलेला पैलू हवा आहे.
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक म्यूट न केलेला पैलू हवा आहे.
 
-journal.window.settings.http.missing.request.body.no.data.provided = कोणताही डेटा दिलेला नाही
+journal.window.settings.http.missing.request.body.no.data.provided = कोणताही डेटा दिला नाही
 
 journal.window.settings.http.missing.request.body.that.request.had.no.data.in = त्या विनंतीत कोणताही डेटा नव्हता.
 
-journal.window.settings.http.missing.required.field.a.required.field.is.missing = एक आवश्यक फील्ड गहाळ आहे.
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = फक्त जर्नलचे मालकच हे चालू करू शकतात.
 
@@ -1678,9 +1678,9 @@ journal.window.settings.ocr.packs.state.not.installed.auto = तुमच्य�
 
 journal.window.settings.ocr.packs.state.not.installed.manual = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्क्रीन आणि PDF मजकूर फाइल अजून इंस्टॉल केलेल्या नाहीत (सुमारे { $size }).
 
-journal.window.settings.ocr.packs.state.offline = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले). ते आपोआप पुन्हा प्रयत्न करेल.
+journal.window.settings.ocr.packs.state.offline = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही (सेव्ह केलेले: { $saved }). तो आपोआप पुन्हा प्रयत्न करेल.
 
-journal.window.settings.ocr.packs.state.offline.manual = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले). तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
+journal.window.settings.ocr.packs.state.offline.manual = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही (सेव्ह केलेले: { $saved }). तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
 
 journal.window.settings.ocr.packs.state.offline.manual.zero.saved = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही. तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
 
@@ -1698,7 +1698,7 @@ journal.window.settings.ocr.packs.state.waiting.metered = तुमच्या 
 
 journal.window.settings.ocr.packs.title = { $language } स्क्रीन आणि PDF मजकूर
 
-journal.window.settings.option.label.about = माहिती
+journal.window.settings.option.label.about = विषयी
 
 journal.window.settings.option.label.all.streams = सर्व स्ट्रीम
 
@@ -2812,8 +2812,8 @@ journal.window.settings.removal.history.group.import.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.memory.count = { $quantity ->
-        [one] एजंटनी सेव्ह केलेली { $count } आठवण
-       *[other] एजंटनी सेव्ह केलेल्या { $count } आठवणी
+        [one] एजंटांनी सेव्ह केलेली { $count } आठवण
+       *[other] एजंटांनी सेव्ह केलेल्या { $count } आठवणी
     }
 
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
@@ -3009,7 +3009,7 @@ journal.window.settings.save.failed = सेव्ह करता आले न
 
 journal.window.settings.save.not.saved = सेव्ह केले नाही
 
-journal.window.settings.section.heading.about = माहिती
+journal.window.settings.section.heading.about = विषयी
 
 journal.window.settings.section.heading.activities = ॲक्टिव्हिटी
 
@@ -3228,7 +3228,7 @@ journal.window.settings.speech.packs.details.peak = इंस्टॉल दर
 
 journal.window.settings.speech.packs.details.reclaimable = काढून टाकल्यास मोकळी होणारी जागा: { $reclaimable }
 
-journal.window.settings.speech.packs.error.busy = तुमच्या जर्नलचा कॉम्प्युटर सध्या { $language } वर काम करत आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.
+journal.window.settings.speech.packs.error.busy = तुमच्या जर्नलचा कॉम्प्युटर सध्या { $language } भाषेवर काम करत आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
 journal.window.settings.speech.packs.error.journal.changed = हा सेटिंग्ज व्ह्यू वेगळे जर्नल दाखवत होता. ताज्या स्थितीसह रिफ्रेश केले आहे.
 
@@ -3238,7 +3238,7 @@ journal.window.settings.speech.packs.error.metered.hold = तुमच्या 
 
 journal.window.settings.speech.packs.error.notices.unavailable = सध्या श्रेय आणि लायसन्स लोड करता आले नाहीत.
 
-journal.window.settings.speech.packs.error.rollback.unavailable = परत जाण्यासाठी { $language } ची कोणतीही मागील आवृत्ती उपलब्ध नाही.
+journal.window.settings.speech.packs.error.rollback.unavailable = परत जाण्यासाठी { $language } भाषेची कोणतीही मागील आवृत्ती उपलब्ध नाही.
 
 journal.window.settings.speech.packs.error.save.failed = सध्या ती सेटिंग सेव्ह करता आली नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
@@ -3258,7 +3258,7 @@ journal.window.settings.speech.packs.policy.auto.help = चालू असत�
 
 journal.window.settings.speech.packs.policy.auto.label = स्पीच पॅक आपोआप डाउनलोड करा
 
-journal.window.settings.speech.packs.policy.auto.paused.active = आपोआप डाउनलोड बंद आहेत. सुरू असलेले आपोआप डाउनलोड पॉज केले ({ $saved } सेव्ह केले).
+journal.window.settings.speech.packs.policy.auto.paused.active = आपोआप डाउनलोड बंद आहेत. सुरू असलेले आपोआप डाउनलोड पॉज केले (सेव्ह केलेले: { $saved }).
 
 journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = आपोआप डाउनलोड बंद आहेत. सुरू असलेले आपोआप डाउनलोड पॉज केले.
 
@@ -3266,7 +3266,7 @@ journal.window.settings.speech.packs.receipt.auto.off = या जर्नल�
 
 journal.window.settings.speech.packs.receipt.auto.on = या जर्नलसाठी आपोआप स्पीच पॅक डाउनलोड चालू केले.
 
-journal.window.settings.speech.packs.receipt.download.cancelled = डाउनलोड रद्द केले. या जर्नलमध्ये { $language } साठी आपोआप डाउनलोड बंद आहेत.
+journal.window.settings.speech.packs.receipt.download.cancelled = डाउनलोड रद्द केले. या जर्नलमध्ये { $language } भाषेसाठी आपोआप डाउनलोड बंद आहेत.
 
 journal.window.settings.speech.packs.receipt.download.started = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल डाउनलोड होणे सुरू झाले.
 
@@ -3361,7 +3361,7 @@ journal.window.settings.speech.packs.state.not.installed.manual.total = इं�
 
 journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = इंस्टॉल केलेले नाही · तुमच्या जर्नलच्या कॉम्प्युटरवर आधीच असलेल्या स्पीच फाइल वापरते (अतिरिक्त डाउनलोड नाही)
 
-journal.window.settings.speech.packs.state.offline = पॉज केले · updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले; आपोआप पुन्हा प्रयत्न सुरू आहे)
+journal.window.settings.speech.packs.state.offline = पॉज केले · updates.solstone.app शी संपर्क होऊ शकला नाही (सेव्ह केलेले: { $saved }; आपोआप पुन्हा प्रयत्न सुरू आहे)
 
 journal.window.settings.speech.packs.state.offline.zero.saved = पॉज केले · updates.solstone.app शी संपर्क होऊ शकला नाही (आपोआप पुन्हा प्रयत्न सुरू आहे)
 
@@ -3386,9 +3386,9 @@ journal.window.settings.spoken.language.saved = सेव्ह केले. �
 
 journal.window.settings.spoken.language.saved.follow = सेव्ह केले. तुमच्या जर्नलमध्ये येणारी नवीन रेकॉर्डिंग तुमच्या जर्नलची भाषा वापरतील.
 
-journal.window.settings.spoken.readiness.auto.model.only = तुमच्या जर्नलचा कॉम्प्युटर { $language } वर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $model_size } आकाराच्या { $language } स्पीच मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करेल. तुम्ही तुमचे जर्नल ज्या इतर डिव्हाइसवरून पाहता तिथे काहीही डाउनलोड होत नाही आणि तुम्हाला हे पेज उघडे ठेवण्याची गरज नाही.
+journal.window.settings.spoken.readiness.auto.model.only = तुमच्या जर्नलचा कॉम्प्युटर { $language } भाषेवर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $model_size } आकाराच्या { $language } स्पीच मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करेल. तुम्ही तुमचे जर्नल ज्या इतर डिव्हाइसवरून पाहता तिथे काहीही डाउनलोड होत नाही आणि तुम्हाला हे पेज उघडे ठेवण्याची गरज नाही.
 
-journal.window.settings.spoken.readiness.auto.total = तुमच्या जर्नलचा कॉम्प्युटर { $language } वर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $total_size } आकाराच्या { $language } स्पीच फाइल डाउनलोड करेल. तुम्ही तुमचे जर्नल ज्या इतर डिव्हाइसवरून पाहता तिथे काहीही डाउनलोड होत नाही आणि तुम्हाला हे पेज उघडे ठेवण्याची गरज नाही.
+journal.window.settings.spoken.readiness.auto.total = तुमच्या जर्नलचा कॉम्प्युटर { $language } भाषेवर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $total_size } आकाराच्या { $language } स्पीच फाइल डाउनलोड करेल. तुम्ही तुमचे जर्नल ज्या इतर डिव्हाइसवरून पाहता तिथे काहीही डाउनलोड होत नाही आणि तुम्हाला हे पेज उघडे ठेवण्याची गरज नाही.
 
 journal.window.settings.spoken.readiness.auto.zero.extra = { $language } तुमच्या जर्नलच्या कॉम्प्युटरवर आधीच असलेल्या स्पीच मॉडेल फाइल शेअर करते, त्यामुळे अतिरिक्त मॉडेल डाउनलोडची गरज नाही.
 
@@ -3398,25 +3398,25 @@ journal.window.settings.spoken.readiness.downloading.preparing = तुमच्
 
 journal.window.settings.spoken.readiness.downloading.received.only = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल डाउनलोड होत आहेत ({ $received } डाउनलोड झाले).
 
-journal.window.settings.spoken.readiness.failed = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल तयार करता आल्या नाहीत. खालील स्पीच पॅकमध्ये पुन्हा प्रयत्न करा.
+journal.window.settings.spoken.readiness.failed = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल तयार करता आल्या नाहीत. खालील "स्पीच पॅक" विभागात पुन्हा प्रयत्न करा.
 
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } बोलण्यातील इंग्रजी शब्द उच्चारानुसार देवनागरी लिपीत दिसतात.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } भाषेवर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत. ती तुमच्या जर्नलच्या कॉम्प्युटरवर ट्रान्सक्राइब करण्यासाठी विचारप्रक्रिया व्ह्यूमधील "सेवेवर ऑडिओ ट्रान्सक्राइब करा" बंद करा.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } वर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत.
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } भाषेवर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत.
 
-journal.window.settings.spoken.readiness.lane.disabled = स्पीच ट्रान्सक्रिप्शन सध्या सक्रिय नाही. स्पीच ट्रान्सक्रिप्शन सक्रिय होईपर्यंत { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.settings.spoken.readiness.lane.disabled = स्पीच ट्रान्सक्रिप्शन सध्या सक्रिय नाही. स्पीच ट्रान्सक्रिप्शन सक्रिय होईपर्यंत { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.settings.spoken.readiness.low.disk = { $language } स्पीच फाइल इंस्टॉल करण्यासाठी तुमच्या जर्नलच्या कॉम्प्युटरवर सुमारे { $required } मोकळी जागा आवश्यक आहे (सध्या { $free } मोकळी आहे). त्या कॉम्प्युटरवर जागा मोकळी करा आणि नंतर खालील स्पीच पॅकमध्ये पुन्हा प्रयत्न करा.
+journal.window.settings.spoken.readiness.low.disk = { $language } स्पीच फाइल इंस्टॉल करण्यासाठी तुमच्या जर्नलच्या कॉम्प्युटरवर सुमारे { $required } मोकळी जागा आवश्यक आहे (सध्या { $free } मोकळी आहे). त्या कॉम्प्युटरवर जागा मोकळी करा आणि नंतर खालील "स्पीच पॅक" विभागात पुन्हा प्रयत्न करा.
 
-journal.window.settings.spoken.readiness.manual = तुमच्या जर्नलसाठी आपोआप स्पीच पॅक डाउनलोड बंद आहेत. तुम्ही खालील स्पीच पॅकमध्ये { $language } इंस्टॉल करेपर्यंत { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.settings.spoken.readiness.manual = तुमच्या जर्नलसाठी स्पीच पॅक आपोआप डाउनलोड होणे बंद आहे. तुम्ही खालील "स्पीच पॅक" विभागात { $language } इंस्टॉल करेपर्यंत { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.settings.spoken.readiness.metered = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन असल्यामुळे आपोआप डाउनलोड पॉज केले आहेत. मीटर न केलेल्या नेटवर्कवर आल्यावर तो प्रतीक्षेतील किंवा नवीन { $language } रेकॉर्डिंगसाठी स्पीच फाइल डाउनलोड करेल किंवा तुम्ही खालील स्पीच पॅकमध्ये डाउनलोड सुरू करू शकता.
+journal.window.settings.spoken.readiness.metered = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन असल्यामुळे आपोआप डाउनलोड होणे पॉज केले आहे. मीटर न केलेल्या नेटवर्कवर आल्यावर तो प्रतीक्षेतील किंवा नवीन { $language } रेकॉर्डिंगसाठी स्पीच फाइल डाउनलोड करेल किंवा तुम्ही खालील "स्पीच पॅक" विभागात डाउनलोड सुरू करू शकता.
 
 journal.window.settings.spoken.readiness.not.offered.yet = { $language } बोलणे मजकुरात बदलण्याची सोय अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग, त्यांमध्ये कोणतीही भाषा बोलली असली तरी, तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. तुमच्या जर्नलसाठी हे तयार होताच ती आपोआप ट्रान्सक्राइब होतात. तुम्ही प्रामुख्याने दुसरी भाषा बोलत असल्यास नवीन ऑडिओ रेकॉर्डिंगसाठी ती वर निवडा.
 
-journal.window.settings.spoken.readiness.offline = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे ({ $saved } सेव्ह केले). ते आपोआप पुन्हा प्रयत्न करेल.
+journal.window.settings.spoken.readiness.offline = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे (सेव्ह केलेले: { $saved }). ते आपोआप पुन्हा प्रयत्न करेल.
 
 journal.window.settings.spoken.readiness.offline.zero.saved = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे. ते आपोआप पुन्हा प्रयत्न करेल.
 
@@ -3430,19 +3430,19 @@ journal.window.settings.spoken.readiness.ready.baseline.local = तुमच्�
 
 journal.window.settings.spoken.readiness.ready.shared = तुमच्या जर्नलच्या कॉम्प्युटरवर तयार. अतिरिक्त डाउनलोडशिवाय तिथे आधीच इंस्टॉल केलेल्या स्पीच फाइल वापरते.
 
-journal.window.settings.spoken.readiness.ready.update.failed = तुमच्या जर्नलच्या कॉम्प्युटरवर तयार (इंस्टॉल केलेल्या { $language } स्पीच फाइल वापरून). एक अपडेट पूर्ण होऊ शकले नाही; खालील स्पीच पॅकमध्ये पुन्हा प्रयत्न करा.
+journal.window.settings.spoken.readiness.ready.update.failed = तुमच्या जर्नलच्या कॉम्प्युटरवर तयार (इंस्टॉल केलेल्या { $language } स्पीच फाइल वापरून). एक अपडेट पूर्ण होऊ शकले नाही; खालील "स्पीच पॅक" विभागात पुन्हा प्रयत्न करा.
 
 journal.window.settings.spoken.readiness.route.local.indic = तुमच्या जर्नलच्या कॉम्प्युटरवरील { $language } ट्रान्सक्रिप्शन Parakeet नाही, तर CPU वरील IndicConformer 600M स्पीच पॅक वापरते.
 
 journal.window.settings.spoken.readiness.route.local.pack = तुमच्या जर्नलच्या कॉम्प्युटरवरील { $language } ट्रान्सक्रिप्शन Parakeet नाही, तर CPU वरील लोकल स्पीच पॅक वापरते.
 
-journal.window.settings.spoken.readiness.suppressed = या जर्नलसाठी { $language } स्पीच फाइल बंद केल्या होत्या. बोलली जाणारी भाषा बदलल्याने त्या इंस्टॉल होणार नाहीत. { $language } पुन्हा चालू करण्यासाठी खालील स्पीच पॅकमध्ये ते इंस्टॉल करा.
+journal.window.settings.spoken.readiness.suppressed = या जर्नलसाठी { $language } स्पीच फाइल बंद केल्या होत्या. बोलली जाणारी भाषा बदलल्याने त्या इंस्टॉल होणार नाहीत. { $language } पुन्हा चालू करण्यासाठी खालील "स्पीच पॅक" विभागात त्या स्पीच फाइल इंस्टॉल करा.
 
-journal.window.settings.spoken.readiness.target.unsupported = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकल पद्धतीने ट्रान्सक्राइब करू शकत नाही. तुमची सेव्ह केलेली निवड तशीच राहते आणि { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.settings.spoken.readiness.target.unsupported = तुमच्या जर्नलचा कॉम्प्युटर { $language } लोकल पद्धतीने ट्रान्सक्राइब करू शकत नाही. तुमची सेव्ह केलेली निवड तशीच राहते आणि { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
 journal.window.settings.spoken.readiness.unknown = सध्या तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल तयार आहेत का हे तपासता आले नाही.
 
-journal.window.settings.spoken.readiness.unsupported.language = या आवृत्तीमध्ये { $language } ट्रान्सक्रिप्शन उपलब्ध नाही. तुमची सेव्ह केलेली निवड तशीच राहते आणि { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
+journal.window.settings.spoken.readiness.unsupported.language = या आवृत्तीमध्ये { $language } ट्रान्सक्रिप्शन उपलब्ध नाही. तुमची सेव्ह केलेली निवड तशीच राहते आणि { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
 journal.window.settings.spoken.readiness.unsupported.language.follow.dark = या आवृत्तीमध्ये { $language } ट्रान्सक्रिप्शन उपलब्ध नाही, त्यामुळे { $language } बोलण्याचे ट्रान्सक्रिप्ट वाचण्याजोगे नसतील.
 
@@ -3552,7 +3552,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = सर्व ठेवा
 
-journal.window.settings.storage.retention.safe.note = ट्रान्सक्रिप्ट, स्क्रीनची वर्णने, ॲक्टिव्हिटी, सारांश आणि आठवणी सुरक्षित राहतात. तुम्ही मूळ फाइल व्ह्यूमध्ये मंजूर करेपर्यंत तुमच्या जर्नलच्या कॉम्प्युटरवरून काहीही काढून टाकले जात नाही.
+journal.window.settings.storage.retention.safe.note = ट्रान्सक्रिप्ट, स्क्रीनची वर्णने, ॲक्टिव्हिटी, सारांश आणि आठवणी शाबूत राहतात. तुम्ही मूळ फाइल व्ह्यूमध्ये ते मंजूर करेपर्यंत तुमच्या जर्नलच्या कॉम्प्युटरवरून काहीही काढून टाकले जात नाही.
 
 journal.window.settings.storage.storage.config = स्टोरेज सेटिंग्ज वाचता आल्या नाहीत.
 
@@ -4101,7 +4101,7 @@ journal.window.settings.visible.text.action.log = क्रियांचा �
 
 journal.window.settings.visible.text.add.activity = ॲक्टिव्हिटी जोडा
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंगमधून आला असेल.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटांना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंगमधून आला असेल.
 
 journal.window.settings.visible.text.ai = AI
 
@@ -4137,7 +4137,7 @@ journal.window.settings.visible.text.categories = प्रकार
 
 journal.window.settings.visible.text.checking = तपासत आहे…
 
-journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 } ओव्हरराइड निवडा किंवा इमोजी वापरत रहा
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 } ओव्हरराइड निवडा किंवा इमोजी वापरत राहा
 
 journal.window.settings.visible.text.choose.whether.to.keep.your.original = तुमचा मूळ ऑडिओ, व्हिडिओ आणि स्क्रीनची चित्रे ठेवायची की प्रोसेसिंगनंतर काढून टाकण्याच्या सूचीमध्ये घ्यायची ते निवडा.
 
@@ -4175,7 +4175,7 @@ journal.window.settings.visible.text.couldn.t.check.which.programs.have.reached 
 
 journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कोणती निवड सेव्ह आहे याची पुष्टी करता आली नाही. तपासण्यासाठी पेज पुन्हा लोड करा.
 
-journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी करता आले नाही. मजकूर निवडून कॉपी करा.
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी करता आले नाही. मजकूर निवडा आणि कॉपी करा.
 
 journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } डिस्कनेक्ट करता आले नाही. पुन्हा प्रयत्न करा.
 
@@ -4237,7 +4237,7 @@ journal.window.settings.visible.text.faces.photos.clear.stays = तुमचे 
 
 journal.window.settings.visible.text.faces.photos.description = तुमचे जर्नल तुमच्या मीटिंग रेकॉर्डिंग आणि फोटोमध्ये चेहरे शोधते, मीटिंगमधून ओळखलेल्या लोकांना त्या फोटोशी जोडते आणि त्यांच्यासाठी प्रोफाइल फोटो सुचवते. तुम्ही फोटो निवडता किंवा कोणताही नाही असे ठरवता.
 
-journal.window.settings.visible.text.faces.photos.how.agents = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंग किंवा फोटोमधून आला असेल.
+journal.window.settings.visible.text.faces.photos.how.agents = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटांना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंग किंवा फोटोमधून आला असेल.
 
 journal.window.settings.visible.text.faces.photos.how.matching = मीटिंगमध्ये, चेहरा त्यांच्या नावाशेजारी किंवा त्यांच्या व्हिडिओ टाइलमध्ये एकटा असेल तरच तो एखाद्या व्यक्तीशी जुळवला जातो. फोटोमध्ये, तो फक्त मीटिंगमधून तुमच्या जर्नलला आधीच ओळखीच्या असलेल्या लोकांशीच जुळवला जातो. फोटो चालू असताना, इतर लोकांनी तुमच्या क्षणांजवळ काढलेले सेव्ह किंवा शेअर केलेले फोटो जर्नलमध्ये आणायचे की नाही हे ठरवण्यासाठीही हे ते तपासते. तुम्ही निवडल्यानंतरच फोटो त्या व्यक्तीचा मानला जातो.
 
@@ -4421,7 +4421,7 @@ journal.window.settings.visible.text.system = { $slot1 }(सिस्टम)
 
 journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = तुमच्या जर्नलची कुठेही नेता येणारी कॉपी घ्या किंवा ते दुसऱ्या कॉम्प्युटरवर हलवा
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = लोकांना वेगळे ओळखण्यासाठी ते वापरत असलेला चेहऱ्याचा डेटा तुमच्या जर्नलमध्येच राहतो. तो तुम्ही कनेक्ट केलेल्या एजंटना कधीही पाठवला जात नाही; फक्त प्रोफाइल फोटो पाठवला जातो.
+journal.window.settings.visible.text.the.face.details.it.uses.to = लोकांना वेगळे ओळखण्यासाठी ते वापरत असलेला चेहऱ्याचा डेटा तुमच्या जर्नलमध्येच राहतो. तो तुम्ही कनेक्ट केलेल्या एजंटांना कधीही पाठवला जात नाही; फक्त प्रोफाइल फोटो पाठवला जातो.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = शब्द सेव्ह झाले आहेत, पण मूळ ऑडिओ अजून हटवलेला नाही. तुमचे जर्नल पुन्हा प्रयत्न करेल.
 

@@ -88,7 +88,7 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.request.failed = ती पायरी पूर्ण करता आली नाही. पुन्हा प्रयत्न करा.
 
-journal.setup.request.unanswered = प्रतिसाद नाही
+journal.setup.request.unanswered = उत्तर नाही
 
 journal.window.body.accessible.name.body.views = शरीर व्ह्यू
 
@@ -1100,7 +1100,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = तुमच्या जर्नलमध्ये इतरत्र त्यांतून तयार झालेल्या ॲक्टिव्हिटी, सारांश आणि घटक आहेत तेथेच राहतात आणि त्यांत अजूनही त्यांचा उल्लेख असू शकतो.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांतून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो आणि त्यांच्या दिवसांचे आणि आठवड्यांचे सारांश लेखन शोधातून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेने उरलेल्या डेटामधून ते पुन्हा लिहिते.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
 journal.window.import.consent.import.removal.title.delete.this.import = हा इंपोर्ट हटवायचा का?
 
@@ -1163,7 +1163,7 @@ journal.window.import.content.month.heading.count = { $quantity ->
 
 journal.window.import.content.speaker.assistant = सहाय्यक
 
-journal.window.import.content.speaker.human = माणूस
+journal.window.import.content.speaker.human = मानव
 
 journal.window.import.content.speaker.unknown = अज्ञात
 
@@ -1209,7 +1209,7 @@ journal.window.import.day.one.size = हा एक्सपोर्ट वा�
 
 journal.window.import.day.one.unlinked = जुळणारी नोंद नसलेल्या फाइल
 
-journal.window.import.day.one.unplaced = वापरता येण्याजोगी तारीख नसलेल्या नोंदी
+journal.window.import.day.one.unplaced = वापरण्यायोग्य तारीख नसलेल्या नोंदी
 
 journal.window.import.day.one.unsupported = तुमचे जर्नल वाचू शकत नसलेल्या स्वरूपातील अटॅचमेंट
 
@@ -1842,7 +1842,7 @@ journal.window.import.handoff.notebook = नोटबुकचे नाव (ऐ
 
 journal.window.import.handoff.origin.android = android साठी solstone ॲपमधून
 
-journal.window.import.handoff.origin.browser = तुमच्या ब्राउझरमधून
+journal.window.import.handoff.origin.browser = तुमच्या ब्राउझरवरून
 
 journal.window.import.handoff.origin.cli = कमांड लाइनवरून
 
@@ -3142,7 +3142,7 @@ journal.window.import.strings.merge.summary.merge.summary = एकत्री�
 
 journal.window.import.strings.mime.type.mime.type = MIME प्रकार
 
-journal.window.import.strings.not.started.not.started = सुरू झाले नाही
+journal.window.import.strings.not.started.not.started = सुरू झालेले नाही
 
 journal.window.import.strings.nothing.to.import.nothing.to.import = इंपोर्ट करण्यासाठी काही नाही
 
@@ -3238,11 +3238,11 @@ journal.window.import.takeoutphotos.action.viewimport = हा इंपोर�
 
 journal.window.import.takeoutphotos.back = इंपोर्टकडे परत
 
-journal.window.import.takeoutphotos.cancelled.heading = इंपोर्ट रद्द केला
+journal.window.import.takeoutphotos.cancelled.heading = इंपोर्ट रद्द झाला
 
-journal.window.import.takeoutphotos.cancelled.nomore = आणखी फोटो येणार नाहीत. तुमचा एक्सपोर्ट आहे तेथेच राहतो.
+journal.window.import.takeoutphotos.cancelled.nomore = आणखी फोटो येणार नाहीत. तुमचा एक्सपोर्ट आहे तिथेच राहतो.
 
-journal.window.import.takeoutphotos.cancelled.none = तुमच्या जर्नलमध्ये काहीही जोडले गेले नाही. तुमचा एक्सपोर्ट आहे तेथेच राहतो.
+journal.window.import.takeoutphotos.cancelled.none = तुमच्या जर्नलमध्ये काहीही जोडले गेले नाही. तुमचा एक्सपोर्ट आहे तिथेच राहतो.
 
 journal.window.import.takeoutphotos.checked = { $quantity ->
     [one] 1 फोटो आहे तिथेच तपासला.
@@ -3271,7 +3271,7 @@ journal.window.import.takeoutphotos.idle.heading = Google Takeout मधील �
 
 journal.window.import.takeoutphotos.leftout.ambiguous = अस्पष्ट तारीख किंवा जुळणी
 
-journal.window.import.takeoutphotos.leftout.busymoments = गडबडीच्या क्षणांतील जास्तीचे फोटो
+journal.window.import.takeoutphotos.leftout.busymoments = गडबडीच्या क्षणांमधील अतिरिक्त फोटो
 
 journal.window.import.takeoutphotos.leftout.footer = वगळलेल्या कोणत्याही आयटमचा फोटो कंटेंट ठेवला जात नाही. तुमचा एक्सपोर्ट अबाधित राहतो.
 
@@ -3436,7 +3436,7 @@ journal.window.import.transfer.discard.action = अपलोड टाकून 
 
 journal.window.import.transfer.discard.body.device = आत्तापर्यंत तुमच्या जर्नलमध्ये अपलोड झालेले { $sent } टाकून दिले जातात, त्यामुळे तुम्हाला अपलोड पुन्हा सुरू करावे लागेल. तुमच्या { $device } वर काहीही बदलत नाही.
 
-journal.window.import.transfer.discard.body.empty = यामुळे हे अपलोड थांबते, त्यामुळे तुम्हाला ते पुन्हा सुरू करावे लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
+journal.window.import.transfer.discard.body.empty = यामुळे हे अपलोड थांबते, त्यामुळे तुम्हाला ते सुरुवातीपासून सुरू करावे लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
 
 journal.window.import.transfer.discard.body.generic = आत्तापर्यंत तुमच्या जर्नलमध्ये अपलोड झालेले { $sent } टाकून दिले जातात, त्यामुळे तुम्हाला अपलोड पुन्हा सुरू करावे लागेल. तुमच्या डिव्हाइसवर काहीही बदलत नाही.
 
@@ -3446,7 +3446,7 @@ journal.window.import.transfer.discard.keep.uploading = अपलोड चा�
 
 journal.window.import.transfer.discard.title = हे अपलोड टाकून द्यायचे का?
 
-journal.window.import.transfer.error.expired = हा अपूर्ण इंपोर्ट आता खुला नाही. पुन्हा सुरू करण्यासाठी प्रयत्न करा.
+journal.window.import.transfer.error.expired = हा अपूर्ण इंपोर्ट आता खुला नाही. सुरुवातीपासून सुरू करण्यासाठी पुन्हा प्रयत्न करा.
 
 journal.window.import.transfer.error.integrity = फाइल जशीच्या तशी पोहोचली नाही. ती पुन्हा पाठवून पहा.
 
@@ -3779,7 +3779,7 @@ journal.window.notifications.door.count = { $count ->
 
 journal.window.notifications.door.cta = नोटिफिकेशन उघडा
 
-journal.window.notifications.door.unknown = अलीकडील नोटिफिकेशन
+journal.window.notifications.door.unknown = अलीकडची नोटिफिकेशन
 
 journal.window.notifications.door.zero = सर्व अद्ययावत आहे
 
@@ -3940,7 +3940,7 @@ journal.window.notifications.settings.devices.unpair = तुमच्या ज
 
 journal.window.notifications.settings.history.body = अलर्ट बंद असतानाही तुमच्या जर्नलमध्ये सेव्ह केलेली प्रत्येक नोटिफिकेशन वाचा.
 
-journal.window.notifications.settings.history.title = नोटिफिकेशन इतिहास
+journal.window.notifications.settings.history.title = नोटिफिकेशनचा इतिहास
 
 journal.window.notifications.settled = येथे आता काहीही करायचे नाही.
 

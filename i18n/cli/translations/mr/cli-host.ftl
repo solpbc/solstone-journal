@@ -892,7 +892,7 @@ journal.cli.host.config.show.source.user.toml = युजर कॉन्फि�
 
 journal.cli.host.config.state.active = सक्रिय
 
-journal.cli.host.config.state.not.active = निष्क्रिय
+journal.cli.host.config.state.not.active = सक्रिय नाही
 
 journal.cli.host.config.usage = वापर: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
@@ -1144,7 +1144,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = इ�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet फाइल: { $literal_2 } वरून { $model } { $literal_4 } मॉडेल ({ $literal_3 }) डाउनलोड करत आहे. { $literal_1 } पहा.
 
-journal.cli.host.install.models.help.v2 = वापर: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term } चे बंडल केलेले { $argument } मॉडेल इंस्टॉल करा आणि पडताळा (लोकल { $argument_8 } आणि बंडल केलेल्या{ $line_break }{ $term_9 }{ $path } फाइल). डीफॉल्ट कृती लोकल { $argument_8 } फाइल तपासते आणि नसल्यास{ $line_break }डाउनलोड करते; { $flag } पुन्हा डाउनलोड करते; { $flag_12 } फक्त पडताळते आणि कोणतीही समस्या आल्यास{ $line_break }शून्य नसलेल्या कोडसह बाहेर पडते.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }डाउनलोड न करता बंडल केलेल्या फाइल आणि लोकल { $argument_8 } फाइल{ $line_break }{ $spaces_24 }पडताळा.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }तयारीकडे दुर्लक्ष करा आणि लोकल { $argument_8 } फाइल पुन्हा आणा आणि{ $line_break }{ $spaces_24 }पडताळा.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }फक्त जर्नल तयार होण्यासाठी आवश्यक असलेली बंडल केलेली मॉडेल इंस्टॉल करा{ $line_break }{ $spaces_24 }किंवा पडताळा; पर्यायी प्रदाते आणू नका.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }इंस्टॉल किंवा पडताळणी करण्यासाठी जर्नल प्रकार. { $literal } हे { $literal_27 }{ $path_28 } वर{ $line_break }{ $spaces_24 }{ $argument_26 } वापरते, आणि नंतर आपोआप शोधते ({ $literal }).{ $line_break }
+journal.cli.host.install.models.help.v2 = वापर: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term } चे बंडल केलेले { $argument } मॉडेल इंस्टॉल करा आणि पडताळा (लोकल { $argument_8 } आणि बंडल केलेल्या{ $line_break }{ $term_9 }{ $path } फाइल). डीफॉल्ट कृती लोकल { $argument_8 } फाइल तपासते आणि नसल्यास{ $line_break }डाउनलोड करते; { $flag } पुन्हा डाउनलोड करते; { $flag_12 } फक्त पडताळते आणि कोणतीही समस्या आल्यास{ $line_break }शून्य नसलेल्या कोडसह बाहेर पडते.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }डाउनलोड न करता बंडल केलेल्या फाइल आणि लोकल { $argument_8 } फाइल{ $line_break }{ $spaces_24 }पडताळा.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }तयारीकडे दुर्लक्ष करा आणि लोकल { $argument_8 } फाइल पुन्हा आणा आणि{ $line_break }{ $spaces_24 }पडताळा.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }फक्त जर्नल तयार होण्यासाठी आवश्यक असलेली बंडल केलेली मॉडेल इंस्टॉल करा{ $line_break }{ $spaces_24 }किंवा पडताळा; ऐच्छिक प्रदाते आणू नका.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }इंस्टॉल किंवा पडताळणी करण्यासाठी जर्नल प्रकार. { $literal } हे { $literal_27 }{ $path_28 } वर{ $line_break }{ $spaces_24 }{ $argument_26 } वापरते, आणि नंतर आपोआप शोधते ({ $literal }).{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } इंस्टॉल: सपोर्ट नसलेला प्लॅटफॉर्म { $os }/{ $arch }; { $literal_1 } वस्तू-ओळख फाइल वगळत आहे
 
@@ -1437,9 +1437,9 @@ journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate }: या जर्नलचे कॉन्फिगरेशन वाचता आले नाही.
 
-journal.cli.host.mcp.pairing.at.pairing.revoke.no.active.pairing.code.to.revoke = { $command_solstone_journal_mcp_pairing_revoke }: ॲक्सेस काढून घेण्यासाठी कोणताही सक्रिय पेअरिंग कोड नाही
+journal.cli.host.mcp.pairing.at.pairing.revoke.no.active.pairing.code.to.revoke = { $command_solstone_journal_mcp_pairing_revoke }: रद्द करण्यासाठी कोणताही सक्रिय पेअरिंग कोड नाही
 
-journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = सक्रिय पेअरिंग कोडचा ॲक्सेस काढून घेतला.
+journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = सक्रिय पेअरिंग कोड रद्द केला.
 
 journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = हे आत्ताच सेव्ह करा. हे पुन्हा दाखवले जाणार नाही आणि परत मिळवता येणार नाही:
 
@@ -1447,11 +1447,11 @@ journal.cli.host.mcp.pairing.generate.help = वापर: { $syntax }{ $line_br
 
 journal.cli.host.mcp.pairing.generated = पेअरिंग कोड तयार केला, जो 10 मिनिटे आणि एका वापरासाठी वैध आहे.
 
-journal.cli.host.mcp.pairing.help = वापर: { $syntax }{ $line_break }{ $line_break }एजंट पेअरिंग कोड व्यवस्थापित करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $line_break }उप-कमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }पेअरिंग कोड तयार करा{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }सध्याच्या पेअरिंग कोडचा ॲक्सेस काढून घ्या{ $line_break }
+journal.cli.host.mcp.pairing.help = वापर: { $syntax }{ $line_break }{ $line_break }एजंट पेअरिंग कोड व्यवस्थापित करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $line_break }उप-कमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }पेअरिंग कोड तयार करा{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }सध्याचा पेअरिंग कोड रद्द करा{ $line_break }
 
 journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_pairing } या बिल्डमध्ये कंपाइल केलेले नाही
 
-journal.cli.host.mcp.pairing.revoke.help = वापर: { $syntax }{ $line_break }{ $line_break }सध्याच्या पेअरिंग कोडचा ॲक्सेस काढून घ्या.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }
+journal.cli.host.mcp.pairing.revoke.help = वापर: { $syntax }{ $line_break }{ $line_break }सध्याचा पेअरिंग कोड रद्द करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }
 
 journal.cli.host.mcp.permission.categories = प्रकार:          { $categories }
 
@@ -1461,20 +1461,20 @@ journal.cli.host.mcp.permission.cleared.permission.for.connection = कनेक
 
 journal.cli.host.mcp.permission.connection = कनेक्शन:          { $connection }
 
-journal.cli.host.mcp.permission.generation = पिढी:           { $generation }
+journal.cli.host.mcp.permission.generation = आवृत्ती क्रमांक:    { $generation }
 
 journal.cli.host.mcp.permission.help = वापर: { $syntax }{ $line_break }{ $line_break }कनेक्शन परवानग्या व्यवस्थापित करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $line_break }उप-कमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }सर्व कनेक्शनसाठी किंवा एकासाठी परवानग्या दाखवा{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }एका कनेक्शनच्या परवानग्या सेट करा{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }एका कनेक्शनच्या परवानग्या काढून टाका{ $line_break }
 
 journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
-    [paused] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचन: पैलू ({ $facets })
-    [active] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचन: पैलू ({ $facets })
-   *[unknown] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचन: पैलू ({ $facets })
+    [paused] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचन: पैलू ({ $facets })
+    [active] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचन: पैलू ({ $facets })
+   *[unknown] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचन: पैलू ({ $facets })
 }
 
 journal.cli.host.mcp.permission.list.none.v2 = { $state ->
-    [paused] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचण्याची परवानगी नाही
-    [active] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचण्याची परवानगी नाही
-   *[unknown] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचण्याची परवानगी नाही
+    [paused] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचण्याची परवानगी नाही
+    [active] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचण्याची परवानगी नाही
+   *[unknown] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचण्याची परवानगी नाही
 }
 
 journal.cli.host.mcp.permission.list.tiles.off = टाइल: बंद
@@ -1488,9 +1488,9 @@ journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $t
 journal.cli.host.mcp.permission.list.tiles.unreadable = टाइल: वाचता आले नाही
 
 journal.cli.host.mcp.permission.list.whole.v2 = { $state ->
-    [paused] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचन: { $literal_whole_journal }
-    [active] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचन: { $literal_whole_journal }
-   *[unknown] { $connection }{ $tab }पिढी: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचन: { $literal_whole_journal }
+    [paused] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: पॉज केले{ $tab }वाचन: { $literal_whole_journal }
+    [active] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: सक्रिय{ $tab }वाचन: { $literal_whole_journal }
+   *[unknown] { $connection }{ $tab }आवृत्ती क्रमांक: { $generation }{ $tab }स्थिती: अज्ञात{ $tab }वाचन: { $literal_whole_journal }
 }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = कोणत्याही { $literal_mcp } कनेक्शन परवानग्या कॉन्फिगर केलेल्या नाहीत.
@@ -1529,7 +1529,7 @@ journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $
 
 journal.cli.host.mcp.permission.set.help.v3 = वापर: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }एका कनेक्शनच्या परवानग्या सेट करा.{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }लेबलनुसार Bearer टोकन कनेक्शन{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }क्लायंट ID नुसार { $term } कनेक्शन{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } सह, एका क्लायंट ID साठी अनेक परवानग्या असल्यास कोणती ते द्या{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }हे कनेक्शन वाचू शकते असा प्रकार (प्रत्येक प्रकारासाठी पुन्हा द्या){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }जर्नल वाचण्यासाठी नावानुसार फक्त हा पैलू; अधिक पैलूंसाठी पुन्हा द्या (डीफॉल्ट: संपूर्ण जर्नल){ $line_break }
 
-journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = कनेक्शन { $connection } साठी { $literal_mcp } वाचन परवानगी सेट केली (पिढी { $generation }).
+journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = कनेक्शन { $connection } साठी { $literal_mcp } वाचन परवानगी सेट केली (आवृत्ती क्रमांक { $generation }).
 
 journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset } हे { $flag_category } किंवा { $flag_places_precision } सोबत एकत्र वापरता येत नाही
 
@@ -1705,7 +1705,7 @@ journal.cli.host.parser.mcp.oauth.invalid.mcp.oauth.command.value = { $command }
 
 journal.cli.host.parser.mcp.oauth.the.following.arguments.are.required.list.revoke = { $command }: त्रुटी: खालील आर्ग्युमेंट आवश्यक आहेत: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: त्रुटी: पर्यायी { $syntax } आर्ग्युमेंट अपेक्षित आहे
+journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: त्रुटी: ऐच्छिक { $syntax } आर्ग्युमेंट अपेक्षित आहे
 
 journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $command }: त्रुटी: अवैध { $term } पेअरिंग कमांड: { $value }
 
@@ -2207,7 +2207,7 @@ journal.cli.host.supervisor.binding.unreadable = सेव्ह केलेल
 
 journal.cli.host.supervisor.help = वापर: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }जर्नल सिस्टमची स्थिती तपासा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } पोर्ट (0 = उपलब्ध पोर्ट आपोआप निवडा){ $line_break }{ $line_break }पर्याय:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }मध्यरात्रीची दैनंदिन प्रोसेसिंग फेरी बंद करा{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } सर्व्हर सुरू करू नका (डीबगिंगसाठी{ $line_break }{ $spaces_21 }स्वतः चालवा){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }खाजगी नेटवर्क रिले सुरू करू नका{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term } वेब ॲप सुरू करू नका{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }वेळापत्रक इंजिन सुरू करू नका किंवा चालवू नका{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }नेहमीच्या जर्नल शोधाऐवजी हा पाथ जर्नलचे रूट म्हणून{ $line_break }{ $spaces_21 }वापरा.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }पेअर केलेल्या डिव्हाइसच्या मार्गाचा पोर्ट (डीफॉल्ट: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }सविस्तर आउटपुट चालू करा{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }डीबग लॉगिंग चालू करा{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = पुन्हा इंस्टॉल किंवा अनइंस्टॉल केल्याने हे प्रोग्राम फोल्डर काढून टाकले जाते. याच्या बाहेर जर्नलचे स्थान निवडा. तुमचे जर्नल आधीच तिथे असल्यास, journal ॲप बंद करा. सेटअप पूर्ण झाले असल्यास, `{ $stop }` चालवा, मग `{ $uninstall }` चालवून ते पूर्ण होण्याची प्रतीक्षा करा. पुन्हा इंस्टॉल किंवा अनइंस्टॉल करण्यापूर्वी संपूर्ण जर्नल फोल्डर प्रोग्राम फोल्डरच्या बाहेर हलवा, आणि नंतर `{ $setup }` ने त्याचे नवीन स्थान निवडा ({ $path } च्या जागी नवीन स्थान द्या).
+journal.cli.host.supervisor.journal.program.folder = पुन्हा इंस्टॉल किंवा अनइंस्टॉल केल्याने हे प्रोग्राम फोल्डर काढून टाकले जाते. याच्या बाहेर जर्नलचे स्थान निवडा. तुमचे जर्नल आधीच तिथे असल्यास, journal ॲप बंद करा. सेटअप पूर्ण झाला असल्यास, `{ $stop }` चालवा, मग `{ $uninstall }` चालवून ते यशस्वी होण्याची प्रतीक्षा करा. पुन्हा इंस्टॉल किंवा अनइंस्टॉल करण्यापूर्वी संपूर्ण जर्नल फोल्डर प्रोग्राम फोल्डरच्या बाहेर हलवा, आणि नंतर `{ $setup }` ने त्याचे नवीन स्थान निवडा ({ $path } च्या जागी नवीन स्थान द्या).
 
 journal.cli.host.supervisor.journal.token.mismatch = या इंस्टॉलेशनची पडताळणी करता आली नाही.{ $line_break }ते तपासण्यासाठी `{ $setup }` चालवा. सेटअप यशस्वी झाल्यास पुन्हा प्रयत्न करा.{ $line_break }तपशील: सेव्ह केलेली इंस्टॉलेशनची जोडणी वेगळ्या जर्नलसाठी आहे
 
@@ -2880,11 +2880,11 @@ journal.cli.talent.daily.maintenance.primary = देखभाल आउटप�
 
 journal.cli.talent.daily.maintenance.snapshot = गोठवलेला दैनंदिन-वेळ स्नॅपशॉट नाही
 
-journal.cli.talent.daily.observer.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर मोजलेले मूल्य बदलले
+journal.cli.talent.daily.observer.changed = विसंगती: प्रॉम्प्टच्या तयारीनंतर नोंद बदलली
 
 journal.cli.talent.daily.observer.conflict = विसंगती: { $error }
 
-journal.cli.talent.daily.observer.entity.gone = विसंगती: मोजलेल्या मूल्याशी संबंधित घटक नाहीसा झाला
+journal.cli.talent.daily.observer.entity.gone = विसंगती: नोंदीशी संबंधित घटक नाहीसा झाला
 
 journal.cli.talent.daily.observer.validation = प्रमाणीकरण: { $error }
 
@@ -3075,7 +3075,7 @@ journal.cli.talent.hook.briefing.failed = सकाळच्या गोषव�
 
 journal.cli.talent.hook.budget = तयार केलेली विनंती किमान इनपुट मर्यादेत बसत नाही
 
-journal.cli.talent.hook.daily.lookback = दैनंदिन वेळापत्रकातील मागील दिवसांची श्रेणी { $range } च्या बाहेर आहे
+journal.cli.talent.hook.daily.lookback = दैनंदिन वेळापत्रकातील मागे पाहण्याचा कालावधी { $range } च्या बाहेर आहे
 
 journal.cli.talent.hook.day.invalid = अवैध किंवा पार्स न करता येणारी तारीख: '{ $day }'
 

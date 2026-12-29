@@ -475,11 +475,11 @@ journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp फाइल
 
 journal.cli.install.fit.check.disk = डिस्क
 
-journal.cli.install.fit.check.gpu = GPU
+journal.cli.install.fit.check.gpu = gpu
 
 journal.cli.install.fit.check.platform = प्लॅटफॉर्म
 
-journal.cli.install.fit.check.ram = RAM
+journal.cli.install.fit.check.ram = ram
 
 journal.cli.install.fit.disk.insufficient = { $requirement } साठी डिस्कवर पुरेशी जागा नाही (आवश्यक { $required } GB, उपलब्ध { $available } GB)
 
@@ -1039,7 +1039,7 @@ journal.cli.journal.archive.import.stage = { $path } येथे तयार�
 
 journal.cli.journal.archive.import.stage.changed = आर्काइव्ह तयारीची वरची डिरेक्टरी बदलली
 
-journal.cli.journal.archive.import.stopped = इंपोर्ट थांबले
+journal.cli.journal.archive.import.stopped = इंपोर्ट थांबला
 
 journal.cli.journal.archive.import.symlink = सिम्बॉलिक लिंक
 
@@ -1680,7 +1680,7 @@ journal.cli.journal.facet.record.declaration.damaged = पैलू घोषण
 
 journal.cli.journal.facet.record.declaration.exists = पैलू घोषणा आधीच अस्तित्वात आहे: { $path }
 
-journal.cli.journal.facet.record.declaration.invalid = पैलू घोषणा ऑब्जेक्ट नाही: { $path }
+journal.cli.journal.facet.record.declaration.invalid = पैलूची घोषणा ऑब्जेक्ट नाही: { $path }
 
 journal.cli.journal.facet.record.declaration.missing = पैलू घोषणा नाही: { $path }
 
@@ -1752,13 +1752,13 @@ journal.cli.journal.facet.transaction.rollback.failed = ट्रान्झॅ
 
 journal.cli.journal.facet.trash.absent = ते आता ट्रॅशमध्ये नाही
 
-journal.cli.journal.facet.trash.busy = ते आधीच परत मिळवले किंवा मिटवले जात आहे
+journal.cli.journal.facet.trash.busy = ते आधीच रिकव्हर केले किंवा मिटवले जात आहे
 
 journal.cli.journal.facet.trash.io = तुमचा ट्रॅश बदलता आला नाही: { $error }
 
 journal.cli.journal.facet.trash.missing = तुमच्या जर्नलमध्ये असा कोणताही { $item } नाही
 
-journal.cli.journal.facet.trash.unfinished = ते ट्रॅशमध्ये आहे आणि ते पूर्णपणे ठेवण्याचे काम नंतर पूर्ण होईल
+journal.cli.journal.facet.trash.unfinished = ते ट्रॅशमध्ये आहे आणि ते हलवण्याचे काम ट्रॅश पूर्ण करेल
 
 journal.cli.journal.facet.trash.unknown = हे बिल्ड ते परत मिळवू शकत नाही
 
@@ -2089,9 +2089,9 @@ journal.cli.journal.indexer.files.partial = { $rel } अंशतः आत्�
 
 journal.cli.journal.indexer.files.screen.text.source.insert = { $rel } साठी स्क्रीनवरील मजकूर स्रोत जोडणे अयशस्वी: { $error }
 
-journal.cli.journal.indexer.generation.locked = पिढी: { $generation } (ही आवृत्ती { $known } पर्यंत वाचते; लिहिता येते: नाही)
+journal.cli.journal.indexer.generation.locked = आवृत्ती क्रमांक: { $generation } (ही आवृत्ती { $known } पर्यंत वाचते; लिहिता येते: नाही)
 
-journal.cli.journal.indexer.generation.writable = पिढी: { $generation } (ही आवृत्ती { $known } पर्यंत वाचते; लिहिता येते: होय)
+journal.cli.journal.indexer.generation.writable = आवृत्ती क्रमांक: { $generation } (ही आवृत्ती { $known } पर्यंत वाचते; लिहिता येते: होय)
 
 journal.cli.journal.indexer.help.drain = वापर: { $syntax }{ $line_break }रांगेत असलेली शोध अपडेट लागू करा. { $force_flag } मध्ये उशिरा होणारे पुन्हा प्रयत्नही समाविष्ट असतात.{ $line_break }{ $budget_seconds_flag } मुळे N सेकंदांनंतर रांग रिकामी करणे थांबते. 300 सेकंदांपेक्षा कमी वेळ शिल्लक असल्यास संपूर्ण जर्नलचे अपडेट सुरू होत नाही आणि ते रांगेतच राहते.
 
@@ -2289,7 +2289,7 @@ journal.cli.journal.indexer.store.busy = { $operation } साठी निर�
 
 journal.cli.journal.indexer.store.encoding = पाथ वैध { $encoding } नाही: { $path }
 
-journal.cli.journal.indexer.store.generation = शोध निर्देशिका { $brand } च्या नवीन आवृत्तीने लिहिली आहे (निर्देशिका पिढी { $found }; ही आवृत्ती { $known } पर्यंत वाचते), त्यामुळे ही आवृत्ती तिला बदलत नाही
+journal.cli.journal.indexer.store.generation = शोध निर्देशिका { $brand } च्या नवीन आवृत्तीने लिहिली आहे (निर्देशिकेचा आवृत्ती क्रमांक { $found }; ही आवृत्ती { $known } पर्यंत वाचते), त्यामुळे ही आवृत्ती ती तशीच ठेवते
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
@@ -2309,17 +2309,17 @@ journal.cli.journal.indexer.warning = चेतावणी: { $warning }
 
 journal.cli.journal.init.already.done = तुमचे जर्नल आधीच सेट अप केलेले आहे. ते तपासण्यासाठी { $cmd } चालवा.
 
-journal.cli.journal.init.cancelled = सेटअप रद्द केले.
+journal.cli.journal.init.cancelled = सेटअप रद्द केला.
 
 journal.cli.journal.init.error.request = सेटअप विनंती अयशस्वी: { $message }
 
 journal.cli.journal.init.error.utf8 = { $cmd } साठी आर्ग्युमेंट वैध UTF-8 असायला हवीत.
 
-journal.cli.journal.init.finalized = सेटअप पूर्ण झाले.
+journal.cli.journal.init.finalized = सेटअप पूर्ण झाला.
 
-journal.cli.journal.init.help = वापर: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ब्राउझर न उघडता टर्मिनलवरून नवीन जर्नल सेट अप करा.{ $line_break }{ $line_break }सबकमांड:{ $line_break }  { $sub_status }    सध्याची सेटअप प्रगती आणि खूण दाखवा{ $line_break }  { $sub_mark }      खुणेचा प्रस्ताव दाखवा किंवा पुन्हा तयार करा{ $line_break }  { $sub_lock }      सुचवलेली खूण कायमची लॉक करा{ $line_break }  { $sub_thinking }  विचारप्रक्रियेची निवड सेव्ह करा ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूर्ण करा (पर्यायी { $flag_tz }){ $line_break }{ $line_break }विचारप्रक्रियेचे पर्याय:{ $line_break }  { $tok_local }         या कॉम्प्युटरवर मॉडेल चालवा{ $line_break }  { $tok_byo }           तुमचे स्वतःचे मॉडेल वापरा{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग वापरा{ $line_break }  { $tok_later }         नंतर निवडा{ $line_break }{ $line_break }पर्याय:{ $line_break }  { $flag_accept }      सध्याचा किंवा नवीन तयार केलेला खुणेचा प्रस्ताव लॉक करा{ $line_break }  { $flag_prop }  विशिष्ट प्रस्ताव ID लॉक करा{ $line_break }  { $flag_think }     विचारप्रक्रिया निवडा ({ $choices }){ $line_break }  { $flag_tz }     IANA टाइम झोन नाव सेट करा{ $line_break }  { $flag_json }             मशीनला वाचता येणारे आउटपुट दाखवा
+journal.cli.journal.init.help = वापर: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ब्राउझर न उघडता टर्मिनलवरून नवीन जर्नल सेट अप करा.{ $line_break }{ $line_break }सबकमांड:{ $line_break }  { $sub_status }    सध्याची सेटअप प्रगती आणि खूण दाखवा{ $line_break }  { $sub_mark }      खुणेचा प्रस्ताव दाखवा किंवा पुन्हा तयार करा{ $line_break }  { $sub_lock }      सुचवलेली खूण कायमची लॉक करा{ $line_break }  { $sub_thinking }  विचारप्रक्रियेची निवड सेव्ह करा ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूर्ण करा (ऐच्छिक { $flag_tz }){ $line_break }{ $line_break }विचारप्रक्रियेचे पर्याय:{ $line_break }  { $tok_local }         या कॉम्प्युटरवर मॉडेल चालवा{ $line_break }  { $tok_byo }           तुमचे स्वतःचे मॉडेल वापरा{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग वापरा{ $line_break }  { $tok_later }         नंतर निवडा{ $line_break }{ $line_break }पर्याय:{ $line_break }  { $flag_accept }      सध्याचा किंवा नवीन तयार केलेला खुणेचा प्रस्ताव लॉक करा{ $line_break }  { $flag_prop }  विशिष्ट प्रस्ताव ID लॉक करा{ $line_break }  { $flag_think }     विचारप्रक्रिया निवडा ({ $choices }){ $line_break }  { $flag_tz }     IANA टाइम झोन नाव सेट करा{ $line_break }  { $flag_json }             मशीनला वाचता येणारे आउटपुट दाखवा
 
-journal.cli.journal.init.help.v2 = वापर: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ब्राउझर न उघडता टर्मिनलवरून नवीन जर्नल सेट अप करा.{ $line_break }{ $line_break }सबकमांड:{ $line_break }  { $sub_status }    सध्याची सेटअप प्रगती, नाव आणि खूण दाखवा{ $line_break }  { $sub_name }      तुमचे जर्नल तुमच्यासाठी जे नाव वापरते ते सेव्ह करा{ $line_break }  { $sub_mark }      खुणेचा प्रस्ताव दाखवा किंवा पुन्हा तयार करा{ $line_break }  { $sub_lock }      सुचवलेली खूण कायमची लॉक करा{ $line_break }  { $sub_thinking }  विचारप्रक्रियेची निवड सेव्ह करा ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूर्ण करा (पर्यायी { $flag_name }, { $flag_tz }){ $line_break }{ $line_break }विचारप्रक्रियेचे पर्याय:{ $line_break }  { $tok_local }         या कॉम्प्युटरवर मॉडेल चालवा{ $line_break }  { $tok_byo }           तुमचे स्वतःचे मॉडेल वापरा{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग वापरा{ $line_break }  { $tok_later }         नंतर निवडा{ $line_break }{ $line_break }पर्याय:{ $line_break }  { $flag_name }          तुमचे जर्नल तुमच्यासाठी जे नाव वापरते ते सेट करा{ $line_break }  { $flag_accept }      सध्याचा किंवा नवीन तयार केलेला खुणेचा प्रस्ताव लॉक करा{ $line_break }  { $flag_prop }  विशिष्ट प्रस्ताव ID लॉक करा{ $line_break }  { $flag_think }     विचारप्रक्रिया निवडा ({ $choices }){ $line_break }  { $flag_tz }     IANA टाइम झोन नाव सेट करा{ $line_break }  { $flag_json }             मशीनला वाचता येणारे आउटपुट दाखवा
+journal.cli.journal.init.help.v2 = वापर: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ब्राउझर न उघडता टर्मिनलवरून नवीन जर्नल सेट अप करा.{ $line_break }{ $line_break }सबकमांड:{ $line_break }  { $sub_status }    सध्याची सेटअप प्रगती, नाव आणि खूण दाखवा{ $line_break }  { $sub_name }      तुमचे जर्नल तुमच्यासाठी जे नाव वापरते ते सेव्ह करा{ $line_break }  { $sub_mark }      खुणेचा प्रस्ताव दाखवा किंवा पुन्हा तयार करा{ $line_break }  { $sub_lock }      सुचवलेली खूण कायमची लॉक करा{ $line_break }  { $sub_thinking }  विचारप्रक्रियेची निवड सेव्ह करा ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूर्ण करा (ऐच्छिक { $flag_name }, { $flag_tz }){ $line_break }{ $line_break }विचारप्रक्रियेचे पर्याय:{ $line_break }  { $tok_local }         या कॉम्प्युटरवर मॉडेल चालवा{ $line_break }  { $tok_byo }           तुमचे स्वतःचे मॉडेल वापरा{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग वापरा{ $line_break }  { $tok_later }         नंतर निवडा{ $line_break }{ $line_break }पर्याय:{ $line_break }  { $flag_name }          तुमचे जर्नल तुमच्यासाठी जे नाव वापरते ते सेट करा{ $line_break }  { $flag_accept }      सध्याचा किंवा नवीन तयार केलेला खुणेचा प्रस्ताव लॉक करा{ $line_break }  { $flag_prop }  विशिष्ट प्रस्ताव ID लॉक करा{ $line_break }  { $flag_think }     विचारप्रक्रिया निवडा ({ $choices }){ $line_break }  { $flag_tz }     IANA टाइम झोन नाव सेट करा{ $line_break }  { $flag_json }             मशीनला वाचता येणारे आउटपुट दाखवा
 
 journal.cli.journal.init.mark.already.locked = तुमच्या जर्नलची खूण आधीच लॉक केलेली आहे आणि ती पुन्हा तयार करता येत नाही.
 
@@ -2331,9 +2331,9 @@ journal.cli.journal.init.mark.locked.mismatch = तुमच्या जर्�
 
 journal.cli.journal.init.name.error.invalid = तुमचे नाव साध्या मजकुरात लिहा.
 
-journal.cli.journal.init.name.error.path = फाइल पाथ नाही, नाव लिहा.
+journal.cli.journal.init.name.error.path = फाइलचा पाथ नाही, तर नाव लिहा.
 
-journal.cli.journal.init.name.error.placeholder = सामान्य लेबल नाही, तुम्हाला ज्या नावाने ओळखतात ते लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
+journal.cli.journal.init.name.error.placeholder = सामान्य लेबल नाही, तर तुम्हाला ज्या नावाने ओळखतात ते नाव लिहा. तुमचे जर्नल तुम्हाला इतरांपासून वेगळे ओळखण्यासाठी ते वापरते.
 
 journal.cli.journal.init.name.error.required = तुमच्या जर्नलने कोणते नाव वापरावे ते लिहा.
 
@@ -2361,7 +2361,7 @@ journal.cli.journal.init.prompt.timezone = टाइम झोन (IANA ना�
 
 journal.cli.journal.init.recovery.paused = तुमचे जर्नल रिकव्हरीमध्ये पॉज केले आहे. ते तपासण्यासाठी { $cmd } चालवा.
 
-journal.cli.journal.init.status.done = सेटअप: पूर्ण झाले
+journal.cli.journal.init.status.done = सेटअप: पूर्ण झाला
 
 journal.cli.journal.init.status.mark.locked = खूण (लॉक केलेली): { $mark }
 
@@ -2381,7 +2381,7 @@ journal.cli.journal.init.status.pending = सेटअप: अपूर्ण
 
 journal.cli.journal.init.status.proposal = प्रस्ताव ID: { $id }
 
-journal.cli.journal.init.status.recovery = सेटअप: रिकव्हरीमध्ये पॉज केले ({ $state })
+journal.cli.journal.init.status.recovery = सेटअप: रिकव्हरीमध्ये पॉज केला ({ $state })
 
 journal.cli.journal.init.status.thinking.saved = विचारप्रक्रिया: { $choice }
 
@@ -2441,7 +2441,7 @@ journal.cli.journal.notify.error.value = { $invocation }: त्रुटी: { 
 
 journal.cli.journal.notify.failed = नोटिफिकेशन पाठवता आले नाही ({ $channel } सुरू आहे का?)
 
-journal.cli.journal.notify.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel } मार्फत नोटिफिकेशन पाठवा{ $line_break }{ $line_break }स्थितीजन्य आर्ग्युमेंट:{ $line_break }{ $positional }नोटिफिकेशन मेसेजचा मजकूर{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत मेसेज दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }नोटिफिकेशनचे शीर्षक{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } आयकनचे नाव (डीफॉल्ट: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }इव्हेंटचे नाव (डीफॉल्ट: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }क्लिक केल्यावर उघडायचा URL पाथ{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }मूळ ॲपचे नाव{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }बॅज मजकूर किंवा संख्या{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        N मिलिसेकंदांनंतर आपोआप डिसमिस करा{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }नोटिफिकेशन डिसमिस करता न येणारे ठेवा{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
+journal.cli.journal.notify.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel } मार्फत नोटिफिकेशन पाठवा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }{ $positional }नोटिफिकेशन मेसेजचा मजकूर{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }नोटिफिकेशनचे शीर्षक{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } आयकनचे नाव (डीफॉल्ट: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }इव्हेंटचे नाव (डीफॉल्ट: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }क्लिक केल्यावर उघडायचा URL पाथ{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }मूळ ॲपचे नाव{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }बॅज मजकूर किंवा संख्या{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        N मिलिसेकंदांनंतर आपोआप डिसमिस करा{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }नोटिफिकेशन डिसमिस करता न येणारे ठेवा{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
 
 journal.cli.journal.notify.sent = नोटिफिकेशन पाठवले
 
@@ -2517,9 +2517,9 @@ journal.cli.journal.root.inspect = नेटिव्ह जर्नल प्�
 
 journal.cli.journal.root.package = नेटिव्ह जर्नल प्रकल्प रूट शोधणे अयशस्वी: { $path } वरून सोर्स चेकआउट किंवा इंस्टॉल केलेले { $product } पॅकेज सापडले नाही
 
-journal.cli.oauth.callback.failure = साइन इन पूर्ण झाले नाही. तुमच्या जर्नलकडे परत जा आणि पुन्हा प्रयत्न करा
+journal.cli.oauth.callback.failure = साइन इन पूर्ण झाले नाही. तुमच्या जर्नलवर परत जा आणि पुन्हा प्रयत्न करा
 
-journal.cli.oauth.callback.success = साइन इन झाले. तुम्ही हा टॅब बंद करून तुमच्या जर्नलकडे परत जाऊ शकता
+journal.cli.oauth.callback.success = साइन इन झाले. तुम्ही हा टॅब बंद करून तुमच्या जर्नलवर परत जाऊ शकता
 
 journal.cli.oauth.oura.callback.allowed = तुम्ही Oura येथे अनुमती दिली. तुम्ही हा टॅब बंद करू शकता; कनेक्ट झाल्यावर टर्मिनल सांगेल.
 
@@ -2568,7 +2568,7 @@ journal.cli.social.signin.declined = साइन इन नाकारले, 
 
 journal.cli.social.signin.done = { $account } म्हणून साइन इन झाले.
 
-journal.cli.social.signin.expired = साइन इन वेळेत पूर्ण झाले नाही. पुन्हा सुरू करण्यासाठी ते परत चालवा.
+journal.cli.social.signin.expired = साइन इन वेळेत पूर्ण झाले नाही. सुरुवातीपासून सुरू करण्यासाठी कमांड पुन्हा चालवा.
 
 journal.cli.social.signin.open = साइन इन करण्यासाठी तुमच्या ब्राउझरमध्ये हा पत्ता उघडा:{ $line_break }{ $address }
 
@@ -2633,7 +2633,7 @@ journal.cli.stats.day.cache = { $day } साठी दिवस कॅशे �
 
 journal.cli.stats.enumerate = जर्नलचे दिवस मोजताना त्रुटी: { $error }
 
-journal.cli.stats.help = वापर: { $syntax }{ $line_break }{ $line_break }{ $brand } जर्नल स्कॅन करा आणि आकडेवारी तयार करा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }हा मदत मेसेज दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }दिवसनिहाय कॅशे बंद करा (सर्व दिवस पुन्हा स्कॅन करा){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }डीबग लॉगिंग चालू करा
+journal.cli.stats.help = वापर: { $syntax }{ $line_break }{ $line_break }{ $brand } जर्नल स्कॅन करा आणि आकडेवारी तयार करा{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }दिवसनिहाय कॅशे बंद करा (सर्व दिवस पुन्हा स्कॅन करा){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }डीबग लॉगिंग चालू करा
 
 journal.cli.stats.overrides = आकडेवारी प्रमाणीकरण अयशस्वी: { $path } मधून प्रोसेसिंग मॉड्यूल ओव्हरराइड वाचता आले नाहीत
 
@@ -3099,11 +3099,11 @@ journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $c
 
 journal.cli.transcribe.error.writer.encoder.must.be.nonempty = एन्कोडर रिकामा नसावा
 
-journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } बूलियन असायला हवे
+journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } हे बूलियन असणे आवश्यक आहे
 
 journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } मर्यादित संख्या असायला हवी
 
-journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } स्ट्रिंग असायला हवी
+journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } ही स्ट्रिंग असणे आवश्यक आहे
 
 journal.cli.transcribe.error.writer.field.must.be.an.array = { $field } ॲरे असायला हवा
 
@@ -3293,41 +3293,41 @@ journal.cli.transcribe.feed.unreadable = पूर्ण झालेले ट�
 
 journal.cli.transcribe.file.failed = { $file }: ट्रान्सक्रिप्शन अयशस्वी ({ $reason }); तपशील: { $output }
 
-journal.cli.transcribe.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदलता येणारे { $stt } आणि नेटिव्ह वक्ता तपासणी वापरून ऑडिओ फाइल ट्रान्सक्राइब करा{ $line_break }{ $line_break }स्थितीजन्य आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल भाग डिरेक्टरीमधील ऑडिओ फाइलचा पाथ, उदा.{ $line_break }                        { $sample }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत मेसेज दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नलमधील सर्व प्रोसेस न झालेले ऑडिओ भाग{ $line_break }                        बॅच-ट्रान्सक्राइब करा{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }आधीच्या आउटपुटवर लिहून फाइल पुन्हा प्रोसेस करा{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        वापरायचे { $stt } बॅकएंड (कॉन्फिगरेशन आणि संसाधनांनुसार ठरणारे{ $line_break }                        आपोआप डीफॉल्ट, दोन्हींना ओव्हरराइड करते){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
+journal.cli.transcribe.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदलता येणारे { $stt } आणि नेटिव्ह वक्ता तपासणी वापरून ऑडिओ फाइल ट्रान्सक्राइब करा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल भाग डिरेक्टरीमधील ऑडिओ फाइलचा पाथ, उदा.{ $line_break }                        { $sample }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नलमधील सर्व प्रोसेस न झालेले ऑडिओ भाग{ $line_break }                        बॅच-ट्रान्सक्राइब करा{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }आधीच्या आउटपुटवर लिहून फाइल पुन्हा प्रोसेस करा{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        वापरायचे { $stt } बॅकएंड (कॉन्फिगरेशन आणि संसाधनांनुसार ठरणारे{ $line_break }                        आपोआप डीफॉल्ट, दोन्हींना ओव्हरराइड करते){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
 
-journal.cli.transcribe.installation.capability.mismatch = पिढीची क्षमता सध्याच्या इंस्टॉलेशनशी जुळत नाही
+journal.cli.transcribe.installation.capability.mismatch = आवृत्ती क्रमांकाची क्षमता सध्याच्या इंस्टॉलेशनशी जुळत नाही
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
 journal.cli.transcribe.installation.fd.platform = { $fd }: सपोर्ट नसलेला प्लॅटफॉर्म
 
-journal.cli.transcribe.installation.grant.kind = अनपेक्षित पिढी ॲक्सेस प्रकार
+journal.cli.transcribe.installation.grant.kind = आवृत्ती क्रमांकाच्या ॲक्सेसचा अनपेक्षित प्रकार
 
-journal.cli.transcribe.installation.grant.required = प्रमाणित पिढी ॲक्सेस नाही किंवा डुप्लिकेट आहे
+journal.cli.transcribe.installation.grant.required = आवृत्ती क्रमांकाचा प्रमाणित ॲक्सेस नाही किंवा डुप्लिकेट आहे
 
 journal.cli.transcribe.installation.helper.parent = { $helper }: सध्याच्या एक्झिक्युटेबल फाइलची वरची डिरेक्टरी नाही
 
-journal.cli.transcribe.installation.id.encoding = { $unicode } नसलेला पिढी ID
+journal.cli.transcribe.installation.id.encoding = { $unicode } नसलेला आवृत्ती क्रमांकाचा ID
 
-journal.cli.transcribe.installation.lock.kind = पिढी लॉक ही साधी फाइल नाही
+journal.cli.transcribe.installation.lock.kind = आवृत्ती क्रमांकाचे लॉक ही साधी फाइल नाही
 
-journal.cli.transcribe.installation.metadata.malformed = चुकीच्या स्वरूपातील पिढी मेटाडेटा
+journal.cli.transcribe.installation.metadata.malformed = आवृत्ती क्रमांकाचा चुकीच्या स्वरूपातील मेटाडेटा
 
-journal.cli.transcribe.installation.metadata.partial = अपूर्ण पिढी मेटाडेटा
+journal.cli.transcribe.installation.metadata.partial = आवृत्ती क्रमांकाचा अपूर्ण मेटाडेटा
 
-journal.cli.transcribe.installation.metadata.required = पिढी मेटाडेटा नाही
+journal.cli.transcribe.installation.metadata.required = आवृत्ती क्रमांकाचा मेटाडेटा नाही
 
-journal.cli.transcribe.installation.metadata.unverified = पिढी मेटाडेटाला प्रमाणित सुरू करण्याची क्षमता नाही
+journal.cli.transcribe.installation.metadata.unverified = आवृत्ती क्रमांकाच्या मेटाडेटामध्ये सुरू करण्याची प्रमाणित क्षमता नाही
 
-journal.cli.transcribe.installation.obsolete = जुना { $windows } पिढी वर्णन मार्कर
+journal.cli.transcribe.installation.obsolete = आवृत्ती क्रमांकाच्या वर्णनाचा जुना { $windows } मार्कर
 
 journal.cli.transcribe.installation.platform = { $code }: { $platform }/{ $architecture }
 
-journal.cli.transcribe.installation.provenance = पिढी सुरू करण्याचा मूळ स्रोत या रूटशी जुळत नाही
+journal.cli.transcribe.installation.provenance = आवृत्ती क्रमांकाच्या लाँचचा मूळ स्रोत या रूटशी जुळत नाही
 
 journal.cli.transcribe.installation.stamp = { $code }: { $path }: { $error }
 
-journal.cli.transcribe.installation.token.encoding = { $unicode } नसलेले पिढी टोकन
+journal.cli.transcribe.installation.token.encoding = { $unicode } नसलेले आवृत्ती क्रमांकाचे टोकन
 
 journal.cli.transcribe.owner.running = तुमचे जर्नल सुरू आहे आणि ते स्वतःच रेकॉर्डिंग ट्रान्सक्राइब करते. त्याऐवजी '{ $import }' ने रेकॉर्डिंग आणा.
 
@@ -3355,7 +3355,7 @@ journal.cli.transcribe.sound.helper.large = ced प्रतिसादान�
 
 journal.cli.transcribe.sound.helper.missing = ced हेल्पर बायनरी नाही: { $path }
 
-journal.cli.transcribe.sound.helper.parent = सध्याच्या एक्झिक्युटेबल फाइलची वरची डिरेक्टरी नाही
+journal.cli.transcribe.sound.helper.parent = सध्याच्या एक्झिक्युटेबल फाइलला वरची डिरेक्टरी नाही
 
 journal.cli.transcribe.sound.helper.response = ced हेल्पर प्रतिसाद वैध JSON नव्हता: { $detail }
 

@@ -423,42 +423,42 @@ journal.cli.doctor.durability.action.restored.v2 = रिस्टोअरल�
 journal.cli.doctor.durability.action.unreadable = 'तपासता आले नाही' खालील पाथ तपासा; परत मिळवलेल्या कोणत्याही नोंदी मूळ नोंदींच्या शेजारीच राहतात आणि येथे सूचीत दिल्या आहेत
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
-    [exited] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, संपला
-    [escalated] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
-    [retired] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला
-    [unacknowledged] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
-    [unidentified] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, ओळख पटली नाही
-    [rejected] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, नाकारून साफ केला
-   *[reused] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, संपला
+    [escalated] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
+    [retired] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला
+    [unacknowledged] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
+    [unidentified] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, ओळख पटली नाही
+    [rejected] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, नाकारून साफ केला
+   *[reused] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
-    [exited] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, संपली
-    [escalated] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
-    [retired] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली
-    [unacknowledged] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
-    [unidentified] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
-    [rejected] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
-   *[reused] पिढी { $generation } स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, संपली
+    [escalated] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
+    [retired] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली
+    [unacknowledged] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
+    [unidentified] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
+    [rejected] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
+   *[reused] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.clean = कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (पिढी { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (पिढी { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] पिढी { $successor } सुरू होताना ({ $time }) पिढी { $generation } बंद केली गेली: { $total } स्वीकार, { $exited } आधीच संपले, { $retired } जर्नलने थांबवले, { $never } कधीही स्वीकारले नाहीत
-   *[other] पिढी { $successor } सुरू होताना ({ $time }) पिढी { $generation } बंद केली गेली: { $total } स्वीकार, { $exited } आधीच संपले, { $retired } जर्नलने थांबवले, { $never } कधीही स्वीकारले नाहीत
+    [one] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
+   *[other] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] पिढी { $successor } सुरू होताना ({ $time }) पिढी { $generation } बंद केली गेली: { $total } स्वीकार, { $exited } आधीच संपले, { $retired } जर्नलने थांबवले, { $never } कधीही स्वीकारले नाहीत; तेव्हापासून कॉम्प्युटर रीस्टार्ट झाला होता
-   *[other] पिढी { $successor } सुरू होताना ({ $time }) पिढी { $generation } बंद केली गेली: { $total } स्वीकार, { $exited } आधीच संपले, { $retired } जर्नलने थांबवले, { $never } कधीही स्वीकारले नाहीत; तेव्हापासून कॉम्प्युटर रीस्टार्ट झाला होता
+    [one] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
+   *[other] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
 }
 
 journal.cli.doctor.durability.heading.aside = बाजूला ठेवलेल्या अंतर्गत फाइल ({ $count }):
@@ -476,15 +476,15 @@ journal.cli.doctor.durability.heading.unresolved = नीट न थांबल
 journal.cli.doctor.durability.more = ... आणि आणखी { $count }
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-    [one] सर्वात नवीन फेरीत (पिढी { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] सर्वात नवीन फेरीत (पिढी { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+   *[other] सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
 }
 
-journal.cli.doctor.durability.refusal.restart = पिढी { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; कॉम्प्युटर रीस्टार्ट झाल्यावर हे सुटेल
+journal.cli.doctor.durability.refusal.restart = आवृत्ती क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; कॉम्प्युटर रीस्टार्ट झाल्यावर हे सुटेल
 
-journal.cli.doctor.durability.refusal.support = पिढी { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; हे आपोआप सुटणार नाही आणि सपोर्टची मदत लागेल
+journal.cli.doctor.durability.refusal.support = आवृत्ती क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; हे आपोआप सुटणार नाही आणि सपोर्टची मदत लागेल
 
-journal.cli.doctor.durability.unresolved = पिढी { $generation }: { $reason }
+journal.cli.doctor.durability.unresolved = आवृत्ती क्रमांक { $generation }: { $reason }
 
 journal.cli.doctor.executable.directory = एक्झिक्युटेबल फाइलची डिरेक्टरी शोधून काढता आली नाही: { $path }
 
@@ -942,21 +942,21 @@ journal.cli.doctor.summary = { $total_quantity ->
     }
 }
 
-journal.cli.doctor.supervisor.conflict.clear = macOS सुपरवायझर टक्कर नाही (नेटिव्ह तपासणी: फक्त दुसऱ्या प्रोग्रामचे लाँचर स्कॅन; कोणतेही स्पर्धक KeepAlive लाँचर आढळले नाही)
+journal.cli.doctor.supervisor.conflict.clear = macOS सुपरवायझर टक्कर नाही (नेटिव्ह तपासणी: फक्त दुसऱ्या प्रोग्रामचे लाँचर स्कॅन; कोणताही स्पर्धक KeepAlive लाँचर आढळला नाही)
 
 journal.cli.doctor.supervisor.conflict.repair = { $quantity ->
-    [one] { $app_path } कडे निर्देश करणारे दुसऱ्या प्रोग्रामचे लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
-   *[other] { $app_path } कडे निर्देश करणारी दुसऱ्या प्रोग्रामची लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
+    [one] { $app_path } कडे निर्देश करणारा दुसऱ्या प्रोग्रामचा लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
+   *[other] { $app_path } कडे निर्देश करणारे दुसऱ्या प्रोग्रामचे लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
 }
 
 journal.cli.doctor.supervisor.conflict.report = { $quantity ->
-    [one] macOS सुपरवायझर टक्कर: दुसऱ्या प्रोग्रामचे { $count } { $keep_alive } लाँचर { $app_path } कडे निर्देश करते
-   *[other] macOS सुपरवायझर टक्कर: दुसऱ्या प्रोग्रामची { $count } { $keep_alive } लाँचर { $app_path } कडे निर्देश करतात
+    [one] macOS सुपरवायझर टक्कर: दुसऱ्या प्रोग्रामचा { $count } { $keep_alive } लाँचर { $app_path } कडे निर्देश करतो
+   *[other] macOS सुपरवायझर टक्कर: दुसऱ्या प्रोग्रामचे { $count } { $keep_alive } लाँचर { $app_path } कडे निर्देश करतात
 }
 
 journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
-    [one] आधी macOS सुपरवायझर टक्कर सोडवा: { $app_path } कडे निर्देश करणारे दुसऱ्या प्रोग्रामचे लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
-   *[other] आधी macOS सुपरवायझर टक्कर सोडवा: { $app_path } कडे निर्देश करणारी दुसऱ्या प्रोग्रामची लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
+    [one] आधी macOS सुपरवायझर टक्कर सोडवा: { $app_path } कडे निर्देश करणारा दुसऱ्या प्रोग्रामचा लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
+   *[other] आधी macOS सुपरवायझर टक्कर सोडवा: { $app_path } कडे निर्देश करणारे दुसऱ्या प्रोग्रामचे लाँचर काढून टाका: { $commands }; नंतर { $doctor_command } पुन्हा चालवा
 }
 
 journal.cli.doctor.supervisor.conflict.unsupported = windows वर सपोर्ट नाही
@@ -1035,7 +1035,7 @@ journal.cli.doctor.task.pace.about.cap = एक काम जास्त वे
 
 journal.cli.doctor.task.pace.healthy = टास्क वेळेनुसार सुरू आहेत
 
-journal.cli.doctor.task.pace.retry.wait = विचारप्रक्रिया अनेकदा अयशस्वी झाली. तुमचे जर्नल पुन्हा प्रयत्न करण्यापूर्वी काही मिनिटे थांबत आहे.
+journal.cli.doctor.task.pace.retry.wait = विचारप्रक्रिया अनेक वेळा अयशस्वी झाली. पुन्हा प्रयत्न करण्यापूर्वी तुमचे जर्नल काही मिनिटे थांबत आहे.
 
 journal.cli.doctor.task.pace.status.unavailable = सुपरवायझर स्थिती उपलब्ध नाही
 
@@ -1356,9 +1356,9 @@ journal.cli.importer.body.days.hidden = { $quantity ->
 
 journal.cli.importer.body.facet.ask.existing = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा तुम्ही { $facet } असे नाव दिलेल्या पैलूमध्ये ठेवायचा का?
 
-journal.cli.importer.body.facet.ask.make.body = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यासाठी शरीर पैलू तयार करायचा का?
+journal.cli.importer.body.facet.ask.make.body = तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यांसाठी शरीर पैलू तयार करायचा का?
 
-journal.cli.importer.body.facet.ask.unmute = तुमचा शरीर पैलू म्यूट केलेला आहे. तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यासाठी तो पुन्हा चालू करायचा का?
+journal.cli.importer.body.facet.ask.unmute = तुमचा शरीर पैलू म्यूट केलेला आहे. तुमचे वर्कआउट, झोप आणि शरीराचा इतर डेटा यांसाठी तो पुन्हा चालू करायचा का?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
     [one] होय म्हटल्यास ॲक्टिव्हिटी व्ह्यूवर आधीच सूचीत असलेली जास्तीत जास्त 1 नोंद { $from } मधून हलवली जाऊ शकते.
@@ -1370,9 +1370,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] होय म्हटल्यास आधीच वर्गीकरण केलेले { $count } वर्कआउट { $from } मधून हलवले जातात.
 }
 
-journal.cli.importer.body.facet.no.means.body = तुम्ही नाही म्हटल्यास नवीन वर्कआउट आणि झोप ॲक्टिव्हिटी व्ह्यूवर दाखवले जाणार नाहीत आणि काही पैलूंपुरते मर्यादित एजंट ते पाहू शकणार नाहीत. शोध आणि शरीर व्ह्यूमध्ये ते अजूनही दिसतील.
+journal.cli.importer.body.facet.no.means.body = तुम्ही नाही म्हटल्यास, नवीन वर्कआउट आणि झोप ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केली जात नाहीत आणि काही पैलूंपुरते मर्यादित एजंट ती पाहू शकणार नाहीत. शोध आणि शरीर व्ह्यूमध्ये ती अजूनही दिसतात.
 
-journal.cli.importer.body.facet.no.means.strava = तुम्ही नाही म्हटल्यास नवीन वर्कआउट ॲक्टिव्हिटी व्ह्यूवर दाखवले जाणार नाहीत, त्यातून कोणतेही लोक किंवा गोष्टी येणार नाहीत आणि काही पैलूंपुरते मर्यादित एजंट ते पाहू शकणार नाहीत. शोध आणि शरीर व्ह्यूमध्ये ते अजूनही दिसतील.
+journal.cli.importer.body.facet.no.means.strava = तुम्ही नाही म्हटल्यास, नवीन वर्कआउट ॲक्टिव्हिटी व्ह्यूवर सूचीबद्ध केले जात नाहीत, त्यांतून कोणतेही लोक किंवा गोष्टी येत नाहीत आणि काही पैलूंपुरते मर्यादित एजंट ते पाहू शकणार नाहीत. शोध आणि शरीर व्ह्यूमध्ये ते अजूनही दिसतात.
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1389,11 +1389,11 @@ journal.cli.importer.body.oura.window.conflict = --window-days किंवा �
 journal.cli.importer.body.oura.window.zero = --window-days साठी किमान एक दिवस लागतो. काहीही वाचले गेले नाही.
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-    [one] { $source } मधील 1 तास चुकीच्या वेळी दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा तो वेगळ्या टाइम झोनमध्ये सेव्ह केला गेला होता.
-   *[other] { $source } मधील { $count } तास चुकीच्या वेळी दिसू शकतात: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा ते वेगळ्या टाइम झोनमध्ये सेव्ह केले गेले होते.
+    [one] { $source } चा 1 तास चुकीच्या वेळेत दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये तो सेव्ह झाला होता.
+   *[other] { $source } चे { $count } तास चुकीच्या वेळेत दिसू शकतात: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये ते सेव्ह झाले होते.
 }
 
-journal.cli.importer.body.zones.under.hour = { $source } मधील एका तासापेक्षा कमी भाग चुकीच्या वेळी दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा तो वेगळ्या टाइम झोनमध्ये सेव्ह केला गेला होता.
+journal.cli.importer.body.zones.under.hour = { $source } मधील एका तासापेक्षा कमी कालावधीचा डेटा चुकीच्या वेळेत दिसू शकतो: या जर्नलने { $source } साठी ठेवलेल्या टाइम झोनपेक्षा वेगळ्या टाइम झोनमध्ये तो सेव्ह झाला होता.
 
 journal.cli.importer.connect.available = कनेक्ट करता येणारी बॅकएंड: oura, plaud
 
@@ -1672,7 +1672,7 @@ journal.cli.importer.facebook.post = Facebook पोस्ट
 
 journal.cli.importer.facebook.reach = किती मागच्या काळापर्यंतची Messenger चॅट आणायची
 
-journal.cli.importer.facebook.reachall = सर्वकाही
+journal.cli.importer.facebook.reachall = सर्व काही
 
 journal.cli.importer.facebook.reachchoose = किती मागच्या काळापर्यंत ते निवडा
 
@@ -2663,13 +2663,13 @@ journal.cli.setup.identity.finish.setup.first = जर्नलचे फोल�
 
 journal.cli.setup.identity.foreign.artifacts = रॅपर किंवा सर्व्हिसच्या आधीच्या फाइल दुसऱ्या इंस्टॉलेशनशी जोडलेल्या आहेत
 
-journal.cli.setup.identity.generation.decimal = पिढी प्रमाण दशांश स्वरूपात नाही
+journal.cli.setup.identity.generation.decimal = आवृत्ती क्रमांक प्रमाण दशांश स्वरूपात नाही
 
-journal.cli.setup.identity.generation.nonzero = पिढी शून्यापेक्षा मोठी असणे आवश्यक आहे
+journal.cli.setup.identity.generation.nonzero = आवृत्ती क्रमांक शून्यापेक्षा मोठा असणे आवश्यक आहे
 
-journal.cli.setup.identity.generation.overflow = पिढी मर्यादेबाहेर गेली
+journal.cli.setup.identity.generation.overflow = आवृत्ती क्रमांक मर्यादेबाहेर गेला
 
-journal.cli.setup.identity.generation.range = पिढी श्रेणीबाहेर आहे
+journal.cli.setup.identity.generation.range = आवृत्ती क्रमांक श्रेणीबाहेर आहे
 
 journal.cli.setup.identity.guard.duplicate = डुप्लिकेट ओळख संरक्षक तपासणी { $field }
 
@@ -2881,13 +2881,13 @@ journal.cli.speakers.backfill.error.not.found = राहिलेले का�
 
 journal.cli.speakers.backfill.error.scan = राहिलेले काम पूर्ण करण्याचे स्कॅन अयशस्वी: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = कॉन्फिगर केलेली मालकाची ओळख स्वीकारलेली नाही
+journal.cli.speakers.owner.voice.error.identity.invalid = कॉन्फिगर केलेली मालक ओळख स्वीकारलेली नाही
 
 journal.cli.speakers.owner.voice.error.no.candidate = कोणताही सुचवलेला आवाज उपलब्ध नाही
 
 journal.cli.speakers.owner.voice.error.no.saved.voice = मालकाचा कोणताही आवाज सेव्ह केलेला नाही
 
-journal.cli.speakers.owner.voice.error.stale.candidate = सुचवलेल्या आवाजाची आवृत्ती जुळत नाही किंवा पिढी जुनी झाली आहे
+journal.cli.speakers.owner.voice.error.stale.candidate = सुचवलेल्या आवाजाची आवृत्ती जुळत नाही किंवा आवृत्ती क्रमांक जुना झाला आहे
 
 journal.cli.speakers.pool.error.centroid.width = संभाव्य वक्त्यांच्या सूचीतील सेंट्रॉइडची रुंदी जुळत नाही
 

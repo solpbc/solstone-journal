@@ -142,7 +142,7 @@ journal.window.atmosphere.confirm.card4.details.p3 = निवडलेल्य
 
 journal.window.atmosphere.confirm.card4.details.p4 = तुमचा वैयक्तिक डेटा सर्व्हर तुमच्या जर्नलमध्ये स्वतःचे स्टोरेज आणि की असलेली वेगळी व्यवस्थापित प्रोसेस म्हणून चालतो. नेहमीच्या जर्नल आठवणी वेगळ्या राहतात आणि त्या सर्व्हरला त्यांचा ॲक्सेस नसतो. खाजगी स्पेस ज्या सहभागी होस्टकडे जातात त्यांना वाचता येतात.
 
-journal.window.atmosphere.confirm.card4.details.summary = हे कसे सुरक्षित ठेवले आहे
+journal.window.atmosphere.confirm.card4.details.summary = हे कसे सुरक्षित केले आहे
 
 journal.window.atmosphere.confirm.card4.surface.sme = तुमचे जर्नल स्वतःची TLS की ठेवते आणि सर्व्हर लोकलरीत्या चालवते. solstone.me रिले एन्क्रिप्टेड बाइट्स पुढे पाठवतो, जे तो वाचू शकत नाही. एक एन्क्रिप्टेड कनेक्शन झाले हे sol pbc ला दिसते, आणि तुमची साइन-इन नोंदणी, हा सर्व्हर पत्ता आणि कोणतेही solstone.me हँडल यांच्यातील जोडणी sol pbc कडे असते.
 
@@ -288,7 +288,7 @@ journal.window.atmosphere.handle.state.unavailable = @{ $handle } उपलब�
 
 journal.window.atmosphere.handle.title = तुमचे हँडल निवडा
 
-journal.window.atmosphere.inactive = तुमचे Atmosphere खाते या सर्व्हरवर सक्रिय नाही. पुन्हा सुरू करण्यापूर्वी तुमचे स्थलांतर तपासा.
+journal.window.atmosphere.inactive = तुमचे Atmosphere खाते या सर्व्हरवर सक्रिय नाही. पुन्हा सुरुवात करण्यापूर्वी तुमचे स्थलांतर तपासा.
 
 journal.window.atmosphere.invalid.domain = alice.example सारखे तुमच्या मालकीचे डोमेन भरा.
 
@@ -300,7 +300,7 @@ journal.window.atmosphere.migrate.in.complete = हलवणे पूर्ण 
 
 journal.window.atmosphere.migrate.in.cta.activate = स्विच पूर्ण करा
 
-journal.window.atmosphere.migrate.in.cta.resume = हस्तांतरण पुन्हा सुरू करा
+journal.window.atmosphere.migrate.in.cta.resume = ट्रान्सफर पुन्हा सुरू करा
 
 journal.window.atmosphere.migrate.in.leg.blobs = मीडिया कॉपी करत आहे ({ $total } पैकी { $synced })
 
@@ -376,7 +376,7 @@ journal.window.atmosphere.reach.lead = तुमचे जर्नल लोक
 
 journal.window.atmosphere.reach.sme.cta = solstone.me सेट अप करा
 
-journal.window.atmosphere.reach.sme.desc = Atmosphere ॲप्सना तुमच्या जर्नलपर्यंत पोहोचता यावे म्हणून sol pbc आतील मजकूर न पाहू शकणारा रिले चालवते. सेवा पोर्टलमध्ये तो एकदा चालू करा आणि तो तुमच्या संपूर्ण जर्नलसाठी तयार असतो.
+journal.window.atmosphere.reach.sme.desc = Atmosphere ॲप्सना तुमच्या जर्नलपर्यंत पोहोचता यावे म्हणून sol pbc आतील कंटेंट न पाहू शकणारा रिले चालवते. सेवा पोर्टलमध्ये तो एकदा चालू करा आणि तो तुमच्या संपूर्ण जर्नलसाठी तयार असतो.
 
 journal.window.atmosphere.reach.sme.notyet = solstone.me अजून सक्रिय नाही. सेवा पोर्टलमध्ये सेटअप पूर्ण करा, किंवा त्याऐवजी तुमचे स्वतःचे टनेल वापरा.
 
@@ -652,7 +652,7 @@ journal.window.facets.activities.copy.untimed.heading = वेळ नसले�
 
 journal.window.facets.activities.copy.updating = अपडेट होत आहे…
 
-journal.window.facets.activities.edit.scope.helper = तुम्ही येथे जे लिहाल ते तसेच राहते. सेव्ह केल्यावर या दिवसाचा गोषवारा अपडेट होतो. "तुमचे वर्णन" हे इतर पैलूंमधील एकाच वेळेच्या ॲक्टिव्हिटींमध्येही जाते आणि त्यांचे वर्णनही त्यानुसार अपडेट होते.
+journal.window.facets.activities.edit.scope.helper = तुम्ही येथे जे लिहाल ते तसेच राहील. सेव्ह केल्यावर या दिवसाचा गोषवारा अपडेट होतो. "तुमच्या शब्दांतील वृत्तांत" इतर पैलूंमधील वेळेत ओव्हरलॅप होणाऱ्या ॲक्टिव्हिटींमध्येही जातो आणि त्यांचे वर्णनही त्यानुसार अपडेट होते.
 
 journal.window.facets.activities.edit.scope.helper.body = तुम्ही येथे जे लिहाल ते तसेच राहते.
 
@@ -720,11 +720,11 @@ journal.window.facets.activities.hide.group.confirm.title = सर्व { $coun
 journal.window.facets.activities.history.changed.fields = { $field_group ->
         *[title] तुम्ही शीर्षक बदलले
          [description] तुम्ही वर्णन बदलले
-         [details] तुम्ही तुमचे वर्णन बदलले
-         [title-description] तुम्ही शीर्षक आणि वर्णन बदलले
-         [title-details] तुम्ही शीर्षक आणि तुमचे वर्णन बदलले
-         [description-details] तुम्ही वर्णन आणि "तुमचे वर्णन" बदलले
-         [title-description-details] तुम्ही शीर्षक, वर्णन आणि "तुमचे वर्णन" बदलले
+         [details] तुम्ही तुमच्या शब्दांतील वृत्तांत बदलला
+         [title-description] तुम्ही शीर्षक आणि वर्णन बदलली
+         [title-details] तुम्ही शीर्षक आणि तुमच्या शब्दांतील वृत्तांत बदलली
+         [description-details] तुम्ही वर्णन आणि तुमच्या शब्दांतील वृत्तांत बदलली
+         [title-description-details] तुम्ही शीर्षक, वर्णन आणि तुमच्या शब्दांतील वृत्तांत बदलली
     }
 
 journal.window.facets.activities.history.changed.unclassified = तुम्ही बदलले{ $slot1 }
@@ -967,7 +967,7 @@ journal.window.facets.activities.response.error.message.only.you.can.separate.a.
 
 journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ती ॲक्टिव्हिटी आधीच असल्यामुळे तयार करता आली नाही.
 
-journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ती ॲक्टिव्हिटी या पैलूमध्ये नाही.
+journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ती ॲक्टिव्हिटी पैलूमध्ये नाही.
 
 journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ते ॲक्टिव्हिटी सेटिंग वापरता आले नाही.
 
@@ -1075,13 +1075,13 @@ journal.window.facets.activities.window.explanation.seen.as.cancelled.or.decline
 
 journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = त्यातील काही ओळी या ॲक्टिव्हिटीच्या नाहीत.
 
-journal.window.facets.activities.window.explanation.someone.i.don.t.know = मला माहीत नसलेली व्यक्ती
+journal.window.facets.activities.window.explanation.someone.i.don.t.know = माझ्या ओळखीची नसलेली व्यक्ती
 
 journal.window.facets.activities.window.explanation.tell.your.journal.in.your.own = तुमच्या जर्नलला तुमच्या शब्दांत सांगा
 
 journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = हे दाखवल्यानंतर बदलले आहे. आत्ताची स्थिती अशी आहे.
 
-journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = ती व्यक्ती निवडता येत नाही. दुसरी कोणतीतरी किंवा तुम्हाला माहीत नसलेली व्यक्ती निवडा.
+journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = ती व्यक्ती निवडता येत नाही. दुसरी कोणतीतरी व्यक्ती किंवा तुमच्या ओळखीची नसलेली व्यक्ती निवडा.
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = तुम्ही शेअर केलेल्या गोष्टींवर काम करताना जर्नल ॲक्टिव्हिटी जोडत जाते.
 
@@ -1103,17 +1103,17 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = होय, ते सुरू होते
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = तुम्ही या दिवसाचा शारीरिक डेटा लपवला
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = तुम्ही या दिवसाचा शरीराचा डेटा लपवला
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = हे कोणतेतरी रेकॉर्डिंग किंवा व्हिडिओ सुरू होते असे तुम्ही सांगितले
 
 journal.window.facets.activities.window.explanation.you.told.your.journal.what.happened = तुम्ही तुमच्या जर्नलला काय घडले ते सांगितले
 
-journal.window.facets.activities.window.explanation.your.account.of.it = तुमचे वर्णन
+journal.window.facets.activities.window.explanation.your.account.of.it = तुमच्या शब्दांतील वृत्तांत
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = येथे कोण बोलले याबद्दलची तुमची आधीची उत्तरे वाचता येत नाहीत, त्यामुळे हे सेव्ह झाले नाही.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = तुम्ही कोणती व्यक्ती आहात हे तुमच्या जर्नलला अजून माहीत नाही, त्यामुळे ते ओळी तुमच्या नावावर धरू शकत नाही.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = तुम्ही कोणती व्यक्ती आहात हे तुमच्या जर्नलला अजून माहीत नाही, त्यामुळे ओळी तुमच्या असल्याची खूण करता येत नाही.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = यात इतर कोणीही सहभागी नव्हते असे समजून तुम्ही पाहिलेली किंवा ऐकलेली गोष्ट म्हणून तुमचे जर्नल यावर पुन्हा विचार करेल.
 
@@ -1129,9 +1129,9 @@ journal.window.facets.awareness.response.error.detail.no.request.body = वि�
 
 journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = विनंतीचा मजकूर हा { $slot1 } ऑब्जेक्ट असावा
 
-journal.window.facets.awareness.response.error.message.a.required.field.is.missing = एक आवश्यक फील्ड गहाळ आहे.
+journal.window.facets.awareness.response.error.message.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = त्यापैकी एक मूल्य वापरता आले नाही.
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ती { $slot1 } विनंती वाचता आली नाही.
 
@@ -1444,9 +1444,9 @@ journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = की { $slot1 } शी जुळत नाही
 
-journal.window.facets.curation.response.error.message.a.required.field.is.missing = एक आवश्यक फील्ड गहाळ आहे.
+journal.window.facets.curation.response.error.message.a.required.field.is.missing = आवश्यक फील्ड रिकामे आहे.
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = त्यापैकी एक मूल्य वापरता आले नाही.
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = त्यांपैकी एक मूल्य वापरता आले नाही.
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ती घटक क्रिया पूर्ण करता आली नाही.
 
@@ -1484,19 +1484,19 @@ journal.window.facets.curation.suggestion.display.text.couldn.t.apply.that.choic
 
 journal.window.facets.curation.suggestion.display.text.couldn.t.save.that.change.try = तो बदल सेव्ह करता आला नाही. पुन्हा प्रयत्न करा.
 
-journal.window.facets.curation.suggestion.display.text.facet.suggestions = पैलू सुचवलेले
+journal.window.facets.curation.suggestion.display.text.facet.suggestions = सुचवलेले पैलू
 
 journal.window.facets.curation.suggestion.display.text.names.to.clarify = स्पष्ट करायची नावे
 
 journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = संभाव्य डुप्लिकेट आवाज
 
-journal.window.facets.curation.suggestion.display.text.show.more = अधिक दाखवा
+journal.window.facets.curation.suggestion.display.text.show.more = आणखी दाखवा
 
 journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = हे सुचवलेले किंवा त्याच्याशी जुळणारी एक गोष्ट आता उपलब्ध नाही. सुचवलेले रिफ्रेश करा.
 
 journal.window.facets.curation.suggestions.accept = स्वीकारा
 
-journal.window.facets.curation.suggestions.account.attributed.agent = तुमचे वर्णन, { $agent_name } ने लिहिल्याप्रमाणे
+journal.window.facets.curation.suggestions.account.attributed.agent = तुमचा वृत्तांत, { $agent_name } ने लिहिल्याप्रमाणे
 
 journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name } म्हणते की हे त्याला तुमच्या जर्नलमध्ये आढळले
 
@@ -1615,7 +1615,7 @@ journal.window.facets.curation.suggestions.same.person.merge.action = "{ $kept_n
 
 journal.window.facets.curation.suggestions.show.all = प्रत्येक एजंट दाखवा
 
-journal.window.facets.curation.suggestions.show.more = अधिक दाखवा
+journal.window.facets.curation.suggestions.show.more = आणखी दाखवा
 
 journal.window.facets.curation.suggestions.stale.changed.after.agent = { $agent_name } ने सुचवल्यानंतर हे बदलले आहे, त्यामुळे स्वीकारण्यासाठी काहीही नाही. आत्ताची स्थिती अशी आहे:
 
@@ -1708,7 +1708,7 @@ journal.window.facets.curation.window.explanation.you.accepted.it.then.undid.it 
 
 journal.window.facets.curation.window.explanation.you.kept.them.separate = तुम्ही ते वेगवेगळे ठेवले
 
-journal.window.facets.curation.window.explanation.your.account.of.it = तुमचे वर्णन
+journal.window.facets.curation.window.explanation.your.account.of.it = तुमच्या शब्दांतील वृत्तांत
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = तुमच्या जर्नलने उत्तर दिले नाही, त्यामुळे हे आधीच पूर्ण झालेले असू शकते. पुन्हा प्रयत्न केल्याने ते दोनदा होणार नाही.
 
@@ -2006,7 +2006,7 @@ journal.window.facets.experiences.field.time.end = संपण्याची �
 
 journal.window.facets.experiences.field.title = शीर्षक
 
-journal.window.facets.experiences.field.what.happened = काय घडले
+journal.window.facets.experiences.field.what.happened = काय झाले
 
 journal.window.facets.experiences.group.add = Atmosphere हँडलने लोक जोडा
 
@@ -2444,7 +2444,7 @@ journal.window.facets.experiences.sheet.custody = ते तुमच्या �
 
 journal.window.facets.experiences.sheet.custody.hosts = स्पेस एंड-टू-एंड एन्क्रिप्टेड नसतात. तुमच्या Atmosphere खात्याचा होस्ट आणि तुम्ही ज्यांच्याशी शेअर करता त्यांचे होस्ट चालवणारे लोक तिथे साठवलेले वाचू शकतात, जसे ते तुमच्या पोस्ट वाचू शकतात.
 
-journal.window.facets.experiences.sheet.custody.more = हे कसे चालते
+journal.window.facets.experiences.sheet.custody.more = हे कसे काम करते
 
 journal.window.facets.experiences.sheet.custody.signed = तुमचे जर्नल तुमच्या नावाने साइन इन करून ही नोंद स्वतः लिहिते. वाटेत sol pbc मधून काहीही जात नाही.
 
@@ -3176,7 +3176,7 @@ journal.window.shared.return.label = { $view } व्ह्यूवर पर�
 
 journal.window.shared.return.position = { $total } पैकी { $position }
 
-journal.window.shared.shell.boot.accessible.name.about = बद्दल
+journal.window.shared.shell.boot.accessible.name.about = विषयी
 
 journal.window.shared.shell.boot.accessible.name.connecting = कनेक्ट होत आहे
 
@@ -3651,7 +3651,7 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 
 journal.window.year.thread.week.range = आठवडा: { $start_day } ते { $end_day }
 
-journal.window.year.threads.show.more = अधिक दाखवा ({ $remaining } बाकी)
+journal.window.year.threads.show.more = आणखी दाखवा ({ $remaining } बाकी)
 
 journal.window.year.type.labels.organization.organizations = संस्था
 

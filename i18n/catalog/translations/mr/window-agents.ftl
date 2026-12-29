@@ -1224,7 +1224,7 @@ journal.window.agents.status.text.on.not.reaching.it.right.now = चालू �
 
 journal.window.agents.status.text.on.not.running.right.now = चालू आहे, आत्ता सुरू नाही
 
-journal.window.agents.status.text.on.reachable.from.anywhere = चालू आहे, कुठूनही पोहोचता येते
+journal.window.agents.status.text.on.reachable.from.anywhere = चालू, कुठूनही पोहोचता येते
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = चालू आहे, तुमच्या जर्नलचे पत्ते पुन्हा उघडत आहे
 
@@ -1296,7 +1296,7 @@ journal.window.agents.title.erase.this.memory.now = ही आठवण आत�
 
 journal.window.agents.title.moved.to.the.trash = ट्रॅशमध्ये हलवली
 
-journal.window.agents.title.your.journal.didn.t.answer = तुमच्या जर्नलने उत्तर दिले नाही
+journal.window.agents.title.your.journal.didn.t.answer = तुमच्या जर्नलकडून प्रतिसाद मिळाला नाही
 
 journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = एजंटने आधीच वाचलेली कोणतीही माहिती त्याच्याकडेच राहते.
 
@@ -1376,7 +1376,7 @@ journal.window.agents.visible.text.certificates.are.rationed.each.week.and = स
 
 journal.window.agents.visible.text.check.the.address.starts.with = पत्ता याने सुरू होतो का ते तपासा:
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = एजंट कनेक्ट करा, म्हणजे तो तुम्ही निवडलेल्या मर्यादेत तुमचे जर्नल शोधू आणि वाचू शकेल.
+journal.window.agents.visible.text.connect.one.to.let.it.search = एजंट कनेक्ट करा, म्हणजे तो तुम्ही निवडलेल्या मर्यादेत तुमच्या जर्नलमध्ये शोधू आणि ते वाचू शकेल.
 
 journal.window.agents.visible.text.copied = कॉपी केले
 
@@ -1845,7 +1845,7 @@ journal.window.backup.copy.action.labels.teardown = बॅकअप बंद �
 
 journal.window.backup.copy.action.labels.try.again = पुन्हा प्रयत्न करा
 
-journal.window.backup.copy.action.labels.understand = मला समजले
+journal.window.backup.copy.action.labels.understand = मला समजले आहे
 
 journal.window.backup.copy.action.labels.view.key = रिकव्हरी की पहा
 
@@ -1877,7 +1877,7 @@ journal.window.backup.copy.destination.edit.refusals.access = तुमच्य
 
 journal.window.backup.copy.destination.edit.refusals.auth.failed = ठिकाणाने क्रेडेंशियल नाकारली, त्यामुळे काहीही सेव्ह केले नाही. ती तपासून पुन्हा प्रयत्न करा.
 
-journal.window.backup.copy.destination.edit.refusals.backup.key.refused = तुमच्या स्टोरेजने ही क्रेडेंशियल स्वीकारली, पण तुमच्या जर्नलची स्वतःची की तिथला बॅकअप उघडू शकली नाही, त्यामुळे काहीही सेव्ह केले नाही. यासाठी मदत घ्या.
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = तुमच्या स्टोरेजने ही क्रेडेंशियल स्वीकारली, पण तुमच्या जर्नलची स्वतःची की तेथील बॅकअप उघडू शकली नाही, त्यामुळे काहीही सेव्ह केले नाही. यासाठी मदत घ्या.
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = ही क्रेडेंशियल त्या नावाचे बकेट उघडू शकत नाहीत, त्यामुळे काहीही सेव्ह केले नाही. रिपॉझिटरीमधील बकेटचे नाव तपासा.
 
@@ -2051,7 +2051,7 @@ journal.window.backup.copy.management.rotate.failed.changing = रिकव्�
 
 journal.window.backup.copy.management.rotate.failed.replaced = "रिकव्हरी की पहा" निवडा आणि ती दाखवत असलेली की सेव्ह करा. तीच आता तुमचा बॅकअप उघडते.
 
-journal.window.backup.copy.management.rotate.failed.unchanged = तुमची रिकव्हरी की बदलली नाही. तुम्ही सेव्ह केलेलीच ठेवा.
+journal.window.backup.copy.management.rotate.failed.unchanged = तुमची रिकव्हरी की बदललेली नाही. तुम्ही सेव्ह केलेली की ठेवा.
 
 journal.window.backup.copy.management.rotate.key.caption = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप जसेच्या तसे राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात.
 
@@ -2363,7 +2363,7 @@ journal.window.backup.copy.operation.reason.labels.network.error = सेवा 
 
 journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = मीडिया जागा मोकळी करण्याच्या कामातून तुमच्या बॅकअपमध्ये काय गेले याची नोंद गहाळ आहे किंवा वाचता येत नाही, त्यामुळे बॅकअपमध्ये कोणतेही बदल केले गेले नाहीत. तुमचे जर्नल हलवले किंवा कॉपी केले असल्यास त्याचे health फोल्डर परत आणा आणि मग पुन्हा प्रयत्न करा.
 
-journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = तुमची रिकव्हरी की बदलता येत नाही, कारण तुमच्या जर्नलचा पर्सनल डेटा सर्व्हर त्यावर अवलंबून आहे.
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = तुमची रिकव्हरी की बदलता येत नाही, कारण तुमच्या जर्नलचा वैयक्तिक डेटा सर्व्हर त्यावर अवलंबून आहे.
 
 journal.window.backup.copy.operation.reason.labels.portal.error = सेवा पोर्टलने तुमच्या जर्नलला वापरण्यायोग्य उत्तर दिले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
 
@@ -2401,7 +2401,7 @@ journal.window.backup.copy.phase.labels.degraded = रिस्टोअर झ�
 
 journal.window.backup.copy.phase.labels.done = पूर्ण झाले
 
-journal.window.backup.copy.phase.labels.empty = अजून सेट अप नाही
+journal.window.backup.copy.phase.labels.empty = अजून सेट अप केलेले नाही
 
 journal.window.backup.copy.phase.labels.error = पूर्ण होऊ शकले नाही
 
@@ -2563,11 +2563,11 @@ journal.window.backup.offload.storage.restore = तुमचे जर्नल 
 
 journal.window.backup.offload.storage.skipped = तुमच्या जर्नलने आधीच्या स्टोरेजवर बॅकअप केलेली काही रेकॉर्डिंग परत आली नाहीत.
 
-journal.window.backup.offload.storage.unknown = तुमचे जर्नल { $dates } मधील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगू शकत नाही. तुम्हाला समजेपर्यंत आधीचे कोणतेही बॅकअप स्टोरेज ठेवा.
+journal.window.backup.offload.storage.unknown = तुमचे जर्नल { $dates } मधील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगू शकत नाही. कळेपर्यंत कोणतेही आधीचे बॅकअप स्टोरेज ठेवा.
 
 journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
-    [one] तुमच्या जर्नलला { $days } दिवसातील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगता येत नाही. तुम्हाला समजेपर्यंत आधीचे कोणतेही बॅकअप स्टोरेज ठेवा.
-   *[other] तुमच्या जर्नलला { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगता येत नाही. तुम्हाला समजेपर्यंत आधीचे कोणतेही बॅकअप स्टोरेज ठेवा.
+    [one] तुमचे जर्नल { $days } दिवसातील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगू शकत नाही. कळेपर्यंत कोणतेही आधीचे बॅकअप स्टोरेज ठेवा.
+   *[other] तुमचे जर्नल { $days } वेगवेगळ्या दिवसांतील काही रेकॉर्डिंग कोणत्या बॅकअपमध्ये आहेत हे सांगू शकत नाही. कळेपर्यंत कोणतेही आधीचे बॅकअप स्टोरेज ठेवा.
 }
 
 journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = तुमच्या जर्नलची बॅकग्राउंड सर्व्हिस सुरू नसल्यामुळे बॅकअप सुरू होऊ शकत नाही. तुमच्या जर्नलचा कॉम्प्युटर रीस्टार्ट करा आणि मग पुन्हा प्रयत्न करा. हे असेच राहिल्यास मदत घ्या.
@@ -2608,7 +2608,7 @@ journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = त
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = रिस्टोअर सुरू करता आले नाही.
 
-journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = सध्याच्या स्थितीत ही कृती उपलब्ध नाही.
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = सध्याच्या स्थितीत ती क्रिया उपलब्ध नाही.
 
 journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = तो दिवस वापरता आला नाही.
 
@@ -2620,7 +2620,7 @@ journal.window.backup.response.backup.refusal.that.s.a.different.repository.conf
 
 journal.window.backup.response.backup.refusal.that.s.already.your.destination = ते आधीच तुमचे बॅकअपचे ठिकाण आहे.
 
-journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = एक मूल्य अवैध असल्याने ते सेटिंग सेव्ह करता आले नाही.
+journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = एक मूल्य अवैध असल्यामुळे ती सेटिंग सेव्ह करता आली नाही.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.couldn = एन्क्रिप्टेड बॅकअपमधून रिस्टोअर करण्याची तयारी करता आली नाही.
 
@@ -3312,7 +3312,7 @@ journal.window.content.import.book.unknown = अज्ञात पुस्त�
 
 journal.window.content.import.duration.min = { $minutes } मि
 
-journal.window.content.import.event.untitled = शीर्षक नसलेला कार्यक्रम
+journal.window.content.import.event.untitled = नाव नसलेला इव्हेंट
 
 journal.window.content.import.links = लिंक: { $links }
 
@@ -3442,8 +3442,8 @@ journal.window.items.action.show.all = सर्व काही दाखवा
 journal.window.items.audio.player.label = रेकॉर्डिंगचा ऑडिओ
 
 journal.window.items.count.pages = { $quantity ->
-    [one] 1 पृष्ठ
-   *[other] { $count } पृष्ठे
+    [one] 1 पेज
+   *[other] { $count } पेज
 }
 
 journal.window.items.empty.action.import = इंपोर्ट उघडा

@@ -86,7 +86,7 @@ journal.window.dashboard.lock.enter = उघडा
 
 journal.window.dashboard.lock.forgot = PIN विसरलात का?
 
-journal.window.dashboard.lock.heading = तुमचा जर्नल डॅशबोर्ड लॉक केला आहे
+journal.window.dashboard.lock.heading = तुमच्या जर्नलचा डॅशबोर्ड लॉक केलेला आहे
 
 journal.window.dashboard.lock.import.hint = अनलॉक केल्यानंतर तुमचा इंपोर्ट व्ह्यू उघडेल.
 
@@ -266,8 +266,8 @@ journal.window.map.count.photo.over = { $quantity ->
 }
 
 journal.window.map.count.reading = { $quantity ->
-    [one] { $count } वाचन
-   *[other] { $count } वाचने
+    [one] { $count } मोजमाप
+   *[other] { $count } मोजमापे
 }
 
 journal.window.map.count.spot = { $quantity ->
@@ -1263,7 +1263,7 @@ journal.window.oauth.receipt.status.left.out = वगळले
 
 journal.window.oauth.receipt.status.partial = { $total } पैकी { $included } समाविष्ट
 
-journal.window.oauth.receipt.tiles.note = सूचना टाइल व्ह्यूमध्ये तुमच्या तपासणीची वाट पाहतात
+journal.window.oauth.receipt.tiles.note = सुचवलेले बदल टाइल व्ह्यूमध्ये तुमच्या तपासणीची वाट पाहतात
 
 journal.window.oauth.reconnect.body = तुमचा कोड जुळला. तुम्ही तो तुमच्या जर्नलमध्ये या एजंटसाठी तयार केला होता, त्यामुळे तो पुन्हा { $agent_name } म्हणून कनेक्ट होतो.
 
@@ -1393,7 +1393,7 @@ journal.window.search.agent.screen.text = स्क्रीनवरील म�
 
 journal.window.search.agent.screenshot.transcript = स्क्रीनशॉटचा ट्रान्सक्रिप्ट
 
-journal.window.search.agent.sense = भागाचा आढावा
+journal.window.search.agent.sense = भाग विश्लेषण
 
 journal.window.search.agent.session.review = सेशनचा आढावा
 
@@ -1675,33 +1675,33 @@ journal.window.transcripts.also.at.this.time = याच वेळी आणख�
 
 journal.window.transcripts.also.item = { $label }, { $span }
 
-journal.window.transcripts.analysis.analyzing.audio = ऑडिओ · आढावा सुरू आहे…
+journal.window.transcripts.analysis.analyzing.audio = ऑडिओ · विश्लेषण सुरू आहे…
 
-journal.window.transcripts.analysis.analyzing.image = फोटो · आढावा सुरू आहे…
+journal.window.transcripts.analysis.analyzing.image = फोटो · विश्लेषण सुरू आहे…
 
-journal.window.transcripts.analysis.analyzing.other = { $modality } · आढावा सुरू आहे…
+journal.window.transcripts.analysis.analyzing.other = { $modality } · विश्लेषण सुरू आहे…
 
-journal.window.transcripts.analysis.analyzing.screen = स्क्रीन · आढावा सुरू आहे…
+journal.window.transcripts.analysis.analyzing.screen = स्क्रीन · विश्लेषण सुरू आहे…
 
-journal.window.transcripts.analysis.failed.audio = ऑडिओ · आढावा अयशस्वी
+journal.window.transcripts.analysis.failed.audio = ऑडिओ · विश्लेषण अयशस्वी
 
-journal.window.transcripts.analysis.failed.image = फोटो · आढावा अयशस्वी
+journal.window.transcripts.analysis.failed.image = फोटो · विश्लेषण अयशस्वी
 
-journal.window.transcripts.analysis.failed.other = { $modality } · आढावा अयशस्वी
+journal.window.transcripts.analysis.failed.other = { $modality } · विश्लेषण अयशस्वी
 
-journal.window.transcripts.analysis.failed.screen = स्क्रीन · आढावा अयशस्वी
+journal.window.transcripts.analysis.failed.screen = स्क्रीन · विश्लेषण अयशस्वी
 
-journal.window.transcripts.analysis.pending.audio = ऑडिओ · आढावा बाकी
+journal.window.transcripts.analysis.pending.audio = ऑडिओ · विश्लेषण बाकी
 
-journal.window.transcripts.analysis.pending.image = फोटो · आढावा बाकी
+journal.window.transcripts.analysis.pending.image = फोटो · विश्लेषण बाकी
 
-journal.window.transcripts.analysis.pending.other = { $modality } · आढावा बाकी
+journal.window.transcripts.analysis.pending.other = { $modality } · विश्लेषण बाकी
 
-journal.window.transcripts.analysis.pending.screen = स्क्रीन · आढावा बाकी
+journal.window.transcripts.analysis.pending.screen = स्क्रीन · विश्लेषण बाकी
 
-journal.window.transcripts.analysis.request.failed = आढाव्याची विनंती अयशस्वी
+journal.window.transcripts.analysis.request.failed = विश्लेषणाची विनंती अयशस्वी
 
-journal.window.transcripts.analysis.state.analyzing = आढावा सुरू आहे
+journal.window.transcripts.analysis.state.analyzing = विश्लेषण सुरू आहे
 
 journal.window.transcripts.analysis.state.empty.image = फोटोचे तपशील आढळले नाहीत
 
@@ -1729,7 +1729,7 @@ journal.window.transcripts.analysis.state.purged = मूळ फाइल उप
 
 journal.window.transcripts.analysis.state.waiting.language = ट्रान्सक्रिप्शनच्या प्रतीक्षेत
 
-journal.window.transcripts.analyzing.label.label.analyzing = आढावा सुरू आहे…
+journal.window.transcripts.analyzing.label.label.analyzing = विश्लेषण सुरू आहे…
 
 journal.window.transcripts.attachment.sender = प्रेषक: { $sender }
 
@@ -1929,7 +1929,7 @@ journal.window.transcripts.browse.window = वेळेचा टप्पा
 
 journal.window.transcripts.btn.label.failed.label.try.again = पुन्हा प्रयत्न करा
 
-journal.window.transcripts.btn.label.pending.label.analyze.now = आता आढावा घ्या
+journal.window.transcripts.btn.label.pending.label.analyze.now = आता विश्लेषण करा
 
 journal.window.transcripts.btn.title.audio.transcribe.this.segment.s.audio.and = या भागाचा ऑडिओ ट्रान्सक्राइब करा आणि शब्द तुमच्या जर्नलमध्ये जोडा.
 
@@ -1997,7 +1997,7 @@ journal.window.transcripts.consent.stretch.journal.zone = वेळा तुम
 
 journal.window.transcripts.consent.stretch.move.range = हे तुमच्या जर्नलमधील { $start_time } पासून { $end_time } पर्यंतचे सर्व काही हलवते.
 
-journal.window.transcripts.consent.trash.copy.analysis.analysis.stored.with.it = त्यासोबत साठवलेला आढावा
+journal.window.transcripts.consent.trash.copy.analysis.analysis.stored.with.it = त्यासोबत साठवलेले विश्लेषण
 
 journal.window.transcripts.consent.trash.copy.audio.audio = ऑडिओ
 
@@ -2007,7 +2007,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = यामध्ये एखाद्या इंपोर्टमधील शेवटचे भाग समाविष्ट असतील, तर तो इंपोर्ट, त्याने ठेवलेली कोणतीही फाइल आणि ट्रॅशमधील त्याचे कोणतेही भाग यांच्यासोबत मिटवले जातात.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो आणि त्यांतील आवाजाचे कोणतेही नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = हे प्रत्येक भागाचे स्वतःचे पुढील सर्व मिटवते:
 
@@ -2017,9 +2017,9 @@ journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal
 
 journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो आणि त्यातील आवाजाचे कोणतेही नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो, आणि त्यातील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = आढळलेल्या घटकांमधूनही त्याचा संदर्भ काढून टाकला जातो आणि त्यातील आवाजाचे कोणतेही नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक मिटवले जात नाहीत आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्याचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.imported.content = इंपोर्ट केलेला मजकूर
 
@@ -2041,11 +2041,11 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = यामध्ये एखाद्या इंपोर्टमधील शेवटचे भाग समाविष्ट असतील, तर तो इंपोर्ट आणि त्याने ठेवलेली कोणतीही फाइल यांच्यासोबत ट्रॅशमध्ये जातात.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांतील कोणतेही आवाजाचे नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात, आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = आढळलेल्या घटकांमधूनही त्यांचा संदर्भ काढून टाकला जातो आणि त्यांतील आवाजाचे कोणतेही नमुने तुमच्या ओळखीच्या आवाजांमधून निघून जातात. तुम्ही सांभाळत असलेले घटक तसेच राहतात आणि तुमच्या जर्नलने त्यांच्याबद्दल लिहिलेल्यात कदाचित अजूनही त्यांचा उल्लेख असेल.
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = हे प्रत्येक भागाचे स्वतःचे पुढील सर्व हलवते:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये प्रतीक्षा करतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक भाग रिकव्हर करू शकता.
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जातात आणि ट्रॅशमध्ये राहतात, मग ते मिटवले जातात. तोपर्यंत तुम्ही प्रत्येक भाग रिकव्हर करू शकता.
 
 journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = त्यांपासून तयार झालेल्या ॲक्टिव्हिटींमधून आता त्यांचा संदर्भ काढून टाकला जातो, आणि त्यांच्या दिवसांचे आणि आठवड्यांचे वर्णन शोधामधून निघून जाते. मग तुमचे जर्नल तुम्ही निवडलेल्या विचारप्रक्रियेसह उरलेल्या गोष्टींमधून ते पुन्हा लिहिते.
 
@@ -2079,9 +2079,9 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = इ�
 
 journal.window.transcripts.consent.trash.copy.photo.photo = फोटो
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि परत मिळवता येत नाही.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि परत मिळवता येत नाही.
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि ट्रॅशमध्ये प्रतीक्षा करते, मग ते मिटवले जाते. तोपर्यंत तुम्ही ते रिकव्हर करू शकता.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि ट्रॅशमध्ये राहतो, मग तो मिटवला जातो. तोपर्यंत तुम्ही तो रिकव्हर करू शकता.
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = स्क्रीनची चित्रे
 
@@ -2745,13 +2745,13 @@ journal.window.transcripts.response.detail.day.not.found = दिवस सा�
 
 journal.window.transcripts.response.detail.day.stream.and.segment.name.one = दिवस, स्ट्रीम आणि भाग एका भागाचे नाव देतात
 
-journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = आढावा मार्कर तयार करता आला नाही:{ $slot1 }{ $detail }
+journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = विश्लेषण मार्कर तयार करता आला नाही:{ $slot1 }{ $detail }
 
-journal.window.transcripts.response.detail.failed.to.start.analysis.detail = आढावा सुरू करता आला नाही:{ $slot1 }{ $detail }
+journal.window.transcripts.response.detail.failed.to.start.analysis.detail = विश्लेषण सुरू करता आले नाही:{ $slot1 }{ $detail }
 
 journal.window.transcripts.response.detail.file.not.found = फाइल सापडली नाही
 
-journal.window.transcripts.response.detail.invalid.day.format = अवैध दिवसाचे स्वरूप
+journal.window.transcripts.response.detail.invalid.day.format = अवैध तारखेचे स्वरूप
 
 journal.window.transcripts.response.detail.invalid.delete.body = हटवण्याच्या विनंतीचा मजकूर अवैध आहे
 
@@ -2771,17 +2771,17 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = �
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = मूळ मीडिया आता उपलब्ध नाही
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = ओळ कोणी म्हटली हे सांगण्यासाठी मालक असणे आवश्यक आहे
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = ओळ कोणी बोलली ते सांगण्यासाठी मालकाची गरज असते
 
 journal.window.transcripts.response.detail.segment.directory.not.found = भागाची डिरेक्टरी सापडली नाही
 
-journal.window.transcripts.response.detail.segment.modality.is.already.analyzed = भागाच्या या प्रकाराचा आढावा आधीच घेतला आहे
+journal.window.transcripts.response.detail.segment.modality.is.already.analyzed = भागाच्या या प्रकाराचे विश्लेषण आधीच केले आहे
 
 journal.window.transcripts.response.detail.segment.not.found = भाग सापडला नाही
 
 journal.window.transcripts.response.detail.source.and.sentence.id.name.the = स्रोत आणि { $slot1 } ओळीचे नाव देतात
 
-journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = वक्ता म्हणजे { $slot1 }, { $slot2 } किंवा { $slot3 }
+journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker हा { $slot1 }, { $slot2 } किंवा { $slot3 } असतो
 
 journal.window.transcripts.response.detail.the.delete.task.stopped = हटवण्याचे काम थांबले
 
@@ -2795,7 +2795,7 @@ journal.window.transcripts.response.detail.unregistered.media.extension = नो
 
 journal.window.transcripts.response.detail.workout.not.found = वर्कआउट सापडले नाही
 
-journal.window.transcripts.response.error.analysis.couldn.t.run.because.the = मूळ मीडिया आता उपलब्ध नसल्याने आढावा चालवता आला नाही.
+journal.window.transcripts.response.error.analysis.couldn.t.run.because.the = मूळ मीडिया आता उपलब्ध नसल्याने विश्लेषण चालवता आले नाही.
 
 journal.window.transcripts.response.error.choose.days.or.less = 31 दिवस किंवा त्यापेक्षा कमी निवडा.
 
@@ -2811,7 +2811,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = स�
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = तो दिवस वापरता आला नाही.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = ते हटवणे वाचता आले नाही, त्यामुळे काहीही हटवले गेले नाही.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = हटवण्याची ती विनंती वाचता आली नाही, त्यामुळे काहीही हटवले गेले नाही.
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = ती फाइल वाचता आली नाही.
 
@@ -3023,7 +3023,7 @@ journal.window.transcripts.social.target.unavailable = उल्लेख के
 
 journal.window.transcripts.social.thread.heading = थ्रेड (तुमच्या जर्नलमधील { $count } पोस्ट)
 
-journal.window.transcripts.social.trash.note = Bluesky वर किंवा तुमच्या खात्यात काहीही बदलत नाही. काढून टाकलेल्या गोष्टी नंतरच्या सिंकमध्ये परत येत नाहीत, मिटवल्यानंतरही नाहीत.
+journal.window.transcripts.social.trash.note = Bluesky वर किंवा तुमच्या खात्यात काहीही बदलत नाही. काढून टाकलेले आयटम नंतरच्या सिंकमध्ये परत येत नाहीत, मिटवल्यानंतरही नाहीत.
 
 journal.window.transcripts.social.unliked.upstream = नंतर Bluesky वरून लाइक काढले गेले; तुमच्या जर्नलने ही नोंद ठेवली आहे.
 
@@ -3107,7 +3107,7 @@ journal.window.transcripts.speaker.copy.picker.search.placeholder = व्यक
 
 journal.window.transcripts.speaker.copy.picker.title = वक्ता निवडा
 
-journal.window.transcripts.speaker.copy.picker.unknown = माझ्या ओळखीचे नसलेले कोणीतरी
+journal.window.transcripts.speaker.copy.picker.unknown = माझ्या ओळखीची नसलेली व्यक्ती
 
 journal.window.transcripts.speaker.copy.propagation.dismiss = डिसमिस करा
 
@@ -3650,9 +3650,9 @@ journal.window.transcripts.trash.selection.range = { $start_time } ते { $end
 
 journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = आधीच्या ऑडिओ कॉपीच्या प्रयत्नात समस्या आली होती.
 
-journal.window.transcripts.visible.text.analysis.errored.for.this.segment = या भागाच्या आढाव्यात त्रुटी आली
+journal.window.transcripts.visible.text.analysis.errored.for.this.segment = या भागाच्या विश्लेषणात त्रुटी आली
 
-journal.window.transcripts.visible.text.analysis.request.failed = आढाव्याची विनंती अयशस्वी
+journal.window.transcripts.visible.text.analysis.request.failed = विश्लेषणाची विनंती अयशस्वी
 
 journal.window.transcripts.visible.text.audio = ऑडिओ
 
