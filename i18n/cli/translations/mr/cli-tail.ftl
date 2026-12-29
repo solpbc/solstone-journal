@@ -116,7 +116,7 @@ journal.cli.maintenance.description.speakers.name.variants = "सुचवले
 
 journal.cli.maintenance.description.trash.erase = थांबल्यामुळे मध्येच राहिलेल्या ट्रॅशच्या पायऱ्या पूर्ण करा आणि ज्यांचा कालावधी संपला आहे त्या गोष्टी मिटवा.
 
-journal.cli.maintenance.face.generation = राहिलेल्या चेहऱ्यांवरील कामाचा आवृत्ती क्रमांक स्वीकारला गेला नाही
+journal.cli.maintenance.face.generation = राहिलेल्या चेहऱ्यांवरील कामाचा इंस्टॉलेशन ॲक्सेस स्वीकारला गेला नाही
 
 journal.cli.maintenance.face.log.cache = राहिलेल्या चेहऱ्यांवरील कामाचा स्कॅन कॅशे सेव्ह झाला नाही: { $detail }
 
@@ -278,7 +278,7 @@ journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = वक्
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = वक्त्यांच्या नावाची रूपे रिफ्रेश करणे अयशस्वी: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = देखभाल सुरू होताना वक्ता शोधण्याचा आवृत्ती क्रमांक स्वीकारला गेला नाही
+journal.cli.maintenance.speakers.not.admitted = देखभाल सुरू होताना वक्ता शोधण्याचा इंस्टॉलेशन ॲक्सेस स्वीकारला गेला नाही
 
 journal.cli.maintenance.speakers.usage.backfill.labels = वापर: { $command }
 

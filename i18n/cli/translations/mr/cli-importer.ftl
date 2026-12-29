@@ -423,42 +423,42 @@ journal.cli.doctor.durability.action.restored.v2 = रिस्टोअरल�
 journal.cli.doctor.durability.action.unreadable = 'तपासता आले नाही' खालील पाथ तपासा; परत मिळवलेल्या कोणत्याही नोंदी मूळ नोंदींच्या शेजारीच राहतात आणि येथे सूचीत दिल्या आहेत
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
-    [exited] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, संपला
-    [escalated] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
-    [retired] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला
-    [unacknowledged] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
-    [unidentified] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, ओळख पटली नाही
-    [rejected] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, नाकारून साफ केला
-   *[reused] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, संपला
+    [escalated] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला (escalated: true)
+    [retired] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, थांबवला
+    [unacknowledged] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, सुरू करता आला नाही
+    [unidentified] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, ओळख पटली नाही
+    [rejected] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, नाकारून साफ केला
+   *[reused] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: हेल्पर { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
-    [exited] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, संपली
-    [escalated] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
-    [retired] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली
-    [unacknowledged] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
-    [spawn] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
-    [unidentified] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
-    [rejected] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
-   *[reused] आवृत्ती क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
+    [exited] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, संपली
+    [escalated] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली (escalated: true)
+    [retired] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, थांबवली
+    [unacknowledged] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, कधीही स्वीकृती मिळाली नाही
+    [spawn] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, सुरू करता आली नाही
+    [unidentified] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, ओळख पटली नाही
+    [rejected] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, नाकारून साफ केली
+   *[reused] फेरी क्रमांक { $generation }, स्वीकारण्याची तपासणी { $admission }: सर्व्हिस { $identity }, PID दुसऱ्या खात्याने पुन्हा वापरला
 }
 
 journal.cli.doctor.durability.clean = कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+   *[other] कळवण्यासाठी कोणतीही रिकव्हरी नोंद नाही; सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
-   *[other] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
+    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
+   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
-   *[other] आवृत्ती क्रमांक { $successor } सुरू होताना ({ $time }) आवृत्ती क्रमांक { $generation } बंद केला गेला. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
+    [one] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
+   *[other] फेरी क्रमांक { $successor } सुरू होताना ({ $time }) फेरी क्रमांक { $generation } बंद केली गेली. स्वीकारण्याच्या तपासण्या: { $total }, आधीच संपलेले: { $exited }, जर्नलने थांबवलेले: { $retired }, कधीही न स्वीकारलेले: { $never }; त्यानंतर कॉम्प्युटर रीस्टार्ट झाला होता
 }
 
 journal.cli.doctor.durability.heading.aside = बाजूला ठेवलेल्या अंतर्गत फाइल ({ $count }):
@@ -476,15 +476,15 @@ journal.cli.doctor.durability.heading.unresolved = नीट न थांबल
 journal.cli.doctor.durability.more = ... आणि आणखी { $count }
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-    [one] सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
-   *[other] सर्वात नवीन फेरीत (आवृत्ती क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+    [one] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
+   *[other] सर्वात नवीन फेरीत (फेरी क्रमांक { $generation }) अजून { $launches } प्रोग्राम सुरू होणे बाकी आहे
 }
 
-journal.cli.doctor.durability.refusal.restart = आवृत्ती क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; कॉम्प्युटर रीस्टार्ट झाल्यावर हे सुटेल
+journal.cli.doctor.durability.refusal.restart = फेरी क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; कॉम्प्युटर रीस्टार्ट झाल्यावर हे सुटेल
 
-journal.cli.doctor.durability.refusal.support = आवृत्ती क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; हे आपोआप सुटणार नाही आणि सपोर्टची मदत लागेल
+journal.cli.doctor.durability.refusal.support = फेरी क्रमांक { $generation }: बंद करताना सुरू झालेल्या प्रोसेसची नोंद हरवली आहे, त्यामुळे जर्नल सुरू होणार नाही; हे आपोआप सुटणार नाही आणि सपोर्टची मदत लागेल
 
-journal.cli.doctor.durability.unresolved = आवृत्ती क्रमांक { $generation }: { $reason }
+journal.cli.doctor.durability.unresolved = फेरी क्रमांक { $generation }: { $reason }
 
 journal.cli.doctor.executable.directory = एक्झिक्युटेबल फाइलची डिरेक्टरी शोधून काढता आली नाही: { $path }
 
@@ -2663,13 +2663,13 @@ journal.cli.setup.identity.finish.setup.first = जर्नलचे फोल�
 
 journal.cli.setup.identity.foreign.artifacts = रॅपर किंवा सर्व्हिसच्या आधीच्या फाइल दुसऱ्या इंस्टॉलेशनशी जोडलेल्या आहेत
 
-journal.cli.setup.identity.generation.decimal = आवृत्ती क्रमांक प्रमाण दशांश स्वरूपात नाही
+journal.cli.setup.identity.generation.decimal = इंस्टॉलेशन क्रमांक प्रमाण दशांश स्वरूपात नाही
 
-journal.cli.setup.identity.generation.nonzero = आवृत्ती क्रमांक शून्यापेक्षा मोठा असणे आवश्यक आहे
+journal.cli.setup.identity.generation.nonzero = इंस्टॉलेशन क्रमांक शून्यापेक्षा मोठा असणे आवश्यक आहे
 
-journal.cli.setup.identity.generation.overflow = आवृत्ती क्रमांक मर्यादेबाहेर गेला
+journal.cli.setup.identity.generation.overflow = इंस्टॉलेशन क्रमांक मर्यादेबाहेर गेला
 
-journal.cli.setup.identity.generation.range = आवृत्ती क्रमांक श्रेणीबाहेर आहे
+journal.cli.setup.identity.generation.range = इंस्टॉलेशन क्रमांक श्रेणीबाहेर आहे
 
 journal.cli.setup.identity.guard.duplicate = डुप्लिकेट ओळख संरक्षक तपासणी { $field }
 

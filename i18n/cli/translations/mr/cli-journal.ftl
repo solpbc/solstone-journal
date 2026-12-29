@@ -3295,39 +3295,39 @@ journal.cli.transcribe.file.failed = { $file }: ट्रान्सक्र�
 
 journal.cli.transcribe.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदलता येणारे { $stt } आणि नेटिव्ह वक्ता तपासणी वापरून ऑडिओ फाइल ट्रान्सक्राइब करा{ $line_break }{ $line_break }पोझिशनल आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल भाग डिरेक्टरीमधील ऑडिओ फाइलचा पाथ, उदा.{ $line_break }                        { $sample }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत संदेश दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नलमधील सर्व प्रोसेस न झालेले ऑडिओ भाग{ $line_break }                        बॅच-ट्रान्सक्राइब करा{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }आधीच्या आउटपुटवर लिहून फाइल पुन्हा प्रोसेस करा{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        वापरायचे { $stt } बॅकएंड (कॉन्फिगरेशन आणि संसाधनांनुसार ठरणारे{ $line_break }                        आपोआप डीफॉल्ट, दोन्हींना ओव्हरराइड करते){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
 
-journal.cli.transcribe.installation.capability.mismatch = आवृत्ती क्रमांकाची क्षमता सध्याच्या इंस्टॉलेशनशी जुळत नाही
+journal.cli.transcribe.installation.capability.mismatch = दिलेली इंस्टॉलेशन क्षमता सध्याच्या इंस्टॉलेशनशी जुळत नाही
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
 journal.cli.transcribe.installation.fd.platform = { $fd }: सपोर्ट नसलेला प्लॅटफॉर्म
 
-journal.cli.transcribe.installation.grant.kind = आवृत्ती क्रमांकाच्या ॲक्सेसचा अनपेक्षित प्रकार
+journal.cli.transcribe.installation.grant.kind = इंस्टॉलेशन ॲक्सेसचा अनपेक्षित प्रकार
 
-journal.cli.transcribe.installation.grant.required = आवृत्ती क्रमांकाचा प्रमाणित ॲक्सेस नाही किंवा डुप्लिकेट आहे
+journal.cli.transcribe.installation.grant.required = इंस्टॉलेशनचा प्रमाणित ॲक्सेस नाही किंवा डुप्लिकेट आहे
 
 journal.cli.transcribe.installation.helper.parent = { $helper }: सध्याच्या एक्झिक्युटेबल फाइलची वरची डिरेक्टरी नाही
 
-journal.cli.transcribe.installation.id.encoding = { $unicode } नसलेला आवृत्ती क्रमांकाचा ID
+journal.cli.transcribe.installation.id.encoding = { $unicode } नसलेला इंस्टॉलेशन ID
 
-journal.cli.transcribe.installation.lock.kind = आवृत्ती क्रमांकाचे लॉक ही साधी फाइल नाही
+journal.cli.transcribe.installation.lock.kind = इंस्टॉलेशन लॉक ही साधी फाइल नाही
 
-journal.cli.transcribe.installation.metadata.malformed = आवृत्ती क्रमांकाचा चुकीच्या स्वरूपातील मेटाडेटा
+journal.cli.transcribe.installation.metadata.malformed = इंस्टॉलेशनचा चुकीच्या स्वरूपातील मेटाडेटा
 
-journal.cli.transcribe.installation.metadata.partial = आवृत्ती क्रमांकाचा अपूर्ण मेटाडेटा
+journal.cli.transcribe.installation.metadata.partial = इंस्टॉलेशनचा अपूर्ण मेटाडेटा
 
-journal.cli.transcribe.installation.metadata.required = आवृत्ती क्रमांकाचा मेटाडेटा नाही
+journal.cli.transcribe.installation.metadata.required = इंस्टॉलेशनचा मेटाडेटा नाही
 
-journal.cli.transcribe.installation.metadata.unverified = आवृत्ती क्रमांकाच्या मेटाडेटामध्ये सुरू करण्याची प्रमाणित क्षमता नाही
+journal.cli.transcribe.installation.metadata.unverified = इंस्टॉलेशनच्या मेटाडेटामध्ये सुरू करण्याची प्रमाणित क्षमता नाही
 
-journal.cli.transcribe.installation.obsolete = आवृत्ती क्रमांकाच्या वर्णनाचा जुना { $windows } मार्कर
+journal.cli.transcribe.installation.obsolete = इंस्टॉलेशन डिस्क्रिप्टरचा जुना { $windows } मार्कर
 
 journal.cli.transcribe.installation.platform = { $code }: { $platform }/{ $architecture }
 
-journal.cli.transcribe.installation.provenance = आवृत्ती क्रमांकाच्या लाँचचा मूळ स्रोत या रूटशी जुळत नाही
+journal.cli.transcribe.installation.provenance = इंस्टॉलेशन लाँचचा मूळ स्रोत या रूटशी जुळत नाही
 
 journal.cli.transcribe.installation.stamp = { $code }: { $path }: { $error }
 
-journal.cli.transcribe.installation.token.encoding = { $unicode } नसलेले आवृत्ती क्रमांकाचे टोकन
+journal.cli.transcribe.installation.token.encoding = { $unicode } नसलेले इंस्टॉलेशन टोकन
 
 journal.cli.transcribe.owner.running = तुमचे जर्नल सुरू आहे आणि ते स्वतःच रेकॉर्डिंग ट्रान्सक्राइब करते. त्याऐवजी '{ $import }' ने रेकॉर्डिंग आणा.
 

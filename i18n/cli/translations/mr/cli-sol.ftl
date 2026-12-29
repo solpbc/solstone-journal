@@ -1551,9 +1551,9 @@ journal.cli.sol.dispatch.unsupported.command = सपोर्ट नसले�
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = { $source_slug } -> { $target_slug } साठी स्वीकारण्याचा निकाल: { $status }
 
-journal.cli.sol.entities.accept.merge.candidate.accepted.merge.candidate = एकत्र करण्यासाठी सुचवलेला घटक स्वीकारला: { $source_slug } -> { $target_slug }
+journal.cli.sol.entities.accept.merge.candidate.accepted.merge.candidate = सुचवलेले एकत्रीकरण स्वीकारले: { $source_slug } -> { $target_slug }
 
-journal.cli.sol.entities.accept.merge.candidate.merge.candidate.already.accepted = एकत्र करण्यासाठी सुचवलेला घटक आधीच स्वीकारला आहे: { $source_slug } -> { $target_slug }
+journal.cli.sol.entities.accept.merge.candidate.merge.candidate.already.accepted = सुचवलेले एकत्रीकरण आधीच स्वीकारले आहे: { $source_slug } -> { $target_slug }
 
 journal.cli.sol.entities.accept.merge.candidate.merge.is.permanent = { $merge_id } हे एकत्र करणे कायमचे आहे.
 
@@ -1591,9 +1591,9 @@ journal.cli.sol.entities.detect.entity.detected.for = { $day } साठी '{ $
 
 journal.cli.sol.entities.dismiss.merge.candidate.dismiss.result.for = { $source_slug } -> { $target_slug } साठी डिसमिस करण्याचा निकाल: { $status }
 
-journal.cli.sol.entities.dismiss.merge.candidate.dismissed.merge.candidate = एकत्र करण्यासाठी सुचवलेला घटक डिसमिस केला: { $source_slug } -> { $target_slug }
+journal.cli.sol.entities.dismiss.merge.candidate.dismissed.merge.candidate = सुचवलेले एकत्रीकरण डिसमिस केले: { $source_slug } -> { $target_slug }
 
-journal.cli.sol.entities.dismiss.merge.candidate.merge.candidate.already.dismissed = एकत्र करण्यासाठी सुचवलेला घटक आधीच डिसमिस केला आहे: { $source_slug } -> { $target_slug }
+journal.cli.sol.entities.dismiss.merge.candidate.merge.candidate.already.dismissed = सुचवलेले एकत्रीकरण आधीच डिसमिस केले आहे: { $source_slug } -> { $target_slug }
 
 journal.cli.sol.entities.edge.resolution.error.error.entity.not.found = त्रुटी: '{ $query }' हा घटक सापडला नाही.
 
@@ -1660,7 +1660,7 @@ journal.cli.sol.entities.merge.approval = एकत्र करणे पूर
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
-journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = एकत्र करण्यासाठी कोणतेही सुचवलेले घटक आढळले नाहीत.
+journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = कोणतीही सुचवलेली एकत्रीकरणे आढळली नाहीत.
 
 journal.cli.sol.entities.merge.failure.default.error.operation.failed = त्रुटी: क्रिया अयशस्वी झाली
 
@@ -1778,9 +1778,9 @@ journal.cli.sol.entities.overview.no.recorded.connections.in.the = जोडण�
 
 journal.cli.sol.entities.overview.type = type={ $entity_type }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = एकत्र करण्यासाठी सुचवलेला घटक नोंदवला: { $source } -> { $target }
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = सुचवलेले एकत्रीकरण नोंदवले: { $source } -> { $target }
 
-journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = एकत्र करण्यासाठी सुचवलेला घटक अपडेट केला: { $source } -> { $target } (स्थिती: { $status })
+journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = सुचवलेले एकत्रीकरण अपडेट केले: { $source } -> { $target } (स्थिती: { $status })
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.member = त्रुटी: आवश्यक पर्याय { $option_member_id } गहाळ आहे
 
@@ -1828,22 +1828,22 @@ journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $
 journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     [one] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
-           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले सुचवलेले एकत्रीकरण.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेली सुचवलेली एकत्रीकरणे.
         }
        *[other] { $candidates_quantity ->
-            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
-           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले सुचवलेले एकत्रीकरण.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्ड, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेली सुचवलेली एकत्रीकरणे.
         }
     }
    *[other] { $ambiguities_quantity ->
         [one] { $candidates_quantity ->
-            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
-           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेले सुचवलेले एकत्रीकरण.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेली संदिग्धता, { $candidates } बाजूला ठेवलेली सुचवलेली एकत्रीकरणे.
         }
        *[other] { $candidates_quantity ->
-            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेला एकत्र करण्यासाठी सुचवलेला घटक.
-           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले एकत्र करण्यासाठी सुचवलेले घटक.
+            [one] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेले सुचवलेले एकत्रीकरण.
+           *[other] तपासणीसाठी आयटम: { $cards } संदिग्धता कार्डे, { $ambiguities } बाजूला ठेवलेल्या संदिग्धता, { $candidates } बाजूला ठेवलेली सुचवलेली एकत्रीकरणे.
         }
     }
 }
@@ -2049,7 +2049,7 @@ journal.cli.sol.help.command.body.status = इंपोर्ट केलेल
 
 journal.cli.sol.help.command.body.window = ठरावीक कालावधीसाठी इंपोर्ट केलेला शरीराविषयीचा संदर्भ दाखवा.
 
-journal.cli.sol.help.command.entities.accept.merge.candidate = एकत्र करण्यासाठी सुचवलेल्या एका नोंदलेल्या घटकाचा प्रीव्ह्यू पहा किंवा तो स्वीकारा.
+journal.cli.sol.help.command.entities.accept.merge.candidate = घटकांच्या एका नोंदलेल्या सुचवलेल्या एकत्रीकरणाचा प्रीव्ह्यू पहा किंवा ते स्वीकारा.
 
 journal.cli.sol.help.command.entities.aka = जोडलेल्या घटकाला उपनाम जोडा.
 
@@ -2061,7 +2061,7 @@ journal.cli.sol.help.command.entities.delete = घटक आणि त्या�
 
 journal.cli.sol.help.command.entities.detect = एखाद्या पैलूमधील एका दिवसासाठी आढळलेल्या घटकाची नोंद करा.
 
-journal.cli.sol.help.command.entities.dismiss.merge.candidate = एकत्र करण्यासाठी सुचवलेला एक नोंदलेला घटक डिसमिस करा.
+journal.cli.sol.help.command.entities.dismiss.merge.candidate = घटकांचे एक नोंदलेले सुचवलेले एकत्रीकरण डिसमिस करा.
 
 journal.cli.sol.help.command.entities.entity.history = कायमस्वरूपी ओळखीच्या आवृत्त्या दाखवा (संबंधांचा इतिहास नाही).
 
@@ -2071,7 +2071,7 @@ journal.cli.sol.help.command.entities.list = पैलूतील घटक स
 
 journal.cli.sol.help.command.entities.merge = जर्नलमधील घटक एकत्र करण्याची योजना तयार करा किंवा कमिट करा.
 
-journal.cli.sol.help.command.entities.merge.candidates = एकत्र करण्यासाठी सुचवलेल्या घटकांची नोंद सूचीत दाखवा.
+journal.cli.sol.help.command.entities.merge.candidates = घटकांची नोंदलेली सुचवलेली एकत्रीकरणे सूचीत दाखवा.
 
 journal.cli.sol.help.command.entities.move = घटक एका पैलूमधून दुसऱ्या पैलूत हलवा.
 
