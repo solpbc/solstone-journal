@@ -7351,6 +7351,8 @@ journal.window.network.identity.id.label = journal id
 journal.window.network.identity.id.copy.label = copy
 journal.window.network.identity.id.copy.success.toast = journal id copied
 journal.window.network.identity.id.copy.fail.toast = couldn't copy journal id
+journal.window.network.device.id.copy.success = device ID copied
+journal.window.network.device.id.copy.failure = couldn't copy device ID
 journal.window.network.app.onoff.sub.byo.closed = on, closed to devices on your network
 journal.window.network.local.network.this.pc = closed to devices on your network
 journal.window.network.local.network.this.pc.note = the solstone app on this computer can still pair from "pair a device", and so can another device once your private network is on. to pair a phone or another computer over your own network, open your journal to it.
@@ -31565,7 +31567,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = runs
 
 journal.window.settings.field.label.spoken.language = spoken language
 
-journal.window.settings.spoken.language.option.follow = follow your journal's language ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (follow your journal's language)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (not available)
 

@@ -1,0 +1,16 @@
+{
+  "description": "Device ID copy failure.",
+  "context": "Temporary message in Network after copying the ID of a paired device. This identifies the device, not the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 60,
+  "source_revision": "1732ceb851fdcd244aa246accb95874189f0d58ab2d1a0ad92ae4c98ee04845b",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

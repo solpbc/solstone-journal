@@ -155228,6 +155228,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.network.device.id.copy.failure",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e69642e636f70792e6661696c757265",
+      "namespace": "journal.window.network.device.id.copy",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.device.id.copy.success",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e69642e636f70792e73756363657373",
+      "namespace": "journal.window.network.device.id.copy",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.network.device.label.saved",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6465766963652e6c6162656c2e7361766564",
       "namespace": "journal.window.network.device.label",

@@ -866,6 +866,9 @@ solstone-linux setup &lt; pairing-link.txt
 }
 /* On a phone the dock sits over the bottom of the window. */
 @media (max-width: 700px) {
+  .link-toast {
+    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px);
+  }
   #link-pairing-dialog .link-pairing-content {
     --pairing-foot: 1.25rem;
     max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
@@ -3593,8 +3596,8 @@ solstone-linux setup &lt; pairing-link.txt
         if (val) {
           clipboardWriteText(val).then((ok) => {
             showToast(ok
-              ? (linkCopy.IDENTITY_ID_COPY_SUCCESS_TOAST || window.JournalI18n.render('journal.window.settings.visible.text.copied'))
-              : (linkCopy.IDENTITY_ID_COPY_FAIL_TOAST || window.JournalI18n.render('journal.window.network.status.text.couldn.t.copy.journal.id')));
+              ? window.JournalI18n.render('journal.window.network.device.id.copy.success')
+              : window.JournalI18n.render('journal.window.network.device.id.copy.failure'));
           });
         }
         return;

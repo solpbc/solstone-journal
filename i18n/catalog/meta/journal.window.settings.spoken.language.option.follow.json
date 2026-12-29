@@ -1,6 +1,6 @@
 {
   "description": "Settings view. spoken language option follow.",
-  "context": "Journal window, settings view. spoken language option follow.",
+  "context": "Spoken language menu in transcription settings. Put the language name first so it stays visible on narrow screens. The language follows changes to the journal language.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "bbc7021f3770e82c8022a27f7570e68c104e6eb377405d31b2dc0ea664b9f18c",
+  "source_revision": "90a0296f8d77727051ec237db0fe552023169db728b6c2a2f397b3cf9f0498cc",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
