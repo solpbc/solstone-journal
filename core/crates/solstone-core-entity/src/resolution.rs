@@ -789,10 +789,16 @@ fn record_entity_resolution_impl(
         Some("apps.speakers.attribution" | "talent.speaker_attribution")
     ) && crate::is_placeholder_query(&normalized_query);
 
+    let mut read_only = read_only;
     if !is_placeholder
         && let Some(row) = load_resolved_ambiguity_choice(journal_root, &scope, &normalized_query)?
-        && answer_applies(journal_root, &row, &origin)?
     {
+        // A day may only have detected the earlier person. A new origin
+        // must never be added to an answer that does not apply to it.
+        let applies = answer_applies(journal_root, &row, &origin)?;
+        if !applies {
+            read_only = true;
+        }
         let ambiguity_id = row
             .get("ambiguity_id")
             .and_then(Value::as_str)
@@ -817,7 +823,7 @@ fn record_entity_resolution_impl(
                 .is_some_and(|meta| asked.leaves_out(*meta)),
             None => answer_is_left_out(journal_root, &entity_id, asked)?,
         };
-        if !other_kind {
+        if applies && !other_kind {
             let Some(entity_index) = answered else {
                 return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
                     ambiguity_id,

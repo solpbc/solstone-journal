@@ -313,6 +313,13 @@ impl<'a> LiveTypes<'a> {
         }
     }
 
+    /// Older journals can omit the type. Voice eligibility is stricter.
+    pub fn is_named_person(&self, id: &str) -> bool {
+        self.by_id.get(id).is_some_and(|e| {
+            entity_type_is_person(e.entity_type()) && !e.is_blocked() && !e.is_principal()
+        })
+    }
+
     pub fn review_people(&self, name: &str) -> Vec<EntityResolutionEntity> {
         self.people
             .review_pool(name)

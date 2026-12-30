@@ -2036,9 +2036,9 @@ fn resolve_participation_person(
 ) -> Result<solstone_core_entity::ActivityName, String> {
     // The day's row can have the right spelling and the wrong generated id.
     if let Some(mut held) = possible_person(journal, live, facet, name, &origin)? {
-        held.entity_id = held
-            .entity_id
-            .filter(|id| admitted_by_id.contains_key(id) && !hidden_ids.contains(id));
+        held.entity_id = held.entity_id.filter(|id| {
+            live.is_named_person(id) && !hidden_ids.contains(id) && owner_id != Some(id.as_str())
+        });
         return Ok(held);
     }
     if crate::possible_names::retrieval::compact(name)
@@ -2819,6 +2819,12 @@ mod tests {
             solstone_core_facets::save_facet_entity_link(root, FACET, id, id, &Map::new()).unwrap();
         };
         save("ngo_hanh", "Ngô Hạnh");
+        // A saved person from before the type field existed can be
+        // confirmed by name without admitting them as a voice match.
+        write_json(
+            &root.join("entities/ngo_hanh/entity.json"),
+            json!({"id":"ngo_hanh","name":"Ngô Hạnh"}),
+        );
         let name = "Ngô Hanh";
         solstone_core_facets::upsert_detection_segment(
             root,
@@ -2888,6 +2894,29 @@ mod tests {
             )
             .unwrap();
             assert_eq!(hit, entity::ActivityName::default());
+            let old = entity::load_all_journal_entities(root)
+                .unwrap()
+                .into_iter()
+                .find(|p| p.id == "ngo_hanh")
+                .unwrap()
+                .resolution_entity();
+            for _ in 0..2 {
+                let hit = entity::activity_name_with_polite_meta(
+                    root,
+                    name,
+                    std::slice::from_ref(&old),
+                    &[solstone_core_entity_matching::PoliteCandidateMeta::person(
+                        false,
+                    )],
+                    None,
+                    solstone_core_entity_matching::NameOf::PERSON,
+                    FACET,
+                    json!({"lane":lane,"facet":FACET,"record_id":"later"}),
+                    90.,
+                )
+                .unwrap();
+                assert_eq!(hit, entity::ActivityName::default());
+            }
         }
         let next = "20260202";
         fs::write(
