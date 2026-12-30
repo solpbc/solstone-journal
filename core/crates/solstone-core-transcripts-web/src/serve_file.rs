@@ -298,6 +298,52 @@ mod scope_e_tests {
     use super::*;
 
     #[tokio::test]
+    async fn serve_file_leaves_a_posts_pictures_to_their_own_route() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "ab".repeat(32);
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let seg = tmp
+            .path()
+            .join("chronicle")
+            .join("20261206")
+            .join(&stream)
+            .join("101600_0");
+        let item = seg.join("items").join(&id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(seg.join(format!("att_{id}.jpg")), b"\xff\xd8\xff").unwrap();
+        fs::write(seg.join(format!("social_{id}_screen.mp4")), b"video").unwrap();
+        fs::write(item.join("preview.jpg"), b"\xff\xd8\xff").unwrap();
+
+        let state = Arc::new(AppState {
+            journal_root: Arc::new(tmp.path().to_path_buf()),
+            clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
+            shared_shell: || StatusCode::OK.into_response(),
+            sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+            speech: Arc::new(crate::audio_speech::SpeechWebDeps::dark_production(
+                tmp.path(),
+            )),
+        });
+        let mut wrong = Vec::new();
+        for (file, status) in [
+            (format!("att_{id}.jpg"), StatusCode::NOT_FOUND),
+            (format!("items/{id}/preview.jpg"), StatusCode::NOT_FOUND),
+            (format!("social_{id}_screen.mp4"), StatusCode::OK),
+        ] {
+            let resp = serve_file(
+                None,
+                State(state.clone()),
+                RoutePath(("20261206".into(), format!("{stream}/101600_0/{file}"))),
+                HeaderMap::new(),
+            )
+            .await;
+            if resp.status() != status {
+                wrong.push(format!("{file} answered {}, not {status}", resp.status()));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[tokio::test]
     async fn serve_file_rejects_raw_email_attachments_and_items_case_insensitively() {
         let tmp = tempfile::tempdir().unwrap();
         let id = "ab".repeat(32);

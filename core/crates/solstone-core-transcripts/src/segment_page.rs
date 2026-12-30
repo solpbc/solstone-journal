@@ -1077,9 +1077,7 @@ fn read_window(
             .parent()
             .and_then(Path::file_name)
             .and_then(|stream| stream.to_str())
-            .is_some_and(
-                solstone_core_format::content::segment_items::thinking_waits_for_attachments,
-            )
+            .is_some_and(solstone_core_format::content::segment_items::attachment_stream)
         && let Some(root) = segment.ancestors().nth(4)
         && let Some(parent) = path.parent().and_then(|dir| dir.strip_prefix(root).ok())
     {
@@ -2622,6 +2620,35 @@ mod tests {
         assert_eq!(clock.label, "12:00-12:05");
         assert_eq!(clock.start_seconds, 43200);
         assert_eq!(clock.exclusive_end_seconds, 43500);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_attachments_text_is_never_read_through_a_link() {
+        let journal = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(outside.path().join("image_transcript.md"), "elsewhere\n").unwrap();
+        let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+        for stream in ["import.facebook", &bluesky] {
+            let items = journal
+                .path()
+                .join("chronicle")
+                .join("20261206")
+                .join(stream)
+                .join("101600_0")
+                .join("items");
+            let kept = items.join("b".repeat(64));
+            std::fs::create_dir_all(&kept).unwrap();
+            std::fs::write(kept.join("image_transcript.md"), "a red kite\n").unwrap();
+            let read = super::read_window(&kept.join("image_transcript.md"), 0).unwrap();
+            assert_eq!(read.0, b"a red kite\n", "{stream}");
+            let linked = items.join("c".repeat(64));
+            std::os::unix::fs::symlink(outside.path(), &linked).unwrap();
+            assert!(
+                super::read_window(&linked.join("image_transcript.md"), 0).is_err(),
+                "{stream}"
+            );
+        }
     }
 
     #[test]

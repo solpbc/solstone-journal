@@ -2763,6 +2763,36 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
 }
 
 #[tokio::test]
+async fn a_posts_unread_picture_has_no_thumbnail() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let raw = format!("att_{}.jpg", "ab".repeat(32));
+    let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let mut wrong = Vec::new();
+    for (stream, file, expected) in [
+        ("import.facebook", raw.as_str(), StatusCode::NOT_FOUND),
+        (bluesky.as_str(), raw.as_str(), StatusCode::NOT_FOUND),
+        ("import.image", "original.jpg", StatusCode::OK),
+    ] {
+        let segment = root.join("chronicle").join(day).join(stream);
+        write_file(
+            &segment.join("100900_0").join(file),
+            make_image_bytes(20, 10, ImageFormat::Jpeg),
+        );
+        let uri =
+            format!("/app/transcripts/api/browser/thumb/{day}/{stream}/100900_0?file={file}&w=160");
+        let (status, _, _) = get_raw(test_router(root, now), &uri, &[]).await;
+        if status != expected {
+            wrong.push(format!("{stream} answered {status}, not {expected}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
 async fn browser_thumb_exif_revalidation_security_and_formats() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();

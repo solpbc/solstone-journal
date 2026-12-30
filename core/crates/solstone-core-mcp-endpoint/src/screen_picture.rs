@@ -89,7 +89,7 @@ pub(crate) fn imported(root: &Path, folder: &str, size: PictureSize) -> Reply {
     };
     if folder
         .split('/')
-        .any(solstone_core_format::content::segment_items::thinking_waits_for_attachments)
+        .any(solstone_core_format::content::segment_items::attachment_stream)
     {
         return still(&dir, ["preview.jpg".to_owned()], size);
     }
@@ -321,4 +321,34 @@ fn segment_description(dir: &MediaDirectory) -> Option<String> {
             let data = talents.read_prefix(OsStr::new(file), 32 * 1024).ok()??;
             Some(String::from_utf8_lossy(&data.bytes).into_owned())
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_posts_screenshot_opens_whichever_service_it_came_from() {
+        let journal = tempfile::tempdir().unwrap();
+        let mut jpeg = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::new_rgb8(32, 24)
+            .write_to(&mut jpeg, image::ImageFormat::Jpeg)
+            .unwrap();
+        let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+        let id = "b".repeat(64);
+        for stream in ["import.facebook", &bluesky] {
+            let folder = format!("20261206/{stream}/101600_0/items/{id}");
+            let mut dir = journal.path().join("chronicle");
+            dir.extend(folder.split('/'));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("preview.jpg"), jpeg.get_ref()).unwrap();
+            assert_eq!(
+                import_folder(&format!("{folder}/screenshot_transcript.md")),
+                Some(folder.as_str())
+            );
+            let (state, picture) = imported(journal.path(), &folder, PictureSize::default());
+            assert_eq!(state["state"], "attached", "{stream}: {state}");
+            assert!(picture.is_some(), "{stream}");
+        }
+    }
 }

@@ -87,8 +87,7 @@ pub(crate) fn discover_eligible_audio_files(
     };
     let private_still = stream == solstone_core_segment::PHOTOS_SOURCE
         && solstone_core_segment::photo_observation::library_photo_is_private(dir);
-    let is_email =
-        solstone_core_format::content::segment_items::thinking_waits_for_attachments(stream);
+    let is_email = solstone_core_format::content::segment_items::attachment_stream(stream);
     let mut names = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();

@@ -64,7 +64,7 @@ pub(crate) fn discover(
         .parent()
         .and_then(Path::file_name)
         .and_then(|name| name.to_str())
-        .is_some_and(solstone_core_format::content::segment_items::thinking_waits_for_attachments);
+        .is_some_and(solstone_core_format::content::segment_items::attachment_stream);
     for entry in entries.flatten() {
         let path = entry.path();
         if (private_still && !independent_recording(&path)) || !path.is_file() {
@@ -391,6 +391,36 @@ mod tests {
             physical_segment_dir(root, day, named_stream, key),
             root.join(layout::segment_rel(day, named_stream, key))
         );
+    }
+
+    #[test]
+    fn discover_ignores_a_posts_unread_picture() {
+        let tmp = tempfile::tempdir().unwrap();
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let seg = tmp
+            .path()
+            .join("chronicle")
+            .join("20261206")
+            .join(&stream)
+            .join("101600_0");
+        fs::create_dir_all(&seg).unwrap();
+        let raw = format!("att_{}.jpg", "12".repeat(32));
+        fs::write(seg.join(&raw), b"jpeg").unwrap();
+        let video = format!("social_{}_screen.mp4", "34".repeat(32));
+        fs::write(seg.join(&video), b"video").unwrap();
+        for unclaimed in [BTreeSet::new(), BTreeSet::from([raw])] {
+            let media = discover(tmp.path(), &stream, &seg, false, &unclaimed);
+            // Only the video counts.
+            assert_eq!(
+                media.media_sizes,
+                BTreeMap::from([("audio".to_owned(), 0), ("screen".to_owned(), 5)]),
+                "{unclaimed:?}"
+            );
+            assert!(media.has_raw_present["screen"]);
+        }
+        fs::remove_file(seg.join(&video)).unwrap();
+        let media = discover(tmp.path(), &stream, &seg, false, &BTreeSet::new());
+        assert!(!media.has_raw_present["screen"]);
     }
 
     #[test]

@@ -530,6 +530,153 @@ fn a_post_and_its_pictures_open_together_and_only_with_social_media() {
 }
 
 #[test]
+fn a_bluesky_posts_pictures_stay_shut_when_it_is_in_the_trash_or_not_allowed() {
+    use crate::references::ReferenceTarget;
+    use crate::resources::{EntryPictureKind, ResourceError};
+
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let stream = format!("import.bluesky.{}", "c".repeat(64));
+    for (name, body) in [
+        (
+            "social_transcript.md",
+            "**12:00 · post**\n\nskypost".to_owned(),
+        ),
+        (
+            "social.json",
+            json!({"uri": "at://did:plc:example/app.bsky.feed.post/1", "cid": "bafyexample",
+                "did": "did:plc:example", "handle": "ada.example", "kind": "post",
+                "time": "2026-09-14T15:01:00Z", "value": {"text": "skypost"}})
+            .to_string(),
+        ),
+    ] {
+        write_segment_file(root, DAY, &stream, SEGMENT, "alpha", name, &body);
+    }
+    let dir = root.join("chronicle").join(DAY).join(&stream).join(SEGMENT);
+    for (id, name, words) in [
+        ("a".repeat(64), "image_transcript.md", "kiteneedle"),
+        ("b".repeat(64), "screenshot_transcript.md", "ticketneedle"),
+    ] {
+        let item = dir.join("items").join(id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(item.join(name), words).unwrap();
+        image::DynamicImage::new_rgb8(12, 8)
+            .save(item.join("preview.jpg"))
+            .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let grant = |kinds: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|kind| kind.to_string()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let generation = || {
+        PermissionStore::open(root)
+            .get_permission(CONNECTION)
+            .unwrap()
+            .unwrap()
+            .generation
+    };
+    grant(&["social"]);
+    let entries = ["kiteneedle", "ticketneedle"].map(|words| {
+        let found = probe(&journal, "search", json!({"query": words})).unwrap();
+        crate::dispatch::codec()
+            .resolve_entry_or_activity(
+                found["results"][0]["reference"].as_str().unwrap(),
+                CONNECTION,
+                generation(),
+            )
+            .unwrap()
+    });
+    // A change of permission ends the references made before it, so each try
+    // has one of its own. Then only what is asked about can refuse it.
+    let tried = |entry: &ReferenceTarget| {
+        let reference = crate::dispatch::codec()
+            .mint(CONNECTION, generation(), entry.clone())
+            .unwrap();
+        let link = crate::resources::entry_picture_link(
+            &reference,
+            DAY,
+            EntryPictureKind::Screenshot,
+            Default::default(),
+            b"",
+        );
+        let picture = crate::resources::dispatch_authenticated_resource_read(
+            root,
+            DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            &link.uri,
+            jiff::Timestamp::now(),
+        );
+        (
+            probe(&journal, "fetch", json!({"reference": reference})),
+            picture.map(|_| ()),
+        )
+    };
+    let not_there = |picture: &Result<(), ResourceError>| {
+        matches!(
+            picture,
+            Err(ResourceError::NotFound {
+                reason: "not_found",
+                ..
+            })
+        )
+    };
+
+    let all_open = || {
+        for entry in &entries {
+            let (words, picture) = tried(entry);
+            assert_eq!(words.unwrap()["picture"]["state"], "attached");
+            assert!(picture.is_ok(), "{picture:?}");
+        }
+    };
+    all_open();
+
+    // The files and the index still hold it, as they can for a moment.
+    fs::write(dir.join("tombstone.json"), "{}").unwrap();
+    for entry in &entries {
+        let (words, picture) = tried(entry);
+        assert!(words.is_err(), "{words:?}");
+        assert!(not_there(&picture), "{picture:?}");
+    }
+    fs::remove_file(dir.join("tombstone.json")).unwrap();
+    all_open();
+
+    let leaving = dir.with_file_name(format!(".removing_{SEGMENT}"));
+    fs::rename(&dir, &leaving).unwrap();
+    for entry in &entries {
+        let (words, picture) = tried(entry);
+        assert!(words.is_err(), "{words:?}");
+        assert!(not_there(&picture), "{picture:?}");
+    }
+    fs::rename(&leaving, &dir).unwrap();
+    all_open();
+
+    grant(&[
+        "photos",
+        "documents",
+        "screen_text",
+        "screenshots",
+        "messages",
+        "transcripts",
+    ]);
+    for entry in &entries {
+        let (words, picture) = tried(entry);
+        assert!(words.is_err(), "{words:?}");
+        assert!(picture.is_err());
+    }
+}
+
+#[test]
 fn a_check_in_gives_its_place_only_to_an_agent_that_may_read_places() {
     let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
     let root = journal.path();

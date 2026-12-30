@@ -1276,3 +1276,35 @@ fn finalize_photo_group(day: &str, stream: &str, members_src: &[&BrowserSegment]
         members,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_posts_unread_picture_doesnt_stand_for_its_moment() {
+        let journal = tempfile::tempdir().unwrap();
+        let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+        let types = ["image".to_owned()];
+        for stream in ["import.facebook", &bluesky] {
+            let dir = journal
+                .path()
+                .join("chronicle")
+                .join("20261206")
+                .join(stream)
+                .join("101600_0");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(format!("att_{}.jpg", "12".repeat(32))), b"jpeg").unwrap();
+            let shown = discover_visual(
+                journal.path(),
+                "20261206",
+                stream,
+                "101600_0",
+                &dir,
+                &types,
+                None,
+            );
+            assert!(shown.is_none(), "{stream}: {shown:?}");
+        }
+    }
+}

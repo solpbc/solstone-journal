@@ -219,23 +219,27 @@ pub fn is_connections_list(path: &str) -> bool {
 }
 
 /// Whether a stream's segments can hold attachments that are read on their own.
+/// This is the question for how those files are kept and which general addresses
+/// refuse them. Bluesky's pictures aren't opened as items either: the item
+/// opener and a search result's link ask [`thinking_waits_for_attachments`].
 pub fn attachment_stream(stream: &str) -> bool {
     thinking_waits_for_attachments(stream) || social_stream(stream)
 }
 
+/// [`attachment_stream`], for a stream name that came in a path or an address,
+/// where a filesystem may not tell capitals apart.
+pub fn holds_private_items(stream: &str) -> bool {
+    attachment_stream(&stream.to_ascii_lowercase())
+}
+
 /// Whether a segment is thought about only once its attachments have been read.
-/// Bluesky's posts are not held for theirs.
+/// Bluesky's posts are not held for theirs, so this says nothing about whether
+/// a stream has any.
 pub fn thinking_waits_for_attachments(stream: &str) -> bool {
     matches!(
         stream,
         "import.email" | "import.facebook" | "import.instagram"
     ) || picture_chat_stream(stream)
-}
-
-/// The same, for a stream name that came in a path or an address, where a
-/// filesystem may not tell capitals apart.
-pub fn holds_private_items(stream: &str) -> bool {
-    thinking_waits_for_attachments(&stream.to_ascii_lowercase())
 }
 
 /// The file that shows a segment of this stream is complete.
@@ -1063,6 +1067,30 @@ mod scope_e_tests {
         OfferedTo, file_spec, kinds::segment_file_permission,
     };
     use serde_json::json;
+
+    #[test]
+    fn every_stream_with_attachments_holds_private_items() {
+        let bluesky = format!("import.bluesky.{}", "a".repeat(64));
+        for stream in [
+            "import.email",
+            "import.facebook",
+            "import.instagram",
+            "import.facebook_messenger.0123456789ab",
+            &bluesky,
+        ] {
+            assert!(attachment_stream(stream), "{stream}");
+            assert!(holds_private_items(stream), "{stream}");
+            assert!(
+                holds_private_items(&stream.to_ascii_uppercase()),
+                "{stream}"
+            );
+        }
+        // A post is thought about without waiting for its pictures.
+        assert!(!thinking_waits_for_attachments(&bluesky));
+        for stream in ["photos", "import.image", "default", "import.bluesky.short"] {
+            assert!(!holds_private_items(stream), "{stream}");
+        }
+    }
 
     fn mk_seg(root: &Path, day: &str, seg: &str) -> PathBuf {
         let dir = root
