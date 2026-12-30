@@ -125,3 +125,23 @@ fn timeout_kills_after_grace_when_term_is_ignored() {
         "reaped child must not answer signal 0"
     );
 }
+
+#[test]
+fn scan_failure_keeps_only_the_helper_reason() {
+    let (_guard, helper, _) = HelperGuard::script(
+        r#"cat >/dev/null
+echo '{"schema":"solstone-speaker-analyze-error-v1","reason":"payload-invalid","detail":"private-sentinel"}' >&2
+exit 1"#,
+    );
+    let (stage, detail) =
+        solstone_core_speaker_resolve::discovery_helper::drive_discovery_cluster_helper(
+            &helper,
+            Duration::from_secs(10),
+            TERMINATE_GRACE,
+            1024,
+        )
+        .unwrap_err();
+    assert_eq!(stage, "invoke");
+    assert!(detail.contains("payload-invalid"), "{detail}");
+    assert!(!detail.contains("private-sentinel"));
+}

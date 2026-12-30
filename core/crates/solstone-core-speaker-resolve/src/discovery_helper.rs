@@ -186,7 +186,7 @@ fn run_with_budget(
             invoke(error)
         })?;
         if output.exit_code != 0 {
-            return Err(invoke(format!("exit-{}", output.exit_code)));
+            return Err(failed_exit(output.exit_code, &output.stderr));
         }
         parse(&String::from_utf8_lossy(&output.stdout), embeddings.len())
     })();
@@ -298,9 +298,9 @@ fn run_with_budget_after_launch(
             }
             if let Some(exit_code) = child.poll().map_err(|error| invoke(error.to_string()))? {
                 let stdout = join_capture(stdout_reader)?;
-                let _stderr = join_capture(stderr_reader)?;
+                let stderr = join_capture(stderr_reader)?;
                 if exit_code != 0 {
-                    return Err(invoke(format!("exit-{exit_code}")));
+                    return Err(failed_exit(exit_code, &stderr));
                 }
                 return parse(&String::from_utf8_lossy(&stdout), embeddings.len());
             }
@@ -514,6 +514,31 @@ pub fn drive_discovery_cluster_helper_after_ready(
     .map_err(|error| (error.stage.to_owned(), error.reason))
 }
 
+// Never forward free-form helper output. Even a valid envelope's detail
+// can include a path or text from the recording.
+fn failed_exit(code: i32, stderr: &[u8]) -> DiscoveryHelperError {
+    const REASONS: &[&str] = &[
+        "usage",
+        "malformed-request",
+        "unknown-schema",
+        "payload-unreadable",
+        "payload-invalid",
+        "payload-non-finite",
+        "output-unwritable",
+        "internal-error",
+    ];
+    let mut reason = format!("exit-{code}");
+    if let Ok(value) = serde_json::from_slice::<Value>(stderr)
+        && value["schema"] == "solstone-speaker-analyze-error-v1"
+        && let Some(known) = REASONS.iter().find(|&&known| value["reason"] == known)
+    {
+        reason.push_str(": ");
+        reason.push_str(known);
+    }
+    log::warn!("speaker discovery helper failed: {reason}");
+    invoke(reason)
+}
+
 fn invoke(reason: impl ToString) -> DiscoveryHelperError {
     DiscoveryHelperError {
         stage: "invoke",
@@ -531,6 +556,19 @@ fn response(reason: &str) -> DiscoveryHelperError {
 mod tests {
     use super::*;
 
+    #[test]
+    fn unknown_helper_output_never_enters_the_error() {
+        for value in [
+            json!({"schema":"solstone-speaker-analyze-error-v1","reason":"private-sentinel"}),
+            json!({"reason":"payload-invalid"}),
+            json!("private-sentinel"),
+        ] {
+            assert_eq!(
+                failed_exit(1, &serde_json::to_vec(&value).unwrap()).reason,
+                "exit-1"
+            );
+        }
+    }
     #[test]
     fn response_validation_separates_stages() {
         assert_eq!(parse("no", 1).unwrap_err().stage, "response");
