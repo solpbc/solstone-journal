@@ -93,7 +93,7 @@ pub use index_health::{
     IndexFailure, IndexHealth, IndexHealthState, behind_text, dashboard_search_problem,
     evaluate_index_health, evaluate_index_health_of, evaluate_index_health_of_in,
     evaluate_index_health_recent, evaluate_index_health_recent_in, evaluate_index_health_with,
-    evaluate_index_health_with_in, retained_text, search_index_failing,
+    evaluate_index_health_with_in, index_health_for_report, retained_text, search_index_failing,
 };
 pub use indexing_observation::{
     IndexingAttemptObservation, IndexingDiagnostics, IndexingObservations,

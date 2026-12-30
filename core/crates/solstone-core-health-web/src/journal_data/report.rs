@@ -38,6 +38,7 @@ const NO_ENGINE_ANALYSIS_TEXT: &str =
 
 #[derive(Clone, Debug)]
 pub(crate) enum HealthError {
+    JoinFailed,
     InvalidRequest(String),
     MissingRequiredField(String),
     Internal { context: String },
@@ -59,7 +60,7 @@ pub(crate) struct HealthReport {
     pub(crate) capture_health: CaptureHealth,
     pub(crate) synthesis_health: SynthesisHealth,
     pub(crate) consumer_signal: ConsumerSignalHealth,
-    pub(crate) segment_backlog: SegmentBacklogHealth,
+    pub(crate) segment_backlog: super::BacklogReading,
     pub(crate) notes: Vec<HealthNote>,
     pub(crate) brain_health: Value,
 }
@@ -89,8 +90,16 @@ pub(crate) struct SynthesisHealth {
 /// The search index health value, as `solstone call health` reports it.
 #[derive(Debug, Serialize)]
 pub(crate) struct SearchIndexSummary {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) refreshing_age_seconds: Option<u64>,
     pub(crate) state: &'static str,
     pub(crate) text: String,
+    #[serde(flatten)]
+    counts: Option<SearchCounts>,
+}
+
+#[derive(Debug, Serialize)]
+struct SearchCounts {
     pub(crate) stale: usize,
     pub(crate) missing: usize,
     pub(crate) orphaned: usize,
@@ -111,6 +120,8 @@ pub(crate) struct ConsumerSignalHealth {
 
 #[derive(Debug, Clone, Serialize)]
 pub(crate) struct SegmentBacklogHealth {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) refreshing_age_seconds: Option<u64>,
     pub(crate) not_thought: u64,
     pub(crate) days_with_backlog: u64,
     pub(crate) errors: Vec<String>,
@@ -184,10 +195,25 @@ pub(crate) fn resolve_range(
     Ok((from, to))
 }
 
+#[cfg(test)]
 pub(crate) fn build_health_report(
     journal_root: &Path,
     range: (Date, Date),
     now: &ZonedDateTime,
+) -> Result<HealthReport, HealthError> {
+    report_with_backlog(
+        journal_root,
+        range,
+        now,
+        super::BacklogReading::Ready(read_segment_backlog_health(journal_root, now.timestamp())?),
+    )
+}
+
+pub(crate) fn report_with_backlog(
+    journal_root: &Path,
+    range: (Date, Date),
+    now: &ZonedDateTime,
+    segment_backlog: super::BacklogReading,
 ) -> Result<HealthReport, HealthError> {
     let utc_now = now.timestamp();
     let generated_at = utc_now.as_millisecond();
@@ -206,7 +232,6 @@ pub(crate) fn build_health_report(
             .then(left.message.cmp(&right.message))
     });
     let consumer_signal = build_consumer_signal_health(journal_root)?;
-    let segment_backlog = read_segment_backlog_health(journal_root, utc_now)?;
     Ok(HealthReport {
         generated_at,
         range: (
@@ -573,19 +598,23 @@ pub(crate) fn build_synthesis_health(
             talent_degraded_outputs_24h: degraded,
             index_activity_at,
             search_index: SearchIndexSummary {
+                refreshing_age_seconds: index.refreshing_age_seconds,
                 state: search_eval.index.state.as_str(),
                 text: search_eval.index.text.clone(),
-                stale: search_eval.index.stale,
-                missing: search_eval.index.missing,
-                orphaned: search_eval.index.orphaned,
-                failed: search_eval.index.failed,
-                queued: search_eval.index.queued,
-                failed_deletions: search_eval.index.failed_deletions,
-                last_finished_check_at_ms: search_eval.index.last_finished_check_at_ms,
-                check_indexed: search_eval.index.check_indexed,
-                check_removed: search_eval.index.check_removed,
-                oldest_queued_age_ms: search_eval.index.oldest_queued_age_ms,
-                check_overdue: search_eval.index.check_overdue,
+                counts: (index.state != solstone_core_system_health::IndexHealthState::Checking)
+                    .then_some(SearchCounts {
+                        stale: search_eval.index.stale,
+                        missing: search_eval.index.missing,
+                        orphaned: search_eval.index.orphaned,
+                        failed: search_eval.index.failed,
+                        queued: search_eval.index.queued,
+                        failed_deletions: search_eval.index.failed_deletions,
+                        last_finished_check_at_ms: search_eval.index.last_finished_check_at_ms,
+                        check_indexed: search_eval.index.check_indexed,
+                        check_removed: search_eval.index.check_removed,
+                        oldest_queued_age_ms: search_eval.index.oldest_queued_age_ms,
+                        check_overdue: search_eval.index.check_overdue,
+                    }),
             },
         },
         notes,
@@ -664,6 +693,9 @@ fn scan_talent_index(
     for (line_number, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() {
+            continue;
+        }
+        if crate::talent_failures::before(line, cutoff) {
             continue;
         }
         let row = match serde_json::from_str::<Value>(line) {
@@ -818,56 +850,59 @@ fn build_segment_backlog_health(
             Ok::<_, String>(classify_segment_completion(&inputs, &BTreeMap::new()))
         }
     };
-    let day_results: Vec<(&str, Result<_, String>)> = if days_to_scan.len() <= 8 {
-        let mut photos_cache = PhotosStreamCache::new(journal_root);
-        days_to_scan
-            .iter()
-            .map(|&day| (day, scan_one(day, &mut photos_cache)))
-            .collect()
-    } else {
-        let available = std::thread::available_parallelism()
-            .map(usize::from)
-            .unwrap_or(4);
-        let worker_count = available.clamp(1, 8).min(days_to_scan.len());
-        let next_index = AtomicUsize::new(0);
-        let mut slots: Vec<Option<Result<_, String>>> =
-            (0..days_to_scan.len()).map(|_| None).collect();
-        std::thread::scope(|scope| {
-            let mut handles = Vec::with_capacity(worker_count);
-            for _ in 0..worker_count {
-                let next_index = &next_index;
-                let days_to_scan = &days_to_scan;
-                let scan_one = &scan_one;
-                handles.push(scope.spawn(move || {
-                    let mut photos_cache = PhotosStreamCache::new(journal_root);
-                    let mut local = Vec::new();
-                    loop {
-                        let index = next_index.fetch_add(1, Ordering::Relaxed);
-                        let Some(&day) = days_to_scan.get(index) else {
-                            break;
-                        };
-                        local.push((index, scan_one(day, &mut photos_cache)));
-                    }
-                    local
-                }));
-            }
-            for handle in handles {
-                match handle.join() {
-                    Ok(part) => {
-                        for (index, result) in part {
-                            slots[index] = Some(result);
+    // Parallel per-segment allocations on musl slow both the walk and
+    // foreground reads sharing the same allocator.
+    let day_results: Vec<(&str, Result<_, String>)> =
+        if cfg!(target_env = "musl") || days_to_scan.len() <= 8 {
+            let mut photos_cache = PhotosStreamCache::new(journal_root);
+            days_to_scan
+                .iter()
+                .map(|&day| (day, scan_one(day, &mut photos_cache)))
+                .collect()
+        } else {
+            let available = std::thread::available_parallelism()
+                .map(usize::from)
+                .unwrap_or(4);
+            let worker_count = available.clamp(1, 8).min(days_to_scan.len());
+            let next_index = AtomicUsize::new(0);
+            let mut slots: Vec<Option<Result<_, String>>> =
+                (0..days_to_scan.len()).map(|_| None).collect();
+            std::thread::scope(|scope| {
+                let mut handles = Vec::with_capacity(worker_count);
+                for _ in 0..worker_count {
+                    let next_index = &next_index;
+                    let days_to_scan = &days_to_scan;
+                    let scan_one = &scan_one;
+                    handles.push(scope.spawn(move || {
+                        let mut photos_cache = PhotosStreamCache::new(journal_root);
+                        let mut local = Vec::new();
+                        loop {
+                            let index = next_index.fetch_add(1, Ordering::Relaxed);
+                            let Some(&day) = days_to_scan.get(index) else {
+                                break;
+                            };
+                            local.push((index, scan_one(day, &mut photos_cache)));
                         }
-                    }
-                    Err(payload) => std::panic::resume_unwind(payload),
+                        local
+                    }));
                 }
-            }
-        });
-        days_to_scan
-            .iter()
-            .zip(slots)
-            .map(|(&day, result)| (day, result.expect("every day index scanned")))
-            .collect()
-    };
+                for handle in handles {
+                    match handle.join() {
+                        Ok(part) => {
+                            for (index, result) in part {
+                                slots[index] = Some(result);
+                            }
+                        }
+                        Err(payload) => std::panic::resume_unwind(payload),
+                    }
+                }
+            });
+            days_to_scan
+                .iter()
+                .zip(slots)
+                .map(|(&day, result)| (day, result.expect("every day index scanned")))
+                .collect()
+        };
     for (day, result) in day_results {
         match result {
             Ok(completion) => {
@@ -887,6 +922,7 @@ fn build_segment_backlog_health(
     let no_engine = no_thinking_engine_chosen(&config);
     let awaiting_total = not_sensed + not_thought;
     Ok(SegmentBacklogHealth {
+        refreshing_age_seconds: None,
         not_thought: not_thought as u64,
         days_with_backlog: days_with_backlog as u64,
         errors,
@@ -2453,7 +2489,10 @@ mod tests {
                 }),
             );
             let report = build_health_report(root, (today(), today()), &zoned()).unwrap();
-            assert_eq!(report.segment_backlog.drain_state, expected);
+            let super::super::BacklogReading::Ready(backlog) = report.segment_backlog else {
+                panic!("expected a completed scan")
+            };
+            assert_eq!(backlog.drain_state, expected);
         }
     }
 

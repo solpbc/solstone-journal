@@ -1,0 +1,21 @@
+{
+  "description": "Status during a segment check. Age includes the localized word for ago.",
+  "context": "Status during a segment check. Age includes the localized word for ago.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "age",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "304760502cd81af9ee57da44267b14c6e08c3c4d7e22fbbb0baf12d613efcc76",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

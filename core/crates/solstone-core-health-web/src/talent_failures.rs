@@ -3,7 +3,7 @@
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
-use serde::de::{IgnoredAny, MapAccess, Visitor};
+use serde::de::{MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
 
@@ -40,7 +40,9 @@ fn today_at(root: &std::path::Path, now: Timestamp) -> (Vec<Value>, bool) {
         match std::fs::read_to_string(&path) {
             Ok(lines) => {
                 for line in lines.lines() {
-                    if let Some(value) = execution_row(line, &wanted, &zone) {
+                    if !before(line, since.as_millisecond())
+                        && let Some(value) = execution_row(line, &wanted, &zone)
+                    {
                         all.push(value);
                     }
                 }
@@ -59,44 +61,68 @@ fn day_start(now: Timestamp, zone: &TimeZone) -> Timestamp {
         .map_or(now, |start| start.timestamp())
 }
 
-// Historical log files can hold executions from today. Read their timestamps,
-// then allocate the full object only for rows this response will actually use.
-struct ExecutionTimestamp(Option<Value>);
+// Most rows are historical. Validate the entire JSON value without building a
+// tree for each one. IgnoredAny would silently accept e.g. out-of-range numbers
+// in other fields. Fall back to Value for escaped keys and unusual timestamps.
+struct ExecutionTimestamp(Option<i64>);
 
 impl<'de> Deserialize<'de> for ExecutionTimestamp {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct TimestampVisitor;
-        impl<'de> Visitor<'de> for TimestampVisitor {
-            type Value = ExecutionTimestamp;
-
-            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                formatter.write_str("a talent log object")
-            }
-
-            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
-                let mut timestamp = None;
-                while let Some(key) = map.next_key::<String>()? {
-                    if key == "ts" {
-                        // serde_json::Value keeps the last duplicate key.
-                        timestamp = Some(map.next_value::<Value>()?);
-                    } else {
-                        map.next_value::<IgnoredAny>()?;
-                    }
-                }
-                Ok(ExecutionTimestamp(timestamp))
-            }
-        }
-        deserializer.deserialize_map(TimestampVisitor)
+        deserializer.deserialize_any(ExecutionTimestamp(None))
     }
 }
 
-fn execution_row(line: &str, wanted: &str, zone: &TimeZone) -> Option<Value> {
-    let timestamp = serde_json::from_str::<ExecutionTimestamp>(line).ok()?.0;
-    if execution_day(timestamp.as_ref(), zone).as_deref() != Some(wanted) {
-        return None;
+impl<'de> Visitor<'de> for ExecutionTimestamp {
+    type Value = Self;
+
+    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a talent log value")
     }
-    // Preserve full-Value validation, including malformed non-timestamp fields.
-    serde_json::from_str(line).ok()
+
+    fn visit_map<M: MapAccess<'de>>(mut self, mut map: M) -> Result<Self, M::Error> {
+        while let Some(key) = map.next_key::<&str>()? {
+            if key == "ts" {
+                // Value keeps the last duplicate key.
+                self.0 = Some(map.next_value::<i64>()?);
+            } else {
+                map.next_value::<Self>()?;
+            }
+        }
+        Ok(self)
+    }
+
+    fn visit_seq<S: SeqAccess<'de>>(self, mut seq: S) -> Result<Self, S::Error> {
+        while seq.next_element::<Self>()?.is_some() {}
+        Ok(self)
+    }
+
+    fn visit_str<E>(self, _: &str) -> Result<Self, E> {
+        Ok(self)
+    }
+    fn visit_i64<E>(self, _: i64) -> Result<Self, E> {
+        Ok(self)
+    }
+    fn visit_u64<E>(self, _: u64) -> Result<Self, E> {
+        Ok(self)
+    }
+    fn visit_f64<E>(self, _: f64) -> Result<Self, E> {
+        Ok(self)
+    }
+    fn visit_bool<E>(self, _: bool) -> Result<Self, E> {
+        Ok(self)
+    }
+    fn visit_unit<E>(self) -> Result<Self, E> {
+        Ok(self)
+    }
+}
+
+pub(super) fn before(line: &str, cutoff: i64) -> bool {
+    matches!(serde_json::from_str::<ExecutionTimestamp>(line), Ok(ExecutionTimestamp(Some(ts))) if ts < cutoff)
+}
+
+fn execution_row(line: &str, wanted: &str, zone: &TimeZone) -> Option<Value> {
+    let value: Value = serde_json::from_str(line).ok()?;
+    (execution_day(value.get("ts"), zone).as_deref() == Some(wanted)).then_some(value)
 }
 
 fn failures(all: Vec<Value>) -> Vec<Value> {
@@ -186,6 +212,24 @@ fn use_id(value: Option<&Value>) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn skip_only_valid_objects_with_an_old_integer_timestamp() {
+        assert!(super::before(
+            r#"{"ts":1,"other":[{"ts":99},true,null,0.5]}"#,
+            2
+        ));
+        for row in [
+            r#"{"ts":1,"bad":1e999}"#,
+            r#"{"ts":1,"bad":"\uD800"}"#,
+            r#"{"ts":1,"ts":2}"#,
+            r#"{"ts":"1"}"#,
+            r#"[{"ts":1}]"#,
+            r#"{"ts":1} garbage"#,
+        ] {
+            assert!(!super::before(row, 2), "{row}");
+        }
+    }
+
     use super::{execution_day, execution_row, timestamp, use_id};
     use jiff::Timestamp;
     use serde_json::{Value, json};

@@ -9,8 +9,12 @@
 
 use solstone_core_window_catalog::{ENGLISH, text};
 
-use std::path::Path;
+use solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
+use std::sync::{Condvar, Mutex};
+use std::time::Instant;
 use std::time::{Duration, SystemTime};
 
 use jiff::Timestamp;
@@ -41,6 +45,7 @@ const INDEX_TEXT_CLASSIFICATION_STALLED: &str =
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IndexHealthState {
+    Checking,
     Ok,
     Behind,
     Failing,
@@ -51,6 +56,7 @@ impl IndexHealthState {
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Checking => "checking",
             Self::Ok => "ok",
             Self::Behind => "behind",
             Self::Failing => "failing",
@@ -144,6 +150,8 @@ pub struct IndexHealth {
     /// and the work list can replace it. Not part of the reported value.
     #[serde(skip)]
     pub unmeasured: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refreshing_age_seconds: Option<u64>,
 }
 
 /// Measure the index and fold recent failed updates into one value.
@@ -194,29 +202,137 @@ fn status_is_keepable(status: &IndexStatus) -> bool {
 /// the owner about. That is settled when the journal is measured: a kept
 /// measurement can be minutes old, and what it found is often indexed since.
 struct Measured {
+    started: Instant,
+    finished: Instant,
     status: IndexStatus,
     change_waited: bool,
 }
 
 static MEASUREMENTS: LazyLock<KeptReadings<Measured>> = LazyLock::new(KeptReadings::default);
 
-/// The index status for a surface that is read often. Measuring walks the whole
-/// journal, which is expensive at hundreds of thousands of files.
+type Measurement = Result<Arc<Measured>, String>;
+
+/// Keep a cold or refreshed result until a reader receives it, including a failed walk or
+/// an unreadable database which would never enter the normal cache.
+#[derive(Default)]
+struct IndexCheck {
+    generation: u64,
+    result: Mutex<Option<Measurement>>,
+    ready: Condvar,
+}
+
+impl IndexCheck {
+    fn remove(self: &Arc<Self>, root: &Path) {
+        let mut first = CHECKS.lock().unwrap();
+        if first.get(root).is_some_and(|c| Arc::ptr_eq(c, self)) {
+            first.remove(root);
+        }
+    }
+}
+
+static CHECKS: LazyLock<Mutex<HashMap<PathBuf, Arc<IndexCheck>>>> = LazyLock::new(Mutex::default);
+
 fn recent_status(
     journal: &Path,
     reader: Reader,
+    wait: Option<Duration>,
     inspect: impl FnOnce(&Path) -> Result<IndexStatus, StoreError> + Send + 'static,
-) -> Result<Arc<Measured>, StoreError> {
-    MEASUREMENTS.recent(journal, reader, |journal| {
-        let status = inspect(journal)?;
-        Ok(Reading {
-            keepable: status_is_keepable(&status),
-            value: Measured {
-                change_waited: change_waited(journal, &status, SystemTime::now()),
-                status,
+) -> Option<Measurement> {
+    let mut inspect = Some(inspect);
+    loop {
+        let generation = whole_journal_restore_generation(journal);
+        let current = inspect.take();
+        let result = check_status(
+            journal,
+            reader,
+            wait,
+            generation,
+            move |path| match current {
+                Some(first) => first(path),
+                None => inspect_index(path),
             },
-        })
-    })
+        );
+        if whole_journal_restore_generation(journal) == generation {
+            return result;
+        }
+        if wait.is_some() {
+            return None;
+        }
+        // A restore overtook this read. Search and Home require a measurement.
+    }
+}
+
+fn check_status(
+    journal: &Path,
+    reader: Reader,
+    wait: Option<Duration>,
+    generation: u64,
+    inspect: impl FnOnce(&Path) -> Result<IndexStatus, StoreError> + Send + 'static,
+) -> Option<Measurement> {
+    let check = {
+        let mut checks = CHECKS.lock().unwrap();
+        let previous = match MEASUREMENTS.last(journal) {
+            Some((value, true)) => return Some(Ok(value)),
+            Some((value, false)) => Some(value),
+            None => None,
+        };
+        let check = if let Some(check) = checks.get(journal).filter(|c| c.generation == generation)
+        {
+            Arc::clone(check)
+        } else {
+            let check = Arc::new(IndexCheck {
+                generation,
+                ..Default::default()
+            });
+            checks.insert(journal.to_owned(), Arc::clone(&check));
+            let task = Arc::clone(&check);
+            let root = journal.to_owned();
+            std::thread::spawn(move || {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    MEASUREMENTS.read_and_keep(&root, |journal| {
+                        let started = Instant::now();
+                        let status = inspect(journal).map_err(|e| e.to_string())?;
+                        Ok(Reading {
+                            keepable: status_is_keepable(&status),
+                            value: Measured {
+                                started,
+                                change_waited: change_waited(journal, &status, SystemTime::now()),
+                                finished: Instant::now(),
+                                status,
+                            },
+                        })
+                    })
+                }))
+                .unwrap_or_else(|_| Err("index check panicked".into()));
+                *task.result.lock().unwrap() = Some(result);
+                task.ready.notify_all();
+                if MEASUREMENTS.last(&root).is_some() {
+                    task.remove(&root);
+                }
+            });
+            check
+        };
+        if reader == Reader::Page
+            && let Some(previous) = previous
+        {
+            return Some(Ok(previous));
+        }
+        check
+    };
+    let guard = check.result.lock().unwrap();
+    let result = match wait {
+        Some(limit) => {
+            check
+                .ready
+                .wait_timeout_while(guard, limit, |r| r.is_none())
+                .unwrap()
+                .0
+        }
+        None => check.ready.wait_while(guard, |r| r.is_none()).unwrap(),
+    }
+    .clone()?;
+    check.remove(journal);
+    Some(result)
 }
 
 /// How long a change waits for search before a page says so. A journal that is
@@ -306,7 +422,7 @@ pub fn search_index_failing(journal: &Path, now: Timestamp) -> bool {
 /// kept measurement, so the two surfaces walk an expensive journal once
 /// between them, not once each.
 pub fn dashboard_search_problem(journal: &Path, now: Timestamp, locale: &str) -> Option<String> {
-    let measured = recent_status(journal, Reader::Worker, inspect_index);
+    let measured = recent_status(journal, Reader::Worker, None, inspect_index)?;
     let status = measured.as_ref().map(|measured| &measured.status);
     search_problem(journal, now, locale, status)
 }
@@ -315,7 +431,7 @@ fn search_problem(
     journal: &Path,
     now: Timestamp,
     locale: &str,
-    status: Result<&IndexStatus, &StoreError>,
+    status: Result<&IndexStatus, impl std::fmt::Display>,
 ) -> Option<String> {
     let status = match status {
         Ok(status) => status,
@@ -340,12 +456,8 @@ fn search_problem(
     (health.state == IndexHealthState::Failing).then_some(health.text)
 }
 
-/// As [`evaluate_index_health_with`] for a page that is read often. A journal
-/// whose measurement is cheap is measured every time. One that is expensive
-/// (hundreds of thousands of files) serves its last measurement while one
-/// background walk refreshes it, so a page load waits on a whole-journal walk
-/// at most once, on the first read. A change that is only on its way reads as up
-/// to date here. Doctor and the CLI measure fresh and report every change.
+/// Share the first walk and the kept reading across frequent callers.
+/// Doctor and explicit index status checks still measure fresh.
 pub fn evaluate_index_health_recent(
     journal: &Path,
     observations: &IndexingObservations,
@@ -358,14 +470,51 @@ pub fn evaluate_index_health_recent_in(
     observations: &IndexingObservations,
     locale: &str,
 ) -> IndexHealth {
-    match recent_status(journal, Reader::Page, inspect_index) {
-        Ok(measured) => {
+    recent_health(journal, observations, locale, None)
+}
+
+/// The status view can show a check in progress while the first walk runs.
+pub fn index_health_for_report(
+    journal: &Path,
+    observations: &IndexingObservations,
+    locale: &str,
+) -> IndexHealth {
+    recent_health(
+        journal,
+        observations,
+        locale,
+        Some(crate::kept_reading::EXPENSIVE_READING),
+    )
+}
+
+fn recent_health(
+    journal: &Path,
+    observations: &IndexingObservations,
+    locale: &str,
+    wait: Option<Duration>,
+) -> IndexHealth {
+    match recent_status(journal, Reader::Page, wait, inspect_index) {
+        None => with_work_list(
+            journal,
+            IndexHealth {
+                state: IndexHealthState::Checking,
+                failure: None,
+                text: text(locale, "journal.window.system.health.index.checking"),
+                ..unmeasured(locale)
+            },
+            locale,
+        ),
+        Some(Ok(measured)) => {
             let health = index_health_from(&measured.status, observations, locale);
             let health = with_queued_work(journal, health, locale);
             let health = without_routine_changes(health, measured.change_waited, locale);
-            with_repeated_rebuild(journal, health, locale)
+            let mut health = with_repeated_rebuild(journal, health, locale);
+            if measured.finished.elapsed() >= crate::kept_reading::REUSE_FOR {
+                health.refreshing_age_seconds = Some(measured.started.elapsed().as_secs());
+            }
+            health
         }
-        Err(error) => {
+        Some(Err(error)) => {
             log::warn!("search index status unavailable: {error}");
             with_work_list(journal, unmeasured(locale), locale)
         }
@@ -401,6 +550,7 @@ fn unmeasured(locale: &str) -> IndexHealth {
         edges_failed: false,
         edges_failed_attempts: 0,
         unmeasured: true,
+        refreshing_age_seconds: None,
     }
 }
 
@@ -559,6 +709,7 @@ fn index_health_from_outcomes(
         edges_failed: false,
         edges_failed_attempts: 0,
         unmeasured: false,
+        refreshing_age_seconds: None,
     }
 }
 
@@ -759,6 +910,110 @@ mod tests {
 
     use super::*;
     use crate::indexing_observation::{IndexingAttemptObservation, IndexingDiagnostics};
+
+    #[test]
+    fn restore_during_a_walk_only_allows_pending_for_bounded_readers() {
+        use solstone_core_journal_io::whole_journal_restore::{
+            WholeJournalRestoreSource, clear_whole_journal_restore, publish_whole_journal_restore,
+        };
+        for wait in [None, Some(Duration::from_secs(5))] {
+            let journal = tempfile::tempdir().unwrap();
+            let reading = recent_status(journal.path(), Reader::Page, wait, |path| {
+                let source = WholeJournalRestoreSource::Byo {
+                    repository: "repo".into(),
+                    backend: "s3".into(),
+                };
+                let record =
+                    publish_whole_journal_restore(path, &source, &"a".repeat(64), "/journal")
+                        .unwrap();
+                clear_whole_journal_restore(path, &record).unwrap();
+                Err(StoreError::MissingFile(path.to_owned()))
+            });
+            if wait.is_some() {
+                assert!(reading.is_none());
+            } else {
+                assert!(reading.unwrap().is_ok());
+            }
+        }
+    }
+
+    #[test]
+    fn a_failed_refresh_reaches_the_next_reader_before_retry() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let old = Instant::now() - crate::kept_reading::REUSE_FOR;
+        MEASUREMENTS.keep(
+            root,
+            Measured {
+                started: old,
+                finished: old,
+                status: inspect_index(root).unwrap(),
+                change_waited: false,
+            },
+            crate::kept_reading::REUSE_FOR,
+        );
+        let (send, release) = std::sync::mpsc::channel();
+        let last = recent_status(root, Reader::Page, Some(Duration::ZERO), move |path| {
+            release.recv_timeout(Duration::from_secs(5)).unwrap();
+            Err(StoreError::MissingFile(path.to_owned()))
+        });
+        assert_eq!(last.unwrap().unwrap().started, old);
+        let check = Arc::clone(CHECKS.lock().unwrap().get(root).unwrap());
+        send.send(()).unwrap();
+        let (guard, _) = check
+            .ready
+            .wait_timeout_while(check.result.lock().unwrap(), Duration::from_secs(5), |r| {
+                r.is_none()
+            })
+            .unwrap();
+        assert!(guard.is_some());
+        drop(guard);
+        assert!(
+            recent_status(root, Reader::Page, Some(Duration::ZERO), inspect_index)
+                .unwrap()
+                .is_err()
+        );
+        assert!(
+            recent_status(root, Reader::Page, None, inspect_index)
+                .unwrap()
+                .is_ok()
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn cold_walk_outlives_the_request_and_delivers_even_an_error_or_small_result() {
+        for fail in [false, true] {
+            let journal = tempfile::tempdir().unwrap();
+            let root = journal.path();
+            let (send, release) = std::sync::mpsc::channel();
+            assert!(
+                recent_status(root, Reader::Page, Some(Duration::ZERO), move |p| {
+                    release.recv_timeout(Duration::from_secs(10)).unwrap();
+                    if fail {
+                        return Err(StoreError::MissingFile(p.to_owned()));
+                    }
+                    inspect_index(p)
+                })
+                .is_none()
+            );
+            let observations = read_indexing_observations(root, Timestamp::now());
+            let pending = index_health_for_report(root, &observations, ENGLISH);
+            assert_eq!(pending.state, IndexHealthState::Checking);
+            assert!(pending.unmeasured);
+            send.send(()).unwrap();
+            let next = recent_status(root, Reader::Page, Some(Duration::from_secs(5)), |_| {
+                panic!("second walk")
+            })
+            .expect("lost the result");
+            assert_eq!(next.is_err(), fail);
+            assert!(
+                recent_status(root, Reader::Page, None, inspect_index)
+                    .unwrap()
+                    .is_ok()
+            );
+        }
+    }
 
     fn indexed_journal_with_damage() -> tempfile::TempDir {
         let journal = tempfile::tempdir().unwrap();
@@ -1430,7 +1685,7 @@ mod tests {
         // immediately through the cached public entry point.
         let empty = tempfile::tempdir().unwrap();
         let started = Instant::now();
-        let _ = recent_status(empty.path(), Reader::Page, move |journal| {
+        let _ = recent_status(empty.path(), Reader::Page, None, move |journal| {
             std::thread::sleep(slow_sleep);
             inspect_index(journal)
         })
@@ -1465,10 +1720,11 @@ mod tests {
             std::fs::write(talents_dir.join(format!("note_{idx:02}.md")), "# Note\n").unwrap();
         }
         let started = Instant::now();
-        let measured = recent_status(large.path(), Reader::Page, move |journal| {
+        let measured = recent_status(large.path(), Reader::Page, None, move |journal| {
             std::thread::sleep(slow_sleep);
             inspect_index(journal)
         })
+        .unwrap()
         .unwrap();
         assert!(started.elapsed() >= EXPENSIVE_READING);
         assert!(
@@ -1483,13 +1739,15 @@ mod tests {
         let mut status = inspect_index(shrunk.path()).unwrap();
         status.discovered = 70;
         let kept = Measured {
+            started: Instant::now(),
+            finished: Instant::now(),
             status,
             change_waited: false,
         };
         MEASUREMENTS.keep(shrunk.path(), kept, REUSE_FOR * 4);
         let crossed_threshold = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let crossed_in_refresh = Arc::clone(&crossed_threshold);
-        let served = recent_status(shrunk.path(), Reader::Page, move |journal| {
+        let served = recent_status(shrunk.path(), Reader::Page, None, move |journal| {
             let t0 = Instant::now();
             std::thread::sleep(slow_sleep);
             crossed_in_refresh.store(
@@ -1500,6 +1758,7 @@ mod tests {
             status.discovered = 1;
             Ok(status)
         })
+        .unwrap()
         .unwrap();
         assert_eq!(served.status.discovered, 70);
         let waiting = Instant::now();

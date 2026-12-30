@@ -3698,6 +3698,8 @@ test('media backlog error renders honest message instead of silent 0', async () 
   doc.body.appendChild(brain);
   const context = vm.createContext({
     document: doc,
+    state: {},
+    updateStatusSummary() {},
     window: {
       apiJson: async () => { throw new Error('network down'); },
     },
@@ -7816,6 +7818,37 @@ async function openWaiting(routes = Object.keys(GLANCE_READS)) {
   };
   return page;
 }
+
+test('the open view follows cold and refreshing checks to completion and keeps failures visible', async () => {
+  const media = '/app/health/api/media-backlog';
+  for (const cold of [true, false]) {
+    const page = await openWaiting([STATE_READ]);
+    const checking = cold ? { state: 'checking' } : { refreshing_age_seconds: 86400, not_sensed: 37 };
+    page.answers[media] = { segment_backlog: checking };
+    await page.report();
+    await page.answer(STATE_READ, stateWith({ search_index: { state: cold ? 'checking' : 'ok', text: cold ? 'checking' : 'caught up', index: checking } }));
+    assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CHECKING');
+    if (!cold) {
+      const segment = page.el('#mediaBacklogLine').textContent;
+      const search = page.el('#backlogVerdict .backlog-search-line').textContent;
+      assert.match(segment, /37.*last segment check started .+checking again/);
+      assert.match(search, /caught up.*last search check started .+checking again/);
+    }
+    page.answers[STATE_READ] = GLANCE_READS[STATE_READ];
+    await page.advance(5000);
+    assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CHECKING');
+    const count = page.count(STATE_READ);
+    page.answers[media] = { segment_backlog: { not_sensed: 0, errors: [] } };
+    await page.advance(5000);
+    assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+    assert.strictEqual(page.count(STATE_READ), count);
+  }
+  const page = await openWaiting([STATE_READ]);
+  page.answers[media] = { segment_backlog: { not_sensed: 0, errors: ['unreadable day'] } };
+  await page.report();
+  await page.answer(STATE_READ);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+});
 
 test('the headline says it is checking until every part has answered, whichever is last', async () => {
   const LIVE = 'the live status';

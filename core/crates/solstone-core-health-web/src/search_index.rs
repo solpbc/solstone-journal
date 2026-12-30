@@ -13,7 +13,7 @@ use solstone_core_indexer_store::db::{
     read_index_build_state, read_segment_aggregate_migration,
 };
 use solstone_core_system_health::{
-    IndexHealth, IndexHealthState, IndexingDiagnostics, evaluate_index_health_recent_in,
+    IndexHealth, IndexHealthState, IndexingDiagnostics, index_health_for_report,
     read_indexing_observations_recent,
 };
 
@@ -43,7 +43,7 @@ pub struct SearchIndexHealth {
     /// something is, `unknown` when the index could not be measured.
     pub coverage: String,
     pub index_activity_at_ms: Option<i64>,
-    /// The index health value: `ok`, `behind`, `failing` or `building`.
+    /// The index health value: `ok`, `behind`, `failing`, `building` or `checking`.
     pub state: String,
     /// Any failed update recorded in the window, repaired since or not.
     pub observed_failure: bool,
@@ -112,7 +112,7 @@ pub(crate) fn evaluate_search_index_in(
 
     // Measured after the activity time is read: opening the index, even
     // read-only, can create an empty write-ahead file beside it.
-    let index = evaluate_index_health_recent_in(journal_root, &observations, locale);
+    let index = index_health_for_report(journal_root, &observations, locale);
 
     let mut backfill = "unknown".to_owned();
     let mut stalled_path = None;

@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if your journal holds years of memories, the status view opens faster and `solstone call health summary` answers sooner. both show which checks are still running.
 - in languages other than English, the getting-started steps on the today view could put words in English order, the speakers view showed audio source labels in English with English commas, and the map view joined place names with English commas. they now follow your journal's language.
 - when you hide an activity, what was quoted from it now leaves "your week" too, and search and connected agents no longer find it there. that includes activities you hid before this update. unhide an activity and its quotes come back.
 - mail could land on the wrong day if the computer your journal runs on was set to a different time zone than yours. it now goes by the home time zone in settings. mail already in your journal stays where it is.

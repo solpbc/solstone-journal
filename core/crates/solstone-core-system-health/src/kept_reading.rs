@@ -116,10 +116,19 @@ impl<T: Send + Sync + 'static> KeptReadings<T> {
         Ok(served)
     }
 
+    /// A caller that coordinates its own bounded wait needs the last reading
+    /// and whether it is still fresh before starting a walk.
+    pub(crate) fn last(&self, journal: &Path) -> Option<(Arc<T>, bool)> {
+        let kept = lock(&self.kept);
+        let entry = kept.get(journal)?;
+        (entry.generation == whole_journal_restore_generation(journal))
+            .then(|| (Arc::clone(&entry.value), entry.at.elapsed() < REUSE_FOR))
+    }
+
     /// Read, and keep the result when it was expensive. A cheap, below-floor or
     /// failed reading drops what was kept. One that began before the kept
     /// reading finished is older than it, and changes nothing.
-    fn read_and_keep<E>(
+    pub(crate) fn read_and_keep<E>(
         &self,
         journal: &Path,
         read: impl FnOnce(&Path) -> Result<Reading<T>, E>,

@@ -1,0 +1,16 @@
+{
+  "description": "Status while the journal checks search coverage.",
+  "context": "Status while the journal checks search coverage.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "27ea9e09775cd6b06d42f10aa8382b162cfb7dbbe69800baf4a02a456d262658",
+  "max_length": 141,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

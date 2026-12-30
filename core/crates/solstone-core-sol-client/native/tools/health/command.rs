@@ -310,17 +310,32 @@ fn render_summary(locale: &str, report: &Value) -> Vec<String> {
         [("value", &dash(&synthesis["index_activity_at"]))],
     ));
     if let Some(index) = synthesis.get("search_index").and_then(Value::as_object) {
-        lines.push(display_for(
-            locale,
-            "journal.cli.sol.health.index",
-            [
-                ("state", &display_value(&index["state"])),
-                ("stale", &display_value(&index["stale"])),
-                ("missing", &display_value(&index["missing"])),
-                ("orphaned", &display_value(&index["orphaned"])),
-                ("failed", &display_value(&index["failed"])),
-            ],
-        ));
+        if index.get("state").and_then(Value::as_str) == Some("checking") {
+            lines.push(render_for(
+                locale,
+                "journal.cli.sol.health.index.checking",
+                &[],
+            ));
+        } else {
+            lines.push(display_for(
+                locale,
+                "journal.cli.sol.health.index",
+                [
+                    ("state", &display_value(&index["state"])),
+                    ("stale", &display_value(&index["stale"])),
+                    ("missing", &display_value(&index["missing"])),
+                    ("orphaned", &display_value(&index["orphaned"])),
+                    ("failed", &display_value(&index["failed"])),
+                ],
+            ));
+            if let Some(age) = index.get("refreshing_age_seconds").and_then(Value::as_i64) {
+                lines.push(display_for(
+                    locale,
+                    "journal.cli.sol.health.index.refresh",
+                    [("age", &check_age(locale, age))],
+                ));
+            }
+        }
     }
     render_backlog(locale, &mut lines, &report["segment_backlog"]);
     lines.push(render_for(locale, "journal.cli.sol.health.consumer", &[]));
@@ -388,7 +403,32 @@ fn render_full(locale: &str, report: &Value) -> Vec<String> {
     lines
 }
 
+fn check_age(locale: &str, seconds: i64) -> String {
+    let (id, count) = match seconds {
+        ..60 => ("journal.cli.client.network.time.second", seconds),
+        60..3600 => ("journal.cli.client.network.time.minute", seconds / 60),
+        3600..86400 => ("journal.cli.client.network.time.hour", seconds / 3600),
+        _ => ("journal.cli.client.network.time.day", seconds / 86400),
+    };
+    render_for(locale, id, &[("quantity", CopyValue::Cardinal(count))])
+}
+
 fn render_backlog(locale: &str, lines: &mut Vec<String>, backlog: &Value) {
+    if backlog["state"] == "checking" {
+        lines.push(render_for(
+            locale,
+            "journal.cli.sol.health.backlog.checking",
+            &[],
+        ));
+        return;
+    }
+    if let Some(age) = backlog["refreshing_age_seconds"].as_i64() {
+        lines.push(display_for(
+            locale,
+            "journal.cli.sol.health.backlog.refresh",
+            [("age", &check_age(locale, age))],
+        ));
+    }
     let not_thought = backlog["not_thought"].as_i64().unwrap_or(0);
     let not_sensed = backlog["not_sensed"].as_i64().unwrap_or(0);
     let m = backlog["days_with_backlog"].as_i64().unwrap_or(0);
@@ -754,6 +794,26 @@ mod tests {
             }
         );
         transport.assert_done();
+    }
+
+    #[test]
+    fn checking_and_refreshing_a_previous_zero_are_both_visible() {
+        let mut lines = Vec::new();
+        render_backlog(
+            "en-US",
+            &mut lines,
+            &serde_json::json!({"state":"checking"}),
+        );
+        assert_eq!(lines.len(), 1);
+        let checking = lines.pop().unwrap();
+        render_backlog(
+            "en-US",
+            &mut lines,
+            &serde_json::json!({"not_sensed":0,"not_thought":0,"refreshing_age_seconds":172800}),
+        );
+        assert_eq!(lines.len(), 1);
+        assert_ne!(lines[0], checking);
+        assert!(lines[0].contains('2'));
     }
 
     #[test]

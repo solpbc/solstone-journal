@@ -91,6 +91,7 @@ pub fn routes_with_clock_speech_and_ocr(
     let media_root = journal_root.clone();
     let media_clock = clock.clone();
     let media_backlog_cache = Arc::new(journal_data::MediaBacklogCache::new());
+    let report_cache = Arc::clone(&media_backlog_cache);
     let reprocess_cache = Arc::clone(&media_backlog_cache);
     let retry_work_cache = Arc::clone(&media_backlog_cache);
     let pause_backfill_cache = Arc::clone(&media_backlog_cache);
@@ -209,7 +210,7 @@ pub fn routes_with_clock_speech_and_ocr(
             }),
         )
         .merge(integrity::routes(journal_root.clone()))
-        .merge(api_router(journal_root))
+        .merge(journal_data::api_router(journal_root, report_cache))
 }
 
 async fn speech_setup(root: PathBuf, clock: Clock) -> Response {
@@ -268,7 +269,7 @@ async fn ocr_packs(
 
 /// Read-only journal-data health routes used by `solstone call health`.
 pub fn api_router(journal_root: PathBuf) -> Router {
-    journal_data::api_router(journal_root)
+    journal_data::api_router(journal_root, Arc::default())
 }
 
 async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
@@ -294,7 +295,7 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         let mut search_index =
             search_index::evaluate_search_index_in(&root, &search_index::FsIndexMetadata, now, locale);
         // Before the first night, search makes no claim unless it is failing.
-        if search_index.state != "failing" {
+        if !matches!(search_index.state.as_str(), "failing" | "checking") {
             match not_yet {
                 Some(solstone_core_system_health::NotYet::FirstNight) => {
                     search_index.text = text(locale, solstone_core_system_health::NOT_YET_SEARCH_ID);

@@ -107705,6 +107705,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.health.backlog.checking",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67",
+      "namespace": "journal.cli.sol.health.backlog",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.health.backlog.days",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e64617973",
       "namespace": "journal.cli.sol.health.backlog",
@@ -107883,6 +107895,26 @@
         "enum_values": [],
         "enum_default": null
       }
+    },
+    {
+      "id": "journal.cli.sol.health.backlog.refresh",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368",
+      "namespace": "journal.cli.sol.health.backlog",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "age",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
     },
     {
       "id": "journal.cli.sol.health.backlog.thinking.days",
@@ -108388,6 +108420,38 @@
           "value": "  "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.health.index.checking",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67",
+      "namespace": "journal.cli.sol.health.index",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.health.index.refresh",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368",
+      "namespace": "journal.cli.sol.health.index",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "age",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
       "selector": null
     },
     {

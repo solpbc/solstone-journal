@@ -310,7 +310,10 @@ mod tests {
             &fixed_now,
         )
         .unwrap();
-        assert_eq!(synth.search_index.failed, 1);
+        assert_eq!(
+            serde_json::to_value(synth.search_index).unwrap()["failed"],
+            1
+        );
         assert!(
             notes
                 .iter()

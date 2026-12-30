@@ -1,0 +1,16 @@
+{
+  "description": "Status while the journal checks unfinished processing.",
+  "context": "Status while the journal checks unfinished processing.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "29541dd4c60292ffe9e0fce0a92f1d1a5f317abfab93f1f9e3b58feb6634a743",
+  "max_length": 141,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

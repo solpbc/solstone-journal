@@ -1,0 +1,21 @@
+{
+  "description": "Status during a search check. Age includes the localized word for ago.",
+  "context": "Status during a search check. Age includes the localized word for ago.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "age",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6597a69b467af89ac9341c735db7b44d011bd337ab53e7ca56b4ea064c23b8d4",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

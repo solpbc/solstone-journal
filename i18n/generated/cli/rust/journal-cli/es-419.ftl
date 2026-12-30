@@ -11098,6 +11098,8 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e616374697669746965732e776974682e7
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e617267756d656e742e756e6578706563746564 = Error: argumento inesperado { $token }.
 
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67 = checking which segments still need work…
+
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e64617973 = { $i18nCategory ->
     [one] { "   " }a lo largo de { $days } día
     [many] { "   " }a lo largo de { $days } días
@@ -11145,6 +11147,8 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e6d656469612e64617
        *[other] { "  " }al menos { $media } segmentos en espera de procesamiento de medios a lo largo de { $days } días (estado incompleto)
     }
 }
+
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368 = last segment check started { $age }. checking again…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e7468696e6b696e672e64617973 = { $i18nCategory ->
     [one] { $i18nCategory-days_quantity ->
@@ -11307,6 +11311,10 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e686f7572732e776974682e63617074757
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e646578 = { "  " }search_index: { $state } (desactualizado { $stale }, ausente { $missing }, huérfano { $orphaned }, fallido { $failed })
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e61637469766974792e6174 = { "  " }{ "index_activity_at" }: { $value }
+
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67 = checking search…
+
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368 = last search check started { $age }. checking again…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e74616b65 = Recepción
 

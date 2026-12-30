@@ -1877,6 +1877,7 @@ window.SolViews.register('health', {
             if (index.check_indexed > 0) details.push(renderCount('journal.window.health.search.checked.updated', index.check_indexed));
             if (index.check_removed > 0) details.push(renderCount('journal.window.health.search.checked.removed', index.check_removed));
           }
+          if (index.refreshing_age_seconds != null) details.push(window.JournalI18n.render('journal.window.health.search.refresh', [['age', ageAgo(index.refreshing_age_seconds * 1000)]]));
           if (details.length) searchLine.textContent = window.JournalI18n.render('journal.window.health.search.summary.details', [['status', searchIndex.text], ['details', details.join('; ')]]);
         }
         searchLine.hidden = false;
@@ -1945,41 +1946,44 @@ window.SolViews.register('health', {
     updateStatusSummary();
   }
 
-  function renderMediaBacklog(notSensed, failed = false) {
+  function renderMediaBacklog(media, failed) {
     const card = document.getElementById('brain');
     const existing = document.getElementById('mediaBacklogLine');
     if (!card) return;
-    if (failed) {
-      const el = existing || document.createElement('p');
-      el.id = 'mediaBacklogLine';
-      el.className = 'brain-health-pending';
-      el.dataset.state = 'error';
-      el.textContent = window.JournalI18n.render('journal.window.health.backlog.media.error');
-      if (!existing) {
-        card.appendChild(el);
-      }
+    const count = Number(media?.not_sensed);
+    const age = media?.refreshing_age_seconds;
+    const checking = media?.state === 'checking';
+    const lines = [];
+    if (failed) lines.push(window.JournalI18n.render('journal.window.health.backlog.media.error'));
+    else if (checking) lines.push(window.JournalI18n.render('journal.window.health.backlog.media.checking'));
+    else if (Number.isFinite(count) && (count > 0 || age != null)) {
+      lines.push(renderCount('journal.window.health.backlog.media.segments', count));
+    }
+    if (age != null) lines.push(window.JournalI18n.render('journal.window.health.backlog.media.refresh', [['age', ageAgo(age * 1000)]]));
+    if (!lines.length) {
+      existing?.remove();
       return;
     }
-    const count = Number(notSensed);
-    if (Number.isFinite(count) && count > 0) {
-      const el = existing || document.createElement('p');
-      el.id = 'mediaBacklogLine';
-      el.className = 'brain-health-pending';
-      delete el.dataset.state;
-      el.textContent = renderCount('journal.window.health.backlog.media.segments', count);
-      if (!existing) {
-        card.appendChild(el);
-      }
-    } else if (existing) {
-      existing.remove();
-    }
+    const el = existing || document.createElement('p');
+    el.id = 'mediaBacklogLine';
+    el.className = 'brain-health-pending';
+    if (failed || checking) el.dataset.state = failed ? 'error' : 'checking';
+    else delete el.dataset.state;
+    el.textContent = lines.join(' ');
+    if (!existing) card.appendChild(el);
   }
 
   function loadMediaBacklog() {
     return readPart('media-backlog', '/app/health/api/media-backlog', undefined, { noAuthRedirect: true }).catch(() => {});
   }
 
-  drawnBy('media-backlog', (payload) => renderMediaBacklog(payload?.segment_backlog?.not_sensed, !payload));
+  drawnBy('media-backlog', (payload) => {
+    const media = payload?.segment_backlog;
+    state.mediaChecking = media?.state === 'checking' || media?.refreshing_age_seconds != null;
+    state.mediaFailed = !media || media.errors?.length > 0;
+    renderMediaBacklog(media, state.mediaFailed);
+    updateStatusSummary();
+  });
 
   function renderWorkProgress(work) {
     const section = document.getElementById('workProgress');
@@ -2298,7 +2302,7 @@ window.SolViews.register('health', {
   }
 
   function loadHealthState() {
-    // This independent detail must not compete with the initial index read.
+    // Render the primary state before asking for the separate media detail.
     return readState().catch(() => {}).then(() => { loadMediaBacklog(); });
   }
 
@@ -2320,11 +2324,15 @@ window.SolViews.register('health', {
     renderStoragePrivacy(saved.storage_privacy);
     renderWorkProgress(saved.work);
     state.searchIndex = saved.search_index || null;
+    state.searchChecking = state.searchIndex?.state === 'checking'
+      || state.searchIndex?.index?.refreshing_age_seconds != null;
+    if (state.mediaChecking === undefined) state.mediaChecking = true;
     state.journalDisk = saved.journal_disk ?? null;
     keepReceipt(saved.integrity);
     drawIntegrity();
     renderBacklogState(saved.backlog, saved.search_index);
     renderAgentErrorsState(saved.agent_errors);
+    updateStatusSummary();
     reportHealthReady('content');
   });
 
@@ -5497,7 +5505,7 @@ window.SolViews.register('health', {
     // So is work of a day, or set aside, that the journal couldn't read. A few
     // days that can be named are a note under the line instead. A pass that only
     // isn't finished is no such thing.
-    if (saved === null || (saved?.work?.inventory?.unreadable?.length && !unreadDays(saved.work.inventory).length)
+    if (state.mediaFailed || saved === null || (saved?.work?.inventory?.unreadable?.length && !unreadDays(saved.work.inventory).length)
       || saved?.work?.retry_errors?.length) {
       return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
     }
@@ -5519,7 +5527,7 @@ window.SolViews.register('health', {
     if (state.cortexAwaitedSince && isOld(state.cortexAwaitedSince, 30000, now)) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
 
     // A part that hasn't answered yet is no answer, good or bad.
-    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)
+    if (state.searchChecking || state.mediaChecking || !state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)
       || brain.state === 'checking' || state.cortexAwaitedSince) {
       return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     }
@@ -8512,6 +8520,8 @@ window.SolViews.register('health', {
   const keepTime = () => {
     drawReadings();
     if (window.solContinuity.resting()) return;
+    if (state.searchChecking) readState().catch(() => {});
+    if (state.mediaChecking) loadMediaBacklog();
     updateConnectionHealth();
     followCheck();
   };
