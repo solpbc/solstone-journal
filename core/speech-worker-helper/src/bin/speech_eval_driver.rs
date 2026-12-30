@@ -20,9 +20,9 @@ use sha2::{Digest, Sha256};
 use solstone_core_speech_wire::{
     AdapterKind, CloseRequest, DEFAULT_MAX_OUTPUT_BYTES, DecodePayload, DecodeRequest,
     DecodeResponseHeader, ErrorCode, ErrorResponse, Frame, HelperProtocol, MAX_REQUEST_BODY_BYTES,
-    MessageKind, ModelMember, ModelRole, OpenRequest, PROTOCOL_MAGIC, PROTOCOL_VERSION,
-    ReadyResponse, SAMPLE_RATE, encode_pcm_f32le, read_frame, validate_decode_payload,
-    validate_ready_response, write_frame,
+    MemoryProfile, MessageKind, ModelMember, ModelRole, OpenRequest, PROTOCOL_MAGIC,
+    PROTOCOL_VERSION, ReadyResponse, SAMPLE_RATE, encode_pcm_f32le, read_frame,
+    validate_decode_payload, validate_ready_response, write_frame,
 };
 
 fn hash_file(path: &Path) -> Result<(u64, String), String> {
@@ -182,6 +182,8 @@ fn make_open_request(
         max_window_samples: window_samples,
         expected_vocab_size: Some(5633),
         expected_subsampling_factor: Some(8),
+        memory_profile: None,
+        language_tag: None,
     })
 }
 
@@ -597,6 +599,8 @@ fn make_transducer_open_request(spec: &TransducerOpenSpec<'_>) -> Result<OpenReq
         max_window_samples: spec.window_samples,
         expected_vocab_size: spec.expected_vocab_size,
         expected_subsampling_factor: spec.expected_subsampling_factor,
+        memory_profile: None,
+        language_tag: None,
     })
 }
 
@@ -650,6 +654,90 @@ fn make_omnilingual_open_request(spec: &OmnilingualOpenSpec<'_>) -> Result<OpenR
         max_window_samples: spec.window_samples,
         expected_vocab_size: spec.expected_vocab_size,
         expected_subsampling_factor: None,
+        memory_profile: None,
+        language_tag: None,
+    })
+}
+
+struct CohereOpenSpec<'a> {
+    profile_id: &'a str,
+    model_dir: &'a Path,
+    encoder_name: &'a str,
+    decoder_name: &'a str,
+    weights_name: &'a str,
+    tokens_name: &'a str,
+    alignment_name: &'a str,
+    threads: u16,
+    window_samples: u32,
+    memory_profile: Option<MemoryProfile>,
+    language_tag: Option<String>,
+}
+
+fn parse_memory_profile_flag(raw: &str) -> MemoryProfile {
+    match raw {
+        "balanced" => MemoryProfile::Balanced,
+        "low-ram" | "low_ram" => MemoryProfile::LowRam,
+        other => {
+            eprintln!("invalid --memory-profile value '{other}' (expected balanced or low-ram)");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn make_cohere_open_request(spec: &CohereOpenSpec<'_>) -> Result<OpenRequest, String> {
+    let (e_sz, e_sha) = hash_file(&spec.model_dir.join(spec.encoder_name))?;
+    let (d_sz, d_sha) = hash_file(&spec.model_dir.join(spec.decoder_name))?;
+    let (w_sz, w_sha) = hash_file(&spec.model_dir.join(spec.weights_name))?;
+    let (t_sz, t_sha) = hash_file(&spec.model_dir.join(spec.tokens_name))?;
+    let (a_sz, a_sha) = hash_file(&spec.model_dir.join(spec.alignment_name))?;
+    let gen_dir_utf8 = OpenRequest::validate_generation_path(spec.model_dir)
+        .map_err(|e| format!("invalid generation path: {e}"))?;
+    Ok(OpenRequest {
+        protocol_version: PROTOCOL_VERSION,
+        helper_protocol: HelperProtocol::SpeechWorkerV1,
+        profile_id: spec.profile_id.to_owned(),
+        generation_id: None,
+        adapter: AdapterKind::SherpaCohereV1,
+        generation_dir: gen_dir_utf8,
+        members: vec![
+            ModelMember {
+                role: ModelRole::EncoderGraph,
+                filename: spec.encoder_name.to_owned(),
+                size_bytes: e_sz,
+                sha256: e_sha,
+            },
+            ModelMember {
+                role: ModelRole::DecoderGraph,
+                filename: spec.decoder_name.to_owned(),
+                size_bytes: d_sz,
+                sha256: d_sha,
+            },
+            ModelMember {
+                role: ModelRole::ExternalWeights,
+                filename: spec.weights_name.to_owned(),
+                size_bytes: w_sz,
+                sha256: w_sha,
+            },
+            ModelMember {
+                role: ModelRole::Tokens,
+                filename: spec.tokens_name.to_owned(),
+                size_bytes: t_sz,
+                sha256: t_sha,
+            },
+            ModelMember {
+                role: ModelRole::Alignment,
+                filename: spec.alignment_name.to_owned(),
+                size_bytes: a_sz,
+                sha256: a_sha,
+            },
+        ],
+        num_threads: spec.threads,
+        sample_rate: SAMPLE_RATE,
+        max_window_samples: spec.window_samples,
+        expected_vocab_size: Some(14965),
+        expected_subsampling_factor: Some(8),
+        memory_profile: spec.memory_profile,
+        language_tag: spec.language_tag.clone(),
     })
 }
 
@@ -716,7 +804,8 @@ fn run_negative_suite_for_open(
         checks.push(json!({"case": "digest_mismatch_tokens", "passed": true, "code": err.code}));
     }
 
-    // 3. Missing ExternalWeights when graph uses external data -> VerificationFailed.
+    // 3. Missing ExternalWeights when graph uses external data -> VerificationFailed
+    //    (or BadRequest on Cohere, where ExternalWeights is structurally required in OpenRequest).
     if base_open
         .members
         .iter()
@@ -736,7 +825,12 @@ fn run_negative_suite_for_open(
             .ok_or("neg3 expected error frame")?;
         assert_eq!(resp.kind, MessageKind::ErrorResponse);
         let err: ErrorResponse = resp.decode_header().unwrap();
-        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        let expected_code = if base_open.adapter == AdapterKind::SherpaCohereV1 {
+            ErrorCode::BadRequest
+        } else {
+            ErrorCode::VerificationFailed
+        };
+        assert_eq!(err.code, expected_code);
         assert!(!child.wait().unwrap().success());
         checks
             .push(json!({"case": "undeclared_external_weights", "passed": true, "code": err.code}));
@@ -1026,6 +1120,91 @@ fn run_negative_suite_for_open(
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--cohere") {
+        if args.len() < 11 {
+            eprintln!(
+                "usage: speech-eval-driver --cohere <worker-exe> <model-dir> <encoder> <decoder> <weights> <tokens> <alignment> <profile-id> <threads> [--window-sec 30] [--memory-profile balanced|low-ram] [--language-tag TAG] [--run-negatives] <wav1> [wav2 ...]"
+            );
+            std::process::exit(2);
+        }
+        let worker_exe = PathBuf::from(&args[2]);
+        let model_dir = PathBuf::from(&args[3]);
+        let encoder_name = &args[4];
+        let decoder_name = &args[5];
+        let weights_name = &args[6];
+        let tokens_name = &args[7];
+        let alignment_name = &args[8];
+        let profile_id = &args[9];
+        let threads: u16 = args[10].parse().expect("threads u16");
+
+        let mut window_sec: u32 = 30;
+        let mut memory_profile: Option<MemoryProfile> = None;
+        let mut language_tag: Option<String> = None;
+        let mut run_negatives = false;
+        let mut wavs = Vec::new();
+        let mut idx = 11usize;
+        while idx < args.len() {
+            match args[idx].as_str() {
+                "--window-sec" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --window-sec");
+                        std::process::exit(2);
+                    });
+                    window_sec = raw.parse().unwrap_or_else(|_| {
+                        eprintln!("invalid --window-sec value: {raw}");
+                        std::process::exit(2);
+                    });
+                    if !(2..=30).contains(&window_sec) {
+                        eprintln!("--window-sec must be in 2..=30 for Cohere, got {window_sec}");
+                        std::process::exit(2);
+                    }
+                }
+                "--memory-profile" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --memory-profile");
+                        std::process::exit(2);
+                    });
+                    memory_profile = Some(parse_memory_profile_flag(raw));
+                }
+                "--language-tag" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --language-tag");
+                        std::process::exit(2);
+                    });
+                    language_tag = Some(raw.clone());
+                }
+                "--run-negatives" => run_negatives = true,
+                other => wavs.push(PathBuf::from(other)),
+            }
+            idx += 1;
+        }
+        let window_samples = window_sec * SAMPLE_RATE;
+        let open = make_cohere_open_request(&CohereOpenSpec {
+            profile_id,
+            model_dir: &model_dir,
+            encoder_name,
+            decoder_name,
+            weights_name,
+            tokens_name,
+            alignment_name,
+            threads,
+            window_samples,
+            memory_profile,
+            language_tag,
+        })
+        .expect("make cohere open request");
+        let neg_report = if run_negatives {
+            Some(run_negative_suite_for_open(&worker_exe, &open).expect("negative suite"))
+        } else {
+            None
+        };
+        run_eval_session(&worker_exe, &open, window_samples, &wavs, neg_report);
+        return;
+    }
+
     if args.get(1).map(String::as_str) == Some("--omnilingual") {
         if args.len() < 9 {
             eprintln!(
@@ -1043,6 +1222,7 @@ fn main() {
 
         let mut window_sec: u32 = 10;
         let mut expected_vocab: Option<u32> = Some(9865);
+        let mut memory_profile: Option<MemoryProfile> = None;
         let mut run_negatives = false;
         let mut wavs = Vec::new();
         let mut idx = 9usize;
@@ -1080,13 +1260,25 @@ fn main() {
                         }));
                     }
                 }
+                "--memory-profile" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --memory-profile");
+                        std::process::exit(2);
+                    });
+                    memory_profile = Some(parse_memory_profile_flag(raw));
+                }
+                "--language-tag" => {
+                    eprintln!("--language-tag is only supported in --cohere mode");
+                    std::process::exit(2);
+                }
                 "--run-negatives" => run_negatives = true,
                 other => wavs.push(PathBuf::from(other)),
             }
             idx += 1;
         }
         let window_samples = window_sec * SAMPLE_RATE;
-        let open = make_omnilingual_open_request(&OmnilingualOpenSpec {
+        let mut open = make_omnilingual_open_request(&OmnilingualOpenSpec {
             profile_id,
             model_dir: &model_dir,
             graph_name,
@@ -1097,6 +1289,7 @@ fn main() {
             expected_vocab_size: expected_vocab,
         })
         .expect("make omnilingual open request");
+        open.memory_profile = memory_profile;
         let neg_report = if run_negatives {
             Some(run_negative_suite_for_open(&worker_exe, &open).expect("negative suite"))
         } else {
@@ -1134,6 +1327,7 @@ fn main() {
         let mut window_sec: u32 = 30;
         let mut expected_vocab: Option<u32> = None;
         let mut expected_subsampling: Option<u32> = None;
+        let mut memory_profile: Option<MemoryProfile> = None;
         let mut run_negatives = false;
         let mut wavs = Vec::new();
         let mut idx = 12usize;
@@ -1176,13 +1370,25 @@ fn main() {
                         std::process::exit(2);
                     }));
                 }
+                "--memory-profile" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --memory-profile");
+                        std::process::exit(2);
+                    });
+                    memory_profile = Some(parse_memory_profile_flag(raw));
+                }
+                "--language-tag" => {
+                    eprintln!("--language-tag is only supported in --cohere mode");
+                    std::process::exit(2);
+                }
                 "--run-negatives" => run_negatives = true,
                 other => wavs.push(PathBuf::from(other)),
             }
             idx += 1;
         }
         let window_samples = window_sec * SAMPLE_RATE;
-        let open = make_transducer_open_request(&TransducerOpenSpec {
+        let mut open = make_transducer_open_request(&TransducerOpenSpec {
             adapter,
             profile_id,
             model_dir: &model_dir,
@@ -1197,6 +1403,7 @@ fn main() {
             expected_subsampling_factor: expected_subsampling,
         })
         .expect("make transducer open request");
+        open.memory_profile = memory_profile;
         let neg_report = if run_negatives {
             Some(run_negative_suite_for_open(&worker_exe, &open).expect("negative suite"))
         } else {
@@ -1219,14 +1426,28 @@ fn main() {
     let tokens_name = &args[5];
     let threads: u16 = args[6].parse().expect("threads u16");
 
+    let mut memory_profile: Option<MemoryProfile> = None;
     let mut run_negatives = false;
     let mut wavs = Vec::new();
-    for arg in &args[7..] {
-        if arg == "--run-negatives" {
-            run_negatives = true;
-        } else {
-            wavs.push(PathBuf::from(arg));
+    let mut idx = 7usize;
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "--memory-profile" => {
+                idx += 1;
+                let raw = args.get(idx).unwrap_or_else(|| {
+                    eprintln!("missing value after --memory-profile");
+                    std::process::exit(2);
+                });
+                memory_profile = Some(parse_memory_profile_flag(raw));
+            }
+            "--language-tag" => {
+                eprintln!("--language-tag is only supported in --cohere mode");
+                std::process::exit(2);
+            }
+            "--run-negatives" => run_negatives = true,
+            other => wavs.push(PathBuf::from(other)),
         }
+        idx += 1;
     }
 
     let neg_report = if run_negatives {
@@ -1250,7 +1471,7 @@ fn main() {
     let window_samples: u32 = 15 * SAMPLE_RATE;
     let lang_suffix = graph_name.trim_end_matches(".int8.onnx");
     let canonical_profile_id = format!("indic-600m-ext2-r1-{lang_suffix}");
-    let open = make_open_request(
+    let mut open = make_open_request(
         &canonical_profile_id,
         &model_dir,
         graph_name,
@@ -1260,6 +1481,7 @@ fn main() {
         window_samples,
     )
     .expect("make open request");
+    open.memory_profile = memory_profile;
     run_eval_session(&worker_exe, &open, window_samples, &wavs, neg_report);
 }
 

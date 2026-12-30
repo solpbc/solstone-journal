@@ -4,18 +4,21 @@
 use super::{RawDecodeOutput, RecognizerInstance};
 use serde::Deserialize;
 use std::collections::HashMap;
-use std::ffi::{CString, c_char, c_void};
+use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::Path;
 use std::ptr::{NonNull, null};
 use unicode_normalization::UnicodeNormalization;
 
 const BLANK: i32 = 14964;
 unsafe extern "C" {
+    fn solstone_speech_last_error() -> *const c_char;
     fn cohere_open(
         encoder: *const c_char,
         decoder: *const c_char,
         tokens: *const c_char,
+        language_tag: *const c_char,
         threads: i32,
+        low_ram: i32,
     ) -> *mut c_void;
     fn cohere_close(ptr: *mut c_void);
     fn cohere_decode(
@@ -133,12 +136,18 @@ pub(super) fn open(
     decoder: &Path,
     tokens: &Path,
     alignment: &Path,
+    language_tag: Option<&str>,
     threads: u16,
+    low_ram: bool,
 ) -> Result<Box<dyn RecognizerInstance>, String> {
     let path = |p: &Path| {
         CString::new(p.to_str().ok_or("invalid model path")?).map_err(|_| "invalid model path")
     };
     let (enc, dec, tok) = (path(encoder)?, path(decoder)?, path(tokens)?);
+    let lang_c = match language_tag {
+        Some(tag) => Some(CString::new(tag).map_err(|_| "invalid language_tag")?),
+        None => None,
+    };
     let file = std::fs::File::open(alignment).map_err(|_| "missing alignment vocabulary")?;
     if file
         .metadata()
@@ -151,12 +160,35 @@ pub(super) fn open(
     let tokenizer: Tokenizer = serde_json::from_reader(std::io::BufReader::new(file))
         .map_err(|_| "invalid alignment vocabulary")?;
     let alphabet = Alphabet::new(tokenizer.model)?;
-    // SAFETY: paths remain valid through construction. The native model copies them.
-    let ptr = unsafe { cohere_open(enc.as_ptr(), dec.as_ptr(), tok.as_ptr(), i32::from(threads)) };
-    Ok(Box::new(Recognizer {
-        ptr: NonNull::new(ptr).ok_or("failed to open Cohere model")?,
-        alphabet,
-    }))
+    // SAFETY: paths and optional language_tag remain valid through construction.
+    let ptr = unsafe {
+        cohere_open(
+            enc.as_ptr(),
+            dec.as_ptr(),
+            tok.as_ptr(),
+            lang_c.as_ref().map_or(null(), |c| c.as_ptr()),
+            i32::from(threads),
+            i32::from(low_ram),
+        )
+    };
+    let Some(ptr) = NonNull::new(ptr) else {
+        // SAFETY: solstone_speech_last_error returns a valid NUL-terminated
+        // thread-local C string populated by cohere_open on failure.
+        let detail = unsafe {
+            let err_ptr = solstone_speech_last_error();
+            if err_ptr.is_null() {
+                String::new()
+            } else {
+                CStr::from_ptr(err_ptr).to_string_lossy().into_owned()
+            }
+        };
+        return Err(if detail.is_empty() {
+            "failed to open Cohere model".into()
+        } else {
+            detail
+        });
+    };
+    Ok(Box::new(Recognizer { ptr, alphabet }))
 }
 
 fn transcript(bytes: &[u8]) -> Result<String, String> {

@@ -17,7 +17,9 @@
 #endif
 #include "onnxruntime_cxx_api.h"
 #include "sherpa-onnx/c-api/c-api.h"
+#include "sherpa-onnx/csrc/session.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -25,6 +27,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #if defined(_WIN32)
@@ -32,6 +35,12 @@
 #include <windows.h>
 #else
 #include <dlfcn.h>
+#if defined(__APPLE__)
+#include <sys/sysctl.h>
+#include <sys/types.h>
+#else
+#include <unistd.h>
+#endif
 #endif
 
 namespace {
@@ -110,6 +119,56 @@ const OrtApiBase *ORT_API_CALL OrtGetApiBase(void) NO_EXCEPTION {
 
 const char *solstone_speech_last_error(void) {
   return g_last_error.c_str();
+}
+
+void solstone_speech_set_error(const char *msg) {
+  set_error(msg ? msg : "unknown error");
+}
+
+// Inline sherpa-onnx CPU SessionOptions provider strings parsed by
+// sherpa_onnx::SplitProviderAndConfig (patches/ort-session-options.patch).
+// Balanced disables memory pattern and thread spinning while preserving the CPU
+// memory arena and prepacking; LowRam additionally disables the CPU arena and
+// weight prepacking for <= 8 GiB hosts. KleidiAI remains enabled on ARM64.
+const char *solstone_cpu_provider_spec(int32_t low_ram) {
+  if (low_ram != 0) {
+    return "cpu;InterOpNumThreads=1;EnableMemPattern=0;EnableCpuMemArena=0;"
+           "SessionConfig.session.disable_prepacking=1;"
+           "SessionConfig.session.intra_op.allow_spinning=0;"
+           "SessionConfig.session.inter_op.allow_spinning=0;"
+           "SessionConfig.session.set_denormal_as_zero=1";
+  }
+  return "cpu;InterOpNumThreads=1;EnableMemPattern=0;"
+         "SessionConfig.session.intra_op.allow_spinning=0;"
+         "SessionConfig.session.inter_op.allow_spinning=0;"
+         "SessionConfig.session.set_denormal_as_zero=1";
+}
+
+uint64_t solstone_speech_host_total_memory_bytes(void) {
+#if defined(_WIN32)
+  MEMORYSTATUSEX status;
+  std::memset(&status, 0, sizeof(status));
+  status.dwLength = sizeof(status);
+  if (!GlobalMemoryStatusEx(&status)) {
+    return 0;
+  }
+  return static_cast<uint64_t>(status.ullTotalPhys);
+#elif defined(__APPLE__)
+  uint64_t memsize = 0;
+  size_t len = sizeof(memsize);
+  if (sysctlbyname("hw.memsize", &memsize, &len, nullptr, 0) != 0 ||
+      len != sizeof(memsize)) {
+    return 0;
+  }
+  return memsize;
+#else
+  long pages = sysconf(_SC_PHYS_PAGES);
+  long page_size = sysconf(_SC_PAGESIZE);
+  if (pages <= 0 || page_size <= 0) {
+    return 0;
+  }
+  return static_cast<uint64_t>(pages) * static_cast<uint64_t>(page_size);
+#endif
 }
 
 const char *solstone_speech_sherpa_version(void) {
@@ -232,6 +291,22 @@ int32_t solstone_speech_init_ort(const char *ort_library_path) {
 
   const char *ver = base->GetVersionString();
   g_ort_version = ver ? ver : "";
+
+  // Link-time and startup verification that sherpa-onnx carries the inline
+  // CPU SessionOptions parser (patches/ort-session-options.patch).
+  {
+    std::string parsed_provider;
+    std::unordered_map<std::string, std::string> parsed_cfg;
+    sherpa_onnx::SplitProviderAndConfig(
+        solstone_cpu_provider_spec(0), parsed_provider, parsed_cfg);
+    if (parsed_provider != "cpu" ||
+        parsed_cfg.find("EnableMemPattern") == parsed_cfg.end() ||
+        parsed_cfg.find("InterOpNumThreads") == parsed_cfg.end()) {
+      set_error("sherpa-onnx inline CPU session options parser check failed");
+      return -9;
+    }
+  }
+
   g_ort_ready = true;
   return 0;
 }
@@ -245,7 +320,8 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
     const char *model_path,
     const char *tokens_path,
     int32_t num_threads,
-    int32_t sample_rate) {
+    int32_t sample_rate,
+    int32_t low_ram) {
   if (!g_ort_ready) {
     set_error("ORT runtime not initialized");
     return nullptr;
@@ -271,7 +347,7 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
     cfg.model_config.tokens = tokens_path;
     cfg.model_config.num_threads = num_threads;
     cfg.model_config.debug = 0;
-    cfg.model_config.provider = "cpu";
+    cfg.model_config.provider = solstone_cpu_provider_spec(low_ram);
     cfg.decoding_method = "greedy_search";
 
     RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));
@@ -302,7 +378,8 @@ SolstoneRecognizerHandle *solstone_speech_open_omnilingual_ctc(
     const char *model_path,
     const char *tokens_path,
     int32_t num_threads,
-    int32_t sample_rate) {
+    int32_t sample_rate,
+    int32_t low_ram) {
   if (!g_ort_ready) {
     set_error("ORT runtime not initialized");
     return nullptr;
@@ -327,7 +404,7 @@ SolstoneRecognizerHandle *solstone_speech_open_omnilingual_ctc(
     cfg.model_config.tokens = tokens_path;
     cfg.model_config.num_threads = num_threads;
     cfg.model_config.debug = 0;
-    cfg.model_config.provider = "cpu";
+    cfg.model_config.provider = solstone_cpu_provider_spec(low_ram);
     cfg.decoding_method = "greedy_search";
 
     RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));
@@ -361,7 +438,8 @@ SolstoneRecognizerHandle *solstone_speech_open_transducer(
     const char *tokens_path,
     const char *model_type,
     int32_t num_threads,
-    int32_t sample_rate) {
+    int32_t sample_rate,
+    int32_t low_ram) {
   if (!g_ort_ready) {
     set_error("ORT runtime not initialized");
     return nullptr;
@@ -397,7 +475,7 @@ SolstoneRecognizerHandle *solstone_speech_open_transducer(
     cfg.model_config.model_type = model_type;
     cfg.model_config.num_threads = num_threads;
     cfg.model_config.debug = 0;
-    cfg.model_config.provider = "cpu";
+    cfg.model_config.provider = solstone_cpu_provider_spec(low_ram);
     cfg.decoding_method = "greedy_search";
 
     RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));

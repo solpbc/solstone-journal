@@ -37,12 +37,13 @@ pub use onnx_inspect::{
     verify_adapter_graph_metadata, verify_expected_model_metadata,
 };
 pub use protocol::{
-    AdapterKind, CloseAck, CloseRequest, DecodePayload, DecodeRequest, DecodeResponseHeader,
-    DecodedFragment, ErrorCode, ErrorResponse, HelperProtocol, ModelMember, ModelRole,
-    NativePrecision, OpenRequest, ReadyResponse, ValidationError, VerifiedMemberDigest,
-    is_safe_plain_filename, is_valid_profile_id, is_valid_sha256_hex, max_fragments_for_window,
-    validate_decode_payload, validate_open_request, validate_ready_response,
-    validate_ready_response_with_cap,
+    AdapterKind, COHERE_LANGUAGE_TAGS, CloseAck, CloseRequest, DecodePayload, DecodeRequest,
+    DecodeResponseHeader, DecodedFragment, ErrorCode, ErrorResponse, HelperProtocol,
+    LOW_RAM_HOST_THRESHOLD_BYTES, MemoryProfile, ModelMember, ModelRole, NativePrecision,
+    OpenRequest, ReadyResponse, ValidationError, VerifiedMemberDigest, is_safe_plain_filename,
+    is_valid_cohere_language_tag, is_valid_profile_id, is_valid_sha256_hex,
+    max_fragments_for_window, resolve_memory_profile, validate_decode_payload,
+    validate_open_request, validate_ready_response, validate_ready_response_with_cap,
 };
 pub use text::{normalize_sherpa_output, normalize_sherpa_output_for_adapter};
 
@@ -103,6 +104,8 @@ mod tests {
             max_window_samples: 240_000,
             expected_vocab_size: Some(5633),
             expected_subsampling_factor: Some(8),
+            memory_profile: None,
+            language_tag: None,
         }
     }
 
@@ -216,6 +219,7 @@ mod tests {
             ort_version: "1.31.0".to_owned(),
             ort_sha256: hex_sha('2'),
             provider: "cpu".to_owned(),
+            memory_profile: None,
             telemetry_disabled: true,
             threads: open.num_threads,
             sample_rate: open.sample_rate,
@@ -2023,6 +2027,258 @@ mod tests {
             .unwrap();
             assert_eq!(out.precision, NativePrecision::TokenOnset, "raw={raw:?}");
             validate_decode_payload(&out, 16_000).unwrap();
+        }
+    }
+
+    #[test]
+    fn v3_wire_backward_compatibility_and_deny_unknown_fields() {
+        // 1. Default OpenRequest omits both new optional fields so published v1-v3
+        //    workers (compiled with deny_unknown_fields) receive identical JSON keys.
+        let open = sample_open();
+        let serialized = serde_json::to_value(&open).unwrap();
+        let obj = serialized.as_object().unwrap();
+        assert!(!obj.contains_key("memory_profile"));
+        assert!(!obj.contains_key("language_tag"));
+
+        // 2. Independently authored pre-change v3 JSON literals lacking the new fields
+        //    deserialize cleanly and pass validation.
+        let gen_dir = abs_test_dir();
+        let legacy_open_json = serde_json::json!({
+            "protocol_version": 1,
+            "helper_protocol": "speech-worker-v1",
+            "profile_id": "indic-600m-ext2-r1-te",
+            "generation_id": hex_sha('9'),
+            "adapter": "sherpa-nemo-ctc-v1",
+            "generation_dir": gen_dir,
+            "members": [
+                {
+                    "role": "graph",
+                    "filename": "te.int8.onnx",
+                    "size_bytes": 1971905,
+                    "sha256": hex_sha('a')
+                },
+                {
+                    "role": "external_weights",
+                    "filename": "indic-conformer-600m.int8.weights",
+                    "size_bytes": 656665408,
+                    "sha256": hex_sha('b')
+                },
+                {
+                    "role": "tokens",
+                    "filename": "tokens.txt",
+                    "size_bytes": 68875,
+                    "sha256": hex_sha('c')
+                }
+            ],
+            "num_threads": 4,
+            "sample_rate": 16000,
+            "max_window_samples": 240000,
+            "expected_vocab_size": 5633,
+            "expected_subsampling_factor": 8
+        });
+        let parsed_open: OpenRequest = serde_json::from_value(legacy_open_json.clone()).unwrap();
+        assert_eq!(parsed_open.memory_profile, None);
+        assert_eq!(parsed_open.language_tag, None);
+        validate_open_request(&parsed_open).unwrap();
+
+        let legacy_ready_json = serde_json::json!({
+            "protocol_version": 1,
+            "helper_protocol": "speech-worker-v1",
+            "profile_id": "indic-600m-ext2-r1-te",
+            "generation_id": hex_sha('9'),
+            "adapter": "sherpa-nemo-ctc-v1",
+            "worker_version": "0.1.0",
+            "worker_sha256": hex_sha('1'),
+            "sherpa_version": "e08581f0079f56b6579d33e36ee4bc92c78fce8f",
+            "ort_version": "1.32.0",
+            "ort_sha256": hex_sha('2'),
+            "provider": "cpu",
+            "telemetry_disabled": true,
+            "threads": 4,
+            "sample_rate": 16000,
+            "max_window_samples": 240000,
+            "max_output_bytes": 4194304,
+            "member_digests": [
+                {
+                    "role": "graph",
+                    "filename": "te.int8.onnx",
+                    "size_bytes": 1971905,
+                    "sha256": hex_sha('a')
+                },
+                {
+                    "role": "external_weights",
+                    "filename": "indic-conformer-600m.int8.weights",
+                    "size_bytes": 656665408,
+                    "sha256": hex_sha('b')
+                },
+                {
+                    "role": "tokens",
+                    "filename": "tokens.txt",
+                    "size_bytes": 68875,
+                    "sha256": hex_sha('c')
+                }
+            ],
+            "pid": 4242
+        });
+        let parsed_ready: ReadyResponse =
+            serde_json::from_value(legacy_ready_json.clone()).unwrap();
+        assert_eq!(parsed_ready.memory_profile, None);
+        validate_ready_response(&parsed_open, &parsed_ready).unwrap();
+
+        // 3. Negative twin: unknown fields are still rejected on both structs.
+        let mut bad_open = legacy_open_json;
+        bad_open
+            .as_object_mut()
+            .unwrap()
+            .insert("unknown_future_field".to_owned(), serde_json::json!(true));
+        assert!(serde_json::from_value::<OpenRequest>(bad_open).is_err());
+
+        let mut bad_ready = legacy_ready_json;
+        bad_ready
+            .as_object_mut()
+            .unwrap()
+            .insert("unknown_future_field".to_owned(), serde_json::json!(1));
+        assert!(serde_json::from_value::<ReadyResponse>(bad_ready).is_err());
+    }
+
+    #[test]
+    fn memory_profile_serde_resolution_and_ready_validation() {
+        // Serde snake_case round-trip and negative twins.
+        assert_eq!(
+            serde_json::to_value(MemoryProfile::Balanced).unwrap(),
+            serde_json::json!("balanced")
+        );
+        assert_eq!(
+            serde_json::to_value(MemoryProfile::LowRam).unwrap(),
+            serde_json::json!("low_ram")
+        );
+        assert_eq!(
+            serde_json::from_value::<MemoryProfile>(serde_json::json!("balanced")).unwrap(),
+            MemoryProfile::Balanced
+        );
+        assert_eq!(
+            serde_json::from_value::<MemoryProfile>(serde_json::json!("low_ram")).unwrap(),
+            MemoryProfile::LowRam
+        );
+        assert!(serde_json::from_value::<MemoryProfile>(serde_json::json!("low-ram")).is_err());
+        assert!(serde_json::from_value::<MemoryProfile>(serde_json::json!("fast")).is_err());
+
+        // Resolution across explicit override, <= 8 GiB threshold, > 8 GiB, zero, and unknown.
+        let gib = 1024 * 1024 * 1024u64;
+        assert_eq!(
+            resolve_memory_profile(Some(MemoryProfile::LowRam), Some(64 * gib)),
+            MemoryProfile::LowRam
+        );
+        assert_eq!(
+            resolve_memory_profile(Some(MemoryProfile::Balanced), Some(4 * gib)),
+            MemoryProfile::Balanced
+        );
+        assert_eq!(
+            resolve_memory_profile(None, Some(8 * gib)),
+            MemoryProfile::LowRam
+        );
+        assert_eq!(
+            resolve_memory_profile(None, Some(4 * gib)),
+            MemoryProfile::LowRam
+        );
+        assert_eq!(
+            resolve_memory_profile(None, Some(8 * gib + 1)),
+            MemoryProfile::Balanced
+        );
+        assert_eq!(
+            resolve_memory_profile(None, Some(16 * gib)),
+            MemoryProfile::Balanced
+        );
+        assert_eq!(
+            resolve_memory_profile(None, Some(0)),
+            MemoryProfile::Balanced
+        );
+        assert_eq!(resolve_memory_profile(None, None), MemoryProfile::Balanced);
+
+        // validate_ready_response across all 6 (open, ready) combinations including auto-detect.
+        let open_auto = sample_open();
+        let mut ready = sample_ready(&open_auto);
+        ready.memory_profile = None;
+        validate_ready_response(&open_auto, &ready).unwrap();
+        ready.memory_profile = Some(MemoryProfile::Balanced);
+        validate_ready_response(&open_auto, &ready).unwrap();
+        ready.memory_profile = Some(MemoryProfile::LowRam);
+        validate_ready_response(&open_auto, &ready).unwrap();
+
+        let mut open_low = sample_open();
+        open_low.memory_profile = Some(MemoryProfile::LowRam);
+        ready.memory_profile = Some(MemoryProfile::LowRam);
+        validate_ready_response(&open_low, &ready).unwrap();
+        ready.memory_profile = Some(MemoryProfile::Balanced);
+        assert!(validate_ready_response(&open_low, &ready).is_err());
+        ready.memory_profile = None;
+        assert!(validate_ready_response(&open_low, &ready).is_err());
+    }
+
+    #[test]
+    fn cohere_language_tag_allowlist_and_adapter_guards() {
+        let mut cohere_req = sample_open();
+        cohere_req.adapter = AdapterKind::SherpaCohereV1;
+        cohere_req.max_window_samples = 480_000;
+        cohere_req.members[0].role = ModelRole::EncoderGraph;
+        let mut decoder = cohere_req.members[0].clone();
+        decoder.role = ModelRole::DecoderGraph;
+        decoder.filename = "decoder.onnx".into();
+        let mut alignment = cohere_req.members[2].clone();
+        alignment.role = ModelRole::Alignment;
+        alignment.filename = "alignment.json".into();
+        cohere_req.members.push(decoder);
+        cohere_req.members.push(alignment);
+
+        // None remains valid (legacy default).
+        cohere_req.language_tag = None;
+        validate_open_request(&cohere_req).unwrap();
+
+        // All 14 allowed lowercase ISO tags pass on SherpaCohereV1.
+        for tag in COHERE_LANGUAGE_TAGS {
+            let mut req = cohere_req.clone();
+            req.language_tag = Some(tag.to_owned());
+            validate_open_request(&req).unwrap_or_else(|e| panic!("tag {tag} failed: {e}"));
+        }
+
+        // Negative twins on SherpaCohereV1 (including upstream sherpa's "auto").
+        for bad in ["", "auto", " en ", "EN", "<|en|>", "xx", "en-US", "ko\0"] {
+            let mut req = cohere_req.clone();
+            req.language_tag = Some(bad.to_owned());
+            assert!(
+                validate_open_request(&req).is_err(),
+                "invalid Cohere language_tag {bad:?} must be rejected"
+            );
+        }
+
+        // Non-Cohere adapters reject language_tag even when the tag is in the Cohere list.
+        let mut ctc_req = sample_open();
+        ctc_req.language_tag = Some("en".to_owned());
+        assert!(validate_open_request(&ctc_req).is_err());
+
+        let mut omni_req = sample_open();
+        omni_req.adapter = AdapterKind::SherpaOmnilingualCtcV1;
+        omni_req.max_window_samples = 160_000;
+        omni_req.language_tag = Some("en".to_owned());
+        assert!(validate_open_request(&omni_req).is_err());
+
+        for adapter in [
+            AdapterKind::SherpaNemoTransducerV1,
+            AdapterKind::SherpaZipformerTransducerV1,
+        ] {
+            let mut td_req = sample_open();
+            td_req.adapter = adapter;
+            td_req.members[0].role = ModelRole::EncoderGraph;
+            let mut dec = td_req.members[0].clone();
+            dec.role = ModelRole::DecoderGraph;
+            dec.filename = "decoder.onnx".into();
+            let mut joi = td_req.members[0].clone();
+            joi.role = ModelRole::JoinerGraph;
+            joi.filename = "joiner.onnx".into();
+            td_req.members.push(dec);
+            td_req.members.push(joi);
+            td_req.language_tag = Some("en".to_owned());
+            assert!(validate_open_request(&td_req).is_err());
         }
     }
 }

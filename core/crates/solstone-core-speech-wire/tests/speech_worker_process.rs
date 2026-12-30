@@ -284,6 +284,7 @@ fn run_mock_worker(mode: &str) -> ! {
                         ort_sha.clone()
                     },
                     provider: "cpu".to_owned(),
+                    memory_profile: None,
                     telemetry_disabled: true,
                     threads: open.num_threads,
                     sample_rate: open.sample_rate,
@@ -652,6 +653,8 @@ fn create_generation_dir(parent: &Path, name: &str) -> (PathBuf, OpenRequest) {
         max_window_samples: 240_000,
         expected_vocab_size: Some(5633),
         expected_subsampling_factor: Some(8),
+        memory_profile: None,
+        language_tag: None,
     };
     (dir, open)
 }

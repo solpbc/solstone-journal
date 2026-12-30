@@ -187,6 +187,7 @@ mod desktop {
                         ort_version: manifest.onnxruntime_version.clone(),
                         ort_sha256: ort_sha.clone(),
                         provider: "cpu".to_owned(),
+                        memory_profile: None,
                         telemetry_disabled: true,
                         threads: open.num_threads,
                         sample_rate: open.sample_rate,

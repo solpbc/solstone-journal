@@ -1,0 +1,146 @@
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+index 0708193..d080d45 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+@@ -37,6 +37,11 @@ static inline bool IsCudaProvider(const std::string &provider) {
+   return Contains(provider, "cuda");
+ }
+ 
++static inline bool IsCpuProvider(const std::string &provider) {
++  return provider.empty() || provider == "cpu" ||
++         provider.rfind("cpu:", 0) == 0 || provider.rfind("cpu;", 0) == 0;
++}
++
+ }  // namespace
+ 
+ class OfflineCohereTranscribeModel::Impl {
+@@ -48,7 +53,7 @@ class OfflineCohereTranscribeModel::Impl {
+         allocator_{},
+         cpu_mem_info_(
+             Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault)),
+-        is_cpu_provider_(config.provider == "cpu" || config.provider.empty()) {
++        is_cpu_provider_(IsCpuProvider(config.provider)) {
+     encoder_sess_ = std::make_unique<Ort::Session>(
+         env_, SHERPA_ONNX_TO_ORT_PATH(config.cohere_transcribe.encoder),
+         sess_opts_);
+@@ -72,7 +77,7 @@ class OfflineCohereTranscribeModel::Impl {
+         allocator_{},
+         cpu_mem_info_(
+             Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeDefault)),
+-        is_cpu_provider_(config.provider == "cpu" || config.provider.empty()) {
++        is_cpu_provider_(IsCpuProvider(config.provider)) {
+     SHERPA_ONNX_LOGE(
+         "Please copy files to SD card for Cohere Transcribe. It does not "
+         "support using a manager");
+diff --git a/sherpa-onnx/csrc/session.cc b/sherpa-onnx/csrc/session.cc
+index 902d5f2..4c09a7d 100644
+--- a/sherpa-onnx/csrc/session.cc
++++ b/sherpa-onnx/csrc/session.cc
+@@ -127,36 +127,61 @@ static void ParseConfigFile(
+   }
+ }
+ 
+-static void SplitProviderAndConfig(
++void SplitProviderAndConfig(
+     const std::string &s, std::string &provider_str,
+     std::unordered_map<std::string, std::string> &config) {
+-  // provider string format: provider_name[:config_path], e.g.,
+-  // tensorrt:trt_config.config or spacemit:spacemit_config.config or cpu. The
+-  // config file is optional. If it is not provided, default config will be
+-  // used.
++  // provider string format:
++  //   provider_name[:config_path]
++  //   provider_name;key=value[;key=value...]
++  // Inline ';' entries allow in-memory SessionOptions configuration without
++  // writing a temporary config file, and allow ':' inside values (e.g. cpu:0).
+   provider_str = Trim(s);
+   config.clear();
+ 
+-  auto pos = provider_str.find(':');
++  auto pos = provider_str.find_first_of(":;");
+   if (pos == std::string::npos) {
+     return;
+   }
+ 
+-  std::string config_path = Trim(provider_str.substr(pos + 1));
++  char delim = provider_str[pos];
++  std::string tail = Trim(provider_str.substr(pos + 1));
+   provider_str = Trim(provider_str.substr(0, pos));
+ 
+-  if (config_path.empty()) {
+-    SHERPA_ONNX_LOGE("Provider config path is empty: %s", s.c_str());
+-    SHERPA_ONNX_EXIT(-1);
++  if (delim == ';') {
++    size_t start = 0;
++    while (start <= tail.size()) {
++      size_t end = tail.find(';', start);
++      std::string item =
++          Trim(end == std::string::npos ? tail.substr(start)
++                                        : tail.substr(start, end - start));
++      if (!item.empty()) {
++        size_t eq = item.find('=');
++        if (eq != std::string::npos) {
++          std::string key = Trim(item.substr(0, eq));
++          std::string val = Trim(item.substr(eq + 1));
++          if (!key.empty()) {
++            config[std::move(key)] = std::move(val);
++          }
++        }
++      }
++      if (end == std::string::npos) {
++        break;
++      }
++      start = end + 1;
++    }
++  } else {
++    if (tail.empty()) {
++      SHERPA_ONNX_LOGE("Provider config path is empty: %s", s.c_str());
++      SHERPA_ONNX_EXIT(-1);
++    }
++    ParseConfigFile(tail, config);
+   }
+ 
+-  ParseConfigFile(config_path, config);
+-
+   if (config.find("DEBUG") != config.end()) {
+     auto config_debug = ToIntOrDefault(config["DEBUG"], 0) == 1;
+     if (config_debug) {
+-      SHERPA_ONNX_LOGE("Provider string: %s. Config path: %s",
+-                       provider_str.c_str(), config_path.c_str());
++      SHERPA_ONNX_LOGE("Provider string: %s. Config: %s",
++                       provider_str.c_str(), tail.c_str());
+       for (const auto &kv : config) {
+         SHERPA_ONNX_LOGE("Provider config: %s=%s", kv.first.c_str(),
+                          kv.second.c_str());
+@@ -442,7 +467,13 @@ Ort::SessionOptions GetSessionOptionsImpl(
+   Ort::SessionOptions sess_opts;
+   sess_opts.SetIntraOpNumThreads(num_threads);
+ 
+-  sess_opts.SetInterOpNumThreads(num_threads);
++  int32_t inter_op_threads = num_threads;
++  if (config.find("InterOpNumThreads") != config.end()) {
++    inter_op_threads =
++        std::max<int32_t>(1, ToIntOrDefault(config["InterOpNumThreads"], 1));
++    config.erase("InterOpNumThreads");
++  }
++  sess_opts.SetInterOpNumThreads(inter_op_threads);
+ 
+   std::vector<std::string> available_providers = Ort::GetAvailableProviders();
+   std::ostringstream os;
+diff --git a/sherpa-onnx/csrc/session.h b/sherpa-onnx/csrc/session.h
+index 6ad8688..34fb471 100644
+--- a/sherpa-onnx/csrc/session.h
++++ b/sherpa-onnx/csrc/session.h
+@@ -78,6 +78,12 @@ bool BuildXnnpackProviderOptions(
+     const std::unordered_map<std::string, std::string> &config,
+     std::unordered_map<std::string, std::string> *options);
+ 
++// Parse provider[:config_path] or inline provider;key=value;... into
++// |provider_str| and |config|. Exposed for testing and link-time verification.
++void SplitProviderAndConfig(
++    const std::string &s, std::string &provider_str,
++    std::unordered_map<std::string, std::string> &config);
++
+ Ort::SessionOptions GetSessionOptionsImpl(
+     int32_t num_threads, const std::string &provider_str,
+     const ProviderConfig *provider_config = nullptr);

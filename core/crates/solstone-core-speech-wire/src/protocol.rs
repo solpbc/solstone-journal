@@ -20,6 +20,64 @@ pub const MAX_WINDOW_SAMPLES_UPPER_BOUND: u32 = 300 * SAMPLE_RATE;
 pub const OMNILINGUAL_CTC_MAX_WINDOW_SAMPLES: u32 = 10 * SAMPLE_RATE;
 pub const MAX_PROFILE_ID_BYTES: usize = 128;
 pub const MAX_MEMBERS: usize = 16;
+/// Hosts at or below 8 GiB physical memory default to the low-RAM ORT profile.
+pub const LOW_RAM_HOST_THRESHOLD_BYTES: u64 = 8 * 1024 * 1024 * 1024;
+/// Closed allowlist of lowercase ISO language tags supported by Cohere Transcribe 2 Nano.
+pub const COHERE_LANGUAGE_TAGS: [&str; 14] = [
+    "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh",
+];
+
+/// Closed enumeration of ONNX Runtime CPU memory profiles for `solstone-speech-worker`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MemoryProfile {
+    /// Disable mem pattern and thread spinning while keeping CPU arena and prepacking enabled.
+    Balanced,
+    /// Additionally disable CPU memory arena and weight prepacking for <= 8 GiB hosts.
+    LowRam,
+}
+
+impl MemoryProfile {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Balanced => "balanced",
+            Self::LowRam => "low_ram",
+        }
+    }
+
+    #[must_use]
+    pub const fn is_low_ram(self) -> bool {
+        matches!(self, Self::LowRam)
+    }
+}
+
+/// Resolve the effective CPU memory profile from an optional explicit request
+/// and the host's detected total physical memory.
+///
+/// Unknown (`None`) or zero host memory resolves safely to [`MemoryProfile::Balanced`].
+#[must_use]
+pub const fn resolve_memory_profile(
+    requested: Option<MemoryProfile>,
+    host_total_bytes: Option<u64>,
+) -> MemoryProfile {
+    match requested {
+        Some(profile) => profile,
+        None => match host_total_bytes {
+            Some(total) if total > 0 && total <= LOW_RAM_HOST_THRESHOLD_BYTES => {
+                MemoryProfile::LowRam
+            }
+            _ => MemoryProfile::Balanced,
+        },
+    }
+}
+
+/// Whether `tag` is one of the 14 closed lowercase ISO language tags accepted by
+/// `AdapterKind::SherpaCohereV1`.
+#[must_use]
+pub fn is_valid_cohere_language_tag(tag: &str) -> bool {
+    COHERE_LANGUAGE_TAGS.contains(&tag)
+}
 
 /// Closed enumeration of controlled recognizer adapters.
 /// Unknown variants are rejected during deserialization.
@@ -158,6 +216,10 @@ pub struct OpenRequest {
     pub expected_vocab_size: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_subsampling_factor: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_profile: Option<MemoryProfile>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language_tag: Option<String>,
 }
 
 impl OpenRequest {
@@ -201,6 +263,8 @@ pub struct ReadyResponse {
     pub ort_version: String,
     pub ort_sha256: String,
     pub provider: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_profile: Option<MemoryProfile>,
     pub telemetry_disabled: bool,
     pub threads: u16,
     pub sample_rate: u32,
@@ -412,6 +476,16 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
             req.max_window_samples, max_window_upper
         )));
     }
+    if let Some(tag) = req.language_tag.as_deref() {
+        if req.adapter != AdapterKind::SherpaCohereV1 {
+            return Err(ValidationError::new(
+                "language_tag is only supported for sherpa-cohere-v1",
+            ));
+        }
+        if !is_valid_cohere_language_tag(tag) {
+            return Err(ValidationError::new("unsupported Cohere language_tag"));
+        }
+    }
     if req.members.is_empty() || req.members.len() > MAX_MEMBERS {
         return Err(ValidationError::new("invalid member count"));
     }
@@ -527,6 +601,11 @@ pub fn validate_ready_response_with_cap(
         return Err(ValidationError::new(
             "unexpected execution provider; expected cpu",
         ));
+    }
+    if let Some(requested) = req.memory_profile
+        && ready.memory_profile != Some(requested)
+    {
+        return Err(ValidationError::new("ready memory_profile mismatch"));
     }
     if !ready.telemetry_disabled {
         return Err(ValidationError::new(
