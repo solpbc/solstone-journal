@@ -96,7 +96,7 @@ fn standing(journal: &Path) -> Result<BTreeMap<String, Answer>, String> {
             && let (Some(id), Some(name), Some(entity)) = (
                 text("ambiguity_id"),
                 text("normalized_query"),
-                text("resolved_entity_id"),
+                text("resolved_entity_id").filter(|entity| !entity.is_empty()),
             )
         {
             for origin in row["origins"].as_array().into_iter().flatten() {
@@ -146,6 +146,9 @@ struct Asked {
     survivors: BTreeSet<String>,
     /// Set once an activity could not be written: the answer stays unapplied.
     failed: bool,
+    /// Whether a person here is retired couldn't be read. Judging without that
+    /// could take someone out of a meeting they were in, so no activity is judged.
+    untold: bool,
 }
 
 /// Apply every answer that changed since the last pass.
@@ -188,7 +191,7 @@ pub fn pass(
                 // Who a meeting names now can't be told, so the answer waits.
                 Err(error) => {
                     log::warn!("name answers: {error}");
-                    asked.failed = true;
+                    asked.untold = true;
                     break;
                 }
             }
@@ -236,7 +239,7 @@ pub fn pass(
                 ) else {
                     continue;
                 };
-                for (name, asked) in names.iter_mut() {
+                for (name, asked) in names.iter_mut().filter(|(_, asked)| !asked.untold) {
                     let survivors = asked
                         .survivors
                         .iter()
@@ -282,7 +285,7 @@ pub fn pass(
         // stays as it was.
         let before = now_applied.clone();
         for asked in names.values() {
-            if asked.failed {
+            if asked.failed || asked.untold {
                 outcome.waiting += asked.questions.len();
                 continue;
             }
@@ -452,6 +455,70 @@ mod tests {
 
     fn run(root: &Path) -> Outcome {
         pass(root, &|| Ok(())).unwrap()
+    }
+
+    /// The person the answer named is gone, and who they became can't be read.
+    #[test]
+    fn an_answer_whose_person_cant_be_told_waits_and_changes_nothing() {
+        let journal = journal();
+        let root = journal.path();
+        answer(root, "work", "ada_lovelace");
+        std::fs::remove_dir_all(root.join("entities/ada_lovelace")).unwrap();
+        let activities = root.join(format!("facets/work/activities/{DAY}.jsonl"));
+        let before = std::fs::read(&activities).unwrap();
+        let retired = root.join("entities/retired.json");
+        std::fs::write(&retired, "{not json").unwrap();
+        let outcome = run(root);
+        assert_eq!((outcome.judged, outcome.waiting), (0, 1), "{outcome:?}");
+        assert_eq!(std::fs::read(&activities).unwrap(), before);
+        std::fs::write(
+            &retired,
+            json!({"ids":{"ada_lovelace":{"state":"merged","dir":"ada_lovelace","successor":"ada_byron"}}})
+                .to_string(),
+        )
+        .unwrap();
+        assert_eq!(run(root).changed, 1);
+        assert_eq!(
+            listed(root, "work"),
+            ("ada_byron".to_owned(), "attendee".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_day_that_cant_be_read_holds_the_answer_and_not_the_other_days() {
+        let journal = journal();
+        let root = journal.path();
+        answer(root, "work", "ada_lovelace");
+        // Not a file, so it can't be read. It comes before the day that can.
+        let unread = root.join("facets/work/activities/20251231.jsonl");
+        std::fs::create_dir_all(&unread).unwrap();
+        let outcome = run(root);
+        assert_eq!((outcome.changed, outcome.waiting), (1, 1), "{outcome:?}");
+        let attending = ("ada_lovelace".to_owned(), "attendee".to_owned());
+        assert_eq!(listed(root, "work"), attending);
+        // Still waiting, so the next pass looks again.
+        assert_eq!(run(root).waiting, 1);
+        std::fs::remove_dir(&unread).unwrap();
+        assert_eq!(run(root).waiting, 0);
+        assert_eq!(run(root), Outcome::default());
+        assert_eq!(listed(root, "work"), attending);
+    }
+
+    #[test]
+    fn a_journal_question_with_an_empty_answer_is_not_an_answer() {
+        let journal = journal();
+        let root = journal.path();
+        write(
+            root.join("entities/ambiguities.jsonl"),
+            format!(
+                "{}\n",
+                json!({"ambiguity_id":"a1","status":"resolved","normalized_query":"ada",
+                    "resolved_entity_id":"","scope":{"kind":"journal"},
+                    "origins":[{"lane":"talent.participation","facet":"work",
+                        "name_evidence":"possible_person"}]})
+            ),
+        );
+        assert!(standing(root).unwrap().is_empty());
     }
 
     #[test]

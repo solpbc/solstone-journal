@@ -960,20 +960,24 @@ impl LoggedOutputs {
     }
 }
 
-/// Whether the talent listed `name` as an attendee it knew by voice: the only
-/// entries the attendance check ever lowers, and so the only ones it can
-/// restore.
+/// Whether an entry's source is the recording: someone's voice, or what was said.
+fn from_the_recording(entry: &Map<String, Value>) -> bool {
+    matches!(
+        entry.get("source").and_then(Value::as_str),
+        Some("voice" | "speaker_label" | "transcript")
+    )
+}
+
+/// Whether the talent listed `name` as an attendee it knew from the recording:
+/// the only entries an answer can restore once the attendance check lowers them.
 fn said_attending(said: &[Value], name: &str) -> bool {
-    said.iter().any(|entry| {
+    said.iter().filter_map(Value::as_object).any(|entry| {
         entry
             .get("name")
             .and_then(Value::as_str)
             .is_some_and(|listed| same_asked_name(listed, name))
             && entry.get("role").and_then(Value::as_str) == Some("attendee")
-            && matches!(
-                entry.get("source").and_then(Value::as_str),
-                Some("voice" | "speaker_label")
-            )
+            && from_the_recording(entry)
     })
 }
 
@@ -1003,8 +1007,8 @@ pub fn same_asked_name(listed: &str, name: &str) -> bool {
 ///
 /// Only the entries for that name are touched. Each is linked the way a new
 /// write would link it, which honours the owner's answer. One the talent
-/// listed as attending by voice is attending when the recordings bear that
-/// out for who the name now is, and mentioned when they don't.
+/// listed as attending from the recording is attending when the recordings bear
+/// that out for who the name now is, and mentioned when they don't.
 ///
 /// ⛔ Nothing else on the record is judged: every other person keeps the
 /// link and role they have, whoever gave it to them. ⛔ A list the owner
@@ -1192,43 +1196,48 @@ pub fn judge_again(
         // nothing of who the name is now.
         let taken_back =
             entity_id != linked && linked.as_deref().is_some_and(|id| entities.contains(&id));
-        // Only the two roles the attendance check moves between, and only
-        // for an entry the talent itself called an attendee by voice.
-        let role =
-            if said_attending && by_voice && matches!(role.as_str(), "attendee" | "mentioned") {
-                if from_the_name
-                    && entity_id.is_none()
-                    && !answered
-                    && let Some(id) = only_person_answering(&spoken.heard, &listed_name)
-                {
-                    entity_id = Some(id.to_owned());
-                }
-                let borne_out = attendable
-                    && (spoken.corroborates(
-                        journal,
-                        &people,
-                        &people_meta,
-                        &polite_guards,
-                        facet,
-                        day,
-                        record_id,
-                        &listed_name,
-                        entity_id.as_deref(),
-                    )? || roster
-                        .get_or_init(|| meeting_roster(journal, day, &segments, stream, &stored))
-                        .corroborates(&listed_name, entity_id.as_deref(), &people));
-                if borne_out {
-                    "attendee".to_owned()
-                } else if taken_back {
-                    "mentioned".to_owned()
-                } else {
-                    // An answer never lowers an attendee: the owner said who the
-                    // name is, not that they weren't there.
-                    role
-                }
+        // Only the two roles the attendance check moves between, and only for an
+        // entry the talent itself called an attendee from the recording.
+        let role = if said_attending
+            && from_the_recording(entry)
+            && matches!(role.as_str(), "attendee" | "mentioned")
+        {
+            if from_the_name
+                && by_voice
+                && entity_id.is_none()
+                && !answered
+                && let Some(id) = only_person_answering(&spoken.heard, &listed_name)
+            {
+                entity_id = Some(id.to_owned());
+            }
+            let borne_out = attendable
+                && !(entity_id.is_none()
+                    && is_known_non_person_name(&journal_entities, &people, &listed_name))
+                && (spoken.corroborates(
+                    journal,
+                    &people,
+                    &people_meta,
+                    &polite_guards,
+                    facet,
+                    day,
+                    record_id,
+                    &listed_name,
+                    entity_id.as_deref(),
+                )? || roster
+                    .get_or_init(|| meeting_roster(journal, day, &segments, stream, &stored))
+                    .corroborates(&listed_name, entity_id.as_deref(), &people));
+            if borne_out {
+                "attendee".to_owned()
+            } else if taken_back {
+                "mentioned".to_owned()
             } else {
+                // An answer never lowers an attendee: the owner said who the
+                // name is, not that they weren't there.
                 role
-            };
+            }
+        } else {
+            role
+        };
         if entity_id != linked {
             entry.insert(
                 "entity_id".to_owned(),
@@ -2077,6 +2086,10 @@ fn resolve_participation_person(
 /// Keep the spelling on the day and ask about saved names, never about
 /// a person inferred from the day row itself. Only attached people are
 /// available choices in a facet question.
+///
+/// An answer holds when its person is no longer one of the choices: renamed, it is
+/// the same person, and merged, who they were merged into. Hidden or deleted, the
+/// name is nobody's.
 pub(crate) fn possible_person(
     journal: &std::path::Path,
     live: &solstone_core_entity::LiveTypes<'_>,
@@ -2086,18 +2099,17 @@ pub(crate) fn possible_person(
 ) -> Result<Option<solstone_core_entity::ActivityName>, String> {
     use solstone_core_entity as entity;
     let people = live.review_people(name);
-    if people.is_empty() {
-        return Ok(None);
-    }
     let key = solstone_core_entity_matching::normalize_resolution_query(name);
     let previous = entity::read_ambiguities(journal, entity::MalformedPolicy::Raise)
         .map_err(|e| e.to_string())?;
     // A change to facet membership must not move an owner's decision.
     let mut scope = None;
+    let mut answer = None;
     for row in previous.iter().filter(|row| row["normalized_query"] == key) {
         let kind = &row["scope"]["kind"];
         if kind == "facet" && row["scope"]["facet"] == facet {
             scope = Some(false);
+            answer = None;
             break;
         }
         if kind == "journal"
@@ -2108,8 +2120,55 @@ pub(crate) fn possible_person(
             })
         {
             scope = Some(true);
+            if row["status"] == "resolved" {
+                answer = row["resolved_entity_id"]
+                    .as_str()
+                    .filter(|id| !id.is_empty())
+                    .map(|id| (id, &row["origins"]));
+            }
         }
     }
+    let answered = |id: &str| entity::ActivityName {
+        entity_id: standing_for(journal, id).filter(|id| live.is_named_person(id)),
+        answered: true,
+    };
+    if people.is_empty() {
+        let Some((id, origins)) = answer else {
+            return Ok(None);
+        };
+        // An answer that this name is a place says nothing of a person.
+        if standing_for(journal, id).is_some_and(|id| live.is_place(&id)) {
+            return Ok(None);
+        }
+        // An answer is about the activities that asked. Someone else saved since
+        // under exactly this name is who later ones mean.
+        let mut asking = origin.clone();
+        asking["name_evidence"] = json!("possible_person");
+        let asked_here = origins
+            .as_array()
+            .is_some_and(|origins| origins.contains(&asking));
+        let holds = asked_here
+            || !entity::load_all_journal_entities(journal)
+                .map_err(|error| error.to_string())?
+                .iter()
+                .filter(|other| other.id != id && live.is_named_person(&other.id))
+                .map(entity::JournalEntity::resolution_entity)
+                .any(|other| {
+                    std::iter::once(&other.name)
+                        .chain(&other.aka)
+                        .any(|written| {
+                            solstone_core_entity_matching::normalize_resolution_query(written)
+                                == key
+                        })
+                });
+        return Ok(holds.then(|| answered(id)));
+    }
+    let meta = people
+        .iter()
+        .map(|_| solstone_core_entity_matching::PoliteCandidateMeta::person(false))
+        .collect::<Vec<_>>();
+    // An answer that this name is a place says nothing of a person.
+    let asked = solstone_core_entity_matching::NameOf::PERSON.as_written();
     let journal_question = if let Some(chosen) = scope {
         chosen
     } else {
@@ -2128,25 +2187,59 @@ pub(crate) fn possible_person(
         outside
     };
     if journal_question {
-        let result = entity::record_entity_resolution(
+        let result = match entity::record_entity_resolution_with_polite_meta(
             journal,
             name,
             &people,
+            &meta,
+            None,
+            asked,
             json!({"kind":"journal"}),
             origin.clone(),
             90.,
             false,
-        )
-        .map_err(|e| e.to_string())?;
+        ) {
+            Err(
+                entity::EntityResolutionError::ResolvedChoiceEntityAbsent { entity_id, .. }
+                | entity::EntityResolutionError::ResolvedChoiceEntityBlocked { entity_id, .. },
+            ) => return Ok(Some(answered(&entity_id))),
+            result => result.map_err(|e| e.to_string())?,
+        };
         return Ok(Some(entity::ActivityName {
             entity_id: result.entity_index.and_then(|i| people[i].id.clone()),
             answered: result.outcome == entity::EntityResolutionOutcome::Resolved
                 && result.tier.is_none(),
         }));
     }
-    entity::activity_name(journal, name, &people, facet, origin.clone(), 90.)
-        .map(Some)
-        .map_err(|e| e.to_string())
+    entity::activity_name_with_polite_meta(
+        journal,
+        name,
+        &people,
+        &meta,
+        None,
+        asked,
+        facet,
+        origin.clone(),
+        90.,
+    )
+    .map(Some)
+    .map_err(|e| e.to_string())
+}
+
+/// Who an answer's entity is now: itself, or who it was merged into. `None` when it
+/// was deleted, or when that can't be read.
+fn standing_for(journal: &std::path::Path, answer: &str) -> Option<String> {
+    let mut current = answer.to_owned();
+    for _ in 0..16 {
+        match solstone_core_entity::retired_state(journal, &current) {
+            Ok(None) => return Some(current),
+            Ok(Some(solstone_core_entity::RetiredState::Merged { successor })) => {
+                current = successor;
+            }
+            Ok(Some(solstone_core_entity::RetiredState::Deleted)) | Err(_) => return None,
+        }
+    }
+    None
 }
 
 #[derive(Default)]
@@ -3666,6 +3759,169 @@ mod tests {
             assert_eq!(judged(root), Rejudged::Nothing);
             assert_eq!(stored_record(root), before);
         }
+    }
+
+    /// Who `name` is in the activity `record`.
+    fn who(root: &Path, name: &str, record: &str) -> solstone_core_entity::ActivityName {
+        let entities = solstone_core_entity::load_all_journal_entities(root).unwrap();
+        possible_person(
+            root,
+            &solstone_core_entity::LiveTypes::of(&entities),
+            FACET,
+            name,
+            &json!({"lane":"talent.participation","facet":FACET,"day":DAY,
+                "record_id":record,"field":"participation.name"}),
+        )
+        .unwrap()
+        .unwrap_or_default()
+    }
+
+    /// The activity `asked` wrote "Jose", nobody in the facet has that name, and the
+    /// owner said it is José.
+    fn answer_jose(root: &Path) {
+        solstone_core_facets::create_facet(root, FACET, "Work", "", "", "", None).unwrap();
+        write_entity(root, "jose", "José", "Person");
+        assert_eq!(who(root, "Jose", "asked"), Default::default());
+        choose(root, "Jose", "jose");
+    }
+
+    fn choose(root: &Path, query: &str, entity: &str) {
+        solstone_core_entity::record_ambiguity_choice(
+            root,
+            &solstone_core_entity::AmbiguityChoiceRequest {
+                scope: json!({"kind":"journal"}),
+                query: query.to_owned(),
+                entity_id: entity.to_owned(),
+                origin: None,
+            },
+            &[solstone_core_entity::AmbiguityChoiceEntity {
+                id: entity.to_owned(),
+                blocked: false,
+            }],
+        )
+        .expect("the journal asked, so the owner can answer");
+    }
+
+    #[test]
+    fn a_spelling_answer_follows_its_person_when_they_are_renamed_merged_hidden_or_deleted() {
+        let is = |id: Option<&str>| solstone_core_entity::ActivityName {
+            entity_id: id.map(str::to_owned),
+            answered: true,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        answer_jose(root);
+        assert_eq!(who(root, "Jose", "asked"), is(Some("jose")));
+
+        // A new name is the same person.
+        write_entity(root, "jose", "Pepe García", "Person");
+        assert_eq!(who(root, "Jose", "asked"), is(Some("jose")));
+        assert_eq!(who(root, "Jose", "later"), is(Some("jose")));
+
+        // With another person the spelling could be, it is still who the owner said.
+        write_entity(root, "other", "Jósé", "Person");
+        assert_eq!(who(root, "Jose", "later"), is(Some("jose")));
+        fs::remove_dir_all(root.join("entities/other")).unwrap();
+
+        // Someone saved since under exactly this name is who later activities mean.
+        // The one that asked keeps the owner's answer.
+        write_entity(root, "exact", "Jose", "Person");
+        assert_eq!(who(root, "Jose", "asked"), is(Some("jose")));
+        assert_eq!(who(root, "Jose", "later"), Default::default());
+        fs::remove_dir_all(root.join("entities/exact")).unwrap();
+
+        // Hidden, the name is nobody's.
+        write_json(
+            &root.join("entities/jose/entity.json"),
+            json!({"id":"jose","name":"Pepe García","type":"Person","blocked":true}),
+        );
+        assert_eq!(who(root, "Jose", "asked"), is(None));
+
+        // Merged, it is who they were merged into.
+        write_entity(root, "grace", "Grace Hopper", "Person");
+        merge_away(root, "jose", "grace");
+        assert_eq!(who(root, "Jose", "asked"), is(Some("grace")));
+
+        // Deleted, or when that can't be read, nobody's.
+        let retired = root.join("entities/retired.json");
+        write_json(
+            &retired,
+            json!({"ids":{"jose":{"state":"deleted","dir":"jose"}}}),
+        );
+        assert_eq!(who(root, "Jose", "asked"), is(None));
+        fs::write(&retired, "{not json").unwrap();
+        assert_eq!(who(root, "Jose", "asked"), is(None));
+    }
+
+    /// The owner said the name is a place's. That says nothing of a person with it.
+    #[test]
+    fn a_name_answered_as_a_place_is_still_asked_about_for_a_person() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        solstone_core_facets::create_facet(root, FACET, "Work", "", "", "", None).unwrap();
+        write_entity(root, "jose", "José", "Person");
+        write_entity(root, "cafe", "Jose", "Place");
+        assert!(!who(root, "Jose", "asked").answered);
+        choose(root, "Jose", "cafe");
+        assert_eq!(who(root, "Jose", "asked"), Default::default());
+        // Nor when no saved person is close to the name any more.
+        write_entity(root, "jose", "Pepe García", "Person");
+        assert_eq!(who(root, "Jose", "asked"), Default::default());
+    }
+
+    /// The talent knew Ada was there from what was said, not from her voice.
+    #[test]
+    fn an_answer_restores_an_attendee_known_from_what_was_said() {
+        let root = tempfile::tempdir().expect("temporary journal");
+        let root = root.path();
+        heard_ada(root);
+        let entry = apply(
+            root,
+            json!({"name":"Ada","role":"attendee","source":"transcript"}),
+        );
+        assert_eq!(entry["role"], "mentioned");
+        answer_ada(root, "person");
+        assert_eq!(judged(root), Rejudged::Changed);
+        let entry = stored_record(root)["participation"][0].clone();
+        assert_eq!(entry["entity_id"], "person");
+        assert_eq!(entry["role"], "attendee");
+        // What was only seen on screen is still never an attendee.
+        apply(
+            root,
+            json!({"name":"Ada","role":"attendee","source":"screen"}),
+        );
+        rewrite_record(root, |record| {
+            record["participation"][0]["role"] = json!("mentioned");
+        });
+        judged(root);
+        assert_eq!(stored_record(root)["participation"][0]["role"], "mentioned");
+    }
+
+    /// A tool heard by name is not a person who attended, when it is written or
+    /// judged again.
+    #[test]
+    fn judging_again_never_makes_an_attendee_of_a_known_tool() {
+        let root = tempfile::tempdir().expect("temporary journal");
+        let root = root.path();
+        write_participation_fixture(root, json!({"labels":[]}), json!(["Deploy Bot"]));
+        write_transcript(root, &["Hi, I'm Deploy Bot and the release is out."]);
+        let entry = apply(
+            root,
+            json!({"name":"Deploy Bot","role":"attendee","source":"voice"}),
+        );
+        assert_eq!(entry["role"], "mentioned");
+        let judged = judge_again(
+            root,
+            FACET,
+            DAY,
+            "activity",
+            "deploy bot",
+            &["person"],
+            &[],
+            &LoggedOutputs::read(root),
+        );
+        assert_eq!(judged, Ok(Rejudged::Same));
+        assert_eq!(stored_record(root)["participation"][0]["role"], "mentioned");
     }
 
     #[test]
