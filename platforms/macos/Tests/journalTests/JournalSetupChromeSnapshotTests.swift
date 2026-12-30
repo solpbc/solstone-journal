@@ -16,6 +16,28 @@ struct JournalSetupChromeSnapshotTests {
     private let fixedDate = Date(timeIntervalSince1970: 1_790_190_000)
     private let denver = TimeZone(identifier: "America/Denver")!
 
+    /// 9 pm the same day, when the sky behind setup is dark in light mode too.
+    @Test func renderSetupChromeAtNight() async throws {
+        JournalMarkFont.register()
+        let copy = try loadSetupFixtureCopy()
+        let size = CGSize(width: 880, height: 580)
+        for (label, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            let fixture = makeModel(startResults: [], probeResults: [])
+            fixture.model.applySnapshotState(route: .ritual(.folder), setupCopy: copy)
+            try await JournalSnapshotTests().render(
+                JournalFirstRunView(
+                    model: fixture.model,
+                    minSize: size,
+                    background: SunArcBackgroundView(fixedDate: Date(timeIntervalSince1970: 1_790_218_800), timeZone: denver)
+                ).frame(width: size.width, height: size.height),
+                size: size,
+                appearance: appearance,
+                validateContent: true,
+                to: "journal-setup-folder-night-\(label)-880.png"
+            )
+        }
+    }
+
     @Test func renderSetupChromeStates() async throws {
         JournalMarkFont.register()
         #expect(JournalMarkFont.isRegistered)

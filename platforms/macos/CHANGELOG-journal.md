@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - in Burmese, counts, dates, times and file sizes in the journal app could show Myanmar digits instead of the 0-9 digits used in the surrounding text. they now use 0-9 digits.
 - when the journal app's window is open at night, the night-sky background now uses less CPU when it updates each minute.
 - if the folder you typed for your journal was a symbolic link to another folder, setup could stay on its progress screen with no way to continue. setup now carries on to your journal's mark.
+- the solstone logo at the top of the setup window was hard to read at night in light mode. now it's easy to read at any hour.
 
 ## [2.0.125 (build 179)] - 2026-12-29
 
