@@ -457,6 +457,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "network_forget_tests",
+        include_str!("../../../solstone-core-convey-shell/src/network_forget_tests.rs"),
+    ),
+    (
+        "convey",
         "network_status",
         include_str!("../../../solstone-core-convey-shell/src/network_status.rs"),
     ),

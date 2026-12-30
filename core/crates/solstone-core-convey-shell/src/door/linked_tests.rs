@@ -1359,6 +1359,25 @@ async fn embedded_owner_preserves_forget_checks_and_revokes_by_label_after_rebin
     }
     refuse(d, 1, ProofKind::Traffic).await;
     assert_eq!(handle.request_owner(forget("other")).await.status(), 404);
+
+    // A device that never delivered is forgotten, and only that one.
+    let never = target(&f, 1);
+    let response = handle
+        .request_owner(
+            Request::post(format!("/app/network/api/devices/{never}/forget"))
+                .extension(crate::HostLabelOverride("other".to_owned()))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(response.status(), 200);
+    let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(body["forgotten"]["fingerprint"], never.as_str());
+    assert!(ledger.get(&never).is_none());
+    assert!(ledger.get(&target(&f, 2)).is_some());
     handle.shutdown_and_wait().await;
 }
 

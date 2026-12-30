@@ -337,6 +337,24 @@ fn strip_permanent_status_integrity_addition_from_actual(actual: &mut Value) {
     assert!(integrity.get("checked_at_ms").is_some());
 }
 
+/// Status names the tiles state when `tiles-dev` is on, as in released journals.
+fn strip_tiles_status_addition_from_actual(actual: &mut Value) {
+    let status = actual.as_object_mut().expect("system status is an object");
+    let pins = status.remove("tiles_pins_rev");
+    let lock = status.remove("dashboard_lock_revision");
+    if cfg!(feature = "tiles-dev") {
+        assert!(
+            pins.as_ref()
+                .and_then(Value::as_str)
+                .is_some_and(|rev| !rev.is_empty()),
+            "system status reports a tiles_pins_rev token: {pins:?}"
+        );
+        assert_eq!(lock, Some(json!("off")));
+    } else {
+        assert_eq!((pins, lock), (None, None));
+    }
+}
+
 fn strip_permanent_speakers_quality_attribution_states_addition_from_actual(actual: &mut Value) {
     let states = actual
         .as_object_mut()
@@ -745,6 +763,20 @@ fn strip_permanent_items_addition_from_actual(actual: &mut Value) {
         "the live shell contains exactly one items app"
     );
     apps.retain(|app| app["name"] != "items");
+}
+
+/// `tiles` is served with the shell when `tiles-dev` is on, as in released
+/// journals, and is not in the frozen corpus.
+fn strip_tiles_addition_from_actual(actual: &mut Value) {
+    let apps = actual["apps"]
+        .as_array_mut()
+        .expect("shell apps are an array");
+    assert_eq!(
+        apps.iter().filter(|app| app["name"] == "tiles").count(),
+        usize::from(cfg!(feature = "tiles-dev")),
+        "the live shell contains the tiles app exactly when it is built in"
+    );
+    apps.retain(|app| app["name"] != "tiles");
 }
 
 /// Permanent documented divergence, introduced 2026-12-13, with no expiry
@@ -1282,6 +1314,7 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
                     strip_permanent_experiences_addition_from_actual(&mut actual);
                     strip_permanent_export_addition_from_actual(&mut actual);
                     strip_permanent_items_addition_from_actual(&mut actual);
+                    strip_tiles_addition_from_actual(&mut actual);
                     strip_permanent_notifications_addition_from_actual(&mut actual);
                     strip_permanent_pinned_from_actual(&mut actual);
                     strip_permanent_pin_offers_seen_from_actual(&mut actual);
@@ -1294,6 +1327,7 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
                     strip_permanent_status_security_addition_from_actual(&mut actual);
                     strip_permanent_status_sources_rev_addition_from_actual(&mut actual);
                     strip_permanent_status_integrity_addition_from_actual(&mut actual);
+                    strip_tiles_status_addition_from_actual(&mut actual);
                 }
                 if phase == "established" && path == "/app/speakers/api/quality" {
                     strip_permanent_speakers_quality_attribution_states_addition_from_actual(
@@ -1437,7 +1471,7 @@ async fn registry_contract_is_stable() {
     assert!(shell.get("chat_bar").is_none());
     // `/api/shell` names the served apps; their definitions ship with the code.
     let names = shell["app_names"].as_array().expect("app names");
-    assert_eq!(names.len(), 24);
+    assert_eq!(names.len(), 24 + usize::from(cfg!(feature = "tiles-dev")));
     let apps = solstone_core_convey_shell::registry::shell_payload().apps;
     assert_eq!(
         names

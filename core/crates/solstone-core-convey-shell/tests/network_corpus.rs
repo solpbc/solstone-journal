@@ -249,6 +249,13 @@ async fn network_corpus_replays_gated_cases_without_native_deferrals() {
                     actual.as_object_mut().unwrap().remove("link_copy");
                     expected.as_object_mut().unwrap().remove("link_copy");
                 }
+                // The corpus predates keyed pairing, which released journals have.
+                if cfg!(feature = "spl2")
+                    && phase == "established"
+                    && path == "/app/network/api/state"
+                {
+                    expected["keyed_pairing"] = Value::Bool(true);
+                }
                 assert_eq!(actual, expected, "{phase} {path} body");
             } else if phase == "established" && path == "/app/network/" {
                 // The shared status/navigation presentation has deliberately changed.

@@ -282,6 +282,8 @@ mod loopback_guard;
 mod message_parts_tests;
 #[cfg(feature = "host")]
 mod network;
+#[cfg(all(test, unix, feature = "host"))]
+mod network_forget_tests;
 #[cfg(feature = "host")]
 mod network_status;
 #[cfg(feature = "host")]
