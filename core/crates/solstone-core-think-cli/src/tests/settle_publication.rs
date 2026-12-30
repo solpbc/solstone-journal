@@ -1131,3 +1131,118 @@ fn leading_unsensed_location_only_tombstone_and_corrupt_sense_interior_cases() {
         );
     }
 }
+
+/// The last of `STREAM`'s segments the saved activity state holds.
+fn saved_segment(bed: &Bed) -> String {
+    let path =
+        solstone_core_system::activity_state::activity_state_path(&bed.journal, Some(STREAM));
+    let state: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    state["last_segment_key"].as_str().unwrap().to_owned()
+}
+
+#[test]
+fn a_segment_that_never_gets_sense_does_not_hold_back_the_live_tail() {
+    type Files<'a> = &'a [(&'a str, &'a str)];
+    let kinds: [(&str, Files, bool); 5] = [
+        ("still being thought", &[("audio.flac", "audio")], true),
+        (
+            "deleted",
+            &[("tombstone.json", "{}"), ("audio.flac", "audio")],
+            false,
+        ),
+        (
+            "transactions",
+            &[("transaction_rows.jsonl", "{\"payee\":\"CEDAR CAFE\"}\n")],
+            false,
+        ),
+        (
+            "location only",
+            &[("location.jsonl", "{\"lat\":40.0,\"lon\":-105.0}\n")],
+            false,
+        ),
+        (
+            "unpublished glow",
+            &[("glow.json", "{}"), ("glow-0.gwav", "voice")],
+            false,
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (kind, files, holds) in kinds {
+        let bed = bed();
+        bed.deliver(DAY, "090000_300", &work(), at(9, 6));
+        let between = bed.segment(DAY, "090500_300");
+        fs::create_dir_all(&between).unwrap();
+        for (name, text) in files {
+            fs::write(between.join(name), text).unwrap();
+            set_ms(&between.join(name), at(9, 11));
+        }
+        bed.deliver(DAY, "091000_300", &work(), at(9, 16));
+        let expected = if holds { "090000_300" } else { "091000_300" };
+        if saved_segment(&bed) != expected {
+            wrong.push(kind);
+        }
+    }
+    assert_eq!(wrong, Vec::<&str>::new());
+}
+
+#[test]
+fn an_activity_whose_talents_were_never_queued_is_written_up_by_the_next_check() {
+    let idle = serde_json::json!({"density":"idle","content_type":"idle","facets":[]});
+    let bed = bed();
+    bed.deliver(DAY, "090000_300", &work(), at(9, 6));
+    bed.deliver(DAY, "090500_300", &idle, at(9, 11));
+    bed.deliver(DAY, "100000_300", &meeting(), at(10, 6));
+    bed.deliver(DAY, "100500_300", &idle, at(10, 11));
+    bed.settle(at(11, 30));
+    let written = bed.records(DAY);
+    assert_eq!(written.len(), 2, "{written:?}");
+    assert_eq!(bed.written_up(), ["work_090000_300"]);
+    let health = bed
+        .journal
+        .join("chronicle")
+        .join(DAY)
+        .join("health/talent-provenance/activity-inputs/work");
+    let forget = || {
+        let _ = fs::remove_dir_all(&health);
+        let _ = fs::remove_dir_all(bed.journal.join("health/activity-work"));
+    };
+    let check = |now| {
+        let context = bed.context(DAY, now);
+        crate::settle::note(&context, STREAM, &[DAY]).unwrap();
+        bed.settle(now);
+    };
+    // The check stopped after the activities were written and before their
+    // talents were queued. The one no talent reads stays as it is.
+    forget();
+    check(at(11, 40));
+    assert_eq!(bed.written_up(), ["work_090000_300", "work_090000_300"]);
+    check(at(11, 50));
+    assert_eq!(bed.talent_requests(), 2);
+    // Work that was queued belongs to its own retry.
+    forget();
+    let context = bed.context(DAY, at(12, 0));
+    drop(activity::enqueue(&context, "work_090000_300", "work", false).unwrap());
+    assert!(crate::activity_work::has_work_record(&context, "work", "work_090000_300").unwrap());
+    check(at(12, 0));
+    assert_eq!(bed.talent_requests(), 2);
+    assert_eq!(bed.records(DAY), written);
+}
+
+#[test]
+fn an_activity_written_without_its_prompts_is_written_up_by_the_next_check() {
+    let bed = bed();
+    let idle = serde_json::json!({"density":"idle","content_type":"idle","facets":[]});
+    bed.deliver(DAY, "090000_300", &work(), at(9, 6));
+    bed.deliver(DAY, "090500_300", &idle, at(9, 11));
+    let context = bed.context(DAY, at(11, 30));
+    let mut log = test_log(&context, "settle");
+    for _ in 0..2 {
+        crate::settle::note(&context, STREAM, &[DAY]).unwrap();
+        crate::settle::run(&context, &mut log, Some(STREAM), 1, true).unwrap();
+        assert_eq!(bed.records(DAY).len(), 1);
+        assert_eq!(bed.talent_requests(), 0);
+    }
+    crate::settle::note(&context, STREAM, &[DAY]).unwrap();
+    bed.settle(at(11, 40));
+    assert_eq!(bed.written_up(), ["work_090000_300"]);
+}

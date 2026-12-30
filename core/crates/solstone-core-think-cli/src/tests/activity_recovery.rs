@@ -2006,3 +2006,43 @@ fn parked_success_after_thinker_crash_is_due_for_receipt_reconciliation() {
             .is_empty()
     );
 }
+
+#[test]
+fn work_held_for_a_missing_record_is_closed_by_the_run_that_holds_it() {
+    let (_journal, _roots, context, recorder) = fixture();
+    replay(&context, &["090000_300", "090500_300", "091000_300"], false).unwrap();
+    let asked = recorder.requests.lock().unwrap().len();
+    fs::remove_file(provenance(&context)).unwrap();
+    let claim = activity::enqueue(&context, "work_090000_300", "work", true)
+        .unwrap()
+        .expect("recorded work");
+    fs::remove_file(
+        context
+            .journal
+            .join("facets/work/activities/20260813.jsonl"),
+    )
+    .unwrap();
+    let mut log = test_log(&context, "test");
+    let result = activity::run_held(
+        &context,
+        &mut log,
+        "work_090000_300",
+        "work",
+        false,
+        false,
+        1,
+        Some(claim),
+    )
+    .unwrap();
+    assert_eq!(result.failed, 1, "{result:?}");
+    assert_eq!(recorder.requests.lock().unwrap().len(), asked);
+    assert!(
+        crate::activity_work::has_persisted_disposition(
+            &context.journal,
+            &context.day,
+            "work",
+            "work_090000_300"
+        )
+        .unwrap()
+    );
+}

@@ -2316,6 +2316,27 @@ fn stream_segments_after(
     Ok(segments)
 }
 
+/// Whether a segment without Sense is one that will get it: deleted segments,
+/// transactions, and locations or stubs with nothing else in them never do.
+fn gets_sense(
+    context: &ThinkContext,
+    stream: Option<&str>,
+    key: &str,
+    dir: &std::path::Path,
+) -> bool {
+    let now = Timestamp::from_millisecond(context.now_ms).unwrap_or_else(|_| Timestamp::now());
+    !(is_deleted_segment(dir)
+        || dir.join("transaction_rows.jsonl").is_file()
+        || crate::settle::is_non_senseable_segment(
+            &context.journal,
+            &context.day,
+            stream.unwrap_or(DEFAULT_STREAM),
+            key,
+            dir,
+            now,
+        ))
+}
+
 /// Decide, from a stream's hydrated state, which of its segments the live
 /// tail applies now, in capture order: every segment after the saved one up to
 /// this one that has Sense, and the later ones whose Sense was written before
@@ -2359,6 +2380,9 @@ fn plan_live_step(
         }
         if key == segment {
             keys.push(key);
+            continue;
+        }
+        if wait && !gets_sense(context, state_stream, &key, &path) {
             continue;
         }
         let still_coming = newest_segment_input_ms(&path)
@@ -5992,6 +6016,38 @@ pub(crate) fn rethink_if_input_changed(
         id: id.to_owned(),
         claim,
     });
+    Ok(())
+}
+
+/// Record the talent work of a settled activity that has none: the check that
+/// wrote the activity stopped before queuing it. Work already on record belongs
+/// to its own retry.
+pub(crate) fn queue_missing_talents(
+    context: &ThinkContext,
+    facet: &str,
+    record: &Map<String, Value>,
+    talents: &mut Vec<EndedActivity>,
+) -> Result<(), String> {
+    let Some(id) = record.get("id").and_then(Value::as_str) else {
+        return Ok(());
+    };
+    // The work first: a run that ends in between has left its provenance.
+    if !record.contains_key("settled_at")
+        || crate::activity_work::has_work_record(context, facet, id)?
+        || read_activity_provenance(context, &context.day, facet, id).is_some()
+    {
+        return Ok(());
+    }
+    let claim = crate::activity::enqueue(context, id, facet, false)
+        .map_err(|error| format!("{facet}/{id}: {error}"))?;
+    if claim.is_some() {
+        talents.push(EndedActivity {
+            day: context.day.clone(),
+            facet: facet.to_owned(),
+            id: id.to_owned(),
+            claim,
+        });
+    }
     Ok(())
 }
 

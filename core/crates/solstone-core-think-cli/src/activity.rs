@@ -453,6 +453,8 @@ pub(crate) fn run_held(
         .map_err(|error| record_detail(context.locale(), &error))?;
     let Some(record) = record else {
         let message = ActivityAction::RecordMissing;
+        // This run's own claim, if it holds one, is taken again just below.
+        drop(held);
         if let Some(mut work) = ActivityWork::open_existing(context, facet, activity_id)? {
             let configs = solstone_core_talent_config::load_talent_configs_in(
                 context.locale(),

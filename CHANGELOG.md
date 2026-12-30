@@ -55,6 +55,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you said who a name meant and later renamed, merged, hid or deleted that person, your journal could fail to list who was in new activities with that name. it now follows the person to their new name, and leaves the name unlinked if they're gone.
 - when you brought something into one facet, places in it could be added to another. they now stay in the facet you chose.
 - if your journal couldn't save an activity the first time, that activity could go missing. it now tries again. an activity saved just before your journal stopped now gets its story too.
+- a deleted moment, or one with only a location in it, could hold back the day's activities for up to two hours. it no longer does.
 
 ## [2.0.126] - 2026-12-30
 

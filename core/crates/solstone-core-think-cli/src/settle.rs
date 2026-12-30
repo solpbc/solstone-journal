@@ -60,8 +60,9 @@ use crate::dispatch::ModeResult;
 use crate::run_log::RunLogWriter;
 use crate::segment::{
     EndedActivity, LIVE_ORDER_HOLD_MS, OwnAppend, activity_context, activity_event,
-    append_own_activity, filter_declared_facets, modified_ms, record_publication,
-    rethink_if_input_changed, run_activity_talents, stream_coordinate, valid_activity_sense,
+    append_own_activity, filter_declared_facets, modified_ms, queue_missing_talents,
+    record_publication, rethink_if_input_changed, run_activity_talents, stream_coordinate,
+    valid_activity_sense,
 };
 
 /// How long an ended activity's segments must stay unchanged, and how long
@@ -542,7 +543,7 @@ fn is_deleted_segment(segment_dir: &Path) -> bool {
 /// Whether a segment without a valid `talents/sense.json` is intentionally
 /// never sensed by Think (GPS-only location pings, unpublished glow stubs,
 /// private library photos with no other modality, or Strava body-data tiles).
-fn is_non_senseable_segment(
+pub(crate) fn is_non_senseable_segment(
     journal: &Path,
     day: &str,
     stream: &str,
@@ -776,17 +777,23 @@ fn settle_day(
                 .iter()
                 .find(|held| segments_of_map(held) == record_segments)
                 && !skip_activity_prompts
-                && segments.iter().any(|segment| {
+            {
+                let thought_again = segments.iter().any(|segment| {
                     record_segments.contains(&segment.key)
                         && segment.sensed.is_some_and(|sensed| {
                             held.get("created_at")
                                 .and_then(Value::as_i64)
                                 .is_none_or(|created| sensed > created)
                         })
-                })
-                && let Err(error) = rethink_if_input_changed(context, day, facet, held, talents)
-            {
-                failures.push(error);
+                });
+                let queued = if thought_again {
+                    rethink_if_input_changed(context, day, facet, held, talents)
+                } else {
+                    queue_missing_talents(context, facet, held, talents)
+                };
+                if let Err(error) = queued {
+                    failures.push(error);
+                }
             }
             continue;
         }
