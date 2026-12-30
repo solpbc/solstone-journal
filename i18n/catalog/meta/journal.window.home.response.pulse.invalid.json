@@ -1,12 +1,12 @@
 {
-  "description": "Home display response pulse invalid in the journal's home view.",
-  "context": "Journal window, home view. Home display response pulse invalid.",
+  "description": "Explanation when the today view cannot read a reply from the journal.",
+  "context": "Shown under a load or refresh error. The reply lacks the expected fields or format. Earlier content may still be visible.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "5c086d7ff6dbdc4b639ba9f54df8501a2714bd5569ada8d53b00cd79c26a26fb",
+  "source_revision": "557af39a70e9b1f962ae98fe2351b98fb219a453c67ba23911c416c10cbaa5ff",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

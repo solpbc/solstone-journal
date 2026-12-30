@@ -12082,11 +12082,11 @@ journal.window.home.originals.copy.row.delete = delete originals
 
 journal.window.home.originals.copy.row.keep = keep for now
 
-journal.window.home.response.briefing.invalid = Malformed briefing response
+journal.window.home.response.briefing.invalid = this page couldn't read the reply about yesterday.
 
-journal.window.home.response.pulse.failed = Couldn't load pulse
+journal.window.home.response.pulse.failed = couldn't load the today view.
 
-journal.window.home.response.pulse.invalid = Malformed pulse response
+journal.window.home.response.pulse.invalid = this page couldn't read what your journal sent.
 
 journal.window.home.response.yesterday.failed = couldn't load yesterday.
 

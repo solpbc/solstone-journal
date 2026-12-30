@@ -36,6 +36,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if the today view or yesterday's summary can't load, the error message now tells you which part your journal couldn't show.
 - in the entities view, the count beside a long label now stays on one line.
 - in the terminal, `solstone journal maintenance` could print the same error twice on one line when checking old logs or reading or updating the schedule. it now prints the error once.
 - in memories, when you compare the same time all week, you can open each day as soon as it loads. if one day doesn't load, you can try just that day again.

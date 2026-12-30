@@ -1,12 +1,12 @@
 {
-  "description": "Home display response pulse failed in the journal's home view.",
-  "context": "Journal window, home view. Home display response pulse failed.",
+  "description": "Heading when the today view cannot load.",
+  "context": "Use the name of the today view in the journal. The whole page failed to load, not just a daily summary. A retry button follows.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "e9b19699cdcb1e36df8379844a038d9264eb046a44ad4ce4604b6d3620ad9234",
+  "source_revision": "f731bb4c1ed1d47f7d60b8a6660e5d4d67f39412694d8821f6d4954b25f67204",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,
