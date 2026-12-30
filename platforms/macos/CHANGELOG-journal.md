@@ -7,22 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- setting up a journal could sometimes stop on the progress screen with no way to continue. now it tells you something went wrong and lets you try again.
+- when an update was ready and the journal app happened to be checking for a newer one, your first click to restart and install could do nothing. now one click installs it.
+
+## [2.0.126 (build 180)] - 2026-12-30
+
 ### Added
 
 - the journal app on your mac now comes in Vietnamese.
-- when you set up a journal or switch journals, the journal app now shows you any file, folder or link it kept in place of a solstone or journal skill for your agents. you can read how to install the skill or close the notice.
+- when you set up a journal or switch journals, the journal app now shows you any file, folder or link it left in place where a solstone or journal skill for your agents would go. you can read how to install the skill or close the notice.
 - the journal app on your mac now comes in Marathi.
+
+### Changed
+
+- updated the bundled journal to [2.0.126](https://solstone.app/releases#v2.0.126) →
 
 ### Fixed
 
 - if you stopped your journal in run state, clicking the journal app in the Dock could start it again. clicking the Dock icon now brings the window forward and leaves a stopped journal stopped.
-- if your journal is large, opening the location pane could leave disk used on "unknown" for several seconds. the location pane now loads disk used faster.
+- if your journal is large, opening the location pane could leave disk used on "unknown" for a while. the location pane now loads disk used faster.
 - in Burmese, counts, dates, times and file sizes in the journal app could show Myanmar digits instead of the 0-9 digits used in the surrounding text. they now use 0-9 digits.
 - when the journal app's window is open at night, the night-sky background now uses less CPU when it updates each minute.
 - if the folder you typed for your journal was a symbolic link to another folder, setup could stay on its progress screen with no way to continue. setup now carries on to your journal's mark.
 - the solstone logo at the top of the setup window was hard to read at night in light mode. now it's easy to read at any hour.
-- setting up a journal could sometimes stop on the progress screen with no way to continue. now it tells you something went wrong and lets you try again.
-- when an update was ready and the journal app happened to be checking for a newer one, your first click to restart and install could do nothing. now one click installs it.
 
 ## [2.0.125 (build 179)] - 2026-12-29
 
