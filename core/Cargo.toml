@@ -458,7 +458,7 @@ webpki-roots = "=1.0.10"
 # (`similar`). Pure Rust with no build.rs or C/C++ FFI; all licenses are on
 # core/deny.toml's allow list and MSRVs stay below workspace rust-version 1.95.
 mail-parser = { version = "=0.11.9", features = ["full_encoding"] }
-html2text = { version = "=0.17.4", features = ["css"] }
+html2text = { version = "=0.17.5", features = ["css"] }
 html5ever = "=0.40.1"
 similar = { version = "=3.2.1", default-features = false, features = ["std"] }
 serde_json = { version = "1.0.150", features = ["preserve_order", "float_roundtrip"] }

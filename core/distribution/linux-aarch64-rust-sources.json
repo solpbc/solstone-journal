@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "4e5dd70700c6210c6949a8e5f8503d5d08e1bbe88947766af33e53b59409fdf7",
+  "cargo_lock_sha256": "697168319dba5c941af20246bed71b3f803b3050655bc7ee8510250163468f2d",
   "filter_platform": "aarch64-unknown-linux-gnu",
   "notice_texts": [
     {
@@ -7250,17 +7250,17 @@
       ]
     },
     {
-      "identity": "html2text@0.17.4 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "html2text@0.17.5 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT",
       "notice_references": [
         {
           "bytes": 1071,
           "sha256": "358c8fb6f94dec9f0311c38c84ad96a4ffaed29a163569edc581a4671450444e",
           "source": {
-            "archive_sha256": "31e981cc9b710410461bf2e474b54da9ccb2fa3212936295bc5c02cb09f3d3f2",
+            "archive_sha256": "0f3163dcfdfbd94689e3f46467161393278c669ee346dc395ef289b4d0e6147b",
             "kind": "cargo-registry-archive",
             "member": "LICENSE",
-            "source_url": "https://static.crates.io/crates/html2text/html2text-0.17.4.crate"
+            "source_url": "https://static.crates.io/crates/html2text/html2text-0.17.5.crate"
           }
         }
       ]
