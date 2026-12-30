@@ -6551,6 +6551,7 @@ dependencies = [
  "solstone-core-spp-ratls",
  "solstone-core-time",
  "solstone-core-tokens",
+ "unicode-general-category",
  "ureq",
 ]
 

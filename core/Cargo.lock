@@ -5948,6 +5948,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-tokens",
  "tempfile",
+ "unicode-general-category",
  "ureq",
  "x509-parser 0.16.0",
 ]
