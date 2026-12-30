@@ -96,6 +96,7 @@ fn wav_recording(at_ms: u64) -> Value {
 }
 
 struct Phone {
+    id: &'static str,
     dir: tempfile::TempDir,
     app: axum::Router,
 }
@@ -103,7 +104,7 @@ impl Phone {
     fn new() -> Self {
         let dir = root();
         let app = api_router_with(dir.path(), SpyNotifier::succeeding(), Arc::new(|| 1800000000000));
-        Self { dir, app }
+        Self { id: ID, dir, app }
     }
     fn bodies(parts: &[Vec<Value>], duration_ms: u64) -> (Vec<String>, String) {
         let parts: Vec<_> = parts
@@ -142,7 +143,7 @@ impl Phone {
     }
     fn folder(&self) -> PathBuf {
         let receipt: Value = serde_json::from_slice(
-            &std::fs::read(self.dir.path().join("config/glow/received").join(ID)).unwrap(),
+            &std::fs::read(self.dir.path().join("config/glow/received").join(self.id)).unwrap(),
         )
         .unwrap();
         ["day", "stream", "key"].iter().fold(
@@ -740,4 +741,43 @@ async fn glow_opus_a_lost_reply_leaves_one_glow() {
     assert_eq!(phone.finish(&finish).await.0, 200);
     assert_eq!(glow::live(phone.dir.path()).count(), 1);
     assert_eq!(phone.pcm("glow-0.gwav"), stored);
+}
+
+/// A Garmin window as the Android app sends it: a stretch of voice, a note, and
+/// a second stretch the watch cut in two. These are the requests that app's own
+/// test makes from the watch's messages, byte for byte. It keeps the same files.
+#[tokio::test]
+async fn glow_opus_a_garmin_window_from_the_android_app() {
+    const SENT: [&str; 5] = [
+        include_str!("../../../fixtures/glow/garmin/part-0.json"),
+        include_str!("../../../fixtures/glow/garmin/part-1.json"),
+        include_str!("../../../fixtures/glow/garmin/part-2.json"),
+        include_str!("../../../fixtures/glow/garmin/part-3.json"),
+        include_str!("../../../fixtures/glow/garmin/finish.json"),
+    ];
+    assert_eq!(
+        format!("{:x}", Sha256::digest(SENT.concat())),
+        "baeb0f44ced23332fbb5aee1a101f08c3fe39ccb2c60dbad60b98a026639443f"
+    );
+    let phone = Phone {
+        id: "00000000-0000-4000-8000-000000000002",
+        ..Phone::new()
+    };
+    for part in &SENT[..4] {
+        assert_eq!(phone.part(part).await.0, 201);
+    }
+    assert_eq!(phone.finish(SENT[4]).await.0, 201);
+    let stored = glow::load(&phone.folder()).unwrap();
+    let starts: Vec<_> = stored.media.iter().map(|m| m.at_ms).collect();
+    assert_eq!(starts, [0, 7_000]);
+    assert_eq!(stored.notes.len(), 1);
+    assert_eq!(stored.duration_ms, 15_250);
+    let (first, second) = (phone.pcm("glow-0.gwav"), phone.pcm("glow-1.gwav"));
+    assert_eq!(first.len(), 4 * 16_000 - PRE_SKIP);
+    assert_eq!(second.len(), 8 * 16_000 - 2 * PRE_SKIP);
+    assert!(likeness(&first[1600..60_000], 1600) > 0.99);
+    // Each clip loses its first few milliseconds, and the rest stays in place.
+    let (before, after) = second.split_at(4 * 16_000 - PRE_SKIP);
+    assert!(likeness(&before[1600..60_000], 4 * 16_000 + 1600) > 0.99);
+    assert!(likeness(&after[1600..60_000], 8 * 16_000 + 1600) > 0.99);
 }
