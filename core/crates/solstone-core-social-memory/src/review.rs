@@ -29,8 +29,8 @@ use std::path::Path;
 use serde_json::{Value, json};
 use solstone_core_facets::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, HydratedActivity,
-    HydratedExperience, JournalAddition, ShareDetailPolicy, compute_activities_span,
-    drop_unwritten_words, hydrate_experience, load_activity_records, moment_taken_out,
+    HydratedExperience, JournalAddition, ShareDetailPolicy, drop_unwritten_words,
+    hydrate_experience, load_activity_records, moment_taken_out,
 };
 
 use crate::experience::{ApprovedWords, Mask, has_activity};
@@ -337,21 +337,12 @@ impl Reviewed<'_> {
         let new_media = self.new_media(exp);
         let new_activity = self.has_unlisted(h, |a| !a.missing && !a.hidden);
         let mut new_headings = self.new_headings(h);
-        // Worked out again since one came back, the experience's times can be those of
-        // that one, whatever has become of it.
-        let retimed = self.came_back_after(h).is_some_and(|at| exp.revision > at);
         // What a delete left for the next rewrite to put right can tell what was deleted.
         // Unless they looked at it since, it comes out of the copy now: the rewrite may
         // take long, or never come.
         let cut = exp.cut_revision.is_some_and(|at| at > self.revision);
         let stale = cut && drop_unwritten_words(&mut exp.clone(), exp);
-        let whole = || {
-            let mut whole = Box::new(h.clone());
-            if retimed {
-                self.retime(&mut whole);
-            }
-            whole
-        };
+        let whole = || Box::new(h.clone());
         if waiting.is_empty()
             && !unseen
             && !stale
@@ -364,7 +355,7 @@ impl Reviewed<'_> {
         let mut rec = match waiting {
             [] => exp.clone(),
             [first, ..] => match &first.prior {
-                Some(prior) => self.as_reviewed(root, exp, waiting, prior),
+                Some(prior) => self.as_reviewed(exp, waiting, prior),
                 None => self.without(exp, waiting),
             },
         };
@@ -390,9 +381,6 @@ impl Reviewed<'_> {
         rec.activities
             .retain(|act| !has_activity(self.unlisted, act, primary));
         let mut ready = hydrate_experience(root, rec, None);
-        if retimed {
-            self.retime(&mut ready);
-        }
         // The activities were read again here, and one can have been written since.
         new_headings.extend(self.new_headings(&ready));
         for activity in &mut ready.hydrated.activities {
@@ -413,33 +401,10 @@ impl Reviewed<'_> {
         }
     }
 
-    /// Start and end `h` with the activities the sheet listed and the moments that
-    /// go. The experience's own times aren't looked at: they can be another's.
-    fn retime(self, h: &mut HydratedExperience) {
-        let exp = &h.experience;
-        let sends_moments =
-            ShareDetailPolicy::parse_tier(self.tier) != Some(ShareDetailPolicy::OverviewOnly);
-        let activities = live(h)
-            .filter(|a| !has_activity(self.unlisted, &a.ref_item, &exp.primary_facet))
-            .map(|a| (a.started_at.clone(), a.ended_at.clone()));
-        let at = |time: &str| time.replace(' ', "T");
-        let moments = exp
-            .moments
-            .iter()
-            .filter(|moment| sends_moments && !self.mask.moments.contains(&moment.id))
-            .map(|moment| (at(&moment.started_at), at(&moment.ended_at)));
-        let (starts, ends): (Vec<_>, Vec<_>) = activities.chain(moments).unzip();
-        let known = |times: Vec<String>| times.into_iter().filter(|at| !at.is_empty());
-        if let (Some(start), Some(end)) = (known(starts).min(), known(ends).max()) {
-            (h.experience.started_at, h.experience.ended_at) = (start, end);
-        }
-    }
-
     /// The experience before the first thing that waits, with what the owner did
     /// to it since.
     fn as_reviewed(
         self,
-        root: &Path,
         exp: &ExperienceRecord,
         waiting: &[JournalAddition],
         prior: &ExperienceWordsSnapshot,
@@ -449,8 +414,6 @@ impl Reviewed<'_> {
         let owner = &exp.owner_edit_revisions;
         let holds = &exp.owner_holds;
         let mut rec = exp.clone();
-        rec.started_at.clone_from(&prior.started_at);
-        rec.ended_at.clone_from(&prior.ended_at);
         rec.title.clone_from(&prior.title);
         rec.summary.clone_from(&prior.summary);
         rec.locations.clone_from(&prior.locations);
@@ -479,13 +442,6 @@ impl Reviewed<'_> {
                 }
             }
             rec.activities.sort();
-        }
-        if rec.activities != prior.activities {
-            let mut listed = rec.activities.clone();
-            listed.retain(|act| !has_activity(self.unlisted, act, primary));
-            if !listed.is_empty() {
-                (rec.started_at, rec.ended_at) = compute_activities_span(root, primary, &listed);
-            }
         }
 
         // How the owner left the places and the list of moments, before the

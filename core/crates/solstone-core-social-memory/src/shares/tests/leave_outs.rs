@@ -4505,3 +4505,179 @@ fn an_older_share_waits_for_one_hidden_in_a_day_only_this_journal_can_read() {
         shared.asks_about_the_clinic();
     }
 }
+
+/// The end of the clinic visit, and of the pharmacy stop after it.
+const CLINIC_ENDS: &str = "2026-11-20T11:30:00Z";
+const PHARMACY_ENDS: &str = "2026-11-20T13:30:00Z";
+const TIERS: [&str; 3] = ["overview", "moments", "full"];
+
+impl Shared {
+    /// The clinic and the pharmacy, with a moment of only one of them.
+    fn telling_only_of(act: &str) -> Self {
+        let shared = Self::unwritten();
+        let of = if act == "clinic" {
+            moment("11:00", "11:30", "A checkup", &shared.clinic)
+        } else {
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy)
+        };
+        shared.compose(
+            overview("Errands", "A day of errands.", &[]),
+            vec![of],
+            "2026-11-20T14:01:00Z",
+        );
+        shared
+    }
+
+    fn shares(&self, tier: &str, mask: Mask) -> Result<Value, Error> {
+        let session = self.session();
+        let choice = Selection {
+            tier: tier.into(),
+            headings: headings_now(self.root(), &self.addr),
+            ..full(mask, Some(self.row().revision))
+        };
+        let choice = current(self.root(), &self.addr, &self.link.id, choice);
+        let deliver = deliver_for(&session);
+        put_with(
+            self.root(),
+            self.addr.clone(),
+            &self.link.id,
+            choice,
+            deliver,
+        )
+    }
+
+    fn but(act: &ActivityRef) -> Mask {
+        let mut mask = Mask::default();
+        mask.activities.insert(act.clone());
+        mask
+    }
+}
+
+fn spans(sent: &Value) -> [&str; 2] {
+    ["startedAt", "endedAt"].map(|at| sent[at].as_str().unwrap_or_default())
+}
+
+#[test]
+fn a_share_does_not_tell_when_an_activity_hidden_before_it_was() {
+    for tier in TIERS {
+        let shared = Shared::telling_only_of("pharmacy");
+        shared.hides(&shared.clinic, true, "2026-11-20T14:02:00Z");
+        shared.shares(tier, Mask::default()).unwrap();
+        let sent = shared.sent().expect("the pharmacy goes");
+        assert_eq!(spans(&sent), [PHARMACY_AT, PHARMACY_ENDS], "{tier}");
+    }
+}
+
+#[test]
+fn a_share_does_not_tell_when_a_later_activity_hidden_before_it_ended() {
+    for tier in TIERS {
+        let shared = Shared::telling_only_of("clinic");
+        shared.hides(&shared.pharmacy, true, "2026-11-20T14:02:00Z");
+        shared.shares(tier, Mask::default()).unwrap();
+        let sent = shared.sent().expect("the clinic goes");
+        assert_eq!(spans(&sent), [CLINIC_AT, CLINIC_ENDS], "{tier}");
+    }
+}
+
+#[test]
+fn hiding_an_activity_takes_its_times_out_of_a_share_until_it_is_shown_again() {
+    let shared = Shared::telling_only_of("pharmacy");
+    shared.shares("full", Mask::default()).unwrap();
+    let sent = shared.sent().expect("both go");
+    assert_eq!(spans(&sent), [CLINIC_AT, PHARMACY_ENDS]);
+    let stored = shared.row();
+
+    shared.hides(&shared.clinic, true, "2026-11-20T15:00:00Z");
+    let sent = shared.sync().expect("the clinic is taken out of the copy");
+    assert_eq!(spans(&sent), [PHARMACY_AT, PHARMACY_ENDS]);
+    assert!(shared.sync().is_none(), "nothing changed since");
+
+    shared.hides(&shared.clinic, false, "2026-11-20T15:10:00Z");
+    let sent = shared.sync().expect("the clinic goes back");
+    assert_eq!(spans(&sent), [CLINIC_AT, PHARMACY_ENDS]);
+    assert_eq!(shared.row(), stored, "the owner's own times stay");
+}
+
+#[test]
+fn a_share_does_not_tell_when_an_activity_the_owner_left_out_was() {
+    let shared = Shared::telling_only_of("pharmacy");
+    shared.shares("full", Shared::but(&shared.clinic)).unwrap();
+    let sent = shared.sent().expect("the pharmacy goes");
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert_eq!(spans(&sent), [PHARMACY_AT, PHARMACY_ENDS]);
+}
+
+/// Every tier counts the activities, though only the fullest sends them. A moment counts
+/// where it goes.
+#[test]
+fn a_share_is_timed_by_its_activities_and_only_the_moments_that_go() {
+    let set_out = "2026-11-20T10:00:00Z";
+    for (tier, left_out, starts) in [
+        ("overview", false, CLINIC_AT),
+        ("moments", false, set_out),
+        ("full", false, set_out),
+        ("moments", true, CLINIC_AT),
+        ("full", true, CLINIC_AT),
+    ] {
+        let shared = Shared::unwritten();
+        let moments = vec![moment("10:00", "10:15", "Set out", &shared.clinic)];
+        let words = overview("Errands", "A day of errands.", &[]);
+        shared.compose(words, moments, "2026-11-20T14:01:00Z");
+        let mut mask = Mask::default();
+        if left_out {
+            mask.moments.insert(shared.id_of("Set out"));
+        }
+        shared.shares(tier, mask).unwrap();
+        let sent = shared.sent().expect("it goes");
+        assert_eq!(spans(&sent), [starts, PHARMACY_ENDS], "{tier} {left_out}");
+    }
+}
+
+#[test]
+fn a_share_with_every_activity_hidden_is_taken_back_and_returns_when_one_is_shown() {
+    let shared = Shared::telling_only_of("pharmacy");
+    shared.shares("full", Mask::default()).unwrap();
+    shared.sent().expect("both go");
+    for act in [&shared.clinic, &shared.pharmacy] {
+        shared.hides(act, true, "2026-11-20T15:00:00Z");
+    }
+    assert!(shared.sync().is_none());
+    assert_eq!(shared.server.take_deletes().len(), 1);
+    shared.hides(&shared.pharmacy, false, "2026-11-20T15:10:00Z");
+    let sent = shared.sync().expect("the pharmacy goes back");
+    assert_eq!(spans(&sent), [PHARMACY_AT, PHARMACY_ENDS]);
+}
+
+/// Hiding an activity doesn't take back a moment about it, so while that goes its time does.
+#[test]
+fn a_moment_that_goes_counts_after_its_activity_is_hidden() {
+    let shared = Shared::written();
+    shared.shares("full", Mask::default()).unwrap();
+    shared.sent().expect("both go");
+    shared.hides(&shared.clinic, true, "2026-11-20T15:00:00Z");
+    let sent = shared.sync().expect("the clinic is taken out of the copy");
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy stop"]);
+    assert_eq!(spans(&sent), [CLINIC_AT, PHARMACY_ENDS]);
+
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    shared.shares("full", mask).unwrap();
+    let sent = shared.sent().expect("the moment is taken out of the copy");
+    assert_eq!(spans(&sent), [PHARMACY_AT, PHARMACY_ENDS]);
+}
+
+/// With no activity and no moment to go, no time the owner left out is told instead.
+#[test]
+fn a_share_with_every_activity_left_out_tells_only_its_day() {
+    for tier in TIERS {
+        let shared = Shared::telling_only_of("pharmacy");
+        let mut mask = Shared::but(&shared.clinic);
+        mask.activities.insert(shared.pharmacy.clone());
+        mask.moments.insert(shared.id_of("Pharmacy stop"));
+        shared.shares(tier, mask).unwrap();
+        let sent = shared.sent().expect("the title and the summary go");
+        assert_eq!(spans(&sent), ["2026-11-20T12:00:00Z", ""], "{tier}");
+        assert!(crate::received::is_valid_experience_record(&sent), "{tier}");
+    }
+}

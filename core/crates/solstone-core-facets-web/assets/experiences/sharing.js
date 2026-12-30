@@ -773,16 +773,34 @@
     }).slice(0, 100);
   }
 
+  // When the whole of it was, as the journal sends it: from the activities still in,
+  // which count at every tier, and the moments that go. The experience's own times
+  // count activities the owner hid, so they are never shown here.
+  function timesThatGo(sheet, moments) {
+    const exp = sheet.exp;
+    const at = (time) => new Date(String(time || '').replace(' ', 'T')).getTime();
+    const known = (time) => !Number.isNaN(at(time));
+    const inOrder = (times) => [...times].sort((a, b) => at(a) - at(b));
+    const going = [...activitiesIn(sheet).filter((a) => !sheet.mask.activities.has(refKey(a.ref, exp.primary_facet))), ...moments]
+      .filter((one) => known(one.started_at) && (!one.ended_at || known(one.ended_at)));
+    // Noon of its day, when nothing that goes says when it was.
+    if (!going.length) return { started_at: `${isoDay(exp.anchor_day)}T12:00:00`, ended_at: '' };
+    return {
+      started_at: inOrder(going.map((one) => one.started_at))[0],
+      ended_at: going.some((one) => one.ended_at) ? inOrder(going.map((one) => one.ended_at || one.started_at)).pop() : '',
+    };
+  }
+
   function maskedRecord(sheet) {
     const entry = sheet.previews[sheet.tier];
     const preview = entry && entry.data;
     if (!preview) return null;
     const exp = sheet.exp;
+    const moments = (preview.moments || []).filter((m) => !sheet.mask.moments.has(m.id));
     const record = {
       title: preview.title,
       summary: preview.summary,
-      started_at: preview.started_at,
-      ended_at: preview.ended_at,
+      ...timesThatGo(sheet, moments),
     };
     for (const group of ['people', 'about']) {
       const names = namesThatGo(sheet, group).map((p) => [...p.name].slice(0, 120).join('').trim());
@@ -799,18 +817,15 @@
         if (listed.has(key) && !sheet.mask.activities.has(key)) keptActs.add(key);
       });
     }
-    if (Array.isArray(preview.moments)) {
-      const moments = preview.moments
-        .filter((m) => !sheet.mask.moments.has(m.id))
-        .map((m) => {
-          const out = { started_at: m.started_at, ended_at: m.ended_at, summary: m.summary };
-          const photos = (m.media_refs || [])
-            .filter((ref) => !sheet.mask.media.has(ref) && mediaByRef.has(ref))
-            .map((ref) => ({ ref, alt: mediaByRef.get(ref).caption || '' }));
-          if (photos.length) out.photos = photos;
-          return out;
-        });
-      if (moments.length) record.moments = moments;
+    if (moments.length) {
+      record.moments = moments.map((m) => {
+        const out = { started_at: m.started_at, ended_at: m.ended_at, summary: m.summary };
+        const photos = (m.media_refs || [])
+          .filter((ref) => !sheet.mask.media.has(ref) && mediaByRef.has(ref))
+          .map((ref) => ({ ref, alt: mediaByRef.get(ref).caption || '' }));
+        if (photos.length) out.photos = photos;
+        return out;
+      });
     }
     if (Array.isArray(preview.activities)) {
       const acts = preview.activities
@@ -866,9 +881,13 @@
   // The activities the sheet is made from, whether or not it has rows for them at how
   // much is shared. One the journal can read again since then isn't among them, so it
   // isn't shown as one that goes, and the journal keeps it back.
-  function listedIn(sheet) {
+  function activitiesIn(sheet) {
     const all = [...liveActivities(sheet.exp), ...((sheet.pending && sheet.pending.activities) || [])];
-    return new Map(all.filter((a) => a && a.ref).map((a) => [refKey(a.ref, sheet.exp.primary_facet), a.ref]));
+    return all.filter((a) => a && a.ref);
+  }
+
+  function listedIn(sheet) {
+    return new Map(activitiesIn(sheet).map((a) => [refKey(a.ref, sheet.exp.primary_facet), a.ref]));
   }
 
   // Each heading the preview shows as one that goes.

@@ -2439,6 +2439,66 @@ test('sharing: the sheet says whether some may have gone already from the share 
   }
 });
 
+test('sharing: the preview says when it was from what goes, never from what the experience has stored', async () => {
+  const part = (id, from, to) => ({ ref: { day: DAY, stream: 'room', id }, title: `the ${id}`, started_at: `2026-10-29T${from}:00`, ended_at: `2026-10-29T${to}:00` });
+  const [walk, lunch] = [part('walk', '11:00', '11:30'), part('lunch', '13:00', '13:45')];
+  const secret = { ...part('secret', '07:00', '19:00'), hidden: true };
+  // Moments are written with a space where activities have a T, so as text this
+  // one, the last of the day, would sort first.
+  const moments = [{ id: 'm1', summary: 'by the gate', started_at: '2026-10-29 14:00', ended_at: '2026-10-29 14:10', media_refs: [] }];
+  const exp = { ...PICTURED, revision: 2, started_at: secret.started_at, ended_at: secret.ended_at, moments, hydrated: { ...PICTURED.hydrated, activities: [walk, lunch, secret] } };
+  const preview = { title: exp.title, started_at: exp.started_at, ended_at: exp.ended_at };
+  const previews = {
+    [previewAt('overview')]: { preview },
+    [previewAt('moments')]: { preview: { ...preview, moments } },
+    [previewAt('full')]: { preview: { ...preview, moments, activities: [walk, lunch] } },
+  };
+  const open = async (shares, opener) => {
+    const env = await createPage({ list: listOf([exp]), sharing: social({ ...previews, [SHARES]: { shares } }) });
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click(opener);
+    const clock = (time) => new Date(`2026-10-29T${time}:00`).toLocaleTimeString(env.win.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
+    const tell = async (tier, from, to, when) => {
+      const choice = `[data-share-tier][value="${tier}"]`;
+      env.q(choice).checked = true;
+      await env.fire(choice, 'change');
+      const told = env.q('.exp-share-rcard .exp-share-muted').textContent.split(' · ')[1];
+      assert.strictEqual(told, to ? env.win.JournalFormat.clockSpan(clock(from), clock(to)) : clock(from), `${tier}, ${when}`);
+    };
+    const keep = (one, kept) => setKept(env, 'activities', `${DAY}|work|room|${one.ref.id}`, kept);
+    return { env, tell, keep };
+  };
+
+  const { env, tell, keep } = await open([], '[data-share-open]');
+  await tell('overview', '11:00', '13:45', 'all of it');
+  await tell('moments', '11:00', '14:10', 'all of it');
+  await tell('full', '11:00', '14:10', 'all of it');
+  await setKept(env, 'moments', 'm1', false);
+  await tell('moments', '11:00', '13:45', 'without the moment');
+  await tell('full', '11:00', '13:45', 'without the moment');
+  await keep(walk, false);
+  for (const tier of ['overview', 'moments', 'full']) await tell(tier, '13:00', '13:45', 'without the walk');
+  await keep(lunch, false);
+  for (const tier of ['overview', 'moments', 'full']) await tell(tier, '12:00', '', 'with nothing to say when');
+
+  // One that waits for review counts once the owner checks it.
+  const share = { ...SHARED, revision: 2, tier: 'full', mask: { ...SHARED.mask, moments: ['m1'] }, pending: { activities: [lunch] } };
+  const waiting = await open([share], '[data-share-change]');
+  await waiting.tell('full', '11:00', '11:30', 'while lunch waits');
+  await waiting.keep(lunch, true);
+  await waiting.tell('full', '11:00', '13:45', 'once lunch is checked');
+});
+
+test('sharing: something shared that says only when it started shows that one time', async () => {
+  const item = { id: 'r1', title: 'dinner', started_at: '2026-10-29T18:00:00Z', ended_at: null, by: { name: 'Benvolio' }, moments: [] };
+  const env = await createPage({ sharing: social({ [RECEIVED]: { items: [item], access_lost: [] } }) });
+  await env.click('[data-share-tab="received"]');
+  const started = new Date(item.started_at).toLocaleTimeString(env.win.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
+  assert.strictEqual(env.q('[data-share-recv] .exp-card-foot').textContent.split(' · ')[0], started);
+  await env.click('[data-share-recv]');
+  assert.strictEqual(env.q('.exp-share-recv .exp-detail-meta').textContent.split(' · ').pop(), started);
+});
+
 test('sharing: something shared without its title is shown by its day', async () => {
   const item = { id: 'r1', title: '', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00', by: { name: 'Benvolio' }, moments: [] };
   const env = await createPage({ sharing: social({ [RECEIVED]: { items: [item], access_lost: [] } }) });

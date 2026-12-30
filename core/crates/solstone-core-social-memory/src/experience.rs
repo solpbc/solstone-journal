@@ -341,20 +341,62 @@ fn items(obj: &mut Value, field: &str, values: Vec<Value>) {
     }
 }
 
-fn times(zone: &TimeZone, start: &str, end: &str) -> Result<Value, &'static str> {
+/// When something started and, if it says, ended.
+type Span = (Timestamp, Option<Timestamp>);
+
+fn span(zone: &TimeZone, start: &str, end: &str) -> Result<Span, &'static str> {
     let start = utc_with(zone, start, false)?;
-    let mut item = json!({"startedAt": start.to_string()});
-    if !end.is_empty() {
-        let mut end_ts = utc_with(zone, end, false)?;
-        if end_ts < start {
-            end_ts = utc_with(zone, end, true)?;
-        }
-        if end_ts < start {
-            return Err("journal.window.facets.experiences.error.invalid.experience.time.range");
-        }
-        item["endedAt"] = end_ts.to_string().into();
+    if end.is_empty() {
+        return Ok((start, None));
     }
-    Ok(item)
+    let mut end_ts = utc_with(zone, end, false)?;
+    if end_ts < start {
+        end_ts = utc_with(zone, end, true)?;
+    }
+    if end_ts < start {
+        return Err("journal.window.facets.experiences.error.invalid.experience.time.range");
+    }
+    Ok((start, Some(end_ts)))
+}
+
+fn times(zone: &TimeZone, start: &str, end: &str) -> Result<Value, &'static str> {
+    Ok(as_times(span(zone, start, end)?))
+}
+
+fn as_times((start, end): Span) -> Value {
+    let mut item = json!({"startedAt": start.to_string()});
+    if let Some(end) = end {
+        item["endedAt"] = end.to_string().into();
+    }
+    item
+}
+
+/// When the whole of a share was: from the activities it may tell of and the moments
+/// that go. The experience's own times count activities the owner hid, so they are
+/// never used. With nothing to go by it is noon of its day, as another time zone
+/// could read midnight as the day before.
+fn overall<'a>(
+    zone: &TimeZone,
+    anchor_day: &str,
+    going: impl Iterator<Item = (&'a str, &'a str)>,
+) -> Result<Span, &'static str> {
+    let known: Vec<Span> = going
+        .filter_map(|(start, end)| span(zone, start, end).ok())
+        .collect();
+    let Some(first) = known.iter().map(|(start, _)| *start).min() else {
+        let noon = solstone_core_time::parse_day(anchor_day)
+            .and_then(|day| {
+                zone.to_ambiguous_zoned_datetime(day.at(12, 0, 0, 0))
+                    .compatible()
+                    .ok()
+            })
+            .ok_or("journal.window.facets.experiences.error.invalid.experience.time")?;
+        return Ok((noon.timestamp(), None));
+    };
+    // One that doesn't say when it ended was still there when it started.
+    let last = known.iter().map(|(start, end)| end.unwrap_or(*start)).max();
+    let ended = known.iter().any(|(_, end)| end.is_some());
+    Ok((first, last.filter(|_| ended)))
 }
 
 fn activity(
@@ -416,6 +458,9 @@ fn activity(
     Ok(item)
 }
 
+/// How many moments a record holds.
+const MOMENTS: usize = 100;
+
 /// A hidden experience, or one that has lost all live activities, has no
 /// space record. The caller retains the mask and record key locally.
 pub fn project<E>(
@@ -437,7 +482,17 @@ where
     let primary = &exp.primary_facet;
     let zone = solstone_core_journal_config::owner_zone(journal);
     let view = project_experience_for_share(h, policy);
-    let mut record = times(&zone, &view.started_at, &view.ended_at).map_err(E::from)?;
+    // The same for every tier, though only the fullest sends the activities themselves.
+    let activities = live(h)
+        .filter(|a| !has_activity(&mask.activities, &a.ref_item, primary))
+        .map(|a| (a.started_at.as_str(), a.ended_at.as_str()));
+    let moments = view.moments.iter().flatten();
+    let moments = moments
+        .filter(|moment| !mask.moments.contains(&moment.id))
+        .take(MOMENTS)
+        .map(|moment| (moment.started_at.as_str(), moment.ended_at.as_str()));
+    let when = overall(&zone, &exp.anchor_day, activities.chain(moments)).map_err(E::from)?;
+    let mut record = as_times(when);
     record["$type"] = crate::EXPERIENCE_COLLECTION.into();
     record["createdAt"] = created.to_string().into();
     record["updatedAt"] = updated.to_string().into();
@@ -502,7 +557,7 @@ where
     let mut all_held = true;
     let mut moments = Vec::new();
     for moment in view.moments.unwrap_or_default() {
-        if moments.len() >= 100 {
+        if moments.len() >= MOMENTS {
             break;
         }
         if mask.moments.contains(&moment.id) {
@@ -707,6 +762,81 @@ mod tests {
         let fold = times(&denver, "2026-11-01T01:45:00", "2026-11-01T01:15:00").unwrap();
         assert_eq!(fold["startedAt"], "2026-11-01T07:45:00Z");
         assert_eq!(fold["endedAt"], "2026-11-01T08:15:00Z");
+    }
+
+    #[test]
+    fn a_share_is_timed_by_instants_and_without_what_has_no_time() {
+        let denver = TimeZone::get("America/Denver").unwrap();
+        let told = |going: &[(&str, &str)]| {
+            let (start, end) = overall(&denver, "20261101", going.iter().copied()).unwrap();
+            [Some(start), end].map(|at| at.map_or_else(String::new, |at| at.to_string()))
+        };
+        // Half past midnight and one o'clock there. As text the second sorts first, and
+        // the first ends last.
+        let first = ("2026-11-01T06:30:00Z", "2026-11-01T06:40:00Z");
+        let second = ("2026-11-01T01:00:00", "2026-11-01T01:10:00");
+        let both = ["2026-11-01T06:30:00Z", "2026-11-01T07:10:00Z"];
+        assert_eq!(told(&[first, second]), both);
+        assert_eq!(told(&[("", ""), second, ("some time", ""), first]), both);
+
+        // One with no end was still there when it started.
+        let no_end = ("2026-11-01T09:00:00", "");
+        let till_nine = ["2026-11-01T06:30:00Z", "2026-11-01T16:00:00Z"];
+        assert_eq!(told(&[no_end, first]), till_nine);
+        assert_eq!(told(&[no_end]), ["2026-11-01T16:00:00Z", ""]);
+
+        let noon = ["2026-11-01T19:00:00Z", ""];
+        assert_eq!(told(&[]), noon);
+        assert_eq!(told(&[("", ""), ("some time", "")]), noon);
+    }
+
+    /// The stored times are wider than the one activity with a time, and aren't told.
+    #[test]
+    fn an_activity_with_no_time_leaves_the_others_to_say_when_a_share_was() {
+        let journal = tempfile::tempdir().unwrap();
+        std::fs::create_dir(journal.path().join("config")).unwrap();
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"identity":{"timezone":"UTC"}}"#,
+        )
+        .unwrap();
+        let act = |id: &str, start: &str, end: &str| {
+            json!({
+                "ref": {"day": "20261120", "stream": "desk", "id": id}, "facet": "life",
+                "activity": "walk", "title": "Walk", "description": "",
+                "started_at": start, "ended_at": end, "seg_count": 1, "duration_min": 60,
+                "has_story": false, "hidden": false, "missing": false, "segment_evidence": [],
+            })
+        };
+        let share = |activities: Value| {
+            let h: HydratedExperience = serde_json::from_value(json!({
+                "id": "exp_walks", "primary_facet": "life", "anchor_day": "20261120",
+                "started_at": "2026-11-20T08:00:00Z", "ended_at": "2026-11-20T18:00:00Z",
+                "moments": [],
+                "hydrated": {"people": [], "media": [], "activities": activities},
+            }))
+            .unwrap();
+            super::project::<&'static str>(
+                journal.path(),
+                &h,
+                ShareDetailPolicy::OverviewOnly,
+                &Mask::default(),
+                Timestamp::UNIX_EPOCH,
+                Timestamp::UNIX_EPOCH,
+                |_| Ok(None),
+            )
+            .unwrap()
+            .unwrap()
+        };
+        let timed = act("a2", "2026-11-20T10:00:00Z", "2026-11-20T11:00:00Z");
+        let sent = share(json!([act("a1", "", ""), timed]));
+        assert_eq!(sent["startedAt"], "2026-11-20T10:00:00Z");
+        assert_eq!(sent["endedAt"], "2026-11-20T11:00:00Z");
+
+        let sent = share(json!([act("a1", "", "")]));
+        assert_eq!(sent["startedAt"], "2026-11-20T12:00:00Z");
+        assert!(sent.get("endedAt").is_none());
+        assert!(crate::received::is_valid_experience_record(&sent));
     }
 
     #[test]
