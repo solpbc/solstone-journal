@@ -743,18 +743,122 @@ async fn glow_opus_a_lost_reply_leaves_one_glow() {
     assert_eq!(phone.pcm("glow-0.gwav"), stored);
 }
 
+const GARMIN: [&str; 5] = [
+    include_str!("../../../fixtures/glow/garmin/part-0.json"),
+    include_str!("../../../fixtures/glow/garmin/part-1.json"),
+    include_str!("../../../fixtures/glow/garmin/part-2.json"),
+    include_str!("../../../fixtures/glow/garmin/part-3.json"),
+    include_str!("../../../fixtures/glow/garmin/finish.json"),
+];
+
+/// What the phone's inbox makes of a watch's messages: the glow's id, its parts
+/// and its finish, as they are posted.
+fn through_the_inbox(messages: &[Vec<u8>]) -> (String, Vec<String>, String) {
+    use solstone_core_garmin_glow::{Message, Took, receive, standing};
+    const NOW: i64 = 1_780_000_000_000;
+    let root = tempfile::tempdir().unwrap();
+    let messages: Vec<_> = messages.iter().map(|raw| Message::parse(raw).unwrap()).collect();
+    for (n, message) in messages.iter().enumerate() {
+        let (took, problems) = receive(root.path(), message, NOW);
+        assert!(problems.is_empty());
+        let last = n + 1 == messages.len();
+        assert_eq!(matches!(took, Took::Glow), last); // whole, so it leaves
+    }
+    assert!(messages.iter().all(|message| standing(root.path(), message).done));
+    let sealed: Vec<_> = std::fs::read_dir(root.path().join("sealed"))
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .collect();
+    assert_eq!(sealed.len(), 1);
+    let read = |name: &str| std::fs::read_to_string(sealed[0].path().join("parts").join(name));
+    let parts = (0..).map_while(|n| read(&n.to_string()).ok()).collect();
+    let id = sealed[0].file_name().into_string().unwrap();
+    (id, parts, read("finish").unwrap())
+}
+
+/// The messages the watch sent for `GARMIN`, laid out as in its protocol document.
+fn garmin_messages() -> Vec<Vec<u8>> {
+    let id = |n: u8| {
+        let mut id = [0; 16];
+        (id[6], id[8], id[15]) = (0x40, 0x80, n);
+        id
+    };
+    let mut messages = Vec::new();
+    let mut send = |kind: u8, item: u8, at: u32, length: u32, bytes: &[u8], flags: u8| {
+        let parts = bytes.chunks(8192);
+        let count = parts.len() as u16;
+        for (n, part) in parts.enumerate() {
+            let mut raw = b"SLG1\x01".to_vec();
+            raw.extend([flags, kind, 0]);
+            raw.extend([id(1), id(2), id(item)].concat());
+            raw.extend(1_779_999_000_000_i64.to_be_bytes());
+            raw.extend((-420_i16).to_be_bytes());
+            raw.extend((n as u16).to_be_bytes());
+            raw.extend(count.to_be_bytes());
+            raw.extend(at.to_be_bytes());
+            raw.extend(length.to_be_bytes());
+            raw.extend((part.len() as u16).to_be_bytes());
+            raw.extend(solstone_core_garmin_glow::tag(part).to_be_bytes());
+            raw.extend(part);
+            messages.push(raw);
+        }
+    };
+    let clip = |n: usize| {
+        let part: Value = serde_json::from_str(GARMIN[n]).unwrap();
+        STANDARD.decode(part["items"][0]["data"].as_str().unwrap()).unwrap()
+    };
+    send(1, 0x10, 0, 4_000, &clip(0), 0);
+    let note = br#"{"text":"thinking of Zoe","category":"mind","parts":["mind","thinking"],"word":{"kind":"person","value":"Zoe"}}"#;
+    send(2, 0x11, 5_500, 0, note, 0);
+    send(1, 0x12, 7_000, 4_000, &clip(1), 0);
+    send(1, 0x13, 11_000, 4_000, &clip(2), 64);
+    let items = [0x10, 0x11, 0x12, 0x13].map(|n| format!("00000000-0000-4000-8000-{n:012x}"));
+    let end = json!({"items":items,"duration":15_250}).to_string();
+    send(3, 0x14, 15_250, 0, end.as_bytes(), 0);
+    messages
+}
+
+/// Both phones keep a watch's messages in the same inbox, so both send this.
+#[test]
+fn glow_opus_the_inbox_makes_the_same_requests() {
+    let (_, parts, finish) = through_the_inbox(&garmin_messages());
+    assert_eq!(parts, GARMIN[..4]);
+    assert_eq!(finish, GARMIN[4]);
+}
+
+/// What the watch app's own test prints, a message a line, all the way in.
+#[tokio::test]
+async fn glow_opus_what_the_watch_app_sends_becomes_one_glow() {
+    let messages: Vec<_> = include_str!("../../../fixtures/glow/garmin/watch-window.txt")
+        .lines()
+        .map(|line| STANDARD.decode(line).unwrap())
+        .collect();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(messages.concat())),
+        "6065e5865007c1fa6461d3d36a6a4ac20234fb098ad2d654a0ddf93c9838d737"
+    );
+    let (id, parts, finish) = through_the_inbox(&messages);
+    let phone = Phone {
+        id: Box::leak(id.into_boxed_str()),
+        ..Phone::new()
+    };
+    for part in &parts {
+        assert_eq!(phone.part(part).await.0, 201);
+    }
+    assert_eq!(phone.finish(&finish).await.0, 201);
+    let stored = glow::load(&phone.folder()).unwrap();
+    assert_eq!(stored.media.len(), 1); // the second clip goes on from the first
+    assert_eq!(parts.len(), 3); // both clips and the note
+    assert_eq!(stored.notes.len(), 1);
+    assert_eq!(stored.duration_ms, 2_000);
+}
+
 /// A Garmin window as the Android app sends it: a stretch of voice, a note, and
 /// a second stretch the watch cut in two. These are the requests that app's own
 /// test makes from the watch's messages, byte for byte. It keeps the same files.
 #[tokio::test]
 async fn glow_opus_a_garmin_window_from_the_android_app() {
-    const SENT: [&str; 5] = [
-        include_str!("../../../fixtures/glow/garmin/part-0.json"),
-        include_str!("../../../fixtures/glow/garmin/part-1.json"),
-        include_str!("../../../fixtures/glow/garmin/part-2.json"),
-        include_str!("../../../fixtures/glow/garmin/part-3.json"),
-        include_str!("../../../fixtures/glow/garmin/finish.json"),
-    ];
+    const SENT: [&str; 5] = GARMIN;
     assert_eq!(
         format!("{:x}", Sha256::digest(SENT.concat())),
         "baeb0f44ced23332fbb5aee1a101f08c3fe39ccb2c60dbad60b98a026639443f"

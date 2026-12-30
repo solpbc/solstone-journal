@@ -18,6 +18,14 @@ serde_json = { version = "1.0.150", features = ["float_roundtrip"] }
 """,
     "solstone-core-ogg-opus": """thiserror = "2"
 """,
+    # Vendored beside solstone-core-ogg-opus, which it checks a clip with.
+    "solstone-core-garmin-glow": """base64 = "0.22.1"
+jiff = { version = "1.0.0", default-features = false, features = ["alloc"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.150", features = ["float_roundtrip"] }
+sha2 = "0.10.9"
+solstone-core-ogg-opus = { path = "../solstone-core-ogg-opus" }
+""",
 }
 ROOT = Path(__file__).resolve().parents[1]
 

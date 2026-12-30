@@ -58,6 +58,7 @@ tower-http = { workspace = true }
 [dev-dependencies]
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-segment = { workspace = true, features = ["test-hooks"] }
+solstone-core-garmin-glow.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-retention.workspace = true
 solstone-core-trash.workspace = true

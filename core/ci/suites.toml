@@ -777,6 +777,17 @@ runtime = "none"
 features = ["full-tests"]
 
 [[package_suites]]
+id = "package::solstone-core-garmin-glow"
+package = "solstone-core-garmin-glow"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-generate"
 package = "solstone-core-generate"
 set = "component"

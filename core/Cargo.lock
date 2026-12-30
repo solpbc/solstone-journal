@@ -5887,6 +5887,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-garmin-glow"
+version = "2.0.125"
+dependencies = [
+ "base64 0.22.1",
+ "jiff 1.0.0",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-ogg-opus",
+ "tempfile",
+]
+
+[[package]]
 name = "solstone-core-generate"
 version = "2.0.125"
 dependencies = [
@@ -6379,6 +6392,7 @@ dependencies = [
  "solstone-core-entity",
  "solstone-core-facets",
  "solstone-core-format",
+ "solstone-core-garmin-glow",
  "solstone-core-import",
  "solstone-core-import-sources",
  "solstone-core-indexer-query",
