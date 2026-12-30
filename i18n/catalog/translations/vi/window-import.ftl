@@ -2138,6 +2138,8 @@ journal.window.import.ox.detail.discard.confirm = bỏ
 
 journal.window.import.ox.detail.discard.title = bỏ bản đang chờ này?
 
+journal.window.import.ox.detail.document.choice = tệp này không phải bản xuất mà nhật ký của bạn nhận ra. bạn vẫn có thể đưa tệp vào làm tài liệu để đọc và tìm kiếm.
+
 journal.window.import.ox.detail.expired.badge = đã hết hạn
 
 journal.window.import.ox.detail.expired.body = bản đang chờ này đã được gỡ sau một giờ không bắt đầu.
