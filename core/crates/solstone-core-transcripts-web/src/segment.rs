@@ -3407,14 +3407,23 @@ mod tests {
                 .to_string(),
         )
         .unwrap();
+        std::fs::write(
+            root.join("entities/retired.json"),
+            json!({"ids":{
+                "old_ryan":{"state":"merged","dir":"old_ryan","successor":"ryan"},
+                "old_owner":{"state":"merged","dir":"old_owner","successor":"owner"}
+            }})
+            .to_string(),
+        )
+        .unwrap();
         let source = |ids: &[i64]| json!({"day":"20260101","stream_layout":"direct","stream":"_default","segment_key":"120000_60","source":"audio","cluster_label":1,"sentence_ids":ids});
         std::fs::create_dir_all(root.join("awareness")).unwrap();
         std::fs::write(
             root.join("awareness/speaker_candidates.json"),
             json!({"next_id":20,"candidates":[
                 {"cand_id":7,"centroid":[1.0],"status":"pending","confirmed_entity":null,"source_segments":[source(&[1,3])]},
-                {"cand_id":8,"centroid":[1.0],"status":"confirmed","confirmed_entity":"owner","source_segments":[source(&[2])]},
-                {"cand_id":9,"centroid":[1.0],"status":"confirmed","confirmed_entity":"ryan","source_segments":[source(&[4])]}
+                {"cand_id":8,"centroid":[1.0],"status":"confirmed","confirmed_entity":"old_owner","source_segments":[source(&[2])]},
+                {"cand_id":9,"centroid":[1.0],"status":"confirmed","confirmed_entity":"old_ryan","source_segments":[source(&[4])]}
             ]})
             .to_string(),
         )

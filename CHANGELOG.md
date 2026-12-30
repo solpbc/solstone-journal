@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after you merge two people, a saved voice now shows the name you kept.
 - in summaries of Granola meetings, your journal now recognizes "me" as you. it used to mistake Granola for a speaker.
 - the activities view now counts unnamed voices separately from the people it names.
 - in the terminal, use the voice code from `speakers presence` with `--lines-digest` when you name or dismiss a voice. this keeps a new scan from putting a name on the wrong voice.

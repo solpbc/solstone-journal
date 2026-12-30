@@ -74,6 +74,8 @@ impl SpeakerJoin {
         segment_key: &str,
         source: &str,
     ) -> BTreeMap<i64, SpeakerVoice> {
+        let mut identities = None;
+        let mut successors = BTreeMap::new();
         solstone_core_speaker_resolve::voice_tags::segment_voice_tags(
             journal_root,
             day,
@@ -82,21 +84,39 @@ impl SpeakerJoin {
             source,
         )
         .into_iter()
-        .filter(|(_, tag)| tag.confirmed_entity.is_none() || tag.confirmed_entity != self.principal)
-        .map(|(sentence_id, tag)| {
-            let name = tag
-                .confirmed_entity
+        .filter_map(|(sentence_id, tag)| {
+            let person = tag.confirmed_entity.and_then(|id| {
+                if self.person_names.contains_key(&id) || self.principal.as_ref() == Some(&id) {
+                    return Some(id);
+                }
+                // A saved voice may predate a merge. Resolve each old id once.
+                successors
+                    .entry(id.clone())
+                    .or_insert_with(|| {
+                        let map = identities
+                            .get_or_insert_with(|| {
+                                solstone_core_entity::read_identity_map(journal_root).ok()
+                            })
+                            .as_ref()?;
+                        solstone_core_entity::live_merge_successor_in(journal_root, map, &id)
+                    })
+                    .clone()
+            });
+            if person.is_some() && person == self.principal {
+                return None;
+            }
+            let name = person
                 .as_ref()
                 .and_then(|id| self.person_names.get(id))
                 .cloned();
             let voice = SpeakerVoice {
                 voice_id: tag.voice_id,
-                entity_id: name.as_ref().and(tag.confirmed_entity.clone()),
+                entity_id: name.as_ref().and(person),
                 name,
                 sentence_count: tag.sentence_count,
                 recording_count: tag.recording_count,
             };
-            (sentence_id, voice)
+            Some((sentence_id, voice))
         })
         .collect()
     }
