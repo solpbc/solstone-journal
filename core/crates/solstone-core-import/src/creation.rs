@@ -274,6 +274,10 @@ pub fn parse_client_captured_at(raw: &str, zone: &TimeZone) -> Option<CaptureMom
         let raw_instant = parsed.timestamp();
         let second = raw_instant.as_second() - i64::from(raw_instant.subsec_nanosecond() < 0);
         let instant = jiff::Timestamp::new(second, 0).ok()?;
+        // A clock that was never set reads the same instant in every zone.
+        if placeholder(jiff::tz::Offset::UTC.to_datetime(instant)) {
+            return None;
+        }
         let suffix = trimmed.rsplit_once(['T', 't', ' ']).map(|(_, time)| time)?;
         if suffix.ends_with('Z') || suffix.ends_with('z') || suffix.ends_with("-00:00") {
             let stamp = utc_stamp(instant, zone)?;
@@ -1992,6 +1996,16 @@ mod tests {
         let civil = parse_client_captured_at("2026-11-12T08:30:00", &denver()).unwrap();
         assert_eq!(civil.stamp.as_str(), "20261112_083000");
         assert_eq!(civil.utc_offset_seconds, None);
+
+        for unset in [
+            "1970-01-01T00:00:00Z",
+            "1969-12-31T17:00:00-07:00",
+            "1970-01-01T09:00:00+09:00",
+            "1970-01-01T00:00:00-07:00",
+        ] {
+            assert_eq!(parse_client_captured_at(unset, &denver()), None, "{unset}");
+        }
+        assert!(parse_client_captured_at("1969-12-31T17:00:01-07:00", &denver()).is_some());
     }
 
     #[test]

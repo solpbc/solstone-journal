@@ -547,7 +547,7 @@ fn fallback_stamp(input: &Input) -> String {
                         .metadata
                         .timezone
                         .as_deref()
-                        .and_then(|s| TimeZone::get(s).ok())
+                        .and_then(solstone_core_time::zone)
                         .unwrap_or(TimeZone::UTC),
                 )
                 .strftime("%Y%m%d_%H%M%S")

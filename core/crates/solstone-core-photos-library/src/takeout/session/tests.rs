@@ -2,6 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 use super::*;
+use crate::tests::distinct_jpeg;
+use base64::Engine as _;
 use solstone_core_format::photo_collection::CaptureTimePrecision;
 
 fn dated(instant: &str) -> TakeoutStill {
@@ -92,6 +94,246 @@ fn decide(s: &mut Session, j: &Path, view: &Value, range: Option<&str>) -> Resul
         },
         "9".repeat(64),
     )
+}
+fn with_no_offset(instant: &str) -> TakeoutStill {
+    let mut still = dated(instant);
+    let CaptureTimeEvidence::ExactInstant {
+        recorded_offset_seconds,
+        ..
+    } = &mut still.capture_time
+    else {
+        unreachable!()
+    };
+    *recorded_offset_seconds = None;
+    still
+}
+
+fn live_in(j: &Path, zone: &str) {
+    std::fs::create_dir_all(j.join("config")).unwrap();
+    std::fs::write(
+        j.join("config/journal.json"),
+        json!({"identity": {"timezone": zone}}).to_string(),
+    )
+    .unwrap();
+}
+
+/// The importer's scan of an export, up to the journal's answer to it.
+fn scan(
+    j: &Path,
+    resume: bool,
+    export: &str,
+    rows: &[TakeoutStill],
+) -> (Session, Result<Value, Failure>) {
+    let mut s = Session::default();
+    let start = json!({"op":"start","total":rows.len(),"fingerprint":export.repeat(64),"local":{
+        "duplicates":0,"unsupported":0,"unreadable":0,"metadata_errors":0,"trashed":0,
+        "ambiguous":0,"input_kind":"folder","has_tgz":false}});
+    let mut ids = ["a", "b"].into_iter().skip(usize::from(resume));
+    s.apply(
+        j,
+        "device",
+        "generation",
+        Request {
+            version: 2,
+            review_id: None,
+            run: resume.then(|| "a".repeat(64)),
+            action: serde_json::from_value(start).unwrap(),
+        },
+        || ids.next().map(|id| id.repeat(64)),
+    )
+    .unwrap();
+    send(&mut s, j, json!({"op":"batch","offset":0,"rows":rows})).unwrap();
+    let sealed = send(&mut s, j, json!({"op":"seal"}));
+    (s, sealed)
+}
+
+fn confirm(s: &mut Session, j: &Path) -> Value {
+    let review = s.0.as_ref().unwrap().review_id.clone();
+    let view = s.dashboard(j, &review).unwrap();
+    decide(s, j, &view, None).unwrap();
+    send(s, j, json!({"op":"claim"})).unwrap()
+}
+
+fn copy(s: &mut Session, j: &Path, ordinal: u8) {
+    let jpeg = base64::engine::general_purpose::STANDARD.encode(distinct_jpeg(ordinal));
+    let original = format!("{:x}", Sha256::digest([ordinal]));
+    let sent = json!({"op":"copy","ordinal":ordinal,"original_sha256":original,"jpeg":jpeg});
+    assert_eq!(send(s, j, sent).unwrap()["result"], "received");
+}
+
+fn only_import(j: &Path) -> PathBuf {
+    let mut imports = std::fs::read_dir(j.join("imports"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.join("import.json").is_file());
+    let import = imports.next().unwrap();
+    assert!(imports.next().is_none());
+    import
+}
+
+/// Rewrites the import as a journal saved it before it kept the fingerprint.
+fn as_saved_before(j: &Path) {
+    let path = only_import(j).join("import.json");
+    let mut saved: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    let selection = saved["photo_selection"].as_object_mut().unwrap();
+    selection.remove("fingerprint").unwrap();
+    selection.insert("digest".into(), json!("d".repeat(64)));
+    std::fs::write(path, saved.to_string()).unwrap();
+}
+
+/// Where each photo is, by position in the export.
+fn places(j: &Path) -> BTreeMap<u64, String> {
+    std::fs::read_to_string(only_import(j).join("selected-copies.jsonl"))
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .filter(|row| !row["result"].is_null())
+        .map(|row| {
+            let place = &row["coordinate"];
+            assert!(
+                j.join("chronicle")
+                    .join(place["day"].as_str().unwrap())
+                    .join("photos")
+                    .join(place["segment"].as_str().unwrap())
+                    .is_dir()
+            );
+            let day = place["day"].as_str().unwrap().to_owned();
+            (row["ordinal"].as_u64().unwrap(), day)
+        })
+        .collect()
+}
+
+#[test]
+fn an_interrupted_import_carries_on_when_the_owners_zone_changes() {
+    // Evenings in Denver, which are already the next day in UTC.
+    let rows = [
+        with_no_offset("2026-11-20T03:30:00Z"),
+        with_no_offset("2026-11-22T03:30:00Z"),
+        with_no_offset("2026-11-24T03:30:00Z"),
+    ];
+    for older in [false, true] {
+        for (zone, days) in [
+            ("UTC", ["20261120", "20261122", "20261124"]),
+            ("America/Denver", ["20261120", "20261121", "20261123"]),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let j = dir.path();
+            live_in(j, "UTC");
+            let (mut s, sealed) = scan(j, false, "b", &rows);
+            sealed.unwrap();
+            let claimed = confirm(&mut s, j);
+            copy(&mut s, j, 0);
+            drop(s);
+            if older {
+                as_saved_before(j);
+            }
+
+            live_in(j, zone);
+            let (mut s, sealed) = scan(j, true, "b", &rows);
+            assert_eq!(sealed.unwrap()["pending"], json!([1, 2]));
+            let resumed = confirm(&mut s, j);
+            assert_eq!(resumed["import_id"], claimed["import_id"]);
+            copy(&mut s, j, 1);
+            copy(&mut s, j, 2);
+            let done = send(&mut s, j, json!({"op":"finish"})).unwrap();
+            assert_eq!(done["complete"], true);
+            assert_eq!(done["received"], 3);
+            // The first stays on the day it was given.
+            let days = [0, 1, 2].map(|i| (i, days[i as usize].to_owned()));
+            assert_eq!(places(j), BTreeMap::from(days), "{older} {zone}");
+        }
+    }
+}
+
+#[test]
+fn an_interrupted_import_never_goes_on_with_another_export() {
+    let rows = [dated("2026-11-20T03:30:00Z"), dated("2026-11-22T03:30:00Z")];
+    let dir = tempfile::tempdir().unwrap();
+    let j = dir.path();
+    let (mut s, sealed) = scan(j, false, "b", &rows);
+    sealed.unwrap();
+    confirm(&mut s, j);
+    copy(&mut s, j, 0);
+    drop(s);
+    let (_, other) = scan(j, true, "c", &rows);
+    assert_eq!(other, Err(Failure::Expired));
+    let (_, same) = scan(j, true, "b", &rows);
+    assert_eq!(same.unwrap()["pending"], json!([1]));
+}
+
+#[test]
+fn an_interrupted_import_ends_when_the_number_of_photos_changes() {
+    let two = [dated("2026-11-20T03:30:00Z"), dated("2026-11-22T03:30:00Z")];
+    let mut three = two.to_vec();
+    three.push(dated("2026-11-24T03:30:00Z"));
+    for older in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let j = dir.path();
+        let (mut s, sealed) = scan(j, false, "b", &two);
+        sealed.unwrap();
+        confirm(&mut s, j);
+        copy(&mut s, j, 0);
+        drop(s);
+        if older {
+            as_saved_before(j);
+        }
+        let (_, sealed) = scan(j, true, "b", &three);
+        assert_eq!(sealed, Err(Failure::Expired), "{older}");
+    }
+}
+
+#[test]
+fn an_interrupted_import_ends_when_a_photo_it_started_is_no_longer_chosen() {
+    let screenshot = TakeoutStill {
+        screenshot: true,
+        favorite: false,
+        ..dated("2026-11-20T03:30:00Z")
+    };
+    let chosen = dated("2026-11-22T03:30:00Z");
+    let before = [chosen.clone(), chosen.clone(), screenshot.clone()];
+    let after = [screenshot, chosen.clone(), chosen];
+    for (older, received) in [(false, true), (true, true), (false, false), (true, false)] {
+        let dir = tempfile::tempdir().unwrap();
+        let j = dir.path();
+        let (mut s, sealed) = scan(j, false, "b", &before);
+        assert_eq!(sealed.unwrap()["pending"], json!([0, 1]));
+        confirm(&mut s, j);
+        copy(&mut s, j, 0);
+        drop(s);
+        if older {
+            as_saved_before(j);
+        }
+        if !received {
+            // Stopped while the photo was being saved: only its first line is there.
+            let path = only_import(j).join("selected-copies.jsonl");
+            let lines = std::fs::read_to_string(&path).unwrap();
+            let started = lines.split_inclusive('\n').next().unwrap();
+            assert_ne!(started, lines);
+            std::fs::write(&path, started).unwrap();
+        }
+        let (_, sealed) = scan(j, true, "b", &after);
+        assert_eq!(sealed, Err(Failure::Expired), "{older} {received}");
+    }
+}
+
+#[test]
+fn a_still_with_no_offset_or_place_is_on_the_owners_day() {
+    let dir = tempfile::tempdir().unwrap();
+    live_in(dir.path(), "America/Denver");
+    // 8:30 in the evening in Denver, and an hour behind UTC where one was taken.
+    let recorded = dated("2026-11-20T03:30:00Z");
+    let rows = [with_no_offset("2026-11-20T03:30:00Z"), recorded];
+    let (s, sealed) = scan(dir.path(), false, "b", &rows);
+    sealed.unwrap();
+    let plan = s.0.as_ref().unwrap().plan.as_ref().unwrap();
+    for (still, local) in [
+        (0, "2026-11-19T20:30:00-07:00"),
+        (1, "2026-11-20T02:30:00-01:00"),
+    ] {
+        let metadata = &plan.wanted[&still].metadata;
+        assert_eq!(metadata.local_iso.as_deref(), Some(local));
+        assert_eq!(metadata.timezone.as_deref(), Some("America/Denver"));
+    }
 }
 #[test]
 fn dashboard_cutoff_stale_tabs_and_resumed_scope() {

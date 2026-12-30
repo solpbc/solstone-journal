@@ -413,7 +413,7 @@ mod tests {
         }
     }
 
-    fn distinct_jpeg(seed: u8) -> Vec<u8> {
+    pub(crate) fn distinct_jpeg(seed: u8) -> Vec<u8> {
         let pixels = ImageBuffer::from_fn(64, 48, |x, y| {
             Rgb([
                 (x as u8).wrapping_add(seed),
@@ -746,6 +746,7 @@ mod tests {
             &SelectionConfig::v2(),
             &OwnerCorrections::default(),
             Some(&std_catalog()),
+            "UTC",
             GeoResolver::shared(),
         )
         .unwrap();
@@ -5686,6 +5687,7 @@ mod tests {
             &corr,
             Some(&ios26_catalog()),
             &opts26,
+            "UTC",
             resolver,
         )
         .unwrap();

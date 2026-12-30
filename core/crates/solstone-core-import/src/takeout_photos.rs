@@ -91,8 +91,23 @@ fn load_entries(dir: &Path) -> Result<BTreeMap<usize, Entry>, String> {
 pub struct ReviewedSelection {
     pub range: String,
     pub anchor: i64,
-    pub digest: String,
     pub total: usize,
+    /// The importer's fingerprint of the export: its files, and every photo's
+    /// content, time, place and marks. Older imports were saved without it.
+    pub fingerprint: Option<String>,
+}
+
+impl ReviewedSelection {
+    /// Whether this carries on `saved`: the same export, range and number of
+    /// photos. Receipts are kept by position in the export, so another export
+    /// must never pass. The importer refuses a changed export before it asks to
+    /// resume, which is what an import with no saved fingerprint relies on.
+    pub fn continues(&self, saved: &Self) -> bool {
+        self.range == saved.range
+            && self.anchor == saved.anchor
+            && self.total == saved.total
+            && (saved.fingerprint.is_none() || saved.fingerprint == self.fingerprint)
+    }
 }
 
 #[derive(PartialEq, Eq)]
@@ -104,6 +119,11 @@ pub struct Previous {
 }
 
 impl Previous {
+    /// Every photo a delivery was started for, by position in the export.
+    pub fn ordinals(&self) -> impl Iterator<Item = usize> {
+        self.entries.keys().copied()
+    }
+
     pub fn receipts(&self) -> impl Iterator<Item = (usize, &ResultKind)> {
         self.entries
             .values()
@@ -186,7 +206,7 @@ impl PhotoImport {
             let Some(current) = Self::inspect(root, key)? else {
                 return Ok(None);
             };
-            if &current != old || &old.selection != selection {
+            if &current != old || !selection.continues(&old.selection) {
                 return Ok(None);
             }
             (current.id, current.entries, current.complete)
@@ -341,8 +361,8 @@ mod tests {
         let selection = ReviewedSelection {
             range: "all".to_owned(),
             anchor: 0,
-            digest: "sha256:test".to_owned(),
             total: 2,
+            fingerprint: Some("b".repeat(64)),
         };
         let import_id = {
             let import = PhotoImport::open(temp.path(), "run-drop-test", &selection, None)

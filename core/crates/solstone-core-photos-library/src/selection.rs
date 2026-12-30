@@ -749,12 +749,15 @@ fn run_timeline_grouping<'a>(
 }
 
 /// Run deterministic Rules v2 photo selection over source-neutral candidates.
+/// `owner_zone` names the zone of a photo that neither its place, the photos
+/// near it nor the owner's learned home gives one.
 #[must_use]
 pub fn select_candidates(
     candidates: &[SelectionCandidate],
     config: &SelectionConfig,
     corrections: &OwnerCorrections,
     undated_policy: UndatedPolicy,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> PhotoSelectionOutput {
     // Pre-pass: resolve GPS lookups and convert GPS-located local wall-clock
@@ -1043,7 +1046,7 @@ pub fn select_candidates(
     let home_tz = routine_model
         .home_timezone
         .clone()
-        .unwrap_or_else(|| "UTC".to_owned());
+        .unwrap_or_else(|| owner_zone.to_owned());
 
     // Build per-row context & located timeline (exact instants only).
     let mut row_context: BTreeMap<&str, RowContext> = BTreeMap::new();
@@ -1356,7 +1359,7 @@ pub fn select_candidates(
                 ctx.tz_source = Some(if routine_model.home_timezone.is_some() {
                     "home_fallback".to_owned()
                 } else {
-                    "utc_fallback".to_owned()
+                    "owner_zone".to_owned()
                 });
             }
             if let PreResolvedTime::ExactInstant {

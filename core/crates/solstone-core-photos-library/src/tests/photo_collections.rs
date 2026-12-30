@@ -66,6 +66,7 @@ fn apple_adapter_matches_pre_change_32233bd407_oracle_identically() {
         &SelectionConfig::v2(),
         &corrections,
         Some(&catalog),
+        "UTC",
         GeoResolver::shared(),
     )
     .expect("oracle selection succeeds");
@@ -155,6 +156,7 @@ fn apple_adapter_album_drift_negative_cases_fail_loudly() {
             &SelectionConfig::v2(),
             &OwnerCorrections::default(),
             catalog.as_deref(),
+            "UTC",
             GeoResolver::shared(),
         ) else {
             panic!("{id}: select_library_rows must fail");
@@ -179,6 +181,7 @@ fn folder_adapter_personal_collection_truthfulness() {
         interp,
         &SelectionConfig::v2(),
         &corrections,
+        "UTC",
         GeoResolver::shared(),
     );
     let by_id: BTreeMap<&str, &crate::selection::PhotoDecision> =
@@ -361,6 +364,7 @@ fn folder_adapter_mixed_folder_ambiguous_sidecars_and_non_finite_ratings() {
         interp,
         &SelectionConfig::v2(),
         &corrections,
+        "UTC",
         GeoResolver::shared(),
     );
     let by_id: BTreeMap<&str, &crate::selection::PhotoDecision> =

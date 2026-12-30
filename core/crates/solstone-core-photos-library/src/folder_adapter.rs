@@ -137,6 +137,7 @@ pub fn select_folder_candidates(
     interpretation: FolderInterpretation,
     config: &SelectionConfig,
     corrections: &OwnerCorrections,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> PhotoSelectionOutput {
     let adapted = adapt_folder_candidates(candidates, interpretation);
@@ -145,6 +146,7 @@ pub fn select_folder_candidates(
         config,
         corrections,
         UndatedPolicy::LeaveOutForReview,
+        owner_zone,
         resolver,
     )
 }

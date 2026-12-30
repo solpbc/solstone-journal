@@ -29,22 +29,13 @@ pub(super) fn selection(
     fingerprint: &str,
     range: &str,
     anchor: i64,
-) -> Result<ReviewedSelection, Failure> {
-    let mut hash = Sha256::new();
-    hash.update(fingerprint.as_bytes());
-    hash.update(range.as_bytes());
-    hash.update(anchor.to_be_bytes());
-    for (&i, chosen) in &plan.wanted {
-        hash.update((i as u64).to_be_bytes());
-        hash.update([u8::from(chosen.edited)]);
-        hash.update(serde_json::to_vec(&chosen.metadata).map_err(|_| Failure::Invalid)?);
-    }
-    Ok(ReviewedSelection {
+) -> ReviewedSelection {
+    ReviewedSelection {
         range: range.into(),
         anchor,
-        digest: format!("{:x}", hash.finalize()),
         total: plan.wanted.len(),
-    })
+        fingerprint: Some(fingerprint.into()),
+    }
 }
 
 fn restrict(plan: &mut TakeoutPlan, id: &str, anchor: i64) -> Result<(), Failure> {
@@ -73,8 +64,11 @@ impl Active {
             self.anchor = old.selection.anchor;
             let id = &old.selection.range;
             restrict(&mut plan, id, self.anchor)?;
+            // What each photo's day works out to is left out, so a changed zone
+            // doesn't end the import. Photos already sent stay where they are.
             if plan.wanted.is_empty()
-                || selection(&plan, &self.fingerprint, id, self.anchor)? != old.selection
+                || !selection(&plan, &self.fingerprint, id, self.anchor).continues(&old.selection)
+                || !old.ordinals().all(|i| plan.wanted.contains_key(&i))
             {
                 return Err(Failure::Expired);
             }

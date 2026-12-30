@@ -3707,6 +3707,7 @@ fn apple_membership_follows_the_selected_id_and_device_mode() {
             &Default::default(),
             &Default::default(),
             str::to_owned,
+            "UTC",
             GeoResolver::shared(),
         )
         .unwrap();

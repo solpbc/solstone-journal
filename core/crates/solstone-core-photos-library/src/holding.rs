@@ -1629,10 +1629,55 @@ pub(crate) fn caller_owns_canonical_local(journal: &Path, cid: &str, canonical_i
     true
 }
 
+/// The name of the owner's zone.
+pub(crate) fn owner_zone_name(journal: &Path) -> String {
+    solstone_core_journal_config::owner_zone(journal)
+        .iana_name()
+        .unwrap_or("UTC")
+        .to_owned()
+}
+
+/// A photo with nothing to place its time is on the owner's day. No place names
+/// its zone UTC, so a choice that says so was saved while the journal used UTC
+/// for such a photo, or its owner had set no zone: work its time out again.
+pub(crate) fn unplaced_on_owners_day(
+    journal: &Path,
+    timezone: &mut Option<String>,
+    local_iso: &mut Option<String>,
+    captured_at: Option<&str>,
+) {
+    if !matches!(timezone.as_deref(), Some("UTC" | "Etc/UTC")) {
+        return;
+    }
+    let zone = owner_zone_name(journal);
+    if let Some(local) = captured_at.and_then(|at| crate::geo::to_local_time(at, &zone)) {
+        *local_iso = Some(local.local_iso);
+    }
+    *timezone = Some(zone);
+}
+
 /// Look up one asset's canonical ID, decision, and scan metadata by `(cid, local_id)` alias,
 /// direct canonical `id` (for the owning device only), or exact opaque `cloud_id` (required for
 /// any non-owner peer). Caller holds [`lock_holding`].
 pub(crate) fn lookup_asset_for_copy_with_alias(
+    journal: &Path,
+    cid: Option<&str>,
+    asset_id: &str,
+    cloud_id: Option<&str>,
+) -> Result<Option<(String, CopyAssetLookup)>, String> {
+    let mut found = saved_asset_for_copy(journal, cid, asset_id, cloud_id)?;
+    if let Some((_, asset)) = &mut found {
+        unplaced_on_owners_day(
+            journal,
+            &mut asset.timezone,
+            &mut asset.local_iso,
+            asset.captured_at.as_deref(),
+        );
+    }
+    Ok(found)
+}
+
+fn saved_asset_for_copy(
     journal: &Path,
     cid: Option<&str>,
     asset_id: &str,
@@ -3782,6 +3827,7 @@ fn rebuild_with_inventory(
         &existing_by_cloud,
         &existing_by_device_local,
         device_scan_key,
+        &owner_zone_name(journal),
         GeoResolver::shared(),
     ) {
         Ok(merged) => {
@@ -4053,6 +4099,7 @@ pub(crate) fn remove_holding_device(
             &BTreeMap::new(),
             &BTreeMap::new(),
             device_scan_key,
+            &owner_zone_name(journal),
             GeoResolver::shared(),
         )
         .map_err(|(_, err)| err.0)?;

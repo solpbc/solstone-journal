@@ -584,6 +584,7 @@ pub fn select_library_rows(
     config: &SelectionConfig,
     corrections: &OwnerCorrections,
     smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> Result<SelectionOutput, SmartAlbumContractError> {
     select_library_rows_with_options(
@@ -592,6 +593,7 @@ pub fn select_library_rows(
         corrections,
         smart_catalog,
         &SmartAlbumContractOptions::strict(),
+        owner_zone,
         resolver,
     )
     .map(|(out, _)| out)
@@ -606,6 +608,7 @@ pub fn select_library_rows_with_options(
     corrections: &OwnerCorrections,
     smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
     opts: &SmartAlbumContractOptions,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> Result<(SelectionOutput, AppleSmartAlbumMode), SmartAlbumContractError> {
     let (candidates, mode) = adapt_library_rows_with_options(rows, smart_catalog, opts)?;
@@ -613,7 +616,14 @@ pub fn select_library_rows_with_options(
         .iter()
         .map(|row| (row.id.as_str(), membership_flags(row, mode)))
         .collect();
-    let output = select_apple_candidates(&candidates, &flags_by_id, config, corrections, resolver);
+    let output = select_apple_candidates(
+        &candidates,
+        &flags_by_id,
+        config,
+        corrections,
+        owner_zone,
+        resolver,
+    );
     Ok((output, mode))
 }
 
@@ -622,6 +632,7 @@ fn select_apple_candidates(
     flags_by_id: &BTreeMap<impl Ord + std::borrow::Borrow<str>, AppleMembershipFlags>,
     config: &SelectionConfig,
     corrections: &OwnerCorrections,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> SelectionOutput {
     let out = select_candidates(
@@ -629,6 +640,7 @@ fn select_apple_candidates(
         config,
         corrections,
         UndatedPolicy::LegacyEpochGroup,
+        owner_zone,
         resolver,
     );
 
@@ -842,6 +854,7 @@ fn disambiguate_local_id(cid_key: &str, local_id: &str, used: &BTreeSet<String>)
 ///
 /// For a single slice, output and `decisions_sha256` are byte-for-byte identical to
 /// [`select_library_rows_with_options`].
+#[allow(clippy::too_many_arguments)]
 pub fn select_multi_device_library_rows<F>(
     slices: &[DeviceScanSlice<'_>],
     config: &SelectionConfig,
@@ -849,6 +862,7 @@ pub fn select_multi_device_library_rows<F>(
     existing_canonical_by_cloud: &BTreeMap<String, String>,
     existing_canonical_by_device_local: &BTreeMap<(String, String), String>,
     cid_key_fn: F,
+    owner_zone: &str,
     resolver: &GeoResolver,
 ) -> Result<MergedLibrarySelection, (String, SmartAlbumContractError)>
 where
@@ -861,6 +875,7 @@ where
                 &BTreeMap::<&str, _>::new(),
                 config,
                 corrections,
+                owner_zone,
                 resolver,
             ),
             merged_rows: Vec::new(),
@@ -883,6 +898,7 @@ where
                 corrections,
                 slice.smart_catalog,
                 slice.opts,
+                owner_zone,
                 resolver,
             )
             .map_err(|err| (slice.cid.to_owned(), err))?;
@@ -1063,7 +1079,14 @@ where
     }
 
     Ok(MergedLibrarySelection {
-        output: select_apple_candidates(&candidates, &flags_by_id, config, corrections, resolver),
+        output: select_apple_candidates(
+            &candidates,
+            &flags_by_id,
+            config,
+            corrections,
+            owner_zone,
+            resolver,
+        ),
         merged_rows,
         aliases,
         device_modes,

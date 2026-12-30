@@ -115,6 +115,7 @@ impl TakeoutInventory {
     fn finish(
         &self,
         config: &SelectionConfig,
+        owner_zone: &str,
         resolver: &GeoResolver,
     ) -> Result<PhotoSelectionOutput, InventoryError> {
         if self.rows.len() != self.total {
@@ -131,6 +132,7 @@ impl TakeoutInventory {
             config,
             &OwnerCorrections::default(),
             UndatedPolicy::LeaveOutForReview,
+            owner_zone,
             resolver,
         ))
     }
@@ -141,9 +143,10 @@ impl TakeoutInventory {
         import_id: String,
         submitter: String,
         config: &SelectionConfig,
+        owner_zone: &str,
         resolver: &GeoResolver,
     ) -> Result<TakeoutPlan, InventoryError> {
-        let output = self.finish(config, resolver)?;
+        let output = self.finish(config, owner_zone, resolver)?;
         let mut wanted = BTreeMap::new();
         let exclusions = crate::selection::aggregate_left_out_buckets(
             output
@@ -166,7 +169,7 @@ impl TakeoutInventory {
                     .local_iso
                     .as_deref()
                     .map(normalize_local_iso_for_import),
-                timezone: decision.timezone,
+                timezone: decision.timezone.or_else(|| Some(owner_zone.to_owned())),
                 latitude: location.as_ref().map(|l| l.latitude),
                 longitude: location.as_ref().map(|l| l.longitude),
                 horizontal_accuracy_m: location.and_then(|l| l.horizontal_accuracy_m),
@@ -309,7 +312,9 @@ mod tests {
         for (i, batch) in rows.chunks(size).enumerate() {
             run.append(i * size, batch).unwrap();
         }
-        run.finish(config, GeoResolver::shared()).unwrap().decisions
+        run.finish(config, "UTC", GeoResolver::shared())
+            .unwrap()
+            .decisions
     }
 
     fn by_ordinal(mut decisions: Vec<PhotoDecision>) -> Vec<PhotoDecision> {
@@ -362,6 +367,7 @@ mod tests {
                 FolderInterpretation::PersonalPhotoCollection,
                 &config,
                 &OwnerCorrections::default(),
+                "UTC",
                 GeoResolver::shared(),
             );
             assert_eq!(decisions, folder.decisions);
@@ -470,7 +476,7 @@ mod tests {
         );
         assert_eq!(run.append(1, &rows), Err(InventoryError::ExceedsTotal));
         assert_eq!(
-            run.finish(&SelectionConfig::default(), GeoResolver::shared())
+            run.finish(&SelectionConfig::default(), "UTC", GeoResolver::shared())
                 .unwrap_err(),
             InventoryError::Incomplete
         );
@@ -480,7 +486,7 @@ mod tests {
         assert_eq!(run.append(0, &rows), Err(InventoryError::BatchSize));
         run.append(0, &rows[..n]).unwrap();
         let result = run
-            .finish(&SelectionConfig::default(), GeoResolver::shared())
+            .finish(&SelectionConfig::default(), "UTC", GeoResolver::shared())
             .unwrap();
         assert_eq!(result.decisions.len(), n);
         assert!(

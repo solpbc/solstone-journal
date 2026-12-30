@@ -342,7 +342,7 @@ fn format_local_parts(wall: jiff::civil::DateTime, offset_secs: i32) -> LocalTim
 /// Format an exact [`Timestamp`] in an IANA timezone with exact DST offset.
 #[must_use]
 pub fn to_local_time_from_timestamp(ts: Timestamp, tz_name: &str) -> LocalTimeParts {
-    let tz = TimeZone::get(tz_name).unwrap_or(TimeZone::UTC);
+    let tz = solstone_core_time::zone(tz_name).unwrap_or(TimeZone::UTC);
     let offset = tz.to_offset(ts);
     let wall = offset.to_datetime(ts);
     format_local_parts(wall, offset.seconds())
@@ -363,7 +363,7 @@ pub fn resolve_local_wall_time(
     dt: jiff::civil::DateTime,
     tz_name: &str,
 ) -> Option<(Timestamp, LocalTimeParts)> {
-    let tz = TimeZone::get(tz_name).ok()?;
+    let tz = solstone_core_time::zone(tz_name)?;
     let zoned = tz.to_ambiguous_zoned_datetime(dt).compatible().ok()?;
     let ts = zoned.timestamp();
     let offset_secs = zoned.offset().seconds();

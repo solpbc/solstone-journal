@@ -301,6 +301,12 @@ fn a_capture_time_the_importer_cannot_place_is_still_received() {
     // importer cannot place either clock and falls back to the receipt instant.
     let temp = tempfile::tempdir().unwrap();
     let journal = temp.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"identity": {"timezone": "America/Denver"}}"#,
+    )
+    .unwrap();
     set_up(
         journal,
         vec![
@@ -318,8 +324,21 @@ fn a_capture_time_the_importer_cannot_place_is_still_received() {
     assert_eq!(offered.len(), 2, "{offered:?}");
     for asset in offered {
         let before = photo_segments(journal).len();
+        let days = || {
+            let now = jiff::Timestamp::now();
+            now.to_zoned_datetime(solstone_core_time::zone("America/Denver").unwrap())
+                .strftime("%Y%m%d")
+                .to_string()
+        };
+        let early = days();
         fresh(receive(journal, "phone", &asset));
-        assert_eq!(photo_segments(journal).len(), before + 1);
+        let filed = photo_segments(journal);
+        assert_eq!(filed.len(), before + 1);
+        let arrived = [early, days()];
+        for photo in filed {
+            let day = photo.ancestors().nth(2).unwrap().file_name().unwrap();
+            assert!(arrived.iter().any(|d| day == d.as_str()), "{photo:?}");
+        }
     }
 }
 

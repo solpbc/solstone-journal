@@ -153,7 +153,7 @@ pub(crate) fn photo_options(
         .as_ref()
         .and_then(|l| l.timezone.clone())
         .unwrap_or_else(|| "UTC".to_owned());
-    let zone = TimeZone::get(&tz_name).unwrap_or(TimeZone::UTC);
+    let zone = solstone_core_time::zone(&tz_name).unwrap_or(TimeZone::UTC);
 
     // Prefer exact local ISO derived from capture time + capture location timezone.
     let client_captured_at = lookup

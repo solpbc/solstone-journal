@@ -3049,6 +3049,7 @@ mod takeout_delivery {
             id.into(),
             "desktop".into(),
             &SelectionConfig::default(),
+            "UTC",
             GeoResolver::shared(),
         )
         .unwrap()

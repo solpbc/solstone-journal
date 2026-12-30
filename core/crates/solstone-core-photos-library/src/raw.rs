@@ -2199,7 +2199,7 @@ pub fn receive_photo_copy_with_advisory_original(
     let zone = metadata
         .timezone
         .as_deref()
-        .and_then(|s| TimeZone::get(s).ok())
+        .and_then(solstone_core_time::zone)
         .unwrap_or(TimeZone::UTC);
     let captured = metadata
         .local_iso
@@ -3470,7 +3470,7 @@ fn store_scoped_photo(
     let zone = metadata
         .timezone
         .as_deref()
-        .and_then(|s| TimeZone::get(s).ok())
+        .and_then(solstone_core_time::zone)
         .unwrap_or(TimeZone::UTC);
     let start = parse_collection_capture_datetime(metadata, now, &zone);
     let primary_alias_hash = primary_alias.alias_key_hash();

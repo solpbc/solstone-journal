@@ -66,8 +66,9 @@ use crate::geo::{GeoResolver, parse_utc_ts};
 use crate::holding::{
     HIGHER_FIDELITY_SCAN_ACTIVE, NON_OWNER_CATALOG_REQUIRED, SCAN_BUSY, SCAN_RESTART,
     attention_for_access, decision_in_window_ts, device_is_connected, is_client_authorized,
-    others_face_check_ready_now, read_authorized_client_cids, read_link_device_last_seen,
-    read_thinking_and_band4, resolve_range_bounds,
+    others_face_check_ready_now, owner_zone_name, read_authorized_client_cids,
+    read_link_device_last_seen, read_thinking_and_band4, resolve_range_bounds,
+    unplaced_on_owners_day,
 };
 use crate::keep::CopyMetadataOverride;
 use crate::raw::{
@@ -1835,6 +1836,7 @@ fn rebuild_folder_selection_locked(
         interpretation,
         &SelectionConfig::v2(),
         &corrections,
+        &owner_zone_name(journal),
         GeoResolver::shared(),
     );
     write_folder_selection_outputs(journal, collection, &out)?;
@@ -3748,6 +3750,13 @@ pub fn receive_collection_photo_copy(
         }
     };
 
+    unplaced_on_owners_day(
+        journal,
+        &mut metadata.timezone,
+        &mut metadata.local_iso,
+        metadata.captured_at.as_deref(),
+    );
+
     // Ensure fallback timezone is populated if capture metadata omitted it.
     if metadata.timezone.is_none() {
         let zone = resolve_owner_zone(journal, req.owner_zone);
@@ -5395,6 +5404,7 @@ pub fn library_collection_scan_finish(
         &corrections,
         catalog.as_deref(),
         &opts,
+        &owner_zone_name(journal),
         GeoResolver::shared(),
     )
     .map_err(|e| e.0)?;
@@ -5541,6 +5551,7 @@ pub fn library_collection_scan_changes(
         &corrections,
         effective_catalog,
         &opts,
+        &owner_zone_name(journal),
         GeoResolver::shared(),
     )
     .map_err(|e| e.0)?;

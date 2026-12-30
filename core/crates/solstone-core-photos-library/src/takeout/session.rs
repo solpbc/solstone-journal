@@ -259,6 +259,7 @@ impl Session {
                         String::new(),
                         sender.into(),
                         &SelectionConfig::default(),
+                        &crate::holding::owner_zone_name(root),
                         GeoResolver::shared(),
                     )
                     .map_err(|_| Failure::Invalid)?;
@@ -367,7 +368,7 @@ impl Active {
             .ok_or(Failure::Conflict)?;
         let plan = self.plan.as_mut().ok_or(Failure::Conflict)?;
         if self.history.is_none() {
-            let selection = review::selection(plan, &self.fingerprint, &review.range, self.anchor)?;
+            let selection = review::selection(plan, &self.fingerprint, &review.range, self.anchor);
             let history = PhotoImport::open(
                 &self.root,
                 &history_key(&self.token, &self.pairing),
