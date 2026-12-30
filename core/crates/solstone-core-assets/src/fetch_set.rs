@@ -89,7 +89,8 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "ocr-ppocrv5-te"
         | "ocr-ppocrv5-th"
         | "ocr-ppocrv6-japanese"
-        | "ocr-solstone-burmese" => Some(match unit {
+        | "ocr-solstone-burmese"
+        | "ocr-solstone-vietnamese" => Some(match unit {
             "local-model" => "local-model",
             "local-model-mlx" => "local-model-mlx",
             "location-accuracy" => "location-accuracy",
@@ -120,6 +121,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "ocr-ppocrv5-th" => "ocr-ppocrv5-th",
             "ocr-ppocrv6-japanese" => "ocr-ppocrv6-japanese",
             "ocr-solstone-burmese" => "ocr-solstone-burmese",
+            "ocr-solstone-vietnamese" => "ocr-solstone-vietnamese",
             _ => unreachable!(),
         }),
         _ => None,
@@ -258,6 +260,7 @@ const OCR_PACK_UNITS: &[&str] = &[
     "ocr-ppocrv5-th",
     "ocr-ppocrv6-japanese",
     "ocr-solstone-burmese",
+    "ocr-solstone-vietnamese",
 ];
 
 fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
@@ -756,6 +759,10 @@ mod tests {
         "assets/ocr-solstone-burmese/r1/NOTICE.txt",
         "assets/ocr-solstone-burmese/r1/dictionary.txt",
         "assets/ocr-solstone-burmese/r1/recognizer.onnx",
+        "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt",
+        "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
+        "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
+        "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
@@ -835,6 +842,10 @@ mod tests {
         "assets/ocr-solstone-burmese/r1/NOTICE.txt",
         "assets/ocr-solstone-burmese/r1/dictionary.txt",
         "assets/ocr-solstone-burmese/r1/recognizer.onnx",
+        "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt",
+        "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
+        "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
+        "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
@@ -912,6 +923,10 @@ mod tests {
         "assets/ocr-solstone-burmese/r1/NOTICE.txt",
         "assets/ocr-solstone-burmese/r1/dictionary.txt",
         "assets/ocr-solstone-burmese/r1/recognizer.onnx",
+        "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt",
+        "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
+        "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
+        "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/analytics/coremldata.bin",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/coremldata.bin",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/Decoder.mlmodelc/metadata.json",
@@ -1013,6 +1028,10 @@ mod tests {
         "assets/ocr-solstone-burmese/r1/NOTICE.txt",
         "assets/ocr-solstone-burmese/r1/dictionary.txt",
         "assets/ocr-solstone-burmese/r1/recognizer.onnx",
+        "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt",
+        "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
+        "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
+        "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -1091,6 +1110,10 @@ mod tests {
         "assets/ocr-solstone-burmese/r1/NOTICE.txt",
         "assets/ocr-solstone-burmese/r1/dictionary.txt",
         "assets/ocr-solstone-burmese/r1/recognizer.onnx",
+        "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt",
+        "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
+        "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
+        "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -1279,6 +1302,7 @@ mod tests {
             "ocr-ppocrv5-th",
             "ocr-ppocrv6-japanese",
             "ocr-solstone-burmese",
+            "ocr-solstone-vietnamese",
         ];
 
         let set1: BTreeSet<_> = local_units.into_iter().collect();

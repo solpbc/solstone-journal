@@ -5843,40 +5843,39 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'ready');
     autoPage.leave();
 
-    // 7. HTTP 503 from /app/settings/api/ocr-packs on identity.language = "ja" keeps
-    //    #ocrPackStatus visible in state = "unknown" with data-ocr-pack-tag="ja" and 日本語.
-    const jaErrPage = await boot(env, '/app/settings/#profile', {
-      before: (pg) => {
-        pg.statuses.push([(call) => call.url === '/app/settings/api/ocr-packs', 503]);
-      },
-      answers: (url, opts) => {
-        const u = new URL(url, ORIGIN);
-        if (u.pathname === '/app/settings/api/config') {
-          const base = baseAnswers(url, opts);
-          return { ...base, identity: { ...(base.identity || {}), language: 'ja' } };
-        }
-        if (u.pathname === '/app/settings/api/journal-language') {
-          return {
-            selected: 'ja',
-            options: [{ tag: 'en-US', name: 'English' }, { tag: 'ja', name: '日本語' }],
-          };
-        }
-        if (u.pathname === '/app/settings/api/ocr-packs') {
-          return { error: 'unavailable' };
-        }
-        return baseAnswers(url, opts);
-      },
-    });
-    await readsOver(jaErrPage);
-    const jaStrip = jaErrPage.byId('ocrPackStatus');
-    assert.strictEqual(jaStrip.hidden, false, 'HTTP 503 on ja keeps #ocrPackStatus visible');
-    assert.strictEqual(jaStrip.getAttribute('data-ocr-pack-state'), 'unknown');
-    assert.strictEqual(jaStrip.getAttribute('data-ocr-pack-tag'), 'ja');
-    const jaLangSpan = jaStrip.querySelector('[lang="ja"]');
-    assert.ok(jaLangSpan, 'Japanese unknown fallback renders [lang="ja"] span');
-    assert.strictEqual(jaLangSpan.textContent, '日本語');
-    assert.ok(jaStrip.textContent.includes('日本語'), 'Japanese unknown fallback copy uses 日本語');
-    jaErrPage.leave();
+    // 7. A failed first read still offers a retry in the selected language.
+    for (const [tag, name, packId] of [['ja', '日本語', 'japanese'], ['vi', 'tiếng Việt', 'vietnamese']]) {
+      const page = await boot(env, '/app/settings/#profile', {
+        before: (pg) => {
+          pg.statuses.push([(call) => call.url === '/app/settings/api/ocr-packs', 503]);
+        },
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          if (u.pathname === '/app/settings/api/config') {
+            const base = baseAnswers(url, opts);
+            return { ...base, identity: { ...(base.identity || {}), language: tag } };
+          }
+          if (u.pathname === '/app/settings/api/journal-language') {
+            return { selected: tag, options: [{ tag: 'en-US', name: 'English' }, { tag, name }] };
+          }
+          if (u.pathname === '/app/settings/api/ocr-packs') {
+            return { ...currentOcr, applicable: true, language_tag: tag, pack_id: packId, state: 'ready' };
+          }
+          return baseAnswers(url, opts);
+        },
+      });
+      await readsOver(page);
+      const status = page.byId('ocrPackStatus');
+      assert.strictEqual(status.hidden, false);
+      assert.strictEqual(status.getAttribute('data-ocr-pack-state'), 'unknown');
+      assert.strictEqual(status.getAttribute('data-ocr-pack-tag'), tag);
+      assert.strictEqual(status.querySelector(`[lang="${tag}"]`).textContent, name);
+      page.statuses.length = 0;
+      page.press(status.querySelector('[data-ocr-action="reload"]'));
+      await settle();
+      assert.strictEqual(status.getAttribute('data-ocr-pack-state'), 'ready');
+      page.leave();
+    }
   });
 
   await test('Settings About and Notices link canonical devices to Device Detail, About shows security pill, and Vision lives under AI group', async () => {

@@ -104,9 +104,9 @@ impl PacksManifest {
             if !pack_ids.insert(pack.pack_id.as_str()) {
                 return Err(format!("duplicate pack_id {:?}", pack.pack_id));
             }
-            let valid_source = if pack.pack_id == "burmese" {
-                pack.unit == "ocr-solstone-burmese"
-                    && pack.upstream_repo == "solpbc/solstone-ocr-burmese"
+            let valid_source = if matches!(pack.pack_id.as_str(), "burmese" | "vietnamese") {
+                pack.unit == format!("ocr-solstone-{}", pack.pack_id)
+                    && pack.upstream_repo == format!("solpbc/solstone-ocr-{}", pack.pack_id)
                     && pack.dictionary.source_filename == "dictionary.txt"
                     && pack.dictionary.source_sha256 == pack.dictionary.sha256
             } else if pack.pack_id == "japanese" {
@@ -464,6 +464,11 @@ mod tests {
         let manifest = PACKS_TOML;
         for (old, new) in [
             ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+            ("ocr-solstone-vietnamese", "ocr-solstone-unused"),
+            (
+                "solpbc/solstone-ocr-vietnamese",
+                "solpbc/solstone-ocr-burmese",
+            ),
             ("ocr-ppocrv6-japanese", "ocr-ppocrv5-japanese"),
             ("ocr-ppocrv5-th", "ocr-ppocrv6-th"),
             ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),

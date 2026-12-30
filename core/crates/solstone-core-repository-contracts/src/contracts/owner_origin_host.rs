@@ -136,6 +136,11 @@ const ALLOWLIST: &[AllowlistRow] = &[
     },
     AllowlistRow {
         path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "ocr-solstone-vietnamese",
+        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
         marker: "ocr-ppocrv5-korean",
         reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
     },

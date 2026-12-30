@@ -40,6 +40,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "ocr-ppocrv5-th",
     "ocr-ppocrv6-japanese",
     "ocr-solstone-burmese",
+    "ocr-solstone-vietnamese",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",

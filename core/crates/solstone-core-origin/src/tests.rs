@@ -434,6 +434,7 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
         "ocr-ppocrv5-th",
         "ocr-ppocrv6-japanese",
         "ocr-solstone-burmese",
+        "ocr-solstone-vietnamese",
     ] {
         let rows: Vec<_> = solstone_core_assets::catalog()
             .iter()

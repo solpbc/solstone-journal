@@ -590,6 +590,7 @@ fn is_ocr_pack_unit(unit: &str) -> bool {
     unit.starts_with("ocr-ppocrv5-")
         || unit == "ocr-ppocrv6-japanese"
         || unit == "ocr-solstone-burmese"
+        || unit == "ocr-solstone-vietnamese"
 }
 
 fn ocr_pack_source(
@@ -5831,6 +5832,7 @@ mod tests {
             "ocr-ppocrv5-th",
             "ocr-ppocrv6-japanese",
             "ocr-solstone-burmese",
+            "ocr-solstone-vietnamese",
         ];
         for target in [
             "linux-x86_64",
@@ -5852,6 +5854,9 @@ mod tests {
                 );
                 let expected_prefix = match id {
                     "ocr-solstone-burmese" => "https://huggingface.co/solpbc/solstone-ocr-burmese@",
+                    "ocr-solstone-vietnamese" => {
+                        "https://huggingface.co/solpbc/solstone-ocr-vietnamese@"
+                    }
                     "ocr-ppocrv6-japanese" => {
                         "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx@"
                     }

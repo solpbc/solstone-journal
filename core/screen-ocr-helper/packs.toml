@@ -385,6 +385,43 @@ sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 origin_key = "assets/ocr-solstone-burmese/r1/Apache-2.0.txt"
 
 [[pack]]
+pack_id = "vietnamese"
+unit = "ocr-solstone-vietnamese"
+revision = "r1"
+enabled = true
+language_tags = ["vi"]
+upstream_repo = "solpbc/solstone-ocr-vietnamese"
+upstream_revision = "5b5b945073b4f271a42494ca7e25d48c91400418"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 2311722
+sha256 = "9b6f27f4e6ead1fa266c43dbb20a375dc02deb1870c2fc4e1dc570bb6eaee530"
+origin_key = "assets/ocr-solstone-vietnamese/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "dictionary.txt"
+source_sha256 = "57722435e07e3b48dede6753fe982ece6520431f29864afb5b02b2b88f667fe8"
+size_bytes = 852
+sha256 = "57722435e07e3b48dede6753fe982ece6520431f29864afb5b02b2b88f667fe8"
+materialized_entries = 282
+materialized_final_newline = true
+origin_key = "assets/ocr-solstone-vietnamese/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 808
+sha256 = "75fb401481ff4b7556672283f35794c8d23e323484dea8b7db1227cd844a1f30"
+origin_key = "assets/ocr-solstone-vietnamese/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-solstone-vietnamese/r1/Apache-2.0.txt"
+
+[[pack]]
 pack_id = "japanese"
 unit = "ocr-ppocrv6-japanese"
 revision = "r1"

@@ -412,6 +412,9 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("te-IN", "te"),
         ("th", "th"),
         ("th-TH", "th"),
+        ("vi", "vietnamese"),
+        ("VI_vn", "vietnamese"),
+        ("vi-Latn-VN", "vietnamese"),
         ("my", "burmese"),
         ("MY_mm", "burmese"),
         ("my-Mymr-MM", "burmese"),
@@ -547,6 +550,11 @@ fn rejects_cross_family_and_dictionary_substitution() {
     let manifest = crate::catalog::PACKS_TOML;
     for (old, new) in [
         ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+        ("ocr-solstone-vietnamese", "ocr-solstone-unused"),
+        (
+            "solpbc/solstone-ocr-vietnamese",
+            "solpbc/solstone-ocr-burmese",
+        ),
         ("ocr-ppocrv6-japanese", "ocr-ppocrv5-japanese"),
         ("ocr-ppocrv5-th", "ocr-ppocrv6-th"),
         ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),
@@ -1384,7 +1392,14 @@ fn line_script_catalog_schema_latin_exclusions_and_cross_crate_vocabulary_parity
     let ko = catalog.find_pack("korean").expect("korean pack declared");
     assert_eq!(ko.routing_mode, OcrPackRoutingMode::LineScript);
     assert_eq!(ko.route_scripts, vec!["ko_hangul".to_owned()]);
-    for whole_id in ["devanagari", "te", "th", "burmese", "japanese"] {
+    for whole_id in [
+        "devanagari",
+        "te",
+        "th",
+        "burmese",
+        "vietnamese",
+        "japanese",
+    ] {
         let pack = catalog
             .find_pack(whole_id)
             .expect("active whole-screen pack");

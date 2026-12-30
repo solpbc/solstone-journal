@@ -50,6 +50,8 @@ const DEVANAGARI_R1_NOTICE: &[u8] =
 const TE_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/te-r1/NOTICE.txt");
 const BURMESE_R1_NOTICE: &[u8] =
     include_bytes!("../../../distribution/ocr-packs/burmese-r1/NOTICE.txt");
+const VIETNAMESE_R1_NOTICE: &[u8] =
+    include_bytes!("../../../distribution/ocr-packs/vietnamese-r1/NOTICE.txt");
 const TH_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/th-r1/NOTICE.txt");
 const ARABIC_R1_NOTICE: &[u8] =
     include_bytes!("../../../distribution/ocr-packs/arabic-r1/NOTICE.txt");
@@ -78,6 +80,7 @@ pub fn embedded_notice_bytes(pack_id: &str, revision: &str) -> Option<&'static [
         ("te", "r1") => Some(TE_R1_NOTICE),
         ("th", "r1") => Some(TH_R1_NOTICE),
         ("burmese", "r1") => Some(BURMESE_R1_NOTICE),
+        ("vietnamese", "r1") => Some(VIETNAMESE_R1_NOTICE),
         ("arabic", "r1") => Some(ARABIC_R1_NOTICE),
         ("korean", "r1") => Some(KOREAN_R1_NOTICE),
         ("eslav", "r1") => Some(ESLAV_R1_NOTICE),
@@ -320,9 +323,9 @@ impl OcrPackCatalog {
                     raw_pack.pack_id
                 )));
             }
-            let valid_source = if raw_pack.pack_id == "burmese" {
-                raw_pack.unit == "ocr-solstone-burmese"
-                    && raw_pack.upstream_repo == "solpbc/solstone-ocr-burmese"
+            let valid_source = if matches!(raw_pack.pack_id.as_str(), "burmese" | "vietnamese") {
+                raw_pack.unit == format!("ocr-solstone-{}", raw_pack.pack_id)
+                    && raw_pack.upstream_repo == format!("solpbc/solstone-ocr-{}", raw_pack.pack_id)
                     && raw_pack.dictionary.source_filename == "dictionary.txt"
                     && raw_pack.dictionary.source_sha256 == raw_pack.dictionary.sha256
             } else if raw_pack.pack_id == "japanese" {

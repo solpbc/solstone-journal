@@ -1,0 +1,12 @@
+solstone Vietnamese OCR recognizer
+Copyright (c) 2026 sol pbc. Licensed under the Apache License, Version 2.0.
+
+This model is a fine-tune of PP-OCRv6_tiny_rec by the PaddlePaddle Authors
+(https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_safetensors/tree/6f2d2d51b4b4226d7a2329a02f416f4994106f3a),
+licensed under the Apache License, Version 2.0. sol pbc replaced the final layer of the
+classifier head and trained it on synthetic images of Vietnamese and other
+Latin-script text. These weights are modified from the original.
+
+https://huggingface.co/solpbc/solstone-ocr-vietnamese/tree/5b5b945073b4f271a42494ca7e25d48c91400418
+recognizer.onnx SHA-256 9b6f27f4e6ead1fa266c43dbb20a375dc02deb1870c2fc4e1dc570bb6eaee530
+dictionary.txt SHA-256 57722435e07e3b48dede6753fe982ece6520431f29864afb5b02b2b88f667fe8
