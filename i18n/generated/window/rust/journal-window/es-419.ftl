@@ -13477,14 +13477,14 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e73696e6365 = { $i18nCategory ->
-    [one] escrito a partir de { $count } actividad de hoy y lo que tu diario procesó desde { $start_time }.
-    [many] escrito a partir de { $count } de actividades de hoy y lo que tu diario procesó desde { $start_time }.
-   *[other] escrito a partir de { $count } actividades de hoy y lo que tu diario procesó desde { $start_time }.
+    [one] escrito a partir de { $count } actividad de hoy y lo que tu diario procesó desde el { $start_time }.
+    [many] escrito a partir de { $count } de actividades de hoy y lo que tu diario procesó desde el { $start_time }.
+   *[other] escrito a partir de { $count } actividades de hoy y lo que tu diario procesó desde el { $start_time }.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6f7665726c6170 = las entradas pueden superponerse; esto no es un resumen de todo el día.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = incluye entradas procesadas desde { $start_time }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = incluye entradas procesadas desde el { $start_time }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e757064617465642e74696d657374616d70 = última actualización: { $updated_at }
 

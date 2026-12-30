@@ -506,7 +506,7 @@ journal.window.home.narrative.coverage.clock = esta es la hora en que tu diario 
 
 journal.window.home.narrative.coverage.overlap = las entradas pueden superponerse; esto no es un resumen de todo el día.
 
-journal.window.home.narrative.coverage.started = incluye entradas procesadas desde { $start_time }.
+journal.window.home.narrative.coverage.started = incluye entradas procesadas desde el { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = última actualización: { $updated_at }
 
@@ -5162,9 +5162,9 @@ journal.window.home.narrative.coverage.day = { $activity_quantity ->
     }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
-    [one] escrito a partir de { $count } actividad de hoy y lo que tu diario procesó desde { $start_time }.
-    [many] escrito a partir de { $count } de actividades de hoy y lo que tu diario procesó desde { $start_time }.
-   *[other] escrito a partir de { $count } actividades de hoy y lo que tu diario procesó desde { $start_time }.
+    [one] escrito a partir de { $count } actividad de hoy y lo que tu diario procesó desde el { $start_time }.
+    [many] escrito a partir de { $count } de actividades de hoy y lo que tu diario procesó desde el { $start_time }.
+   *[other] escrito a partir de { $count } actividades de hoy y lo que tu diario procesó desde el { $start_time }.
     }
 
 journal.window.home.originals.group.delete.heading = ¿eliminar los originales de { $group_name }?
