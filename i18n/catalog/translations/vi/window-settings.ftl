@@ -4302,7 +4302,7 @@ journal.window.settings.visible.text.measuring.storage.use.you.can.edit = đang 
 
 journal.window.settings.visible.text.muted = đã tắt tiếng
 
-journal.window.settings.visible.text.network = mạng
+journal.window.settings.visible.text.network = kết nối mạng
 
 journal.window.settings.visible.text.newest.first = mới nhất trước
 

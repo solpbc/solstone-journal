@@ -1703,7 +1703,7 @@ journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         bật �
 
 journal.cli.importer.help.options.header = tùy chọn:
 
-journal.cli.importer.help.positional.header = đối số vị trí:
+journal.cli.importer.help.positional.header = đối số theo vị trí:
 
 journal.cli.importer.help.positional.media = { $indent }media                 đường dẫn tới tệp âm thanh hoặc văn bản
 
