@@ -355,7 +355,9 @@ pub(crate) trait FormatBackend {
     ) -> Result<BackendOutcome, ExtractError>;
 }
 
-struct DefaultBackend;
+struct DefaultBackend {
+    post: bool,
+}
 
 impl FormatBackend for DefaultBackend {
     fn extract(
@@ -372,15 +374,43 @@ impl FormatBackend for DefaultBackend {
             | DocumentFormat::Doc
             | DocumentFormat::Xls
             | DocumentFormat::Ppt => office::OfficeBackend.extract(bytes, format, limits),
-            DocumentFormat::Epub => epub::extract_epub(bytes, limits),
+
             DocumentFormat::Odt | DocumentFormat::Ods | DocumentFormat::Odp => {
                 odf::extract_odf(bytes, format, limits)
             }
             DocumentFormat::Rtf => rtf::extract_rtf(bytes, limits),
-            DocumentFormat::Csv
-            | DocumentFormat::Tsv
-            | DocumentFormat::Html
-            | DocumentFormat::Eml => structured::extract_structured(bytes, format, limits),
+            DocumentFormat::Csv | DocumentFormat::Tsv => {
+                structured::extract_structured(bytes, false, format, limits)
+            }
+            DocumentFormat::Html | DocumentFormat::Eml | DocumentFormat::Epub => {
+                let render = |legacy| {
+                    if format == DocumentFormat::Epub {
+                        epub::extract_epub(bytes, legacy, limits)
+                    } else {
+                        structured::extract_structured(bytes, legacy, format, limits)
+                    }
+                };
+                if self.post {
+                    return render(true);
+                }
+                let wide = render(false);
+                // Compare complete documents, including mail headers and all
+                // chapters, before accepting a layout that would lose text.
+                let fits = |result: &Result<BackendOutcome, ExtractError>| match result {
+                    Ok(BackendOutcome::Extracted(raw)) => [&raw.markdown, &raw.plain_text]
+                        .iter()
+                        .all(|s| s.trim().chars().nth(limits.max_output_chars).is_none()),
+                    Ok(BackendOutcome::Encrypted) => true,
+                    Err(_) => false,
+                };
+                if !fits(&wide) {
+                    let old = render(true);
+                    if fits(&old) {
+                        return old;
+                    }
+                }
+                wide
+            }
         }
     }
 }
@@ -397,7 +427,25 @@ pub fn extract_bytes(
     filename_hint: Option<&str>,
     limits: &ExtractLimits,
 ) -> Result<ExtractOutcome, ExtractError> {
-    extract_with_backend(bytes, filename_hint, limits, &DefaultBackend)
+    extract_with_backend(
+        bytes,
+        filename_hint,
+        limits,
+        &DefaultBackend { post: false },
+    )
+}
+
+/// Keep the historical layout for posts identified by their rendered text.
+pub fn extract_post_html(
+    bytes: &[u8],
+    limits: &ExtractLimits,
+) -> Result<ExtractOutcome, ExtractError> {
+    extract_with_backend(
+        bytes,
+        Some("post.html"),
+        limits,
+        &DefaultBackend { post: true },
+    )
 }
 
 pub(crate) fn extract_with_backend(

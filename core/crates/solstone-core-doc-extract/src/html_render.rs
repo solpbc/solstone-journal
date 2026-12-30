@@ -32,6 +32,7 @@ pub(crate) struct RenderedHtml {
 pub(crate) fn render_html_bytes(
     bytes: &[u8],
     limits: &ExtractLimits,
+    legacy: bool,
 ) -> Result<RenderedHtml, ExtractError> {
     if (bytes.len() as u64) > limits.max_part_bytes.max(limits.max_input_bytes) {
         return Err(ExtractError::LimitExceeded(format!(
@@ -40,7 +41,7 @@ pub(crate) fn render_html_bytes(
         )));
     }
     let decoded = decode_html_text(bytes)?;
-    render_html_str(&decoded, limits)
+    render_html_str(&decoded, limits, legacy)
 }
 
 /// Render an HTML string to bounded Markdown + plain text with stack-safety
@@ -48,6 +49,7 @@ pub(crate) fn render_html_bytes(
 pub(crate) fn render_html_str(
     html: &str,
     limits: &ExtractLimits,
+    legacy: bool,
 ) -> Result<RenderedHtml, ExtractError> {
     let max_bytes = limits.max_part_bytes.max(limits.max_input_bytes);
     if (html.len() as u64) > max_bytes {
@@ -59,8 +61,16 @@ pub(crate) fn render_html_str(
     let filtered = prefilter_html(html)?;
     let bytes = filtered.html.as_bytes();
 
-    let markdown = render_with_fallback(bytes, true)?;
-    let plain_text = render_with_fallback(bytes, false)?;
+    // Limit extra padding to about twice the source size. Budget a row
+    // and its border together, and include line breaks within cells.
+    // The historical layout is the floor even for a very tall table.
+    let width = if legacy {
+        100
+    } else {
+        (bytes.len() / filtered.rows.max(1)).max(100)
+    };
+    let markdown = render_with_fallback(bytes, true, width)?;
+    let plain_text = render_with_fallback(bytes, false, width)?;
 
     let markdown = normalize_rendered_text(&markdown);
     let plain_text = normalize_rendered_text(&plain_text);
@@ -81,15 +91,19 @@ pub(crate) fn render_html_str(
     })
 }
 
-fn render_with_fallback(bytes: &[u8], decorate: bool) -> Result<String, ExtractError> {
+fn render_with_fallback(
+    bytes: &[u8],
+    decorate: bool,
+    width: usize,
+) -> Result<String, ExtractError> {
     let primary = if decorate {
         html2text::config::plain()
             .allow_width_overflow()
-            .string_from_read(Cursor::new(bytes), 100)
+            .string_from_read(Cursor::new(bytes), width)
     } else {
         html2text::config::plain_no_decorate()
             .allow_width_overflow()
-            .string_from_read(Cursor::new(bytes), 100)
+            .string_from_read(Cursor::new(bytes), width)
     };
     if let Ok(text) = primary {
         return Ok(text);
@@ -98,16 +112,17 @@ fn render_with_fallback(bytes: &[u8], decorate: bool) -> Result<String, ExtractE
     let fallback = if decorate {
         html2text::config::plain()
             .raw_mode(true)
-            .string_from_read(Cursor::new(bytes), 10_000)
+            .string_from_read(Cursor::new(bytes), width.max(10_000))
     } else {
         html2text::config::plain_no_decorate()
             .raw_mode(true)
-            .string_from_read(Cursor::new(bytes), 10_000)
+            .string_from_read(Cursor::new(bytes), width.max(10_000))
     };
     fallback.map_err(|err| ExtractError::Invalid(format!("HTML rendering failed: {err}")))
 }
 
 struct FilteredHtml {
+    rows: usize,
     title: Option<String>,
     html: String,
 }
@@ -117,6 +132,7 @@ fn prefilter_html(input: &str) -> Result<FilteredHtml, ExtractError> {
     let len = bytes.len();
     let mut out = String::with_capacity(len.min(1024 * 1024));
     let mut stack: Vec<String> = Vec::with_capacity(32);
+    let mut rows = 0;
     let mut tag_count: usize = 0;
     let mut skip_tag: Option<&'static str> = None;
     let mut in_title = false;
@@ -149,6 +165,9 @@ fn prefilter_html(input: &str) -> Result<FilteredHtml, ExtractError> {
                 i += 1;
             }
             let chunk = &input[start..i];
+            if stack.iter().any(|tag| tag == "table") && stack.iter().any(|tag| tag == "pre") {
+                rows += chunk.matches('\n').count();
+            }
             if in_title && captured_title.is_none() && title_buf.len() < 1024 {
                 title_buf.push_str(chunk);
             }
@@ -231,6 +250,12 @@ fn prefilter_html(input: &str) -> Result<FilteredHtml, ExtractError> {
         let self_closing = !is_closing && trimmed.ends_with('/');
 
         if !is_closing {
+            if tag_name == "tr"
+                || (matches!(tag_name.as_str(), "br" | "p" | "li" | "div")
+                    && stack.iter().any(|tag| tag == "table"))
+            {
+                rows += 1;
+            }
             if let Some(skipped) = skipped_subtree_tag(&tag_name) {
                 if !self_closing {
                     skip_tag = Some(skipped);
@@ -271,6 +296,7 @@ fn prefilter_html(input: &str) -> Result<FilteredHtml, ExtractError> {
     }
 
     Ok(FilteredHtml {
+        rows,
         title: captured_title,
         html: out,
     })
@@ -521,4 +547,104 @@ pub(crate) fn decode_utf16(raw: &[u8], little_endian: bool) -> Result<String, Ex
         .collect();
     String::from_utf16(&units)
         .map_err(|_| ExtractError::Invalid("invalid UTF-16 sequence in document".to_owned()))
+}
+
+#[test]
+fn import_choices_prose_preserves_intentional_breaks() {
+    let prose = "several words ".repeat(30);
+    let html = format!("<p>{prose}<br>line two</p><p>new paragraph</p>");
+    let rendered = render_html_str(&html, &ExtractLimits::default(), false).unwrap();
+    let old = render_html_str(&html, &ExtractLimits::default(), true).unwrap();
+    assert!(!old.markdown.contains(prose.trim()));
+    for text in [rendered.markdown, rendered.plain_text] {
+        assert!(text.contains(prose.trim()), "{text}");
+        assert!(text.contains("\nline two\n"));
+    }
+}
+
+#[test]
+fn import_choices_wide_table_does_not_expand_every_short_row() {
+    let prose = "some words ".repeat(40);
+    let long = "x".repeat(5000);
+    let rest = "<tr><td>small</td></tr>".repeat(1000);
+    let html = format!("<p>{prose}</p><table><tr><td>{long}</td></tr>{rest}</table>");
+    let doc = render_html_str(&html, &ExtractLimits::default(), false).unwrap();
+    for text in [doc.markdown, doc.plain_text] {
+        assert_eq!(text.matches('x').count(), 5000);
+        assert_eq!(text.matches("small").count(), 1000);
+        assert!(
+            text.chars().count() < html.len() * 10,
+            "{}",
+            text.chars().count()
+        );
+    }
+}
+
+#[test]
+fn import_choices_table_keeps_empty_columns_beside_unwrapped_prose() {
+    let para = "some words ".repeat(90);
+    let prose = format!("<p>{para}</p>").repeat(50);
+    let rows = format!(
+        "<tr><td>left</td><td></td><td>right</td></tr>{}",
+        "<tr><td>left</td><td>middle</td><td>right</td></tr>".repeat(19)
+    );
+    let html = format!("{prose}<table>{rows}</table>");
+    let doc = render_html_str(&html, &ExtractLimits::default(), false).unwrap();
+    for text in [doc.markdown, doc.plain_text] {
+        assert_eq!(text.matches(para.trim()).count(), 50);
+        let lines = text
+            .lines()
+            .filter(|line| line.contains("left"))
+            .collect::<Vec<_>>();
+        assert_eq!(lines.len(), 20);
+        assert!(!lines[0].contains("middle"));
+        assert!(lines[1].contains("middle"));
+        for line in lines {
+            assert!(
+                line.contains("right") && line.matches('│').count() >= 2,
+                "{line:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn import_choices_table_keeps_the_last_sentence() {
+    let long = "x".repeat(30000);
+    let rows = "<tr><td>small</td></tr>".repeat(39);
+    let html = format!("<table><tr><td>{long}</td></tr>{rows}</table><p>Last sentence.</p>");
+    let extract = |post| {
+        let limits = ExtractLimits::default();
+        let result = if post {
+            crate::extract_post_html(html.as_bytes(), &limits)
+        } else {
+            crate::extract_bytes(html.as_bytes(), Some("mail.html"), &limits)
+        };
+        let crate::ExtractOutcome::Extracted(doc) = result.unwrap() else {
+            panic!("no document")
+        };
+        assert!(
+            doc.markdown.contains("Last sentence.")
+                && doc.plain_text.contains("Last sentence.")
+                && !doc.truncated,
+            "post={post}, length={}",
+            doc.markdown.chars().count()
+        );
+    };
+    extract(true);
+    extract(false);
+}
+
+#[test]
+fn import_choices_multiline_table_keeps_all_lines() {
+    let long = "x".repeat(5000);
+    for lines in [
+        "small<br>".repeat(1000),
+        format!("<pre>{}</pre>", "<span>small</span>\n".repeat(1000)),
+    ] {
+        let html = format!("<table><tr><td>{long}</td><td>{lines}</td></tr></table>");
+        let doc = render_html_str(&html, &ExtractLimits::default(), false).unwrap();
+        assert_eq!(doc.markdown.matches("small").count(), 1000);
+        assert!(doc.markdown.chars().count() < 150000);
+    }
 }

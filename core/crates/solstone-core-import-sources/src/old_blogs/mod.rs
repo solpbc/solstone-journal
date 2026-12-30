@@ -297,12 +297,11 @@ fn nonempty(a: String, b: String) -> String {
 }
 
 pub(crate) fn html(s: &str) -> io::Result<String> {
-    use solstone_core_doc_extract::{ExtractLimits, ExtractOutcome, extract_bytes};
+    use solstone_core_doc_extract::{ExtractLimits, ExtractOutcome, extract_post_html};
     if s.trim().is_empty() || !s.contains('<') {
         return Ok(s.to_owned());
     }
-    let result = extract_bytes(s.as_bytes(), Some("post.html"), &ExtractLimits::default())
-        .map_err(invalid)?;
+    let result = extract_post_html(s.as_bytes(), &ExtractLimits::default()).map_err(invalid)?;
     match result {
         ExtractOutcome::Extracted(doc) if !doc.truncated => Ok(doc.markdown),
         ExtractOutcome::Empty { .. } => Ok(String::new()),

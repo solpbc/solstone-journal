@@ -41,6 +41,7 @@ const ALLOWED_FONT_EXTENSIONS: &[&str] = &[".otf", ".ttf", ".woff", ".woff2"];
 
 pub(crate) fn extract_epub(
     bytes: &[u8],
+    legacy: bool,
     limits: &ExtractLimits,
 ) -> Result<BackendOutcome, ExtractError> {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))
@@ -121,7 +122,7 @@ pub(crate) fn extract_epub(
             ZipReadOutcome::Encrypted => return Ok(BackendOutcome::Encrypted),
             ZipReadOutcome::Bytes(data) => data,
         };
-        let rendered = html_render::render_html_bytes(&chapter_bytes, limits)?;
+        let rendered = html_render::render_html_bytes(&chapter_bytes, limits, legacy)?;
         if !rendered.markdown.is_empty() || !rendered.plain_text.is_empty() {
             total_md_chars = total_md_chars.saturating_add(rendered.markdown.chars().count());
             markdown_parts.push(rendered.markdown);

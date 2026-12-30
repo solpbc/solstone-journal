@@ -24,14 +24,15 @@ fn max_csv_rows(limits: &ExtractLimits) -> usize {
 
 pub(crate) fn extract_structured(
     bytes: &[u8],
+    legacy: bool,
     format: DocumentFormat,
     limits: &ExtractLimits,
 ) -> Result<BackendOutcome, ExtractError> {
     match format {
         DocumentFormat::Csv => extract_delimited(bytes, b',', DocumentFormat::Csv, limits),
         DocumentFormat::Tsv => extract_delimited(bytes, b'\t', DocumentFormat::Tsv, limits),
-        DocumentFormat::Html => extract_html(bytes, limits),
-        DocumentFormat::Eml => extract_eml(bytes, limits),
+        DocumentFormat::Html => extract_html(bytes, limits, legacy),
+        DocumentFormat::Eml => extract_eml(bytes, limits, legacy),
         _ => Err(ExtractError::Invalid(format!(
             "format '{format}' is not a structured text format"
         ))),
@@ -212,8 +213,12 @@ fn sanitize_cell_text(raw: &str) -> String {
         .join(" ")
 }
 
-fn extract_html(bytes: &[u8], limits: &ExtractLimits) -> Result<BackendOutcome, ExtractError> {
-    let rendered = html_render::render_html_bytes(bytes, limits)?;
+fn extract_html(
+    bytes: &[u8],
+    limits: &ExtractLimits,
+    legacy: bool,
+) -> Result<BackendOutcome, ExtractError> {
+    let rendered = html_render::render_html_bytes(bytes, limits, legacy)?;
     Ok(BackendOutcome::Extracted(RawExtraction {
         format: DocumentFormat::Html,
         title: rendered.title,
@@ -224,7 +229,11 @@ fn extract_html(bytes: &[u8], limits: &ExtractLimits) -> Result<BackendOutcome, 
     }))
 }
 
-fn extract_eml(bytes: &[u8], limits: &ExtractLimits) -> Result<BackendOutcome, ExtractError> {
+fn extract_eml(
+    bytes: &[u8],
+    limits: &ExtractLimits,
+    legacy: bool,
+) -> Result<BackendOutcome, ExtractError> {
     // Reject NUL bytes in the RFC 5322 header section (or entire short buffer)
     // so random binary payloads renamed `.eml` never parse as empty/bogus mail.
     let header_end = find_header_end(bytes).unwrap_or(bytes.len());
@@ -276,7 +285,7 @@ fn extract_eml(bytes: &[u8], limits: &ExtractLimits) -> Result<BackendOutcome, E
         let normalized = normalize_email_body(&text);
         (normalized.clone(), normalized)
     } else if let Some(html) = first_non_empty_html_body(&message) {
-        let rendered = html_render::render_html_str(&html, limits)?;
+        let rendered = html_render::render_html_str(&html, limits, legacy)?;
         (rendered.markdown, rendered.plain_text)
     } else {
         (String::new(), String::new())
