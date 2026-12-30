@@ -77,6 +77,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, yesterday's activities came in no clear order. they're now newest first, with how many there were.
 - an activity for something you liked or reposted on Bluesky could show account codes in place of a name. it now says "you liked a post" or "you reposted a post", with the author's handle if that account is connected to your journal too. activities already saved read this way in search and on the today, activities and suggestions views, without a handle.
 - on the memories view, a terminal preview could show a line you were still typing. it now shows the finished line when the entry has one.
+- in the journal app on windows, the solstone logo at the top of the setup window was hard to read at night in light mode. now it's easy to read at any hour.
 
 ## [2.0.125] - 2026-12-29
 

@@ -266,30 +266,28 @@ button.danger { border-color: var(--danger); color: var(--danger); }
 #setup-ground .sunarc-glow { border-radius: 50%; }
 #setup-ground:not([hidden]) ~ #firstrun[data-phase] { position: relative; z-index: 1; background: transparent; }
 
+/* The band sits on the sheet, in line with the step below it. The sun arc's ground goes dark
+   at night in light mode too, where the lockup can't be read on it. */
 #firstrun[data-phase] .setup-band {
   flex: none;
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: 14px;
   height: 48px;
+  padding: 0 32px;
 }
 
 #firstrun[data-phase] .setup-lockup {
   height: 26px;
-  margin-left: 40px;
 }
 
-/* The label is text, so it gets its own container: the sun can pass behind the band.
-   Only the lockup sits on the ground. */
 #firstrun[data-phase] .setup-band-label {
   font-size: 12px;
   line-height: 16px;
   color: var(--ink-faint);
-  background: var(--setup-sheet);
-  border: 1px solid var(--hairline);
-  border-radius: 10px;
-  padding: 3px 10px;
-  margin-left: 12px;
+  border-left: 1px solid var(--hairline-2);
+  padding: 1px 0 1px 14px;
 }
 
 #firstrun[data-phase] .setup-sheet {
@@ -782,6 +780,7 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
   #sidebar { width: 148px; padding-inline: var(--space-1); }
   #panes button, .sidebar-foot { padding-inline: var(--space-2); }
   #pane { padding: var(--space-4); }
+  #firstrun[data-phase] .setup-band { padding: 0 16px; }
   #firstrun[data-phase] .setup-columns { padding: 16px; }
   #firstrun[data-phase] .setup-card { padding: 16px 12px; }
   #firstrun[data-phase] .setup-footer { padding: 12px 16px; }

@@ -1352,7 +1352,7 @@ function renderSetupStatusError(check) {
     }, document.createTextNode(COPY.tryAgain))
   );
   const columns = el('div', { class: 'setup-columns' }, lead, card);
-  const sheet = el('div', { class: 'setup-sheet' }, columns);
+  const sheet = el('div', { class: 'setup-sheet' }, band, columns);
   const ret = state.folders?.return_journal ?? null;
   if (state.folderError) {
     sheet.append(el('p', { class: 'error setup-folder-error', role: 'alert' }, document.createTextNode(state.folderError)));
@@ -1361,7 +1361,7 @@ function renderSetupStatusError(check) {
   if (retConfirm) sheet.append(retConfirm);
   const errFooterBtn = renderSetupReturnButton(ret);
   sheet.append(el('footer', { class: 'setup-footer' }, ...(errFooterBtn ? [errFooterBtn] : [])));
-  root.append(band, sheet);
+  root.append(sheet);
   show('firstrun');
 }
 
@@ -1487,7 +1487,7 @@ function renderFlow(view) {
   const lead = el('div', { class: 'setup-lead' });
   const card = el('div', { class: 'setup-card' });
   const columns = el('div', { class: 'setup-columns' }, lead, card);
-  const sheet = el('div', { class: 'setup-sheet' }, columns);
+  const sheet = el('div', { class: 'setup-sheet' }, band, columns);
 
   let footerProgress = null;
   let footerDownloads = null;
@@ -1996,7 +1996,7 @@ function renderFlow(view) {
   const footer = el('footer', { class: 'setup-footer' }, ...footerChildren);
   sheet.append(footer);
 
-  root.append(band, sheet);
+  root.append(sheet);
 
   show('firstrun');
   const hasNameError = view.phase === 'mark' && typeof view.name_error === 'string' && view.name_error.length > 0;
