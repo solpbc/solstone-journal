@@ -1199,6 +1199,49 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glow_quotes_keep_unspaced_writing_as_it_was_said() {
+        let root = tempfile::tempdir().unwrap();
+        let dir =
+            solstone_core_segment::glow::fixture_frames(root.path(), &[("voice", 0, b"voice")]);
+        let header = json!({"raw":"glow-0.gwav","_solstone_processing":{"state":"analyzed","handler":"transcribe"}});
+        let spoken = [
+            "明日の朝、庭のトマトに水をやります。",
+            "我们下周把旧自行车修好。",
+            "พรุ่งนี้เราจะไปตลาดกัน",
+            "We will repaint the shed on Sunday.",
+        ];
+        let lines = spoken
+            .iter()
+            .map(|text| json!({"text":text}).to_string())
+            .collect::<Vec<_>>()
+            .join("\n");
+        fs::write(dir.join("glow-0.gtext"), format!("{header}\n{lines}\n")).unwrap();
+        let mut sense = json!({"quotes":[
+            {"text":"庭のトマトに水をやります"},
+            {"text":"把旧自行车修好"},
+            {"text":"เราจะไปตลาดกัน"},
+            {"text":"repaint the shed on Sunday"},
+            {"text":"庭のバラに水をやります"},
+        ]});
+        solstone_core_transcripts::ground_glow_quotes(&dir, sense.as_object_mut().unwrap());
+        assert_eq!(
+            sense["quotes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|quote| quote["text"].as_str().unwrap())
+                .collect::<Vec<_>>(),
+            [
+                "庭のトマトに水をやります。",
+                "把旧自行车修好。",
+                "เราจะไปตลาดกัน",
+                "repaint the shed on Sunday.",
+            ]
+        );
+    }
+
     #[test]
     fn supporting_evidence_is_bounded_without_cutting_quotes_or_inventing_speakers() {
         let root = tempfile::tempdir().unwrap();

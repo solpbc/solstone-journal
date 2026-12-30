@@ -19,6 +19,7 @@ use solstone_core_format::content::{
     produce_raw_percept_chunks_by_shape, produce_screen_talent_raw_screen_chunks,
 };
 use solstone_core_format::segment::segment_parse;
+use solstone_core_format::unspaced;
 use solstone_core_journal_io::paths::{PathOrDay, StreamLocation, is_not_there, read_day_segments};
 use solstone_core_memory_original::{OriginalRead, read_original};
 
@@ -91,6 +92,63 @@ pub struct Sources {
 /// The speaker heard on a transcript line when the journal owner's voice is recognized.
 pub const OWNER_VOICE: &str = "You";
 
+/// A word as two passages are compared: without case or the punctuation around
+/// it. A letter of unspaced writing keeps its marks, which tell words apart.
+fn compared_word(word: &unspaced::Word<'_>) -> String {
+    word.text
+        .trim_matches(|c: char| {
+            !(c.is_alphanumeric() || (word.in_unspaced_run && unspaced::is_mark(c)))
+        })
+        .to_lowercase()
+}
+
+/// The words of a quote of three to thirty words. Unspaced writing is measured
+/// by its letters.
+fn quotable_words(quote: &str) -> Option<Vec<String>> {
+    let words = unspaced::words(quote);
+    let fits = if words.iter().any(|word| word.in_unspaced_run) {
+        unspaced::has_three_words(quote) && unspaced::has_at_most_thirty_words(quote)
+    } else {
+        (3..=30).contains(&words.len())
+    };
+    let compared = words.iter().map(compared_word).collect::<Vec<_>>();
+    (fits && !compared.iter().all(String::is_empty)).then_some(compared)
+}
+
+struct SpokenLine<'a> {
+    text: &'a str,
+    words: Vec<unspaced::Word<'a>>,
+    compared: Vec<String>,
+}
+
+impl<'a> SpokenLine<'a> {
+    fn new(text: &'a str) -> Self {
+        let words = unspaced::words(text);
+        let compared = words.iter().map(compared_word).collect();
+        Self {
+            text,
+            words,
+            compared,
+        }
+    }
+
+    /// Where these words were first said, and the line's own writing of them.
+    fn said(&self, quoted: &[String]) -> Option<(usize, String)> {
+        let start = (self.compared.windows(quoted.len())).position(|words| words == quoted)?;
+        let words = &self.words[start..start + quoted.len()];
+        let text = if words.iter().any(|word| word.in_unspaced_run) {
+            // Joining would put a space between every letter.
+            let at = |word: &str| word.as_ptr().addr() - self.text.as_ptr().addr();
+            let last = words[words.len() - 1].text;
+            self.text[at(words[0].text)..at(last) + last.len()].to_owned()
+        } else {
+            let words = words.iter().map(|word| word.text);
+            words.collect::<Vec<_>>().join(" ")
+        };
+        Some((start, text))
+    }
+}
+
 /// Only the recorded voice can supply a spoken quotation. Use the transcript's
 /// spelling and speaker even when a model copies a label from a camera frame.
 /// Also applied when recovering an older Sense result or using it for evidence.
@@ -102,36 +160,29 @@ pub fn ground_glow_quotes(dir: &Path, sense: &mut Map<String, Value>) {
         return;
     }
     let lines = solstone_core_segment::glow::lines(dir).unwrap_or_default();
-    let normalize = |w: &str| {
-        w.trim_matches(|c: char| !c.is_alphanumeric())
-            .to_lowercase()
-    };
     // A quote must fit inside one statement. Never stitch across a pause,
     // typing break, or a switch between separate speech runs.
     let speech = lines
         .iter()
         .filter(|line| line.channel == "owner spoke")
-        .map(|line| {
-            let words = line.text.split_whitespace().collect::<Vec<_>>();
-            let tokens = words.iter().map(|w| normalize(w)).collect::<Vec<_>>();
-            (words, tokens)
-        })
+        .map(|line| SpokenLine::new(&line.text))
         .collect::<Vec<_>>();
     // A model can list quotes out of order or repeat a passage. Use its
     // position in the source as the identity and order for sampling.
     let mut grounded = BTreeMap::new();
     for quote in quotes.iter() {
-        let Some(text) = quote.get("text").and_then(Value::as_str) else {
+        let Some(quoted) = quote
+            .get("text")
+            .and_then(Value::as_str)
+            .and_then(quotable_words)
+        else {
             continue;
         };
-        let quoted = text.split_whitespace().map(normalize).collect::<Vec<_>>();
-        if !(3..=30).contains(&quoted.len()) || quoted.iter().all(String::is_empty) {
-            continue;
-        }
-        for (line, (words, tokens)) in speech.iter().enumerate() {
-            if let Some(start) = tokens.windows(quoted.len()).position(|w| w == quoted) {
-                let end = start + quoted.len();
-                grounded.entry((line,start,end)).or_insert_with(||serde_json::json!({"speaker":OWNER_VOICE,"text":words[start..end].join(" ")}));
+        for (line, spoken) in speech.iter().enumerate() {
+            if let Some((start, text)) = spoken.said(&quoted) {
+                grounded
+                    .entry((line, start, start + quoted.len()))
+                    .or_insert_with(|| serde_json::json!({"speaker":OWNER_VOICE,"text":text}));
                 break;
             }
         }
@@ -2681,8 +2732,8 @@ pub fn unique_owner_span<'a>(
             let end = start + passage.len();
             let before = line[..start].chars().next_back();
             let after = line[end..].chars().next();
-            if solstone_core_format::unspaced::cuts_a_word(before, passage.chars().next())
-                || solstone_core_format::unspaced::cuts_a_word(passage.chars().next_back(), after)
+            if unspaced::cuts_a_word(before, passage.chars().next())
+                || unspaced::cuts_a_word(passage.chars().next_back(), after)
             {
                 continue;
             }
@@ -3427,6 +3478,71 @@ mod tests {
             candidate_labels: None,
             strava_tiles: false,
         }
+    }
+
+    /// What a line gives back for a quote.
+    fn said(line: &str, quote: &str) -> Option<String> {
+        SpokenLine::new(line)
+            .said(&quotable_words(quote)?)
+            .map(|(_, text)| text)
+    }
+
+    #[test]
+    fn a_quote_in_unspaced_writing_is_the_lines_own_writing() {
+        for (line, quote, text) in [
+            (
+                "明日の朝、庭のトマトに水をやります。",
+                "庭のトマトに水をやります",
+                "庭のトマトに水をやります。",
+            ),
+            (
+                "我们下周把旧自行车修好。",
+                "把旧自行车修好",
+                "把旧自行车修好。",
+            ),
+            ("พรุ่งนี้เราจะไปตลาดกัน", "เราจะไปตลาดกัน", "เราจะไปตลาดกัน"),
+            ("ມື້ອື່ນພວກເຮົາຈະໄປຕະຫຼາດ", "ພວກເຮົາຈະໄປຕະຫຼາດ", "ພວກເຮົາຈະໄປຕະຫຼາດ"),
+            ("ថ្ងៃស្អែកយើងនឹងទៅផ្សារ", "យើងនឹងទៅផ្សារ", "យើងនឹងទៅផ្សារ"),
+            (
+                "来週 Slack で 計画を 共有します。",
+                "Slackで計画を共有します",
+                "Slack で 計画を 共有します。",
+            ),
+        ] {
+            assert_eq!(said(line, quote).as_deref(), Some(text), "{quote}");
+            assert!(line.contains(text));
+        }
+        assert_eq!(
+            said(
+                "明日の朝、庭のトマトに水をやります。",
+                "庭のバラに水をやります"
+            ),
+            None
+        );
+        // A mark tells one Thai word from another.
+        assert_eq!(said("เราจะไปหาหมอที่ตลาด", "เราจะไปหาหม้อที่ตลาด"), None);
+        assert_eq!(said("庭に行く", "庭に"), None, "too short to quote");
+        let long = "水".repeat(61);
+        assert_eq!(said(&long, &long), None, "too long to quote");
+    }
+
+    #[test]
+    fn a_quote_in_spaced_writing_keeps_its_limits_and_single_spaces() {
+        let numbered = |count: usize| {
+            let words = (0..count).map(|n| format!("word{n}"));
+            words.collect::<Vec<_>>().join(" ")
+        };
+        let line = numbered(40);
+        for (count, kept) in [(2, false), (3, true), (30, true), (31, false)] {
+            let quote = numbered(count);
+            let expected = kept.then(|| quote.clone());
+            assert_eq!(said(&line, &quote), expected, "{count}");
+        }
+        assert_eq!(
+            said("Well,  we   PAINT the shed. Then", "we paint the shed").as_deref(),
+            Some("we PAINT the shed.")
+        );
+        assert_eq!(said("- - - - -", "- - -"), None);
     }
 
     fn segment(root: &TempDir) -> PathBuf {
