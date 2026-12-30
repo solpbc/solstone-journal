@@ -40,7 +40,6 @@ solstone/talent/linked_share_activity.md
 solstone/talent/linked_share_activity.schema.json
 solstone/talent/morning_briefing.md
 solstone/talent/morning_briefing.schema.json
-solstone/talent/participation_entry.schema.json
 solstone/talent/participation.md
 solstone/talent/participation.schema.json
 solstone/talent/patterns/provenance.md
