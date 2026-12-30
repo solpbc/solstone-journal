@@ -832,8 +832,9 @@ fn endpoint_result_response(
 /// Finish one personal cloud call, whichever connection made it. `reply` is what
 /// the connection parsed, or its own failure.
 ///
-/// A failure stands even when the call was cancelled meanwhile. A parsed reply
-/// that nobody waits for any more is dropped before its usage is recorded.
+/// A provider's failure stands even when the call was cancelled meanwhile. A call
+/// stopped before it was sent has no such failure. A parsed reply that nobody
+/// waits for any more is dropped before its usage is recorded.
 fn cloud_result_response(
     reply: Result<crate::CloudGenerated, crate::LaneOutcome>,
     request: &solstone_core_generate::GenerateRequest,
@@ -847,7 +848,16 @@ fn cloud_result_response(
     let mut success = match reply {
         Ok(success) => success,
         Err(failure) => {
-            return GenerateResponse::Refused(crate::refusal_for(&failure, provider, request_id));
+            let refusal = crate::refusal_for(&failure, provider, request_id);
+            let stopped = refusal
+                .reason_code
+                .as_ref()
+                .is_some_and(|reason| reason.as_wire() == "request_cancelled");
+            return if stopped && cancellation.is_cancelled() {
+                GenerateResponse::Cancelled
+            } else {
+                GenerateResponse::Refused(refusal)
+            };
         }
     };
     if cancellation.is_cancelled() {
@@ -1310,6 +1320,61 @@ mod tests {
             assert_eq!(response.thinking, thinking);
         }
         std::fs::remove_dir_all(journal).unwrap();
+    }
+
+    #[test]
+    fn a_cloud_call_stopped_before_it_was_sent_is_cancelled_and_a_real_failure_stands() {
+        use solstone_core_generate::GenerateResponse;
+
+        type Failed = fn(Option<String>) -> crate::LaneOutcome;
+        let lanes: [(&str, Failed); 3] = [
+            ("anthropic", |reason_code| {
+                crate::LaneOutcome::AnthropicFailure(crate::AnthropicFailure {
+                    reason_code,
+                    detail: None,
+                })
+            }),
+            ("openai", |reason_code| {
+                crate::LaneOutcome::OpenAiFailure(crate::OpenAiFailure {
+                    reason_code,
+                    detail: None,
+                })
+            }),
+            ("google", |reason_code| {
+                crate::LaneOutcome::GoogleFailure(crate::GoogleFailure {
+                    reason_code,
+                    detail: None,
+                })
+            }),
+        ];
+        let stopped = solstone_core_generate::Cancellation::from_fn(&|| true);
+        for (provider, failed) in lanes {
+            let answer = |reason: &str| {
+                cloud_result_response(
+                    Err(failed(Some(reason.to_owned()))),
+                    &request(),
+                    Path::new("unused"),
+                    provider,
+                    None,
+                    &stopped,
+                )
+            };
+            assert!(
+                matches!(answer("request_cancelled"), GenerateResponse::Cancelled),
+                "{provider}"
+            );
+            for reason in [
+                "provider_key_invalid",
+                "provider_quota_exceeded",
+                "provider_request_rejected",
+                "provider_unavailable",
+            ] {
+                let GenerateResponse::Refused(refusal) = answer(reason) else {
+                    panic!("{provider} {reason} must stand");
+                };
+                assert_eq!(refusal.reason_code.unwrap().as_wire(), reason);
+            }
+        }
     }
 
     #[test]

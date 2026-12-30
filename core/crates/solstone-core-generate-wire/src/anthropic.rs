@@ -28,6 +28,11 @@ const CONTEXT_WINDOW_PATTERNS: &[&str] = &[
     "context window",
     "context length",
 ];
+const SPENDING_LIMIT_PATTERNS: &[&str] = &[
+    "you have reached your specified api usage limits",
+    "you have reached your specified workspace api usage limits",
+    "your credit balance is too low to access the anthropic api",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AnthropicFailure {
@@ -370,8 +375,12 @@ fn classify_http_failure(status: u16, body: &str) -> &'static str {
         401 => "provider_key_invalid",
         404 => "model_not_found",
         429 => "provider_quota_exceeded",
+        // Anthropic documents a 402 for billing. A spending limit the account
+        // holder set, and credit that ran out, arrive as a 400 instead.
+        402 => "provider_quota_exceeded",
         400 if is_context_window_error(body) => "context_window_exceeded",
-        400 => "provider_response_invalid",
+        400 if is_spending_limit_error(body) => "provider_quota_exceeded",
+        400 => "provider_request_rejected",
         500..=599 => "provider_unavailable",
         _ => "provider_response_invalid",
     }
@@ -380,6 +389,15 @@ fn classify_http_failure(status: u16, body: &str) -> &'static str {
 // This is intentionally a best-effort wording heuristic, matching the BYO endpoint arm's
 // context-window handling. The provider's exact messages are not a stable wire contract.
 fn is_context_window_error(body: &str) -> bool {
+    invalid_request_mentions(body, CONTEXT_WINDOW_PATTERNS)
+}
+
+/// The same kind of heuristic, for an account that can't be billed for more.
+fn is_spending_limit_error(body: &str) -> bool {
+    invalid_request_mentions(body, SPENDING_LIMIT_PATTERNS)
+}
+
+fn invalid_request_mentions(body: &str, patterns: &[&str]) -> bool {
     let Ok(body) = serde_json::from_str::<Value>(body) else {
         return false;
     };
@@ -389,9 +407,7 @@ fn is_context_window_error(body: &str) -> bool {
         .and_then(|error| error.get("message").and_then(Value::as_str))
         .map(|message| {
             let message = message.to_ascii_lowercase();
-            CONTEXT_WINDOW_PATTERNS
-                .iter()
-                .any(|pattern| message.contains(pattern))
+            patterns.iter().any(|pattern| message.contains(pattern))
         })
         .unwrap_or(false)
 }
@@ -675,6 +691,62 @@ mod tests {
         };
         let refusal = refusal_for(&LaneOutcome::AnthropicFailure(failure), "anthropic", None);
         assert!(!refusal.detail.contains(credential));
+    }
+
+    #[test]
+    fn a_turned_down_request_is_not_an_unreadable_answer_and_a_spent_account_is_neither() {
+        let invalid = |message: &str| {
+            json!({"type": "error", "error": {"type": "invalid_request_error", "message": message}})
+                .to_string()
+        };
+        for (status, body, reason) in [
+            (
+                400,
+                invalid("temperature: range"),
+                "provider_request_rejected",
+            ),
+            (400, "not json".to_owned(), "provider_request_rejected"),
+            (
+                400,
+                invalid(
+                    "You have reached your specified API usage limits. You will regain access on 2026-01-01 at 00:00 UTC.",
+                ),
+                "provider_quota_exceeded",
+            ),
+            (
+                400,
+                invalid("You have reached your specified workspace API usage limits."),
+                "provider_quota_exceeded",
+            ),
+            (
+                400,
+                invalid("Your credit balance is too low to access the Anthropic API."),
+                "provider_quota_exceeded",
+            ),
+            (
+                402,
+                json!({"type": "error", "error": {"type": "billing_error", "message": "payment"}})
+                    .to_string(),
+                "provider_quota_exceeded",
+            ),
+        ] {
+            let mut transport = StubTransport {
+                responses: vec![Ok(HttpResponse {
+                    status,
+                    body: body.clone(),
+                })],
+                ..Default::default()
+            };
+            let AnthropicResult::Failed(failure) = anthropic_generate_with(
+                &request(),
+                &config(Some("configured-secret"), None),
+                &mut transport,
+            ) else {
+                panic!("{status} must fail");
+            };
+            assert_eq!(failure.reason_code.as_deref(), Some(reason), "{body}");
+            assert_eq!(failure.detail.as_deref(), Some(body.as_str()));
+        }
     }
 
     #[test]

@@ -209,6 +209,38 @@ fn accepted_then_closed_is_endpoint_unreachable() {
 }
 
 #[test]
+fn a_reply_lost_after_a_success_status_is_an_unreadable_answer() {
+    solstone_core_tokens::count("warm");
+    let listener = TcpListener::bind("127.0.0.1:0").expect("listener");
+    let address = listener.local_addr().expect("address");
+    let server = thread::spawn(move || {
+        let (mut stream, _) = listener.accept().expect("accept client");
+        read_request(&mut stream);
+        stream
+            .write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 400\r\n\r\n{\"id\":",
+            )
+            .expect("write part of a reply");
+    });
+    let journal = journal_path();
+    let result = endpoint_generate(
+        &request(Some(5.0)),
+        &endpoint(&format!("http://{address}")),
+        &served_window_config(),
+        &EndpointRuntime::default(),
+    );
+    assert_eq!(
+        result,
+        EndpointResult::Failed(EndpointFailure {
+            reason_code: Some("provider_response_invalid".into()),
+            detail: None,
+        })
+    );
+    server.join().expect("join server");
+    let _ = std::fs::remove_dir_all(journal);
+}
+
+#[test]
 fn accepted_but_silent_is_capacity_exhausted_then_released_response_succeeds() {
     // The token counter loads once per process; keep that out of the 0.2 s deadline,
     // or the request can time out before it connects and the silent server waits forever.

@@ -459,10 +459,9 @@ impl<R: Read> SseParser<R> {
                         self.pos = 0;
                         self.len = n;
                     }
-                    Err(e) => {
-                        let ureq_err = ureq::Error::from(e);
-                        return Err(classify_ureq_error(ureq_err));
-                    }
+                    // Only a success status is streamed, so a stream lost
+                    // here is no outage (see `classify_body_error`).
+                    Err(_) => return Err(EndpointTransportError::Other),
                 }
             }
 
@@ -629,15 +628,7 @@ fn parse_stream<R: Read, C: ChatGptCredential>(
         let line = match parser.next_line() {
             Ok(Some(l)) => l,
             Ok(None) => break,
-            Err(EndpointTransportError::Capacity) => return failure("provider_unavailable"),
-            Err(EndpointTransportError::Connection) => return failure("network_unreachable"),
-            Err(
-                EndpointTransportError::ClosedBeforeResponse
-                | EndpointTransportError::StatusExpired
-                | EndpointTransportError::Other,
-            ) => {
-                return failure("provider_response_invalid");
-            }
+            Err(_) => return failure("provider_response_invalid"),
         };
 
         if line.is_empty() {
@@ -1070,6 +1061,47 @@ mod tests {
                 detail: None
             })
         );
+    }
+
+    #[test]
+    fn a_stream_lost_after_a_success_status_is_not_an_outage() {
+        struct LostReader(&'static [u8], std::io::ErrorKind);
+        impl Read for LostReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.0.is_empty() {
+                    return Err(self.1.into());
+                }
+                let sent = self.0.len().min(buf.len());
+                buf[..sent].copy_from_slice(&self.0[..sent]);
+                self.0 = &self.0[sent..];
+                Ok(sent)
+            }
+        }
+        for kind in [
+            std::io::ErrorKind::TimedOut,
+            std::io::ErrorKind::ConnectionReset,
+            std::io::ErrorKind::UnexpectedEof,
+        ] {
+            let started = b"data: {\"type\":\"response.output_text.delta\",\"delta\":\"hi\"}\n\n";
+            for sent in [&b""[..], started] {
+                assert_eq!(
+                    parse_stream(
+                        LostReader(sent, kind),
+                        &sample_request(),
+                        "gpt-test",
+                        crate::thinking::Thinking::Off,
+                        &MockCredential::new("plan-token"),
+                        "plan-token",
+                        &["plan-token".to_string()],
+                    ),
+                    ChatGptResult::Failed(ChatGptFailure {
+                        reason_code: Some("provider_response_invalid".to_string()),
+                        detail: None
+                    }),
+                    "{kind:?}"
+                );
+            }
+        }
     }
 
     // Acceptance 4: documented_only response.failed, error event, response.incomplete

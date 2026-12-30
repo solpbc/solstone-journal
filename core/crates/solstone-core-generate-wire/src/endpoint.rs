@@ -18,7 +18,9 @@ use solstone_core_local::{
 };
 use solstone_core_spp_ratls::AttestationStateStore;
 
-use crate::transport::{capture_provider_detail, classify_ureq_error, request_timeout};
+use crate::transport::{
+    capture_provider_detail, classify_body_error, classify_ureq_error, request_timeout,
+};
 
 const ENDPOINT_MODELS_TIMEOUT: Duration = Duration::from_millis(2_500);
 pub const ENDPOINT_SERVED_WINDOW_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -987,7 +989,7 @@ fn endpoint_request(
     let body = response
         .into_body()
         .read_to_string()
-        .map_err(classify_ureq_error)?;
+        .map_err(|error| classify_body_error(status, error))?;
     Ok(HttpResponse { status, body })
 }
 

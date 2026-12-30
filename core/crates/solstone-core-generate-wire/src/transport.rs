@@ -60,7 +60,7 @@ pub(crate) fn post_json(
 /// A provider that sent a success status has done the work and may bill for it,
 /// so a reply lost after that is no outage: it counts against the request, and
 /// a repeat is set aside rather than paid for again without end.
-fn classify_body_error(status: u16, error: ureq::Error) -> EndpointTransportError {
+pub(crate) fn classify_body_error(status: u16, error: ureq::Error) -> EndpointTransportError {
     if (200..300).contains(&status) {
         EndpointTransportError::Other
     } else {
