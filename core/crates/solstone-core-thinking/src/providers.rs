@@ -2062,7 +2062,7 @@ fn local_status(
     json!({"selected":selected,"configured":configured,"generate_ready":ready,"issues":issues})
 }
 fn reachable(url: &str) -> bool {
-    let Some(target) = socket_target(url) else {
+    let Some(target) = solstone_core_local::endpoint::endpoint_socket_target(url) else {
         return false;
     };
     // Resolve names too: an owner's endpoint is usually a hostname (a hosted
@@ -2073,32 +2073,6 @@ fn reachable(url: &str) -> bool {
     addresses
         .take(2)
         .any(|address| TcpStream::connect_timeout(&address, Duration::from_millis(250)).is_ok())
-}
-
-/// The `host:port` an endpoint URL connects to, with the scheme's default port
-/// when the URL names none.
-fn socket_target(url: &str) -> Option<String> {
-    let (rest, default_port) = if let Some(rest) = url.strip_prefix("https://") {
-        (rest, 443)
-    } else {
-        (url.strip_prefix("http://")?, 80)
-    };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
-    let host_port = authority
-        .rsplit_once('@')
-        .map_or(authority, |(_, host)| host);
-    if host_port.is_empty() {
-        return None;
-    }
-    let has_port = match host_port.strip_prefix('[') {
-        Some(bracketed) => bracketed.contains("]:"),
-        None => host_port.contains(':'),
-    };
-    Some(if has_port {
-        host_port.to_owned()
-    } else {
-        format!("{host_port}:{default_port}")
-    })
 }
 
 #[cfg(test)]
@@ -5440,34 +5414,6 @@ mod tests {
         )
         .expect("config writes");
         path
-    }
-
-    #[test]
-    fn an_endpoint_url_names_the_host_and_port_it_connects_to() {
-        use super::socket_target;
-        assert_eq!(
-            socket_target("https://bedrock-runtime.us-east-1.amazonaws.com/openai").as_deref(),
-            Some("bedrock-runtime.us-east-1.amazonaws.com:443")
-        );
-        assert_eq!(
-            socket_target("http://mybox.local:8000/v1").as_deref(),
-            Some("mybox.local:8000")
-        );
-        assert_eq!(
-            socket_target("http://127.0.0.1").as_deref(),
-            Some("127.0.0.1:80")
-        );
-        assert_eq!(
-            socket_target("http://[::1]:8080/x").as_deref(),
-            Some("[::1]:8080")
-        );
-        assert_eq!(socket_target("https://[::1]").as_deref(), Some("[::1]:443"));
-        assert_eq!(
-            socket_target("https://user:pw@host.example/v1").as_deref(),
-            Some("host.example:443")
-        );
-        assert_eq!(socket_target("ftp://host.example"), None);
-        assert_eq!(socket_target("https:///v1"), None);
     }
 
     /// The row of a cloud service holds a key's presence and nothing about a

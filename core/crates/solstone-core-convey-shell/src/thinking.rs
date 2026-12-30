@@ -2277,7 +2277,9 @@ async fn update_endpoint(
     else {
         return missing_field(locale, "endpoint_url");
     };
-    let Some(normalized) = normalize_endpoint(endpoint_url) else {
+    let Some(normalized) =
+        solstone_core_local::endpoint::validate_and_normalize_endpoint_url(endpoint_url)
+    else {
         return envelope(
             "invalid_config_value",
             text(
@@ -2564,31 +2566,6 @@ fn json_display(value: &Value) -> String {
         Value::Null => "None".to_owned(),
         value => value.to_string(),
     }
-}
-
-fn normalize_endpoint(value: &str) -> Option<String> {
-    let value = value.trim();
-    // Owners paste `HTTPS://…` too; the scheme is case-insensitive, so accept it
-    // and store it lowercased.
-    let scheme = ["http://", "https://"].into_iter().find(|prefix| {
-        value
-            .get(..prefix.len())
-            .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
-            && !value[prefix.len()..]
-                .split('/')
-                .next()
-                .unwrap_or("")
-                .is_empty()
-    })?;
-    let value = format!("{scheme}{}", &value[scheme.len()..]);
-    let value = value.trim_end_matches('/');
-    Some(
-        value
-            .strip_suffix("/v1")
-            .unwrap_or(value)
-            .trim_end_matches('/')
-            .to_owned(),
-    )
 }
 
 fn envelope(
@@ -2983,19 +2960,6 @@ mod tests {
 
     const AUDIO_DEFERRAL: &str = "transcription is waiting. nothing is sent until your journal verifies the service. your audio stays on your device and is transcribed later, after the check passes.";
 
-    #[test]
-    fn endpoint_scheme_is_case_insensitive_and_stored_lowercase() {
-        assert_eq!(
-            super::normalize_endpoint("HTTPS://Models.Example/v1/").as_deref(),
-            Some("https://Models.Example")
-        );
-        assert_eq!(
-            super::normalize_endpoint("http://127.0.0.1:8080").as_deref(),
-            Some("http://127.0.0.1:8080")
-        );
-        assert_eq!(super::normalize_endpoint("ftp://example.invalid"), None);
-        assert_eq!(super::normalize_endpoint("https:///v1"), None);
-    }
     #[tokio::test]
     async fn no_hardware_check_refuses_confidential_turn_on() {
         assert!(super::not_offered_refusal(crate::window_catalog::ENGLISH, true).is_none());

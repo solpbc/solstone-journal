@@ -609,7 +609,7 @@ fn local_endpoint(config: &Map<String, Value>) -> LocalEndpoint {
     };
     LocalEndpoint {
         state: state.to_owned(),
-        base_url: normalize_local_endpoint(endpoint_url),
+        base_url: normalize_endpoint_url(endpoint_url),
         served_model_id: served_model_id.to_owned(),
         credential: local
             .and_then(|local| local.get("credential"))
@@ -645,18 +645,27 @@ fn spp_provenance_matches(config: &Map<String, Value>, endpoint: &LocalEndpoint)
     else {
         return false;
     };
-    normalize_local_endpoint(block_url) == endpoint.base_url
+    normalize_endpoint_url(block_url) == endpoint.base_url
         && block_model == endpoint.served_model_id
         && block_fingerprint == sha256_text(endpoint.credential.as_deref().unwrap_or(""))
 }
 
-fn normalize_local_endpoint(value: &str) -> String {
+/// The base URL an owner's endpoint is called at and fingerprinted by. A pasted
+/// `HTTPS://` is the same scheme in lowercase, and the `/v1` is added per call.
+pub fn normalize_endpoint_url(value: &str) -> String {
     let trimmed = value.trim_end_matches('/');
-    trimmed
+    let base = trimmed
         .strip_suffix("/v1")
         .unwrap_or(trimmed)
-        .trim_end_matches('/')
-        .to_owned()
+        .trim_end_matches('/');
+    match base.split_once("://") {
+        Some((scheme, rest))
+            if scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https") =>
+        {
+            format!("{}://{rest}", scheme.to_ascii_lowercase())
+        }
+        _ => base.to_owned(),
+    }
 }
 
 fn sha256_text(value: &str) -> String {

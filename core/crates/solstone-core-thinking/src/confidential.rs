@@ -882,25 +882,11 @@ fn validate_handoff(handoff: &Map<String, Value>) -> Option<Map<String, Value>> 
             .filter(|value| !value.is_empty())?;
         values.insert(field.to_owned(), Value::String(value.to_owned()));
     }
-    let endpoint = normalize_endpoint_url(values["endpoint_url"].as_str().expect("string"))?;
+    let endpoint = solstone_core_local::endpoint::validate_and_normalize_endpoint_url(
+        values["endpoint_url"].as_str().expect("string"),
+    )?;
     values.insert("endpoint_url".to_owned(), Value::String(endpoint));
     Some(values)
-}
-
-fn normalize_endpoint_url(value: &str) -> Option<String> {
-    let value = value.trim().trim_end_matches('/');
-    let valid = ["http://", "https://"].iter().any(|prefix| {
-        value
-            .strip_prefix(prefix)
-            .is_some_and(|host| !host.is_empty() && !host.starts_with('/'))
-    });
-    valid.then(|| {
-        value
-            .strip_suffix("/v1")
-            .unwrap_or(value)
-            .trim_end_matches('/')
-            .to_owned()
-    })
 }
 
 fn fingerprint(credential: &str) -> String {
@@ -1343,6 +1329,20 @@ mod tests {
         assert!(registry.finish(SERVICE_SPP, handle, handoff_outcome));
         assert_ne!(registry.operation_raw(SERVICE_SPP)["phase"], "enabled");
         assert_ne!(registry.operation(SERVICE_SPP)["phase"], "not_verified");
+    }
+
+    #[test]
+    fn a_handoff_address_is_read_as_an_entered_one_is() {
+        let mut handoff = sample_handoff();
+        handoff["endpoint_url"] = json!(" HTTPS://Handoff.Example/v1/ ");
+        assert_eq!(
+            validate_handoff(&handoff).expect("a handoff")["endpoint_url"],
+            "https://Handoff.Example"
+        );
+        for refused in ["https:///v1", "ftp://handoff.example"] {
+            handoff["endpoint_url"] = json!(refused);
+            assert_eq!(validate_handoff(&handoff), None, "{refused}");
+        }
     }
 
     #[test]

@@ -491,19 +491,24 @@ pub fn update_endpoint(
         journal,
         "local_endpoint_update",
         |local| {
-            use solstone_core_local::endpoint::normalize_endpoint_url;
             let same_destination = local
                 .get("endpoint_url")
                 .and_then(Value::as_str)
                 .is_some_and(|old| {
                     !old.trim().is_empty()
-                        && normalize_endpoint_url(old.trim())
-                            == normalize_endpoint_url(endpoint_url.trim())
+                        && solstone_core_local::endpoint::same_endpoint_destination(
+                            old,
+                            &endpoint_url,
+                        )
                 });
-            local.insert(
-                "endpoint_url".to_owned(),
-                Value::String(endpoint_url.clone()),
-            );
+            // Another spelling of the same address isn't a change: what is known
+            // about the endpoint and its key is stored by the first one.
+            if !same_destination {
+                local.insert(
+                    "endpoint_url".to_owned(),
+                    Value::String(endpoint_url.clone()),
+                );
+            }
             local.insert(
                 "served_model_id".to_owned(),
                 Value::String(served_model_id.clone()),
@@ -665,6 +670,59 @@ mod tests {
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).expect("journal directory creates");
         path
+    }
+
+    #[test]
+    fn another_spelling_of_the_same_address_keeps_its_key() {
+        let root = tempfile::tempdir().unwrap();
+        let config = root.path().join("config/journal.json");
+        fs::create_dir_all(config.parent().unwrap()).unwrap();
+        let kept = |old: &str, new: &str| {
+            fs::write(
+                &config,
+                json!({"providers": {"local": {
+                    "endpoint_url": old,
+                    "served_model_id": "original",
+                    "credential": "fixture-key",
+                }}})
+                .to_string(),
+            )
+            .unwrap();
+            let saved = super::update_endpoint(root.path(), new.into(), "edited".into(), None)
+                .unwrap()["local_endpoint"]
+                .clone();
+            assert_eq!(saved["served_model_id"], "edited");
+            let kept = saved["credential_configured"] == json!(true);
+            // A key goes on with the address it was saved under.
+            assert_eq!(saved["endpoint_url"], if kept { old } else { new });
+            kept
+        };
+        for (old, new) in [
+            ("https://Models.Example/team", "https://models.example/team"),
+            ("HTTPS://models.example/team", "https://models.example/team"),
+            (
+                "https://models.example:443/team",
+                "https://models.example/team/v1/",
+            ),
+            ("http://models.example:80", "http://models.example"),
+            ("http://[::1]:80/v1", "http://[::1]"),
+            ("not a url", "not a url/"),
+        ] {
+            assert!(kept(old, new), "{old} -> {new}");
+            assert!(kept(new, old), "{new} -> {old}");
+        }
+        for (old, new) in [
+            ("https://models.example", "http://models.example"),
+            ("https://models.example", "https://models.example:80"),
+            ("https://models.example/a", "https://models.example/b"),
+            ("https://models.example/a", "https://models.example/A"),
+            ("https://a@models.example", "https://b@models.example"),
+            ("https://models.example", "https://models.example.invalid"),
+            ("not a url", "another"),
+        ] {
+            assert!(!kept(old, new), "{old} -> {new}");
+            assert!(!kept(new, old), "{new} -> {old}");
+        }
     }
 
     #[test]

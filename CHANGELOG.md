@@ -42,6 +42,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your own name has a hyphen, an apostrophe or certain marks, like Jean-Luc, O'Brien, प्रिया or น้ำฝน, an experience write-up could still guess your gender from it. new write-ups ask the model to follow the pronouns you chose.
 - if your Claude account reaches its spending limit or runs out of credit, your journal now says the usage limit was reached. before, it said it couldn't read Claude's answer.
 - if the connection to ChatGPT or your own endpoint drops partway through an answer, your journal now says the answer couldn't be read, not that it couldn't connect.
+- saving your own endpoint again with its address typed a little differently, such as `Example.com` for `example.com`, no longer clears its key.
 
 ## [2.0.126] - 2026-12-30
 

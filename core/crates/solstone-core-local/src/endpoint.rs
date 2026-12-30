@@ -4,6 +4,7 @@
 //! Canonical resolution of the configured local inference endpoint.
 
 use serde_json::{Map, Value};
+pub use solstone_core_brain::normalize_endpoint_url;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LocalEndpointResolution {
@@ -123,20 +124,78 @@ pub fn served_window_from_models_response(data: &Value, served_model_id: &str) -
         .and_then(|window| u32::try_from(window).ok())
 }
 
-pub fn normalize_endpoint_url(value: &str) -> String {
-    let trimmed = value.trim_end_matches('/');
-    trimmed
-        .strip_suffix("/v1")
-        .unwrap_or(trimmed)
-        .trim_end_matches('/')
-        .to_owned()
+/// The base URL for an address the owner entered, or `None` when it isn't an
+/// `http` or `https` address with a host.
+pub fn validate_and_normalize_endpoint_url(value: &str) -> Option<String> {
+    let url = normalize_endpoint_url(value.trim());
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    (!rest.is_empty() && !rest.starts_with('/')).then_some(url)
+}
+
+/// Where a call to an endpoint goes.
+#[derive(PartialEq, Eq)]
+struct Destination<'a> {
+    https: bool,
+    user_info: Option<&'a str>,
+    host: String,
+    port: u16,
+    path: &'a str,
+}
+
+fn destination(url: &str) -> Option<Destination<'_>> {
+    let (https, rest) = match url.strip_prefix("https://") {
+        Some(rest) => (true, rest),
+        None => (false, url.strip_prefix("http://")?),
+    };
+    let (authority, path) = rest.split_at(rest.find(['/', '?', '#']).unwrap_or(rest.len()));
+    let (user_info, host_port) = match authority.rsplit_once('@') {
+        Some((user_info, host_port)) => (Some(user_info), host_port),
+        None => (None, authority),
+    };
+    // A bracketed IPv6 host has colons of its own.
+    let port_at = host_port
+        .rfind(':')
+        .filter(|colon| host_port.rfind(']').is_none_or(|bracket| bracket < *colon));
+    let (host, port) = match port_at {
+        Some(colon) => (&host_port[..colon], host_port[colon + 1..].parse().ok()?),
+        None => (host_port, if https { 443 } else { 80 }),
+    };
+    (!host.is_empty()).then(|| Destination {
+        https,
+        user_info,
+        host: host.to_ascii_lowercase(),
+        port,
+        path,
+    })
+}
+
+/// Whether two spellings of an endpoint's address send a call to the same place.
+/// The case of the host and scheme doesn't matter, and neither does a default
+/// port that is written out.
+pub fn same_endpoint_destination(left: &str, right: &str) -> bool {
+    let left = normalize_endpoint_url(left.trim());
+    let right = normalize_endpoint_url(right.trim());
+    match (destination(&left), destination(&right)) {
+        (Some(left), Some(right)) => left == right,
+        _ => left == right,
+    }
+}
+
+/// The `host:port` an endpoint URL connects to, with the scheme's default port
+/// when the URL names none.
+pub fn endpoint_socket_target(url: &str) -> Option<String> {
+    let url = normalize_endpoint_url(url.trim());
+    let Destination { host, port, .. } = destination(&url)?;
+    Some(format!("{host}:{port}"))
 }
 
 #[cfg(test)]
 mod tests {
     use serde_json::json;
     use sha2::{Digest, Sha256};
-    use solstone_core_brain::derive_active_brain_lane;
+    use solstone_core_brain::{build_active_brain_fingerprint, derive_active_brain_lane};
 
     use super::*;
 
@@ -154,6 +213,75 @@ mod tests {
                 },
             },
         })
+    }
+
+    #[test]
+    fn the_address_called_and_the_address_fingerprinted_are_one_address() {
+        let endpoint = |url: &str| config(local_config(json!(url), json!("served")));
+        let entered = endpoint("HTTPS://Models.Example/Team/v1/");
+        let LocalEndpointResolution::Byo(called) = resolve_local_endpoint(&entered) else {
+            panic!("an endpoint");
+        };
+        assert_eq!(called.base_url, "https://Models.Example/Team");
+        let fingerprint = |config: &Map<String, Value>| {
+            build_active_brain_fingerprint(config, &[7; 32], None, None)
+                .unwrap()
+                .expect("a fingerprint")
+        };
+        assert_eq!(
+            fingerprint(&entered),
+            fingerprint(&endpoint(&called.base_url))
+        );
+        assert_ne!(
+            fingerprint(&entered),
+            fingerprint(&endpoint("https://models.example/Other"))
+        );
+    }
+
+    #[test]
+    fn an_entered_address_needs_a_web_scheme_and_a_host() {
+        for (entered, base_url) in [
+            (" HTTPS://Models.Example/v1/ ", "https://Models.Example"),
+            ("http://127.0.0.1:8080", "http://127.0.0.1:8080"),
+        ] {
+            assert_eq!(
+                validate_and_normalize_endpoint_url(entered).as_deref(),
+                Some(base_url)
+            );
+        }
+        for entered in [
+            "",
+            "ftp://example.invalid",
+            "https:///v1",
+            "https://",
+            "models.example",
+        ] {
+            assert_eq!(
+                validate_and_normalize_endpoint_url(entered),
+                None,
+                "{entered}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_endpoint_url_names_the_host_and_port_it_connects_to() {
+        for (url, target) in [
+            (
+                "https://bedrock-runtime.us-east-1.amazonaws.com/openai",
+                Some("bedrock-runtime.us-east-1.amazonaws.com:443"),
+            ),
+            ("http://mybox.local:8000/v1", Some("mybox.local:8000")),
+            ("http://127.0.0.1", Some("127.0.0.1:80")),
+            ("http://[::1]:8080/x", Some("[::1]:8080")),
+            ("https://[::1]", Some("[::1]:443")),
+            ("https://user:pw@host.example/v1", Some("host.example:443")),
+            ("HTTPS://host.example/v1", Some("host.example:443")),
+            ("ftp://host.example", None),
+            ("https:///v1", None),
+        ] {
+            assert_eq!(endpoint_socket_target(url).as_deref(), target, "{url}");
+        }
     }
 
     #[test]

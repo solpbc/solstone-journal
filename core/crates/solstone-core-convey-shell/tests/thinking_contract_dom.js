@@ -5870,6 +5870,38 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(!shownSections(p).includes('main'), 'the form stays');
   });
 
+  await test('the same address saved in another spelling is known by the one the journal keeps', async () => {
+    const save = changes['save an endpoint'];
+    const kept = { enabled: true, endpoint_url: 'https://Models.Example:443/Team', served_model_id: 'before', credential_configured: true };
+    const again = Object.assign({}, save, {
+      journal: () => { const j = save.journal(); j.providers.local_override = clone(kept); return j; },
+      commit: (j) => { j.providers.local_override.served_model_id = 'lab'; },
+      before: async (p) => {
+        await pressFrom(p, 'byoModeEndpoint', 500);
+        typeInto(p, 'localEndpointUrl', 'https://models.example/Team/v1');
+        typeInto(p, 'localEndpointModel', 'lab');
+      },
+    });
+    for (const mode of ['ok', 'commit, then a 500', 'commit, then no answer']) {
+      const { p, t, j } = await lossy(again);
+      const blocks = () => Boolean(p.window.SolViews.current().ctx.kept.blocks());
+      assert.strictEqual(blocks(), true, 'another model is typed');
+      // The form stays when its model can't be checked.
+      p.holds.unshift((call) => {
+        if (call.url !== at('local/endpoint/check')) return false;
+        Promise.resolve().then(() => call.answer({ image_check: { status: 'unchecked', reason: 'unavailable' } }));
+        return true;
+      });
+      t.mode = mode;
+      await t.press(6000);
+      assert.strictEqual(j.providers.local_override.endpoint_url, kept.endpoint_url);
+      assert.ok(!save.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), `${mode}: the save is confirmed (${save.line(p)})`);
+      assert.strictEqual(blocks(), false, `${mode}: nothing is left to save`);
+      typeInto(p, 'localEndpointUrl', 'https://models.example/team');
+      assert.strictEqual(blocks(), true, `${mode}: another path is another place`);
+    }
+  });
+
   await test('a saved endpoint is put to use itself, whichever provider is open by then', async () => {
     const { p, t } = await lossy(changes['save an endpoint']);
     const write = (call) => call.method === 'POST' && call.url === at('local/endpoint');

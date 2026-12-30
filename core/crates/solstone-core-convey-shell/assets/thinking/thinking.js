@@ -278,7 +278,7 @@ window.SolViews.register('thinking', (() => {
       || (differs('byoModelInput', preselectByoModel(selectedByoProvider(), state.providers)) && !saving('byoModelSave'))
       || (differs('chatgptRedirectUrl') && !saving('chatgptFinish'))
       || (!saving('localEndpointSave') && (differs('localEndpointCredential')
-        || differs('localEndpointUrl', endpoint.endpoint_url || '', keptEndpointUrl)
+        || differs('localEndpointUrl', endpoint.endpoint_url || '', storedEndpointUrl(endpoint.endpoint_url))
         || differs('localEndpointModel', endpoint.served_model_id || '')));
   }
 
@@ -5617,7 +5617,7 @@ window.SolViews.register('thinking', (() => {
 
   function renderLocalEndpoint() {
     const endpoint = userEndpointConfigured() ? (state.providers.local_override || {}) : {};
-    renderEndpointField($('localEndpointUrl'), endpoint.endpoint_url || '', keptEndpointUrl);
+    renderEndpointField($('localEndpointUrl'), endpoint.endpoint_url || '', storedEndpointUrl(endpoint.endpoint_url));
     renderEndpointField($('localEndpointModel'), endpoint.served_model_id || '', (model) => model.trim());
   }
 
@@ -6984,7 +6984,7 @@ window.SolViews.register('thinking', (() => {
     const servedModel = payload.served_model_id.trim();
     // Only the address and the model can be read back, and whether there is a
     // credential. A new credential for the same two can't be told from the old.
-    const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
+    const holds = ({local_override: kept}) => Boolean(kept) && sameEndpointUrl(kept.endpoint_url || '', url) && kept.served_model_id === servedModel
       && (!withCredential || kept.credential_configured === true);
     const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
     const intent = JSON.stringify({...payload, credential: withCredential && mark});
@@ -7017,6 +7017,20 @@ window.SolViews.register('thinking', (() => {
       if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
         setSelectedByoProvider('local');
         state.byoMode = 'endpoint';
+  // Whether two spellings of an address are one place, as the journal decides it:
+  // the case of the host and a default port that is written out don't count.
+  function sameEndpointUrl(left, right) {
+    const place = (url) => keptEndpointUrl(url).replace(/^(https?):\/\/([^/?#]*@)?([^/?#]*)/, (_all, scheme, who = '', host) => (
+      `${scheme}://${who}${host.toLowerCase().replace(scheme === 'https' ? /:443$/ : /:80$/, '')}`));
+    return place(left) === place(right);
+  }
+
+  // The address as the journal has it after a save: the same place saved again
+  // keeps the spelling it has.
+  function storedEndpointUrl(saved) {
+    return (url) => (saved && sameEndpointUrl(url, saved) ? saved : keptEndpointUrl(url));
+  }
+
       }
       if (!goes()) {
         tellElsewhere(endpointSaved, window.SolWrites.unsettledText('not_sent'));
