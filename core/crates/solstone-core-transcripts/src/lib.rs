@@ -378,8 +378,9 @@ impl ScreenTranscript {
     }
 }
 
-/// A raw producer file larger than this keeps no [`EntrySource`]:
-/// a long cluster should not hold every record twice. Speech grounding uses
+/// A raw producer file larger than this keeps no bulk records or chunk text.
+/// Long Granola meetings keep only chunk positions for counting speech.
+/// Speech grounding uses
 /// [`speech_evidence_for_span`] rather than depending on this bulk retention.
 pub const ENTRY_SOURCE_MAX_BYTES: usize = 64 * 1024;
 
@@ -563,6 +564,8 @@ struct Segment {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PerceptProjection {
     Generic,
+    /// The same sources, with imported voice labels rendered for thinking.
+    Talent,
     ScreenTalent,
     /// Generic, with screen lines marked by how long they have been showing,
     /// and browser reads limited to pages in front of a focused window.
@@ -607,7 +610,7 @@ pub fn cluster_with_memory(
     day: &str,
     sources: &Sources,
 ) -> (ScreenTranscript, SourceCounts, MemoryContext) {
-    cluster_with_projection_and_memory(root, day, sources, PerceptProjection::Generic)
+    cluster_with_projection_and_memory(root, day, sources, PerceptProjection::Talent)
 }
 
 pub fn cluster_for_screen_talent(
@@ -697,7 +700,7 @@ pub fn cluster_period_with_memory(
         key,
         sources,
         stream,
-        PerceptProjection::Generic,
+        PerceptProjection::Talent,
     )
 }
 
@@ -860,7 +863,7 @@ pub fn cluster_span_with_memory(
         span,
         sources,
         stream,
-        PerceptProjection::Generic,
+        PerceptProjection::Talent,
     )
     .map_err(|error| error.to_string())
 }
@@ -1519,10 +1522,9 @@ fn process_segment(
             let speakers = voiced
                 .as_ref()
                 .and_then(|(source, names, _)| (stem == Some(source.as_str())).then_some(names));
-            let mode = if projection == PerceptProjection::SpeechEvidence {
-                projection
-            } else {
-                PerceptProjection::Generic
+            let mode = match projection {
+                PerceptProjection::Generic | PerceptProjection::SpeechEvidence => projection,
+                _ => PerceptProjection::Talent,
             };
             let numbers = stem.and_then(|stem| run_numbers.get(stem));
             let mut prefix = "transcript";
@@ -2540,7 +2542,15 @@ fn raw_content_from_text(
         }
         _ => {
             let (records, unparsed_lines) = parse_raw_percept_records(&text);
-            let produced = produce_raw_percept_chunks_by_shape(family, Some(&rel), &records);
+            let mut produced = produce_raw_percept_chunks_by_shape(family, Some(&rel), &records);
+            let granola = projection == PerceptProjection::Talent
+                && produced.agent_override.as_deref() == Some("granola");
+            if granola {
+                solstone_core_format::content::granola::label_for_thinking(
+                    &mut produced,
+                    OWNER_VOICE,
+                );
+            }
             if projection == PerceptProjection::SpeechEvidence {
                 speech_evidence = Some(numeric_speech_evidence(path, &records, &produced));
             }
@@ -2552,7 +2562,8 @@ fn raw_content_from_text(
             } else {
                 ENTRY_SOURCE_MAX_BYTES
             };
-            if projection != PerceptProjection::SpeechEvidence && text.len() <= source_limit {
+            let retain_rows = text.len() <= source_limit;
+            if projection != PerceptProjection::SpeechEvidence && (retain_rows || granola) {
                 source = Some(EntrySource {
                     conversation_medium: None,
                     path: path.to_owned(),
@@ -2560,13 +2571,19 @@ fn raw_content_from_text(
                     rendered_range: 0..0,
                     stream: segment.record_stream().map(str::to_owned),
                     file: name.to_owned(),
-                    chunks: produced
-                        .chunks
-                        .iter()
-                        .filter_map(|chunk| Some((chunk.content.clone(), chunk.source.clone()?)))
-                        .collect(),
+                    chunks: if retain_rows {
+                        produced
+                            .chunks
+                            .iter()
+                            .filter_map(|chunk| {
+                                Some((chunk.content.clone(), chunk.source.clone()?))
+                            })
+                            .collect()
+                    } else {
+                        Vec::new()
+                    },
                     chunk_offsets: Vec::new(),
-                    records,
+                    records: if retain_rows { records } else { Vec::new() },
                     unparsed_lines,
                     voice_named: speakers
                         .map(|speakers| speakers.keys().copied().collect())

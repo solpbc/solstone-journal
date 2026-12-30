@@ -99,14 +99,8 @@ pub(super) fn render(metadata: &JsonObject, records: &[JsonObject]) -> ProducedC
         let Some(at) = record.get("source_ms").and_then(Value::as_i64) else {
             continue;
         };
-        let text = record.get("text").and_then(Value::as_str).unwrap_or("");
         let label = record.get("speaker").and_then(Value::as_str).unwrap_or("");
-        let time = record.get("start").and_then(Value::as_str).unwrap_or("");
-        chunks.push(recorded_chunk(
-            format!("[{time}] {label}: {text}"),
-            at,
-            record,
-        ));
+        chunks.push(recorded_chunk(speech(record, label), at, record));
     }
     ProducedChunks {
         chunks,
@@ -114,6 +108,44 @@ pub(super) fn render(metadata: &JsonObject, records: &[JsonObject]) -> ProducedC
         header: Some("# Granola meeting".into()),
         error: None,
         warnings: Vec::new(),
+    }
+}
+
+fn speech(record: &JsonObject, label: &str) -> String {
+    let text = record.get("text").and_then(Value::as_str).unwrap_or("");
+    let time = record.get("start").and_then(Value::as_str).unwrap_or("");
+    format!("[{time}] {label}: {text}")
+}
+
+/// Only the rendered speech changes. The heading identifies the source, and
+/// the evidence alongside each turn keeps the attribution as imported.
+pub fn label_for_thinking(produced: &mut ProducedChunks, owner: &str) {
+    let mut voices = std::collections::BTreeMap::new();
+    for chunk in &mut produced.chunks {
+        let Some(record) = chunk.source.as_ref() else {
+            continue;
+        };
+        let Some(label) = record
+            .get("speaker")
+            .and_then(Value::as_str)
+            .and_then(|s| s.strip_prefix("Granola: "))
+        else {
+            continue;
+        };
+        let label = label.trim();
+        let lower = label.to_ascii_lowercase();
+        let speaker = if lower == "me" {
+            owner
+        } else if matches!(lower.as_str(), "them" | "") || super::is_placeholder_query(&lower) {
+            let next = voices.len() + 1;
+            voices
+                .entry(lower)
+                .or_insert_with(|| format!("Speaker {next}"))
+                .as_str()
+        } else {
+            label
+        };
+        chunk.content = speech(record, speaker);
     }
 }
 

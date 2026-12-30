@@ -15,7 +15,9 @@ mod audio;
 pub mod body_records;
 pub mod granola;
 pub mod transactions;
-pub use audio::{BroadcastHeard, OTHER_VOICE, audio_speaker_label, broadcast_heard};
+pub use audio::{
+    BroadcastHeard, OTHER_VOICE, audio_speaker_label, broadcast_heard, is_placeholder_query,
+};
 mod browser;
 pub mod conversation;
 mod day_accumulator;

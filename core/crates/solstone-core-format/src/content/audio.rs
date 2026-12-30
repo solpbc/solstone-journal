@@ -80,6 +80,29 @@ fn audio_source(rel: &str, metadata: Option<&JsonObject>) -> Option<AudioSource>
     })
 }
 
+/// Return whether a normalized query is a recognized placeholder: a label
+/// for someone the source never named, never a name.
+pub fn is_placeholder_query(normalized_query: &str) -> bool {
+    let query = normalized_query.trim();
+    if matches!(
+        query,
+        "unknown" | "unknown speaker" | "speaker" | "participant" | "colleague"
+    ) {
+        true
+    } else if let Some(rest) = query.strip_prefix("speaker ") {
+        (!rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
+            || (rest.len() == 1 && rest.chars().all(|c| c.is_ascii_lowercase()))
+    } else if let Some(rest) = query.strip_prefix("speaker") {
+        !rest.is_empty() && rest.bytes().all(|c| c.is_ascii_digit())
+    } else if let Some(rest) = query.strip_prefix("participant ") {
+        !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())
+    } else if let Some(rest) = query.strip_prefix("colleague ") {
+        rest.len() == 1 && rest.chars().all(|c| c.is_ascii_lowercase())
+    } else {
+        false
+    }
+}
+
 fn speaker_label(record: &JsonObject, heard_from: Option<AudioSource>) -> Option<String> {
     match record.get("speaker") {
         Some(Value::Number(value)) => Some(format!("Speaker {value}")),

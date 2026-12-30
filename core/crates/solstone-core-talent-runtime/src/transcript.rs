@@ -387,7 +387,7 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
         } else if has_activity {
             PerceptProjection::ActivitySpan
         } else {
-            PerceptProjection::Generic
+            PerceptProjection::Talent
         };
         cluster_span_with_projection_and_memory(journal, day, &span, &sources, stream, projection)
             .map_err(|error| match display_locale {

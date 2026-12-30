@@ -524,7 +524,31 @@ pub(crate) fn speaker_count(
         let Some(text) = transcript.get(source.rendered_range.clone()) else {
             continue;
         };
-        for label in text.lines().filter_map(speech_label) {
+        // Granola includes free-form notes beside the speech. Count only
+        // the starts of rendered turns, even when notes quote a transcript.
+        // For a long meeting only the offsets survive. A notes chunk
+        // always opens with a heading, never with a timestamp.
+        let granola = (!source.chunk_offsets.is_empty() && source.records.is_empty())
+            || source.records.first().is_some_and(|r| {
+                r.contains_key(solstone_core_format::content::granola::HEADER_KEY)
+            });
+        let labels = (!granola)
+            .then_some(text)
+            .into_iter()
+            .flat_map(str::lines)
+            .filter_map(speech_label);
+        let turns = source.chunk_offsets.iter().filter_map(|&at| {
+            if !granola || !source.rendered_range.contains(&at) {
+                return None;
+            }
+            speech_label(
+                transcript
+                    .get(at..source.rendered_range.end)?
+                    .lines()
+                    .next()?,
+            )
+        });
+        for label in labels.chain(turns) {
             if label == solstone_core_transcripts::OWNER_VOICE {
                 own += 1;
             } else if label == solstone_core_format::content::OTHER_VOICE {
@@ -961,6 +985,59 @@ mod tests {
         }
         config.remove("activity");
         assert!(prepare(root.path(), &config).unwrap().is_none());
+    }
+
+    #[test]
+    fn granola_speech_reaches_thinking_with_the_reported_speakers() {
+        let root = TempDir::new().unwrap();
+        let stream = "import.granola.not_abcdefghijk123";
+        let path = segment(root.path(), stream, "090000_300", "DISPLAY");
+        let mut lines = vec![
+            json!({"granola":{"title":"Planning","summary_text":"[09:00:00] Pat: quoted"},"granola_start_ms":1793523480000_i64})
+                .to_string(),
+        ];
+        for (index, label) in [
+            "me",
+            "them",
+            "unknown",
+            "Speaker A",
+            "Alex",
+            "Speaker3",
+            "Participant 2",
+        ]
+        .iter()
+        .enumerate()
+        {
+            lines.push(json!({"start":"09:00:00","source_ms":1793523480000_i64+index as i64,"speaker":format!("Granola: {label}"),"text":format!("line: {index}")}).to_string());
+        }
+        fs::write(path.join("audio.jsonl"), lines.join("\n")).unwrap();
+        let mut config = config(&["090000_300"]);
+        config["activity"]["stream"] = json!(stream);
+        let input = transcript::load_transcript(root.path(), &config).unwrap();
+        assert!(input.text.contains("You: line: 0"), "{}", input.text);
+        assert!(input.text.contains("Alex: line: 4"));
+        assert!(!input.text.contains("Granola: "));
+        let count = speaker_count(&input.text, &input.sources).unwrap();
+        assert!(count.contains("You: 1 of 7 lines."), "{count}");
+        assert!(count.contains("Named voices: Alex 1."), "{count}");
+        assert!(count.contains("5 lines. The numbers"), "{count}");
+        let (page, _) = solstone_core_transcripts::cluster(
+            root.path(),
+            "20260101",
+            &transcript::sources_from_config(config["sources"].as_object().unwrap()),
+        );
+        assert!(page.contains("Granola: me"), "{page}");
+        // A long meeting keeps its turn offsets without retaining a second
+        // copy of the producer's records.
+        let mut long = lines.clone();
+        long.extend(lines.iter().skip(1).cycle().take(700).cloned());
+        let text = long.join("\n");
+        assert!(text.len() > solstone_core_transcripts::ENTRY_SOURCE_MAX_BYTES);
+        fs::write(path.join("audio.jsonl"), text).unwrap();
+        let input = transcript::load_transcript(root.path(), &config).unwrap();
+        let count = speaker_count(&input.text, &input.sources).expect("long meeting");
+        assert!(count.contains("You: 101 of 707 lines."), "{count}");
+        assert!(count.contains("Named voices: Alex 101."), "{count}");
     }
 
     #[test]
