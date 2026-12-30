@@ -923,7 +923,22 @@ fn is_you_and_opener(sentence: &str) -> bool {
     )
 }
 
+/// The part of `text` before its first Markdown heading.
+fn before_heading(text: &str) -> &str {
+    let mut start = 0;
+    for line in text.split_inclusive('\n') {
+        let hashes = line.bytes().take_while(|byte| *byte == b'#').count();
+        if (1..=6).contains(&hashes) && line[hashes..].starts_with([' ', '\t']) {
+            return text[..start].trim_end();
+        }
+        start += line.len();
+    }
+    text
+}
+
 fn first_sentence(text: &str) -> Option<&str> {
+    // Notes under a heading are not part of what the opening says.
+    let text = before_heading(text);
     if text.is_empty() {
         return None;
     }
@@ -1302,6 +1317,21 @@ mod tests {
         assert_eq!(
             activity_line("Someone described a trip").as_deref(),
             Some("Someone described a trip")
+        );
+        // Notes under the body are not part of its opening sentence.
+        for body in [
+            "You listened to a podcast about aquifers.\n\n### Screen Notes (unverified)\n- A map was open.",
+            "You listened to a podcast about aquifers\n\n### Screen Notes (unverified)\n- A map was open. More.",
+        ] {
+            let line = activity_line(body).unwrap();
+            assert_eq!(
+                line.trim_end_matches('.'),
+                "Listened to a podcast about aquifers"
+            );
+        }
+        assert_eq!(
+            activity_line("You closed issue #42 and issue #43. Then lunch.").as_deref(),
+            Some("Closed issue #42 and issue #43.")
         );
         assert_eq!(activity_line("  "), None);
         assert_eq!(
