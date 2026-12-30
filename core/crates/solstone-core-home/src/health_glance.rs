@@ -2209,7 +2209,9 @@ mod tests {
             .unwrap();
             let marker = health_dir.join("stream.updated");
             std::fs::write(&marker, "stream\n").unwrap();
-            std::fs::File::open(&marker)
+            std::fs::OpenOptions::new()
+                .write(true)
+                .open(&marker)
                 .unwrap()
                 .set_times(std::fs::FileTimes::new().set_modified(
                     std::time::SystemTime::UNIX_EPOCH
