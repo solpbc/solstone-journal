@@ -14599,3 +14599,7 @@ journal.cli.sol.health.backlog.refresh = last segment check started { $age }. ch
 journal.cli.journal.archive.import.hidden.choices = places or names you hid in the archive are hidden here too.
 
 journal.cli.journal.archive.import.hidden.partial = some places or names from the archive are now hidden here.
+
+journal.cli.backup.destination.saved.unchecked = your backup destination was saved, but your journal couldn't check it. { $error }
+
+journal.cli.backup.destination.concurrent = backup was turned on during the check, so this destination wasn't saved. { $error }

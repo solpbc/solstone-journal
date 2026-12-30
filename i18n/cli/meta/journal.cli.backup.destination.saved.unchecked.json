@@ -1,0 +1,21 @@
+{
+  "description": "A first backup destination was saved when validation failed.",
+  "context": "A first backup destination was saved when validation failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5c8c001fd0f7fbb4fb7c4e2969b5ba956608d039eacc86a89b5df822e1144579",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

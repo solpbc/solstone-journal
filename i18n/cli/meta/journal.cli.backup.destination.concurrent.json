@@ -1,0 +1,21 @@
+{
+  "description": "Another setup enabled backup before the check failed.",
+  "context": "Another setup enabled backup before the check failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9efadcd946761ae5cf73659f46080e138a561212360c5863160237e7818523cc",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -102,6 +102,8 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = Repositori harus diawali dengan { $backend }: (misalnya { $example }).
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } menjalankan penyimpanan cadangan Anda, jadi tidak ada tujuan yang perlu diubah di sini. kelola di portal layanan.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = penyimpanan Anda menolak akses. periksa nama bucket, dan pastikan kredensial ini dapat membaca, menulis, dan menghapus di sana. tidak ada yang disimpan.
@@ -123,6 +125,8 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = penyiapan sebelumnya di sana terputus dan tidak dapat diselesaikan. gunakan folder kosong di bucket Anda. tidak ada yang disimpan.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = tujuan tidak merespons tepat waktu. periksa repositori dan kredensial, lalu coba lagi. tidak ada yang disimpan.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = cadangan tidak dapat disiapkan di sana ({ $reason }). tidak ada yang disimpan.
 

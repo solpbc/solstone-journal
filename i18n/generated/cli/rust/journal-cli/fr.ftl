@@ -102,6 +102,8 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = Le dépôt doit commencer par { $backend } : (par exemple { $example }).
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } exploite le stockage de ta sauvegarde. tu ne peux donc pas changer la destination ici. gère ce stockage dans le portail des services.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = ton stockage a refusé l’accès. vérifie le nom du compartiment, et vérifie que ces identifiants permettent d’y lire, d’y écrire et d’y supprimer. rien n’a été enregistré.
@@ -123,6 +125,8 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = une configuration précédente y a été interrompue et ne peut pas être terminée. utilise un dossier vide dans ton compartiment. rien n’a été enregistré.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = la destination n’a pas répondu à temps. vérifie le dépôt et les identifiants, puis réessaie. rien n’a été enregistré.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = impossible de configurer une sauvegarde à cette destination ({ $reason }). rien n’a été enregistré.
 

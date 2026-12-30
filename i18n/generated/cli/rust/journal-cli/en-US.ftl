@@ -102,6 +102,8 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = The repository must start with { $backend }: (for example { $example }).
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } runs your backup storage, so there's no destination to change here. manage it in the services portal.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was saved.
@@ -123,6 +125,8 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = an earlier setup there was cut short and can't be finished. use an empty folder in your bucket. nothing was saved.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = the destination didn't answer in time. check the repository and credentials, then try again. nothing was saved.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = a backup couldn't be set up there ({ $reason }). nothing was saved.
 

@@ -969,7 +969,14 @@ fn destination_set_with(
     // Nothing was learned against it, so it is saved and the reason given.
     let unchecked = |error: String| {
         runtime_error(match save() {
-            Ok(_) => error,
+            Ok(true) => copy::strings(
+                "journal.cli.backup.destination.saved.unchecked",
+                [("error", &error)],
+            ),
+            Ok(false) => copy::strings(
+                "journal.cli.backup.destination.concurrent",
+                [("error", &error)],
+            ),
             Err(error) => backup_error(error),
         })
     };
@@ -4293,7 +4300,33 @@ mod tests {
             Err("restic unavailable".into())
         });
         assert_eq!(output.stdout, "");
-        assert_eq!(output.stderr, "Error: restic unavailable\n");
+        assert_eq!(output.exit_code, 1);
+        let explanation = |id| copy::strings(id, [("error", "restic unavailable")]);
+        assert!(output.stderr.contains(&explanation(
+            "journal.cli.backup.destination.saved.unchecked"
+        )));
+        let concurrent = tempfile::tempdir().unwrap();
+        let root = concurrent.path();
+        let output = destination_set_from_payload(root, &services, &s3_payload(), || {
+            generate_and_store_keys(root).unwrap();
+            let mut other = destination_from_payload(&s3_payload()).unwrap();
+            other.repository = "s3:bucket/other".into();
+            set_destination(root, &other).unwrap();
+            solstone_core_backup::set_mode(root, "byo").unwrap();
+            set_enabled(root, true).unwrap();
+            Err("restic unavailable".into())
+        });
+        assert_eq!(output.exit_code, 1);
+        assert!(output.stdout.is_empty());
+        assert_eq!(
+            get_destination(root).unwrap().unwrap().repository,
+            "s3:bucket/other"
+        );
+        assert!(
+            output
+                .stderr
+                .contains(&explanation("journal.cli.backup.destination.concurrent"))
+        );
         assert!(get_destination(journal.path()).unwrap().is_some());
         let config = get_backup_config(journal.path()).unwrap();
         assert!(config.get("daily_key").is_none_or(Value::is_null));

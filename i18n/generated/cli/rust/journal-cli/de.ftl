@@ -102,6 +102,8 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = Das Repository muss mit { $backend }: beginnen (zum Beispiel { $example }).
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } betreibt deinen Sicherungsspeicher, hier gibt es also kein Ziel zum Ändern. verwalte ihn im Diensteportal.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = dein Speicher hat den Zugriff verweigert. prüfe den Bucket-Namen und ob diese Zugangsdaten dort lesen, schreiben und löschen dürfen. nichts wurde gespeichert.
@@ -123,6 +125,8 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e73657475702e6375742e73686f7274 = eine frühere Einrichtung dort wurde abgebrochen und lässt sich nicht abschließen. nutze einen leeren Ordner in deinem Bucket. nichts wurde gespeichert.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = das Ziel hat nicht rechtzeitig geantwortet. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde gespeichert.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = eine Sicherung konnte dort nicht eingerichtet werden ({ $reason }). nichts wurde gespeichert.
 
