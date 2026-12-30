@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the journal app on your mac now comes in Vietnamese.
 - when you set up a journal or switch journals, the journal app now shows you any file, folder or link it kept in place of a solstone or journal skill for your agents. you can read how to install the skill or close the notice.
 - the journal app on your mac now comes in Marathi.
 

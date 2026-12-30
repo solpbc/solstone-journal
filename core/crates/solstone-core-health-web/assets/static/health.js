@@ -1381,6 +1381,7 @@ window.SolViews.register('health', {
     ko: '한국어',
     ja: '日本語',
     mr: 'मराठी',
+    vi: 'tiếng Việt',
   });
 
   function formatOcrPackBytes(bytes) {

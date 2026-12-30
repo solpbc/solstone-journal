@@ -246,9 +246,9 @@ mod tests {
             (&["ja-JP", "en-US"][..], "ja"),
             (&["ko"][..], "ko"),
             (&["ko-KR", "en-US"][..], "ko"),
-            (&["vi-VN", "ja-JP"][..], "ja"),
-            (&["vi-VN", "ko-KR"][..], "ko"),
-            (&["vi-VN"][..], "en-US"),
+            (&["tr-TR", "ja-JP"][..], "ja"),
+            (&["tr-TR", "ko-KR"][..], "ko"),
+            (&["tr-TR"][..], "en-US"),
         ] {
             assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
         }
@@ -262,9 +262,25 @@ mod tests {
             (&["mr"][..], "mr"),
             (&["mr-IN", "en-US"][..], "mr"),
             (&["mr-Deva-IN"][..], "mr"),
-            (&["vi-VN", "mr-IN"][..], "mr"),
+            (&["tr-TR", "mr-IN"][..], "mr"),
             (&["hi-IN", "mr-IN"][..], "hi"),
-            (&["vi-VN"][..], "en-US"),
+            (&["tr-TR"][..], "en-US"),
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
+        }
+    }
+
+    #[test]
+    fn vietnamese_negotiates_to_its_packaged_locale() {
+        let supported = &["en-US", "fr", "vi"];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for (input, expected) in [
+            (&["vi"][..], "vi"),
+            (&["vi-VN", "en-US"][..], "vi"),
+            (&["vi-Latn-VN"][..], "vi"),
+            (&["tr-TR", "vi-VN"][..], "vi"),
+            (&["fr-FR", "vi-VN"][..], "fr"),
+            (&["tr-TR"][..], "en-US"),
         ] {
             assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
         }

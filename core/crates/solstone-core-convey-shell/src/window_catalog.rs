@@ -136,6 +136,14 @@ mod tests {
             with_portal_language(ended_access.clone(), Some("en-US")),
             ended_access
         );
+        assert_eq!(
+            localize_handoff(operation.clone(), "vi", Some("vi")),
+            operation
+        );
+        assert_eq!(
+            with_portal_language(ended_access.clone(), Some("vi")),
+            ended_access
+        );
     }
 
     fn parse_js_string_map(
@@ -171,7 +179,7 @@ mod tests {
     }
 
     #[test]
-    fn the_portal_language_list_covers_every_packaged_language() {
+    fn the_portal_language_list_covers_every_packaged_language_the_portal_has() {
         let script = include_str!("../assets/static/external-navigation.js");
         let anchor = "const SUPPORTED_PORTAL_LANGUAGES = new Set([";
         let start = script.find(anchor).expect("portal language list") + anchor.len();
@@ -188,6 +196,9 @@ mod tests {
             solstone_core_journal_config::packaged_locales()
                 .iter()
                 .filter(|tag| **tag != ENGLISH)
+                .filter(|tag| {
+                    !solstone_core_journal_config::ENGLISH_ONLY_PORTAL_LOCALES.contains(tag)
+                })
                 .map(|tag| tag.to_ascii_lowercase())
                 .collect();
         assert_eq!(listed, packaged);

@@ -8,11 +8,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal now comes in Vietnamese. on a device set to Vietnamese, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Vietnamese. your journal is in Vietnamese too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 - transcription now works in Vietnamese on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to Vietnamese wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
 - your journal now comes in Marathi. on a device set to Marathi, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Marathi. your journal is in Marathi too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 
 ### Changed
 
+- when your journal is set to Vietnamese, tone marks now come through more accurately in text from screens you share and in scanned PDFs. by default, your journal downloads a small language pack in the background.
 - in the settings view, "telling facets apart" now shows how many more clues your journal uses beyond the names you see, and how many fall outside the limit.
 - the ChatGPT, Claude and Gemini import guides now ask you to upload your file just once.
 - search now finds Vietnamese words you type without their marks. type do mai and you'll find Đỗ Mai. if you do type the marks and nothing matches, search looks again without them, because text read from a screen can lose some.

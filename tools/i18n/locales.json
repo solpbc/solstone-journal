@@ -283,14 +283,14 @@
     },
     {
       "tag": "vi",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "other",
       "android_qualifier": "vi",
       "webextension_folder": "vi",
-      "description": "Vietnamese draft translation."
+      "description": "Vietnamese production translation."
     }
   ],
   "namespaces": [
@@ -377,8 +377,7 @@
         "id",
         "ja",
         "ko",
-        "mr",
-        "vi"
+        "mr"
       ]
     },
     {

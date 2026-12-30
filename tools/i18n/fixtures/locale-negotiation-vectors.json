@@ -21,6 +21,11 @@
       "en-US",
       "ko"
     ],
+    "vietnamese": [
+      "en-US",
+      "fr",
+      "vi"
+    ],
     "marathi": [
       "en-US",
       "hi",
@@ -129,6 +134,10 @@
     "VE"
   ],
   "single_tag": [
+    { "tag": "vi", "packaged": "vietnamese", "expected": "vi" },
+    { "tag": "vi-VN", "packaged": "vietnamese", "expected": "vi" },
+    { "tag": "vi-Latn-VN", "packaged": "vietnamese", "expected": "vi" },
+    { "tag": "tr-TR", "packaged": "vietnamese", "expected": "en-US" },
     { "tag": "mr", "packaged": "marathi", "expected": "mr" },
     { "tag": "mr-IN", "packaged": "marathi", "expected": "mr" },
     { "tag": "mr-Deva-IN", "packaged": "marathi", "expected": "mr" },
@@ -260,6 +269,8 @@
     { "tag": "de", "packaged": "en_only", "expected": "en-US" }
   ],
   "accept_language": [
+    { "header": "vi-VN,fr;q=0.9,en-US;q=0.8", "packaged": "vietnamese", "expected": "vi" },
+    { "header": "en-US,vi-VN;q=0.9", "packaged": "vietnamese", "expected": "en-US" },
     { "header": "mr-IN,hi;q=0.9,en-US;q=0.8", "packaged": "marathi", "expected": "mr" },
     { "header": "en-US,mr-IN;q=0.9", "packaged": "marathi", "expected": "en-US" },
     { "header": "ja-JP,en-US;q=0.9", "packaged": "japanese", "expected": "ja" },

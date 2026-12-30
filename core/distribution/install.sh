@@ -92,7 +92,7 @@ BOOTSTRAP_PLATFORM_TAKEOVER=1
 bootstrap_init_lang() {
 	_bs_tag=${_bs_requested-}
 	case "$_bs_tag" in
-	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id|ja|ko|mr) ;;
+	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id|ja|ko|mr|vi) ;;
 	*) _bs_tag=en-US ;;
 	esac
 	if [ "$_bs_tag" != en-US ]; then
@@ -3191,6 +3191,201 @@ bootstrap_lookup() {
 		;;
 	mr:libz-missing)
 		_bs_lookup='libz.so.1 उपलब्ध नाही; ती लायब्ररी इंस्टॉल करा'
+		;;
+	vi:installed)
+		_bs_lookup='đã cài {1} {2} tại {3}'
+		;;
+	vi:path-not-updated)
+		_bs_lookup='không cập nhật PATH (--no-path)'
+		;;
+	vi:path-updated)
+		_bs_lookup='đã cập nhật PATH trong {1}'
+		;;
+	vi:use-terminal-file)
+		_bs_lookup='để dùng solstone trong terminal này: . {1}'
+		;;
+	vi:new-terminals)
+		_bs_lookup='các terminal mới sẽ tìm thấy solstone. để dùng trong terminal này: . ~/.profile'
+		;;
+	vi:use-terminal-profile)
+		_bs_lookup='để dùng solstone trong terminal này: . ~/.profile'
+		;;
+	vi:then-version)
+		_bs_lookup='sau đó: {1} --version'
+		;;
+	vi:finish-browser)
+		_bs_lookup='hoàn tất thiết lập trong trình duyệt vừa mở. nếu đóng trình duyệt, chạy: solstone journal open /init'
+		;;
+	vi:finish-command)
+		_bs_lookup='hoàn tất thiết lập: solstone journal open /init'
+		;;
+	vi:browser-failed)
+		_bs_lookup='không mở được trình duyệt. chạy lệnh ở trên.'
+		;;
+	vi:forward-ports)
+		_bs_lookup='từ máy tính khác, chuyển tiếp các cổng của nhật ký qua SSH:'
+		;;
+	vi:replace-login)
+		_bs_lookup='thay YOUR_LOGIN và JOURNAL_COMPUTER bằng tên đăng nhập SSH và địa chỉ của máy tính này, rồi giữ terminal đó mở.'
+		;;
+	vi:print-url-init)
+		_bs_lookup='sau đó chạy solstone journal open /init --print-url trên máy tính này, rồi trong vòng một phút, dùng máy tính kia để mở liên kết mà lệnh in ra.'
+		;;
+	vi:next-app)
+		_bs_lookup='tiếp theo: thêm ứng dụng solstone trên máy tính này.'
+		;;
+	vi:after-setup-gui)
+		_bs_lookup='sau khi thiết lập xong, chạy solstone journal open /app/network/ và chọn "ghép nối thiết bị" để tạo liên kết ghép nối.'
+		;;
+	vi:after-setup-headless)
+		_bs_lookup='sau khi thiết lập xong, chạy solstone journal open /app/network/ --print-url trên máy tính này, mở liên kết đó trên máy tính kia trong vòng một phút, và chọn "ghép nối thiết bị" để tạo liên kết ghép nối.'
+		;;
+	vi:linux-app)
+		_bs_lookup='thiết lập ứng dụng linux: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	vi:verified-installed)
+		_bs_lookup='đã xác minh bản cài {1} {2} tại {3}'
+		;;
+	vi:prune-left)
+		_bs_lookup='đã giữ nguyên các phiên bản cũ hơn: {1}'
+		;;
+	vi:prune-one)
+		_bs_lookup='đã gỡ 1 phiên bản cũ hơn; giữ lại {1} và hai phiên bản đã cài trước đó'
+		;;
+	vi:prune-many)
+		_bs_lookup='đã gỡ {1} phiên bản cũ hơn; giữ lại {2} và hai phiên bản đã cài trước đó'
+		;;
+	vi:prune-retained)
+		_bs_lookup='đã giữ lại {1} thư mục phiên bản; current -> {2}'
+		;;
+	vi:prune-retry)
+		_bs_lookup='current thay đổi trong khi dọn bớt; thử lại'
+		;;
+	vi:models-unfinished)
+		_bs_lookup='setup-failed: chưa cài xong mô hình; chạy {1}/bin/{2} install-models --variant auto, rồi chạy lại chính lệnh install.sh này để hoàn tất thiết lập'
+		;;
+	vi:setup-refused)
+		_bs_lookup='thiết lập đã từ chối trước khi thay đổi bất cứ thứ gì; đã khôi phục đích current trước đó; xử lý nguyên nhân từ chối, rồi chạy lại chính lệnh install.sh này'
+		;;
+	vi:setup-pending)
+		_bs_lookup='current vẫn trỏ tới bản đề xuất và bản xác nhận của bản đề xuất đánh dấu thiết lập đang chờ; chạy lại chính lệnh install.sh này'
+		;;
+	vi:receipt-pending)
+		_bs_lookup='đã hoàn tất thiết lập nhưng bản xác nhận vẫn đang chờ; chạy lại chính lệnh install.sh này'
+		;;
+	vi:standalone-retired)
+		_bs_lookup='không có gì thay đổi. để cài nhật ký, chạy: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}'
+		;;
+	vi:package-route)
+		_bs_lookup='bản cài này do cơ sở dữ liệu gói quản lý; chạy: {1}'
+		;;
+	vi:upgrade-missing)
+		_bs_lookup='không tìm thấy bản cài nhật ký nào; chạy lệnh cài trong hướng dẫn mà không kèm --upgrade'
+		;;
+	vi:downgrade)
+		_bs_lookup='không hỗ trợ hạ cấp và quay lại phiên bản trước; bản cập nhật chỉ tiến lên ({1} < {2})'
+		;;
+	vi:newer-release)
+		_bs_lookup='không xác minh được rằng các tệp đã cài khớp với bản phát hành đã ký. cài bản phát hành mới hơn.'
+		;;
+	vi:version-compare)
+		_bs_lookup='không so sánh được {1} với {2}; cài lại phiên bản hiện tại'
+		;;
+	vi:home-unset)
+		_bs_lookup='chưa đặt HOME'
+		;;
+	vi:macos-app)
+		_bs_lookup='macos dùng journal.app; cài bằng https://solstone.app/install.sh'
+		;;
+	vi:os-name)
+		_bs_lookup='os={1}'
+		;;
+	vi:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	vi:prefix-not-dir)
+		_bs_lookup='tiền tố đã chọn không phải thư mục thật; giữ nguyên và chọn --prefix khác'
+		;;
+	vi:prefix-dot-segments)
+		_bs_lookup='tiền tố đã chọn chứa phân đoạn dấu chấm (. hoặc ..); chọn --prefix dạng chuẩn'
+		;;
+	vi:prefix-unwritable)
+		_bs_lookup='không tạo được tiền tố đã chọn; chọn --prefix có thể ghi'
+		;;
+	vi:not-ours)
+		_bs_lookup='{1}/current, {1}/versions hoặc {1}/install-receipt không phải từ bản cài solstone-journal đã xác minh, nên không có gì thay đổi. nếu bất kỳ mục nào còn lại từ bản cài trước đó, chuyển các mục đó sang chỗ khác rồi chạy lại lệnh này; nếu không, chọn --prefix khác'
+		;;
+	vi:both-routes)
+		_bs_lookup='đã có cả tuyến theo cây và tuyến gói; giữ nguyên cả hai và chọn một tuyến'
+		;;
+	vi:version-not-dir)
+		_bs_lookup='đường dẫn phiên bản đã chọn không phải thư mục thật; giữ nguyên và chạy solstone journal setup'
+		;;
+	vi:version-provenance)
+		_bs_lookup='phiên bản đã chọn có nguồn gốc không đầy đủ; giữ nguyên phiên bản đó và chạy solstone journal setup'
+		;;
+	vi:lane-receipt)
+		_bs_lookup='cây đã tiếp quản không có bản xác nhận kênh phát hành; chạy lại với --lane release, staging hoặc dev'
+		;;
+	vi:lock-stale)
+		_bs_lookup='không xóa được khóa tuyến đã cũ; nếu không có install.sh nào đang chạy, xóa {1} rồi thử lại'
+		;;
+	vi:lock-acquired)
+		_bs_lookup='một lượt cài khác đã nhận khóa {1}; chờ lượt đó xong, rồi thử lại'
+		;;
+	vi:lock-held)
+		_bs_lookup='một lượt cài khác có thể đang giữ {1}; chờ lượt đó xong, hoặc nếu không có install.sh nào đang chạy thì xóa đúng thư mục khóa đó rồi thử lại'
+		;;
+	vi:path-changed)
+		_bs_lookup='đường dẫn phiên bản đã chọn thay đổi trong lúc cài; thử lại'
+		;;
+	vi:path-changed-leave)
+		_bs_lookup='đường dẫn phiên bản đã chọn thay đổi trong lúc cài; giữ nguyên và thử lại'
+		;;
+	vi:versions-changed)
+		_bs_lookup='{1}/versions thay đổi trong lúc cài; thử lại'
+		;;
+	vi:unfinished-clear)
+		_bs_lookup='không dọn được bản cài trước đó chưa xong trong {1}/versions; thử lại'
+		;;
+	vi:unknown-argument)
+		_bs_lookup='đối số không rõ {1}'
+		;;
+	vi:installer-outdated)
+		_bs_lookup='tệp install.sh này (bản sửa đổi {1}) cũ hơn mức sửa đổi tối thiểu của bản phát hành ({2}); tải trình cài đặt mới nhất: https://solstone.app/install.sh'
+		;;
+	vi:flip-unrestored)
+		_bs_lookup='không chuyển được liên kết current; không khôi phục được đích current trước đó; kiểm tra {1}, rồi chạy lại chính lệnh install.sh này'
+		;;
+	vi:setup-unrestored)
+		_bs_lookup='thiết lập đã từ chối trước khi thay đổi bất cứ thứ gì; không khôi phục được đích current trước đó; kiểm tra {1}, rồi chạy lại chính lệnh install.sh này'
+		;;
+	vi:adopted-tree-hint)
+		_bs_lookup='giữ nguyên cây hiện tại và chạy solstone journal setup; nếu thiết lập vẫn bị từ chối, chọn --prefix khác'
+		;;
+	vi:floor-still-running)
+		_bs_lookup='bản cài hiện tại giữ nguyên và vẫn đang chạy.'
+		;;
+	vi:libc-undetermined)
+		_bs_lookup='không xác định được phiên bản glibc, và nhật ký cần glibc 2.34 trở lên. không có gì thay đổi. cách sửa: chạy trình cài đặt trên bản phân phối linux dùng glibc như Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 hoặc bất kỳ bản phát hành mới hơn nào.'
+		;;
+	vi:glibc-too-old)
+		_bs_lookup='máy này có glibc {1}, và nhật ký cần glibc 2.34 trở lên. không có gì thay đổi. cách sửa: chuyển sang bản phát hành có sẵn glibc 2.34 trở lên, chẳng hạn Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 hoặc bất kỳ bản phát hành mới hơn nào, rồi chạy lại lệnh này.'
+		;;
+	vi:cxx-missing)
+		_bs_lookup='không tìm thấy libstdc++.so.6, và nhật ký cần môi trường chạy C++ của GCC 11. không có gì thay đổi. cách sửa: cài libstdc++6 (Debian, Ubuntu) hoặc libstdc++ (Fedora, RHEL), rồi chạy lại lệnh này.'
+		;;
+	vi:cxx-too-old)
+		_bs_lookup='môi trường chạy C++ trên máy này (libstdc++.so.6) cũ hơn GCC 11 (không có GLIBCXX_3.4.29), và nhật ký cần GCC 11 trở lên. không có gì thay đổi. cách sửa: cập nhật libstdc++6 (Debian, Ubuntu) hoặc libstdc++ (Fedora, RHEL), rồi chạy lại lệnh này.'
+		;;
+	vi:libgomp-missing)
+		_bs_lookup='không tìm thấy libgomp.so.1, và nhật ký cần thư viện này. không có gì thay đổi. cách sửa: cài libgomp1 (Debian, Ubuntu) hoặc libgomp (Fedora, RHEL), rồi chạy lại lệnh này.'
+		;;
+	vi:libgcc-missing)
+		_bs_lookup='không tìm thấy libgcc_s.so.1, và nhật ký cần thư viện này. không có gì thay đổi. cách sửa: cài libgcc-s1 (Debian, Ubuntu) hoặc libgcc (Fedora, RHEL), rồi chạy lại lệnh này.'
+		;;
+	vi:libz-missing)
+		_bs_lookup='thiếu libz.so.1; cài thư viện đó'
 		;;
 	*)
 		return 1

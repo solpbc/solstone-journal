@@ -22,6 +22,10 @@ pub const IDENTITY_LANGUAGE_KEY: &str = "language";
 /// English (`None`).
 const ENGLISH_ONLY_OUTPUT_LOCALES: &[&str] = &["my"];
 
+/// Packaged interface locales the services portal has no pages in. Links to the
+/// portal never name them.
+pub const ENGLISH_ONLY_PORTAL_LOCALES: &[&str] = &["vi"];
+
 /// Resolve the journal's configured non-English interface language against the
 /// locales packaged in this build's window catalog.
 ///
@@ -154,7 +158,8 @@ fn query_has_lang_param(query: &str) -> bool {
 /// Append `lang=<slug>` to an owner-facing `https://services.solstone.app` URL
 /// without re-encoding existing query parameters or fragments.
 ///
-/// Leaves English, unset, unsupported, already-parameterized (`lang`), API,
+/// Leaves English, unset, unsupported, [`ENGLISH_ONLY_PORTAL_LOCALES`],
+/// already-parameterized (`lang`), API,
 /// non-`https://` (strict lowercase), userinfo, non-443, and third-party URLs
 /// byte-identical.
 pub fn portal_url_with_language(url: &str, language: Option<&str>) -> String {
@@ -172,7 +177,10 @@ pub fn portal_url_with_language_for(
         return url.to_owned();
     };
     let resolved = negotiate_locale(Some(raw_lang), packaged);
-    if resolved == ENGLISH || !is_owner_portal_url(url) {
+    if resolved == ENGLISH
+        || ENGLISH_ONLY_PORTAL_LOCALES.contains(&resolved)
+        || !is_owner_portal_url(url)
+    {
         return url.to_owned();
     }
     let slug = resolved.to_ascii_lowercase();
@@ -536,6 +544,16 @@ mod tests {
                 input,
                 "expected unchanged: input={input} lang={lang:?}"
             );
+        }
+        // The portal has no Vietnamese, so a Vietnamese journal's links don't ask for it.
+        for lang in ["vi", "vi-VN", "VI"] {
+            let url = "https://services.solstone.app/support?a=1#faq";
+            assert_eq!(
+                portal_url_with_language_for(url, Some(lang), &[ENGLISH, "fr", "vi"]),
+                url,
+                "{lang}"
+            );
+            assert_eq!(portal_url_with_language(url, Some(lang)), url, "{lang}");
         }
         assert_eq!(
             portal_url_with_language_for(

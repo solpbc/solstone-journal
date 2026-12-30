@@ -478,7 +478,7 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["en-US", "my", "zh-TW", "vi", "zz"] {
+            for tag in ["en-US", "my", "zh-TW", "zz"] {
                 let applied = apply(candidate, &cfg(Some(json!(tag))));
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
@@ -487,7 +487,7 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["ja", "ko", "mr"] {
+            for tag in ["ja", "ko", "mr", "vi"] {
                 let applied = apply_for(candidate, &cfg(Some(json!(tag))), &["en-US", "th"]);
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
@@ -499,7 +499,7 @@ mod tests {
         }
         for tag in [
             "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR", "id", "ja", "ko",
-            "mr",
+            "mr", "vi",
         ] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
@@ -530,6 +530,11 @@ mod tests {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             let sys = applied.system_instruction.as_deref().unwrap();
             assert!(sys.contains("Marathi (mr)"), "{tag}: {sys:?}");
+        }
+        for tag in ["vi", "vi-VN"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Vietnamese (vi)"), "{tag}: {sys:?}");
         }
     }
 
@@ -752,8 +757,11 @@ mod tests {
     fn tight_non_ascii_shapes_scale_while_ascii_only_large_low_expansion_and_burmese_stay_unscaled()
     {
         // The tight prose shapes scale max_output_tokens and carry `# output_language`.
-        let packaged: Vec<&'static str> =
-            ALL_TEN.iter().copied().chain(["ja", "ko", "mr"]).collect();
+        let packaged: Vec<&'static str> = ALL_TEN
+            .iter()
+            .copied()
+            .chain(["ja", "ko", "mr", "vi"])
+            .collect();
         let tight_prose = [
             ("facet_description", 192_u64),
             ("observe.describe.frame", 256),
@@ -763,7 +771,7 @@ mod tests {
         ];
         for (ctx, base) in tight_prose {
             let r = req_with_budget(ctx, Some("sys"), base);
-            for tag in ["th", "ja", "ko", "hi", "mr", "te"] {
+            for tag in ["th", "ja", "ko", "vi", "hi", "mr", "te"] {
                 let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert!(matches!(applied, Cow::Owned(_)), "{ctx}/{tag}");
                 assert_eq!(
@@ -799,6 +807,7 @@ mod tests {
             ("th", 384),
             ("ja", 384),
             ("ko", 384),
+            ("vi", 384),
             ("hi", 640),
             ("mr", 768),
             ("te", 896),

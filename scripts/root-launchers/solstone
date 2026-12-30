@@ -68,6 +68,7 @@ write_launcher_error() {
         [pP][tT]-[bB][rR]) language='pt-BR' ;;
         [tT][eE]) language='te' ;;
         [tT][hH]) language='th' ;;
+        [vV][iI]) language='vi' ;;
         [zZ][hH]-[hH][aA][nN][sS]) language='zh-Hans' ;;
         *) language='en-US' ;;
     esac
@@ -184,6 +185,14 @@ write_launcher_error() {
         'th:unix:missing') printf '%s\n' 'solstone: ไม่พบโปรแกรม solstone-core-sol แบบเนทีฟ: '"$3"' ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
         'th:mac:executable') printf '%s\n' 'solstone: เรียกใช้โปรแกรม solstone-core-sol แบบเนทีฟไม่ได้: '"$3"' ให้ติดตั้งแอป journal ใหม่' >&2 ;;
         'th:unix:executable') printf '%s\n' 'solstone: เรียกใช้โปรแกรม solstone-core-sol แบบเนทีฟไม่ได้: '"$3"' ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
+        'vi:mac:cycle') printf '%s\n' 'solstone: gặp vòng lặp liên kết tượng trưng của trình khởi chạy gốc. hãy cài lại ứng dụng journal.' >&2 ;;
+        'vi:unix:cycle') printf '%s\n' 'solstone: gặp vòng lặp liên kết tượng trưng của trình khởi chạy gốc. hãy cài lại solstone và solstone-core-sol.' >&2 ;;
+        'vi:mac:dangling') printf '%s\n' 'solstone: liên kết tượng trưng của trình khởi chạy gốc bị đứt: '"$3"'. hãy cài lại ứng dụng journal.' >&2 ;;
+        'vi:unix:dangling') printf '%s\n' 'solstone: liên kết tượng trưng của trình khởi chạy gốc bị đứt: '"$3"'. hãy cài lại solstone và solstone-core-sol.' >&2 ;;
+        'vi:mac:missing') printf '%s\n' 'solstone: thiếu tệp cùng cấp gốc solstone-core-sol: '"$3"'. hãy cài lại ứng dụng journal.' >&2 ;;
+        'vi:unix:missing') printf '%s\n' 'solstone: thiếu tệp cùng cấp gốc solstone-core-sol: '"$3"'. hãy cài lại solstone và solstone-core-sol.' >&2 ;;
+        'vi:mac:executable') printf '%s\n' 'solstone: tệp cùng cấp gốc solstone-core-sol không có quyền chạy: '"$3"'. hãy cài lại ứng dụng journal.' >&2 ;;
+        'vi:unix:executable') printf '%s\n' 'solstone: tệp cùng cấp gốc solstone-core-sol không có quyền chạy: '"$3"'. hãy cài lại solstone và solstone-core-sol.' >&2 ;;
         'zh-Hans:mac:cycle') printf '%s\n' 'solstone: 检测到原生启动器符号链接循环。重新安装 journal 应用。' >&2 ;;
         'zh-Hans:unix:cycle') printf '%s\n' 'solstone: 检测到原生启动器符号链接循环。重新安装 solstone 和 solstone-core-sol。' >&2 ;;
         'zh-Hans:mac:dangling') printf '%s\n' 'solstone: 原生启动器符号链接悬空：'"$3"'。重新安装 journal 应用。' >&2 ;;

@@ -5346,6 +5346,8 @@ testCase('external-navigation carries configured portal language on clicks, rewr
   assert.strictEqual(outside.setPortalLanguage('zh-Hans'), 'zh-hans');
   assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=zh-hans');
   assert.strictEqual(outside.setPortalLanguage('zh-TW'), null);
+  assert.strictEqual(outside.setPortalLanguage('vi'), null);
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support');
   assert.strictEqual(outside.setPortalLanguage('en-US'), null);
   assert.strictEqual(outside.setPortalLanguage('my'), 'my');
 

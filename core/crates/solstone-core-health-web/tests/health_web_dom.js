@@ -5177,6 +5177,25 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   assert.strictEqual(mrRow.querySelector('[lang="mr"]').textContent, 'मराठी');
   assert.ok(mrRow.getAttribute('aria-label').includes('मराठी'));
   assert.ok(!mrRow.getAttribute('aria-label').includes('हिन्दी'));
+
+  // 10. The Vietnamese reader's row says tiếng Việt, never the raw tag.
+  env.context.getJson = async () => ({
+    applicable: true,
+    visible: true,
+    pack_id: 'vietnamese',
+    language_tag: 'vi',
+    state: 'downloading',
+    downloaded_bytes: 1100000,
+    total_bytes: 2300000,
+    size_bytes: 2300000,
+    auto_download: true,
+  });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  const viRow = host.querySelector('.ocr-pack-health-item');
+  assert.strictEqual(viRow.getAttribute('data-ocr-pack-tag'), 'vi');
+  assert.strictEqual(viRow.querySelector('[lang="vi"]').textContent, 'tiếng Việt');
+  assert.ok(viRow.getAttribute('aria-label').includes('tiếng Việt'));
+  assert.ok(!/\bvi\b/.test(viRow.getAttribute('aria-label')));
 });
 
 test('security advisory device (including no_capture) drives real glance attention verdict and #registeredClientsCard row with Device Detail link', async () => {

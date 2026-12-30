@@ -87,6 +87,12 @@
             "value": "เปิด Terminal ไม่ได้ ลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không mở được Terminal. thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -179,6 +185,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ไม่พบ Terminal บน mac เครื่องนี้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tìm thấy Terminal trên máy mac này."
           }
         },
         "zh-Hans": {
@@ -275,6 +287,12 @@
             "value": "เปิดเทอร์มินัลสำหรับจัดการ journal ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không mở được terminal quyền quản trị"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -369,6 +387,12 @@
             "value": "เปิดเทอร์มินัลสำหรับจัดการ journal"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở terminal quyền quản trị"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -458,6 +482,12 @@
           }
         },
         "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -557,6 +587,12 @@
             "value": "การสำรองข้อมูลช่วยปกป้อง journal ของคุณ ตั้งค่าได้จาก journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sao lưu giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -649,6 +685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป journal อ่านคำตอบจาก journal ของคุณไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal không đọc được phản hồi từ nhật ký của bạn."
           }
         },
         "zh-Hans": {
@@ -745,6 +787,12 @@
             "value": "แอป journal เปิด journal ของคุณในเบราว์เซอร์ไม่ได้ ลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal không mở được nhật ký của bạn trong trình duyệt. thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -837,6 +885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป journal เชื่อมต่อกับ journal ของคุณบน mac เครื่องนี้ไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal không kết nối được tới nhật ký của bạn trên máy mac này."
           }
         },
         "zh-Hans": {
@@ -933,6 +987,12 @@
             "value": "แอป journal รอคำตอบจาก journal ของคุณนานเกินไป ลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal đã chờ nhật ký của bạn quá lâu. thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1025,6 +1085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณยังไม่พร้อมสำหรับแอป journal รอสักครู่แล้วลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn chưa sẵn sàng cho ứng dụng journal. thử lại sau ít phút."
           }
         },
         "zh-Hans": {
@@ -1121,6 +1187,12 @@
             "value": "จับคู่อุปกรณ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ghép nối thiết bị"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1213,6 +1285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยกเลิก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hủy"
           }
         },
         "zh-Hans": {
@@ -1309,6 +1387,12 @@
             "value": "ปิด"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đóng"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1401,6 +1485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "คัดลอกแล้ว ✓"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã sao chép ✓"
           }
         },
         "zh-Hans": {
@@ -1497,6 +1587,12 @@
             "value": "คัดลอกลิงก์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sao chép liên kết"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1586,6 +1682,12 @@
           }
         },
         "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩"
@@ -1685,6 +1787,12 @@
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ · จับคู่เมื่อ ⁨%3$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · đã ghép nối ⁨%3$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1777,6 +1885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · จับคู่เมื่อ ⁨%2$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · đã ghép nối ⁨%2$@⁩"
           }
         },
         "zh-Hans": {
@@ -1873,6 +1987,12 @@
             "value": "จับคู่อุปกรณ์เพื่อเชื่อมกับ journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ghép nối thiết bị để thiết bị kết nối vào nhật ký của bạn."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1965,6 +2085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยังไม่มีอุปกรณ์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa có thiết bị nào"
           }
         },
         "zh-Hans": {
@@ -2061,6 +2187,12 @@
             "value": "จะหมดอายุใน ⁨%1$@⁩:⁨%2$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hết hạn sau ⁨%1$@⁩:⁨%2$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2153,6 +2285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิดลิงก์ใหม่เพื่อจับคู่อุปกรณ์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở liên kết mới để ghép nối thiết bị."
           }
         },
         "zh-Hans": {
@@ -2249,6 +2387,12 @@
             "value": "ลิงก์หมดอายุแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "liên kết đã hết hạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2341,6 +2485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังโหลดอุปกรณ์..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang tải thiết bị…"
           }
         },
         "zh-Hans": {
@@ -2437,6 +2587,12 @@
             "value": "ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã đóng với thiết bị trên mạng của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2529,6 +2685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "อุปกรณ์ยังจับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โทรศัพท์หรือคอมพิวเตอร์เครื่องอื่นผ่านเครือข่ายของคุณเอง ให้เปิด journal ให้อุปกรณ์เข้าถึง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khi mạng riêng đang bật, thiết bị vẫn ghép nối được qua đó. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó."
           }
         },
         "zh-Hans": {
@@ -2625,6 +2787,12 @@
             "value": "journal ของคุณกำลังปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ เปิดอีกครั้งที่นี่หากต้องการให้อุปกรณ์ในเครือข่ายเดียวกันจับคู่โดยตรง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn sắp đóng với thiết bị trên mạng của bạn. mở lại tại đây nếu bạn muốn thiết bị trên cùng mạng ghép nối trực tiếp."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2717,6 +2885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปลี่ยนการตั้งค่าการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไม่ได้ ลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không đổi được trạng thái mở nhật ký cho thiết bị trên mạng của bạn. thử lại."
           }
         },
         "zh-Hans": {
@@ -2813,6 +2987,12 @@
             "value": "ตอนนี้อุปกรณ์เชื่อมต่อกับ journal ของคุณไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị hiện không kết nối được tới nhật ký của bạn."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2905,6 +3085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang mở cho thiết bị trên mạng của bạn"
           }
         },
         "zh-Hans": {
@@ -3001,6 +3187,12 @@
             "value": "เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở cho thiết bị trên mạng của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3093,6 +3285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "พบล่าสุดเมื่อ ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lần cuối kết nối ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -3189,6 +3387,12 @@
             "value": "พบล่าสุดเมื่อสักครู่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lần cuối kết nối vừa xong"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3281,6 +3485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ไม่ทราบเวลาที่พบล่าสุด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lần cuối kết nối không rõ"
           }
         },
         "zh-Hans": {
@@ -3377,6 +3587,12 @@
             "value": "ยังไม่เคยเชื่อมต่อ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa bao giờ kết nối"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3469,6 +3685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "สถานะ ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trạng thái ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -3565,6 +3787,12 @@
             "value": "mac เครื่องนี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "máy mac này"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3657,6 +3885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เครือข่ายภายใน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mạng cục bộ"
           }
         },
         "zh-Hans": {
@@ -3753,6 +3987,12 @@
             "value": "ตอนนี้โหลดอุปกรณ์ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hiện không tải được danh sách thiết bị. thử lại sau ít phút."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3845,6 +4085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "อุปกรณ์ยังไม่พร้อม"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị chưa sẵn sàng"
           }
         },
         "zh-Hans": {
@@ -3941,6 +4187,12 @@
             "value": "เริ่ม journal แล้วลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khởi động nhật ký, rồi thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4033,6 +4285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ยังไม่ทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký chưa chạy"
           }
         },
         "zh-Hans": {
@@ -4129,6 +4387,12 @@
             "value": "เปิดลิงก์ใหม่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở liên kết mới"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4221,6 +4485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เสร็จสิ้น"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xong"
           }
         },
         "zh-Hans": {
@@ -4317,6 +4587,12 @@
             "value": "\"⁨%1$@⁩\" เข้าถึง journal ของคุณได้แล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"⁨%1$@⁩\" đã có thể kết nối tới nhật ký của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4409,6 +4685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "อุปกรณ์ใหม่เข้าถึง journal ของคุณได้แล้ว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị mới đã có thể kết nối tới nhật ký của bạn"
           }
         },
         "zh-Hans": {
@@ -4505,6 +4787,12 @@
             "value": "ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น คุณไม่ได้จับคู่ใช่ไหม?"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. không phải bạn ghép nối thiết bị này?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4597,6 +4885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เชื่อมต่อกับ journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. không phải bạn ghép nối thiết bị này?"
           }
         },
         "zh-Hans": {
@@ -4693,6 +4987,12 @@
             "value": "เลิกจับคู่อุปกรณ์นี้ไม่ได้ ลองอีกครั้ง หรือนำออกจาก \"อุปกรณ์\""
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hủy ghép nối thiết bị này được. thử lại, hoặc gỡ trong mục thiết bị."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4785,6 +5085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เลิกจับคู่แล้ว อุปกรณ์จะเชื่อมต่อกับ journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã hủy ghép nối. thiết bị không thể kết nối tới nhật ký của bạn cho đến khi ghép nối lại."
           }
         },
         "zh-Hans": {
@@ -4881,6 +5187,12 @@
             "value": "เลิกจับคู่อุปกรณ์นี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hủy ghép nối thiết bị này"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4973,6 +5285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "รหัสจับคู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mã ghép nối"
           }
         },
         "zh-Hans": {
@@ -5069,6 +5387,12 @@
             "value": "เปิดการจับคู่ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không mở được ghép nối"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5161,6 +5485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "สแกนรหัสนี้หรือเปิดลิงก์บนอุปกรณ์ที่ต้องการจับคู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quét mã này hoặc mở liên kết trên thiết bị bạn muốn ghép nối."
           }
         },
         "zh-Hans": {
@@ -5257,6 +5587,12 @@
             "value": "ลิงก์จับคู่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "liên kết ghép nối"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5349,6 +5685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ อุปกรณ์อื่นจึงยังเชื่อมต่อโดยตรงไม่ได้ เปิด journal ให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงเพื่อจับคู่ต่อ หรือเปิดเครือข่ายส่วนตัวใน journal เพื่อจับคู่จากที่ใดก็ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn đang đóng với thiết bị trên mạng của bạn, nên thiết bị khác chưa kết nối trực tiếp được. mở nhật ký cho thiết bị trên mạng của bạn để tiếp tục ghép nối, hoặc bật mạng riêng trong nhật ký để ghép nối từ bất cứ đâu."
           }
         },
         "zh-Hans": {
@@ -5445,6 +5787,12 @@
             "value": "ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã đóng với thiết bị trên mạng của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5537,6 +5885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังเปิดการจับคู่..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang mở ghép nối…"
           }
         },
         "zh-Hans": {
@@ -5633,6 +5987,12 @@
             "value": "จับคู่อุปกรณ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ghép nối thiết bị"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5725,6 +6085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "อุปกรณ์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị"
           }
         },
         "zh-Hans": {
@@ -5821,6 +6187,12 @@
             "value": "journal ที่เชื่อมกัน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký trên máy khác của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5913,6 +6285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "นำออก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gỡ"
           }
         },
         "zh-Hans": {
@@ -6009,6 +6387,12 @@
             "value": "⁨%1$@⁩ จะเข้าถึง journal ของคุณไม่ได้ คุณจับคู่อีกครั้งได้ในภายหลัง\n⁨%2$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ mất quyền truy cập vào nhật ký của bạn. bạn có thể ghép nối lại sau.\n⁨%2$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6101,6 +6485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "นำอุปกรณ์นี้ออกไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không gỡ được thiết bị này"
           }
         },
         "zh-Hans": {
@@ -6197,6 +6587,12 @@
             "value": "นำ ⁨%1$@⁩ ออกไหม?"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gỡ ⁨%1$@⁩?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6289,6 +6685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thử lại"
           }
         },
         "zh-Hans": {
@@ -6385,6 +6787,12 @@
             "value": "อุปกรณ์ที่ไม่มีชื่อ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị chưa đặt tên"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6477,6 +6885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ที่ไม่มีชื่อ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký chưa đặt tên"
           }
         },
         "zh-Hans": {
@@ -6573,6 +6987,12 @@
             "value": "อุปกรณ์ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6665,6 +7085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่าสำเร็จ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập xong"
           }
         },
         "zh-Hans": {
@@ -6761,6 +7187,12 @@
             "value": "ตั้งค่าสำเร็จ (⁨%1$@⁩ ms)"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập xong (⁨%1$@⁩ ms)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6850,6 +7282,12 @@
           }
         },
         "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
@@ -6949,6 +7387,12 @@
             "value": "เริ่มตรวจระบบแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã bắt đầu doctor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7041,6 +7485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การตรวจระบบ: ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor: ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -7439,6 +7889,28 @@
             }
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "doctor: ⁨%5$@⁩ lượt kiểm tra (⁨%2$@⁩ không đạt, ⁨%3$@⁩ cảnh báo, ⁨%4$@⁩ bỏ qua)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7549,6 +8021,12 @@
             "value": "ขั้นตอน ⁨%1$@⁩ เสร็จแล้ว (⁨%2$@⁩)"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã xong bước ⁨%1$@⁩ (⁨%2$@⁩)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7641,6 +8119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ขั้นตอน ⁨%1$@⁩ เสร็จแล้ว (⁨%2$@⁩ · ⁨%3$@⁩ ms)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã xong bước ⁨%1$@⁩ (⁨%2$@⁩, ⁨%3$@⁩ ms)"
           }
         },
         "zh-Hans": {
@@ -7737,6 +8221,12 @@
             "value": "ไม่ผ่าน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không đạt"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7829,6 +8319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่าไม่สำเร็จ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thiết lập được"
           }
         },
         "zh-Hans": {
@@ -7925,6 +8421,12 @@
             "value": "ตั้งค่าไม่สำเร็จที่ขั้นตอน ⁨%1$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thiết lập được ở bước ⁨%1$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8017,6 +8519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[รูปแบบเหตุการณ์ไม่ถูกต้อง] ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[sự kiện sai định dạng] ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -8113,6 +8621,12 @@
             "value": "ผ่าน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ok"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8205,6 +8719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ข้าม"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bỏ qua"
           }
         },
         "zh-Hans": {
@@ -8301,6 +8821,12 @@
             "value": "ข้ามขั้นตอน ⁨%1$@⁩ แล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã bỏ qua bước ⁨%1$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8393,6 +8919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ข้ามขั้นตอน ⁨%1$@⁩ แล้ว (⁨%2$@⁩)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã bỏ qua bước ⁨%1$@⁩ (⁨%2$@⁩)"
           }
         },
         "zh-Hans": {
@@ -8489,6 +9021,12 @@
             "value": "เริ่มตั้งค่าแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã bắt đầu thiết lập"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8581,6 +9119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เริ่มตั้งค่าแล้ว (เวอร์ชัน ⁨%1$@⁩ · ⁨%2$@⁩)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã bắt đầu thiết lập (phiên bản ⁨%1$@⁩, ⁨%2$@⁩)"
           }
         },
         "zh-Hans": {
@@ -8677,6 +9221,12 @@
             "value": "ขั้นตอน: ⁨%1$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bước: ⁨%1$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8769,6 +9319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ขั้นตอน ⁨%1$@⁩ ไม่สำเร็จ: ⁨%2$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hoàn tất được bước ⁨%1$@⁩: ⁨%2$@⁩"
           }
         },
         "zh-Hans": {
@@ -8865,6 +9421,12 @@
             "value": "ขั้นตอน ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bước ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8957,6 +9519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ไม่ทราบ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không rõ"
           }
         },
         "zh-Hans": {
@@ -9053,6 +9621,12 @@
             "value": "[อ่านบรรทัดไม่ได้] ⁨%1$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[dòng không phân tích cú pháp được] ⁨%1$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9145,6 +9719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[ไม่รู้จักเหตุการณ์] ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[sự kiện không nhận diện được] ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -9241,6 +9821,12 @@
             "value": "คำเตือน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cảnh báo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9333,6 +9919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "  คำเตือน: ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  cảnh báo: ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -9429,6 +10021,12 @@
             "value": "  คำเตือน: ⁨%1$@⁩ (วิธีแก้: ⁨%2$@⁩)"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  cảnh báo: ⁨%1$@⁩ (cách sửa: ⁨%2$@⁩)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9521,6 +10119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่าไม่เสร็จ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập không hoàn tất"
           }
         },
         "zh-Hans": {
@@ -9617,6 +10221,12 @@
             "value": "ระบบแจ้งว่าตั้งค่าเสร็จแล้วสองครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quá trình thiết lập báo hoàn tất hai lần"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9709,6 +10319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "หมดเวลาตั้งค่า"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập đã hết thời gian chờ"
           }
         },
         "zh-Hans": {
@@ -9805,6 +10421,12 @@
             "value": "ปฏิเสธแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã từ chối"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9897,6 +10519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ให้สิทธิ์แล้ว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã cấp quyền"
           }
         },
         "zh-Hans": {
@@ -9993,6 +10621,12 @@
             "value": "ไมโครโฟน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "micrô"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10085,6 +10719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การบันทึกหน้าจอ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ghi màn hình"
           }
         },
         "zh-Hans": {
@@ -10181,6 +10821,12 @@
             "value": "ยังไม่ทราบ กำลังตรวจสอบสิทธิ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không rõ, đang kiểm tra quyền"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10273,6 +10919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิด \"การตั้งค่าระบบ\" › \"ความเป็นส่วนตัวและความปลอดภัย\" แล้วอนุญาตให้ solstone ใช้ \"ไมโครโฟน\""
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở Cài đặt hệ thống › Quyền riêng tư & Bảo mật và cho phép Micrô cho solstone"
           }
         },
         "zh-Hans": {
@@ -10369,6 +11021,12 @@
             "value": "เปิด \"การตั้งค่าระบบ\" › \"ความเป็นส่วนตัวและความปลอดภัย\" แล้วอนุญาตให้ solstone ใช้ \"การบันทึกหน้าจอและเสียงระบบ\""
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở Cài đặt hệ thống › Quyền riêng tư & Bảo mật và cho phép Bản ghi âm thanh hệ thống & màn hình cho solstone"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10461,6 +11119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอปนี้ช่วยให้ journal ของคุณทำงานบน mac เครื่องนี้ journal ของคุณจะเปิดในเบราว์เซอร์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng này giữ nhật ký của bạn chạy trên máy mac này. nhật ký của bạn mở trong trình duyệt."
           }
         },
         "zh-Hans": {
@@ -10557,6 +11221,12 @@
             "value": "ยังไม่มีข้อมูล ขั้นตอนถัดไปคือสร้าง journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa có gì ở đây. bước tiếp theo là tạo nhật ký của bạn."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10646,6 +11316,12 @@
           }
         },
         "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -10745,6 +11421,12 @@
             "value": "journal"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10837,6 +11519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc สงวนลิขสิทธิ์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. giữ mọi quyền."
           }
         },
         "zh-Hans": {
@@ -10933,6 +11621,12 @@
             "value": "journal ของคุณยังไม่พร้อมสำหรับแอป journal รอสักครู่แล้วลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn chưa sẵn sàng cho ứng dụng journal. thử lại sau ít phút."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11025,6 +11719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยกเลิก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hủy"
           }
         },
         "zh-Hans": {
@@ -11121,6 +11821,12 @@
             "value": "การตั้งค่าจะหยุดลง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập dừng lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11213,6 +11919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "หากกู้คืนข้อมูลสำรองของ journal นี้ในที่นั้น journal ใหม่จะรับช่วงต่อ และ journal นี้จะหยุดสำรองข้อมูลจนกว่าคุณจะเปิดใช้อีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nếu bạn khôi phục bản sao lưu của nhật ký này ở đó, nhật ký mới sẽ tiếp quản bản sao lưu, và nhật ký này dừng sao lưu cho đến khi bạn bật lại."
           }
         },
         "zh-Hans": {
@@ -11309,6 +12021,12 @@
             "value": "journal อื่นบน mac เครื่องนี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "các nhật ký khác trên máy mac này"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11401,6 +12119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ทั้งสองมีเครื่องหมายเดียวกัน อุปกรณ์ของคุณจึงเชื่อมต่อกับ journal ที่กำลังทำงานอยู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cả hai có cùng dấu nhận biết, nên thiết bị của bạn kết nối tới nhật ký nào đang chạy."
           }
         },
         "zh-Hans": {
@@ -11497,6 +12221,12 @@
             "value": "journal ใน ⁨%1$@⁩ ใช้ข้อมูลสำรองที่เข้ารหัสชุดนี้ร่วมกัน ซึ่งดำเนินการโดย sol pbc ใช้ได้ทีละ journal เท่านั้น หาก journal นี้หยุดสำรองข้อมูล ให้เปิดใช้อีกครั้งในแผง \"ข้อมูลสำรอง\""
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký trong ⁨%1$@⁩ dùng chung bản sao lưu được mã hóa này do sol pbc vận hành, và chỉ một nhật ký dùng được. nếu nhật ký này dừng sao lưu, bật lại trong ngăn sao lưu."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11589,6 +12319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แสดงใน Finder"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hiện trong Finder"
           }
         },
         "zh-Hans": {
@@ -11685,6 +12421,12 @@
             "value": "เริ่ม journal ใหม่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bắt đầu nhật ký mới"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11777,6 +12519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณใน ⁨%1$@⁩ จะหยุดทำงานและอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง จากนั้นจะเริ่มการตั้งค่า ซึ่งคุณกู้คืนจากข้อมูลสำรองได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn trong ⁨%1$@⁩ sẽ dừng và nằm nguyên ở đó, không thay đổi. tiếp theo là bước thiết lập, trong đó bạn có thể khôi phục từ bản sao lưu."
           }
         },
         "zh-Hans": {
@@ -11873,6 +12621,12 @@
             "value": "เริ่ม journal ใหม่ไหม?"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bắt đầu nhật ký mới?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11965,6 +12719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณจะหยุดทำงานและอยู่ในโฟลเดอร์เดิมโดยไม่มีการเปลี่ยนแปลง ระหว่างตั้งค่าคุณกู้คืนจากข้อมูลสำรองได้ และกลับมาใช้ journal นี้ได้ที่นี่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn sẽ dừng và nằm nguyên trong thư mục, không thay đổi. khi thiết lập bạn có thể khôi phục từ bản sao lưu, và quay lại nhật ký này tại đây."
           }
         },
         "zh-Hans": {
@@ -12061,6 +12821,12 @@
             "value": "สลับ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chuyển"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12153,6 +12919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณใน ⁨%1$@⁩ จะหยุดทำงานและอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง คุณกลับมาใช้ได้ที่นี่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn trong ⁨%1$@⁩ sẽ dừng và nằm nguyên ở đó, không thay đổi. bạn có thể quay lại nhật ký đó tại đây."
           }
         },
         "zh-Hans": {
@@ -12249,6 +13021,12 @@
             "value": "สลับไปยัง journal ใน ⁨%1$@⁩ ไหม?"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chuyển sang nhật ký trong ⁨%1$@⁩?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12341,6 +13119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "สลับไปยัง journal นี้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chuyển sang nhật ký này"
           }
         },
         "zh-Hans": {
@@ -12437,6 +13221,12 @@
             "value": "ล้าง PIN แดชบอร์ด"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gỡ mã PIN trang tổng quan"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12529,6 +13319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดโดยไม่ใช้ PIN บนทุกอุปกรณ์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ký ức vẫn nằm trong nhật ký của bạn. trang tổng quan sẽ mở không cần mã PIN trên mọi thiết bị."
           }
         },
         "zh-Hans": {
@@ -12625,6 +13421,12 @@
             "value": "ล้าง PIN"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gỡ mã PIN"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12717,6 +13519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ล้าง PIN แดชบอร์ดไม่ได้ ลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không gỡ được mã PIN trang tổng quan. thử lại."
           }
         },
         "zh-Hans": {
@@ -12813,6 +13621,12 @@
             "value": "PIN แดชบอร์ดปิดอยู่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mã PIN trang tổng quan đã tắt."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12905,6 +13719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ล้าง PIN แดชบอร์ดไหม?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gỡ mã PIN trang tổng quan?"
           }
         },
         "zh-Hans": {
@@ -13001,6 +13821,12 @@
             "value": "เริ่มใหม่ไม่สำเร็จ: อ่านพาธของ journal ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không khởi động lại được: không đọc được đường dẫn nhật ký"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13093,6 +13919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เริ่มใหม่ไม่สำเร็จ: journal ไม่กลับมาทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không khởi động lại được: nhật ký không chạy lại"
           }
         },
         "zh-Hans": {
@@ -13189,6 +14021,12 @@
             "value": "เริ่มใหม่ไม่สำเร็จ: journal ไม่เริ่มทำงานอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không khởi động lại được nhật ký"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13281,6 +14119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ไม่พบรันไทม์แบบเนทีฟของ journal ที่มาพร้อมแอปใน ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiếu môi trường chạy nhật ký gốc đi kèm tại ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -13377,6 +14221,12 @@
             "value": "ยืนยันการตรวจรับโปรเซสลูกของ journal ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không xác minh được việc cho phép tiến trình con của nhật ký chạy"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13469,6 +14319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังจำกัดขอบเขตโปรเซสลูกของ journal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang giữ các tiến trình con của nhật ký trong phạm vi"
           }
         },
         "zh-Hans": {
@@ -13565,6 +14421,12 @@
             "value": "ยังไม่ได้ตั้งค่าโปรเซสลูกของ journal"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa cấu hình tiến trình con của nhật ký"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13657,6 +14519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เตรียม ⁨%1$@⁩ ไม่สำเร็จ กำลังดำเนินการต่อ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không chuẩn bị được ⁨%1$@⁩; vẫn tiếp tục"
           }
         },
         "zh-Hans": {
@@ -13753,6 +14621,12 @@
             "value": "ไม่พบไฟล์ปฏิบัติการแบบเนทีฟของ solstone ที่มาพร้อมแอปใน ⁨%1$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiếu tệp chạy solstone gốc đi kèm tại ⁨%1$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13845,6 +14719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เตรียม journal สำหรับ mac เครื่องนี้ไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không chuẩn bị được nhật ký cho máy mac này"
           }
         },
         "zh-Hans": {
@@ -13941,6 +14821,12 @@
             "value": "journal ของคุณหยุดทำงานโดยไม่คาดคิดหลายครั้งภายในหนึ่งนาที"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn đã dừng bất ngờ nhiều lần trong một phút"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14033,6 +14919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณหยุดแล้ว แต่ยืนยันไม่ได้ว่าโปรเซสทั้งหมดปิดแล้ว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn đã dừng, và chưa xác nhận đóng được hết các tiến trình của nhật ký"
           }
         },
         "zh-Hans": {
@@ -14129,6 +15021,12 @@
             "value": "journal ของคุณทำงานบนไดรฟ์นี้ไม่ได้ เพราะไดรฟ์บันทึกไฟล์ในแบบที่ journal ต้องการไม่ได้ ใช้ไดรฟ์ที่ฟอร์แมตสำหรับ mac"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. dùng ổ đĩa định dạng mac cho nhật ký của bạn."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14221,6 +15119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่า journal ของคุณไม่ได้ ลองอีกครั้ง และหากยังเกิดขึ้นอีก ให้ติดตั้งแอป journal ใหม่จาก solstone.app"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thiết lập được nhật ký của bạn. thử lại, và nếu vẫn gặp lỗi, cài lại ứng dụng journal từ solstone.app."
           }
         },
         "zh-Hans": {
@@ -14317,6 +15221,12 @@
             "value": "journal ไม่พร้อมภายในเวลาที่กำหนด"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký không kịp sẵn sàng"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14409,6 +15319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ต้องตั้งค่า journal ก่อนจึงจะอัปเกรดต่อได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cần thiết lập nhật ký trước khi tiếp tục nâng cấp"
           }
         },
         "zh-Hans": {
@@ -14505,6 +15421,12 @@
             "value": "มีโปรแกรมอื่นตั้งค่าให้เรียกใช้ journal ของคุณอยู่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã có mục khác được thiết lập để chạy nhật ký của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14597,6 +15519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "พอร์ตของ journal ยังถูกใช้งานอยู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cổng của nhật ký vẫn đang được dùng"
           }
         },
         "zh-Hans": {
@@ -14693,6 +15621,12 @@
             "value": "ตรวจสอบไม่ได้ว่าพอร์ตของ journal ว่างหรือไม่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không xác minh được cổng của nhật ký đang trống"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14785,6 +15719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณเริ่มทำงานไม่ได้ เพราะแอปอื่นกำลังใช้การเชื่อมต่อที่ journal ต้องใช้บน mac เครื่องนี้ หากใช้ mac ร่วมกัน สาเหตุมักเป็น journal ของบัญชีอื่น"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn không khởi động được vì một ứng dụng khác đang dùng kết nối cần thiết trên máy mac này. trên máy mac dùng chung, đây thường là nhật ký của tài khoản khác."
           }
         },
         "zh-Hans": {
@@ -14881,6 +15821,12 @@
             "value": "ตรวจสอบไม่ได้ว่ามีโปรแกรมอื่นกำลังเรียกใช้ journal ของคุณหรือไม่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không xác định được có mục khác đang chạy nhật ký của bạn hay không"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14973,6 +15919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal.app ไม่มีข้อมูลระบุรุ่นเผยแพร่ที่ถูกต้อง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.app thiếu danh tính bản phát hành hợp lệ"
           }
         },
         "zh-Hans": {
@@ -15069,6 +16021,12 @@
             "value": "solstone journal install-models --required-only ไม่สำเร็จ (รหัสออก ⁨%1$@⁩ สาเหตุที่สิ้นสุด ⁨%2$@⁩)"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-only không hoàn tất (mã thoát ⁨%1$@⁩, lý do kết thúc ⁨%2$@⁩)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15161,6 +16119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ข้อมูลสำรอง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sao lưu"
           }
         },
         "zh-Hans": {
@@ -15257,6 +16221,12 @@
             "value": "คัดลอกแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã sao chép"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15349,6 +16319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "คัดลอก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sao chép"
           }
         },
         "zh-Hans": {
@@ -15445,6 +16421,12 @@
             "value": "คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอก"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không sao chép được. chọn văn bản rồi sao chép."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15537,6 +16519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "พื้นที่ดิสก์ที่ใช้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dung lượng ổ đĩa đã dùng"
           }
         },
         "zh-Hans": {
@@ -15633,6 +16621,12 @@
             "value": "สถานะ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trạng thái"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15725,6 +16719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิด journal เมื่อคุณลงชื่อเข้าใช้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở nhật ký khi đăng nhập vào máy"
           }
         },
         "zh-Hans": {
@@ -15821,6 +16821,12 @@
             "value": "ตำแหน่งที่จัดเก็บ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vị trí"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15913,6 +16919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิดข้อมูลสำรอง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở sao lưu"
           }
         },
         "zh-Hans": {
@@ -16009,6 +17021,12 @@
             "value": "เปิด journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở nhật ký của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16101,6 +17119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เริ่มใหม่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khởi động lại"
           }
         },
         "zh-Hans": {
@@ -16197,6 +17221,12 @@
             "value": "สถานะการทำงาน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trạng thái chạy"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16289,6 +17319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "สถานะการทำงาน →"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trạng thái chạy →"
           }
         },
         "zh-Hans": {
@@ -16385,6 +17421,12 @@
             "value": "เริ่ม"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khởi động"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16477,6 +17519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การเริ่มทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khởi động cùng máy"
           }
         },
         "zh-Hans": {
@@ -16573,6 +17621,12 @@
             "value": "หยุด"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dừng"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16665,6 +17719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป journal เวอร์ชัน ⁨%1$@⁩ พร้อมให้ใช้งานแล้ว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã có ứng dụng journal ⁨%1$@⁩."
           }
         },
         "zh-Hans": {
@@ -16761,6 +17821,12 @@
             "value": "ตรวจสอบการอัปเดต journal ไม่สำเร็จ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không kiểm tra được bản cập nhật của ứng dụng journal."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16853,6 +17919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตรวจสอบการอัปเดตไม่สำเร็จ ก่อนหน้านี้พบแอป journal เวอร์ชัน ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không kiểm tra được bản cập nhật. trước đó đã tìm thấy ứng dụng journal ⁨%1$@⁩."
           }
         },
         "zh-Hans": {
@@ -16949,6 +18021,12 @@
             "value": "การอัปเดตต้องตรวจสอบ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bản cập nhật cần bạn xem"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17041,6 +18119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ดูการอัปเดต journal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "xem bản cập nhật của ứng dụng journal"
           }
         },
         "zh-Hans": {
@@ -17137,6 +18221,12 @@
             "value": "ภาพรวม journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tổng quan nhật ký của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17229,6 +18319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณ ยังไม่ได้อ่านเครื่องหมาย"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn, chưa đọc dấu nhận biết"
           }
         },
         "zh-Hans": {
@@ -17325,6 +18421,12 @@
             "value": "เปิด journal นี้ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không mở được nhật ký này"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17417,6 +18519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ไม่มีการย้ายข้อมูล journal ของคุณอยู่ที่นี่ตั้งแต่แรก คุณจำได้จากเครื่องหมาย"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không có gì bị chuyển đi. nhật ký của bạn vẫn luôn ở đây. bạn nhận ra bằng dấu nhận biết."
           }
         },
         "zh-Hans": {
@@ -17513,6 +18621,12 @@
             "value": "กำลังเปิด journal นี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang mở nhật ký này"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17605,6 +18719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "พบ journal แล้ว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã tìm thấy nhật ký"
           }
         },
         "zh-Hans": {
@@ -17701,6 +18821,12 @@
             "value": "ย้อนกลับ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quay lại"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17793,6 +18919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เลือก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chọn"
           }
         },
         "zh-Hans": {
@@ -17889,6 +19021,12 @@
             "value": "⁨%1$@⁩ จาก ⁨%2$@⁩"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩/⁨%2$@⁩"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17981,6 +19119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ดำเนินการต่อ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiếp tục"
           }
         },
         "zh-Hans": {
@@ -18077,6 +19221,12 @@
             "value": "ดำเนินการต่อในแอป solstone"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiếp tục trong ứng dụng solstone"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18169,6 +19319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "รายละเอียดทางเทคนิค"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chi tiết kỹ thuật"
           }
         },
         "zh-Hans": {
@@ -18265,6 +19421,12 @@
             "value": "เตรียมโฟลเดอร์ที่แอป journal ต้องใช้ไม่ได้ ตรวจสอบว่ามีพื้นที่ว่างบน mac เครื่องนี้ แล้วลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không chuẩn bị được các thư mục ứng dụng journal cần. kiểm tra dung lượng trống trên máy mac này, rồi thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18354,6 +19516,12 @@
           }
         },
         "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ / ⁨%2$@⁩"
@@ -18453,6 +19621,12 @@
             "value": "หน้าต่างนี้จะไปต่อเมื่อคุณตั้งค่าเสร็จ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cửa sổ này tự chuyển tiếp khi bạn hoàn tất."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18545,6 +19719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่าให้เสร็จในเบราว์เซอร์ของคุณ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoàn tất thiết lập trong trình duyệt"
           }
         },
         "zh-Hans": {
@@ -18641,6 +19821,12 @@
             "value": "โฟลเดอร์นี้ทับซ้อนกับ journal อื่นบน mac เครื่องนี้ เลือกโฟลเดอร์อื่น"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thư mục này trùng với một nhật ký khác trên máy mac này. chọn thư mục khác."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18733,6 +19919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กลับไปยัง journal ใน ⁨%1$@⁩"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quay lại nhật ký trong ⁨%1$@⁩"
           }
         },
         "zh-Hans": {
@@ -18829,6 +20021,12 @@
             "value": "หากต้องการเปลี่ยน journal ให้ตั้งค่าในแอป solstone ให้เสร็จหรือข้ามขั้นตอนนั้น คุณจับคู่แอปภายหลังได้ในหน้าอุปกรณ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "để đổi nhật ký, hoàn tất thiết lập trong ứng dụng solstone hoặc bỏ qua bước đó. bạn có thể ghép nối ứng dụng sau trong mục thiết bị."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18921,6 +20119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เริ่มตั้งค่าในแอป solstone แล้ว เปิดแอปเพื่อทำให้เสร็จ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập đã bắt đầu trong ứng dụng solstone. mở ứng dụng để hoàn tất."
           }
         },
         "zh-Hans": {
@@ -19017,6 +20221,12 @@
             "value": "แอป solstone กำลังตั้งค่าอีกรายการให้เสร็จ ตั้งค่าให้เสร็จที่นั่น หรือเปิด journal นี้ที่นี่"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng solstone đang hoàn tất một lượt thiết lập khác. hoàn tất bên đó, hoặc mở nhật ký này tại đây."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19109,6 +20319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ข้ามการตั้งค่าแอป"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bỏ qua thiết lập ứng dụng"
           }
         },
         "zh-Hans": {
@@ -19205,6 +20421,12 @@
             "value": "ข้ามการตั้งค่าแอปไม่ได้ ออกจากแอป journal แล้วเปิดใหม่เพื่อตรวจสอบการตั้งค่า"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không bỏ qua được thiết lập ứng dụng. thoát rồi mở lại ứng dụng journal để kiểm tra thiết lập."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19297,6 +20519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป solstone เชื่อมต่อกับ journal อยู่แล้ว เปิดแอป solstone เพื่อเปลี่ยนการเชื่อมต่อนั้น หรือเปิด journal นี้ที่นี่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng solstone đã kết nối với một nhật ký. mở ứng dụng solstone để đổi kết nối đó, hoặc mở nhật ký này tại đây."
           }
         },
         "zh-Hans": {
@@ -19393,6 +20621,12 @@
             "value": "คุณจับคู่แอป solstone ภายหลังได้ในหน้าอุปกรณ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bạn có thể ghép nối ứng dụng solstone sau trong mục thiết bị."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19485,6 +20719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่าในแอป solstone ให้เสร็จก่อนเปลี่ยน journal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoàn tất thiết lập trong ứng dụng solstone trước khi đổi nhật ký."
           }
         },
         "zh-Hans": {
@@ -19581,6 +20821,12 @@
             "value": "ตั้งค่าต่อในแอป solstone ไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không tiếp tục được thiết lập trong ứng dụng solstone."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19673,6 +20919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยังไม่ได้ตั้งค่าต่อในแอป solstone เปิดแอปเพื่อตั้งค่าต่อ หรือลองอีกครั้งที่นี่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập chưa tiếp tục trong ứng dụng solstone. mở ứng dụng để tiếp tục, hoặc thử lại tại đây."
           }
         },
         "zh-Hans": {
@@ -19769,6 +21021,12 @@
             "value": "ขอความช่วยเหลือ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhận trợ giúp"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19861,6 +21119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป journal ยืนยันไม่ได้ว่าใช้ journal นี้ได้ ขอความช่วยเหลือก่อนลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal không xác nhận được có thể dùng nhật ký này. nhận trợ giúp trước khi thử lại."
           }
         },
         "zh-Hans": {
@@ -19957,6 +21221,12 @@
             "value": "โฟลเดอร์ journal"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thư mục nhật ký"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20049,6 +21319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตำแหน่งที่จัดเก็บ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vị trí"
           }
         },
         "zh-Hans": {
@@ -20145,6 +21421,12 @@
             "value": "journal ของคุณทำงานที่นี่ไม่ได้ เลือกโฟลเดอร์อื่นบนไดรฟ์ที่ฟอร์แมตสำหรับ mac"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn không chạy được ở đây. chọn thư mục khác trên ổ đĩa định dạng mac."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20237,6 +21519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปลี่ยนการเริ่มทำงานเมื่อลงชื่อเข้าใช้ไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không đổi được tùy chọn khởi động cùng máy."
           }
         },
         "zh-Hans": {
@@ -20333,6 +21621,12 @@
             "value": "ตั้งให้เริ่มทำงานเมื่อลงชื่อเข้าใช้ไม่ได้จากตำแหน่งปัจจุบันของแอป"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không dùng được khởi động cùng máy khi ứng dụng nằm ở vị trí này."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20425,6 +21719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ป้อนชื่อของคุณเป็นข้อความธรรมดา"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhập tên của bạn dưới dạng văn bản thuần."
           }
         },
         "zh-Hans": {
@@ -20521,6 +21821,12 @@
             "value": "ป้อนชื่อที่ต้องการให้ journal ของคุณใช้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhập tên bạn muốn nhật ký dùng."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20613,6 +21919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และเพื่อแยกแยะว่าเสียงไหนเป็นเสียงของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký dùng tên này trong bản tóm tắt và bản chép lời, và để nhận ra giọng nói của bạn. bạn đổi lúc nào cũng được trong cài đặt."
           }
         },
         "zh-Hans": {
@@ -20709,6 +22021,12 @@
             "value": "ชื่อของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tên của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20801,6 +22119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "มาสร้าง journal ของคุณบน mac เครื่องนี้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cùng tạo nhật ký của bạn trên máy mac này"
           }
         },
         "zh-Hans": {
@@ -20897,6 +22221,12 @@
             "value": "ชื่อจริง หรือชื่อที่คุณใช้เรียก"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tên, hoặc tên bạn thường dùng"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20989,6 +22319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "บน mac เครื่องนี้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trên máy mac này"
           }
         },
         "zh-Hans": {
@@ -21085,6 +22421,12 @@
             "value": "คำขอที่ส่งไปยังโมเดลจะอยู่บน mac เครื่องนี้ เมื่อเลือก \"ดำเนินการต่อ\" ระบบจะเริ่มดาวน์โหลด"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yêu cầu tới mô hình ở lại trên máy mac này. chọn tiếp tục để bắt đầu tải xuống."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21177,6 +22519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิด journal ของคุณ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở nhật ký của bạn"
           }
         },
         "zh-Hans": {
@@ -21273,6 +22621,12 @@
             "value": "เปิดหน้าตั้งค่า"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mở trang thiết lập"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21365,6 +22719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กู้คืนจากข้อมูลสำรอง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khôi phục từ bản sao lưu"
           }
         },
         "zh-Hans": {
@@ -21461,6 +22821,12 @@
             "value": "ตั้งค่า journal ของคุณให้เสร็จไม่ได้ ลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hoàn tất được thiết lập nhật ký của bạn. thử lại."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21553,6 +22919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ตั้งค่า solstone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết lập solstone"
           }
         },
         "zh-Hans": {
@@ -21649,6 +23021,12 @@
             "value": "บันทึกความคืบหน้าการตั้งค่าไม่ได้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không lưu được tiến độ thiết lập."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21741,6 +23119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "อาจใช้เวลาสักครู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quá trình này có thể mất một phút."
           }
         },
         "zh-Hans": {
@@ -21837,6 +23221,12 @@
             "value": "กำลังตั้งค่า journal ของคุณ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang thiết lập nhật ký của bạn"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21929,6 +23319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal skills"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skill của nhật ký"
           }
         },
         "zh-Hans": {
@@ -22025,6 +23421,12 @@
             "value": "เริ่มทำงานโดยอัตโนมัติหลังจากคุณลงชื่อเข้าใช้ mac เครื่องนี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tự khởi động sau khi bạn đăng nhập vào máy mac này."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22117,6 +23519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "เริ่มการตั้งค่า"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bắt đầu thiết lập"
           }
         },
         "zh-Hans": {
@@ -22213,6 +23621,12 @@
             "value": "ขั้นตอนที่ ⁨%1$@⁩ จาก 7"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bước ⁨%1$@⁩/7"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22305,6 +23719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "แอป solstone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng solstone"
           }
         },
         "zh-Hans": {
@@ -22401,6 +23821,12 @@
             "value": "ทำงานบน mac เครื่องนี้ ไมโครโฟน หน้าจอ และเสียงจากคอมพิวเตอร์จะปิดไว้แยกกันจนกว่าคุณจะเปิดใช้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chạy trên máy mac này. micrô, màn hình và âm thanh máy tính đều tắt cho đến khi bạn bật."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22493,6 +23919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การคิด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suy nghĩ"
           }
         },
         "zh-Hans": {
@@ -22589,6 +24021,12 @@
             "value": "ช่วยให้ journal ของคุณทำความเข้าใจสิ่งที่เก็บไว้ คุณเลือกได้ว่าจะให้คิดที่ไหนระหว่างตั้งค่าหรือเลือกภายหลัง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giúp nhật ký hiểu những gì nhật ký giữ. bạn chọn nơi xử lý trong lúc thiết lập, hoặc chọn sau."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22681,6 +24119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ทำขั้นตอนนี้ไม่สำเร็จ ลองอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hoàn tất được bước này. thử lại."
           }
         },
         "zh-Hans": {
@@ -22777,6 +24221,12 @@
             "value": "ลองอีกครั้ง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thử lại"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22869,6 +24319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "สิ่งที่จะตั้งค่า"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "những gì sẽ được thiết lập"
           }
         },
         "zh-Hans": {
@@ -22965,6 +24421,12 @@
             "value": "อยู่บน mac เครื่องนี้และเก็บทุกอย่างที่ส่งเข้ามา"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nằm trên máy mac này và giữ mọi thứ đi vào nhật ký."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23057,6 +24519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การคิดเกิดขึ้นที่ไหน?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suy nghĩ diễn ra ở đâu?"
           }
         },
         "zh-Hans": {
@@ -23153,6 +24621,12 @@
             "value": "journal ของคุณจะอยู่บน mac เครื่องนี้ไม่ว่าจะเลือกแบบใด ตัวเลือกนี้กำหนดแค่ว่าจะให้คิดที่ไหน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn luôn ở trên máy mac này dù bạn chọn thế nào. lựa chọn này chỉ quyết định nơi suy nghĩ diễn ra."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23245,6 +24719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ที่เก็บ journal ของคุณ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nơi đặt nhật ký của bạn"
           }
         },
         "zh-Hans": {
@@ -23341,6 +24821,12 @@
             "value": "ทุกอย่างที่ journal ของคุณเก็บจะอยู่ในโฟลเดอร์นี้บน mac เครื่องนี้"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mọi thứ nhật ký giữ đều nằm trong thư mục này, trên máy mac này."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23433,6 +24919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal ของคุณ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký của bạn"
           }
         },
         "zh-Hans": {
@@ -23529,6 +25021,12 @@
             "value": "การอัปเดต journal จะดำเนินต่อเมื่อ journal ของคุณพร้อม"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal sẽ cập nhật tiếp sau khi nhật ký sẵn sàng."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23621,6 +25119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ดาวน์โหลดแอป journal เวอร์ชัน ⁨%1$@⁩ แล้ว พร้อมติดตั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ứng dụng journal ⁨%1$@⁩ đã tải xuống và sẵn sàng cài."
           }
         },
         "zh-Hans": {
@@ -23717,6 +25221,12 @@
             "value": "ข้อมูลสำรอง"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sao lưu"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23809,6 +25319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ถูกบล็อก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bị chặn"
           }
         },
         "zh-Hans": {
@@ -23905,6 +25421,12 @@
             "value": "อุปกรณ์"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thiết bị"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23997,6 +25519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang chạy"
           }
         },
         "zh-Hans": {
@@ -24093,6 +25621,12 @@
             "value": "หน้าหลัก"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trang chính"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24185,6 +25719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhật ký"
           }
         },
         "zh-Hans": {
@@ -24281,6 +25821,12 @@
             "value": "ตำแหน่งที่จัดเก็บ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vị trí"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24373,6 +25919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยังไม่ได้ตั้งค่า"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa đặt"
           }
         },
         "zh-Hans": {
@@ -24469,6 +26021,12 @@
             "value": "สถานะการทำงาน"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trạng thái chạy"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24561,6 +26119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang chạy"
           }
         },
         "zh-Hans": {
@@ -24657,6 +26221,12 @@
             "value": "กำลังเริ่ม…"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang khởi động…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24749,6 +26319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การเริ่มทำงาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khởi động cùng máy"
           }
         },
         "zh-Hans": {
@@ -24845,6 +26421,12 @@
             "value": "หยุดแล้ว"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã dừng"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24939,6 +26521,12 @@
             "value": "ไม่ทราบ"
           }
         },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không rõ"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25031,6 +26619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "การอัปเดต"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cập nhật"
           }
         },
         "zh-Hans": {

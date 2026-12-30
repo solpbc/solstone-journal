@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e626f6479</key>
+	<string>không mở được Terminal. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7465726d696e616c2e6d697373696e67</key>
+	<string>không tìm thấy Terminal trên máy mac này.</string>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6661696c7572652e7469746c65</key>
+	<string>không mở được terminal quyền quản trị</string>
+	<key>m6a6f75726e616c2e6d61632e61646d696e2e7465726d696e616c2e6d656e752e6974656d2e7469746c65</key>
+	<string>mở terminal quyền quản trị</string>
+	<key>m6a6f75726e616c2e6d61632e6170702e6a6f75726e616c</key>
+	<string>journal</string>
+	<key>m6a6f75726e616c2e6d61632e6261636b75702e73657475702e68696e74</key>
+	<string>sao lưu giữ an toàn cho nhật ký của bạn. thiết lập ngay trong nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e636f6e6e656374696f6e2e696e76616c69642e726573706f6e7365</key>
+	<string>ứng dụng journal không đọc được phản hồi từ nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e636f6e6e656374696f6e2e6c696e6b2e6661696c6564</key>
+	<string>ứng dụng journal không mở được nhật ký của bạn trong trình duyệt. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e636f6e6e656374696f6e2e72656675736564</key>
+	<string>ứng dụng journal không kết nối được tới nhật ký của bạn trên máy mac này.</string>
+	<key>m6a6f75726e616c2e6d61632e636f6e6e656374696f6e2e74696d65642e6f7574</key>
+	<string>ứng dụng journal đã chờ nhật ký của bạn quá lâu. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e636f6e6e656374696f6e2e756e617661696c61626c65</key>
+	<string>nhật ký của bạn chưa sẵn sàng cho ứng dụng journal. thử lại sau ít phút.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6164642e646576696365</key>
+	<string>ghép nối thiết bị</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e63616e63656c</key>
+	<string>hủy</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e636c6f7365</key>
+	<string>đóng</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e636f70696564</key>
+	<string>đã sao chép ✓</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e636f70792e6c696e6b</key>
+	<string>sao chép liên kết</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b</key>
+	<string>⁨%1$@⁩ · ⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e6e6574776f726b2e706169726564</key>
+	<string>⁨%1$@⁩ · ⁨%2$@⁩ · đã ghép nối ⁨%3$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e64657461696c2e706169726564</key>
+	<string>⁨%1$@⁩ · đã ghép nối ⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e626f6479</key>
+	<string>ghép nối thiết bị để thiết bị kết nối vào nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e656d7074792e7469746c65</key>
+	<string>chưa có thiết bị nào</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e657870697265732e696e</key>
+	<string>hết hạn sau ⁨%1$@⁩:⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c696e6b2e657870697265642e626f6479</key>
+	<string>mở liên kết mới để ghép nối thiết bị.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c696e6b2e657870697265642e7469746c65</key>
+	<string>liên kết đã hết hạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f6164696e67</key>
+	<string>đang tải thiết bị…</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f736564</key>
+	<string>đã đóng với thiết bị trên mạng của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f7365642e6e6f7465</key>
+	<string>khi mạng riêng đang bật, thiết bị vẫn ghép nối được qua đó. để ghép nối điện thoại hoặc máy tính khác qua mạng của bạn, mở nhật ký cho mạng đó.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f73696e672e6e6f7465</key>
+	<string>nhật ký của bạn sắp đóng với thiết bị trên mạng của bạn. mở lại tại đây nếu bạn muốn thiết bị trên cùng mạng ghép nối trực tiếp.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6661696c6564</key>
+	<string>không đổi được trạng thái mở nhật ký cho thiết bị trên mạng của bạn. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6e6f742e726561636861626c65</key>
+	<string>thiết bị hiện không kết nối được tới nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e</key>
+	<string>đang mở cho thiết bị trên mạng của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461</key>
+	<string>mở cho thiết bị trên mạng của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e</key>
+	<string>lần cuối kết nối ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e6a7573742e6e6f77</key>
+	<string>lần cuối kết nối vừa xong</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e756e6b6e6f776e</key>
+	<string>lần cuối kết nối không rõ</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6e657665722e636f6e6e6563746564</key>
+	<string>chưa bao giờ kết nối</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e737461747573</key>
+	<string>trạng thái ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e686f6d65</key>
+	<string>máy mac này</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6574776f726b2e6c6f63616c</key>
+	<string>mạng cục bộ</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e626f6479</key>
+	<string>hiện không tải được danh sách thiết bị. thử lại sau ít phút.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72656164792e7469746c65</key>
+	<string>thiết bị chưa sẵn sàng</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e626f6479</key>
+	<string>khởi động nhật ký, rồi thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6e6f742e72756e6e696e672e7469746c65</key>
+	<string>nhật ký chưa chạy</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6f70656e2e66726573682e6c696e6b</key>
+	<string>mở liên kết mới</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e646f6e65</key>
+	<string>xong</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e68656164696e67</key>
+	<string>"⁨%1$@⁩" đã có thể kết nối tới nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e68656164696e672e756e6e616d6564</key>
+	<string>thiết bị mới đã có thể kết nối tới nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e6e6f7465</key>
+	<string>trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. không phải bạn ghép nối thiết bị này?</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e6e6f74652e616e797768657265</key>
+	<string>trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. không phải bạn ghép nối thiết bị này?</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e72656d6f76652e6661696c6564</key>
+	<string>không hủy ghép nối thiết bị này được. thử lại, hoặc gỡ trong mục thiết bị.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e72656d6f766564</key>
+	<string>đã hủy ghép nối. thiết bị không thể kết nối tới nhật ký của bạn cho đến khi ghép nối lại.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7061697265642e756e70616972</key>
+	<string>hủy ghép nối thiết bị này</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e636f6465</key>
+	<string>mã ghép nối</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6661696c65642e7469746c65</key>
+	<string>không mở được ghép nối</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e696e737472756374696f6e73</key>
+	<string>quét mã này hoặc mở liên kết trên thiết bị bạn muốn ghép nối.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c696e6b2e6c6162656c</key>
+	<string>liên kết ghép nối</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479</key>
+	<string>nhật ký của bạn đang đóng với thiết bị trên mạng của bạn, nên thiết bị khác chưa kết nối trực tiếp được. mở nhật ký cho thiết bị trên mạng của bạn để tiếp tục ghép nối, hoặc bật mạng riêng trong nhật ký để ghép nối từ bất cứ đâu.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e7469746c65</key>
+	<string>đã đóng với thiết bị trên mạng của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6f70656e696e67</key>
+	<string>đang mở ghép nối…</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e7469746c65</key>
+	<string>ghép nối thiết bị</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616e652e7469746c65</key>
+	<string>thiết bị</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e706565722e6a6f75726e616c732e686561646572</key>
+	<string>nhật ký trên máy khác của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e72656d6f7665</key>
+	<string>gỡ</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7265766f6b652e626f6479</key>
+	<string>⁨%1$@⁩ mất quyền truy cập vào nhật ký của bạn. bạn có thể ghép nối lại sau.
+⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7265766f6b652e6661696c6564</key>
+	<string>không gỡ được thiết bị này</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7265766f6b652e7469746c65</key>
+	<string>gỡ ⁨%1$@⁩?</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e7472792e616761696e</key>
+	<string>thử lại</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e756e6e616d65642e646576696365</key>
+	<string>thiết bị chưa đặt tên</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e756e6e616d65642e6a6f75726e616c</key>
+	<string>nhật ký chưa đặt tên</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e796f75722e646576696365732e686561646572</key>
+	<string>thiết bị của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e636f6d706c65746564</key>
+	<string>thiết lập xong</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e636f6d706c657465642e6475726174696f6e</key>
+	<string>thiết lập xong (⁨%1$@⁩ ms)</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e646f63746f722e636865636b</key>
+	<string>  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e646f63746f722e73746172746564</key>
+	<string>đã bắt đầu doctor</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e646f63746f722e737461747573</key>
+	<string>doctor: ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e646f6e65</key>
+	<string>đã xong bước ⁨%1$@⁩ (⁨%2$@⁩)</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e646f6e652e6475726174696f6e</key>
+	<string>đã xong bước ⁨%1$@⁩ (⁨%2$@⁩, ⁨%3$@⁩ ms)</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e6661696c</key>
+	<string>không đạt</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e6661696c6564</key>
+	<string>không thiết lập được</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e6661696c65642e73746570</key>
+	<string>không thiết lập được ở bước ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e6d616c666f726d6564</key>
+	<string>[sự kiện sai định dạng] ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e6f6b</key>
+	<string>ok</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e736b6970</key>
+	<string>bỏ qua</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e736b6970706564</key>
+	<string>đã bỏ qua bước ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e736b69707065642e726561736f6e</key>
+	<string>đã bỏ qua bước ⁨%1$@⁩ (⁨%2$@⁩)</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e73746172746564</key>
+	<string>đã bắt đầu thiết lập</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e737461727465642e76657273696f6e</key>
+	<string>đã bắt đầu thiết lập (phiên bản ⁨%1$@⁩, ⁨%2$@⁩)</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e73746570</key>
+	<string>bước: ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e737465702e6661696c6564</key>
+	<string>không hoàn tất được bước ⁨%1$@⁩: ⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e737465702e696e6465786564</key>
+	<string>bước ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e756e6b6e6f776e</key>
+	<string>không rõ</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e756e706172736561626c65</key>
+	<string>[dòng không phân tích cú pháp được] ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e756e7265636f676e697a6564</key>
+	<string>[sự kiện không nhận diện được] ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e7761726e</key>
+	<string>cảnh báo</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e7761726e696e67</key>
+	<string>  cảnh báo: ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e6576656e74732e7761726e696e672e666978</key>
+	<string>  cảnh báo: ⁨%1$@⁩ (cách sửa: ⁨%2$@⁩)</string>
+	<key>m6a6f75726e616c2e6d61632e66697273742e72756e2e6d6f64656c2e73657475702e6469642e6e6f742e66696e697368</key>
+	<string>thiết lập không hoàn tất</string>
+	<key>m6a6f75726e616c2e6d61632e66697273742e72756e2e6d6f64656c2e73657475702e7265706f727465642e636f6d706c6574696f6e2e7477696365</key>
+	<string>quá trình thiết lập báo hoàn tất hai lần</string>
+	<key>m6a6f75726e616c2e6d61632e66697273742e72756e2e6d6f64656c2e73657475702e74696d65642e6f7574</key>
+	<string>thiết lập đã hết thời gian chờ</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e636865636b2e64656e696564</key>
+	<string>đã từ chối</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e636865636b2e6772616e746564</key>
+	<string>đã cấp quyền</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e636865636b2e6d6963726f70686f6e65</key>
+	<string>micrô</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e636865636b2e73637265656e2e7265636f7264696e67</key>
+	<string>ghi màn hình</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e636865636b2e756e6b6e6f776e2e636865636b696e672e7065726d697373696f6e73</key>
+	<string>không rõ, đang kiểm tra quyền</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e6d6963726f70686f6e652e7065726d697373696f6e2e68656c70</key>
+	<string>mở Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật và cho phép Micrô cho solstone</string>
+	<key>m6a6f75726e616c2e6d61632e6865616c74682e73637265656e2e7065726d697373696f6e2e68656c70</key>
+	<string>mở Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật và cho phép Bản ghi âm thanh hệ thống &amp; màn hình cho solstone</string>
+	<key>m6a6f75726e616c2e6d61632e686f6d652e62726f777365722e6578706c616e6174696f6e</key>
+	<string>ứng dụng này giữ nhật ký của bạn chạy trên máy mac này. nhật ký của bạn mở trong trình duyệt.</string>
+	<key>m6a6f75726e616c2e6d61632e686f6d652e756e636f6e66696775726564</key>
+	<string>chưa có gì ở đây. bước tiếp theo là tạo nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e696e666f2e636662756e646c652e646973706c61792e6e616d65</key>
+	<string>journal</string>
+	<key>m6a6f75726e616c2e6d61632e696e666f2e636662756e646c652e6e616d65</key>
+	<string>journal</string>
+	<key>m6a6f75726e616c2e6d61632e696e666f2e6e7368756d616e2e7265616461626c652e636f70797269676874</key>
+	<string>© 2026 sol pbc. giữ mọi quyền.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f63616c2e656e64706f696e742e756e617661696c61626c65</key>
+	<string>nhật ký của bạn chưa sẵn sàng cho ứng dụng journal. thử lại sau ít phút.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e63616e63656c</key>
+	<string>hủy</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d</key>
+	<string>thiết lập dừng lại.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265</key>
+	<string>nếu bạn khôi phục bản sao lưu của nhật ký này ở đó, nhật ký mới sẽ tiếp quản bản sao lưu, và nhật ký này dừng sao lưu cho đến khi bạn bật lại.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e6f746865722e6a6f75726e616c73</key>
+	<string>các nhật ký khác trên máy mac này</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73616d652e6d61726b2e74656d706c617465</key>
+	<string>cả hai có cùng dấu nhận biết, nên thiết bị của bạn kết nối tới nhật ký nào đang chạy.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7368617265642e686f737465642e74656d706c617465</key>
+	<string>nhật ký trong ⁨%1$@⁩ dùng chung bản sao lưu được mã hóa này do sol pbc vận hành, và chỉ một nhật ký dùng được. nếu nhật ký này dừng sao lưu, bật lại trong ngăn sao lưu.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73686f772e696e2e66696e646572</key>
+	<string>hiện trong Finder</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c</key>
+	<string>bắt đầu nhật ký mới</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e74656d706c617465</key>
+	<string>nhật ký của bạn trong ⁨%1$@⁩ sẽ dừng và nằm nguyên ở đó, không thay đổi. tiếp theo là bước thiết lập, trong đó bạn có thể khôi phục từ bản sao lưu.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65</key>
+	<string>bắt đầu nhật ký mới?</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70</key>
+	<string>nhật ký của bạn sẽ dừng và nằm nguyên trong thư mục, không thay đổi. khi thiết lập bạn có thể khôi phục từ bản sao lưu, và quay lại nhật ký này tại đây.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e627574746f6e</key>
+	<string>chuyển</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e636f6e6669726d2e74656d706c617465</key>
+	<string>nhật ký của bạn trong ⁨%1$@⁩ sẽ dừng và nằm nguyên ở đó, không thay đổi. bạn có thể quay lại nhật ký đó tại đây.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c652e74656d706c617465</key>
+	<string>chuyển sang nhật ký trong ⁨%1$@⁩?</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c</key>
+	<string>chuyển sang nhật ký này</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e616374696f6e</key>
+	<string>gỡ mã PIN trang tổng quan</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e626f6479</key>
+	<string>ký ức vẫn nằm trong nhật ký của bạn. trang tổng quan sẽ mở không cần mã PIN trên mọi thiết bị.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e636c656172</key>
+	<string>gỡ mã PIN</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564</key>
+	<string>không gỡ được mã PIN trang tổng quan. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6f6666</key>
+	<string>mã PIN trang tổng quan đã tắt.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65</key>
+	<string>gỡ mã PIN trang tổng quan?</string>
+	<key>m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65</key>
+	<string>không khởi động lại được: không đọc được đường dẫn nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e726573746172742e726573746172742e6661696c65642e6a6f75726e616c2e6469642e6e6f742e636f6d652e6261636b</key>
+	<string>không khởi động lại được: nhật ký không chạy lại</string>
+	<key>m6a6f75726e616c2e6d61632e726573746172742e726573746172742e6661696c65642e6a6f75726e616c2e6469642e6e6f742e72657374617274</key>
+	<string>không khởi động lại được nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e62756e646c652e6d697373696e67</key>
+	<string>thiếu môi trường chạy nhật ký gốc đi kèm tại ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6368696c642e61646d697373696f6e2e6661696c6564</key>
+	<string>không xác minh được việc cho phép tiến trình con của nhật ký chạy</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6368696c642e636f6e7461696e6d656e742e70656e64696e67</key>
+	<string>đang giữ các tiến trình con của nhật ký trong phạm vi</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6368696c642e756e636f6e66696775726564</key>
+	<string>chưa cấu hình tiến trình con của nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e636f756c646e2e742e6765742e72656164792e636f6e74696e75696e67</key>
+	<string>không chuẩn bị được ⁨%1$@⁩; vẫn tiếp tục</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e65786563757461626c652e6d697373696e67</key>
+	<string>thiếu tệp chạy solstone gốc đi kèm tại ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e696e7374616c6c65722e72656164696e6573732e676174652e6661696c6564</key>
+	<string>không chuẩn bị được nhật ký cho máy mac này</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6368696c642e627265616b65722e74726970706564</key>
+	<string>nhật ký của bạn đã dừng bất ngờ nhiều lần trong một phút</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6368696c642e636f6e7461696e6d656e742e756e7265736f6c766564</key>
+	<string>nhật ký của bạn đã dừng, và chưa xác nhận đóng được hết các tiến trình của nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e64726976652e63616e6e6f742e72756e</key>
+	<string>nhật ký của bạn không chạy được trên ổ đĩa này vì ổ đĩa không lưu tệp theo cách nhật ký cần. dùng ổ đĩa định dạng mac cho nhật ký của bạn.</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e6d6174657269616c697a652e6661696c6564</key>
+	<string>không thiết lập được nhật ký của bạn. thử lại, và nếu vẫn gặp lỗi, cài lại ứng dụng journal từ solstone.app.</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e72656164696e6573732e74696d656f7574</key>
+	<string>nhật ký không kịp sẵn sàng</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e73657475702e6e65656465642e6265666f72652e75706772616465</key>
+	<string>cần thiết lập nhật ký trước khi tiếp tục nâng cấp</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e737061776e2e626c6f636b65642e6c65676163792e73657276696365</key>
+	<string>đã có mục khác được thiết lập để chạy nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e737061776e2e626c6f636b65642e706f727473</key>
+	<string>cổng của nhật ký vẫn đang được dùng</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e737061776e2e706f72742e636865636b2e6661696c6564</key>
+	<string>không xác minh được cổng của nhật ký đang trống</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e737061776e2e706f72742e68656c642e656c73657768657265</key>
+	<string>nhật ký của bạn không khởi động được vì một ứng dụng khác đang dùng kết nối cần thiết trên máy mac này. trên máy mac dùng chung, đây thường là nhật ký của tài khoản khác.</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e6a6f75726e616c2e737061776e2e736572766963652e636865636b2e6661696c6564</key>
+	<string>không xác định được có mục khác đang chạy nhật ký của bạn hay không</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e72656c656173652e6964656e746974792e6d697373696e67</key>
+	<string>journal.app thiếu danh tính bản phát hành hợp lệ</string>
+	<key>m6a6f75726e616c2e6d61632e72756e74696d652e72657175697265642e6d6f64656c732e6661696c6564</key>
+	<string>solstone journal install-models --required-only không hoàn tất (mã thoát ⁨%1$@⁩, lý do kết thúc ⁨%2$@⁩)</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6261636b7570</key>
+	<string>sao lưu</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e636f70696564</key>
+	<string>đã sao chép</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e636f7079</key>
+	<string>sao chép</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e636f756c646e2e742e636f70792e73656c6563742e7468652e746578742e616e642e636f70792e6974</key>
+	<string>không sao chép được. chọn văn bản rồi sao chép.</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6469736b2e75736564</key>
+	<string>dung lượng ổ đĩa đã dùng</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6865616c7468</key>
+	<string>trạng thái</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6c61756e63682e7468652e6a6f75726e616c2e7768656e2e796f752e6c6f672e696e</key>
+	<string>mở nhật ký khi đăng nhập vào máy</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6c6f636174696f6e</key>
+	<string>vị trí</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6f70656e2e6261636b7570</key>
+	<string>mở sao lưu</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e6f70656e2e796f75722e6a6f75726e616c</key>
+	<string>mở nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e72657374617274</key>
+	<string>khởi động lại</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e72756e2e7374617465</key>
+	<string>trạng thái chạy</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e72756e2e73746174652e6c696e6b</key>
+	<string>trạng thái chạy →</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7374617274</key>
+	<string>khởi động</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e73746172747570</key>
+	<string>khởi động cùng máy</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e73746f70</key>
+	<string>dừng</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7468652e6a6f75726e616c2e6170702e69732e617661696c61626c65</key>
+	<string>đã có ứng dụng journal ⁨%1$@⁩.</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7468652e6a6f75726e616c2e7570646174652e636865636b2e6661696c6564</key>
+	<string>không kiểm tra được bản cập nhật của ứng dụng journal.</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7570646174652e6661696c65642e776974682e76657273696f6e</key>
+	<string>không kiểm tra được bản cập nhật. trước đó đã tìm thấy ứng dụng journal ⁨%1$@⁩.</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e7570646174652e6e656564732e617474656e74696f6e</key>
+	<string>bản cập nhật cần bạn xem</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e766965772e6a6f75726e616c2e75706461746573</key>
+	<string>xem bản cập nhật của ứng dụng journal</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e796f75722e6a6f75726e616c2e61742e612e676c616e6365</key>
+	<string>tổng quan nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657474696e67732e796f75722e6a6f75726e616c2e6d61726b2e6e6f742e726561642e796574</key>
+	<string>nhật ký của bạn, chưa đọc dấu nhận biết</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e61646f70742e6661696c6564</key>
+	<string>không mở được nhật ký này</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e61646f70742e6c616e64696e672e6c696e65</key>
+	<string>không có gì bị chuyển đi. nhật ký của bạn vẫn luôn ở đây. bạn nhận ra bằng dấu nhận biết.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e61646f70742e6f70656e696e67</key>
+	<string>đang mở nhật ký này</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e61646f70742e7469746c65</key>
+	<string>đã tìm thấy nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6261636b</key>
+	<string>quay lại</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e63686f6f73652e6c6f636174696f6e</key>
+	<string>chọn</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6368726f6d652e6f66</key>
+	<string>⁨%1$@⁩/⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e636f6e74696e75652e627574746f6e</key>
+	<string>tiếp tục</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e636f6e74696e75652e696e2e7468652e736f6c73746f6e652e617070</key>
+	<string>tiếp tục trong ứng dụng solstone</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e64657461696c73</key>
+	<string>chi tiết kỹ thuật</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564</key>
+	<string>không chuẩn bị được các thư mục ứng dụng journal cần. kiểm tra dung lượng trống trên máy mac này, rồi thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573</key>
+	<string>⁨%1$@⁩ / ⁨%2$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e66696e6973682e696e2e62726f777365722e6c696e65</key>
+	<string>cửa sổ này tự chuyển tiếp khi bạn hoàn tất.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e66696e6973682e696e2e62726f777365722e7469746c65</key>
+	<string>hoàn tất thiết lập trong trình duyệt</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e666f6c6465722e686f6c64732e616e6f746865722e6a6f75726e616c</key>
+	<string>thư mục này trùng với một nhật ký khác trên máy mac này. chọn thư mục khác.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e676f2e6261636b2e746f2e7468652e6a6f75726e616c2e696e</key>
+	<string>quay lại nhật ký trong ⁨%1$@⁩</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e63686f696365</key>
+	<string>để đổi nhật ký, hoàn tất thiết lập trong ứng dụng solstone hoặc bỏ qua bước đó. bạn có thể ghép nối ứng dụng sau trong mục thiết bị.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636c61696d6564</key>
+	<string>thiết lập đã bắt đầu trong ứng dụng solstone. mở ứng dụng để hoàn tất.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e636f6d706574696e672e7365747570</key>
+	<string>ứng dụng solstone đang hoàn tất một lượt thiết lập khác. hoàn tất bên đó, hoặc mở nhật ký này tại đây.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d697373</key>
+	<string>bỏ qua thiết lập ứng dụng</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6469736d6973732e6661696c6564</key>
+	<string>không bỏ qua được thiết lập ứng dụng. thoát rồi mở lại ứng dụng journal để kiểm tra thiết lập.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e68656c642e70616972696e67</key>
+	<string>ứng dụng solstone đã kết nối với một nhật ký. mở ứng dụng solstone để đổi kết nối đó, hoặc mở nhật ký này tại đây.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c61746572</key>
+	<string>bạn có thể ghép nối ứng dụng solstone sau trong mục thiết bị.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6c6f636b6564</key>
+	<string>hoàn tất thiết lập trong ứng dụng solstone trước khi đổi nhật ký.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e6e6f742e64656c697665726564</key>
+	<string>không tiếp tục được thiết lập trong ứng dụng solstone.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>
+	<string>thiết lập chưa tiếp tục trong ứng dụng solstone. mở ứng dụng để tiếp tục, hoặc thử lại tại đây.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e68656c70</key>
+	<string>nhận trợ giúp</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564</key>
+	<string>ứng dụng journal không xác nhận được có thể dùng nhật ký này. nhận trợ giúp trước khi thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572</key>
+	<string>thư mục nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e6669656c64</key>
+	<string>vị trí</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964</key>
+	<string>nhật ký của bạn không chạy được ở đây. chọn thư mục khác trên ổ đĩa định dạng mac.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e6368616e67652e6661696c6564</key>
+	<string>không đổi được tùy chọn khởi động cùng máy.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>
+	<string>không dùng được khởi động cùng máy khi ứng dụng nằm ở vị trí này.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e696e76616c6964</key>
+	<string>nhập tên của bạn dưới dạng văn bản thuần.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6572726f722e7265717569726564</key>
+	<string>nhập tên bạn muốn nhật ký dùng.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e68656c70</key>
+	<string>nhật ký dùng tên này trong bản tóm tắt và bản chép lời, và để nhận ra giọng nói của bạn. bạn đổi lúc nào cũng được trong cài đặt.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6162656c</key>
+	<string>tên của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e6c6f636174696f6e2e7469746c65</key>
+	<string>cùng tạo nhật ký của bạn trên máy mac này</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6e616d652e706c616365686f6c646572</key>
+	<string>tên, hoặc tên bạn thường dùng</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d6163</key>
+	<string>trên máy mac này</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6f6e2e746869732e6d61632e6465736372697074696f6e</key>
+	<string>yêu cầu tới mô hình ở lại trên máy mac này. chọn tiếp tục để bắt đầu tải xuống.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e6f70656e2e796f75722e6a6f75726e616c</key>
+	<string>mở nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e72656f70656e2e696e2e62726f777365722e627574746f6e</key>
+	<string>mở trang thiết lập</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e726573746f72652e66726f6d2e6261636b7570</key>
+	<string>khôi phục từ bản sao lưu</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e72756e6e65722e6661696c6564</key>
+	<string>không hoàn tất được thiết lập nhật ký của bạn. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7365742e75702e736f6c73746f6e65</key>
+	<string>thiết lập solstone</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e70726f67726573732e6e6f742e7361766564</key>
+	<string>không lưu được tiến độ thiết lập.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e7375627469746c65</key>
+	<string>quá trình này có thể mất một phút.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e73657475702e7469746c65</key>
+	<string>đang thiết lập nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e736b696c6c73</key>
+	<string>skill của nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e73746172742e6175746f6d61746963616c6c792e68656c70</key>
+	<string>tự khởi động sau khi bạn đăng nhập vào máy mac này.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e73746172742e7365747570</key>
+	<string>bắt đầu thiết lập</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e737465702e70726f6772657373</key>
+	<string>bước ⁨%1$@⁩/7</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7468652e736f6c73746f6e652e617070</key>
+	<string>ứng dụng solstone</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7468652e736f6c73746f6e652e6170702e6465736372697074696f6e</key>
+	<string>chạy trên máy mac này. micrô, màn hình và âm thanh máy tính đều tắt cho đến khi bạn bật.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e67</key>
+	<string>suy nghĩ</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e672e6465736372697074696f6e</key>
+	<string>giúp nhật ký hiểu những gì nhật ký giữ. bạn chọn nơi xử lý trong lúc thiết lập, hoặc chọn sau.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7468696e6b696e672e6661696c6564</key>
+	<string>không hoàn tất được bước này. thử lại.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e7472792e616761696e</key>
+	<string>thử lại</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e776861742e746869732e736574732e7570</key>
+	<string>những gì sẽ được thiết lập</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e776861742e746869732e736574732e75702e6a6f75726e616c</key>
+	<string>nằm trên máy mac này và giữ mọi thứ đi vào nhật ký.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e77686572652e646f65732e7468696e6b696e672e68617070656e</key>
+	<string>suy nghĩ diễn ra ở đâu?</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e77686572652e646f65732e7468696e6b696e672e68617070656e2e6465736372697074696f6e</key>
+	<string>nhật ký của bạn luôn ở trên máy mac này dù bạn chọn thế nào. lựa chọn này chỉ quyết định nơi suy nghĩ diễn ra.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e77686572652e796f75722e6a6f75726e616c2e6c69766573</key>
+	<string>nơi đặt nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e77686572652e796f75722e6a6f75726e616c2e6c697665732e6465736372697074696f6e</key>
+	<string>mọi thứ nhật ký giữ đều nằm trong thư mục này, trên máy mac này.</string>
+	<key>m6a6f75726e616c2e6d61632e73657475702e796f75722e6a6f75726e616c</key>
+	<string>nhật ký của bạn</string>
+	<key>m6a6f75726e616c2e6d61632e757064617465732e6465666572726564</key>
+	<string>ứng dụng journal sẽ cập nhật tiếp sau khi nhật ký sẵn sàng.</string>
+	<key>m6a6f75726e616c2e6d61632e757064617465732e72656164792e746f2e696e7374616c6c</key>
+	<string>ứng dụng journal ⁨%1$@⁩ đã tải xuống và sẵn sàng cài.</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6261636b7570</key>
+	<string>sao lưu</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e626c6f636b6564</key>
+	<string>bị chặn</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e64657669636573</key>
+	<string>thiết bị</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6865616c746879</key>
+	<string>đang chạy</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e686f6d65</key>
+	<string>trang chính</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6a6f75726e616c</key>
+	<string>nhật ký</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6c6f636174696f6e</key>
+	<string>vị trí</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e6e6f742e736574</key>
+	<string>chưa đặt</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e72756e2e7374617465</key>
+	<string>trạng thái chạy</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e72756e6e696e67</key>
+	<string>đang chạy</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e7374617274696e67</key>
+	<string>đang khởi động…</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e73746172747570</key>
+	<string>khởi động cùng máy</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e73746f70706564</key>
+	<string>đã dừng</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e756e6b6e6f776e</key>
+	<string>không rõ</string>
+	<key>m6a6f75726e616c2e6d61632e77696e646f772e6d6f64656c2e75706461746573</key>
+	<string>cập nhật</string>
+</dict>
+</plist>

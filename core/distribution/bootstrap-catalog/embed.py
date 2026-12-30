@@ -27,6 +27,7 @@ LOCALES = (
     "ja",
     "ko",
     "mr",
+    "vi",
 )
 
 
