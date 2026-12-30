@@ -4925,6 +4925,6 @@ journal.window.home.originals.copy.card.subhead.retention = as suas { $settings_
 
 journal.window.home.shape.suggestions.review = sugestões para revisar
 
-journal.window.home.week.peek.open.briefing = abrir o resumo →
+journal.window.home.week.peek.open.briefing = abrir o resumo diário →
 
-journal.window.home.week.peek.open.briefing.accessible.name = abrir o resumo de { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = abrir o resumo diário de { $day }

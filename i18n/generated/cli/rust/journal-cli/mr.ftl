@@ -3114,7 +3114,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = { $day } मधील उपलब्ध स्ट्रीम:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment } मधील स्क्रीन { $screen } मध्ये व्हिडिओ आहे, पण विश्लेषण नाही
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = दिवस { $day } सापडला नाही
 
@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = टाइ�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = या स्क्रीनच्या तपासणीत कोणत्याही योग्य फ्रेम नाहीत.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह करा: { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढणे कसे चालते:{ $line_break }  फ्रेम सेव्ह करण्यासाठी grab सुरुवातीपासून तुम्ही मागितलेल्या सर्वात मोठ्या{ $line_break }  frame_id पर्यंत व्हिडिओ डीकोड करतो. एकाच वेळी 7,12,23 सेव्ह केल्यास फक्त 23{ $line_break }  सेव्ह करण्याइतक्याच फ्रेम डीकोड होतात. एकाच स्क्रीनच्या फ्रेम एकत्र मागा.{ $line_break }  अनेक फ्रेम सेव्ह करतानाही PATH साठी इमेज फाइलचे नाव वापरा.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 फ्रेम तपासल्या: फाइल frame_id आधीची स्कीमा वापरते
 
@@ -3262,7 +3262,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = { $path } सेव्ह के
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = तपासलेले
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = व्हिडिओ सेव्ह झाला, विश्लेषण उपलब्ध नाही
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = तपासलेले; तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
@@ -7767,7 +7767,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } वाचता आली नाही ({ $detail }); '{ "solstone journal facet doctor --fix" }' चालवा
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = स्नॅपशॉट
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } साठी { "NAME" } आणि नंतर { "--into FACET" } किंवा { "--deleted" } आवश्यक आहे
 
@@ -8717,9 +8717,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e72657
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e617661696c61626c65 = { "prune-logs" }: लॉग काढून टाकता आले नाहीत: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }error: the entry's retention date could not be determined
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }त्रुटी: नोंदीची ठेवण्याची तारीख निश्चित करता आली नाही
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }त्रुटी: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = जर्नलच्या देखभाल सेवा उपलब्ध नाहीत.
 
@@ -8772,7 +8772,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e696d706c656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e6b6e6f776e = अज्ञात देखभाल काम: { $id }. उपलब्ध कामे पाहण्यासाठी `{ "solstone journal maintenance list" }` चालवा.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = error reading/updating { $path }: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = { $path } वाचताना/अपडेट करताना त्रुटी: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e696f = वेळापत्रक I/O अयशस्वी: { $detail }
 
@@ -11509,7 +11509,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = रिलेला हे जर्नल माहीत नाही. { "solstone link join" } पुन्हा चालवा.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = रिलेने कनेक्शन नाकारले. तुम्ही तुमच्या जर्नलपर्यंत थेट पोहोचू शकत असल्यास, { "--direct" } वर स्विच करा.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = रिलेने WebSocket अपग्रेड नाकारले. { "--relay-url" } तपासा आणि पुन्हा प्रयत्न करा.
 

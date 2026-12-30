@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = ตราประทับเวลา
 
 journal.cli.grab.level4.empty = ไม่มีเฟรมที่เข้าเกณฑ์ในการวิเคราะห์หน้าจอนี้
 
-journal.cli.grab.level4.footer = ตรวจสอบ:        { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:  { $save_one_command }{ $line_break }บันทึกหลายเฟรม: { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  เมื่อบันทึกเฟรม grab จะถอดรหัสวิดีโอตั้งแต่ต้นจนถึง frame_id สูงสุดที่คุณขอ{ $line_break }  การบันทึก 7,12,23 ในครั้งเดียวจะถอดรหัสจำนวนเฟรมเท่ากับบันทึก 23 เพียงเฟรมเดียว{ $line_break }  ขอเฟรมจากหน้าจอเดียวกันพร้อมกัน{ $line_break }  ใช้ชื่อไฟล์รูปภาพสำหรับ PATH แม้เมื่อบันทึกหลายเฟรม
+journal.cli.grab.level4.footer = ตรวจสอบ:        { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:    { $save_one_command }{ $line_break }บันทึกหลายเฟรม:   { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  เมื่อบันทึกเฟรม grab จะถอดรหัสวิดีโอตั้งแต่ต้นจนถึง frame_id สูงสุดที่คุณขอ{ $line_break }  การบันทึก 7,12,23 ในครั้งเดียวจะถอดรหัสจำนวนเฟรมเท่ากับบันทึก 23 เพียงเฟรมเดียว{ $line_break }  ขอเฟรมจากหน้าจอเดียวกันพร้อมกัน{ $line_break }  ใช้ชื่อไฟล์รูปภาพสำหรับ PATH แม้เมื่อบันทึกหลายเฟรม
 
 journal.cli.grab.level4.legacy = วิเคราะห์ 0 เฟรม: ไฟล์ใช้สคีมาก่อนมี frame_id
 

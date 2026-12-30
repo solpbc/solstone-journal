@@ -3424,7 +3424,7 @@ journal.cli.sol.link.relay.unauthorized = el servidor de retransmisión rechazó
 
 journal.cli.sol.link.relay.unknown = el servidor de retransmisión no conoce este diario. vuelve a ejecutar { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = el servidor de retransmisión rechazó la conexión. si puedes llegar a tu diario directamente, cambia a { $direct }.
+journal.cli.sol.link.relay.unpaid = el servidor de retransmisión rechazó la conexión. si puedes conectar con tu diario directamente, cambia a { $direct }.
 
 journal.cli.sol.link.relay.upgrade = El servidor de retransmisión rechazó la actualización a WebSocket. Revisa { $relay_url } y vuelve a intentarlo.
 

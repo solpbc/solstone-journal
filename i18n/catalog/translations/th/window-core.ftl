@@ -2148,7 +2148,7 @@ journal.window.home.originals.selection.label = { $checkbox } เลือกร
 
 journal.window.home.response.briefing.invalid = หน้านี้ไม่สามารถอ่านคำตอบเกี่ยวกับเมื่อวานได้
 
-journal.window.home.response.pulse.failed = โหลดมุมมอง "วันนี้" ไม่ได้
+journal.window.home.response.pulse.failed = โหลดหน้าวันนี้ไม่ได้
 
 journal.window.home.response.pulse.invalid = หน้านี้ไม่สามารถอ่านสิ่งที่ journal ของคุณส่งมาได้
 

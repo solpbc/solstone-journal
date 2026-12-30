@@ -989,7 +989,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] { $listed } von { $cap } Hinweisen
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen aktiv · { $waiting } außerhalb des Limits
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen aktiv · { $waiting } außerhalb der Obergrenze
 
 journal.window.settings.clues.card.meta.none.shared = 0 von { $cap } Hinweisen · { $shared } in mehreren Facetten
 
@@ -6840,7 +6840,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = läu
 
 journal.window.settings.field.label.spoken.language = gesprochene Sprache
 
-journal.window.settings.spoken.language.option.follow = { $language } (Sprache deines Journals folgen)
+journal.window.settings.spoken.language.option.follow = { $language } (der Sprache deines Journals folgen)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (nicht verfügbar)
 

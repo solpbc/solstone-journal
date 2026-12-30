@@ -6320,7 +6320,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = आ�
 
 journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
 
-journal.window.settings.spoken.language.option.follow = { $language } (आपके जर्नल की भाषा का पालन करें)
+journal.window.settings.spoken.language.option.follow = { $language } (अपने जर्नल की भाषा का पालन करें)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नहीं)
 

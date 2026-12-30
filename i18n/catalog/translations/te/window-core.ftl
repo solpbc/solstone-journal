@@ -2331,9 +2331,9 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } ఈ అంశాన్ని ఎంచుకోండి
 
-journal.window.home.response.briefing.invalid = నిన్నటి గురించి వచ్చిన సమాధానాన్ని ఈ పేజీ చదవలేకపోయింది.
+journal.window.home.response.briefing.invalid = నిన్న గురించి వచ్చిన సమాధానాన్ని ఈ పేజీ చదవలేకపోయింది.
 
-journal.window.home.response.pulse.failed = "ఈ రోజు" వీక్షణను లోడ్ చేయలేకపోయింది.
+journal.window.home.response.pulse.failed = ఈ రోజు వ్యూను లోడ్ చేయలేకపోయింది.
 
 journal.window.home.response.pulse.invalid = మీ జర్నల్ పంపినదాన్ని ఈ పేజీ చదవలేకపోయింది.
 

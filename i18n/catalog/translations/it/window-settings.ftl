@@ -8868,7 +8868,7 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } ha pubbl
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } ha pubblicato un articolo senza titolo, attribuito a { $writer }.
 
-journal.window.network.device.id.copy.failure = impossibile copiare l'id del dispositivo
+journal.window.network.device.id.copy.failure = non è stato possibile copiare l'id del dispositivo
 
 journal.window.network.device.id.copy.success = id del dispositivo copiato
 

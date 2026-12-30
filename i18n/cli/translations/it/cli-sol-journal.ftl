@@ -3107,7 +3107,7 @@ journal.cli.sol.link.relay.unauthorized = il relay ha rifiutato il token di ques
 
 journal.cli.sol.link.relay.unknown = il relay non conosce questo diario. esegui di nuovo { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = il relay ha rifiutato la connessione. se puoi raggiungere il tuo diario direttamente, passa a { $direct }.
+journal.cli.sol.link.relay.unpaid = il relay ha rifiutato la connessione. se puoi connetterti al tuo diario direttamente, passa a { $direct }.
 
 journal.cli.sol.link.relay.upgrade = Il relay ha rifiutato il passaggio a WebSocket. Controlla { $relay_url } e riprova.
 

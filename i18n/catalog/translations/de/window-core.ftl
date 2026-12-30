@@ -2331,7 +2331,7 @@ journal.window.home.originals.selection.label = { $checkbox } dieses Element aus
 
 journal.window.home.response.briefing.invalid = diese Seite konnte die Antwort zu gestern nicht lesen.
 
-journal.window.home.response.pulse.failed = die Ansicht „Heute“ konnte nicht geladen werden.
+journal.window.home.response.pulse.failed = die Ansicht Heute konnte nicht geladen werden.
 
 journal.window.home.response.pulse.invalid = diese Seite konnte nicht lesen, was dein Journal gesendet hat.
 

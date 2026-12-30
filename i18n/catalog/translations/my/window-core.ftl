@@ -5104,9 +5104,10 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
    *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုမှ ရေးသားထားသည်။
 }
 
-journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-   *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုနှင့် { $start_time } နောက်ပိုင်း ဂျာနယ် လုပ်ဆောင်ထားသည်များမှ ရေးသားထားသည်။
-}
+journal.window.home.narrative.coverage.day.part.since =
+    { $activity_quantity ->
+       *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုနှင့် { $start_time } နောက်ပိုင်း ဂျာနယ် စီမံလုပ်ဆောင်ထားသည်များမှ ရေးသားထားသည်။
+    }
 
 journal.window.home.originals.copy.card.subhead.retention = သင့် { $settings_start }သိမ်းထားမှု ဆက်တင်များ{ $settings_end }က ဤမူရင်း အသံနှင့် ဗီဒီယိုဖိုင်များကို ဖျက်ရန် မှတ်သားထားသည်။ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည်များကိုလည်း စာရင်းပြထားသည်။ ဖျက်ရန် မရွေးမချင်း ဤနေရာမှ မည်သည့်အရာကိုမျှ မဖျက်ပါ။
 
@@ -5116,4 +5117,4 @@ journal.window.home.week.peek.open.briefing = အနှစ်ချုပ်က�
 
 journal.window.home.week.peek.open.briefing.accessible.name = { $day } အတွက် အနှစ်ချုပ်ကို ဖွင့်
 
-journal.window.search.hit.also.matched = ဤနေရာတွင် ကိုက်ညီသေးသည်များ: { $kinds }
+journal.window.search.hit.also.matched = ဤနေရာတွင်လည်း ကိုက်ညီသည်: { $kinds }

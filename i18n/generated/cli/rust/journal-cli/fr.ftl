@@ -3234,7 +3234,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = Flux de données disponibles dans { $day } :
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = l’écran { $screen } dans { $segment } a de la vidéo, mais aucune analyse
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = jour { $day } introuvable
 
@@ -3346,7 +3346,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = horodatage
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = Aucune image admissible dans l’analyse de cet écran.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = examiner :            { $inspect_command }{ $line_break }enregistrer une :     { $save_one_command }{ $line_break }enregistrer par lot : { $save_many_command }{ $line_break }{ $line_break }fonctionnement de l’extraction :{ $line_break }  pour enregistrer des images, grab décode la vidéo depuis le début jusqu’à la{ $line_break }  frame_id la plus élevée demandée. enregistrer 7,12,23 d’un coup décode autant{ $line_break }  d’images que 23 seul. demande ensemble les images d’un même écran.{ $line_break }  utilise un nom de fichier image pour PATH, même pour plusieurs images.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 image analysée : le fichier utilise un schéma antérieur à frame_id
 
@@ -3382,7 +3382,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = { $path } enregistré
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = analysé
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = vidéo enregistrée, aucune analyse disponible
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = analysé ; tu as supprimé la vidéo d’origine après sa copie dans ta sauvegarde
 
@@ -7976,7 +7976,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = impossible de lire { "facets/retired.json" } ({ $detail }). lance "{ "solstone journal facet doctor --fix" }"
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = instantané
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } exige { "NAME" }, suivi de { "--into FACET" } ou de { "--deleted" }
 
@@ -8962,9 +8962,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e72657
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e617661696c61626c65 = { "prune-logs" } : impossible d’élaguer les logs : { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }error: the entry's retention date could not be determined
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }erreur : impossible de déterminer la date de conservation de l’élément
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }erreur : { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = les services de maintenance du journal sont indisponibles.
 
@@ -9018,7 +9018,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e696d706c656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e6b6e6f776e = Tâche de maintenance inconnue : { $id }. Exécute `{ "solstone journal maintenance list" }` pour voir les tâches disponibles.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = error reading/updating { $path }: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = erreur de lecture ou de mise à jour de { $path } : { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e696f = échec des entrées-sorties de planification : { $detail }
 
@@ -12014,7 +12014,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = le relais ne reconnaît pas ce journal. relance { "solstone link join" }.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = le relais a refusé la connexion. si tu peux joindre ton journal directement, passe à { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = Le relais a refusé le passage à WebSocket. Vérifie { "--relay-url" } et réessaie.
 

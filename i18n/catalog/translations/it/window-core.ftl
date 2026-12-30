@@ -5935,11 +5935,12 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
    *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti.
 }
 
-journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-    [one] scritto a partire da { $count } su { $total } attività di oggi, la più lunga e la più recente, e da ciò che il tuo diario ha elaborato da { $start_time }.
-    [many] scritto a partire da { $count } su { $total } di attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato da { $start_time }.
-   *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato da { $start_time }.
-}
+journal.window.home.narrative.coverage.day.part.since =
+    { $activity_quantity ->
+        [one] scritto a partire da { $count } su { $total } attività di oggi, la più lunga e la più recente, e da ciò che il tuo diario ha elaborato dal { $start_time }.
+        [many] scritto a partire da { $count } su { $total } di attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato dal { $start_time }.
+       *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato dal { $start_time }.
+    }
 
 journal.window.home.originals.copy.card.subhead.retention = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questo audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
 

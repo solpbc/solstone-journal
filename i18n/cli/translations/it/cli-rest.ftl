@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = timestamp
 
 journal.cli.grab.level4.empty = L'analisi di questo schermo non contiene fotogrammi idonei.
 
-journal.cli.grab.level4.footer = Ispeziona:            { $inspect_command }{ $line_break }Salva uno:            { $save_one_command }{ $line_break }Salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }come funziona l'estrazione:{ $line_break }  per salvare i fotogrammi, grab decodifica il video dall'inizio fino alla{ $line_break }  frame_id più alta richiesta. salvare 7,12,23 insieme decodifica tanti fotogrammi{ $line_break }  quanti salvarne 23 da solo. richiedi insieme i fotogrammi dello stesso schermo.{ $line_break }  usa un nome file immagine per PATH, anche quando salvi più fotogrammi.
+journal.cli.grab.level4.footer = ispeziona:            { $inspect_command }{ $line_break }salva uno:            { $save_one_command }{ $line_break }salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }come funziona l'estrazione:{ $line_break }  per salvare i fotogrammi, grab decodifica il video dall'inizio fino alla{ $line_break }  frame_id più alta richiesta. salvare 7,12,23 insieme decodifica tanti fotogrammi{ $line_break }  quanti salvarne 23 da solo. richiedi insieme i fotogrammi dello stesso schermo.{ $line_break }  usa un nome file immagine per PATH, anche quando salvi più fotogrammi.
 
 journal.cli.grab.level4.legacy = 0 fotogrammi analizzati: il file usa lo schema pre-frame_id
 

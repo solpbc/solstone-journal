@@ -2877,7 +2877,7 @@ journal.cli.grab.level4.legacy = 0 fotogramas analizados: el archivo usa el esqu
 
 journal.cli.grab.level4.empty = No hay fotogramas aptos en el análisis de esta pantalla.
 
-journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }cómo funciona la extracción:{ $line_break }  para guardar fotogramas, grab decodifica el video desde el inicio hasta la{ $line_break }  frame_id más alta que pidas. guardar 7,12,23 de una vez decodifica tantos{ $line_break }  fotogramas como guardar solo 23. pide juntos los fotogramas de la misma pantalla.{ $line_break }  usa un nombre de archivo de imagen para PATH, incluso al guardar varios fotogramas.
+journal.cli.grab.level4.footer = inspeccionar:   { $inspect_command }{ $line_break }guardar uno:    { $save_one_command }{ $line_break }guardar varios: { $save_many_command }{ $line_break }{ $line_break }cómo funciona la extracción:{ $line_break }  para guardar fotogramas, grab decodifica el video desde el inicio hasta la{ $line_break }  frame_id más alta que pidas. guardar 7,12,23 de una vez decodifica tantos{ $line_break }  fotogramas como guardar solo 23. pide juntos los fotogramas de la misma pantalla.{ $line_break }  usa un nombre de archivo de imagen para PATH, incluso al guardar varios fotogramas.
 
 journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Todavía puedes consultar los metadatos de fotogramas que aparecen arriba.{ $line_break }{ $line_break }Inspeccionar: { $command }
 

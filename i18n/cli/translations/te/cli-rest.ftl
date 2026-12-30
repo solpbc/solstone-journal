@@ -2885,7 +2885,7 @@ journal.cli.grab.error.out.requires.five.tokens = { $out_flag } కు day strea
 
 journal.cli.grab.error.multiple.ids.require.out = అనేక ఫ్రేమ్ ids కు { $out_flag } కావాలి
 
-journal.cli.grab.error.captured.not.analyzed = { $segment }లో స్క్రీన్ { $screen }లో వీడియో ఉంది, కానీ విశ్లేషణ లేదు
+journal.cli.grab.error.captured.not.analyzed = { $segment } సెగ్మెంట్‌లో { $screen } స్క్రీన్‌లో వీడియో ఉంది, కానీ విశ్లేషణ లేదు
 
 journal.cli.grab.error.frame.not.found = { $segment } సెగ్మెంట్‌లోని { $screen } స్క్రీన్‌లో ఫ్రేమ్ ID { $frame_id } దొరకలేదు
 

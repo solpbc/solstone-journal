@@ -3439,11 +3439,11 @@ journal.window.home.originals.row.says.unreadable = शब्द वाचता
 
 journal.window.home.originals.selection.label = { $checkbox } हा आयटम निवडा
 
-journal.window.home.response.briefing.invalid = हे पृष्ठ कालबाबतचा प्रतिसाद वाचू शकले नाही.
+journal.window.home.response.briefing.invalid = हे पेज कालबाबतचा प्रतिसाद वाचू शकले नाही.
 
-journal.window.home.response.pulse.failed = "आज" दृश्य लोड करता आले नाही.
+journal.window.home.response.pulse.failed = आज व्ह्यू लोड करता आला नाही.
 
-journal.window.home.response.pulse.invalid = तुमच्या जर्नलने पाठवलेली माहिती हे पृष्ठ वाचू शकले नाही.
+journal.window.home.response.pulse.invalid = तुमच्या जर्नलने पाठवलेली माहिती हे पेज वाचू शकले नाही.
 
 journal.window.home.response.yesterday.failed = कालचा दिवस लोड करता आला नाही.
 
@@ -4250,10 +4250,11 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
    *[other] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठ्या आणि सर्वात अलीकडच्या) वरून लिहिले आहे.
 }
 
-journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-    [one] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठी आणि सर्वात अलीकडची) आणि { $start_time } पासून तुमच्या जर्नलने प्रक्रिया केलेल्या माहितीवरून लिहिले आहे.
-   *[other] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठ्या आणि सर्वात अलीकडच्या) आणि { $start_time } पासून तुमच्या जर्नलने प्रक्रिया केलेल्या माहितीवरून लिहिले आहे.
-}
+journal.window.home.narrative.coverage.day.part.since =
+    { $activity_quantity ->
+        [one] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठी आणि सर्वात अलीकडची) वरून आणि { $start_time } पासून तुमच्या जर्नलने प्रोसेस केलेल्या माहितीवरून लिहिले आहे.
+       *[other] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठ्या आणि सर्वात अलीकडच्या) वरून आणि { $start_time } पासून तुमच्या जर्नलने प्रोसेस केलेल्या माहितीवरून लिहिले आहे.
+    }
 
 journal.window.home.originals.copy.card.subhead.retention = तुमच्या { $settings_start }ठेवण्याच्या कालावधीच्या सेटिंग्जनी{ $settings_end } हा मूळ ऑडिओ आणि व्हिडिओ हटवण्यासाठी चिन्हांकित केला आहे. अर्धवट राहिलेले हटवण्याचे कामही सूचीत आहे. तुम्ही सांगेपर्यंत येथे चिन्हांकित केलेले काहीही हटवले जात नाही.
 

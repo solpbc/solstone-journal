@@ -840,7 +840,7 @@ journal.cli.journal.facet.record.retired.conflict = '{ $name }' ကဏ္ဍအ�
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } ကို ဖတ်၍မရပါ ({ $detail })။ '{ $repair_command }' ကို သုံးပါ။
 
-journal.cli.journal.facet.record.source.snapshot = လက်ရှိအခြေအနေ မိတ္တူ
+journal.cli.journal.facet.record.source.snapshot = အခြေအနေမိတ္တူ
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } အတွက် { $name_argument } လိုပြီး ၎င်းနောက်တွင် { $into_facet } သို့မဟုတ် { $deleted_flag } လိုသည်
 

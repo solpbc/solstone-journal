@@ -2310,7 +2310,7 @@ journal.window.home.originals.selection.label = { $checkbox } यह आइट�
 
 journal.window.home.response.briefing.invalid = यह पेज बीते कल के बारे में मिला जवाब नहीं पढ़ सका।
 
-journal.window.home.response.pulse.failed = "आज" दृश्य लोड नहीं हो सका।
+journal.window.home.response.pulse.failed = "आज" व्यू लोड नहीं हो सका।
 
 journal.window.home.response.pulse.invalid = यह पेज पढ़ नहीं सका कि आपके जर्नल ने क्या भेजा।
 

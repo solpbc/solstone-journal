@@ -228,7 +228,7 @@ journal.cli.grab.alternatives.segments = Segmen yang tersedia di { $day }/{ $str
 
 journal.cli.grab.alternatives.streams = Aliran yang tersedia di { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = layar { $screen } di { $segment } memiliki video, tetapi belum ada analisis
+journal.cli.grab.error.captured.not.analyzed = layar { $screen } di { $segment } memiliki video, tetapi tidak ada analisis
 
 journal.cli.grab.error.day.not.found = hari { $day } tidak ditemukan
 
@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = stempel waktu
 
 journal.cli.grab.level4.empty = Tidak ada frame yang memenuhi syarat dalam analisis layar ini.
 
-journal.cli.grab.level4.footer = Periksa:       { $inspect_command }{ $line_break }Simpan satu:   { $save_one_command }{ $line_break }Simpan banyak: { $save_many_command }{ $line_break }{ $line_break }cara kerja ekstraksi:{ $line_break }  untuk menyimpan frame, grab mendekode video dari awal hingga frame_id{ $line_break }  tertinggi yang Anda minta. menyimpan 7,12,23 sekaligus mendekode sebanyak{ $line_break }  menyimpan 23 saja. minta frame dari layar yang sama secara bersamaan.{ $line_break }  gunakan nama file gambar untuk PATH, termasuk saat menyimpan beberapa frame.
+journal.cli.grab.level4.footer = periksa:       { $inspect_command }{ $line_break }simpan satu:   { $save_one_command }{ $line_break }simpan banyak: { $save_many_command }{ $line_break }{ $line_break }cara kerja ekstraksi:{ $line_break }  untuk menyimpan frame, grab mendekode video dari awal hingga frame_id{ $line_break }  tertinggi yang Anda minta. menyimpan 7,12,23 sekaligus mendekode sebanyak{ $line_break }  menyimpan 23 saja. minta frame dari layar yang sama secara bersamaan.{ $line_break }  gunakan nama file gambar untuk PATH, termasuk saat menyimpan beberapa frame.
 
 journal.cli.grab.level4.legacy = 0 frame dianalisis: file menggunakan skema pra-frame_id
 

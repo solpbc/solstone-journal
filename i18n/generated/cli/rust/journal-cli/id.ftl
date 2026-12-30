@@ -3016,7 +3016,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = Aliran yang tersedia di { $day }:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = layar { $screen } di { $segment } memiliki video, tetapi tidak ada analisis
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = hari { $day } tidak ditemukan
 
@@ -3128,7 +3128,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = stempel wa
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = Tidak ada frame yang memenuhi syarat dalam analisis layar ini.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = periksa:       { $inspect_command }{ $line_break }simpan satu:   { $save_one_command }{ $line_break }simpan banyak: { $save_many_command }{ $line_break }{ $line_break }cara kerja ekstraksi:{ $line_break }  untuk menyimpan frame, grab mendekode video dari awal hingga frame_id{ $line_break }  tertinggi yang Anda minta. menyimpan 7,12,23 sekaligus mendekode sebanyak{ $line_break }  menyimpan 23 saja. minta frame dari layar yang sama secara bersamaan.{ $line_break }  gunakan nama file gambar untuk PATH, termasuk saat menyimpan beberapa frame.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 frame dianalisis: file menggunakan skema pra-frame_id
 
@@ -3164,7 +3164,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = disimpan { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = dianalisis
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video tersimpan, analisis tidak tersedia
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = dianalisis; Anda menghapus video asli setelah disalin oleh cadangan Anda
 
@@ -8510,9 +8510,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e72657
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e617661696c61626c65 = { "prune-logs" }: tidak dapat memangkas log: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }error: the entry's retention date could not be determined
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }kesalahan: tanggal retensi entri tidak dapat ditentukan
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }kesalahan: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = layanan pemeliharaan jurnal tidak tersedia.
 
@@ -8564,7 +8564,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e696d706c656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e6b6e6f776e = Rutinitas pemeliharaan tidak dikenal: { $id }. Jalankan `{ "solstone journal maintenance list" }` untuk melihat rutinitas yang tersedia.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = error reading/updating { $path }: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = kesalahan saat membaca/memperbarui { $path }: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e696f = I/O jadwal gagal: { $detail }
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = relai tidak mengenal jurnal ini. jalankan ulang { "solstone link join" }.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = relai menolak koneksi. jika Anda dapat menjangkau jurnal Anda secara langsung, beralihlah ke { "--direct" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = Relai menolak upgrade WebSocket. Periksa { "--relay-url" } lalu coba lagi.
 

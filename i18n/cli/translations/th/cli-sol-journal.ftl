@@ -2757,7 +2757,7 @@ journal.cli.sol.link.relay.unauthorized = รีเลย์ปฏิเสธ�
 
 journal.cli.sol.link.relay.unknown = รีเลย์ไม่รู้จัก journal นี้ รัน { $solstone_link_join } อีกครั้ง
 
-journal.cli.sol.link.relay.unpaid = รีเลย์ปฏิเสธการเชื่อมต่อ หากคุณเข้าถึง journal ของคุณโดยตรงได้ ให้เปลี่ยนไปใช้ { $direct }
+journal.cli.sol.link.relay.unpaid = รีเลย์ปฏิเสธการเชื่อมต่อ หากคุณเชื่อมต่อกับ journal ของคุณโดยตรงได้ ให้เปลี่ยนไปใช้ { $direct }
 
 journal.cli.sol.link.relay.upgrade = รีเลย์ปฏิเสธการอัปเกรดเป็น WebSocket ตรวจ { $relay_url } แล้วลองอีกครั้ง
 

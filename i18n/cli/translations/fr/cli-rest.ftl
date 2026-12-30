@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = horodatage
 
 journal.cli.grab.level4.empty = Aucune image admissible dans l’analyse de cet écran.
 
-journal.cli.grab.level4.footer = Examiner :            { $inspect_command }{ $line_break }Enregistrer une :     { $save_one_command }{ $line_break }Enregistrer par lot : { $save_many_command }{ $line_break }{ $line_break }fonctionnement de l’extraction :{ $line_break }  pour enregistrer des images, grab décode la vidéo depuis le début jusqu’à la{ $line_break }  frame_id la plus élevée demandée. enregistrer 7,12,23 d’un coup décode autant{ $line_break }  d’images que 23 seul. demande ensemble les images d’un même écran.{ $line_break }  utilise un nom de fichier image pour PATH, même pour plusieurs images.
+journal.cli.grab.level4.footer = examiner :            { $inspect_command }{ $line_break }enregistrer une :     { $save_one_command }{ $line_break }enregistrer par lot : { $save_many_command }{ $line_break }{ $line_break }fonctionnement de l’extraction :{ $line_break }  pour enregistrer des images, grab décode la vidéo depuis le début jusqu’à la{ $line_break }  frame_id la plus élevée demandée. enregistrer 7,12,23 d’un coup décode autant{ $line_break }  d’images que 23 seul. demande ensemble les images d’un même écran.{ $line_break }  utilise un nom de fichier image pour PATH, même pour plusieurs images.
 
 journal.cli.grab.level4.legacy = 0 image analysée : le fichier utilise un schéma antérieur à frame_id
 

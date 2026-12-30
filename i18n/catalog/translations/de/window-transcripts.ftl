@@ -5485,6 +5485,6 @@ journal.window.transcripts.folder.verb.moved = verschoben
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind-Artikel
 
-journal.window.notifications.security.resolved.device = Hinweis zur Sicherheitsaktualisierung für „{ $device_name }“ behoben
+journal.window.notifications.security.resolved.device = Hinweis zur Sicherheitsaktualisierung für "{ $device_name }" behoben
 
-journal.window.notifications.security.withdrawn.device = Hinweis zur Sicherheitsaktualisierung für „{ $device_name }“ zurückgezogen
+journal.window.notifications.security.withdrawn.device = Hinweis zur Sicherheitsaktualisierung für "{ $device_name }" zurückgezogen

@@ -3262,7 +3262,7 @@ journal.cli.sol.link.relay.unauthorized = రిలే ఈ పరికరం �
 
 journal.cli.sol.link.relay.unknown = రిలేకు ఈ జర్నల్ తెలియదు. { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
-journal.cli.sol.link.relay.unpaid = రిలే కనెక్షన్‌ను తిరస్కరించింది. మీ జర్నల్‌ను నేరుగా చేరుకోగలిగితే { $direct } కి మారండి.
+journal.cli.sol.link.relay.unpaid = రిలే కనెక్షన్‌ను తిరస్కరించింది. మీ జర్నల్‌తో నేరుగా కనెక్ట్ అవ్వగలిగితే { $direct } కి మారండి.
 
 journal.cli.sol.link.relay.upgrade = రిలే WebSocket అప్‌గ్రేడ్‌ను నిరాకరించింది. { $relay_url } సరిచూసి మళ్ళీ ప్రయత్నించండి.
 

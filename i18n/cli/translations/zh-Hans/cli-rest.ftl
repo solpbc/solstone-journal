@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = 时间戳
 
 journal.cli.grab.level4.empty = 此屏幕的分析里没有合格帧。
 
-journal.cli.grab.level4.footer = 检查：      { $inspect_command }{ $line_break }保存一帧：  { $save_one_command }{ $line_break }保存多帧：  { $save_many_command }{ $line_break }{ $line_break }提取方式：{ $line_break }  保存帧时，grab 会从视频开头解码到你请求的最高 frame_id。{ $line_break }  一次保存 7,12,23 与只保存 23 解码的帧数相同。{ $line_break }  请一起请求同一屏幕的帧。{ $line_break }  即使保存多帧，也请为 PATH 使用图片文件名。
+journal.cli.grab.level4.footer = 检查：      { $inspect_command }{ $line_break }保存一帧：  { $save_one_command }{ $line_break }保存多帧：  { $save_many_command }{ $line_break }{ $line_break }提取方式：{ $line_break }  保存帧时，grab 会从视频开头解码到你请求的最高 frame_id。{ $line_break }  一次保存 7,12,23 与只保存 23 解码的帧数相同。{ $line_break }  一起请求同一屏幕的帧。{ $line_break }  即使保存多帧，也为 PATH 使用图片文件名。
 
 journal.cli.grab.level4.legacy = 已分析 0 帧：文件使用没有 frame_id 的旧版模式
 

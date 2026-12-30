@@ -23240,7 +23240,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "Journal-Skills"
           }
         },
         "en-US": {
@@ -23252,31 +23252,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skills del diario"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skills du journal"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "जर्नल skill"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skill jurnal"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skill del diario"
           }
         },
         "ja": {
@@ -23294,31 +23294,31 @@
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "जर्नल skill"
           }
         },
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "ဂျာနယ် skill များ"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skills do diário"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "జర్నల్ skillలు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "skill ของ journal"
           }
         },
         "vi": {
@@ -23330,7 +23330,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "journal skills"
+            "value": "journal 的 skill"
           }
         }
       }

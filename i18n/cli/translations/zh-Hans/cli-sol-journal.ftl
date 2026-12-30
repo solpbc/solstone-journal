@@ -2758,7 +2758,7 @@ journal.cli.sol.link.relay.unauthorized = 中继拒绝了此设备令牌。为�
 
 journal.cli.sol.link.relay.unknown = 中继无法识别此 journal。重新运行 { $solstone_link_join }。
 
-journal.cli.sol.link.relay.unpaid = 中继拒绝了连接。如果你可以直接访问你的 journal，请切换到 { $direct }。
+journal.cli.sol.link.relay.unpaid = 中继拒绝了连接。如果你可以直接连上你的 journal，切换到 { $direct }。
 
 journal.cli.sol.link.relay.upgrade = 中继拒绝了 WebSocket 升级。检查 { $relay_url } 并重试。
 

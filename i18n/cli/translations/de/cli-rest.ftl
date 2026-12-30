@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = Zeitstempel
 
 journal.cli.grab.level4.empty = Die Analyse dieses Bildschirms enthält keine geeigneten Frames.
 
-journal.cli.grab.level4.footer = Ansehen:            { $inspect_command }{ $line_break }Eins speichern:     { $save_one_command }{ $line_break }Mehrere speichern:  { $save_many_command }{ $line_break }{ $line_break }So funktioniert die Extraktion:{ $line_break }  zum Speichern von Frames dekodiert grab das Video von Anfang an bis zur höchsten{ $line_break }  angeforderten frame_id. 7,12,23 in einem Durchgang zu speichern dekodiert so viele{ $line_break }  Frames wie 23 allein. fordere Frames desselben Bildschirms zusammen an.{ $line_break }  verwende für PATH einen Bilddateinamen, auch beim Speichern mehrerer Frames.
+journal.cli.grab.level4.footer = Ansehen:            { $inspect_command }{ $line_break }Eins speichern:     { $save_one_command }{ $line_break }Mehrere speichern:  { $save_many_command }{ $line_break }{ $line_break }so funktioniert die Extraktion:{ $line_break }  zum Speichern von Frames dekodiert grab das Video von Anfang an bis zur höchsten{ $line_break }  angeforderten frame_id. 7,12,23 in einem Durchgang zu speichern dekodiert so viele{ $line_break }  Frames wie 23 allein. fordere Frames desselben Bildschirms zusammen an.{ $line_break }  verwende für PATH einen Bilddateinamen, auch beim Speichern mehrerer Frames.
 
 journal.cli.grab.level4.legacy = 0 Frames analysiert: die Datei verwendet das Schema vor frame_id
 
