@@ -72,27 +72,34 @@ pub(crate) fn with_clocks(english: &str, shown: &str) -> String {
 fn like_times(text: &str) -> Vec<std::ops::Range<usize>> {
     text.match_indices(':')
         .filter_map(|(colon, _)| {
-            let (start, end) = (colon.checked_sub(2)?, colon + 3);
-            let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+            let time = digits_around(text, colon)?;
             let beside = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit() || c == ':');
-            (digits(text.get(start..colon)?)
-                && digits(text.get(colon + 1..end)?)
-                && !beside(text[..start].chars().next_back())
-                && !beside(text[end..].chars().next()))
-            .then_some(start..end)
+            (!beside(text[..time.start].chars().next_back())
+                && !beside(text[time.end..].chars().next()))
+            .then_some(time)
         })
         .collect()
 }
 
+/// The place of a time whose colon is at `colon`: two digits on each side of it.
+fn digits_around(text: &str, colon: usize) -> Option<std::ops::Range<usize>> {
+    let (start, end) = (colon.checked_sub(2)?, colon + 3);
+    let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    (digits(text.get(start..colon)?) && digits(text.get(colon + 1..end)?)).then_some(start..end)
+}
+
 /// Matched words that touch part of a marked time take all of it, so the page
-/// can write it as one.
+/// can write it as one. Stored text can hold the mark's character too, and
+/// anything may be beside it there, so it counts only between a time's digits.
 pub(crate) fn take_whole_times(text: &str, matches: &mut [(usize, usize)]) {
     for (colon, _) in text.match_indices(CLOCK) {
-        let (from, to) = (colon.saturating_sub(2), colon + 3);
+        let Some(time) = digits_around(text, colon) else {
+            continue;
+        };
         for (start, end) in matches.iter_mut() {
-            if *start < to && *end > from {
-                *start = (*start).min(from);
-                *end = (*end).max(to);
+            if *start < time.end && *end > time.start {
+                *start = (*start).min(time.start);
+                *end = (*end).max(time.end);
             }
         }
     }

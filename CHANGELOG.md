@@ -51,6 +51,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you delete a person or project, search and connected agents now stop finding their saved notes right away. before, those could still turn up for about half a minute. recover one and its notes are found again.
 - after you merged two people, search could keep showing notes under the name you merged away for up to a day, and miss them under the one you kept. now those leave search right away, and the notes are found under the one you kept in about a minute.
 - a person's saved notes could drop out of search for up to a day after you added that person to a facet, or after overnight processing. now they're back in about a minute.
+- search could fail with an error because of one matching entry. now it shows your results.
 - mail could land on the wrong day if the computer your journal runs on was set to a different time zone than yours. it now goes by the home time zone in settings. mail already in your journal stays where it is.
 - on windows, camera pictures in a glow could be left without a description, and your journal couldn't recognize people in photos you import. now it describes those pictures, and recognizes people it knows in new photos. it also tries once more with any glow pictures it had given up on.
 - photos with no location or time zone saved could land on the wrong day when none of the photos they came with had a location. they now go by the home time zone in settings. photos already in your journal stay where they are.

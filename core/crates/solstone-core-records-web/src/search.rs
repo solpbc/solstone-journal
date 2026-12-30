@@ -4130,6 +4130,74 @@ mod facet_reader_tests {
     }
 
     #[test]
+    fn a_stored_control_character_is_not_taken_for_a_time() {
+        let mut wrong = Vec::new();
+        for (text, query, shown) in [
+            // The end of the text falls inside where a time would be.
+            ("hello \u{1}", "hello", "<strong>hello</strong> \u{1}"),
+            // Where a time would start is inside a letter.
+            ("aéx\u{1}hi", "hi", "aéx\u{1}<strong>hi</strong>"),
+            ("hi\u{1}日本", "hi", "<strong>hi</strong>\u{1}日本"),
+            ("\u{1}", "hello", "\u{1}"),
+            (
+                "price\u{1}total",
+                "total",
+                "price\u{1}<strong>total</strong>",
+            ),
+            // A marked time is still taken whole.
+            ("left 21\u{1}46.", "46", "left <strong>21\u{1}46</strong>."),
+        ] {
+            match std::panic::catch_unwind(|| marked(text, query)) {
+                Ok(got) if got == shown => {}
+                Ok(got) => wrong.push(format!("{text:?} for {query:?} gave {got:?}")),
+                Err(_) => wrong.push(format!("{text:?} for {query:?} panicked")),
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[tokio::test]
+    async fn an_entry_holding_a_control_character_leaves_the_rest_of_the_results() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for (key, words) in [
+            ("080000_60", "the kiln was cold"),
+            ("090000_60", "\u{1}kiln shelves"),
+            ("100000_60", "the glaze kiln \u{1}"),
+            ("110000_60", "a small kiln\u{1}日本"),
+        ] {
+            let talents = root
+                .join("chronicle")
+                .join("20260202")
+                .join("default")
+                .join(key)
+                .join("talents");
+            std::fs::create_dir_all(&talents).unwrap();
+            std::fs::write(
+                talents.join("topics.md"),
+                format!("## Topics\n\n- {words}\n"),
+            )
+            .unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        for owner_view in [true, false] {
+            let response = search_api(
+                root.to_path_buf(),
+                Query(SearchQuery {
+                    q: Some("kiln".into()),
+                    owner_view,
+                    ..Default::default()
+                }),
+                ENGLISH,
+            )
+            .await;
+            assert_eq!(response.status(), StatusCode::OK, "owner view {owner_view}");
+            let found = body_to_json(response).await;
+            assert_eq!(found["total"], 4, "{found}");
+        }
+    }
+
+    #[test]
     fn an_escaped_screen_entry_reads_as_words_and_stays_html_safe() {
         let path = "20260202/desk/090000_300/talents/screen.md";
         let stored = r#"\"Two <b>pies</b> for one\"\n\u2022 \"Ask about the cedar table\"\n\u2022 \"Closed on Monday\""#;

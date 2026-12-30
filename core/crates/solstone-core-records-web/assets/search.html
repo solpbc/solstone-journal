@@ -118,10 +118,14 @@
   const facet=encodeURIComponent(at[1]);
   return '/app/activities/'+at[2]+'?facet='+facet+'#'+facet+'/'+encodeURIComponent(hit.activity_id);
  }
- // A time inside an entry's words is sent as 21\u000146, so it reads on the
- // page's clock and no other number changes.
- function clockTimes(value){
-  return String(value||'').replace(/(\d\d)\u0001(\d\d)/g,(_,hours,minutes)=>window.JournalFormat.segmentTimeOfDay(hours+minutes+'00'));
+ const DAY_OF_PLACES=/^(?:chronicle\/)?(\d{8})\/location\.md$/;
+ // A time in a day's places is sent as 21\u000146, so it reads on the page's
+ // clock and no other number changes. Only they are sent so. Anything else that
+ // holds the character had it stored, as a separator between numbers can be.
+ function clockTimes(path,value){
+  const words=String(value||'');
+  if(!DAY_OF_PLACES.test(String(path||'')))return words;
+  return words.replace(/(\d\d)\u0001(\d\d)/g,(_,hours,minutes)=>window.JournalFormat.segmentTimeOfDay(hours+minutes+'00'));
  }
  function sourceLink(hit){
   if(isGlowHit(hit))return hit.glow_url;
@@ -135,7 +139,7 @@
   if(social)return '/app/memories/'+social[1]+'?stream='+encodeURIComponent(social[2])+'#'+encodeURIComponent(social[3])+'/transcript';
   const memory=memoryPath(path);
   if(memory)return '/app/agents/#memories/'+memory.source+'/'+memory.day+'/'+encodeURIComponent(memory.segment);
-  const location=/^(?:chronicle\/)?(\d{8})\/location\.md$/.exec(path);
+  const location=DAY_OF_PLACES.exec(path);
   if(location)return '/app/map/'+location[1];
   // Anything else kept in a moment opens that moment, whichever file it is in.
   const moment=/^(?:chronicle\/)?(\d{8})\/(?:([^/]+)\/)?(\d{6}_\d+[^/]*)\//.exec(path);
@@ -172,9 +176,9 @@
   function append(n,parent){if(n.nodeType===3){parent.append(document.createTextNode(n.textContent));return;}if(n.nodeType!==1)return;const dest=n.tagName==='STRONG'?node('mark'):parent;if(dest!==parent)parent.append(dest);for(const child of n.childNodes)append(child,dest);}
   for(const child of doc.body.childNodes)append(child,out);return out;
  }
- function excerpt(value){
+ function excerpt(path,value){
   // The API returns escaped excerpts with strong tags. Keep only text and that emphasis.
-  const line=speakerLine(clockTimes(value));
+  const line=speakerLine(clockTimes(path,value));
   const out=document.createDocumentFragment();
   if(line.speaker)out.append(node('strong','search-speaker',line.speaker+':'),' ');
   out.append(highlightExcerpt(line.text));
@@ -362,7 +366,7 @@
    card.append(node('strong','search-social-title',social.title.trim()));
   }
   const text=node('p','search-excerpt');
-  text.append(excerpt(hit.text));
+  text.append(excerpt(hit.path,hit.text));
   card.append(text);
   // A message or an extracted file opens at its own place in the moment.
   const passage=hit.attachment_url||passageLink(hit);
@@ -956,7 +960,7 @@
    content.textContent=window.JournalI18n.render('journal.window.search.entry.loading');
    const mine=epoch;
    ctx.read('/app/search/api/entry?'+new URLSearchParams({path:entry.path,idx:entry.idx,entry_id:entry.entry_id})).then(
-    (data)=>{if(!live(mine)||!content.isConnected)return;content.replaceChildren(...(data.reindexed_since_search?[node('span','search-meta',window.JournalI18n.render('journal.window.search.entry.reindexed'))]:[]),renderEntryBody(entry.path,clockTimes(data.content)));content.dataset.loaded='true';},
+    (data)=>{if(!live(mine)||!content.isConnected)return;content.replaceChildren(...(data.reindexed_since_search?[node('span','search-meta',window.JournalI18n.render('journal.window.search.entry.reindexed'))]:[]),renderEntryBody(entry.path,clockTimes(entry.path,data.content)));content.dataset.loaded='true';},
     (error)=>{
      if(!live(mine)||!content.isConnected)return;
      const i18n=window.JournalI18n;

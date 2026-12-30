@@ -393,6 +393,14 @@ test('a time inside the words reads on the page clock and no other number change
   );
 });
 
+test('a stored control character between numbers is not a time outside a day of places', () => {
+  const env = seededSearch();
+  const words = (path) => env.window.renderHit({ path, text: '9=65\u000135=A <strong>filled</strong>' }, '').querySelector('.search-excerpt').textContent;
+  for (const path of ['20260403/import.text/090000_300/talents/topics.md', '20260403/desk/location.md', 'facets/work/news/20260403.md']) {
+    assert.strictEqual(words(path), '9=65\u000135=A filled', path);
+  }
+});
+
 test('a result that shows its whole entry offers nothing more to read', () => {
   const env = seededSearch();
   const card = (more) => env.window.renderHit({ path: '20260403/desk/090000_300/talents/activity.md', stream: 'desk', text: 'kiln', idx: 0, entry_id: 1, ...more }, '');

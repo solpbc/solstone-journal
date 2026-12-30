@@ -1165,16 +1165,24 @@ module.exports = async function searchContractCases(env) {
     assert.ok(md.innerHTML.includes('<h2>Topics</h2>'), 'markdown heading rendered');
   });
 
-  await test('a time in an opened entry reads on the page clock', async () => {
-    const p = page('/app/search/?q=alpha');
-    await p.mount();
-    p.searches()[0].answer(ALPHA);
-    await settle();
-    p.doc.dispatch(p.q('.search-results').querySelector('button'), { type: 'click', button: 0 });
-    p.calls.find((c) => c.url.startsWith('/app/search/api/entry?')).answer({ content: 'arrived 21\u000146 at 21:15', reindexed_since_search: false });
-    await settle();
-    const said = p.q('.search-results').querySelector('.search-source').textContent;
-    assert.ok(said.includes(`arrived ${p.window.JournalFormat.segmentTimeOfDay('214600')} at 21:15`), said);
+  await test('a time in an opened day of places reads on the page clock', async () => {
+    const opened = async (path, content) => {
+      const p = page('/app/search/?q=alpha');
+      await p.mount();
+      const found = day('20260403', 1);
+      found.results[0].path = path;
+      p.searches()[0].answer(answer([found]));
+      await settle();
+      p.doc.dispatch(p.q('.search-results').querySelector('button'), { type: 'click', button: 0 });
+      p.calls.find((c) => c.url.startsWith('/app/search/api/entry?')).answer({ content, reindexed_since_search: false });
+      await settle();
+      return [p.q('.search-results').querySelector('.search-source').textContent, p.window.JournalFormat.segmentTimeOfDay('214600')];
+    };
+    const [said, time] = await opened('chronicle/20260403/location.md', 'arrived 21\u000146 at 21:15');
+    assert.ok(said.includes(`arrived ${time} at 21:15`), said);
+    // Elsewhere the same character was in what is stored, and marks no time.
+    const [kept] = await opened('20260403/ja1r/090000_300/audio.jsonl', '9=21\u000146=A');
+    assert.ok(kept.includes('9=21\u000146=A'), kept);
   });
 
   await test('try again reads again and puts focus on the first heading', async () => {
