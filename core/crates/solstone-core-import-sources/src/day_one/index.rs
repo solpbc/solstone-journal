@@ -28,7 +28,7 @@ pub(super) fn instant(entry: &Value, field: &str) -> Option<Timestamp> {
         return Some(stamp);
     }
     let local = raw.parse::<jiff::civil::DateTime>().ok()?;
-    let zone = jiff::tz::TimeZone::get(entry["timeZone"].as_str()?).ok()?;
+    let zone = crate::import_zone(entry["timeZone"].as_str()?).ok()?;
     zone.to_ambiguous_zoned_datetime(local)
         .unambiguous()
         .ok()
@@ -118,4 +118,20 @@ impl Index {
             conflicts: conflicts as usize,
         })
     }
+}
+
+#[test]
+fn import_choices_local_zone() {
+    let date = |zone| {
+        instant(
+            &serde_json::json!({"timeZone":zone,"date":"2026-01-02T00:30:00"}),
+            "date",
+        )
+    };
+    assert_eq!(
+        date("Asia/Kolkata"),
+        Some("2026-01-01T19:00:00Z".parse().unwrap())
+    );
+    assert_eq!(date("Asia/Calcutta"), date("Asia/Kolkata"));
+    assert_eq!(date("Not/AZone"), None);
 }

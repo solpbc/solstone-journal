@@ -378,6 +378,11 @@ pub const MODULE_STUBS: &[ModuleStub] = &[
     ("oura", oura::reserved_seam),
 ];
 
+/// Keep spellings accepted by the host and fall back to bundled zone names.
+pub fn import_zone(name: &str) -> Result<jiff::tz::TimeZone, jiff::Error> {
+    jiff::tz::TimeZone::get(name).or_else(|error| solstone_core_time::zone(name).ok_or(error))
+}
+
 #[cfg(test)]
 mod archive_size_copy_tests {
     use super::ImportSourcesError;

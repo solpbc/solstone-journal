@@ -227,7 +227,7 @@ pub(crate) fn run_with_seams(
                 }
             };
             let source_zone = if !parsed_selection.source_zone_str.is_empty() {
-                match jiff::tz::TimeZone::get(&parsed_selection.source_zone_str) {
+                match solstone_core_import_sources::import_zone(&parsed_selection.source_zone_str) {
                     Ok(z) => z,
                     Err(_) => {
                         let err = solstone_core_window_catalog::render(
@@ -2021,7 +2021,7 @@ fn run_daylio(
     let journal_zone = solstone_core_journal_config::owner_zone(journal);
     let journal_zone_name = journal_zone.iana_name().unwrap_or("UTC");
     let source_zone = if !parsed_selection.source_zone_str.is_empty() {
-        match jiff::tz::TimeZone::get(&parsed_selection.source_zone_str) {
+        match solstone_core_import_sources::import_zone(&parsed_selection.source_zone_str) {
             Ok(z) => z,
             Err(_) => {
                 let err = solstone_core_window_catalog::render(

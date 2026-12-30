@@ -628,7 +628,9 @@ pub fn parse_daylio_selection(
     };
 
     let source_zone_str = selection.get("zone").cloned().unwrap_or_default();
-    if !source_zone_str.is_empty() && jiff::tz::TimeZone::get(&source_zone_str).is_err() {
+    if !source_zone_str.is_empty()
+        && solstone_core_import_sources::import_zone(&source_zone_str).is_err()
+    {
         return Err(render(
             locale,
             "journal.window.import.daylio.zone.unknown",
@@ -1179,7 +1181,8 @@ pub fn project_daylio_size(
 
             let stored_instant = (|| {
                 let dt = parse_civil_dt(&stored.source_civil_date, &stored.source_civil_minute)?;
-                let zone = jiff::tz::TimeZone::get(&stored.source_zone_name).ok()?;
+                let zone =
+                    solstone_core_import_sources::import_zone(&stored.source_zone_name).ok()?;
                 let fold = match stored.fold_side.as_deref() {
                     Some("Earlier") => {
                         Some(solstone_core_import_sources::daylio::FoldSide::Earlier)
@@ -1224,7 +1227,8 @@ pub fn project_daylio_size(
             })();
 
             if let (Some(stored_ts), Some(candidate_ts)) = (stored_instant, candidate_instant)
-                && let Ok(stored_j_zone) = jiff::tz::TimeZone::get(&stored.journal_zone_name)
+                && let Ok(stored_j_zone) =
+                    solstone_core_import_sources::import_zone(&stored.journal_zone_name)
             {
                 let stored_zoned = stored_ts.to_zoned_datetime(stored_j_zone);
                 let cand_zoned = candidate_ts.to_zoned_datetime(request.journal_zone.clone());
@@ -1578,4 +1582,21 @@ pub fn set_daylio_crash_seam(seam: Option<DaylioCrashSeam>) {
 #[cfg(test)]
 pub fn get_daylio_crash_seam() -> Option<DaylioCrashSeam> {
     DAYLIO_CRASH_SEAM.with(|s| *s.borrow())
+}
+
+#[test]
+fn import_choices_daylio_zone() {
+    let diary = Diary {
+        layout: solstone_core_import_sources::daylio::Layout::Modern,
+        rows: vec![],
+        failures: vec![],
+        extra_columns: vec![],
+    };
+    for zone in ["Asia/Kolkata", "Asia/Calcutta"] {
+        let selection = BulkSelection::from([("zone".to_owned(), zone.to_owned())]);
+        assert!(
+            parse_daylio_selection(&selection, &diary, &Ledger::default(), "en-US").is_ok(),
+            "{zone}"
+        );
+    }
 }
