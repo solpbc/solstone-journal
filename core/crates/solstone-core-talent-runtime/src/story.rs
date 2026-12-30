@@ -697,6 +697,7 @@ pub(crate) fn apply_story_cancellable(
     })
     .flatten();
     let said = heard.as_deref().map(normalize_words).unwrap_or_default();
+    let linkable = crate::entities::Linkable::in_facet(root, facet);
     // The owner's own references always resolve to the owner; "your agent" and
     // "unknown" never resolve, so neither can be matched to the owner by name.
     let resolve = |name: &str,
@@ -721,6 +722,7 @@ pub(crate) fn apply_story_cancellable(
         )
         .map_err(|error| error.to_string())?
         .entity_id
+        .filter(|id| linkable.named(id, name))
         .map_or(Value::Null, Value::String))
     };
     let mut relations = Vec::new();
@@ -1533,6 +1535,115 @@ mod tests {
         let work = story_for("owner_centroid", "work");
         assert_eq!(work[0]["from_entity_id"], "jordan");
         assert!(work[0].get("owner_evidence").is_none());
+    }
+
+    /// Someone the owner blocked, hid in the facet or deleted is named as the story
+    /// wrote them, with no link. Someone the day only detected still has one.
+    #[test]
+    fn a_story_never_links_someone_the_owner_hid() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let write = |path: &str, text: String| {
+            let path = root.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let people = [
+            ("priya", "Priya Shah"),
+            ("blocked", "Omar Blocked"),
+            ("named", "Lena Hidden"),
+            ("deleted", "Kofi Deleted"),
+            ("damaged", "Nora Damaged"),
+            ("detected", "Mina Detected"),
+        ];
+        // Whether the owner blocked them can't be told.
+        write("entities/damaged/entity.json", "{not json".into());
+        for (id, name) in &people[..3] {
+            write(
+                &format!("entities/{id}/entity.json"),
+                json!({"id":id,"name":name,"type":"Person","blocked":*id == "blocked"}).to_string(),
+            );
+        }
+        write(
+            "entities/retired.json",
+            json!({"ids":{"deleted":{"state":"deleted","dir":"deleted"}}}).to_string(),
+        );
+        write(
+            "facets/work/entities/20260101.jsonl",
+            people
+                .map(|(id, name)| json!({"id":id,"name":name,"type":"Person"}).to_string() + "\n")
+                .concat(),
+        );
+        let hides = "facets/work/hidden-names.json";
+        let linked = |hidden: &str| {
+            write(hides, hidden.to_owned());
+            write(
+                "facets/work/activities/20260101.jsonl",
+                "{\"id\":\"activity-1\"}\n".into(),
+            );
+            let prepared = PreparedTalent::new(
+                "work".into(),
+                Map::from_iter([
+                    ("facet".into(), json!("work")),
+                    (
+                        "destination_id".into(),
+                        json!(
+                            solstone_core_facets::observe_facet_write_identity(root, "work")
+                                .unwrap()
+                        ),
+                    ),
+                    ("day".into(), json!("20260101")),
+                    ("activity".into(), json!({"id":"activity-1"})),
+                ]),
+            );
+            let output = json!({
+                "body":"You planned the launch.", "topics":[], "confidence":0.9,
+                "relations": people.map(|(_, name)| {
+                    json!({"from":"you","to":name,"kind":"works-with","note":""})
+                }),
+            })
+            .to_string();
+            let plan = commit(
+                parse(&output, &prepared, &PrePostState::None).unwrap(),
+                &prepared,
+                &PrePostState::None,
+            )
+            .unwrap();
+            crate::writers::apply(
+                plan,
+                &ExecutionContext {
+                    journal: root.into(),
+                },
+            )
+            .unwrap();
+            let record =
+                solstone_core_facets::get_activity_record(root, "work", "20260101", "activity-1")
+                    .unwrap()
+                    .unwrap();
+            record["relations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|relation| {
+                    (
+                        relation["to"].as_str().unwrap().to_owned(),
+                        relation["to_entity_id"].as_str().map(str::to_owned),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        let expected = |shown: &[&str]| {
+            people
+                .map(|(id, name)| (name.to_owned(), shown.contains(&id).then(|| id.to_owned())))
+                .to_vec()
+        };
+        assert_eq!(
+            linked(r#"{"names": [{"name": "Lena Hidden", "hidden_at": "2026-01-01T00:00:00Z"}]}"#),
+            expected(&["priya", "detected"])
+        );
+        // What the owner hid can't be read, so nobody is linked.
+        assert_eq!(linked("{not json"), expected(&[]));
     }
 
     #[test]

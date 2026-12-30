@@ -483,6 +483,13 @@ pub fn build(
         .filter(|(entity_id, _)| scoped.iter().any(|e| &e.entity_id == entity_id))
         .take(MAX_ACTIVE_ENTITIES)
         .collect::<Vec<_>>();
+    if selected.is_empty() {
+        return Err(RuntimeOutcome::Skipped {
+            stage: "build".to_owned(),
+            talent: talent.name.clone(),
+            reason: "no_candidates".to_owned(),
+        });
+    }
 
     let mut sections = Vec::with_capacity(selected.len());
     let mut served_ids = BTreeSet::new();
@@ -1159,8 +1166,9 @@ type AttachedEntities = (
 fn attached_entities(journal: &Path, facet: &str) -> Result<AttachedEntities, String> {
     let scoped = solstone_core_facets::list_scoped_facet_entities(journal, facet, true, true)
         .map_err(|e| e.to_string())?;
-    // Name matching still sees every linked entity; only an attached, visible
-    // one counts as attached for taking notes.
+    // Name matching still sees every linked entity, so the name of a hidden one
+    // is never taken for someone else's. Only an attached, visible one counts as
+    // attached for taking notes.
     let attached_ids = scoped
         .iter()
         .filter(|e| !e.detached && !e.blocked)
@@ -1175,7 +1183,14 @@ fn attached_entities(journal: &Path, facet: &str) -> Result<AttachedEntities, St
             )
         })
         .collect();
-    let candidates: Vec<_> = scoped
+    let linkable = crate::entities::Linkable::in_facet(journal, facet);
+    let hidden: Vec<usize> = scoped
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| !linkable.saved(&e.entity_id, &e.identity))
+        .map(|(index, _)| index)
+        .collect();
+    let mut candidates: Vec<_> = scoped
         .into_iter()
         .map(|e| solstone_core_entity_matching::EntityNameCandidate {
             id: Some(e.entity_id),
@@ -1212,6 +1227,11 @@ fn attached_entities(journal: &Path, facet: &str) -> Result<AttachedEntities, St
         &polite_meta,
         guards,
     );
+    // A relation can't name someone hidden: the match is theirs, with no id to
+    // link to.
+    for index in hidden {
+        candidates[index].id = None;
+    }
     Ok((attached_ids, candidates, matcher))
 }
 
@@ -2075,5 +2095,127 @@ mod tests {
             serde_json::json!("kim_owner"),
             "linked blocked colleague must not break polite matching for live principal"
         );
+    }
+
+    /// Everyone suggested today has since been taken out of the facet or hidden, so
+    /// there is nobody to ask about and the model is not started.
+    #[test]
+    fn suggestions_only_about_people_no_longer_here_ask_nothing() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        for (id, identity, link) in [
+            (
+                "gone",
+                serde_json::json!({}),
+                serde_json::json!({"detached": true}),
+            ),
+            (
+                "hidden",
+                serde_json::json!({"blocked": true}),
+                serde_json::json!({}),
+            ),
+        ] {
+            link_person(root, id, identity, link);
+        }
+        let suggested = |ids: &[&str]| {
+            std::fs::write(
+                root.join("facets/work/entities/20260910_observer_suggestions.json"),
+                serde_json::json!({"facet": "work", "day": "20260910", "entities": ids.iter()
+                    .map(|id| serde_json::json!({"entity_id": id, "suggestions": [{"content": "Likes tea"}]}))
+                    .collect::<Vec<_>>()})
+                .to_string(),
+            )
+            .unwrap();
+        };
+        let built = || {
+            let mut talent = PreparedTalent::new(
+                "entities:entity_observer".into(),
+                serde_json::json!({"day": "20260910", "facet": "work", "prompt": "$observer_context"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            );
+            let context = ExecutionContext {
+                journal: root.to_path_buf(),
+            };
+            build(&mut talent, &context).map(|_| ())
+        };
+        suggested(&["gone", "hidden"]);
+        match built() {
+            Err(RuntimeOutcome::Skipped { reason, .. }) => assert_eq!(reason, "no_candidates"),
+            other => panic!("nobody is left to ask about: {other:?}"),
+        }
+        link_person(root, "here", serde_json::json!({}), serde_json::json!({}));
+        suggested(&["gone", "hidden", "here"]);
+        built().unwrap();
+    }
+
+    /// Link the person `Zed <id>` to `work`.
+    fn link_person(root: &Path, id: &str, identity: Value, link: Value) {
+        let mut value =
+            serde_json::json!({"id": id, "name": format!("Zed {id}"), "type": "Person"});
+        value
+            .as_object_mut()
+            .unwrap()
+            .extend(identity.as_object().unwrap().clone());
+        solstone_core_entity::save_entity_identity(root, id, &value, None).unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            id,
+            id,
+            link.as_object().unwrap(),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn a_relation_never_links_someone_the_owner_hid_or_a_namesake_in_their_place() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        link_person(root, "ada", serde_json::json!({}), serde_json::json!({}));
+        link_person(root, "open", serde_json::json!({}), serde_json::json!({}));
+        link_person(
+            root,
+            "left",
+            serde_json::json!({}),
+            serde_json::json!({"detached": true}),
+        );
+        link_person(
+            root,
+            "blocked",
+            serde_json::json!({"blocked": true}),
+            serde_json::json!({}),
+        );
+        link_person(root, "named", serde_json::json!({}), serde_json::json!({}));
+        let hides = root.join("facets/work/hidden-names.json");
+        std::fs::write(
+            &hides,
+            r#"{"names": [{"name": "Zed named", "hidden_at": "2026-01-01T00:00:00Z"}]}"#,
+        )
+        .unwrap();
+        let linked = |name: &str| {
+            let (_, candidates, matcher) = attached_entities(root, "work").unwrap();
+            let shown = BTreeSet::new();
+            let context = OperationContext {
+                entity_id: "ada",
+                candidates: &candidates,
+                matcher: &matcher,
+                shown_ids: &shown,
+            };
+            let relation = serde_json::json!({"kind": "knows", "target_name": name, "note": "met"});
+            let (cleaned, _) = clean_relation(Some(&relation), "add", &context).unwrap();
+            cleaned.unwrap()["target_entity_id"].clone()
+        };
+        assert_eq!(linked("Zed open"), "open");
+        // Taken out of this facet is not hidden: the relation still says who.
+        assert_eq!(linked("Zed left"), "left");
+        assert_eq!(linked("Zed blocked"), Value::Null);
+        assert_eq!(linked("Zed named"), Value::Null);
+        // Nobody is linked while what the owner hid can't be read.
+        std::fs::write(&hides, "{not json").unwrap();
+        assert_eq!(linked("Zed open"), Value::Null);
     }
 }
