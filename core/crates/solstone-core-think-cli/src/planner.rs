@@ -5343,25 +5343,30 @@ mod tests {
             assert!(work_retry::read(journal, &id).unwrap().is_none());
             assert_eq!(discover().len(), 1, "{lens}");
             if lens == "front" {
-                // A journal that already spent the earlier front-camera fix gets
-                // one more attempt, from the newer fix alone.
-                let position = DECLARED_FIXES
-                    .iter()
-                    .position(|fix| fix.id == "glow-screens-in-scene")
-                    .unwrap();
-                let earlier = &DECLARED_FIXES[..position];
+                // A journal that already spent the earlier front-camera fixes gets
+                // one more attempt from each newer one.
                 let held = || work_retry::read(journal, &id).unwrap().unwrap();
                 let (unit, input) = (&evidence.unit, &evidence.input);
-                let spent = held().permission(input, earlier).unwrap();
-                assert_eq!(spent.cause, "fix:glow-front-observations");
-                work_retry::consume(journal, unit, &spent, "analysis_failed", input, earlier)
-                    .unwrap();
-                work_retry::finish(journal, unit, &spent, Some("analysis_failed")).unwrap();
-                assert!(held().permission(input, earlier).is_none());
-                assert_eq!(discover().len(), 1);
+                for (next, cause) in [
+                    ("glow-screens-in-scene", "fix:glow-front-observations"),
+                    ("glow-faces-refused-at-start", "fix:glow-screens-in-scene"),
+                ] {
+                    let position = DECLARED_FIXES
+                        .iter()
+                        .position(|fix| fix.id == next)
+                        .unwrap();
+                    let earlier = &DECLARED_FIXES[..position];
+                    let spent = held().permission(input, earlier).unwrap();
+                    assert_eq!(spent.cause, cause);
+                    work_retry::consume(journal, unit, &spent, "analysis_failed", input, earlier)
+                        .unwrap();
+                    work_retry::finish(journal, unit, &spent, Some("analysis_failed")).unwrap();
+                    assert!(held().permission(input, earlier).is_none());
+                    assert_eq!(discover().len(), 1);
+                }
                 assert_eq!(
                     held().permission(input, DECLARED_FIXES).unwrap().cause,
-                    "fix:glow-screens-in-scene"
+                    "fix:glow-faces-refused-at-start"
                 );
             }
             let check = |unit: &Unit, input: &str, reason: &str, eligible: bool| {

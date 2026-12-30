@@ -133,15 +133,29 @@ pub(super) fn query(image: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Read
         } else {
             "solstone-core-describe"
         });
-    let output = bounded(
-        Command::new(describe)
-            .arg(PHOTO_QUERY_OPTION)
-            .arg(PHOTO_JOURNAL_FLAG)
-            .arg(root)
-            .arg(image),
-        stop,
-        Duration::from_secs(60),
-    )?;
+    query_with(&describe, root, image, stop).map(Some)
+}
+
+fn query_with(
+    describe: &Path,
+    root: &Path,
+    image: &Path,
+    stop: &dyn Fn() -> bool,
+) -> Result<Reading, String> {
+    let mut child = Command::new(describe);
+    // Describe must not inherit this process's consumed admission.
+    #[cfg(windows)]
+    for name in solstone_core_system::process::launch_only_environment_names() {
+        child.env_remove(name);
+    }
+    #[cfg(unix)]
+    solstone_core_system::process::remove_launch_only_environment(&mut child);
+    child
+        .arg(PHOTO_QUERY_OPTION)
+        .arg(PHOTO_JOURNAL_FLAG)
+        .arg(root)
+        .arg(image);
+    let output = bounded(&mut child, stop, Duration::from_secs(60))?;
     let q: Query = serde_json::from_slice(&output).map_err(|e| e.to_string())?;
     let faces = q
         .faces
@@ -156,5 +170,77 @@ pub(super) fn query(image: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Read
             crop_jpeg: None,
         })
         .collect::<Vec<_>>();
-    Ok(Some(Reading(q.encoder, faces)))
+    Ok(Reading(q.encoder, faces))
+}
+
+/// Re-enter this test in a parent with a consumed launch descriptor, then run
+/// the real camera query against a stand-in describe.
+#[cfg(all(test, feature = "full-tests"))]
+#[test]
+fn a_camera_face_query_does_not_receive_its_parents_launch_admission() {
+    const CHILD: &str = "SOLSTONE_CAMERA_FACES_INHERITANCE_TEST";
+    const VALUE: &str = "SOLSTONE_CAMERA_FACES_PARENT_VALUE";
+    #[cfg(windows)]
+    const LAUNCH: &str = "SOL_WINDOWS_LAUNCH";
+    #[cfg(unix)]
+    const LAUNCH: &str = solstone_core_system::lifecycle::HOSTED_GENERATION_ENV;
+
+    if std::env::var_os(CHILD).is_none() {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "glow_faces::a_camera_face_query_does_not_receive_its_parents_launch_admission",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .env(LAUNCH, "consumed-parent-admission")
+            .env(VALUE, "kept")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout}\n{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
+    assert_eq!(std::env::var(LAUNCH).unwrap(), "consumed-parent-admission");
+    let root = tempfile::tempdir().unwrap();
+    let found = r#"{"encoder":{"id":"stand-in","sha256":"00","width":128},"faces":[]}"#;
+    #[cfg(windows)]
+    let describe = {
+        let describe = root.path().join("describe.cmd");
+        std::fs::write(
+            &describe,
+            format!(
+                "@echo off\r\nif defined {LAUNCH} exit /b 78\r\nif not \"%{VALUE}%\"==\"kept\" exit /b 71\r\necho {found}\r\n"
+            ),
+        )
+        .unwrap();
+        describe
+    };
+    #[cfg(unix)]
+    let describe = {
+        use std::os::unix::fs::PermissionsExt as _;
+        let describe = root.path().join("describe");
+        std::fs::write(
+            &describe,
+            format!(
+                "#!/bin/sh\n[ -z \"${{{LAUNCH}:-}}\" ] || exit 78\n[ \"${{{VALUE}:-}}\" = kept ] || exit 71\nprintf '%s\\n' '{found}'\n"
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&describe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        describe
+    };
+    let Reading(encoder, faces) = query_with(
+        &describe,
+        root.path(),
+        &root.path().join("glow-0.gframe"),
+        &|| false,
+    )
+    .unwrap();
+    assert_eq!(encoder.id, "stand-in");
+    assert!(faces.is_empty());
 }

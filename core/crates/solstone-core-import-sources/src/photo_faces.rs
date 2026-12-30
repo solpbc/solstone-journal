@@ -269,23 +269,43 @@ impl PhotoFaceDetector for SystemPhotoFaceDetector {
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-fn detect_photo_with(
+fn describe_command(
     binary: &Path,
-    image_path: &Path,
+    option: &str,
     journal: Option<&Path>,
     with_crops: bool,
-) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+) -> std::process::Command {
     use solstone_core_segment::face_backfill;
-    use std::process::Command;
 
-    let mut cmd = Command::new(binary);
-    cmd.arg(face_backfill::PHOTO_QUERY_OPTION);
+    let mut cmd = std::process::Command::new(binary);
+    // Describe must not inherit this process's consumed admission.
+    #[cfg(windows)]
+    for name in solstone_core_system::process::launch_only_environment_names() {
+        cmd.env_remove(name);
+    }
+    cmd.arg(option);
     if with_crops {
         cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
     }
     if let Some(j) = journal {
         cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
     }
+    cmd
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn detect_photo_with(
+    binary: &Path,
+    image_path: &Path,
+    journal: Option<&Path>,
+    with_crops: bool,
+) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+    let mut cmd = describe_command(
+        binary,
+        solstone_core_segment::face_backfill::PHOTO_QUERY_OPTION,
+        journal,
+        with_crops,
+    );
     cmd.arg(image_path);
     let output = cmd.output().map_err(|e| e.to_string())?;
     if !output.status.success() {
@@ -303,18 +323,15 @@ fn detect_photos_batch_with(
     journal: Option<&Path>,
     with_crops: bool,
 ) -> Result<Vec<PhotoFaceBatchResult>, PhotoFaceError> {
-    use solstone_core_segment::face_backfill;
     use std::io::Write;
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
 
-    let mut cmd = Command::new(binary);
-    cmd.arg(face_backfill::PHOTO_QUERY_BATCH_OPTION);
-    if with_crops {
-        cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
-    }
-    if let Some(j) = journal {
-        cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
-    }
+    let mut cmd = describe_command(
+        binary,
+        solstone_core_segment::face_backfill::PHOTO_QUERY_BATCH_OPTION,
+        journal,
+        with_crops,
+    );
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -603,5 +620,67 @@ mod helper_exit_tests {
             detect_photos_batch_with(&failing, &photos, Some(root.path()), true),
             Err(PhotoFaceError::Failed(_))
         ));
+    }
+}
+
+#[cfg(windows)]
+#[cfg(all(test, feature = "full-tests"))]
+mod launch_inheritance_tests {
+    use super::*;
+    use std::process::Command;
+
+    /// Re-enter this test in a parent with a consumed launch descriptor, then
+    /// run the real photo queries against a stand-in describe.
+    #[test]
+    fn a_photo_face_query_does_not_receive_its_parents_launch_admission() {
+        const CHILD: &str = "SOLSTONE_PHOTO_FACES_INHERITANCE_TEST";
+        const VALUE: &str = "SOLSTONE_PHOTO_FACES_PARENT_VALUE";
+        const LAUNCH: &str = "SOL_WINDOWS_LAUNCH";
+
+        if std::env::var_os(CHILD).is_none() {
+            let output = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "photo_faces::launch_inheritance_tests::a_photo_face_query_does_not_receive_its_parents_launch_admission",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .env(LAUNCH, "consumed-parent-admission")
+                .env(VALUE, "kept")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.success() && stdout.contains("1 passed"),
+                "{stdout}\n{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            return;
+        }
+        assert_eq!(std::env::var(LAUNCH).unwrap(), "consumed-parent-admission");
+        let root = tempfile::tempdir().unwrap();
+        let found = r#"{"encoder":{"id":"stand-in","sha256":"00","width":128},"width":8,"height":8,"faces":[]}"#;
+        let describe = |name: &str, read: &str, answer: &str| {
+            let path = root.path().join(name);
+            std::fs::write(
+                &path,
+                format!(
+                    "@echo off\r\nif defined {LAUNCH} exit /b 78\r\nif not \"%{VALUE}%\"==\"kept\" exit /b 71\r\n{read}echo {answer}\r\n"
+                ),
+            )
+            .unwrap();
+            path
+        };
+        let one = describe("one.cmd", "", found);
+        let many = describe(
+            "many.cmd",
+            "findstr \"^\" >nul\r\n",
+            &format!(r#"{{"path":"one.jpg","output":{found}}}"#),
+        );
+        let photo = root.path().join("one.jpg");
+        let read = detect_photo_with(&one, &photo, Some(root.path()), true).unwrap();
+        assert_eq!(read.encoder.id, "stand-in");
+        let read = detect_photos_batch_with(&many, &[photo], Some(root.path()), true).unwrap();
+        assert_eq!(read[0].1.as_ref().unwrap().encoder.id, "stand-in");
     }
 }

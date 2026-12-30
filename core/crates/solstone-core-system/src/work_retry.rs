@@ -394,6 +394,16 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         raw_handler: Some("depict"),
         glow_only: true,
     },
+    DeclaredFix {
+        // On Windows, every face check of a camera frame was refused at
+        // startup, which held the whole frame. First shipped after 2.0.126, the
+        // version of the tree it landed on.
+        id: "glow-faces-refused-at-start",
+        reason: "analysis_failed",
+        introduced: "2.0.126",
+        raw_handler: Some("depict"),
+        glow_only: true,
+    },
 ];
 
 fn glow_fix_target(journal: &Path, unit: &Unit, reason: &str) -> bool {

@@ -1626,7 +1626,10 @@ fn finish_claimed_photo(
                 &source_selector_and_hash.0,
                 face_detector,
             )
-            .unwrap_or_default()
+            .unwrap_or_else(|error| {
+                log_face_failure(&claimed.directory, &error);
+                Default::default()
+            })
         } else {
             crate::photo_faces::PhotoFacePassOutcome::default()
         };
@@ -3842,6 +3845,17 @@ pub fn settle_damaged_photo_observation(
     )
 }
 
+/// Busy face work is due again later. Any other failure leaves the photo with
+/// nobody recognized, and only the log says why.
+fn log_face_failure(segment_dir: &Path, error: &crate::photo_faces::PhotoFaceError) {
+    if !error.is_busy() {
+        log::warn!(
+            "photo faces not checked in {}: {error}",
+            segment_dir.display()
+        );
+    }
+}
+
 /// Retry a managed observation, fencing a late result against replacement,
 /// deletion, and cancellation. A face-only retry never repeats vision.
 #[allow(clippy::too_many_arguments)]
@@ -4007,7 +4021,10 @@ pub fn retry_photo_observation_checked(
                 faces_updated = true;
             }
             Ok(_) => {}
-            Err(error) => faces_busy = error.is_busy(),
+            Err(error) => {
+                log_face_failure(&seg_dir, &error);
+                faces_busy = error.is_busy();
+            }
         }
     }
     // Busy face work is no failure: an attempt whose only shortfall was a busy
@@ -7230,6 +7247,106 @@ mod tests {
         // and decodes to byte-identical RGB pixels!
         let out_decoded = image::load_from_memory_with_format(&out, ImageFormat::Jpeg).unwrap();
         assert_eq!(out_decoded.to_rgb8(), decoded.to_rgb8());
+    }
+
+    /// The warnings `work` logs on this thread. Other tests log at the same time.
+    fn warnings(work: impl FnOnce()) -> Vec<String> {
+        thread_local! {
+            static LINES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+        }
+        struct Logger;
+        impl log::Log for Logger {
+            fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+                metadata.level() <= log::Level::Warn
+            }
+            fn log(&self, record: &log::Record<'_>) {
+                if self.enabled(record.metadata()) {
+                    LINES.with(|lines| lines.borrow_mut().push(record.args().to_string()));
+                }
+            }
+            fn flush(&self) {}
+        }
+        static INIT: std::sync::Once = std::sync::Once::new();
+        INIT.call_once(|| {
+            log::set_logger(&Logger).unwrap();
+            log::set_max_level(log::LevelFilter::Warn);
+        });
+        LINES.with(|lines| lines.borrow_mut().clear());
+        work();
+        LINES.with(|lines| lines.take())
+    }
+
+    #[test]
+    fn a_failed_face_check_is_logged_on_import_and_on_retry_and_a_busy_one_is_not() {
+        struct Refuses(crate::photo_faces::PhotoFaceError);
+        impl crate::photo_faces::PhotoFaceDetector for Refuses {
+            fn detect_photo(
+                &self,
+                _: &Path,
+                _: Option<&Path>,
+                _: bool,
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
+                Err(self.0.clone())
+            }
+        }
+        use crate::photo_faces::PhotoFaceError::{Busy, Failed};
+
+        for (refusal, logged) in [(Failed("exited 78".to_owned()), true), (Busy, false)] {
+            let journal = tempfile::tempdir().unwrap();
+            let photos = tempfile::tempdir().unwrap();
+            seed_meeting_person_with_looks(journal.path(), "ent-alice", "Alice", 1, 3);
+            let photo = photos.path().join("photo.jpg");
+            fs::write(&photo, distinct_jpeg(1)).unwrap();
+            let prepared = prepare_manual_image_with_options(
+                &photo,
+                &SequenceWire::new(vec![Ok(refused(RefusalReason::SchemaValidationFailed))]),
+                &TimeZone::UTC,
+                None,
+                None,
+                ImageImportOptions {
+                    client_captured_at: Some("2026-11-10T10:00:00Z".to_owned()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let detector = Refuses(refusal);
+            let mut saved = None;
+            let on_import = warnings(|| {
+                saved = install_photo_in_stream_with_faces(
+                    &prepared,
+                    journal.path(),
+                    IMPORT_STREAM,
+                    prepared.timestamp.datetime(),
+                    &TestPublication::new(),
+                    None,
+                    None,
+                    &detector,
+                )
+                .unwrap()
+                .observation;
+            });
+            let source = saved.unwrap().source;
+            let on_retry = warnings(|| {
+                retry_photo_observation_checked(
+                    journal.path(),
+                    &source.day,
+                    &source.stream,
+                    &source.segment,
+                    &SequenceWire::new(vec![]),
+                    &detector,
+                    true,
+                    &|| false,
+                )
+                .unwrap()
+                .unwrap();
+            });
+            for lines in [on_import, on_retry] {
+                let told = lines.iter().filter(|line| line.contains("exited 78"));
+                assert_eq!(told.count(), usize::from(logged), "{lines:?}");
+                assert!(logged || lines.is_empty(), "{lines:?}");
+            }
+        }
     }
 
     #[test]
