@@ -390,8 +390,12 @@
   border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
-  padding: 0 0.85rem;
+  padding: 0.4rem 0.85rem;
   cursor: pointer;
+}
+
+.backup-panel [data-offload-disable] {
+  margin-top: 0.6rem;
 }
 
 .backup-panel button:focus-visible,

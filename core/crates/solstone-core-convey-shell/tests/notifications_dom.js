@@ -2286,7 +2286,12 @@ async function main() {
     assert.strictEqual(heading(await open(ID1)), items[0].title);
     assert.ok(!gone.textContent.includes('install the fix'));
     assert.ok(gone.querySelector('.notices-message .notices-body').textContent.includes('2026'));
+    const rowBody = (root, id) => root.querySelector('.notices-row[data-id="' + id + '"] .notices-body').textContent;
+    assert.strictEqual(rowBody(gone, ID1), gone.querySelector('.notices-message .notices-body').textContent, 'a settled notice is whole in the list');
     assert.strictEqual(gone.querySelector('[data-action="read"]'), null);
+    items[1].body = 'install the other fix '.repeat(8);
+    const long = rowBody(await open(ID2), ID2);
+    assert.ok(long.endsWith('\u2026') && items[1].body.startsWith(long.slice(0, -1)), 'a longer notice shows that there is more');
     const holds = await open(ID2);
     assert.strictEqual(heading(holds), items[1].title);
     assert.ok(holds.querySelector('.notices-message .notices-body').textContent.includes('install the other fix'));

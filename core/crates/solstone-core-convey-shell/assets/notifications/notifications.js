@@ -126,6 +126,14 @@
       : text('journal.window.notifications.settled');
   }
 
+  // A row shows the start of a notice, and says so when there is more. What we
+  // say about a settled one is short and ends in its date, so it stays whole.
+  function rowText(item) {
+    const body = bodyText(item);
+    if (item.settled || body.length <= 80) return body;
+    return body.slice(0, 80).trimEnd() + '\u2026';
+  }
+
   function readLabel(item) {
     const state = stateLabel(item.state);
     if (item.settled && state) return state;
@@ -604,7 +612,7 @@
             listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-place="' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
               + sourceHtml(item.kind, 'span')
               + '<span class="notices-title">' + esc(settledSecurityTitle(item) || item.title) + '</span>'
-              + '<span class="notices-body">' + esc(bodyText(item).slice(0, 80)) + '</span>'
+              + '<span class="notices-body">' + esc(rowText(item)) + '</span>'
               + '<span class="notices-time" data-created-at="' + esc(item.created_at) + '">' + esc(clock(item.created_at)) + '</span>'
               + '<span class="notices-read">' + esc(readLabel(item)) + '</span>'
               + '</button>';
