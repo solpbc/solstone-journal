@@ -2459,6 +2459,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("ja", "other", "ja", Some("ja")),
         ("ko", "other", "ko", Some("ko")),
         ("mr", "en", "mr", Some("mr")),
+        ("vi", "other", "vi", Some("vi")),
     ] {
         let entry = reg
             .locales
@@ -2500,19 +2501,7 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    let vi = reg
-        .locales
-        .iter()
-        .find(|l| l.tag == "vi")
-        .expect("vi registered");
-    assert_eq!(vi.tier, crate::vocab::LocaleTier::Draft);
-    assert_eq!(vi.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(vi.production, crate::vocab::ReleaseState::Withheld);
-    assert_eq!(vi.cardinal.as_deref(), Some("other"));
-    assert_eq!(vi.android_qualifier.as_deref(), Some("vi"));
-    assert_eq!(vi.webextension_folder.as_deref(), Some("vi"));
-    assert!(crate::locale::is_standard_formatting_locale("vi"));
-    // Its default digits are 0-9 on every platform, so no tag names them.
+    // Vietnamese writes 0-9 by default on every platform, so no tag names them.
     assert_eq!(crate::locale::formatting_tag("vi"), "vi");
 
     for bundle_id in [
@@ -2539,10 +2528,14 @@ fn test_draft_registry_and_formatting_locales() {
         let prod = reg
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
-        let expected_prod = vec![
+        let mut expected_prod = vec![
             "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "mr", "my", "pt-BR", "te",
-            "th", "zh-Hans",
+            "th", "vi", "zh-Hans",
         ];
+        // The services portal stays in English for Vietnamese, in every channel.
+        if bundle_id == "account" {
+            expected_prod.retain(|tag| *tag != "vi");
+        }
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
@@ -2555,12 +2548,17 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
-        for tag in ["id", "ja", "ko", "mr", "vi"] {
+        for tag in ["id", "ja", "ko", "mr"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
+        assert_eq!(
+            dev.iter().any(|l| l == "vi"),
+            bundle_id != "account",
+            "dev bundle {bundle_id}: {dev:?}"
+        );
     }
     for bundle_id in [
         "synth-app",
@@ -2951,7 +2949,7 @@ fn test_marathi_plural_branches_and_latin_digits_across_targets() {
 fn test_vietnamese_draft_has_one_count_form_across_targets() {
     const NOUN: &str = "quyển sổ";
     let cat = build_draft_test_catalog("vietnamese_targets");
-    let reg = LocaleRegistry::embedded().unwrap();
+    let reg = draft_registry(&["vi"]);
     let meta = cat.join("meta/link.test.count.json");
     let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
     sidecar["webextension"] = false.into();
