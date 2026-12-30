@@ -6515,7 +6515,7 @@ fn summarize_entity_activities(
                             .and_then(Value::as_str)
                             .map(str::trim)
                             .filter(|s| {
-                                !s.is_empty() && !crate::tools::activities::is_unnamed_voice(s)
+                                !s.is_empty() && !solstone_core_entity::is_placeholder_name(s)
                             })
                         {
                             names

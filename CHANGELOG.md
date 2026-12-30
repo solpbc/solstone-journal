@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the activities view now counts unnamed voices separately from the people it names.
 - in the terminal, use the voice code from `speakers presence` with `--lines-digest` when you name or dismiss a voice. this keeps a new scan from putting a name on the wrong voice.
 - when you correct who spoke, your journal now updates the activity summary too. it waits a moment so you can correct several lines together.
 - when you exported your journal, the file could include face samples kept beside your glows and some of your recordings. exports now leave those out. backups still keep them, and what your journal learned to recognize people by still goes with an export.

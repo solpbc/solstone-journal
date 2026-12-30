@@ -34426,3 +34426,8 @@ journal.window.speakers.line.correct.refresh = line corrected. your journal will
 journal.window.speakers.error.voice.update = update solstone to name this voice.
 
 journal.window.speakers.error.voice.required = open the voice again. in the terminal, run `solstone call speakers presence CLUSTER_ID`. then retry naming or dismissing the voice with `--lines-digest CODE`.
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+        [one] { $count } unnamed voice
+       *[other] { $count } unnamed voices
+    }

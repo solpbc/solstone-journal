@@ -3360,6 +3360,13 @@
     if (item.people?.length) {
       phtml += `<div class="act-panel-people" data-copy-key="people">${esc(formatPeople(item.people))}</div>`;
     }
+    if (item.unnamed_voices > 0) {
+      const count = item.unnamed_voices;
+      const voices = window.JournalI18n.render('journal.window.facets.activities.unnamed.voices', [
+        ['count_quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]
+      ]);
+      phtml += `<div class="act-panel-people">${esc(voices)}</div>`;
+    }
     if (!item.updating && isCorrected(item)) {
       phtml += `<div class="act-panel-corrected"><span class="act-cue" data-copy-key="corrected-by-you">${esc(STRINGS['corrected-by-you'])}</span></div>`;
     }

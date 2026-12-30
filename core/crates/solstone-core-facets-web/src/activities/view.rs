@@ -950,6 +950,7 @@ fn project_item(
         .unwrap_or(Value::Null);
     item.insert("summary".to_owned(), summary);
 
+    let mut unnamed_voices = 0usize;
     let people = record
         .get("participation")
         .and_then(Value::as_array)
@@ -972,10 +973,18 @@ fn project_item(
                 .filter_map(|p| p.get("name").and_then(Value::as_str))
                 .map(str::trim)
                 .filter(|name| !name.is_empty())
-                .map(|s| Value::String(s.to_owned()))
+                .filter_map(|name| {
+                    if solstone_core_entity::is_placeholder_name(name) {
+                        unnamed_voices += 1;
+                        None
+                    } else {
+                        Some(Value::String(name.to_owned()))
+                    }
+                })
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
+    item.insert("unnamed_voices".to_owned(), json!(unnamed_voices));
     item.insert("people".to_owned(), Value::Array(people));
     let beside = course
         .span
@@ -1275,6 +1284,8 @@ mod wall_minute_tests {
             "segments": ["090000_300"],
             "participation": [
                 {"name": "Ada Lovelace", "entity_id": "ada", "role": "attendee", "source": "voice"},
+                {"name": "Speaker 2", "role":"heard"},
+                {"name": "Unknown speaker", "role":"attendee"},
                 {"name": "Trashed Person", "entity_id": "trashed_p", "role": "attendee", "source": "voice"},
                 {"name": "Anne", "entity_id": "anne", "role": "heard", "source": "voice"}
             ]
@@ -1309,6 +1320,7 @@ mod wall_minute_tests {
             .map(|p| p.as_str().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(names, vec!["Ada Lovelace", "Anne"]);
+        assert_eq!(item["unnamed_voices"], 2);
 
         // Restoring the entity immediately makes it reappear in `people`.
         std::fs::create_dir_all(entities.join("trashed_p")).unwrap();

@@ -529,17 +529,6 @@ pub(crate) struct ActivityPeople {
     pub unnamed_voices: usize,
 }
 
-/// A voice the journal has no name for, as participation records it:
-/// `Speaker 3`. It is a voice, not a person.
-pub(crate) fn is_unnamed_voice(name: &str) -> bool {
-    let lower = name.to_lowercase();
-    let Some(rest) = lower.strip_prefix("speaker") else {
-        return false;
-    };
-    let rest = rest.trim_start();
-    !rest.is_empty() && rest.bytes().all(|byte| byte.is_ascii_digit())
-}
-
 /// How strongly a role places someone in an activity; a name recorded under
 /// two roles is listed under the stronger.
 fn role_rank(role: &str, photo_record: bool) -> u8 {
@@ -639,7 +628,7 @@ pub(crate) fn resolve_activity_participants<'a>(
                 .get("role")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            if is_unnamed_voice(trimmed) {
+            if solstone_core_entity::is_placeholder_name(trimmed) {
                 // Counted only where it was heard: an attendee or a heard voice.
                 if role_rank(role, false) >= 4 {
                     voices += 1;

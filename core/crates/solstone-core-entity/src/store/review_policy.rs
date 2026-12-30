@@ -34,6 +34,8 @@ pub fn is_placeholder_query(normalized_query: &str) -> bool {
     } else if let Some(rest) = query.strip_prefix("speaker ") {
         (!rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
             || (rest.len() == 1 && rest.chars().all(|c| c.is_ascii_lowercase()))
+    } else if let Some(rest) = query.strip_prefix("speaker") {
+        !rest.is_empty() && rest.bytes().all(|c| c.is_ascii_digit())
     } else if let Some(rest) = query.strip_prefix("participant ") {
         !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())
     } else if let Some(rest) = query.strip_prefix("colleague ") {
@@ -1561,4 +1563,23 @@ pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWrite
     .map_err(EntityWriteError::AmbiguityWrite)?;
 
     Ok(())
+}
+
+#[test]
+fn placeholder_names_include_numbered_speakers_without_a_space() {
+    for name in [
+        "Speaker 2",
+        "Speaker A",
+        "Unknown speaker",
+        "Unknown",
+        "Speaker",
+        "Participant 2",
+        "Colleague A",
+        "Speaker3",
+    ] {
+        assert!(crate::is_placeholder_name(name), "{name}");
+    }
+    for name in ["Speakerphone", "Speaker3D", "Alex"] {
+        assert!(!crate::is_placeholder_name(name), "{name}");
+    }
 }
