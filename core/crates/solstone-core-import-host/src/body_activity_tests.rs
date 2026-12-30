@@ -504,7 +504,8 @@ fn each_strava_workout_gets_one_record_on_its_first_tile_and_none_again() {
     );
     // A reference only: none of the workout's words or values are copied.
     let text = fs::read_to_string(file(root, "body")).unwrap();
-    for absent in ["Morning Run", "synthetic note", "5000", "segments"] {
+    // The distance is matched as written: a bare "5000" also turns up inside a random id.
+    for absent in ["Morning Run", "synthetic note", "5000.0", "segments"] {
         assert!(!text.contains(absent), "{absent} in {text}");
     }
     // Writing again appends nothing.
