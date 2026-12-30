@@ -6,18 +6,20 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.126] - 2026-12-30
+
 ### Added
 
 - your journal now comes in Vietnamese. on a device set to Vietnamese, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Vietnamese. your journal is in Vietnamese too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
-- transcription now works in Vietnamese on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to Vietnamese wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
-- your journal now comes in Marathi. on a device set to Marathi, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Marathi. your journal is in Marathi too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
+- transcription now works in Vietnamese on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings. when your first Vietnamese recording arrives, your journal downloads about 1.0 GB of speech files. if your audio goes to confidential processing, recordings set to Vietnamese wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
+- your journal now comes in Marathi. on a device set to Marathi, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Marathi. your journal is in Marathi too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android. turning Marathi speech into text isn't ready yet, so in a journal set to Marathi, new audio recordings wait in your journal until it is, whatever language is spoken in them. if you mostly speak another language, choose it as the spoken language in settings.
 
 ### Changed
 
-- when your journal is set to Vietnamese, tone marks now come through more accurately in text from screens you share and in scanned PDFs. by default, your journal downloads a small language pack in the background.
-- in the settings view, "telling facets apart" now shows how many more clues your journal uses beyond the names you see, and how many fall outside the limit.
+- when your journal is set to Vietnamese, tone marks now come through more accurately in text from screens you share and in scanned PDFs. by default, your journal downloads the Vietnamese screen and PDF text files, about 2.3 MB, in the background. without them, the text your journal reads can lose tone marks. when only a tone mark changes on a screen, your journal can still miss it, because it skips a screen frame that looks unchanged.
+- in the settings view, "telling facets apart" now shows how many more clues your journal uses beyond the names you see.
 - the ChatGPT, Claude and Gemini import guides now ask you to upload your file just once.
-- search now finds Vietnamese words you type without their marks. type do mai and you'll find Đỗ Mai. if you do type the marks and nothing matches, search looks again without them, because text read from a screen can lose some.
+- search now finds Vietnamese words you type without their marks. type `do mai` and you'll find Đỗ Mai. if you do type the marks and nothing matches, search looks again without them, because text read from a screen can lose some.
 - on the sources view, loading your folders is faster on large journals.
 - on the experiences view, loading experiences is faster on large journals.
 - if your journal is in a language other than English, more of its numbers and dates now follow that language, even when your browser is set to another one.
@@ -25,14 +27,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in search, entries from the same moment, such as its audio, topics and summary, now show as one result. the best match leads, and the result says what else matched there. messages, posts, purchases, documents and lines from longer recordings still show on their own.
 - in search, the summary from the today view is now labelled "summary" instead of "pulse".
 - on the today view, connections now show the last-mentioned day that each one's own page shows, newest first. the link under them says "all entities", because that's the list it opens.
-- on the today view, when a day holds more activities than its summary was written from, "what this summary covers", under the summary, now says so: "written from 16 of today's 25 activities, the longest and the latest."
+- on the today view, when a day holds more activities than its summary was written from, "what this summary covers", under the summary, now says so for summaries written after this update: "written from 16 of today's 25 activities, the longest and the latest."
 - on the today view, "suggestions to review" no longer shows a total.
 - in "your week", each day's link to its briefing now says "open the briefing".
 - when your journal doesn't know who was speaking, an activity now says "Someone said" once for everything said in a row, instead of "An unidentified speaker said" before every quote. its title keeps only the first two quotes of a longer run. speakers your journal has numbered still read as before, and so do activities it already saved.
 - some questions about a name in suggestions had nothing to choose, because the name they suggested had been deleted, hidden or taken out of the facet the question was about. your journal now moves those to automatic review by itself, overnight. you can still bring one back.
 - when your retention settings marked everything on the originals view, it now says so at the top, with a link to those settings.
 - when a security notice about one of your devices is resolved or withdrawn, its heading now names the device.
-- when you ask an agent about the places you visited over a whole year, your journal returns the first results faster.
+- when you ask an agent about the places you visited over a whole year, your journal returns results faster.
 - on linux, the speakers view loads faster when you have years of recordings.
 - on linux, the storage summary in settings loads faster when you have years of recordings.
 
@@ -66,17 +68,17 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal couldn't read your list of places, the map could show a place you'd hidden. now it tells you why it can't open and lets you try again.
 - a place named "constructor" could keep the whole month from opening on the map. the month now opens, and when it has stops, the suggestion to pin the map mentions places.
 - in the more view in French, "weight" found the body view but "poids" didn't. now both work.
-- on mac and linux, setting up your journal could delete or replace links you'd added to the `.claude/skills` and `.agents/skills` folders inside it, including links named `solstone` or `journal`. so could updating it on linux, switching to another journal in the journal app on mac, or running `solstone skills install --project` or `solstone skills uninstall --project` in a project's folder. now they leave your links alone and still update or remove solstone's own links. in the terminal, setup, `solstone skills`, and `solstone journal doctor` also print the kept path so you can move it aside if you want solstone's instead. if a link of yours is missing or was replaced by an earlier run, add it again.
+- on mac and linux, setting up your journal could replace a link you'd named `solstone` or `journal` in the `.claude/skills` and `.agents/skills` folders inside it. so could updating it on linux, switching to another journal in the journal app on mac, or running `solstone skills install --project` in a project's folder, and `solstone skills uninstall --project` could remove one. now they leave your link alone and still update or remove solstone's own links. in the terminal, setup, `solstone skills`, and `solstone journal doctor` also print the kept path so you can move it aside if you want solstone's instead. if a link of yours is missing or was replaced by an earlier run, add it again.
 - files that come in together from a folder you chose, when they're too long for the local model to read whole, are now read from their beginning and end, plus the opening lines of some parts in between. short files beside them are read whole. long notes and long files attached to an email are read the same way. before, only the last part was read, so a summary could miss what a long file was about. a model with room for all of it still reads everything.
 - when two to five documents came in together from a folder you chose, the summary could mention only the first. your journal now asks the model to name each document by title or subject.
-- a write-up could guess your gender from your name, even if you chose pronouns in settings. for new experience write-ups and memory summaries, your journal now asks the model to follow your choice. if you haven't chosen pronouns, it asks for neutral wording, such as "they" in English or respectful "-ారు" verb endings in Telugu. existing write-ups stay as they are.
+- a write-up could guess your gender from your name, even if you chose pronouns in settings. for new experience write-ups and activity write-ups, your journal now asks the model to follow your choice. if you haven't chosen pronouns, it asks for neutral wording, such as "they" in English or respectful "-ారు" verb endings in Telugu. existing write-ups stay as they are.
 - a summary could say you wrote a letter you brought into your journal, even when someone else signed it. for new summaries of imported documents, your journal now asks the model to credit the writer named in the document.
 - summaries of imported plain-text notes and documents could treat them as transcripts. your journal now tells the model they're notes or documents. summaries your journal already saved stay as they are.
 - descriptions of pictures with a lot in them, such as a photo of a page full of text, could stop in the middle of a sentence. they now have room to finish. descriptions your journal already saved stay as they are.
 - in your journal's headings, some letters in Vietnamese names and words, like the "Đ" in "Đặng", could show in a different typeface from the rest of the word. now the whole word matches.
 - in search, an activity result could show its field names and say its sentence twice. it now shows the sentence once, with the activity's time in the heading and a link that opens it.
 - in search, times in place results always used a 24-hour clock. they now use the same clock as other times in your journal.
-- in search, some older screen entries showed codes such as `\n` where line breaks and bullets belonged. they now read as ordinary text.
+- in search, some older screen entries showed codes such as `\n` where line breaks and bullets belonged. entries with a few lines of quotes or bullets now read as ordinary text.
 - on the today view, yesterday's activities came in no clear order. they're now newest first, with how many there were.
 - an activity for something you liked or reposted on Bluesky could show account codes in place of a name. it now says "you liked a post" or "you reposted a post", with the author's handle if that account is connected to your journal too. activities already saved read this way in search and on the today, activities and suggestions views, without a handle.
 - on the memories view, a terminal preview could show a line you were still typing. it now shows the finished line when the entry has one.
