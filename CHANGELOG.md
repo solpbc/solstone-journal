@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when you set a backup destination in the terminal and the check couldn't run, you saw only the error. the terminal now tells you whether your journal saved the destination.
 - if you used a symbolic link to your journal folder, `solstone journal service install` could refuse it. you can now install and start the service through that link.
+- your journal could still add names and notes to a muted facet during daily thinking. it now skips that facet and catches up on missed days when you unmute it.
 - in the year view, the day it opened on now stays on screen when you make the window narrower.
 - the command line could say your Home Assistant connection failed even after it was saved. it now shows the saved connection and any error from the first check.
 - you can now bring in a file through a link to its folder.

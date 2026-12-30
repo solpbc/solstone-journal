@@ -636,6 +636,11 @@ fn read_daily_coverage_core(
     )
 }
 
+/// The day-wide experience pass needs at least one active facet.
+pub fn needs_active_facets(talent: &str) -> bool {
+    talent == "experiences_detect"
+}
+
 #[allow(clippy::too_many_arguments)]
 fn read_daily_coverage_unlocked(
     journal: &Path,
@@ -708,7 +713,7 @@ fn read_daily_coverage_unlocked(
             {
                 continue;
             }
-            if config.key == "experiences_detect" && active.is_empty() {
+            if needs_active_facets(&config.key) && active.is_empty() {
                 continue;
             }
             let day_facets_historical_only = !active.is_empty() && non_historical_active.is_empty();

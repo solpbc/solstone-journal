@@ -14603,3 +14603,7 @@ journal.cli.journal.archive.import.hidden.partial = some places or names from th
 journal.cli.backup.destination.saved.unchecked = your backup destination was saved, but your journal couldn't check it. { $error }
 
 journal.cli.backup.destination.concurrent = backup was turned on during the check, so this destination wasn't saved. { $error }
+
+journal.cli.think.plan.no.active = skip { $name } because no facet is active
+
+journal.cli.think.plan.muted = skip { $name } for muted facets: { $facets }

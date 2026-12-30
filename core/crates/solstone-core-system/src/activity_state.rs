@@ -83,6 +83,17 @@ pub fn activity_state_path(journal: &Path, stream: Option<&str>) -> PathBuf {
 /// [`active_facets_checked`] this sets no damaged file aside, so a dry run can
 /// use it: a damaged `facets.json` names none.
 pub fn active_facets(journal: &Path, day: &str) -> Result<BTreeSet<String>, String> {
+    Ok(facet_activity(journal, day)?.active)
+}
+
+#[derive(Debug, Default)]
+pub struct FacetActivity {
+    pub active: BTreeSet<String>,
+    /// Live facets with activity that was skipped because they are muted.
+    pub muted: BTreeSet<String>,
+}
+
+pub fn facet_activity(journal: &Path, day: &str) -> Result<FacetActivity, String> {
     let segments = solstone_core_journal_io::iter_segments(
         journal,
         solstone_core_journal_io::PathOrDay::Day(day),
@@ -96,25 +107,53 @@ pub fn active_facets(journal: &Path, day: &str) -> Result<BTreeSet<String>, Stri
             collect_segment_facets(segment.path(), &mut active)?;
         }
     }
-    Ok(with_live_facets(journal, active))
+    let muted = with_live_facets(journal, [&mut active]);
+    Ok(FacetActivity { active, muted })
 }
 
-/// Add, for every recorded facet name, the live facet it now belongs to: a
-/// facet merged or renamed away makes the facet it became active. Names
-/// already present stay, so nothing that matched before stops matching, and
-/// a journal whose facets can't be read keeps exactly the recorded names.
-fn with_live_facets(journal: &Path, mut active: BTreeSet<String>) -> BTreeSet<String> {
-    let Ok(facets) =
+/// A retired name still counts for its live facet. When that facet is muted,
+/// neither spelling should keep a day active. Preserve unknown names and
+/// unreadable declarations as before, including during a dry run.
+fn with_live_facets<const N: usize>(
+    journal: &Path,
+    sets: [&mut BTreeSet<String>; N],
+) -> BTreeSet<String> {
+    let mut skipped = BTreeSet::new();
+    if sets.iter().all(|set| set.is_empty()) {
+        return skipped;
+    }
+    let facets =
         solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(journal)
-    else {
-        return active;
-    };
-    let live: Vec<String> = active
-        .iter()
-        .filter_map(|name| facets.live_name_for_reference(name))
-        .collect();
-    active.extend(live);
-    active
+            .ok();
+    let muted = muted_facets(journal);
+    for active in sets {
+        let mut live = Vec::new();
+        active.retain(|name| {
+            if muted.contains(name) {
+                skipped.insert(name.clone());
+                return false;
+            }
+            if let Some(target) = facets
+                .as_ref()
+                .and_then(|f| f.live_name_for_reference(name))
+            {
+                if muted.contains(&target) {
+                    skipped.insert(target);
+                    return false;
+                }
+                live.push(target);
+            }
+            true
+        });
+        active.extend(live);
+    }
+    skipped
+}
+
+pub fn muted_facets(journal: &Path) -> BTreeSet<String> {
+    solstone_core_facets::observe_declared_facet_inventory(journal)
+        .map(|inventory| inventory.muted.into_iter().collect())
+        .unwrap_or_default()
 }
 
 /// Coverage admission must distinguish absent classification from unreadable classification.
@@ -190,10 +229,8 @@ pub(crate) fn active_facets_with_non_historical_checked_in(
             }
         }
     }
-    Ok((
-        with_live_facets(journal, all_facets),
-        with_live_facets(journal, non_historical_facets),
-    ))
+    with_live_facets(journal, [&mut all_facets, &mut non_historical_facets]);
+    Ok((all_facets, non_historical_facets))
 }
 
 /// Whether `facet` (or all active facets when `None`) on `day` came solely
@@ -1727,6 +1764,37 @@ mod tests {
             active_facets_checked(root.path(), "20260101").unwrap(),
             expected
         );
+    }
+
+    #[test]
+    fn muted_daily_alias_does_not_activate_its_target_or_the_day() {
+        let root = merged_facet_journal(
+            &json!({"names": {
+                "project": {"state":"merged", "id":PROJECT, "successor":TEAM}
+            }})
+            .to_string(),
+        );
+        fs::write(
+            root.path()
+                .join("chronicle/20260101/090000_60/talents/facets.json"),
+            r#"[{"facet":"project"}]"#,
+        )
+        .unwrap();
+        let file = root.path().join("facets/team/facet.json");
+        fs::write(&file, json!({"id":TEAM,"muted":true}).to_string()).unwrap();
+        assert!(active_facets(root.path(), "20260101").unwrap().is_empty());
+        assert!(
+            active_facets_checked(root.path(), "20260101")
+                .unwrap()
+                .is_empty()
+        );
+        fs::write(&file, "{bad").unwrap();
+        assert!(
+            active_facets(root.path(), "20260101")
+                .unwrap()
+                .contains("project")
+        );
+        assert_eq!(fs::read_to_string(file).unwrap(), "{bad");
     }
 
     #[test]

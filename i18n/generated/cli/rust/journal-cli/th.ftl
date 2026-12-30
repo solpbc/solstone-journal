@@ -13294,6 +13294,10 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e74616c656e74_v6167656
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e69646c65 = ช่วงที่ไม่มีกิจกรรม: เขียนเฉพาะไฟล์โครง (ยกเว้นเมื่อใช้ { "--refresh" })
 
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = skip { $name } for muted facets: { $facets }
+
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = skip { $name } because no facet is active
+
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6f7263686573747261746f72 = ตัวควบคุมงาน Sense (ตามลำดับ):
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e706f73742e696e6465786572 = ขั้นตอนหลังประมวลผล: { "solstone journal indexer --rescan" }

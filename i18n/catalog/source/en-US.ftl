@@ -34410,3 +34410,7 @@ journal.window.health.search.refresh = last search check started { $age }. check
 journal.window.health.backlog.media.refresh = last segment check started { $age }. checking again…
 
 journal.window.import.detail.merge.choices.hidden = places or names you hid in the archive are hidden here too.
+
+journal.window.health.retry.muted = { $facet } is muted. unmute it before trying again.
+
+journal.window.health.retry.no.activity = there's no activity in unmuted facets that day, so there's nothing to retry.

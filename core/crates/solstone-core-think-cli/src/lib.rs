@@ -1737,6 +1737,11 @@ mod tests {
         Ok(argv)
     }
 
+    // Recorded plans keep the original plural. Terminals inflect the total.
+    fn terminal_plan_total(plan: &str) -> String {
+        plan.replace("Total: 1 agents\n", "Total: 1 agent\n")
+    }
+
     fn oracle_blocks() -> Vec<(usize, char, Vec<String>, String)> {
         let fixture = include_str!("../../../fixtures/think-dry-run-reference-oracle.txt");
         let lines = fixture.lines().collect::<Vec<_>>();
@@ -1767,8 +1772,7 @@ mod tests {
                 line += 1;
             }
             assert!(line < lines.len(), "oracle block must state its exit");
-            let stdout = stdout
-                .replace("Total: 1 agents\n", "Total: 1 agent\n")
+            let stdout = terminal_plan_total(&stdout)
                 .replace(
                     "Pre-phase:  journal sense",
                     "Pre-phase:  solstone journal sense",

@@ -989,6 +989,43 @@ async fn ac14_and_ac15_reprocess_handler_seam_submits_despite_backoff() {
 }
 
 #[tokio::test]
+async fn muted_daily_retry_from_an_open_page_keeps_the_hold() {
+    use solstone_core_system::work_retry::{self, Unit};
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    std::fs::create_dir_all(root.join("facets/work")).unwrap();
+    std::fs::write(
+        root.join("facets/work/facet.json"),
+        r#"{"name":"work","muted":true}"#,
+    )
+    .unwrap();
+    for (talent, facet) in [
+        ("entities:entities_review", Some("work".to_string())),
+        ("experiences_detect", None),
+    ] {
+        let unit = Unit::Daily {
+            day: "20260101".into(),
+            talent: talent.into(),
+            facet,
+        };
+        work_retry::observe_held(root, &unit, "daily_owner_conflict", "old").unwrap();
+        let id = unit.id().unwrap();
+        let file = root.join("health/work-retry").join(format!("{id}.json"));
+        let before = std::fs::read(&file).unwrap();
+        let response =
+            crate::actions::retry_work(root.into(), Some(axum::Json(json!({"unit":id}))), ENGLISH)
+                .await;
+        let status = response.status();
+        let body: Value =
+            serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["status"], "held");
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+    }
+}
+
+#[tokio::test]
 async fn retry_work_saves_one_unit_and_refuses_stale_or_malformed_evidence() {
     use solstone_core_system::work_retry;
     let root = tempfile::tempdir().unwrap();

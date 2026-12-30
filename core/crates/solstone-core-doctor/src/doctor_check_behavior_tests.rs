@@ -3817,6 +3817,20 @@ fn journal_caught_up_surfaces_review_conflict_and_tailored_recommendations() {
     assert!(!fix.contains("conflict"), "{fix}");
     assert!(!fix.contains("journal health"), "{fix}");
 
+    let facet = root.join("facets/work/facet.json");
+    let before = fs::read(&facet).unwrap();
+    let mut muted: serde_json::Value = serde_json::from_slice(&before).unwrap();
+    muted["muted"] = true.into();
+    fs::write(&facet, muted.to_string()).unwrap();
+    let paused = result("journal_caught_up", &c);
+    assert!(
+        !paused
+            .fix
+            .unwrap_or_default()
+            .contains("entities:entities_review")
+    );
+    fs::write(&facet, before).unwrap();
+
     // 3. Authentic crash: Unfinished, no reason_code, uncommitted started receipt
     record.status = solstone_core_journal_io::DailyUnitStatus::Unfinished;
     record.reason_code = None;

@@ -1,0 +1,21 @@
+{
+  "description": "Preview of the daily experience pass on a day without active facets.",
+  "context": "Preview of the daily experience pass on a day without active facets.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a17bba9292bfe25e3ee989addef12fb346d647cc62ed3a304c0155c353b13103",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

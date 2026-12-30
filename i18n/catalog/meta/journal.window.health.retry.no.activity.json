@@ -1,0 +1,16 @@
+{
+  "description": "Refusal of an experience retry with no active facets.",
+  "context": "Refusal of an experience retry with no active facets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85b36416d556c6a3e770d0d98707f741862b18095dd39831d40bff7a8d1a8776",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

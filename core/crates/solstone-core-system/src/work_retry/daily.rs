@@ -282,6 +282,30 @@ fn observe_using_checked(
     Ok(Some(current))
 }
 
+/// Check before either retry entry point observes or changes a hold.
+pub fn check_activity(journal: &Path, unit: &Unit, locale: &str) -> Result<(), String> {
+    let Unit::Daily { day, talent, facet } = unit else {
+        return Ok(());
+    };
+    if let Some(facet) = facet {
+        if crate::activity_state::muted_facets(journal).contains(facet) {
+            return Err(solstone_core_window_catalog::strings(
+                locale,
+                "journal.window.health.retry.muted",
+                [("facet", facet)],
+            ));
+        }
+    } else if crate::daily_coverage::needs_active_facets(talent)
+        && crate::activity_state::active_facets(journal, day)?.is_empty()
+    {
+        return Err(solstone_core_window_catalog::text(
+            locale,
+            "journal.window.health.retry.no.activity",
+        ));
+    }
+    Ok(())
+}
+
 /// An explicit unit request also covers a failed unit before its ordinary cap,
 /// and an entity review whose conflict a fresh preparation can clear. Other
 /// conflicts, accepted output and uncertain owner actions retain their guards.
@@ -301,6 +325,7 @@ fn request_using(
 ) -> Result<String, String> {
     use solstone_core_journal_io::DailyUnitReadError;
     let identity = identity_in(unit, locale)?;
+    check_activity(journal, unit, locale)?;
     let record = solstone_core_journal_io::load_daily_unit_record_detailed(journal, &identity)
         .map_err(|error| match error {
             DailyUnitReadError::InvalidIdentity => solstone_core_cli_copy::render_for(
@@ -705,6 +730,34 @@ mod tests {
         .unwrap();
         assert!(looks.get() >= 2);
         assert!(held(root, &unit));
+    }
+
+    #[test]
+    fn muted_review_refuses_retry_without_a_grant() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (unit, evidence) = stopped_review(root, Some("alias_claimed"), &[]);
+        std::fs::create_dir_all(root.join("facets/work")).unwrap();
+        let facet = root.join("facets/work/facet.json");
+        let retry = || {
+            request_using(root, &unit, solstone_core_cli_copy::ENGLISH, || {
+                Ok(evidence.clone())
+            })
+        };
+        std::fs::write(&facet, r#"{"name":"work","muted":true}"#).unwrap();
+        assert!(retry().is_err());
+        assert!(
+            super::super::read(root, &unit.id().unwrap())
+                .unwrap()
+                .is_none()
+        );
+        std::fs::write(&facet, r#"{"name":"work"}"#).unwrap();
+        retry().unwrap();
+        assert!(
+            super::super::read(root, &unit.id().unwrap())
+                .unwrap()
+                .is_some()
+        );
     }
 
     #[test]

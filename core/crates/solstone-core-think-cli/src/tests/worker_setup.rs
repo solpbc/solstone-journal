@@ -218,7 +218,7 @@ fn embedded_and_terminal_commands_size_work_alike() {
             words(&["--dry-run", "--day", day, "--segments", "--jobs", "0"]),
         ];
         let child = solstone_core_system::process::ChildLaunchContext::default();
-        let embedded = commands
+        let mut embedded = commands
             .each_ref()
             .map(|command| run_hosted_command(&context, command, &child));
         assert!(!journal.path().join("chronicle").exists());
@@ -236,6 +236,7 @@ fn embedded_and_terminal_commands_size_work_alike() {
                 &child,
             )
         });
+        embedded[0].stdout = terminal_plan_total(&embedded[0].stdout);
         assert_eq!(embedded, terminal, "{settings:?}");
         assert_eq!(embedded[0].exit_code, 0, "{settings:?}");
         plans.insert(embedded[0].stdout.clone());

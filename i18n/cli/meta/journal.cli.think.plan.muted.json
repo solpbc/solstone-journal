@@ -1,0 +1,25 @@
+{
+  "description": "Preview of daily work skipped because these facets are muted.",
+  "context": "Preview of daily work skipped because these facets are muted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fc40a3e10d06b2b885eef01a9f11e26eef1a78bac062f0ff4c6f38b64238c733",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

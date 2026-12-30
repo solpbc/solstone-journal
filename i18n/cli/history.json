@@ -135784,6 +135784,53 @@
       "selector": null
     },
     {
+      "id": "journal.cli.think.plan.muted",
+      "resource": "m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564",
+      "namespace": "journal.cli.think.plan",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "facets",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.think.plan.no.active",
+      "resource": "m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665",
+      "namespace": "journal.cli.think.plan.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.think.plan.orchestrator",
       "resource": "m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6f7263686573747261746f72",
       "namespace": "journal.cli.think.plan",

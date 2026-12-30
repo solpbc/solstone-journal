@@ -700,41 +700,41 @@ fn evaluate(
                     continue;
                 }
 
-                if let Some(facet) = record.identity.facet.as_deref() {
-                    if !declared_facets.contains(facet) {
-                        continue;
-                    }
-                    let always = cfg
-                        .metadata
-                        .get("always")
-                        .and_then(serde_json::Value::as_bool)
-                        .unwrap_or(false);
-                    if !always {
-                        let active = match active_facets_cache.entry(day.clone()) {
-                            std::collections::btree_map::Entry::Occupied(o) => o.get().clone(),
-                            std::collections::btree_map::Entry::Vacant(v) => {
-                                match solstone_core_system::activity_state::active_facets_checked(
-                                    &context.journal_path,
-                                    &day,
-                                ) {
-                                    Ok(set) => v.insert(set).clone(),
-                                    Err(err) => {
-                                        return Ok(make_result(
-                                            check,
-                                            Status::Warn,
-                                            copy::display(
-                                                "journal.cli.doctor.journal.caught.up.facets.day.unavailable",
-                                                [("day", &day), ("error", &err)],
-                                            ),
-                                            Some(copy::text(CANT_TELL)),
-                                        ));
-                                    }
+                let facet = record.identity.facet.as_deref();
+                if facet.is_some_and(|f| !declared_facets.contains(f)) {
+                    continue;
+                }
+                let check_activity = match facet {
+                    Some(_) => cfg.metadata.get("always") != Some(&serde_json::Value::Bool(true)),
+                    None => solstone_core_system::daily_coverage::needs_active_facets(
+                        &record.identity.name,
+                    ),
+                };
+                if check_activity {
+                    let active = match active_facets_cache.entry(day.clone()) {
+                        std::collections::btree_map::Entry::Occupied(o) => o.get().clone(),
+                        std::collections::btree_map::Entry::Vacant(v) => {
+                            match solstone_core_system::activity_state::active_facets_checked(
+                                &context.journal_path,
+                                &day,
+                            ) {
+                                Ok(set) => v.insert(set).clone(),
+                                Err(err) => {
+                                    return Ok(make_result(
+                                        check,
+                                        Status::Warn,
+                                        copy::display(
+                                            "journal.cli.doctor.journal.caught.up.facets.day.unavailable",
+                                            [("day", &day), ("error", &err)],
+                                        ),
+                                        Some(copy::text(CANT_TELL)),
+                                    ));
                                 }
                             }
-                        };
-                        if !active.contains(facet) {
-                            continue;
                         }
+                    };
+                    if facet.map_or_else(|| active.is_empty(), |f| !active.contains(f)) {
+                        continue;
                     }
                 }
 

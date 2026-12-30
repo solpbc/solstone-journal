@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::BTreeSet;
-
 use serde_json::{Map, Value};
 use solstone_core_talent_config::{TalentConfig, TalentFilter};
 
@@ -15,17 +13,19 @@ use crate::dispatch::{
 use crate::helpers;
 use crate::run_log::RunLogWriter;
 
-/// The day's active facets, when one of `configs` runs once for each. No other
-/// talent needs them, so for those a day that can't be read stops nothing.
+/// Only read the day when a talent depends on facet activity.
 pub(crate) fn active_facets_for(
     context: &ThinkContext,
     configs: &[TalentConfig],
-) -> Result<BTreeSet<String>, String> {
+) -> Result<solstone_core_system::activity_state::FacetActivity, String> {
     let set = |config: &TalentConfig, key| config.metadata.get(key) == Some(&Value::Bool(true));
-    if !(configs.iter()).any(|config| set(config, "multi_facet") && !set(config, "always")) {
-        return Ok(BTreeSet::new());
+    if !configs.iter().any(|config| {
+        (set(config, "multi_facet") && !set(config, "always"))
+            || solstone_core_system::daily_coverage::needs_active_facets(&config.key)
+    }) {
+        return Ok(Default::default());
     }
-    solstone_core_system::activity_state::active_facets(&context.journal, &context.day)
+    solstone_core_system::activity_state::facet_activity(&context.journal, &context.day)
 }
 
 /// Port of `thinking.py:2559-2957`: sorted priority groups, multi-facet
@@ -67,7 +67,7 @@ pub(crate) fn run(
     // Source-derived, not measured: thinking.py:2606-2608 loads this day's
     // active facets before multi-facet expansion, and 2689-2696 records
     // `no_active_facets` for an inactive non-`always` facet.
-    let active_facets = active_facets_for(context, &configs)?;
+    let active_facets = active_facets_for(context, &configs)?.active;
     let runtime = runtime()?;
     let mut total = ModeResult::default();
     for (priority, group) in grouped(configs) {

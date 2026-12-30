@@ -414,7 +414,8 @@ fn print_prompt_table(
         solstone_core_facets::list_declared_facet_names(&context.journal).map_err(|error| {
             solstone_core_talent_cli::preview::facet_detail(context.locale(), &error)
         })?;
-    let active = crate::weekly::active_facets_for(context, &configs)?;
+    let solstone_core_system::activity_state::FacetActivity { active, muted } =
+        crate::weekly::active_facets_for(context, &configs)?;
     let mut total = 0;
     for (priority, items) in grouped(configs) {
         writeln!(
@@ -490,24 +491,49 @@ fn print_prompt_table(
                     .expect("write string");
                     total += 1;
                 }
-                let skipped = enabled
+                let (paused, inactive): (Vec<_>, Vec<_>) = enabled
                     .iter()
                     .filter(|facet| !targets.contains(facet))
                     .cloned()
-                    .collect::<Vec<_>>();
-                if !skipped.is_empty() {
-                    writeln!(
-                        out,
-                        "  {}",
-                        solstone_core_cli_copy::display_for(
-                            context.locale(),
-                            "journal.cli.think.plan.skip",
-                            [("name", &(config.key)), ("facets", &(skipped.join(", ")))]
+                    .partition(|facet| muted.contains(facet));
+                for (facets, message) in [
+                    (inactive, "journal.cli.think.plan.skip"),
+                    (paused, "journal.cli.think.plan.muted"),
+                ] {
+                    if !facets.is_empty() {
+                        writeln!(
+                            out,
+                            "  {}",
+                            solstone_core_cli_copy::display_for(
+                                context.locale(),
+                                message,
+                                [("name", &config.key), ("facets", &facets.join(", "))]
+                            )
                         )
-                    )
-                    .expect("write string");
+                        .expect("write string");
+                    }
                 }
             } else {
+                if solstone_core_system::daily_coverage::needs_active_facets(&config.key)
+                    && active.is_empty()
+                {
+                    let reason = if muted.is_empty() {
+                        solstone_core_cli_copy::display_for(
+                            context.locale(),
+                            "journal.cli.think.plan.no.active",
+                            [("name", &config.key)],
+                        )
+                    } else {
+                        let names = muted.iter().cloned().collect::<Vec<_>>().join(", ");
+                        solstone_core_cli_copy::display_for(
+                            context.locale(),
+                            "journal.cli.think.plan.muted",
+                            [("name", &config.key), ("facets", &names)],
+                        )
+                    };
+                    writeln!(out, "  {reason}").expect("write string");
+                    continue;
+                }
                 let status = if is_gen {
                     output_status(context, &config.key, segment, Some(format), None, stream)
                 } else {

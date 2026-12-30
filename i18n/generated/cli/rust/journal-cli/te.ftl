@@ -13744,6 +13744,10 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e74616c656e74_v6167656
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e69646c65 = పని లేని సెగ్మెంట్‌లు: స్టబ్‌లు మాత్రమే రాస్తుంది ({ "--refresh" } తప్ప)
 
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = skip { $name } for muted facets: { $facets }
+
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = skip { $name } because no facet is active
+
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6f7263686573747261746f72 = Sense ఆర్కెస్ట్రేటర్ (లీనియర్):
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e706f73742e696e6465786572 = తర్వాతి దశ: { "solstone journal indexer --rescan" }

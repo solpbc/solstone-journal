@@ -247,6 +247,7 @@ fn retry_work_blocking(
                 evidence.input
             }
             Unit::Daily { .. } => {
+                work_retry::daily::check_activity(&root, &record.unit, locale)?;
                 let Some(input) = work_retry::daily::observe(&root, &record.unit)? else {
                     return Ok(None);
                 };

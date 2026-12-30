@@ -41,7 +41,7 @@ fn skip_reason(
             config.metadata.get("always") != Some(&Value::Bool(true))
                 && !active_facets.contains(facet)
         }
-        None => talent == "experiences_detect" && active_facets.is_empty(),
+        None => daily_coverage::needs_active_facets(talent) && active_facets.is_empty(),
     };
     if inactive {
         return Some("no_active_facets");
@@ -3906,6 +3906,10 @@ cat "${0%/*}/review-response.json"
         /// each facet whatever it did, two more facets, and a thought segment
         /// in each stream with the facets it is about.
         fn with_every_talent(segments: &[(&str, &[&str])]) -> Self {
+            Self::with_suggestions(segments, true)
+        }
+
+        fn with_suggestions(segments: &[(&str, &[&str])], always: bool) -> Self {
             let mut day = Self::at("2026-01-20T09:00:00Z");
             let journal = day.journal();
             for facet in ["idle", "mail"] {
@@ -3918,7 +3922,15 @@ cat "${0%/*}/review-response.json"
                 solstone_core_facets::ensure_daily_facet_id(journal, facet).unwrap();
             }
             for (name, priority, more) in [
-                (SUGGEST, 57, r#""multi_facet":true,"always":true,"#),
+                (
+                    SUGGEST,
+                    57,
+                    if always {
+                        r#""multi_facet":true,"always":true,"#
+                    } else {
+                        r#""multi_facet":true,"#
+                    },
+                ),
                 (OBSERVER, 58, r#""multi_facet":true,"#),
                 (BY_FACET, 60, r#""multi_facet":true,"#),
                 (EXPERIENCES, 65, ""),
@@ -4076,6 +4088,93 @@ cat "${0%/*}/review-response.json"
         fn sent(&self, talent: &str) -> usize {
             self.queue_in(&self.context, talent, false).unwrap().0
         }
+    }
+
+    #[test]
+    fn muted_daily_only_activity_skips_the_day_wide_pass() {
+        let day = PastDay::with_suggestions(&[("notes", &["mail"])], false);
+        let path = day.journal().join("facets/mail/facet.json");
+        let mut declaration: Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        declaration["muted"] = true.into();
+        std::fs::write(path, declaration.to_string()).unwrap();
+        let ctx = &day.context;
+        let plan = crate::dry_run::run(ctx, &crate::args::ThinkArgs::default(), 1).unwrap();
+        assert_eq!(plan.matches("mail").count(), 5, "{plan}");
+        let (taken, _) = day.run_in(ctx, false);
+        assert!(!taken.contains(&(EXPERIENCES.into(), None)), "{taken:?}");
+    }
+
+    #[test]
+    fn muted_daily_work_waits_without_reopening_finished_units() {
+        use solstone_core_journal_io::{AcceptedDailyResult, DailyUnitRecord, DailyUnitStatus};
+        let day = PastDay::with_suggestions(&[("notes", &["work", "mail"])], false);
+        let root = day.journal();
+        let path = root.join("facets/mail/facet.json");
+        let original = std::fs::read(&path).unwrap();
+        let mut declaration: Value = serde_json::from_slice(&original).unwrap();
+        declaration["muted"] = true.into();
+        std::fs::write(&path, declaration.to_string()).unwrap();
+        let ctx = &day.context;
+        let coverage = || {
+            solstone_core_system::daily_coverage::read_daily_coverage_with_roots(
+                root,
+                &ctx.day,
+                &ctx.talent_root,
+                &ctx.apps_root,
+            )
+            .unwrap()
+        };
+        let plan = crate::dry_run::run(ctx, &crate::args::ThinkArgs::default(), 1).unwrap();
+        assert!(!plan.contains("/mail"), "{plan}");
+        for name in [REVIEW, OBSERVER, SUGGEST, BY_FACET] {
+            let skip = solstone_core_cli_copy::display_for(
+                ctx.locale(),
+                "journal.cli.think.plan.muted",
+                [("name", &name), ("facets", &"mail")],
+            );
+            assert!(plan.contains(&skip), "{plan}");
+        }
+        let (taken, _) = day.run_in(ctx, false);
+        let jobs = [REVIEW, OBSERVER, SUGGEST, BY_FACET];
+        let jobs_for = |facet: &str| -> Units {
+            jobs.iter()
+                .map(|name| (name.to_string(), Some(facet.to_owned())))
+                .collect()
+        };
+        assert!(jobs_for("work").is_subset(&taken), "{taken:?}");
+        assert!(jobs_for("mail").is_disjoint(&taken), "{taken:?}");
+        for unit in coverage().units {
+            assert_ne!(unit.identity.facet.as_deref(), Some("mail"));
+            let mut record = DailyUnitRecord::new(
+                unit.identity,
+                &unit.evidence_revision,
+                &unit.contract_digest,
+            );
+            record.status = DailyUnitStatus::CommittedNoOutput;
+            record.accepted = Some(AcceptedDailyResult {
+                evidence_revision: unit.evidence_revision,
+                contract_digest: unit.contract_digest,
+                status: DailyUnitStatus::CommittedNoOutput,
+                packet_digest: Some("a".repeat(64)),
+                generated_result: Some(json!({"response":"[]","output":"[]"})),
+                receipts: Vec::new(),
+                committed_at_ms: 1,
+            });
+            save_daily_unit_record(root, &record).unwrap();
+        }
+        assert!(coverage().state.is_current(), "{:?}", coverage());
+        std::fs::write(path, original).unwrap();
+        let owed = coverage()
+            .units
+            .into_iter()
+            .filter(|u| u.state.is_owed())
+            .map(|u| {
+                assert_eq!(u.owed_by.as_deref(), Some("never_made"), "{u:?}");
+                (u.identity.name, u.identity.facet)
+            })
+            .collect::<Units>();
+        assert_eq!(owed, jobs_for("mail"));
     }
 
     /// Every run takes up the units its rule gives it and logs once why it

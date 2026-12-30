@@ -1,0 +1,21 @@
+{
+  "description": "Refusal of a retry for a named muted facet in health and the terminal.",
+  "context": "Refusal of a retry for a named muted facet in health and the terminal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "af7fa69e2cdcb59bce0c0e4cddee039c6d3e3112b39c49d5685f1010f30dee69",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

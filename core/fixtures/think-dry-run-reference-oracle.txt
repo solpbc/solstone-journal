@@ -46,9 +46,9 @@ Priority 58:
 Priority 60:
 
 Priority 65:
-  gen  experiences_detect (new)
+  skip experiences_detect because no facet is active
 
-Total: 2 agents
+Total: 1 agent
 Post-phase: journal indexer --rescan
 Post-phase: journal journal-stats
 (exit 0)
@@ -130,9 +130,9 @@ Priority 60:
   skip experiences_detect_facet — no activity: personal, work
 
 Priority 65:
-  gen  experiences_detect (new)
+  skip experiences_detect because no facet is active
 
-Total: 2 agents
+Total: 1 agent
 Post-phase: journal indexer --rescan
 Post-phase: journal journal-stats
 (exit 0)
