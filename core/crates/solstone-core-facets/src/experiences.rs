@@ -918,7 +918,9 @@ pub fn nearby_candidate_activities(
             for row in rows {
                 let act_type = row.get("activity").and_then(Value::as_str).unwrap_or("");
                 let source = row.get("source").and_then(Value::as_str).unwrap_or("");
-                if matches!(act_type, "idle" | "gaming") || matches!(source, "body" | "anticipated")
+                if matches!(act_type, "idle" | "gaming")
+                    || matches!(source, "body" | "anticipated")
+                    || solstone_core_format::content::is_strava_reading(&row)
                 {
                     continue;
                 }
@@ -1683,6 +1685,48 @@ mod tests {
             let nearby: Vec<_> = nearby.iter().map(|near| near.title.as_str()).collect();
             assert_eq!(nearby, offered, "{stream:?}");
         }
+    }
+
+    /// A day with two walks and an activity an earlier version wrote about a
+    /// Strava workout, which no workout's listing has taken in.
+    fn day_with_an_earlier_strava_activity(root: &Path) {
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        let activities = root.join("facets/personal/activities");
+        std::fs::create_dir_all(&activities).expect("activities dir");
+        let line = |id: &str, stream: &str| {
+            let row = json!({
+                "id": id, "stream": stream, "activity": "walk", "title": id,
+                "segments": ["180000_300"],
+            });
+            format!("{row}\n")
+        };
+        let day = line("walk", "watch") + &line("run", "import.strava") + &line("stroll", "watch");
+        std::fs::write(activities.join("20260304.jsonl"), day).expect("day");
+    }
+
+    #[test]
+    fn an_earlier_strava_activity_is_not_offered_to_an_experience() {
+        let dir = tempfile::tempdir().expect("journal");
+        day_with_an_earlier_strava_activity(dir.path());
+        let nearby = nearby_candidate_activities(dir.path(), &experience_over("walk"), false);
+        let nearby: Vec<_> = nearby.iter().map(|near| near.title.as_str()).collect();
+        assert_eq!(nearby, ["stroll"]);
+    }
+
+    #[test]
+    fn an_experience_that_holds_an_earlier_strava_activity_keeps_it() {
+        let dir = tempfile::tempdir().expect("journal");
+        day_with_an_earlier_strava_activity(dir.path());
+        let mut holding = experience_over("run");
+        holding.activities[0].stream = "import.strava".to_owned();
+        let held = hydrate_experience(dir.path(), holding, None);
+        assert_eq!(held.hydrated.activities.len(), 1);
+        let found = &held.hydrated.activities[0];
+        assert!(!found.missing);
+        assert_eq!(found.title, "run");
     }
 
     #[test]

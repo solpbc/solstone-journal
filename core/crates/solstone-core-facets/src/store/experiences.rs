@@ -853,8 +853,8 @@ fn shown_activities_span(
         .or_else(|| known_activities_span(root, primary_facet, activities))
 }
 
-/// Work out again when each earlier version was that a share may still be sending,
-/// after a recording was taken out of it.
+/// Work out again when each earlier version was, after a recording was taken out
+/// of it.
 fn respan_priors(root: &Path, exp: &mut ExperienceRecord) {
     for prior in exp
         .journal_additions

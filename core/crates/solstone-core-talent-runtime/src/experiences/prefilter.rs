@@ -578,8 +578,9 @@ pub fn read_segment_artifacts(
 }
 
 /// Deterministic live-activity filter (excludes hidden, idle, gaming, whole-activity
-/// playback, storyless non-photo passive media/video/music, body, anticipated,
-/// synthetic, and empty-segment rows).
+/// playback, storyless non-photo passive media/video/music, body, an earlier
+/// version's reading of a Strava workout, anticipated, synthetic, and
+/// empty-segment rows).
 pub fn is_live_activity(row: &Map<String, Value>) -> bool {
     let stream = row.get("stream").and_then(Value::as_str).unwrap_or("");
     is_live_activity_for_stream(row, stream)
@@ -610,7 +611,9 @@ pub fn is_live_activity_for_stream(row: &Map<String, Value>, stream: &str) -> bo
         return false;
     }
     let source = row.get("source").and_then(Value::as_str).unwrap_or("");
-    if matches!(source, "body" | "anticipated") {
+    if matches!(source, "body" | "anticipated")
+        || solstone_core_format::content::is_strava_reading(row)
+    {
         return false;
     }
     if row
@@ -1510,6 +1513,29 @@ mod tests {
         let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
         let ids: BTreeSet<&str> = pool.items.iter().map(|item| item.id.as_str()).collect();
         assert_eq!(ids, ["kept-20260703", "kept-20260704"].into());
+    }
+
+    /// An earlier version wrote these about Strava workouts, and no workout's
+    /// listing has taken them in: one on the day, and one the evening before.
+    #[test]
+    fn an_earlier_strava_activity_is_not_in_the_pool() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(root.join("facets/work/facet.json"), "{}").unwrap();
+        for (day, hour) in [("20260703", "21"), ("20260704", "12")] {
+            let mut lines = String::new();
+            for (id, stream, minute) in [("run", "import.strava", "00"), ("call", "mobile", "30")] {
+                let row = json!({"id": format!("{id}-{day}"), "activity": "social",
+                    "stream": stream, "segments": [format!("{hour}{minute}00_300")]});
+                lines.push_str(&format!("{row}\n"));
+            }
+            fs::write(activities.join(format!("{day}.jsonl")), lines).unwrap();
+        }
+        let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+        let ids: BTreeSet<&str> = pool.items.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(ids, ["call-20260703", "call-20260704"].into());
     }
 
     /// The owner named them with a word for "no stream". One was recorded straight into the
