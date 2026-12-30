@@ -21,11 +21,14 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::calendar::segment_window;
-use crate::content::screen_text::{append_screen_text_line, redact_inline, screen_text_minute};
+use crate::content::screen_text::{
+    append_screen_text_line, mask_known_secret_tokens, redact_inline, screen_text_minute,
+};
 use crate::folder_rows::{
     DETAILED_NAMES, FolderGroup, FolderRow, FolderVerb, SEARCHABLE_NAMES, download_app,
     folder_rows, origin_domain, under,
 };
+use crate::markdown::literal_text;
 
 /// The wire ingest source every watched-folder upload declares.
 pub const FOLDER_SOURCE: &str = "folder";
@@ -748,13 +751,27 @@ pub fn sort_folder_events(events: &mut [StoredFolderEvent]) {
 /// One line per row of [`folder_rows`], under column-0 timed headings
 /// (`## MM:SS · Folder: <folder_name>`) so the screen_text indexer and
 /// `screen_text_with_clock` resolve each to wall-clock time. Everything a device
-/// sent is masked before the line is put together, and the finished line is
-/// escaped by `append_screen_text_line`.
+/// sent is put on one line and then masked before the line is put together, and
+/// the finished line is escaped by `append_screen_text_line`.
 #[must_use]
 pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> String {
     let mut events = activity.events.clone();
+    for event in &mut events {
+        let sent = [
+            Some(&mut event.path),
+            event.previous_path.as_mut(),
+            event.file_type.as_mut(),
+            event.kind.as_mut(),
+            event.origin_url.as_mut(),
+            event.downloaded_by.as_mut(),
+            event.source_app.as_mut(),
+        ];
+        for text in sent.into_iter().flatten() {
+            *text = on_one_line(text);
+        }
+    }
     sort_folder_events(&mut events);
-    let safe_folder = sanitize_heading_label(&activity.folder_name);
+    let folder = folder_label(&activity.folder_name);
     let mut out = String::new();
     let mut current_minute: Option<String> = None;
     for row in folder_rows(&events) {
@@ -766,11 +783,11 @@ pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> Strin
             out.push_str("## ");
             out.push_str(&minute);
             out.push_str(" · Folder: ");
-            out.push_str(&safe_folder);
+            out.push_str(&literal_text(&folder));
             out.push('\n');
             current_minute = Some(minute);
         }
-        append_screen_text_line(&mut out, &format_row(&activity.folder_name, &events, &row));
+        append_screen_text_line(&mut out, &format_row(&folder, &events, &row));
     }
     out
 }
@@ -839,21 +856,27 @@ fn split_screen_text(existing: &str) -> (String, String) {
     (folder, other)
 }
 
-fn sanitize_heading_label(label: &str) -> String {
-    label
-        .chars()
-        .filter(|c| !c.is_control())
-        .collect::<String>()
-        .trim()
-        .to_owned()
+/// `text` without what can seem to start another line. Inside a key it would
+/// also keep the key from being masked.
+fn on_one_line(text: &str) -> String {
+    text.chars()
+        .filter(|c| !c.is_control() && !matches!(c, '\u{2028}' | '\u{2029}'))
+        .collect()
 }
 
-/// One row as a line of text.
+/// The folder's own name, as its heading and its rows give it. Only a known key
+/// is masked: a long folder name alone reads as a token to the guess from length.
+fn folder_label(name: &str) -> String {
+    mask_known_secret_tokens(on_one_line(name).trim())
+}
+
+/// One row as a line of text. `label` is the folder's own name, from
+/// [`folder_label`].
 ///
 /// Names are masked as whole paths, never as finished lines or bare parts. The
 /// colon after a folder called `1Password` reads as a password prompt and would
 /// blank every name that follows, and a long folder name alone reads as a token.
-fn format_row(folder_name: &str, events: &[StoredFolderEvent], row: &FolderRow) -> String {
+fn format_row(label: &str, events: &[StoredFolderEvent], row: &FolderRow) -> String {
     let verb = row.verb.word();
     let Some(group) = &row.group else {
         let member = &row.members[0];
@@ -877,7 +900,7 @@ fn format_row(folder_name: &str, events: &[StoredFolderEvent], row: &FolderRow) 
             let from = masked_folder(first.previous_path.as_deref().unwrap_or_default(), from);
             let or_top = |place: String| {
                 if place.is_empty() {
-                    redact_inline(folder_name)
+                    label.to_owned()
                 } else {
                     place
                 }

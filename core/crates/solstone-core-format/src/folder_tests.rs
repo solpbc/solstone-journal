@@ -232,6 +232,78 @@ fn golden_activity_lines_validate_and_render_deterministically() {
     );
 }
 
+fn heading_of(folder_name: &str) -> String {
+    let activity: StoredFolderActivity = serde_json::from_value(json!({
+        "v": 1,
+        "folder_id": "downloads-a1b2c3d4",
+        "folder_name": folder_name,
+        "events": [{
+            "key": "k0",
+            "event": "added",
+            "path": "a.txt",
+            "at": "2026-11-27T14:02:15Z",
+            "at_ms": 1_795_788_135_000_i64,
+            "offset_ms": 135_000,
+            "already_there": false
+        }]
+    }))
+    .unwrap();
+    let text = render_folder_activity_markdown(&activity);
+    assert_eq!(extract_folder_screen_text(&text), text);
+    let heading = text.lines().next().unwrap();
+    heading.split_once(" · Folder: ").unwrap().1.to_owned()
+}
+
+#[test]
+fn a_folders_name_is_plain_words_in_its_heading() {
+    let mut wrong = Vec::new();
+    for (name, stored) in [
+        (
+            "[notes](https://x.example/)",
+            "\\[notes\\]\\(https\\:\\/\\/x\\.example\\/\\)",
+        ),
+        ("<b>plans</b>", "&lt;b&gt;plans&lt;\\/b&gt;"),
+        ("`plans` # *now*", "\\`plans\\` \\# \\*now\\*"),
+    ] {
+        let got = heading_of(name);
+        if got != stored {
+            wrong.push(format!("{name:?} is stored as {got:?}, not {stored:?}"));
+        }
+    }
+    for name in [
+        "plans\u{2028}- a second line",
+        "plans\u{2029}- a second line",
+    ] {
+        let got = heading_of(name);
+        if got.contains(['\u{2028}', '\u{2029}']) {
+            wrong.push(format!("{name:?} is stored as {got:?}, on two lines"));
+        }
+    }
+    let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+    let got = heading_of(secret);
+    if got.contains("abcdefghijklmnop") {
+        wrong.push(format!("a key is stored as {got:?}"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn an_ordinary_folder_name_reads_as_the_owner_wrote_it() {
+    for name in [
+        "Downloads",
+        "Tax papers (2026)",
+        "Fish & Chips [old]",
+        "Café à Montréal",
+        "仕事のメモ",
+        "a_b-c.d",
+    ] {
+        assert_eq!(
+            crate::markdown::plain_text_from_literal(&heading_of(name)),
+            name
+        );
+    }
+}
+
 #[test]
 fn a_folders_part_and_recognized_text_come_apart_as_they_were_joined() {
     let folder =

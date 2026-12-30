@@ -300,6 +300,71 @@ fn a_moved_tree_is_one_move() {
 }
 
 #[test]
+fn a_move_from_the_top_folder_names_it_as_the_heading_does() {
+    let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+    let split = format!("{}\u{2028}{}", &secret[..12], &secret[12..]);
+    let mut wrong = Vec::new();
+    for (name, shown) in [
+        ("Fish & Chips [old]", "Fish & Chips [old]"),
+        // Long plain names look like tokens to the guess from length.
+        (
+            "Tax-Return-2025-Supporting-Documents",
+            "Tax-Return-2025-Supporting-Documents",
+        ),
+        (secret, "[REDACTED]"),
+        (split.as_str(), "[REDACTED]"),
+    ] {
+        let mut moved = activity(vec![
+            renamed("a.zip", "archive/a.zip", 1),
+            renamed("b.zip", "archive/b.zip", 1),
+        ]);
+        moved.folder_name = name.to_owned();
+        let text = render_folder_activity_markdown(&moved);
+        let told = plain(&text);
+        let expected = format!(
+            "## 00:01 · Folder: {shown}\n- moved 2 files from {shown} to archive: a.zip, b.zip\n"
+        );
+        if told != expected {
+            wrong.push(format!("{name:?} is told as {told:?}, not {expected:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn no_name_a_device_sent_starts_a_new_line() {
+    for separator in ['\u{2028}', '\u{2029}'] {
+        let odd = |text: &str| text.replace('~', &separator.to_string());
+        let secret = "ghp_abcdefgh~ijklmnopqrstuvwxyz0123456789";
+        let mut download = added(&odd("plans~/no~tes.pdf"), 1, 1_000);
+        download.kind = Some(odd("PDF~document"));
+        download.origin_url = Some(odd("https://files.example/~get"));
+        download.source_app = Some(odd("Brow~ser"));
+        let mut moves: Vec<_> = (0..12)
+            .map(|n| {
+                renamed(
+                    &odd(&format!("ol~d/{n}.o~ne")),
+                    &odd(&format!("ne~w/{n}.o~ne")),
+                    70,
+                )
+            })
+            .collect();
+        moves.push(download);
+        moves.push(renamed(&odd("fir~st.txt"), &odd("seco~nd.txt"), 130));
+        moves.push(added(&odd(&format!("trips/{secret}")), 200, 1_000));
+        let mut told = activity(moves);
+        told.folder_name = odd("My~ files");
+        let text = render_folder_activity_markdown(&told);
+        assert!(!text.contains(['\u{2028}', '\u{2029}']), "{text:?}");
+        assert!(!text.contains("ijklmnop"), "{text:?}");
+        let shown = plain(&text);
+        for part in ["Folder: My files", "notes.pdf", "first.txt", "second.txt"] {
+            assert!(shown.contains(part), "{part}: {shown}");
+        }
+    }
+}
+
+#[test]
 fn renames_are_listed_until_there_are_many() {
     let clips = |count: usize| -> Vec<StoredFolderEvent> {
         (0..count)
