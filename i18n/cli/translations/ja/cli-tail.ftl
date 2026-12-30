@@ -182,7 +182,7 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: ログを整理して削除できませんでした: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }エラー: この項目の保持期限を特定できませんでした
+journal.cli.maintenance.health.prune.undateable = { $indent }エラー: 保持期間を計算するために必要なこの項目の日付を特定できませんでした
 
 journal.cli.maintenance.health.prune.unreadable = { $indent }エラー: { $detail }
 

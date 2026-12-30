@@ -300,7 +300,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
    *[other] 手がかり{ $listed }/{ $cap }
 }
 
-journal.window.settings.clues.card.meta.listed.waiting = 使用中の手がかり{ $listed }/{ $cap } · 上限外{ $waiting }
+journal.window.settings.clues.card.meta.listed.waiting = 使用中の手がかり{ $listed }/{ $cap } · 上限を超えた名前{ $waiting }件
 
 journal.window.settings.clues.card.meta.none.shared = 手がかり0/{ $cap } · 共有{ $shared }
 
