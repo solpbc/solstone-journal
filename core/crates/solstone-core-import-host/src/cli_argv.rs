@@ -657,6 +657,49 @@ fn refusal_run(refusal: SupervisorRefusal) -> CliRun {
     }
 }
 
+fn after_home_save(
+    id: &str,
+    sync: solstone_core_import::home_assistant::Result<()>,
+    status: solstone_core_import::home_assistant::Result<serde_json::Value>,
+) -> serde_json::Value {
+    use serde_json::json;
+    let error = sync.err().map(|e| e.code());
+    match status {
+        Ok(mut report) => {
+            if let Some(account) = report["accounts"]
+                .as_array_mut()
+                .and_then(|accounts| accounts.iter_mut().find(|a| a["id"] == id))
+            {
+                if let Some(error) = error {
+                    account["error"] = json!(error);
+                }
+            } else {
+                report["saved"] = json!(id);
+                report["error"] = json!(error);
+            }
+            report
+        }
+        Err(status_error) => json!({"saved":id,"error":error,"status_error":status_error.code()}),
+    }
+}
+
+#[test]
+fn saved_home_reports_first_sync_error() {
+    use solstone_core_import::home_assistant::Error;
+    let accounts =
+        serde_json::json!({"accounts":[{"id":"other","error":null},{"id":"saved","error":null}]});
+    let result = after_home_save("saved", Err(Error::Busy), Ok(accounts.clone()));
+    assert_eq!(result["accounts"][1]["error"], Error::Busy.code());
+    assert!(result["accounts"][0]["error"].is_null());
+    assert_eq!(
+        after_home_save("saved", Ok(()), Ok(accounts.clone())),
+        accounts
+    );
+    let failed = after_home_save("saved", Err(Error::Busy), Err(Error::Storage));
+    assert_eq!(failed["saved"], "saved");
+    assert_eq!(failed["error"], Error::Busy.code());
+}
+
 /// One JSON request per line. Keep addresses and the OAuth response out of argv.
 fn home_action(root: &Path) -> CliRun {
     use serde_json::{Value, json};
@@ -733,7 +776,7 @@ fn home_action(root: &Path) -> CliRun {
                     selected["person"].as_str(),
                     selected["since"].as_i64(),
                 )?;
-                ha::sync(root, &id)?;
+                return Ok(after_home_save(&id, ha::sync(root, &id), ha::status(root)));
             }
             _ => return Err(Error::Selection),
         }

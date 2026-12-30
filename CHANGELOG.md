@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the command line could say your Home Assistant connection failed even after it was saved. it now shows the saved connection and any error from the first check.
 - you can now bring in a file through a link to its folder.
 - when you brought in Daylio or Day One entries, your journal couldn't read some older time zone names. it now recognizes those names.
 - paragraphs in a Gemini answer could run together. your journal now keeps the paragraph breaks.

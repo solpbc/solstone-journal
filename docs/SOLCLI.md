@@ -170,6 +170,12 @@ for household events alone, enter `{"confirm":true}`. your journal checks
 the last ten days, then checks every five minutes while running. Home
 Assistant may keep less history.
 
+once you confirm, the command returns account status. if the first check
+fails, the connection stays saved and the account’s `error` tells you why
+the check failed. if status is unavailable, `saved` gives the account ID,
+`error` gives any first check error and `status_error` explains why status
+is unavailable.
+
 use `solstone journal importer --sync home-assistant` for status. add
 `--save` to check now. to pause, run the connect command again and enter
 `{"action":"pause","id":"ID"}` using the account ID from status. use
