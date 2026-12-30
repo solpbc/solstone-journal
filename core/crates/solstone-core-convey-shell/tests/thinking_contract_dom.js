@@ -1057,6 +1057,13 @@ function awaitingConfirmation(answers) {
   return providers;
 }
 
+// A check of what thinks here that is under way.
+function brainUnderCheck(answers) {
+  const providers = clone(answers.get('/app/thinking/api/providers'));
+  providers.brain = Object.assign({}, providers.brain, { state: 'checking', headline: 'checking thinking', action: { label: 'check again', refresh: true } });
+  return providers;
+}
+
 const ATTEMPT = JSON.stringify({ id: 'attempt-1', authorizeUrl: 'https://auth.example/authorize' });
 
 // Run from thinking_runs_dom.js: answers with the number of cases.
@@ -1178,6 +1185,181 @@ module.exports = async function thinkingContractCases(crateDir) {
       }
     });
   }
+
+  // ---- what setup follows stays with setup
+
+  const setupPolls = [
+    ['install status', '/app/thinking/#local-setup', { overrides: { 'GET /app/thinking/api/local/bootstrap/status': installing(local) } }, '/app/thinking/api/local/bootstrap/status'],
+    ['install status, from the lanes', '/app/thinking/', { overrides: { 'GET /app/thinking/api/local/bootstrap/status': installing(local) } }, '/app/thinking/api/local/bootstrap/status'],
+    ['local runtime', '/app/thinking/#local-setup', { overrides: { 'GET /app/thinking/api/local/runtime': Object.assign(clone(local.get('/app/thinking/api/local/runtime') || {}), { poll: true }) } }, '/app/thinking/api/local/runtime'],
+    ['local confirmation', '/app/thinking/', { overrides: { 'GET /app/thinking/api/providers': awaitingConfirmation(local), 'GET /app/thinking/api/local/availability': { available: true, reason_code: 'ready' } } }, '/app/thinking/api/providers'],
+    ['ChatGPT sign-in', '/app/thinking/#byo-setup', { storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, overrides: { 'GET /app/thinking/api/chatgpt/sign-in/attempt-1': { state: 'pending' } } }, '/app/thinking/api/chatgpt/sign-in/attempt-1'],
+    ['brain follow', '/app/thinking/', { overrides: { 'GET /app/thinking/api/providers': brainUnderCheck(local), 'POST /app/thinking/api/brain/check': { ok: true } } }, '/app/thinking/api/providers'],
+  ];
+  for (const [name, address, options, prefix] of setupPolls) {
+    await test(`the ${name} poll waits while runs or thoughts per hour are open, and goes on back in setup`, async () => {
+      for (const tab of ['thinkingRunsTab', 'thinkingPaceTab']) {
+        const p = await boot(env, address, options);
+        const polls = async (ms = 9000) => {
+          const before = p.reads(prefix).length;
+          await run(p, ms);
+          return p.reads(prefix).length - before;
+        };
+        if (name === 'brain follow') {
+          p.press(p.byId('brainCheckAction'));
+          await settle();
+        }
+        assert.ok(await polls() > 1, `${name}: it polls in setup`);
+        p.press(p.byId(tab));
+        await run(p, 500);
+        assert.strictEqual(await polls(), 0, `${name}: nothing is asked for setup under ${tab}`);
+        p.window.history.back();
+        await run(p, 500);
+        assert.ok(await polls() > 1, `${name}: it polls again back from ${tab}`);
+      }
+    });
+  }
+
+  await test('a page opened at runs or thoughts per hour starts no setup poll until setup opens', async () => {
+    for (const [prefix, overrides] of [
+      ['/app/thinking/api/providers', setupPolls[3][2].overrides],
+      ['/app/thinking/api/local/bootstrap/status', setupPolls[1][2].overrides],
+    ]) {
+      for (const address of [`/app/thinking/#runs/${RUN_DAY}`, '/app/thinking/#per-hour']) {
+        const p = await boot(env, address, { overrides });
+        await run(p, 1000);
+        const before = p.reads(prefix).length;
+        await run(p, 9000);
+        assert.strictEqual(p.reads(prefix).length, before, `${address}: no more reads of ${prefix}`);
+        p.press(p.byId('thinkingSetupTab'));
+        await run(p, 9000);
+        assert.ok(p.reads(prefix).length > before + 1, `${address}: ${prefix} is followed in setup`);
+      }
+    }
+  });
+
+  await test('an install that ends while runs are open is read with what it changed, whichever way setup opens again', async () => {
+    const none = env.answers('none');
+    for (const address of ['/app/thinking/#local-setup', '/app/thinking/']) {
+      for (const way of ['its tab', 'back']) {
+        let done = false;
+        const p = await boot(env, address, { phase: 'none', overrides: {
+          'GET /app/thinking/api/local/bootstrap/status': () => (done ? { install_state: 'installed' } : installing(none)),
+          'GET /app/thinking/api/local/availability': () => (done
+            ? { available: true, reason: '', reason_code: '' } : { available: false, reason: '', reason_code: 'model_missing' }),
+        } });
+        const shown = () => [...p.byId('localLaneStatus').textContent, p.byId('localBootstrap').hidden, p.byId('localActivate').hidden].join('');
+        await run(p, 3000);
+        p.press(p.byId('thinkingRunsTab'));
+        await run(p, 500);
+        done = true;
+        await run(p, 5000);
+        if (way === 'back') p.window.history.back();
+        else p.press(p.byId('thinkingSetupTab'));
+        await run(p, 5000);
+        const said = `${address}, ${way}: ${shown()}`;
+        assert.strictEqual(p.byId('localLaneStatus').textContent, p.window.JournalI18n.render('journal.window.thinking.status.text.turn.on.local'), said);
+        assert.deepStrictEqual([p.byId('localBootstrap').hidden, p.byId('localActivate').hidden], [true, false], said);
+      }
+    }
+  });
+
+  await test('an install poll that gave up on an error starts again, back from runs', async () => {
+    const read = '/app/thinking/api/local/bootstrap/status';
+    for (const address of ['/app/thinking/#local-setup', '/app/thinking/']) {
+      const p = await boot(env, address, { overrides: { [`GET ${read}`]: installing(local) } });
+      await run(p, 3000);
+      p.holds.push((call) => {
+        if (!call.url.startsWith(read)) return false;
+        Promise.resolve().then(() => call.answer({ error: 'no' }, 500));
+        return true;
+      });
+      await run(p, 9000);
+      const gaveUp = p.reads(read).length;
+      await run(p, 9000);
+      assert.strictEqual(p.reads(read).length, gaveUp, `${address}: the poll gave up`);
+      p.holds.length = 0;
+      p.press(p.byId('thinkingRunsTab'));
+      await run(p, 500);
+      p.window.history.back();
+      await run(p, 9000);
+      assert.ok(p.reads(read).length > gaveUp + 1, `${address}: it is followed again`);
+    }
+  });
+
+  await test('the lanes are read again when they open from another setup page by way of runs', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup');
+    p.press(p.byId('thinkingRunsTab'));
+    await run(p, 500);
+    const before = p.reads('/app/thinking/api/providers').length;
+    p.press(p.byId('thinkingSetupTab'));
+    await run(p, 500);
+    assert.deepStrictEqual(shownSections(p).filter((name) => name === 'main'), ['main']);
+    assert.ok(p.reads('/app/thinking/api/providers').length > before, 'providers are read again');
+  });
+
+  await test('a sign-in whose read is out while runs are open is followed on, back at its page', async () => {
+    const read = '/app/thinking/api/chatgpt/sign-in/attempt-1';
+    const p = await boot(env, '/app/thinking/#byo-setup', { storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, overrides: { [`GET ${read}`]: { state: 'pending' } } });
+    p.holds.push((call) => call.url.startsWith(read));
+    await run(p, 9000);
+    assert.ok(p.held().some((call) => call.url.startsWith(read)), 'a read is out');
+    p.press(p.byId('thinkingRunsTab'));
+    await run(p, 500);
+    p.window.history.back();
+    await run(p, 500);
+    p.holds.length = 0;
+    answerHeld(p, (call) => call.url.startsWith(read), { state: 'pending' });
+    const before = p.reads(read).length;
+    await run(p, 9000);
+    assert.ok(p.reads(read).length > before, 'it is asked again');
+  });
+
+  await test('a return to the page reads the day again while the list of updated days is still out', async () => {
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}`, { overrides: { 'GET /app/thinking/api/updated-days': () => undefined } });
+    const day = () => p.reads('/app/thinking/api/talents/').length;
+    assert.ok(p.held().some((call) => call.url.startsWith('/app/thinking/api/updated-days')), 'the updated days are out');
+    const before = day();
+    p.hide(true);
+    p.hide(false);
+    await run(p, 1500, 100);
+    assert.strictEqual(day(), before + 1, 'the day is read again');
+  });
+
+  await test('a check of the GPU that failed sends nobody to the hardware requirements', async () => {
+    const links = async (reason) => {
+      const runtime = { status: 'blocked', phase: 'host-blocked', reason_code: reason, poll: false };
+      const providers = Object.assign(awaitingConfirmation(local), { local_runtime: runtime });
+      const p = await boot(env, '/app/thinking/#local-setup', { overrides: {
+        'GET /app/thinking/api/providers': providers,
+        'GET /app/thinking/api/local/runtime': runtime,
+        'GET /app/thinking/api/local/availability': { available: true, reason: '', reason_code: '' },
+        'GET /app/thinking/api/local/bootstrap/status': { install_state: 'installed' },
+      } });
+      return p.byId('localSetupLinks').querySelectorAll('a').length;
+    };
+    assert.strictEqual(await links('gpu-memory-insufficient'), 1, 'a GPU that is too small does');
+    assert.strictEqual(await links('gpu-probe-failed'), 0, 'a check that failed does not');
+  });
+
+  await test('local thinking in use, with nothing reported about it yet, is waiting for confirmation', async () => {
+    const card = async (reported) => {
+      const providers = awaitingConfirmation(local);
+      if (!reported) delete providers.provider_status.local;
+      const p = await boot(env, '/app/thinking/', { overrides: {
+        'GET /app/thinking/api/providers': providers,
+        'GET /app/thinking/api/local/availability': { available: true, reason: '', reason_code: '' },
+      } });
+      const drawn = ['localLanePill', 'localLaneDescription', 'localLaneStatus'].map((id) => p.byId(id).textContent);
+      assert.notStrictEqual(drawn[0], p.window.JournalI18n.render('journal.window.thinking.status.off'), 'it is the one in use');
+      p.press(p.byId('lane-local'));
+      await settle();
+      assert.strictEqual(p.byId('localActivate').hidden, true, 'it is not offered again');
+      assert.notStrictEqual(p.byId('localSetupPill').getAttribute('data-tone'), 'bad', 'waiting is no failure');
+      return [...drawn, p.byId('localSetupPill').textContent, p.byId('localSetupSub').textContent];
+    };
+    assert.deepStrictEqual(await card(false), await card(true));
+  });
 
   await test('the brain follow stops when thinking goes', async () => {
     const providers = clone(local.get('/app/thinking/api/providers'));
@@ -5900,6 +6082,17 @@ module.exports = async function thinkingContractCases(crateDir) {
       typeInto(p, 'localEndpointUrl', 'https://models.example/team');
       assert.strictEqual(blocks(), true, `${mode}: another path is another place`);
     }
+  });
+
+  await test('a turn-on that ends while runs are open still asks for its check', async () => {
+    const { p, t, j } = await lossy(changes['turn on confidential processing']);
+    await t.press(3000);
+    await pressFrom(p, 'thinkingRunsTab', 500);
+    const checks = () => p.writes().filter((call) => call.url === at('brain/check')).length;
+    assert.strictEqual(checks(), 0, 'not before it has ended');
+    j.providers.active_lane = Object.assign({}, j.providers.active_lane, { confidential_enabled: true, confidential_provenance_configured: true, confidential_operation: { phase: 'not_verified' } });
+    await run(p, 9000);
+    assert.strictEqual(checks(), 1);
   });
 
   await test('a saved endpoint is put to use itself, whichever provider is open by then', async () => {

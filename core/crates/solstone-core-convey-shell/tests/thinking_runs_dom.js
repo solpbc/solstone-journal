@@ -1957,6 +1957,8 @@ async function main() {
   }
   const savedCancelModels = thinking.state.localModels;
   thinking.state.localModels = [{name: 'local/qwen3.5-4b'}];
+  // It is cancelled from the setup page, and the cases before left a run open.
+  thinking.state.setupHidden = false;
   thinking.state.install = downloading;
   const cancelGeneration = thinking.state.installPollGeneration;
   localResponses.push(() => Promise.reject(Object.assign(new Error('still stopping'), {status: 400})));

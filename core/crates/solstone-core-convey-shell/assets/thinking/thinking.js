@@ -166,6 +166,7 @@ window.SolViews.register('thinking', (() => {
     localAvailabilityModel: null,
     install: null,
     installPollGeneration: 0,
+    installPollLive: false,
     runtimePollGeneration: 0,
     confidentialPollGeneration: 0,
     localConfirmGeneration: 0,
@@ -186,8 +187,11 @@ window.SolViews.register('thinking', (() => {
     runsNavigationGeneration: 0,
     runsRouteKey: '',
     runsLastHash: '',
-    runsRequestGenerations: {day: 0, run: 0, prompt: 0, output: 0},
-    runsInFlight: {day: null, run: null, prompt: null, output: null},
+    runsRequestGenerations: {day: 0, updatedDays: 0, run: 0, prompt: 0, output: 0},
+    runsInFlight: {day: null, updatedDays: null, run: null, prompt: null, output: null},
+    // The setup page that shows, or the one the runs or the hours were opened from.
+    setupView: 'main',
+    setupHidden: false,
     runsCache: {
       day: new Map(),
       run: new Map(),
@@ -885,6 +889,7 @@ window.SolViews.register('thinking', (() => {
         retryRuntime: !!options.retryRuntime,
         retryRuntimeLabel: text?.retry || '',
         tone: options.tone || '',
+        reason: options.reason || '',
       };
     };
 
@@ -959,7 +964,7 @@ window.SolViews.register('thinking', (() => {
         return view('gpu_memory_insufficient', {tone: 'bad'});
       }
       if (runtime.reason_code === 'gpu-probe-failed') {
-        return view('gpu_probe_failed', {tone: 'bad'});
+        return view('gpu_probe_failed', {tone: 'bad', reason: 'gpu_probe_failed'});
       }
       return view('waiting');
     }
@@ -1990,6 +1995,21 @@ window.SolViews.register('thinking', (() => {
     }, ms));
   }
 
+  // The same wait, for a poll that only a setup page shows. While the runs or the
+  // hours are open it goes on waiting, and it picks up where it was in setup.
+  const setupReturns = new Set();
+  async function setupSleep(ms) {
+    await sleep(ms);
+    while (state.setupHidden) await new Promise((resolve) => setupReturns.add(resolve));
+  }
+
+  function setupShows(view) {
+    state.setupView = view;
+    state.setupHidden = false;
+    setupReturns.forEach((resolve) => resolve());
+    setupReturns.clear();
+  }
+
   function showView(name, options = {}) {
     return drawn(() => showViewNow(name, options));
   }
@@ -2006,18 +2026,30 @@ window.SolViews.register('thinking', (() => {
     if (!keepHashless && window.location.hash !== nextHash) {
       writeEntry(options.replace ? 'replace' : 'push', nextHash);
     }
+    let previous = state.setupHidden ? state.setupView : '';
+    // Back from the runs or the hours to the same page: its polls waited there.
+    const stayed = previous === target;
     if (target !== 'local-setup') {
       clearLocalSetupError();
-      stopInstallPoll();
-      stopRuntimePoll();
+      if (!stayed) stopRuntimePoll();
     } else if (!bundledLocalUnavailable() && state.localModels.length > 0) {
-      refreshInstallStatus({autoResume: true}).catch((err) => {
-        showLocalSetupFailure(err);
-      });
+      if (!installIsInFlight(state.install)) {
+        refreshInstallStatus({autoResume: true}).catch((err) => {
+          showLocalSetupFailure(err);
+        });
+      }
+      stopRuntimePoll();
       refreshLocalRuntime({autoResume: true}).catch((err) => {
         showLocalSetupFailure(err);
       });
       refreshSchedule().catch(() => {});
+    }
+    // An install under way is followed to its end on both pages that show it: what
+    // it changed is read there. A poll that gave up on an error starts again.
+    if (installIsInFlight(state.install) && (target === 'main' || target === 'local-setup')) {
+      if (!stayed || !state.installPollLive) startInstallPoll();
+    } else if (target !== 'local-setup' && !stayed) {
+      stopInstallPoll();
     }
     if (target !== 'confidential-setup') state.confidentialError = '';
     if (target !== 'byo-setup') {
@@ -2032,7 +2064,6 @@ window.SolViews.register('thinking', (() => {
         pollChatGptAttempt(state.chatgpt.attempt.id, state.chatgpt.pollToken).catch(() => {});
       }
     }
-    let previous = '';
     markup().querySelectorAll('#providers [data-view]').forEach((section) => {
       if (!previous && !section.hidden) previous = section.dataset.view;
       writeHidden(section, section.dataset.view !== target);
@@ -2043,8 +2074,10 @@ window.SolViews.register('thinking', (() => {
       window.scrollTo?.(0, 0);
     }
     if (target !== 'main') {
-      stopLocalConfirmation();
-      stopBrainFollow();
+      if (!stayed) {
+        stopLocalConfirmation();
+        stopBrainFollow();
+      }
     } else if (previous && previous !== 'main') {
       // A setup page can change what the lane cards should say, and the main view
       // renders from the providers it last fetched.
@@ -2052,6 +2085,7 @@ window.SolViews.register('thinking', (() => {
         .then(() => followLocalConfirmation())
         .catch((err) => setMessage('thinkingActiveDetail', err.message, 'error'));
     }
+    setupShows(target);
   }
 
   function viewFromHash() {
@@ -2251,6 +2285,7 @@ window.SolViews.register('thinking', (() => {
   }
 
   function showThinkingSection(section, route, origin) {
+    state.setupHidden = true;
     setHidden('byoClearKeyConfirm', true);
     setThinkingRoute(route);
     markup().querySelectorAll('#providers [data-view]').forEach((view) => {
@@ -2958,13 +2993,13 @@ window.SolViews.register('thinking', (() => {
   }
 
   function loadThinkingUpdatedDays() {
-    const token = beginThinkingRequest('day');
+    const token = beginThinkingRequest('updatedDays');
     ctx.read('/app/thinking/api/updated-days').then((days) => {
       if (isCurrentThinkingRequest(token)) renderThinkingUpdatedDays(days);
     }).catch(() => {
       if (isCurrentThinkingRequest(token)) setThinkingStatus('thinkingRunsStatus', window.JournalI18n.render('journal.window.thinking.window.explanation.some.run.details.aren.t.available'));
     }).finally(() => {
-      if (isCurrentThinkingRequest(token)) state.runsInFlight.day = null;
+      if (isCurrentThinkingRequest(token)) state.runsInFlight.updatedDays = null;
     });
   }
 
@@ -3606,9 +3641,6 @@ window.SolViews.register('thinking', (() => {
         summary: issue || avail?.reason || '',
         detail: '',
       };
-    }
-    if (avail?.available === true) {
-      return {status: 'ready', reason: 'ready', summary: '', detail: ''};
     }
     return {status: '', reason: '', summary: '', detail: ''};
   }
@@ -4456,7 +4488,7 @@ window.SolViews.register('thinking', (() => {
         setText('localLaneDescription', window.JournalI18n.render('journal.window.thinking.status.text.downloading.the.local.model'));
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.details'));
       } else {
-        setPill('localLanePill', notInUse);
+        setPill('localLanePill', localAwaitingConfirmation() ? window.JournalI18n.render('journal.window.thinking.window.state.text.not.ready') : notInUse);
         setText('localLaneDescription', localLaneUnreadyLine(local));
         setText('localLaneStatus', localAwaitingConfirmation() ? window.JournalI18n.render('journal.window.thinking.status.text.details') : window.JournalI18n.render('journal.window.thinking.status.text.set.up'));
       }
@@ -5347,6 +5379,19 @@ window.SolViews.register('thinking', (() => {
         tone: 'bad',
       };
     }
+    // Disposition: an installed model processing hasn't confirmed is no failure.
+    if (state.localAvailability?.available === true && localAwaitingConfirmation()) {
+      return {
+        pill: window.JournalI18n.render('journal.window.thinking.window.state.text.not.ready'),
+        title: window.JournalI18n.render('journal.window.thinking.section.heading.local'),
+        sub: localUnreadyCopy(),
+        message: '',
+        notice: '',
+        activate: false,
+        bootstrap: false,
+        tone: '',
+      };
+    }
     // Disposition: unknown blocked readiness stays bad and visible; missing
     // readiness data stays neutral.
     if (local.status === 'blocked') {
@@ -5762,7 +5807,7 @@ window.SolViews.register('thinking', (() => {
     stopLocalConfirmation();
     const generation = state.localConfirmGeneration;
     for (let attempt = 0; attempt < 100 && localAwaitingConfirmation(); attempt += 1) {
-      await sleep(pollIntervalMs * 2);
+      await setupSleep(pollIntervalMs * 2);
       if (generation !== state.localConfirmGeneration) return;
       await pollRead(refreshProviders, () => {});
     }
@@ -5788,7 +5833,7 @@ window.SolViews.register('thinking', (() => {
     const before = state.providers?.brain?.evidence?.observed_at ?? null;
     if (!newEvidence && !brainCheckOutstanding()) return;
     for (let attempt = 0; attempt < 40; attempt += 1) {
-      await sleep(pollIntervalMs * 2);
+      await setupSleep(pollIntervalMs * 2);
       if (generation !== state.brainFollowGeneration) return;
       try {
         await refreshProviders();
@@ -5849,6 +5894,7 @@ window.SolViews.register('thinking', (() => {
 
   function stopInstallPoll() {
     state.installPollGeneration += 1;
+    state.installPollLive = false;
   }
 
   function stopRuntimePoll() {
@@ -5954,7 +6000,7 @@ window.SolViews.register('thinking', (() => {
     const generation = state.runtimePollGeneration;
     return pollLocalRuntimeUntilStable({
       fetchStatus: fetchLocalRuntime,
-      sleepFn: sleep,
+      sleepFn: setupSleep,
       applyStatus: (status) => {
         if (generation === state.runtimePollGeneration) localPollAnswered();
         applyLocalRuntime(status, generation);
@@ -6032,10 +6078,11 @@ window.SolViews.register('thinking', (() => {
     const model = selectedLocalModelId();
     if (!model) return null;
     stopInstallPoll();
+    state.installPollLive = true;
     const generation = state.installPollGeneration;
     return pollLocalInstallUntilTerminal({
       fetchStatus: () => fetchInstallStatus(model),
-      sleepFn: sleep,
+      sleepFn: setupSleep,
       applyStatus: (status) => {
         if (generation === state.installPollGeneration) localPollAnswered();
         applyLocalInstallStatus(status, generation);
@@ -6970,6 +7017,20 @@ window.SolViews.register('thinking', (() => {
       .replace(/\/+$/, '').replace(/\/v1$/, '').replace(/\/+$/, '');
   }
 
+  // Whether two spellings of an address are one place, as the journal decides it:
+  // the case of the host and a default port that is written out don't count.
+  function sameEndpointUrl(left, right) {
+    const place = (url) => keptEndpointUrl(url).replace(/^(https?):\/\/([^/?#]*@)?([^/?#]*)/, (_all, scheme, who = '', host) => (
+      `${scheme}://${who}${host.toLowerCase().replace(scheme === 'https' ? /:443$/ : /:80$/, '')}`));
+    return place(left) === place(right);
+  }
+
+  // The address as the journal has it after a save: the same place saved again
+  // keeps the spelling it has.
+  function storedEndpointUrl(saved) {
+    return (url) => (saved && sameEndpointUrl(url, saved) ? saved : keptEndpointUrl(url));
+  }
+
   async function saveLocalEndpoint() {
     const payload = {
       endpoint_url: $('localEndpointUrl')?.value || '',
@@ -7017,20 +7078,6 @@ window.SolViews.register('thinking', (() => {
       if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
         setSelectedByoProvider('local');
         state.byoMode = 'endpoint';
-  // Whether two spellings of an address are one place, as the journal decides it:
-  // the case of the host and a default port that is written out don't count.
-  function sameEndpointUrl(left, right) {
-    const place = (url) => keptEndpointUrl(url).replace(/^(https?):\/\/([^/?#]*@)?([^/?#]*)/, (_all, scheme, who = '', host) => (
-      `${scheme}://${who}${host.toLowerCase().replace(scheme === 'https' ? /:443$/ : /:80$/, '')}`));
-    return place(left) === place(right);
-  }
-
-  // The address as the journal has it after a save: the same place saved again
-  // keeps the spelling it has.
-  function storedEndpointUrl(saved) {
-    return (url) => (saved && sameEndpointUrl(url, saved) ? saved : keptEndpointUrl(url));
-  }
-
       }
       if (!goes()) {
         tellElsewhere(endpointSaved, window.SolWrites.unsettledText('not_sent'));
