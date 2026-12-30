@@ -2877,7 +2877,7 @@ journal.window.home.originals.copy.card.loading = 원본 불러오는 중…
 
 journal.window.home.originals.copy.card.subhead = 삭제 예정으로 표시된 원본 오디오·동영상과 중단된 삭제 작업입니다. 표시된 항목은 직접 결정하기 전까지 삭제되지 않습니다.
 
-journal.window.home.originals.copy.card.subhead.retention = { $settings_start }보존 설정{ $settings_end }에 따라 삭제 예정으로 표시된 원본 오디오·동영상입니다. 중단된 삭제 작업도 목록에 있습니다. 여기에서 삭제 예정으로 표시된 항목은 직접 결정하기 전까지 삭제되지 않습니다.
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }보존 설정{ $settings_end }에 따라 삭제 예정으로 표시된 원본 오디오·동영상입니다. 삭제가 끝나지 않은 항목도 목록에 있습니다. 여기에서 삭제 예정으로 표시된 항목은 직접 결정하기 전까지 삭제되지 않습니다.
 
 journal.window.home.originals.copy.card.support = 도움이 필요하면 지원에 문의
 

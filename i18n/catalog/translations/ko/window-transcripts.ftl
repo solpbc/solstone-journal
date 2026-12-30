@@ -1324,7 +1324,7 @@ journal.window.search.agent.audio.transcript = 오디오 전사문
 
 journal.window.search.agent.body = 신체
 
-journal.window.search.agent.brief = 요약
+journal.window.search.agent.brief = 브리핑
 
 journal.window.search.agent.browser = 브라우저
 

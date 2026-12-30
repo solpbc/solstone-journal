@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = 타임스탬프
 
 journal.cli.grab.level4.empty = 이 화면의 분석에 조건에 맞는 프레임이 없습니다.
 
-journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  프레임을 저장할 때 grab 명령은 동영상을 처음부터, 요청한 frame_id 중{ $line_break }  가장 큰 값까지 디코딩합니다. 7,12,23을 한 번에 저장하면 23만 저장할 때와{ $line_break }  같은 수의 프레임을 디코딩합니다. 같은 화면의 프레임은 함께 요청하세요.{ $line_break }  여러 프레임을 저장할 때도 PATH에는 이미지 파일 이름을 사용하세요.
+journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  프레임을 저장할 때 grab 명령은 동영상을 처음부터 요청한 frame_id 중{ $line_break }  가장 큰 값까지 디코딩합니다. 7,12,23번 프레임을 함께 저장해도 23번 프레임만{ $line_break }  저장할 때와 디코딩하는 프레임 수는 같습니다. 같은 화면의 프레임은{ $line_break }  함께 요청하세요. 여러 장을 저장할 때도 PATH에는 이미지 파일 이름을 쓰세요.
 
 journal.cli.grab.level4.legacy = 분석된 프레임 0개: 파일이 frame_id 이전 스키마를 사용합니다
 
