@@ -13431,6 +13431,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] 归档文件里有 { $count } 天的身体数据已隐藏，所以在这个 journal 里也已隐藏。
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
    *[other] { $count } 小时的 { $source } 可能会显示在错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
 }

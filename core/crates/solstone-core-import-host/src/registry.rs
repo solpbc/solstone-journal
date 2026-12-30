@@ -3233,6 +3233,13 @@ fn run_archive_with_seams(
                         differs.hours,
                     ));
                 }
+                if outcome.merge_summary.places_hidden > 0 || outcome.merge_summary.names_hidden > 0
+                {
+                    text.push('\n');
+                    text.push_str(&solstone_core_cli_copy::text(
+                        "journal.cli.journal.archive.import.hidden.choices",
+                    ));
+                }
                 if outcome.merge_summary.body_days_hidden > 0 {
                     text.push_str(&cli_render::body_days_hidden(
                         outcome.merge_summary.body_days_hidden,

@@ -15163,6 +15163,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] { $count } jours de données du corps étaient masqués dans l’archive et restent masqués dans ce journal.
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
     [one] { $count } heure de données { $source } pourrait s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.
     [many] { $count } d’heures de données { $source } pourraient s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.

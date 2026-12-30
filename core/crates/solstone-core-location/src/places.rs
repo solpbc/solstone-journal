@@ -245,6 +245,13 @@ impl PlaceStore {
             LockOptions::default(),
             false,
         )?;
+        Self::update_admitted(journal, change)
+    }
+
+    fn update_admitted<T>(
+        journal: &Path,
+        change: impl FnOnce(&mut Self) -> T,
+    ) -> std::io::Result<T> {
         let path = store_path(journal);
         let _lock = crate::reconcile_io::hold_lock(&path, LockOptions::default(), false)?;
         let mut store = Self::read_strict(journal)?;
@@ -254,6 +261,98 @@ impl PlaceStore {
             store.write(journal)?;
         }
         Ok(result)
+    }
+
+    /// The archive publisher holds daily location admission through publication.
+    /// Return the number of changed places and newly hidden centres.
+    pub fn merge_archive_admitted(
+        journal: &Path,
+        incoming: Self,
+    ) -> std::io::Result<(usize, usize)> {
+        let choices: Vec<_> = incoming
+            .places
+            .into_iter()
+            .filter(Place::owner_touched)
+            .collect();
+        if choices.is_empty() {
+            return Ok((0, 0));
+        }
+        for place in &choices {
+            if !(-90.0..=90.).contains(&place.latitude)
+                || !(-180.0..=180.).contains(&place.longitude)
+                || place
+                    .days
+                    .iter()
+                    .any(|day| day.len() != 8 || !day.bytes().all(|b| b.is_ascii_digit()))
+                || place
+                    .name
+                    .as_deref()
+                    .is_some_and(|name| clean_name(name).as_deref() != Some(name))
+            {
+                return Err(std::io::ErrorKind::InvalidData.into());
+            }
+        }
+        Self::update_admitted(journal, |store| {
+            let before = store.clone();
+            let mut hidden = 0;
+            for mut place in choices {
+                // The first match is local even on a retry with a second,
+                // overlapping centre added solely for coverage.
+                if let Some(local) = store.places.iter_mut().find(|p| {
+                    distance_m(p.latitude, p.longitude, place.latitude, place.longitude)
+                        <= PLACE_RADIUS_M
+                }) {
+                    local.name = local.name.take().or(place.name.take());
+                    local.alias = local.alias.or(place.alias.take());
+                    local.days.extend(place.days.iter().cloned());
+                    local.days.sort();
+                    local.days.dedup();
+                    hidden += usize::from(place.hidden && !local.hidden);
+                    local.hidden |= place.hidden;
+                    if !place.hidden {
+                        continue;
+                    }
+                    if let Some(exact) = store
+                        .places
+                        .iter_mut()
+                        .find(|p| p.latitude == place.latitude && p.longitude == place.longitude)
+                    {
+                        hidden += usize::from(!exact.hidden);
+                        exact.hidden = true;
+                        exact.days.extend(place.days);
+                        exact.days.sort();
+                        exact.days.dedup();
+                        continue;
+                    }
+                }
+                if !place.owner_touched() {
+                    continue;
+                }
+                // A different centre covers a different disk, even a metre away.
+                let mut salt = 0u64;
+                while place.id.len() != 12
+                    || !place
+                        .id
+                        .bytes()
+                        .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+                    || store.get(&place.id).is_some()
+                {
+                    let digest =
+                        Sha256::digest(format!("{},{},{}", place.latitude, place.longitude, salt));
+                    place.id = format!("{digest:x}")[..12].to_owned();
+                    salt += 1;
+                }
+                hidden += usize::from(place.hidden);
+                store.places.push(place);
+            }
+            let changed = store
+                .places
+                .iter()
+                .enumerate()
+                .filter(|(i, p)| before.places.get(*i) != Some(*p))
+                .count();
+            (changed, hidden)
+        })
     }
 
     pub fn get(&self, id: &str) -> Option<&Place> {
@@ -338,16 +437,23 @@ pub fn recompute_holding(
         match store.place_for(stay.latitude, stay.longitude, stay.margin_m) {
             Some(place) => members.entry(place.id.clone()).or_default().push(index),
             None => {
-                let near_any = store.places.iter().any(|place| {
-                    distance_m(
+                // An ambiguous stay still supports each overlapping archive
+                // choice. It cannot seed a new place or pick a unique name.
+                let mut near_any = false;
+                for place in &store.places {
+                    if distance_m(
                         place.latitude,
                         place.longitude,
                         stay.latitude,
                         stay.longitude,
                     ) <= PLACE_RADIUS_M
-                });
-                // Close to two places is ambiguous: it joins neither and
-                // starts nothing.
+                    {
+                        near_any = true;
+                        if place.owner_touched() {
+                            members.entry(place.id.clone()).or_default().push(index);
+                        }
+                    }
+                }
                 if !near_any {
                     unassigned.push(index);
                 }
@@ -819,6 +925,65 @@ mod tests {
             device: "phone".to_owned(),
             kind: "reported".to_owned(),
             offsets: None,
+        }
+    }
+
+    #[test]
+    fn import_choices_a_hidden_centre_follows_the_stays_that_support_it() {
+        let mut store = PlaceStore::default();
+        let mut stays = vec![stay("20261001", 0., 5.), stay("20261002", 0., 5.)];
+        recompute(&mut store, &stays);
+        store.places[0].hidden = true;
+        let later = stay("20261007", 55., 5.);
+        assert!(!store.hides(later.latitude, later.longitude));
+        for day in ["20261003", "20261004", "20261005", "20261006"] {
+            stays.push(stay(day, 30., 5.));
+        }
+        recompute(&mut store, &stays);
+        stays.push(later);
+        recompute(&mut store, &stays);
+        assert!(stays.iter().all(|s| store.hides(s.latitude, s.longitude)));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn import_choices_overlapping_hides_keep_their_stays_after_deletion() {
+        for metres in [40., 70.] {
+            let root = tempfile::tempdir().unwrap();
+            let mut store = PlaceStore::default();
+            let mut incoming = PlaceStore::default();
+            let pair = |east| [stay("20261001", east, 5.), stay("20261002", east, 5.)];
+            recompute(&mut store, &pair(0.));
+            recompute(&mut incoming, &pair(metres));
+            store.places[0].hidden = true;
+            incoming.places[0].hidden = true;
+            store.write(root.path()).unwrap();
+            let admission =
+                solstone_core_journal_io::hold_daily_location_admission(root.path()).unwrap();
+            PlaceStore::merge_archive_admitted(root.path(), incoming).unwrap();
+            drop(admission);
+            let mut merged = PlaceStore::read_strict(root.path()).unwrap();
+            let centres = |s: &PlaceStore| s.places.iter().map(|p| p.longitude).collect::<Vec<_>>();
+            let before = centres(&merged);
+            assert_eq!(before.len(), 2);
+            let stays = [
+                stay("20261001", metres / 2., 5.),
+                stay("20261002", -15., 5.),
+                stay("20261003", metres + 15., 5.),
+            ];
+            for start in 0..3 {
+                recompute(&mut merged, &stays[start..]);
+                if start < 2 {
+                    assert_eq!(centres(&merged), before);
+                } else {
+                    assert_eq!(merged.places.len(), 1);
+                }
+                assert!(
+                    stays[start..]
+                        .iter()
+                        .all(|s| merged.hides(s.latitude, s.longitude))
+                );
+            }
         }
     }
 

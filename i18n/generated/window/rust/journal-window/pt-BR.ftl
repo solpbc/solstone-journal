@@ -15163,6 +15163,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] { $count } dias de dados do corpo estavam ocultos no arquivo compactado, por isso também estão ocultos neste diário.
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
     [one] { $count } hora de { $source } pode aparecer no horário errado: ela foi salva em um fuso horário diferente daquele que este diário guarda para { $source }.
     [many] { $count } de horas de { $source } podem aparecer no horário errado: elas foram salvas em um fuso horário diferente daquele que este diário guarda para { $source }.

@@ -15163,6 +15163,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] { $count } días de datos del cuerpo estaban ocultos en el archivo comprimido, así que también están ocultos en este diario.
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
     [one] 1 hora de { $source } puede mostrarse a la hora equivocada: se guardó en una zona horaria distinta de la que este diario guarda para { $source }.
     [many] { $count } horas de { $source } pueden mostrarse a la hora equivocada: se guardaron en una zona horaria distinta de la que este diario guarda para { $source }.

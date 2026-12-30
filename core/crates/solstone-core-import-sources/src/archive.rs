@@ -178,6 +178,12 @@ pub struct MergeSummary {
     /// and now are.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub body_days_hidden: usize,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub places_changed: usize,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub places_hidden: usize,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub names_hidden: usize,
 }
 
 impl MergeSummary {
@@ -3371,7 +3377,12 @@ fn log_skipped_extras(source: &Path, state: &mut MergeState) -> Result<(), Impor
         };
         let skipped = files
             .iter()
-            .filter(|relative| relative.as_str() != HIDDEN_DAYS_RELATIVE_PATH)
+            .filter(|relative| {
+                !matches!(
+                    relative.as_str(),
+                    HIDDEN_DAYS_RELATIVE_PATH | "solstone/apps/map/places.json"
+                )
+            })
             .collect::<Vec<_>>();
         if skipped.is_empty() && !files.is_empty() {
             continue;
@@ -3478,9 +3489,7 @@ fn hide_archive_days(
     }
     state.summary.body_days_hidden = added;
     state.writes += 1;
-    state
-        .decision("committed", "body_hidden_days", json!({"added": added}))
-        .map_err(|error| note_days_left_hidden(error, added))
+    state.decision("committed", "body_hidden_days", json!({"added": added}))
 }
 
 /// What a merge that failed after hiding the archive's days says of them.
@@ -3525,6 +3534,104 @@ fn note_days_left_hidden(error: ImportSourcesError, days: usize) -> ImportSource
         ),
         mutation: MergeMutationState::MayHaveMutated,
     }
+}
+
+/// Validate every shared record before the first change. A new facet
+/// publishes as a whole, including its original hidden names.
+fn merge_archive_choices(
+    source: &Path,
+    target: &Path,
+    state: &mut MergeState,
+) -> Result<usize, ImportSourcesError> {
+    use solstone_core_facets::{
+        check_hidden_names_readable, hidden_names::read_hidden_names_detailed,
+        merge_archived_hidden_names_locked, queue_facet_detections,
+    };
+    use solstone_core_location::places::{PlaceStore, store_path};
+    let places =
+        PlaceStore::read_strict(source).map_err(|error| ImportSourcesError::ImportMerge {
+            path: store_path(source),
+            detail: archive_detail(&error),
+        })?;
+    let mut shared = Vec::new();
+    let mut created = 0;
+    let facets = source.join("facets");
+    if facets.is_dir() {
+        for dir in sorted_dirs(&facets).map_err(|error| ImportSourcesError::FacetMerge {
+            facet: "facets".into(),
+            detail: archive_detail(&error),
+        })? {
+            let facet = file_name(&dir)?;
+            let Some(names) =
+                read_hidden_names_detailed(source, &facet).map_err(|(path, error)| {
+                    ImportSourcesError::ImportMerge {
+                        path,
+                        detail: archive_detail(&error),
+                    }
+                })?
+            else {
+                continue;
+            };
+            if names.is_empty() {
+                continue;
+            }
+            if target
+                .join("facets")
+                .join(&facet)
+                .try_exists()
+                .map_err(|error| ImportSourcesError::FacetMerge {
+                    facet: facet.clone(),
+                    detail: archive_detail(&error),
+                })?
+            {
+                check_hidden_names_readable(target, &facet).map_err(|error| {
+                    ImportSourcesError::FacetMerge {
+                        facet: facet.clone(),
+                        detail: archive_detail(&error),
+                    }
+                })?;
+                shared.push(facet);
+            } else {
+                created += names.len();
+            }
+        }
+    }
+    let (changed, hidden) =
+        PlaceStore::merge_archive_admitted(target, places).map_err(|error| {
+            ImportSourcesError::ImportMerge {
+                path: store_path(target),
+                detail: archive_detail(&error),
+            }
+        })?;
+    if changed > 0 {
+        state.summary.places_changed = changed;
+        state.summary.places_hidden = hidden;
+        state.writes += 1;
+        state.decision(
+            "committed",
+            "places",
+            json!({"hidden":hidden,"changed":changed}),
+        )?;
+    }
+    for facet in shared {
+        let added = merge_archived_hidden_names_locked(source, &facet, target, &facet).map_err(
+            |error| ImportSourcesError::FacetMerge {
+                facet: facet.clone(),
+                detail: archive_detail(&error),
+            },
+        )?;
+        let queued = queue_facet_detections(target, &facet);
+        if added > 0 {
+            state.summary.names_hidden += added;
+            state.writes += 1;
+            state.decision(
+                "committed",
+                "hidden_names",
+                json!({"facet":facet,"added":added,"search_queued":queued}),
+            )?;
+        }
+    }
+    Ok(created)
 }
 
 /// Stage and publish what the archive brings. The archive's hidden body days
@@ -3573,9 +3680,42 @@ fn stage_and_publish(
     // the reserve, and as much again for publication's own transient use.
     raise_open_file_limit(2 * (chronicle_units.len() + reserve));
     state.undo_reserve = UndoReserve::hold(target, reserve).map_err(not_mutated)?;
-    hide_archive_days(target, &arriving_hidden_days, state)?;
-    publish_staged(source, target, state, &chronicle_units, &import_units)
-        .map_err(|error| note_days_left_hidden(error, state.summary.body_days_hidden))
+    publish_staged(
+        source,
+        target,
+        state,
+        &chronicle_units,
+        &import_units,
+        &arriving_hidden_days,
+    )
+    .map_err(|error| {
+        let error = note_days_left_hidden(error, state.summary.body_days_hidden);
+        if state.summary.places_hidden == 0 && state.summary.names_hidden == 0 {
+            if state.summary.places_changed > 0 {
+                return ImportSourcesError::MergePublishFailed {
+                    detail: publish_detail(error),
+                    mutation: MergeMutationState::MayHaveMutated,
+                };
+            }
+            return error;
+        }
+        ImportSourcesError::MergePublishFailed {
+            detail: MessageDetail::with_details(
+                "journal.cli.journal.archive.import.hidden.details",
+                [
+                    ("detail", publish_detail(error)),
+                    (
+                        "warning",
+                        MessageDetail::message(
+                            "journal.cli.journal.archive.import.hidden.partial",
+                            [],
+                        ),
+                    ),
+                ],
+            ),
+            mutation: MergeMutationState::MayHaveMutated,
+        }
+    })
 }
 
 /// Publish what was staged, after the archive's hidden days are hidden here.
@@ -3585,7 +3725,21 @@ fn publish_staged(
     state: &mut MergeState,
     chronicle_units: &PublishUnits,
     import_units: &PublishUnits,
+    arriving_hidden_days: &BTreeSet<String>,
 ) -> Result<(), ImportSourcesError> {
+    let facet_lock = match hold_facet_trust_lock(target) {
+        Ok(lock) => lock,
+        Err(error) => {
+            let error = ImportSourcesError::FacetMerge {
+                facet: "lock".to_owned(),
+                detail: archive_detail(&error),
+            };
+            return Err(abandon(target, state, error));
+        }
+    };
+    refuse_retired_facet_names(source, target)?;
+    let created = merge_archive_choices(source, target, state)?;
+    hide_archive_days(target, arriving_hidden_days, state)?;
     #[cfg(test)]
     run_after_hidden_days();
     if let Err(error) = publish_units(target, state, chronicle_units)
@@ -3594,16 +3748,6 @@ fn publish_staged(
         return Err(abort_publish(target, state, error, || {}));
     }
     {
-        let facet_lock = match hold_facet_trust_lock(target) {
-            Ok(lock) => lock,
-            Err(error) => {
-                let error = ImportSourcesError::FacetMerge {
-                    facet: "lock".to_owned(),
-                    detail: archive_detail(&error),
-                };
-                return Err(abandon(target, state, error));
-            }
-        };
         if let Err(error) =
             stage_entities(source, target, state).and_then(|()| stage_facets(source, target, state))
         {
@@ -3616,6 +3760,8 @@ fn publish_staged(
             return Err(abort_publish(target, state, error, || drop(facet_lock)));
         }
     }
+    drop(facet_lock);
+    state.summary.names_hidden += created;
     touch_stream_markers(target, state)
 }
 
@@ -7339,6 +7485,9 @@ mod tests {
             errors: _,
             body_zones_differ: _,
             body_days_hidden,
+            places_changed,
+            places_hidden,
+            names_hidden,
         } = MergeSummary::default();
         let none = [
             segments_copied,
@@ -7354,6 +7503,9 @@ mod tests {
             imports_copied,
             imports_skipped,
             body_days_hidden,
+            places_changed,
+            places_hidden,
+            names_hidden,
         ];
         assert!(none.iter().all(|count| *count == 0));
         let recorded = |summary: &MergeSummary| {
@@ -7363,7 +7515,7 @@ mod tests {
         };
         let whole = MergeSummary::default();
         assert!(!whole.left_something_out() && recorded(&whole));
-        let changes: [fn(&mut MergeSummary) -> &mut usize; 13] = [
+        let changes: [fn(&mut MergeSummary) -> &mut usize; 16] = [
             |summary| &mut summary.segments_copied,
             |summary| &mut summary.segments_skipped,
             |summary| &mut summary.segments_errored,
@@ -7377,6 +7529,9 @@ mod tests {
             |summary| &mut summary.imports_copied,
             |summary| &mut summary.imports_skipped,
             |summary| &mut summary.body_days_hidden,
+            |summary| &mut summary.places_changed,
+            |summary| &mut summary.places_hidden,
+            |summary| &mut summary.names_hidden,
         ];
         let mut left_out = 0;
         for change in changes {
@@ -8019,6 +8174,209 @@ mod tests {
 
     fn store_bytes(target: &Path) -> Option<Vec<u8>> {
         fs::read(hidden_days_path(target)).ok()
+    }
+
+    #[test]
+    fn import_choices_aliases_are_local_and_survive_a_failure() {
+        use solstone_core_location::places::{Alias, PlaceStore};
+        let _reset = FaultReset;
+        for fail in [false, true] {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            fs::create_dir(&target).unwrap();
+            let archive=write_zip(&tree.path,&[
+                ("chronicle/20260101/120000_60/value",b"day"),
+                ("solstone/apps/map/places.json",br#"{"version":1,"places":[
+                    {"id":"111111111111","latitude":0.0,"longitude":0.0,"alias":"work","days":["20260101"]},
+                    {"id":"222222222222","latitude":0.0,"longitude":0.01,"alias":"work","days":["20260101"]}
+                ]}"#)
+            ]);
+            if fail {
+                inject_publish_fail_after(Some(0));
+            }
+            let merged = merge_journal_archive(&archive, &target, &merge_options(&tree), None);
+            if fail {
+                assert_eq!(
+                    merged.unwrap_err().mutation_state(),
+                    MergeMutationState::MayHaveMutated
+                );
+            } else {
+                assert_eq!(merged.unwrap().merge_summary.places_changed, 2);
+            }
+            inject_publish_fail_after(None);
+            let retry =
+                merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+            assert_eq!(retry.merge_summary.places_changed, 0);
+            let places = PlaceStore::read_strict(&target).unwrap().places;
+            assert_eq!(places.len(), 2);
+            assert!(places.iter().all(|p| p.alias == Some(Alias::Work)));
+        }
+    }
+
+    #[test]
+    fn import_choices_survive_publish_failure() {
+        use solstone_core_location::places::PlaceStore;
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        write_target(&target, "facets/work/facet.json", br#"{"title":"Work"}"#);
+        let archive=write_zip(&tree.path,&[
+            ("chronicle/20260101/120000_60/value",b"day"),
+            ("facets/work/facet.json",br#"{"title":"Work"}"#),
+            ("facets/work/hidden-names.json",br#"{"names":[{"name":"Dana Lee","hidden_at":"2026-01-01T00:00:00Z"}]}"#),
+            ("solstone/apps/map/places.json",br#"{"version":1,"places":[{"id":"aaaaaaaaaaaa","latitude":0.0,"longitude":0.0,"hidden":true,"days":["20260101"]}]}"#)
+        ]);
+        let check = |journal: &Path| {
+            assert!(PlaceStore::read_strict(journal).unwrap().hides(0., 0.));
+            assert_eq!(
+                solstone_core_facets::hidden_names::read_hidden_names(journal, "work")
+                    .names()
+                    .unwrap()
+                    .len(),
+                1
+            );
+            assert!(!journal.join("chronicle/20260101/120000_60/value").exists());
+        };
+        let journal = target.clone();
+        inject_after_hidden_days(Some(Box::new(move || check(&journal))));
+        inject_publish_fail_after(Some(0));
+        let err =
+            merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap_err();
+        assert_eq!(err.mutation_state(), MergeMutationState::MayHaveMutated);
+        assert!(
+            err.to_string().contains(
+                &MessageDetail::message("journal.cli.journal.archive.import.hidden.partial", [])
+                    .to_string()
+            )
+        );
+        check(&target);
+    }
+
+    #[test]
+    fn import_choices_survive_location_rebuild_and_repeat() {
+        use solstone_core_location::{
+            Reconciler, place_at,
+            places::PlaceStore,
+            projection::{Reach, document_path, hidden_reach},
+            read_journal_day, reconcile_journal,
+        };
+        let _reset = FaultReset;
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        write_target(&target, "facets/work/facet.json", br#"{"title":"Work"}"#);
+        write_target(
+            &target,
+            "facets/work/entities/20260101.jsonl",
+            br#"{"type":"Person","name":"Dana Lee","description":"seen"}
+{"type":"Person","name":"Pat Hill","description":"seen"}
+"#,
+        );
+        let listed = || {
+            solstone_core_facets::load_detected_entities_recent_at(
+                &target,
+                "work",
+                30,
+                "2026-01-03T12:00:00Z".parse().unwrap(),
+            )
+            .unwrap()
+            .detected
+            .into_iter()
+            .map(|row| row["name"].as_str().unwrap().to_string())
+            .collect::<BTreeSet<_>>()
+        };
+        assert_eq!(listed(), days(&["Dana Lee", "Pat Hill"]));
+        let places = "solstone/apps/map/places.json";
+        write_target(
+            &target,
+            places,
+            br#"{"version":1,"places":[
+          {"id":"111111111111","latitude":39.7527,"longitude":-105.0,"name":"My cafe","days":["20260101"]}
+        ]}"#,
+        );
+        let archive = write_zip(&tree.path, &[
+            ("facets/work/facet.json",br#"{"title":"Work"}"#),
+            ("facets/work/hidden-names.json",br#"{"names":[{"name":"Dana Lee","hidden_at":"2026-01-01T00:00:00Z"}]}"#),
+            ("chronicle/20260101/phone_mobile-segment/120000_300/location.jsonl",br#"{"accuracy":"full","fix_count":0,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"light"}
+{"arrival":"2026-01-01T11:00:00Z","departure":"2026-01-01T11:45:00Z","h_acc":1,"lat":39.7527,"lon":-105.0,"schema":"solstone.location.visit/1"}
+{"arrival":"2026-01-01T12:00:00Z","departure":"2026-01-01T12:45:00Z","h_acc":1,"lat":39.7527,"lon":-104.99901,"schema":"solstone.location.visit/1"}
+{"arrival":"2026-01-01T13:00:00Z","departure":"2026-01-01T13:45:00Z","h_acc":1,"lat":39.7527,"lon":-104.99,"schema":"solstone.location.visit/1"}
+"#),
+            (places,br#"{"version":1,"places":[
+              {"id":"222222222222","latitude":39.7527,"longitude":-104.99953,"name":"Old cafe","hidden":true,"days":["20260101"]},
+              {"id":"111111111111","latitude":39.7527,"longitude":-104.99,"name":"Park","days":["20260101"]}
+            ]}"#)
+        ]);
+        let result = merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        let store = PlaceStore::read_strict(&target).unwrap();
+        assert!(
+            store.hides(39.7527, -104.99901),
+            "{store:?}, listed {:?}",
+            listed()
+        );
+        assert_eq!(listed(), days(&["Pat Hill"]));
+        assert_eq!(
+            (
+                result.merge_summary.places_hidden,
+                result.merge_summary.names_hidden
+            ),
+            (2, 1)
+        );
+        let queued = solstone_core_indexer_store::todo::inspect(&target).unwrap();
+        assert!(queued.keys.iter().any(|key| key == "facets/work/entities"));
+        let report = reconcile_journal(&target, &mut Reconciler::default()).unwrap();
+        assert!(report.failures.is_empty(), "{report:?}");
+        let store = PlaceStore::read_strict(&target).unwrap();
+        let day = read_journal_day(&target, "20260101", &store).unwrap();
+        let reach = day
+            .entries
+            .iter()
+            .map(|e| hidden_reach(&store, e))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            reach,
+            [Reach::Whole, Reach::Whole, Reach::Clear],
+            "{store:?}"
+        );
+        let search = fs::read_to_string(document_path(&target, "20260101")).unwrap();
+        assert!(
+            search.contains("Park") && !search.contains("cafe"),
+            "{search} {store:?}"
+        );
+        let at = |hour| {
+            place_at(
+                &target,
+                format!("2026-01-01T{hour}:15:00Z")
+                    .parse::<jiff::Timestamp>()
+                    .unwrap()
+                    .as_second(),
+                &mut Default::default(),
+            )
+        };
+        assert!(at(12).is_none());
+        assert!(at(13).is_some());
+        let keys = solstone_core_facets::hidden_names::facet_hidden_keys(&target, "work").unwrap();
+        assert!(keys.is_hidden("Dana Lee") && !keys.is_hidden("Pat Hill"));
+        assert_eq!(listed(), days(&["Pat Hill"]));
+        assert!(store.hides(39.7527, -104.99901));
+        assert!(store.hides(39.7527, -105.0001));
+        assert!(!store.hides(39.7527, -104.99));
+        assert_eq!(
+            store.get("111111111111").unwrap().name.as_deref(),
+            Some("My cafe")
+        );
+        assert!(
+            store
+                .places
+                .iter()
+                .any(|p| p.name.as_deref() == Some("Park"))
+        );
+        assert!(
+            !fs::read_to_string(result.decision_log_path)
+                .unwrap()
+                .contains("places.json")
+        );
+        let again = merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        assert_eq!(again.retry_disposition, RetryDisposition::IdempotentNoop);
     }
 
     #[test]

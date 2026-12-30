@@ -117802,6 +117802,18 @@
       }
     },
     {
+      "id": "journal.window.import.detail.merge.choices.hidden",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e",
+      "namespace": "journal.window.import.detail.merge.choices",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.detail.merge.clock.hours",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273",
       "namespace": "journal.window.import.detail.merge.clock",

@@ -813,7 +813,10 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       ...asArray(summary.body_zones_differ).map((differs) =>
         `<p class="import-zone-differs">${escapeHtml(zoneDiffersLine(differs))}</p>`
       ),
-      bodyDaysHiddenLine(numberValue(summary.body_days_hidden))
+      bodyDaysHiddenLine(numberValue(summary.body_days_hidden)),
+      numberValue(summary.places_hidden) || numberValue(summary.names_hidden)
+        ? `<p class="import-zone-differs">${escapeHtml(window.JournalI18n.render('journal.window.import.detail.merge.choices.hidden', {}))}</p>`
+        : ''
     ]);
   }
 

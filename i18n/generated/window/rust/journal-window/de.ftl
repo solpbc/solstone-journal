@@ -14229,6 +14229,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] { $count } Tage mit Körperdaten wurden im Archiv ausgeblendet, daher sind sie auch in diesem Journal ausgeblendet.
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
     [one] 1 Stunde von { $source } kann zur falschen Zeit erscheinen: sie wurde in einer anderen Zeitzone gespeichert als der im Journal für { $source } hinterlegten.
    *[other] { $count } Stunden von { $source } können zur falschen Zeit erscheinen: sie wurden in einer anderen Zeitzone gespeichert als der im Journal für { $source } hinterlegten.

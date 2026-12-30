@@ -153,24 +153,36 @@ pub fn merge_hidden_names_locked(
     source: &str,
     destination: &str,
 ) -> Result<bool, HiddenNamesError> {
-    let incoming = match read_hidden_names_detailed(journal, source) {
-        Ok(None) => return Ok(false),
+    merge_archived_hidden_names_locked(journal, source, journal, destination).map(|added| added > 0)
+}
+
+/// Merge across roots while the destination facet trust lock is held.
+/// The caller queues detections once the destination is live.
+pub fn merge_archived_hidden_names_locked(
+    source_root: &Path,
+    source: &str,
+    journal: &Path,
+    destination: &str,
+) -> Result<usize, HiddenNamesError> {
+    let incoming = match read_hidden_names_detailed(source_root, source) {
+        Ok(None) => return Ok(0),
         Ok(Some(names)) => names,
         Err((path, detail)) => {
             return Err(HiddenNamesError::Damaged { path, detail });
         }
     };
+    let mut added = 0;
     write_hidden_names_locked(journal, destination, |names| {
-        let mut changed = false;
         for entry in incoming {
             let key = entry.key();
             if !names.iter().any(|existing| existing.key() == key) {
                 names.push(entry);
-                changed = true;
+                added += 1;
             }
         }
-        changed
-    })
+        added > 0
+    })?;
+    Ok(added)
 }
 
 /// Whether `facet`'s hidden names can be read, for a caller that must refuse

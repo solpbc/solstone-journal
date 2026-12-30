@@ -14595,3 +14595,7 @@ journal.cli.sol.health.backlog.checking = checking which segments still need wor
 journal.cli.sol.health.index.refresh = last search check started { $age }. checking again…
 
 journal.cli.sol.health.backlog.refresh = last segment check started { $age }. checking again…
+
+journal.cli.journal.archive.import.hidden.choices = places or names you hid in the archive are hidden here too.
+
+journal.cli.journal.archive.import.hidden.partial = some places or names from the archive are now hidden here.

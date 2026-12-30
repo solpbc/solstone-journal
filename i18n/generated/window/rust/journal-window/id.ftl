@@ -13431,6 +13431,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e626f64792
    *[other] { $count } hari data tubuh disembunyikan di arsip, jadi juga disembunyikan di jurnal ini.
 }
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e63686f696365732e68696464656e = places or names you hid in the archive are hidden here too.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e636c6f636b2e686f757273 = { $i18nCategory ->
    *[other] { $count } jam data { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
 }
