@@ -34,4 +34,7 @@ mod router_tests;
 mod photo_tests;
 
 #[cfg(all(test, feature = "full-tests"))]
+mod stopped_merge_tests;
+
+#[cfg(all(test, feature = "full-tests"))]
 mod voice_samples_tests;

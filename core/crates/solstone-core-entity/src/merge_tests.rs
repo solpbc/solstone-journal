@@ -3906,7 +3906,7 @@ fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
     }
 
     // Firing at ("activities", 0) observes alpha/experiences already rewritten, rolls back both,
-    // leaves zero path todos, and retry succeeds.
+    // queues just what it put back, and retry succeeds.
     {
         let (_temp, journal) = temp_two_entities();
         let alpha_exp = write_rel(
@@ -3936,7 +3936,13 @@ fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
         assert_eq!(fs::read_to_string(&alpha_exp).unwrap(), exp_body);
         assert_eq!(fs::read_to_string(&beta_act).unwrap(), act_body);
         assert!(journal.join("entities/source/entity.json").is_file());
-        assert!(todo_path_keys(&journal).is_empty());
+        assert_eq!(
+            todo_path_keys(&journal),
+            [
+                "facets/alpha/experiences/20260102.jsonl",
+                "facets/beta/activities/20260102.jsonl",
+            ]
+        );
 
         commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
         assert_eq!(read_json_line(&alpha_exp)["entity_refs"], json!(["target"]));
@@ -3947,7 +3953,7 @@ fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
     }
 
     // Write failures in activities and separately in experiences roll back all prior rewrites in
-    // both kinds, leave zero path todos, and retry cleanly.
+    // both kinds, queue just what they put back, and retry cleanly.
     for fail_suffix in [
         "facets/beta/activities/20260102.jsonl",
         "facets/beta/experiences/20260102.jsonl",
@@ -3985,14 +3991,21 @@ fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
             assert_eq!(fs::read_to_string(path).unwrap(), *before, "{fail_suffix}");
         }
         assert!(journal.join("entities/source/entity.json").is_file());
-        assert!(todo_path_keys(&journal).is_empty(), "{fail_suffix}");
+        let queued = todo_path_keys(&journal);
+        assert!(
+            queued.iter().any(|key| key == fail_suffix)
+                && queued
+                    .iter()
+                    .all(|key| files.iter().any(|(path, _)| *path == journal.join(key))),
+            "{fail_suffix}: {queued:?}"
+        );
 
         commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
         assert_eq!(todo_path_keys(&journal).len(), 4);
     }
 
-    // Malformed later experience file after earlier rewrites rolls back both kinds, leaves zero
-    // path todos, and retry succeeds once repaired.
+    // Malformed later experience file after earlier rewrites rolls back both kinds, queues just
+    // what it put back, and retry succeeds once repaired.
     {
         let (_temp, journal) = temp_two_entities();
         let act = write_rel(&journal, "facets/alpha/activities/20260102.jsonl", act_body);
@@ -4013,7 +4026,13 @@ fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
         assert_eq!(fs::read_to_string(&act).unwrap(), act_body);
         assert_eq!(fs::read_to_string(&exp_good).unwrap(), exp_body);
         assert!(journal.join("entities/source/entity.json").is_file());
-        assert!(todo_path_keys(&journal).is_empty());
+        assert_eq!(
+            todo_path_keys(&journal),
+            [
+                "facets/alpha/activities/20260102.jsonl",
+                "facets/alpha/experiences/20260102.jsonl",
+            ]
+        );
 
         fs::remove_file(&exp_bad).unwrap();
         commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
@@ -4418,4 +4437,130 @@ fn voiceprint_merge_preview_commit_parity_for_missing_and_noop_archives() {
             _ => unreachable!(),
         }
     }
+}
+
+/// Two people to merge. The one going is noted in two facets, once in a folder
+/// with an older name. The survivor is noted in one of them, in two folders. A
+/// bystander's note in a third facet is about the one going.
+fn noted_in_three_facets() -> (tempfile::TempDir, PathBuf) {
+    let (temp, journal) = temp_two_entities();
+    let note = |text: &str| json!({"id":1,"content":text,"observed_at":1,"source_day":"20260102"});
+    let about = |text: &str| {
+        let mut row = note(text);
+        row["relation"] = json!({"kind":"knows","target_entity_id":"source"});
+        row
+    };
+    for (facet, folder, id, row) in [
+        ("work", "source", "source", note("one")),
+        ("work", "target", "target", note("two")),
+        ("work", "target_old", "target", note("five")),
+        ("home", "older_name", "source", note("three")),
+        ("club", "bystander", "bystander", about("four")),
+    ] {
+        let dir = format!("facets/{facet}/entities/{folder}");
+        write_rel(
+            &journal,
+            &format!("{dir}/entity.json"),
+            &json!({"entity_id":id}).to_string(),
+        );
+        write_rel(
+            &journal,
+            &format!("{dir}/observations.jsonl"),
+            &format!("{row}\n"),
+        );
+    }
+    let _ = fs::remove_dir_all(journal.join("indexer/todo"));
+    (temp, journal)
+}
+
+/// Whether what is queued for the index covers `rel`, by name or by a folder
+/// above it, which the index reads whole.
+fn queued(journal: &Path, rel: &str) -> bool {
+    todo_path_keys(journal)
+        .iter()
+        .any(|key| rel == key || rel.starts_with(&format!("{key}/")))
+}
+
+/// Every notes file a merge of `noted_in_three_facets` removes, rewrites or
+/// moves.
+const MERGED_NOTES: [&str; 6] = [
+    "facets/work/entities/source/observations.jsonl",
+    "facets/work/entities/target/observations.jsonl",
+    "facets/work/entities/target_old/observations.jsonl",
+    "facets/home/entities/older_name/observations.jsonl",
+    "facets/home/entities/target/observations.jsonl",
+    "facets/club/entities/bystander/observations.jsonl",
+];
+
+fn missing_from_queue(journal: &Path) -> Vec<&'static str> {
+    MERGED_NOTES
+        .into_iter()
+        .filter(|rel| !queued(journal, rel))
+        .collect()
+}
+
+#[test]
+fn a_merge_queues_every_notes_file_it_removed_rewrote_or_moved() {
+    let (_temp, journal) = noted_in_three_facets();
+    commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+    assert_eq!(missing_from_queue(&journal), Vec::<&str>::new());
+}
+
+#[test]
+fn a_merge_stopped_once_it_was_saved_is_queued_when_it_is_settled() {
+    let (_temp, journal) = noted_in_three_facets();
+    let activity = "facets/work/activities/20260102.jsonl";
+    write_rel(
+        &journal,
+        activity,
+        "{\"id\":\"a1\",\"active_entities\":[\"source\"]}\n",
+    );
+    commit_entity_merge_with_injector(
+        &journal,
+        "source",
+        "target",
+        EntityMergeOptions::default(),
+        Some(&|phase, _| phase == "discovery cache"),
+    )
+    .unwrap_err();
+    // The process stopped after the merge was saved and before it queued anything.
+    fs::remove_dir_all(journal.join("indexer/todo")).unwrap();
+    assert!(crate::entity_merge_recovery_pending(&journal));
+
+    crate::recover_interrupted_entity_merge(&journal).unwrap();
+    assert!(!crate::entity_merge_recovery_pending(&journal));
+    let mut missing = missing_from_queue(&journal);
+    if !queued(&journal, activity) {
+        missing.push(activity);
+    }
+    assert_eq!(missing, Vec::<&str>::new());
+}
+
+/// The index can catch up with a merge that then fails.
+#[test]
+fn a_merge_put_back_is_queued_whole_again() {
+    let (_temp, journal) = noted_in_three_facets();
+    let before = facet_tree(&journal);
+    let todo = journal.join("indexer/todo");
+    commit_entity_merge_with_injector(
+        &journal,
+        "source",
+        "target",
+        EntityMergeOptions::default(),
+        Some(&move |phase, _| {
+            if phase == "audit" {
+                fs::remove_dir_all(&todo).unwrap();
+            }
+            phase == "audit"
+        }),
+    )
+    .unwrap_err();
+    assert_eq!(facet_tree(&journal), before);
+    assert_eq!(missing_from_queue(&journal), Vec::<&str>::new());
+    assert!(
+        solstone_core_indexer_todo::inspect(&journal)
+            .unwrap()
+            .keys
+            .contains(&"@entity-search".to_owned())
+    );
 }

@@ -176,9 +176,12 @@ impl SearchVisibility {
                     .observations_rel(folder)
                     == rel =>
             {
+                // An entry outlives its notes until the index hears they were
+                // deleted, merged or moved.
                 // Reading a single card should not open every other link in its facet.
                 return *self.folders.entry(rel.to_owned()).or_insert_with(|| {
-                    matches!(link_folder_hidden(journal, facet, folder), Ok(false))
+                    journal.join(rel).is_file()
+                        && matches!(link_folder_hidden(journal, facet, folder), Ok(false))
                 });
             }
             ["facets", facet, "entities", file] if is_detected_day(file) => {

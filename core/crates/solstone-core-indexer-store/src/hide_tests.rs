@@ -372,6 +372,46 @@ fn an_owner_detached_link_of_a_visible_entity_stays_in_search() {
     assert_eq!(journal.search("Bob").len(), 1);
 }
 
+/// Deleting, merging or moving a person takes their notes away before the
+/// index hears of it.
+#[test]
+fn an_entry_whose_notes_are_gone_is_out() {
+    let journal = Journal::new("notes-gone");
+    for id in ["ann", "bob", "cam"] {
+        journal.entity(id, id, false);
+        journal.link("work", id, json!({"entity_id": id}));
+    }
+    // Notes under a name nobody linked.
+    let people = ["ann", "bob", "cam", "quinn"];
+    let notes = people.map(|folder| journal.notes("work", folder, "a note"));
+    journal.scan(true);
+    let entries = notes.map(|rel| {
+        let (idx, text) = journal.rows(&rel).remove(0);
+        (rel, idx, text)
+    });
+    let shown = || {
+        let mut visibility = crate::SearchVisibility::default();
+        people
+            .into_iter()
+            .zip(&entries)
+            .filter(|(_, (rel, idx, text))| visibility.admits(journal.path(), rel, *idx, text))
+            .map(|(folder, _)| folder)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(shown(), people);
+    fs::remove_dir_all(journal.path().join("facets/work/entities/bob")).unwrap();
+    assert_eq!(shown(), ["ann", "cam", "quinn"]);
+    // A move can leave a link behind that keeps the person out of the facet.
+    fs::remove_file(
+        journal
+            .path()
+            .join("facets/work/entities/cam/observations.jsonl"),
+    )
+    .unwrap();
+    journal.link("work", "cam", json!({"entity_id": "cam", "detached": true}));
+    assert_eq!(shown(), ["ann", "quinn"]);
+}
+
 #[test]
 fn a_damaged_entity_of_an_attached_link_decides_nothing_and_indexes() {
     let (journal, bob_notes, _) =

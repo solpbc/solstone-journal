@@ -113,6 +113,13 @@ impl MergeRollback {
         )
     }
 
+    /// Ask search to read again everything this merge changed in the facets.
+    pub(super) fn queue_for_search(&self, journal: &Path) {
+        for snapshot in &self.snapshots {
+            queue_facet_path(journal, snapshot_path(snapshot));
+        }
+    }
+
     pub(super) fn finish(&self, journal: &Path) -> Result<(), SnapshotError> {
         finish(journal)
     }
@@ -122,6 +129,15 @@ impl MergeRollback {
             restore_snapshot(journal, snapshot)?;
         }
         self.sync_sources(journal)?;
+        // Search may have read the half-merged journal, and then has dropped
+        // the person put back.
+        self.queue_for_search(journal);
+        if let Err(error) = solstone_core_indexer_todo::enqueue_token(
+            journal,
+            solstone_core_indexer_todo::Token::EntitySearch,
+        ) {
+            log::warn!("entity merge: entity search couldn't be queued: {error}");
+        }
         finish(journal)
     }
 
@@ -267,7 +283,19 @@ pub(super) fn recover(journal: &Path) -> Result<Option<Value>, SnapshotError> {
     }
     if state.get("source_committed") == Some(&Value::Bool(true)) {
         // The interrupted operation committed its source changes; only the
-        // discovery cache removal may be missing.
+        // search queue and the discovery cache removal may be missing.
+        for entry in entries {
+            match read_record::<Value>(journal, &entry.path, Value::Null) {
+                Ok(record) => {
+                    if let Some(path) = record.get("path").and_then(Value::as_str) {
+                        queue_facet_path(journal, path);
+                    }
+                }
+                // Never a reason to stop: every later delete and merge waits
+                // for this one to finish.
+                Err(error) => log::warn!("entity merge: a before-image couldn't be read: {error}"),
+            }
+        }
         super::merge::remove_discovery_cache(journal);
         finish(journal)?;
         return Ok(Some(state));
@@ -479,6 +507,15 @@ fn write_record(journal: &Path, name: &str, value: &Value) -> Result<(), Snapsho
         }
     }
     Ok(())
+}
+
+/// Queue one captured path for search, if it is a facet's.
+fn queue_facet_path(journal: &Path, path: &str) {
+    if path.starts_with("facets/")
+        && let Err(error) = solstone_core_indexer_todo::enqueue_path(journal, Path::new(path))
+    {
+        log::warn!("entity merge: {path} couldn't be queued for search: {error}");
+    }
 }
 
 #[expect(

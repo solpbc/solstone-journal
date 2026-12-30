@@ -142,9 +142,29 @@ fn tree(root: &Path) -> BTreeMap<String, (Vec<u8>, u32)> {
 }
 
 fn without_recovery(tree: BTreeMap<String, (Vec<u8>, u32)>) -> BTreeMap<String, (Vec<u8>, u32)> {
+    without(tree, RECOVERY)
+}
+
+fn without(
+    tree: BTreeMap<String, (Vec<u8>, u32)>,
+    folder: &str,
+) -> BTreeMap<String, (Vec<u8>, u32)> {
     tree.into_iter()
-        .filter(|(path, _)| !path.starts_with(RECOVERY))
+        .filter(|(path, _)| !path.starts_with(folder))
         .collect()
+}
+
+/// What a merge or undo put back leaves for search to read again.
+const PUT_BACK_MERGE: [&str; 2] = ["@entity-search", "facets/work/entities/source"];
+const PUT_BACK_UNDO: [&str; 2] = ["@entity-search", "facets/work/entities/source/entity.json"];
+/// What one that was already saved leaves.
+const SAVED_UNDO: [&str; 1] = ["facets/work/entities/source/entity.json"];
+
+/// The journal but for its search queue, which holds exactly `queued`.
+fn tree_with_queue(root: &Path, queued: &[&str]) -> BTreeMap<String, (Vec<u8>, u32)> {
+    let status = solstone_core_indexer_todo::inspect(root).unwrap();
+    assert_eq!(status.keys, queued);
+    without(tree(root), "indexer/todo/")
 }
 
 #[test]
@@ -171,7 +191,7 @@ fn an_interrupted_v2019_merge_rolls_back_to_the_journal_before_it() {
         "recovery must retire stale identity map cache"
     );
     let before = journal_from("merge-before", true);
-    assert_eq!(tree(&journal), tree(&before));
+    assert_eq!(tree_with_queue(&journal, &PUT_BACK_MERGE), tree(&before));
 }
 
 #[test]
@@ -192,7 +212,7 @@ fn a_committed_v2019_undo_finishes_without_touching_the_journal() {
         !journal.join("entities/.identity-map-cache.json").exists(),
         "committed v2.0.19 undo recovery must retire stale identity map cache"
     );
-    assert_eq!(tree(&journal), before);
+    assert_eq!(tree_with_queue(&journal, &SAVED_UNDO), before);
 }
 
 #[test]
@@ -221,14 +241,18 @@ fn the_same_undo_record_uncommitted_rolls_back_to_before_the_undo() {
         "uncommitted v2.0.19 undo recovery must retire stale identity map cache"
     );
     let before = journal_from("undo-before", true);
-    assert_eq!(tree(&journal), tree(&before));
+    assert_eq!(tree_with_queue(&journal, &PUT_BACK_UNDO), tree(&before));
 }
 
 #[test]
 fn v2019_recovery_fails_closed_on_obstructed_cache_and_retries_cleanly() {
-    for (fixture_name, expected_fixture) in [
-        ("merge-interrupted", Some("merge-before")),
-        ("undo-committed", None),
+    for (fixture_name, expected_fixture, queued) in [
+        (
+            "merge-interrupted",
+            Some("merge-before"),
+            &PUT_BACK_MERGE[..],
+        ),
+        ("undo-committed", None, &SAVED_UNDO[..]),
     ] {
         let journal = journal_from(fixture_name, true);
         let expected_tree = match expected_fixture {
@@ -255,7 +279,10 @@ fn v2019_recovery_fails_closed_on_obstructed_cache_and_retries_cleanly() {
         solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap();
         assert!(!journal.join(RECOVERY).exists(), "{fixture_name}");
         assert!(!cache.exists(), "{fixture_name}");
-        assert!(!journal.join("indexer/todo").exists(), "{fixture_name}");
-        assert_eq!(tree(&journal), expected_tree, "{fixture_name}");
+        assert_eq!(
+            tree_with_queue(&journal, queued),
+            expected_tree,
+            "{fixture_name}"
+        );
     }
 }

@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::error::Error;
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
@@ -131,7 +131,6 @@ struct MergeStats {
     activities_fields_rewritten: usize,
     activities_files_scanned: usize,
     activities_files_rewritten: usize,
-    activities_rewritten_paths: Vec<PathBuf>,
     observation_relations_rewritten: usize,
 }
 fn audit_counts(
@@ -626,7 +625,6 @@ fn commit_entity_merge_inner(
                 stats.activities_fields_rewritten = result.fields_rewritten;
                 stats.activities_files_scanned = result.files_scanned;
                 stats.activities_files_rewritten = result.files_rewritten;
-                stats.activities_rewritten_paths = result.rewritten_paths;
             }),
             "observation relation remap" => merge_observation_relations(
                 journal,
@@ -684,14 +682,7 @@ fn commit_entity_merge_inner(
     // an index lock refusal nor a restart may roll source state back.
     let committed = json!({"operation":"merge", "report":report});
     rollback.commit_source(journal, "merge", &committed["report"])?;
-    for path in &stats.activities_rewritten_paths {
-        if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal, path) {
-            log::warn!(
-                "entity merge: failed to enqueue rewritten activity file {} for reindex: {error}",
-                path.display()
-            );
-        }
-    }
+    rollback.queue_for_search(journal);
     // Connections read merged ids through `entities/retired.json` and the
     // merge log, so nothing in the edge index is rewritten here. Discovery
     // clusters were built from the old ids; the cache is removed before the
@@ -800,7 +791,6 @@ pub(crate) struct ActivityMergeStats {
     pub files_rewritten: usize,
     pub records_rewritten: usize,
     pub fields_rewritten: usize,
-    pub rewritten_paths: Vec<PathBuf>,
 }
 
 fn participation_role_rank(role: Option<&str>) -> u8 {
@@ -1151,7 +1141,6 @@ pub(crate) fn merge_activities(
             write_jsonl(path, rows, AtomicWriteOptions::default()).map_err(refused)?;
             stats.records_rewritten += file_records;
             stats.fields_rewritten += file_fields;
-            stats.rewritten_paths.push(path.to_path_buf());
             if kind == FacetRecordKind::Activities {
                 inject_failure(injector, "activities", artifact_index)?;
                 artifact_index += 1;
@@ -2099,6 +2088,7 @@ mod tests {
     use super::*;
     use solstone_core_journal_io::{current_thread_holds_lock, lock_is_held};
     use std::fs;
+    use std::path::PathBuf;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -2184,7 +2174,6 @@ mod tests {
                     assert_eq!(stats.files_rewritten, 0);
                     assert_eq!(stats.records_rewritten, 0);
                     assert_eq!(stats.fields_rewritten, 0);
-                    assert!(stats.rewritten_paths.is_empty());
                     if vanish {
                         assert!(
                             !canonical.exists(),
