@@ -524,3 +524,5 @@ journal.mac.window.model.stopped = थांबले
 journal.mac.window.model.unknown = अज्ञात
 
 journal.mac.window.model.updates = अपडेट
+
+journal.mac.setup.skills = जर्नल skill

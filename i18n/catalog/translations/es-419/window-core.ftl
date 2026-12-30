@@ -1867,7 +1867,7 @@ journal.window.home.health.unavailable.headline = el estado de tus dispositivos 
 
 journal.window.home.health.unnamed.idle.issue = la app de solstone en uno de tus dispositivos no ha agregado nada a tu diario recientemente.
 
-journal.window.home.link.label.all.connections = todas las conexiones →
+journal.window.home.link.label.all.connections = todas las entidades →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = cancelar en la página de razonamiento →
 
@@ -2003,11 +2003,11 @@ journal.window.home.originals.copy.row.delete = eliminar originales
 
 journal.window.home.originals.copy.row.keep = conservar por ahora
 
-journal.window.home.response.briefing.invalid = Respuesta de resumen mal formada
+journal.window.home.response.briefing.invalid = esta página no pudo leer la respuesta sobre ayer.
 
-journal.window.home.response.pulse.failed = No se pudo cargar el pulso
+journal.window.home.response.pulse.failed = no se pudo cargar la vista "hoy".
 
-journal.window.home.response.pulse.invalid = Respuesta de pulso mal formada
+journal.window.home.response.pulse.invalid = esta página no pudo leer lo que envió tu diario.
 
 journal.window.home.response.yesterday.failed = no se pudo cargar el día de ayer.
 
@@ -4352,7 +4352,7 @@ journal.window.search.agent.possible.names = nombres posibles
 
 journal.window.search.agent.protected.video = video protegido
 
-journal.window.search.agent.pulse = pulso
+journal.window.search.agent.pulse = resumen
 
 journal.window.search.agent.reflection = reflexión
 
@@ -5679,3 +5679,25 @@ journal.window.search.hit.also.more = {
 journal.window.search.status.none.transactions = no coincidió ninguna transacción.
 
 journal.window.search.transactions.everything = buscar en todo
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente.
+    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes.
+   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente, y lo que tu diario procesó desde { $start_time }.
+    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
+   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = tu { $settings_start }configuración de retención{ $settings_end } marcó este audio y video originales para eliminar. también se incluye lo que quedó de eliminaciones interrumpidas. nada de lo marcado se elimina sin tu confirmación.
+
+journal.window.home.shape.suggestions.review = sugerencias por revisar
+
+journal.window.home.week.peek.open.briefing = abrir el resumen →
+
+journal.window.home.week.peek.open.briefing.accessible.name = abrir el resumen de { $day }
+
+journal.window.search.hit.also.matched = también coincidió aquí: { $kinds }

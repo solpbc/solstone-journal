@@ -511,3 +511,5 @@ journal.mac.setup.help = సహాయం పొందండి
 journal.mac.setup.identity.refused = జర్నల్ యాప్ ఈ జర్నల్‌ను వాడగలదని నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు సహాయం పొందండి.
 
 journal.mac.setup.location.invalid = మీ జర్నల్ ఇక్కడ నడవదు. mac ఫార్మాట్ చేసిన డ్రైవ్‌లో వేరే ఫోల్డర్‌ను ఎంచుకోండి.
+
+journal.mac.setup.skills = జర్నల్ skillలు

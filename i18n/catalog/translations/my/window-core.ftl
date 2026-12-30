@@ -1794,7 +1794,7 @@ journal.window.home.languages.unsupported.heading = solstone ကို ယခု
 
 journal.window.home.languages.unsupported.tell = သင့်အတွက် ဘာက အဆင်ပြေပြီး ဘာက မပြေသလဲ သိချင်သည်။ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် အချိန်မရွေး ပြောပြနိုင်သည်။
 
-journal.window.home.link.label.all.connections = ဆက်စပ်မှုအားလုံး →
+journal.window.home.link.label.all.connections = မှတ်သားထားသည့် အရာများအားလုံး →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာတွင် ပယ်ဖျက် →
 
@@ -2146,11 +2146,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } ဤတစ်ခုကို ရွေး
 
-journal.window.home.response.briefing.invalid = အနှစ်ချုပ် တုံ့ပြန်ချက် ဖွဲ့စည်းပုံ မမှန်ပါ
+journal.window.home.response.briefing.invalid = ဤစာမျက်နှာသည် မနေ့ကအကြောင်း တုံ့ပြန်ချက်ကို မဖတ်နိုင်ပါ။
 
-journal.window.home.response.pulse.failed = လတ်တလော အခြေအနေ ဖွင့်မရပါ
+journal.window.home.response.pulse.failed = "ယနေ့" မြင်ကွင်းကို ဖွင့်မရပါ။
 
-journal.window.home.response.pulse.invalid = လတ်တလော အခြေအနေ တုံ့ပြန်ချက် ဖွဲ့စည်းပုံ မမှန်ပါ
+journal.window.home.response.pulse.invalid = သင့်ဂျာနယ် ပို့လိုက်သည်ကို ဤစာမျက်နှာ မဖတ်နိုင်ပါ။
 
 journal.window.home.response.yesterday.failed = မနေ့က အချက်အလက် ဖွင့်မရပါ။
 
@@ -3013,7 +3013,7 @@ journal.window.search.agent.possible.names = ဖြစ်နိုင်သည�
 
 journal.window.search.agent.protected.video = ကာကွယ်ထားသည့် ဗီဒီယို
 
-journal.window.search.agent.pulse = လတ်တလော အခြေအနေ
+journal.window.search.agent.pulse = အနှစ်ချုပ်
 
 journal.window.search.agent.reflection = ပြန်သုံးသပ်ချက်
 
@@ -5099,3 +5099,21 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = ကိုက်ညီသည့် ငွေကြေး လုပ်ဆောင်မှု မရှိပါ။
 
 journal.window.search.transactions.everything = အားလုံးကို ရှာဖွေ
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုမှ ရေးသားထားသည်။
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုနှင့် { $start_time } နောက်ပိုင်း ဂျာနယ် လုပ်ဆောင်ထားသည်များမှ ရေးသားထားသည်။
+}
+
+journal.window.home.originals.copy.card.subhead.retention = သင့် { $settings_start }သိမ်းထားမှု ဆက်တင်များ{ $settings_end }က ဤမူရင်း အသံနှင့် ဗီဒီယိုဖိုင်များကို ဖျက်ရန် မှတ်သားထားသည်။ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည်များကိုလည်း စာရင်းပြထားသည်။ ဖျက်ရန် မရွေးမချင်း ဤနေရာမှ မည်သည့်အရာကိုမျှ မဖျက်ပါ။
+
+journal.window.home.shape.suggestions.review = ပြန်စစ်ရန် အကြံပြုချက်များ
+
+journal.window.home.week.peek.open.briefing = အနှစ်ချုပ်ကို ဖွင့် →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } အတွက် အနှစ်ချုပ်ကို ဖွင့်
+
+journal.window.search.hit.also.matched = ဤနေရာတွင် ကိုက်ညီသေးသည်များ: { $kinds }

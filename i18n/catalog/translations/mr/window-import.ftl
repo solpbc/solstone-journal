@@ -3998,3 +3998,9 @@ journal.window.security.notice.device.unnamed.title = तुमच्या ए�
 journal.window.security.notice.journal.title = तुमच्या जर्नलसाठी सुरक्षा अपडेट तयार आहे
 
 journal.window.security.notice.restart.title = सुरक्षा अपडेट पूर्ण करण्यासाठी रीस्टार्ट करा
+
+journal.window.import.ox.detail.document.choice = ही फाइल तुमच्या जर्नलला ओळखता येणारा एक्सपोर्ट नाही. वाचण्यासाठी आणि शोधण्यासाठी तुम्ही ती तरीही दस्तऐवज म्हणून आणू शकता.
+
+journal.window.notifications.security.resolved.device = "{ $device_name }" साठी सुरक्षा अपडेटच्या सूचनेचे निराकरण झाले
+
+journal.window.notifications.security.withdrawn.device = "{ $device_name }" साठी सुरक्षा अपडेटची सूचना मागे घेतली

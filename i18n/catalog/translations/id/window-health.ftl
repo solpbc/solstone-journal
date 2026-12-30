@@ -538,7 +538,7 @@ journal.window.health.backlog.action.process.now = prioritaskan hari
 
 journal.window.health.backlog.action.redo.scratch = buat ulang tulisan
 
-journal.window.health.backlog.bucket.description = sebagian hari dicoba lagi secara otomatis; sebagian lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
+journal.window.health.backlog.bucket.description = hari-hari ini tidak dapat selesai dengan sendirinya. setiap hari menampilkan statusnya saat ini.
 
 journal.window.health.backlog.bucket.heading = hari yang perlu bantuan
 
@@ -2595,7 +2595,7 @@ journal.window.home.languages.unsupported.heading = solstone baru hadir dalam { 
 
 journal.window.home.languages.unsupported.tell = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
-journal.window.home.link.label.all.connections = semua keterkaitan →
+journal.window.home.link.label.all.connections = semua entitas →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = batalkan di halaman pemikiran →
 
@@ -3075,11 +3075,11 @@ journal.window.home.originals.row.says.unreadable = kata-katanya tidak dapat dib
 
 journal.window.home.originals.selection.label = { $checkbox } pilih item ini
 
-journal.window.home.response.briefing.invalid = Format respons ringkasan tidak valid
+journal.window.home.response.briefing.invalid = halaman ini tidak dapat membaca balasan tentang kemarin.
 
-journal.window.home.response.pulse.failed = Tidak dapat memuat pulse
+journal.window.home.response.pulse.failed = tidak dapat memuat tampilan "hari ini".
 
-journal.window.home.response.pulse.invalid = Format respons pulse tidak valid
+journal.window.home.response.pulse.invalid = halaman ini tidak dapat membaca apa yang dikirim jurnal Anda.
 
 journal.window.home.response.yesterday.failed = tidak dapat memuat kemarin.
 
@@ -3973,3 +3973,19 @@ journal.window.home.languages.waits.body = kami peduli dengan { $language }, dan
 journal.window.home.originals.row.preview = lihat momen ini
 
 journal.window.home.languages.hosted.unavailable.body = audio yang diatur ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsi audio tersebut di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru, serta apa yang diproses jurnal Anda sejak { $start_time }.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }pengaturan retensi{ $settings_end } Anda menandai audio dan video asli ini untuk dihapus. apa pun yang belum selesai dihapus juga dicantumkan. tidak ada yang ditandai di sini yang dihapus sampai Anda menyetujuinya.
+
+journal.window.home.shape.suggestions.review = saran untuk ditinjau
+
+journal.window.home.week.peek.open.briefing = buka ringkasan →
+
+journal.window.home.week.peek.open.briefing.accessible.name = buka ringkasan untuk { $day }

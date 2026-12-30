@@ -4897,3 +4897,5 @@ journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
 journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
     *[other] 你的 journal 无法判断 { $days } 个不同日期的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
 }
+
+journal.window.import.ox.detail.document.choice = 这个文件不是你的 journal 能识别的导出文件。你仍可以把它作为文档导入，以便阅读和搜索。

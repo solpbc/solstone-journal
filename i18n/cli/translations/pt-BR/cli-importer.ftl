@@ -2577,9 +2577,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: não foi possível podar os registros: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }erro: não foi possível determinar a data de retenção da entrada: não foi possível determinar a data de retenção da entrada
+journal.cli.maintenance.health.prune.undateable = { $indent }erro: não foi possível determinar a data de retenção da entrada
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }erro: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }erro: { $detail }
 
 journal.cli.maintenance.health.unavailable = os serviços de manutenção do diário estão indisponíveis.
 
@@ -2633,7 +2633,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Rotina de manutenção desconhecida: { $id }. Execute `{ $command }` para ver as rotinas disponíveis.
 
-journal.cli.maintenance.schedule.error = Erro ao ler/atualizar { $path }: { $error } (causa: { $error })
+journal.cli.maintenance.schedule.error = erro ao ler/atualizar { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = falha de E/S na programação: { $detail }
 

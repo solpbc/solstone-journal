@@ -1454,7 +1454,7 @@ journal.window.stats.backlog.scope = 30 hari terakhir
 
 journal.window.stats.backlog.stuck.badge = macet
 
-journal.window.stats.backlog.stuck.description = sebagian hari dicoba lagi secara otomatis; sebagian lain memerlukan bantuan Anda. setiap hari menampilkan statusnya saat ini.
+journal.window.stats.backlog.stuck.description = hari-hari ini tidak dapat selesai dengan sendirinya. setiap hari menampilkan statusnya saat ini.
 
 journal.window.stats.backlog.stuck.heading = hari yang perlu bantuan
 

@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = दिन को प्रा
 
 journal.window.health.backlog.action.redo.scratch = लिखे हुए विवरण फिर तैयार करें
 
-journal.window.health.backlog.bucket.description = कुछ दिनों के काम की फिर कोशिश अपने आप होती है। कुछ दिनों के लिए आपकी मदद चाहिए। हर दिन की मौजूदा स्थिति दिखाई गई है।
+journal.window.health.backlog.bucket.description = ये दिन अपने आप पूरे नहीं हो पाए। हर दिन की मौजूदा स्थिति दिखाई गई है।
 
 journal.window.health.backlog.bucket.heading = वे दिन जिनके लिए आपकी मदद चाहिए
 
@@ -5596,3 +5596,7 @@ journal.window.transcripts.folder.verb.lastchanged = आखिरी बदल�
 journal.window.transcripts.folder.verb.moved = ले जाई गई
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind लेख
+
+journal.window.notifications.security.resolved.device = "{ $device_name }" के लिए सुरक्षा अपडेट की सूचना हल हो गई
+
+journal.window.notifications.security.withdrawn.device = "{ $device_name }" के लिए सुरक्षा अपडेट की सूचना वापस ली गई

@@ -4897,3 +4897,5 @@ journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
 journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
    *[other] journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันต่าง ๆ { $days } วัน เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
 }
+
+journal.window.import.ox.detail.document.choice = ไฟล์นี้ไม่ใช่ไฟล์ส่งออกที่ journal ของคุณรู้จัก แต่คุณยังนำเข้ามาเป็นเอกสารเพื่ออ่านและค้นหาได้

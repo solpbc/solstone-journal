@@ -1439,7 +1439,7 @@ journal.cli.journal.facet.record.retired.conflict = ఫాసెట్ పేర
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } ను చదవలేకపోయింది ({ $detail }); '{ $repair_command }' రన్ చేయండి
 
-journal.cli.journal.facet.record.source.snapshot = తీసుకున్న స్నాప్‌షాట్
+journal.cli.journal.facet.record.source.snapshot = స్నాప్‌షాట్
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } కు { $name_argument } కావాలి, ఆపై { $into_facet } లేదా { $deleted_flag }
 
@@ -3262,7 +3262,7 @@ journal.cli.sol.link.relay.unauthorized = రిలే ఈ పరికరం �
 
 journal.cli.sol.link.relay.unknown = రిలేకు ఈ జర్నల్ తెలియదు. { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
-journal.cli.sol.link.relay.unpaid = రిలే ఖాతా అందుబాటులో లేదు. రిలే సేవ/ఖాతా స్థితి సరిచూడండి లేదా { $direct } వాడండి.
+journal.cli.sol.link.relay.unpaid = రిలే కనెక్షన్‌ను తిరస్కరించింది. మీ జర్నల్‌ను నేరుగా చేరుకోగలిగితే { $direct } కి మారండి.
 
 journal.cli.sol.link.relay.upgrade = రిలే WebSocket అప్‌గ్రేడ్‌ను నిరాకరించింది. { $relay_url } సరిచూసి మళ్ళీ ప్రయత్నించండి.
 

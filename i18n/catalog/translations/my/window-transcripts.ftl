@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = ထိုရက်ကို �
 
 journal.window.health.backlog.action.redo.scratch = ရေးထားသည့် ဖော်ပြချက်များ ပြန်လုပ်
 
-journal.window.health.backlog.bucket.description = အချို့ရက်များကို အလိုအလျောက် ထပ်စမ်းမည်။ ကျန်ရက်များအတွက် ကူညီပေးရန် လိုသည်။ ရက်တိုင်းတွင် လက်ရှိ အခြေအနေကို ပြထားသည်။
+journal.window.health.backlog.bucket.description = ဤရက်များသည် အလိုအလျောက် မပြီးနိုင်ပါ။ ရက်တိုင်းတွင် လက်ရှိ အခြေအနေကို ပြထားသည်။
 
 journal.window.health.backlog.bucket.heading = ကူညီပေးရန် လိုသည့်ရက်များ
 
@@ -5007,3 +5007,7 @@ journal.window.transcripts.folder.verb.lastchanged = နောက်ဆုံး
 journal.window.transcripts.folder.verb.moved = ရွှေ့ပြီး
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind ဆောင်းပါး
+
+journal.window.notifications.security.resolved.device = "{ $device_name }" အတွက် လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ဖြေရှင်းပြီး
+
+journal.window.notifications.security.withdrawn.device = "{ $device_name }" အတွက် လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ပြန်ရုပ်သိမ်းပြီး

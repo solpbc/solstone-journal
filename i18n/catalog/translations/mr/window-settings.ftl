@@ -307,7 +307,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] { $cap } पैकी { $listed } धागे
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $cap } पैकी { $listed } धागे · { $waiting } प्रतीक्षेत
+journal.window.settings.clues.card.meta.listed.waiting = { $cap } पैकी { $listed } धागे वापरात · { $waiting } मर्यादेबाहेर
 
 journal.window.settings.clues.card.meta.none.shared = { $cap } पैकी 0 धागे · { $shared } शेअर केलेले
 
@@ -3376,7 +3376,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
 
 journal.window.settings.spoken.language.help = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. आधीच प्रतीक्षेत असलेली रेकॉर्डिंग आणि पूर्ण झालेले ट्रान्सक्रिप्ट त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात.
 
-journal.window.settings.spoken.language.option.follow = तुमच्या जर्नलची भाषा वापरा ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (तुमच्या जर्नलची भाषा वापरा)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नाही)
 
@@ -4546,3 +4546,5 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = तु�
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ही स्ट्रिंगची सूची असली पाहिजे
 
 journal.window.settings.vision.detail.unknown.category = अज्ञात प्रकार:{ $slot1 }{ $name }
+
+journal.window.settings.clues.card.more = आणखी { $count } वापरात

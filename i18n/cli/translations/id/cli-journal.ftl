@@ -228,7 +228,7 @@ journal.cli.grab.alternatives.segments = Segmen yang tersedia di { $day }/{ $str
 
 journal.cli.grab.alternatives.streams = Aliran yang tersedia di { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = layar { $screen } di { $segment } sudah diterima tetapi belum dianalisis
+journal.cli.grab.error.captured.not.analyzed = layar { $screen } di { $segment } memiliki video, tetapi belum ada analisis
 
 journal.cli.grab.error.day.not.found = hari { $day } tidak ditemukan
 
@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = stempel waktu
 
 journal.cli.grab.level4.empty = Tidak ada frame yang memenuhi syarat dalam analisis layar ini.
 
-journal.cli.grab.level4.footer = Periksa:       { $inspect_command }{ $line_break }Simpan satu:   { $save_one_command }{ $line_break }Simpan banyak: { $save_many_command }{ $line_break }{ $line_break }Cara kerja ekstraksi:{ $line_break }  Proses dekode menelusuri video secara linear dari frame 0 — melompat ke posisi tertentu tidak aman pada{ $line_break }  laju penerimaan 1 Hz. Beban proses ditentukan oleh frame_id tertinggi yang diminta, bukan{ $line_break }  jumlahnya. Meminta ID 7,12,23 sama bebannya dengan meminta 23 saja.{ $line_break }  Gunakan mode batch jika ingin lebih dari satu frame dari layar yang sama.
+journal.cli.grab.level4.footer = Periksa:       { $inspect_command }{ $line_break }Simpan satu:   { $save_one_command }{ $line_break }Simpan banyak: { $save_many_command }{ $line_break }{ $line_break }cara kerja ekstraksi:{ $line_break }  untuk menyimpan frame, grab mendekode video dari awal hingga frame_id{ $line_break }  tertinggi yang Anda minta. menyimpan 7,12,23 sekaligus mendekode sebanyak{ $line_break }  menyimpan 23 saja. minta frame dari layar yang sama secara bersamaan.{ $line_break }  gunakan nama file gambar untuk PATH, termasuk saat menyimpan beberapa frame.
 
 journal.cli.grab.level4.legacy = 0 frame dianalisis: file menggunakan skema pra-frame_id
 
@@ -376,7 +376,7 @@ journal.cli.grab.saved = disimpan { $path }
 
 journal.cli.grab.status.analyzed = dianalisis
 
-journal.cli.grab.status.captured = diterima tetapi belum dianalisis
+journal.cli.grab.status.captured = video tersimpan, analisis tidak tersedia
 
 journal.cli.grab.status.missing.offload = dianalisis; Anda menghapus video asli setelah disalin oleh cadangan Anda
 
@@ -1694,7 +1694,7 @@ journal.cli.journal.facet.record.retired.conflict = nama faset '{ $name }' sudah
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } tidak dapat dibaca ({ $detail }); jalankan '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = snapshot yang diterima
+journal.cli.journal.facet.record.source.snapshot = snapshot
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } memerlukan { $name_argument } lalu { $into_facet } atau { $deleted_flag }
 

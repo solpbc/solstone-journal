@@ -2257,7 +2257,7 @@ journal.window.stats.backlog.scope = 过去 30 天
 
 journal.window.stats.backlog.stuck.badge = 卡住了
 
-journal.window.stats.backlog.stuck.description = 有些日期的处理会自动重试，另一些需要你处理。每个日期都显示当前状态。
+journal.window.stats.backlog.stuck.description = 这些日期无法自行完成。每个日期都显示当前状态。
 
 journal.window.stats.backlog.stuck.heading = 需要你处理的日期
 
@@ -4662,3 +4662,11 @@ journal.window.thinking.runs.quoted.task = “{ $task }”
 journal.window.thinking.runs.review.experiences = 检查重叠的经历
 
 journal.window.thinking.runs.suggest.facts = 提出有关实体的事实
+
+journal.window.network.device.id.copy.failure = 无法复制设备 ID
+
+journal.window.network.device.id.copy.success = 设备 ID 已复制
+
+journal.window.talent.story.speech.someone = 有人说：“{ $quote }”
+
+journal.window.talent.story.speech.someone.more = { $said }“{ $quote }”

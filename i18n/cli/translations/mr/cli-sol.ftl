@@ -2677,7 +2677,7 @@ journal.cli.sol.link.relay.unauthorized = रिलेने हे डिव्
 
 journal.cli.sol.link.relay.unknown = रिलेला हे जर्नल माहीत नाही. { $solstone_link_join } पुन्हा चालवा.
 
-journal.cli.sol.link.relay.unpaid = रिले खाते उपलब्ध नाही. रिले सेवा किंवा खात्याची स्थिती तपासा, किंवा { $direct } वापरा.
+journal.cli.sol.link.relay.unpaid = रिलेने कनेक्शन नाकारले. तुम्ही तुमच्या जर्नलपर्यंत थेट पोहोचू शकत असल्यास, { $direct } वर स्विच करा.
 
 journal.cli.sol.link.relay.upgrade = रिलेने WebSocket अपग्रेड नाकारले. { $relay_url } तपासा आणि पुन्हा प्रयत्न करा.
 

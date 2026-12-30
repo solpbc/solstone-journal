@@ -1575,7 +1575,7 @@ journal.window.stats.backlog.scope = मागील 30 दिवस
 
 journal.window.stats.backlog.stuck.badge = अडकले आहे
 
-journal.window.stats.backlog.stuck.description = काही दिवसांसाठी आपोआप पुन्हा प्रयत्न होतो; इतरांना तुमची मदत लागते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
+journal.window.stats.backlog.stuck.description = हे दिवस आपोआप पूर्ण होऊ शकले नाहीत. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
 
 journal.window.stats.backlog.stuck.heading = मदतीची गरज असलेले दिवस
 

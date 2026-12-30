@@ -6312,7 +6312,7 @@ journal.window.settings.clues.rules.actions = spostare o escludere un nome: spos
 
 journal.window.settings.clues.rules.mute = non vuoi più usare una faccetta per i nuovi giorni? silenziandola, la sua cronologia resta intatta. i nuovi momenti non vengono più collocati lì e le sue note non trattengono più i nomi condivisi nelle altre faccette attive.
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } indizi su { $cap } · { $waiting } in attesa
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } indizi su { $cap } in uso · { $waiting } oltre il limite
 
 journal.window.settings.clues.card.meta.listed = { $quantity ->
     [one] 1 indizio su { $cap }
@@ -7015,7 +7015,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = funz
 
 journal.window.settings.field.label.spoken.language = lingua parlata
 
-journal.window.settings.spoken.language.option.follow = segui la lingua del tuo diario ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (segui la lingua del tuo diario)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (non disponibile)
 
@@ -8867,3 +8867,9 @@ journal.window.settings.transcribe.languages.detail.local = solo sul computer de
 journal.window.sources.bluesky.activity.article.untitled = { $account } ha pubblicato un articolo senza titolo.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } ha pubblicato un articolo senza titolo, attribuito a { $writer }.
+
+journal.window.network.device.id.copy.failure = impossibile copiare l'id del dispositivo
+
+journal.window.network.device.id.copy.success = id del dispositivo copiato
+
+journal.window.settings.clues.card.more = altri { $count } in uso

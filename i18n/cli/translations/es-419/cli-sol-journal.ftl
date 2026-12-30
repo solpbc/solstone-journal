@@ -1429,7 +1429,7 @@ journal.cli.journal.facet.record.retired.conflict = el nombre de faceta '{ $name
 
 journal.cli.journal.facet.record.retired.damaged = no se pudo leer { $retired_path } ({ $detail }); ejecuta '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = instantánea capturada
+journal.cli.journal.facet.record.source.snapshot = instantánea
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } necesita { $name_argument } y después { $into_facet } o { $deleted_flag }
 
@@ -3424,7 +3424,7 @@ journal.cli.sol.link.relay.unauthorized = el servidor de retransmisión rechazó
 
 journal.cli.sol.link.relay.unknown = el servidor de retransmisión no conoce este diario. vuelve a ejecutar { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = La cuenta del servidor de retransmisión no está disponible. Revisa el estado del servicio o de la cuenta del servidor de retransmisión, o usa { $direct }.
+journal.cli.sol.link.relay.unpaid = el servidor de retransmisión rechazó la conexión. si puedes llegar a tu diario directamente, cambia a { $direct }.
 
 journal.cli.sol.link.relay.upgrade = El servidor de retransmisión rechazó la actualización a WebSocket. Revisa { $relay_url } y vuelve a intentarlo.
 

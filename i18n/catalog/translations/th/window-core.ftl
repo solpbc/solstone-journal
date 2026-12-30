@@ -1794,7 +1794,7 @@ journal.window.home.languages.unsupported.heading = solstone มีภาษา{
 
 journal.window.home.languages.unsupported.tell = เราอยากรู้ว่าอะไรใช้ได้ดีสำหรับคุณและอะไรยังไม่ดี บอกเราได้ทุกเมื่อด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
 
-journal.window.home.link.label.all.connections = ความเชื่อมโยงทั้งหมด →
+journal.window.home.link.label.all.connections = เอนทิตีทั้งหมด →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = ยกเลิกในหน้าการคิด →
 
@@ -2146,11 +2146,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } เลือกรายการนี้
 
-journal.window.home.response.briefing.invalid = คำตอบสำหรับสรุปมีรูปแบบไม่ถูกต้อง
+journal.window.home.response.briefing.invalid = หน้านี้ไม่สามารถอ่านคำตอบเกี่ยวกับเมื่อวานได้
 
-journal.window.home.response.pulse.failed = โหลด pulse ไม่ได้
+journal.window.home.response.pulse.failed = โหลดมุมมอง "วันนี้" ไม่ได้
 
-journal.window.home.response.pulse.invalid = คำตอบสำหรับ pulse มีรูปแบบไม่ถูกต้อง
+journal.window.home.response.pulse.invalid = หน้านี้ไม่สามารถอ่านสิ่งที่ journal ของคุณส่งมาได้
 
 journal.window.home.response.yesterday.failed = โหลดข้อมูลเมื่อวานไม่ได้
 
@@ -3010,7 +3010,7 @@ journal.window.search.agent.possible.names = ชื่อที่อาจต�
 
 journal.window.search.agent.protected.video = วิดีโอที่ได้รับการป้องกัน
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = สรุป
 
 journal.window.search.agent.reflection = บททบทวน
 
@@ -5095,3 +5095,21 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = ไม่พบธุรกรรมที่ตรงกัน
 
 journal.window.search.transactions.everything = ค้นหาทั้งหมด
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] เขียนจาก { $count } รายการที่ยาวที่สุดและล่าสุดจากกิจกรรมวันนี้ทั้งหมด { $total } รายการ
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] เขียนจาก { $count } รายการที่ยาวที่สุดและล่าสุดจากกิจกรรมวันนี้ทั้งหมด { $total } รายการ และสิ่งที่ journal ประมวลผลตั้งแต่ { $start_time }
+}
+
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }การตั้งค่าการเก็บรักษา{ $settings_end }ของคุณทำเครื่องหมายเสียงและวิดีโอต้นฉบับนี้ไว้ให้ลบ รายการที่ลบค้างไว้ก็แสดงอยู่ที่นี่เช่นกัน รายการที่ทำเครื่องหมายไว้จะยังไม่ถูกลบจนกว่าคุณจะสั่ง
+
+journal.window.home.shape.suggestions.review = ข้อเสนอแนะให้ตรวจทาน
+
+journal.window.home.week.peek.open.briefing = เปิดสรุป →
+
+journal.window.home.week.peek.open.briefing.accessible.name = เปิดสรุปของ { $day }
+
+journal.window.search.hit.also.matched = ที่ตรงกันเพิ่มเติมตรงนี้: { $kinds }

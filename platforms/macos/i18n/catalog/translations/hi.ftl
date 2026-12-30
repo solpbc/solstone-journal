@@ -511,3 +511,5 @@ journal.mac.setup.help = मदद लें
 journal.mac.setup.identity.refused = जर्नल ऐप यह पुष्टि नहीं कर सका कि वह इस जर्नल का इस्तेमाल कर सकता है। फिर कोशिश करने से पहले मदद लें।
 
 journal.mac.setup.location.invalid = आपका जर्नल यहाँ नहीं चल सकता। Mac फ़ॉर्मैट वाली ड्राइव पर कोई दूसरा फ़ोल्डर चुनें।
+
+journal.mac.setup.skills = जर्नल skill

@@ -3585,3 +3585,7 @@ journal.window.entities.folder.labels.show.fewer = tampilkan lebih sedikit
 journal.window.entities.response.label.too.long = batasi label maksimal { $maximum } karakter.
 
 journal.window.entities.visible.text.label.hint = satu atau dua kata tentang siapa atau apa ini, seperti teman, kucing, atau bank. jika kosong, jurnal Anda mungkin mengisinya, bahkan dengan kata yang pernah Anda hapus. jurnal Anda tidak pernah mengubah label yang Anda ketik.
+
+journal.window.network.device.id.copy.failure = tidak dapat menyalin ID perangkat
+
+journal.window.network.device.id.copy.success = ID perangkat disalin

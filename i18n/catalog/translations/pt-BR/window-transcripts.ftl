@@ -1419,7 +1419,7 @@ journal.window.search.agent.possible.names = nomes possíveis
 
 journal.window.search.agent.protected.video = vídeo protegido
 
-journal.window.search.agent.pulse = pulso
+journal.window.search.agent.pulse = resumo
 
 journal.window.search.agent.reflection = reflexão
 
@@ -3962,3 +3962,5 @@ journal.window.transcripts.folder.verb.lastchanged = última alteração
 journal.window.transcripts.folder.verb.moved = movido
 
 journal.window.transcripts.social.kind.whitewind.article = artigo do WhiteWind
+
+journal.window.search.hit.also.matched = também apareceu aqui: { $kinds }

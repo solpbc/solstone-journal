@@ -4918,3 +4918,5 @@ journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
 journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
    *[other] သင့်ဂျာနယ်သည် မတူညီသည့် ရက် { $days } ရက်မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
 }
+
+journal.window.import.ox.detail.document.choice = ဤဖိုင်သည် သင့်ဂျာနယ် သိသည့် ထုတ်ယူဖိုင် မဟုတ်ပါ။ ဖတ်ရန်နှင့် ရှာရန်အတွက် စာရွက်စာတမ်းအဖြစ် ထည့်သွင်းနိုင်သေးသည်။

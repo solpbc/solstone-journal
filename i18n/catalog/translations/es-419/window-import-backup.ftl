@@ -5648,3 +5648,5 @@ journal.window.backup.offload.storage.unknown.days = {
         [many] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } de días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
        *[other] tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $days } días diferentes. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.
 }
+
+journal.window.import.ox.detail.document.choice = este archivo no es una exportación que tu diario reconozca. igual puedes traerlo como documento para leerlo y buscarlo.

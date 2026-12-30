@@ -848,7 +848,7 @@ journal.cli.journal.facet.record.retired.conflict = ชื่อ facet "{ $name 
 
 journal.cli.journal.facet.record.retired.damaged = อ่าน { $retired_path } ไม่ได้ ({ $detail }) ให้รัน "{ $repair_command }"
 
-journal.cli.journal.facet.record.source.snapshot = บันทึกสแนปช็อตแล้ว
+journal.cli.journal.facet.record.source.snapshot = สแนปช็อต
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } ต้องระบุ { $name_argument } แล้วตามด้วย { $into_facet } หรือ { $deleted_flag }
 
@@ -2757,7 +2757,7 @@ journal.cli.sol.link.relay.unauthorized = รีเลย์ปฏิเสธ�
 
 journal.cli.sol.link.relay.unknown = รีเลย์ไม่รู้จัก journal นี้ รัน { $solstone_link_join } อีกครั้ง
 
-journal.cli.sol.link.relay.unpaid = ใช้บัญชีรีเลย์ไม่ได้ ตรวจสถานะบริการหรือบัญชีรีเลย์ หรือใช้ { $direct }
+journal.cli.sol.link.relay.unpaid = รีเลย์ปฏิเสธการเชื่อมต่อ หากคุณเข้าถึง journal ของคุณโดยตรงได้ ให้เปลี่ยนไปใช้ { $direct }
 
 journal.cli.sol.link.relay.upgrade = รีเลย์ปฏิเสธการอัปเกรดเป็น WebSocket ตรวจ { $relay_url } แล้วลองอีกครั้ง
 

@@ -6314,7 +6314,7 @@ journal.window.settings.clues.rules.actions = mover un nombre o dejarlo fuera: m
 
 journal.window.settings.clues.rules.mute = ¿ya no quieres usar una faceta para días nuevos? silenciarla conserva su historial, impide que se le agreguen momentos nuevos y evita que sus notas dejen fuera nombres compartidos en tus otras facetas activas.
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } de { $cap } pistas · { $waiting } en espera
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } de { $cap } pistas en uso · { $waiting } fuera del límite
 
 journal.window.settings.clues.card.meta.listed = { $quantity ->
     [one] 1 de { $cap } pistas
@@ -7021,7 +7021,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = se e
 
 journal.window.settings.field.label.spoken.language = idioma hablado
 
-journal.window.settings.spoken.language.option.follow = seguir el idioma de tu diario ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (seguir el idioma de tu diario)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (no disponible)
 
@@ -8873,3 +8873,9 @@ journal.window.settings.transcribe.languages.detail.local = solo en la computado
 journal.window.sources.bluesky.activity.article.untitled = { $account } publicó un artículo sin título.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } publicó un artículo sin título, con crédito a { $writer }.
+
+journal.window.network.device.id.copy.failure = no se pudo copiar el id del dispositivo
+
+journal.window.network.device.id.copy.success = id del dispositivo copiado
+
+journal.window.settings.clues.card.more = { $count } más en uso

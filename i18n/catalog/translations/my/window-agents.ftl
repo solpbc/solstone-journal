@@ -2258,7 +2258,7 @@ journal.window.stats.backlog.scope = လွန်ခဲ့သည့် 30 ရက
 
 journal.window.stats.backlog.stuck.badge = ရှေ့မဆက်နိုင်ပါ
 
-journal.window.stats.backlog.stuck.description = အချို့ရက်များကို အလိုအလျောက် ထပ်စမ်းမည်။ ကျန်ရက်များအတွက် ကူညီပေးရန် လိုသည်။ ရက်တိုင်းတွင် လက်ရှိ အခြေအနေကို ပြထားသည်။
+journal.window.stats.backlog.stuck.description = ဤရက်များသည် အလိုအလျောက် မပြီးနိုင်ပါ။ ရက်တိုင်းတွင် လက်ရှိ အခြေအနေကို ပြထားသည်။
 
 journal.window.stats.backlog.stuck.heading = ကူညီပေးရန် လိုသည့်ရက်များ
 
@@ -4664,3 +4664,11 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = ထပ်နေသည့် အတွေ့အကြုံများ စစ်ဆေးခြင်း
 
 journal.window.thinking.runs.suggest.facts = မှတ်သားထားသည့် အရာများအကြောင်း အချက်အလက်များ အကြံပြုခြင်း
+
+journal.window.network.device.id.copy.failure = စက် ID ကို ကူးယူ၍မရပါ
+
+journal.window.network.device.id.copy.success = စက် ID ကို ကူးယူပြီး
+
+journal.window.talent.story.speech.someone = တစ်စုံတစ်ဦးက ပြောခဲ့သည်။ "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

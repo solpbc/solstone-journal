@@ -848,7 +848,7 @@ journal.cli.journal.facet.record.retired.conflict = 分面名称 '{ $name }' 已
 
 journal.cli.journal.facet.record.retired.damaged = 无法读取 { $retired_path }（{ $detail }）；运行 '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = 已取得的快照
+journal.cli.journal.facet.record.source.snapshot = 快照
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } 需要 { $name_argument }，然后还要 { $into_facet } 或 { $deleted_flag }
 
@@ -2758,7 +2758,7 @@ journal.cli.sol.link.relay.unauthorized = 中继拒绝了此设备令牌。为�
 
 journal.cli.sol.link.relay.unknown = 中继无法识别此 journal。重新运行 { $solstone_link_join }。
 
-journal.cli.sol.link.relay.unpaid = 中继账户不可用。检查中继服务或账户状态，或使用 { $direct }。
+journal.cli.sol.link.relay.unpaid = 中继拒绝了连接。如果你可以直接访问你的 journal，请切换到 { $direct }。
 
 journal.cli.sol.link.relay.upgrade = 中继拒绝了 WebSocket 升级。检查 { $relay_url } 并重试。
 

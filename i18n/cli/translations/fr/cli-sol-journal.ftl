@@ -900,7 +900,7 @@ journal.cli.journal.facet.record.retired.conflict = le nom de facette "{ $name }
 
 journal.cli.journal.facet.record.retired.damaged = impossible de lire { $retired_path } ({ $detail }). lance "{ $repair_command }"
 
-journal.cli.journal.facet.record.source.snapshot = instantané pris
+journal.cli.journal.facet.record.source.snapshot = instantané
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } exige { $name_argument }, suivi de { $into_facet } ou de { $deleted_flag }
 
@@ -3107,7 +3107,7 @@ journal.cli.sol.link.relay.unauthorized = le relais a refusé le jeton de cet ap
 
 journal.cli.sol.link.relay.unknown = le relais ne reconnaît pas ce journal. relance { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = Le compte du relais est indisponible. Vérifie l’état du relais ou du compte, ou utilise { $direct }.
+journal.cli.sol.link.relay.unpaid = le relais a refusé la connexion. si tu peux joindre ton journal directement, passe à { $direct }.
 
 journal.cli.sol.link.relay.upgrade = Le relais a refusé le passage à WebSocket. Vérifie { $relay_url } et réessaie.
 

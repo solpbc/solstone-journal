@@ -2621,9 +2621,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: no se pudieron depurar los registros: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }error: no se pudo determinar la fecha de retención de la entrada: no se pudo determinar la fecha de retención de la entrada
+journal.cli.maintenance.health.prune.undateable = { $indent }error: no se pudo determinar la fecha de retención de la entrada
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }
 
 journal.cli.maintenance.health.unavailable = los servicios de mantenimiento del diario no están disponibles.
 
@@ -2677,7 +2677,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Rutina de mantenimiento desconocida: { $id }. Ejecuta `{ $command }` para ver las rutinas disponibles.
 
-journal.cli.maintenance.schedule.error = Error al leer o actualizar { $path }: { $error } (causa: { $error })
+journal.cli.maintenance.schedule.error = error al leer o actualizar { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = no se pudo completar la E/S de la programación: { $detail }
 
@@ -2811,7 +2811,7 @@ journal.cli.speakers.backfill.error.lock = no se pudo obtener el bloqueo de ejec
 
 journal.cli.speakers.backfill.error.scan = no se pudo escanear el relleno: { $error }
 
-journal.cli.grab.status.captured = capturada pero no analizada
+journal.cli.grab.status.captured = video guardado, sin análisis disponible
 
 journal.cli.grab.status.analyzed = analizada
 
@@ -2877,7 +2877,7 @@ journal.cli.grab.level4.legacy = 0 fotogramas analizados: el archivo usa el esqu
 
 journal.cli.grab.level4.empty = No hay fotogramas aptos en el análisis de esta pantalla.
 
-journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }Cómo funciona la extracción:{ $line_break }  El video se decodifica en orden desde el fotograma 0. No es seguro saltar{ $line_break }  a una posición del video con una frecuencia de captura de 1 Hz. El costo{ $line_break }  depende del frame_id más alto, no de cuántos pidas. Pedir los ids 7,12,23 cuesta lo mismo que pedir solo el 23.{ $line_break }  Usa el modo por lotes para extraer varios fotogramas de la misma pantalla.
+journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }cómo funciona la extracción:{ $line_break }  para guardar fotogramas, grab decodifica el video desde el inicio hasta la{ $line_break }  frame_id más alta que pidas. guardar 7,12,23 de una vez decodifica tantos{ $line_break }  fotogramas como guardar solo 23. pide juntos los fotogramas de la misma pantalla.{ $line_break }  usa un nombre de archivo de imagen para PATH, incluso al guardar varios fotogramas.
 
 journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Todavía puedes consultar los metadatos de fotogramas que aparecen arriba.{ $line_break }{ $line_break }Inspeccionar: { $command }
 
@@ -2907,7 +2907,7 @@ journal.cli.grab.error.out.requires.five.tokens = { $out_flag } requiere day str
 
 journal.cli.grab.error.multiple.ids.require.out = varios ids de fotograma requieren { $out_flag }
 
-journal.cli.grab.error.captured.not.analyzed = hay una grabación de la pantalla { $screen } en { $segment }, pero aún no se analizó
+journal.cli.grab.error.captured.not.analyzed = la pantalla { $screen } en { $segment } tiene video, pero no análisis
 
 journal.cli.grab.error.frame.not.found = no se encontró el id de fotograma { $frame_id } en { $screen } para { $segment }
 

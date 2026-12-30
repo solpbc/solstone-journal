@@ -1885,7 +1885,7 @@ journal.window.home.languages.unsupported.heading = solstone 现在有{ $languag
 
 journal.window.home.languages.unsupported.tell = 我们想知道哪些对你有用，哪些还不行。随时可以在支持页面用“创建报告”告诉我们。
 
-journal.window.home.link.label.all.connections = 全部关联 →
+journal.window.home.link.label.all.connections = 全部实体 →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = 在思考页取消 →
 
@@ -2271,11 +2271,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } 选择此项
 
-journal.window.home.response.briefing.invalid = 简报响应格式错误
+journal.window.home.response.briefing.invalid = 此页面无法读取有关昨天的回复。
 
-journal.window.home.response.pulse.failed = 无法加载 Pulse
+journal.window.home.response.pulse.failed = 无法加载“今天”视图。
 
-journal.window.home.response.pulse.invalid = Pulse 响应格式错误
+journal.window.home.response.pulse.invalid = 此页面无法读取你的 journal 发送的内容。
 
 journal.window.home.response.yesterday.failed = 无法加载昨天。
 
@@ -3148,7 +3148,7 @@ journal.window.search.agent.possible.names = 可能的名称
 
 journal.window.search.agent.protected.video = 受保护的视频
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = 摘要
 
 journal.window.search.agent.reflection = 回顾
 
@@ -5272,3 +5272,21 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = 没有匹配的交易。
 
 journal.window.search.transactions.everything = 搜索全部内容
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] 基于今天 { $total } 项活动中最长和最新的 { $count } 项生成。
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] 基于今天 { $total } 项活动中最长和最新的 { $count } 项，以及你的 journal 自 { $start_time } 以来处理的内容生成。
+}
+
+journal.window.home.originals.copy.card.subhead.retention = 你的{ $settings_start }保留设置{ $settings_end }已将这些原始音频和视频标记为待删除。删除未完成而留下的内容也会列在这里。在你说可以之前，这里标记的内容不会被删除。
+
+journal.window.home.shape.suggestions.review = 待检查的建议
+
+journal.window.home.week.peek.open.briefing = 打开简报 →
+
+journal.window.home.week.peek.open.briefing.accessible.name = 打开 { $day } 的简报
+
+journal.window.search.hit.also.matched = 此处还匹配了：{ $kinds }

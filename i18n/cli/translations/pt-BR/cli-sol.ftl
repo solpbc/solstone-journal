@@ -2703,7 +2703,7 @@ journal.cli.sol.link.relay.unauthorized = o retransmissor recusou o token deste 
 
 journal.cli.sol.link.relay.unknown = o retransmissor não conhece este diário. execute { $solstone_link_join } de novo.
 
-journal.cli.sol.link.relay.unpaid = A conta do retransmissor não está disponível. Verifique o estado do serviço ou da conta do retransmissor, ou use { $direct }.
+journal.cli.sol.link.relay.unpaid = a retransmissão recusou a conexão. se você conseguir alcançar o seu diário diretamente, mude para { $direct }.
 
 journal.cli.sol.link.relay.upgrade = O retransmissor recusou o upgrade para WebSocket. Verifique { $relay_url } e tente novamente.
 

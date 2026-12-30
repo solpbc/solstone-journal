@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = ช่วงที่มีใน { $da
 
 journal.cli.grab.alternatives.streams = สตรีมข้อมูลที่มีในวันที่ { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = บันทึกหน้าจอ { $screen } ในช่วง { $segment } แล้ว แต่ยังไม่ได้วิเคราะห์
+journal.cli.grab.error.captured.not.analyzed = หน้าจอ { $screen } ในช่วง { $segment } มีวิดีโอ แต่ยังไม่มีการวิเคราะห์
 
 journal.cli.grab.error.day.not.found = ไม่พบวันที่ { $day }
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = ตราประทับเวลา
 
 journal.cli.grab.level4.empty = ไม่มีเฟรมที่เข้าเกณฑ์ในการวิเคราะห์หน้าจอนี้
 
-journal.cli.grab.level4.footer = ตรวจสอบ:    { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:   { $save_one_command }{ $line_break }บันทึกหลายเฟรม:  { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  ระบบถอดรหัสวิดีโอตามลำดับจากเฟรม 0 การข้ามไปยังเฟรมอื่นไม่ปลอดภัย{ $line_break }  เมื่อบันทึกที่ 1 Hz ทรัพยากรที่ใช้ขึ้นกับ frame_id สูงสุดที่ขอเป็นหลัก{ $line_break }  ไม่ใช่จำนวนเฟรม ขอ ID 7,12,23 ใช้ทรัพยากรเท่ากับขอ 23 เพียงเฟรมเดียว{ $line_break }  ใช้โหมดชุดเมื่อต้องการหลายเฟรมจากหน้าจอเดียวกัน
+journal.cli.grab.level4.footer = ตรวจสอบ:        { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:  { $save_one_command }{ $line_break }บันทึกหลายเฟรม: { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  เมื่อบันทึกเฟรม grab จะถอดรหัสวิดีโอตั้งแต่ต้นจนถึง frame_id สูงสุดที่คุณขอ{ $line_break }  การบันทึก 7,12,23 ในครั้งเดียวจะถอดรหัสจำนวนเฟรมเท่ากับบันทึก 23 เพียงเฟรมเดียว{ $line_break }  ขอเฟรมจากหน้าจอเดียวกันพร้อมกัน{ $line_break }  ใช้ชื่อไฟล์รูปภาพสำหรับ PATH แม้เมื่อบันทึกหลายเฟรม
 
 journal.cli.grab.level4.legacy = วิเคราะห์ 0 เฟรม: ไฟล์ใช้สคีมาก่อนมี frame_id
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = บันทึก { $path } แล้ว
 
 journal.cli.grab.status.analyzed = วิเคราะห์แล้ว
 
-journal.cli.grab.status.captured = บันทึกแล้ว ยังไม่ได้วิเคราะห์
+journal.cli.grab.status.captured = บันทึกวิดีโอแล้ว ไม่มีการวิเคราะห์
 
 journal.cli.grab.status.missing.offload = วิเคราะห์แล้ว คุณลบวิดีโอต้นฉบับหลังจากระบบสำรองข้อมูลคัดลอกวิดีโอไว้
 
@@ -1240,9 +1240,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: ลบบันทึกไม่ได้: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }ข้อผิดพลาด: ระบุวันที่เก็บรักษาของรายการไม่ได้: ระบุวันที่เก็บรักษาของรายการไม่ได้
+journal.cli.maintenance.health.prune.undateable = { $indent }ข้อผิดพลาด: ระบุวันที่เก็บรักษาของรายการไม่ได้
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }ข้อผิดพลาด: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }ข้อผิดพลาด: { $detail }
 
 journal.cli.maintenance.health.unavailable = บริการบำรุงรักษาของ journal ไม่พร้อมใช้งาน
 
@@ -1294,7 +1294,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = ไม่รู้จักงานบำรุงรักษา: { $id } เรียกใช้ `{ $command }` เพื่อดูงานที่ใช้ได้
 
-journal.cli.maintenance.schedule.error = อ่านหรืออัปเดต { $path } ไม่สำเร็จ: { $error } (สาเหตุ: { $error })
+journal.cli.maintenance.schedule.error = อ่านหรืออัปเดต { $path } ไม่สำเร็จ: { $error }
 
 journal.cli.maintenance.schedule.io = I/O ของกำหนดการล้มเหลว: { $detail }
 

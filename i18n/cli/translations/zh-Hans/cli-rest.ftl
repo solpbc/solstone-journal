@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } 中的可用段：
 
 journal.cli.grab.alternatives.streams = { $day } 中的可用流：
 
-journal.cli.grab.error.captured.not.analyzed = { $segment } 中的屏幕 { $screen } 已有视频，但尚未分析
+journal.cli.grab.error.captured.not.analyzed = { $segment } 中的屏幕 { $screen } 有视频，但没有分析
 
 journal.cli.grab.error.day.not.found = 找不到 { $day } 这一天
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = 时间戳
 
 journal.cli.grab.level4.empty = 此屏幕的分析里没有合格帧。
 
-journal.cli.grab.level4.footer = 检查：      { $inspect_command }{ $line_break }保存一帧：  { $save_one_command }{ $line_break }保存多帧：  { $save_many_command }{ $line_break }{ $line_break }提取方式：{ $line_break }  解码从第 0 帧起按顺序进行。采样频率为 1 Hz，直接跳转不可靠。{ $line_break }  开销取决于请求中最大的 frame_id，与请求的帧数无关。{ $line_break }  请求 ID 7,12,23 与只请求 23 的开销相同。{ $line_break }  要从同一屏幕提取多帧，优先使用批量模式。
+journal.cli.grab.level4.footer = 检查：      { $inspect_command }{ $line_break }保存一帧：  { $save_one_command }{ $line_break }保存多帧：  { $save_many_command }{ $line_break }{ $line_break }提取方式：{ $line_break }  保存帧时，grab 会从视频开头解码到你请求的最高 frame_id。{ $line_break }  一次保存 7,12,23 与只保存 23 解码的帧数相同。{ $line_break }  请一起请求同一屏幕的帧。{ $line_break }  即使保存多帧，也请为 PATH 使用图片文件名。
 
 journal.cli.grab.level4.legacy = 已分析 0 帧：文件使用没有 frame_id 的旧版模式
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = 已保存 { $path }
 
 journal.cli.grab.status.analyzed = 已分析
 
-journal.cli.grab.status.captured = 已有视频，尚未分析
+journal.cli.grab.status.captured = 视频已保存，无可用分析
 
 journal.cli.grab.status.missing.offload = 已分析；备份复制原始视频后，你删除了它
 
@@ -1240,9 +1240,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: 无法清理日志：{ $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }错误：无法判断该条目的保留日期：无法判断该条目的保留日期
+journal.cli.maintenance.health.prune.undateable = { $indent }错误：无法判断该条目的保留日期
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }错误：{ $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }错误：{ $detail }
 
 journal.cli.maintenance.health.unavailable = journal 的维护服务不可用。
 
@@ -1294,7 +1294,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = 未知维护例程：{ $id }。运行 `{ $command }` 查看可用例程。
 
-journal.cli.maintenance.schedule.error = 读取或更新 { $path } 出错：{ $error }（原因：{ $error }）
+journal.cli.maintenance.schedule.error = 读取或更新 { $path } 出错：{ $error }
 
 journal.cli.maintenance.schedule.io = 时间表 I/O 失败：{ $detail }
 

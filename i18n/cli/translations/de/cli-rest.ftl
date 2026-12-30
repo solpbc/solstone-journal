@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = Verfügbare Segmente in { $day }/{ $str
 
 journal.cli.grab.alternatives.streams = Verfügbare Datenströme in { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = Bildschirm { $screen } in { $segment } ist erfasst, aber nicht analysiert
+journal.cli.grab.error.captured.not.analyzed = Bildschirm { $screen } in { $segment } hat ein Video, aber keine Analyse
 
 journal.cli.grab.error.day.not.found = Tag { $day } nicht gefunden
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = Zeitstempel
 
 journal.cli.grab.level4.empty = Die Analyse dieses Bildschirms enthält keine geeigneten Frames.
 
-journal.cli.grab.level4.footer = Ansehen: { $inspect_command }{ $line_break }Eins speichern: { $save_one_command }{ $line_break }Mehrere speichern: { $save_many_command }{ $line_break }{ $line_break }So funktioniert die Extraktion:{ $line_break }  Das Video wird ab Frame 0 der Reihe nach dekodiert. Bei 1 Hz ist es nicht{ $line_break }  sicher, direkt zu einer Stelle zu springen. Der Aufwand hängt vor allem von{ $line_break }  der höchsten frame_id ab. Die IDs 7,12,23 anzufordern kostet so viel wie 23 allein.{ $line_break }  Verwende den Stapelmodus, wenn du mehrere Frames desselben Bildschirms brauchst.
+journal.cli.grab.level4.footer = Ansehen:            { $inspect_command }{ $line_break }Eins speichern:     { $save_one_command }{ $line_break }Mehrere speichern:  { $save_many_command }{ $line_break }{ $line_break }So funktioniert die Extraktion:{ $line_break }  zum Speichern von Frames dekodiert grab das Video von Anfang an bis zur höchsten{ $line_break }  angeforderten frame_id. 7,12,23 in einem Durchgang zu speichern dekodiert so viele{ $line_break }  Frames wie 23 allein. fordere Frames desselben Bildschirms zusammen an.{ $line_break }  verwende für PATH einen Bilddateinamen, auch beim Speichern mehrerer Frames.
 
 journal.cli.grab.level4.legacy = 0 Frames analysiert: die Datei verwendet das Schema vor frame_id
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = gespeichert { $path }
 
 journal.cli.grab.status.analyzed = analysiert
 
-journal.cli.grab.status.captured = erfasst, aber nicht analysiert
+journal.cli.grab.status.captured = Video gespeichert, keine Analyse verfügbar
 
 journal.cli.grab.status.missing.offload = analysiert; du hast das Originalvideo gelöscht, nachdem deine Sicherung es kopiert hat
 
@@ -1255,9 +1255,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: Protokolle konnten nicht ausgedünnt werden: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }Fehler: das Aufbewahrungsdatum des Eintrags konnte nicht bestimmt werden: das Aufbewahrungsdatum des Eintrags konnte nicht bestimmt werden
+journal.cli.maintenance.health.prune.undateable = { $indent }Fehler: das Aufbewahrungsdatum des Eintrags konnte nicht bestimmt werden
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }Fehler: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }Fehler: { $detail }
 
 journal.cli.maintenance.health.unavailable = die Wartungsdienste des Journals sind nicht verfügbar.
 
@@ -1310,7 +1310,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Unbekannte Wartungsroutine: { $id }. Führ `{ $command }` aus, um die verfügbaren Routinen zu sehen.
 
-journal.cli.maintenance.schedule.error = Fehler beim Lesen/Aktualisieren von { $path }: { $error } (Ursache: { $error })
+journal.cli.maintenance.schedule.error = Fehler beim Lesen/Aktualisieren von { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = die E/A des Zeitplans ist nicht gelungen: { $detail }
 

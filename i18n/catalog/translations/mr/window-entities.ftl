@@ -3888,3 +3888,7 @@ journal.window.time.duration.week.count = { $quantity ->
     [one] { $count } आठवडा
    *[other] { $count } आठवडे
 }
+
+journal.window.network.device.id.copy.failure = डिव्हाइस ID कॉपी करता आला नाही
+
+journal.window.network.device.id.copy.success = डिव्हाइस ID कॉपी झाला

@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = Tag priorisieren
 
 journal.window.health.backlog.action.redo.scratch = Zusammenfassungen neu erstellen
 
-journal.window.health.backlog.bucket.description = manche Tage werden automatisch erneut versucht; andere brauchen deine Hilfe. jeder Tag zeigt seinen aktuellen Status.
+journal.window.health.backlog.bucket.description = diese Tage konnten nicht von selbst fertig werden. jeder Tag zeigt seinen aktuellen Status.
 
 journal.window.health.backlog.bucket.heading = Tage, die Hilfe brauchen
 
@@ -5484,3 +5484,7 @@ journal.window.transcripts.folder.verb.lastchanged = zuletzt geändert
 journal.window.transcripts.folder.verb.moved = verschoben
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind-Artikel
+
+journal.window.notifications.security.resolved.device = Hinweis zur Sicherheitsaktualisierung für „{ $device_name }“ behoben
+
+journal.window.notifications.security.withdrawn.device = Hinweis zur Sicherheitsaktualisierung für „{ $device_name }“ zurückgezogen

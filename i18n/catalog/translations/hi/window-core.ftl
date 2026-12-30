@@ -1900,7 +1900,7 @@ journal.window.home.languages.unsupported.heading = solstone अब { $language 
 
 journal.window.home.languages.unsupported.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
 
-journal.window.home.link.label.all.connections = सभी संबंध →
+journal.window.home.link.label.all.connections = सभी पहचानी गई इकाइयाँ →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = विश्लेषण पेज पर रद्द करें →
 
@@ -2308,11 +2308,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } यह आइटम चुनें
 
-journal.window.home.response.briefing.invalid = सार के जवाब का फ़ॉर्मैट गलत है
+journal.window.home.response.briefing.invalid = यह पेज बीते कल के बारे में मिला जवाब नहीं पढ़ सका।
 
-journal.window.home.response.pulse.failed = पल्स लोड नहीं हो सका
+journal.window.home.response.pulse.failed = "आज" दृश्य लोड नहीं हो सका।
 
-journal.window.home.response.pulse.invalid = पल्स के जवाब का फ़ॉर्मैट गलत है
+journal.window.home.response.pulse.invalid = यह पेज पढ़ नहीं सका कि आपके जर्नल ने क्या भेजा।
 
 journal.window.home.response.yesterday.failed = बीते कल का डेटा लोड नहीं हो सका।
 
@@ -3207,7 +3207,7 @@ journal.window.search.agent.possible.names = संभावित नाम
 
 journal.window.search.agent.protected.video = संरक्षित वीडियो
 
-journal.window.search.agent.pulse = पल्स
+journal.window.search.agent.pulse = सार
 
 journal.window.search.agent.reflection = हफ़्ते की समीक्षा
 
@@ -5384,3 +5384,23 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = कोई लेन-देन मेल नहीं खाया।
 
 journal.window.search.transactions.everything = सब कुछ खोजें
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] आज की { $total } गतिविधि में से { $count } (सबसे लंबी और सबसे नई) से लिखा गया।
+   *[other] आज की { $total } गतिविधियों में से { $count } (सबसे लंबी और सबसे नई) से लिखा गया।
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] आज की { $total } गतिविधि में से { $count } (सबसे लंबी और सबसे नई) और { $start_time } के बाद जर्नल में हुई प्रोसेसिंग से लिखा गया।
+   *[other] आज की { $total } गतिविधियों में से { $count } (सबसे लंबी और सबसे नई) और { $start_time } के बाद जर्नल में हुई प्रोसेसिंग से लिखा गया।
+}
+
+journal.window.home.originals.copy.card.subhead.retention = डेटा रखने की आपकी { $settings_start }सेटिंग्स{ $settings_end } ने इस मूल ऑडियो और वीडियो को मिटाने के लिए चिह्नित किया है। मिटाने की अधूरी कार्रवाइयों से बची चीज़ें भी यहाँ हैं। यहाँ चिह्नित कोई भी चीज़ आपकी मंज़ूरी के बिना नहीं मिटती।
+
+journal.window.home.shape.suggestions.review = समीक्षा के लिए सुझाव
+
+journal.window.home.week.peek.open.briefing = सार खोलें →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } का सार खोलें
+
+journal.window.search.hit.also.matched = यहाँ यह भी मिला: { $kinds }

@@ -3628,3 +3628,7 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.items.notice.degraded.days = sesuatu dari { $days } tidak dapat dibaca, jadi daftar ini mungkin tidak lengkap.
+
+journal.window.talent.story.speech.someone = Seseorang berkata: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

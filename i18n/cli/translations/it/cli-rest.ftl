@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = Segmenti disponibili in { $day }/{ $str
 
 journal.cli.grab.alternatives.streams = Flussi disponibili in { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = in { $segment } c'è una registrazione dello schermo { $screen }, ma manca l'analisi
+journal.cli.grab.error.captured.not.analyzed = lo schermo { $screen } in { $segment } ha un video, ma nessuna analisi
 
 journal.cli.grab.error.day.not.found = giorno { $day } non trovato
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = timestamp
 
 journal.cli.grab.level4.empty = L'analisi di questo schermo non contiene fotogrammi idonei.
 
-journal.cli.grab.level4.footer = Ispeziona: { $inspect_command }{ $line_break }Salva uno: { $save_one_command }{ $line_break }Salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }Come funziona l'estrazione:{ $line_break }  Il video viene decodificato in sequenza dal fotogramma 0. A 1 Hz non è{ $line_break }  sicuro saltare direttamente a un punto del video. Il costo dipende soprattutto{ $line_break }  dal frame_id più alto. Richiedere gli ID 7,12,23 costa quanto richiedere solo il 23.{ $line_break }  Usa la modalità in batch per più fotogrammi dello stesso schermo.
+journal.cli.grab.level4.footer = Ispeziona:            { $inspect_command }{ $line_break }Salva uno:            { $save_one_command }{ $line_break }Salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }come funziona l'estrazione:{ $line_break }  per salvare i fotogrammi, grab decodifica il video dall'inizio fino alla{ $line_break }  frame_id più alta richiesta. salvare 7,12,23 insieme decodifica tanti fotogrammi{ $line_break }  quanti salvarne 23 da solo. richiedi insieme i fotogrammi dello stesso schermo.{ $line_break }  usa un nome file immagine per PATH, anche quando salvi più fotogrammi.
 
 journal.cli.grab.level4.legacy = 0 fotogrammi analizzati: il file usa lo schema pre-frame_id
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = salvato { $path }
 
 journal.cli.grab.status.analyzed = analizzato
 
-journal.cli.grab.status.captured = acquisito ma non analizzato
+journal.cli.grab.status.captured = video salvato, nessuna analisi disponibile
 
 journal.cli.grab.status.missing.offload = analizzato; hai eliminato il video originale dopo che il tuo backup lo ha copiato
 
@@ -1276,9 +1276,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: non è stato possibile pulire i log: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }errore: non è stato possibile determinare la data di conservazione dell'elemento: non è stato possibile determinare la data di conservazione dell'elemento
+journal.cli.maintenance.health.prune.undateable = { $indent }errore: non è stato possibile determinare la data di conservazione dell'elemento
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }errore: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }errore: { $detail }
 
 journal.cli.maintenance.health.unavailable = i servizi di manutenzione del diario non sono disponibili.
 
@@ -1332,7 +1332,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Routine di manutenzione sconosciuta: { $id }. Esegui `{ $command }` per vedere le routine disponibili.
 
-journal.cli.maintenance.schedule.error = Errore di lettura/aggiornamento di { $path }: { $error } (causa: { $error })
+journal.cli.maintenance.schedule.error = errore di lettura/aggiornamento di { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = l'I/O della pianificazione non è riuscito: { $detail }
 

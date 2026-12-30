@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = రోజుకు ప్ర�
 
 journal.window.health.backlog.action.redo.scratch = సారాంశాలను మళ్ళీ రాయండి
 
-journal.window.health.backlog.bucket.description = కొన్ని రోజుల పనిని ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది. మిగతావాటికి మీ సహాయం కావాలి. ప్రతి రోజు స్థితి కనిపిస్తుంది.
+journal.window.health.backlog.bucket.description = ఈ రోజుల పని దానంతట అదే పూర్తి కాలేదు. ప్రతి రోజు స్థితి కనిపిస్తుంది.
 
 journal.window.health.backlog.bucket.heading = సహాయం కావలసిన రోజులు
 
@@ -5482,3 +5482,7 @@ journal.window.transcripts.folder.verb.lastchanged = చివరిగా మ�
 journal.window.transcripts.folder.verb.moved = తరలింది
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind వ్యాసం
+
+journal.window.notifications.security.resolved.device = "{ $device_name }" కోసం భద్రతా అప్‌డేట్ నోటీసు పరిష్కారమైంది
+
+journal.window.notifications.security.withdrawn.device = "{ $device_name }" కోసం భద్రతా అప్‌డేట్ నోటీసు వెనక్కి తీసుకోబడింది

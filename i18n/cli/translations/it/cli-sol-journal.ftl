@@ -900,7 +900,7 @@ journal.cli.journal.facet.record.retired.conflict = il nome di faccetta '{ $name
 
 journal.cli.journal.facet.record.retired.damaged = non è stato possibile leggere { $retired_path } ({ $detail }); esegui '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = istantanea acquisita
+journal.cli.journal.facet.record.source.snapshot = istantanea
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } richiede { $name_argument } e poi { $into_facet } o { $deleted_flag }
 
@@ -3107,7 +3107,7 @@ journal.cli.sol.link.relay.unauthorized = il relay ha rifiutato il token di ques
 
 journal.cli.sol.link.relay.unknown = il relay non conosce questo diario. esegui di nuovo { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = L'account del relay non è disponibile. Controlla lo stato del servizio/account del relay o usa { $direct }.
+journal.cli.sol.link.relay.unpaid = il relay ha rifiutato la connessione. se puoi raggiungere il tuo diario direttamente, passa a { $direct }.
 
 journal.cli.sol.link.relay.upgrade = Il relay ha rifiutato il passaggio a WebSocket. Controlla { $relay_url } e riprova.
 

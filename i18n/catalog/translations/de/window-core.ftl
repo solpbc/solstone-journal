@@ -1923,7 +1923,7 @@ journal.window.home.languages.unsupported.heading = solstone gibt es jetzt auf {
 
 journal.window.home.languages.unsupported.tell = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
 
-journal.window.home.link.label.all.connections = alle Verbindungen →
+journal.window.home.link.label.all.connections = alle Entitäten →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = abbrechen auf der Seite Denken →
 
@@ -2329,11 +2329,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } dieses Element auswählen
 
-journal.window.home.response.briefing.invalid = Fehlerhafte Briefing-Antwort
+journal.window.home.response.briefing.invalid = diese Seite konnte die Antwort zu gestern nicht lesen.
 
-journal.window.home.response.pulse.failed = Puls konnte nicht geladen werden
+journal.window.home.response.pulse.failed = die Ansicht „Heute“ konnte nicht geladen werden.
 
-journal.window.home.response.pulse.invalid = Fehlerhafte Puls-Antwort
+journal.window.home.response.pulse.invalid = diese Seite konnte nicht lesen, was dein Journal gesendet hat.
 
 journal.window.home.response.yesterday.failed = der gestrige Tag konnte nicht geladen werden.
 
@@ -3232,7 +3232,7 @@ journal.window.search.agent.possible.names = mögliche Namen
 
 journal.window.search.agent.protected.video = geschütztes Video
 
-journal.window.search.agent.pulse = Puls
+journal.window.search.agent.pulse = Zusammenfassung
 
 journal.window.search.agent.reflection = Rückblick
 
@@ -5412,3 +5412,23 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = keine passenden Transaktionen.
 
 journal.window.search.transactions.everything = alles durchsuchen
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+        [one] geschrieben aus { $count } von { $total } heutigen Aktivität, der längsten und der neuesten.
+       *[other] geschrieben aus { $count } von { $total } heutigen Aktivitäten, den längsten und den neuesten.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] geschrieben aus { $count } von { $total } heutigen Aktivität, der längsten und der neuesten, und dem, was dein Journal seit { $start_time } verarbeitet hat.
+   *[other] geschrieben aus { $count } von { $total } heutigen Aktivitäten, den längsten und den neuesten, und dem, was dein Journal seit { $start_time } verarbeitet hat.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = deine { $settings_start }Aufbewahrungseinstellungen{ $settings_end } haben diese Audio- und Video-Originale zum Löschen markiert. alles, was eine Löschung unfertig gelassen hat, ist ebenfalls aufgelistet. nichts, was hier markiert ist, wird gelöscht, bis du es sagst.
+
+journal.window.home.shape.suggestions.review = Vorschläge zu prüfen
+
+journal.window.home.week.peek.open.briefing = Briefing öffnen →
+
+journal.window.home.week.peek.open.briefing.accessible.name = Briefing für { $day } öffnen
+
+journal.window.search.hit.also.matched = hier ebenfalls gefunden: { $kinds }

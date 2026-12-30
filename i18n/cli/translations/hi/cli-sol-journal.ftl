@@ -889,7 +889,7 @@ journal.cli.journal.facet.record.retired.conflict = पहलू नाम '{ $n
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } पढ़ा नहीं गया ({ $detail })। '{ $repair_command }' चलाएँ।
 
-journal.cli.journal.facet.record.source.snapshot = लिया गया स्नैपशॉट
+journal.cli.journal.facet.record.source.snapshot = स्नैपशॉट
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } के बाद { $name_argument } और फिर { $into_facet } या { $deleted_flag } चाहिए
 
@@ -2957,7 +2957,7 @@ journal.cli.sol.link.relay.unauthorized = रिले ने इस डिव�
 
 journal.cli.sol.link.relay.unknown = रिले इस जर्नल को नहीं पहचानता। { $solstone_link_join } फिर चलाएँ।
 
-journal.cli.sol.link.relay.unpaid = रिले खाता उपलब्ध नहीं है। रिले सेवा या खाते की स्थिति जाँचें या { $direct } इस्तेमाल करें।
+journal.cli.sol.link.relay.unpaid = रिले ने कनेक्शन अस्वीकार कर दिया। अगर आप अपने जर्नल तक सीधे पहुँच सकते हैं, तो { $direct } पर स्विच करें।
 
 journal.cli.sol.link.relay.upgrade = रिले ने WebSocket अपग्रेड अस्वीकार किया। { $relay_url } जाँचें और फिर कोशिश करें।
 

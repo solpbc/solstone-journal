@@ -234,7 +234,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } मधील उ�
 
 journal.cli.grab.alternatives.streams = { $day } मधील उपलब्ध स्ट्रीम:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment } मधील स्क्रीन { $screen } घेतली आहे, पण तपासलेली नाही
+journal.cli.grab.error.captured.not.analyzed = { $segment } मधील स्क्रीन { $screen } मध्ये व्हिडिओ आहे, पण विश्लेषण नाही
 
 journal.cli.grab.error.day.not.found = दिवस { $day } सापडला नाही
 
@@ -346,7 +346,7 @@ journal.cli.grab.header.timestamp = टाइमस्टँप
 
 journal.cli.grab.level4.empty = या स्क्रीनच्या तपासणीत कोणत्याही योग्य फ्रेम नाहीत.
 
-journal.cli.grab.level4.footer = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह करा: { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढून घेणे कसे चालते:{ $line_break }  डीकोडिंग फ्रेम 0 पासून क्रमाने पुढे जाते. 1 Hz घेण्याच्या दरामुळे थेट शोधणे सुरक्षित नाही.{ $line_break }  खर्च एकूण संख्येपेक्षा मागितलेल्या सर्वात मोठ्या frame_id वर ठरतो. 7, 12, 23 ID मागितल्यास{ $line_break }  फक्त 23 मागितल्याइतकाच वेळ लागतो. एकाच स्क्रीनवरून एकापेक्षा जास्त फ्रेम हव्या असल्यास{ $line_break }  बॅच मोड वापरा.
+journal.cli.grab.level4.footer = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह करा: { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढणे कसे चालते:{ $line_break }  फ्रेम सेव्ह करण्यासाठी grab सुरुवातीपासून तुम्ही मागितलेल्या सर्वात मोठ्या{ $line_break }  frame_id पर्यंत व्हिडिओ डीकोड करतो. एकाच वेळी 7,12,23 सेव्ह केल्यास फक्त 23{ $line_break }  सेव्ह करण्याइतक्याच फ्रेम डीकोड होतात. एकाच स्क्रीनच्या फ्रेम एकत्र मागा.{ $line_break }  अनेक फ्रेम सेव्ह करतानाही PATH साठी इमेज फाइलचे नाव वापरा.
 
 journal.cli.grab.level4.legacy = 0 फ्रेम तपासल्या: फाइल frame_id आधीची स्कीमा वापरते
 
@@ -382,7 +382,7 @@ journal.cli.grab.saved = { $path } सेव्ह केले
 
 journal.cli.grab.status.analyzed = तपासलेले
 
-journal.cli.grab.status.captured = घेतले, पण तपासलेले नाही
+journal.cli.grab.status.captured = व्हिडिओ सेव्ह झाला, विश्लेषण उपलब्ध नाही
 
 journal.cli.grab.status.missing.offload = तपासलेले; तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
@@ -1726,7 +1726,7 @@ journal.cli.journal.facet.record.retired.conflict = '{ $name }' हे पैल
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } वाचता आली नाही ({ $detail }); '{ $repair_command }' चालवा
 
-journal.cli.journal.facet.record.source.snapshot = घेतलेला स्नॅपशॉट
+journal.cli.journal.facet.record.source.snapshot = स्नॅपशॉट
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } साठी { $name_argument } आणि नंतर { $into_facet } किंवा { $deleted_flag } आवश्यक आहे
 

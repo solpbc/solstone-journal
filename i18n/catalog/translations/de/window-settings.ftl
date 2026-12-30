@@ -989,7 +989,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] { $listed } von { $cap } Hinweisen
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen · { $waiting } auf der Warteliste
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } von { $cap } Hinweisen aktiv · { $waiting } außerhalb des Limits
 
 journal.window.settings.clues.card.meta.none.shared = 0 von { $cap } Hinweisen · { $shared } in mehreren Facetten
 
@@ -6840,7 +6840,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = läu
 
 journal.window.settings.field.label.spoken.language = gesprochene Sprache
 
-journal.window.settings.spoken.language.option.follow = Sprache deines Journals folgen ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (Sprache deines Journals folgen)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (nicht verfügbar)
 
@@ -8637,3 +8637,9 @@ journal.window.settings.transcribe.languages.detail.local = nur auf dem Computer
 journal.window.sources.bluesky.activity.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } hat einen Artikel ohne Titel veröffentlicht, { $writer } zugeschrieben.
+
+journal.window.network.device.id.copy.failure = Geräte-ID konnte nicht kopiert werden
+
+journal.window.network.device.id.copy.success = Geräte-ID kopiert
+
+journal.window.settings.clues.card.more = { $count } weitere aktiv

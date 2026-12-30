@@ -535,7 +535,7 @@ journal.window.health.backlog.action.process.now = priorizar dia
 
 journal.window.health.backlog.action.redo.scratch = refazer textos gerados
 
-journal.window.health.backlog.bucket.description = alguns dias têm nova tentativa automática; outros precisam da sua ajuda. cada dia mostra o estado atual.
+journal.window.health.backlog.bucket.description = estes dias não puderam terminar sozinhos. cada dia mostra o estado atual.
 
 journal.window.health.backlog.bucket.heading = dias que precisam de ajuda
 
@@ -3073,7 +3073,7 @@ journal.window.home.languages.unsupported.heading = o solstone é novidade em { 
 
 journal.window.home.languages.unsupported.tell = queremos saber o que está funcionando para você e o que não está. conte para a gente quando quiser com "fazer um relato" em suporte.
 
-journal.window.home.link.label.all.connections = todos os vínculos →
+journal.window.home.link.label.all.connections = todas as entidades →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = cancelar na página de pensamento →
 
@@ -3730,11 +3730,11 @@ journal.window.home.originals.row.says.unreadable = não foi possível ler as pa
 
 journal.window.home.originals.selection.label = { $checkbox } selecionar este item
 
-journal.window.home.response.briefing.invalid = Resposta do resumo malformada
+journal.window.home.response.briefing.invalid = esta página não conseguiu ler a resposta sobre ontem.
 
-journal.window.home.response.pulse.failed = Não foi possível carregar o pulso
+journal.window.home.response.pulse.failed = não foi possível carregar a página "hoje".
 
-journal.window.home.response.pulse.invalid = Resposta do pulso malformada
+journal.window.home.response.pulse.invalid = esta página não conseguiu ler o que o seu diário enviou.
 
 journal.window.home.response.yesterday.failed = não foi possível carregar o dia de ontem.
 
@@ -4908,3 +4908,23 @@ journal.window.home.languages.waits.body = nós nos importamos com { $language }
 journal.window.home.originals.row.preview = ver este momento
 
 journal.window.home.languages.hosted.unavailable.body = o áudio com o idioma definido como { $language } aguarda no seu diário e não é enviado para fora. para transcrevê-lo no computador do seu diário, desative "transcrever áudio no serviço" na página de pensamento.
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] escrito a partir de { $count } de { $total } atividade de hoje, a mais longa e a mais recente.
+    [many] escrito a partir de { $count } de { $total } de atividades de hoje, as mais longas e as mais recentes.
+   *[other] escrito a partir de { $count } de { $total } atividades de hoje, as mais longas e as mais recentes.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] escrito a partir de { $count } de { $total } atividade de hoje, a mais longa e a mais recente, e do que o seu diário processou desde { $start_time }.
+    [many] escrito a partir de { $count } de { $total } de atividades de hoje, as mais longas e as mais recentes, e do que o seu diário processou desde { $start_time }.
+   *[other] escrito a partir de { $count } de { $total } atividades de hoje, as mais longas e as mais recentes, e do que o seu diário processou desde { $start_time }.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = as suas { $settings_start }configurações de retenção{ $settings_end } marcaram este áudio e vídeo originais para exclusão. tudo o que uma exclusão deixou incompleto também aparece aqui. nada marcado aqui é excluído até você mandar.
+
+journal.window.home.shape.suggestions.review = sugestões para revisar
+
+journal.window.home.week.peek.open.briefing = abrir o resumo →
+
+journal.window.home.week.peek.open.briefing.accessible.name = abrir o resumo de { $day }

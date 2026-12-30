@@ -5429,3 +5429,5 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
     [many] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } de jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
    *[other] ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements datant de { $days } jours différents. conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
 }
+
+journal.window.import.ox.detail.document.choice = ce fichier n’est pas un export reconnu par ton journal. tu peux quand même l’importer comme document pour le lire et y faire des recherches.

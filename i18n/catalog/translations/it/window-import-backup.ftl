@@ -5430,3 +5430,5 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
     [many] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } di giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
    *[other] il tuo diario non sa quale backup contenga alcune registrazioni di { $days } giorni diversi. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
 }
+
+journal.window.import.ox.detail.document.choice = questo file non è un'esportazione riconosciuta dal tuo diario. puoi comunque importarlo come documento per leggerlo e cercarvi dentro.

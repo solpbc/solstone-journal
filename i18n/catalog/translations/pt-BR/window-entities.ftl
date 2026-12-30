@@ -4231,3 +4231,7 @@ journal.window.entities.folder.labels.show.fewer = mostrar menos
 journal.window.entities.response.label.too.long = mantenha o rótulo com até { $maximum } caracteres.
 
 journal.window.entities.visible.text.label.hint = uma ou duas palavras para quem ou o que isto é, como amigo, gato ou banco. se estiver vazio, seu diário pode preenchê-lo, mesmo com uma palavra que você apagou. seu diário nunca altera um rótulo que você digitou.
+
+journal.window.network.device.id.copy.failure = não foi possível copiar o id do dispositivo
+
+journal.window.network.device.id.copy.success = id do dispositivo copiado

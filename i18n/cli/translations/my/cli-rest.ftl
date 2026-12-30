@@ -932,7 +932,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } တွင် ရ�
 
 journal.cli.grab.alternatives.streams = ရက် { $day } တွင် ရရှိနိုင်သော ဆက်တိုက်ဝင်လာသည့် ဒေတာ:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment } ရှိ မျက်နှာပြင် { $screen } ကို လက်ခံပြီး၊ မခွဲခြမ်းရသေးပါ
+journal.cli.grab.error.captured.not.analyzed = { $segment } ရှိ မျက်နှာပြင် { $screen } တွင် ဗီဒီယိုရှိသော်လည်း ခွဲခြမ်းစိတ်ဖြာမှု မရှိပါ
 
 journal.cli.grab.error.day.not.found = ရက် { $day } မတွေ့ပါ
 
@@ -1043,7 +1043,7 @@ journal.cli.grab.header.timestamp = အချိန်အမှတ်
 
 journal.cli.grab.level4.empty = ဤမျက်နှာပြင် ခွဲခြမ်းချက်တွင် သတ်မှတ်ချက်ပြည့် ပုံကွက် မရှိပါ။
 
-journal.cli.grab.level4.footer = စစ်ရန်:    { $inspect_command }{ $line_break }တစ်ကွက် သိမ်းရန်:   { $save_one_command }{ $line_break }အများကြီး သိမ်းရန်:  { $save_many_command }{ $line_break }{ $line_break }ပုံကွက် ထုတ်ယူပုံ:{ $line_break }  ဒီကုဒ်လုပ်ရာတွင် ပုံကွက် 0 မှစ၍ ဗီဒီယိုကို အစဉ်လိုက် ဖတ်သည်။{ $line_break }  1 Hz နှုန်းဖြင့် လက်ခံထားသဖြင့် ကျော်၍ ရှာခြင်း မလုံခြုံပါ။ ကုန်ကျအားသည် အရေအတွက်ထက်{ $line_break }  အမြင့်ဆုံး တောင်းဆိုသည့် frame_id ပေါ် မူတည်သည်။ ID 7,12,23 တောင်းခြင်းနှင့် 23 တစ်ခုတည်း တောင်းခြင်း ကုန်ကျအားတူသည်။{ $line_break }  မျက်နှာပြင်တစ်ခုမှ ပုံကွက်အများကြီး လိုလျှင် အစုလိုက်ပုံစံကို သုံးပါ။
+journal.cli.grab.level4.footer = စစ်ရန်:             { $inspect_command }{ $line_break }တစ်ကွက် သိမ်းရန်:    { $save_one_command }{ $line_break }အများကြီး သိမ်းရန်: { $save_many_command }{ $line_break }{ $line_break }ပုံကွက် ထုတ်ယူပုံ:{ $line_break }  ပုံကွက်များ သိမ်းရန် grab သည် ဗီဒီယိုကို အစမှ သင်တောင်းသော အမြင့်ဆုံး{ $line_break }  frame_id အထိ ဒီကုဒ်လုပ်သည်။ 7,12,23 ကို တစ်ကြိမ်တည်း သိမ်းခြင်းသည် 23{ $line_break }  တစ်ခုတည်း သိမ်းသကဲ့သို့ပင် ပုံကွက် အရေအတွက် တူညီစွာ ဒီကုဒ်လုပ်သည်။ မျက်နှာပြင်တူမှ ပုံကွက်များကို အတူတကွ တောင်းပါ။{ $line_break }  ပုံကွက်အများကြီး သိမ်းသည့်တိုင် PATH အတွက် ပုံဖိုင်အမည်တစ်ခုကို သုံးပါ။
 
 journal.cli.grab.level4.legacy = ပုံကွက် 0 ကွက် ခွဲခြမ်းထားသည်: ဖိုင်သည် frame_id မပါမီ ဒေတာဖွဲ့စည်းပုံကို သုံးသည်
 
@@ -1079,7 +1079,7 @@ journal.cli.grab.saved = သိမ်းပြီး { $path }
 
 journal.cli.grab.status.analyzed = ခွဲခြမ်းပြီး
 
-journal.cli.grab.status.captured = လက်ခံပြီး၊ မခွဲခြမ်းရသေးပါ
+journal.cli.grab.status.captured = ဗီဒီယို သိမ်းပြီး၊ ခွဲခြမ်းစိတ်ဖြာမှု မရှိပါ
 
 journal.cli.grab.status.missing.offload = ခွဲခြမ်းပြီး၊ အရန်မိတ္တူ ကူးပြီးနောက် မူရင်းဗီဒီယိုကို ဖျက်ခဲ့သည်
 
@@ -1186,9 +1186,9 @@ journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: အချ�
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: မှတ်တမ်းများကို မရှင်းနိုင်ပါ: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }အမှား: ထည့်သွင်းချက်၏ သိမ်းထားမှုရက်ကို သတ်မှတ်၍မရပါ: ထည့်သွင်းချက်၏ သိမ်းထားမှုရက်ကို သတ်မှတ်၍မရပါ
+journal.cli.maintenance.health.prune.undateable = { $indent }အမှား: ထည့်သွင်းချက်၏ သိမ်းထားမှုရက်ကို သတ်မှတ်၍မရပါ
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }အမှား: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }အမှား: { $detail }
 
 journal.cli.maintenance.health.unavailable = ဂျာနယ်၏ ထိန်းသိမ်းမှု ဝန်ဆောင်မှုများ သုံး၍မရပါ။
 
@@ -1238,7 +1238,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = မသိသော ထိန်းသိမ်းမှု အလုပ်: { $id }။ ရနိုင်သည့် အလုပ်များကို ကြည့်ရန် `{ $command }` ကို လုပ်ဆောင်ပါ။
 
-journal.cli.maintenance.schedule.error = { $path } ကို ဖတ်ရန် သို့မဟုတ် မွမ်းမံရန် အမှား: { $error } (အကြောင်းရင်း: { $error })
+journal.cli.maintenance.schedule.error = { $path } ကို ဖတ်ရန် သို့မဟုတ် မွမ်းမံရန် အမှား: { $error }
 
 journal.cli.maintenance.schedule.io = အချိန်ဇယား I/O မအောင်မြင်ပါ: { $detail }
 

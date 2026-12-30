@@ -510,3 +510,5 @@ journal.mac.setup.help = 获取帮助
 journal.mac.setup.identity.refused = journal 应用无法确认自己可以使用这个 journal。重试前先获取帮助。
 
 journal.mac.setup.location.invalid = 你的 journal 无法在这里运行。在 mac 格式的磁盘上选择其他文件夹。
+
+journal.mac.setup.skills = journal 的 skill

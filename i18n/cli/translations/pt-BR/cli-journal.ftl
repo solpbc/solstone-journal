@@ -238,7 +238,7 @@ journal.cli.grab.alternatives.segments = Segmentos disponíveis em { $day }/{ $s
 
 journal.cli.grab.alternatives.streams = Fluxos disponíveis em { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = a tela { $screen } em { $segment } foi capturada, mas não analisada
+journal.cli.grab.error.captured.not.analyzed = a tela { $screen } em { $segment } tem vídeo, mas não tem análise
 
 journal.cli.grab.error.day.not.found = dia { $day } não encontrado
 
@@ -349,7 +349,7 @@ journal.cli.grab.header.timestamp = data e hora
 
 journal.cli.grab.level4.empty = Não há quadros qualificados na análise desta tela.
 
-journal.cli.grab.level4.footer = Examinar:   { $inspect_command }{ $line_break }Salvar um:  { $save_one_command }{ $line_break }Salvar vários: { $save_many_command }{ $line_break }{ $line_break }Como a extração funciona:{ $line_break }  A decodificação percorre o vídeo linearmente a partir do quadro 0, porque saltar não é seguro na{ $line_break }  taxa de captura de 1 Hz. O custo é determinado pelo maior frame_id pedido, não{ $line_break }  pelo número. Pedir os ids 7,12,23 custa o mesmo que pedir só o 23.{ $line_break }  Prefira o modo em lote quando quiser mais de um quadro da mesma tela.
+journal.cli.grab.level4.footer = Examinar:      { $inspect_command }{ $line_break }Salvar um:     { $save_one_command }{ $line_break }Salvar vários: { $save_many_command }{ $line_break }{ $line_break }como a extração funciona:{ $line_break }  para salvar quadros, grab decodifica o vídeo do início até o maior{ $line_break }  frame_id pedido. salvar 7,12,23 de uma vez decodifica tantos quadros{ $line_break }  quanto salvar só o 23. peça juntos os quadros da mesma tela.{ $line_break }  use um nome de arquivo de imagem para PATH, mesmo ao salvar vários quadros.
 
 journal.cli.grab.level4.legacy = 0 quadros analisados: o arquivo usa o esquema anterior ao frame_id
 
@@ -385,7 +385,7 @@ journal.cli.grab.saved = salvo em { $path }
 
 journal.cli.grab.status.analyzed = analisada
 
-journal.cli.grab.status.captured = capturada, mas não analisada
+journal.cli.grab.status.captured = vídeo salvo, sem análise disponível
 
 journal.cli.grab.status.missing.offload = analisada; você excluiu o vídeo original depois que seu backup o copiou
 
@@ -1757,7 +1757,7 @@ journal.cli.journal.facet.record.retired.conflict = o nome de faceta '{ $name }'
 
 journal.cli.journal.facet.record.retired.damaged = não foi possível ler { $retired_path } ({ $detail }); execute '{ $repair_command }'
 
-journal.cli.journal.facet.record.source.snapshot = instantâneo capturado
+journal.cli.journal.facet.record.source.snapshot = instantâneo
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } exige { $name_argument } e depois { $into_facet } ou { $deleted_flag }
 

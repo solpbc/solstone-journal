@@ -3695,3 +3695,7 @@ journal.window.talent.story.speech.numbered = वक्ता { $speaker } (ज�
 journal.window.talent.story.speech.owner = तुम्ही म्हटले: "{ $quote }"
 
 journal.window.talent.story.speech.unknown = एका अज्ञात वक्त्याने म्हटले: "{ $quote }"
+
+journal.window.talent.story.speech.someone = कोणीतरी म्हटले: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

@@ -829,7 +829,7 @@ journal.window.health.backlog.action.process.now = priorizar el día
 
 journal.window.health.backlog.action.redo.scratch = rehacer los textos
 
-journal.window.health.backlog.bucket.description = algunos días se reintentan automáticamente; otros necesitan tu ayuda. cada día muestra su estado actual.
+journal.window.health.backlog.bucket.description = estos días no pudieron terminar por sí solos. cada día muestra su estado actual.
 
 journal.window.health.backlog.bucket.heading = días que necesitan ayuda
 
@@ -6093,3 +6093,7 @@ journal.window.transcripts.folder.verb.lastchanged = último cambio
 journal.window.transcripts.folder.verb.moved = se movió
 
 journal.window.transcripts.social.kind.whitewind.article = artículo de WhiteWind
+
+journal.window.notifications.security.resolved.device = aviso de actualización de seguridad para "{ $device_name }" resuelto
+
+journal.window.notifications.security.withdrawn.device = aviso de actualización de seguridad para "{ $device_name }" retirado

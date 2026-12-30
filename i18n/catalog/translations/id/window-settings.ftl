@@ -300,7 +300,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
     *[other] { $listed } dari { $cap } petunjuk
 }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } dari { $cap } petunjuk · { $waiting } menunggu
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } dari { $cap } petunjuk digunakan · { $waiting } di luar batas
 
 journal.window.settings.clues.card.meta.none.shared = 0 dari { $cap } petunjuk · { $shared } nama bersama
 
@@ -3285,7 +3285,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
 
 journal.window.settings.spoken.language.help = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. rekaman yang sudah menunggu dan transkrip yang sudah selesai tetap menggunakan bahasanya saat ini. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan.
 
-journal.window.settings.spoken.language.option.follow = ikuti bahasa jurnal Anda ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (ikuti bahasa jurnal Anda)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (tidak tersedia)
 
@@ -4368,3 +4368,5 @@ journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $la
 journal.window.settings.transcribe.languages.body.with.local = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, di komputer jurnal Anda dan di pemrosesan rahasia. transkripsi juga mendukung { $languages }, hanya di komputer jurnal Anda. kami sedang mengupayakan lebih banyak bahasa. ucapan dalam bahasa lain belum akan memiliki transkrip yang dapat dibaca.
 
 journal.window.settings.transcribe.languages.detail.local = hanya di komputer jurnal Anda: { $languages }.
+
+journal.window.settings.clues.card.more = { $count } lainnya digunakan

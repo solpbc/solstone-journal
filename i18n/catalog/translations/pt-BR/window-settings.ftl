@@ -308,7 +308,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] { $listed } de { $cap } pistas
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } de { $cap } pistas · em espera: { $waiting }
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } de { $cap } pistas em uso · { $waiting } fora do limite
 
 journal.window.settings.clues.card.meta.none.shared = 0 de { $cap } pistas · compartilhados: { $shared }
 
@@ -3418,7 +3418,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
 
 journal.window.settings.spoken.language.help = vale para as gravações conforme chegam ao seu diário, inclusive gravações de outros dispositivos ou importações. as gravações que já estão esperando e as transcrições prontas mantêm o idioma atual. isto informa à transcrição qual idioma esperar e mantém as palavras como foram ouvidas, sem traduzir.
 
-journal.window.settings.spoken.language.option.follow = seguir o idioma do seu diário ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (seguir o idioma do seu diário)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (não disponível)
 
@@ -4750,3 +4750,5 @@ journal.window.settings.spoken.readiness.not.offered.yet = transformar fala em {
 journal.window.settings.transcribe.languages.body.with.local = a transcrição funciona em inglês e em outros 24 idiomas europeus, no computador do seu diário e no processamento confidencial. também funciona em { $languages }, somente no computador do seu diário. estamos trabalhando em mais idiomas. a fala em qualquer outro idioma ainda não vai ter uma transcrição legível.
 
 journal.window.settings.transcribe.languages.detail.local = somente no computador do seu diário: { $languages }.
+
+journal.window.settings.clues.card.more = mais { $count } em uso

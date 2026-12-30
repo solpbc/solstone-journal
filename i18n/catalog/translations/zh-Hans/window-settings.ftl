@@ -344,7 +344,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
 
 }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } 个线索 · { $waiting } 个等待中
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } 个线索使用中 · { $waiting } 个超出上限
 
 journal.window.settings.clues.card.meta.none.shared = 0 / { $cap } 个线索 · { $shared } 个共享
 
@@ -6074,7 +6074,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = 在�
 
 journal.window.settings.field.label.spoken.language = 说话语言
 
-journal.window.settings.spoken.language.option.follow = 跟随你的 journal 的语言（{ $language }）
+journal.window.settings.spoken.language.option.follow = { $language }（跟随你的 journal 的语言）
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（不可用）
 
@@ -7751,3 +7751,5 @@ journal.window.settings.transcribe.languages.detail.local = 仅限在你的 jour
 journal.window.sources.bluesky.activity.article.untitled = { $account } 发布了无标题文章。
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 发布了无标题文章，署名为 { $writer }。
+
+journal.window.settings.clues.card.more = 另外 { $count } 个使用中

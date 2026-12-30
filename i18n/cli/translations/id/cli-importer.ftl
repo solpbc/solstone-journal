@@ -2480,9 +2480,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: tidak dapat memangkas log: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }kesalahan: tanggal retensi entri tidak dapat ditentukan: tanggal retensi entri tidak dapat ditentukan
+journal.cli.maintenance.health.prune.undateable = { $indent }kesalahan: tanggal retensi entri tidak dapat ditentukan
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }kesalahan: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }kesalahan: { $detail }
 
 journal.cli.maintenance.health.unavailable = layanan pemeliharaan jurnal tidak tersedia.
 
@@ -2534,7 +2534,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Rutinitas pemeliharaan tidak dikenal: { $id }. Jalankan `{ $command }` untuk melihat rutinitas yang tersedia.
 
-journal.cli.maintenance.schedule.error = Kesalahan saat membaca/memperbarui { $path }: { $error } (penyebab: { $error })
+journal.cli.maintenance.schedule.error = kesalahan saat membaca/memperbarui { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = I/O jadwal gagal: { $detail }
 

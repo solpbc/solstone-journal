@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } में उप�
 
 journal.cli.grab.alternatives.streams = { $day } में उपलब्ध डेटा स्ट्रीम:
 
-journal.cli.grab.error.captured.not.analyzed = खंड { $segment } की स्क्रीन { $screen } का वीडियो मौजूद है, लेकिन विश्लेषण नहीं हुआ है।
+journal.cli.grab.error.captured.not.analyzed = खंड { $segment } की स्क्रीन { $screen } में वीडियो है, लेकिन विश्लेषण नहीं है
 
 journal.cli.grab.error.day.not.found = दिन { $day } नहीं मिला।
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = टाइमस्टैम्प
 
 journal.cli.grab.level4.empty = इस स्क्रीन के विश्लेषण में कोई योग्य फ़्रेम नहीं है।
 
-journal.cli.grab.level4.footer = जाँचें:    { $inspect_command }{ $line_break }एक सहेजें:   { $save_one_command }{ $line_break }कई सहेजें:  { $save_many_command }{ $line_break }{ $line_break }फ़्रेम ऐसे निकाले जाते हैं:{ $line_break }  वीडियो फ़्रेम 0 से क्रम में डिकोड होता है।{ $line_break }  1 Hz की कैप्चर दर पर सीधे किसी फ़्रेम पर जाना सुरक्षित नहीं है। खर्च फ़्रेम की गिनती से नहीं,{ $line_break }  सबसे बड़े frame_id से तय होता है। ID 7,12,23 माँगने में उतना ही काम है जितना सिर्फ़ 23 में।{ $line_break }  एक स्क्रीन से कई फ़्रेम चाहिए तो बैच मोड इस्तेमाल करें।
+journal.cli.grab.level4.footer = जाँचें:    { $inspect_command }{ $line_break }एक सहेजें:   { $save_one_command }{ $line_break }कई सहेजें:  { $save_many_command }{ $line_break }{ $line_break }फ़्रेम ऐसे निकाले जाते हैं:{ $line_break }  फ़्रेम सहेजने के लिए grab वीडियो को शुरुआत से आपके माँगे सबसे बड़े{ $line_break }  frame_id तक डिकोड करता है। एक बार में 7,12,23 सहेजना उतने ही फ़्रेम{ $line_break }  डिकोड करता है जितना अकेले 23 सहेजना। एक ही स्क्रीन के फ़्रेम साथ माँगें।{ $line_break }  कई फ़्रेम सहेजते समय भी PATH के लिए किसी इमेज फ़ाइल का नाम दें।
 
 journal.cli.grab.level4.legacy = 0 फ़्रेम का विश्लेषण हुआ: फ़ाइल का स्कीमा frame_id से पहले का है।
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = { $path } सहेजा गया
 
 journal.cli.grab.status.analyzed = विश्लेषण हुआ
 
-journal.cli.grab.status.captured = वीडियो मौजूद है, विश्लेषण नहीं हुआ
+journal.cli.grab.status.captured = वीडियो सहेजा गया, विश्लेषण उपलब्ध नहीं है
 
 journal.cli.grab.status.missing.offload = विश्लेषण हुआ। बैकअप में कॉपी बनने के बाद आपने मूल वीडियो हटा दिया
 
@@ -1255,9 +1255,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: लॉग नहीं हटाए जा सके: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }त्रुटि: प्रविष्टि को रखने की तारीख तय नहीं हो सकी: प्रविष्टि को रखने की तारीख तय नहीं हो सकी
+journal.cli.maintenance.health.prune.undateable = { $indent }त्रुटि: प्रविष्टि को रखने की तारीख तय नहीं हो सकी
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }त्रुटि: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }त्रुटि: { $detail }
 
 journal.cli.maintenance.health.unavailable = जर्नल की रखरखाव सेवाएँ उपलब्ध नहीं हैं।
 
@@ -1311,7 +1311,7 @@ journal.cli.maintenance.routine.unimplemented =
 
 journal.cli.maintenance.routine.unknown = रखरखाव का अज्ञात काम: { $id }। उपलब्ध काम देखने के लिए `{ $command }` चलाएँ।
 
-journal.cli.maintenance.schedule.error = { $path } पढ़ने या अपडेट करने में त्रुटि: { $error } (कारण: { $error })
+journal.cli.maintenance.schedule.error = { $path } पढ़ने या अपडेट करने में त्रुटि: { $error }
 
 journal.cli.maintenance.schedule.io = शेड्यूल का I/O विफल रहा: { $detail }
 

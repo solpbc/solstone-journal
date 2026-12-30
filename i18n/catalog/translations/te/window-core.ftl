@@ -1925,7 +1925,7 @@ journal.window.home.languages.unsupported.heading = solstone ఇప్పుడ�
 
 journal.window.home.languages.unsupported.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
 
-journal.window.home.link.label.all.connections = అన్ని కనెక్షన్‌లు →
+journal.window.home.link.label.all.connections = అన్ని ఎంటిటీలు →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = ఆలోచన పేజీలో రద్దు చేయండి →
 
@@ -2331,11 +2331,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } ఈ అంశాన్ని ఎంచుకోండి
 
-journal.window.home.response.briefing.invalid = బ్రీఫింగ్ నుంచి వచ్చిన స్పందన ఆకృతి తప్పుగా ఉంది
+journal.window.home.response.briefing.invalid = నిన్నటి గురించి వచ్చిన సమాధానాన్ని ఈ పేజీ చదవలేకపోయింది.
 
-journal.window.home.response.pulse.failed = పల్స్‌ను లోడ్ చేయలేకపోయింది
+journal.window.home.response.pulse.failed = "ఈ రోజు" వీక్షణను లోడ్ చేయలేకపోయింది.
 
-journal.window.home.response.pulse.invalid = పల్స్ నుంచి వచ్చిన స్పందన ఆకృతి తప్పుగా ఉంది
+journal.window.home.response.pulse.invalid = మీ జర్నల్ పంపినదాన్ని ఈ పేజీ చదవలేకపోయింది.
 
 journal.window.home.response.yesterday.failed = నిన్నటి వివరాలను లోడ్ చేయలేకపోయింది.
 
@@ -3236,7 +3236,7 @@ journal.window.search.agent.possible.names = సాధ్యమైన పేర�
 
 journal.window.search.agent.protected.video = రక్షిత వీడియో
 
-journal.window.search.agent.pulse = పల్స్
+journal.window.search.agent.pulse = సారాంశం
 
 journal.window.search.agent.reflection = రిఫ్లెక్షన్
 
@@ -5417,3 +5417,23 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = ఏ లావాదేవీలూ సరిపోలలేదు.
 
 journal.window.search.transactions.everything = అన్నింటిలో వెతకండి
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] ఈ రోజు { $total } కార్యకలాపంలో { $count } (అత్యంత పొడవైనది, తాజాది) నుండి రాసినది.
+   *[other] ఈ రోజు { $total } కార్యకలాపాలలో { $count } (అత్యంత పొడవైనవి, తాజావి) నుండి రాసినది.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] ఈ రోజు { $total } కార్యకలాపంలో { $count } (అత్యంత పొడవైనది, తాజాది), { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసిన వాటి నుండి రాసినది.
+   *[other] ఈ రోజు { $total } కార్యకలాపాలలో { $count } (అత్యంత పొడవైనవి, తాజావి), { $start_time } నుండి మీ జర్నల్ ప్రాసెస్ చేసిన వాటి నుండి రాసినది.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = మీ { $settings_start }నిలుపుదల సెట్టింగ్‌లు{ $settings_end } ఈ అసలు ఆడియో, వీడియోను తొలగించడానికి గుర్తు పెట్టాయి. మధ్యలో ఆగిన తొలగింపుల్లో మిగిలినవి కూడా జాబితాలో ఉంటాయి. మీరు చెప్పే వరకు ఇక్కడ గుర్తు పెట్టినవేవీ తొలగించబడవు.
+
+journal.window.home.shape.suggestions.review = సమీక్షించడానికి సూచనలు
+
+journal.window.home.week.peek.open.briefing = బ్రీఫింగ్ తెరవండి →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } కోసం బ్రీఫింగ్ తెరవండి
+
+journal.window.search.hit.also.matched = ఇక్కడ ఇవి కూడా సరిపోలాయి: { $kinds }

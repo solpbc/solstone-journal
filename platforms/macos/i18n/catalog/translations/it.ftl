@@ -512,3 +512,5 @@ journal.mac.setup.help = ottieni aiuto
 journal.mac.setup.identity.refused = l'app del diario non è riuscita a confermare di poter usare questo diario. ottieni aiuto prima di riprovare.
 
 journal.mac.setup.location.invalid = il tuo diario non può funzionare qui. scegli un'altra cartella su un disco formattato per mac.
+
+journal.mac.setup.skills = skill del diario

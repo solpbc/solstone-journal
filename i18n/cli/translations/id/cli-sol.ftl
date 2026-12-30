@@ -2537,7 +2537,7 @@ journal.cli.sol.link.relay.unauthorized = relai menolak token perangkat ini. jal
 
 journal.cli.sol.link.relay.unknown = relai tidak mengenal jurnal ini. jalankan ulang { $solstone_link_join }.
 
-journal.cli.sol.link.relay.unpaid = Akun relai tidak tersedia. Periksa status layanan/akun relai atau gunakan { $direct }.
+journal.cli.sol.link.relay.unpaid = relai menolak koneksi. jika Anda dapat menjangkau jurnal Anda secara langsung, beralihlah ke { $direct }.
 
 journal.cli.sol.link.relay.upgrade = Relai menolak upgrade WebSocket. Periksa { $relay_url } lalu coba lagi.
 

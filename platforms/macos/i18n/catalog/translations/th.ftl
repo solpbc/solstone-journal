@@ -510,3 +510,5 @@ journal.mac.setup.help = ขอความช่วยเหลือ
 journal.mac.setup.identity.refused = แอป journal ยืนยันไม่ได้ว่าใช้ journal นี้ได้ ขอความช่วยเหลือก่อนลองอีกครั้ง
 
 journal.mac.setup.location.invalid = journal ของคุณทำงานที่นี่ไม่ได้ เลือกโฟลเดอร์อื่นบนไดรฟ์ที่ฟอร์แมตสำหรับ mac
+
+journal.mac.setup.skills = skill ของ journal

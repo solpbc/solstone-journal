@@ -338,7 +338,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] သဲလွန်စ { $cap } ခုအနက် { $listed } ခု
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = သဲလွန်စ { $cap } ခုအနက် { $listed } ခု · { $waiting } ခု စောင့်နေ
+journal.window.settings.clues.card.meta.listed.waiting = သဲလွန်စ { $cap } ခုအနက် { $listed } ခု အသုံးပြုနေ · { $waiting } ခု ကန့်သတ်ချက်ပြင်ပ
 
 journal.window.settings.clues.card.meta.none.shared = သဲလွန်စ { $cap } ခုအနက် 0 ခု · { $shared } ခု မျှဝေ
 
@@ -5905,7 +5905,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = ဂ�
 
 journal.window.settings.field.label.spoken.language = ပြောဆိုသည့် ဘာသာစကား
 
-journal.window.settings.spoken.language.option.follow = သင့်ဂျာနယ်၏ ဘာသာစကားအတိုင်း ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (သင့်ဂျာနယ်၏ ဘာသာစကားအတိုင်း)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (မရနိုင်ပါ)
 
@@ -7587,3 +7587,5 @@ journal.window.settings.transcribe.languages.detail.local = ဂျာနယ် �
 journal.window.sources.bluesky.activity.article.untitled = { $account } က ခေါင်းစဉ်မပါသည့် ဆောင်းပါးတစ်ပုဒ်ကို ထုတ်ဝေခဲ့သည်။
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } က { $writer } အမည်ဖြင့် ဖော်ပြထားသည့် ခေါင်းစဉ်မပါသည့် ဆောင်းပါးတစ်ပုဒ်ကို ထုတ်ဝေခဲ့သည်။
+
+journal.window.settings.clues.card.more = နောက်ထပ် { $count } ခု အသုံးပြုနေ

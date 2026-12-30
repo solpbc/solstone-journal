@@ -1755,7 +1755,7 @@ journal.window.home.languages.unsupported.heading = solstone ora è in { $langua
 
 journal.window.home.languages.unsupported.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
 
-journal.window.home.link.label.all.connections = tutti i collegamenti →
+journal.window.home.link.label.all.connections = tutte le entità →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = annulla nella pagina di ragionamento →
 
@@ -2219,11 +2219,11 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
 
 journal.window.home.originals.selection.label = { $checkbox } seleziona questo elemento
 
-journal.window.home.response.briefing.invalid = Risposta del riepilogo malformata
+journal.window.home.response.briefing.invalid = questa pagina non è riuscita a leggere la risposta su ieri.
 
-journal.window.home.response.pulse.failed = Non è stato possibile caricare il pulse
+journal.window.home.response.pulse.failed = non è stato possibile caricare la vista "oggi".
 
-journal.window.home.response.pulse.invalid = Risposta del pulse non valida
+journal.window.home.response.pulse.invalid = questa pagina non è riuscita a leggere ciò che ha inviato il tuo diario.
 
 journal.window.home.response.yesterday.failed = non è stato possibile caricare la giornata di ieri.
 
@@ -2827,7 +2827,7 @@ journal.window.search.agent.possible.names = nomi possibili
 
 journal.window.search.agent.protected.video = video protetto
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = riepilogo
 
 journal.window.search.agent.reflection = riflessione
 
@@ -5928,3 +5928,25 @@ journal.window.search.hit.also.more = { $quantity ->
 journal.window.search.status.none.transactions = nessuna transazione corrisponde.
 
 journal.window.search.transactions.everything = cerca tutto
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] scritto a partire da { $count } su { $total } attività di oggi, la più lunga e la più recente.
+    [many] scritto a partire da { $count } su { $total } di attività di oggi, le più lunghe e le più recenti.
+   *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] scritto a partire da { $count } su { $total } attività di oggi, la più lunga e la più recente, e da ciò che il tuo diario ha elaborato da { $start_time }.
+    [many] scritto a partire da { $count } su { $total } di attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato da { $start_time }.
+   *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato da { $start_time }.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questo audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
+
+journal.window.home.shape.suggestions.review = suggerimenti da rivedere
+
+journal.window.home.week.peek.open.briefing = apri il riepilogo →
+
+journal.window.home.week.peek.open.briefing.accessible.name = apri il riepilogo per { $day }
+
+journal.window.search.hit.also.matched = trovato anche qui: { $kinds }

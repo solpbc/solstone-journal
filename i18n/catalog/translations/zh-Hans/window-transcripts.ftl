@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = 优先处理这一天
 
 journal.window.health.backlog.action.redo.scratch = 重做文稿
 
-journal.window.health.backlog.bucket.description = 有些日期的处理会自动重试，另一些需要你处理。每个日期都显示当前状态。
+journal.window.health.backlog.bucket.description = 这些日期无法自行完成。每个日期都显示当前状态。
 
 journal.window.health.backlog.bucket.heading = 需要你处理的日期
 
@@ -4997,3 +4997,7 @@ journal.window.transcripts.folder.verb.lastchanged = 上次更改
 journal.window.transcripts.folder.verb.moved = 已移动
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind 文章
+
+journal.window.notifications.security.resolved.device = “{ $device_name }”的安全更新通知已解决
+
+journal.window.notifications.security.withdrawn.device = “{ $device_name }”的安全更新通知已撤回

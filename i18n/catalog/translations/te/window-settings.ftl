@@ -988,7 +988,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] మొత్తం { $cap } ఆధారాల్లో { $listed }
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = మొత్తం { $cap } ఆధారాల్లో { $listed } · { $waiting } వేచి ఉన్నాయి
+journal.window.settings.clues.card.meta.listed.waiting = మొత్తం { $cap } ఆధారాల్లో { $listed } వాడుకలో ఉన్నాయి · { $waiting } పరిమితికి బయట ఉన్నాయి
 
 journal.window.settings.clues.card.meta.none.shared = మొత్తం { $cap } ఆధారాల్లో 0 · { $shared } ఉమ్మడి పేర్లు
 
@@ -6851,7 +6851,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = మ�
 
 journal.window.settings.field.label.spoken.language = మాట్లాడే భాష
 
-journal.window.settings.spoken.language.option.follow = మీ జర్నల్ భాషను అనుసరించండి ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (మీ జర్నల్ భాషను అనుసరించండి)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (అందుబాటులో లేదు)
 
@@ -8647,3 +8647,9 @@ journal.window.settings.transcribe.languages.detail.local = మీ జర్న�
 journal.window.sources.bluesky.activity.article.untitled = { $account } శీర్షిక లేని వ్యాసాన్ని ప్రచురించారు.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } శీర్షిక లేని వ్యాసాన్ని ప్రచురించారు, రచయితగా { $writer } పేర్కొనబడ్డారు.
+
+journal.window.network.device.id.copy.failure = పరికర ఐడిని కాపీ చేయలేకపోయింది
+
+journal.window.network.device.id.copy.success = పరికర ఐడి కాపీ అయింది
+
+journal.window.settings.clues.card.more = మరో { $count } వాడుకలో ఉన్నాయి

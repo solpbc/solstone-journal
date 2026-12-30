@@ -1389,7 +1389,7 @@ journal.window.search.agent.possible.names = संभाव्य नावे
 
 journal.window.search.agent.protected.video = संरक्षित व्हिडिओ
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = सारांश
 
 journal.window.search.agent.reflection = सिंहावलोकन
 
@@ -3748,3 +3748,5 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = फोटो आणि बटण दाबल्याच्या नोंदी
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = या भागात फक्त स्थान आहे.
+
+journal.window.search.hit.also.matched = येथेही जुळले: { $kinds }

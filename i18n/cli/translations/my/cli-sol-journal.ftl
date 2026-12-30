@@ -840,7 +840,7 @@ journal.cli.journal.facet.record.retired.conflict = '{ $name }' ကဏ္ဍအ�
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } ကို ဖတ်၍မရပါ ({ $detail })။ '{ $repair_command }' ကို သုံးပါ။
 
-journal.cli.journal.facet.record.source.snapshot = လက်ရှိအခြေအနေ မိတ္တူယူပြီး
+journal.cli.journal.facet.record.source.snapshot = လက်ရှိအခြေအနေ မိတ္တူ
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } အတွက် { $name_argument } လိုပြီး ၎င်းနောက်တွင် { $into_facet } သို့မဟုတ် { $deleted_flag } လိုသည်
 
@@ -2501,7 +2501,7 @@ journal.cli.sol.link.relay.unauthorized = ဤစက်၏ တိုကင်က�
 
 journal.cli.sol.link.relay.unknown = ရီလေးက ဤဂျာနယ်ကို မသိပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။
 
-journal.cli.sol.link.relay.unpaid = ရီလေးချိတ်ဆက်မှု အကောင့်ကို မရနိုင်ပါ။ ရီလေးဝန်ဆောင်မှု သို့မဟုတ် အကောင့်အခြေအနေကို စစ်ပါ သို့မဟုတ် { $direct } သုံးပါ။
+journal.cli.sol.link.relay.unpaid = ရီလေးက ချိတ်ဆက်မှုကို ငြင်းပယ်ခဲ့သည်။ သင့်ဂျာနယ်သို့ တိုက်ရိုက် ချိတ်ဆက်နိုင်ပါက { $direct } သို့ ပြောင်းပါ။
 
 journal.cli.sol.link.relay.upgrade = ရီလေးက WebSocket သို့ ပြောင်းရန် တောင်းဆိုမှုကို လက်မခံပါ။ { $relay_url } ကို စစ်ပြီး ထပ်စမ်းပါ။
 

@@ -2257,7 +2257,7 @@ journal.window.stats.backlog.scope = 30 วันที่ผ่านมา
 
 journal.window.stats.backlog.stuck.badge = ค้างอยู่
 
-journal.window.stats.backlog.stuck.description = บางวันระบบจะลองอีกครั้งเอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
+journal.window.stats.backlog.stuck.description = วันเหล่านี้ทำไม่เสร็จเอง แต่ละวันแสดงสถานะปัจจุบัน
 
 journal.window.stats.backlog.stuck.heading = วันที่ต้องให้คุณช่วย
 
@@ -4662,3 +4662,11 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = ตรวจสอบประสบการณ์ที่ทับซ้อนกัน
 
 journal.window.thinking.runs.suggest.facts = เสนอข้อเท็จจริงเกี่ยวกับเอนทิตี
+
+journal.window.network.device.id.copy.failure = คัดลอก ID ของอุปกรณ์ไม่ได้
+
+journal.window.network.device.id.copy.success = คัดลอก ID ของอุปกรณ์แล้ว
+
+journal.window.talent.story.speech.someone = มีคนพูดว่า "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

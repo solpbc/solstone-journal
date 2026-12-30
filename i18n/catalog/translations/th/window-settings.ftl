@@ -338,7 +338,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] เบาะแส { $listed } จาก { $cap }
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = เบาะแส { $listed } จาก { $cap } · รออยู่ { $waiting }
+journal.window.settings.clues.card.meta.listed.waiting = เบาะแส { $listed } จาก { $cap } ที่ใช้อยู่ · เกินขีดจำกัด { $waiting }
 
 journal.window.settings.clues.card.meta.none.shared = เบาะแส 0 จาก { $cap } · อยู่หลาย facet { $shared } ชื่อ
 
@@ -5877,7 +5877,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = ท�
 
 journal.window.settings.field.label.spoken.language = ภาษาที่พูด
 
-journal.window.settings.spoken.language.option.follow = ตามภาษาของ journal ของคุณ ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (ตามภาษาของ journal ของคุณ)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (ไม่พร้อมใช้งาน)
 
@@ -7555,3 +7555,5 @@ journal.window.settings.transcribe.languages.detail.local = เฉพาะบ�
 journal.window.sources.bluesky.activity.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง โดยระบุชื่อผู้เขียนเป็น { $writer }
+
+journal.window.settings.clues.card.more = ที่ใช้อยู่อีก { $count }

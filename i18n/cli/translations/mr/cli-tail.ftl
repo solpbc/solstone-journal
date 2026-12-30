@@ -197,9 +197,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: लॉग काढून टाकता आले नाहीत: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }त्रुटी: नोंदीची ठेवण्याची तारीख निश्चित करता आली नाही: नोंदीची ठेवण्याची तारीख निश्चित करता आली नाही
+journal.cli.maintenance.health.prune.undateable = { $indent }त्रुटी: नोंदीची ठेवण्याची तारीख निश्चित करता आली नाही
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }त्रुटी: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }त्रुटी: { $detail }
 
 journal.cli.maintenance.health.unavailable = जर्नलच्या देखभाल सेवा उपलब्ध नाहीत.
 
@@ -252,7 +252,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = अज्ञात देखभाल काम: { $id }. उपलब्ध कामे पाहण्यासाठी `{ $command }` चालवा.
 
-journal.cli.maintenance.schedule.error = { $path } वाचताना/अपडेट करताना त्रुटी: { $error } (कारण: { $error })
+journal.cli.maintenance.schedule.error = { $path } वाचताना/अपडेट करताना त्रुटी: { $error }
 
 journal.cli.maintenance.schedule.io = वेळापत्रक I/O अयशस्वी: { $detail }
 

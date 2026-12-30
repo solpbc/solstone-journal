@@ -1587,7 +1587,7 @@ journal.window.stats.backlog.scope = ultimi 30 giorni
 
 journal.window.stats.backlog.stuck.badge = bloccato
 
-journal.window.stats.backlog.stuck.description = per alcuni giorni il tentativo si ripete da solo, per altri serve il tuo aiuto. ogni giorno mostra il suo stato.
+journal.window.stats.backlog.stuck.description = questi giorni non sono riusciti a completarsi da soli. ogni giorno mostra il suo stato.
 
 journal.window.stats.backlog.stuck.heading = giorni che hanno bisogno di una mano
 
@@ -4220,3 +4220,7 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = controllo delle esperienze sovrapposte
 
 journal.window.thinking.runs.suggest.facts = suggerimento di fatti sulle entità
+
+journal.window.talent.story.speech.someone = Qualcuno ha detto: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

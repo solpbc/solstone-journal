@@ -875,7 +875,7 @@ journal.cli.journal.facet.record.retired.conflict = der Facettenname '{ $name }'
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } konnte nicht gelesen werden ({ $detail }); führe '{ $repair_command }' aus
 
-journal.cli.journal.facet.record.source.snapshot = erfasstes Abbild
+journal.cli.journal.facet.record.source.snapshot = Abbild
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } braucht { $name_argument } und danach { $into_facet } oder { $deleted_flag }
 
@@ -2900,7 +2900,7 @@ journal.cli.sol.link.relay.unauthorized = das Relay hat dieses Geräte-Token abg
 
 journal.cli.sol.link.relay.unknown = das Relay kennt dieses Journal nicht. führe { $solstone_link_join } erneut aus.
 
-journal.cli.sol.link.relay.unpaid = Das Relay-Konto ist nicht verfügbar. Prüfe den Status von Relay-Dienst/Konto oder nutze { $direct }.
+journal.cli.sol.link.relay.unpaid = das Relay hat die Verbindung abgelehnt. wenn du dein Journal direkt erreichen kannst, wechsle zu { $direct }.
 
 journal.cli.sol.link.relay.upgrade = Das Relay hat das WebSocket-Upgrade abgelehnt. Prüfe { $relay_url } und versuch es erneut.
 

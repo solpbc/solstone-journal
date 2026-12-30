@@ -592,7 +592,7 @@ journal.window.health.backlog.action.process.now = दिवसाला प्�
 
 journal.window.health.backlog.action.redo.scratch = वर्णन पुन्हा तयार करा
 
-journal.window.health.backlog.bucket.description = काही दिवसांसाठी आपोआप पुन्हा प्रयत्न होतो; इतरांना तुमची मदत लागते. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
+journal.window.health.backlog.bucket.description = हे दिवस आपोआप पूर्ण होऊ शकले नाहीत. प्रत्येक दिवस त्याची सध्याची स्थिती दाखवतो.
 
 journal.window.health.backlog.bucket.heading = मदतीची गरज असलेले दिवस
 
@@ -2891,7 +2891,7 @@ journal.window.home.languages.unsupported.tell = तुमच्यासाठ�
 
 journal.window.home.languages.waits.body = आम्हाला { $language } भाषेची काळजी आहे आणि तिला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. ते तुमच्या जर्नलसाठी तयार झाल्यावर ती आपोआप ट्रान्सक्राइब होतात.
 
-journal.window.home.link.label.all.connections = सर्व संबंध →
+journal.window.home.link.label.all.connections = सर्व घटक →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = विचारप्रक्रिया पेजवर रद्द करा →
 
@@ -3439,11 +3439,11 @@ journal.window.home.originals.row.says.unreadable = शब्द वाचता
 
 journal.window.home.originals.selection.label = { $checkbox } हा आयटम निवडा
 
-journal.window.home.response.briefing.invalid = गोषवाऱ्याचा प्रतिसाद चुकीच्या स्वरूपात आहे
+journal.window.home.response.briefing.invalid = हे पृष्ठ कालबाबतचा प्रतिसाद वाचू शकले नाही.
 
-journal.window.home.response.pulse.failed = pulse लोड करता आला नाही
+journal.window.home.response.pulse.failed = "आज" दृश्य लोड करता आले नाही.
 
-journal.window.home.response.pulse.invalid = pulse चा प्रतिसाद चुकीच्या स्वरूपात आहे
+journal.window.home.response.pulse.invalid = तुमच्या जर्नलने पाठवलेली माहिती हे पृष्ठ वाचू शकले नाही.
 
 journal.window.home.response.yesterday.failed = कालचा दिवस लोड करता आला नाही.
 
@@ -4244,3 +4244,21 @@ journal.window.view.year.keywords = वर्षे, कॅलेंडर, ठ�
 journal.window.view.year.label = वर्ष
 
 journal.window.view.year.source = तुमचे जर्नल जे ठेवते त्यावरून मोजलेले
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    [one] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठी आणि सर्वात अलीकडची) वरून लिहिले आहे.
+   *[other] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठ्या आणि सर्वात अलीकडच्या) वरून लिहिले आहे.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    [one] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठी आणि सर्वात अलीकडची) आणि { $start_time } पासून तुमच्या जर्नलने प्रक्रिया केलेल्या माहितीवरून लिहिले आहे.
+   *[other] आजच्या { $total } ॲक्टिव्हिटीपैकी { $count } (सर्वात मोठ्या आणि सर्वात अलीकडच्या) आणि { $start_time } पासून तुमच्या जर्नलने प्रक्रिया केलेल्या माहितीवरून लिहिले आहे.
+}
+
+journal.window.home.originals.copy.card.subhead.retention = तुमच्या { $settings_start }ठेवण्याच्या कालावधीच्या सेटिंग्जनी{ $settings_end } हा मूळ ऑडिओ आणि व्हिडिओ हटवण्यासाठी चिन्हांकित केला आहे. अर्धवट राहिलेले हटवण्याचे कामही सूचीत आहे. तुम्ही सांगेपर्यंत येथे चिन्हांकित केलेले काहीही हटवले जात नाही.
+
+journal.window.home.shape.suggestions.review = तपासण्यासाठी सुचवलेले बदल
+
+journal.window.home.week.peek.open.briefing = गोषवारा उघडा →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } साठी गोषवारा उघडा

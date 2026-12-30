@@ -2325,7 +2325,7 @@ journal.window.stats.backlog.scope = les 30 derniers jours
 
 journal.window.stats.backlog.stuck.badge = bloqué
 
-journal.window.stats.backlog.stuck.description = certains jours sont relancés automatiquement ; d’autres ont besoin de ton aide. chacun affiche son état.
+journal.window.stats.backlog.stuck.description = ces jours n’ont pas pu se terminer tout seuls. chacun affiche son état.
 
 journal.window.stats.backlog.stuck.heading = jours où ton aide est nécessaire
 
@@ -4920,3 +4920,11 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = vérification des chevauchements d’expériences
 
 journal.window.thinking.runs.suggest.facts = suggestion de faits sur les entités
+
+journal.window.network.device.id.copy.failure = impossible de copier l’identifiant de l’appareil
+
+journal.window.network.device.id.copy.success = identifiant de l’appareil copié
+
+journal.window.talent.story.speech.someone = Quelqu’un a dit : "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

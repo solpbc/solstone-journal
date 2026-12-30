@@ -510,3 +510,5 @@ journal.mac.setup.help = အကူအညီ ရယူ
 journal.mac.setup.identity.refused = ဂျာနယ်အက်ပ်က ဤဂျာနယ်ကို သုံးနိုင်ကြောင်း အတည်ပြုမရပါ။ ထပ်မစမ်းမီ အကူအညီ ရယူပါ။
 
 journal.mac.setup.location.invalid = သင့်ဂျာနယ်ကို ဤနေရာတွင် လည်ပတ်မရပါ။ mac ဖော်မတ် ဒရိုက်ဗ်ပေါ်ရှိ အခြားဖိုင်တွဲကို ရွေးပါ။
+
+journal.mac.setup.skills = ဂျာနယ် skill များ

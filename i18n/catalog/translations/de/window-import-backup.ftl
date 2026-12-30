@@ -5174,3 +5174,5 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
     [one] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } Tag enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
    *[other] dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $days } verschiedenen Tagen enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
 }
+
+journal.window.import.ox.detail.document.choice = diese Datei ist kein Export, den dein Journal erkennt. du kannst sie trotzdem als Dokument zum Lesen und Durchsuchen übernehmen.

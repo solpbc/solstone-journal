@@ -523,3 +523,5 @@ journal.mac.setup.help = dapatkan bantuan
 journal.mac.setup.identity.refused = aplikasi jurnal tidak dapat memastikan bahwa aplikasi ini dapat menggunakan jurnal ini. dapatkan bantuan sebelum mencoba lagi.
 
 journal.mac.setup.location.invalid = jurnal Anda tidak dapat berjalan di sini. pilih folder lain di drive berformat mac.
+
+journal.mac.setup.skills = skill jurnal

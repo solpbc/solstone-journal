@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = ประมวลผลว�
 
 journal.window.health.backlog.action.redo.scratch = เขียนสรุปใหม่
 
-journal.window.health.backlog.bucket.description = บางวันระบบจะลองอีกครั้งเอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
+journal.window.health.backlog.bucket.description = วันเหล่านี้ทำไม่เสร็จเอง แต่ละวันแสดงสถานะปัจจุบัน
 
 journal.window.health.backlog.bucket.heading = วันที่ต้องให้คุณช่วย
 
@@ -4997,3 +4997,7 @@ journal.window.transcripts.folder.verb.lastchanged = แก้ไขล่าส
 journal.window.transcripts.folder.verb.moved = ย้ายแล้ว
 
 journal.window.transcripts.social.kind.whitewind.article = บทความ WhiteWind
+
+journal.window.notifications.security.resolved.device = ประกาศอัปเดตความปลอดภัยสำหรับ "{ $device_name }" คลี่คลายแล้ว
+
+journal.window.notifications.security.withdrawn.device = ถอนประกาศอัปเดตความปลอดภัยสำหรับ "{ $device_name }" แล้ว

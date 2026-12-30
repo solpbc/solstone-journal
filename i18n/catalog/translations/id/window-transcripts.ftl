@@ -1366,7 +1366,7 @@ journal.window.search.agent.possible.names = kemungkinan nama
 
 journal.window.search.agent.protected.video = video terlindungi
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = ringkasan
 
 journal.window.search.agent.reflection = refleksi
 
@@ -3690,3 +3690,5 @@ journal.window.transcripts.folder.verb.lastchanged = terakhir diubah
 journal.window.transcripts.folder.verb.moved = dipindahkan
 
 journal.window.transcripts.social.kind.whitewind.article = artikel WhiteWind
+
+journal.window.search.hit.also.matched = juga cocok di sini: { $kinds }

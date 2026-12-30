@@ -4349,3 +4349,9 @@ journal.window.notifications.security.original = aviso original: { $title }
 journal.window.notifications.security.resolved = aviso de atualização de segurança resolvido
 
 journal.window.notifications.security.withdrawn = aviso de atualização de segurança retirado
+
+journal.window.import.ox.detail.document.choice = este arquivo não é uma exportação que o seu diário reconhece. mesmo assim, você pode trazê-lo como documento para ler e buscar.
+
+journal.window.notifications.security.resolved.device = aviso de atualização de segurança para "{ $device_name }" resolvido
+
+journal.window.notifications.security.withdrawn.device = aviso de atualização de segurança para "{ $device_name }" retirado

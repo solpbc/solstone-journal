@@ -144,7 +144,7 @@ journal.window.health.backlog.action.process.now = dai priorità al giorno
 
 journal.window.health.backlog.action.redo.scratch = rifai i resoconti
 
-journal.window.health.backlog.bucket.description = per alcuni giorni il tentativo si ripete da solo, per altri serve il tuo aiuto. ogni giorno mostra il suo stato.
+journal.window.health.backlog.bucket.description = questi giorni non sono riusciti a completarsi da soli. ogni giorno mostra il suo stato.
 
 journal.window.health.backlog.bucket.heading = giorni che hanno bisogno di una mano
 
@@ -6041,3 +6041,7 @@ journal.window.transcripts.folder.verb.lastchanged = ultima modifica
 journal.window.transcripts.folder.verb.moved = spostato
 
 journal.window.transcripts.social.kind.whitewind.article = articolo WhiteWind
+
+journal.window.notifications.security.resolved.device = avviso di aggiornamento di sicurezza per "{ $device_name }" risolto
+
+journal.window.notifications.security.withdrawn.device = avviso di aggiornamento di sicurezza per "{ $device_name }" ritirato

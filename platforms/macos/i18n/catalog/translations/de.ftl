@@ -511,3 +511,5 @@ journal.mac.setup.help = Hilfe holen
 journal.mac.setup.identity.refused = die Journal-App konnte nicht bestätigen, dass sie dieses Journal verwenden kann. hole Hilfe, bevor du es noch einmal versuchst.
 
 journal.mac.setup.location.invalid = dein Journal kann hier nicht ausgeführt werden. wähle einen anderen Ordner auf einem Mac-formatierten Laufwerk.
+
+journal.mac.setup.skills = journal-Skills

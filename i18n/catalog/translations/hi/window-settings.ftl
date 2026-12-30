@@ -350,7 +350,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] { $cap } में से { $listed } संकेत
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $cap } में से { $listed } संकेत · { $waiting } प्रतीक्षा में
+journal.window.settings.clues.card.meta.listed.waiting = { $cap } में से { $listed } संकेत इस्तेमाल में · { $waiting } सीमा से बाहर
 
 journal.window.settings.clues.card.meta.none.shared = { $cap } में से 0 संकेत · { $shared } साझा
 
@@ -6320,7 +6320,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = आ�
 
 journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
 
-journal.window.settings.spoken.language.option.follow = आपके जर्नल की भाषा का पालन करें ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (आपके जर्नल की भाषा का पालन करें)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नहीं)
 
@@ -8058,3 +8058,5 @@ journal.window.settings.transcribe.languages.detail.local = सिर्फ़ �
 journal.window.sources.bluesky.activity.article.untitled = { $account } ने बिना शीर्षक वाला एक लेख प्रकाशित किया।
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } ने बिना शीर्षक वाला एक लेख प्रकाशित किया, जिसका श्रेय { $writer } को दिया गया।
+
+journal.window.settings.clues.card.more = { $count } और इस्तेमाल में

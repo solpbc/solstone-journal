@@ -1653,7 +1653,7 @@ journal.window.stats.backlog.scope = గత 30 రోజులు
 
 journal.window.stats.backlog.stuck.badge = ఇరుక్కుంది
 
-journal.window.stats.backlog.stuck.description = కొన్ని రోజుల పనిని ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది. మిగతావాటికి మీ సహాయం కావాలి. ప్రతి రోజు స్థితి కనిపిస్తుంది.
+journal.window.stats.backlog.stuck.description = ఈ రోజుల పని దానంతట అదే పూర్తి కాలేదు. ప్రతి రోజు స్థితి కనిపిస్తుంది.
 
 journal.window.stats.backlog.stuck.heading = సహాయం కావలసిన రోజులు
 
@@ -4074,3 +4074,7 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = ఓవర్‌ల్యాప్ అవుతున్న అనుభవాల కోసం తనిఖీ చేయడం
 
 journal.window.thinking.runs.suggest.facts = ఎంటిటీల గురించి వాస్తవాలను సూచించడం
+
+journal.window.talent.story.speech.someone = ఎవరో చెప్పారు: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

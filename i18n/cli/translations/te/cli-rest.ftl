@@ -2600,9 +2600,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: లాగ్‌లను ప్రూన్ చేయలేకపోయింది: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }లోపం: ఎంట్రీ నిలుపుదల తేదీని నిర్ణయించలేకపోయింది: ఎంట్రీ నిలుపుదల తేదీని నిర్ణయించలేకపోయింది
+journal.cli.maintenance.health.prune.undateable = { $indent }లోపం: ఎంట్రీ నిలుపుదల తేదీని నిర్ణయించలేకపోయింది
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }లోపం: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }లోపం: { $detail }
 
 journal.cli.maintenance.health.unavailable = జర్నల్ మెయింటెనెన్స్ సేవలు అందుబాటులో లేవు.
 
@@ -2655,7 +2655,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = తెలియని మెయింటెనెన్స్ రొటీన్: { $id }. అందుబాటులో ఉన్న రొటీన్‌లు చూడటానికి `{ $command }` రన్ చేయండి.
 
-journal.cli.maintenance.schedule.error = { $path } చదవడంలో/అప్‌డేట్ చేయడంలో లోపం: { $error } (కారణం: { $error })
+journal.cli.maintenance.schedule.error = { $path } చదవడంలో/అప్‌డేట్ చేయడంలో లోపం: { $error }
 
 journal.cli.maintenance.schedule.io = షెడ్యూల్ I/O విఫలమైంది: { $detail }
 
@@ -2789,7 +2789,7 @@ journal.cli.speakers.backfill.error.lock = బ్యాక్‌ఫిల్ అ
 
 journal.cli.speakers.backfill.error.scan = బ్యాక్‌ఫిల్ స్కాన్ చేయలేకపోయింది: { $error }
 
-journal.cli.grab.status.captured = క్యాప్చర్ అయింది కానీ విశ్లేషించబడలేదు
+journal.cli.grab.status.captured = వీడియో సేవ్ అయింది, విశ్లేషణ అందుబాటులో లేదు
 
 journal.cli.grab.status.analyzed = విశ్లేషించబడింది
 
@@ -2855,7 +2855,7 @@ journal.cli.grab.level4.legacy = 0 ఫ్రేమ్‌లు విశ్ల�
 
 journal.cli.grab.level4.empty = ఈ స్క్రీన్ విశ్లేషణలో అర్హమైన ఫ్రేమ్‌లు లేవు.
 
-journal.cli.grab.level4.footer = పరిశీలించండి: { $inspect_command }{ $line_break }ఒకటి సేవ్ చేయండి: { $save_one_command }{ $line_break }ఒకటి కంటే ఎక్కువ సేవ్ చేయండి: { $save_many_command }{ $line_break }{ $line_break }ఫ్రేమ్‌లను ఎలా తీస్తుంది:{ $line_break }  వీడియోను ఫ్రేమ్ 0 నుంచి వరుసగా డీకోడ్ చేస్తుంది.{ $line_break }  1 Hz క్యాప్చర్ రేటు వద్ద వీడియోలో నేరుగా మరో స్థానానికి వెళ్లడం సురక్షితం కాదు.{ $line_break }  పని ఎక్కువగా అత్యధిక frame_id మీద ఆధారపడుతుంది. 7,12,23 అడిగినా 23 మాత్రమే అడిగినంత పనే.{ $line_break }  ఒకే స్క్రీన్ నుంచి ఒకటి కంటే ఎక్కువ ఫ్రేమ్‌లు కావాలంటే బ్యాచ్ మోడ్ వాడండి.
+journal.cli.grab.level4.footer = పరిశీలించండి:         { $inspect_command }{ $line_break }ఒకటి సేవ్ చేయండి:      { $save_one_command }{ $line_break }ఒకటి కంటే ఎక్కువ సేవ్: { $save_many_command }{ $line_break }{ $line_break }ఫ్రేమ్‌లను ఎలా తీస్తుంది:{ $line_break }  ఫ్రేమ్‌లను సేవ్ చేయడానికి, grab వీడియోను ప్రారంభం నుండి మీరు అడిగిన అత్యధిక{ $line_break }  frame_id వరకు డీకోడ్ చేస్తుంది. 7,12,23 ను ఒకేసారి సేవ్ చేయడం 23 మాత్రమే{ $line_break }  సేవ్ చేసినన్ని ఫ్రేమ్‌లను డీకోడ్ చేస్తుంది. ఒకే స్క్రీన్ ఫ్రేమ్‌లను కలిపి అడగండి.{ $line_break }  అనేక ఫ్రేమ్‌లను సేవ్ చేసినా PATH కోసం ఇమేజ్ ఫైల్ పేరును వాడండి.
 
 journal.cli.grab.level4.missing.video = సేవ్ మోడ్ అందుబాటులో లేదు: { $reason }.{ $line_break }పైన ఉన్న ఫ్రేమ్ మెటాడేటాను ఇంకా చూడవచ్చు.{ $line_break }{ $line_break }పరిశీలించండి: { $command }
 
@@ -2885,7 +2885,7 @@ journal.cli.grab.error.out.requires.five.tokens = { $out_flag } కు day strea
 
 journal.cli.grab.error.multiple.ids.require.out = అనేక ఫ్రేమ్ ids కు { $out_flag } కావాలి
 
-journal.cli.grab.error.captured.not.analyzed = { $segment }లో స్క్రీన్ { $screen } రికార్డింగ్ ఉంది, కానీ విశ్లేషణ లేదు
+journal.cli.grab.error.captured.not.analyzed = { $segment }లో స్క్రీన్ { $screen }లో వీడియో ఉంది, కానీ విశ్లేషణ లేదు
 
 journal.cli.grab.error.frame.not.found = { $segment } సెగ్మెంట్‌లోని { $screen } స్క్రీన్‌లో ఫ్రేమ్ ID { $frame_id } దొరకలేదు
 

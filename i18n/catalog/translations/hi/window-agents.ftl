@@ -2291,7 +2291,7 @@ journal.window.stats.backlog.scope = पिछले 30 दिन
 
 journal.window.stats.backlog.stuck.badge = अटका है
 
-journal.window.stats.backlog.stuck.description = कुछ दिनों के काम की फिर कोशिश अपने आप होती है। कुछ दिनों के लिए आपकी मदद चाहिए। हर दिन की मौजूदा स्थिति दिखाई गई है।
+journal.window.stats.backlog.stuck.description = ये दिन अपने आप पूरे नहीं हो पाए। हर दिन की मौजूदा स्थिति दिखाई गई है।
 
 journal.window.stats.backlog.stuck.heading = वे दिन जिनके लिए आपकी मदद चाहिए
 
@@ -4774,3 +4774,11 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = ओवरलैप करने वाले अनुभवों की जाँच
 
 journal.window.thinking.runs.suggest.facts = पहचानी गई इकाइयों के बारे में तथ्य सुझाना
+
+journal.window.network.device.id.copy.failure = डिवाइस ID कॉपी नहीं हो सका
+
+journal.window.network.device.id.copy.success = डिवाइस ID कॉपी हो गया
+
+journal.window.talent.story.speech.someone = किसी ने कहा: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"

@@ -532,7 +532,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] { $listed } indices sur { $cap }
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = { $listed } sur { $cap } indices · { $waiting } en attente
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } sur { $cap } indices utilisés · { $waiting } hors limite
 
 journal.window.settings.clues.card.meta.none.shared = 0 indice sur { $cap } · { $shared } en commun
 
@@ -6561,7 +6561,7 @@ journal.window.settings.transcribe.backend.description.local.multilingual = s’
 
 journal.window.settings.field.label.spoken.language = langue parlée
 
-journal.window.settings.spoken.language.option.follow = suivre la langue de ton journal ({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (suivre la langue de ton journal)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (indisponible)
 
@@ -8365,3 +8365,5 @@ journal.window.settings.transcribe.languages.detail.local = uniquement sur l’o
 journal.window.sources.bluesky.activity.article.untitled = { $account } a publié un article sans titre.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } a publié un article sans titre, attribué à { $writer }.
+
+journal.window.settings.clues.card.more = { $count } de plus utilisés

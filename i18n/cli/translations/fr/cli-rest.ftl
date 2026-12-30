@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = Segments disponibles dans { $day }/{ $s
 
 journal.cli.grab.alternatives.streams = Flux de données disponibles dans { $day } :
 
-journal.cli.grab.error.captured.not.analyzed = l’écran { $screen } dans { $segment } a été enregistré mais n’a pas été analysé
+journal.cli.grab.error.captured.not.analyzed = l’écran { $screen } dans { $segment } a de la vidéo, mais aucune analyse
 
 journal.cli.grab.error.day.not.found = jour { $day } introuvable
 
@@ -1051,7 +1051,7 @@ journal.cli.grab.header.timestamp = horodatage
 
 journal.cli.grab.level4.empty = Aucune image admissible dans l’analyse de cet écran.
 
-journal.cli.grab.level4.footer = Examiner :               { $inspect_command }{ $line_break }Enregistrer une image : { $save_one_command }{ $line_break }Enregistrer par lot :    { $save_many_command }{ $line_break }{ $line_break }Comment fonctionne l’extraction :{ $line_break }  Le décodage parcourt la vidéo dans l’ordre à partir de l’image 0. Un accès{ $line_break }  direct est risqué à la cadence d’enregistrement de 1 Hz. Le temps dépend{ $line_break }  surtout de la plus grande valeur de frame_id. Demander les images 7,12,23{ $line_break }  prend autant de temps que de demander la 23 seule.{ $line_break }  Préfère le mode par lot pour plusieurs images d’un même écran.
+journal.cli.grab.level4.footer = Examiner :            { $inspect_command }{ $line_break }Enregistrer une :     { $save_one_command }{ $line_break }Enregistrer par lot : { $save_many_command }{ $line_break }{ $line_break }fonctionnement de l’extraction :{ $line_break }  pour enregistrer des images, grab décode la vidéo depuis le début jusqu’à la{ $line_break }  frame_id la plus élevée demandée. enregistrer 7,12,23 d’un coup décode autant{ $line_break }  d’images que 23 seul. demande ensemble les images d’un même écran.{ $line_break }  utilise un nom de fichier image pour PATH, même pour plusieurs images.
 
 journal.cli.grab.level4.legacy = 0 image analysée : le fichier utilise un schéma antérieur à frame_id
 
@@ -1087,7 +1087,7 @@ journal.cli.grab.saved = { $path } enregistré
 
 journal.cli.grab.status.analyzed = analysé
 
-journal.cli.grab.status.captured = enregistré mais non analysé
+journal.cli.grab.status.captured = vidéo enregistrée, aucune analyse disponible
 
 journal.cli.grab.status.missing.offload = analysé ; tu as supprimé la vidéo d’origine après sa copie dans ta sauvegarde
 
@@ -1276,9 +1276,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine } : impossible d’élaguer les logs : { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }erreur : impossible de déterminer la date de conservation de l’élément : impossible de déterminer la date de conservation de l’élément
+journal.cli.maintenance.health.prune.undateable = { $indent }erreur : impossible de déterminer la date de conservation de l’élément
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }erreur : { $detail } : { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }erreur : { $detail }
 
 journal.cli.maintenance.health.unavailable = les services de maintenance du journal sont indisponibles.
 
@@ -1332,7 +1332,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = Tâche de maintenance inconnue : { $id }. Exécute `{ $command }` pour voir les tâches disponibles.
 
-journal.cli.maintenance.schedule.error = Erreur de lecture ou de mise à jour de { $path } : { $error } (cause : { $error })
+journal.cli.maintenance.schedule.error = erreur de lecture ou de mise à jour de { $path } : { $error }
 
 journal.cli.maintenance.schedule.io = échec des entrées-sorties de planification : { $detail }
 

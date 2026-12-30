@@ -1591,7 +1591,7 @@ journal.window.stats.backlog.scope = últimos 30 dias
 
 journal.window.stats.backlog.stuck.badge = travado
 
-journal.window.stats.backlog.stuck.description = alguns dias têm nova tentativa automática; outros precisam da sua ajuda. cada dia mostra o estado atual.
+journal.window.stats.backlog.stuck.description = estes dias não puderam terminar sozinhos. cada dia mostra o estado atual.
 
 journal.window.stats.backlog.stuck.heading = dias que precisam de ajuda
 

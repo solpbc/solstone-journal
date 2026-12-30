@@ -3643,3 +3643,9 @@ journal.window.notifications.security.original = pemberitahuan asli: { $title }
 journal.window.notifications.security.resolved = pemberitahuan pembaruan keamanan terselesaikan
 
 journal.window.notifications.security.withdrawn = pemberitahuan pembaruan keamanan ditarik kembali
+
+journal.window.import.ox.detail.document.choice = file ini bukan ekspor yang dikenali jurnal Anda. Anda tetap dapat memasukkannya sebagai dokumen untuk dibaca dan dicari.
+
+journal.window.notifications.security.resolved.device = pemberitahuan pembaruan keamanan untuk "{ $device_name }" terselesaikan
+
+journal.window.notifications.security.withdrawn.device = pemberitahuan pembaruan keamanan untuk "{ $device_name }" ditarik kembali
