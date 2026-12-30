@@ -128,6 +128,20 @@ pub(crate) fn copied_while_photo_waits(name: &Path) -> bool {
         || solstone_core_processing_record::media::independent_recording(name)
 }
 
+/// The face inputs and Glow face samples kept beside a segment's media: private
+/// derived evidence, never portable export data. An encrypted backup keeps them.
+fn is_segment_face_data(member: &str) -> bool {
+    #[cfg(windows)]
+    let member = member.to_ascii_lowercase();
+    let mut parts = member.split('/');
+    // A segment sits in a stream, or directly under its day.
+    parts.next() == Some("chronicle")
+        && parts.next().is_some_and(is_day_key)
+        && parts
+            .skip(1)
+            .any(|name| name.starts_with(".faces-v1-") || name.ends_with(".gfaces"))
+}
+
 pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
     let original_member = member;
     // The trash is never part of a copy of the journal. Omitted silently: a
@@ -139,13 +153,7 @@ pub(crate) fn deny_member(member: &str, regular_file: bool) -> bool {
     if is_server_staging_root(first) || is_running_talent_log(member) {
         return true;
     }
-    // Faceprint inputs are private derived evidence, never portable export data.
-    let components = member.split('/').collect::<Vec<_>>();
-    if components.len() == 5
-        && components[0] == "chronicle"
-        && is_day_key(components[1])
-        && components[4].starts_with(".faces-v1-")
-    {
+    if is_segment_face_data(member) {
         return true;
     }
     if portable_copy_excluded(member) || (regular_file && copy_file_excluded(member)) {
@@ -392,6 +400,7 @@ fn is_canonical_oplog_log(member: &str) -> bool {
 mod tests {
     use std::ffi::OsStr;
 
+    use solstone_core_journal_io::copy_excludes::{copy_excluded, copy_file_excluded};
     use solstone_core_journal_io::operational_log::{
         OplogFormat, OplogNameClassification, classify_oplog_name,
     };
@@ -422,6 +431,43 @@ mod tests {
             "chronicle/20261101/desktop/090000_300/photo.jpg",
             true
         ));
+    }
+
+    #[test]
+    fn face_data_stays_out_of_exports_in_every_segment_and_in_backups() {
+        let segments = [
+            "chronicle/20261101/desktop/090000_300",
+            "chronicle/20261101/090000_300",
+        ];
+        for segment in segments {
+            for leaf in [
+                ".faces-v1-abc.jsonl",
+                ".faces-v1-abc.npy",
+                "glow-0.gfaces",
+                "glow-12.gfaces",
+            ] {
+                let member = format!("{segment}/{leaf}");
+                assert!(deny_member(&member, true), "{member}");
+                assert!(!copy_excluded(&member), "{member}");
+                assert!(!copy_file_excluded(&member), "{member}");
+            }
+            assert!(deny_member(
+                &format!("{segment}/.faces-v1-abc-crops"),
+                false
+            ));
+            for leaf in ["glow-0.gframe", "glow-0.gtext", "glow.json", "faces.jsonl"] {
+                let member = format!("{segment}/{leaf}");
+                assert!(!deny_member(&member, true), "{member}");
+            }
+        }
+        for member in [
+            "Chronicle/20261101/Desktop/090000_300/.Faces-V1-abc.npy",
+            "chronicle/20261101/090000_300/.FACES-v1-abc.jsonl",
+            "chronicle/20261101/phone/090000_300/Glow-0.GFACES",
+            "CHRONICLE/20261101/090000_300/glow-0.GFaces",
+        ] {
+            assert_eq!(deny_member(member, true), cfg!(windows), "{member}");
+        }
     }
 
     #[test]
