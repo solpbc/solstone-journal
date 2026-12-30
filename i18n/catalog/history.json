@@ -230590,6 +230590,30 @@
       }
     },
     {
+      "id": "journal.window.speakers.line.confirm.refresh",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e636f6e6669726d2e72656672657368",
+      "namespace": "journal.window.speakers.line.confirm",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.line.correct.refresh",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e636f72726563742e72656672657368",
+      "namespace": "journal.window.speakers.line.correct",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.line.picked",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7069636b6564",
       "namespace": "journal.window.speakers.line",

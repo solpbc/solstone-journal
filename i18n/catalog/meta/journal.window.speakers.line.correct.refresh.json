@@ -1,0 +1,16 @@
+{
+  "description": "Speakers notice after a correction schedules a summary update.",
+  "context": "Speakers notice after a correction schedules a summary update.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fbac1d2d0194c22d181c88b933f6701be67d200d81ee72a23dfa645275c9ead5",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

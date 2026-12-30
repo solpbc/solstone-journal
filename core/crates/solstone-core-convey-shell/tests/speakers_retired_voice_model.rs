@@ -288,6 +288,13 @@ async fn marks_on_retired_model_recordings_neither_count_nor_block_the_owner_voi
     assert_eq!(status["status"], "confirmed", "{status}");
     assert_eq!(status["manual_tags_count"], 30, "{status}");
     assert_eq!(status["centroid_metadata"]["cluster_size"], 30, "{status}");
+    let mut days = solstone_core_system::owner_ask::read(root)
+        .unwrap()
+        .into_values()
+        .map(|ask| ask.day)
+        .collect::<Vec<_>>();
+    days.sort();
+    assert_eq!(days, ["20260414", "20261130"]);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -328,6 +335,8 @@ async fn a_mark_from_the_terminal_saves_the_voice_at_the_same_count_as_the_page(
         assert!(answer.get("owner_voice_relabel").is_none(), "{answer}");
     }
     assert!(!voice.exists(), "29 marks save no voice");
+    let asks = || solstone_core_system::owner_ask::read(root).unwrap().len();
+    assert_eq!(asks(), 0);
 
     let thirtieth = tag(root, day, 30).await;
     assert_eq!(thirtieth["status"], "assigned", "{thirtieth}");
@@ -349,6 +358,7 @@ async fn a_mark_from_the_terminal_saves_the_voice_at_the_same_count_as_the_page(
         std::thread::sleep(Duration::from_millis(25));
     }
     assert_eq!(status["relabel"]["state"], "done", "{status}");
+    assert_eq!(asks(), 1);
     let saved = fs::read(&voice).unwrap();
     let later = "20261201";
     write_recording(root, later, "owner", 1, Model::Current);
@@ -356,6 +366,7 @@ async fn a_mark_from_the_terminal_saves_the_voice_at_the_same_count_as_the_page(
     assert_eq!(next["status"], "assigned", "{next}");
     assert_eq!(next["owner_bootstrap_outcome"], "already_built", "{next}");
     assert!(next.get("owner_voice_relabel").is_none(), "{next}");
+    assert_eq!(asks(), 2);
     assert_eq!(fs::read(&voice).unwrap(), saved);
 
     // Each mark is in the recording's history and in the journal's action log,
@@ -387,6 +398,7 @@ async fn a_mark_from_the_terminal_saves_the_voice_at_the_same_count_as_the_page(
     assert_eq!(logged(later), [1]);
     let again = tag(root, later, 1).await;
     assert_eq!(again["status"], "already_assigned", "{again}");
+    assert_eq!(asks(), 2);
     assert_eq!(again["stream_layout"], "named", "{again}");
     assert_eq!(history(later).len(), 1);
     assert_eq!(logged(later), [1]);
@@ -404,6 +416,9 @@ async fn a_mark_from_the_terminal_stands_when_the_voice_is_refused() {
     }
     assert_eq!(last["status"], "assigned", "{last}");
     assert_eq!(last["owner_bootstrap_outcome"], "refused", "{last}");
+    let asks = solstone_core_system::owner_ask::read(root).unwrap();
+    assert_eq!(asks.len(), 1);
+    assert_eq!(asks.values().next().unwrap().day, "20261130");
     assert!(!root.join("entities/owner/owner_centroid.npz").exists());
     let labels: Value = serde_json::from_slice(
         &fs::read(

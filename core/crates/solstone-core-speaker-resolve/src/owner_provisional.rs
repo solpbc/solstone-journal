@@ -116,6 +116,8 @@ pub struct ManualOwnerEmbedding {
 /// The owner's marks: the lines a voice is built from, and why others aren't.
 #[derive(Debug, Clone, Default)]
 pub struct ManualOwnerMarks {
+    /// Current labels count for corrections even on recordings that can't train a voice.
+    pub(crate) recordings: BTreeSet<(String, String, String)>,
     /// One entry for each line the voice is built from.
     pub lines: Vec<ManualOwnerEmbedding>,
     /// Marks whose recording can't be found.
@@ -197,12 +199,19 @@ pub fn collect_manual_owner_embeddings(
     journal_root: &Path,
     principal_id: &str,
 ) -> Result<Vec<ManualOwnerEmbedding>, OwnerProvisionalError> {
+    Ok(collect_manual_owner_marks(journal_root, principal_id)?.lines)
+}
+
+pub(crate) fn collect_manual_owner_marks(
+    journal_root: &Path,
+    principal_id: &str,
+) -> Result<ManualOwnerMarks, OwnerProvisionalError> {
     entity_memory_path(journal_root, principal_id, false)
         .map_err(OwnerProvisionalError::EntityPath)?;
     let Ok(Some(archive)) = try_load_entity_voiceprints_file(journal_root, principal_id) else {
-        return Ok(Vec::new());
+        return Ok(ManualOwnerMarks::default());
     };
-    Ok(manual_owner_marks(journal_root, principal_id, &archive).lines)
+    Ok(manual_owner_marks(journal_root, principal_id, &archive))
 }
 
 /// Count the owner's marks among the samples saved in their voice file.
@@ -245,9 +254,15 @@ pub fn manual_owner_marks(
         let recording = recordings
             .entry((segment_dir, address.source.clone()))
             .or_insert_with_key(|(dir, source)| MarkedRecording::read(dir, source));
-        if !recording.marked_as_owner(principal_id, address.sentence_id)
-            || !recording.counts_toward_a_voice()
-        {
+        if !recording.marked_as_owner(principal_id, address.sentence_id) {
+            continue;
+        }
+        marks.recordings.insert((
+            address.day.clone(),
+            address.stream.clone(),
+            address.segment_key.clone(),
+        ));
+        if !recording.counts_toward_a_voice() {
             continue;
         }
         let Some(embedding) = recording.embedding(address.sentence_id) else {

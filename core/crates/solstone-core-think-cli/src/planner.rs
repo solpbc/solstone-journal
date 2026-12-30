@@ -65,6 +65,21 @@ fn automatic_rest_duration(
     Duration::from_millis(remaining_ms).clamp(floor, cap)
 }
 
+/// Explicit corrections wake even when automatic work is off. The normal
+/// retry floor only applies to automatic discovery.
+fn next_rest(
+    automatic: bool,
+    pass: Duration,
+    now_ms: i64,
+    retry: Option<i64>,
+    line_due: Option<i64>,
+) -> Option<Duration> {
+    let regular = automatic.then(|| automatic_rest_duration(pass, now_ms, retry));
+    let line = line_due
+        .map(|due| Duration::from_millis(due.saturating_sub(now_ms).clamp(0, 90_000) as u64));
+    regular.into_iter().chain(line).min()
+}
+
 /// While it watches the queue, a resting worker checks it this often: for
 /// the end of an owner's requested work, and for a used-up ranking.
 const QUEUE_POLL: Duration = Duration::from_secs(1);
@@ -479,14 +494,8 @@ impl WorkDiscovery {
                     let now_ms = jiff::Timestamp::now().as_millisecond();
                     if !rest(
                         &receiver,
-                        automatic.then(|| {
-                            ended
-                                + automatic_rest_duration(
-                                    pass,
-                                    now_ms,
-                                    backlog.earliest_next_retry_ms,
-                                )
-                        }),
+                        next_rest(automatic,pass,now_ms,backlog.earliest_next_retry_ms,backlog.line_due_ms)
+                            .map(|delay| ended + delay),
                         &early,
                     ) {
                         return;
@@ -540,6 +549,7 @@ impl Drop for WorkDiscovery {
 /// What the last pass handed the queue.
 #[derive(Default)]
 struct Backlog {
+    line_due_ms: Option<i64>,
     /// How many ranked tasks the pass handed over.
     handed: usize,
     /// What the pass found of import and history work, when it inspected
@@ -3636,15 +3646,14 @@ fn reconcile_pass_with_roots(
     );
     let earliest_next_retry_ms = earliest_next_retry_by_day.values().copied().min();
     report.as_of_ms = jiff::Timestamp::now().as_millisecond();
-    report.next_pass_ms = automatic.then(|| {
-        report.as_of_ms
-            + automatic_rest_duration(
-                pass_started.elapsed(),
-                report.as_of_ms,
-                earliest_next_retry_ms,
-            )
-            .as_millis() as i64
-    });
+    report.next_pass_ms = next_rest(
+        automatic,
+        pass_started.elapsed(),
+        report.as_of_ms,
+        earliest_next_retry_ms,
+        asks.line_due_ms,
+    )
+    .map(|delay| report.as_of_ms.saturating_add(delay.as_millis() as i64));
     let ended = jiff::Timestamp::now();
     // A pass that crossed midnight keeps the last line until the next pass.
     if import_errors.is_empty() && daily_coverage::local_day(journal, ended) == pass_day {
@@ -3660,6 +3669,7 @@ fn reconcile_pass_with_roots(
     }
     report.publish_checked(journal, checkpoint)?;
     Ok(Backlog {
+        line_due_ms: asks.line_due_ms,
         handed,
         history,
         earliest_next_retry_ms,
@@ -11548,5 +11558,16 @@ mod tests {
             );
             q.shutdown();
         }
+    }
+}
+
+#[test]
+fn line_answers_wake_even_without_automatic_passes() {
+    assert_eq!(next_rest(false, Duration::ZERO, 0, None, None), None);
+    for automatic in [false, true] {
+        assert_eq!(
+            next_rest(automatic, Duration::ZERO, 0, None, Some(1000)),
+            Some(Duration::from_secs(1))
+        );
     }
 }

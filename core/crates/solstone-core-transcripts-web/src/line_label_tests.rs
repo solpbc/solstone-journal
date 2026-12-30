@@ -261,3 +261,44 @@ async fn answering_a_taught_line_takes_its_sample_back() {
     assert_eq!(labels["labels"][0]["speaker"], Value::Null);
     assert_eq!(samples("bo").len(), 1);
 }
+
+#[tokio::test]
+async fn a_repeated_answer_does_not_request_another_refresh() {
+    let root = journal();
+    for expected in [true, false] {
+        let (status, body) = post(
+            root.path(),
+            "",
+            true,
+            json!({"source":"audio","sentence_id":1,"speaker":{"kind":"person","id":"ada"}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["asked"], expected);
+    }
+    assert_eq!(asks(root.path()).len(), 1);
+}
+
+#[tokio::test]
+async fn a_reviewed_answer_requests_a_refresh() {
+    let root = journal();
+    let row = json!({"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium"});
+    write(
+        &segment_dir(root.path(), "mic").join("talents/speaker_labels.json"),
+        &json!({"labels":[row]}).to_string(),
+    );
+    let line = json!({"start":"00:00:01","text":"hello","sentence_id":1});
+    let fingerprint = solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(
+        line.as_object().unwrap(),
+    );
+    let revision = solstone_core_speaker_id::attribution::review_revision(
+        row.as_object().unwrap(),
+        "audio",
+        &fingerprint,
+    );
+    let (status, body) = post(root.path(), "", true, json!({"source":"audio","sentence_id":1,"speaker":{"kind":"person","id":"ada"},"expected_candidate":"ada","expected_revision":revision})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(answer(root.path()), Some(Some("ada".into())));
+    assert_eq!(body["asked"], true);
+    assert_eq!(asks(root.path())[0].to_seed.len(), 2);
+}

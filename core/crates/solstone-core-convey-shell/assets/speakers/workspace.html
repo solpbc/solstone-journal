@@ -5544,7 +5544,7 @@ function runDay(ctx, page) {
         setPick(row, null);
         row?.querySelector('.spk-status-error')?.remove();
         await (ctx.readSince(result, 'review') ? undefined : loadReview(line.seg, line.source));
-        if (here()) done?.();
+        if (here()) done?.(result.value);
       }
       if (!ctx.readSince(result, 'segments')) loadSegments();
       return undefined;
@@ -5592,7 +5592,7 @@ function runDay(ctx, page) {
       payload: (line) => ({ ...linePayload(line), expected_candidate: candidate, expected_revision: sentence.review_revision }),
       kind: 'confirm',
       shown: (now) => now?.speaker_entity_id === candidate && !now.candidate,
-      done: () => showStatusBySentence(sentenceId, window.JournalI18n.render('journal.window.speakers.window.state.text.attribution.confirmed'), 'success'),
+      done: (answer) => showStatusBySentence(sentenceId, window.JournalI18n.render(answer?.asked ? 'journal.window.speakers.line.confirm.refresh' : 'journal.window.speakers.window.state.text.attribution.confirmed'), 'success'),
     });
   }
 
@@ -5610,8 +5610,8 @@ function runDay(ctx, page) {
       // Picking who it already says confirms it, which the line doesn't show.
       shown: (now) => (Boolean(sentence.candidate) || sentence.speaker_entity_id !== newSpeaker)
         && now?.speaker_entity_id === newSpeaker && !now.candidate,
-      done: () => {
-        showStatusBySentence(sentenceId, SPK_COPY.SPK_CORRECT_SCOPE, 'success');
+      done: (answer) => {
+        showStatusBySentence(sentenceId, answer?.asked ? window.JournalI18n.render('journal.window.speakers.line.correct.refresh') : SPK_COPY.SPK_CORRECT_SCOPE, 'success');
         triggerOwnerStatusIfPrincipal(newSpeaker);
       },
     });

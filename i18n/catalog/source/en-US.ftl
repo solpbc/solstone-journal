@@ -34418,3 +34418,7 @@ journal.window.health.retry.no.activity = there's no activity in unmuted facets 
 journal.window.backup.linked.chronicle = backup stopped because chronicle is a linked folder. backup can't include its contents.
 
 journal.window.backup.linked.folders = the last backup saved the links to these folders, but left out their contents: { $folders }
+
+journal.window.speakers.line.confirm.refresh = speaker confirmed. your journal will update the summary.
+
+journal.window.speakers.line.correct.refresh = line corrected. your journal will update the summary.

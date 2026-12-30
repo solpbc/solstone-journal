@@ -97,6 +97,8 @@ pub struct OwnerLine {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SetLine {
     pub line: OwnerLine,
+    /// Ignore the fresh undo token when comparing answers for the same words.
+    pub changed: bool,
     /// The written entry's `set_at` token; a later conditional remove names it.
     pub set_at: String,
     /// What the owner had said before, if anything: the entry this one
@@ -584,8 +586,12 @@ fn set_locked(
                     });
                 }
             }
+            let changed = prior.as_ref().is_none_or(|old| {
+                old.fingerprint != entry.fingerprint || old.speaker != entry.speaker
+            });
             upsert(&mut next, entry);
             results.push(SetLine {
+                changed,
                 line: OwnerLine {
                     segment_dir: segment_dir.to_path_buf(),
                     source: source.clone(),

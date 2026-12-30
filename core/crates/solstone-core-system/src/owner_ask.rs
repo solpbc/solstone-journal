@@ -62,6 +62,9 @@ pub struct OwnerAsk {
     pub id: String,
     pub day: String,
     pub created_at_ms: i64,
+    /// Stream and segment of a single-line correction, grouped within its day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_recording: Option<(String, String)>,
     /// Activities not yet handed to their activity work.
     pub to_seed: BTreeSet<AskedActivity>,
     #[serde(default)]
@@ -284,6 +287,52 @@ pub fn record(
     thaw: bool,
     now_ms: i64,
 ) -> Result<OwnerAsk, AskError> {
+    record_ask(journal, day, activities, thaw, now_ms, None)
+}
+
+/// A saved speaker answer stands even if its follow-up cannot be scheduled.
+/// Returns whether any activity was requested in addition to the day.
+pub fn ask_after_line(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+) -> Result<bool, AskError> {
+    let result = record_line(journal, day, stream, key, now().as_millisecond());
+    if let Err(error) = &result {
+        log::warn!("speaker correction on {day}: {error}");
+    } else {
+        #[cfg(any(test, feature = "test-hooks"))]
+        if FIXED_NOW.get().is_some() {
+            return result;
+        }
+        wake(journal, day);
+    }
+    result
+}
+
+fn record_line(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+    now_ms: i64,
+) -> Result<bool, AskError> {
+    let recording = (stream.to_owned(), key.to_owned());
+    let activities = activities_over(journal, day, &BTreeSet::from([recording.clone()]))
+        .map_err(AskError::Unreadable)?;
+    record_ask(journal, day, &activities, true, now_ms, Some(recording))?;
+    Ok(!activities.is_empty())
+}
+
+fn record_ask(
+    journal: &Path,
+    day: &str,
+    activities: &[AskedActivity],
+    thaw: bool,
+    now_ms: i64,
+    line_recording: Option<(String, String)>,
+) -> Result<OwnerAsk, AskError> {
     if !valid_day(day) {
         return Err(AskError::InvalidDay);
     }
@@ -299,6 +348,7 @@ pub fn record(
         id: random.iter().map(|byte| format!("{byte:02x}")).collect(),
         day: day.to_owned(),
         created_at_ms: now_ms,
+        line_recording,
         to_seed: activities.iter().cloned().collect(),
         seeded: BTreeSet::new(),
         thaw,
@@ -355,6 +405,7 @@ pub fn record_for_trash(
                 id: fresh_id.clone(),
                 day: day.to_owned(),
                 created_at_ms: now_ms,
+                line_recording: None,
                 to_seed: activities.iter().cloned().collect(),
                 seeded: BTreeSet::new(),
                 thaw: true,
@@ -484,6 +535,7 @@ pub fn record_experiences(
             id: fresh_id.clone(),
             day: day.to_owned(),
             created_at_ms: now_ms,
+            line_recording: None,
             to_seed: BTreeSet::new(),
             seeded: BTreeSet::new(),
             thaw: false,
@@ -772,6 +824,7 @@ fn record_for_cause(
                 id: fresh_id.clone(),
                 day: day.to_owned(),
                 created_at_ms: now_ms,
+                line_recording: None,
                 to_seed: activities.iter().cloned().collect(),
                 seeded: BTreeSet::new(),
                 thaw: false,

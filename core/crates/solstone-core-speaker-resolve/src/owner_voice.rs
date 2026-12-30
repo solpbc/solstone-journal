@@ -195,6 +195,24 @@ pub fn record_owner_voice_saved(
         root,
         json!({"status":"confirmed","cluster_size":cluster_size,"confirmed_at":utc_rfc3339(Timestamp::now()),"evidence_tier":evidence_tier,"source":kind}),
     )?;
+    // Backfill sees the names we already wrote when teaching these lines.
+    // They become usable on the first save, without changing label bytes.
+    if matches!(kind, "teach" | "confirm") {
+        match admitted_principal(root)
+            .map_err(|e| e.to_string())
+            .and_then(|id| {
+                crate::owner_provisional::collect_manual_owner_marks(root, &id)
+                    .map_err(|e| e.to_string())
+            }) {
+            Ok(marks) => {
+                for (day, stream, key) in marks.recordings {
+                    let _ =
+                        solstone_core_system::owner_ask::ask_after_line(root, &day, &stream, &key);
+                }
+            }
+            Err(error) => log::warn!("saved voice: could not read taught recordings: {error}"),
+        }
+    }
     Ok(start_relabel(root, kind))
 }
 

@@ -11,7 +11,6 @@
 //! doesn't teach them again. After a change the journal is asked to think again the
 //! activities over the segment and the day's briefing.
 
-use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -180,35 +179,27 @@ fn store_refused(locale: &str, error: &OwnerLineLabelError) -> Response {
 
 /// Ask the journal to think again the activities over the segment, in any
 /// facet, and the day's briefing. The answer stands either way.
-fn think_again(root: &Path, target: &Target) -> Map<String, Value> {
-    let pairs = BTreeSet::from([(target.stream.clone(), target.key.clone())]);
-    let activities = solstone_core_system::owner_ask::activities_over(root, &target.day, &pairs)
-        .unwrap_or_default();
-    #[cfg(not(test))]
-    let asked = solstone_core_system::owner_ask::think_again(root, &target.day, &activities, true);
-    // Routine tests check the ask itself and never wake work discovery's socket.
-    #[cfg(test)]
-    let asked = solstone_core_system::owner_ask::record(
-        root,
-        &target.day,
-        &activities,
-        true,
-        jiff::Timestamp::now().as_millisecond(),
-    );
-    let mut reply = Map::from_iter([("ok".to_owned(), Value::Bool(true))]);
-    match asked {
-        Ok(_) => {
-            reply.insert("asked".to_owned(), Value::Bool(true));
-        }
-        Err(error) => {
-            reply.insert("asked".to_owned(), Value::Bool(false));
-            reply.insert(
-                "ask_reason".to_owned(),
-                Value::String(error.reason_code().to_owned()),
-            );
-        }
+fn answer_saved(root: &Path, target: &Target, changed: bool) -> Response {
+    if !changed {
+        return Json(serde_json::json!({"ok":true,"asked":false})).into_response();
     }
-    reply
+    let schedule = || {
+        solstone_core_system::owner_ask::ask_after_line(
+            root,
+            &target.day,
+            &target.stream,
+            &target.key,
+        )
+    };
+    #[cfg(test)]
+    let asked = solstone_core_system::owner_ask::with_fixed_clock(jiff::Timestamp::now(), schedule);
+    #[cfg(not(test))]
+    let asked = schedule();
+    Json(match asked {
+        Ok(_) => serde_json::json!({"ok":true,"asked":true}),
+        Err(error) => serde_json::json!({"ok":true,"asked":false,"ask_reason":error.reason_code()}),
+    })
+    .into_response()
 }
 
 pub(crate) async fn set_line_label(
@@ -267,12 +258,12 @@ pub(crate) async fn set_line_label(
             candidate,
             revision,
         ) {
-            Ok(_) => Json(serde_json::json!({"ok":true,"asked":false})).into_response(),
+            Ok(rows) => answer_saved(root, &target, rows.iter().any(|r| r.changed)),
             Err(error) => store_refused(locale, &error),
         };
     }
     match set_owner_line_labels(root, std::slice::from_ref(&target.line), &speaker) {
-        Ok(_) => Json(think_again(root, &target)).into_response(),
+        Ok(rows) => answer_saved(root, &target, rows.iter().any(|r| r.changed)),
         Err(error) => store_refused(locale, &error),
     }
 }
@@ -291,8 +282,7 @@ pub(crate) async fn remove_line_label(
         Err(response) => return response,
     };
     match remove_owner_line_labels(root, std::slice::from_ref(&target.line)) {
-        Ok(0) => Json(serde_json::json!({"ok": true, "asked": false})).into_response(),
-        Ok(_) => Json(think_again(root, &target)).into_response(),
+        Ok(count) => answer_saved(root, &target, count > 0),
         Err(error) => store_refused(locale, &error),
     }
 }

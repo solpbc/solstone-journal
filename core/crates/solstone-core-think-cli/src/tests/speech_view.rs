@@ -342,3 +342,65 @@ fn a_backfill_relabel_regenerates_the_activity_with_the_new_names() {
     crate::activity_work::reconcile_retained(&meeting.context, &mut log, 1).unwrap();
     assert_eq!(meeting.recorder.requests.lock().unwrap().len(), 2);
 }
+
+#[test]
+fn spaced_line_answers_wake_after_quiet_and_at_the_limit() {
+    use solstone_core_system::owner_ask;
+    let meeting = Meeting::new();
+    assert_eq!(meeting.think(), 1);
+    let start = meeting.context.now_ms;
+    let root = &meeting.context.journal;
+    let answer = |at, name| {
+        meeting.label(1, name, "user_assigned");
+        owner_ask::with_fixed_clock(jiff::Timestamp::from_millisecond(at).unwrap(), || {
+            owner_ask::ask_after_line(root, DAY, "phone", KEY).unwrap()
+        });
+    };
+    let mut seeded = 0;
+    let mut poll = |at| {
+        let pass = crate::owner_asks::AskPass::seed(
+            &meeting.context.journal,
+            &std::collections::BTreeMap::new(),
+            Some((&meeting.talents.0, &meeting.talents.1)),
+            solstone_core_system::work_policy::WorkPolicy {
+                lane: solstone_core_system::work_policy::ThinkingLane::Bundled,
+                history_confirmed: false,
+                backfill_paused: false,
+            },
+            at,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(pass.errors().is_empty(), "{:?}", pass.errors());
+
+        let total: usize = owner_ask::read(root)
+            .unwrap()
+            .values()
+            .map(|a| a.seeded.len())
+            .sum();
+        if total > seeded {
+            seeded = total;
+            meeting.think();
+        }
+        (
+            pass.line_due_ms,
+            meeting.recorder.requests.lock().unwrap().len(),
+        )
+    };
+    for i in 0..10 {
+        let at = start + i * 10_000;
+        answer(at, if i % 2 == 0 { "ada" } else { "pat" });
+        if i < 9 {
+            assert_eq!(
+                poll(at + 8_000),
+                (Some((at + 15_000).min(start + 90_000)), 1)
+            );
+        }
+    }
+    assert_eq!(poll(start + 90_000), (None, 2));
+    assert!(meeting.rendered().contains("Pat"));
+    answer(start + 100_000, "ada");
+    assert_eq!(poll(start + 114_999), (Some(start + 115_000), 2));
+    assert_eq!(poll(start + 115_000), (None, 3));
+    assert!(meeting.rendered().contains("Ada"));
+}

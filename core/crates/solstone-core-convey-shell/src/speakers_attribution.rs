@@ -96,10 +96,25 @@ fn line_answer(
         set_owner_line_labels(root, std::slice::from_ref(&line), &speaker)
     };
     match result {
-        Ok(_) => Json(json!({"success":true,"status":status,"speaker":requested,"stream_layout":layout_name(fields.layout)})).into_response(),
-        Err(solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError::ReviewChanged) => stale_line_response(locale),
+        Ok(rows) => {
+            let asked = rows.iter().any(|row| row.changed) && ask_line(root, fields);
+            Json(json!({"success":true,"status":status,"speaker":requested,"stream_layout":layout_name(fields.layout),"asked":asked})).into_response()
+        }
+        Err(
+            solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError::ReviewChanged,
+        ) => stale_line_response(locale),
         Err(error) => line_refused(locale, &error),
     }
+}
+
+fn ask_line(root: &std::path::Path, fields: &Fields) -> bool {
+    solstone_core_system::owner_ask::ask_after_line(
+        root,
+        &fields.day,
+        &fields.stream,
+        &fields.segment_key,
+    )
+    .unwrap_or(false)
 }
 
 fn line_refused(
@@ -292,6 +307,7 @@ pub(crate) fn teach_line(
         row.get("speaker").and_then(Value::as_str) == Some(fields.speaker.as_str())
             && row.get("method").and_then(Value::as_str) == Some("user_assigned")
     }) {
+        let unmasked = unknown.is_some();
         if let Err(response) = instead_of_unknown(locale, root, segment, fields, unknown, || Ok(()))
         {
             return response;
@@ -300,6 +316,19 @@ pub(crate) fn teach_line(
         let mut response = json!({"success":true,"status":"already_assigned","stream_layout":layout_name(fields.layout)});
         if principal.as_deref() == Some(fields.speaker.as_str()) {
             response["owner_bootstrap_outcome"] = json!("not_attempted");
+        }
+        drop(_trust);
+        if unmasked
+            && (principal.as_deref() != Some(&fields.speaker)
+                || solstone_core_speaker_resolve::owner_centroid::load_owner_centroid(
+                    root,
+                    &fields.speaker,
+                )
+                .ok()
+                .flatten()
+                .is_some())
+        {
+            ask_line(root, fields);
         }
         return Json(response).into_response();
     }
@@ -365,6 +394,16 @@ pub(crate) fn teach_line(
             &mut response,
             crate::speakers_owner_write::bootstrap_owner_from_manual_tags(locale, root),
         );
+        // A first save asks for all marks together. While still collecting
+        // lines, wait for that save. Even a refused build leaves a valid label.
+        if !matches!(
+            response["owner_bootstrap_outcome"].as_str(),
+            Some("built" | "too_few")
+        ) {
+            ask_line(root, fields);
+        }
+    } else {
+        ask_line(root, fields);
     }
     Json(response).into_response()
 }

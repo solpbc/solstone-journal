@@ -339,7 +339,7 @@ async fn names_saved_before_the_policy_count_as_matched_on_status_and_quality() 
 }
 
 #[tokio::test]
-async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing() {
+async fn reviewing_a_candidate_changes_one_line_and_requests_a_refresh_without_training() {
     let journal = Journal::new();
     journal.entity("ada", false);
     journal.entity("bea", false);
@@ -370,6 +370,12 @@ async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing
     assert_eq!(status, StatusCode::CONFLICT);
     let who = solstone_core_transcripts::load_who_spoke(&dir, Some(SOURCE), None);
     assert_eq!(who.owner_set[&1].speaker.as_deref(), Some("ada"));
+    assert_eq!(
+        solstone_core_system::owner_ask::read(&journal.0)
+            .unwrap()
+            .len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -1353,7 +1359,14 @@ async fn confirming_or_correcting_a_line_never_changes_a_voice() {
         let (status, response) = call(router(journal.0.clone()), path, body).await;
         assert_eq!(status, StatusCode::OK, "{path}: {response}");
         assert_eq!(response["speaker"], spoke, "{path}: {response}");
+        assert_eq!(response["asked"], false, "only a day, no activity");
         assert_eq!(who_spoke(&segment).as_deref(), Some(spoke), "{path}");
+        assert_eq!(
+            solstone_core_system::owner_ask::read(&journal.0)
+                .unwrap()
+                .len(),
+            1
+        );
         assert_eq!(
             content_snapshot(&journal.0.join("entities")),
             voices,

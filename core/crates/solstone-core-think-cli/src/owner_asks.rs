@@ -109,6 +109,7 @@ impl DayAsk {
 /// The owner's asks as one discovery pass sees them.
 #[derive(Default)]
 pub(crate) struct AskPass {
+    pub(crate) line_due_ms: Option<i64>,
     asks: BTreeMap<String, OwnerAsk>,
     /// Asks on a day an owner intent holds, with what they wait on.
     waiting: BTreeMap<String, &'static str>,
@@ -181,11 +182,35 @@ impl AskPass {
                 return Ok(pass);
             }
         };
+        // Independent IDs keep a correction made during a run pending. Only
+        // unseeded answers on the same recording extend its quiet period.
+        let mut windows = BTreeMap::new();
+        for ask in asks.values().filter(|ask| !ask.to_seed.is_empty()) {
+            if let Some(recording) = &ask.line_recording {
+                let at = ask.created_at_ms;
+                let (first, last) = windows.entry((&ask.day, recording)).or_insert((at, at));
+                *first = (*first).min(at);
+                *last = (*last).max(at);
+            }
+        }
         let mut contexts = BTreeMap::new();
         for (id, ask) in &asks {
             if let Some(hold) = intent_hold(intents.get(&ask.day)) {
                 pass.waiting.insert(id.clone(), hold);
                 continue;
+            }
+            if !ask.to_seed.is_empty()
+                && let Some(recording) = &ask.line_recording
+                && let Some(&(first, last)) = windows.get(&(&ask.day, recording))
+            {
+                let due = last
+                    .saturating_add(15_000)
+                    .min(first.saturating_add(90_000));
+                if due > now_ms {
+                    // Keep the daily hold while these activities wait.
+                    pass.line_due_ms = Some(pass.line_due_ms.unwrap_or(due).min(due));
+                    continue;
+                }
             }
             for name in &ask.to_seed {
                 checkpoint()?;
