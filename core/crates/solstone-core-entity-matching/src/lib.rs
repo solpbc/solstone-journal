@@ -19,7 +19,7 @@ pub use kind::{
 };
 pub use matcher::{
     ConfidentMatcher, EntityNameCandidate, EntityNameMatch, EntityNameMatchOutcome, MatchTier,
-    NameMatcher, PoliteCandidateMeta, PoliteGuards, char_len, find_matching_entity,
+    NameMatcher, PersonNames, PoliteCandidateMeta, PoliteGuards, char_len, find_matching_entity,
     find_matching_entity_detailed, find_matching_entity_detailed_with_polite,
     find_matching_entity_with_polite, first_word_match, polite_heuristic_veto_untyped,
     prefix_token_match, single_token_first_word_match, token_sort, token_sort_ratio,

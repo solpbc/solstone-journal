@@ -201,8 +201,9 @@ pub(crate) fn apply_result_cancellable(
         .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
+    let live = solstone_core_entity::LiveTypes::of(&journal_entities);
     let detected_day_people =
-        detected_day_person_entities(journal, facet, day, &owner, &journal_entities, &hidden_ids)?;
+        detected_day_person_entities(journal, facet, day, &owner, &live, &hidden_ids)?;
     let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
         &journal_entities,
         owner.forms.iter().map(String::as_str),
@@ -228,7 +229,9 @@ pub(crate) fn apply_result_cancellable(
             .unwrap_or_default();
         // Participation lists the people around the owner, never the owner or
         // a misheard form of the owner's own name.
-        if owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name) {
+        if owner.actor(name) == crate::NamedActor::Owner
+            || (owner.sounds_like(name) && live.possible_people(name).is_empty())
+        {
             continue;
         }
         if solstone_core_speaker_resolve::activity_reresolution::speaker_number(name).is_some() {
@@ -238,6 +241,7 @@ pub(crate) fn apply_result_cancellable(
         }
         let person = resolve_participation_person(
             journal,
+            &live,
             name,
             &detected_day_people,
             &people,
@@ -1075,8 +1079,9 @@ pub fn judge_again(
         .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
+    let live = solstone_core_entity::LiveTypes::of(&journal_entities);
     let detected_day_people =
-        detected_day_person_entities(journal, facet, day, &owner, &journal_entities, &hidden_ids)?;
+        detected_day_person_entities(journal, facet, day, &owner, &live, &hidden_ids)?;
     let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
         &journal_entities,
         owner.forms.iter().map(String::as_str),
@@ -1151,6 +1156,7 @@ pub fn judge_again(
         let mut entity_id = if from_the_name {
             let person = resolve_participation_person(
                 journal,
+                &live,
                 &listed_name,
                 &detected_day_people,
                 &people,
@@ -1952,10 +1958,9 @@ fn detected_day_person_entities(
     facet: &str,
     day: &str,
     owner: &crate::JournalOwner,
-    saved: &[solstone_core_entity::JournalEntity],
+    live: &solstone_core_entity::LiveTypes<'_>,
     hidden_ids: &BTreeSet<String>,
 ) -> Result<Vec<solstone_core_entity::EntityResolutionEntity>, String> {
-    let live = solstone_core_entity::LiveTypes::of(saved);
     let rows = solstone_core_facets::read_detected_entities(journal, facet, day)
         .map_err(|error| error.to_string())?;
     let mut out = Vec::new();
@@ -2017,6 +2022,7 @@ fn detected_day_person_entities(
 #[allow(clippy::too_many_arguments)]
 fn resolve_participation_person(
     journal: &std::path::Path,
+    live: &solstone_core_entity::LiveTypes<'_>,
     name: &str,
     detected_day_people: &[solstone_core_entity::EntityResolutionEntity],
     people: &[solstone_core_entity::EntityResolutionEntity],
@@ -2028,6 +2034,13 @@ fn resolve_participation_person(
     facet: &str,
     origin: Value,
 ) -> Result<solstone_core_entity::ActivityName, String> {
+    // The day's row can have the right spelling and the wrong generated id.
+    if let Some(mut held) = possible_person(journal, live, facet, name, &origin)? {
+        held.entity_id = held
+            .entity_id
+            .filter(|id| admitted_by_id.contains_key(id) && !hidden_ids.contains(id));
+        return Ok(held);
+    }
     if crate::possible_names::retrieval::compact(name)
         .chars()
         .count()
@@ -2059,6 +2072,81 @@ fn resolve_participation_person(
             .filter(|id| admitted_by_id.contains_key(id));
     }
     Ok(resolved)
+}
+
+/// Keep the spelling on the day and ask about saved names, never about
+/// a person inferred from the day row itself. Only attached people are
+/// available choices in a facet question.
+pub(crate) fn possible_person(
+    journal: &std::path::Path,
+    live: &solstone_core_entity::LiveTypes<'_>,
+    facet: &str,
+    name: &str,
+    origin: &Value,
+) -> Result<Option<solstone_core_entity::ActivityName>, String> {
+    use solstone_core_entity as entity;
+    let people = live.review_people(name);
+    if people.is_empty() {
+        return Ok(None);
+    }
+    let key = solstone_core_entity_matching::normalize_resolution_query(name);
+    let previous = entity::read_ambiguities(journal, entity::MalformedPolicy::Raise)
+        .map_err(|e| e.to_string())?;
+    // A change to facet membership must not move an owner's decision.
+    let mut scope = None;
+    for row in previous.iter().filter(|row| row["normalized_query"] == key) {
+        let kind = &row["scope"]["kind"];
+        if kind == "facet" && row["scope"]["facet"] == facet {
+            scope = Some(false);
+            break;
+        }
+        if kind == "journal"
+            && row["origins"].as_array().is_some_and(|origins| {
+                origins
+                    .iter()
+                    .any(|o| o["name_evidence"] == "possible_person")
+            })
+        {
+            scope = Some(true);
+        }
+    }
+    let journal_question = if let Some(chosen) = scope {
+        chosen
+    } else {
+        let links = entity::facet_links::LinkDirs::for_facet(journal, facet);
+        let mut outside = false;
+        for id in people.iter().filter_map(|p| p.id.as_deref()) {
+            if !links
+                .find(id)
+                .map_err(|e| e.to_string())?
+                .is_some_and(|link| !link.detached())
+            {
+                outside = true;
+                break;
+            }
+        }
+        outside
+    };
+    if journal_question {
+        let result = entity::record_entity_resolution(
+            journal,
+            name,
+            &people,
+            json!({"kind":"journal"}),
+            origin.clone(),
+            90.,
+            false,
+        )
+        .map_err(|e| e.to_string())?;
+        return Ok(Some(entity::ActivityName {
+            entity_id: result.entity_index.and_then(|i| people[i].id.clone()),
+            answered: result.outcome == entity::EntityResolutionOutcome::Resolved
+                && result.tier.is_none(),
+        }));
+    }
+    entity::activity_name(journal, name, &people, facet, origin.clone(), 90.)
+        .map(Some)
+        .map_err(|e| e.to_string())
 }
 
 #[derive(Default)]
@@ -2719,6 +2807,107 @@ mod tests {
 
     fn mentioned(name: &str) -> Value {
         json!({"name":name,"role":"mentioned","source":"transcript","confidence":0.5,"context":"","entity_id":null})
+    }
+
+    #[test]
+    fn a_detected_spelling_needs_confirmation_before_it_joins_a_person() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        write_participation_fixture(root, json!({}), json!({}));
+        let save = |id: &str, name: &str| {
+            write_entity(root, id, name, "Person");
+            solstone_core_facets::save_facet_entity_link(root, FACET, id, id, &Map::new()).unwrap();
+        };
+        save("ngo_hanh", "Ngô Hạnh");
+        let name = "Ngô Hanh";
+        solstone_core_facets::upsert_detection_segment(
+            root,
+            FACET,
+            DAY,
+            SEGMENT,
+            &[solstone_core_facets::DetectedEntityInput {
+                entity_type: "Person".into(),
+                name: name.into(),
+                description: "On the list".into(),
+            }],
+        )
+        .unwrap();
+        let first = apply(root, mentioned(name));
+        assert_eq!(first["name"], name);
+        assert_eq!(first["entity_id"], Value::Null);
+        use solstone_core_entity as entity;
+        let rows = entity::read_ambiguities(root, entity::MalformedPolicy::Raise).unwrap();
+        let question = rows.iter().find(|r| r["original_query"] == name).unwrap();
+        assert_eq!(question["status"], "open");
+        assert!(question["review"]["suppression"].is_null());
+        assert_eq!(question["ranked_candidates"][0]["id"], "ngo_hanh");
+        entity::record_ambiguity_choice(
+            root,
+            &entity::AmbiguityChoiceRequest {
+                scope: question["scope"].clone(),
+                query: name.into(),
+                entity_id: "ngo_hanh".into(),
+                origin: None,
+            },
+            &[entity::AmbiguityChoiceEntity {
+                id: "ngo_hanh".into(),
+                blocked: false,
+            }],
+        )
+        .unwrap();
+        judge_again(
+            root,
+            FACET,
+            DAY,
+            "activity",
+            "ngô hanh",
+            &["ngo_hanh"],
+            &[],
+            &LoggedOutputs::read(root),
+        )
+        .unwrap();
+        assert_eq!(
+            stored_record(root)["participation"][0]["entity_id"],
+            "ngo_hanh"
+        );
+        save("ngo_hanh_2", name);
+        assert_eq!(apply(root, mentioned(name))["entity_id"], "ngo_hanh");
+        // Manual activities and story relations pass only the current
+        // day's detections, sometimes none. Never reuse the stale answer.
+        for lane in ["apps.activities.create", "talent.story"] {
+            let hit = entity::activity_name_with_polite_meta(
+                root,
+                name,
+                &[],
+                &[],
+                None,
+                solstone_core_entity_matching::NameOf::PERSON,
+                FACET,
+                json!({"lane":lane,"facet":FACET,"record_id":"later"}),
+                90.,
+            )
+            .unwrap();
+            assert_eq!(hit, entity::ActivityName::default());
+        }
+        let next = "20260202";
+        fs::write(
+            root.join(format!("facets/{FACET}/activities/{next}.jsonl")),
+            format!("{}\n", json!({"id":"activity","segments":[SEGMENT]})),
+        )
+        .unwrap();
+        apply_result(
+            root,
+            &json!({"participation":[mentioned(name)]}).to_string(),
+            FACET,
+            &solstone_core_facets::observe_facet_write_identity(root, FACET).unwrap(),
+            next,
+            &activity(),
+        )
+        .unwrap();
+        let new_record = solstone_core_facets::get_activity_record(root, FACET, next, "activity")
+            .unwrap()
+            .unwrap();
+        assert_eq!(new_record["participation"][0]["entity_id"], "ngo_hanh_2");
     }
 
     #[test]

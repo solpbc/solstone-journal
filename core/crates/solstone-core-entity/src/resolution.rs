@@ -608,6 +608,43 @@ pub fn activity_name_with_polite_meta(
     )
 }
 
+// Keep a confirmation on the observations that prompted it. A later
+// namesake with this exact spelling can still answer for a new observation.
+fn answer_applies(root: &Path, row: &Value, origin: &Value) -> Result<bool, EntityResolutionError> {
+    let Some(origins) = row["origins"].as_array() else {
+        return Ok(true);
+    };
+    if !origins
+        .iter()
+        .any(|o| o["name_evidence"] == "possible_person")
+    {
+        return Ok(true);
+    }
+    let mut tagged = origin.clone();
+    if let Some(obj) = tagged.as_object_mut() {
+        obj.insert("name_evidence".into(), Value::from("possible_person"));
+    }
+    if origins.contains(&tagged) {
+        return Ok(true);
+    }
+    // A day's detections can be empty even when someone else now has
+    // this exact name. Check the saved roster before reusing the answer.
+    let query = row["normalized_query"].as_str().unwrap_or_default();
+    let saved = crate::load_all_journal_entities(root).map_err(EntityResolutionError::Read)?;
+    Ok(!saved.iter().any(|person| {
+        if !crate::entity_type_is_person(person.entity_type())
+            || person.is_blocked()
+            || Some(person.id.as_str()) == row["resolved_entity_id"].as_str()
+        {
+            return false;
+        }
+        let person = person.resolution_entity();
+        std::iter::once(&person.name)
+            .chain(&person.aka)
+            .any(|s| normalize_resolution_query(s) == query)
+    }))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn activity_name_impl(
     journal_root: &Path,
@@ -621,11 +658,10 @@ fn activity_name_impl(
     fuzzy_threshold: f64,
 ) -> Result<ActivityName, EntityResolutionError> {
     let scope = serde_json::json!({"kind":"facet","facet":facet});
-    if let Some(answer) =
+    if let Some(row) =
         load_resolved_ambiguity_choice(journal_root, &scope, &normalize_resolution_query(query))?
-            .as_ref()
-            .and_then(|row| row.get("resolved_entity_id"))
-            .and_then(Value::as_str)
+        && answer_applies(journal_root, &row, &origin)?
+        && let Some(answer) = row["resolved_entity_id"].as_str()
         && !answer_is_left_out(journal_root, answer, asked)?
     {
         return Ok(ActivityName {
@@ -755,6 +791,7 @@ fn record_entity_resolution_impl(
 
     if !is_placeholder
         && let Some(row) = load_resolved_ambiguity_choice(journal_root, &scope, &normalized_query)?
+        && answer_applies(journal_root, &row, &origin)?
     {
         let ambiguity_id = row
             .get("ambiguity_id")
@@ -884,6 +921,35 @@ fn record_entity_resolution_impl(
                     candidates,
                     ambiguity_id: None,
                 });
+            }
+            EntityNameMatchOutcome::Ambiguous {
+                tier: tier @ (MatchTier::TokenSubset | MatchTier::FirstWord),
+                candidate_indices,
+            } => {
+                let mut origin = origin.clone();
+                if let Some(obj) = origin.as_object_mut() {
+                    obj.insert("name_evidence".into(), Value::from("possible_person"));
+                }
+                let pool = candidate_indices
+                    .iter()
+                    .map(|i| &entities[*i])
+                    .collect::<Vec<_>>();
+                let candidates = rank_resolution_candidates(&match_query, tier, &pool);
+                if !candidates.is_empty() {
+                    return record_resolution_ambiguity(
+                        AmbiguityRecordContext {
+                            journal_root,
+                            query,
+                            normalized_query,
+                            scope,
+                            origin,
+                            read_only,
+                            checkpoint,
+                        },
+                        tier,
+                        candidates,
+                    );
+                }
             }
             EntityNameMatchOutcome::Matched { .. }
             | EntityNameMatchOutcome::Ambiguous { .. }

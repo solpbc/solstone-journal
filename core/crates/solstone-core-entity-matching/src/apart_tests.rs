@@ -64,6 +64,51 @@ impl Pool {
 }
 
 #[test]
+fn marks_and_family_names_can_suggest_even_a_single_person_without_choosing_them() {
+    for (saved, query) in [
+        ("José Muñoz", "Jose Munoz"),
+        ("Dũng", "Dung"),
+        ("Dung", "Dũng"),
+        ("Hùng", "Hưng"),
+        ("かず", "かす"),
+        ("عَلِيّ", "علي"),
+        ("Nguyễn Minh", "Nguyễn"),
+        ("Lê Hạnh", "Lê"),
+    ] {
+        let mut pool = Pool::new(&[(saved, "Person")]);
+        let id = pool.candidates[0].id.clone().unwrap();
+        assert_eq!(pool.unclear(query), [id.as_str()]);
+        assert!(matches!(
+            pool.outcome(query, NameOf::PERSON),
+            EntityNameMatchOutcome::Ambiguous { .. }
+        ));
+        assert_eq!(pool.finds(saved, NameOf::PERSON), Some(id.as_str()));
+        pool.candidates[0].aka.push(query.to_owned());
+        assert_eq!(pool.finds(query, NameOf::PERSON), Some(id.as_str()));
+    }
+    let company = Pool::new(&[("José Muñoz", "Company")]);
+    assert_eq!(
+        company.finds("Jose Munoz", NameOf::THING),
+        Some("jose_munoz")
+    );
+    let both = Pool::new(&[("Dũng", "Person"), ("Dung", "Person")]);
+    assert!(matches!(
+        both.outcome("Dung", NameOf::PERSON),
+        EntityNameMatchOutcome::Matched {
+            candidate_index: 1,
+            ..
+        }
+    ));
+    assert!(matches!(
+        both.outcome("DU\u{303}NG", NameOf::PERSON),
+        EntityNameMatchOutcome::Matched {
+            candidate_index: 0,
+            ..
+        }
+    ));
+}
+
+#[test]
 fn a_person_and_a_place_are_never_candidates_for_each_others_names() {
     let pool = Pool::new(&[("Austin", "Place"), ("Austin Rivera", "Person")]);
     // The city would win at the first tier if it were left in, and then be
@@ -254,7 +299,6 @@ fn with_no_place_every_kind_of_match_is_as_it_was() {
         ("Jordan", Some((Exact, &[6])), Some((Exact, &[6]))),
         ("Jordan L", None, None),
         ("Atlass", Some((Prefix, &[7])), Some((Prefix, &[7]))),
-        ("Jose Munoz", Some((Slug, &[8])), Some((Slug, &[8]))),
         ("Priya Ramann", Some((Prefix, &[0])), Some((Prefix, &[0]))),
         ("Omar", Some((FirstWord, &[9])), Some((FirstWord, &[9]))),
         ("Umar Haddad", Some((Fuzzy, &[9])), Some((Fuzzy, &[9]))),

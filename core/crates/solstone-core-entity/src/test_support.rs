@@ -132,6 +132,7 @@ pub(crate) struct MatchingDivergenceCounts {
     pub(crate) total: usize,
     pub(crate) tier_changes: usize,
     pub(crate) refusal_to_match: usize,
+    pub(crate) match_to_refusal: usize,
 }
 
 #[derive(Debug, Deserialize)]

@@ -37,6 +37,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - when you add a CSV, TSV or HTML file from a solstone app and your journal doesn't recognize it as an export, it's no longer refused. it waits in your journal for your review, and you can choose to bring it in as a document.
+- your journal used to treat names like Hùng and Hưng as the same person. now you can confirm whether the two spellings belong to one person.
 - if the today view or yesterday's summary can't load, the error message now tells you which part your journal couldn't show.
 - in the entities view, the count beside a long label now stays on one line.
 - in the terminal, `solstone journal maintenance` could print the same error twice on one line when checking old logs or reading or updating the schedule. it now prints the error once.

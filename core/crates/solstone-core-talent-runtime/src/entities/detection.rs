@@ -271,7 +271,16 @@ pub fn daily_summary_lines(
         };
         let entity = row_where(&|entity| row_name(entity) == key)
             .or_else(|| {
-                row_where(&|entity| entity.get("id").and_then(Value::as_str) == Some(slug.as_str()))
+                row_where(&|entity| {
+                    if entity.get("id").and_then(Value::as_str) != Some(slug.as_str()) {
+                        return false;
+                    }
+                    let mut people = solstone_core_entity_matching::PersonNames::default();
+                    if solstone_core_entity::entity_type_is_person(entity["type"].as_str()) {
+                        people.add(&row_name(entity), 0, true);
+                    }
+                    people.possible(name).is_none()
+                })
             })
             .and_then(|index| entities.get(index));
         if let Some(description) = entity
@@ -1102,7 +1111,8 @@ fn apply_detections(
     };
     let mut kept_by_facet =
         BTreeMap::<String, Vec<solstone_core_facets::DetectedEntityInput>>::new();
-    let mut owner: Option<Option<crate::JournalOwner>> = None;
+    let saved = std::cell::OnceCell::new();
+    let mut census = None;
     let mut times_named = BTreeMap::<(String, String), usize>::new();
     for row in rows {
         let Some(row) = row.as_object() else {
@@ -1153,16 +1163,34 @@ fn apply_detections(
             counts.drop("name_not_in_sense");
             continue;
         };
-        if entity_type.eq_ignore_ascii_case("person")
-            && owner
-                .get_or_insert_with(|| crate::JournalOwner::load(journal).ok())
-                .as_ref()
-                .is_some_and(|owner| {
-                    owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name)
-                })
-        {
-            counts.drop("owner");
-            continue;
+        if entity_type.eq_ignore_ascii_case("person") {
+            let people = match saved
+                .get_or_init(|| solstone_core_entity::load_all_journal_entities(journal))
+            {
+                Ok(people) => people,
+                Err(error) => {
+                    counts.errored += 1;
+                    return (
+                        counts,
+                        Some(super::outcome_error(
+                            "journal.cli.talent.outcome.facet.write",
+                            [("error", error)],
+                        )),
+                    );
+                }
+            };
+            let (owner, live) = census.get_or_insert_with(|| {
+                (
+                    crate::JournalOwner::from_entities(journal, people),
+                    solstone_core_entity::LiveTypes::of(people),
+                )
+            });
+            if owner.actor(name) == crate::NamedActor::Owner
+                || (owner.sounds_like(name) && live.possible_people(name).is_empty())
+            {
+                counts.drop("owner");
+                continue;
+            }
         }
         kept_by_facet.entry(facet.to_owned()).or_default().push(
             solstone_core_facets::DetectedEntityInput {
@@ -1183,7 +1211,40 @@ fn apply_detections(
             &origin,
             &detections,
         ) {
-            Ok(report) => counts.wrote += report.wrote,
+            Ok(report) => {
+                counts.wrote += report.wrote;
+                // The recording may have been trashed while detection ran.
+                if report.wrote == 0 {
+                    continue;
+                }
+                let Some((_, live)) = &census else {
+                    continue;
+                };
+                for row in detections
+                    .iter()
+                    .filter(|row| row.entity_type.eq_ignore_ascii_case("person"))
+                {
+                    if !matches!(
+                        solstone_core_segment::owner_deletion_state(path),
+                        Ok(solstone_core_segment::OwnerDeletionState::Live)
+                    ) {
+                        break;
+                    }
+                    if let Err(detail) = crate::participation::possible_person(
+                        journal,
+                        live,
+                        &facet,
+                        &row.name,
+                        &serde_json::json!({"lane":"talent.detection","facet":facet,"day":day,"segment":origin}),
+                    ) {
+                        counts.errored += 1;
+                        error = Some(super::outcome_error(
+                            "journal.cli.talent.outcome.facet.write",
+                            [("error", &detail)],
+                        ));
+                    }
+                }
+            }
             Err(upsert_error) => {
                 counts.errored += 1;
                 error = Some(super::outcome_error(
@@ -1412,6 +1473,148 @@ mod tests {
             .collect();
         assert_eq!(told_more, ["The Place"], "{packet}");
         assert_eq!(packet.matches("came up").count(), candidates.len());
+    }
+
+    #[test]
+    fn a_dropped_mark_is_kept_on_the_day_and_offered_for_review_across_facets() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "jose",
+            &serde_json::json!({"id":"jose","name":"José","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        let segment = root.join("chronicle/20260101/default/090000_300");
+        fs::create_dir_all(segment.join("talents")).unwrap();
+        fs::write(
+            segment.join("talents/sense.json"),
+            r#"{"facets":[{"facet":"work"}],"entities":[{"name":"Jose","type":"Person"}]}"#,
+        )
+        .unwrap();
+        // An older saved person can omit the type, while a day uses lowercase.
+        fs::write(
+            root.join("entities/jose/entity.json"),
+            r#"{"id":"jose","name":"José"}"#,
+        )
+        .unwrap();
+        let saved = solstone_core_entity::load_all_journal_entities(root).unwrap();
+        assert_eq!(
+            solstone_core_entity::LiveTypes::of(&saved).row_entity_id(
+                Some("jose"),
+                "Jose",
+                Some("person")
+            ),
+            None
+        );
+        let output =
+            r#"{"detections":[{"name":"Jose","facet":"work","description":"On the call"}]}"#;
+        let (counts, error) = apply_detections(
+            root,
+            output,
+            "20260101",
+            &segment,
+            &solstone_core_generate::Cancellation::never(),
+        );
+        assert_eq!(error, None);
+        assert_eq!(counts.wrote, 1);
+        let rows = solstone_core_facets::read_detected_entities(root, "work", "20260101").unwrap();
+        assert_eq!(rows[0]["name"], "Jose");
+        let facets = [Map::from_iter([(
+            "facet".to_owned(),
+            Value::String("work".to_owned()),
+        )])];
+        let summary =
+            |name| daily_summary_lines(root, "20260101", name, Some("Person"), &facets).join(" ");
+        assert!(summary("Jose").contains("On the call"));
+        assert!(!summary("José").contains("On the call"));
+        let questions = solstone_core_entity::read_ambiguities(
+            root,
+            solstone_core_entity::MalformedPolicy::Raise,
+        )
+        .unwrap();
+        assert_eq!(questions.len(), 1);
+        assert_eq!(questions[0]["scope"]["kind"], "journal");
+        assert_eq!(questions[0]["original_query"], "Jose");
+        assert_eq!(questions[0]["ranked_candidates"][0]["id"], "jose");
+        assert!(questions[0]["review"]["suppression"].is_null());
+        let id = questions[0]["ambiguity_id"].as_str().unwrap();
+        solstone_core_entity::dismiss_ambiguity(root, id).unwrap();
+        solstone_core_facets::save_facet_entity_link(root, "work", "jose", "jose", &Map::new())
+            .unwrap();
+        let later = root.join("chronicle/20260102/default/090000_300");
+        fs::create_dir_all(later.join("talents")).unwrap();
+        fs::copy(
+            segment.join("talents/sense.json"),
+            later.join("talents/sense.json"),
+        )
+        .unwrap();
+        let (_, error) = apply_detections(
+            root,
+            output,
+            "20260102",
+            &later,
+            &solstone_core_generate::Cancellation::never(),
+        );
+        assert_eq!(error, None);
+        let after = solstone_core_entity::read_ambiguities(
+            root,
+            solstone_core_entity::MalformedPolicy::Raise,
+        )
+        .unwrap();
+        assert_eq!(after.len(), 1);
+        assert_eq!(after[0]["status"], "dismissed");
+    }
+
+    #[test]
+    fn a_removed_detection_or_failed_roster_creates_no_question() {
+        for removed in [true, false] {
+            let root = tempfile::tempdir().unwrap();
+            let root = root.path();
+            solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+            let segment = root.join("chronicle/20260101/default/090000_300");
+            fs::create_dir_all(segment.join("talents")).unwrap();
+            fs::write(
+                segment.join("talents/sense.json"),
+                r#"{"facets":[{"facet":"work"}],"entities":[{"name":"Jose","type":"Person"}]}"#,
+            )
+            .unwrap();
+            if removed {
+                solstone_core_entity::save_entity_identity(
+                    root,
+                    "jose",
+                    &serde_json::json!({"id":"jose","name":"José","type":"Person"}),
+                    None,
+                )
+                .unwrap();
+                fs::write(segment.join("tombstone.json"), "{}").unwrap();
+            }
+            // An invalid path fails the roster read on every platform.
+            let invalid = root.join("bad\0journal");
+            let journal = if removed {
+                root
+            } else {
+                assert!(solstone_core_entity::load_all_journal_entities(&invalid).is_err());
+                &invalid
+            };
+            let (counts, error) = apply_detections(
+                journal,
+                r#"{"detections":[{"name":"Jose","facet":"work","description":"On the call"}]}"#,
+                "20260101",
+                &segment,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert_eq!(error.is_some(), !removed);
+            assert_eq!(counts.wrote, 0);
+            assert!(
+                solstone_core_facets::read_detected_entities(root, "work", "20260101")
+                    .unwrap()
+                    .is_empty()
+            );
+            assert!(!root.join("entities/ambiguities.jsonl").exists());
+        }
     }
 
     #[test]

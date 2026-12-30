@@ -89,6 +89,32 @@ fn standing(journal: &Path) -> Result<BTreeMap<String, Answer>, String> {
                 .and_then(|scope| scope.get(field))
                 .and_then(Value::as_str)
         };
+        // A person saved outside the facet needs a journal question.
+        // Revisit only the facets whose activities asked it.
+        if scope("kind") == Some("journal")
+            && text("status") == Some("resolved")
+            && let (Some(id), Some(name), Some(entity)) = (
+                text("ambiguity_id"),
+                text("normalized_query"),
+                text("resolved_entity_id"),
+            )
+        {
+            for origin in row["origins"].as_array().into_iter().flatten() {
+                if origin["name_evidence"] == "possible_person"
+                    && origin["lane"] == "talent.participation"
+                    && let Some(facet) = origin["facet"].as_str()
+                {
+                    answers.insert(
+                        format!("{id}/{facet}"),
+                        Answer {
+                            facet: facet.into(),
+                            name: name.into(),
+                            entity: entity.into(),
+                        },
+                    );
+                }
+            }
+        }
         if let (Some(id), Some("facet"), Some(facet), Some(name), Some("resolved"), Some(entity)) = (
             text("ambiguity_id"),
             scope("kind"),
@@ -426,6 +452,58 @@ mod tests {
 
     fn run(root: &Path) -> Outcome {
         pass(root, &|| Ok(())).unwrap()
+    }
+
+    #[test]
+    fn a_journal_choice_revisits_the_activity_that_asked_about_a_spelling() {
+        use solstone_core_entity as entity;
+        let journal = journal();
+        let root = journal.path();
+        write(
+            root.join("entities/jose/entity.json"),
+            json!({"id":"jose","name":"José","type":"Person"}).to_string(),
+        );
+        let said =
+            json!([{"name":"Jose","role":"mentioned","source":"transcript","entity_id":null}]);
+        write(
+            root.join(format!("facets/work/activities/{DAY}.jsonl")),
+            format!(
+                "{}\n",
+                json!({"id":"meeting","segments":[SEGMENT],"participation":said,"participation_said":said})
+            ),
+        );
+        let people = entity::load_all_journal_entities(root)
+            .unwrap()
+            .iter()
+            .map(|p| p.resolution_entity())
+            .collect::<Vec<_>>();
+        let scope = json!({"kind":"journal"});
+        entity::record_entity_resolution(root,"Jose",&people,scope.clone(),json!({"lane":"talent.participation","facet":"work","day":DAY,"record_id":"meeting","field":"participation.name"}),90.,false).unwrap();
+        entity::record_ambiguity_choice(
+            root,
+            &entity::AmbiguityChoiceRequest {
+                scope,
+                query: "Jose".into(),
+                entity_id: "jose".into(),
+                origin: None,
+            },
+            &[entity::AmbiguityChoiceEntity {
+                id: "jose".into(),
+                blocked: false,
+            }],
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "jose",
+            "jose",
+            &Default::default(),
+        )
+        .unwrap();
+        assert_eq!(run(root).judged, 1);
+        assert_eq!(listed(root, "work").0, "jose");
+        assert_eq!(run(root), Outcome::default());
     }
 
     #[test]

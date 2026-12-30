@@ -3395,6 +3395,62 @@ fn seed_facet_ambiguity(root: &Path, query: &str) -> Value {
 }
 
 #[tokio::test]
+async fn a_spelling_without_marks_is_visible_and_can_be_confirmed_or_dismissed() {
+    use solstone_core_entity as entity;
+    for action in ["resolve", "dismiss"] {
+        let j = Journal::new();
+        seed_entity(j.path(), "dung", "Dũng");
+        seed_facet_entity(j.path(), "work", "dung");
+        let people = [entity::EntityResolutionEntity {
+            id: Some("dung".into()),
+            name: "Dũng".into(),
+            emails: vec![],
+            aka: vec![],
+            blocked: false,
+        }];
+        let resolve = || {
+            entity::resolve_activity_name(
+                j.path(),
+                "Dung",
+                &people,
+                "work",
+                json!({"lane":"talent.participation"}),
+                90.,
+            )
+            .unwrap()
+        };
+        assert_eq!(resolve(), None);
+        let review = || call(j.path(), "/app/entities/api/review");
+        let (_, list) = review().await;
+        let card = &list["ambiguity_cards"][0];
+        assert_eq!(card["candidates"][0]["id"], "dung");
+        assert_eq!(card["members"][0]["original_query"], "Dung");
+        let id = card["members"][0]["ambiguity_id"].as_str().unwrap();
+        let (status, result) = if action == "resolve" {
+            post(
+                j.path(),
+                "/app/entities/api/ambiguities/group-resolve",
+                json!({"entity_id":"dung","member_ids":[id],"revision":card["revision"]}),
+            )
+            .await
+        } else {
+            post(
+                j.path(),
+                &format!("/app/entities/api/ambiguities/{id}/dismiss"),
+                json!({}),
+            )
+            .await
+        };
+        assert_eq!(status, 200, "{result}");
+        assert_eq!(
+            resolve().as_deref(),
+            (action == "resolve").then_some("dung")
+        );
+        assert_eq!(review().await.1["ambiguity_cards"], json!([]));
+    }
+}
+
+#[tokio::test]
 async fn resolve_ambiguity_resolves_facet_scoped_choice() {
     let j = Journal::new();
     seed_entity(j.path(), "a", "Alice");
@@ -4235,6 +4291,25 @@ async fn observe_prefers_an_attached_name_over_a_detached_duplicate() {
     assert!(
         !j.path()
             .join("facets/work/entities/aaa-det/observations.jsonl")
+            .exists()
+    );
+}
+
+#[tokio::test]
+async fn a_note_by_name_alone_cannot_land_in_a_namesakes_folder() {
+    let j = Journal::new();
+    seed_entity(j.path(), "dung", "Dũng");
+    seed_facet_entity(j.path(), "work", "dung");
+    let (status, _) = post(
+        j.path(),
+        "/app/entities/api/work/observe",
+        json!({"name":"Dung","content":"new"}),
+    )
+    .await;
+    assert_eq!(status, 400);
+    assert!(
+        !j.path()
+            .join("facets/work/entities/dung/observations.jsonl")
             .exists()
     );
 }

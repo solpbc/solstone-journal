@@ -280,21 +280,63 @@ fn string_list_field(value: &Value, field: &str) -> Vec<String> {
 pub use solstone_core_entity_matching::{entity_type_is_person, entity_type_is_place};
 
 /// The live entities by id, to tell whose an id is.
-pub struct LiveTypes<'a>(std::collections::BTreeMap<&'a str, &'a JournalEntity>);
+pub struct LiveTypes<'a> {
+    by_id: std::collections::BTreeMap<&'a str, &'a JournalEntity>,
+    entities: &'a [JournalEntity],
+    people: solstone_core_entity_matching::PersonNames,
+}
 
 impl<'a> LiveTypes<'a> {
     pub fn of(entities: &'a [JournalEntity]) -> Self {
-        Self(
-            entities
-                .iter()
-                .map(|entity| (entity.id.as_str(), entity))
+        let mut people = solstone_core_entity_matching::PersonNames::default();
+        for (index, entity) in entities
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| entity_type_is_person(e.entity_type()) && !e.is_blocked())
+        {
+            if let Some(name) = entity.value["name"].as_str() {
+                people.add(name, index, true);
+            }
+            for aka in entity.value["aka"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                people.add(aka, index, false);
+            }
+        }
+        Self {
+            by_id: entities.iter().map(|e| (e.id.as_str(), e)).collect(),
+            entities,
+            people,
+        }
+    }
+
+    pub fn review_people(&self, name: &str) -> Vec<EntityResolutionEntity> {
+        self.people
+            .review_pool(name)
+            .into_iter()
+            .map(|i| self.entities[i].resolution_entity())
+            .collect()
+    }
+
+    pub fn possible_people(&self, name: &str) -> Vec<EntityResolutionEntity> {
+        match self.people.possible(name) {
+            Some(solstone_core_entity_matching::EntityNameMatchOutcome::Ambiguous {
+                candidate_indices,
+                ..
+            }) => candidate_indices
+                .into_iter()
+                .map(|i| self.entities[i].resolution_entity())
                 .collect(),
-        )
+            _ => Vec::new(),
+        }
     }
 
     /// Whether `id` is a place's, which no person's name or voice stands for.
     pub fn is_place(&self, id: &str) -> bool {
-        self.0
+        self.by_id
             .get(id)
             .is_some_and(|entity| entity_type_is_place(entity.entity_type()))
     }
@@ -317,6 +359,17 @@ impl<'a> LiveTypes<'a> {
         };
 
         let row_id = row_id.filter(|id| !id.is_empty())?;
+        if solstone_core_entity_matching::entity_type_is_person(entity_type) {
+            use solstone_core_entity_matching::EntityNameMatchOutcome;
+            match self.people.exact(name) {
+                Some(EntityNameMatchOutcome::Matched {
+                    candidate_index, ..
+                }) => return Some(self.entities[candidate_index].id.clone()),
+                Some(_) => return None,
+                None if self.people.possible(name).is_some() => return None,
+                _ => {}
+            }
+        }
         let mut ids = ids_for_name(name, entity_type);
         if !ids.iter().any(|id| id == row_id) {
             ids.insert(0, row_id.to_owned());
@@ -325,17 +378,17 @@ impl<'a> LiveTypes<'a> {
         let saved = ids
             .iter()
             .enumerate()
-            .filter_map(|(order, id)| Some((distance(self.0.get(id.as_str())?)?, order)))
+            .filter_map(|(order, id)| Some((distance(self.by_id.get(id.as_str())?)?, order)))
             .min();
         if let Some((_, order)) = saved {
             return Some(ids.swap_remove(order));
         }
         let own = ids.swap_remove(0);
-        if !self.0.contains_key(own.as_str()) {
+        if !self.by_id.contains_key(own.as_str()) {
             return Some(own);
         }
         let query = normalize_resolution_query(name);
-        let mut named = self.0.values().filter(|entity| {
+        let mut named = self.by_id.values().filter(|entity| {
             distance(entity).is_some()
                 && entity
                     .value

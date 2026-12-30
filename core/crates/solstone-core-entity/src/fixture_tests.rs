@@ -133,7 +133,9 @@ fn matching_vectors_match_fixture() {
         divergences_fixture.counts.total
     );
     assert_eq!(
-        divergences_fixture.counts.tier_changes + divergences_fixture.counts.refusal_to_match,
+        divergences_fixture.counts.tier_changes
+            + divergences_fixture.counts.refusal_to_match
+            + divergences_fixture.counts.match_to_refusal,
         divergences_fixture.counts.total
     );
     let mut divergences = HashMap::with_capacity(divergences_fixture.entries.len());

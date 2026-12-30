@@ -6516,7 +6516,24 @@ fn facet_observation_entity_dir(
         None => one(inclusive()?)?,
     };
     let Some(entity) = linked else {
-        return Ok((solstone_core_entity_matching::entity_slug(name), None));
+        // A note addressed only by name must not fall into another
+        // person's folder just because both spellings have the same slug.
+        let slug = solstone_core_entity_matching::entity_slug(name);
+        let mut people = solstone_core_entity_matching::PersonNames::default();
+        for other in inclusive()? {
+            if other.relationship_dir == slug
+                && solstone_core_entity::entity_type_is_person(other.identity["type"].as_str())
+                && let Some(saved) = other.identity["name"].as_str()
+            {
+                people.add(saved, 0, true);
+            }
+        }
+        if people.possible(name).is_some() {
+            return Err(solstone_core_facets::FacetEntityWriteError::NameUnclear {
+                name: name.to_owned(),
+            });
+        }
+        return Ok((slug, None));
     };
     let dir = solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet)
         .find(&entity.entity_id)?

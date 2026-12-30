@@ -449,7 +449,131 @@ impl PoliteHeuristicGuards {
     }
 }
 
+/// Plain letters are useful for suggesting a person, never for choosing one.
+fn plain_name(normalized: &str) -> String {
+    use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
+    normalized
+        .nfd()
+        .filter(|c| !is_combining_mark(*c))
+        .map(|c| match c {
+            'đ' => 'd',
+            'ł' => 'l',
+            'ø' => 'o',
+            _ => c,
+        })
+        .collect()
+}
+
+// Conservative surname-first cases. A first word is not a general
+// surname signal: keep ordinary given-name matching unchanged.
+fn vietnamese_family_name(name: &str) -> bool {
+    matches!(
+        name,
+        "nguyễn"
+            | "trần"
+            | "lê"
+            | "phạm"
+            | "hoàng"
+            | "huỳnh"
+            | "phan"
+            | "vũ"
+            | "võ"
+            | "đặng"
+            | "bùi"
+            | "đỗ"
+            | "hồ"
+            | "ngô"
+            | "dương"
+            | "lý"
+            | "đinh"
+            | "đoàn"
+            | "trịnh"
+            | "tạ"
+            | "nguyen"
+            | "tran"
+            | "pham"
+            | "huynh"
+    )
+}
+
+#[derive(Default)]
+pub struct PersonNames {
+    written: BTreeMap<String, BTreeSet<usize>>,
+    plain: BTreeMap<String, BTreeSet<usize>>,
+    families: BTreeMap<String, BTreeSet<usize>>,
+}
+
+impl PersonNames {
+    pub fn add(&mut self, name: &str, index: usize, primary: bool) {
+        let key = normalize_resolution_query(name);
+        let plain = plain_name(&key);
+        if plain.is_empty() {
+            return;
+        }
+        if primary
+            && let Some((first, _)) = key.split_once(' ')
+            && vietnamese_family_name(first)
+        {
+            insert_candidate(&mut self.families, plain_name(first), index);
+        }
+        insert_candidate(&mut self.plain, plain, index);
+        insert_candidate(&mut self.written, key, index);
+    }
+
+    pub fn possible(&self, name: &str) -> Option<EntityNameMatchOutcome> {
+        let key = normalize_resolution_query(name);
+        if self.written.contains_key(&key) {
+            return None;
+        }
+        let plain = plain_name(&key);
+        let (tier, ids) = self
+            .plain
+            .get(&plain)
+            .map(|ids| (MatchTier::TokenSubset, ids))
+            .or_else(|| {
+                self.families
+                    .get(&plain)
+                    .map(|ids| (MatchTier::FirstWord, ids))
+            })?;
+        Some(EntityNameMatchOutcome::Ambiguous {
+            tier,
+            candidate_indices: ids.iter().copied().collect(),
+        })
+    }
+
+    /// Include a later exact namesake when reconsidering an earlier answer.
+    /// A lone exact name takes the ordinary matching path.
+    pub fn review_pool(&self, name: &str) -> Vec<usize> {
+        let key = normalize_resolution_query(name);
+        let plain = plain_name(&key);
+        let mut pool = BTreeSet::new();
+        for indices in [self.plain.get(&plain), self.families.get(&plain)]
+            .into_iter()
+            .flatten()
+        {
+            pool.extend(indices.iter().copied());
+        }
+        if self
+            .written
+            .get(&key)
+            .is_some_and(|exact| pool.is_subset(exact))
+        {
+            return Vec::new();
+        }
+        pool.into_iter().collect()
+    }
+
+    pub fn exact(&self, name: &str) -> Option<EntityNameMatchOutcome> {
+        map_outcome(
+            &self.written,
+            &normalize_resolution_query(name),
+            MatchTier::CaseInsensitive,
+        )
+    }
+}
+
 pub struct ConfidentMatcher {
+    people: PersonNames,
     exact_case: BTreeMap<String, BTreeSet<usize>>,
     lower: BTreeMap<String, BTreeSet<usize>>,
     polite: BTreeMap<String, BTreeSet<usize>>,
@@ -533,6 +657,7 @@ impl ConfidentMatcher {
         polite_guards: Option<Arc<PoliteHeuristicGuards>>,
     ) -> Self {
         let mut matcher = Self {
+            people: PersonNames::default(),
             exact_case: BTreeMap::new(),
             lower: BTreeMap::new(),
             polite: BTreeMap::new(),
@@ -574,28 +699,34 @@ impl ConfidentMatcher {
 
             insert_candidate(&mut matcher.exact_case, name.to_string(), candidate_index);
             let name_lower = normalize_resolution_query(name);
+            let person = matcher
+                .polite_guards
+                .as_ref()
+                .and_then(|g| g.meta.get(candidate_index))
+                .is_none_or(|m| m.is_person);
+            if person {
+                matcher.people.add(name, candidate_index, true);
+            }
             let name_polite = polite_base_normalized(&name_lower);
             if allow_polite_base(name_polite) {
                 insert_candidate(&mut matcher.polite, name_polite.to_owned(), candidate_index);
             }
-            insert_candidate(&mut matcher.lower, name_lower, candidate_index);
-
             if entity_id.is_empty() {
                 let name_slug = entity_slug(name);
                 if !name_slug.is_empty() {
                     insert_candidate(&mut matcher.id, name_slug, candidate_index);
                 }
             } else {
-                insert_candidate(
-                    &mut matcher.exact_case,
-                    entity_id.to_string(),
-                    candidate_index,
-                );
-                insert_candidate(
-                    &mut matcher.lower,
-                    normalize_resolution_query(entity_id),
-                    candidate_index,
-                );
+                // A generated id like "dung" isn't a second spelling of Dũng.
+                let key = normalize_resolution_query(entity_id);
+                if !person || key == name_lower || key != plain_name(&name_lower) {
+                    insert_candidate(
+                        &mut matcher.exact_case,
+                        entity_id.to_string(),
+                        candidate_index,
+                    );
+                    insert_candidate(&mut matcher.lower, key, candidate_index);
+                }
                 insert_candidate(
                     &mut matcher.id,
                     id_name_slug(entity_id).to_string(),
@@ -603,10 +734,14 @@ impl ConfidentMatcher {
                 );
             }
 
+            insert_candidate(&mut matcher.lower, name_lower, candidate_index);
             for aka in &candidate.aka {
                 if !aka.is_empty() {
                     insert_candidate(&mut matcher.exact_case, aka.clone(), candidate_index);
                     let aka_lower = normalize_resolution_query(aka);
+                    if person {
+                        matcher.people.add(aka, candidate_index, false);
+                    }
                     let aka_polite = polite_base_normalized(&aka_lower);
                     if allow_polite_base(aka_polite) {
                         insert_candidate(
@@ -654,8 +789,8 @@ impl ConfidentMatcher {
         }
     }
 
-    /// The first high-confidence tier that knows the name, matched or tied;
-    /// None when none does. For a name nothing says the kind of.
+    /// A confident name match or an ambiguity that prevents one, even
+    /// when there is only one suggestion. For a name of unknown kind.
     pub fn outcome(&self, detected_name: &str) -> Option<EntityNameMatchOutcome> {
         self.outcome_for(detected_name, NameOf::UNKNOWN)
     }
@@ -702,6 +837,11 @@ impl ConfidentMatcher {
         if detected_name.contains('@')
             && let Some(outcome) = map_outcome(&self.email, &detected_lower, MatchTier::Email)
         {
+            return Some(outcome);
+        }
+        // The same tokens without their marks, or a family name alone,
+        // can suggest even a single person without identifying them.
+        if let Some(outcome) = self.people.possible(detected_name) {
             return Some(outcome);
         }
         let detected_slug = entity_slug(detected_name);

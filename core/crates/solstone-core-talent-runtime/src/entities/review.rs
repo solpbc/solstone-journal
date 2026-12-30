@@ -1038,6 +1038,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     // matches, is never promoted behind the owner's back.
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal, facet)
         .map_err(|error| error.to_string())?;
+    let live = solstone_core_entity::LiveTypes::of(&all_entities);
     let mut window_rows = Vec::new();
     for review_day in review_days(day) {
         for entity in solstone_core_facets::read_detected_entities(journal, facet, &review_day)
@@ -1068,6 +1069,11 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
                 continue;
             }
             if hides.is_hidden_typed(name, Some(entity_type)) {
+                continue;
+            }
+            // Repetition is no evidence that a different spelling belongs
+            // to the saved person, or that there should be a second person.
+            if entity_type == "Person" && !live.possible_people(name).is_empty() {
                 continue;
             }
             // Every name the owner answers to is one person: the owner. Saving
@@ -1726,6 +1732,7 @@ fn journal_name_claims(journal: &Path) -> Result<NameClaims, String> {
 /// taken for a place, nor a place's for a person.
 #[derive(Default)]
 struct NameClaims {
+    people: solstone_core_entity_matching::PersonNames,
     for_people: BTreeMap<String, String>,
     for_places: BTreeMap<String, String>,
     for_others: BTreeMap<String, String>,
@@ -1734,6 +1741,9 @@ struct NameClaims {
 impl NameClaims {
     fn claim(&mut self, query: &str, entity_id: &str, entity_type: Option<&str>) {
         let person = solstone_core_entity::entity_type_is_person(entity_type);
+        if person {
+            self.people.add(query, 0, true);
+        }
         let place = solstone_core_entity::entity_type_is_place(entity_type);
         for (names, taken) in [
             (&mut self.for_people, !place),
@@ -2216,6 +2226,10 @@ pub fn prepare_publication(
             .and_then(Value::as_str)
             .filter(|kind| solstone_core_entity::is_saved_type(kind))
             .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.type", []))?;
+        let mut canonical = solstone_core_entity_matching::PersonNames::default();
+        if candidate_type == "Person" {
+            canonical.add(canonical_name, 0, true);
+        }
         let aliases = row
             .get("aliases")
             .and_then(Value::as_array)
@@ -2225,7 +2239,10 @@ pub fn prepare_publication(
             .map(str::trim)
             .filter(|alias| {
                 !alias.is_empty()
-                    && (candidate_type != "Person" || !crate::is_owner_self_pronoun(alias))
+                    && (candidate_type != "Person"
+                        || (!crate::is_owner_self_pronoun(alias)
+                            && canonical.possible(alias).is_none()
+                            && batch_claims.people.possible(alias).is_none()))
             })
             .map(str::to_owned)
             .collect::<Vec<_>>();
@@ -2253,6 +2270,10 @@ pub fn prepare_publication(
         }
         let existing_entities =
             solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?;
+        if candidate_type == "Person" && batch_claims.people.possible(canonical_name).is_some() {
+            skipped += 1;
+            continue;
+        }
         let effective_reserved = reserved_ids_for_promotion(
             canonical_name,
             &canonical_key,
@@ -2600,6 +2621,14 @@ pub(crate) fn apply_result_cancellable(
                     .map_err(|e| e.to_string())?;
                 let existing_entities = solstone_core_entity::load_all_journal_entities(journal)
                     .map_err(|e| e.to_string())?;
+                if candidate_type == "Person"
+                    && !solstone_core_entity::LiveTypes::of(&existing_entities)
+                        .possible_people(canonical_name)
+                        .is_empty()
+                {
+                    *counts.get_mut("skipped").unwrap() += 1;
+                    continue;
+                }
                 let effective_reserved = reserved_ids_for_promotion(
                     canonical_name,
                     &canonical_key,
@@ -2692,6 +2721,10 @@ pub(crate) fn apply_result_cancellable(
                         .is_some_and(|holder| *holder != entity_id)
                 });
                 if solstone_core_entity_matching::entity_slug(alias) == canonical_slug
+                    || (candidate_type == "Person"
+                        && claims
+                            .as_ref()
+                            .is_some_and(|claims| claims.people.possible(alias).is_some()))
                     || held_by_other
                 {
                     *counts.get_mut("skipped").unwrap() += 1;
@@ -3189,6 +3222,32 @@ mod tests {
             .iter()
             .map(|candidate| candidate["name"].as_str().unwrap().to_owned())
             .collect()
+    }
+
+    #[test]
+    fn repeated_detections_without_marks_never_promote_a_second_person() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "jose",
+            &serde_json::json!({"id":"jose","name":"José","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        for day in ["20260101", "20260102"] {
+            detect(root, day, "Jose");
+            detect(root, day, "Grace Hopper");
+        }
+        assert_eq!(eligible_names(root, "20260103"), ["Grace Hopper"]);
+        apply_result(root,r#"{"promotions":[{"name":"Jose","description":"A colleague.","promote":true,"aliases":[]},{"name":"Grace Hopper","description":"Writes compilers.","promote":true,"aliases":["Jose","Gráce Hopper"]}],"merges":[]}"#,"work","20260103").unwrap();
+        assert!(!root.join("entities/jose_2").exists());
+        assert!(!root.join("facets/work/entities/jose").exists());
+        let grace = solstone_core_entity::read_entity_identity(root, "grace_hopper")
+            .unwrap()
+            .unwrap();
+        assert!(grace.value()["aka"].as_array().is_none_or(Vec::is_empty));
     }
 
     #[test]
@@ -7064,7 +7123,7 @@ mod tests {
                 "{entity_id}: apply_result must not attach blocked entity"
             );
 
-            // 1b. Cross-facet active entity in `home` must attach existing ID (never mint `_2`).
+            // 1b. With an explicit alias, the active entity in `home` must attach existing ID (never mint `_2`).
             let setup_cross = || {
                 let root = tempfile::tempdir().unwrap();
                 solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
@@ -7077,6 +7136,7 @@ mod tests {
                     &serde_json::json!({
                         "id": entity_id,
                         "name": stored_name,
+                        "aka": if stored_name=="José" {vec!["Jose"]} else {vec![]},
                         "type": "Person"
                     }),
                     None,
