@@ -531,6 +531,130 @@ mod tests {
         assert_eq!(body, json!({"window_open": false}));
     }
 
+    /// Robin, who owns the journal, met Ada and Cara. One connection to Cara is
+    /// saved by id and one can only be found by name.
+    fn connected_root() -> TempDir {
+        let established = established_root();
+        let root = established.path();
+        let write = |path: &str, text: String| {
+            let path = root.join(path);
+            fs::create_dir_all(path.parent().expect("parent")).expect("directory");
+            fs::write(path, text).expect("file");
+        };
+        write("facets/work/facet.json", r#"{"title":"Work"}"#.to_owned());
+        for (id, name, owner) in [
+            ("robin", "Robin Vale", true),
+            ("ada", "Ada Lovelace", false),
+            ("cara", "Cara Quill", false),
+        ] {
+            write(
+                &format!("entities/{id}/entity.json"),
+                json!({"id": id, "name": name, "type": "Person", "is_principal": owner})
+                    .to_string(),
+            );
+            write(
+                &format!("facets/work/entities/{id}/entity.json"),
+                json!({"entity_id": id}).to_string(),
+            );
+        }
+        let attendee = |id: &str| json!({"entity_id": id, "role": "attendee"});
+        write(
+            "facets/work/activities/20260501.jsonl",
+            format!(
+                "{}\n",
+                json!({
+                    "id": "planning", "activity": "meeting", "title": "Planning",
+                    "participation": [attendee("robin"), attendee("ada"), attendee("cara")],
+                })
+            ),
+        );
+        let named =
+            |name: &str| json!({"type": "Person", "name": name, "segments": ["090000_300"]});
+        write(
+            "facets/work/entities/20260502.jsonl",
+            format!("{}\n{}\n", named("Robin Vale"), named("Cara Quill")),
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).expect("scan");
+        established
+    }
+
+    async fn connections_card(router: &Router) -> Value {
+        let response = get(router.clone(), "/app/home/api/pulse").await;
+        assert_eq!(response.0, StatusCode::OK);
+        let body: Value = serde_json::from_slice(&response.3).expect("JSON");
+        body["connections"].clone()
+    }
+
+    /// Hidden and unhidden through their page, with the index catching up after
+    /// each.
+    #[tokio::test]
+    async fn the_connections_card_leaves_out_a_person_once_they_are_hidden() {
+        let established = connected_root();
+        let root = established.path();
+        let index_catches_up = || {
+            let options = solstone_core_indexer_store::todo::DrainOptions {
+                force: true,
+                ..Default::default()
+            };
+            solstone_core_indexer_store::todo::drain(root, options).expect("index update");
+        };
+        let router = shell_router(root).layer(axum::Extension(
+            solstone_core_convey_http::identity::AccessBasis::Localhost,
+        ));
+        let card = || connections_card(&router);
+        let set = async |id: &str, action: &str| {
+            let path = format!("/app/entities/api/journal/entity/{id}/{action}");
+            assert_eq!(post(router.clone(), &path, "{}").await.0, StatusCode::OK);
+        };
+        let names = |card: &Value| -> Vec<String> {
+            card["neighbors"]
+                .as_array()
+                .expect("neighbors")
+                .iter()
+                .map(|row| row["name"].as_str().expect("name").to_owned())
+                .collect()
+        };
+        index_catches_up();
+        let before = card().await;
+        assert_eq!(names(&before), ["Cara Quill", "Ada Lovelace"], "{before}");
+
+        set("cara", "block").await;
+        for _ in 0..2 {
+            let hidden = card().await;
+            assert_eq!(names(&hidden), ["Ada Lovelace"], "{hidden}");
+            assert_eq!(hidden["total"], 1);
+            index_catches_up();
+        }
+        set("ada", "block").await;
+        assert_eq!(card().await, json!({"state": "empty"}));
+
+        for id in ["ada", "cara"] {
+            set(id, "unblock").await;
+        }
+        assert_eq!(card().await["total"], 2);
+        index_catches_up();
+        assert_eq!(card().await, before);
+    }
+
+    /// Nobody can say then who is hidden, so the card names no one.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_connections_card_is_unavailable_when_entities_cannot_be_read() {
+        let established = connected_root();
+        let root = established.path();
+        let router = shell_router(root);
+        assert_eq!(connections_card(&router).await["total"], 2);
+
+        let outside = TempDir::new().expect("outside the journal");
+        let moved = outside.path().join("entities");
+        fs::rename(root.join("entities"), &moved).expect("moved out");
+        std::os::unix::fs::symlink(&moved, root.join("entities")).expect("link");
+        assert_eq!(
+            connections_card(&router).await,
+            json!({"state": "unavailable"})
+        );
+    }
+
     #[tokio::test]
     async fn dismissing_the_language_note_is_saved_once_for_the_journal() {
         let established = established_root();

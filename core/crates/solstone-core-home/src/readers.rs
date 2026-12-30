@@ -1303,7 +1303,8 @@ pub fn load_connections_network(
         None,
         &ATTENDANCE_KINDS,
         // The principal's id is its directory, which is what aliases map.
-        &solstone_core_entities::edge_aliases(context.journal_root()),
+        &solstone_core_entities::edge_aliases(context.journal_root())
+            .map_err(|_| ConnectionReadError)?,
     )
     .map(Some)
     .map_err(|_| ConnectionReadError)
@@ -2806,6 +2807,58 @@ mod tests {
             .map(|neighbor| neighbor.entity_id.as_str())
             .collect();
         assert_eq!(shown, ["ada"]);
+    }
+
+    /// Reading as of an earlier time adds conditions that bind by position after
+    /// the ones that leave a hidden person out.
+    #[test]
+    fn the_connections_card_leaves_out_a_hidden_person_as_of_an_earlier_time() {
+        let root = TempDir::new().unwrap();
+        let context = context(root.path());
+        for (dir, name, hidden) in [
+            ("me", "Me", false),
+            ("ada", "Ada Lovelace", false),
+            ("cara", "Cara", true),
+        ] {
+            write(
+                root.path(),
+                &format!("entities/{dir}/entity.json"),
+                &json!({"id": dir, "name": name, "blocked": hidden}).to_string(),
+            );
+        }
+        let as_of = "2026-06-01T12:00:00Z".parse::<Timestamp>().unwrap();
+        let at = as_of.as_millisecond();
+        let connection = solstone_core_indexer_store::db::open_index(root.path()).unwrap();
+        for (dst, ts, path) in [
+            ("ada", at - 1, "before"),
+            ("ada", at + 1, "after"),
+            ("cara", at - 1, "hidden"),
+        ] {
+            connection
+                .execute(
+                    "INSERT INTO edges(src,dst,kind,directed,src_name,dst_name,day,facet,source,path,anchor,label,ts,weight) VALUES('me',?,'works-with',0,NULL,NULL,'20260601','work','test',?,NULL,NULL,?,1)",
+                    rusqlite::params![dst, path, ts],
+                )
+                .unwrap();
+        }
+        drop(connection);
+        for (as_of, count) in [(Some(as_of), 1), (None, 2)] {
+            let network = load_connections_network(&context, &json!({"id":"me"}), as_of)
+                .unwrap()
+                .unwrap();
+            assert_eq!(network.total_neighbors, 1);
+            assert_eq!(network.neighbors[0].entity_id, "ada");
+            assert_eq!(network.neighbors[0].count, count);
+        }
+        // Nobody can say who is hidden once entities sit outside the journal.
+        #[cfg(unix)]
+        {
+            let outside = TempDir::new().unwrap();
+            let moved = outside.path().join("entities");
+            std::fs::rename(root.path().join("entities"), &moved).unwrap();
+            std::os::unix::fs::symlink(&moved, root.path().join("entities")).unwrap();
+            assert!(load_connections_network(&context, &json!({"id":"me"}), None).is_err());
+        }
     }
 
     #[test]

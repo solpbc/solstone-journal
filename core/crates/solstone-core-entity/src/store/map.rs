@@ -64,6 +64,8 @@ pub struct NamedIdentityGroups {
     pub names: BTreeMap<String, String>,
     /// Folders and effective ids whose stored type is Place.
     pub places: BTreeSet<String>,
+    /// Folders and effective ids of the entities the owner has hidden.
+    pub hidden: BTreeSet<String>,
 }
 
 /// An entity omitted from the identity map with its visible reason.
@@ -146,12 +148,16 @@ pub fn read_named_identity_groups(
         .collect();
     let mut names = BTreeMap::new();
     let mut places = BTreeSet::new();
+    let mut hidden = BTreeSet::new();
     let mut keep = |key: &str, snapshot: &IdentitySnapshot| {
         if let Some(name) = snapshot_name(snapshot) {
             names.insert(key.to_owned(), name);
         }
         if snapshot_is_place(snapshot) {
             places.insert(key.to_owned());
+        }
+        if super::entity_is_hidden(snapshot.value()) {
+            hidden.insert(key.to_owned());
         }
     };
     for (effective_id, members) in &groups {
@@ -175,6 +181,7 @@ pub fn read_named_identity_groups(
         },
         names,
         places,
+        hidden,
     })
 }
 

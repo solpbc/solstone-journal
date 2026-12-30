@@ -67,6 +67,9 @@ pub type EntityTypeLookup<'a> = dyn Fn(&str) -> Option<String> + 'a;
 /// entity's id too, and when the live ids are known, neither the overview
 /// nor a network lists an id that is not one: every id they list is one a
 /// network or history request resolves.
+///
+/// And it can carry the ids of entities the owner has hidden. No query reads
+/// a row with one at either end, so nobody else's counts give them away.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct EdgeAliases {
     entries: BTreeMap<String, EdgeAlias>,
@@ -76,6 +79,7 @@ pub struct EdgeAliases {
     // The ids that are places. Sharing a moment with one says it came up
     // then, never that anyone was there.
     places: BTreeSet<String>,
+    hidden: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -114,6 +118,28 @@ impl EdgeAliases {
 
     pub fn set_places(&mut self, ids: impl IntoIterator<Item = String>) {
         self.places = ids.into_iter().collect();
+    }
+
+    pub fn set_hidden(&mut self, ids: impl IntoIterator<Item = String>) {
+        self.hidden = ids.into_iter().collect();
+    }
+
+    fn is_hidden(&self, canonical: &str) -> bool {
+        self.hidden.contains(canonical)
+    }
+
+    /// Every id a hidden entity's rows can hold, those merged into it included.
+    fn hidden_ids(&self) -> Vec<&str> {
+        let merged = self
+            .entries
+            .iter()
+            .filter(|(_, alias)| self.is_hidden(&alias.canonical))
+            .map(|(raw, _)| raw);
+        self.hidden
+            .iter()
+            .chain(merged)
+            .map(String::as_str)
+            .collect()
     }
 
     fn is_place(&self, canonical: &str) -> bool {
@@ -173,6 +199,8 @@ impl EdgeAliases {
             live: None,
             entity_names: BTreeMap::new(),
             places: BTreeSet::new(),
+            // The filter each query appends already holds the hidden ids.
+            hidden: BTreeSet::new(),
         }
     }
 
@@ -581,7 +609,7 @@ fn load_entity_network_unreported(
             NETWORK_EVIDENCE_LIMIT_MAX,
         )));
     }
-    let filter = build_filters(&request.filters)?;
+    let filter = build_filters(&request.filters, aliases)?;
     let zone = solstone_core_journal_config::owner_zone(journal);
     let reference_day = reference_day(
         request
@@ -748,7 +776,7 @@ fn load_edge_evidence_unreported(
     let peer_id = aliases.canonical(peer_id);
     validate_nonnegative("limit", request.limit)?;
     validate_nonnegative("offset", request.offset)?;
-    let filter = build_filters(&request.filters)?;
+    let filter = build_filters(&request.filters, aliases)?;
     let connection = open_edges_reader(journal)?;
     let (members, peer_members) = (aliases.members(entity_id), aliases.members(peer_id));
     let with_place = aliases.is_place(entity_id) || aliases.is_place(peer_id);
@@ -771,14 +799,21 @@ fn load_edge_evidence_unreported(
             |row| row.get(0),
         )
         .map_err(|error| unavailable_db(&connection, error))?;
-    Ok(EdgeEvidenceResponse {
-        entity_id: requested_id.to_string(),
-        peer_id: requested_peer.to_string(),
-        peer_name: resolved_name(
+    // With no rows left to read a name from, a merge or the entity itself
+    // would still give one.
+    let peer_name = if aliases.is_hidden(entity_id) || aliases.is_hidden(peer_id) {
+        None
+    } else {
+        resolved_name(
             aliases.survivor_name(peer_id),
             load_peer_name(&connection, &source, entity_id, peer_id, &filter)?,
             aliases.entity_name(peer_id),
-        ),
+        )
+    };
+    Ok(EdgeEvidenceResponse {
+        entity_id: requested_id.to_string(),
+        peer_id: requested_peer.to_string(),
+        peer_name,
         filters: EdgeFiltersPayload::from(&filter),
         total,
         limit: request.limit,
@@ -833,7 +868,7 @@ fn load_network_overview_unreported(
     aliases: &EdgeAliases,
 ) -> Result<NetworkOverviewResponse, EdgeQueryError> {
     validate_nonnegative("limit", request.limit)?;
-    let filter = build_filters(&request.filters)?;
+    let filter = build_filters(&request.filters, aliases)?;
     let zone = solstone_core_journal_config::owner_zone(journal);
     let reference_day = reference_day(request.reference_day.as_deref(), &zone, Timestamp::now())?;
     let reference = parse_reference_day(&reference_day)?;
@@ -1263,10 +1298,25 @@ impl FilterSql {
     }
 }
 
-fn build_filters(filters: &EdgeFilters) -> Result<FilterSql, EdgeQueryError> {
+fn build_filters(
+    filters: &EdgeFilters,
+    aliases: &EdgeAliases,
+) -> Result<FilterSql, EdgeQueryError> {
     // Nothing dated after today anywhere, whatever else is asked for.
     let mut clauses = vec!["(day IS NULL OR day <= solstone_today_anywhere())".to_string()];
     let mut params = Vec::new();
+    let hidden = aliases.hidden_ids();
+    if !hidden.is_empty() {
+        // One JSON parameter carries every hidden id, and SQLite reads each
+        // list once per statement, not once per row.
+        let hidden = serde_json::to_string(&hidden).map_err(|error| EdgeQueryError::Internal {
+            detail: error.to_string(),
+        })?;
+        for end in ["src", "dst"] {
+            clauses.push(format!("{end} NOT IN (SELECT value FROM json_each(?))"));
+            params.push(text(&hidden));
+        }
+    }
     let kinds = filters.kinds.clone();
     if let Some(kinds) = &kinds {
         if kinds.is_empty() {

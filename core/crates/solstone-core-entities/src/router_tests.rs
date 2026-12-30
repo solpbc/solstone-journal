@@ -1036,6 +1036,554 @@ async fn connections_list_only_ids_network_resolves_after_a_delete() {
     }
 }
 
+/// Ada knows Bob and Cara, Bob knows Cara, and Dan knows only Cara.
+fn seed_hideable_connections(root: &Path) {
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "person-bob", "Bob");
+    save_person(root, "person-cara", "Cara");
+    save_person(root, "person-dan", "Dan");
+    seed_edge_rows(
+        root,
+        &[
+            (
+                "person-ada",
+                "person-bob",
+                "works-with",
+                Some("20260501"),
+                "a",
+            ),
+            (
+                "person-ada",
+                "person-cara",
+                "spoke-with",
+                Some("20260502"),
+                "b",
+            ),
+            (
+                "person-cara",
+                "person-bob",
+                "works-with",
+                Some("20260503"),
+                "c",
+            ),
+            (
+                "person-dan",
+                "person-cara",
+                "works-with",
+                Some("20260504"),
+                "d",
+            ),
+        ],
+    );
+}
+
+async fn set_hidden(root: &Path, id: &str, hidden: bool) {
+    let action = if hidden { "block" } else { "unblock" };
+    let (status, body) = post(
+        root,
+        &format!("/app/entities/api/journal/entity/{id}/{action}"),
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 200, "{action} {id}: {body}");
+}
+
+async fn connections_of(root: &Path, id: &str) -> Value {
+    let (status, network) = call(root, &format!("/app/entities/api/network?entity={id}")).await;
+    assert_eq!(status, 200, "{network}");
+    network
+}
+
+fn entity_ids(rows: &Value) -> Vec<&str> {
+    rows.as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["entity_id"].as_str().unwrap())
+        .collect()
+}
+
+#[tokio::test]
+async fn connections_leave_out_a_hidden_person_and_their_count() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    assert_eq!(
+        connections_of(root, "person-ada").await["total_neighbors"],
+        2
+    );
+    set_hidden(root, "person-cara", true).await;
+
+    let network = connections_of(root, "person-ada").await;
+    assert_eq!(entity_ids(&network["neighbors"]), ["person-bob"]);
+    assert_eq!(network["total_neighbors"], 1);
+    let classes: u64 = network["evidence_class_totals"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|count| count.as_u64().unwrap())
+        .sum();
+    assert_eq!(classes, 1, "{network}");
+    assert!(!network.to_string().contains("Cara"), "{network}");
+}
+
+#[tokio::test]
+async fn someone_connected_only_to_a_hidden_person_has_no_connections() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    set_hidden(root, "person-cara", true).await;
+
+    let network = connections_of(root, "person-dan").await;
+    assert_eq!(network["total_neighbors"], 0, "{network}");
+    assert_eq!(network["neighbors"], json!([]));
+    assert_eq!(network["evidence_class_totals"], json!({}));
+}
+
+#[tokio::test]
+async fn history_with_a_hidden_person_gives_no_name_or_count() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    set_hidden(root, "person-cara", true).await;
+
+    let (status, history) = call(
+        root,
+        "/app/entities/api/history?entity=person-ada&peer=person-cara",
+    )
+    .await;
+    assert_eq!(status, 200, "{history}");
+    assert_eq!(history["total"], 0, "{history}");
+    assert_eq!(history["evidence"], json!([]));
+    assert!(!history.to_string().contains("Cara"), "{history}");
+
+    let (status, visible) = call(
+        root,
+        "/app/entities/api/history?entity=person-ada&peer=person-bob",
+    )
+    .await;
+    assert_eq!(status, 200, "{visible}");
+    assert_eq!(visible["total"], 1);
+}
+
+#[tokio::test]
+async fn overview_leaves_out_a_hidden_person() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    set_hidden(root, "person-cara", true).await;
+
+    let (status, overview) = call(root, "/app/entities/api/overview").await;
+    assert_eq!(status, 200, "{overview}");
+    // Dan's only connection was to the hidden person.
+    assert_eq!(
+        entity_ids(&overview["entities"]),
+        ["person-ada", "person-bob"]
+    );
+    assert_eq!(overview["totals"]["entities"], 2);
+}
+
+/// The people still listed must not show by their numbers that someone is
+/// missing.
+#[tokio::test]
+async fn overview_counts_leave_out_what_was_shared_with_a_hidden_person() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    set_hidden(root, "person-cara", true).await;
+
+    let (_, overview) = call(root, "/app/entities/api/overview").await;
+    let ada = overview["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entity| entity["entity_id"] == "person-ada")
+        .unwrap();
+    assert_eq!(ada["count"], 1, "{ada}");
+    assert!(ada["kinds"].get("spoke-with").is_none(), "{ada}");
+    assert_eq!(overview["totals"]["edges"], 1, "{overview}");
+    assert!(
+        !overview["kinds"].to_string().contains("spoke-with"),
+        "{overview}"
+    );
+}
+
+/// Rows can hold the folder's name or the id written inside it.
+#[tokio::test]
+async fn connections_leave_out_a_hidden_person_under_their_folder_and_their_id() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "person-bob", "Bob");
+    save_person(root, "cara-folder", "Cara");
+    rewrite_written_id(root, "cara-folder", "person-cara");
+    let day = Some("20260501");
+    seed_edge_rows(
+        root,
+        &[
+            ("person-ada", "person-bob", "works-with", day, "a"),
+            ("person-ada", "cara-folder", "works-with", day, "b"),
+            ("person-ada", "person-cara", "works-with", day, "c"),
+        ],
+    );
+    set_hidden(root, "person-cara", true).await;
+
+    let network = connections_of(root, "person-ada").await;
+    assert_eq!(entity_ids(&network["neighbors"]), ["person-bob"]);
+    assert_eq!(network["total_neighbors"], 1);
+    let (_, overview) = call(root, "/app/entities/api/overview").await;
+    assert_eq!(
+        entity_ids(&overview["entities"]),
+        ["person-ada", "person-bob"]
+    );
+    assert_eq!(overview["totals"]["edges"], 1);
+}
+
+/// Cara absorbed an older record of hers, and rows still name that one.
+async fn seed_merged_and_hidden(root: &Path) {
+    seed_hideable_connections(root);
+    save_person(root, "person-cara-old", "Cara Old");
+    let day = Some("20260505");
+    seed_edge_rows(
+        root,
+        &[
+            ("person-ada", "person-cara-old", "works-with", day, "e"),
+            ("person-cara", "person-cara-old", "works-with", day, "f"),
+        ],
+    );
+    merge_people(root, "person-cara-old", "person-cara").await;
+    set_hidden(root, "person-cara", true).await;
+}
+
+async fn merge_people(root: &Path, source: &str, target: &str) {
+    let (status, merged) = post(
+        root,
+        "/app/entities/api/merge",
+        json!({"source_slug":source,"target_slug":target,"commit":true}),
+    )
+    .await;
+    assert_eq!(status, 200, "{merged}");
+}
+
+#[tokio::test]
+async fn connections_leave_out_ids_merged_into_a_hidden_person() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_merged_and_hidden(root).await;
+
+    let network = connections_of(root, "person-ada").await;
+    assert_eq!(entity_ids(&network["neighbors"]), ["person-bob"]);
+    let (_, overview) = call(root, "/app/entities/api/overview").await;
+    assert_eq!(
+        entity_ids(&overview["entities"]),
+        ["person-ada", "person-bob"]
+    );
+    // The row between Cara's two records is left out once, not twice.
+    assert_eq!(overview["totals"]["edges"], 1, "{overview}");
+}
+
+/// A merge records its survivor's name, which history gives before any other.
+#[tokio::test]
+async fn history_never_names_a_hidden_person_who_absorbed_a_merge() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_merged_and_hidden(root).await;
+
+    for (entity, peer) in [("person-ada", "person-cara"), ("person-cara", "person-ada")] {
+        let (status, history) = call(
+            root,
+            &format!("/app/entities/api/history?entity={entity}&peer={peer}"),
+        )
+        .await;
+        assert_eq!(status, 200, "{history}");
+        assert_eq!(history["total"], 0, "{history}");
+        assert_eq!(history["evidence"], json!([]));
+        assert_eq!(history["peer_name"], Value::Null, "{history}");
+    }
+}
+
+#[tokio::test]
+async fn a_hidden_person_does_not_use_up_the_connection_limit() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    let day = Some("20260506");
+    seed_edge_rows(
+        root,
+        &[
+            ("person-ada", "person-cara", "works-with", day, "e"),
+            ("person-ada", "person-cara", "works-with", day, "f"),
+        ],
+    );
+    let first = "/app/entities/api/network?entity=person-ada&limit=1";
+    let (_, before) = call(root, first).await;
+    assert_eq!(entity_ids(&before["neighbors"]), ["person-cara"]);
+
+    set_hidden(root, "person-cara", true).await;
+    let (_, network) = call(root, first).await;
+    assert_eq!(entity_ids(&network["neighbors"]), ["person-bob"]);
+    assert_eq!(network["total_neighbors"], 1);
+}
+
+#[tokio::test]
+async fn a_hidden_persons_own_connections_are_empty() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    set_hidden(root, "person-cara", true).await;
+
+    let network = connections_of(root, "person-cara").await;
+    assert_eq!(network["total_neighbors"], 0, "{network}");
+    assert_eq!(network["neighbors"], json!([]));
+}
+
+/// Dan was with Cara, and a place came up. With her hidden only the place is
+/// left, and a place never says that anyone was there.
+#[tokio::test]
+async fn overview_classes_people_without_what_they_shared_with_a_hidden_person() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-cara", "Cara");
+    save_person(root, "person-dan", "Dan");
+    seed_typed_entity(root, "rome", "Rome", "Place");
+    let day = Some("20260501");
+    seed_edge_rows(
+        root,
+        &[
+            ("person-dan", "rome", "co-present", day, "a"),
+            ("person-dan", "person-cara", "co-present", day, "b"),
+        ],
+    );
+    let class_of_dan = async || {
+        let (_, overview) = call(root, "/app/entities/api/overview").await;
+        let entities = overview["entities"].as_array().unwrap();
+        entities
+            .iter()
+            .find(|entity| entity["entity_id"] == "person-dan")
+            .unwrap()["evidence_class"]
+            .clone()
+    };
+    assert_eq!(class_of_dan().await, "attendance");
+    set_hidden(root, "person-cara", true).await;
+    assert_eq!(class_of_dan().await, "came-up");
+}
+
+/// Cara's id is also the name of Finch's folder. A row holding that word is
+/// Finch's, whichever of the two is hidden.
+#[tokio::test]
+async fn hiding_a_person_leaves_the_folder_named_like_their_id_alone() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "cara-folder", "Cara");
+    save_person(root, "finch", "Finch");
+    rewrite_written_id(root, "cara-folder", "finch");
+    rewrite_written_id(root, "finch", "person-finch");
+    let day = Some("20260501");
+    seed_edge_rows(
+        root,
+        &[
+            ("person-ada", "cara-folder", "works-with", day, "a"),
+            ("person-ada", "finch", "works-with", day, "b"),
+        ],
+    );
+
+    for (hidden, left) in [("finch", "finch"), ("person-finch", "cara-folder")] {
+        set_hidden(root, hidden, true).await;
+        let network = connections_of(root, "person-ada").await;
+        assert_eq!(entity_ids(&network["neighbors"]), [left], "{hidden}");
+        set_hidden(root, hidden, false).await;
+    }
+}
+
+/// Every condition of these reads binds by position, so one that is out of
+/// place reads as a wrong count and never as an error.
+#[tokio::test]
+async fn connection_filters_combine_with_hidden_and_merged_people() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "person-bob", "Bob");
+    save_person(root, "person-bob-old", "Bob Old");
+    save_person(root, "person-cara", "Cara");
+    save_person(root, "person-cara-old", "Cara Old");
+    let (ada, bob, bob_old) = ("person-ada", "person-bob", "person-bob-old");
+    let day = Some("20260502");
+    seed_edge_rows(
+        root,
+        &[
+            (ada, bob, "works-with", Some("20260501"), "kept"),
+            (ada, bob_old, "works-with", day, "kept from the merge"),
+            (ada, "person-cara", "works-with", day, "hidden"),
+            (ada, "person-cara-old", "works-with", day, "hidden, merged"),
+            (bob, bob_old, "works-with", day, "one person"),
+            (ada, bob, "spoke-with", day, "another kind"),
+            (ada, bob, "works-with", Some("20260601"), "another day"),
+            (ada, bob, "works-with", day, "another facet"),
+        ],
+    );
+    Connection::open(db_path(root))
+        .unwrap()
+        .execute(
+            "UPDATE edges SET facet='home' WHERE path='another facet'",
+            [],
+        )
+        .unwrap();
+    merge_people(root, bob_old, bob).await;
+    merge_people(root, "person-cara-old", "person-cara").await;
+    set_hidden(root, "person-cara", true).await;
+
+    let filters = "kinds=works-with&facet=work&day_from=20260501&day_to=20260531";
+    let (_, overview) = call(root, &format!("/app/entities/api/overview?{filters}")).await;
+    assert_eq!(overview["totals"], json!({"edges": 2, "entities": 2}));
+    assert_eq!(overview["kinds"]["works-with"]["count"], 2, "{overview}");
+    assert_eq!(entity_ids(&overview["entities"]), [ada, bob]);
+    for entity in overview["entities"].as_array().unwrap() {
+        assert_eq!(entity["count"], 2, "{entity}");
+    }
+    let (_, network) = call(
+        root,
+        &format!("/app/entities/api/network?entity={ada}&{filters}"),
+    )
+    .await;
+    assert_eq!(entity_ids(&network["neighbors"]), [bob]);
+    assert_eq!(network["neighbors"][0]["count"], 2, "{network}");
+    let (_, history) = call(
+        root,
+        &format!("/app/entities/api/history?entity={ada}&peer={bob}&{filters}"),
+    )
+    .await;
+    assert_eq!(history["total"], 2, "{history}");
+}
+
+/// Without the entities nobody can say who is hidden, so every stored id
+/// would be listed.
+#[cfg(unix)]
+#[tokio::test]
+async fn overview_refuses_like_a_network_when_entities_cannot_be_read() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_hideable_connections(root);
+    let outside = Journal::new();
+    fs::rename(root.join("entities"), outside.path().join("entities")).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("entities"), root.join("entities")).unwrap();
+
+    let (network_status, network) = call(root, "/app/entities/api/network?entity=person-ada").await;
+    let (status, overview) = call(root, "/app/entities/api/overview").await;
+    assert_ne!(network_status, 200, "{network}");
+    assert_eq!(status, network_status, "{overview}");
+    assert_eq!(overview["reason_code"], network["reason_code"]);
+}
+
+/// An entry both people attended, indexed by a real scan: hiding takes effect
+/// at once, a later scan doesn't bring them back, and unhiding needs none.
+#[tokio::test]
+async fn hiding_a_person_changes_scanned_connections_without_another_scan() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "person-bob", "Bob");
+    save_person(root, "person-cara", "Cara");
+    write_raw(
+        root,
+        "facets/work/activities/20260501.jsonl",
+        concat!(
+            r#"{"id":"planning","activity":"meeting","title":"Planning","participation":["#,
+            r#"{"entity_id":"person-ada","name":"Ada Lovelace","role":"attendee"},"#,
+            r#"{"entity_id":"person-bob","name":"Bob","role":"attendee"},"#,
+            r#"{"entity_id":"person-cara","name":"Cara","role":"attendee"}]}"#,
+            "\n"
+        )
+        .as_bytes(),
+    );
+    scan_search_journal(root);
+    let before = connections_of(root, "person-ada").await;
+    assert_eq!(before["total_neighbors"], 2, "{before}");
+
+    set_hidden(root, "person-cara", true).await;
+    let hidden = connections_of(root, "person-ada").await;
+    assert_eq!(entity_ids(&hidden["neighbors"]), ["person-bob"]);
+    scan_search_journal(root);
+    let scanned = connections_of(root, "person-ada").await;
+    assert_eq!(entity_ids(&scanned["neighbors"]), ["person-bob"]);
+
+    set_hidden(root, "person-cara", false).await;
+    assert_eq!(connections_of(root, "person-ada").await, before);
+}
+
+/// Hiding also queues an index update, which drops what was found by the hidden
+/// person's name. Unhiding brings back what was saved by id at once, and the
+/// rest with the next update.
+#[tokio::test]
+async fn unhiding_a_person_brings_every_connection_back_once_the_index_catches_up() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_work_facet(root);
+    for (id, name) in [
+        ("person-ada", "Ada Lovelace"),
+        ("person-bob", "Bob Ellery"),
+        ("person-cara", "Cara Quill"),
+    ] {
+        save_person(root, id, name);
+        seed_facet_entity(root, "work", id);
+    }
+    write_raw(
+        root,
+        "facets/work/activities/20260501.jsonl",
+        concat!(
+            r#"{"id":"planning","activity":"meeting","title":"Planning","participation":["#,
+            r#"{"entity_id":"person-ada","name":"Ada Lovelace","role":"attendee"},"#,
+            r#"{"entity_id":"person-bob","name":"Bob Ellery","role":"attendee"},"#,
+            r#"{"entity_id":"person-cara","name":"Cara Quill","role":"attendee"}]}"#,
+            "\n"
+        )
+        .as_bytes(),
+    );
+    write_raw(
+        root,
+        "facets/work/entities/20260502.jsonl",
+        concat!(
+            r#"{"type":"Person","name":"Ada Lovelace","segments":["090000_300"]}"#,
+            "\n",
+            r#"{"type":"Person","name":"Cara Quill","segments":["090000_300"]}"#,
+            "\n"
+        )
+        .as_bytes(),
+    );
+    scan_search_journal(root);
+    let read = async || {
+        let network = connections_of(root, "person-ada").await;
+        let history = "/app/entities/api/history?entity=person-ada&peer=person-cara";
+        let (_, history) = call(root, history).await;
+        let (_, overview) = call(root, "/app/entities/api/overview").await;
+        [network, history, overview]
+    };
+    let index_catches_up = || {
+        let report = solstone_core_indexer_store::todo::drain_now(root).unwrap();
+        assert_eq!(report.failed, 0, "{report:?}");
+    };
+    index_catches_up();
+    let before = read().await;
+    assert_eq!(before[1]["total"], 2, "{}", before[1]);
+
+    set_hidden(root, "person-cara", true).await;
+    let hidden = read().await;
+    assert_eq!(entity_ids(&hidden[0]["neighbors"]), ["person-bob"]);
+    assert_eq!(hidden[1]["total"], 0);
+    assert_eq!(
+        entity_ids(&hidden[2]["entities"]),
+        ["person-ada", "person-bob"]
+    );
+    index_catches_up();
+    assert_eq!(read().await, hidden);
+
+    set_hidden(root, "person-cara", false).await;
+    let [network, history, _] = read().await;
+    assert_eq!(network["total_neighbors"], 2, "{network}");
+    assert_eq!(history["total"], 1, "{history}");
+    index_catches_up();
+    assert_eq!(read().await, before);
+}
+
 #[tokio::test]
 async fn sharing_an_entry_with_a_stored_place_is_read_as_coming_up() {
     let journal = Journal::new();
@@ -3648,6 +4196,29 @@ async fn entity_detail_falls_back_to_journal_entity() {
     let (_, v) = call(j.path(), "/app/entities/api/work/entity/a").await;
     assert_eq!(v["entity"]["needs_attachment"], true);
     assert_eq!(v["observations"], json!([]));
+}
+/// The page leaves connections out for someone hidden, in the facet or not.
+#[tokio::test]
+async fn a_facets_page_says_that_its_entity_is_hidden() {
+    let j = Journal::new();
+    seed_entity(j.path(), "in-it", "Alice");
+    seed_facet_entity(j.path(), "work", "in-it");
+    seed_entity(j.path(), "outside-it", "Bea");
+    for id in ["in-it", "outside-it"] {
+        for hidden in [true, false] {
+            set_hidden(j.path(), id, hidden).await;
+            let (_, page) = call(j.path(), &format!("/app/entities/api/work/entity/{id}")).await;
+            assert_eq!(page["entity"]["blocked"] == true, hidden, "{page}");
+        }
+        let edited = json!({"id": id, "name": "Alice", "type": "Person", "blocked": "true"});
+        write_raw(
+            j.path(),
+            &format!("entities/{id}/entity.json"),
+            edited.to_string().as_bytes(),
+        );
+        let (_, page) = call(j.path(), &format!("/app/entities/api/work/entity/{id}")).await;
+        assert_eq!(page["entity"]["blocked"], true, "{page}");
+    }
 }
 #[tokio::test]
 async fn entity_detail_missing_refuses() {

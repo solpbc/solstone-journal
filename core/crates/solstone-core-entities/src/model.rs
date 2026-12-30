@@ -36,29 +36,32 @@ pub fn copy_text(locale: &str, key: &str) -> String {
     )
 }
 
-/// How connection reads see merged and deleted entities: each merged id's
-/// rows count under the live entity it joined, and an id no entity holds
-/// any more (a deleted one) is listed as no one. The live ids are the ones
-/// a network request resolves exactly: every entity directory and every
-/// identity's id. When they can't be read, every stored id is listed.
+/// How connection reads see merged, deleted and hidden entities: each merged
+/// id's rows count under the live entity it joined, an id no entity holds
+/// any more (a deleted one) is listed as no one, and rows with someone
+/// hidden are left out. The live ids are the ones a network request resolves
+/// exactly: every entity directory and every identity's id. When they can't
+/// be read, connections can't be either: nobody could say who is hidden.
 /// It also says which are places, as they are typed now.
-pub fn edge_aliases(journal_root: &std::path::Path) -> solstone_core_indexer_query::EdgeAliases {
+pub fn edge_aliases(
+    journal_root: &std::path::Path,
+) -> Result<solstone_core_indexer_query::EdgeAliases, solstone_core_entity::EntityStoreError> {
+    let named = solstone_core_entity::read_named_identity_groups(journal_root)?;
     let mut aliases = solstone_core_indexer_query::EdgeAliases::default();
     for alias in solstone_core_entity::entity_edge_aliases(journal_root) {
         aliases.insert(&alias.raw, &alias.canonical, alias.name);
     }
-    if let Ok(named) = solstone_core_entity::read_named_identity_groups(journal_root) {
-        aliases.set_live_entities(
-            named
-                .groups
-                .groups
-                .into_iter()
-                .flat_map(|(id, dirs)| std::iter::once(id).chain(dirs)),
-        );
-        aliases.set_entity_names(named.names);
-        aliases.set_places(named.places);
-    }
-    aliases
+    aliases.set_live_entities(
+        named
+            .groups
+            .groups
+            .into_iter()
+            .flat_map(|(id, dirs)| std::iter::once(id).chain(dirs)),
+    );
+    aliases.set_entity_names(named.names);
+    aliases.set_places(named.places);
+    aliases.set_hidden(named.hidden);
+    Ok(aliases)
 }
 
 pub fn compose_connections_horizon_note(earlier_days: usize) -> String {

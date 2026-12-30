@@ -282,6 +282,38 @@ fn read_named_identity_groups_says_which_folders_and_ids_are_places() {
 }
 
 #[test]
+fn read_named_identity_groups_says_which_folders_and_ids_are_hidden() {
+    let temporary = TempDir::new();
+    for (folder, record) in [
+        (
+            "cara_dir",
+            json!({"id": "cara", "name": "Cara", "blocked": true}),
+        ),
+        ("ada", json!({"id": "ada", "name": "Ada", "blocked": false})),
+        ("bob", json!({"id": "bob", "name": "Bob"})),
+        // An id that is also another folder's name stays that folder's.
+        (
+            "wren",
+            json!({"id": "finch", "name": "Wren", "blocked": true}),
+        ),
+        ("finch", json!({"id": "friend", "name": "Finch"})),
+    ] {
+        write_json(
+            temporary.path(),
+            &format!("entities/{folder}/entity.json"),
+            &record,
+        );
+    }
+
+    let named = crate::read_named_identity_groups(temporary.path()).unwrap();
+
+    assert_eq!(
+        named.hidden.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["cara", "cara_dir", "wren"]
+    );
+}
+
+#[test]
 fn prepared_history_is_discovered_from_staging_directory() {
     let fixture = fixture();
     let temporary = TempDir::new();

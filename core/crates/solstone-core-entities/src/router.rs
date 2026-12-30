@@ -7939,9 +7939,14 @@ async fn entity_detail_route(
                 &zone,
             );
             let mut entity = with_label_text(row.identity);
+            let hidden = solstone_core_entity::entity_is_hidden(&entity);
             let voiceprint = has_voiceprint_in_entity_dir(&root, &row.entity_dir);
             let photo_state = crate::photos::panel(&root, &id).map_err(|e| format!("{e:?}"))?.state;
             let object = entity.as_object_mut().expect("identity reader returns objects");
+            if hidden {
+                // However its file says so.
+                object.insert("blocked".to_owned(), json!(true));
+            }
             object.insert("has_photo".to_owned(), json!(crate::photos::has_photo_in_dir(&root, &row.entity_dir, crate::photos::enabled_for_lists(&root))));
             object.insert("photo_state".to_owned(), json!(photo_state));
             insert_link_fields(object, &row.relationship);
@@ -7974,7 +7979,7 @@ async fn entity_detail_route(
             let value = identity.value();
             (
                 {
-                    let mut record = json!({"id":id,"entity_id":own_id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state});
+                    let mut record = json!({"id":id,"entity_id":own_id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"blocked":solstone_core_entity::entity_is_hidden(value),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state});
                     insert_label(&mut record, value);
                     record
                 },
@@ -8527,7 +8532,7 @@ fn network_plate_work(
                 &request,
                 principal_id.as_deref(),
                 &ATTENDANCE_KINDS,
-                &crate::edge_aliases(journal_root),
+                &crate::edge_aliases(journal_root).map_err(IndexPlateError::Store)?,
             )
             .map_err(IndexPlateError::Query)?;
             let mut value = serde_json::to_value(&response)
@@ -8610,7 +8615,7 @@ fn history_plate_work(
         &peer_dir,
         &request,
         &ATTENDANCE_KINDS,
-        &crate::edge_aliases(journal_root),
+        &crate::edge_aliases(journal_root).map_err(IndexPlateError::Store)?,
     )
     .map_err(IndexPlateError::Query)?;
     payload_value(response)
@@ -8631,7 +8636,7 @@ fn overview_plate_work(
         &request,
         &ATTENDANCE_KINDS,
         &|entity_id| index_plate_entity_type(journal_root, entity_id),
-        &crate::edge_aliases(journal_root),
+        &crate::edge_aliases(journal_root).map_err(IndexPlateError::Store)?,
     )
     .map_err(IndexPlateError::Query)?;
     payload_value(response)

@@ -3828,7 +3828,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <div id="description-save-error" class="error-message" style="display: none;"></div>
     </div>
 
-    <div class="entity-detail-section">
+    <div class="entity-detail-section" id="detail-connections-section">
       <h4>{{journal.window.entities.visible.text.connections}}</h4>
       <div id="detail-connections"></div>
     </div>
@@ -7339,8 +7339,15 @@ function loadConnectionHistory(entityId, peerId, offset, rows = 0) {
   return fetchEntityConnJson(`/app/entities/api/history?${query.toString()}`);
 }
 
+// Nobody hidden has connections to show: a page that said there are none
+// would be wrong.
+function hasConnections(entity) {
+  return entity?.blocked !== true;
+}
+
+// An answer on its way as the entity was hidden isn't drawn.
 function isCurrentConnectionEntity(entityId) {
-  return currentDetailEntity?.id === entityId;
+  return currentDetailEntity?.id === entityId && hasConnections(currentDetailEntity);
 }
 
 // How many are drawn, once more than the first few are.
@@ -8689,11 +8696,16 @@ let journalDetailTabState = {
   loaded: { connections: false, voice: false, manage: false },
 };
 
-function requestedJournalDetailTab(entity) {
-  const requested = (new URLSearchParams(location.search).get('tab') || '').trim().toLowerCase();
+// The tab asked for, or the first one when the entity's page doesn't have it.
+function journalDetailTabFor(entity, tabId) {
   const isPerson = entity?.type === 'Person' || entity?.is_principal === true;
-  if (requested === 'voice' && !isPerson) return 'moments';
-  return JOURNAL_DETAIL_TABS.includes(requested) ? requested : 'moments';
+  if (tabId === 'voice' && !isPerson) return 'moments';
+  if (tabId === 'connections' && !hasConnections(entity)) return 'moments';
+  return JOURNAL_DETAIL_TABS.includes(tabId) ? tabId : 'moments';
+}
+
+function requestedJournalDetailTab(entity) {
+  return journalDetailTabFor(entity, (new URLSearchParams(location.search).get('tab') || '').trim().toLowerCase());
 }
 
 function journalEntityInitials(name) {
@@ -8748,9 +8760,7 @@ function openJournalDetailTab(tabId, options) {
 
 function selectJournalDetailTab(tabId, { focusTab = false } = {}) {
   const entity = currentDetailEntity;
-  const isPerson = entity?.type === 'Person' || entity?.is_principal === true;
-  let next = JOURNAL_DETAIL_TABS.includes(tabId) ? tabId : 'moments';
-  if (next === 'voice' && !isPerson) next = 'moments';
+  const next = journalDetailTabFor(entity, tabId);
   if (journalDetailTabState.active === 'voice' && next !== 'voice' && typeof stopVoiceSamplePlayback === 'function') {
     stopVoiceSamplePlayback();
   }
@@ -9691,6 +9701,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   const isPerson = entity.type === 'Person' || isPrincipal;
   const voiceTabBtn = document.getElementById('journal-tab-voice');
   if (voiceTabBtn) voiceTabBtn.hidden = !isPerson;
+  document.getElementById('journal-tab-connections').hidden = !hasConnections(entity);
   const momentsCountEl = document.getElementById('journal-tab-count-moments');
   if (momentsCountEl) {
     const obsCount = isBlocked ? 0 : (Number(entity.total_observation_count) || 0);
@@ -9717,6 +9728,11 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
     active: 'moments',
     loaded: before ? { ...journalDetailTabState.loaded, manage: false } : { connections: false, voice: false, manage: false },
   };
+  // Unhidden, they are read again, and what was drawn before isn't shown meanwhile.
+  if (!hasConnections(entity)) {
+    journalDetailTabState.loaded.connections = false;
+    document.getElementById('journal-detail-connections').replaceChildren();
+  }
 
   if (before && facesPanel.entity?.id === entity.id && before.entity_id === entity.entity_id
     && (before.photo_state || 'none') === (entity.photo_state || 'none')) {
@@ -12047,7 +12063,12 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
   // Description
   if (anew || !document.getElementById('detail-description-container').querySelector('textarea')) renderDescriptionSection(entity);
 
-  readConnectionsAgain(entity, 'detail-connections');
+  document.getElementById('detail-connections-section').hidden = !hasConnections(entity);
+  if (hasConnections(entity)) readConnectionsAgain(entity, 'detail-connections');
+  else {
+    document.getElementById('detail-connections').replaceChildren();
+    detailObservationState.hasSharedConnections = false;
+  }
   loadLinkedinConnection(entity, 'detail-linkedin', { again });
 
   // Observations

@@ -4920,6 +4920,76 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.ok(!text().includes(copy.ENT_CONN_EMPTY) && text().includes(copy.ENT_CONN_LOAD_FAILED), text());
   });
 
+  // ---- nobody hidden has connections to show
+
+  // Whoever is on the page knows the people named in `j.knows`.
+  const knowing = (hidden, facets) => (j) => {
+    Object.assign(j.entities.get('p1'), { blocked: hidden }, facets && { facets });
+    j.knows = ['Ada'];
+    j.reads.push([/^\/app\/entities\/api\/network$/, () => ({
+      resolved: 'p1', reference_day: '20261101', total_neighbors: j.knows.length,
+      neighbors: j.knows.map((name) => ({ entity_id: name, name, evidence_class: 'semantic', score: 1, last_seen: '20261101', evidence: [] })),
+    })]);
+    j.reads.push([/^\/app\/entities\/api\/history$/, () => ({ evidence: [], total: 0 })]);
+  };
+  const networkReads = (p) => p.reads(`${API}/network`).length;
+  const openTab = (p) => p.byId('journal-detail-tabs').querySelectorAll('[data-entity-tab]').find((tab) => tab.getAttribute('aria-selected') === 'true').dataset.entityTab;
+  const connectionsText = (p) => p.byId('journal-detail-connections').textContent;
+
+  await test('a hidden entity\'s page has no connections tab, and an address that names it opens on notes', async () => {
+    const shown = await open('/app/entities/?tab=connections#p1', knowing(false));
+    assert.deepStrictEqual([shown.byId('journal-tab-connections').hidden, openTab(shown)], [false, 'connections']);
+    const hidden = await open('/app/entities/?tab=connections#p1', knowing(true));
+    assert.deepStrictEqual([hidden.byId('journal-tab-connections').hidden, openTab(hidden)], [true, 'moments']);
+    assert.ok(!hidden.visible('journal-panel-connections'));
+    assert.strictEqual(networkReads(hidden), 0);
+  });
+
+  await test('a page open on connections moves off them once its entity is hidden', async () => {
+    const p = await open('/app/entities/?tab=connections#p1', knowing(false));
+    assert.ok(connectionsText(p).includes('Ada'));
+    const reads = networkReads(p);
+    await linkBack(p, () => { p.j.entities.get('p1').blocked = true; });
+    assert.deepStrictEqual([p.byId('journal-tab-connections').hidden, openTab(p)], [true, 'moments']);
+    assert.ok(!p.visible('journal-panel-connections') && !connectionsText(p).includes('Ada'));
+    assert.strictEqual(networkReads(p), reads, 'and asks for none');
+  });
+
+  await test('unhiding brings the connections tab back, read again', async () => {
+    const ways = {
+      'on this page': async (p) => { p.byId('journal-hero-unhide-btn').click(); await settle(); },
+      elsewhere: (p) => linkBack(p, () => { p.j.entities.get('p1').blocked = false; }),
+    };
+    for (const [where, unhide] of Object.entries(ways)) {
+      const p = await open('/app/entities/#p1', knowing(false));
+      p.byId('journal-tab-connections').click();
+      await settle();
+      assert.ok(connectionsText(p).includes('Ada'), where);
+      await linkBack(p, () => { p.j.entities.get('p1').blocked = true; });
+      assert.ok(p.byId('journal-tab-connections').hidden, where);
+      p.j.knows = ['Bea'];
+      await unhide(p);
+      assert.ok(!p.byId('journal-tab-connections').hidden, where);
+      p.byId('journal-tab-connections').click();
+      assert.ok(!connectionsText(p).includes('Ada'), `${where}: not even while they are read`);
+      await settle();
+      assert.ok(connectionsText(p).includes('Bea') && !connectionsText(p).includes('Ada'), where);
+    }
+  });
+
+  await test('a facet\'s page leaves the connections of a hidden entity out, in the facet or not', async () => {
+    for (const [where, facets] of [['in it', undefined], ['outside it', []]]) {
+      const p = await open('/app/entities/?facet=work#p1', knowing(true, facets));
+      const section = p.byId('detail-connections').closest('.entity-detail-section');
+      assert.ok(section.hidden, where);
+      assert.strictEqual(networkReads(p), 0, where);
+      await linkBack(p, () => { p.j.entities.get('p1').blocked = false; });
+      assert.ok(!section.hidden && section.textContent.includes('Ada'), where);
+      await linkBack(p, () => { p.j.entities.get('p1').blocked = true; });
+      assert.ok(section.hidden && !section.textContent.includes('Ada'), where);
+    }
+  });
+
   await test('merging several pairs stops at the first without an answer', async () => {
     const p = await open('/app/entities/?folder=duplicates', withPairs(pair(1), pair(2), pair(3)));
     p.byId('journal-dups-panel').querySelectorAll('.journal-dup-row input').forEach((box) => {
