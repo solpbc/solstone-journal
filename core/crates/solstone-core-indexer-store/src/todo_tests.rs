@@ -577,6 +577,27 @@ fn a_removal_leaves_a_row_an_older_writer_filed_under_another_path() {
     assert!(!chunks(journal.path(), NOTE).is_empty());
 }
 
+/// A stopped facet merge leaves copies of a facet in dot folders, and a merge
+/// of two people queues what it changed there too.
+#[test]
+fn a_queued_path_in_a_dot_folder_adds_nothing() {
+    let journal = Journal::new();
+    let note = "{\"content\":\"a note\",\"observed_at\":1}\n";
+    let scratch = "facets/.facet-merge-a.source/entities/bob";
+    let copied = format!("{scratch}/observations.jsonl");
+    let live = "facets/work/entities/bob/observations.jsonl";
+    for rel in [copied.as_str(), live] {
+        journal.save(rel, note);
+    }
+    for rel in [scratch, copied.as_str(), live] {
+        enqueue_path(journal.path(), Path::new(rel)).unwrap();
+    }
+    let report = drain_now(journal.path()).unwrap();
+    assert_eq!((report.processed, report.failed), (3, 0));
+    assert_eq!(chunks(journal.path(), live).len(), 1);
+    assert_eq!(chunks(journal.path(), &copied), Vec::<String>::new());
+}
+
 #[test]
 fn a_directory_replaced_by_a_file_retires_its_old_search_results() {
     let old = format!("{NOTE}/old.md");

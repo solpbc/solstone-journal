@@ -1353,7 +1353,13 @@ pub(crate) fn reconcile_path_admitted(
     hides: &mut HideCache,
     edges: &mut EdgeResolver,
 ) -> Result<&'static str, StoreError> {
-    let outcome = reconcile_source(journal, rel, admission, checkpoint, hides, edges)?;
+    // As in a scan, nothing in a dot folder is indexed: a stopped facet merge
+    // leaves copies of a facet in one.
+    let outcome = if rel.split('/').any(|part| part.starts_with('.')) {
+        "declined"
+    } else {
+        reconcile_source(journal, rel, admission, checkpoint, hides, edges)?
+    };
     if outcome != "indexed" {
         prune_by_paths_admitted(journal, &[rel], admission, PruneOrigin::Reconciliation)?;
     }
