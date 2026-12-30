@@ -6388,6 +6388,7 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-location",
+ "solstone-core-observe-audio",
  "solstone-core-photos-library",
  "solstone-core-removals",
  "solstone-core-retention",

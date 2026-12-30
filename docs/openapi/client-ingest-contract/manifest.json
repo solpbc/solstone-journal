@@ -18,7 +18,7 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "16.5.0",
+  "bundle_semver": "16.6.0",
   "client_protocol_version": 3,
   "component_closure": [
     "GlowBundle",
@@ -27,6 +27,7 @@
     "GlowTypedWords",
     "GlowPart",
     "GlowMedia",
+    "GlowOpusVoice",
     "GlowWritingChunk",
     "GlowNotesChunk",
     "GlowTappedWord",
@@ -102,7 +103,7 @@
     },
     {
       "path": "fixtures/glow.json",
-      "sha256": "4ec78f720fcada1e93992fbe2e94b1396c3f714138c92f907062e5a0d590f2f2"
+      "sha256": "eba77e591cc0a340290be61b9ae0ec89853f52ac9540ae6fc6619da49073098f"
     },
     {
       "path": "fixtures/wire-behavior.json",
@@ -110,7 +111,7 @@
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "27f1b75a9b984cec6652e8421cb0a6ac71fcfabf67cd294c8b015f025e674499"
+      "sha256": "7eadf06af8d475fb9085cb5c43db8d3c59b263edab2f4ea38057c510ca9c0067"
     },
     {
       "path": "vectors.json",
@@ -123,7 +124,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "2e4b7c6d30d9e23efecd74e76825bdf95c2cc9e297b849b91d604839b0e2bf51"
+      "sha256": "69b793fedc42b4e5007b01e5dec3bfe9a2a53c4e1249cb9712ea5f31d5226caa"
     }
   ],
   "openapi_document_version": "1.0.0",

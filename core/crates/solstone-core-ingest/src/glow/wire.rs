@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::{Failure::Invalid, Result};
+use super::{
+    Failure::{Invalid, Undecoded},
+    Result,
+    opus::MAX_GLOW_SAMPLES,
+};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use solstone_core_segment::glow::{GlowDevice, TappedNote};
@@ -14,6 +18,8 @@ const MAX_NOTE_TEXT_UTF16: usize = 256;
 const MAX_NOTE_PARTS: usize = 8;
 const MAX_NOTE_PART_UTF16: usize = 96;
 const MAX_NOTE_WORD_UTF16: usize = 64;
+/// How far a phone's clock may trail the decoded sound: one watch page.
+pub(super) const OPUS_SLACK_MS: u64 = 1000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,11 +33,33 @@ pub(super) struct Part {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
 enum Item {
-    Front { at_ms: u64, data: String },
-    Rear { at_ms: u64, data: String },
-    Voice { at_ms: u64, data: String },
-    Writing { data: String },
-    Notes { data: String },
+    Front {
+        at_ms: u64,
+        data: String,
+    },
+    Rear {
+        at_ms: u64,
+        data: String,
+    },
+    Voice {
+        at_ms: u64,
+        data: String,
+        #[serde(default)]
+        codec: Option<Codec>,
+        #[serde(default)]
+        continues: bool,
+    },
+    Writing {
+        data: String,
+    },
+    Notes {
+        data: String,
+    },
+}
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Codec {
+    Opus,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -141,6 +169,27 @@ impl Part {
         }
         Ok(value)
     }
+    /// The bytes of each Opus item, in order.
+    pub fn opus(&self) -> Result<Vec<Vec<u8>>> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Voice {
+                    data,
+                    codec: Some(Codec::Opus),
+                    ..
+                } => Some(item_bytes(data)),
+                _ => None,
+            })
+            .collect()
+    }
+}
+fn item_bytes(data: &str) -> Result<Vec<u8>> {
+    let bytes = STANDARD.decode(data).map_err(|_| Invalid)?;
+    if bytes.is_empty() || bytes.len() > 2097152 {
+        return Err(Invalid);
+    }
+    Ok(bytes)
 }
 
 pub(super) enum Payload<'a> {
@@ -165,6 +214,10 @@ pub(super) struct Contents {
     media: Vec<Media>,
     last_voice: Option<usize>,
     next_sample: u64,
+    opus: Option<bool>,
+    opus_samples: u64,
+    /// The furthest any continuing clip was joined from its sent time.
+    pub moved_ms: u64,
     writing: Vec<u8>,
     notes: Vec<u8>,
     bins: HashSet<(&'static str, u64)>,
@@ -223,31 +276,48 @@ fn parse_notes(bytes: &[u8], duration_ms: u64) -> Result<Vec<TappedNote>> {
 }
 
 impl Contents {
-    pub fn validate_part(part: Part) -> Result<()> {
+    pub fn validate_part(part: Part, clips: &[Vec<u8>]) -> Result<()> {
         let partial = part.index != 0;
-        Self::default().append(part, partial, |_, _| Ok(()))
+        Self::default().append(part, partial, clips, |_, _| Ok(()))
     }
 
     pub fn append(
         &mut self,
         part: Part,
         partial: bool,
+        clips: &[Vec<u8>],
         mut save: impl FnMut(&str, Payload<'_>) -> Result<()>,
     ) -> Result<()> {
+        let mut clips = clips.iter();
         // Part admission has no prior context. Only finish can check
         // continuity across requests, including camera-only parts.
         for item in part.items {
             let (kind, at_ms, data) = match item {
                 Item::Front { at_ms, data } => ("front", at_ms, data),
                 Item::Rear { at_ms, data } => ("rear", at_ms, data),
-                Item::Voice { at_ms, data } => ("voice", at_ms, data),
+                Item::Voice {
+                    at_ms,
+                    data,
+                    codec,
+                    continues,
+                } => {
+                    if continues && codec.is_none()
+                        || self.opus.is_some_and(|opus| opus != codec.is_some())
+                    {
+                        return Err(Invalid);
+                    }
+                    self.opus = Some(codec.is_some());
+                    if codec.is_some() {
+                        let pcm = clips.next().ok_or(Undecoded)?;
+                        self.append_opus(at_ms, continues, partial, pcm, &mut save)?;
+                        continue;
+                    }
+                    ("voice", at_ms, data)
+                }
                 Item::Writing { data } => ("writing", 0, data),
                 Item::Notes { data } => ("notes", 0, data),
             };
-            let bytes = STANDARD.decode(data).map_err(|_| Invalid)?;
-            if bytes.is_empty() || bytes.len() > 2097152 {
-                return Err(Invalid);
-            }
+            let bytes = item_bytes(&data)?;
             if kind == "writing" {
                 if !self.notes.is_empty() {
                     return Err(Invalid);
@@ -342,6 +412,70 @@ impl Contents {
             });
         }
         Ok(())
+    }
+    /// A clip that continues goes where the sound before it really ended. Its
+    /// sent time is the phone's estimate and is not used.
+    fn append_opus(
+        &mut self,
+        mut at_ms: u64,
+        continues: bool,
+        partial: bool,
+        pcm: &[u8],
+        save: &mut impl FnMut(&str, Payload<'_>) -> Result<()>,
+    ) -> Result<()> {
+        if !self.writing.is_empty() || !self.notes.is_empty() {
+            return Err(Invalid);
+        }
+        let count = pcm.len() as u64 / 2;
+        self.opus_samples += count;
+        if self.opus_samples > MAX_GLOW_SAMPLES {
+            return Err(Invalid);
+        }
+        if partial {
+            return Ok(());
+        }
+        let previous = self.last_voice.map(|i| &mut self.media[i]);
+        if continues {
+            let prev = previous.ok_or(Invalid)?;
+            let offset = prev.samples.ok_or(Invalid)?;
+            let end = prev.at_ms.checked_add(offset / 16).ok_or(Invalid)?;
+            self.moved_ms = self.moved_ms.max(at_ms.abs_diff(end));
+            save(&prev.file, Payload::Recording { offset, pcm })?;
+            prev.samples = Some(offset + count);
+            return Ok(());
+        }
+        if let Some(prev) = previous {
+            let end = prev
+                .at_ms
+                .checked_add(prev.samples.ok_or(Invalid)? / 16)
+                .ok_or(Invalid)?;
+            if end.saturating_sub(at_ms) > OPUS_SLACK_MS {
+                return Err(Invalid);
+            }
+            at_ms = at_ms.max(end);
+        }
+        let file = format!("glow-{}.gwav", self.media.len());
+        save(&file, Payload::Recording { offset: 0, pcm })?;
+        self.last_voice = Some(self.media.len());
+        self.media.push(Media {
+            kind: "voice",
+            at_ms,
+            file,
+            samples: Some(count),
+            recording: true,
+            continuation: false,
+        });
+        Ok(())
+    }
+    /// The sent duration, or the end of the decoded voice if that is a little later.
+    pub fn duration(&self, sent: u64) -> u64 {
+        self.last_voice
+            .and_then(|i| {
+                let last = &self.media[i];
+                last.at_ms.checked_add(last.samples? / 16)
+            })
+            .filter(|end| (sent..=sent.saturating_add(OPUS_SLACK_MS)).contains(end))
+            .unwrap_or(sent)
     }
     pub fn manifest(mut self, end: &Finish) -> Result<Vec<u8>> {
         match end.device {

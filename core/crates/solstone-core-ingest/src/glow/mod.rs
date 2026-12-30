@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! Authenticated device-only access. The generic ingest path never accepts these files.
+mod opus;
 mod store;
 mod wire;
 pub(crate) mod words;
@@ -19,6 +20,8 @@ use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_respon
 use solstone_core_sol_link::{device_migration::ingest_blocked, ledger::AuthorizationLedger};
 use std::{collections::HashSet, fs, io, path::Path};
 
+#[cfg(test)]
+pub(crate) use store::pause;
 pub use store::reap_staging;
 
 #[derive(Debug, PartialEq)]
@@ -30,6 +33,8 @@ enum Failure {
     Ahead,
     Unauthorized,
     Unavailable,
+    /// A part's sound was not decoded before the lock was taken.
+    Undecoded,
 }
 type Result<T> = std::result::Result<T, Failure>;
 impl From<io::Error> for Failure {
@@ -46,7 +51,9 @@ impl IntoResponse for Failure {
             Self::Incomplete => (StatusCode::CONFLICT, "glow_incomplete"),
             Self::Ahead => (StatusCode::CONFLICT, "glow_ahead"),
             Self::Unauthorized => (StatusCode::FORBIDDEN, "linked_device_required"),
-            Self::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, "journal_unavailable"),
+            Self::Unavailable | Self::Undecoded => {
+                (StatusCode::SERVICE_UNAVAILABLE, "journal_unavailable")
+            }
         };
         (
             status,

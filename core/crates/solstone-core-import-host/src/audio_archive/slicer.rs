@@ -9,7 +9,7 @@
 //! recalculate valid Ogg CRCs. Complete short members are copied directly without re-paging.
 
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io::{self, Write};
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
@@ -17,55 +17,15 @@ use solstone_core_import::audio_archive::{
     AudioArchiveError, AudioArchiveMaterializer, AudioArchiveRecordMember, AudioArchiveRecordPart,
     SourceRejection,
 };
+use solstone_core_observe_audio::ogg::{
+    EndMark, OggError, ogg_crc, opus_packet_samples, read_raw_ogg_pages,
+};
 
 pub const SAMPLE_RATE_48K: i64 = 48_000;
 pub const MIN_HISTORY_SAMPLES: i64 = 3_840; // 80 ms at 48 kHz
 
-const fn crc_table() -> [u32; 256] {
-    let mut table = [0u32; 256];
-    let mut index = 0;
-    while index < table.len() {
-        let mut value = (index as u32) << 24;
-        let mut bit = 0;
-        while bit < 8 {
-            value = (value << 1)
-                ^ if value & 0x8000_0000 != 0 {
-                    0x04c1_1db7
-                } else {
-                    0
-                };
-            bit += 1;
-        }
-        table[index] = value;
-        index += 1;
-    }
-    table
-}
-
-const OGG_CRC_TABLE: [u32; 256] = crc_table();
-
 fn unsupported() -> AudioArchiveError {
     AudioArchiveError::SourceRejected(SourceRejection::Unsupported)
-}
-
-pub fn ogg_crc(data: &[u8]) -> u32 {
-    let mut crc = 0u32;
-    for &byte in data {
-        let index = ((crc >> 24) as u8 ^ byte) as usize;
-        crc = (crc << 8) ^ OGG_CRC_TABLE[index];
-    }
-    crc
-}
-
-#[derive(Clone, Debug)]
-#[allow(dead_code)]
-pub struct RawOggPage {
-    pub header_type: u8,
-    pub granule_pos: i64,
-    pub serial: u32,
-    pub page_seq: u32,
-    pub segments: Vec<u8>,
-    pub payload: Vec<u8>,
 }
 
 #[derive(Clone, Debug)]
@@ -89,102 +49,11 @@ pub struct ParsedOggOpus {
     pub playable_duration_ms: i64,
 }
 
-pub fn read_raw_ogg_pages<R: Read>(mut reader: R) -> Result<Vec<RawOggPage>, AudioArchiveError> {
-    let mut pages: Vec<RawOggPage> = Vec::new();
-    loop {
-        let mut header = [0u8; 27];
-        let mut first = [0u8; 1];
-        match reader.read(&mut first) {
-            Ok(0) => break,
-            Ok(_) => header[0] = first[0],
-            Err(error) => return Err(AudioArchiveError::Io(error)),
-        }
-        reader
-            .read_exact(&mut header[1..])
-            .map_err(|_| unsupported())?;
-        if &header[..5] != b"OggS\0" || header[5] & !7 != 0 {
-            return Err(unsupported());
-        }
-        let header_type = header[5];
-        let granule_pos = i64::from_le_bytes(header[6..14].try_into().unwrap());
-        let serial = u32::from_le_bytes(header[14..18].try_into().unwrap());
-        let page_seq = u32::from_le_bytes(header[18..22].try_into().unwrap());
-        if let Some(previous) = pages.last() {
-            if previous.header_type & 4 != 0
-                || header_type & 2 != 0
-                || serial != previous.serial
-                || previous.page_seq.checked_add(1) != Some(page_seq)
-            {
-                return Err(unsupported());
-            }
-        } else if header_type != 2 || page_seq != 0 || granule_pos != 0 {
-            return Err(unsupported());
-        }
-        let mut segments = vec![0u8; usize::from(header[26])];
-        reader
-            .read_exact(&mut segments)
-            .map_err(|_| unsupported())?;
-        let payload_len: usize = segments.iter().map(|&size| usize::from(size)).sum();
-        let mut payload = vec![0u8; payload_len];
-        reader.read_exact(&mut payload).map_err(|_| unsupported())?;
-        let expected_crc = u32::from_le_bytes(header[22..26].try_into().unwrap());
-        header[22..26].fill(0);
-        let mut checked_page = Vec::with_capacity(27 + segments.len() + payload.len());
-        checked_page.extend_from_slice(&header);
-        checked_page.extend_from_slice(&segments);
-        checked_page.extend_from_slice(&payload);
-        if ogg_crc(&checked_page) != expected_crc {
-            return Err(unsupported());
-        }
-        pages.push(RawOggPage {
-            header_type,
-            granule_pos,
-            serial,
-            page_seq,
-            segments,
-            payload,
-        });
-    }
-    if pages.last().is_none_or(|page| page.header_type & 4 == 0) {
-        return Err(unsupported());
-    }
-    Ok(pages)
-}
-
-pub fn opus_packet_samples(packet: &[u8]) -> Option<i64> {
-    if packet.is_empty() {
-        return None;
-    }
-    let toc = packet[0];
-    let config = (toc >> 3) & 0x1f;
-    let frame_count_code = toc & 0x03;
-
-    let frame_samples = if config >= 16 {
-        120 << (config & 3)
-    } else if config >= 12 {
-        480 << (config & 1)
-    } else {
-        [480, 960, 1920, 2880][usize::from(config & 3)]
-    };
-
-    let frame_count = match frame_count_code {
-        0 => 1,
-        1 | 2 => 2,
-        3 => {
-            if packet.len() < 2 {
-                return None;
-            }
-            (packet[1] & 0x3f) as i64
-        }
-        _ => unreachable!(),
-    };
-
-    let samples = frame_samples * frame_count;
-    (frame_count > 0 && samples <= 5760).then_some(samples)
-}
-
 pub fn parse_ogg_opus_bytes(bytes: &[u8]) -> Result<ParsedOggOpus, AudioArchiveError> {
-    let pages = read_raw_ogg_pages(bytes)?;
+    let pages = read_raw_ogg_pages(bytes, EndMark::Required).map_err(|error| match error {
+        OggError::Io(error) => AudioArchiveError::Io(error),
+        OggError::Malformed => unsupported(),
+    })?;
     let mut pending = Vec::new();
     let mut headers: Vec<Vec<u8>> = Vec::new();
     let mut packets: Vec<OpusPacket> = Vec::new();
@@ -504,32 +373,5 @@ impl AudioArchiveMaterializer for HostAudioArchiveMaterializer {
         // Sliced part: packet copy
         let parsed = parse_ogg_opus_bytes(&bytes)?;
         slice_parsed_ogg_opus(&parsed, target, part.origin_ms, part.length_ms)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn opus_toc_uses_rfc_frame_sizes_and_rejects_invalid_duration() {
-        // Independent RFC 6716 section 3.1 expectations, in samples at 48 kHz.
-        let expected = [
-            480, 960, 1920, 2880, 480, 960, 1920, 2880, 480, 960, 1920, 2880, 480, 960, 480, 960,
-            120, 240, 480, 960, 120, 240, 480, 960, 120, 240, 480, 960, 120, 240, 480, 960,
-        ];
-        for (config, samples) in expected.into_iter().enumerate() {
-            assert_eq!(opus_packet_samples(&[(config as u8) << 3]), Some(samples));
-        }
-        assert_eq!(opus_packet_samples(&[]), None);
-        assert_eq!(opus_packet_samples(&[3, 0]), None);
-        assert_eq!(opus_packet_samples(&[3, 13]), None);
-        assert_eq!(opus_packet_samples(&[3, 12]), Some(5760));
-        assert_eq!(opus_packet_samples(&[3]), None);
-    }
-    #[test]
-    fn ogg_crc_polynomial_includes_the_previously_corrupt_entries() {
-        assert_eq!(OGG_CRC_TABLE[222], 0x2d15_ebe3);
-        assert_eq!(OGG_CRC_TABLE[223], 0x29d4_f654);
-        assert_eq!(ogg_crc(b"123456789"), 0x89a1_897f);
     }
 }

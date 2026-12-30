@@ -6,7 +6,8 @@
 use super::{
     Failure::*,
     Result, admit,
-    wire::{Contents, Finish, Part, Payload},
+    opus::{self, Decoded},
+    wire::{Contents, Finish, OPUS_SLACK_MS, Part, Payload},
 };
 use crate::{
     router::{IngestState, activity_timestamp, today},
@@ -43,10 +44,13 @@ use std::{
 const STAGING: &str = "config/glow/incoming";
 const RECEIVED: &str = "config/glow/received";
 const IDLE: Duration = Duration::from_secs(86400);
-fn digest(bytes: &[u8]) -> String {
+pub(super) fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
-fn private(path: &Path) -> Result<()> {
+pub(super) fn incoming(root: &Path, cid: &str) -> PathBuf {
+    root.join(STAGING).join(digest(cid.as_bytes()))
+}
+pub(super) fn private(path: &Path) -> Result<()> {
     create_directory_with_mode(path, 0o700).map_err(|_| Unavailable)
 }
 fn write(path: &Path, bytes: &[u8]) -> Result<()> {
@@ -63,11 +67,15 @@ fn exists(path: &Path) -> io::Result<bool> {
 fn expired(stage: &Path) -> io::Result<bool> {
     let marker = stage.join("active");
     let metadata = if exists(&marker)? {
-        fs::metadata(marker)?
+        fs::metadata(marker)
     } else {
-        fs::metadata(stage)?
+        fs::metadata(stage)
     };
-    Ok(metadata.modified()?.elapsed().unwrap_or_default() >= IDLE)
+    match metadata {
+        // A clip's own directory goes as soon as it is decoded, without the lock.
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        metadata => Ok(metadata?.modified()?.elapsed().unwrap_or_default() >= IDLE),
+    }
 }
 /// Run off the async worker even when no device reconnects.
 pub fn reap_staging(root: &Path) -> io::Result<()> {
@@ -92,7 +100,10 @@ pub fn reap_staging(root: &Path) -> io::Result<()> {
                     || expired(&stage.path())?
                     || settled(root, &stage.file_name().to_string_lossy())?)
             {
-                fs::remove_dir_all(stage.path())?;
+                match fs::remove_dir_all(stage.path()) {
+                    Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+                    _ => {}
+                }
             }
         }
     }
@@ -165,9 +176,43 @@ pub(super) fn accept(
     session: Option<String>,
 ) -> Result<Response> {
     let root = &state.journal_root;
+    let mut decoded = Decoded::default();
+    if !finish {
+        if let Ok(part) = Part::parse(bytes) {
+            decoded.keep(digest(bytes), opus::decode_part(root, cid, &part)?);
+        }
+        return accept_once(state, cid, bytes, false, None, &decoded);
+    }
+    let named = Finish::parse(bytes).ok();
+    for _ in 0..2 {
+        if let Some(end) = &named
+            && !settled(root, &end.id).unwrap_or(false)
+        {
+            opus::prepare(root, cid, &end.id, end.parts, &mut decoded);
+        }
+        #[cfg(test)]
+        pause::at(root, "prepared");
+        match accept_once(state, cid, bytes, true, session.clone(), &decoded) {
+            Err(Undecoded) => {}
+            answer => return answer,
+        }
+    }
+    Err(Unavailable)
+}
+
+/// Holds the glow lock throughout, so it never decodes.
+fn accept_once(
+    state: &IngestState,
+    cid: &str,
+    bytes: &[u8],
+    finish: bool,
+    session: Option<String>,
+    decoded: &Decoded,
+) -> Result<Response> {
+    let root = &state.journal_root;
     let _lock = hold_source_mutation(root, "glow").map_err(|_| Unavailable)?;
     admit(root, cid)?;
-    let who = root.join(STAGING).join(digest(cid.as_bytes()));
+    let who = incoming(root, cid);
     let hash = digest(bytes);
     if !finish {
         let part = Part::parse(bytes)?;
@@ -196,7 +241,7 @@ pub(super) fn accept(
                 return Err(Conflict);
             }
         } else {
-            Contents::validate_part(part)?;
+            Contents::validate_part(part, decoded.clips(&hash)?)?;
             private(&stage)?;
             write(&file, bytes)?;
         }
@@ -245,7 +290,7 @@ pub(super) fn accept(
             if exists(&stage.join(end.parts.to_string()))? {
                 return Err(Conflict);
             }
-            publish(root, cid, &stage, &end, hash, &path, &meta)?
+            publish(root, cid, &stage, &mut end, hash, &path, decoded)?
         }
     };
     let target = receipt.target(root)?;
@@ -363,11 +408,35 @@ fn publish(
     root: &Path,
     cid: &str,
     stage: &Path,
-    end: &Finish,
+    end: &mut Finish,
     hash: String,
     path: &Path,
-    meta: &serde_json::Map<String, serde_json::Value>,
+    decoded: &Decoded,
 ) -> Result<Receipt> {
+    if !decoded.is_empty() {
+        // The folder is named for the duration, so settle that first.
+        let mut measured = Contents::default();
+        for index in 0..end.parts {
+            let file = stage.join(index.to_string());
+            if !exists(&file)? {
+                return Err(Incomplete);
+            }
+            let bytes = fs::read(file)?;
+            measured.append(
+                Part::parse(&bytes)?,
+                false,
+                decoded.clips(&digest(&bytes))?,
+                |_, _| Ok(()),
+            )?;
+        }
+        end.duration_ms = measured.duration(end.duration_ms);
+        if measured.moved_ms > OPUS_SLACK_MS {
+            log::warn!(
+                "a glow clip was joined {} ms from its sent time",
+                measured.moved_ms
+            );
+        }
+    }
     let (stream, key, token) = reserve(root, cid, end)?;
     let mut r = Receipt {
         stream,
@@ -431,8 +500,9 @@ fn publish(
         }
         let sum = Sha256::digest(&bytes);
         aggregate.update(sum);
-        r.parts.push(format!("{sum:x}"));
-        contents.append(part, false, &mut save)?;
+        let sum = format!("{sum:x}");
+        contents.append(part, false, decoded.clips(&sum)?, &mut save)?;
+        r.parts.push(sum);
     }
     if format!("{:x}", aggregate.finalize()) != end.parts_sha256 {
         return Err(Conflict);
@@ -467,7 +537,7 @@ fn publish(
         day: r.day.clone(),
         segment: r.key.clone(),
         files: descriptors,
-        meta: meta.clone(),
+        meta: end.zone_meta(),
         extra: Default::default(),
     };
     append_durable_event(temp.path(), &DurableEvent::DeviceIngest(event))
@@ -480,4 +550,40 @@ fn publish(
     r.save(path)?;
     temp.publish_exclusive(dest).map_err(|_| Unavailable)?;
     Ok(r)
+}
+
+/// Lets a test act on one journal at a point no request can reach.
+#[cfg(test)]
+pub(crate) mod pause {
+    use std::{
+        path::{Path, PathBuf},
+        sync::Mutex,
+    };
+    type Act = Box<dyn FnMut(&str) + Send>;
+    static ACTS: Mutex<Vec<(PathBuf, Act)>> = Mutex::new(Vec::new());
+    pub fn on(root: &Path, act: impl FnMut(&str) + Send + 'static) {
+        ACTS.lock().unwrap().push((root.to_owned(), Box::new(act)));
+    }
+    pub fn at(root: &Path, point: &str) {
+        let found = {
+            let mut acts = ACTS.lock().unwrap();
+            let index = acts.iter().position(|(path, _)| path == root);
+            index.map(|i| acts.remove(i))
+        };
+        if let Some((path, mut act)) = found {
+            act(point);
+            ACTS.lock().unwrap().push((path, act));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_directory_that_goes_while_the_reaper_looks_is_not_a_failure() {
+        let root = tempfile::tempdir().unwrap();
+        assert!(!expired(&root.path().join("gone")).unwrap());
+    }
 }

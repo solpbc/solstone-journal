@@ -8,6 +8,7 @@ use std::path::PathBuf;
 
 pub mod decode;
 pub mod nonspeech;
+pub mod ogg;
 pub mod reduce;
 pub mod sidecar;
 pub mod wav;

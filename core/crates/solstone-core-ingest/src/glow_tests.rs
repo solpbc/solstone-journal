@@ -3125,3 +3125,9 @@ mod enabled {
         );
     }
 }
+
+#[cfg(feature = "glow-dev")]
+#[cfg(test)]
+mod opus {
+    include!("glow_opus_tests.rs");
+}
