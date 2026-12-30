@@ -8366,4 +8366,4 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } a publi�
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } a publié un article sans titre, attribué à { $writer }.
 
-journal.window.settings.clues.card.more = { $count } de plus utilisés
+journal.window.settings.clues.card.more = { $count } de plus en cours d’utilisation

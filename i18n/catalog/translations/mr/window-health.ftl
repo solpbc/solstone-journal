@@ -3441,7 +3441,7 @@ journal.window.home.originals.selection.label = { $checkbox } हा आयट�
 
 journal.window.home.response.briefing.invalid = हे पेज कालबाबतचा प्रतिसाद वाचू शकले नाही.
 
-journal.window.home.response.pulse.failed = आज व्ह्यू लोड करता आला नाही.
+journal.window.home.response.pulse.failed = "आज" व्ह्यू लोड करता आला नाही.
 
 journal.window.home.response.pulse.invalid = तुमच्या जर्नलने पाठवलेली माहिती हे पेज वाचू शकले नाही.
 

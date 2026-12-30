@@ -349,7 +349,7 @@ journal.cli.grab.header.timestamp = data e hora
 
 journal.cli.grab.level4.empty = Não há quadros qualificados na análise desta tela.
 
-journal.cli.grab.level4.footer = Examinar:      { $inspect_command }{ $line_break }Salvar um:     { $save_one_command }{ $line_break }Salvar vários: { $save_many_command }{ $line_break }{ $line_break }como a extração funciona:{ $line_break }  para salvar quadros, grab decodifica o vídeo do início até o maior{ $line_break }  frame_id pedido. salvar 7,12,23 de uma vez decodifica tantos quadros{ $line_break }  quanto salvar só o 23. peça juntos os quadros da mesma tela.{ $line_break }  use um nome de arquivo de imagem para PATH, mesmo ao salvar vários quadros.
+journal.cli.grab.level4.footer = examinar:      { $inspect_command }{ $line_break }salvar um:     { $save_one_command }{ $line_break }salvar vários: { $save_many_command }{ $line_break }{ $line_break }como a extração funciona:{ $line_break }  para salvar quadros, grab decodifica o vídeo do início até o maior{ $line_break }  frame_id pedido. salvar 7,12,23 de uma vez decodifica tantos quadros{ $line_break }  quanto salvar só o 23. peça juntos os quadros da mesma tela.{ $line_break }  use um nome de arquivo de imagem para PATH, mesmo ao salvar vários quadros.
 
 journal.cli.grab.level4.legacy = 0 quadros analisados: o arquivo usa o esquema anterior ao frame_id
 

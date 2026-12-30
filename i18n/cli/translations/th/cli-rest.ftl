@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = ช่วงที่มีใน { $da
 
 journal.cli.grab.alternatives.streams = สตรีมข้อมูลที่มีในวันที่ { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = หน้าจอ { $screen } ในช่วง { $segment } มีวิดีโอ แต่ยังไม่มีการวิเคราะห์
+journal.cli.grab.error.captured.not.analyzed = หน้าจอ { $screen } ในช่วง { $segment } มีวิดีโอ แต่ไม่มีการวิเคราะห์
 
 journal.cli.grab.error.day.not.found = ไม่พบวันที่ { $day }
 

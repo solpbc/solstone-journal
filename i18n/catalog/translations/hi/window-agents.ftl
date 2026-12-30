@@ -4775,9 +4775,9 @@ journal.window.thinking.runs.review.experiences = ओवरलैप करन�
 
 journal.window.thinking.runs.suggest.facts = पहचानी गई इकाइयों के बारे में तथ्य सुझाना
 
-journal.window.network.device.id.copy.failure = डिवाइस ID कॉपी नहीं हो सका
+journal.window.network.device.id.copy.failure = डिवाइस ID कॉपी नहीं हो सकी
 
-journal.window.network.device.id.copy.success = डिवाइस ID कॉपी हो गया
+journal.window.network.device.id.copy.success = डिवाइस ID कॉपी हो गई
 
 journal.window.talent.story.speech.someone = किसी ने कहा: "{ $quote }"
 

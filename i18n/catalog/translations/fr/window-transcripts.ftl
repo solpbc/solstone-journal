@@ -5965,7 +5965,7 @@ journal.window.transcripts.social.kind.whitewind.article = article WhiteWind
 
 journal.window.notifications.security.resolved.device = avis de mise à jour de sécurité pour "{ $device_name }" résolu
 
-journal.window.notifications.security.withdrawn.device = avis de mise à jour de sécurité pour "{ $device_name }" retiré
+journal.window.notifications.security.withdrawn.device = avis de mise à jour de sécurité retiré pour "{ $device_name }"
 
 journal.window.speakers.source.system = audio du système
 

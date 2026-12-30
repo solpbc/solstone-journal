@@ -13746,7 +13746,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e636172642
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e636172642e73756268656164 = audio e video originali segnati per l'eliminazione ed elementi di eliminazioni interrotte. niente di ciò che è segnato viene eliminato senza il tuo assenso.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e636172642e737562686561642e726574656e74696f6e = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questo audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e636172642e737562686561642e726574656e74696f6e = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questi audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e636172642e737570706f7274 = contatta il supporto per un aiuto
 
@@ -21136,7 +21136,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6574612e6e6f6e652e736861726564 = 0 indizi su { $cap } · condivisi: { $shared }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6f7265 = altri { $count } in uso
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e6d6f7265 = { $count } in più in uso
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e636172642e73686966742e6164646564 = +{ $count } ora in elenco
 

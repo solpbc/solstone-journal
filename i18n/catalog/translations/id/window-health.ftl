@@ -3953,11 +3953,11 @@ journal.window.home.originals.row.preview = lihat momen ini
 journal.window.home.languages.hosted.unavailable.body = audio yang diatur ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. untuk mentranskripsi audio tersebut di komputer jurnal Anda, nonaktifkan "transkripsi audio di layanan" di halaman pemikiran.
 
 journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
-   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru.
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang berlangsung paling lama dan yang terbaru.
 }
 
 journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru, serta apa yang diproses jurnal Anda sejak { $start_time }.
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang berlangsung paling lama dan yang terbaru, serta apa yang diproses jurnal Anda sejak { $start_time }.
 }
 
 journal.window.home.originals.copy.card.subhead.retention = { $settings_start }pengaturan retensi{ $settings_end } Anda menandai audio dan video asli ini untuk dihapus. apa pun yang belum selesai dihapus juga dicantumkan. tidak ada yang ditandai di sini yang dihapus sampai Anda menyetujuinya.

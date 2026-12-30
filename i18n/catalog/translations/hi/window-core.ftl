@@ -5372,7 +5372,7 @@ journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
    *[other] आज की { $total } गतिविधियों में से { $count } (सबसे लंबी और सबसे नई) और { $start_time } के बाद जर्नल में हुई प्रोसेसिंग से लिखा गया।
 }
 
-journal.window.home.originals.copy.card.subhead.retention = डेटा रखने की आपकी { $settings_start }सेटिंग्स{ $settings_end } ने इस मूल ऑडियो और वीडियो को मिटाने के लिए चिह्नित किया है। मिटाने की अधूरी कार्रवाइयों से बची चीज़ें भी यहाँ हैं। यहाँ चिह्नित कोई भी चीज़ आपकी मंज़ूरी के बिना नहीं मिटती।
+journal.window.home.originals.copy.card.subhead.retention = आपकी { $settings_start }डेटा रखने की सेटिंग्स{ $settings_end } ने इस मूल ऑडियो और वीडियो को मिटाने के लिए चिह्नित किया है। मिटाने की अधूरी कार्रवाइयों से बची चीज़ें भी यहाँ हैं। यहाँ चिह्नित कोई भी चीज़ आपकी मंज़ूरी के बिना नहीं मिटती।
 
 journal.window.home.shape.suggestions.review = समीक्षा के लिए सुझाव
 

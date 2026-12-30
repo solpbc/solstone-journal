@@ -3346,7 +3346,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = timestamp
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = L'analisi di questo schermo non contiene fotogrammi idonei.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = ispeziona:            { $inspect_command }{ $line_break }salva uno:            { $save_one_command }{ $line_break }salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }come funziona l'estrazione:{ $line_break }  per salvare i fotogrammi, grab decodifica il video dall'inizio fino alla{ $line_break }  frame_id più alta richiesta. salvare 7,12,23 insieme decodifica tanti fotogrammi{ $line_break }  quanti salvarne 23 da solo. richiedi insieme i fotogrammi dello stesso schermo.{ $line_break }  usa un nome file immagine per PATH, anche quando salvi più fotogrammi.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = ispeziona:            { $inspect_command }{ $line_break }salva uno:            { $save_one_command }{ $line_break }salva più fotogrammi: { $save_many_command }{ $line_break }{ $line_break }come funziona l'estrazione:{ $line_break }  per salvare i fotogrammi, grab decodifica il video dall'inizio fino al{ $line_break }  frame_id più alto richiesto. salvare 7,12,23 insieme decodifica tanti fotogrammi{ $line_break }  quanti ne decodifica salvare solo il 23. richiedi insieme i fotogrammi dello stesso schermo.{ $line_break }  usa un nome file immagine per PATH, anche quando salvi più fotogrammi.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 fotogrammi analizzati: il file usa lo schema pre-frame_id
 

@@ -11965,11 +11965,11 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e70617274 = { $i18nCategory ->
-   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru.
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang berlangsung paling lama dan yang terbaru.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e706172742e73696e6365 = { $i18nCategory ->
-   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang terlama dan yang terbaru, serta apa yang diproses jurnal Anda sejak { $start_time }.
+   *[other] ditulis dari { $count } dari { $total } aktivitas hari ini, yang berlangsung paling lama dan yang terbaru, serta apa yang diproses jurnal Anda sejak { $start_time }.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e73696e6365 = { $i18nCategory ->

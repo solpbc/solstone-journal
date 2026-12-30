@@ -2257,7 +2257,7 @@ journal.window.stats.backlog.scope = 过去 30 天
 
 journal.window.stats.backlog.stuck.badge = 卡住了
 
-journal.window.stats.backlog.stuck.description = 这些日期无法自行完成。每个日期都显示当前状态。
+journal.window.stats.backlog.stuck.description = 这些日期的处理无法自行完成。每个日期都显示当前状态。
 
 journal.window.stats.backlog.stuck.heading = 需要你处理的日期
 

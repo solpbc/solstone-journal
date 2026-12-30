@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = 优先处理这一天
 
 journal.window.health.backlog.action.redo.scratch = 重做文稿
 
-journal.window.health.backlog.bucket.description = 这些日期无法自行完成。每个日期都显示当前状态。
+journal.window.health.backlog.bucket.description = 这些日期的处理无法自行完成。每个日期都显示当前状态。
 
 journal.window.health.backlog.bucket.heading = 需要你处理的日期
 

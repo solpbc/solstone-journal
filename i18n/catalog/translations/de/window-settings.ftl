@@ -8642,4 +8642,4 @@ journal.window.network.device.id.copy.failure = Geräte-ID konnte nicht kopiert 
 
 journal.window.network.device.id.copy.success = Geräte-ID kopiert
 
-journal.window.settings.clues.card.more = { $count } weitere aktiv
+journal.window.settings.clues.card.more = { $count } zusätzlich aktiv

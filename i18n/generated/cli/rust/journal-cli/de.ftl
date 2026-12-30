@@ -3226,7 +3226,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = Zeitstempe
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = Die Analyse dieses Bildschirms enthält keine geeigneten Frames.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = Ansehen:            { $inspect_command }{ $line_break }Eins speichern:     { $save_one_command }{ $line_break }Mehrere speichern:  { $save_many_command }{ $line_break }{ $line_break }so funktioniert die Extraktion:{ $line_break }  zum Speichern von Frames dekodiert grab das Video von Anfang an bis zur höchsten{ $line_break }  angeforderten frame_id. 7,12,23 in einem Durchgang zu speichern dekodiert so viele{ $line_break }  Frames wie 23 allein. fordere Frames desselben Bildschirms zusammen an.{ $line_break }  verwende für PATH einen Bilddateinamen, auch beim Speichern mehrerer Frames.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = ansehen:            { $inspect_command }{ $line_break }eins speichern:     { $save_one_command }{ $line_break }mehrere speichern:  { $save_many_command }{ $line_break }{ $line_break }so funktioniert die Extraktion:{ $line_break }  zum Speichern von Frames dekodiert grab das Video von Anfang an bis zur höchsten{ $line_break }  angeforderten frame_id. 7,12,23 in einem Durchgang zu speichern dekodiert so viele{ $line_break }  Frames wie 23 allein. fordere Frames desselben Bildschirms zusammen an.{ $line_break }  verwende für PATH einen Bilddateinamen, auch beim Speichern mehrerer Frames.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 Frames analysiert: die Datei verwendet das Schema vor frame_id
 

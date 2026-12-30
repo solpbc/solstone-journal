@@ -3346,7 +3346,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = marca de t
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = No hay fotogramas aptos en el análisis de esta pantalla.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspeccionar:   { $inspect_command }{ $line_break }guardar uno:    { $save_one_command }{ $line_break }guardar varios: { $save_many_command }{ $line_break }{ $line_break }cómo funciona la extracción:{ $line_break }  para guardar fotogramas, grab decodifica el video desde el inicio hasta la{ $line_break }  frame_id más alta que pidas. guardar 7,12,23 de una vez decodifica tantos{ $line_break }  fotogramas como guardar solo 23. pide juntos los fotogramas de la misma pantalla.{ $line_break }  usa un nombre de archivo de imagen para PATH, incluso al guardar varios fotogramas.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspeccionar:   { $inspect_command }{ $line_break }guardar uno:    { $save_one_command }{ $line_break }guardar varios: { $save_many_command }{ $line_break }{ $line_break }cómo funciona la extracción:{ $line_break }  para guardar fotogramas, grab decodifica el video desde el inicio hasta el{ $line_break }  frame_id más alto que pidas. guardar 7,12,23 de una vez decodifica tantos{ $line_break }  fotogramas como guardar solo el 23. pide juntos los fotogramas de la misma pantalla.{ $line_break }  usa un nombre de archivo de imagen para PATH, incluso al guardar varios fotogramas.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 0 fotogramas analizados: el archivo usa el esquema pre-frame_id
 

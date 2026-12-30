@@ -8872,4 +8872,4 @@ journal.window.network.device.id.copy.failure = non è stato possibile copiare l
 
 journal.window.network.device.id.copy.success = id del dispositivo copiato
 
-journal.window.settings.clues.card.more = altri { $count } in uso
+journal.window.settings.clues.card.more = { $count } in più in uso

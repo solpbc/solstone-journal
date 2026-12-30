@@ -13471,9 +13471,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e706172742e73696e6365 = { $i18nCategory ->
-    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente, y lo que tu diario procesó desde { $start_time }.
-    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
-   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
+    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente, y lo que tu diario procesó desde el { $start_time }.
+    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde el { $start_time }.
+   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde el { $start_time }.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6461792e73696e6365 = { $i18nCategory ->

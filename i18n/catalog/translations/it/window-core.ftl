@@ -5917,7 +5917,7 @@ journal.window.home.narrative.coverage.day.part.since =
        *[other] scritto a partire da { $count } su { $total } attività di oggi, le più lunghe e le più recenti, e da ciò che il tuo diario ha elaborato dal { $start_time }.
     }
 
-journal.window.home.originals.copy.card.subhead.retention = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questo audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
+journal.window.home.originals.copy.card.subhead.retention = le tue { $settings_start }impostazioni di conservazione{ $settings_end } hanno contrassegnato questi audio e video originali per l'eliminazione. è elencato anche ciò che un'eliminazione non ha completato. niente di ciò che è segnato viene eliminato senza il tuo assenso.
 
 journal.window.home.shape.suggestions.review = suggerimenti da rivedere
 

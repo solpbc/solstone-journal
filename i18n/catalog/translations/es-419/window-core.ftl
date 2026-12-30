@@ -5664,9 +5664,9 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
 }
 
 journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
-    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente, y lo que tu diario procesó desde { $start_time }.
-    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
-   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde { $start_time }.
+    [one] escrito a partir de { $count } de { $total } actividad de hoy, la más larga y la más reciente, y lo que tu diario procesó desde el { $start_time }.
+    [many] escrito a partir de { $count } de { $total } de actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde el { $start_time }.
+   *[other] escrito a partir de { $count } de { $total } actividades de hoy, las más largas y las más recientes, y lo que tu diario procesó desde el { $start_time }.
 }
 
 journal.window.home.originals.copy.card.subhead.retention = tu { $settings_start }configuración de retención{ $settings_end } marcó este audio y video originales para eliminar. también se incluye lo que quedó de eliminaciones interrumpidas. nada de lo marcado se elimina sin tu confirmación.

@@ -338,7 +338,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] เบาะแส { $listed } จาก { $cap }
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = เบาะแส { $listed } จาก { $cap } ที่ใช้อยู่ · เกินขีดจำกัด { $waiting }
+journal.window.settings.clues.card.meta.listed.waiting = เบาะแส { $listed } จาก { $cap } ที่ใช้อยู่ · เกินขีดจำกัด { $waiting } รายการ
 
 journal.window.settings.clues.card.meta.none.shared = เบาะแส 0 จาก { $cap } · อยู่หลาย facet { $shared } ชื่อ
 
@@ -7556,4 +7556,4 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } เผ�
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง โดยระบุชื่อผู้เขียนเป็น { $writer }
 
-journal.window.settings.clues.card.more = ที่ใช้อยู่อีก { $count }
+journal.window.settings.clues.card.more = ที่ใช้อยู่อีก { $count } รายการ

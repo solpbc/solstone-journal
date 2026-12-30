@@ -5083,7 +5083,7 @@ journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
 
 journal.window.home.narrative.coverage.day.part.since =
     { $activity_quantity ->
-       *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုနှင့် { $start_time } နောက်ပိုင်း ဂျာနယ် စီမံလုပ်ဆောင်ထားသည်များမှ ရေးသားထားသည်။
+       *[other] ယနေ့ လုပ်ဆောင်ချက် { $total } ခုအနက် အကြာဆုံးနှင့် နောက်ဆုံး { $count } ခုနှင့် { $start_time } မှစ၍ သင့်ဂျာနယ် စီမံလုပ်ဆောင်ခဲ့သည်များမှ ရေးသားထားသည်။
     }
 
 journal.window.home.originals.copy.card.subhead.retention = သင့် { $settings_start }သိမ်းထားမှု ဆက်တင်များ{ $settings_end }က ဤမူရင်း အသံနှင့် ဗီဒီယိုဖိုင်များကို ဖျက်ရန် မှတ်သားထားသည်။ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည်များကိုလည်း စာရင်းပြထားသည်။ ဖျက်ရန် မရွေးမချင်း ဤနေရာမှ မည်သည့်အရာကိုမျှ မဖျက်ပါ။

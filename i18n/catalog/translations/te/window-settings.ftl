@@ -988,7 +988,7 @@ journal.window.settings.clues.card.meta.listed =
        *[other] మొత్తం { $cap } ఆధారాల్లో { $listed }
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = మొత్తం { $cap } ఆధారాల్లో { $listed } వాడుకలో ఉన్నాయి · { $waiting } పరిమితికి బయట ఉన్నాయి
+journal.window.settings.clues.card.meta.listed.waiting = మొత్తం { $cap } ఆధారాల్లో { $listed } వాడుకలో · పరిమితికి బయట { $waiting }
 
 journal.window.settings.clues.card.meta.none.shared = మొత్తం { $cap } ఆధారాల్లో 0 · { $shared } ఉమ్మడి పేర్లు
 
@@ -8652,4 +8652,4 @@ journal.window.network.device.id.copy.failure = పరికర ఐడిని 
 
 journal.window.network.device.id.copy.success = పరికర ఐడి కాపీ అయింది
 
-journal.window.settings.clues.card.more = మరో { $count } వాడుకలో ఉన్నాయి
+journal.window.settings.clues.card.more = వాడుకలో మరో { $count }

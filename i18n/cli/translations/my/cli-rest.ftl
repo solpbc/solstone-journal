@@ -1238,7 +1238,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = မသိသော ထိန်းသိမ်းမှု အလုပ်: { $id }။ ရနိုင်သည့် အလုပ်များကို ကြည့်ရန် `{ $command }` ကို လုပ်ဆောင်ပါ။
 
-journal.cli.maintenance.schedule.error = { $path } ကို ဖတ်ရန် သို့မဟုတ် မွမ်းမံရန် အမှား: { $error }
+journal.cli.maintenance.schedule.error = { $path } ကို ဖတ်ရာတွင် သို့မဟုတ် အပ်ဒိတ်လုပ်ရာတွင် အမှား: { $error }
 
 journal.cli.maintenance.schedule.io = အချိန်ဇယား I/O မအောင်မြင်ပါ: { $detail }
 
