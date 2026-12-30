@@ -123,11 +123,15 @@ pub async fn identify(
     };
     let name = body
         .get("name")
-        .map(|value| value.to_string().trim_matches('"').trim().to_owned())
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .map(str::to_owned)
         .filter(|value| !value.is_empty());
     let entity_id = body
         .get("entity_id")
-        .map(|value| value.to_string().trim_matches('"').trim().to_owned())
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .map(str::to_owned)
         .filter(|value| !value.is_empty());
     if name.is_none() && entity_id.is_none() {
         return bad(
@@ -162,10 +166,10 @@ pub async fn identify(
                 .collect()
         })
         .unwrap_or_default();
-    let reviewed = match reviewed_lines(&body) {
-        Ok(reviewed) => reviewed,
-        Err(detail) => return bad(locale, "invalid_request_value", detail),
-    };
+    let reviewed = reviewed_lines(&body);
+    if !resolve_only && reviewed.is_none() {
+        return code_required(locale);
+    }
     crate::speakers::run_blocking(move || {
         // The recordings are the reviewed voice's only while the number is. Once
         // it isn't, the naming answers: one that has started keeps its own lines.
@@ -443,9 +447,8 @@ pub async fn dismiss(
             &format!("unknown cluster dismissal disposition: {disposition}"),
         );
     }
-    let reviewed = match reviewed_lines(&body) {
-        Ok(reviewed) => reviewed,
-        Err(detail) => return bad(locale, "invalid_request_value", detail),
+    let Some(reviewed) = reviewed_lines(&body) else {
+        return code_required(locale);
     };
     crate::speakers::run_blocking(move || {
         let members = fs::read(root.0.join("awareness/discovery_clusters.json"))
@@ -459,10 +462,9 @@ pub async fn dismiss(
                     .cloned()
             });
         // Checked on the very lines that are dismissed.
-        if let Some(digest) = &reviewed
-            && !members
+        if !members
                 .as_deref()
-                .is_some_and(|held| holds_lines(held, digest))
+                .is_some_and(|held| holds_lines(held, &reviewed))
         {
             return reviewed_voice_changed(locale, "voice_changed");
         }
@@ -695,9 +697,7 @@ fn folded_dismissal_members(root: &Path) -> Result<Vec<BTreeSet<DiscoveryMember>
 
 fn preflight_error(locale: &str, failure: IdentifyPreflightError) -> Response {
     match failure {
-        IdentifyPreflightError::Failed(detail) => {
-            command(locale, detail, StatusCode::INTERNAL_SERVER_ERROR)
-        }
+        IdentifyPreflightError::Failed(detail) => command(locale, detail, StatusCode::CONFLICT),
     }
 }
 fn encoder() -> solstone_core_entity::EncoderIdentity {
@@ -815,15 +815,21 @@ fn identify_error(locale: &str, detail: String) -> Response {
     }
     command(locale, detail, StatusCode::INTERNAL_SERVER_ERROR)
 }
-/// The voice the owner reviewed, as `/presence` told it. Older pages and the
-/// terminal send only the voice's number. One that can't be read is refused, not
-/// taken for that.
-fn reviewed_lines(body: &Value) -> Result<Option<String>, &'static str> {
-    match body.get("lines_digest") {
-        None => Ok(None),
-        Some(Value::String(digest)) => Ok(Some(digest.clone())),
-        Some(_) => Err("lines_digest must be a string"),
-    }
+fn reviewed_lines(body: &Value) -> Option<String> {
+    body.get("lines_digest")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_owned)
+}
+fn code_required(locale: &str) -> Response {
+    error(
+        locale,
+        "missing_required_field",
+        "journal.window.speakers.error.voice.required",
+        "lines_digest is required",
+        StatusCode::BAD_REQUEST,
+    )
 }
 /// The number is another voice's by now. Nothing was written.
 fn reviewed_voice_changed(locale: &str, detail: &str) -> Response {

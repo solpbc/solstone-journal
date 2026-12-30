@@ -12770,6 +12770,14 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f69636
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = ta voix n’est pas encore enregistrée. exécute { "solstone call speakers build-from-tags" } pour savoir pourquoi.
 
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564 = this voice has changed. run `solstone call speakers presence { $cluster_id }` again.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465 = voice code
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479 = no samples available for this voice.
+
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564 = run `solstone call speakers presence { $cluster_id }`. then retry naming or dismissing the voice with `--lines-digest CODE`.
+
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = impossible d’effacer maintenant. l’élément attend dans la corbeille
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e65726173652e6e656564732e636f6d6d6974 = { "--erase" } exige { "--commit" }

@@ -1,0 +1,28 @@
+{
+  "description": "Voice review for speakers presence, identify and dismiss-cluster.",
+  "context": "Voice review for speakers presence, identify and dismiss-cluster.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "cluster_id",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f8c2a4ee7ad0dd08d6f60bbc50a046d6a073150357fbf6d71f7a3336ebe38268",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone call speakers presence"
+    }
+  ]
+}

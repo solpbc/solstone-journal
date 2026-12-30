@@ -1427,24 +1427,7 @@ pub fn discover(ctx: CommandContext<'_>) -> CommandOutput {
                     ],
                 )
             });
-            for sample in array_field(cluster, "samples") {
-                let text = string_field(sample, "text").unwrap_or_default();
-                let preview = text.chars().take(60).collect::<String>();
-                emit(
-                    &mut out,
-                    display_for(
-                        locale,
-                        "journal.cli.sol.speakers.discover.sid",
-                        [
-                            ("day", &(value_to_string(sample.get("day")))),
-                            ("stream", &(value_to_string(sample.get("stream")))),
-                            ("segment", &(value_to_string(sample.get("segment_key")))),
-                            ("sentence_id", &(value_to_string(sample.get("sentence_id")))),
-                            ("text", &(preview)),
-                        ],
-                    ),
-                );
-            }
+            render_samples(locale, &mut out, cluster);
             emit(&mut out, "");
         }
     }
@@ -1504,6 +1487,7 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
         ctx.args,
         &[
             ("--entity-id", None),
+            ("--lines-digest", None),
             ("--entity-type", None),
             ("--request-id", None),
             ("--reviewed-near-match-entity-id", None),
@@ -1544,6 +1528,12 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
         .filter(|value| !value.trim().is_empty())
         .map(str::to_string);
     let resolve_only = parsed.flag("--resolve-only");
+    let digest = parsed
+        .value("--lines-digest")
+        .filter(|v| !v.trim().is_empty());
+    if !resolve_only && digest.is_none() {
+        return voice_code_error(locale, cluster_id, false);
+    }
     // Checking a name stores nothing, so only a naming needs an ID to retry with.
     let request_id = given_request_id
         .clone()
@@ -1558,11 +1548,11 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
         locale,
         ctx,
         HttpMethod::Post,
-        "/app/speakers/api/discovery/identify-cli",
+        "/app/speakers/api/discovery/identify",
         vec![],
         Some(json!({
             "cluster_id": cluster_id,
-            "name": name,
+            "name": name,"lines_digest":digest,
             "entity_id": entity_id,
             "create_new": parsed.flag("--create"),
             "entity_type": parsed.value("--entity-type").unwrap_or("Person"),
@@ -1572,6 +1562,9 @@ pub fn identify(ctx: CommandContext<'_>) -> CommandOutput {
         })),
     ) {
         Ok(result) => result,
+        Err(error) if error.reason_code() == Some("speaker_voice_changed") => {
+            return voice_code_error(locale, cluster_id, true);
+        }
         // Repeating a refused naming can't succeed, so a made-up ID isn't offered.
         Err(error) if error.reason_code() == Some("speaker_identify_conflict") => {
             return identify_error(locale, error, given_request_id.as_deref());
@@ -1654,7 +1647,12 @@ pub fn identify_operation(ctx: CommandContext<'_>) -> CommandOutput {
 #[must_use]
 pub fn dismiss_cluster(ctx: CommandContext<'_>) -> CommandOutput {
     let locale = solstone_core_cli_copy::ENGLISH;
-    let parsed = match parse_args(locale, ctx.args, &[("--disposition", None)], &[]) {
+    let parsed = match parse_args(
+        locale,
+        ctx.args,
+        &[("--disposition", None), ("--lines-digest", None)],
+        &[],
+    ) {
         Ok(parsed) => parsed,
         Err(error) => return stderr(error),
     };
@@ -1669,6 +1667,12 @@ pub fn dismiss_cluster(ctx: CommandContext<'_>) -> CommandOutput {
             [("argument", &("CLUSTER_ID"))],
         ));
     };
+    let Some(digest) = parsed
+        .value("--lines-digest")
+        .filter(|v| !v.trim().is_empty())
+    else {
+        return voice_code_error(locale, cluster_id, false);
+    };
     let Some(disposition) = parsed.value("--disposition") else {
         return stderr(display_for(
             locale,
@@ -1682,8 +1686,11 @@ pub fn dismiss_cluster(ctx: CommandContext<'_>) -> CommandOutput {
         HttpMethod::Post,
         "/app/speakers/api/discovery/dismiss",
         vec![],
-        Some(json!({"cluster_id": cluster_id, "disposition": disposition})),
+        Some(json!({"cluster_id": cluster_id, "disposition": disposition,"lines_digest":digest})),
     ) {
+        Err(error) if error.reason_code() == Some("speaker_voice_changed") => {
+            voice_code_error(locale, cluster_id, true)
+        }
         Ok(result) => stdout_json(&result),
         Err(error) if error.reason_code() == Some("speaker_command_failed") => {
             detail_error(locale, error)
@@ -2628,8 +2635,10 @@ fn may_have_named(error: &ClientError) -> bool {
     match error {
         ClientError::Timeout { .. } => true,
         _ => {
-            error.reason_code() == Some("speaker_command_failed")
-                && error.status().is_some_and(|status| status >= 500)
+            matches!(
+                error.reason_code(),
+                Some("speaker_command_failed" | "speaker_labels_busy" | "speaker_voiceprint_busy")
+            ) && error.status().is_some_and(|status| status >= 500)
         }
     }
 }
@@ -3369,6 +3378,39 @@ fn render_wipe(locale: &str, out: &mut String, report: &Value, erase_day: Option
     }
 }
 
+fn render_samples(locale: &str, out: &mut String, cluster: &Value) {
+    for sample in array_field(cluster, "samples") {
+        let text = string_field(sample, "text").unwrap_or_default();
+        let preview = text.chars().take(60).collect::<String>();
+        emit(
+            out,
+            display_for(
+                locale,
+                "journal.cli.sol.speakers.discover.sid",
+                [
+                    ("day", &(value_to_string(sample.get("day")))),
+                    ("stream", &(value_to_string(sample.get("stream")))),
+                    ("segment", &(value_to_string(sample.get("segment_key")))),
+                    ("sentence_id", &(value_to_string(sample.get("sentence_id")))),
+                    ("text", &(preview)),
+                ],
+            ),
+        );
+    }
+}
+
+fn voice_code_error(locale: &str, cluster_id: i64, changed: bool) -> CommandOutput {
+    let id = if changed {
+        "journal.cli.sol.speakers.voice.changed"
+    } else {
+        "journal.cli.sol.speakers.voice.required"
+    };
+    CommandOutput::failure(
+        display_for(locale, id, [("cluster_id", &cluster_id.to_string())]),
+        if changed { 1 } else { 2 },
+    )
+}
+
 fn render_presence(locale: &str, out: &mut String, result: &Value) {
     let facts = result.get("facts").and_then(Value::as_object);
     emit(out, {
@@ -3402,6 +3444,23 @@ fn render_presence(locale: &str, out: &mut String, result: &Value) {
             ],
         )
     });
+    if let Some(code) = result["lines_digest"].as_str() {
+        if array_field(&result["facts"], "samples").is_empty() {
+            emit(
+                out,
+                render_for(locale, "journal.cli.sol.speakers.voice.empty", &[]),
+            );
+        } else {
+            render_samples(locale, out, &result["facts"]);
+        }
+        emit(
+            out,
+            format!(
+                "{}: {code}",
+                render_for(locale, "journal.cli.sol.speakers.voice.code", &[])
+            ),
+        );
+    }
     if result.get("evidence_complete").and_then(Value::as_bool) == Some(true) {
         emit(
             out,
@@ -4615,11 +4674,11 @@ mod tests {
         ExpectedHttpCall::Request {
             expected: ApiRequest {
                 method: HttpMethod::Post,
-                path: "/app/speakers/api/discovery/identify-cli".to_string(),
+                path: "/app/speakers/api/discovery/identify".to_string(),
                 params: vec![],
                 json: Some(json!({
                     "cluster_id": 7,
-                    "name": "Ada",
+                    "name": "Ada","lines_digest":"code",
                     "entity_id": null,
                     "create_new": false,
                     "entity_type": "Person",
@@ -4647,9 +4706,21 @@ mod tests {
     #[test]
     fn each_naming_makes_its_own_request_id_unless_one_is_given() {
         for (millis, args, sent) in [
-            (1_000, vec!["7", "Ada"], "identify_1000"),
-            (2_000, vec!["7", "Ada"], "identify_2000"),
-            (3_000, vec!["7", "Ada", "--request-id", "mine"], "mine"),
+            (
+                1_000,
+                vec!["7", "Ada", "--lines-digest", "code"],
+                "identify_1000",
+            ),
+            (
+                2_000,
+                vec!["7", "Ada", "--lines-digest", "code"],
+                "identify_2000",
+            ),
+            (
+                3_000,
+                vec!["7", "Ada", "--lines-digest", "code", "--request-id", "mine"],
+                "mine",
+            ),
         ] {
             let clock = FakeClock::at_unix(millis / 1_000);
             let answer = json_response(json!({"status": "identified"}), TimeoutPolicy::Api);
@@ -4673,8 +4744,11 @@ mod tests {
         ] {
             let case = format!("{error:?}");
             for (args, id) in [
-                (vec!["7", "Ada"], "identify_5000"),
-                (vec!["7", "Ada", "--request-id", "mine"], "mine"),
+                (vec!["7", "Ada", "--lines-digest", "code"], "identify_5000"),
+                (
+                    vec!["7", "Ada", "--lines-digest", "code", "--request-id", "mine"],
+                    "mine",
+                ),
             ] {
                 let transport =
                     ScriptedHttpTransport::new(vec![naming_call(id, Err(error.clone()))]);

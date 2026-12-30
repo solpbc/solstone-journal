@@ -78,7 +78,9 @@ fn registered_routes(source: &str) -> BTreeSet<(String, String)> {
         if registration.contains("get(speakers_cli_") {
             routes.insert((path.to_owned(), "GET".to_owned()));
         }
-        if registration.contains("post(speakers_cli_") {
+        if registration.contains("post(speakers_cli_")
+            || registration.contains("post(speakers_discovery_write::identify)")
+        {
             routes.insert((path.to_owned(), "POST".to_owned()));
         }
         remainder = &call[end..];

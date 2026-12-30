@@ -122389,6 +122389,82 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.speakers.voice.changed",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564",
+      "namespace": "journal.cli.sol.speakers.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "cluster_id",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "command",
+          "kind": "command",
+          "value": "solstone call speakers presence"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.voice.code",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465",
+      "namespace": "journal.cli.sol.speakers.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.voice.empty",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479",
+      "namespace": "journal.cli.sol.speakers.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.speakers.voice.required",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564",
+      "namespace": "journal.cli.sol.speakers.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "cluster_id",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "command",
+          "kind": "command",
+          "value": "solstone call speakers presence"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.speakers.wipe.couldn.t.erase.now.it",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974",
       "namespace": "journal.cli.sol.speakers.wipe.couldn.t.erase.now",

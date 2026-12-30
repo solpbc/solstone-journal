@@ -255,6 +255,7 @@ handler = "dismiss_cluster"
 params = [
   { name = "cluster_id", kind = "argument", type = "integer", required = true, nargs = 1, multiple = false, options = ["cluster_id"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "disposition", kind = "option", type = "text", required = true, nargs = 1, multiple = false, options = ["--disposition"], secondary = [], hidden = false, is_flag = false, count = false },
+  { name = "lines_digest", kind = "option", type = "text", required = true, nargs = 1, multiple = false, options = ["--lines-digest"], secondary = [], hidden = false, is_flag = false, count = false },
 ]
 
 [[entries]]
@@ -276,7 +277,7 @@ help = "Identify a discovered unknown speaker cluster."
 operation_id = "speakers.identify"
 entry_type = "http"
 method = "POST"
-route = "/app/speakers/api/discovery/identify-cli"
+route = "/app/speakers/api/discovery/identify"
 contract_operation_id = "speakers.identify"
 handler = "identify"
 params = [
@@ -288,6 +289,7 @@ params = [
   { name = "resolve_only", kind = "option", type = "boolean", required = false, nargs = 1, multiple = false, default = false, options = ["--resolve-only"], secondary = [], hidden = false, is_flag = true, count = false, flag_value = true },
   { name = "request_id", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--request-id"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "reviewed_near_match_entity_id", kind = "option", type = "text", required = false, nargs = 1, multiple = true, options = ["--reviewed-near-match-entity-id"], secondary = [], hidden = false, is_flag = false, count = false },
+  { name = "lines_digest", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--lines-digest"], secondary = [], hidden = false, is_flag = false, count = false },
 ]
 
 [[entries]]

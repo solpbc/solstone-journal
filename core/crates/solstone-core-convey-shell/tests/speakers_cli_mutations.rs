@@ -1754,19 +1754,20 @@ async fn name_someone_new(journal: &Journal) {
     .expect("labels");
     write_embeddings_npz(&segment.join("audio.npz"), 1, false, 1);
     fs::create_dir_all(journal.0.join("awareness")).expect("awareness");
+    let members = json!([{"day":"20260808","stream":"main","segment_key":"120000_1","source":"audio","sentence_id":1}]);
+    let digest =
+        solstone_core_speaker_resolve::discovery_cache::lines_digest(members.as_array().unwrap())
+            .unwrap();
     fs::write(
         journal.0.join("awareness/discovery_clusters.json"),
-        json!({"version":"x","clusters":{"7":[{
-            "day":"20260808","stream":"main","segment_key":"120000_1","source":"audio","sentence_id":1,
-        }]}})
-        .to_string(),
+        json!({"version":"x","clusters":{"7":members}}).to_string(),
     )
-    .expect("clusters");
+    .unwrap();
     let (status, value) = call(
         router(journal.0.clone()),
         "/app/speakers/api/discovery/identify",
         json!({
-            "cluster_id":7,"name":"Alex","create_new":true,"request_id":"someone-new",
+            "cluster_id":7,"lines_digest":digest,"name":"Alex","create_new":true,"request_id":"someone-new",
             "reviewed_near_match_entity_ids":["alex_smith"],
         }),
     )

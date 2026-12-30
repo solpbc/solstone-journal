@@ -1,0 +1,16 @@
+{
+  "description": "Voice review for speakers presence, identify and dismiss-cluster.",
+  "context": "Voice review for speakers presence, identify and dismiss-cluster.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc06e909f182e85502afd720af2b0972e71cc4e52d74a53a2dabfba631241a74",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

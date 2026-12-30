@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a terminal or page did not send a reviewed voice code.",
+  "context": "Refusal when a terminal or page did not send a reviewed voice code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5447a201841815e04fe210b7ea3e68d99c3386a2417e18e91d3ce4427a224172",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

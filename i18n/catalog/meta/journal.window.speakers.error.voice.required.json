@@ -1,0 +1,23 @@
+{
+  "description": "Refusal when a terminal or page did not send a reviewed voice code.",
+  "context": "Refusal when a terminal or page did not send a reviewed voice code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "30a1d787579512a292afd843f0192b360c5661d6383a5885b2fd6c1156e9b095",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone call speakers presence CLUSTER_ID"
+    }
+  ]
+}

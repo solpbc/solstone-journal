@@ -34422,3 +34422,7 @@ journal.window.backup.linked.folders = the last backup saved the links to these 
 journal.window.speakers.line.confirm.refresh = speaker confirmed. your journal will update the summary.
 
 journal.window.speakers.line.correct.refresh = line corrected. your journal will update the summary.
+
+journal.window.speakers.error.voice.update = update solstone to name this voice.
+
+journal.window.speakers.error.voice.required = open the voice again. in the terminal, run `solstone call speakers presence CLUSTER_ID`. then retry naming or dismissing the voice with `--lines-digest CODE`.

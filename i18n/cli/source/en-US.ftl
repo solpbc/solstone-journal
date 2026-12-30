@@ -14607,3 +14607,11 @@ journal.cli.backup.destination.concurrent = backup was turned on during the chec
 journal.cli.think.plan.no.active = skip { $name } because no facet is active
 
 journal.cli.think.plan.muted = skip { $name } for muted facets: { $facets }
+
+journal.cli.sol.speakers.voice.code = voice code
+
+journal.cli.sol.speakers.voice.empty = no samples available for this voice.
+
+journal.cli.sol.speakers.voice.required = run `solstone call speakers presence { $cluster_id }`. then retry naming or dismissing the voice with `--lines-digest CODE`.
+
+journal.cli.sol.speakers.voice.changed = this voice has changed. run `solstone call speakers presence { $cluster_id }` again.

@@ -229937,9 +229937,39 @@
       "selector": null
     },
     {
+      "id": "journal.window.speakers.error.voice.required",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e766f6963652e7265717569726564",
+      "namespace": "journal.window.speakers.error.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command",
+          "kind": "command",
+          "value": "solstone call speakers presence CLUSTER_ID"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.error.voice.sentence.id.must.be.an.integer",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e766f6963652e73656e74656e63652e69642e6d7573742e62652e616e2e696e7465676572",
       "namespace": "journal.window.speakers.error.voice.sentence.id.must.be.an",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.speakers.error.voice.update",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e6572726f722e766f6963652e757064617465",
+      "namespace": "journal.window.speakers.error.voice",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

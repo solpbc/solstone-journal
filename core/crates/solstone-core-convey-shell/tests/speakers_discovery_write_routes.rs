@@ -158,6 +158,28 @@ impl Drop for Journal {
     }
 }
 
+// Supply the code a current page would have obtained for these route fixtures.
+// Tests of missing, malformed and stale codes use call directly.
+async fn reviewed_call(root: &Path, path: &str, mut body: Value) -> (StatusCode, Value) {
+    if matches!(path, NAMING_ROUTE | DISMISS_ROUTE)
+        && body.get("lines_digest").is_none()
+        && body.get("resolve_only") != Some(&Value::Bool(true))
+        && let Some(id) = body.get("cluster_id")
+    {
+        let cache: Value = serde_json::from_slice(
+            &fs::read(root.join("awareness/discovery_clusters.json")).unwrap(),
+        )
+        .unwrap();
+        let key = id.to_string();
+        body["lines_digest"] = cache["clusters"][key.trim_matches('"')]
+            .as_array()
+            .map(|rows| solstone_core_speaker_resolve::discovery_cache::lines_digest(rows).unwrap())
+            .unwrap_or_else(|| "previous".to_owned())
+            .into();
+    }
+    call(root, path, body).await
+}
+
 async fn call(root: &Path, path: &str, body: Value) -> (StatusCode, Value) {
     let response = router(root.to_path_buf())
         .oneshot(
@@ -353,7 +375,7 @@ esac
 async fn dismiss_is_a_canonical_locked_jsonl_route() {
     let journal = Journal::new();
     journal.cache(members());
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/dismiss",
         json!({"cluster_id":7,"disposition":"quiet"}),
@@ -389,7 +411,7 @@ async fn identify_and_dismiss_accept_the_sheet_string_cluster_id() {
         "sentence_id": 1,
     }]));
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
         json!({"cluster_id":"7","name":"target","create_new":true,"resolve_only":true,"entity_type":"Person"}),
@@ -397,7 +419,7 @@ async fn identify_and_dismiss_accept_the_sheet_string_cluster_id() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
         json!({"cluster_id":"7","request_id":"spkwit_test","entity_type":"Person","name":"target","create_new":true,"reviewed_near_match_entity_ids":[]}),
@@ -407,7 +429,7 @@ async fn identify_and_dismiss_accept_the_sheet_string_cluster_id() {
     assert_eq!(body["status"], "identified", "{body}");
 
     journal.cache(members());
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/dismiss",
         json!({"cluster_id":"7","disposition":"quiet"}),
@@ -420,23 +442,24 @@ async fn identify_and_dismiss_accept_the_sheet_string_cluster_id() {
 #[tokio::test]
 async fn dismiss_validates_and_requires_a_cached_cluster() {
     let journal = Journal::new();
-    let (status, _) = call(&journal.0, "/app/speakers/api/discovery/dismiss", json!({})).await;
+    let (status, _) =
+        reviewed_call(&journal.0, "/app/speakers/api/discovery/dismiss", json!({})).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     journal.cache(members());
-    let (status, _) = call(
+    let (status, _) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/dismiss",
         json!({"cluster_id":7,"disposition":"nope"}),
     )
     .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    let (status, _) = call(
+    let (status, _) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/dismiss",
         json!({"cluster_id":8,"disposition":"quiet"}),
     )
     .await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(status, StatusCode::CONFLICT);
 }
 
 #[tokio::test]
@@ -447,7 +470,7 @@ async fn identify_uses_the_standard_voiceprint_busy_response_for_a_held_trust_lo
     let _held = solstone_core_entity::hold_entity_trust_lock_raw_for_test(&journal.0)
         .expect("hold trust lock outside the route coordinator");
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
         json!({"cluster_id":7,"name":"target","request_id":"held-lock"}),
@@ -464,10 +487,8 @@ async fn identify_uses_the_standard_voiceprint_busy_response_for_a_held_trust_lo
 
 #[tokio::test]
 async fn identify_succeeds_on_direct_and_mixed_members() {
-    for route in [
-        "/app/speakers/api/discovery/identify",
-        "/app/speakers/api/discovery/identify-cli",
-    ] {
+    {
+        let route = NAMING_ROUTE;
         // 1. Direct-only cluster with unaddressed Named _default twin
         {
             let journal = Journal::new();
@@ -495,7 +516,7 @@ async fn identify_succeeds_on_direct_and_mixed_members() {
                 .join("120000_1");
             let unaddressed_named_snapshot = crate::support::snapshot_files(&unaddressed_named_dir);
 
-            let (status, body) = call(
+            let (status, body) = reviewed_call(
                 &journal.0,
                 route,
                 json!({"cluster_id":7,"name":"target","create_new":true,"request_id":"members"}),
@@ -585,7 +606,7 @@ async fn identify_succeeds_on_direct_and_mixed_members() {
             let unaddressed_direct_snapshot =
                 crate::support::snapshot_files(&unaddressed_direct_dir);
 
-            let (status, body) = call(
+            let (status, body) = reviewed_call(
                 &journal.0,
                 route,
                 json!({"cluster_id":7,"name":"target","create_new":true,"request_id":"members"}),
@@ -653,7 +674,7 @@ async fn identify_direct_member_uses_the_standard_voiceprint_busy_response_for_a
     let _held = solstone_core_entity::hold_entity_trust_lock_raw_for_test(&journal.0)
         .expect("hold trust lock outside the route coordinator");
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
         json!({"cluster_id":7,"name":"target","request_id":"held-lock"}),
@@ -739,7 +760,7 @@ async fn identify_logs_the_app_action_after_a_successful_identification() {
     journal.candidate_segment(1, json!({"labels":[]}), &[unit(0.0, 1.0)]);
     journal.cache(candidate_members(1));
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/identify",
         json!({
@@ -979,7 +1000,7 @@ async fn scan_hides_clusters_with_at_least_half_dismissed_provenance() {
     add_candidates(&journal, 5);
     journal.cache(candidate_members(5));
 
-    let (status, dismissed) = call(
+    let (status, dismissed) = reviewed_call(
         &journal.0,
         "/app/speakers/api/discovery/dismiss",
         json!({"cluster_id":7,"disposition":"quiet"}),
@@ -1018,7 +1039,7 @@ async fn discovery_cache_and_scan_replay_connected_dismissals_with_layout_identi
                     .map(|index| provenance[*index].clone())
                     .collect(),
             ));
-            let (status, body) = call(
+            let (status, body) = reviewed_call(
                 &journal.0,
                 "/app/speakers/api/discovery/dismiss",
                 json!({"cluster_id":7,"disposition":"quiet"}),
@@ -1110,7 +1131,7 @@ async fn dismissal_history_preserves_each_callers_admission_and_error_policy() {
 async fn a_naming_needs_a_request_id_and_checking_a_name_does_not() {
     for (route, id) in [
         ("/app/speakers/api/discovery/identify", json!("7")),
-        ("/app/speakers/api/discovery/identify-cli", json!(7)),
+        (NAMING_ROUTE, json!(7)),
     ] {
         let journal = Journal::new();
         journal.entity("owner", true);
@@ -1122,14 +1143,14 @@ async fn a_naming_needs_a_request_id_and_checking_a_name_does_not() {
         let check = json!({
             "cluster_id":id,"name":"target","create_new":true,"resolve_only":true,"entity_type":"Person",
         });
-        let (status, body) = call(&journal.0, route, check).await;
+        let (status, body) = reviewed_call(&journal.0, route, check).await;
         assert_eq!(status, StatusCode::OK, "{route}: {body}");
 
         for request_id in [Value::Null, json!(""), json!(" ")] {
             let naming = json!({
                 "cluster_id":id,"name":"target","create_new":true,"request_id":request_id,
             });
-            let (status, body) = call(&journal.0, route, naming).await;
+            let (status, body) = reviewed_call(&journal.0, route, naming).await;
             assert_eq!(status, StatusCode::BAD_REQUEST, "{route}: {body}");
             assert_eq!(body["reason_code"], "missing_required_field", "{route}");
             assert_eq!(body["detail"], "request_id is required", "{route}");
@@ -1140,10 +1161,8 @@ async fn a_naming_needs_a_request_id_and_checking_a_name_does_not() {
 
 #[tokio::test]
 async fn two_voices_are_named_one_after_the_other() {
-    for route in [
-        "/app/speakers/api/discovery/identify",
-        "/app/speakers/api/discovery/identify-cli",
-    ] {
+    {
+        let route = NAMING_ROUTE;
         let journal = Journal::new();
         journal.entity("owner", true);
         for (index, person) in [(1, "first"), (2, "second")] {
@@ -1153,7 +1172,7 @@ async fn two_voices_are_named_one_after_the_other() {
             let naming = json!({
                 "cluster_id":7,"entity_id":person,"request_id":format!("naming-{index}"),
             });
-            let (status, body) = call(&journal.0, route, naming).await;
+            let (status, body) = reviewed_call(&journal.0, route, naming).await;
             assert_eq!(status, StatusCode::OK, "{route}: {body}");
             assert_eq!(body["status"], "identified", "{route}: {body}");
             assert_eq!(body["entity_id"], person, "{route}: {body}");
@@ -1169,14 +1188,14 @@ async fn naming_a_voice_that_is_not_in_the_scan_is_refused_before_it_starts() {
     journal.entity("target", false);
     journal.candidate_segment(1, json!({"labels":[]}), &[unit(0.0, 1.0)]);
     journal.cache(candidate_members(1));
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
-        "/app/speakers/api/discovery/identify-cli",
+        NAMING_ROUTE,
         json!({"cluster_id":99,"entity_id":"target","request_id":"not-in-the-scan"}),
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT, "{body}");
-    assert_eq!(body["reason_code"], "speaker_command_failed");
+    assert_eq!(body["reason_code"], "speaker_voice_changed");
     assert!(
         !journal
             .0
@@ -1242,7 +1261,7 @@ const NAMING_ROUTE: &str = "/app/speakers/api/discovery/identify";
 
 /// The page's name check: the same name, and nothing written.
 async fn check_name(journal: &Journal) -> Value {
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         NAMING_ROUTE,
         json!({"cluster_id":"7","name":"alexa","create_new":true,"resolve_only":true,"entity_type":"Person"}),
@@ -1257,7 +1276,7 @@ async fn stopped_naming() -> (Journal, Value) {
     let (journal, naming) = someone_new();
     let store = journal.0.join("speakers/keep-separate.jsonl");
     fs::create_dir_all(&store).expect("something in the way of the store");
-    let (status, body) = call(&journal.0, NAMING_ROUTE, naming.clone()).await;
+    let (status, body) = reviewed_call(&journal.0, NAMING_ROUTE, naming.clone()).await;
     assert_eq!(status, StatusCode::CONFLICT, "{body}");
     assert_eq!(body["reason_code"], "speaker_identify_recoverable");
     fs::remove_dir(&store).expect("clear the store");
@@ -1288,7 +1307,7 @@ async fn a_voice_is_named_as_someone_new_beside_other_people() {
     let checked = check_name(&journal).await;
     assert_eq!(checked["candidates"][0]["id"], "alex", "{checked}");
 
-    let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+    let (status, body) = reviewed_call(&journal.0, NAMING_ROUTE, naming).await;
     assert_someone_new_was_named(&journal, status, &body);
     assert_kept_separate(&journal);
 }
@@ -1296,7 +1315,7 @@ async fn a_voice_is_named_as_someone_new_beside_other_people() {
 #[tokio::test]
 async fn a_naming_stopped_with_a_zero_count_finishes_on_retry() {
     let (journal, naming) = stopped_naming().await;
-    let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+    let (status, body) = reviewed_call(&journal.0, NAMING_ROUTE, naming).await;
     assert_someone_new_was_named(&journal, status, &body);
     assert_kept_separate(&journal);
 }
@@ -1309,7 +1328,7 @@ async fn undoing_a_naming_takes_the_new_person_away_unless_they_are_kept_separat
     for since in [None, Some(None), Some(Some("idop_another"))] {
         let (journal, naming) = someone_new();
         solstone_core_indexer_store::db::open_index(&journal.0).expect("index");
-        let (status, body) = call(&journal.0, NAMING_ROUTE, naming).await;
+        let (status, body) = reviewed_call(&journal.0, NAMING_ROUTE, naming).await;
         assert_someone_new_was_named(&journal, status, &body);
         if let Some(operation) = since {
             solstone_core_speaker_resolve::keep_separate::record_keep_separate_assertion(
@@ -1318,7 +1337,7 @@ async fn undoing_a_naming_takes_the_new_person_away_unless_they_are_kept_separat
             .expect("a later answer");
         }
 
-        let (status, report) = call(
+        let (status, report) = reviewed_call(
             &journal.0,
             "/app/speakers/api/discovery/identify/undo",
             json!({"operation_id":body["operation_id"]}),
@@ -1351,7 +1370,7 @@ async fn a_stopped_naming_does_not_block_naming_the_voice_again() {
     assert_eq!(checked["status"], "resolved", "{checked}");
     assert_eq!(checked["entity_id"], "alexa", "{checked}");
 
-    let (status, body) = call(
+    let (status, body) = reviewed_call(
         &journal.0,
         NAMING_ROUTE,
         json!({"cluster_id":"7","entity_id":"alexa","entity_type":"Person","request_id":"came-back"}),
@@ -1449,7 +1468,7 @@ async fn reviewed_lines_that_cannot_be_read_are_not_taken_for_none() {
         for (route, body) in changes(7, &lines) {
             let (status, answer) = call(&journal.0, route, body).await;
             assert_eq!(status, StatusCode::BAD_REQUEST, "{route}: {answer}");
-            assert_eq!(answer["reason_code"], "invalid_request_value", "{route}");
+            assert_eq!(answer["reason_code"], "missing_required_field", "{route}");
         }
     }
     assert_eq!(written(&journal), before);
@@ -1533,4 +1552,105 @@ async fn a_reviewed_voice_can_be_named_again_after_an_undo() {
     let (status, body) = call(&journal.0, route, naming).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(journal.speaker(1), "target");
+}
+
+#[tokio::test]
+async fn a_rescanned_number_without_the_reviewed_lines_cannot_change_a_voice() {
+    for change in 0..2 {
+        let journal = two_voices();
+        let lines = reviewed(&journal, 7).await;
+        journal.found(json!({"7":voice(&[3,4]),"8":voice(&[1,2])}));
+        let before = written(&journal);
+        let (route, mut body) = changes(7, &lines)[change].clone();
+        body.as_object_mut().unwrap().remove("lines_digest");
+        let (status, answer) = call(&journal.0, route, body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{route}: {answer}");
+        assert_eq!(written(&journal), before);
+    }
+}
+
+#[cfg(feature = "full-tests")]
+#[tokio::test]
+async fn terminal_review_follows_the_voice_through_a_rescan() {
+    use solstone_core_sol_client::aggregate::handler_for;
+    use solstone_core_sol_client::command::{CommandContext, Stdin};
+    use solstone_core_sol_client::transport::UreqHttpTransport;
+    for verb in ["dismiss-cluster", "identify"] {
+        let journal = two_voices();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let app = router(journal.0.clone());
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let run = |cmd: &'static str, args: Vec<String>| {
+            tokio::task::spawn_blocking(move || {
+                let (_, handler) = handler_for(&["speakers", cmd]).unwrap();
+                handler(CommandContext {
+                    args: &args,
+                    env: &BTreeMap::new(),
+                    stdin: Stdin::Text(""),
+                    transport: &UreqHttpTransport::new(i64::from(port)),
+                    clock: None,
+                    files: None,
+                    build_identity: None,
+                    client_item_ids: None,
+                    notification_sink: None,
+                    link_pairing: None,
+                    link_serve: None,
+                    link_status_probe: None,
+                })
+            })
+        };
+        let digest = reviewed(&journal, 7).await;
+        let shown = run("presence", vec!["7".into()]).await.unwrap();
+        assert_eq!(shown.exit, 0, "{}", shown.stderr);
+        journal.found(json!({"7":voice(&[3,4]),"8":voice(&[1,2])}));
+        let before = written(&journal);
+        let mut args: Vec<String> = if verb == "identify" {
+            ["7", "--entity-id", "target"]
+        } else {
+            ["7", "--disposition", "quiet"]
+        }
+        .map(str::to_owned)
+        .to_vec();
+        let missing = run(verb, args.clone()).await.unwrap();
+        assert_ne!(missing.exit, 0, "{verb}: {}", missing.stdout);
+        assert!(
+            shown.stdout.contains(digest.as_str().unwrap()),
+            "{}",
+            shown.stdout
+        );
+        args.extend([
+            "--lines-digest".to_owned(),
+            digest.as_str().unwrap().to_owned(),
+        ]);
+        let stale = run(verb, args.clone()).await.unwrap();
+        assert_ne!(stale.exit, 0);
+        assert!(!stale.stderr.contains("--request-id"));
+        assert_eq!(written(&journal), before);
+        args[0] = "8".into();
+        let fresh = run(verb, args).await.unwrap();
+        assert_eq!(fresh.exit, 0, "{verb}: {}", fresh.stderr);
+        assert_ne!(written(&journal), before);
+        server.abort();
+    }
+}
+
+#[tokio::test]
+async fn old_terminal_gets_an_update_instruction() {
+    let journal = two_voices();
+    let before = written(&journal);
+    let (status, answer) = call(
+        &journal.0,
+        "/app/speakers/api/discovery/identify-cli",
+        json!({"cluster_id":7,"entity_id":"target","request_id":"legacy"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(
+        answer["error"]
+            .as_str()
+            .unwrap()
+            .contains("update solstone")
+    );
+    assert_eq!(written(&journal), before);
 }

@@ -3359,7 +3359,7 @@ fn router_with_roots_and_options(
         )
         .route(
             "/app/speakers/api/discovery/identify-cli",
-            post(speakers_cli_discovery::identify),
+            post(speakers_cli_discovery::update_required),
         )
         .route(
             "/app/speakers/api/discovery/identify/operations",

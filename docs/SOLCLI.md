@@ -187,6 +187,11 @@ first line with the new address.
 
 ## Call Commands (`solstone call <app> <cmd>`)
 
+run `solstone call speakers presence CLUSTER_ID` to review the samples and voice code together.
+pass that code as `--lines-digest CODE` to `speakers identify` or `speakers dismiss-cluster`.
+if the voice has changed, review the samples again. `identify --resolve-only` checks a name without saving and needs no code.
+
+
 ### How they work
 
 Native `solstone call` commands are declared by `authority.toml` files under
