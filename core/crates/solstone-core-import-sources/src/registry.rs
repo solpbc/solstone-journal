@@ -65,6 +65,18 @@ pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> 
     }
 }
 
+/// The file importer that recognizes `path` by its content, asked in registry order.
+#[must_use]
+pub fn recognized(path: &Path) -> Option<&'static str> {
+    first_claimed(
+        solstone_core_import::detect::ORDERED_FILE_IMPORTER_NAMES,
+        |name| {
+            RegistrySource::from_name(name)
+                .is_some_and(|source| claims(source, path).unwrap_or(false))
+        },
+    )
+}
+
 /// Reserved registry seam; its real operation signature is defined by a later wave.
 pub fn reserved_seam() -> Result<(), ImportSourcesError> {
     Err(ImportSourcesError::Unimplemented { module: "registry" })

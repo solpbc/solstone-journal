@@ -875,7 +875,8 @@ pub(crate) fn summary(metadata: &ImportMetadata) -> Value {
             .get("compatible_importers")
             .cloned()
             .unwrap_or_else(|| json!([]));
-        body["requires_review"] = json!(crate::bulk::requires_review(metadata));
+        body["requires_review"] =
+            json!(crate::bulk::requires_review(metadata) || awaits_document_choice(metadata));
     }
     body
 }
@@ -1172,6 +1173,36 @@ fn generic_importer_slug(saved_source: &str) -> &'static str {
         "audio" => "recording",
         _ => "text",
     }
+}
+
+/// Whether a saved file waits for its owner to say it is a document.
+///
+/// The document importer reads CSV, TSV and HTML files, but other apps export in those
+/// formats too, so one nothing recognizes is never taken as a document on its own. The
+/// planner refuses the same files when no source is named.
+pub(crate) fn awaits_document_choice(metadata: &ImportMetadata) -> bool {
+    source_hint(metadata).is_none()
+        && metadata.get("is_local_path").and_then(Value::as_bool) != Some(true)
+        && metadata
+            .get("file_path")
+            .and_then(Value::as_str)
+            .is_some_and(|path| reads_only_as_document(Path::new(path)))
+}
+
+fn reads_only_as_document(path: &Path) -> bool {
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+    solstone_core_doc_extract::is_supported_extension(extension)
+        && !solstone_core_doc_extract::is_unambiguous_document_extension(extension)
+        && path.metadata().is_ok_and(|file| {
+            // Empty or past the reader's limit, it can't come in as a document either.
+            let limits = solstone_core_doc_extract::ExtractLimits::for_current_platform();
+            file.is_file() && (1..=limits.max_input_bytes).contains(&file.len())
+        })
+        && solstone_core_import_sources::registry::recognized(path).is_none()
+        && !solstone_core_import::detect::is_admitted_structured_export(path)
 }
 
 /// Strictly parser-compatible file-importer slugs for pre-start `wrong importer?` override.
@@ -1558,6 +1589,8 @@ pub(crate) fn stage_verified_upload_file(
             state.route.is_some(),
         )
     });
+    let awaits_document_choice =
+        was_unhinted && !is_strava && reads_only_as_document(&stage_target);
     // Wait for the verified, correctly named file to identify what this delivery reads.
     let replay = (|| {
         if !strava_card
@@ -1692,6 +1725,9 @@ pub(crate) fn stage_verified_upload_file(
             metadata.insert("source_inference".to_owned(), json!(specific));
         } else if was_unhinted && is_strava {
             metadata.insert("source_inference".to_owned(), json!(STRAVA_SOURCE));
+        }
+        if awaits_document_choice {
+            metadata.insert("confirmation_required".to_owned(), json!(true));
         }
         if let Some(detected) = detected_drop_slug.as_deref() {
             metadata.insert("detected_source".to_owned(), json!(detected));
@@ -2724,6 +2760,13 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
             changed.insert(key.to_owned(), value);
         }
     }
+    // A named source ends the wait for one, however it was sent.
+    if changed.contains_key("source_hint")
+        && metadata.get("source_hint").is_some_and(Value::is_string)
+        && !crate::bulk::requires_review(&metadata)
+    {
+        metadata.remove("confirmation_required");
+    }
     // The notebook name the owner confirmed for this Evernote export. An empty
     // name keeps the name the file proposed, decided when the import runs.
     if let Some(value) = data.get("notebook")
@@ -2990,13 +3033,50 @@ fn bulk_confirmation_required(locale: &str, root: &Path, data: &Value) -> Option
     {
         return None;
     }
-    Some(json_response(
+    Some(ready_to_review(locale, &id))
+}
+
+fn ready_to_review(locale: &str, id: &str) -> Response {
+    json_response(
         StatusCode::CONFLICT,
         json!({
             "reason_code":"import_preview_required","kind":"confirmation_required","import_id":id,
             "error":solstone_core_convey_http::window_catalog::text(locale,"journal.window.import.ox.status.ready.to.review"),
         }),
-    ))
+    )
+}
+
+/// Answers a start for a file only its owner can call a document. The caller holds the
+/// import's lock.
+async fn document_choice_required(
+    locale: &str,
+    root: &Path,
+    id: Option<&str>,
+    data: &Value,
+) -> Option<Response> {
+    if data.get("preview_token").and_then(Value::as_str).is_some() {
+        return None;
+    }
+    let id = id?.to_owned();
+    let journal = root.to_path_buf();
+    let (id, mut metadata) = tokio::task::spawn_blocking(move || {
+        let metadata = read_import_metadata(&journal, &id).ok()?;
+        (solstone_core_import::saved_start::saved_start_state(&metadata, &id)
+            == solstone_core_import::saved_start::SavedStartState::Eligible
+            && awaits_document_choice(&metadata))
+        .then_some((id, metadata))
+    })
+    .await
+    .ok()??;
+    // A copy saved by an earlier version isn't listed as waiting yet. Written here, not in
+    // the task above, so it can't outlive the caller's lock.
+    if metadata.get("confirmation_required") != Some(&json!(true)) {
+        metadata.insert("confirmation_required".to_owned(), json!(true));
+        if let Err(error) = write_import_metadata(root, &id, &metadata) {
+            log::warn!("import {id} waits for its owner but couldn't be listed: {error}");
+        }
+    }
+    Some(ready_to_review(locale, &id))
 }
 
 async fn run_start_localized(
@@ -3090,6 +3170,11 @@ async fn run_start_localized(
         return already_ran();
     }
     if let Some(response) = bulk_confirmation_required(locale, root, &data) {
+        return response;
+    }
+    if let Some(response) =
+        document_choice_required(locale, root, resolved_id.as_deref(), &data).await
+    {
         return response;
     }
     // An unattended sender can stage this export. Only an owner who saw
@@ -9791,6 +9876,45 @@ mod tests {
             let found = staged_by_source_hash(root.path(), &hash, Some(hint));
             assert_eq!(found.is_some(), offered, "{hint} {live:?}");
         }
+    }
+
+    #[test]
+    fn only_a_file_nothing_else_reads_waits_to_be_called_a_document() {
+        let root = tempfile::tempdir().unwrap();
+        let limit = solstone_core_doc_extract::ExtractLimits::for_current_platform();
+        for (name, content, waits) in [
+            ("table.csv", "item,qty\nbolts,12\n", true),
+            ("TABLE.TSV", "item\tqty\nbolts\t12\n", true),
+            ("page.html", "<html><body><p>Oak.</p></body></html>", true),
+            ("page.htm", "<html><body><p>Oak.</p></body></html>", true),
+            // Known exports in the same formats.
+            (
+                "meeting.csv",
+                "Speaker,Start Time,End Time,Sentence\nMira,00:00:01,00:00:02,Ready?\nTheo,00:00:03,00:00:04,Yes.\n",
+                false,
+            ),
+            (
+                "whisper.tsv",
+                "start\tend\ttext\n0\t1200\tReady?\n1300\t2400\tYes.\n",
+                false,
+            ),
+            // Not a document, always one, and nothing to read.
+            ("config.json", "{\"a\":1}", false),
+            ("note.txt", "Oak.", false),
+            ("letter.rtf", "{\\rtf1 Oak.}", false),
+            ("empty.csv", "", false),
+        ] {
+            let path = root.path().join(name);
+            fs::write(&path, content).unwrap();
+            assert_eq!(super::reads_only_as_document(&path), waits, "{name}");
+        }
+        let large = root.path().join("large.csv");
+        let file = fs::File::create(&large).unwrap();
+        file.set_len(limit.max_input_bytes + 1).unwrap();
+        assert!(!super::reads_only_as_document(&large));
+        assert!(!super::reads_only_as_document(
+            &root.path().join("gone.csv")
+        ));
     }
 
     #[test]

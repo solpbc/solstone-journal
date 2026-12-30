@@ -583,6 +583,7 @@ async fn import_page_and_native_host_refuse_non_exports_and_admit_known_structur
         assert_eq!(preview_body["kind"], "plan_failed", "{filename}");
 
         // Native host flow: POST /app/import/api/start without preview_token refuses with 409.
+        // A file the document importer reads waits for its owner instead.
         let started = app
             .clone()
             .oneshot(post_json(mobile_import_contract::START_PATH, &payload))
@@ -594,6 +595,11 @@ async fn import_page_and_native_host_refuse_non_exports_and_admit_known_structur
             start_body["reason_code"], "import_preview_required",
             "{filename}"
         );
+        if *filename != "config.json" {
+            assert_eq!(start_body["kind"], "confirmation_required", "{filename}");
+            assert_eq!(start_body["import_id"], id, "{filename}");
+            continue;
+        }
         assert_eq!(
             start_body["error"], "the import could not be prepared.",
             "{filename}"
@@ -601,6 +607,7 @@ async fn import_page_and_native_host_refuse_non_exports_and_admit_known_structur
         assert_eq!(start_body["detail"], expected_detail, "{filename}");
         assert_eq!(start_body["kind"], "plan_failed", "{filename}");
     }
+    assert!(!root.path().join("chronicle").exists());
 
     // Recognised structured export goes through save -> preview -> start cleanly.
     let telegram_json = r#"{"name":"Harbor","type":"personal_chat","id":1,"messages":[{"id":1,"type":"message","date":"2026-04-01T08:05:00","date_unixtime":"1775030700","from":"Mira","text":"Ready?"},{"id":2,"type":"message","date":"2026-04-01T08:06:00","date_unixtime":"1775030760","from":"Theo","text":"Yes."}]}"#;
@@ -652,6 +659,187 @@ async fn import_page_and_native_host_refuse_non_exports_and_admit_known_structur
         .path()
         .join("chronicle/20261012/import.text/091500_300/conversation_transcript.jsonl");
     assert!(conv.is_file(), "expected {}", conv.display());
+    slot.retire().unwrap();
+}
+
+fn originals_under(folder: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(folder).unwrap().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            found.extend(originals_under(&path));
+        } else if entry.file_name().to_string_lossy().starts_with("original.") {
+            found.push(path);
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn an_unrecognized_table_or_page_waits_until_its_owner_calls_it_a_document() {
+    let root = tempfile::tempdir().unwrap();
+    let route = LiveRoute::new(root.path().to_path_buf());
+    let slot = Arc::new(ImportRouteSlot::new());
+    slot.install(route.clone()).unwrap();
+    let app = routes_with_embedded(root.path().to_path_buf(), slot.clone());
+    let save = |item: &str, filename: &str, content: &str| {
+        let body = format!(
+            "--sheet\r\nContent-Disposition: form-data; name=\"client_item_id\"\r\n\r\n{item}\r\n--sheet\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n\r\n{content}\r\n--sheet--\r\n"
+        );
+        let app = app.clone();
+        async move {
+            let saved = app
+                .oneshot(
+                    Request::post(mobile_import_contract::SAVE_PATH)
+                        .header("content-type", "multipart/form-data; boundary=sheet")
+                        .body(Body::from(body))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(saved.status(), StatusCode::OK);
+            json_body(saved).await
+        }
+    };
+    let post = |uri: &'static str, data: Value| {
+        let app = app.clone();
+        async move {
+            let answer = app.oneshot(post_json(uri, &data)).await.unwrap();
+            (answer.status(), json_body(answer).await)
+        }
+    };
+    let get = |uri: String| {
+        let app = app.clone();
+        async move {
+            let request = Request::get(uri).body(Body::empty()).unwrap();
+            json_body(app.oneshot(request).await.unwrap()).await
+        }
+    };
+    let waiting = || solstone_core_import_web::pending_review_count(root.path(), None);
+
+    // A known conversation export in the same format goes straight in.
+    let known = save(
+        "known",
+        "meeting.csv",
+        "Speaker,Start Time,End Time,Sentence\nMira,00:00:01,00:00:02,Ready?\nTheo,00:00:03,00:00:04,Yes.\n",
+    )
+    .await;
+    assert_eq!(known["requires_review"], false, "{known}");
+    let known_id = known["timestamp"].as_str().unwrap();
+    let detail = get(format!("/app/import/api/{known_id}")).await;
+    assert!(detail.get("awaits_document_choice").is_none(), "{detail}");
+    let (status, started) = post(
+        mobile_import_contract::START_PATH,
+        json!({"path": known["path"], "timestamp": known_id}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{started}");
+    let run = route.wait_run();
+    assert_eq!(run.exit_code, 0, "{}{}", run.stdout, run.stderr);
+    assert_eq!(waiting(), 0);
+
+    // Longer than the reader takes in, so its later rows aren't in the document.
+    let long = format!(
+        "item,note\n{}",
+        "cedar pegs,for the shelves\n".repeat(20_000)
+    );
+    let kept = long.replace("cedar", "maple");
+    for (filename, content, keep, upload_stays) in [
+        ("SHELVES.CSV", "item,qty\nwalnut boards,12\n", false, false),
+        (
+            "page.htm",
+            "<html><body><p>Cedar pegs.</p></body></html>",
+            false,
+            false,
+        ),
+        ("long.csv", long.as_str(), false, true),
+        ("kept.csv", kept.as_str(), true, true),
+    ] {
+        let preference = Request::put("/app/import/api/keep-originals")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"source": "document", "keep": keep}).to_string(),
+            ))
+            .unwrap();
+        let answer = app.clone().oneshot(preference).await.unwrap();
+        assert_eq!(answer.status(), StatusCode::OK);
+        let saved = save(filename, filename, content).await;
+        assert_eq!(saved["requires_review"], true, "{saved}");
+        assert_eq!(saved["source"], "text", "{saved}");
+        let id = saved["timestamp"].as_str().unwrap().to_owned();
+        let record = root.path().join("imports").join(&id).join("import.json");
+        assert_eq!(waiting(), 1, "{filename}");
+
+        // An earlier version left the same copy with nothing to say it waits.
+        let mut earlier: Value = serde_json::from_slice(&std::fs::read(&record).unwrap()).unwrap();
+        earlier
+            .as_object_mut()
+            .unwrap()
+            .remove("confirmation_required");
+        std::fs::write(&record, serde_json::to_vec(&earlier).unwrap()).unwrap();
+        assert_eq!(waiting(), 0, "{filename}");
+        let again = save(&format!("{filename}-again"), filename, content).await;
+        assert_eq!(again["timestamp"], id.as_str(), "{again}");
+        assert_eq!(again["requires_review"], true, "{again}");
+
+        let start = json!({"path": saved["path"], "timestamp": id});
+        let (status, refused) = post(mobile_import_contract::START_PATH, start.clone()).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+        assert_eq!(refused["kind"], "confirmation_required", "{refused}");
+        assert_eq!(refused["import_id"], id.as_str(), "{refused}");
+        assert_eq!(waiting(), 1, "{filename}");
+        let list = get("/app/import/api/list?needs_review=1".to_owned()).await;
+        assert_eq!(list["imports"][0]["timestamp"], id.as_str(), "{list}");
+        let detail = get(format!("/app/import/api/{id}")).await;
+        assert_eq!(detail["awaits_document_choice"], true, "{detail}");
+
+        let mut choice = json!({
+            "path": saved["path"], "import_id": id,
+            "source_hint": "document", "override_source": true
+        });
+        if keep {
+            // A source named without the override ends the wait too.
+            choice.as_object_mut().unwrap().remove("override_source");
+        }
+        let (status, chosen) = post("/app/import/api/meta", choice).await;
+        assert_eq!(status, StatusCode::OK, "{chosen}");
+        assert_ne!(chosen["requires_review"], true, "{chosen}");
+        assert_eq!(waiting(), 0, "{filename}");
+        let detail = get(format!("/app/import/api/{id}")).await;
+        assert!(detail.get("awaits_document_choice").is_none(), "{detail}");
+
+        let (status, preview) = post("/app/import/api/preview", start.clone()).await;
+        assert_eq!(status, StatusCode::OK, "{preview}");
+        let mut confirmed = start;
+        confirmed["preview_token"] = preview["preview_token"].clone();
+        let (status, started) = post(mobile_import_contract::START_PATH, confirmed).await;
+        assert_eq!(status, StatusCode::OK, "{started}");
+        let run = route.wait_run();
+        assert_eq!(run.exit_code, 0, "{}{}", run.stdout, run.stderr);
+        let document = get(format!("/app/import/api/{id}/content/document-0")).await;
+        assert!(document["item"].is_object(), "{document}");
+        // The upload goes once all of it is in the journal; one read in part stays.
+        let upload = std::path::Path::new(saved["path"].as_str().unwrap());
+        assert_eq!(upload.exists(), upload_stays, "{filename}");
+        assert_eq!(
+            originals_under(&root.path().join("chronicle"))
+                .iter()
+                .any(|original| std::fs::read(original).unwrap() == content.as_bytes()),
+            keep,
+            "{filename}"
+        );
+    }
+
+    // Nothing in an empty file could come in as a document.
+    let empty = save("empty", "empty.csv", "").await;
+    assert_eq!(empty["requires_review"], false, "{empty}");
+    let (status, refused) = post(
+        mobile_import_contract::START_PATH,
+        json!({"path": empty["path"], "timestamp": empty["timestamp"]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(refused["kind"], "plan_failed", "{refused}");
     slot.retire().unwrap();
 }
 

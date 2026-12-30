@@ -1509,6 +1509,14 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
         "saved_start".into(),
         json!({"state": saved_start, "active": active}),
     );
+    if saved_start == solstone_core_import::saved_start::SavedStartState::Eligible
+        && body
+            .get("import_json")
+            .and_then(Value::as_object)
+            .is_some_and(crate::lifecycle::awaits_document_choice)
+    {
+        body.insert("awaits_document_choice".into(), json!(true));
+    }
     // A journal-archive merge records its results in import.json; imports from earlier
     // builds carry them in imported.json.
     let started = body.get("import_json").cloned().unwrap_or(Value::Null);

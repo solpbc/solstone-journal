@@ -3868,6 +3868,28 @@ module.exports = async function importContractCases(crateDir) {
     assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [1, 1], 'a second start asks first');
   });
 
+  for (const mode of LOST_REPLIES) {
+    await test(`a file its owner calls a document, ${mode}: taken as chosen, sent once, then previewed`, async () => {
+      const j = keeping((key) => key.endsWith('/meta'));
+      j.rows.set(SAVED, { status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+        import_id: SAVED, file_path: `/journal/imports/${SAVED}/sheet.csv`, source_hash: 'digest', file_size: 6, is_local_path: false,
+        source_timestamp: SAVED, source: 'text', source_hint: null,
+      }, get awaits_document_choice() { return this.import_json.source_hint ? undefined : true; } });
+      j.mode = mode;
+      const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+      const previews = () => p.calls.filter((c) => c.url === '/app/import/api/preview').length;
+      const action = p.q('[data-saved-start-action]');
+      assert.strictEqual(previews(), 0, 'nothing to preview until it is a document');
+      assert.ok(p.byId(action.getAttribute('aria-describedby')), 'the button is described by what it says above it');
+      p.press(action);
+      await settle();
+      assert.deepStrictEqual([j.sent.length, j.commits.length, previews()], [1, 1, 1]);
+      assert.strictEqual(j.rows.get(SAVED).import_json.source_hint, 'document');
+      assert.strictEqual(p.q('[data-saved-start-error]').textContent, '');
+      assert.ok(!p.byId('documentChoice'));
+    });
+  }
+
   await test("an import that hasn't started: a discard whose reply is lost goes back to the list", async () => {
     const j = keeping((key) => key.endsWith('/discard'));
     j.rows.set(SAVED, { status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
@@ -6775,6 +6797,27 @@ module.exports = async function importContractCases(crateDir) {
         assert.deepStrictEqual([error, said(p)], ['', refusal ? ['the journal said no'] : []]);
       }
     }
+  });
+
+  await test('a dropped file that waited for its owner leaves the waiting list when its source is chosen', async () => {
+    const j = keeping((key) => key.endsWith('/meta'));
+    chooseDrop(j);
+    const save = j.answers['POST /app/import/api/save'];
+    j.answers['POST /app/import/api/save'] = (...args) => ({ ...save(...args), detected_source: 'text',
+      compatible_importers: ['chatgpt', 'document'], requires_review: true });
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    const input = p.byId('universalFileInput');
+    input.files = [{ name: 'shelves.csv', size: 64, type: 'text/csv' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    const reads = () => p.calls.filter((call) => call.url.startsWith('/app/import/api/list?needs_review=1')).length;
+    const before = reads();
+    const select = p.q('select[data-drop-override-idx]');
+    select.value = 'document';
+    select.onchange();
+    await settle();
+    assert.strictEqual(j.rows.get(SAVED).import_json.source_hint, 'document');
+    assert.strictEqual(reads() - before, 1, 'the waiting list is read again');
   });
 
   await test("a facet answer that is out doesn't hold the next guide's question, and is told when it fails", async () => {

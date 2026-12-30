@@ -23134,6 +23134,8 @@ journal.window.import.ox.detail.try.preview.again = try preview again
 
 journal.window.import.ox.detail.found.heading = what your journal found
 
+journal.window.import.ox.detail.document.choice = this file isn't an export your journal recognizes. you can still bring it in as a document, to read and search.
+
 journal.window.import.ox.detail.space.available = needs about { $need } · { $free } free where your journal lives
 
 journal.window.import.ox.detail.space.insufficient = not enough free space where your journal lives to bring this in. free up space there and try again.

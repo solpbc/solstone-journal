@@ -1,0 +1,16 @@
+{
+  "description": "Why a saved file is waiting on its own import page: nothing recognizes it as another app's export, so it comes in only if its owner chooses to bring it in as a document.",
+  "context": "Journal window, one import's page, before anything is imported. A CSV, TSV or HTML file. Directly above the button 'continue with document' (journal.window.import.drop.continue.cta).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ccb3dbe1f78767a23dc62feb255fc01aa3e522264efcce11db4efd713ff76170",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

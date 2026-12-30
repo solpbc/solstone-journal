@@ -2787,7 +2787,7 @@ function importSameSetting(one, other) {
 // Settings of a staged import, set before it starts. Every refusal comes
 // before the write.
 function saveImportMeta(saved, body, late, still) {
-  const { path, import_id: _id, ...settings } = body;
+  const { path, import_id: _id, override_source: _override, ...settings } = body;
   const holds = held => Object.keys(settings).every(key => importSameSetting(held[key], settings[key]));
   return importChange(`meta:${saved.timestamp}`, '/app/import/api/meta', importJson('POST', body), {
     repeatable: true,
@@ -3621,6 +3621,7 @@ async function overrideDropSource(idx, nextSlug) {
   const entry = dropResults[idx];
   if (!entry || entry.kind !== 'staged' || !entry.saved?.path || !nextSlug || nextSlug === entry.detectedSource) return;
   const previousSource = entry.detectedSource;
+  const waited = entry.requiresReview;
   entry.busy = true;
   entry.overrideError = '';
   renderDropResults();
@@ -3650,7 +3651,8 @@ async function overrideDropSource(idx, nextSlug) {
     entry.busy = false;
     entry.overrideError = '';
     renderDropResults();
-    if (entry.requiresReview) {
+    // The list of imports that wait for a review gained or lost this one.
+    if (waited || entry.requiresReview) {
       loadImports().catch(() => {});
     }
   };

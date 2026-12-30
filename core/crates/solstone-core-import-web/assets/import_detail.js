@@ -110,6 +110,11 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     delete_import: window.JournalI18n.render('journal.window.import.strings.delete.import.delete.this.import'),
     ready_to_review: window.JournalI18n.render('journal.window.import.ox.status.ready.to.review'),
     try_preview_again: window.JournalI18n.render('journal.window.import.ox.detail.try.preview.again'),
+    document_choice: window.JournalI18n.render('journal.window.import.ox.detail.document.choice'),
+    continue_with_document: window.JournalI18n.render('journal.window.import.drop.continue.cta', [
+      ['source', window.JournalI18n.render('journal.window.import.source.document.name')],
+    ]),
+    choice_failed: window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try'),
     found_heading: window.JournalI18n.render('journal.window.import.ox.detail.found.heading'),
     space_insufficient: window.JournalI18n.render('journal.window.import.ox.detail.space.insufficient'),
     nothing_new: window.JournalI18n.render('journal.window.import.ox.detail.nothing.new'),
@@ -325,7 +330,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     if (canonicalStatus === 'running') return { code: 'running', status: strings.running };
     if (data?.saved_start?.state === 'eligible' && !savedFlows.get(data?.timestamp)?.revoked) {
       const m = data.import_json;
-      if (m?.confirmation_required && !m.preview?.token && !savedFlows.get(data.timestamp)?.preview) {
+      if (m?.confirmation_required && !data.awaits_document_choice && !m.preview?.token && !savedFlows.get(data.timestamp)?.preview) {
         return { code: 'review', status: m.bulk_check_error ? strings.preview_failed : strings.preparing_preview };
       }
       return { code: 'review', status: strings.ready_to_review };
@@ -985,7 +990,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     const metadata = data?.import_json || {};
     return JSON.stringify([data?.timestamp, metadata.import_id, metadata.file_path,
       metadata.source_hash, metadata.file_size, metadata.folder_snapshot,
-      metadata.source_timestamp, metadata.setting, metadata.body_facet, metadata.notebook, metadata.bulk_selection, metadata.bulk_keep_original]);
+      metadata.source_timestamp, metadata.source_hint, metadata.setting, metadata.body_facet, metadata.notebook, metadata.bulk_selection, metadata.bulk_keep_original]);
   }
 
   // A saved file has its size; a copied folder has none, but its own copied tree and snapshot.
@@ -1276,6 +1281,11 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       return found && found !== flow.slot.querySelector('[data-saved-start-action]') ? found : null;
     }
 
+    // A file nothing recognizes comes in only once its owner calls it a document.
+    function choosing() {
+      return flow.data.awaits_document_choice === true;
+    }
+
     function facetBlocking() {
       return Boolean(isBodySource && flow.facetState?.offer && String(flow.facetState.offer.state).startsWith('ask_'));
     }
@@ -1372,7 +1382,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       if (!box || typeof box.querySelector !== 'function') return;
       // A choice made while a ZIP is being added may come too late for the import that takes its place.
       writeAttr(box, 'inert', flow.adding ? '' : null);
-      if (flow.phase === 'unknown' || !savedEligible(flow.data)) {
+      if (flow.phase === 'unknown' || !savedEligible(flow.data) || choosing()) {
         if (flow.lastOptionsHtml) {
           box.innerHTML = '';
           flow.lastOptionsHtml = '';
@@ -1602,10 +1612,15 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
             flow.draftSelection = drafted;
             undo();
           }
-          flow.error = unsavedText(result, strings.settings_failed);
+          flow.error = unsavedText(result, choosing() ? strings.choice_failed : strings.settings_failed);
           flow.phase = 'failed';
           draw();
           return;
+        }
+        if ('source_hint' in patch) {
+          metadata.source_hint = patch.source_hint;
+          delete metadata.confirmation_required;
+          delete flow.data.awaits_document_choice;
         }
         if ('bulk_keep_original' in patch) metadata.bulk_keep_original = patch.bulk_keep_original;
         if ('bulk_selection' in patch) metadata.bulk_selection = patch.bulk_selection;
@@ -1747,7 +1762,9 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
             ? strings.starting
             : flow.phase === 'checking'
               ? strings.checking_status
-              : flow.phase === 'ready'
+              : choosing()
+                ? strings.continue_with_document
+                : flow.phase === 'ready'
                 ? strings.start_import
                 : flow.phase === 'failed' || (flow.preview && flow.preview.spaceFits === false)
                   ? strings.try_preview_again
@@ -1767,6 +1784,10 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
           + '<div class="import-action-row" data-saved-start-actions></div>'
           + '<div data-saved-start-discard></div>'
           + '<div role="alert" data-saved-start-error></div></section>';
+        flow.originalsDrawn = false;
+      }
+      if (!flow.originalsDrawn && !choosing()) {
+        flow.originalsDrawn = true;
         const source = flow.data.import_json?.source_hint || flow.data.import_json?.source;
         if (!flow.data.import_json?.confirmation_required) originals?.render?.(flow.slot.querySelector('[data-saved-start-originals]'), source);
       }
@@ -1782,6 +1803,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       writeText(button, label);
       writeAttr(button, 'aria-disabled', String(busy || blocked));
       writeAttr(button, 'data-held', String(Boolean(blocked && !busy)));
+      writeAttr(button, 'aria-describedby', choosing() ? 'documentChoice' : null);
       button.onclick = () => act(button);
 
       const discardBtn = querySlot('[data-saved-start-discard-trigger]');
@@ -1806,7 +1828,9 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       writeText(flow.slot.querySelector('[data-saved-start-status]'), statusText);
       const previewEl = querySlot('[data-saved-start-preview]');
       if (previewEl) {
-        const nextPreview = flow.phase === 'ready' || (flow.preview && !busy) ? renderFoundMarkup() : '';
+        const nextPreview = choosing()
+          ? `<p id="documentChoice">${escapeHtml(strings.document_choice)}</p>`
+          : flow.phase === 'ready' || (flow.preview && !busy) ? renderFoundMarkup() : '';
         if (flow.lastPreviewHtml !== nextPreview) {
           flow.lastPreviewHtml = nextPreview;
           previewEl.innerHTML = nextPreview;
@@ -1888,6 +1912,10 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       if (!savedEligible(flow.data)) return;
       if (originals?.pending?.(flow.slot.querySelector('[data-saved-start-originals]'))) return;
       if (facetBlocking() || (flow.phase === 'ready' && flow.preview && !flow.preview.ready)) return;
+      if (choosing()) {
+        await updateMetaAndRepreview({ source_hint: 'document', override_source: true });
+        return;
+      }
       const starting = flow.phase === 'ready' && Boolean(flow.token) && Boolean(flow.preview?.ready) && flow.preview?.spaceFits !== false;
       if (!starting) {
         const typed = flow.phase === 'failed' ? flow.draftSelection : null;
@@ -1982,7 +2010,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     if (isBodySource && bodyFacetApi && !flow.facetLoaded) {
       loadFacetIfNeeded();
     }
-    if (autoPreview && savedEligible(data) && flow.phase === 'idle' && !flow.autoAttempted && !flow.inFlight) {
+    if (autoPreview && !choosing() && savedEligible(data) && flow.phase === 'idle' && !flow.autoAttempted && !flow.inFlight) {
       flow.autoAttempted = true;
       runPreview();
     }

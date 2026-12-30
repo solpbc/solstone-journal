@@ -1986,7 +1986,7 @@ fn resolve(
         // order, as each source's own detector reads it. When no registry source claims a
         // structured file (`.json`, `.csv`, `.tsv`, `.html`), admit it into generic text
         // only when deterministic triage recognises it as a known conversation export.
-        if let Some(source) = classify_export(options.media) {
+        if let Some(source) = solstone_core_import_sources::registry::recognized(options.media) {
             options.source = Some(source);
         } else if !options.media.is_dir()
             && solstone_core_import::detect::is_admitted_structured_export(options.media)
@@ -2014,7 +2014,7 @@ fn resolve(
     let mut seams = ResolutionSeams {
         apple_detector: solstone_core_import_sources::apple_export::detect_apple_source,
         // The source crate does not depend on this crate. The host pre-classifies
-        // through solstone_core_import_sources::registry::claims in classify_export.
+        // through solstone_core_import_sources::registry::recognized.
         // The resolver seam stays no_registry_claim so selection is not applied twice.
         claims: no_registry_claim,
         deterministic_detector: |path: &Path, name: Option<&str>| {
@@ -2061,17 +2061,6 @@ fn lowercase_extension(path: &Path) -> Option<String> {
     path.extension()
         .and_then(|value| value.to_str())
         .map(str::to_ascii_lowercase)
-}
-
-fn classify_export(path: &Path) -> Option<&'static str> {
-    solstone_core_import::detect::ORDERED_FILE_IMPORTER_NAMES
-        .iter()
-        .copied()
-        .find(|name| {
-            solstone_core_import::RegistrySource::from_name(name).is_some_and(|source| {
-                solstone_core_import_sources::registry::claims(source, path).unwrap_or(false)
-            })
-        })
 }
 
 fn is_generic_audio_extension(extension: &str) -> bool {

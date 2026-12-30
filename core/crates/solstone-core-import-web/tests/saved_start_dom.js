@@ -434,6 +434,50 @@ module.exports = async function savedStartCases(crateDir) {
     cases += 1;
   }
 
+  // A file nothing recognizes waits for its owner to call it a document, and only then is previewed.
+  {
+    const waiting = () => {
+      const file = saved();
+      file.awaits_document_choice = true;
+      file.import_json.confirmation_required = true;
+      return file;
+    };
+    let refuse = true;
+    const drawn = [];
+    const h = richHarness(async url => {
+      if (!url.endsWith('/meta')) return url.endsWith('/preview') ? ready : { import_id: saved().timestamp };
+      if (refuse) throw Object.assign(new Error('refused'), { status: 400 });
+      return { source_hint: 'document' };
+    });
+    h.render(waiting(), { autoPreview: true, originals: { render: (_, source) => drawn.push(source) } });
+    const action = h.q('data-saved-start-action');
+    assert.strictEqual(h.calls.length, 0, 'a file waiting for a choice is not previewed');
+    assert.strictEqual(h.q('data-saved-start-options').innerHTML, '', 'nothing else is asked yet');
+    assert.strictEqual(action.getAttribute('aria-describedby'), 'documentChoice');
+    assert.ok(h.q('data-saved-start-preview').innerHTML.includes('id="documentChoice"'));
+    const asked = action.textContent;
+    await action.onclick();
+    assert.deepStrictEqual(h.calls.map(call => call.url), ['/app/import/api/meta'], 'a refused choice previews nothing');
+    assert.ok(h.q('data-saved-start-error').textContent);
+    assert.strictEqual(action.textContent, asked, 'the choice can be made again');
+    assert.ok(h.q('data-saved-start-preview').innerHTML.includes('id="documentChoice"'));
+    refuse = false;
+    await action.onclick();
+    const { source_hint, override_source } = h.calls[1].body;
+    assert.deepStrictEqual({ source_hint, override_source }, { source_hint: 'document', override_source: true });
+    assert.deepStrictEqual(h.calls.map(call => call.url.split('/').pop()), ['meta', 'meta', 'preview']);
+    assert.ok(h.q('data-saved-start-action') === action, 'the button keeps its place and its focus');
+    assert.notStrictEqual(action.textContent, asked);
+    assert.strictEqual(action.getAttribute('aria-describedby'), null);
+    assert.ok(!h.q('data-saved-start-preview').innerHTML.includes('documentChoice'));
+    assert.strictEqual(h.q('data-saved-start-error').textContent, '');
+    assert.deepStrictEqual(drawn, ['document'], 'originals are asked about once the kind is known');
+    await action.onclick();
+    assert.ok(h.calls[3].url.endsWith('/start'));
+    assert.strictEqual(h.calls[3].body.preview_token, ready.preview_token);
+    cases += 1;
+  }
+
   // With nothing left to bring in, the review says so, and still offers the choices that could change that.
   {
     const file = saved();
