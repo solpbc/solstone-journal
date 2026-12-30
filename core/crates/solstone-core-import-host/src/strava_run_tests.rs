@@ -1558,3 +1558,205 @@ fn a_refile_list_that_cant_be_parsed_stops_no_import_and_reaches_no_owner_words(
         .collect::<Vec<_>>();
     assert_eq!(aside, [garbage.to_vec()]);
 }
+
+/// An agent that may read body data anywhere in the journal.
+const AGENT: &str = "bearer:body-reader";
+
+/// Whether the owner's own search finds `words` in an entry whose id holds
+/// `within`, once search has taken in what changed.
+fn search_finds(root: &Path, words: &str, within: &str) -> bool {
+    solstone_core_indexer_store::todo::drain(
+        root,
+        solstone_core_indexer_store::todo::DrainOptions {
+            force: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, false).unwrap();
+    let request = solstone_core_indexer_query::SearchRequest {
+        query: format!("\"{words}\""),
+        limit: 50,
+        body_owner_words: true,
+        ..Default::default()
+    };
+    solstone_core_indexer_query::search(
+        root,
+        solstone_core_indexer_query::OwnerBoundary,
+        &request,
+        jiff::civil::date(2026, 10, 12),
+    )
+    .unwrap()
+    .results
+    .iter()
+    .any(|hit| hit.id.contains(within))
+}
+
+/// What there is of the workout on 2026-10-04: on the day page, which reads an
+/// activity from its line and a listed workout from its folders; the titles an
+/// agent lists; and whether search finds the workout by its name on Strava.
+fn seen(root: &Path) -> (Vec<String>, Vec<String>, bool) {
+    let day = "20261004";
+    let mut page = solstone_core_facets::load_activity_records_readable(root, "work", day, false)
+        .unwrap()
+        .iter()
+        .filter(|row| !solstone_core_facets::is_body_record(row))
+        .map(|row| row["id"].as_str().unwrap().to_owned())
+        .collect::<Vec<_>>();
+    let listed =
+        solstone_core_location::body_records::body_faces_range(root, "work", day, day, None, false)
+            .unwrap();
+    for face in listed.into_values().flatten() {
+        let face = solstone_core_location::body_records::face_json(&face);
+        page.push(face["accounts"][0]["state"].as_str().unwrap().to_owned());
+    }
+    let answer = solstone_core_mcp_endpoint::run_mcp_probe(
+        root,
+        AGENT,
+        "list_activities",
+        &json!({"from": day, "to": day}),
+    )
+    .unwrap();
+    let titles = answer["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|activity| activity["title"].as_str().unwrap().to_owned())
+        .collect();
+    (
+        page,
+        titles,
+        search_finds(root, "Hill repeats", "/import.strava/"),
+    )
+}
+
+/// A journal as a version that described workouts left it: three workouts from
+/// a real import, none of them listed, and an activity written about the first
+/// one, which the owner gave a title. Returns the import's id with it.
+fn journal_with_a_described_workout() -> (tempfile::TempDir, String) {
+    let journal = journal(&["work"]);
+    let root = journal.path();
+    let model = Model {
+        lock: root.join("imports/.strava"),
+        calls: Cell::new(0),
+    };
+    let csv = download(root, "");
+    let (run, id) = import(root, &csv, "20261010_100000", ImportFacet::None, &model);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert!(records(root, "work", "20261004").is_empty());
+    assert!(!root.join("imports/.strava-converted").exists());
+
+    for key in ["070000_300", "070500_300"] {
+        let talents = tile(root, "20261004", key).join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        fs::write(talents.join("facets.json"), r#"[{"facet":"work"}]"#).unwrap();
+    }
+    let line = json!({"id": "run_070000", "facet": "work", "activity": "running",
+        "segments": ["070000_300", "070500_300"], "level_avg": 0.5, "title": "Egret loop",
+        "description": "a stroll past the pier", "active_entities": [], "created_at": now_ms(),
+        "stream": "import.strava", "hidden": false,
+        "edits": [{"timestamp": "2026-10-11T08:00:00Z", "actor": "owner:update",
+            "fields": ["title"], "note": "", "set": {"title": "Egret loop"}}]});
+    let story = root.join("facets/work/activities/20261004/run_070000");
+    fs::create_dir_all(&story).unwrap();
+    fs::write(story.join("story.md"), "a stroll past the pier\n").unwrap();
+    fs::write(
+        root.join("facets/work/activities/20261004.jsonl"),
+        format!("{line}\n"),
+    )
+    .unwrap();
+
+    solstone_core_mcp_endpoint::PermissionStore::open(root)
+        .set_permission(
+            AGENT,
+            solstone_core_mcp_endpoint::ReadPermission {
+                categories: vec!["facets".to_owned(), "body".to_owned()],
+                scope: solstone_core_mcp_endpoint::ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    (journal, id)
+}
+
+/// Delete the workout described above, or the whole import it came in, as
+/// their pages do. Returns the trash item.
+fn delete(root: &Path, import: Option<&str>) -> String {
+    use solstone_core_removals::{Action, Page, Surface};
+    let index = solstone_core_indexer_store::retention::RetentionIndex::new(root);
+    let made = solstone_core_retention::made_from::NothingMade;
+    let imports = solstone_core_import::import_trash::Imports::new(&index, &made);
+    let web = |page| Surface::Web { page };
+    match import {
+        Some(id) => imports.trash(root, id, Action::ImportDelete, web(Page::Import)),
+        None => imports.trash_workout(root, "901", Action::WorkoutDelete, web(Page::Body)),
+    }
+    .unwrap()
+    .id
+}
+
+fn recover(root: &Path, item: &str) {
+    use solstone_core_removals::{Action, Page, Surface};
+    let surface = Surface::Web {
+        page: Page::Settings,
+    };
+    solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::attach(root, kinds, item, Action::Recover, surface)
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_workout_described_by_an_earlier_version_goes_and_comes_back_with_its_listing() {
+    for whole_import in [false, true] {
+        let (journal, id) = journal_with_a_described_workout();
+        let root = journal.path();
+        let titled = || vec!["Egret loop".to_owned()];
+        assert_eq!(
+            seen(root),
+            (vec!["run_070000".to_owned()], titled(), true),
+            "whole import: {whole_import}"
+        );
+        assert!(search_finds(root, "stroll past the pier", ""));
+
+        // What a start runs.
+        crate::strava_convert::sweep_strava_conversions(root);
+        let rows = records(root, "work", "20261004");
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        assert_eq!(rows[0]["source"], "body", "{rows:?}");
+        assert!(
+            rows[0]["converted"]["lines"]
+                .get("20261004|work|run_070000")
+                .is_some(),
+            "{rows:?}"
+        );
+        assert!(root.join("imports/.strava-converted").exists());
+        assert_eq!(
+            seen(root),
+            (vec!["live".to_owned()], titled(), true),
+            "whole import: {whole_import}"
+        );
+        // Only the owner's words carry over; the description is gone for good.
+        assert!(!search_finds(root, "stroll past the pier", ""));
+        assert!(
+            !root
+                .join("facets/work/activities/20261004/run_070000")
+                .exists()
+        );
+
+        // The day page keeps saying a workout was there and that the owner
+        // removed it. Nothing else shows it.
+        let item = delete(root, whole_import.then_some(id.as_str()));
+        assert_eq!(
+            seen(root),
+            (vec!["removed_by_you".to_owned()], Vec::new(), false),
+            "whole import: {whole_import}"
+        );
+
+        recover(root, &item);
+        assert_eq!(
+            seen(root),
+            (vec!["live".to_owned()], titled(), true),
+            "whole import: {whole_import}"
+        );
+    }
+}
