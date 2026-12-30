@@ -525,7 +525,7 @@ fn unlink_ignore_not_found(path: &Path) -> Result<bool, String> {
 
 fn read_regular_file_bytes(path: &Path) -> Result<Option<Vec<u8>>, String> {
     use std::io::Read;
-    let file = match crate::nofollow_open::open_regular_file(path) {
+    let file = match crate::nofollow_open::open_attachment_file(path) {
         Ok(file) => file,
         Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(err) => return Err(format!("open raw attachment failed: {err}")),

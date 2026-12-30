@@ -45,6 +45,15 @@ const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
 
 /// Open one regular source file without following its final path component.
 pub(crate) fn open_regular_file(path: &Path) -> io::Result<File> {
+    open_file(path, true)
+}
+
+/// Journal attachments also require a real containing directory.
+pub(crate) fn open_attachment_file(path: &Path) -> io::Result<File> {
+    open_file(path, false)
+}
+
+fn open_file(path: &Path, follow_parent: bool) -> io::Result<File> {
     let parent = path
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
@@ -52,13 +61,13 @@ pub(crate) fn open_regular_file(path: &Path) -> io::Result<File> {
     let leaf = path.file_name().ok_or_else(|| {
         io::Error::new(io::ErrorKind::InvalidInput, "body source has no file name")
     })?;
-    open_components(parent, &[leaf])
+    open_components(parent, &[leaf], follow_parent)
 }
 
 /// Open a regular, no-follow descendant beneath `root`.
 pub(crate) fn open_descendant_regular(root: &Path, relative: &str) -> io::Result<File> {
     let components = normal_components(Path::new(relative))?;
-    open_components(root, &components)
+    open_components(root, &components, false)
 }
 
 fn normal_components(path: &Path) -> io::Result<Vec<&OsStr>> {
@@ -74,12 +83,21 @@ fn normal_components(path: &Path) -> io::Result<Vec<&OsStr>> {
 }
 
 #[cfg(unix)]
-fn open_components(root: &Path, components: &[&OsStr]) -> io::Result<File> {
+fn open_components(root: &Path, components: &[&OsStr], follow_parent: bool) -> io::Result<File> {
     let (leaf, directories) = components
         .split_last()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "empty document path"))?;
 
-    let mut directory = open(root, DIRECTORY_FLAGS, Mode::empty()).map_err(nix_io)?;
+    let mut directory = open(
+        root,
+        if follow_parent {
+            DIRECTORY_FLAGS - OFlag::O_NOFOLLOW
+        } else {
+            DIRECTORY_FLAGS
+        },
+        Mode::empty(),
+    )
+    .map_err(nix_io)?;
     for component in directories {
         require_entry_kind(&directory, component, SFlag::S_IFDIR)?;
         directory =
@@ -119,10 +137,17 @@ fn nix_io(error: nix::errno::Errno) -> io::Error {
 }
 
 #[cfg(windows)]
-fn open_components(root: &Path, components: &[&OsStr]) -> io::Result<File> {
+fn open_components(root: &Path, components: &[&OsStr], follow_parent: bool) -> io::Result<File> {
     let directory = OpenOptions::new()
         .read(true)
-        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+        .custom_flags(
+            FILE_FLAG_BACKUP_SEMANTICS
+                | if follow_parent {
+                    0
+                } else {
+                    FILE_FLAG_OPEN_REPARSE_POINT
+                },
+        )
         .open(root)?;
     let metadata = directory.metadata()?;
     if !metadata.file_type().is_dir()
@@ -174,4 +199,31 @@ fn open_windows_descendant(
 #[cfg(windows)]
 fn flat_directory_io(error: solstone_core_journal_io::FlatDirectoryError) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, error)
+}
+
+#[cfg(feature = "full-tests")]
+#[test]
+fn import_choices_linked_parent_only_for_source_files() {
+    #[cfg(unix)]
+    use std::os::unix::fs::{symlink as symlink_dir, symlink as symlink_file};
+    #[cfg(windows)]
+    use std::os::windows::fs::{symlink_dir, symlink_file};
+    let temp = tempfile::tempdir().unwrap();
+    let folder = temp.path().join("folder");
+    let link = temp.path().join("link");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::write(folder.join("one"), "one").unwrap();
+    if let Err(error) = symlink_dir(&folder, &link) {
+        if cfg!(windows) && error.raw_os_error() == Some(1314) {
+            return;
+        }
+        panic!("{error}");
+    }
+    symlink_file(folder.join("one"), folder.join("two")).unwrap();
+    assert!(open_descendant_regular(&link, "one").is_err());
+    assert!(open_regular_file(&link.join("two")).is_err());
+    assert!(open_regular_file(&folder).is_err());
+    assert!(open_attachment_file(&link.join("one")).is_err());
+    open_attachment_file(&folder.join("one")).unwrap();
+    open_regular_file(&link.join("one")).unwrap();
 }

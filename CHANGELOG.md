@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- you can now bring in a file through a link to its folder.
 - when you brought in Daylio or Day One entries, your journal couldn't read some older time zone names. it now recognizes those names.
 - paragraphs in a Gemini answer could run together. your journal now keeps the paragraph breaks.
 - long paragraphs in web pages, books and email files could break into short lines when you brought them in. your journal now keeps the paragraphs together.
