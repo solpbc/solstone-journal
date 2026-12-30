@@ -1,0 +1,29 @@
+{
+  "description": "Second instruction line in the Today getting-started agent setup card after copying the MCP command.",
+  "context": "Journal window, Today getting-started card, under \"connect an agent\". $command is a literal inline code span (<code>/mcp</code>), $agent is the agent name (for example \"Claude Code\"), and $connector is a literal inline code span (<code>journal</code>). Keep all three placeholders intact and place them in natural word order for your language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "agent",
+      "type": "string"
+    },
+    {
+      "name": "connector",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cff3601dad627f53e36679d8629544f4f4bac95a0fb39fcfb51f1a7b1453f5c4",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

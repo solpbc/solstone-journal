@@ -393,7 +393,7 @@ const argTokenRoundtripOk =
 // Verify renderEnglish resolves dashboard state/copy keys to bracketed en-XA strings.
 scenarios.add('i18n.dashboard_state_keys');
 for (const id of [
-  'journal.window.home.visible.text.say.something.next',
+  'journal.window.home.proof.nothing.heard',
   'journal.window.shared.app.label.disable',
   'journal.window.shared.status.pane.post.failed',
   'journal.window.network.device.label.saving',

@@ -3447,3 +3447,7 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = memeriksa pengalaman yang tumpang tindih
 
 journal.window.thinking.runs.suggest.facts = mengusulkan fakta tentang entitas
+
+journal.window.speakers.source.system = audio sistem
+
+journal.window.speakers.source.imported = diimpor

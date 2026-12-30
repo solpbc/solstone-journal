@@ -3131,6 +3131,153 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
     await settle();
     assert(vitals(), `${retry} recovery paints from its pulse`);
   }
+  // Non-English (ja) proof states and agent command step through both
+  // setSurfaceHtml (renderPulse) and updateGettingStartedSurface (insert + update).
+  function runJapaneseGettingStartedChecks() {
+    const jaDoc = new DOMDocument();
+    jaDoc.documentElement = { lang: 'ja' };
+    const jaRoot = jaDoc.createElement('div');
+    jaRoot.setAttribute('data-home-root', '');
+    const jaSurface = jaDoc.createElement('div');
+    jaSurface.id = 'pulse-surface';
+    jaRoot.appendChild(jaSurface);
+    jaDoc.appendChild(jaRoot);
+
+    const jaWin = {
+      document: jaDoc,
+      location: { pathname: '/app/home/', search: '', hash: '', href: 'http://localhost/app/home/' },
+      addEventListener() {},
+      removeEventListener() {},
+      setTimeout: () => 1,
+      clearTimeout() {},
+      matchMedia: () => ({ matches: false }),
+      JournalClock: { today: () => '20261230', dayKey: () => '20261230', placeNote: () => '' },
+      JournalFormat: { timestamp: (ts) => `FMT(${ts})`, day: (d) => String(d), duration: (s) => `${s}s` },
+      AppServices: { escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') },
+      ConveyIcons: { svg: () => '' },
+      CONVEY_COPY: {},
+      appEvents: { listen: () => () => {}, linkLost: () => false, onLink: () => () => {} },
+      apiJson: () => Promise.resolve({}),
+    };
+    jaWin.window = jaWin;
+    jaWin.globalThis = jaWin;
+    const jaCtx = vm.createContext(jaWin);
+    vm.runInContext(withViewRuntime(source, 'home'), jaCtx);
+    const jaHome = jaWin.__home_test;
+    jaHome.setSurface(jaSurface);
+    jaHome.setRoot(jaRoot);
+
+    const textOf = (node) => {
+      if (!node) return '';
+      if (node.nodeValue !== undefined) return node.nodeValue;
+      return (node.children || []).map(textOf).join('');
+    };
+
+    const i18n = jaWin.JournalI18n;
+    assert.strictEqual(i18n.locale, 'ja', 'ja harness runs in Japanese locale');
+    const ts = '2026-12-30T14:05:00Z';
+    const fmt = jaWin.JournalFormat.timestamp(ts);
+    const readyDoor = { enabled: true, listening: true, address: 'http://127.0.0.1:7659/mcp' };
+    const xssQuote = '<img src=x onerror=alert(1)>';
+
+    const timedProofs = [
+      { state: 'transcribing', id: 'journal.window.home.proof.transcribing', proof: { state: 'transcribing', start_at: ts } },
+      { state: 'nothing_heard', id: 'journal.window.home.proof.nothing.heard', proof: { state: 'nothing_heard', start_at: ts } },
+      { state: 'failed', id: 'journal.window.home.proof.failed', proof: { state: 'failed', start_at: ts, href: '/app/health/' } },
+      { state: 'heard', id: 'journal.window.home.proof.heard.saved', proof: { state: 'heard', start_at: ts, href: '/app/memories/test', fresh: false } },
+    ];
+
+    // 1. Initial paint via renderPulse (setSurfaceHtml): heard fresh + agent command step.
+    jaHome.setState({
+      firstMinutesPayload: {
+        window_open: true,
+        devices_known: true,
+        devices: [],
+        checks: { phone: false, thinking: true },
+        proof: { state: 'heard', start_at: ts, href: '/app/memories/test', text: xssQuote, fresh: true },
+      },
+      setupPayload: null,
+      agentsPayload: { connections: [], local_agent_helpers: true, local_door: readyDoor },
+      agentsSettled: true,
+      firstMinutesClosed: false,
+    });
+    jaHome.renderPulse(welcomePulse);
+
+    const assertFreshAndAgent = (phase) => {
+      const freshP = jaSurface.querySelector('[data-proof-heard-fresh]');
+      assert(freshP, `${phase}: fresh heard paragraph present`);
+      const q = freshP.querySelector('q');
+      assert(q, `${phase}: fresh heard hydrates <q>`);
+      assert.strictEqual(freshP.querySelector('img'), null, `${phase}: XSS payload stays text`);
+      assert.strictEqual(textOf(q), xssQuote, `${phase}: <q> holds literal quote text`);
+      const expectedFresh = i18n.render('journal.window.home.proof.heard.fresh', [['time', fmt], ['quote', xssQuote]]);
+      assert.strictEqual(textOf(freshP), expectedFresh, `${phase}: fresh heard renders ja catalog message`);
+      assert.notStrictEqual(
+        textOf(freshP),
+        i18n.renderEnglish('journal.window.home.proof.heard.fresh', [['time', fmt], ['quote', xssQuote]]),
+        `${phase}: fresh heard does not fall back to English`,
+      );
+
+      const authP = jaSurface.querySelector('[data-agent-authenticate-step]');
+      assert(authP, `${phase}: agent authenticate paragraph present`);
+      const codes = authP.querySelectorAll('code').map(textOf);
+      assert.deepStrictEqual(codes, ['/mcp', 'journal'], `${phase}: inline code elements preserved`);
+      const expectedAuth = i18n.render('journal.window.home.setup.agent.authenticate.step', [
+        ['command', '/mcp'], ['agent', 'Claude Code'], ['connector', 'journal'],
+      ]);
+      assert.strictEqual(textOf(authP), expectedAuth, `${phase}: agent step renders ja catalog message`);
+      assert.notStrictEqual(
+        textOf(authP),
+        i18n.renderEnglish('journal.window.home.setup.agent.authenticate.step', [
+          ['command', '/mcp'], ['agent', 'Claude Code'], ['connector', 'journal'],
+        ]),
+        `${phase}: agent step does not fall back to English`,
+      );
+    };
+    assertFreshAndAgent('setSurfaceHtml');
+
+    // 2. updateGettingStartedSurface initial insert (after removing card) and in-place update.
+    jaHome.setState({ firstMinutesPayload: { window_open: false } });
+    jaHome.updateGettingStartedSurface();
+    assert.strictEqual(jaSurface.querySelector('[data-home-surface="getting-started"]'), null, 'card removed when window closes');
+
+    jaHome.setState({
+      firstMinutesPayload: {
+        window_open: true,
+        devices_known: true,
+        devices: [],
+        checks: { phone: false, thinking: true },
+        proof: { state: 'heard', start_at: ts, href: '/app/memories/test', text: xssQuote, fresh: true },
+      },
+    });
+    jaHome.updateGettingStartedSurface();
+    assertFreshAndAgent('updateGettingStartedSurface:insert');
+
+    jaHome.updateGettingStartedSurface();
+    assertFreshAndAgent('updateGettingStartedSurface:update');
+
+    // 3. Remaining 4 timed proof states in ja.
+    for (const tc of timedProofs) {
+      jaHome.setState({
+        firstMinutesPayload: {
+          window_open: true,
+          devices_known: true,
+          devices: [],
+          checks: { phone: false, thinking: true },
+          proof: tc.proof,
+        },
+      });
+      jaHome.updateGettingStartedSurface();
+      const step = jaSurface.querySelector(`[data-proof-state="${tc.state}"]`);
+      assert(step, `${tc.id}: proof step present`);
+      const paragraphs = step.querySelectorAll('p').map(textOf);
+      const expected = i18n.render(tc.id, [['time', fmt]]);
+      assert(paragraphs.includes(expected), `${tc.id}: renders ja catalog sentence`);
+      assert.notStrictEqual(expected, i18n.renderEnglish(tc.id, [['time', fmt]]), `${tc.id}: differs from English`);
+    }
+  }
+
+  runJapaneseGettingStartedChecks();
 }
 
 runTests().catch((err) => {

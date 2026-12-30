@@ -2297,8 +2297,6 @@ journal.window.home.setup.action.choose = 选择 →
 
 journal.window.home.setup.action.finish = 完成 →
 
-journal.window.home.setup.agent.choose.connector = 在{ $slot1 }{ $agent } 里，选择
-
 journal.window.home.setup.agent.description = 让{ $slot1 }{ $agent }{ $slot2 }或其他智能体读取你的 journal。
 
 journal.window.home.setup.phone.download = 前往{ $slot1 }{ $site }，在手机上安装 solstone，然后与你的 journal 配对。
@@ -2445,8 +2443,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = 添加你的手机
 
-journal.window.home.visible.text.and.authenticate = 并验证身份。
-
 journal.window.home.visible.text.choose.another.way.when.you.re = 你准备好后再选另一种方式。在那之前，你的 journal 留着全部内容。
 
 journal.window.home.visible.text.connect.an.agent = 连接智能体
@@ -2455,17 +2451,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = 关联�
 
 journal.window.home.visible.text.connections.found.in.your.journal = 在你的 journal 里找到的关联
 
-journal.window.home.visible.text.couldn.t.be.written.out = 起无法转写。
-
 journal.window.home.visible.text.downloading.the.local.model = 正在下载本机模型
 
 journal.window.home.visible.text.downloading.the.speech.model = 正在下载语音模型
 
-journal.window.home.visible.text.from = 从
-
 journal.window.home.visible.text.from.your.devices.and.apps = 来自你的设备和应用
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = 起还没有转写。
 
 journal.window.home.visible.text.it.appears.here.as.text = 它会在这里显示为文本。
 
@@ -2480,8 +2470,6 @@ journal.window.home.visible.text.next = 下一个
 journal.window.home.visible.text.no.direct.connections.yet = 还没有直接关联。
 
 journal.window.home.visible.text.no.named.connections.yet = 还没有已命名的关联。
-
-journal.window.home.visible.text.no.speech.was.found.in.the = 没有发现语音，这段开始于
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写成文稿的内容。
 
@@ -2505,23 +2493,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = 大声说一句话
 
 journal.window.home.visible.text.some.source.material.was.unavailable = 部分来源材料不可用：
 
-journal.window.home.visible.text.speech.from = 语音从
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = 本机模型没有下载完成。
 
-journal.window.home.visible.text.the.segment.from = 这段从
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = 语音模型没有下载完成。
-
-journal.window.home.visible.text.then.type = 然后输入
 
 journal.window.home.visible.text.this.isn.t.right = 这不对
 
 journal.window.home.visible.text.try.again = 重试
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = 正在等待下一段。这可能需要几分钟。
-
-journal.window.home.visible.text.was.written.out = 起已转写。
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = 这份摘要涵盖的内容没有和它一起保存。
 
@@ -3771,7 +3751,6 @@ journal.window.shared.move.reload.action = 打开
 
 journal.window.shared.change.not.saved = 这次操作没有完成。连接到你的 journal 后，请再做一次。
 
-
 journal.window.shared.question.visible.text.cancel = 取消
 
 journal.window.shared.question.visible.text.name = 名称
@@ -4615,7 +4594,6 @@ journal.window.year.year.invalid = 无法使用这个年份。
 
 journal.window.year.year.invalid.detail = 无效的年份，应为 YYYY
 
-
 journal.window.home.languages.hosted.unavailable.heading = confidential processing 不支持{ $language }语音
 
 journal.window.home.languages.hosted.unavailable.action = 打开思考
@@ -4727,7 +4705,6 @@ journal.window.view.memories.description = 你的 journal 中某天的照片、�
 journal.window.view.memories.label = 记忆
 journal.window.view.memories.source = 来自你的设备和导入内容
 
-journal.window.home.visible.text.say.something.next = 。说点什么，它就会出现在下一段里。
 journal.window.items.error.more = 无法加载更多项。重试。
 journal.window.search.glow.modality.tapped = 轻点
 journal.window.shared.app.label.disable = 停用
@@ -5290,3 +5267,15 @@ journal.window.home.week.peek.open.briefing = 打开简报 →
 journal.window.home.week.peek.open.briefing.accessible.name = 打开 { $day } 的简报
 
 journal.window.search.hit.also.matched = 此处还匹配了：{ $kinds }
+
+journal.window.home.proof.transcribing = { $time } 这一段还没有转写。
+
+journal.window.home.proof.nothing.heard = { $time } 这一段里没有检测到语音。说点什么，下一段里就会显示你说的话。
+
+journal.window.home.proof.failed = { $time } 这一段无法转写。
+
+journal.window.home.proof.heard.fresh = { $time }：{ $quote }
+
+journal.window.home.proof.heard.saved = { $time } 的语音已转写。
+
+journal.window.home.setup.agent.authenticate.step = 然后在 { $agent } 中输入 { $command }，选择 { $connector } 并验证身份。

@@ -3447,3 +3447,7 @@ journal.window.thinking.window.state.text.tool.calls = lần gọi công cụ
 journal.window.thinking.window.state.text.under = dưới 1%
 
 journal.window.thinking.window.state.text.your.endpoint = điểm cuối của bạn
+
+journal.window.speakers.source.system = âm thanh hệ thống
+
+journal.window.speakers.source.imported = đã nhập

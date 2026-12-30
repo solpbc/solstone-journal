@@ -1,0 +1,21 @@
+{
+  "description": "Status line on the Today getting-started card when older speech was transcribed and saved.",
+  "context": "Journal window, Today getting-started card, followed by an \"open it\" link. $time is always a date and a time (JournalFormat.timestamp), like \"Nov 17, 2:05 PM\" or \"17. Nov., 14:05\", with a year when it isn't this one. It is never a word like \"today\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "60b9f031b425d891b84e8706740950b73ccf14b1ed002b3f70656e33268a0db1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

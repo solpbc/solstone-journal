@@ -2357,8 +2357,6 @@ journal.window.home.setup.action.choose = ఎంచుకోండి →
 
 journal.window.home.setup.action.finish = పూర్తి చేయండి →
 
-journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 } లో, ఎంచుకోండి
-
 journal.window.home.setup.agent.description = మీ జర్నల్‌ను{ $slot1 }{ $agent }{ $slot2 } లేదా మరో ఏజెంట్ చదవనివ్వండి.
 
 journal.window.home.setup.phone.download = మీ ఫోన్‌లో solstoneను{ $slot1 }{ $site } నుంచి పొందండి, తర్వాత మీ జర్నల్‌తో పెయిరింగ్ చేయండి.
@@ -2520,8 +2518,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = మీ ఫోన్‌ను చేర్చండి
 
-journal.window.home.visible.text.and.authenticate = ఆపై మీ గుర్తింపును ధృవీకరించండి.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = మీరు సిద్ధంగా ఉన్నప్పుడు మరో విధం ఎంచుకోండి. అప్పటి వరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
 journal.window.home.visible.text.connect.an.agent = ఏజెంట్‌ను కనెక్ట్ చేయండి
@@ -2530,17 +2526,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = కన�
 
 journal.window.home.visible.text.connections.found.in.your.journal = మీ జర్నల్‌లో దొరికిన కనెక్షన్‌లు
 
-journal.window.home.visible.text.couldn.t.be.written.out = లిపిలోకి మార్చలేకపోయాం.
-
 journal.window.home.visible.text.downloading.the.local.model = లోకల్ మోడల్ డౌన్‌లోడ్ అవుతోంది
 
 journal.window.home.visible.text.downloading.the.speech.model = మాట మోడల్ డౌన్‌లోడ్ అవుతోంది
 
-journal.window.home.visible.text.from = సమయం
-
 journal.window.home.visible.text.from.your.devices.and.apps = మీ పరికరాలు, యాప్‌ల నుండి
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = ఇంకా లిపిలోకి మార్చలేదు.
 
 journal.window.home.visible.text.it.appears.here.as.text = అది ఇక్కడ వచనంగా కనిపిస్తుంది.
 
@@ -2555,8 +2545,6 @@ journal.window.home.visible.text.next = తర్వాత
 journal.window.home.visible.text.no.direct.connections.yet = నేరుగా కనెక్షన్‌లు ఇంకా లేవు.
 
 journal.window.home.visible.text.no.named.connections.yet = పేరున్న కనెక్షన్‌లు ఇంకా లేవు.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = మాటలు గుర్తించని సెగ్మెంట్ సమయం:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = నిన్న నుండి రాయడానికి ఏమీ లేదు.
 
@@ -2580,23 +2568,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = ఒక వాక్�
 
 journal.window.home.visible.text.some.source.material.was.unavailable = కొంత మూల సమాచారం అందుబాటులో లేదు:
 
-journal.window.home.visible.text.speech.from = మాటలు వినిపించిన సమయం:
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = లోకల్ మోడల్ డౌన్‌లోడ్ పూర్తి కాలేదు.
 
-journal.window.home.visible.text.the.segment.from = సెగ్మెంట్ సమయం:
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = మాట మోడల్ డౌన్‌లోడ్ పూర్తి కాలేదు.
-
-journal.window.home.visible.text.then.type = తర్వాత టైప్ చేయండి
 
 journal.window.home.visible.text.this.isn.t.right = ఇది సరైనది కాదు
 
 journal.window.home.visible.text.try.again = మళ్ళీ ప్రయత్నించండి
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = తర్వాతి సెగ్మెంట్ కోసం వేచి ఉంది. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.
-
-journal.window.home.visible.text.was.written.out = మాటలను లిపిలోకి మార్చాం.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం ఏ అంశాలను వివరిస్తుందో దానితో పాటు సేవ్ కాలేదు.
 
@@ -3892,7 +3872,6 @@ journal.window.shared.move.reload.action = తెరవండి
 
 journal.window.shared.change.not.saved = అది పూర్తి కాలేదు. మీ జర్నల్‌కు కనెక్ట్ అయ్యాక దాన్ని మళ్ళీ చేయండి.
 
-
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి
 
 journal.window.shared.question.visible.text.name = పేరు
@@ -4746,7 +4725,6 @@ journal.window.tiles.err.unsupportedheader = ఈ టైల్‌లో మద్
 journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssemblyను వాడుతున్నట్టు కనిపిస్తోంది, టైల్ వ్యూలో దానికి మద్దతు లేదు.
 journal.window.chrome.portal.english.notice = సేవల పోర్టల్‌లోని కొన్ని దశలు ఇంగ్లీష్‌లో ఉన్నాయి. మీకు ప్రశ్నలు ఉంటే, support.solstone.app లో అడగండి.
 
-
 journal.window.home.languages.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ లేదు
 
 journal.window.home.languages.hosted.unavailable.action = ఆలోచన తెరవండి
@@ -4860,7 +4838,6 @@ journal.window.view.memories.description = మీ జర్నల్‌లోన
 journal.window.view.memories.label = జ్ఞాపకాలు
 journal.window.view.memories.source = మీ పరికరాలు, దిగుమతుల నుండి
 
-journal.window.home.visible.text.say.something.next = . ఏదైనా చెప్పండి, తర్వాతి దానిలో కనిపిస్తుంది.
 journal.window.items.error.more = మరిన్ని అంశాలను లోడ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.window.search.glow.modality.tapped = ట్యాప్ చేసినవి
 journal.window.shared.app.label.disable = డిసేబుల్ చేయండి
@@ -5437,3 +5414,15 @@ journal.window.home.week.peek.open.briefing = బ్రీఫింగ్ తె
 journal.window.home.week.peek.open.briefing.accessible.name = { $day } కోసం బ్రీఫింగ్ తెరవండి
 
 journal.window.search.hit.also.matched = ఇక్కడ ఇవి కూడా సరిపోలాయి: { $kinds }
+
+journal.window.home.proof.transcribing = { $time } నాటి సెగ్మెంట్‌ను ఇంకా లిపిలోకి మార్చలేదు.
+
+journal.window.home.proof.nothing.heard = { $time } నాటి సెగ్మెంట్‌లో మాటలేవీ వినిపించలేదు. ఏదైనా చెప్పండి. మీరు చెప్పింది తర్వాతి సెగ్మెంట్‌లో కనిపిస్తుంది.
+
+journal.window.home.proof.failed = { $time } నాటి సెగ్మెంట్‌ను లిపిలోకి మార్చలేకపోయాం.
+
+journal.window.home.proof.heard.fresh = { $time } నాటిది: { $quote }
+
+journal.window.home.proof.heard.saved = { $time } నాటి మాటలను లిపిలోకి మార్చాం.
+
+journal.window.home.setup.agent.authenticate.step = తర్వాత { $agent } లో { $command } టైప్ చేసి, { $connector } ఎంచుకుని మీ గుర్తింపును ధృవీకరించండి.

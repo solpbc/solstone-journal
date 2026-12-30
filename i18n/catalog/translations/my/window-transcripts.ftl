@@ -400,7 +400,6 @@ journal.window.health.history.caught.up.since = { $day } အထိ နောက�
 
 journal.window.health.history.cost.consent = ယခင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
-
 journal.window.health.history.rate.hourly = တစ်နာရီလျှင် { $rate } ခန့်
 
 journal.window.health.importer.open.import = ထည့်သွင်းထားသည့်အရာ ဖွင့်
@@ -1178,7 +1177,6 @@ journal.window.health.visible.text.processing.details = စီမံလုပ်
 journal.window.health.visible.text.processing.status.unavailable = စီမံလုပ်ဆောင်မှု အခြေအနေ မရနိုင်ပါ။
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = ဂျာနယ် စတင်ကတည်းက ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို အသုံးပြုခဲ့သည့် ပရိုဂရမ်များ။ ဤစာရင်းသည် သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာပေါ်တွင်သာ ရှိနေသည်။
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။
 
@@ -1989,7 +1987,6 @@ journal.window.speakers.copy.keep.separate.confirm = ဟုတ်သည်၊ �
 journal.window.speakers.copy.load.error = ဤအသံကို တင်၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.speakers.copy.near.match.band = ဂျာနယ်ထဲတွင် ရှိပြီးသားလား။
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ဂျာနယ်ထဲတွင် နောက်ဆုံး တွေ့ခဲ့သည်မှာ
 
@@ -4264,7 +4261,6 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = ဓာ
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ဤအပိုင်းတွင် တည်နေရာသာ ရှိသည်။
 
-
 journal.window.transcripts.speech.bound.language = ပြောဆိုသည့် ဘာသာစကား: { $language }
 
 journal.window.transcripts.speech.origin.override = ဤအသံဖိုင်အတွက် ပြောင်းထားသည်
@@ -5011,3 +5007,7 @@ journal.window.transcripts.social.kind.whitewind.article = WhiteWind ဆော�
 journal.window.notifications.security.resolved.device = "{ $device_name }" အတွက် လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ဖြေရှင်းပြီး
 
 journal.window.notifications.security.withdrawn.device = "{ $device_name }" အတွက် လုံခြုံရေး အပ်ဒိတ် အသိပေးချက် ပြန်ရုပ်သိမ်းပြီး
+
+journal.window.speakers.source.system = စနစ်အသံ
+
+journal.window.speakers.source.imported = ထည့်သွင်းထားသည်

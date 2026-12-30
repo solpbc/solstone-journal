@@ -3165,8 +3165,6 @@ journal.window.home.setup.action.choose = 선택 →
 
 journal.window.home.setup.action.finish = 마치기 →
 
-journal.window.home.setup.agent.choose.connector = ,{ $slot1 }{ $agent }에서 선택할 항목:
-
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }또는 다른 에이전트가{ $slot2 }내 저널을 읽을 수 있게 합니다.
 
 journal.window.home.setup.phone.download = { $site }에서{ $slot1 }휴대전화용 solstone 앱을 받은 뒤 내 저널과 페어링하세요.
@@ -3309,8 +3307,6 @@ journal.window.home.today.summary.not.written.yet = 아직 오늘 요약이 작�
 
 journal.window.home.visible.text.add.your.phone = 휴대전화 추가
 
-journal.window.home.visible.text.and.authenticate = 선택 후 인증하세요.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = 준비되면 다른 방식을 선택하세요. 그때까지 내 저널이 모든 내용을 보관합니다.
 
 journal.window.home.visible.text.connect.an.agent = 에이전트 연결
@@ -3319,17 +3315,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = 지금�
 
 journal.window.home.visible.text.connections.found.in.your.journal = 내 저널에서 찾은 연관성
 
-journal.window.home.visible.text.couldn.t.be.written.out = 전사문을 작성하지 못했습니다.
-
 journal.window.home.visible.text.downloading.the.local.model = 로컬 모델 다운로드 중
 
 journal.window.home.visible.text.downloading.the.speech.model = 음성 인식 모델 다운로드 중
 
-journal.window.home.visible.text.from = 음성 시각
-
 journal.window.home.visible.text.from.your.devices.and.apps = 내 기기와 앱에서
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = 아직 전사문이 작성되지 않았습니다.
 
 journal.window.home.visible.text.it.appears.here.as.text = 여기에 텍스트로 표시됩니다.
 
@@ -3344,8 +3334,6 @@ journal.window.home.visible.text.next = 다음
 journal.window.home.visible.text.no.direct.connections.yet = 직접적인 연관성이 아직 없습니다.
 
 journal.window.home.visible.text.no.named.connections.yet = 이름 붙은 연관성이 아직 없습니다.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = 음성이 없는 구간 시각:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 어제 정리 글로 작성할 내용이 없습니다.
 
@@ -3367,27 +3355,17 @@ journal.window.home.visible.text.previous = 이전
 
 journal.window.home.visible.text.say.a.sentence.out.loud = 소리 내어 한 문장을 말해 보세요
 
-journal.window.home.visible.text.say.something.next = . 무언가 말하면 다음 구간에 표시됩니다.
-
 journal.window.home.visible.text.some.source.material.was.unavailable = 일부 원본 자료를 사용할 수 없었습니다:
-
-journal.window.home.visible.text.speech.from = 음성 시각:
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = 로컬 모델 다운로드가 끝나지 않았습니다.
 
-journal.window.home.visible.text.the.segment.from = 구간 시각:
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = 음성 인식 모델 다운로드가 끝나지 않았습니다.
-
-journal.window.home.visible.text.then.type = 다음으로 입력:
 
 journal.window.home.visible.text.this.isn.t.right = 사실과 다름
 
 journal.window.home.visible.text.try.again = 다시 시도
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = 다음 구간을 기다리는 중입니다. 몇 분 걸릴 수 있습니다.
-
-journal.window.home.visible.text.was.written.out = 전사문이 작성되었습니다.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = 이 요약에 포함된 내용은 함께 저장되지 않았습니다.
 
@@ -3922,3 +3900,15 @@ journal.window.view.year.label = 연도
 journal.window.view.year.source = 내 저널이 보관하는 내용에서 집계됨
 
 journal.window.home.languages.hosted.unavailable.body = { $language } 언어로 설정된 오디오는 내 저널에서 대기하며 외부로 전송되지 않습니다. 내 저널이 있는 컴퓨터에서 전사하려면 생각 페이지에서 "서비스에서 오디오 전사" 스위치를 끄세요.
+
+journal.window.home.proof.transcribing = { $time } 구간의 전사문이 아직 작성되지 않았습니다.
+
+journal.window.home.proof.nothing.heard = { $time } 구간에서 음성을 찾지 못했습니다. 무언가 말하면 다음 구간에 표시됩니다.
+
+journal.window.home.proof.failed = { $time } 구간의 전사문을 작성하지 못했습니다.
+
+journal.window.home.proof.heard.fresh = { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = { $time } 음성의 전사문이 작성되었습니다.
+
+journal.window.home.setup.agent.authenticate.step = 다음으로 { $agent }에서 { $command } 명령을 입력하고 { $connector } 항목을 선택한 뒤 인증하세요.

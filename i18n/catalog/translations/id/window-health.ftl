@@ -3101,8 +3101,6 @@ journal.window.home.setup.action.choose = pilih →
 
 journal.window.home.setup.action.finish = selesaikan →
 
-journal.window.home.setup.agent.choose.connector = di{ $slot1 }{ $agent }, pilih
-
 journal.window.home.setup.agent.description = biarkan{ $slot1 }{ $agent }{ $slot2 }atau agen lain membaca jurnal Anda.
 
 journal.window.home.setup.phone.download = dapatkan solstone di ponsel Anda di{ $slot1 }{ $site }, lalu pasangkan dengan jurnal Anda.
@@ -3243,8 +3241,6 @@ journal.window.home.today.summary.not.written.yet = ringkasan hari ini belum dit
 
 journal.window.home.visible.text.add.your.phone = tambahkan ponsel Anda
 
-journal.window.home.visible.text.and.authenticate = dan autentikasi.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = pilih cara lain saat Anda siap. jurnal Anda menyimpan semuanya sampai saat itu.
 
 journal.window.home.visible.text.connect.an.agent = hubungkan agen
@@ -3253,17 +3249,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = keterka
 
 journal.window.home.visible.text.connections.found.in.your.journal = keterkaitan yang ditemukan di jurnal Anda
 
-journal.window.home.visible.text.couldn.t.be.written.out = tidak dapat dituliskan.
-
 journal.window.home.visible.text.downloading.the.local.model = mengunduh model lokal
 
 journal.window.home.visible.text.downloading.the.speech.model = mengunduh model ucapan
 
-journal.window.home.visible.text.from = dari
-
 journal.window.home.visible.text.from.your.devices.and.apps = dari perangkat dan aplikasi Anda
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = belum dituliskan.
 
 journal.window.home.visible.text.it.appears.here.as.text = muncul di sini sebagai teks.
 
@@ -3278,8 +3268,6 @@ journal.window.home.visible.text.next = berikutnya
 journal.window.home.visible.text.no.direct.connections.yet = belum ada keterkaitan langsung.
 
 journal.window.home.visible.text.no.named.connections.yet = belum ada keterkaitan bernama.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = tidak ada ucapan terdeteksi dalam segmen dari
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = tidak ada apa pun dari kemarin untuk ditulis.
 
@@ -3301,27 +3289,17 @@ journal.window.home.visible.text.previous = sebelumnya
 
 journal.window.home.visible.text.say.a.sentence.out.loud = ucapkan satu kalimat dengan lantang
 
-journal.window.home.visible.text.say.something.next = . ucapkan sesuatu, dan itu akan muncul di segmen berikutnya.
-
 journal.window.home.visible.text.some.source.material.was.unavailable = sebagian bahan sumber tidak tersedia:
-
-journal.window.home.visible.text.speech.from = ucapan dari
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = model lokal tidak selesai diunduh.
 
-journal.window.home.visible.text.the.segment.from = segmen dari
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = model ucapan tidak selesai diunduh.
-
-journal.window.home.visible.text.then.type = lalu ketik
 
 journal.window.home.visible.text.this.isn.t.right = ini tidak benar
 
 journal.window.home.visible.text.try.again = coba lagi
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = menunggu segmen berikutnya. ini dapat memakan waktu beberapa menit.
-
-journal.window.home.visible.text.was.written.out = sudah dituliskan.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = yang dicakup ringkasan ini tidak disimpan bersamanya.
 
@@ -3989,3 +3967,15 @@ journal.window.home.shape.suggestions.review = saran untuk ditinjau
 journal.window.home.week.peek.open.briefing = buka ringkasan →
 
 journal.window.home.week.peek.open.briefing.accessible.name = buka ringkasan untuk { $day }
+
+journal.window.home.proof.transcribing = segmen dari { $time } belum dituliskan.
+
+journal.window.home.proof.nothing.heard = tidak ada ucapan yang ditemukan dalam segmen dari { $time }. ucapkan sesuatu, dan itu akan muncul di segmen berikutnya.
+
+journal.window.home.proof.failed = segmen dari { $time } tidak dapat dituliskan.
+
+journal.window.home.proof.heard.fresh = dari { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = ucapan dari { $time } sudah dituliskan.
+
+journal.window.home.setup.agent.authenticate.step = lalu ketik { $command } di { $agent }, pilih { $connector }, dan lakukan autentikasi.

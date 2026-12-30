@@ -3446,3 +3446,7 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = 겹치는 경험 확인
 
 journal.window.thinking.runs.suggest.facts = 개체 정보 제안
+
+journal.window.speakers.source.system = 시스템 오디오
+
+journal.window.speakers.source.imported = 가져옴

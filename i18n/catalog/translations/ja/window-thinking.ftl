@@ -3447,3 +3447,7 @@ journal.window.thinking.runs.quoted.task = 「{ $task }」
 journal.window.thinking.runs.review.experiences = 重なっている体験の確認
 
 journal.window.thinking.runs.suggest.facts = エンティティの事実の提案
+
+journal.window.speakers.source.system = システムの音声
+
+journal.window.speakers.source.imported = インポート済み

@@ -12106,8 +12106,6 @@ journal.window.home.setup.action.choose = choose →
 
 journal.window.home.setup.action.finish = finish →
 
-journal.window.home.setup.agent.choose.connector = in{ $slot1 }{ $agent }, choose
-
 journal.window.home.setup.agent.description = let{ $slot1 }{ $agent }{ $slot2 }or another agent read your journal.
 
 journal.window.home.setup.phone.download = get solstone on your phone at{ $slot1 }{ $site }, then pair it with your journal.
@@ -12128,8 +12126,6 @@ journal.window.home.text.the.backup.key.couldn.t.open = the backup key couldn't 
 
 journal.window.home.visible.text.add.your.phone = add your phone
 
-journal.window.home.visible.text.and.authenticate = and authenticate.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = choose another way when you're ready. your journal keeps everything until then.
 
 journal.window.home.visible.text.connect.an.agent = connect an agent
@@ -12138,17 +12134,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = connect
 
 journal.window.home.visible.text.connections.found.in.your.journal = connections found in your journal
 
-journal.window.home.visible.text.couldn.t.be.written.out = couldn't be written out.
-
 journal.window.home.visible.text.downloading.the.local.model = downloading the local model
 
 journal.window.home.visible.text.downloading.the.speech.model = downloading the speech model
 
-journal.window.home.visible.text.from = from
-
 journal.window.home.visible.text.from.your.devices.and.apps = from your devices and apps
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = hasn't been written out yet.
 
 journal.window.home.visible.text.it.appears.here.as.text = it appears here as text.
 
@@ -12163,8 +12153,6 @@ journal.window.home.visible.text.next = next
 journal.window.home.visible.text.no.direct.connections.yet = no direct connections yet.
 
 journal.window.home.visible.text.no.named.connections.yet = no named connections yet.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = no speech was found in the segment from
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nothing from yesterday to write up.
 
@@ -12188,23 +12176,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = say a sentence out lo
 
 journal.window.home.visible.text.some.source.material.was.unavailable = some source material was unavailable:
 
-journal.window.home.visible.text.speech.from = speech from
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = the local model didn't finish downloading.
 
-journal.window.home.visible.text.the.segment.from = the segment from
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = the speech model didn't finish downloading.
-
-journal.window.home.visible.text.then.type = then type
 
 journal.window.home.visible.text.this.isn.t.right = this isn't right
 
 journal.window.home.visible.text.try.again = try again
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = waiting for the next segment. this can take a few minutes.
-
-journal.window.home.visible.text.was.written.out = was written out.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = what this summary covers wasn't saved with it.
 
@@ -33973,8 +33953,6 @@ journal.window.health.glance.devices.inspect = inspect device
 
 journal.window.health.status.not.adding = not adding
 
-journal.window.home.visible.text.say.something.next = . say something, and it shows up in the next one.
-
 journal.window.shared.app.label.disable = disable
 
 journal.window.shared.status.pane.post.failed = couldn't complete that action. try again.
@@ -34390,3 +34368,19 @@ journal.window.thinking.runs.find.experiences = finding experiences in a facet
 journal.window.thinking.runs.suggest.facts = suggesting facts about entities
 
 journal.window.thinking.runs.quoted.task = "{ $task }"
+
+journal.window.home.proof.transcribing = the segment from { $time } hasn't been written out yet.
+
+journal.window.home.proof.nothing.heard = no speech was found in the segment from { $time }. say something, and it shows up in the next one.
+
+journal.window.home.proof.failed = the segment from { $time } couldn't be written out.
+
+journal.window.home.proof.heard.fresh = from { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = speech from { $time } was written out.
+
+journal.window.home.setup.agent.authenticate.step = then type { $command } in { $agent }, choose { $connector } and authenticate.
+
+journal.window.speakers.source.system = system audio
+
+journal.window.speakers.source.imported = imported

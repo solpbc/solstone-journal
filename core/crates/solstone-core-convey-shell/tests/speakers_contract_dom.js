@@ -511,7 +511,7 @@ function journal(copy) {
   };
 }
 
-function makePage(env, address = `/app/speakers/${DAY}`, { answers, place, looks } = {}) {
+function makePage(env, address = `/app/speakers/${DAY}`, { answers, place, looks, lang } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -528,6 +528,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers, place, looks
     reload() { loads.push('reload'); },
   };
   const doc = makeDocument(location);
+  if (lang) doc.documentElement.lang = lang;
   doc.loads = loads;
   const clock = makeClock();
   const calls = [];
@@ -2018,6 +2019,88 @@ module.exports = async function speakersContractCases(manifestDir) {
     const others = card().querySelectorAll('a').filter((a) => a.getAttribute('href').startsWith(`/app/speakers/${DAY}#`));
     assert.deepStrictEqual(others.map((a) => a.dataset.placePart), ['lines'], 'its day, at its lines');
     assert.notStrictEqual(look.textContent, card().querySelector('[data-place-part="lines"]').textContent);
+  });
+
+  await test('speakers day view localizes source labels, joins badges with JournalI18n.list, and escapes tab attributes in ja', async () => {
+    const hostileSource = 'a" onclick="x"><img src=x>';
+    const multiSeg = {
+      key: '090000_300', stream: 'mic', stream_layout: 'named', day: DAY,
+      start: '09:00', end: '09:05', duration: 300, speaker_count: 1,
+      sources: ['mic_audio', 'sys_audio', 'audio', 'imported_audio'],
+      attribution_needs_review: 0,
+    };
+    const hostileSeg = {
+      key: '100000_300', stream: 'mic', stream_layout: 'named', day: DAY,
+      start: '10:00', end: '10:05', duration: 300, speaker_count: 1,
+      sources: ['mic_audio', hostileSource],
+      attribution_needs_review: 0,
+    };
+    const teachReview = {
+      day: DAY, stream: 'mic', stream_layout: 'named', segment_key: '090000_300',
+      segment: { key: '090000_300', start: '09:00', end: '09:05' },
+      source: 'sys_audio',
+      audio_file: `/app/speakers/api/audio/${DAY}/090000_300.flac`,
+      has_labels: true,
+      summary: { total: 1, confirmed: 0, needs_review: 0 },
+      all_entities: [{ entity_id: 'owner', name: 'Me', is_principal: true }],
+      sentences: [
+        { id: 1, text: 'owner sample line', start: 0, end: 3, duration_s: 3, has_embedding: true, speaker_entity_id: null, candidate: null },
+      ],
+    };
+    const base = journal(env.copy);
+    const p = await boot(env, `/app/speakers/${DAY}#owner-teach`, {
+      lang: 'ja',
+      answers(url, opts) {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/speakers/api/owner/status') {
+          return { status: 'confirmed', relabel: null, confirmed_count: 1 };
+        }
+        if (u.pathname === `/app/speakers/api/segments/${DAY}`) {
+          return { segments: [multiSeg, hostileSeg], total: 2 };
+        }
+        if (u.pathname.startsWith('/app/speakers/api/segments/')) {
+          return { segments: [], total: 0 };
+        }
+        if (u.pathname.startsWith(`/app/speakers/api/review/${DAY}/`)) {
+          return teachReview;
+        }
+        return base(url, opts);
+      },
+    });
+    const i18n = p.window.JournalI18n;
+    assert.strictEqual(i18n.locale, 'ja');
+    const lblMic = i18n.render('journal.window.transcripts.signals.row.microphone');
+    const lblSys = i18n.render('journal.window.speakers.source.system');
+    const lblAudio = i18n.render('journal.window.transcripts.visible.text.audio');
+    const lblImported = i18n.render('journal.window.speakers.source.imported');
+    assert.notStrictEqual(lblMic, i18n.renderEnglish('journal.window.transcripts.signals.row.microphone'));
+    assert.notStrictEqual(lblSys, i18n.renderEnglish('journal.window.speakers.source.system'));
+    assert.notStrictEqual(lblAudio, i18n.renderEnglish('journal.window.transcripts.visible.text.audio'));
+    assert.notStrictEqual(lblImported, i18n.renderEnglish('journal.window.speakers.source.imported'));
+
+    const badge = p.qa('.spk-source-badge')[0];
+    assert.ok(badge, 'multi-source segment renders source badge');
+    const expectedBadge = i18n.list([lblMic, lblSys, lblImported]);
+    assert.strictEqual(badge.textContent, expectedBadge, 'badge uses localized source labels and JournalI18n.list');
+    assert.ok(badge.textContent.includes('、') && !badge.textContent.includes(', '), badge.textContent);
+
+    segmentItems(p)[0].click();
+    for (let i = 0; i < 6; i += 1) await settle();
+    const tabs = p.qa('.spk-source-tab').map((b) => b.textContent.trim());
+    assert.deepStrictEqual(tabs, [lblMic, lblSys, lblAudio, lblImported], 'source tabs render localized labels for all four sources');
+
+    const teachMeta = p.q('.spk-owner-teach-meta');
+    assert.ok(teachMeta, 'owner teach card renders metadata');
+    assert.ok(teachMeta.textContent.includes(lblSys), `owner teach meta uses localized system label: ${teachMeta.textContent}`);
+
+    // Select the second segment carrying a hostile source string and verify escaping.
+    segmentItems(p)[1].click();
+    await settle();
+    const hostileTabs = p.qa('.spk-source-tab');
+    assert.strictEqual(hostileTabs.length, 2);
+    assert.strictEqual(p.q('img'), null, 'hostile source does not inject HTML');
+    assert.strictEqual(hostileTabs[1].getAttribute('data-source'), hostileSource, 'data-source attribute is escaped');
+    assert.strictEqual(hostileTabs[1].getAttribute('data-place-part'), `source ${hostileSource}`, 'data-place-part attribute is escaped');
   });
   return cases;
 };

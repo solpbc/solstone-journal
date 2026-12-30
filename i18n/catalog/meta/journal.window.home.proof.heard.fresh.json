@@ -1,0 +1,25 @@
+{
+  "description": "Status line on the Today getting-started card quoting speech heard in a recent segment.",
+  "context": "Journal window, Today getting-started card, followed by an \"open it\" link. $time is always a date and a time (JournalFormat.timestamp), like \"Nov 17, 2:05 PM\" or \"17. Nov., 14:05\", with a year when it isn't this one. It is never a word like \"today\". $quote is rendered inside an HTML <q> element, which supplies your language's quotation marks automatically; do not wrap { $quote } in extra quotation marks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    },
+    {
+      "name": "quote",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "552abdd0be5db2b89f93efdd26fae5c16dff6b2e2a84362c6a884596c59a146e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

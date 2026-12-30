@@ -3632,3 +3632,7 @@ journal.window.thinking.window.state.text.tool.calls = टूल कॉल
 journal.window.thinking.window.state.text.under = 1% पेक्षा कमी
 
 journal.window.thinking.window.state.text.your.endpoint = तुमचा एंडपॉइंट
+
+journal.window.speakers.source.system = सिस्टम ऑडिओ
+
+journal.window.speakers.source.imported = इंपोर्ट केलेले

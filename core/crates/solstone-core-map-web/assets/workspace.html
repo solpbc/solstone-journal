@@ -1312,7 +1312,7 @@ button.map-month-row:hover { background: var(--cream); }
 
   function withinName(within) {
     if (!within) return "";
-    return [within.neighbourhood, within.locality].filter(Boolean).join(", ");
+    return window.JournalI18n.list([within.neighbourhood, within.locality].filter(Boolean));
   }
 
   function pathView(pathname = window.location?.pathname) {
@@ -4139,7 +4139,7 @@ button.map-month-row:hover { background: var(--cream); }
         }
         const inArea = activeCellObj && activeCellObj.days.includes(dObj.day);
         const places = st === 'elsewhere'
-          ? m.choices.filter((c) => c.days.includes(dObj.day)).map((c) => c.name).join(', ')
+          ? window.JournalI18n.list(m.choices.filter((c) => c.days.includes(dObj.day)).map((c) => c.name))
           : '';
         const message = inArea ? 'journal.window.map.calendar.day.name.selected' : 'journal.window.map.calendar.day.name';
         const label = window.JournalI18n.render(message, [

@@ -448,7 +448,6 @@ journal.window.health.history.caught.up.since = { $day } से आगे का
 
 journal.window.health.history.cost.consent = { $recordings } पुराने खंडों, { $day_outputs } दैनिक नतीजों और { $activities } गतिविधियों का काम पूरा करने में आपके चुने हुए मॉडल का इस्तेमाल होगा। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा।
 
-
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
 
 journal.window.health.importer.open.import = इंपोर्ट खोलें
@@ -1313,7 +1312,6 @@ journal.window.health.visible.text.processing.details = प्रोसेसि
 journal.window.health.visible.text.processing.status.unavailable = प्रोसेसिंग की स्थिति उपलब्ध नहीं है।
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = इस जर्नल के शुरू होने के बाद जिन प्रोग्रामों ने बिना ब्राउज़र के इस तक पहुँच बनाई, उनकी सूची। यह सूची आपके जर्नल के कंप्यूटर पर रहती है।
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = कतार में मौजूद काम की स्थिति उपलब्ध नहीं है।
 
@@ -2230,7 +2228,6 @@ journal.window.speakers.copy.keep.separate.confirm = हाँ, कोई नय
 journal.window.speakers.copy.load.error = यह आवाज़ लोड नहीं हो सकी। फिर कोशिश करें।
 
 journal.window.speakers.copy.near.match.band = पहले से आपके जर्नल में है?
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = आपके जर्नल में आखिरी बार
 
@@ -4780,7 +4777,6 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = फ़
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = इस खंड में सिर्फ़ स्थान का डेटा है।
 
-
 journal.window.transcripts.speech.bound.language = बोली जाने वाली भाषा: { $language }
 
 journal.window.transcripts.speech.origin.override = इस रिकॉर्डिंग के लिए बदली गई
@@ -5600,3 +5596,7 @@ journal.window.transcripts.social.kind.whitewind.article = WhiteWind लेख
 journal.window.notifications.security.resolved.device = "{ $device_name }" के लिए सुरक्षा अपडेट की सूचना हल हो गई
 
 journal.window.notifications.security.withdrawn.device = "{ $device_name }" के लिए सुरक्षा अपडेट की सूचना वापस ली गई
+
+journal.window.speakers.source.system = सिस्टम ऑडियो
+
+journal.window.speakers.source.imported = इंपोर्ट किया गया

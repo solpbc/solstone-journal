@@ -400,7 +400,6 @@ journal.window.health.history.caught.up.since = ประมวลผลปร�
 
 journal.window.health.history.cost.consent = การประมวลผลช่วงเก่า { $recordings } ช่วง ผลลัพธ์รายวัน { $day_outputs } รายการ และกิจกรรม { $activities } รายการให้เสร็จ จะใช้โมเดลที่คุณเลือก และผู้ให้บริการของคุณอาจคิดค่าใช้จ่ายเพิ่ม งานของวันนี้จะทำก่อน
 
-
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
 
 journal.window.health.importer.open.import = เปิดรายการนำเข้า
@@ -1178,7 +1177,6 @@ journal.window.health.visible.text.processing.details = รายละเอี
 journal.window.health.visible.text.processing.status.unavailable = ไม่มีข้อมูลสถานะการประมวลผล
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = โปรแกรมที่เชื่อมต่อกับ journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่ journal ของคุณเริ่มทำงาน รายการนี้เก็บอยู่บนคอมพิวเตอร์ของ journal ของคุณ
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = ไม่มีข้อมูลสถานะงานในคิว
 
@@ -1983,7 +1981,6 @@ journal.window.speakers.copy.keep.separate.confirm = ใช่ เป็นค�
 journal.window.speakers.copy.load.error = โหลดเสียงนี้ไม่ได้ ลองอีกครั้ง
 
 journal.window.speakers.copy.near.match.band = อยู่ใน journal ของคุณแล้วไหม?
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ล่าสุดใน journal ของคุณ
 
@@ -4256,7 +4253,6 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = รู
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง
 
-
 journal.window.transcripts.speech.bound.language = ภาษาที่พูด: { $language }
 
 journal.window.transcripts.speech.origin.override = เปลี่ยนสำหรับไฟล์บันทึกเสียงนี้
@@ -5001,3 +4997,7 @@ journal.window.transcripts.social.kind.whitewind.article = บทความ Wh
 journal.window.notifications.security.resolved.device = ประกาศอัปเดตความปลอดภัยสำหรับ "{ $device_name }" คลี่คลายแล้ว
 
 journal.window.notifications.security.withdrawn.device = ถอนประกาศอัปเดตความปลอดภัยสำหรับ "{ $device_name }" แล้ว
+
+journal.window.speakers.source.system = เสียงระบบ
+
+journal.window.speakers.source.imported = นำเข้าแล้ว

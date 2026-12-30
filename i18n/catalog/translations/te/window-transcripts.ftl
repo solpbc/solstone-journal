@@ -436,7 +436,6 @@ journal.window.health.history.caught.up.since = చరిత్రలో { $day 
 
 journal.window.health.history.cost.consent = పాత సెగ్మెంట్‌లు { $recordings }, రోజువారీ అవుట్‌పుట్‌లు { $day_outputs }, కార్యకలాపాలు { $activities } పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
-
 journal.window.health.history.rate.hourly = గంటకు దాదాపు { $rate }
 
 journal.window.health.importer.open.import = దిగుమతి తెరవండి
@@ -1299,7 +1298,6 @@ journal.window.health.visible.text.processing.details = ప్రాసెస్
 journal.window.health.visible.text.processing.status.unavailable = ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = మీ జర్నల్ మొదలైనప్పటి నుంచి బ్రౌజర్ లేకుండా దానికి కనెక్ట్ అయిన ప్రోగ్రామ్‌లు. ఈ జాబితా మీ జర్నల్ ఉన్న కంప్యూటర్‌లోనే ఉంటుంది.
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = వరుసలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
 
@@ -2193,7 +2191,6 @@ journal.window.speakers.copy.keep.separate.confirm = అవును, కొత�
 journal.window.speakers.copy.load.error = ఈ గొంతు లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.speakers.copy.near.match.band = ఇప్పటికే మీ జర్నల్‌లో ఉందా?
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = మీ జర్నల్‌లో చివరిసారి
 
@@ -4666,7 +4663,6 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = ఫో
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ఈ సెగ్మెంట్ లొకేషన్‌ను మాత్రమే ఉంచుతుంది.
 
-
 journal.window.transcripts.speech.bound.language = మాట్లాడే భాష: { $language }
 
 journal.window.transcripts.speech.origin.override = ఈ రికార్డింగ్ కోసం మార్చబడింది
@@ -5486,3 +5482,7 @@ journal.window.transcripts.social.kind.whitewind.article = WhiteWind వ్య�
 journal.window.notifications.security.resolved.device = "{ $device_name }" కోసం భద్రతా అప్‌డేట్ నోటీసు పరిష్కారమైంది
 
 journal.window.notifications.security.withdrawn.device = "{ $device_name }" కోసం భద్రతా అప్‌డేట్ నోటీసు వెనక్కి తీసుకోబడింది
+
+journal.window.speakers.source.system = సిస్టమ్ ఆడియో
+
+journal.window.speakers.source.imported = దిగుమతి

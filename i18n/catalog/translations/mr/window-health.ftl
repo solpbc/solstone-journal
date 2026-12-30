@@ -3465,8 +3465,6 @@ journal.window.home.setup.action.choose = निवडा →
 
 journal.window.home.setup.action.finish = पूर्ण करा →
 
-journal.window.home.setup.agent.choose.connector = { $slot1 }{ $agent } मध्ये, निवडा
-
 journal.window.home.setup.agent.description = { $slot1 }{ $agent }{ $slot2 }किंवा दुसऱ्या एजंटला तुमचे जर्नल वाचू द्या.
 
 journal.window.home.setup.phone.download = { $slot1 }{ $site } वर तुमच्या फोनसाठी solstone घ्या, मग ते तुमच्या जर्नलशी पेअर करा.
@@ -3628,8 +3626,6 @@ journal.window.home.today.summary.not.written.yet = आजचा सारां
 
 journal.window.home.visible.text.add.your.phone = तुमचा फोन जोडा
 
-journal.window.home.visible.text.and.authenticate = आणि ओळख पडताळा.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = तुम्ही तयार असाल तेव्हा दुसरा मार्ग निवडा. तोपर्यंत तुमचे जर्नल सर्वकाही ठेवते.
 
 journal.window.home.visible.text.connect.an.agent = एजंट कनेक्ट करा
@@ -3638,17 +3634,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = सध�
 
 journal.window.home.visible.text.connections.found.in.your.journal = तुमच्या जर्नलमध्ये सापडलेले संबंध
 
-journal.window.home.visible.text.couldn.t.be.written.out = लिहून काढता आला नाही.
-
 journal.window.home.visible.text.downloading.the.local.model = लोकल मॉडेल डाउनलोड होत आहे
 
 journal.window.home.visible.text.downloading.the.speech.model = स्पीच मॉडेल डाउनलोड होत आहे
 
-journal.window.home.visible.text.from = वेळ
-
 journal.window.home.visible.text.from.your.devices.and.apps = तुमच्या डिव्हाइस आणि ॲप्समधून
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = अजून लिहून काढलेला नाही.
 
 journal.window.home.visible.text.it.appears.here.as.text = ते येथे मजकूर म्हणून दिसते.
 
@@ -3663,8 +3653,6 @@ journal.window.home.visible.text.next = पुढे
 journal.window.home.visible.text.no.direct.connections.yet = अजून थेट संबंध नाहीत.
 
 journal.window.home.visible.text.no.named.connections.yet = अजून नाव दिलेले संबंध नाहीत.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = या भागात बोलणे आढळले नाही:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = कालच्या दिवसातील लिहिण्यासारखे काहीही नाही.
 
@@ -3686,27 +3674,17 @@ journal.window.home.visible.text.previous = मागे
 
 journal.window.home.visible.text.say.a.sentence.out.loud = एक वाक्य मोठ्याने बोला
 
-journal.window.home.visible.text.say.something.next = . काहीतरी बोला, म्हणजे ते पुढच्या भागात दिसेल.
-
 journal.window.home.visible.text.some.source.material.was.unavailable = काही मूळ माहिती उपलब्ध नव्हती:
-
-journal.window.home.visible.text.speech.from = या वेळचे बोलणे:
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = लोकल मॉडेलचे डाउनलोड पूर्ण झाले नाही.
 
-journal.window.home.visible.text.the.segment.from = या वेळचा भाग:
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = स्पीच मॉडेलचे डाउनलोड पूर्ण झाले नाही.
-
-journal.window.home.visible.text.then.type = मग टाइप करा
 
 journal.window.home.visible.text.this.isn.t.right = हे बरोबर नाही
 
 journal.window.home.visible.text.try.again = पुन्हा प्रयत्न करा
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = पुढील भागाची वाट पाहत आहे. याला काही मिनिटे लागू शकतात.
-
-journal.window.home.visible.text.was.written.out = लिहून काढले.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = या सारांशात काय समाविष्ट आहे ते यासोबत सेव्ह केलेले नव्हते.
 
@@ -4263,3 +4241,15 @@ journal.window.home.shape.suggestions.review = तपासण्यासाठ
 journal.window.home.week.peek.open.briefing = गोषवारा उघडा →
 
 journal.window.home.week.peek.open.briefing.accessible.name = { $day } साठी गोषवारा उघडा
+
+journal.window.home.proof.transcribing = { $time } चा भाग अजून लिहून काढलेला नाही.
+
+journal.window.home.proof.nothing.heard = { $time } च्या भागात बोलणे आढळले नाही. काहीतरी बोला, म्हणजे ते पुढच्या भागात दिसेल.
+
+journal.window.home.proof.failed = { $time } चा भाग लिहून काढता आला नाही.
+
+journal.window.home.proof.heard.fresh = { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = { $time } चे बोलणे लिहून काढले आहे.
+
+journal.window.home.setup.agent.authenticate.step = मग { $agent } मध्ये { $command } टाइप करा, { $connector } निवडा आणि ओळख पडताळा.

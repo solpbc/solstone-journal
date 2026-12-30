@@ -2172,8 +2172,6 @@ journal.window.home.setup.action.choose = เลือก →
 
 journal.window.home.setup.action.finish = ทำให้เสร็จ →
 
-journal.window.home.setup.agent.choose.connector = ใน{ $slot1 }{ $agent } ให้เลือก
-
 journal.window.home.setup.agent.description = ให้{ $slot1 }{ $agent }{ $slot2 }หรือเอเจนต์อื่นอ่าน journal ของคุณ
 
 journal.window.home.setup.phone.download = ดาวน์โหลด solstone ลงโทรศัพท์จาก{ $slot1 }{ $site } แล้วจับคู่กับ journal ของคุณ
@@ -2310,8 +2308,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = เพิ่มโทรศัพท์ของคุณ
 
-journal.window.home.visible.text.and.authenticate = และยืนยันตัวตน
-
 journal.window.home.visible.text.choose.another.way.when.you.re = เลือกวิธีอื่นเมื่อคุณพร้อม journal ของคุณจะเก็บทุกอย่างไว้จนกว่าจะถึงตอนนั้น
 
 journal.window.home.visible.text.connect.an.agent = เชื่อมต่อเอเจนต์
@@ -2320,17 +2316,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = ตอ�
 
 journal.window.home.visible.text.connections.found.in.your.journal = ความเชื่อมโยงที่พบใน journal ของคุณ
 
-journal.window.home.visible.text.couldn.t.be.written.out = เขียนออกมาไม่ได้
-
 journal.window.home.visible.text.downloading.the.local.model = กำลังดาวน์โหลดโมเดลที่ทำงานบนเครื่อง
 
 journal.window.home.visible.text.downloading.the.speech.model = กำลังดาวน์โหลดโมเดลเสียงพูด
 
-journal.window.home.visible.text.from = จาก
-
 journal.window.home.visible.text.from.your.devices.and.apps = จากอุปกรณ์และแอปของคุณ
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = ยังไม่ได้เขียนออกมา
 
 journal.window.home.visible.text.it.appears.here.as.text = ข้อมูลจะแสดงเป็นข้อความที่นี่
 
@@ -2345,8 +2335,6 @@ journal.window.home.visible.text.next = ถัดไป
 journal.window.home.visible.text.no.direct.connections.yet = ยังไม่มีความเชื่อมโยงโดยตรง
 
 journal.window.home.visible.text.no.named.connections.yet = ยังไม่มีความเชื่อมโยงที่ระบุชื่อ
-
-journal.window.home.visible.text.no.speech.was.found.in.the = ไม่พบเสียงพูดในช่วงตั้งแต่
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ไม่มีข้อมูลจากเมื่อวานให้เขียนสรุป
 
@@ -2370,23 +2358,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = พูดหนึ่
 
 journal.window.home.visible.text.some.source.material.was.unavailable = ข้อมูลต้นทางบางส่วนใช้ไม่ได้:
 
-journal.window.home.visible.text.speech.from = เสียงพูดจาก
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = ดาวน์โหลดโมเดลที่ทำงานบนเครื่องไม่เสร็จ
 
-journal.window.home.visible.text.the.segment.from = ช่วงตั้งแต่
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = ดาวน์โหลดโมเดลเสียงพูดไม่เสร็จ
-
-journal.window.home.visible.text.then.type = จากนั้นพิมพ์
 
 journal.window.home.visible.text.this.isn.t.right = ข้อมูลนี้ไม่ถูกต้อง
 
 journal.window.home.visible.text.try.again = ลองอีกครั้ง
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = กำลังรอช่วงถัดไป อาจใช้เวลาสักสองสามนาที
-
-journal.window.home.visible.text.was.written.out = เขียนออกมาแล้ว
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = ไม่ได้บันทึกขอบเขตไว้พร้อมกับสรุปนี้
 
@@ -3625,7 +3605,6 @@ journal.window.shared.move.reload.action = เปิด
 
 journal.window.shared.change.not.saved = ดำเนินการไม่สำเร็จ ทำอีกครั้งเมื่อเชื่อมต่อกับ journal ของคุณแล้ว
 
-
 journal.window.shared.question.visible.text.cancel = ยกเลิก
 
 journal.window.shared.question.visible.text.name = ชื่อ
@@ -4438,7 +4417,6 @@ journal.window.year.year.invalid = ใช้ปีนั้นไม่ได้
 
 journal.window.year.year.invalid.detail = ปีไม่ถูกต้อง ต้องอยู่ในรูปแบบ YYYY
 
-
 journal.window.home.languages.hosted.unavailable.heading = การถอดเสียงภาษา{ $language }ใช้บน confidential processing ไม่ได้
 
 journal.window.home.languages.hosted.unavailable.action = เปิดหน้าการคิด
@@ -4550,7 +4528,6 @@ journal.window.view.memories.description = รูปภาพ บทสนทน
 journal.window.view.memories.label = ความทรงจำ
 journal.window.view.memories.source = จากอุปกรณ์และรายการนำเข้าของคุณ
 
-journal.window.home.visible.text.say.something.next =  ลองพูดอะไรสักอย่าง แล้วจะแสดงในรอบถัดไป
 journal.window.items.error.more = โหลดรายการเพิ่มเติมไม่ได้ ลองอีกครั้ง
 journal.window.search.glow.modality.tapped = โน้ตที่แตะ
 journal.window.shared.app.label.disable = ปิดใช้งาน
@@ -5113,3 +5090,15 @@ journal.window.home.week.peek.open.briefing = เปิดสรุป →
 journal.window.home.week.peek.open.briefing.accessible.name = เปิดสรุปของ { $day }
 
 journal.window.search.hit.also.matched = ที่ตรงกันเพิ่มเติมตรงนี้: { $kinds }
+
+journal.window.home.proof.transcribing = ยังไม่ได้ถอดเสียงช่วง { $time }
+
+journal.window.home.proof.nothing.heard = ไม่พบเสียงพูดในช่วง { $time } ลองพูดอะไรสักอย่าง แล้วคำพูดของคุณจะปรากฏในช่วงถัดไป
+
+journal.window.home.proof.failed = ถอดเสียงช่วง { $time } ไม่สำเร็จ
+
+journal.window.home.proof.heard.fresh = จาก { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = ถอดเสียงพูดในช่วง { $time } เป็นข้อความแล้ว
+
+journal.window.home.setup.agent.authenticate.step = จากนั้นพิมพ์ { $command } ใน { $agent } เลือก { $connector } และยืนยันตัวตน

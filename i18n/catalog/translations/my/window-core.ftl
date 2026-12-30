@@ -2172,8 +2172,6 @@ journal.window.home.setup.action.choose = ရွေး →
 
 journal.window.home.setup.action.finish = အပြီးသတ် →
 
-journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 }တွင် ရွေးပါ
-
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }သို့မဟုတ် အခြားအေးဂျင့်ကို{ $slot2 }ဂျာနယ် ဖတ်ခွင့်ပေးပါ။
 
 journal.window.home.setup.phone.download = { $site }{ $slot1 }မှ solstone ကို ဖုန်းတွင် ထည့်ပြီး ဂျာနယ်နှင့် တွဲချိတ်ပါ။
@@ -2311,8 +2309,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = ဖုန်း ထည့်
 
-journal.window.home.visible.text.and.authenticate = ပြီးလျှင် ဝင်ရောက်ခွင့် အတည်ပြုပါ။
-
 journal.window.home.visible.text.choose.another.way.when.you.re = အဆင်သင့်ဖြစ်လျှင် အခြားနည်းလမ်း ရွေးပါ။ ထိုအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
 
 journal.window.home.visible.text.connect.an.agent = အေးဂျင့် ချိတ်ဆက်
@@ -2321,17 +2317,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = လေ�
 
 journal.window.home.visible.text.connections.found.in.your.journal = ဂျာနယ်တွင် တွေ့ထားသည့် ဆက်စပ်မှုများ
 
-journal.window.home.visible.text.couldn.t.be.written.out = စာသားအဖြစ် မရေးနိုင်ပါ။
-
 journal.window.home.visible.text.downloading.the.local.model = စက်တွင်းမော်ဒယ် ဒေါင်းလုဒ်လုပ်နေသည်
 
 journal.window.home.visible.text.downloading.the.speech.model = စကားသံမော်ဒယ် ဒေါင်းလုဒ်လုပ်နေသည်
 
-journal.window.home.visible.text.from = အချိန် —
-
 journal.window.home.visible.text.from.your.devices.and.apps = စက်များနှင့် အက်ပ်များမှ
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = စာသားအဖြစ် မရေးရသေးပါ။
 
 journal.window.home.visible.text.it.appears.here.as.text = ဤနေရာတွင် စာသားအဖြစ် ပေါ်သည်။
 
@@ -2346,8 +2336,6 @@ journal.window.home.visible.text.next = နောက်တစ်ခု
 journal.window.home.visible.text.no.direct.connections.yet = တိုက်ရိုက် ဆက်စပ်မှု မရှိသေးပါ။
 
 journal.window.home.visible.text.no.named.connections.yet = အမည်ပါသည့် ဆက်စပ်မှု မရှိသေးပါ။
-
-journal.window.home.visible.text.no.speech.was.found.in.the = စကားသံ မတွေ့သည့် အပိုင်း၏ အချိန် —
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = မနေ့က အကြောင်း ရေးစရာ ဘာမှ မရှိပါ။
 
@@ -2371,23 +2359,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = စာကြောင
 
 journal.window.home.visible.text.some.source.material.was.unavailable = မူရင်းအချက်အလက် အချို့ မရနိုင်ပါ —
 
-journal.window.home.visible.text.speech.from = စကားသံ၏ အချိန် —
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = စက်တွင်းမော်ဒယ် ဒေါင်းလုဒ် မပြီးပါ။
 
-journal.window.home.visible.text.the.segment.from = အပိုင်း၏ အချိန် —
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = စကားသံမော်ဒယ် ဒေါင်းလုဒ် မပြီးပါ။
-
-journal.window.home.visible.text.then.type = ပြီးလျှင် ရိုက်ထည့်ပါ
 
 journal.window.home.visible.text.this.isn.t.right = ဤသည်မှာ မမှန်ပါ
 
 journal.window.home.visible.text.try.again = ထပ်စမ်းပါ
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = နောက်အပိုင်းကို စောင့်နေသည်။ မိနစ်အနည်းငယ် ကြာနိုင်သည်။
-
-journal.window.home.visible.text.was.written.out = စာသားအဖြစ် ရေးပြီးပါပြီ။
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = အနှစ်ချုပ်တွင် မည်သည့်အရာများ ပါဝင်သည်ကို အတူ မသိမ်းထားပါ။
 
@@ -3628,7 +3608,6 @@ journal.window.shared.move.reload.action = ဖွင့်ပါ
 
 journal.window.shared.change.not.saved = မအောင်မြင်ခဲ့ပါ။ သင့်ဂျာနယ်နှင့် ချိတ်ဆက်ပြီးသည့်အခါ ထပ်လုပ်ပါ။
 
-
 journal.window.shared.question.visible.text.cancel = ပယ်ဖျက်
 
 journal.window.shared.question.visible.text.name = အမည်
@@ -4442,7 +4421,6 @@ journal.window.year.year.invalid = ထိုနှစ်ကို သုံး�
 journal.window.year.year.invalid.detail = နှစ် မမှန်ပါ။ YYYY ပုံစံ ဖြစ်ရမည်
 journal.window.chrome.portal.english.notice = ဝန်ဆောင်မှုစာမျက်နှာရှိ အဆင့်အချို့သည် အင်္ဂလိပ်ဘာသာဖြင့် ဖြစ်သည်။ မေးခွန်းများ ရှိပါက support.solstone.app တွင် မေးမြန်းပါ။
 
-
 journal.window.home.languages.hosted.unavailable.heading = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် { $language } စကားသံ မရပါ
 
 journal.window.home.languages.hosted.unavailable.action = စဉ်းစားမှု ဖွင့်
@@ -4554,7 +4532,6 @@ journal.window.view.memories.description = သင့်ဂျာနယ်ထဲ�
 journal.window.view.memories.label = အမှတ်တရများ
 journal.window.view.memories.source = သင့်စက်များနှင့် ထည့်သွင်းမှုများမှ
 
-journal.window.home.visible.text.say.something.next = ။ တစ်ခုခု ပြောကြည့်ပါ၊ နောက်တစ်ကြိမ်တွင် ပေါ်လာမည်။
 journal.window.items.error.more = နောက်ထပ် အရာများ ဖွင့်မရခဲ့ပါ။ ထပ်စမ်းပါ။
 journal.window.search.glow.modality.tapped = နှိပ်ထည့်ထားသည့် မှတ်စု
 journal.window.shared.app.label.disable = ပိတ်ထား
@@ -5118,3 +5095,15 @@ journal.window.home.week.peek.open.briefing = အနှစ်ချုပ်က�
 journal.window.home.week.peek.open.briefing.accessible.name = { $day } အတွက် အနှစ်ချုပ်ကို ဖွင့်
 
 journal.window.search.hit.also.matched = ဤနေရာတွင်လည်း ကိုက်ညီသည်: { $kinds }
+
+journal.window.home.proof.transcribing = { $time } မှ အပိုင်းကို စာသားအဖြစ် မရေးရသေးပါ။
+
+journal.window.home.proof.nothing.heard = { $time } မှ အပိုင်းတွင် စကားသံ မတွေ့ပါ။ တစ်ခုခု ပြောကြည့်ပါ၊ နောက်အပိုင်းတွင် ပေါ်လာမည်။
+
+journal.window.home.proof.failed = { $time } မှ အပိုင်းကို စာသားအဖြစ် မရေးနိုင်ပါ။
+
+journal.window.home.proof.heard.fresh = { $time } မှ: { $quote }
+
+journal.window.home.proof.heard.saved = { $time } မှ စကားသံကို စာသားအဖြစ် ရေးပြီးပါပြီ။
+
+journal.window.home.setup.agent.authenticate.step = ပြီးလျှင် { $agent } တွင် { $command } ကို ရိုက်ထည့်ပါ။ { $connector } ကို ရွေးပြီး အထောက်အထား အတည်ပြုပါ။

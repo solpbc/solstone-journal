@@ -2355,8 +2355,6 @@ journal.window.home.setup.action.choose = wählen →
 
 journal.window.home.setup.action.finish = fertigstellen →
 
-journal.window.home.setup.agent.choose.connector = in{ $slot1 }{ $agent }, wähle
-
 journal.window.home.setup.agent.description = lass{ $slot1 }{ $agent }{ $slot2 }oder einen anderen Agenten dein Journal lesen.
 
 journal.window.home.setup.phone.download = hol dir solstone auf dein Telefon unter{ $slot1 }{ $site }, dann kopple es mit deinem Journal.
@@ -2518,8 +2516,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = dein Telefon hinzufügen
 
-journal.window.home.visible.text.and.authenticate = und authentifiziere dich.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = wähle einen anderen Weg, wenn du bereit bist. dein Journal behält bis dahin alles.
 
 journal.window.home.visible.text.connect.an.agent = Agenten verbinden
@@ -2528,17 +2524,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = Verbind
 
 journal.window.home.visible.text.connections.found.in.your.journal = in deinem Journal gefundene Verbindungen
 
-journal.window.home.visible.text.couldn.t.be.written.out = konnte nicht transkribiert werden.
-
 journal.window.home.visible.text.downloading.the.local.model = das lokale Modell wird heruntergeladen
 
 journal.window.home.visible.text.downloading.the.speech.model = das Spracherkennungsmodell wird heruntergeladen
 
-journal.window.home.visible.text.from = vom
-
 journal.window.home.visible.text.from.your.devices.and.apps = von deinen Geräten und Apps
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = wurde noch nicht transkribiert.
 
 journal.window.home.visible.text.it.appears.here.as.text = es erscheint hier als Text.
 
@@ -2553,8 +2543,6 @@ journal.window.home.visible.text.next = weiter
 journal.window.home.visible.text.no.direct.connections.yet = noch keine direkten Verbindungen.
 
 journal.window.home.visible.text.no.named.connections.yet = noch keine benannten Verbindungen.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = in diesem Segment wurde nichts Gesprochenes erkannt:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nichts von gestern zum Aufschreiben.
 
@@ -2578,23 +2566,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = sag einen Satz laut
 
 journal.window.home.visible.text.some.source.material.was.unavailable = ein Teil des Quellmaterials war nicht verfügbar:
 
-journal.window.home.visible.text.speech.from = Gesprochenes vom
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = das lokale Modell wurde nicht fertig heruntergeladen.
 
-journal.window.home.visible.text.the.segment.from = das Segment vom
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = das Spracherkennungsmodell wurde nicht fertig heruntergeladen.
-
-journal.window.home.visible.text.then.type = dann tippe
 
 journal.window.home.visible.text.this.isn.t.right = das ist nicht richtig
 
 journal.window.home.visible.text.try.again = erneut versuchen
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = wartet auf das nächste Segment. das kann ein paar Minuten dauern.
-
-journal.window.home.visible.text.was.written.out = wurde transkribiert.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = was diese Zusammenfassung umfasst, wurde nicht mit ihr gespeichert.
 
@@ -3888,7 +3868,6 @@ journal.window.shared.move.reload.action = öffnen
 
 journal.window.shared.change.not.saved = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 
-
 journal.window.shared.question.visible.text.cancel = abbrechen
 
 journal.window.shared.question.visible.text.name = Name
@@ -4741,7 +4720,6 @@ journal.window.year.year.invalid = dieses Jahr konnte nicht verwendet werden.
 
 journal.window.year.year.invalid.detail = Ungültiges Jahr, YYYY erwartet
 
-
 journal.window.home.languages.hosted.unavailable.heading = Sprachtranskription für { $language } läuft nicht über die vertrauliche Verarbeitung
 
 journal.window.home.languages.hosted.unavailable.action = Denken öffnen
@@ -4855,7 +4833,6 @@ journal.window.view.memories.description = Fotos, Gespräche und Orte eines Tage
 journal.window.view.memories.label = Erinnerungen
 journal.window.view.memories.source = von deinen Geräten und aus Importen
 
-journal.window.home.visible.text.say.something.next = . sag etwas, und es erscheint im nächsten.
 journal.window.items.error.more = weitere Elemente konnten nicht geladen werden. versuch es noch einmal.
 journal.window.search.glow.modality.tapped = angetippt
 journal.window.shared.app.label.disable = deaktivieren
@@ -5432,3 +5409,15 @@ journal.window.home.week.peek.open.briefing = Briefing öffnen →
 journal.window.home.week.peek.open.briefing.accessible.name = Briefing für { $day } öffnen
 
 journal.window.search.hit.also.matched = hier ebenfalls gefunden: { $kinds }
+
+journal.window.home.proof.transcribing = das Segment vom { $time } wurde noch nicht transkribiert.
+
+journal.window.home.proof.nothing.heard = im Segment vom { $time } wurde nichts Gesprochenes gefunden. sag etwas, und es erscheint im nächsten.
+
+journal.window.home.proof.failed = das Segment vom { $time } konnte nicht transkribiert werden.
+
+journal.window.home.proof.heard.fresh = vom { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = Gesprochenes vom { $time } wurde transkribiert.
+
+journal.window.home.setup.agent.authenticate.step = dann tippe { $command } in { $agent } ein, wähle { $connector } und authentifiziere dich.

@@ -3704,6 +3704,94 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
   assert.ok(monthMarkup.includes('2:30–4:15\u00a0PM'), monthMarkup);
 });
 
+test('withinName and month calendar elsewhere choices use JournalI18n.list in non-English locales', async () => {
+  const jaNamed = {
+    ...named,
+    entries: named.entries.map((entry, idx) => (idx === 0
+      ? { ...entry, area: { ...entry.area, label: 'Denver area', within: { neighbourhood: 'Lower Downtown', locality: 'Denver' } } }
+      : entry)),
+  };
+  const jaDay = await run({
+    pathname: '/app/map/20261002',
+    lang: 'ja',
+    responses: { '/app/map/api/day/20261002': jaNamed },
+  });
+  const expectedWithin = jaDay.page.JournalI18n.list(['Lower Downtown', 'Denver']);
+  assert.ok(expectedWithin.includes('、') && !expectedWithin.includes(', '), expectedWithin);
+  const dayMarkup = jaDay.elements['map-view-root'].innerHTML;
+  assert.ok(dayMarkup.includes(expectedWithin), 'ja day view joins neighbourhood and locality with JournalI18n.list');
+  assert.ok(!dayMarkup.includes('Lower Downtown, Denver'), 'ja day view withinName does not use English comma');
+
+  // Days 1 & 3 are in Denver (home); day 2 has stops in both Denver and Tokyo
+  // (belonging to both home and Tokyo trip choices); day 10 is a separate London trip.
+  // Selecting the London trip makes day 2 "elsewhere" across 2 choices (Denver + Tokyo).
+  const monthWithChoices = makeMonth({
+    '20261001': {
+      items: [{
+        kind: 'visit', device: 0,
+        arrival: { utc: '2026-10-01T14:00:00Z', clock: '14:00', day: '20261001' },
+        departure: { utc: '2026-10-01T15:00:00Z', clock: '15:00', day: '20261001' },
+        point: [39.75, -105.0, 40],
+        area: { label: 'Denver' },
+      }],
+    },
+    '20261003': {
+      items: [{
+        kind: 'visit', device: 0,
+        arrival: { utc: '2026-10-03T14:00:00Z', clock: '14:00', day: '20261003' },
+        departure: { utc: '2026-10-03T15:00:00Z', clock: '15:00', day: '20261003' },
+        point: [39.75, -105.0, 40],
+        area: { label: 'Denver' },
+      }],
+    },
+    '20261002': {
+      items: [
+        {
+          kind: 'visit', device: 0,
+          arrival: { utc: '2026-10-02T02:00:00Z', clock: '02:00', day: '20261002' },
+          departure: { utc: '2026-10-02T03:00:00Z', clock: '03:00', day: '20261002' },
+          point: [39.75, -105.0, 40],
+          area: { label: 'Denver' },
+        },
+        {
+          kind: 'visit', device: 0,
+          arrival: { utc: '2026-10-02T14:00:00Z', clock: '14:00', day: '20261002' },
+          departure: { utc: '2026-10-02T15:00:00Z', clock: '15:00', day: '20261002' },
+          point: [35.68, 139.69, 40],
+          area: { label: 'Tokyo' },
+        },
+      ],
+    },
+    '20261010': {
+      items: [{
+        kind: 'visit', device: 0,
+        arrival: { utc: '2026-10-10T14:00:00Z', clock: '14:00', day: '20261010' },
+        departure: { utc: '2026-10-10T15:00:00Z', clock: '15:00', day: '20261010' },
+        point: [51.51, -0.13, 40],
+        area: { label: 'London' },
+      }],
+    },
+  });
+  const jaMonth = await run({
+    pathname: '/app/map/month/202610',
+    lang: 'ja',
+    responses: { '/app/map/api/month/202610': monthWithChoices },
+  });
+  const whereEl = jaMonth.elements['map-view-root'].querySelector('[data-map-month-where]');
+  const londonInput = jaMonth.elements['map-view-root'].querySelector('input[value="trip-20261010"]');
+  assert.ok(whereEl && londonInput, 'month view renders the London trip choice');
+  londonInput.value = 'trip-20261010';
+  for (const fn of (whereEl.listeners.change || [])) fn({ target: londonInput });
+  const elsewhereBtn = jaMonth.elements['map-view-root'].querySelector('.map-month-day[data-day="20261002"]');
+  assert.ok(elsewhereBtn, 'month calendar renders day 20261002');
+  assert.strictEqual(elsewhereBtn.getAttribute('data-state'), 'elsewhere', 'day 20261002 is elsewhere');
+  const label = elsewhereBtn.getAttribute('aria-label') || '';
+  const homeChoiceName = jaMonth.page.JournalI18n.render('journal.window.map.month.area.around', [['name', 'Denver']]);
+  const joinedChoices = jaMonth.page.JournalI18n.list([homeChoiceName, 'Tokyo']);
+  assert.ok(label.includes(joinedChoices), `expected localized choice list (${joinedChoices}) in: ${label}`);
+  assert.ok(!label.includes(`${homeChoiceName}, Tokyo`), `unexpected English comma in: ${label}`);
+});
+
 (async () => {
   for (const { name, body } of tests) {
     try {

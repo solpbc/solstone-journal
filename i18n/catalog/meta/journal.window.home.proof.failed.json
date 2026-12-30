@@ -1,0 +1,21 @@
+{
+  "description": "Status line on the Today getting-started card when transcribing an audio segment failed.",
+  "context": "Journal window, Today getting-started card, under \"say a sentence out loud\", followed by a \"see status\" link. $time is always a date and a time (JournalFormat.timestamp), like \"Nov 17, 2:05 PM\" or \"17. Nov., 14:05\", with a year when it isn't this one. It is never a word like \"today\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ea548aaee83ef07e263603d98b05f6fd0022cb9ca8d9973f116a37a8328d64bd",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

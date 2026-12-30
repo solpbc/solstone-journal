@@ -2245,8 +2245,6 @@ journal.window.home.setup.action.choose = scegli →
 
 journal.window.home.setup.action.finish = completa →
 
-journal.window.home.setup.agent.choose.connector = in{ $slot1 }{ $agent }, scegli
-
 journal.window.home.setup.agent.description = lascia che{ $slot1 }{ $agent }{ $slot2 }o un altro agente legga il tuo diario.
 
 journal.window.home.setup.phone.download = scarica solstone sul telefono da{ $slot1 }{ $site }, poi abbinalo al tuo diario.
@@ -2357,8 +2355,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = aggiungi il tuo telefono
 
-journal.window.home.visible.text.and.authenticate = e autenticati.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = quando te la senti, scegli un altro modo. fino ad allora il tuo diario conserva tutto.
 
 journal.window.home.visible.text.connect.an.agent = connetti un agente
@@ -2367,17 +2363,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = le conn
 
 journal.window.home.visible.text.connections.found.in.your.journal = connessioni trovate nel tuo diario
 
-journal.window.home.visible.text.couldn.t.be.written.out = non è stato possibile trascriverlo.
-
 journal.window.home.visible.text.downloading.the.local.model = scaricamento del modello in locale
 
 journal.window.home.visible.text.downloading.the.speech.model = scaricamento del modello del parlato
 
-journal.window.home.visible.text.from = in data
-
 journal.window.home.visible.text.from.your.devices.and.apps = dai tuoi dispositivi e dalle tue app
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = non è stato ancora trascritto.
 
 journal.window.home.visible.text.it.appears.here.as.text = compare qui come testo.
 
@@ -2392,8 +2382,6 @@ journal.window.home.visible.text.next = avanti
 journal.window.home.visible.text.no.direct.connections.yet = ancora nessuna connessione diretta.
 
 journal.window.home.visible.text.no.named.connections.yet = ancora nessuna connessione con un nome.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = nessun parlato rilevato in questo segmento:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = niente di ieri da redigere.
 
@@ -2417,23 +2405,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = di' una frase ad alta
 
 journal.window.home.visible.text.some.source.material.was.unavailable = parte del materiale di origine non era disponibile:
 
-journal.window.home.visible.text.speech.from = il parlato in data
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = il modello in locale non ha finito di scaricarsi.
 
-journal.window.home.visible.text.the.segment.from = il segmento in data
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = il modello del parlato non ha finito di scaricarsi.
-
-journal.window.home.visible.text.then.type = poi digita
 
 journal.window.home.visible.text.this.isn.t.right = non è corretto
 
 journal.window.home.visible.text.try.again = riprova
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = in attesa del prossimo segmento. può volerci qualche minuto.
-
-journal.window.home.visible.text.was.written.out = è stato trascritto.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = il riepilogo è stato salvato senza i dati su cosa include.
 
@@ -3475,7 +3455,6 @@ journal.window.shared.move.reload.question = il tuo diario è stato aggiornato, 
 journal.window.shared.move.reload.action = apri
 
 journal.window.shared.change.not.saved = non è andato a buon fine. rifallo quando il tuo diario sarà connesso.
-
 
 journal.window.shared.question.visible.text.cancel = annulla
 
@@ -5062,7 +5041,6 @@ journal.window.tiles.add.file.button = scegli file .tile
 
 journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile.
 
-
 journal.window.tiles.add.file.missing = scegli prima un file .tile.
 
 journal.window.tiles.add.file.selected = selezionato: { $filename } ({ $size })
@@ -5072,7 +5050,6 @@ journal.window.tiles.add.file.submit = aggiungi riquadro
 journal.window.tiles.add.file.submitting = aggiunta in corso…
 
 journal.window.tiles.add.file.too.large = quel file supera il limite di 6 MB. scegli un file .tile più piccolo.
-
 
 journal.window.tiles.add.heading = aggiungi un riquadro
 
@@ -5226,7 +5203,6 @@ journal.window.view.tiles.label = riquadri
 
 journal.window.view.tiles.source = basato su Web Tiles, uno standard aperto
 
-
 journal.window.home.languages.hosted.unavailable.heading = il parlato in { $language } non passa dall'elaborazione confidenziale
 
 journal.window.home.languages.hosted.unavailable.action = apri il ragionamento
@@ -5347,7 +5323,6 @@ journal.window.tiles.offers.note = scegli un riquadro da aggiungere al tuo diari
 journal.window.tiles.offers.public = il tuo diario scarica questo riquadro pubblico quando lo aggiungi.
 journal.window.tiles.offers.unavailable = non è stato possibile caricare i riquadri da provare.
 
-journal.window.home.visible.text.say.something.next = . di' qualcosa e apparirà nel prossimo.
 journal.window.items.error.more = non è stato possibile caricare altri elementi. riprova.
 journal.window.search.glow.modality.tapped = toccato
 journal.window.shared.app.label.disable = disattiva
@@ -5951,3 +5926,15 @@ journal.window.home.week.peek.open.briefing = apri il riepilogo →
 journal.window.home.week.peek.open.briefing.accessible.name = apri il riepilogo per { $day }
 
 journal.window.search.hit.also.matched = trovato anche qui: { $kinds }
+
+journal.window.home.proof.transcribing = il segmento del { $time } non è ancora stato trascritto.
+
+journal.window.home.proof.nothing.heard = non è stato trovato alcun parlato nel segmento del { $time }. di' qualcosa e apparirà nel prossimo.
+
+journal.window.home.proof.failed = non è stato possibile trascrivere il segmento del { $time }.
+
+journal.window.home.proof.heard.fresh = del { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = il parlato del { $time } è stato trascritto.
+
+journal.window.home.setup.agent.authenticate.step = poi digita { $command } in { $agent }, scegli { $connector } e autenticati.

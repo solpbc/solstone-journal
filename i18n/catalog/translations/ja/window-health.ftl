@@ -3111,8 +3111,6 @@ journal.window.home.setup.action.choose = 選択 →
 
 journal.window.home.setup.action.finish = 完了 →
 
-journal.window.home.setup.agent.choose.connector = { $slot1 }と入力し、{ $agent }で
-
 journal.window.home.setup.agent.description = { $slot1 }{ $slot2 }{ $agent }または別のエージェントがジャーナルを読めるようにします。
 
 journal.window.home.setup.phone.download = { $slot1 }{ $site }でスマートフォンにsolstoneを入手し、ジャーナルとペアリングしてください。
@@ -3253,8 +3251,6 @@ journal.window.home.today.summary.not.written.yet = 今日の要約はまだ作�
 
 journal.window.home.visible.text.add.your.phone = スマートフォンを追加
 
-journal.window.home.visible.text.and.authenticate = を選んで認証してください。
-
 journal.window.home.visible.text.choose.another.way.when.you.re = 準備ができたら別の方法を選べます。それまではジャーナルがすべて残します。
 
 journal.window.home.visible.text.connect.an.agent = エージェントを接続
@@ -3263,17 +3259,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = つな�
 
 journal.window.home.visible.text.connections.found.in.your.journal = ジャーナルで見つかったつながり
 
-journal.window.home.visible.text.couldn.t.be.written.out = の区間は書き出せませんでした。
-
 journal.window.home.visible.text.downloading.the.local.model = ローカルモデルをダウンロード中
 
 journal.window.home.visible.text.downloading.the.speech.model = 音声認識モデルをダウンロード中
 
-journal.window.home.visible.text.from = 開始時刻
-
 journal.window.home.visible.text.from.your.devices.and.apps = デバイスとアプリから
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = の区間はまだ書き出されていません。
 
 journal.window.home.visible.text.it.appears.here.as.text = ここにテキストとして表示されます。
 
@@ -3288,8 +3278,6 @@ journal.window.home.visible.text.next = 次へ
 journal.window.home.visible.text.no.direct.connections.yet = 直接接続はまだありません。
 
 journal.window.home.visible.text.no.named.connections.yet = 名前の付いた接続はまだありません。
-
-journal.window.home.visible.text.no.speech.was.found.in.the = 開始時刻が
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨日はまとめるものがありません。
 
@@ -3311,27 +3299,17 @@ journal.window.home.visible.text.previous = 前へ
 
 journal.window.home.visible.text.say.a.sentence.out.loud = 声に出して1文話してください
 
-journal.window.home.visible.text.say.something.next = の区間では発話が見つかりませんでした。何か話すと、次の区間に表示されます。
-
 journal.window.home.visible.text.some.source.material.was.unavailable = 一部の元の資料は利用できませんでした:
-
-journal.window.home.visible.text.speech.from = 開始時刻が
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = ローカルモデルのダウンロードが完了しませんでした。
 
-journal.window.home.visible.text.the.segment.from = 開始時刻が
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = 音声認識モデルのダウンロードが完了しませんでした。
-
-journal.window.home.visible.text.then.type = 次に
 
 journal.window.home.visible.text.this.isn.t.right = これは違います
 
 journal.window.home.visible.text.try.again = 再試行
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = 次の区間を待っています。数分かかることがあります。
-
-journal.window.home.visible.text.was.written.out = の区間の発話を書き出しました。
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = この要約の対象範囲は一緒に保存されませんでした。
 
@@ -3988,3 +3966,15 @@ journal.window.home.shape.suggestions.review = 確認する候補
 journal.window.home.week.peek.open.briefing = 1日のまとめを開く →
 
 journal.window.home.week.peek.open.briefing.accessible.name = { $day }の1日のまとめを開く
+
+journal.window.home.proof.transcribing = { $time }の区間はまだ書き出されていません。
+
+journal.window.home.proof.nothing.heard = { $time }の区間では発話が見つかりませんでした。何か話すと、次の区間に表示されます。
+
+journal.window.home.proof.failed = { $time }の区間は書き出せませんでした。
+
+journal.window.home.proof.heard.fresh = { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = { $time }の発話を書き出しました。
+
+journal.window.home.setup.agent.authenticate.step = 次に{ $agent }で{ $command }と入力し、{ $connector }を選んで認証してください。

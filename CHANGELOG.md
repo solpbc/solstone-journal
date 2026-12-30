@@ -38,6 +38,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in languages other than English, the getting-started steps on the today view could put words in English order, the speakers view showed audio source labels in English with English commas, and the map view joined place names with English commas. they now follow your journal's language.
 - when you add a CSV, TSV or HTML file from a solstone app and your journal doesn't recognize it as an export, it's no longer refused. it waits in your journal for your review, and you can choose to bring it in as a document.
 - your journal used to treat names like Hùng and Hưng as the same person. now you can confirm whether the two spellings belong to one person.
 - if the today view or yesterday's summary can't load, the error message now tells you which part your journal couldn't show.

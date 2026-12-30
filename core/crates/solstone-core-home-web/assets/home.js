@@ -714,10 +714,50 @@
     const drawnCards = new Map();
     const drawnParts = new WeakMap();
 
+    function fillMarkup(el, parts) {
+      if (!el) return;
+      el.innerHTML = '';
+      for (const part of parts) {
+        el.appendChild(typeof part === 'string' ? document.createTextNode(part) : part);
+      }
+    }
+
+    function hydrateGettingStartedMarkup() {
+      if (!surface || typeof surface.querySelector !== 'function') return;
+      if (typeof document?.createElement !== 'function' || typeof document?.createTextNode !== 'function') return;
+      const freshEl = surface.querySelector('[data-proof-heard-fresh]');
+      const proof = firstMinutesPayload?.proof;
+      if (freshEl && proof && proof.state === 'heard' && proof.fresh === true) {
+        const time = proof.start_at
+          ? (window.JournalFormat ? window.JournalFormat.timestamp(proof.start_at) : proof.start_at)
+          : '';
+        const quote = document.createElement('q');
+        quote.appendChild(document.createTextNode(String(proof.text || '')));
+        fillMarkup(freshEl, window.JournalI18n.renderMarkup(
+          'journal.window.home.proof.heard.fresh',
+          [['time', String(time)]],
+          { fixed: { quote } },
+        ));
+      }
+      const authEl = surface.querySelector('[data-agent-authenticate-step]');
+      if (authEl) {
+        const command = document.createElement('code');
+        command.appendChild(document.createTextNode('/mcp'));
+        const connector = document.createElement('code');
+        connector.appendChild(document.createTextNode('journal'));
+        fillMarkup(authEl, window.JournalI18n.renderMarkup(
+          'journal.window.home.setup.agent.authenticate.step',
+          [['agent', 'Claude Code']],
+          { fixed: { command, connector } },
+        ));
+      }
+    }
+
     function setSurfaceHtml(html) {
       if (!surface) return;
       drawnCards.clear();
       surface.innerHTML = html;
+      hydrateGettingStartedMarkup();
       nameParts();
       keepGettingStartedFirst();
     }
@@ -1835,7 +1875,7 @@
       const time = proof.start_at
         ? (window.JournalFormat ? window.JournalFormat.timestamp(proof.start_at) : proof.start_at)
         : '';
-      const escTime = esc(time);
+      const timeArgs = [['time', String(time)]];
 
       let innerHtml = '';
       if (state !== 'heard') {
@@ -1848,18 +1888,18 @@
       } else if (state === 'no_audio') {
         innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.nothing.with.sound.has.reached.your')}</p>`;
       } else if (state === 'transcribing') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.segment.from')} ` + escTime + ` ${window.JournalI18n.renderHtml('journal.window.home.visible.text.hasn.t.been.written.out.yet')}</p>`;
+        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.transcribing', timeArgs)}</p>`;
       } else if (state === 'nothing_heard') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.no.speech.was.found.in.the')} ` + escTime + `${window.JournalI18n.renderHtml('journal.window.home.visible.text.say.something.next')}</p>`;
+        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.nothing.heard', timeArgs)}</p>`;
       } else if (state === 'failed') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.the.segment.from')} ` + escTime + ` ${window.JournalI18n.renderHtml('journal.window.home.visible.text.couldn.t.be.written.out')}</p>`
+        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.failed', timeArgs)}</p>`
           + '<a href="' + esc(proof.href || '/app/health/') + `">${window.JournalI18n.renderHtml('journal.window.home.action.see.status')}</a>`;
       } else if (state === 'heard') {
         if (proof.fresh === true) {
-          innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.from')} ` + escTime + ': <q>' + esc(proof.text || '') + '</q></p>'
+          innerHtml += '<p data-proof-heard-fresh></p>'
             + '<a href="' + esc(proof.href || '#') + `">${window.JournalI18n.renderHtml('journal.window.home.action.open.it')}</a>`;
         } else {
-          innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.speech.from')} ` + escTime + ` ${window.JournalI18n.renderHtml('journal.window.home.visible.text.was.written.out')}</p>`
+          innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.heard.saved', timeArgs)}</p>`
             + '<a href="' + esc(proof.href || '#') + `">${window.JournalI18n.renderHtml('journal.window.home.action.open.it')}</a>`;
         }
       }
@@ -2038,7 +2078,7 @@
           + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.on.your.journal.s.computer.run')}</p>`
           + '<pre><code>' + esc(cmd) + '</code></pre>'
           + '<button type="button" class="pulse-copy-button" data-copy-agent-command data-command="' + esc(cmd) + `">${window.JournalI18n.renderHtml('journal.window.home.action.copy')}</button>`
-          + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.then.type')} <code>/mcp</code> ${window.JournalI18n.renderHtml('journal.window.home.setup.agent.choose.connector', [['agent', 'Claude Code']])} <code>journal</code> ${window.JournalI18n.renderHtml('journal.window.home.visible.text.and.authenticate')}</p>`
+          + '<p data-agent-authenticate-step></p>'
           + '</div>';
       }
       return '<div class="pulse-getting-started-step" data-agent-step>'
@@ -2241,8 +2281,10 @@
         } else {
           replaceHomeSurface('getting-started', html, predecessors('getting-started'));
         }
+        hydrateGettingStartedMarkup();
         keepGettingStartedFirst();
       } else if (current) {
+        drawnCards.delete('getting-started');
         current.remove();
       }
     }

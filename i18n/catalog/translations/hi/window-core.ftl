@@ -2334,8 +2334,6 @@ journal.window.home.setup.action.choose = चुनें →
 
 journal.window.home.setup.action.finish = पूरा करें →
 
-journal.window.home.setup.agent.choose.connector = · { $agent }{ $slot1 }में यह चुनें:
-
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }या किसी दूसरे एजेंट को{ $slot2 }अपना जर्नल पढ़ने दें।
 
 journal.window.home.setup.phone.download = { $site }{ $slot1 }से अपने फ़ोन पर solstone लें, फिर उसकी अपने जर्नल से जोड़ी बनाएँ।
@@ -2493,8 +2491,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = अपना फ़ोन जोड़ें
 
-journal.window.home.visible.text.and.authenticate = और अपनी पहचान की पुष्टि करें।
-
 journal.window.home.visible.text.choose.another.way.when.you.re = तैयार होने पर दूसरा तरीका चुनें। तब तक आपका जर्नल सब कुछ रखता है।
 
 journal.window.home.visible.text.connect.an.agent = एजेंट कनेक्ट करें
@@ -2503,17 +2499,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = सं�
 
 journal.window.home.visible.text.connections.found.in.your.journal = आपके जर्नल में मिले संबंध
 
-journal.window.home.visible.text.couldn.t.be.written.out = लिखा नहीं जा सका।
-
 journal.window.home.visible.text.downloading.the.local.model = स्थानीय मॉडल डाउनलोड हो रहा है
 
 journal.window.home.visible.text.downloading.the.speech.model = बोली की पहचान का मॉडल डाउनलोड हो रहा है
 
-journal.window.home.visible.text.from = से
-
 journal.window.home.visible.text.from.your.devices.and.apps = आपके डिवाइस और ऐप से
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = अभी तक लिखा नहीं गया है।
 
 journal.window.home.visible.text.it.appears.here.as.text = यह यहाँ टेक्स्ट के रूप में दिखता है।
 
@@ -2528,8 +2518,6 @@ journal.window.home.visible.text.next = आगे
 journal.window.home.visible.text.no.direct.connections.yet = अभी कोई सीधा संबंध नहीं है।
 
 journal.window.home.visible.text.no.named.connections.yet = अभी किसी संबंध का नाम नहीं है।
-
-journal.window.home.visible.text.no.speech.was.found.in.the = इस समय वाले खंड में बोली नहीं मिली:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = बीते कल के बारे में लिखने के लिए कुछ नहीं है।
 
@@ -2553,23 +2541,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = एक वाक्�
 
 journal.window.home.visible.text.some.source.material.was.unavailable = कुछ मूल सामग्री उपलब्ध नहीं थी:
 
-journal.window.home.visible.text.speech.from = बोली का समय:
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = स्थानीय मॉडल का डाउनलोड पूरा नहीं हुआ।
 
-journal.window.home.visible.text.the.segment.from = इस समय का खंड:
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = बोली की पहचान के मॉडल का डाउनलोड पूरा नहीं हुआ।
-
-journal.window.home.visible.text.then.type = फिर टाइप करें
 
 journal.window.home.visible.text.this.isn.t.right = यह ठीक नहीं है
 
 journal.window.home.visible.text.try.again = फिर कोशिश करें
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = अगले खंड की प्रतीक्षा है। इसमें कुछ मिनट लग सकते हैं।
-
-journal.window.home.visible.text.was.written.out = लिख दिया गया।
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = इस सार में क्या शामिल है, यह इसके साथ सहेजा नहीं गया था।
 
@@ -3861,7 +3841,6 @@ journal.window.shared.move.reload.action = खोलें
 
 journal.window.shared.change.not.saved = यह पूरा नहीं हो सका। जर्नल कनेक्ट होने पर इसे दोबारा करें।
 
-
 journal.window.shared.question.visible.text.cancel = रद्द करें
 
 journal.window.shared.question.visible.text.name = नाम
@@ -4713,7 +4692,6 @@ journal.window.tiles.err.unsupportedheader = इस टाइल में ए�
 journal.window.tiles.err.wasmhint = ऐसा लगता है कि यह टाइल WebAssembly का इस्तेमाल करती है, जो टाइल व्यू में समर्थित नहीं है।
 journal.window.chrome.portal.english.notice = सेवा पोर्टल में कुछ चरण अंग्रेज़ी में हैं। अगर आपका कोई सवाल हो, तो support.solstone.app पर पूछें।
 
-
 journal.window.home.languages.hosted.unavailable.heading = { $language } बोली गोपनीय प्रोसेसिंग पर उपलब्ध नहीं है
 
 journal.window.home.languages.hosted.unavailable.action = विश्लेषण खोलें
@@ -4827,7 +4805,6 @@ journal.window.view.memories.description = आपके जर्नल के �
 journal.window.view.memories.label = यादें
 journal.window.view.memories.source = आपके डिवाइसों और इंपोर्ट से
 
-journal.window.home.visible.text.say.something.next = । कुछ कहें, और वह अगले खंड में दिखेगा।
 journal.window.items.error.more = और आइटम लोड नहीं हो सके। फिर कोशिश करें।
 journal.window.search.glow.modality.tapped = टैप किया गया
 journal.window.shared.app.label.disable = बंद करें
@@ -5404,3 +5381,15 @@ journal.window.home.week.peek.open.briefing = सार खोलें →
 journal.window.home.week.peek.open.briefing.accessible.name = { $day } का सार खोलें
 
 journal.window.search.hit.also.matched = यहाँ यह भी मिला: { $kinds }
+
+journal.window.home.proof.transcribing = { $time } का खंड अभी तक लिखा नहीं गया है।
+
+journal.window.home.proof.nothing.heard = { $time } वाले खंड में कोई बोली सुनाई नहीं दी। कुछ कहें। आपकी बात अगले खंड में दिखेगी।
+
+journal.window.home.proof.failed = { $time } का खंड लिखा नहीं जा सका।
+
+journal.window.home.proof.heard.fresh = { $time } के खंड से: { $quote }
+
+journal.window.home.proof.heard.saved = { $time } की बोली लिख दी गई है।
+
+journal.window.home.setup.agent.authenticate.step = फिर { $agent } में { $command } टाइप करें, { $connector } चुनें और अपनी पहचान की पुष्टि करें।

@@ -544,7 +544,6 @@ journal.window.speakers.copy.load.error = não foi possível carregar essa voz. 
 
 journal.window.speakers.copy.near.match.band = já está no seu diário?
 
-
 journal.window.speakers.copy.overview.card.last.heard.prefix = última vez no seu diário
 
 journal.window.speakers.copy.overview.card.samples.label = amostras
@@ -3868,3 +3867,7 @@ journal.window.thinking.runs.quoted.task = "{ $task }"
 journal.window.thinking.runs.review.experiences = verificar se há vivências sobrepostas
 
 journal.window.thinking.runs.suggest.facts = sugerir fatos sobre entidades
+
+journal.window.speakers.source.system = áudio do sistema
+
+journal.window.speakers.source.imported = importado

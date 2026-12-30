@@ -400,7 +400,6 @@ journal.window.health.history.caught.up.since = 从{ $day }起的历史记录已
 
 journal.window.health.history.cost.consent = 处理较早的 { $recordings } 段、{ $day_outputs } 项每日产出和 { $activities } 项活动会使用你选定的模型，提供商可能会因此额外收费。今天的工作优先。
 
-
 journal.window.health.history.rate.hourly = 大约每小时 { $rate }
 
 journal.window.health.importer.open.import = 打开导入
@@ -1178,7 +1177,6 @@ journal.window.health.visible.text.processing.details = 处理详细信息
 journal.window.health.visible.text.processing.status.unavailable = 处理状态不可用。
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = 自你的 journal 启动以来，不通过浏览器连接到你的 journal 的程序。这份列表只留在你的 journal 的电脑上。
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = 已排队工作的状态不可用。
 
@@ -1983,7 +1981,6 @@ journal.window.speakers.copy.keep.separate.confirm = 是，新增一个人
 journal.window.speakers.copy.load.error = 无法加载这个声音。重试。
 
 journal.window.speakers.copy.near.match.band = 已经在你的 journal 里了？
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = 最近出现在你的 journal 里
 
@@ -4256,7 +4253,6 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = 照片
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = 这个段仅保存位置信息。
 
-
 journal.window.transcripts.speech.bound.language = 说话语言：{ $language }
 
 journal.window.transcripts.speech.origin.override = 已为此录音更改
@@ -5001,3 +4997,7 @@ journal.window.transcripts.social.kind.whitewind.article = WhiteWind 文章
 journal.window.notifications.security.resolved.device = “{ $device_name }”的安全更新通知已解决
 
 journal.window.notifications.security.withdrawn.device = “{ $device_name }”的安全更新通知已撤回
+
+journal.window.speakers.source.system = 系统音频
+
+journal.window.speakers.source.imported = 已导入

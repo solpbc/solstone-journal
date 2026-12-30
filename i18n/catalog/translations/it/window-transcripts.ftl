@@ -440,7 +440,6 @@ journal.window.health.history.caught.up.since = cronologia aggiornata fino a { $
 
 journal.window.health.history.cost.consent = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
-
 journal.window.health.history.rate.hourly = circa { $rate } all'ora
 
 journal.window.health.integrity.maintenance.heading = manutenzione
@@ -946,7 +945,6 @@ journal.window.health.visible.text.processing.details = dettagli dell'elaborazio
 journal.window.health.visible.text.processing.status.unavailable = stato dell'elaborazione non disponibile.
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = programmi che si connettono al tuo diario senza un browser, dall'avvio del tuo diario. questo elenco resta sul computer del tuo diario.
-
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = lo stato del lavoro in coda non è disponibile.
 
@@ -1803,7 +1801,6 @@ journal.window.speakers.copy.keep.separate.confirm = sì, qualcuno di nuovo
 journal.window.speakers.copy.load.error = non è stato possibile caricare questa voce. riprova.
 
 journal.window.speakers.copy.near.match.band = già nel tuo diario?
-
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ultima volta nel tuo diario
 
@@ -5062,7 +5059,6 @@ journal.window.health.work.hold.retry.all.result = { $total_quantity ->
 
 journal.window.health.work.hold.see.what.went.wrong = vedi cosa è andato storto →
 
-
 journal.window.transcripts.speech.bound.language = lingua parlata: { $language }
 
 journal.window.transcripts.speech.origin.override = cambiata per questa registrazione
@@ -6045,3 +6041,7 @@ journal.window.transcripts.social.kind.whitewind.article = articolo WhiteWind
 journal.window.notifications.security.resolved.device = avviso di aggiornamento di sicurezza per "{ $device_name }" risolto
 
 journal.window.notifications.security.withdrawn.device = avviso di aggiornamento di sicurezza per "{ $device_name }" ritirato
+
+journal.window.speakers.source.system = audio di sistema
+
+journal.window.speakers.source.imported = importato

@@ -1,0 +1,16 @@
+{
+  "description": "Short label for computer or system audio in the Speakers view.",
+  "context": "Journal window, Speakers view. Shown as a source badge on a recording row, a source tab on a multi-source recording, or sample metadata beside \"microphone\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc48aa979dfe12efccfddaa188984ff3367849f8017bcec76b0b68624ccbd601",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

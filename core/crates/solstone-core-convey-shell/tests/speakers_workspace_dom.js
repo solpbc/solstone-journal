@@ -335,6 +335,42 @@ async function voiceStreamsReadAsLabels(workspace) {
   check(spans[0][2] === 'LABEL-ONE' && spans[0][1] === 'macos_screen, macos_audio', 'a label keeps every stream name behind it');
   check(spans[1][2] === 'LABEL-TWO' && spans[1][1] === 'ios_audio', 'each label keeps its own stream name');
   check(!ownerPanel.innerHTML.replace(/title="[^"]*"/g, '').includes('macos_'), 'no stream name is shown as text');
+
+  // Non-English (ja) joins stream label spans with JournalI18n.list (、), not ", ",
+  // while keeping raw stream keys in the title attribute.
+  const jaFormat = {};
+  const jaDoc = { documentElement: { lang: 'ja' }, getElementById: () => null };
+  runWithJournalCatalog(
+    fs.readFileSync(path.join(__dirname, '../assets/static/date_format.js'), 'utf8'),
+    { window: jaFormat, document: jaDoc },
+  );
+  jaFormat.JournalFormat.installStreamLabels({
+    status: 'complete',
+    labels: { macos_screen: 'LABEL-ONE', macos_audio: 'LABEL-ONE', ios_audio: 'LABEL-TWO' },
+  });
+  const jaPanel = { innerHTML: '' };
+  const jaContext = {
+    window: jaFormat,
+    COPY: {},
+    TODAY: '20261016',
+    ownerPanel: jaPanel,
+    document: jaDoc,
+    escapeHtml: (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    relabelHtml: () => '',
+    ownerSamplesText: () => '',
+    cohesion: () => '',
+    absoluteDate: () => '',
+    ownerUndoAsk: () => {},
+  };
+  journalContext(jaContext);
+  vm.runInContext(functionSource(workspace, 'ownerConfirmed'), jaContext);
+  vm.runInContext(`ownerConfirmed(${JSON.stringify({ centroid_metadata: { streams: ['macos_screen', 'macos_audio', 'ios_audio'] } })})`, jaContext);
+  const expectedJaStreams = jaContext.window.JournalI18n.list([
+    '<span title="macos_screen, macos_audio">LABEL-ONE</span>',
+    '<span title="ios_audio">LABEL-TWO</span>',
+  ]);
+  check(jaPanel.innerHTML.includes(expectedJaStreams), 'ja overview joins stream spans with JournalI18n.list');
+  check(!jaPanel.innerHTML.includes('</span>, <span'), 'ja overview does not join stream spans with English comma');
 }
 
 // Slice 1 behaviors: undo-relabel holds teach button disabled, confirm fold renders,

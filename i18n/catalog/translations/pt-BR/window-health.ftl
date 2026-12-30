@@ -3756,8 +3756,6 @@ journal.window.home.setup.action.choose = escolher →
 
 journal.window.home.setup.action.finish = concluir →
 
-journal.window.home.setup.agent.choose.connector = em{ $slot1 }{ $agent }, escolha
-
 journal.window.home.setup.agent.description = deixe{ $slot1 }{ $agent }{ $slot2 }ou outro agente ler seu diário.
 
 journal.window.home.setup.phone.download = baixe o solstone no seu celular em{ $slot1 }{ $site } e depois pareie-o com seu diário.
@@ -3955,8 +3953,6 @@ journal.window.home.today.facets.measured.count =
 
 journal.window.home.visible.text.add.your.phone = adicionar seu celular
 
-journal.window.home.visible.text.and.authenticate = e autentique.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = escolha outra forma quando quiser. seu diário guarda tudo até lá.
 
 journal.window.home.visible.text.connect.an.agent = conectar um agente
@@ -3965,17 +3961,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = os vín
 
 journal.window.home.visible.text.connections.found.in.your.journal = vínculos encontrados no seu diário
 
-journal.window.home.visible.text.couldn.t.be.written.out = não foi possível transcrever.
-
 journal.window.home.visible.text.downloading.the.local.model = baixando o modelo local
 
 journal.window.home.visible.text.downloading.the.speech.model = baixando o modelo de fala
 
-journal.window.home.visible.text.from = de
-
 journal.window.home.visible.text.from.your.devices.and.apps = dos seus dispositivos e apps
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = ainda não foi transcrito.
 
 journal.window.home.visible.text.it.appears.here.as.text = ela aparece aqui como texto.
 
@@ -3990,8 +3980,6 @@ journal.window.home.visible.text.next = avançar
 journal.window.home.visible.text.no.direct.connections.yet = ainda não há vínculos diretos.
 
 journal.window.home.visible.text.no.named.connections.yet = ainda não há vínculos com nome.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = não foi encontrada fala no segmento de
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = não há nada de ontem para gerar um texto.
 
@@ -4013,27 +4001,17 @@ journal.window.home.visible.text.previous = anterior
 
 journal.window.home.visible.text.say.a.sentence.out.loud = diga uma frase em voz alta
 
-journal.window.home.visible.text.say.something.next = . diga algo, e isso aparece no próximo.
-
 journal.window.home.visible.text.some.source.material.was.unavailable = parte do material de origem estava indisponível:
-
-journal.window.home.visible.text.speech.from = a fala de
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = o download do modelo local não terminou.
 
-journal.window.home.visible.text.the.segment.from = o segmento de
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = o download do modelo de fala não terminou.
-
-journal.window.home.visible.text.then.type = depois digite
 
 journal.window.home.visible.text.this.isn.t.right = isto não está certo
 
 journal.window.home.visible.text.try.again = tentar novamente
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = aguardando o próximo segmento. isso pode levar alguns minutos.
-
-journal.window.home.visible.text.was.written.out = foi transcrita.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = o que este resumo abrange não foi salvo junto com ele.
 
@@ -4928,3 +4906,15 @@ journal.window.home.shape.suggestions.review = sugestões para revisar
 journal.window.home.week.peek.open.briefing = abrir o resumo diário →
 
 journal.window.home.week.peek.open.briefing.accessible.name = abrir o resumo diário de { $day }
+
+journal.window.home.proof.transcribing = o segmento de { $time } ainda não foi transcrito.
+
+journal.window.home.proof.nothing.heard = não foi detectada fala no segmento de { $time }. diga algo e sua fala vai aparecer no próximo segmento.
+
+journal.window.home.proof.failed = não foi possível transcrever o segmento de { $time }.
+
+journal.window.home.proof.heard.fresh = de { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = a fala de { $time } foi transcrita.
+
+journal.window.home.setup.agent.authenticate.step = depois digite { $command } no { $agent }, escolha { $connector } e autentique-se.

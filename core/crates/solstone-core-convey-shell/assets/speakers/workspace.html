@@ -4780,7 +4780,7 @@ function runDay(ctx, page) {
         <div class="spk-segment-meta">
           <span>${escapeHtml(window.JournalFormat.duration(seg.duration))}</span>
           ${seg.attribution_needs_review > 0 ? `<span class="spk-review-badge">${window.JournalI18n.renderHtml('journal.window.speakers.segment.review.badge', [['quantity', window.JournalI18n.cardinalQuantity(seg.attribution_needs_review)], ['count', String(seg.attribution_needs_review)]])}</span>` : ''}
-          ${seg.sources.some(namesMoreThanAudio) ? `<span class="spk-source-badge">${escapeHtml(seg.sources.filter(namesMoreThanAudio).map(formatSource).join(', '))}</span>` : ''}
+          ${seg.sources.some(namesMoreThanAudio) ? `<span class="spk-source-badge">${escapeHtml(window.JournalI18n.list(seg.sources.filter(namesMoreThanAudio).map(formatSource)))}</span>` : ''}
         </div>
       </li>
     `).join('');
@@ -4950,8 +4950,8 @@ function runDay(ctx, page) {
       html += `
         <div class="spk-source-tabs">
           ${seg.sources.map(s => `
-            <button class="spk-source-tab${s === selectedSource ? ' active' : ''}" data-source="${s}" data-place-part="source ${s}">
-              ${formatSource(s)}
+            <button class="spk-source-tab${s === selectedSource ? ' active' : ''}" data-source="${escapeHtml(s)}" data-place-part="source ${escapeHtml(s)}">
+              ${escapeHtml(formatSource(s))}
             </button>
           `).join('')}
         </div>
@@ -5780,11 +5780,13 @@ function runDay(ctx, page) {
   }
 
   function formatSource(source) {
-    return source
-      .replace(/_audio$/, '')
-      .replace(/^sys$/, 'system')
-      .replace(/^mic$/, 'microphone')
-      .replace(/_/g, ' ');
+    const stem = String(source || '').replace(/_audio$/, '');
+    if (!stem) return '';
+    if (stem === 'mic') return window.JournalI18n.render('journal.window.transcripts.signals.row.microphone');
+    if (stem === 'sys' || stem === 'system') return window.JournalI18n.render('journal.window.speakers.source.system');
+    if (stem === 'audio') return window.JournalI18n.render('journal.window.transcripts.visible.text.audio');
+    if (stem === 'imported') return window.JournalI18n.render('journal.window.speakers.source.imported');
+    return stem.replace(/_/g, ' ');
   }
 
   // The lock pauses only what plays in the document, and a sample's Audio isn't.
@@ -6260,7 +6262,7 @@ function runOverview(ctx, page) {
         const titleAttr = escapeHtml(rawList.join(', '));
         spans.push(`<span title="${titleAttr}">${escapeHtml(lbl)}</span>`);
       }
-      streamsHtml = spans.join(', ');
+      streamsHtml = window.JournalI18n.list(spans);
     }
     // G1-207: on a voice that has never been rebuilt, "built" and "refreshed"
     // render the identical readable time. Two rows saying one thing read as a

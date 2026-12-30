@@ -2457,8 +2457,6 @@ journal.window.home.setup.action.choose = choisir →
 
 journal.window.home.setup.action.finish = terminer →
 
-journal.window.home.setup.agent.choose.connector = dans{ $slot1 }{ $agent }, choisis
-
 journal.window.home.setup.agent.description = autorise{ $slot1 }{ $agent }{ $slot2 }ou un autre agent à lire ton journal.
 
 journal.window.home.setup.phone.download = télécharge solstone sur ton téléphone à l’adresse{ $slot1 }{ $site }, puis associe-le à ton journal.
@@ -2639,8 +2637,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 
 journal.window.home.visible.text.add.your.phone = ajouter ton téléphone
 
-journal.window.home.visible.text.and.authenticate = et authentifie-toi.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = choisis une autre option quand tu veux. ton journal garde tout d’ici là.
 
 journal.window.home.visible.text.connect.an.agent = connecter un agent
@@ -2649,17 +2645,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = les con
 
 journal.window.home.visible.text.connections.found.in.your.journal = connexions trouvées dans ton journal
 
-journal.window.home.visible.text.couldn.t.be.written.out = n’a pas pu être transcrit.
-
 journal.window.home.visible.text.downloading.the.local.model = téléchargement du modèle local
 
 journal.window.home.visible.text.downloading.the.speech.model = téléchargement du modèle de reconnaissance vocale
 
-journal.window.home.visible.text.from = du
-
 journal.window.home.visible.text.from.your.devices.and.apps = depuis tes appareils et tes apps
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = n’a pas encore été transcrit.
 
 journal.window.home.visible.text.it.appears.here.as.text = ça s’affiche ici en texte.
 
@@ -2674,8 +2664,6 @@ journal.window.home.visible.text.next = suivant
 journal.window.home.visible.text.no.direct.connections.yet = aucune connexion directe pour l’instant.
 
 journal.window.home.visible.text.no.named.connections.yet = aucune connexion nommée pour l’instant.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = aucune parole détectée dans le segment du
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = rien de la journée d’hier à résumer.
 
@@ -2699,23 +2687,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = prononce une phrase �
 
 journal.window.home.visible.text.some.source.material.was.unavailable = certaines sources étaient indisponibles :
 
-journal.window.home.visible.text.speech.from = les paroles du
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = le téléchargement du modèle local ne s’est pas terminé.
 
-journal.window.home.visible.text.the.segment.from = le segment du
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = le modèle de reconnaissance vocale n’a pas fini de se télécharger.
-
-journal.window.home.visible.text.then.type = puis saisis
 
 journal.window.home.visible.text.this.isn.t.right = ce n’est pas correct
 
 journal.window.home.visible.text.try.again = réessayer
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = en attente du prochain segment. cela peut prendre quelques minutes.
-
-journal.window.home.visible.text.was.written.out = ont été transcrites.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = le périmètre de ce résumé n’a pas été enregistré avec lui.
 
@@ -3914,7 +3894,6 @@ journal.window.shared.move.reload.action = ouvrir
 
 journal.window.shared.change.not.saved = ça n’a pas abouti. refais-le quand ton journal sera connecté.
 
-
 journal.window.shared.question.visible.text.cancel = annuler
 
 journal.window.shared.question.visible.text.name = nom
@@ -4881,7 +4860,6 @@ journal.window.tiles.add.file.button = choisir un fichier .tile
 
 journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici.
 
-
 journal.window.tiles.add.file.missing = choisis d’abord un fichier .tile.
 
 journal.window.tiles.add.file.selected = sélectionné : { $filename } ({ $size })
@@ -4891,7 +4869,6 @@ journal.window.tiles.add.file.submit = ajouter une tuile
 journal.window.tiles.add.file.submitting = ajout en cours…
 
 journal.window.tiles.add.file.too.large = ce fichier dépasse la limite de 6 Mo. choisis un fichier .tile plus petit.
-
 
 journal.window.tiles.add.heading = ajouter une tuile
 
@@ -5045,7 +5022,6 @@ journal.window.view.tiles.label = tuiles
 
 journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert
 
-
 journal.window.home.languages.hosted.unavailable.heading = la transcription vocale en { $language } n’est pas sur le traitement confidentiel
 
 journal.window.home.languages.hosted.unavailable.action = ouvrir la réflexion
@@ -5166,7 +5142,6 @@ journal.window.tiles.offers.note = choisis une tuile à ajouter à ton journal. 
 journal.window.tiles.offers.public = ton journal télécharge cette tuile publique quand tu l’ajoutes.
 journal.window.tiles.offers.unavailable = impossible de charger les tuiles à essayer.
 
-journal.window.home.visible.text.say.something.next = . dis quelque chose, et ça apparaîtra dans le suivant.
 journal.window.items.error.more = impossible de charger plus d’éléments. réessaie.
 journal.window.search.glow.modality.tapped = saisi par appui
 journal.window.shared.app.label.disable = désactiver
@@ -5755,3 +5730,15 @@ journal.window.home.week.peek.open.briefing = ouvrir le résumé →
 journal.window.home.week.peek.open.briefing.accessible.name = ouvrir le résumé pour { $day }
 
 journal.window.search.hit.also.matched = aussi trouvé ici : { $kinds }
+
+journal.window.home.proof.transcribing = le segment du { $time } n’a pas encore été transcrit.
+
+journal.window.home.proof.nothing.heard = aucune parole n’a été trouvée dans le segment du { $time }. dis quelque chose, et ça apparaîtra dans le suivant.
+
+journal.window.home.proof.failed = le segment du { $time } n’a pas pu être transcrit.
+
+journal.window.home.proof.heard.fresh = du { $time } : { $quote }
+
+journal.window.home.proof.heard.saved = les paroles du { $time } ont été transcrites.
+
+journal.window.home.setup.agent.authenticate.step = puis saisis { $command } dans { $agent }, choisis { $connector } et authentifie-toi.

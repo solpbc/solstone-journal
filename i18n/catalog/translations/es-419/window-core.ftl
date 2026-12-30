@@ -2027,8 +2027,6 @@ journal.window.home.setup.action.choose = elegir →
 
 journal.window.home.setup.action.finish = terminar →
 
-journal.window.home.setup.agent.choose.connector = en{ $slot1 }{ $agent }, elige
-
 journal.window.home.setup.agent.description = deja que{ $slot1 }{ $agent }{ $slot2 }u otro agente lea tu diario.
 
 journal.window.home.setup.phone.download = descarga solstone en tu teléfono desde{ $slot1 }{ $site }, y luego vincúlalo con tu diario.
@@ -2049,8 +2047,6 @@ journal.window.home.text.the.backup.key.couldn.t.open = la clave no pudo abrir e
 
 journal.window.home.visible.text.add.your.phone = agregar tu teléfono
 
-journal.window.home.visible.text.and.authenticate = y autentícate.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = elige otra opción cuando te venga bien. tu diario guarda todo hasta entonces.
 
 journal.window.home.visible.text.connect.an.agent = conectar un agente
@@ -2059,17 +2055,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = las con
 
 journal.window.home.visible.text.connections.found.in.your.journal = conexiones encontradas en tu diario
 
-journal.window.home.visible.text.couldn.t.be.written.out = no se pudo transcribir.
-
 journal.window.home.visible.text.downloading.the.local.model = descargando el modelo local
 
 journal.window.home.visible.text.downloading.the.speech.model = descargando el modelo de habla
 
-journal.window.home.visible.text.from = del
-
 journal.window.home.visible.text.from.your.devices.and.apps = de tus dispositivos y aplicaciones
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = todavía no se ha transcrito.
 
 journal.window.home.visible.text.it.appears.here.as.text = aparece aquí como texto.
 
@@ -2084,8 +2074,6 @@ journal.window.home.visible.text.next = siguiente
 journal.window.home.visible.text.no.direct.connections.yet = todavía no hay conexiones directas.
 
 journal.window.home.visible.text.no.named.connections.yet = todavía no hay conexiones con nombre.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = no se detectó voz en el segmento del
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nada de ayer para redactar.
 
@@ -2109,23 +2097,15 @@ journal.window.home.visible.text.say.a.sentence.out.loud = di una frase en voz a
 
 journal.window.home.visible.text.some.source.material.was.unavailable = parte del material de origen no estaba disponible:
 
-journal.window.home.visible.text.speech.from = el habla del
-
 journal.window.home.visible.text.the.local.model.didn.t.finish = el modelo local no terminó de descargarse.
 
-journal.window.home.visible.text.the.segment.from = el segmento del
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = el modelo de habla no terminó de descargarse.
-
-journal.window.home.visible.text.then.type = luego escribe
 
 journal.window.home.visible.text.this.isn.t.right = esto no está bien
 
 journal.window.home.visible.text.try.again = reintentar
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = en espera del siguiente segmento. esto puede tardar unos minutos.
-
-journal.window.home.visible.text.was.written.out = se transcribió.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = no se guardó qué abarca este resumen.
 
@@ -2684,7 +2664,6 @@ journal.window.shared.move.reload.question = tu diario se actualizó, así que a
 journal.window.shared.move.reload.action = abrir
 
 journal.window.shared.change.not.saved = eso no se completó. vuelve a hacerlo cuando tu diario esté conectado.
-
 
 journal.window.shared.question.visible.text.cancel = cancelar
 
@@ -4993,7 +4972,6 @@ journal.window.tiles.err.unsupportedheader = este mosaico incluye un encabezado 
 
 journal.window.tiles.err.wasmhint = este mosaico parece usar WebAssembly, que no es compatible con la vista de mosaico.
 
-
 journal.window.home.languages.hosted.unavailable.heading = el habla en { $language } no pasa por el procesamiento confidencial
 
 journal.window.home.languages.hosted.unavailable.action = abrir razonamiento
@@ -5109,7 +5087,6 @@ journal.window.view.memories.description = fotos, conversaciones y lugares de un
 journal.window.view.memories.label = recuerdos
 journal.window.view.memories.source = de tus dispositivos e importaciones
 
-journal.window.home.visible.text.say.something.next = . di algo y aparecerá en el siguiente.
 journal.window.items.error.more = no se pudieron cargar más elementos. vuelve a intentarlo.
 journal.window.search.glow.modality.tapped = por toque
 journal.window.shared.app.label.disable = desactivar
@@ -5701,3 +5678,15 @@ journal.window.home.week.peek.open.briefing = abrir el resumen →
 journal.window.home.week.peek.open.briefing.accessible.name = abrir el resumen de { $day }
 
 journal.window.search.hit.also.matched = también coincidió aquí: { $kinds }
+
+journal.window.home.proof.transcribing = el segmento del { $time } todavía no se ha transcrito.
+
+journal.window.home.proof.nothing.heard = no se detectó voz en el segmento del { $time }. di algo y aparecerá en el siguiente.
+
+journal.window.home.proof.failed = el segmento del { $time } no se pudo transcribir.
+
+journal.window.home.proof.heard.fresh = del { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = se transcribió el habla del { $time }.
+
+journal.window.home.setup.agent.authenticate.step = luego escribe { $command } en { $agent }, elige { $connector } y autentícate.

@@ -3167,8 +3167,6 @@ journal.window.home.setup.action.choose = chọn →
 
 journal.window.home.setup.action.finish = hoàn tất →
 
-journal.window.home.setup.agent.choose.connector = trong{ $slot1 }{ $agent }, hãy chọn
-
 journal.window.home.setup.agent.description = cho phép{ $slot1 }{ $agent }{ $slot2 }hoặc tác nhân AI khác đọc nhật ký của bạn.
 
 journal.window.home.setup.phone.download = tải solstone cho điện thoại tại{ $slot1 }{ $site }, rồi ghép nối với nhật ký của bạn.
@@ -3311,8 +3309,6 @@ journal.window.home.today.summary.not.written.yet = chưa viết bản tóm tắ
 
 journal.window.home.visible.text.add.your.phone = thêm điện thoại
 
-journal.window.home.visible.text.and.authenticate = và xác thực.
-
 journal.window.home.visible.text.choose.another.way.when.you.re = chọn cách khác khi bạn sẵn sàng. nhật ký của bạn giữ mọi thứ cho đến lúc đó.
 
 journal.window.home.visible.text.connect.an.agent = kết nối tác nhân AI
@@ -3321,17 +3317,11 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = hiện 
 
 journal.window.home.visible.text.connections.found.in.your.journal = các kết nối tìm thấy trong nhật ký của bạn
 
-journal.window.home.visible.text.couldn.t.be.written.out = không viết ra được.
-
 journal.window.home.visible.text.downloading.the.local.model = đang tải mô hình trên máy
 
 journal.window.home.visible.text.downloading.the.speech.model = đang tải mô hình lời nói
 
-journal.window.home.visible.text.from = từ
-
 journal.window.home.visible.text.from.your.devices.and.apps = từ thiết bị và ứng dụng của bạn
-
-journal.window.home.visible.text.hasn.t.been.written.out.yet = chưa được viết ra.
 
 journal.window.home.visible.text.it.appears.here.as.text = sẽ hiện ở đây dưới dạng chữ.
 
@@ -3346,8 +3336,6 @@ journal.window.home.visible.text.next = tiếp
 journal.window.home.visible.text.no.direct.connections.yet = chưa có kết nối trực tiếp nào.
 
 journal.window.home.visible.text.no.named.connections.yet = chưa có kết nối có tên nào.
-
-journal.window.home.visible.text.no.speech.was.found.in.the = không tìm thấy lời nói trong đoạn từ
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ngày hôm qua không có gì để tổng hợp.
 
@@ -3369,27 +3357,17 @@ journal.window.home.visible.text.previous = trước
 
 journal.window.home.visible.text.say.a.sentence.out.loud = nói to một câu
 
-journal.window.home.visible.text.say.something.next = . hãy nói điều gì đó, và lời nói sẽ hiện ở đoạn tiếp theo.
-
 journal.window.home.visible.text.some.source.material.was.unavailable = một số nội dung nguồn không có sẵn:
-
-journal.window.home.visible.text.speech.from = lời nói từ
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = không tải xong mô hình trên máy.
 
-journal.window.home.visible.text.the.segment.from = đoạn từ
-
 journal.window.home.visible.text.the.speech.model.didn.t.finish = không tải xong mô hình lời nói.
-
-journal.window.home.visible.text.then.type = rồi gõ
 
 journal.window.home.visible.text.this.isn.t.right = chưa đúng
 
 journal.window.home.visible.text.try.again = thử lại
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = đang chờ đoạn tiếp theo. việc này có thể mất vài phút.
-
-journal.window.home.visible.text.was.written.out = đã được viết ra.
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = không lưu kèm thông tin về những gì bản tóm tắt này bao gồm.
 
@@ -3922,3 +3900,15 @@ journal.window.view.year.keywords = năm, lịch, địa điểm, mọi người
 journal.window.view.year.label = năm
 
 journal.window.view.year.source = được đếm từ những gì nhật ký của bạn giữ
+
+journal.window.home.proof.transcribing = đoạn lúc { $time } vẫn chưa có bản chép lời.
+
+journal.window.home.proof.nothing.heard = không tìm thấy lời nói trong đoạn lúc { $time }. thử nói gì đó, bạn sẽ thấy lời mình nói trong đoạn tiếp theo.
+
+journal.window.home.proof.failed = không thể tạo bản chép lời cho đoạn lúc { $time }.
+
+journal.window.home.proof.heard.fresh = lúc { $time }: { $quote }
+
+journal.window.home.proof.heard.saved = đã chép lời phần nói trong đoạn lúc { $time }.
+
+journal.window.home.setup.agent.authenticate.step = rồi gõ { $command } trong { $agent }, chọn { $connector } và xác thực.
