@@ -708,12 +708,15 @@ async fn glow_opus_plays_and_reads_past_the_sent_end() {
         solstone_core_transcripts_web::Clock::system(),
         || axum::response::Response::new(Body::empty()),
     );
-    let key = folder.strip_prefix(phone.dir.path().join("chronicle")).unwrap();
+    let key = folder
+        .strip_prefix(phone.dir.path().join("chronicle"))
+        .unwrap()
+        .components()
+        .map(|part| part.as_os_str().to_str().unwrap())
+        .collect::<Vec<_>>()
+        .join("/");
     let request = Request::builder()
-        .uri(format!(
-            "/app/transcripts/api/serve_file/{}/glow-0.gwav",
-            key.display()
-        ))
+        .uri(format!("/app/transcripts/api/serve_file/{key}/glow-0.gwav"))
         .body(Body::empty())
         .unwrap();
     let response = owner.oneshot(request).await.unwrap();
