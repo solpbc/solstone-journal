@@ -2863,6 +2863,7 @@ version = "2.0.126"
 dependencies = [
  "ffmpeg-next",
  "ffmpeg-sys-next",
+ "log",
  "solstone-core-cli-copy",
  "thiserror 2.0.21",
 ]

@@ -249,92 +249,41 @@ fn decode_non_m4a(path: &Path, max_samples: usize) -> Result<Vec<f32>, AudioErro
 }
 
 fn decode_m4a(path: &Path, max_samples: usize) -> Result<Vec<f32>, AudioError> {
-    let input = open_audio_input(path)?;
-    let stream_indices: Vec<usize> = input
-        .streams()
-        .filter(|stream| stream.parameters().medium() == ffmpeg::media::Type::Audio)
-        .map(|stream| stream.index())
-        .collect();
-    drop(input);
-    if stream_indices.is_empty() {
-        return Err(AudioError::NoAudioStream {
-            path: path.to_path_buf(),
+    let mut streams = open_m4a_streams(path)?;
+    let mut audio = Vec::new();
+    let mut probed = false;
+    let mut budget = max_samples;
+    while let Some(samples) = pull_m4a(&mut streams, &mut probed, path, 8192, &mut budget)? {
+        if samples.len() > max_samples.saturating_sub(audio.len()) {
+            return Err(AudioError::DecodedSampleLimit {
+                path: path.to_owned(),
+                max_samples,
+            });
+        }
+        audio.extend(samples);
+    }
+    if audio.is_empty() {
+        return Err(AudioError::NoDecodedAudio {
+            path: path.to_owned(),
         });
     }
+    Ok(audio)
+}
 
-    let mut streams = Vec::new();
-    let mut any_valid_params = false;
-    let mut remaining_samples = max_samples;
-    for stream_index in stream_indices {
-        // Python reopens the M4A container for every audio stream. It also
-        // deliberately does not flush this per-stream resampler.
-        let mut input = open_input(path).map_err(|error| corrupt_input(path, error))?;
-        let parameters = input
-            .stream(stream_index)
-            .expect("stream index came from this input")
-            .parameters();
-        let context = ffmpeg::codec::context::Context::from_parameters(parameters)
-            .map_err(|error| corrupt_input(path, error))?;
-        let mut decoder = context
-            .decoder()
-            .audio()
-            .map_err(|error| corrupt_input(path, error))?;
-        let mut resampler = None;
-        let mut audio = Vec::new();
+fn track_delay(stream: &ffmpeg::format::stream::Stream<'_>) -> usize {
+    use ffmpeg::Rescale;
+    stream
+        .start_time()
+        .max(0)
+        .rescale(stream.time_base(), (1, SAMPLE_RATE as i32))
+        .max(0) as usize
+}
 
-        loop {
-            let mut packet = ffmpeg::Packet::empty();
-            match packet.read(&mut input) {
-                Ok(()) => {
-                    if packet.stream() == stream_index {
-                        let packet = m4a_payload_packet(&packet);
-                        decoder
-                            .send_packet(&packet)
-                            .map_err(|error| corrupt_input(path, error))?;
-                        drain_m4a_decoder(
-                            &mut decoder,
-                            &mut resampler,
-                            &mut audio,
-                            path,
-                            remaining_samples,
-                        )?;
-                    }
-                }
-                Err(ffmpeg::Error::Eof) => break,
-                Err(error) => return Err(corrupt_input(path, error)),
-            }
-        }
-        decoder
-            .send_eof()
-            .map_err(|error| corrupt_input(path, error))?;
-        drain_m4a_decoder(
-            &mut decoder,
-            &mut resampler,
-            &mut audio,
-            path,
-            remaining_samples,
-        )?;
-        if decoder.channels() > 0 && decoder.rate() > 0 {
-            any_valid_params = true;
-        }
-        if !audio.is_empty() {
-            remaining_samples -= audio.len();
-            streams.push(audio);
-        }
-    }
-
-    match streams.len() {
-        0 if !any_valid_params => Err(AudioError::CorruptInput {
-            path: path.to_path_buf(),
-            detail: "audio stream has invalid codec parameters".to_owned(),
-            errno: None,
-        }),
-        0 => Err(AudioError::NoDecodedAudio {
-            path: path.to_path_buf(),
-        }),
-        1 => Ok(streams.pop().expect("one stream exists")),
-        _ => Ok(mix_m4a_streams(streams)),
-    }
+fn bad_track(error: &AudioError) -> bool {
+    matches!(
+        error,
+        AudioError::CorruptInput { .. } | AudioError::Ffmpeg { .. }
+    ) && !error.is_transient_decode()
 }
 
 fn first_audio_stream_index(
@@ -615,6 +564,7 @@ fn cursor_states(cursors: &[PcmCursor]) -> Vec<(usize, bool)> {
         .collect()
 }
 
+#[cfg(test)]
 fn mix_emit(cursors: &mut [PcmCursor], count: usize, divisor: f32, out: &mut Vec<f32>) {
     for _ in 0..count {
         let mut sum = 0.0;
@@ -681,6 +631,7 @@ struct NonM4aDecoder {
 }
 
 struct M4aStream {
+    delay: usize,
     input: ffmpeg::format::context::Input,
     stream_index: usize,
     decoder: ffmpeg::decoder::Audio,
@@ -690,7 +641,7 @@ struct M4aStream {
 
 enum DecoderKind {
     NonM4a(NonM4aDecoder),
-    /// `None` until the first pull has dropped streams that produced no samples.
+    /// The first pull drops streams that produced no samples.
     M4a {
         streams: Vec<M4aStream>,
         probed: bool,
@@ -778,7 +729,9 @@ impl UnitDecoder {
         }
         match &mut self.kind {
             DecoderKind::NonM4a(decoder) => pull_non_m4a(decoder, &self.path, count),
-            DecoderKind::M4a { streams, probed } => pull_m4a(streams, probed, &self.path, count),
+            DecoderKind::M4a { streams, probed } => {
+                pull_m4a(streams, probed, &self.path, count, &mut { usize::MAX })
+            }
         }
     }
 }
@@ -824,28 +777,39 @@ fn open_m4a_streams(path: &Path) -> Result<Vec<M4aStream>, AudioError> {
         });
     }
     let mut streams = Vec::with_capacity(stream_indices.len());
+    let mut failure = None;
     for stream_index in stream_indices {
         let input = open_input(path).map_err(|error| corrupt_input(path, error))?;
-        let parameters = input
+        let stream = input
             .stream(stream_index)
-            .expect("stream index came from this input")
-            .parameters();
-        let context = ffmpeg::codec::context::Context::from_parameters(parameters)
-            .map_err(|error| corrupt_input(path, error))?;
-        let decoder = context
-            .decoder()
-            .audio()
-            .map_err(|error| corrupt_input(path, error))?;
-        streams.push(M4aStream {
-            input,
-            stream_index,
-            decoder,
-            resampler: None,
-            cursor: PcmCursor {
-                pending: VecDeque::new(),
-                ended: false,
-            },
-        });
+            .ok_or_else(|| corrupt_input(path, ffmpeg::Error::StreamNotFound))?;
+        let delay = track_delay(&stream);
+        let decoder = ffmpeg::codec::context::Context::from_parameters(stream.parameters())
+            .and_then(|context| context.decoder().audio())
+            .map_err(|error| corrupt_input(path, error));
+        match decoder {
+            Ok(decoder) => streams.push(M4aStream {
+                input,
+                stream_index,
+                decoder,
+                delay,
+                resampler: None,
+                cursor: PcmCursor {
+                    pending: VecDeque::new(),
+                    ended: false,
+                },
+            }),
+            Err(error) if bad_track(&error) => {
+                log::warn!("unreadable audio track {stream_index}: {error}");
+                failure = Some(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    if streams.is_empty()
+        && let Some(error) = failure
+    {
+        return Err(error);
     }
     Ok(streams)
 }
@@ -929,21 +893,42 @@ fn pull_m4a(
     probed: &mut bool,
     path: &Path,
     count: usize,
+    budget: &mut usize,
 ) -> Result<Option<Vec<f32>>, AudioError> {
     if !*probed {
+        let limit = (*budget).min(PLAYBACK_MIX_MAX_SAMPLES);
         let mut keep = Vec::new();
         let mut any_valid_params = false;
+        let mut failure = None;
         for mut stream in streams.drain(..) {
-            fill_m4a(&mut stream, path, 1)?;
+            if let Err(error) = fill_m4a(&mut stream, path, 1, budget) {
+                if !bad_track(&error) {
+                    return Err(error);
+                }
+                log::warn!("unreadable audio track {}: {error}", stream.stream_index);
+                failure = Some(error);
+                continue;
+            }
             if stream.decoder.channels() > 0 && stream.decoder.rate() > 0 {
                 any_valid_params = true;
             }
             if !stream.cursor.pending.is_empty() {
+                if stream.delay > limit {
+                    return Err(AudioError::DecodedSampleLimit {
+                        path: path.to_owned(),
+                        max_samples: limit,
+                    });
+                }
                 keep.push(stream);
             }
         }
         *streams = keep;
         *probed = true;
+        if streams.is_empty()
+            && let Some(error) = failure
+        {
+            return Err(error);
+        }
         if streams.is_empty() && !any_valid_params {
             return Err(AudioError::CorruptInput {
                 path: path.to_path_buf(),
@@ -955,40 +940,42 @@ fn pull_m4a(
     if streams.is_empty() {
         return Ok(None);
     }
-    if streams.len() == 1 {
-        fill_m4a(&mut streams[0], path, count)?;
+    if streams.len() == 1 && streams[0].delay == 0 {
+        fill_m4a(&mut streams[0], path, count, budget)?;
         return take_pending(&mut streams[0].cursor, count);
     }
     let divisor = streams.len() as f32;
     let mut mixed = Vec::new();
     while mixed.len() < count {
+        let multiple = streams.len() > 1;
+        for stream in streams.iter_mut() {
+            if stream.delay == 0
+                && stream.cursor.pending.is_empty()
+                && !stream.cursor.ended
+                && let Err(error) = fill_m4a(stream, path, 1, budget)
+            {
+                if !multiple || !bad_track(&error) {
+                    return Err(error);
+                }
+                log::warn!("audio track {} ended early: {error}", stream.stream_index);
+                stream.cursor.ended = true;
+            }
+        }
         let ready = mix_ready(&m4a_states(streams));
         if ready == 0 {
-            let mut open = false;
-            for stream in streams.iter_mut() {
-                if stream.cursor.ended {
-                    continue;
-                }
-                open = true;
-                let target = stream.cursor.pending.len().saturating_add(1);
-                fill_m4a(stream, path, target)?;
-            }
-            if !open || mix_ready(&m4a_states(streams)) == 0 {
-                break;
-            }
-            continue;
+            break;
         }
-        let emit = ready.min(count - mixed.len());
-        let mut view = streams
-            .iter_mut()
-            .map(|stream| PcmCursor {
-                pending: std::mem::take(&mut stream.cursor.pending),
-                ended: stream.cursor.ended,
-            })
-            .collect::<Vec<_>>();
-        mix_emit(&mut view, emit, divisor, &mut mixed);
-        for (stream, cursor) in streams.iter_mut().zip(view) {
-            stream.cursor.pending = cursor.pending;
+        // Represent leading silence as a count, never a timestamp-sized allocation.
+        for _ in 0..ready.min(count - mixed.len()) {
+            let mut sum = 0.;
+            for stream in streams.iter_mut() {
+                if stream.delay > 0 {
+                    stream.delay -= 1;
+                } else if let Some(sample) = stream.cursor.pending.pop_front() {
+                    sum += sample;
+                }
+            }
+            mixed.push(sum / divisor);
         }
     }
     if mixed.is_empty() {
@@ -1001,11 +988,21 @@ fn pull_m4a(
 fn m4a_states(streams: &[M4aStream]) -> Vec<(usize, bool)> {
     streams
         .iter()
-        .map(|stream| (stream.cursor.pending.len(), stream.cursor.ended))
+        .map(|stream| {
+            (
+                stream.cursor.pending.len().saturating_add(stream.delay),
+                stream.cursor.ended,
+            )
+        })
         .collect()
 }
 
-fn fill_m4a(stream: &mut M4aStream, path: &Path, min_pending: usize) -> Result<(), AudioError> {
+fn fill_m4a(
+    stream: &mut M4aStream,
+    path: &Path,
+    min_pending: usize,
+    budget: &mut usize,
+) -> Result<(), AudioError> {
     while stream.cursor.pending.len() < min_pending && !stream.cursor.ended {
         let mut packet = ffmpeg::Packet::empty();
         match packet.read(&mut stream.input) {
@@ -1022,8 +1019,9 @@ fn fill_m4a(stream: &mut M4aStream, path: &Path, min_pending: usize) -> Result<(
                         &mut stream.resampler,
                         &mut chunk,
                         path,
-                        usize::MAX,
+                        *budget,
                     )?;
+                    *budget -= chunk.len();
                     stream.cursor.pending.extend(chunk);
                 }
             }
@@ -1038,8 +1036,9 @@ fn fill_m4a(stream: &mut M4aStream, path: &Path, min_pending: usize) -> Result<(
                     &mut stream.resampler,
                     &mut chunk,
                     path,
-                    usize::MAX,
+                    *budget,
                 )?;
+                *budget -= chunk.len();
                 stream.cursor.pending.extend(chunk);
                 stream.cursor.ended = true;
             }
@@ -1098,9 +1097,9 @@ enum ClipPassOutcome {
 }
 
 struct ClipStream {
+    origin: i64,
     stream_index: usize,
     time_base: ffmpeg::Rational,
-    start_time: i64,
     decoder: ffmpeg::decoder::Audio,
     resampler: Option<ffmpeg::software::resampling::Context>,
     sample_pos: Option<u64>,
@@ -1235,7 +1234,9 @@ fn decode_clip_pass(
             }
         })?;
 
-    let container_duration_ms = audio_container_duration_ms(&input);
+    let cut_clock = input.format().name().split(',').any(|name| name == "m4a");
+    let container_duration_ms = audio_container_duration_ms(&input, cut_clock);
+    let mut failure = None;
 
     let mut streams = Vec::new();
     for stream in input
@@ -1243,20 +1244,33 @@ fn decode_clip_pass(
         .filter(|stream| stream.parameters().medium() == ffmpeg::media::Type::Audio)
         .take(MAX_CLIP_AUDIO_STREAMS)
     {
-        let context = ffmpeg::codec::context::Context::from_parameters(stream.parameters())
-            .map_err(|error| corrupt_input(path, error))?;
-        let decoder = context
-            .decoder()
-            .audio()
-            .map_err(|error| corrupt_input(path, error))?;
-        let start_time = stream.start_time().max(0);
+        let decoder = match ffmpeg::codec::context::Context::from_parameters(stream.parameters())
+            .and_then(|c| c.decoder().audio())
+            .map_err(|e| corrupt_input(path, e))
+        {
+            Ok(decoder) => decoder,
+            Err(e) if cut_clock && bad_track(&e) => {
+                failure = Some(e);
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
+        let delay = if cut_clock {
+            track_delay(&stream) as u64
+        } else {
+            0
+        };
         streams.push(ClipStream {
+            origin: if cut_clock {
+                0
+            } else {
+                stream.start_time().max(0)
+            },
             stream_index: stream.index(),
             time_base: stream.time_base(),
-            start_time,
             decoder,
             resampler: None,
-            sample_pos: (!use_seek).then_some(0),
+            sample_pos: (!use_seek).then_some(delay),
             clip: Vec::new(),
             scanned_samples: 0,
             saw_beyond: false,
@@ -1264,9 +1278,9 @@ fn decode_clip_pass(
         });
     }
     if streams.is_empty() {
-        return Err(AudioError::NoAudioStream {
+        return Err(failure.unwrap_or_else(|| AudioError::NoAudioStream {
             path: path.to_path_buf(),
-        });
+        }));
     }
 
     if use_seek {
@@ -1297,17 +1311,19 @@ fn decode_clip_pass(
         let mut packet = ffmpeg::Packet::empty();
         match packet.read(&mut input) {
             Ok(()) => {
-                let Some(stream) = streams
-                    .iter_mut()
-                    .find(|stream| stream.stream_index == packet.stream())
+                let Some(index) = streams
+                    .iter()
+                    .position(|stream| stream.stream_index == packet.stream())
                 else {
                     continue;
                 };
-                if stream.sample_pos.is_some_and(|pos| pos >= stop_sample) {
+                let stream = &mut streams[index];
+                if stream.saw_any_samples && stream.sample_pos.is_some_and(|pos| pos >= stop_sample)
+                {
                     if let Some(pts) = packet.pts() {
                         use ffmpeg::Rescale;
                         let packet_ms = pts
-                            .saturating_sub(stream.start_time)
+                            .saturating_sub(stream.origin)
                             .max(0)
                             .rescale(stream.time_base, (1, 1_000))
                             .max(0) as u64;
@@ -1317,25 +1333,33 @@ fn decode_clip_pass(
                     }
                     continue;
                 }
-                stream
+                let decoded = stream
                     .decoder
                     .send_packet(&packet)
-                    .map_err(|error| corrupt_input(path, error))?;
-                if !drain_clip_decoder(
-                    stream,
-                    use_seek,
-                    start_samples,
-                    end_samples,
-                    stop_sample,
-                    max_scan_budget,
-                    path,
-                )? {
-                    return Ok(ClipPassOutcome::FallbackLinear);
+                    .map_err(|error| corrupt_input(path, error))
+                    .and_then(|_| {
+                        drain_clip_decoder(
+                            stream,
+                            use_seek,
+                            start_samples,
+                            end_samples,
+                            stop_sample,
+                            max_scan_budget,
+                            path,
+                        )
+                    });
+                match decoded {
+                    Ok(false) => return Ok(ClipPassOutcome::FallbackLinear),
+                    Ok(true) => (),
+                    Err(e) if cut_clock && bad_track(&e) && streams.len() > 1 => {
+                        failure = Some(e);
+                        streams.remove(index);
+                    }
+                    Err(e) => return Err(e),
                 }
-                if streams
-                    .iter()
-                    .all(|s| s.sample_pos.is_some_and(|pos| pos >= stop_sample))
-                {
+                if streams.iter().all(|s| {
+                    s.saw_any_samples && s.sample_pos.is_some_and(|pos| pos >= stop_sample)
+                }) {
                     break;
                 }
             }
@@ -1348,34 +1372,47 @@ fn decode_clip_pass(
     }
 
     if hit_eof {
-        for stream in &mut streams {
-            if stream.sample_pos.is_some_and(|pos| pos >= stop_sample) {
+        for index in (0..streams.len()).rev() {
+            let stream = &mut streams[index];
+            if stream.saw_any_samples && stream.sample_pos.is_some_and(|pos| pos >= stop_sample) {
                 continue;
             }
-            stream
-                .decoder
-                .send_eof()
-                .map_err(|error| corrupt_input(path, error))?;
-            if !drain_clip_decoder(
-                stream,
-                use_seek,
-                start_samples,
-                end_samples,
-                stop_sample,
-                max_scan_budget,
-                path,
-            )? {
-                return Ok(ClipPassOutcome::FallbackLinear);
-            }
-            if stream.sample_pos.is_some() {
-                flush_clip_resampler(
+            let drained = (|| {
+                stream
+                    .decoder
+                    .send_eof()
+                    .map_err(|error| corrupt_input(path, error))?;
+                if !drain_clip_decoder(
                     stream,
+                    use_seek,
                     start_samples,
                     end_samples,
                     stop_sample,
                     max_scan_budget,
                     path,
-                )?;
+                )? {
+                    return Ok(false);
+                }
+                if stream.sample_pos.is_some() {
+                    flush_clip_resampler(
+                        stream,
+                        start_samples,
+                        end_samples,
+                        stop_sample,
+                        max_scan_budget,
+                        path,
+                    )?;
+                }
+                Ok(true)
+            })();
+            match drained {
+                Ok(false) => return Ok(ClipPassOutcome::FallbackLinear),
+                Ok(true) => (),
+                Err(e) if cut_clock && bad_track(&e) && streams.len() > 1 => {
+                    failure = Some(e);
+                    streams.remove(index);
+                }
+                Err(e) => return Err(e),
             }
         }
     }
@@ -1384,10 +1421,14 @@ fn decode_clip_pass(
         .iter()
         .any(|stream| stream.decoder.channels() > 0 && stream.decoder.rate() > 0);
     let any_samples = streams.iter().any(|stream| stream.saw_any_samples);
+    if !any_samples && let Some(error) = failure {
+        return Err(error);
+    }
     let any_saw_beyond = streams.iter().any(|stream| stream.saw_beyond);
-    let exact_total_ms = if hit_eof {
+    let exact_total_ms = if hit_eof && !any_saw_beyond {
         streams
             .iter()
+            .filter(|stream| stream.saw_any_samples)
             .filter_map(|stream| stream.sample_pos)
             .max()
             .map(|samples| samples / SAMPLES_PER_MS)
@@ -1408,6 +1449,9 @@ fn decode_clip_pass(
         .map(|stream| stream.clip)
         .collect();
 
+    if any_saw_beyond && clips.is_empty() {
+        clips.push(Vec::new());
+    }
     if clips.is_empty() {
         if !any_samples && start_ms == 0 {
             if !any_valid_params {
@@ -1435,6 +1479,9 @@ fn decode_clip_pass(
         1 => clips.pop().expect("one clip exists"),
         _ => mix_m4a_streams(clips),
     };
+    if any_saw_beyond {
+        mixed.resize(want_samples, 0.);
+    }
     mixed.truncate(want_samples);
 
     let wav = crate::wav::audio_to_wav_bytes(&mixed, SAMPLE_RATE)?;
@@ -1459,7 +1506,10 @@ fn decode_clip_pass(
     })))
 }
 
-fn audio_container_duration_ms(input: &ffmpeg::format::context::Input) -> Option<u64> {
+fn audio_container_duration_ms(
+    input: &ffmpeg::format::context::Input,
+    cut_clock: bool,
+) -> Option<u64> {
     use ffmpeg::Rescale;
     let stream_ms = input
         .streams()
@@ -1467,7 +1517,13 @@ fn audio_container_duration_ms(input: &ffmpeg::format::context::Input) -> Option
         .filter_map(|stream| {
             let duration = stream.duration();
             if duration > 0 {
-                let ms = duration.rescale(stream.time_base(), (1, 1_000));
+                let ms = duration
+                    .saturating_add(if cut_clock {
+                        stream.start_time().max(0)
+                    } else {
+                        0
+                    })
+                    .rescale(stream.time_base(), (1, 1_000));
                 u64::try_from(ms).ok().filter(|ms| *ms > 0)
             } else {
                 None
@@ -1506,7 +1562,7 @@ fn drain_clip_decoder(
                         return Ok(false);
                     };
                     use ffmpeg::Rescale;
-                    let rel_pts = pts.saturating_sub(stream.start_time);
+                    let rel_pts = pts.saturating_sub(stream.origin);
                     let initial_pos = if rel_pts <= 0 {
                         0
                     } else {
@@ -1671,6 +1727,11 @@ fn consume_clip_samples(
     if next_pos > start_samples && pos < end_samples {
         let lo = start_samples.saturating_sub(pos) as usize;
         let hi = (end_samples - pos).min(len) as usize;
+        if stream.clip.is_empty() {
+            stream
+                .clip
+                .resize(pos.saturating_sub(start_samples) as usize, 0.);
+        }
         stream.clip.extend_from_slice(&samples[lo..hi]);
     }
     if stop_sample > end_samples && next_pos > end_samples {

@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you brought in an M4A file with two voices on separate audio tracks, one voice could be missing. your journal now keeps both tracks together, even when one starts later.
 - on the agents view, an activity an agent read showed as a long id, with a link that didn't open it. it now names the facet, and for requests from now on it links to the activity.
 - on the memories view, the preview for an hour could come from a recording with no speech in it when another source had something to show. it now uses the other source.
 - on the memories view, a stretch with no recordings now says "nothing" before its times, or "nothing from this source" when you're looking at one source. it showed only the times.

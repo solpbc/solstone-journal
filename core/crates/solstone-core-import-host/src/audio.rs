@@ -323,7 +323,12 @@ fn unread_tail(
         return None;
     }
     let (first, last) = sound_span(source);
-    let start = start_offset_seconds.max(first) + written;
+    let origin = if is_m4a(output) {
+        start_offset_seconds
+    } else {
+        start_offset_seconds.max(first)
+    };
+    let start = origin + written;
     let missing = (start_offset_seconds + duration_seconds).min(last) - start;
     (missing > UNREAD_SECONDS).then(|| DroppedAudioChunk {
         index,
@@ -333,28 +338,52 @@ fn unread_tail(
     })
 }
 
-/// How much audio a written part holds, from its packets. A FLAC part's header still gives the
-/// whole recording's length.
+/// The chosen container determines which additional tracks can travel with the main one.
+fn audio_tracks(input: &ffmpeg::format::context::Input) -> Vec<usize> {
+    let Some(best) = input.streams().best(ffmpeg::media::Type::Audio) else {
+        return Vec::new();
+    };
+    let mut tracks = vec![best.index()];
+    if audio_container_for_codec(best.parameters().id()) == Some("m4a") {
+        tracks.extend(
+            input
+                .streams()
+                .filter(|stream| {
+                    stream.index() != best.index()
+                        && stream.parameters().medium() == ffmpeg::media::Type::Audio
+                        && audio_container_for_codec(stream.parameters().id()) == Some("m4a")
+                })
+                .map(|stream| stream.index()),
+        );
+    }
+    tracks
+}
+
+fn is_m4a(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("m4a"))
+}
+
 fn written_seconds(path: &Path) -> Result<f64, ffmpeg::Error> {
     ffmpeg::init()?;
     let mut input = open_input(path)?;
-    let stream = input
-        .streams()
-        .best(ffmpeg::media::Type::Audio)
-        .ok_or(ffmpeg::Error::StreamNotFound)?;
-    let (audio, time_base) = (stream.index(), f64::from(stream.time_base()));
-    let mut span: Option<(i64, i64)> = None;
+    let tracks = audio_tracks(&input);
+    let mut first = f64::INFINITY;
+    let mut last = f64::NEG_INFINITY;
     for (stream, packet) in input.packets() {
-        let Some(at) = packet.pts().or_else(|| packet.dts()) else {
-            continue;
-        };
-        if stream.index() == audio {
-            let end = at.saturating_add(packet.duration());
-            span = Some(span.map_or((at, end), |(first, last)| (first.min(at), last.max(end))));
+        if tracks.contains(&stream.index())
+            && let Some(at) = packet.pts().or_else(|| packet.dts())
+        {
+            let base = f64::from(stream.time_base());
+            first = first.min(at as f64 * base);
+            last = last.max(at.saturating_add(packet.duration()) as f64 * base);
         }
     }
-    let (first, last) = span.ok_or(ffmpeg::Error::InvalidData)?;
-    Ok((last - first) as f64 * time_base)
+    if !last.is_finite() {
+        return Err(ffmpeg::Error::InvalidData);
+    }
+    // A lone late track can be the only one left in a cut.
+    Ok(if is_m4a(path) { last } else { last - first })
 }
 
 /// Leaves out what isn't missing: a video's sound can start after its picture, or end before it.
@@ -379,15 +408,20 @@ fn sound_span(source: &Path) -> (f64, f64) {
     let read = || {
         ffmpeg::init().ok()?;
         let input = open_input(source).ok()?;
-        let stream = input.streams().best(ffmpeg::media::Type::Audio)?;
-        let time_base = f64::from(stream.time_base());
-        let (first, length) = (stream.start_time().max(0), stream.duration());
-        let last = if length > 0 {
-            first.saturating_add(length) as f64 * time_base
-        } else {
-            f64::INFINITY
-        };
-        Some((first as f64 * time_base, last))
+        audio_tracks(&input)
+            .into_iter()
+            .filter_map(|index| {
+                let stream = input.stream(index)?;
+                let time_base = f64::from(stream.time_base());
+                let first = stream.start_time().max(0);
+                let last = if stream.duration() > 0 {
+                    first.saturating_add(stream.duration()) as f64 * time_base
+                } else {
+                    f64::INFINITY
+                };
+                Some((first as f64 * time_base, last))
+            })
+            .reduce(|(a, b), (c, d)| (a.min(c), b.max(d)))
     };
     read().unwrap_or((0.0, f64::INFINITY))
 }
@@ -1805,57 +1839,139 @@ fn remux_slice_to_stage(
     let mut input = open_input(source).map_err(|error| AudioSliceError::InputUnreadable {
         detail: error.to_string(),
     })?;
-    let input_stream = input
-        .streams()
-        .best(ffmpeg::media::Type::Audio)
-        .ok_or(AudioSliceError::NoAudioStream)?;
-    let input_index = input_stream.index();
-    let input_time_base = input_stream.time_base();
-    let parameters = input_stream.parameters();
-    let seek_timestamp = (start_seconds * f64::from(ffmpeg::ffi::AV_TIME_BASE)) as i64;
-    input
-        .seek(seek_timestamp, ..)
-        .map_err(|error| AudioSliceError::Remux { error })?;
-
-    let mut output_context =
-        ffmpeg::format::output(output).map_err(|error| AudioSliceError::Remux { error })?;
-    let output_index = {
-        let mut output_stream = output_context
-            .add_stream(ffmpeg::encoder::find(ffmpeg::codec::Id::None))
-            .map_err(|error| AudioSliceError::Remux { error })?;
-        output_stream.set_parameters(parameters);
-        output_stream.index()
-    };
-    output_context
-        .write_header()
-        .map_err(|error| AudioSliceError::Remux { error })?;
-
-    let end_seconds = start_seconds + duration_seconds;
-    // The first chunk starts where the source starts. A packet before zero (Opus pre-skip,
-    // AAC priming) carries the opening audio and keeps its own timestamp; cutting it lost
-    // about 20 ms from the start of every Opus recording.
-    let first_chunk = start_seconds <= 0.0;
-    let mut output_origin_timestamp = None;
-    let mut wrote_packet = false;
-    for (stream, mut packet) in input.packets() {
-        if stream.index() != input_index {
-            continue;
+    let mut tracks = audio_tracks(&input);
+    if tracks.is_empty() {
+        return Err(AudioSliceError::NoAudioStream);
+    }
+    if !is_m4a(output) {
+        tracks.truncate(1);
+    }
+    loop {
+        match copy_tracks(&mut input, output, start_seconds, duration_seconds, &tracks) {
+            Ok(()) => return Ok(()),
+            Err((error, failed)) => {
+                let Some(index) = incompatible_track(error, failed, tracks.len()) else {
+                    return Err(AudioSliceError::Remux { error });
+                };
+                let dropped = tracks.remove(index);
+                log::warn!("cannot mux track {dropped}: {error}, retrying without it");
+                input = open_input(source).map_err(|error| AudioSliceError::InputUnreadable {
+                    detail: error.to_string(),
+                })?;
+            }
         }
+    }
+}
+
+fn incompatible_track(error: ffmpeg::Error, failed: Option<usize>, count: usize) -> Option<usize> {
+    if count < 2
+        || !matches!(
+            error,
+            ffmpeg::Error::InvalidData
+                | ffmpeg::Error::Other {
+                    errno: ffmpeg::error::EINVAL
+                }
+        )
+    {
+        return None;
+    }
+    failed
+}
+
+fn first_rejected<E>(
+    count: usize,
+    mut accepts: impl FnMut(usize) -> Result<bool, E>,
+) -> Result<usize, E> {
+    let (mut good, mut bad) = (0, count);
+    while bad - good > 1 {
+        let mid = good.midpoint(bad);
+        if accepts(mid)? {
+            good = mid;
+        } else {
+            bad = mid;
+        }
+    }
+    Ok(good)
+}
+
+fn copy_tracks(
+    input: &mut ffmpeg::format::context::Input,
+    output: &Path,
+    start_seconds: f64,
+    duration_seconds: f64,
+    tracks: &[usize],
+) -> Result<(), (ffmpeg::Error, Option<usize>)> {
+    let general = |error| (error, None);
+    let seek_timestamp = (start_seconds * f64::from(ffmpeg::ffi::AV_TIME_BASE)) as i64;
+    input.seek(seek_timestamp, ..).map_err(general)?;
+    let cut_clock = is_m4a(output);
+    let header = |selected: &[usize]| {
+        let mut out = ffmpeg::format::output(output).map_err(general)?;
+        for (index, &track) in selected.iter().enumerate() {
+            let stream = input
+                .stream(track)
+                .ok_or_else(|| general(ffmpeg::Error::StreamNotFound))?;
+            let mut audio = out
+                .add_stream(ffmpeg::encoder::find(ffmpeg::codec::Id::None))
+                .map_err(|e| (e, Some(index)))?;
+            audio.set_parameters(stream.parameters());
+        }
+        out.write_header()
+            .map_err(|e| (e, selected.len().checked_sub(1)))?;
+        Ok(out)
+    };
+    let mut output_context = match header(tracks) {
+        Ok(out) => out,
+        Err((error, failed)) => {
+            if incompatible_track(error, failed, tracks.len()).is_none() {
+                return Err((error, failed));
+            }
+            // A header refusal doesn't identify the bad stream. Find the
+            // first rejected prefix before discarding any later companion.
+            let index = first_rejected(tracks.len(), |len| match header(&tracks[..len]) {
+                Ok(_) => Ok(true),
+                Err((e, track)) if incompatible_track(e, track, tracks.len()).is_some() => {
+                    Ok(false)
+                }
+                Err(other) => Err(other),
+            })?;
+            return Err((error, Some(index)));
+        }
+    };
+    let mut done = vec![false; tracks.len()];
+    let mut wrote_packet = false;
+    let mut single_origin = None;
+    for (stream, mut packet) in input.packets() {
+        let Some(output_index) = tracks.iter().position(|&i| i == stream.index()) else {
+            continue;
+        };
         let Some(timestamp) = packet.pts().or_else(|| packet.dts()) else {
             continue;
         };
-        let packet_seconds = timestamp as f64 * f64::from(input_time_base);
-        if !first_chunk && packet_seconds < start_seconds {
+        let input_time_base = stream.time_base();
+        let base = f64::from(input_time_base);
+        let packet_seconds = timestamp as f64 * base;
+        if start_seconds > 0. && packet_seconds < start_seconds {
             continue;
         }
-        if packet_seconds >= end_seconds {
-            break;
+        if packet_seconds >= start_seconds + duration_seconds {
+            done[output_index] = true;
+            if done.iter().all(|ended| *ended) {
+                break;
+            }
+            continue;
         }
-        let origin_timestamp = *output_origin_timestamp.get_or_insert(if first_chunk {
-            timestamp.max(0)
+        // Keep negative priming packets. All tracks in a mix share the cut
+        // origin, even when only a late track has packets in this window.
+        let origin_timestamp = if cut_clock {
+            (start_seconds / base).round() as i64
         } else {
-            timestamp
-        });
+            *single_origin.get_or_insert(if start_seconds <= 0. {
+                timestamp.max(0)
+            } else {
+                timestamp
+            })
+        };
         if let Some(pts) = packet.pts() {
             packet.set_pts(Some(pts.saturating_sub(origin_timestamp)));
         }
@@ -1871,19 +1987,13 @@ fn remux_slice_to_stage(
         packet.set_stream(output_index);
         packet
             .write_interleaved(&mut output_context)
-            .map_err(|error| AudioSliceError::Remux { error })?;
+            .map_err(|error| (error, Some(output_index)))?;
         wrote_packet = true;
     }
-    // A header can claim more audio than the file holds (a cut-off recording). A chunk past
-    // the last readable packet is dropped, never published as an empty file.
     if !wrote_packet {
-        return Err(AudioSliceError::Remux {
-            error: ffmpeg::Error::InvalidData,
-        });
+        return Err(general(ffmpeg::Error::InvalidData));
     }
-    output_context
-        .write_trailer()
-        .map_err(|error| AudioSliceError::Remux { error })
+    output_context.write_trailer().map_err(general)
 }
 
 /// Join an owned processing-wait future so a panic becomes `AudioProcessingWait`.
@@ -3143,5 +3253,122 @@ mod publication_tests {
             err.to_string().contains("rollback left"),
             "embedded abort error must surface rollback failure note: {err}"
         );
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod staggered_tests {
+    use super::*;
+    use solstone_core_observe_audio::{
+        UnitDecoder, decode_clip_wav_from_file, decode_f32_mono, playback_mix_wav,
+    };
+
+    fn fixture(name: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures")
+            .join(name)
+    }
+
+    #[test]
+    fn retry_only_for_incompatible_streams() {
+        let mut tracks = [true, false, true].to_vec();
+        let index = first_rejected(tracks.len(), |n| {
+            Ok::<_, ()>(tracks[..n].iter().all(|x| *x))
+        })
+        .unwrap();
+        tracks.remove(index);
+        assert_eq!(tracks, [true, true]);
+        use ffmpeg::Error;
+        assert_eq!(incompatible_track(Error::InvalidData, Some(0), 2), Some(0));
+        assert_eq!(incompatible_track(Error::InvalidData, Some(0), 1), None);
+        assert_eq!(incompatible_track(Error::InvalidData, None, 2), None);
+        assert_eq!(
+            incompatible_track(
+                Error::Other {
+                    errno: ffmpeg::error::EIO
+                },
+                Some(1),
+                2
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn gaps_and_broken_companions_do_not_end_a_clip_early() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("test.m4a");
+        let clip =
+            |start| decode_clip_wav_from_file(fs::File::open(&path).unwrap(), start, 3000, None);
+        let source = fs::read(fixture("staggered.m4a")).unwrap();
+        let mut bytes = source.clone();
+        // Extend the empty edit on the second track to fifteen seconds.
+        let edit = bytes.windows(4).rposition(|w| w == b"elst").unwrap() + 12;
+        bytes[edit..edit + 4].copy_from_slice(&15000u32.to_be_bytes());
+        fs::write(&path, &bytes).unwrap();
+        for start in [0, 4000, 11000] {
+            let gap = clip(start).unwrap().unwrap();
+            assert_eq!(gap.duration_ms, 3000);
+            assert!(gap.has_more);
+            assert!(gap.total_duration_ms.unwrap() >= 18000);
+            assert!(gap.wav[44..].iter().all(|x| *x == 0));
+        }
+        assert!(
+            clip(15000).unwrap().unwrap().wav[44..]
+                .iter()
+                .any(|x| *x != 0)
+        );
+        let mut bytes = source;
+        for index in 0..2 {
+            let codec = bytes.windows(4).position(|w| w == b"mp4a").unwrap();
+            // Remove both the codec tag and its elementary stream descriptor.
+            bytes[codec..codec + 4].copy_from_slice(b"xxxx");
+            let descriptor = bytes.windows(4).position(|w| w == b"esds").unwrap();
+            bytes[descriptor..descriptor + 4].copy_from_slice(b"free");
+            fs::write(&path, &bytes).unwrap();
+            if index == 0 {
+                assert!(
+                    decode_f32_mono(&path)
+                        .unwrap()
+                        .iter()
+                        .any(|x| x.abs() > 0.01)
+                );
+                assert!(clip(0).unwrap().unwrap().wav[44..].iter().any(|x| *x != 0));
+            } else {
+                assert!(decode_f32_mono(&path).is_err());
+                assert!(clip(0).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn staggered_tracks_survive_the_cut_and_mix_on_one_clock() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source.M4A");
+        fs::copy(fixture("staggered.m4a"), &source).unwrap();
+        let output = root.path().join("part.M4A");
+        native_remux_slice(&source, &output, 0., 3.).unwrap();
+        let late = root.path().join("late.m4a");
+        native_remux_slice(&source, &late, 3., 1.).unwrap();
+        assert!(written_seconds(&output).unwrap() > 2.9);
+        assert!(written_seconds(&late).unwrap() > 0.9);
+        for path in [&source, &output] {
+            let pcm = decode_f32_mono(path).unwrap();
+            assert!(pcm[..12000].iter().all(|x| x.abs() < 0.001));
+            assert!(pcm[18000..24000].iter().any(|x| x.abs() > 0.01));
+            let mut reader = UnitDecoder::open(path).unwrap();
+            let mut samples = Vec::new();
+            while let Some(batch) = reader.pull(1800).unwrap() {
+                samples.extend(batch);
+            }
+            assert_eq!(samples.len(), pcm.len());
+            assert!(samples == pcm);
+            assert!(playback_mix_wav(path).unwrap().is_some());
+            let clip = decode_clip_wav_from_file(fs::File::open(path).unwrap(), 0, 2000, None)
+                .unwrap()
+                .unwrap();
+            assert!(clip.wav[44..24044].iter().all(|x| *x == 0));
+            assert!(clip.wav[36044..].iter().any(|x| *x != 0));
+        }
     }
 }
