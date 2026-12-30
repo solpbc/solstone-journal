@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/solpbc/solstone-macos.git",
       "state" : {
-        "revision" : "ac5ebef860ca2a1f2326e35fdd5c4d24298679b9"
+        "revision" : "d45e26e22ad01ab713398f79fdd59823260ad30a"
       }
     }
   ],
