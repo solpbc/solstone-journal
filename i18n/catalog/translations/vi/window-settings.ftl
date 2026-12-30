@@ -1959,10 +1959,10 @@ journal.window.settings.removal.history.action.backup.erase =
         [settings-erasing] đã gỡ khỏi bản sao lưu trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã gỡ khỏi bản sao lưu trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gỡ khỏi bản sao lưu trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình hôm nay
-        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay"
+        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gỡ khỏi bản sao lưu
         [backup-erasing] đã gỡ khỏi bản sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã gỡ khỏi bản sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2011,10 +2011,10 @@ journal.window.settings.removal.history.action.backup.erase.partly =
         [settings-erasing] đã gỡ khỏi bản sao lưu trong phần cài đặt, trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng
         [settings-except] đã gỡ khỏi bản sao lưu trong phần cài đặt, trừ vài bản cũ vẫn còn giữ mục đó, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gỡ khỏi bản sao lưu trong phần cài đặt, trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ vài bản cũ vẫn còn giữ mục đó
-        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng
-        [home-except] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ vài bản cũ vẫn còn giữ mục đó, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ vài bản cũ vẫn còn giữ mục đó
+        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng
+        [home-except] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ vài bản cũ vẫn còn giữ mục đó, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gỡ khỏi bản sao lưu, trừ vài bản cũ vẫn còn giữ mục đó
         [backup-erasing] đã gỡ khỏi bản sao lưu, trừ vài bản cũ vẫn còn giữ mục đó, xóa hẳn phần đang vướng
         [backup-except] đã gỡ khỏi bản sao lưu, trừ vài bản cũ vẫn còn giữ mục đó, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2063,10 +2063,10 @@ journal.window.settings.removal.history.action.backup.erase.shared =
         [settings-erasing] đã gỡ khỏi bản sao lưu trong phần cài đặt, xóa hẳn phần đang vướng · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
         [settings-except] đã gỡ khỏi bản sao lưu trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
         [settings-both] đã gỡ khỏi bản sao lưu trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
-        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình hôm nay · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
-        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
-        [home-except] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
-        [home-both] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
+        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay" · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
+        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
+        [home-except] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
+        [home-both] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
         [backup-plain] đã gỡ khỏi bản sao lưu · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
         [backup-erasing] đã gỡ khỏi bản sao lưu, xóa hẳn phần đang vướng · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
         [backup-except] đã gỡ khỏi bản sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký · phần trùng hệt với nội dung bạn giữ vẫn còn, như một phần của nội dung bạn giữ
@@ -2115,10 +2115,10 @@ journal.window.settings.removal.history.action.backup.erase.stays =
         [settings-erasing] đã gỡ khỏi bản sao lưu trong phần cài đặt, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng
         [settings-except] đã gỡ khỏi bản sao lưu trong phần cài đặt, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gỡ khỏi bản sao lưu trong phần cài đặt, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, nhưng bản sao vẫn có thể còn trong nơi lưu trữ
-        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng
-        [home-except] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gỡ khỏi bản sao lưu trong màn hình hôm nay, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", nhưng bản sao vẫn có thể còn trong nơi lưu trữ
+        [home-erasing] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng
+        [home-except] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", nhưng bản sao vẫn có thể còn trong nơi lưu trữ, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gỡ khỏi bản sao lưu trong màn hình "hôm nay", nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gỡ khỏi bản sao lưu, nhưng bản sao vẫn có thể còn trong nơi lưu trữ
         [backup-erasing] đã gỡ khỏi bản sao lưu, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, xóa hẳn phần đang vướng
         [backup-except] đã gỡ khỏi bản sao lưu, nhưng bản sao vẫn có thể còn trong nơi lưu trữ, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2167,10 +2167,10 @@ journal.window.settings.removal.history.action.backup.off =
         [settings-erasing] đã xóa khi bạn tắt sao lưu trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã xóa khi bạn tắt sao lưu trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã xóa khi bạn tắt sao lưu trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã xóa khi bạn tắt sao lưu trong màn hình hôm nay
-        [home-erasing] đã xóa khi bạn tắt sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã xóa khi bạn tắt sao lưu trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã xóa khi bạn tắt sao lưu trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã xóa khi bạn tắt sao lưu trong màn hình "hôm nay"
+        [home-erasing] đã xóa khi bạn tắt sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã xóa khi bạn tắt sao lưu trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã xóa khi bạn tắt sao lưu trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã xóa khi bạn tắt sao lưu
         [backup-erasing] đã xóa khi bạn tắt sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã xóa khi bạn tắt sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2219,10 +2219,10 @@ journal.window.settings.removal.history.action.facet.merge =
         [settings-erasing] đã gộp vào khía cạnh khác trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã gộp vào khía cạnh khác trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gộp vào khía cạnh khác trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gộp vào khía cạnh khác trong màn hình hôm nay
-        [home-erasing] đã gộp vào khía cạnh khác trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã gộp vào khía cạnh khác trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gộp vào khía cạnh khác trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gộp vào khía cạnh khác trong màn hình "hôm nay"
+        [home-erasing] đã gộp vào khía cạnh khác trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã gộp vào khía cạnh khác trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gộp vào khía cạnh khác trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gộp vào khía cạnh khác trong màn hình sao lưu
         [backup-erasing] đã gộp vào khía cạnh khác trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã gộp vào khía cạnh khác trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2380,10 +2380,10 @@ journal.window.settings.removal.history.action.other =
         [settings-erasing] đã gỡ trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã gỡ trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gỡ trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gỡ trong màn hình hôm nay
-        [home-erasing] đã gỡ trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã gỡ trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gỡ trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gỡ trong màn hình "hôm nay"
+        [home-erasing] đã gỡ trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã gỡ trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gỡ trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gỡ trong màn hình sao lưu
         [backup-erasing] đã gỡ trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã gỡ trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2432,10 +2432,10 @@ journal.window.settings.removal.history.action.segment.delete =
         [settings-erasing] đã xóa trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã xóa trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã xóa trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã xóa trong màn hình hôm nay
-        [home-erasing] đã xóa trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã xóa trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã xóa trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã xóa trong màn hình "hôm nay"
+        [home-erasing] đã xóa trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã xóa trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã xóa trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã xóa trong màn hình sao lưu
         [backup-erasing] đã xóa trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã xóa trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2484,10 +2484,10 @@ journal.window.settings.removal.history.action.speakers.wipe =
         [settings-erasing] đã xóa sạch trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã xóa sạch trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã xóa sạch trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã xóa sạch trong màn hình hôm nay
-        [home-erasing] đã xóa sạch trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã xóa sạch trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã xóa sạch trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã xóa sạch trong màn hình "hôm nay"
+        [home-erasing] đã xóa sạch trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã xóa sạch trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã xóa sạch trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã xóa sạch trong màn hình sao lưu
         [backup-erasing] đã xóa sạch trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã xóa sạch trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2536,10 +2536,10 @@ journal.window.settings.removal.history.action.voice.only.release =
         [settings-erasing] đã gỡ trong phần cài đặt vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng
         [settings-except] đã gỡ trong phần cài đặt vì "bỏ qua giọng nói của người khác" đang bật, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã gỡ trong phần cài đặt vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã gỡ trong màn hình hôm nay vì "bỏ qua giọng nói của người khác" đang bật
-        [home-erasing] đã gỡ trong màn hình hôm nay vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng
-        [home-except] đã gỡ trong màn hình hôm nay vì "bỏ qua giọng nói của người khác" đang bật, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã gỡ trong màn hình hôm nay vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã gỡ trong màn hình "hôm nay" vì "bỏ qua giọng nói của người khác" đang bật
+        [home-erasing] đã gỡ trong màn hình "hôm nay" vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng
+        [home-except] đã gỡ trong màn hình "hôm nay" vì "bỏ qua giọng nói của người khác" đang bật, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã gỡ trong màn hình "hôm nay" vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã gỡ trong màn hình sao lưu vì "bỏ qua giọng nói của người khác" đang bật
         [backup-erasing] đã gỡ trong màn hình sao lưu vì "bỏ qua giọng nói của người khác" đang bật, xóa hẳn phần đang vướng
         [backup-except] đã gỡ trong màn hình sao lưu vì "bỏ qua giọng nói của người khác" đang bật, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2588,10 +2588,10 @@ journal.window.settings.removal.history.event.erased =
         [settings-erasing] đã xóa hẳn trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã xóa hẳn trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã xóa hẳn trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã xóa hẳn trong màn hình hôm nay
-        [home-erasing] đã xóa hẳn trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã xóa hẳn trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã xóa hẳn trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã xóa hẳn trong màn hình "hôm nay"
+        [home-erasing] đã xóa hẳn trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã xóa hẳn trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã xóa hẳn trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã xóa hẳn trong màn hình sao lưu
         [backup-erasing] đã xóa hẳn trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã xóa hẳn trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2640,10 +2640,10 @@ journal.window.settings.removal.history.event.erased.on.date =
         [settings-erasing] đã tự xóa hẳn khỏi thùng rác trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã tự xóa hẳn khỏi thùng rác trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã tự xóa hẳn khỏi thùng rác trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã tự xóa hẳn khỏi thùng rác trong màn hình hôm nay
-        [home-erasing] đã tự xóa hẳn khỏi thùng rác trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã tự xóa hẳn khỏi thùng rác trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã tự xóa hẳn khỏi thùng rác trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã tự xóa hẳn khỏi thùng rác trong màn hình "hôm nay"
+        [home-erasing] đã tự xóa hẳn khỏi thùng rác trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã tự xóa hẳn khỏi thùng rác trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã tự xóa hẳn khỏi thùng rác trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã tự xóa hẳn khỏi thùng rác trong màn hình sao lưu
         [backup-erasing] đã tự xóa hẳn khỏi thùng rác trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã tự xóa hẳn khỏi thùng rác trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
@@ -2692,10 +2692,10 @@ journal.window.settings.removal.history.event.recovered =
         [settings-erasing] đã khôi phục trong phần cài đặt, xóa hẳn phần đang vướng
         [settings-except] đã khôi phục trong phần cài đặt, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [settings-both] đã khôi phục trong phần cài đặt, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-plain] đã khôi phục trong màn hình hôm nay
-        [home-erasing] đã khôi phục trong màn hình hôm nay, xóa hẳn phần đang vướng
-        [home-except] đã khôi phục trong màn hình hôm nay, trừ ghi chú trong các khía cạnh không còn trong nhật ký
-        [home-both] đã khôi phục trong màn hình hôm nay, xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-plain] đã khôi phục trong màn hình "hôm nay"
+        [home-erasing] đã khôi phục trong màn hình "hôm nay", xóa hẳn phần đang vướng
+        [home-except] đã khôi phục trong màn hình "hôm nay", trừ ghi chú trong các khía cạnh không còn trong nhật ký
+        [home-both] đã khôi phục trong màn hình "hôm nay", xóa hẳn phần đang vướng, trừ ghi chú trong các khía cạnh không còn trong nhật ký
         [backup-plain] đã khôi phục trong màn hình sao lưu
         [backup-erasing] đã khôi phục trong màn hình sao lưu, xóa hẳn phần đang vướng
         [backup-except] đã khôi phục trong màn hình sao lưu, trừ ghi chú trong các khía cạnh không còn trong nhật ký
