@@ -10,15 +10,15 @@ use std::fs;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 use solstone_core_facets::{ExperienceRecord, apply_partly_composed_experience, get_experience};
 use solstone_core_generate::{ContentPart, GenerateExecutor, GenerateRequest, GenerateResponse};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use solstone_core_talent_config::TalentConfig;
 
 use super::compose::{
-    ComposeAudit, apply_deterministic_repair_for_language, build_composer_packet,
-    build_corrective_retry_suffix, has_required_compose_fields, postprocess_compose_output,
+    ComposeAudit, ComposeDraft, apply_deterministic_repair_for_language, build_composer_packet,
+    build_corrective_retry_suffix,
 };
 use super::detect::{
     DetectedCandidate, Stage1AAudit, Stage1ACandidateFile, Stage1BAudit,
@@ -99,6 +99,8 @@ fn load_named_talent(
     Ok((cfg, schema))
 }
 
+const CANCELLED: &str = "generate cancelled";
+
 fn call_json_generate(
     generate: &dyn GenerateExecutor,
     talent: &str,
@@ -138,7 +140,7 @@ fn call_json_generate(
                 .unwrap_or("unknown");
             return Err(format!("generate refused ({code}): {}", refused.detail));
         }
-        GenerateResponse::Cancelled => return Err("generate cancelled".to_owned()),
+        GenerateResponse::Cancelled => return Err(CANCELLED.to_owned()),
     };
     parse_json_lenient(&text)
 }
@@ -434,49 +436,46 @@ pub fn run_compose_experience(
         temp,
         max_out,
     )?;
-    let (mut composed, mut audit) = postprocess_compose_output(&raw_1, &packet);
-    let mut complete = has_required_compose_fields(&raw_1);
+    let mut draft = ComposeDraft::read(&raw_1, &packet);
 
-    let mut retried = false;
-    if audit.needs_retry {
-        retried = true;
+    let retried = draft.audit.needs_retry;
+    if retried {
         let retry_prompt = format!(
             "{}{}",
             base_prompt,
-            build_corrective_retry_suffix(&audit, &packet.owner.preferred)
+            build_corrective_retry_suffix(&draft.audit, &packet.owner.preferred)
         );
-        if let Ok(raw_2) = call_json_generate(
+        match call_json_generate(
             generate,
             "experience_compose",
             &retry_prompt,
             &schema,
             0.1,
             max_out,
-        ) && has_required_compose_fields(&raw_2)
-        {
-            let (composed_2, audit_2) = postprocess_compose_output(&raw_2, &packet);
-            // Prefer pass 2 only when it strictly improves audit quality
-            // without dropping required structure or trading stylistic echoes
-            // for hard violations.
-            if crate::experiences::compose::should_accept_retry(
-                &composed,
-                &audit,
-                &composed_2,
-                &audit_2,
-            ) {
-                composed = composed_2;
-                audit = audit_2;
-                complete = true;
+        ) {
+            Ok(raw_2) => {
+                let corrected = ComposeDraft::read(&raw_2, &packet);
+                if draft.gives_way_to(&corrected) {
+                    draft = corrected;
+                }
             }
+            Err(error) if error == CANCELLED => return Err(error),
+            // The first answer is still there to use.
+            Err(_) => {}
         }
     }
-    if !complete {
+    if !draft.complete {
         return Err(
             "experience_compose: the answer was incomplete, so it wasn't saved. \
              recompose the experience to try again"
                 .to_owned(),
         );
     }
+    let ComposeDraft {
+        mut composed,
+        audit,
+        ..
+    } = draft;
 
     let mut repaired = false;
     if audit.needs_retry {
@@ -496,13 +495,6 @@ pub fn run_compose_experience(
             .map_err(|e| e.to_string())?
             .ok_or_else(|| format!("experience changed while it was being composed: {exp_id}"))?;
 
-    // Emit JSON summary metadata cleanly when callers serialize.
-    let _ = json!({
-        "id": updated.id,
-        "retried": retried,
-        "repaired": repaired,
-    });
-
     Ok(ComposeRunResult {
         primary_facet: updated.primary_facet.clone(),
         anchor_day: updated.anchor_day.clone(),
@@ -517,6 +509,7 @@ pub fn run_compose_experience(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
     use solstone_core_format::content::experiences::ActivityRef;
     use solstone_core_generate::{ClientError, GeneratedResponse};
     use std::path::PathBuf;
@@ -1134,7 +1127,8 @@ mod tests {
             if result.is_ok() || work_bytes(dir.path()) != before {
                 wrong.push(format!("{case}: saved"));
             }
-            if calls != 1 {
+            // Asked for once more, and still incomplete.
+            if calls != 2 {
                 wrong.push(format!("{case}: {calls} calls"));
             }
         }
@@ -1302,6 +1296,208 @@ mod tests {
             &solstone_core_generate::Cancellation::never(),
         );
         assert!(matches!(outcome, crate::RuntimeOutcome::Finished { .. }));
+    }
+
+    const ECHOED: &str = r#"{"title":"Quarterly planning","summary":"Alex went over the quarterly plan in several calls.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-07-04T12:00:00Z","ended_at":"2026-07-04T12:01:00Z","summary":"Alex went over the quarterly plan in several calls.","activity_handles":["ACT1"],"segment_refs":[],"media_refs":[]}]}"#;
+    const CLEAN: &str = r#"{"title":"Planning calls","summary":"Alex went over the quarterly plan in several calls.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-07-04T12:00:00Z","ended_at":"2026-07-04T12:01:00Z","summary":"Alex opened the plan.","activity_handles":["ACT1"],"segment_refs":[],"media_refs":[]}]}"#;
+    const NO_MOMENTS: &str = r#"{"title":"Planning calls","summary":"Alex went over the quarterly plan in several calls.","locations":[],"people_refs":[]}"#;
+
+    /// Answers as the script it wraps, with ten tokens in and one out each time,
+    /// and keeps the text of every request.
+    struct Counted(Script, std::sync::Mutex<Vec<String>>);
+
+    impl Counted {
+        fn new(answers: &'static [&'static str]) -> Self {
+            Self(Script(Default::default(), answers), Default::default())
+        }
+    }
+
+    impl GenerateExecutor for Counted {
+        fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            self.1.lock().unwrap().push(format!("{:?}", req.contents));
+            let mut response = self.0.execute(req);
+            if let Ok(GenerateResponse::Generated(answer)) = &mut response {
+                answer.usage = json!({"input_tokens":10,"output_tokens":1,"total_tokens":11});
+            }
+            response
+        }
+    }
+
+    /// The daily run's compose stage over the input the ordinary preparation makes.
+    fn daily_compose(
+        root: &Path,
+        exp_id: &str,
+        model: &dyn GenerateExecutor,
+        cancellation: &solstone_core_generate::Cancellation,
+    ) -> crate::RuntimeOutcome {
+        let config = json!({"user_instruction": "Write it.\n$experience_packet",
+            "max_output_tokens": 1024, "day": DAY, "facet": "work", "experience_id": exp_id});
+        let mut prepared = crate::PreparedTalent::new(
+            "experience_compose".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let context = crate::ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let state = crate::experiences::compose::build_compose(&mut prepared, &context).unwrap();
+        crate::experiences::compose::apply_prompt_override_compose(&mut prepared, &state).unwrap();
+        let hook = crate::contract::resolve_hook("experience_compose").unwrap();
+        crate::generate_and_write(
+            &mut prepared,
+            &context,
+            model,
+            &mut Vec::new(),
+            Some((hook, state)),
+            cancellation,
+        )
+    }
+
+    #[test]
+    fn a_draft_that_needs_correcting_is_sent_back_with_the_correction() {
+        for (first, second, title) in [
+            (ECHOED, CLEAN, "Planning calls"),
+            (NO_MOMENTS, CLEAN, "Planning calls"),
+            (ECHOED, NO_MOMENTS, "Quarterly planning"),
+        ] {
+            for daily in [false, true] {
+                let (dir, exp_id) = journal_with_whole_day();
+                let answers: &'static [&'static str] = Box::leak(Box::new([first, second]));
+                let model = Counted::new(answers);
+                if daily {
+                    let outcome = daily_compose(
+                        dir.path(),
+                        &exp_id,
+                        &model,
+                        &solstone_core_generate::Cancellation::never(),
+                    );
+                    let crate::RuntimeOutcome::Finished { usage, .. } = outcome else {
+                        panic!("{outcome:?}");
+                    };
+                    let usage = usage.unwrap();
+                    assert_eq!(usage["input_tokens"], 20, "{usage}");
+                    assert_eq!(usage["output_tokens"], 2, "{usage}");
+                } else {
+                    let report = run_compose_experience(
+                        dir.path(),
+                        "work",
+                        DAY,
+                        &exp_id,
+                        &model,
+                        &payload("talent"),
+                        &payload("apps"),
+                    )
+                    .unwrap();
+                    assert!(report.retried);
+                }
+                let asked = model.1.lock().unwrap();
+                assert_eq!(asked.len(), 2, "daily {daily}");
+                assert_ne!(asked[0], asked[1], "daily {daily}");
+                assert!(asked[1].contains("CORRECTION REQUIRED"), "daily {daily}");
+                let stored = solstone_core_facets::get_experience(dir.path(), "work", DAY, &exp_id)
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(stored.title, title, "daily {daily}");
+                assert_eq!(stored.moments.len(), 1, "daily {daily}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_stop_during_the_correction_saves_nothing() {
+        let (dir, exp_id) = journal_with_whole_day();
+        let before = solstone_core_facets::get_experience(dir.path(), "work", DAY, &exp_id)
+            .unwrap()
+            .unwrap();
+        let script = Script(Default::default(), &[ECHOED, CLEAN]);
+        let stopped = std::sync::atomic::AtomicBool::new(false);
+        struct Stops<'a>(&'a Script, &'a std::sync::atomic::AtomicBool);
+        impl GenerateExecutor for Stops<'_> {
+            fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                let answer = self.0.execute(req);
+                if self.0.0.load(std::sync::atomic::Ordering::SeqCst) == 2 {
+                    self.1.store(true, std::sync::atomic::Ordering::SeqCst);
+                    return Ok(GenerateResponse::Cancelled);
+                }
+                answer
+            }
+        }
+        let is_stopped = || stopped.load(std::sync::atomic::Ordering::SeqCst);
+        let outcome = daily_compose(
+            dir.path(),
+            &exp_id,
+            &Stops(&script, &stopped),
+            &solstone_core_generate::Cancellation::from_fn(&is_stopped),
+        );
+        assert!(
+            matches!(outcome, crate::RuntimeOutcome::Cancelled),
+            "{outcome:?}"
+        );
+        let after = solstone_core_facets::get_experience(dir.path(), "work", DAY, &exp_id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(after.title, before.title);
+        assert!(after.moments.is_empty());
+    }
+
+    #[test]
+    fn a_person_seen_only_on_an_unrelated_screen_is_not_in_the_experience() {
+        let (dir, _) = journal_with_whole_day();
+        let root = dir.path();
+        for (id, name) in [("mina", "Mina Park"), ("tom", "Tom Reyes")] {
+            let folder = root.join("entities").join(id);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(
+                folder.join("entity.json"),
+                json!({"id":id,"name":name,"type":"Person"}).to_string(),
+            )
+            .unwrap();
+        }
+        let person = |id: &str, name: &str, source: &str| json!([{"name":name,"entity_id":id,"role":"attendee","source":source}]);
+        let rows = [
+            json!({"id":"talk","activity":"meeting","stream":"watch-audio","segments":["130000_600"],
+                "description":"Mina Park went over the bridge inspection photos.",
+                "participation":person("mina","Mina Park","voice")}),
+            json!({"id":"desk","activity":"meeting","stream":"desktop","segments":["130100_300"],
+                "description":"Tom Reyes sent an expired billing invoice alert.",
+                "participation":person("tom","Tom Reyes","voice")}),
+        ];
+        let day = root.join(format!("facets/work/activities/{DAY}.jsonl"));
+        let mut lines = fs::read_to_string(&day).unwrap();
+        for row in &rows {
+            lines.push_str(&format!("{row}\n"));
+        }
+        fs::write(&day, lines).unwrap();
+        let experience = solstone_core_facets::upsert_detected_experience(
+            root,
+            "work",
+            DAY,
+            None,
+            "Bridge call",
+            None,
+            [("watch-audio", "talk"), ("desktop", "desk")]
+                .map(|(stream, id)| ActivityRef {
+                    day: DAY.to_owned(),
+                    stream: stream.to_owned(),
+                    id: id.to_owned(),
+                    facet: None,
+                })
+                .to_vec(),
+            "2026-07-04T13:00:00",
+            "2026-07-04T13:10:00",
+            "2026-07-04T23:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        let packet = build_composer_packet(root, &experience, 4096, 0).unwrap();
+        assert!(!packet.prompt_text.contains("Tom Reyes"));
+        assert_eq!(
+            packet
+                .corroborated_people
+                .iter()
+                .map(|person| person.entity_id.as_str())
+                .collect::<Vec<_>>(),
+            ["mina"]
+        );
     }
 
     #[test]

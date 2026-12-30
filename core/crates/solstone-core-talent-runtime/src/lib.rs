@@ -2104,7 +2104,7 @@ pub(crate) fn generate_and_write(
     stage: Option<(&'static contract::StageSpec, PrePostState)>,
     cancellation: &solstone_core_generate::Cancellation,
 ) -> RuntimeOutcome {
-    let (response, usage, degraded) = match generate_response(prepared, generate, writer) {
+    let (response, mut usage, mut degraded) = match generate_response(prepared, generate, writer) {
         Ok(response) => {
             if cancellation.is_cancelled() {
                 return RuntimeOutcome::Cancelled;
@@ -2174,38 +2174,41 @@ pub(crate) fn generate_and_write(
         && let PrePostState::ExperienceCompose(compose_state) = state
         && let Ok(raw_val) = serde_json::from_str::<Value>(&response)
     {
-        let (first_composed, first_audit) = crate::experiences::compose::postprocess_compose_output(
-            &raw_val,
-            &compose_state.packet,
-        );
-        if first_audit.needs_retry {
-            let suffix = crate::experiences::compose::build_corrective_retry_suffix(
-                &first_audit,
-                &compose_state.packet.owner.preferred,
+        use experiences::compose::{
+            ComposeDraft, ask_for_correction, build_corrective_retry_suffix,
+        };
+        let packet = &compose_state.packet;
+        let first = ComposeDraft::read(&raw_val, packet);
+        if first.audit.needs_retry {
+            let mut corrected = prepared.clone();
+            ask_for_correction(
+                &mut corrected,
+                &build_corrective_retry_suffix(&first.audit, &packet.owner.preferred),
             );
-            let mut retry_prepared = prepared.clone();
-            if let Some(Value::String(prompt)) = retry_prepared.config.get_mut("prompt") {
-                prompt.push_str(&suffix);
+            let again = generate_response(&mut corrected, generate, writer);
+            if cancellation.is_cancelled() || matches!(again, Err(RuntimeOutcome::Cancelled)) {
+                return RuntimeOutcome::Cancelled;
             }
-            if let Ok((retry_resp, _retry_usage, _retry_degraded)) =
-                generate_response(&mut retry_prepared, generate, writer)
-                && !cancellation.is_cancelled()
-                && let Ok(retry_val) = serde_json::from_str::<Value>(&retry_resp)
-                && crate::experiences::compose::has_required_compose_fields(&retry_val)
+            let second_usage = match &again {
+                Ok((_, usage, _)) => usage.as_deref(),
+                Err(
+                    RuntimeOutcome::StageFailed(error)
+                    | RuntimeOutcome::GenerateRefused { error, .. },
+                ) => error.usage.as_deref(),
+                Err(_) => None,
+            };
+            usage = usage::of_both(usage.as_deref(), second_usage);
+            if let Ok((answer, _, answer_degraded)) = again
+                && let Ok(raw_val) = serde_json::from_str::<Value>(&answer)
+                && first.gives_way_to(&ComposeDraft::read(&raw_val, packet))
             {
-                let (second_composed, second_audit) =
-                    crate::experiences::compose::postprocess_compose_output(
-                        &retry_val,
-                        &compose_state.packet,
-                    );
-                if crate::experiences::compose::should_accept_retry(
-                    &first_composed,
-                    &first_audit,
-                    &second_composed,
-                    &second_audit,
-                ) {
-                    response = retry_resp;
-                }
+                // What was left out of the request belongs to the answer it gave.
+                match corrected.config.remove(INPUT_BUDGET_KEY) {
+                    Some(budget) => prepared.config.insert(INPUT_BUDGET_KEY.to_owned(), budget),
+                    None => prepared.config.remove(INPUT_BUDGET_KEY),
+                };
+                response = answer;
+                degraded = answer_degraded;
             }
         }
     }

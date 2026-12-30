@@ -17,14 +17,18 @@ struct Usage {
 }
 impl Usage {
     fn add(&mut self, response: &GenerateResponse) {
+        self.add_reported(match response {
+            GenerateResponse::Generated(r) => &r.usage,
+            _ => &Value::Null,
+        });
+    }
+    fn add_reported(&mut self, usage: &Value) {
         self.attempts += 1;
-        if let GenerateResponse::Generated(r) = response
-            && let (Some(i), Some(o), Some(t)) = (
-                r.usage["input_tokens"].as_u64(),
-                r.usage["output_tokens"].as_u64(),
-                r.usage["total_tokens"].as_u64(),
-            )
-        {
+        if let (Some(i), Some(o), Some(t)) = (
+            usage["input_tokens"].as_u64(),
+            usage["output_tokens"].as_u64(),
+            usage["total_tokens"].as_u64(),
+        ) {
             self.known += 1;
             self.input += i;
             self.output += o;
@@ -50,6 +54,15 @@ impl Usage {
         Some(Box::new(v))
     }
 }
+/// The usage of two calls made for one answer.
+pub(crate) fn of_both(first: Option<&Value>, second: Option<&Value>) -> Option<Box<Value>> {
+    let mut usage = Usage::default();
+    for reported in [first, second] {
+        usage.add_reported(reported.unwrap_or(&Value::Null));
+    }
+    usage.value()
+}
+
 /// Counts every attempt a talent makes, so usage covers the whole sequence.
 pub(crate) struct TrackingExecutor<'a> {
     inner: &'a dyn GenerateExecutor,

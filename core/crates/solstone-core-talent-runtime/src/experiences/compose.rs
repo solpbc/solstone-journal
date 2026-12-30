@@ -19,6 +19,7 @@ use solstone_core_facets::{
     ActivityRef, ComposedExperienceUpdate, ExperienceMoment, ExperienceRecord,
     experience_composition_inputs,
 };
+use solstone_core_format::unspaced::{self, ScriptClass};
 use solstone_core_local::generate::compute_input_budget;
 use solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS;
 
@@ -463,12 +464,11 @@ pub fn build_composer_packet(
             .then_with(|| ida.cmp(idb))
     });
 
-    let all_rows_with_days: Vec<(String, Map<String, Value>)> = deduped
+    let mut rows_by_handle: BTreeMap<String, (String, Map<String, Value>)> = deduped
         .iter()
-        .map(|(d, _, r)| (d.clone(), r.clone()))
+        .enumerate()
+        .map(|(idx, (d, _, r))| (act_handle(idx), (d.clone(), r.clone())))
         .collect();
-    let corroborated_people =
-        extract_corroborated_people(journal, &all_rows_with_days, &owner, &persons);
 
     // Identify live audio/call windows so concurrent screen/desk/terminal
     // activities can be explicitly tagged as secondary screen context.
@@ -492,7 +492,7 @@ pub fn build_composer_packet(
     let mut day_beside_cache: BTreeMap<String, solstone_core_location::DayBeside> = BTreeMap::new();
 
     for (idx, (day, eff_facet, row)) in deduped.into_iter().enumerate() {
-        let handle = format!("ACT{}", idx + 1);
+        let handle = act_handle(idx);
         let stream = row_stream(journal, &day, &row);
         let id = row
             .get("id")
@@ -700,6 +700,18 @@ pub fn build_composer_packet(
     // the composer (excluding dropped unrelated secondary-screen bleed so dropped screen
     // artifacts never leak into auto-anchored media_refs or location grounding).
     let visible_entries = filter_unrelated_secondary_screen(&act_entries);
+    // Someone only on a dropped screen is not one of the people here either.
+    for ae in &act_entries {
+        if !visible_entries.iter().any(|kept| kept.handle == ae.handle) {
+            rows_by_handle.remove(&ae.handle);
+            for handles in person_activity_handles.values_mut() {
+                handles.retain(|handle| handle != &ae.handle);
+            }
+        }
+    }
+    person_activity_handles.retain(|_, handles| !handles.is_empty());
+    let shown_rows = rows_by_handle.into_values().collect::<Vec<_>>();
+    let corroborated_people = extract_corroborated_people(journal, &shown_rows, &owner, &persons);
     for ae in &visible_entries {
         if !ae.description.is_empty() {
             corpus_parts.push(ae.description.clone());
@@ -760,9 +772,78 @@ pub fn build_composer_packet(
     })
 }
 
+fn act_handle(index: usize) -> String {
+    format!("ACT{}", index + 1)
+}
+
+/// What a text is about, as words or, where a language doesn't write words of four
+/// letters with spaces around them, as short runs of letters.
+///
+/// Chinese and Japanese go by pairs of letters, leaving out hiragana, which is mostly
+/// endings such as です and ました. Thai, Lao, Burmese and Khmer go by runs of four.
+/// Korean goes by how a word starts, since what follows is mostly particles, and
+/// leaves out the commonest verbs.
 fn substantive_words(text: &str) -> BTreeSet<String> {
-    text.split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| w.len() >= 4)
+    let is_letter = |c: char| c.is_alphanumeric() || unspaced::is_mark(c);
+    let mut found = BTreeSet::new();
+    for word in text.split(|c: char| !is_letter(c)) {
+        let letters = unspaced::words(word);
+        let mut run: Vec<&str> = Vec::new();
+        let mut size = 0;
+        for letter in &letters {
+            let pair = match letter.text.chars().next().map(unspaced::script_class) {
+                Some(ScriptClass::Cjk)
+                    if letter
+                        .text
+                        .starts_with(|c: char| matches!(c, '\u{3040}'..='\u{309F}')) =>
+                {
+                    0
+                }
+                Some(ScriptClass::Cjk) => 2,
+                Some(ScriptClass::ThaiLao | ScriptClass::MyanmarKhmer) => 4,
+                _ => 0,
+            };
+            if pair != size {
+                run.clear();
+                size = pair;
+            }
+            if pair == 0 {
+                found.extend(spaced_word(letter.text));
+                continue;
+            }
+            run.push(letter.text);
+            if run.len() >= pair {
+                found.insert(run[run.len() - pair..].concat());
+            }
+        }
+    }
+    found
+}
+
+/// A word written with spaces around it, unless it is too short or too common to say
+/// what a text is about.
+fn spaced_word(word: &str) -> Option<String> {
+    let is_hangul = |c: char| matches!(c, '\u{AC00}'..='\u{D7A3}');
+    if word.starts_with(is_hangul) {
+        let start = word.chars().take(2).collect::<String>();
+        return (start.chars().count() == 2
+            && !matches!(
+                start.as_str(),
+                "했습"
+                    | "있습"
+                    | "합니"
+                    | "됩니"
+                    | "됐습"
+                    | "되었"
+                    | "입니"
+                    | "없습"
+                    | "그리"
+                    | "하지"
+            ))
+        .then_some(start);
+    }
+    Some(word)
+        .filter(|w| w.chars().filter(|c| c.is_alphanumeric()).count() >= 4)
         .map(str::to_lowercase)
         .filter(|w| {
             !matches!(
@@ -802,7 +883,6 @@ fn substantive_words(text: &str) -> BTreeSet<String> {
                     | "under"
             )
         })
-        .collect()
 }
 
 /// Filter out concurrent desktop/screen/terminal rows that share fewer than 2 substantive
@@ -1996,16 +2076,90 @@ pub fn apply_prompt_override_compose(
 /// Empty strings and empty lists count. Anything else would be read as nothing there,
 /// and clear what the Experience already holds.
 pub fn has_required_compose_fields(val: &Value) -> bool {
+    missing_compose_fields(val).is_empty()
+}
+
+/// What [`has_required_compose_fields`] asks for that isn't there, as the model
+/// is told it.
+fn missing_compose_fields(val: &Value) -> Vec<&'static str> {
     let list_of = |field: &str, valid: fn(&Value) -> bool| {
         val.get(field)
             .and_then(Value::as_array)
             .is_some_and(|items| items.iter().all(valid))
     };
     let has_summary = |item: &Value| item.get("summary").is_some_and(Value::is_string);
-    val.get("title").is_some_and(Value::is_string)
-        && has_summary(val)
-        && list_of("moments", has_summary)
-        && list_of("locations", Value::is_string)
+    [
+        (
+            val.get("title").is_some_and(Value::is_string),
+            "`title` (text)",
+        ),
+        (has_summary(val), "`summary` (text)"),
+        (
+            list_of("moments", has_summary),
+            "`moments` (a list, each with a text `summary`)",
+        ),
+        (
+            list_of("locations", Value::is_string),
+            "`locations` (a list of text, or an empty list)",
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(there, field)| (!there).then_some(field))
+    .collect()
+}
+
+/// One answer from the composer, and what is wrong with it.
+pub struct ComposeDraft {
+    pub composed: ComposedExperienceUpdate,
+    pub audit: ComposeAudit,
+    /// It has everything that saving it would replace.
+    pub complete: bool,
+}
+
+impl ComposeDraft {
+    /// Read one raw answer. An incomplete one always needs another try: it can't
+    /// be saved.
+    pub fn read(raw: &Value, packet: &ComposePacket) -> Self {
+        let (composed, mut audit) = postprocess_compose_output(raw, packet);
+        let missing = missing_compose_fields(raw);
+        if !missing.is_empty() {
+            audit.needs_retry = true;
+            audit.retry_reasons.insert(
+                0,
+                format!("the JSON object was missing {}", missing.join(", ")),
+            );
+        }
+        Self {
+            composed,
+            audit,
+            complete: missing.is_empty(),
+        }
+    }
+
+    /// Whether the corrected answer is the one to save. An incomplete answer never
+    /// is, and a complete one always beats an incomplete one.
+    pub fn gives_way_to(&self, corrected: &Self) -> bool {
+        corrected.complete
+            && (!self.complete
+                || should_accept_retry(
+                    &self.composed,
+                    &self.audit,
+                    &corrected.composed,
+                    &corrected.audit,
+                ))
+    }
+}
+
+/// Add what must be corrected to the instruction the model reads.
+pub(crate) fn ask_for_correction(prepared: &mut PreparedTalent, suffix: &str) {
+    for field in ["user_instruction", "prompt"] {
+        if let Some(Value::String(text)) = prepared.config.get_mut(field)
+            && !text.trim().is_empty()
+        {
+            text.push_str(suffix);
+            return;
+        }
+    }
 }
 
 pub fn parse_compose(
@@ -2522,9 +2676,53 @@ mod tests {
             segment_notes: vec![],
             media_items: vec![],
         };
-        let kept = filter_unrelated_secondary_screen(&[live, bleed]);
+        let kept = filter_unrelated_secondary_screen(&[live.clone(), bleed.clone()]);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].handle, "ACT1");
+
+        // The same in writing without ASCII letters or without spaces.
+        for (spoken, related, unrelated) in [
+            (
+                "ハンナと橋の点検写真を確認しました。",
+                "橋の点検写真の一覧を開いて確認しました。",
+                "請求書の期限切れ通知を表示しました。",
+            ),
+            (
+                "我们检查了大桥的巡检照片。",
+                "打开了大桥巡检照片的文件夹。",
+                "显示了过期的账单提醒。",
+            ),
+            (
+                "เราตรวจสอบภาพถ่ายสะพานด้วยกัน",
+                "เปิดโฟลเดอร์ภาพถ่ายสะพาน",
+                "ใบแจ้งหนี้หมดอายุแล้ว",
+            ),
+            (
+                "Ханна проверила фотографии моста.",
+                "Папка с названием «фотографии моста».",
+                "Просроченный счёт за хостинг.",
+            ),
+            (
+                "한나와 교량 점검 사진을 검토했습니다.",
+                "교량 점검 사진을 열었습니다.",
+                "만료된 청구서 알림이 표시되었습니다.",
+            ),
+        ] {
+            let row = |entry: &ComposerActivityEntry, text: &str| ComposerActivityEntry {
+                description: text.to_owned(),
+                story_or_fallback: String::new(),
+                topics: Vec::new(),
+                ..entry.clone()
+            };
+            for (screen, kept) in [(related, 2), (unrelated, 1)] {
+                assert_eq!(
+                    filter_unrelated_secondary_screen(&[row(&live, spoken), row(&bleed, screen)])
+                        .len(),
+                    kept,
+                    "{screen}"
+                );
+            }
+        }
     }
 
     #[test]

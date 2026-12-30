@@ -2215,11 +2215,12 @@ fn experience_location(
 }
 
 pub(crate) fn estimate_prompt_overhead(config: &Map<String, Value>) -> u32 {
-    let prompt_tokens = config
-        .get("prompt")
-        .and_then(Value::as_str)
+    // The instruction is in the first, and what the caller asked for in the second.
+    let prompt_tokens = ["user_instruction", "prompt"]
+        .into_iter()
+        .filter_map(|field| config.get(field).and_then(Value::as_str))
         .map(solstone_core_tokens::count)
-        .unwrap_or(0);
+        .fold(0_u32, u32::saturating_add);
     let schema_tokens = config
         .get("json_schema")
         .map(|v| solstone_core_tokens::count(&v.to_string()))
