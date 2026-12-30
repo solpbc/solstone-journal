@@ -857,3 +857,18 @@ fn honorific_and_title_person_variants_suggest_bare_target_without_wrong_merges(
     );
     assert_eq!(report.recorded, 7);
 }
+
+/// A person saved with no type, or with the type written another way, is compared
+/// as a person: an added middle name within one facet is worth asking about.
+#[test]
+fn a_person_saved_with_no_type_is_compared_as_a_person() {
+    for kind in ["", "person", "Person"] {
+        let root = TempDir::new().unwrap();
+        let root = root.path();
+        for (id, name) in [("lee_wong", "Lee Wong"), ("lee_anne_wong", "Lee Anne Wong")] {
+            save(root, id, name, &["work"], json!({"type": kind}));
+        }
+        record_duplicate_candidates(root, DAY).unwrap();
+        assert_eq!(suggested(root).len(), 1, "{kind:?}: {:?}", suggested(root));
+    }
+}

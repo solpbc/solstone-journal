@@ -336,11 +336,17 @@ impl JournalOwner {
         journal: &Path,
         entities: &[solstone_core_entity::JournalEntity],
     ) -> Self {
+        // An entity saved with no type is a person here, as it is everywhere else.
+        let is_person = |entity: &solstone_core_entity::JournalEntity| {
+            solstone_core_entity::entity_type_is_person(entity.entity_type())
+                && !entity.is_blocked()
+                && !entity.value["name"]
+                    .as_str()
+                    .is_some_and(solstone_core_entity::is_placeholder_name)
+        };
         let principals = entities
             .iter()
-            .filter(|entity| {
-                entity.is_principal() && solstone_core_entity::is_admissible_person(entity)
-            })
+            .filter(|entity| entity.is_principal() && is_person(entity))
             .collect::<Vec<_>>();
         // Two principals is a damaged identity: name no one rather than guess.
         let principal = (principals.len() == 1).then(|| &principals[0]);
@@ -349,7 +355,7 @@ impl JournalOwner {
         let mut other_person_tokens = Vec::new();
         let mut other_person_given_initials = BTreeSet::new();
         for entity in entities.iter().filter(|entity| {
-            solstone_core_entity::is_admissible_person(entity)
+            is_person(entity)
                 && !entity.is_principal()
                 && principal.is_none_or(|p| p.id != entity.id)
         }) {
@@ -7302,6 +7308,48 @@ mod entity_detection_trust_retry_tests {
         // Real owner forms still work.
         assert_eq!(owner.actor("Jordy"), NamedActor::Owner);
         assert!(owner.sounds_like("Jordie"));
+    }
+
+    /// A contact with no type is a person everywhere else, so it is one here too: the
+    /// owner's first name could be theirs.
+    #[test]
+    fn a_contact_saved_with_no_type_is_still_a_person() {
+        let save = |root: &Path, id: &str, value: Value| {
+            let dir = root.join("entities").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("entity.json"), value.to_string()).unwrap();
+        };
+        for kind in [json!(null), json!(""), json!("person"), json!("Person")] {
+            let root = tempfile::tempdir().unwrap();
+            let root = root.path();
+            save(
+                root,
+                "jordan",
+                json!({"id":"jordan","name":"Jordan Rivera","type":"Person","is_principal":true}),
+            );
+            save(
+                root,
+                "other",
+                json!({"id":"other","name":"Jordan Lee","type":kind}),
+            );
+            let owner = JournalOwner::load(root).unwrap();
+            assert_eq!(owner.actor("Jordan Rivera"), NamedActor::Owner, "{kind}");
+            assert_eq!(owner.actor("Jordan"), NamedActor::Other, "{kind}");
+        }
+        // A company of the same first word is nobody the owner could be mistaken for.
+        let root = tempfile::tempdir().unwrap();
+        save(
+            root.path(),
+            "jordan",
+            json!({"id":"jordan","name":"Jordan Rivera","type":"Person","is_principal":true}),
+        );
+        save(
+            root.path(),
+            "co",
+            json!({"id":"co","name":"Jordan Co","type":"Company"}),
+        );
+        let owner = JournalOwner::load(root.path()).unwrap();
+        assert_eq!(owner.actor("Jordan"), NamedActor::Owner);
     }
 
     #[test]

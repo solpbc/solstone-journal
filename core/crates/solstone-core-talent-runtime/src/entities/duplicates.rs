@@ -344,7 +344,7 @@ fn add_person_pairs(
     let mut people = HashMap::new();
     let mut honorific_people: HashMap<String, Vec<usize>> = HashMap::new();
     for (index, entity) in saved.iter().enumerate() {
-        if entity.entity_type != "Person"
+        if !solstone_core_entity::entity_type_is_person(Some(&entity.entity_type))
             || solstone_core_entity::is_placeholder_name_or_slug(&entity.name)
             || solstone_core_entity::is_non_entity_person_label(&entity.name)
         {
