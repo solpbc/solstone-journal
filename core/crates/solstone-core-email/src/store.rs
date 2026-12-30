@@ -1792,21 +1792,3 @@ pub fn decision_map(decisions: &[Decision]) -> HashMap<String, Decision> {
         .map(|d| (d.key.clone(), d.clone()))
         .collect()
 }
-
-/// Read the journal's configured timezone from `config/journal.json`, falling
-/// back to the system timezone or UTC.
-#[must_use]
-pub fn journal_timezone(root: &Path) -> jiff::tz::TimeZone {
-    if let Ok(loaded) = solstone_core_journal_config::read_journal_config(root)
-        && let Some(cfg) = loaded.config
-        && let Some(tz_name) = cfg
-            .get("journal")
-            .and_then(|j| j.get("timezone"))
-            .and_then(Value::as_str)
-            .or_else(|| cfg.get("timezone").and_then(Value::as_str))
-        && let Ok(tz) = jiff::tz::TimeZone::get(tz_name)
-    {
-        return tz;
-    }
-    jiff::tz::TimeZone::try_system().unwrap_or(jiff::tz::TimeZone::UTC)
-}

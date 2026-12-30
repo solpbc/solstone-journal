@@ -5,7 +5,6 @@
 
 use std::path::Path;
 
-use solstone_core_email::store::journal_timezone;
 use solstone_core_email::sync::{CreatedEmailSegment, status_snapshot, sync_live_email_with_hooks};
 use solstone_core_import::cli_render::CliRun;
 use solstone_core_ingest::email::{apply_mailbox_deletions, publish_email_batch};
@@ -19,7 +18,7 @@ pub(crate) fn run_cli_sync(
     dry_run: bool,
     scheduled: bool,
 ) -> CliRun {
-    let zone = journal_timezone(journal_path);
+    let zone = solstone_core_journal_config::owner_zone(journal_path);
     if save && !dry_run {
         let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
             publish_email_batch(journal_path, run_id, batch)

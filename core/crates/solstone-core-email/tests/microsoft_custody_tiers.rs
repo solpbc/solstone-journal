@@ -400,7 +400,7 @@ fn only_a_confirmed_lock_with_a_saved_choice_records_a_missed_scheduled_sync() {
     store::write_credentials(root, Some(&creds)).unwrap();
     custody::store(root, MICROSOFT_SIGN_IN_REL, b"fixture").unwrap();
     custody::set_host_source_for_tests(Some(hw_host));
-    let zone = store::journal_timezone(root);
+    let zone = solstone_core_journal_config::owner_zone(root);
     let reason = || sync::status_snapshot(root, &zone).unwrap().attention_reason;
     UNAVAILABLE.store(true, Ordering::SeqCst);
     assert_eq!(reason(), None);

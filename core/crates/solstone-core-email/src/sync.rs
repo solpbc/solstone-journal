@@ -2875,7 +2875,7 @@ pub fn sync_live_email_with_hooks(
         LiveStart::Skip(report) => return Ok(report),
     };
     let now = Timestamp::now();
-    let zone = store::journal_timezone(root);
+    let zone = solstone_core_journal_config::owner_zone(root);
     cfg.run(
         root,
         None,

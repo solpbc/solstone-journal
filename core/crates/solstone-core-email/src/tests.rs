@@ -2974,7 +2974,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     let set_paused = |paused: bool| {
         let mut config: Value =
             serde_json::from_slice(&std::fs::read(&journal_config).unwrap()).unwrap();
-        config["timezone"] = "UTC".into();
+        config["identity"]["timezone"] = "UTC".into();
         config["processing"]["backfill_paused"] = paused.into();
         std::fs::write(&journal_config, serde_json::to_vec(&config).unwrap()).unwrap();
     };

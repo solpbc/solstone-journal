@@ -773,7 +773,7 @@ pub(crate) fn enrich(
         .map(|d| (d.key.as_str(), d))
         .collect();
     let today = jiff::Timestamp::now()
-        .to_zoned_datetime(store::journal_timezone(root))
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
         .strftime("%Y%m%d")
         .to_string();
     let mut groups: SegmentRecordGroups<'_> = BTreeMap::new();

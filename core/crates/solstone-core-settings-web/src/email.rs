@@ -2157,7 +2157,7 @@ fn update_email_schedule(root: &Path, install: bool) -> Result<(), EmailError> {
 }
 
 fn snapshot_value(svc: &EmailService) -> Result<Value, EmailError> {
-    let zone = store::journal_timezone(&svc.root);
+    let zone = solstone_core_journal_config::owner_zone(&svc.root);
     let worker_active = svc.is_busy() || store::is_sync_locked(&svc.root);
     let mut snap = sync::status_snapshot_with_activity(&svc.root, &zone, worker_active)?;
     if worker_active {
@@ -2248,7 +2248,7 @@ fn spawn_for_connection(
     let svc = svc.clone();
     tokio::task::spawn_blocking(move || {
         let root = &svc.root;
-        let zone = store::journal_timezone(root);
+        let zone = solstone_core_journal_config::owner_zone(root);
         let now = Timestamp::now();
         let outcome = connection.run(
             root,
@@ -2355,7 +2355,7 @@ async fn get_choice_preview(
 
     let root = svc.root.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
-        let zone = store::journal_timezone(&root);
+        let zone = solstone_core_journal_config::owner_zone(&root);
         let now = Timestamp::now();
         let _guard =
             sync::ChoiceSession::open(&root, params.get("connection").map(String::as_str))?;
@@ -3116,7 +3116,7 @@ async fn save_choice_route(svc: EmailService, body: Bytes) -> Response {
     };
     let svc_bg = svc.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
-        let zone = store::journal_timezone(&svc_bg.root);
+        let zone = solstone_core_journal_config::owner_zone(&svc_bg.root);
         let now = Timestamp::now();
         let expected = value
             .get("connection")
@@ -5416,7 +5416,7 @@ mod tests {
                 RangePreset::All,
                 MessageType::ALL.to_vec(),
                 Timestamp::now(),
-                &store::journal_timezone(self.path()),
+                &solstone_core_journal_config::owner_zone(self.path()),
             )
             .unwrap();
         }
@@ -5482,6 +5482,76 @@ mod tests {
             let (status, body) = preview(range).await;
             assert_eq!(status, StatusCode::OK, "{body}");
             assert!(body["selected_messages"].as_u64().unwrap() > 0);
+        }
+    }
+
+    #[tokio::test]
+    async fn sent_mail_lands_on_the_owners_day_and_stays_there_when_their_zone_changes() {
+        let mailbox = google_mailbox();
+        let live_in = |zone: &str| {
+            let path = mailbox.path().join("config/journal.json");
+            let mut config: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            config["identity"]["timezone"] = json!(zone);
+            std::fs::write(path, config.to_string()).unwrap();
+        };
+        let send = |id: &str, sent: &str| {
+            let sent_ms = sent.parse::<Timestamp>().unwrap().as_millisecond();
+            let mut state = mailbox.shared.lock().unwrap();
+            let uid = u32::try_from(state.messages.len()).unwrap() + 1;
+            state.messages.push(MockMessage {
+                header: make_header(
+                    uid,
+                    id,
+                    GOOGLE_ACCOUNT,
+                    "sam@example.test",
+                    "Trailhead time",
+                    sent_ms,
+                    &["\\Sent"],
+                    None,
+                ),
+                plain: "See you there.".to_owned(),
+            });
+        };
+        let sync = || async {
+            let (status, body) = mailbox
+                .send(
+                    Request::post("/app/sources/api/email/sync")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await;
+            assert!(status.is_success(), "{body}");
+            wait_until_idle(&mailbox.svc).await;
+            store::read_landed(mailbox.path()).unwrap()
+        };
+
+        mailbox.shared.lock().unwrap().messages.clear();
+        // 8:30 in the evening on March 4 in Denver, and already March 5 in UTC.
+        send("g-evening", "2026-03-05T03:30:00Z");
+        live_in("America/Denver");
+        mailbox.connect_with_app_password().await;
+        let first = sync().await;
+        assert_eq!(first.len(), 1);
+        assert_eq!(first[0].day, "20260304");
+        assert!(first[0].segment.starts_with("203000_"), "{first:?}");
+
+        // The first message falls on another day there, and still isn't brought
+        // in again. The next one lands on the owner's new day.
+        live_in("Pacific/Kiritimati");
+        assert_eq!(sync().await, first);
+        send("g-next", "2026-03-06T03:30:00Z");
+        let both = sync().await;
+        assert_eq!(both.len(), 2);
+        assert_eq!(both[0], first[0]);
+        assert_eq!(both[1].day, "20260306");
+        for landed in &both {
+            assert!(
+                mailbox
+                    .path()
+                    .join("chronicle")
+                    .join(&landed.segment_rel)
+                    .is_dir()
+            );
         }
     }
 
@@ -5765,7 +5835,7 @@ mod tests {
         .unwrap();
         wait_until_idle(&mailbox.svc).await;
         let root = mailbox.path().to_path_buf();
-        let zone = store::journal_timezone(&root);
+        let zone = solstone_core_journal_config::owner_zone(&root);
         sync::save_choice(
             &root,
             RangePreset::All,
@@ -6297,7 +6367,7 @@ mod tests {
             RangePreset::All,
             MessageType::ALL.to_vec(),
             Timestamp::now(),
-            &store::journal_timezone(mailbox.path()),
+            &solstone_core_journal_config::owner_zone(mailbox.path()),
         )
         .unwrap();
         let marker = mailbox.path().join(".test-locked-keyring");
