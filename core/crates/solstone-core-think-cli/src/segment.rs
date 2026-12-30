@@ -2120,7 +2120,11 @@ pub(crate) fn run_repair_batch_with_activity(
             false,
             Some(&selected),
         ) {
-            crate::dispatch::record_followup_failure(&mut result, "activity replay", &error);
+            crate::dispatch::record_followup_failure(
+                &mut result,
+                "activity replay",
+                &error.message,
+            );
         }
         let streams = selected
             .iter()
@@ -2224,7 +2228,7 @@ pub(crate) fn replay_activity_state(
         false,
         None,
     ) {
-        errors.push(error);
+        errors.push(error.message);
     }
     // Write what has settled on each stream the replay touched.
     let streams = segments
@@ -2422,7 +2426,7 @@ fn advance_live_activity_state(
         }
     };
     if let Some((day_context, keys)) = previous_day
-        && let Err(error) = replay_activity_state_selected(
+        && let Err(failure) = replay_activity_state_selected(
             &day_context,
             log,
             &keys,
@@ -2433,7 +2437,12 @@ fn advance_live_activity_state(
             None,
         )
     {
-        errors.push(error);
+        // Today's segments wait too: applying one would move the stream past
+        // the activity that still has to be written.
+        if failure.held {
+            return Err(failure.message);
+        }
+        errors.push(failure.message);
     }
     let step = {
         let _turn = state_turn(context, state_stream);
@@ -2508,8 +2517,8 @@ fn advance_live_activity_state(
             )
         }
     };
-    if let Err(error) = applied {
-        errors.push(error);
+    if let Err(failure) = applied {
+        errors.push(failure.message);
     }
     if errors.is_empty() {
         Ok(())
@@ -2559,6 +2568,42 @@ fn join_open_activity(
     Ok(machine.join_late_with_scope(&sense, segment, &context.day, &scope))
 }
 
+/// Activity work that failed, and whether some of it still has to be done.
+#[derive(Debug)]
+struct ActivityFailure {
+    message: String,
+    /// An ended activity is neither written nor marked to settle, so its stream
+    /// must not go past the segment that ended it.
+    held: bool,
+}
+
+/// Work that stopped partway says nothing about how far it got.
+impl From<String> for ActivityFailure {
+    fn from(message: String) -> Self {
+        Self {
+            message,
+            held: true,
+        }
+    }
+}
+
+impl From<ActivityFailure> for String {
+    fn from(failure: ActivityFailure) -> Self {
+        failure.message
+    }
+}
+
+/// Whether a facet is no longer one an activity can be filed under: deleted, or
+/// its declaration is damaged. One that can't be read just now is still there.
+fn facet_is_gone(journal: &std::path::Path, facet: &str) -> bool {
+    observe_declared_facet_inventory(journal).is_ok_and(|inventory| {
+        ![&inventory.enabled, &inventory.muted, &inventory.unreadable]
+            .into_iter()
+            .flatten()
+            .any(|declared| declared == facet)
+    })
+}
+
 #[allow(clippy::too_many_arguments)]
 fn replay_activity_state_selected(
     context: &ThinkContext,
@@ -2569,8 +2614,12 @@ fn replay_activity_state_selected(
     skip_activity_prompts: bool,
     hydrate_existing: bool,
     selected: Option<&std::collections::BTreeSet<(String, Option<String>)>>,
-) -> Result<(), String> {
+) -> Result<(), ActivityFailure> {
     let mut errors = Vec::new();
+    // Streams with an ended activity that could not be written. Their saved
+    // state stays before the segment that ended it, so the next pass ends it
+    // again. Nothing later is applied: the machine here has moved on.
+    let mut held = BTreeSet::new();
     let mut resolved_routing = Vec::new();
     let mut ordered = segments.to_vec();
     ordered.sort();
@@ -2601,6 +2650,9 @@ fn replay_activity_state_selected(
         if state_stream == Some(STRAVA_STREAM)
             || segment_dir.join("transaction_rows.jsonl").is_file()
         {
+            continue;
+        }
+        if held.contains(&stream) {
             continue;
         }
         let selected_coordinate =
@@ -2694,6 +2746,7 @@ fn replay_activity_state_selected(
                     stream.as_deref().unwrap_or(DEFAULT_STREAM),
                     &[routing_day.as_str(), context.day.as_str()],
                 )
+                .map_err(ActivityFailure::from)
             } else {
                 publish_ended_activities(
                     context,
@@ -2714,7 +2767,9 @@ fn replay_activity_state_selected(
         if hydrate_existing {
             state_probe::at(&context.journal, "published");
         }
-        if hydrate_existing
+        if hydrate_existing && published.as_ref().is_err_and(|failure| failure.held) {
+            held.insert(stream.clone());
+        } else if hydrate_existing
             && let Err(error) = persist_activity_state(context, state_stream, machine)
         {
             errors.push(solstone_core_cli_copy::display_for(
@@ -2723,8 +2778,8 @@ fn replay_activity_state_selected(
                 [("segment", &(segment)), ("error", &(error))],
             ));
         }
-        if let Err(error) = published {
-            errors.push(error);
+        if let Err(failure) = published {
+            errors.push(failure.message);
         } else if selected_coordinate && !routing_unreadable {
             resolved_routing.push((segment.clone(), stream.clone()));
         }
@@ -2766,7 +2821,10 @@ fn replay_activity_state_selected(
         }
         Ok(())
     } else {
-        Err(errors.join("; "))
+        Err(ActivityFailure {
+            message: errors.join("; "),
+            held: !held.is_empty(),
+        })
     }
 }
 
@@ -2959,6 +3017,7 @@ fn flush_replay_machines(
                     stream.as_deref().unwrap_or(DEFAULT_STREAM),
                     &[routing_day.as_str()],
                 )
+                .map_err(ActivityFailure::from)
             } else {
                 publish_ended_activities(
                     context,
@@ -2975,8 +3034,8 @@ fn flush_replay_machines(
                     pending_photo_sync.as_deref_mut(),
                 )
             };
-        if let Err(error) = published {
-            errors.push(error);
+        if let Err(failure) = published {
+            errors.push(failure.message);
         }
     }
     if errors.is_empty() {
@@ -5449,7 +5508,7 @@ pub(crate) fn close_idle_activities(
             None,
         )
     {
-        errors.push(error);
+        errors.push(error.message);
     }
     // Whether `segment` is still the stream's last: only then is the stream idle.
     let mut idle = false;
@@ -5473,6 +5532,7 @@ pub(crate) fn close_idle_activities(
         let day = context.day.clone();
         let published = if crate::settle::defers(stream, false) {
             crate::settle::note(context, stream.unwrap_or(DEFAULT_STREAM), &[day.as_str()])
+                .map_err(ActivityFailure::from)
         } else {
             let mut backfill_cache = BackfillDefaultsCache::default();
             publish_ended_activities(
@@ -5490,12 +5550,15 @@ pub(crate) fn close_idle_activities(
                 None,
             )
         };
-        if let Err(error) = published {
-            errors.push(error);
+        let held = published.as_ref().is_err_and(|failure| failure.held);
+        if let Err(failure) = published {
+            errors.push(failure.message);
         }
         #[cfg(test)]
         state_probe::at(&context.journal, "published");
-        if let Err(error) = persist_activity_state(context, stream, &machine) {
+        // An activity that could not be written stays open in the saved state,
+        // so the stream's next segment or flush ends it again.
+        if !held && let Err(error) = persist_activity_state(context, stream, &machine) {
             errors.push(solstone_core_cli_copy::display_for(
                 context.locale(),
                 "journal.cli.think.activity.state",
@@ -5662,8 +5725,15 @@ fn publish_ended_activities(
     talents: &mut Vec<EndedActivity>,
     backfill_cache: &mut BackfillDefaultsCache,
     mut pending_photo_sync: Option<&mut PendingPhotoFacetSync>,
-) -> Result<(), String> {
+) -> Result<(), ActivityFailure> {
     let mut failures = Vec::new();
+    let mut held = false;
+    // Nothing can be written under a facet that is gone, so that activity is
+    // reported and let go: waiting for it would stop its stream for good.
+    let mut fail = |facet: &str, message: String| {
+        held |= !facet_is_gone(&context.journal, facet);
+        failures.push(message);
+    };
     for change in changes {
         if change.get("state").and_then(Value::as_str) != Some("ended") {
             continue;
@@ -5696,7 +5766,12 @@ fn publish_ended_activities(
                 .and_then(Value::as_str)
                 .unwrap_or(segment)
                 .to_owned();
-            crate::settle::publish(
+            let facet = record
+                .get("facet")
+                .and_then(Value::as_str)
+                .unwrap_or(facet)
+                .to_owned();
+            if let Err(error) = crate::settle::publish(
                 &day_context,
                 log,
                 coordinate,
@@ -5704,7 +5779,9 @@ fn publish_ended_activities(
                 &Value::Object(record),
                 skip_activity_prompts,
                 talents,
-            )?;
+            ) {
+                fail(&facet, error);
+            }
             continue;
         }
         let destination = record
@@ -5768,7 +5845,7 @@ fn publish_ended_activities(
                         ]),
                     ),
                 );
-                failures.push(format!("{facet}/{id}: {error}"));
+                fail(facet, format!("{facet}/{id}: {error}"));
                 continue;
             }
         };
@@ -5785,17 +5862,20 @@ fn publish_ended_activities(
             skip_activity_prompts,
             talents,
         ) {
-            failures.push(failure);
+            fail(facet, failure);
         }
     }
     if failures.is_empty() {
         Ok(())
     } else {
-        Err(solstone_core_cli_copy::display_for(
-            context.locale(),
-            "journal.cli.think.activity.work.pending",
-            [("failures", &(failures.join(", ")))],
-        ))
+        Err(ActivityFailure {
+            message: solstone_core_cli_copy::display_for(
+                context.locale(),
+                "journal.cli.think.activity.work.pending",
+                [("failures", &(failures.join(", ")))],
+            ),
+            held,
+        })
     }
 }
 

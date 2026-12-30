@@ -86,9 +86,13 @@ fn idle() -> Value {
 }
 
 fn write_sense(journal: &Path, stream: &str, key: &str, sense: &Value) {
+    write_sense_on(journal, DAY, stream, key, sense);
+}
+
+fn write_sense_on(journal: &Path, day: &str, stream: &str, key: &str, sense: &Value) {
     let dir = journal
         .join("chronicle")
-        .join(DAY)
+        .join(day)
         .join(stream)
         .join(key)
         .join("talents");
@@ -901,4 +905,154 @@ fn repairing_an_older_history_segment_adds_its_activity_and_changes_nothing_else
         !context.journal.join("awareness/activity_settle").exists(),
         "no stream's day was left to settle"
     );
+}
+
+/// Something in the way of the day's activity file, which can't be read or
+/// written until it is gone.
+fn block_records(context: &context::ThinkContext, facet: &str) -> std::path::PathBuf {
+    let path = context
+        .journal
+        .join("facets")
+        .join(facet)
+        .join("activities")
+        .join(format!("{DAY}.jsonl"));
+    fs::create_dir_all(&path).unwrap();
+    path
+}
+
+fn work_in(facet: &str) -> Value {
+    serde_json::json!({"density":"active","content_type":"work","activity_summary":"work",
+        "facets":[{"facet":facet,"level":"high","activity":"work"}]})
+}
+
+const FINITE: &str = "import.notes";
+
+/// Think these segments in one live pass.
+fn pass(context: &context::ThinkContext, segments: &[(&str, &str)]) -> Result<(), String> {
+    let mut log = test_log(context, "live");
+    let segments = segments
+        .iter()
+        .map(|(key, stream)| ((*key).to_owned(), Some((*stream).to_owned())))
+        .collect::<Vec<_>>();
+    segment::replay_activity_state(context, &mut log, &segments, false, 1, false, true)
+}
+
+#[test]
+fn an_ended_activity_that_could_not_be_written_is_written_with_the_next_segment() {
+    let (_journal, _roots, context, recorder) = journal();
+    let other = "import.other";
+    for (stream, key, sense) in [
+        (FINITE, "090000_300", work_in("work")),
+        (FINITE, "090500_300", idle()),
+        (FINITE, "091000_300", work_in("work")),
+        (FINITE, "091500_300", idle()),
+        (FINITE, "092000_300", idle()),
+        (other, "090000_300", work_in("home")),
+        (other, "090500_300", idle()),
+    ] {
+        write_sense(&context.journal, stream, key, &sense);
+    }
+    let blocked = block_records(&context, "work");
+    let failed = pass(
+        &context,
+        &[
+            ("090000_300", FINITE),
+            ("090500_300", FINITE),
+            ("091000_300", FINITE),
+            ("091500_300", FINITE),
+            ("090000_300", other),
+            ("090500_300", other),
+        ],
+    );
+    assert!(failed.is_err());
+    // Another stream's activity is not held up by this one's.
+    assert_eq!(ids(&context, "home"), ["work_090000_300"]);
+    assert_eq!(recorder.requests.lock().unwrap().len(), 1);
+    fs::remove_dir(&blocked).unwrap();
+    pass(&context, &[("092000_300", FINITE)]).unwrap();
+    assert_eq!(
+        ids(&context, "work"),
+        ["work_090000_300", "work_091000_300"]
+    );
+    assert_eq!(recorder.requests.lock().unwrap().len(), 3);
+    // Written once: a segment thought again changes nothing.
+    pass(&context, &[("092000_300", FINITE)]).unwrap();
+    assert_eq!(ids(&context, "work").len(), 2);
+    assert_eq!(recorder.requests.lock().unwrap().len(), 3);
+}
+
+#[test]
+fn todays_segments_wait_for_yesterdays_unwritten_activity() {
+    let (_journal, _roots, context, recorder) = journal();
+    write_sense(&context.journal, FINITE, "230000_300", &work_in("work"));
+    pass(&context, &[("230000_300", FINITE)]).unwrap();
+    // Thought after the pass, so it still waits to be applied.
+    write_sense(&context.journal, FINITE, "230500_300", &idle());
+    let tomorrow = "20260814";
+    let mut next = context.clone();
+    next.day = tomorrow.to_owned();
+    next.day_dir = context.journal.join("chronicle").join(tomorrow);
+    for (key, sense) in [
+        ("090000_300", work_in("home")),
+        ("090500_300", idle()),
+        ("091000_300", idle()),
+    ] {
+        write_sense_on(&context.journal, tomorrow, FINITE, key, &sense);
+    }
+    let blocked = block_records(&context, "work");
+    let both = [("090000_300", FINITE), ("090500_300", FINITE)];
+    assert!(pass(&next, &both).is_err());
+    assert_eq!(recorder.requests.lock().unwrap().len(), 0);
+    fs::remove_dir(&blocked).unwrap();
+    pass(&next, &[("091000_300", FINITE)]).unwrap();
+    assert_eq!(ids(&context, "work"), ["work_230000_300"]);
+    assert_eq!(
+        solstone_core_facets::load_activity_records(&next.journal, "home", tomorrow, true)
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(recorder.requests.lock().unwrap().len(), 2);
+}
+
+#[test]
+fn an_activity_whose_facet_is_gone_does_not_stop_its_stream() {
+    let (_journal, _roots, context, _recorder) = journal();
+    write_sense(&context.journal, FINITE, "090000_300", &work_in("work"));
+    pass(&context, &[("090000_300", FINITE)]).unwrap();
+    fs::remove_dir_all(context.journal.join("facets/work")).unwrap();
+    for (key, sense) in [
+        ("090500_300", idle()),
+        ("091000_300", work_in("home")),
+        ("091500_300", idle()),
+    ] {
+        write_sense(&context.journal, FINITE, key, &sense);
+    }
+    // Reported once, by the segment that ended it.
+    let error = pass(&context, &[("090500_300", FINITE)]).unwrap_err();
+    assert!(error.contains("work/work_090000_300"), "{error}");
+    pass(&context, &[("091000_300", FINITE), ("091500_300", FINITE)]).unwrap();
+    assert_eq!(ids(&context, "home"), ["work_091000_300"]);
+    assert!(!context.journal.join("facets/work").exists());
+}
+
+#[test]
+fn an_idle_close_that_could_not_be_written_is_written_by_the_next_one() {
+    let (_journal, _roots, context, recorder) = journal();
+    write_sense(&context.journal, FINITE, "090000_300", &work_in("work"));
+    live(&context, FINITE, "090000_300").unwrap();
+    let blocked = block_records(&context, "work");
+    let flushed = || {
+        let mut log = test_log(&context, "flush");
+        flush::run(&context, &mut log, "090000_300", Some(FINITE), 1, false)
+    };
+    let failed = flushed();
+    assert!(
+        failed.as_ref().map_or(true, |result| result.failed > 0),
+        "{failed:?}"
+    );
+    fs::remove_dir(&blocked).unwrap();
+    assert_eq!(flushed().unwrap().failed, 0);
+    assert_eq!(ids(&context, "work"), ["work_090000_300"]);
+    assert_eq!(recorder.requests.lock().unwrap().len(), 1);
 }
