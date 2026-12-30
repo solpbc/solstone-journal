@@ -1402,8 +1402,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = このアドレ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = ジャーナルが動いているデバイス上のみ
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = これまでに一致したリクエストのうち、最大で先頭100件を表示しています。合計には表示中のリクエストのみが含まれます。
-
 journal.window.agents.visible.text.paused = 一時停止中
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = 先にエージェントの場所を選んでください。ペアリングコードは選んだ場所でのみ有効です。

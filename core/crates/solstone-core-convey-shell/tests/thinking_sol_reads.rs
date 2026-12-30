@@ -1001,6 +1001,36 @@ async fn ac8_badge_counts_only_failed_and_updated_days_excludes_today() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(updated, json!(["20260403"]));
 
+    // Once a finished pass has said which days have work left, that is the list:
+    // a day touched since its last daily thinking may need nothing done again.
+    let mut inventory = solstone_core_system::work_inventory::WorkInventory {
+        history: Some(
+            serde_json::from_value(json!({
+                "through_day": "20260402", "caught_up_since": null,
+                "segments_owed": 1, "daily_units_owed": 0,
+                "set_aside_units": 0, "unreadable_days": 0,
+                "owed_days": ["20260401", capture],
+                "sample": null, "net_per_hour": null,
+            }))
+            .expect("history reads"),
+        ),
+        ..Default::default()
+    };
+    let now = jiff::Timestamp::now().as_millisecond();
+    // It stands while the next pass runs, and not once passes have stopped.
+    for (complete, as_of_ms, days) in [
+        (true, now, json!(["20260401"])),
+        (false, now, json!(["20260401"])),
+        (true, now - 7 * 86_400_000, json!(["20260403"])),
+    ] {
+        inventory.complete = complete;
+        inventory.as_of_ms = as_of_ms;
+        inventory.publish(&fixture.0).expect("inventory publishes");
+        let app = router(fixture.0.clone());
+        let (_, updated) = get(app, "/app/thinking/api/updated-days", None).await;
+        assert_eq!(updated, days, "complete: {complete}, as of {as_of_ms}");
+    }
+
     let populated = Fixture::new();
     seed_populated(&populated, 3);
     let populated_capture = today_for(&populated.0);

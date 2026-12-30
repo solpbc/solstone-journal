@@ -67,6 +67,26 @@ pub(crate) enum Reason {
 }
 
 impl Reason {
+    /// The English a reason was recorded with before its words changed, so an
+    /// older record still reads in today's.
+    pub(crate) fn formerly(self) -> Option<&'static str> {
+        match self {
+            Self::ReferenceMissing => {
+                Some("the reference did not resolve to anything this connection may read")
+            }
+            Self::InvalidArguments => Some("the request's arguments were not valid for this tool"),
+            _ => None,
+        }
+    }
+
+    /// The reason a saved sentence stands for, in a record from before the
+    /// reason itself was saved beside it.
+    pub(crate) fn from_former(saved: &str) -> Option<Self> {
+        [Self::ReferenceMissing, Self::InvalidArguments]
+            .into_iter()
+            .find(|reason| reason.formerly() == Some(saved))
+    }
+
     pub(crate) fn render(self, locale: &str) -> String {
         if matches!(self, Self::ReadTransactions) {
             return "This connection does not have permission to read transactions.".to_owned();

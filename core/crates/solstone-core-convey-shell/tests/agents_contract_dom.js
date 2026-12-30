@@ -2682,7 +2682,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       'POST /app/agents/api/byo/dns-check': () => j.dns || {},
       'GET /app/agents/api/byo/relay/commands': { setup: 'echo setup', remove: 'echo remove' },
       'GET /app/agents/api/memories': () => j.summary || { agents: [{ source: SOURCE, count: 1, label: 'Claude', latest_at: '2026-11-01T12:00:00Z' }], complete: true },
-      'GET /app/agents/api/activity': () => ({ entries: j.activity, counts: { served: j.activity.length }, examination_complete: true }),
+      'GET /app/agents/api/activity': (url) => (j.requests ? j.requests(url) : { entries: j.activity, counts: { served: j.activity.length }, examination_complete: true }),
       'GET /app/settings/api/trash': () => ({
         items: j.trash.map(({ day, stream, segment }) => ({ id: 'trash-1', kind: 'memory', day, stream, segment, trashed_at: '2026-11-14T12:00:00Z', erase_at: '2026-11-21T12:00:00Z' })),
       }),
@@ -5044,6 +5044,84 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(asked.includes('served') && !asked.includes('from='), asked);
   });
 
+  await test('older requests join the list and its totals, and stay through a refresh and a return', async () => {
+    const { p, j } = await keepingPage();
+    const row = (day) => ({ ...ENTRY, timestamp: `2026-11-${day}T09:00:00Z` });
+    j.requests = (u) => ({
+      '': { entries: [row('03')], counts: { served: 1 }, examination_complete: false, next: { day: '20261103', segment: '090000_1' } },
+      // None of what this page read matched.
+      '20261103/090000_1': { entries: [], counts: {}, examination_complete: false, next: { day: '20261102', segment: '100000_1' } },
+      '20261102/100000_1': { entries: [row('02'), row('01')], counts: { served: 1, error: 1 }, examination_complete: true, next: null },
+    }[[u.searchParams.get('after_day'), u.searchParams.get('after_segment')].filter(Boolean).join('/')]);
+    const rows = (page) => page.qa('[data-activity-index]').length;
+    const tallies = (page) => page.qa('[data-tally]').map((el) => el.getAttribute('data-tally')).sort().join();
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    assert.deepStrictEqual([rows(p), tallies(p), Boolean(p.q('.summary-note'))], [1, 'served', true]);
+    await keyPress(p, p.q('[data-activity-older]'));
+    assert.deepStrictEqual([rows(p), tallies(p)], [3, 'error,served']);
+    assert.ok(!p.q('[data-activity-older]') && !p.q('.summary-note'), 'that is all of them');
+    assert.strictEqual(p.doc.activeElement?.getAttribute('data-activity-index'), '1', 'the first that came has the focus');
+    for (const hidden of [true, false]) {
+      p.doc.hidden = hidden;
+      p.doc.dispatch(p.doc, { type: 'visibilitychange' });
+      await settle();
+    }
+    assert.strictEqual(rows(p), 3, 'a refresh');
+    const back = await comeBack(p, j);
+    assert.strictEqual(rows(back), 3, 'a return');
+    back.press(back.q('.sol-parent'));
+    await settle();
+    assert.strictEqual(rows(back), 0);
+    back.window.history.back();
+    await settle();
+    assert.strictEqual(rows(back), 3, 'Back');
+  });
+
+  await test('activity reads on past a page where nothing matched, and keeps what came when a read fails', async () => {
+    const { p, j } = await keepingPage();
+    const at = { day: '20261103', segment: '090000_1' }, later = { day: '20261102', segment: '090000_1' };
+    let fails = false;
+    j.requests = (u) => {
+      if (!u.searchParams.get('after_day')) return { entries: [], counts: {}, examination_complete: false, next: at };
+      if (u.searchParams.get('after_day') === at.day) return { entries: [ENTRY], counts: { served: 1 }, examination_complete: false, next: later };
+      if (fails) throw new Error('the journal is busy');
+      return { entries: [{ ...ENTRY, timestamp: '2026-11-01T09:00:00Z' }], counts: { served: 1 }, examination_complete: true, next: null };
+    };
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    assert.strictEqual(p.qa('[data-activity-index]').length, 1, 'not "nothing matches"');
+    p.press(p.q('[data-activity-older]'));
+    await settle();
+    assert.strictEqual(p.qa('[data-activity-index]').length, 2);
+    fails = true;
+    const back = await comeBack(p, j);
+    assert.strictEqual(back.qa('[data-activity-index]').length, 1);
+    assert.ok(back.q('[data-activity-older]'), 'the rest can be asked for again');
+  });
+
+  await test('a request names a facet by its title and links the activity it read', async () => {
+    const id = '0f0e0d0c-0b0a-4908-8706-050403020100', gone = '1f0e0d0c-0b0a-4908-8706-050403020100';
+    const facets = [{ id, name: 'work', title: 'day job' }];
+    const entry = { ...ENTRY, tool: 'get_activity_sources', request: { arguments: { speaker: 'owner', facet: id } },
+      result: { targets: [`facet:${id}/day:20261103/activity:standup_1`, `facet:${id}`, `facet:${gone}`], targets_truncated: true } };
+    const p = await boot(env, '/app/agents/', { answers: journal({
+      'GET /app/agents/api/state': agentsState({ facets }),
+      'GET /app/agents/api/activity': { entries: [entry], counts: { served: 1 }, examination_complete: true },
+    }) });
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    p.press(p.q('[data-activity-index="0"]'));
+    await settle();
+    const dialog = p.q('[role="dialog"]');
+    const links = dialog.querySelectorAll('a[href]').map((a) => a.getAttribute('href'));
+    assert.ok(links.includes('/app/activities/20261103?facet=work#work/standup_1') && links.includes('/app/settings/?facet=work'), links.join(' '));
+    // The request as it was sent stays under the technical details.
+    const said = dialog.textContent.replace(dialog.querySelector('details').textContent, '');
+    assert.ok(said.includes('day job') && said.includes(p.window.JournalI18n.render('journal.window.agents.activity.asked.speaker.owner')), said);
+    assert.ok(!said.includes(id) && !said.includes(gone), said);
+  });
+
   await test('a return reads the activity with the filters it had before the page is drawn', async () => {
     const asked = [];
     const read = async (url) => { asked.push(url); };
@@ -5375,7 +5453,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(code.startsWith('CODE'), 'the code is on the page');
     const kept = p.kept();
     assert.ok(!JSON.stringify(kept).includes(code) && !JSON.stringify(kept).includes('CODE'));
-    assert.deepStrictEqual(Object.keys(kept.state).sort(), ['byoSetup', 'filters', 'homeAt', 'lane', 'memories', 'memoryOpen', 'names', 'ownOpen', 'picks', 'relaySent', 'words', 'wordsOver']);
+    assert.deepStrictEqual(Object.keys(kept.state).sort(), ['byoSetup', 'filters', 'homeAt', 'lane', 'memories', 'memoryOpen', 'names', 'ownOpen', 'picks', 'relaySent', 'requests', 'words', 'wordsOver']);
     // A server's address and port, and only while their save is out.
     assert.strictEqual(kept.state.relaySent, null);
     const back = await comeBack(p, j);

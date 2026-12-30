@@ -1,0 +1,30 @@
+{
+  "description": "How long the trash keeps things, by the owner's own setting.",
+  "context": "Journal window. Added as a sentence of its own after a delete dialog says that something waits in the trash and is then erased.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a39b4d50534a0e299914ea3985054d6e83351601eae1272412d3ce8c0d7fe982",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

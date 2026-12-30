@@ -1,0 +1,16 @@
+{
+  "description": "Agent activity. The agent searched only for what the owner of the journal said.",
+  "context": "Journal window, agent activity. One part of what an agent asked for, listed after its search words. \"You\" is the owner reading this.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f76e1cc85a77814fa1c3cacfc8ef9eb2d081bfd9cc584cafc76b683960ff6017",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

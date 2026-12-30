@@ -1,0 +1,30 @@
+{
+  "description": "Agent activity. Shown with the totals when older requests are left out of them.",
+  "context": "Journal window, agent activity. The totals above this line count only the newest requests, and a button at the end of the list shows older ones.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "ad614e3a6f4c02f493dee24a58546758f3c0ca414c179cf22494fadc26342adc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

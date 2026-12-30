@@ -1402,8 +1402,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = chỉ tác nhâ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = chỉ trên thiết bị chạy nhật ký của bạn
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = đang hiện tối đa 100 yêu cầu khớp đầu tiên tìm được đến lúc này. số tổng chỉ tính các yêu cầu đang hiện.
-
 journal.window.agents.visible.text.paused = đã tạm dừng
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = chọn nơi tác nhân đang ở trước. mã ghép nối chỉ dùng được cho lựa chọn đó.

@@ -1,0 +1,21 @@
+{
+  "description": "Agent activity. A released activity, named by its facet.",
+  "context": "Journal window, agent activity. A link to one activity the agent read. A day can come before it. The name is a facet, a part of the owner's life such as work or home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6e180539122fb307e4618c370f5c34f13dc699d5905c62b824ae033d6d126dc2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

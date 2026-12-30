@@ -2710,10 +2710,13 @@ fn history_progress(
         .iter()
         .filter(|(day, _)| *day <= &through_day)
         .collect::<Vec<_>>();
+    let is_owed = |(work, unreadable): &(HistoryDay, bool)| {
+        !unreadable && (work.owed > 0 || work.archive_pending)
+    };
     let newest_owed = historical
         .iter()
         .rev()
-        .find(|(_, (work, unreadable))| !unreadable && (work.owed > 0 || work.archive_pending))
+        .find(|(_, state)| is_owed(state))
         .map(|(day, _)| day.as_str());
     let caught_up_since = match newest_owed {
         Some(day) if day == through_day => None,
@@ -2766,6 +2769,12 @@ fn history_progress(
             .iter()
             .filter(|(_, (_, unreadable))| *unreadable)
             .count(),
+        owed_days: Some(
+            days.iter()
+                .filter(|(_, state)| is_owed(state))
+                .map(|(day, _)| day.clone())
+                .collect(),
+        ),
         sample,
         net_per_hour,
     }
@@ -4533,6 +4542,11 @@ mod tests {
         assert_eq!(progress.through_day, "20261011");
         assert_eq!(progress.set_aside_units, 5);
         assert_eq!(progress.unreadable_days, 1);
+        // A set-aside day and an unreadable one have nothing to wait for.
+        assert_eq!(
+            progress.owed_days.as_deref().unwrap(),
+            ["20260901", "20261012", "20261013"]
+        );
         assert_eq!(progress.segments_owed, 20);
         assert_eq!(progress.daily_units_owed, 7);
         assert!(progress.net_per_hour.is_none());

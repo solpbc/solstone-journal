@@ -3119,8 +3119,8 @@ pub(crate) fn sources_of(
             return Err(DispatchError::Tool(ToolError::FileUnreadable));
         } else if any_out_of_reach {
             let target = format!(
-                "facet:{}/activity:{}",
-                place.facet_id, address.record_identity
+                "facet:{}/day:{}/activity:{}",
+                place.facet_id, place.day, address.record_identity
             );
             return Ok(
                 Prepared::new(json!({ "units": [], "unreadable": true }), 0, vec![target])
@@ -3128,8 +3128,8 @@ pub(crate) fn sources_of(
             );
         } else {
             let target = format!(
-                "facet:{}/activity:{}",
-                place.facet_id, address.record_identity
+                "facet:{}/day:{}/activity:{}",
+                place.facet_id, place.day, address.record_identity
             );
             return Ok(Prepared::new(json!({ "units": [] }), 0, vec![target])
                 .when_empty(crate::dispatch::ACTIVITY_SOURCES_EMPTY));
@@ -3277,8 +3277,8 @@ pub(crate) fn sources_of(
     }
 
     let target = format!(
-        "facet:{}/activity:{}",
-        place.facet_id, address.record_identity
+        "facet:{}/day:{}/activity:{}",
+        place.facet_id, place.day, address.record_identity
     );
     Ok(Prepared::new(response_val, count, vec![target])
         .served_as_is(&["text"])

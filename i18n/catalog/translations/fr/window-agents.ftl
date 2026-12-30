@@ -1165,8 +1165,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = seul un agent s
 
 journal.window.agents.visible.text.only.on.the.device.running.your = uniquement sur l’appareil où tourne ton journal
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = affichage limité aux 100 premières requêtes correspondantes trouvées jusqu’ici. les totaux s’y limitent.
-
 journal.window.agents.visible.text.paused = en pause
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = choisis d’abord où se trouve l’agent. le code d’association ne fonctionne qu’à cet endroit.

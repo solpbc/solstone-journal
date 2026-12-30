@@ -520,7 +520,9 @@
           ['count', String(shared)],
         ])));
       }
-      nodes.push(frame.text(doc, 'p', null, t('journal.window.settings.garmin.runs.modal.recovery')));
+      const recovery = frame.text(doc, 'p', null, t('journal.window.settings.garmin.runs.modal.recovery'));
+      void window.TrashDays?.sayIn(recovery);
+      nodes.push(recovery);
       return nodes;
     }
 

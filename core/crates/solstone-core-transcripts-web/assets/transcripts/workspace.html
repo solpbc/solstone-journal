@@ -3839,7 +3839,11 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   #trBrowse .tr-b-views button[aria-pressed=true] .tr-b-view-name { display: none; }
   #trBrowseNav:not([hidden]) { gap: 0; }
 }
-#trBrowse .tr-b-time { font-weight: 600; font-size: 1.04rem; }
+#trBrowse .tr-b-time { font-weight: 600; font-size: 1.04rem; white-space: nowrap; }
+/* Larger text than the row has room for takes a second line. */
+@container (max-width: calc(13rem + 96px)) {
+  #trBrowse :is(.tr-b-time, .tr-b-picks > span) { white-space: normal; }
+}
 .tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,.tr-b-dialog) button.tr-b-arrow { font-size: 1.5rem; }
 #trBrowseNav:not([hidden]) { position: sticky; top: var(--window-top, 0px); z-index: 2; background: var(--paper); flex-wrap: nowrap; gap: 0; }
 #trBrowseNav .tr-b-back { color: var(--orange-ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding-inline: 4px; font-size: .9rem; font-weight: 600; }
@@ -4232,7 +4236,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 #trBrowse .tr-b-foot button.tr-b-select:only-child { flex: 1; }
 .tr-b-picks { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 0 4px; padding: 0 6px; background: var(--panel); border-top: 1px solid var(--hairline); }
 .tr-b-picks:focus { outline: none; }
-.tr-b-picks > span { flex: 1; padding-inline: 6px; color: var(--ink-soft); }
+.tr-b-picks > span { flex: 1 0 auto; max-width: 100%; padding-inline: 6px; color: var(--ink-soft); white-space: nowrap; }
 #trBrowse .tr-b-picks button { color: var(--orange-ink); font-weight: 600; }
 #trBrowse .tr-b-picks button.tr-b-done { margin-inline-start: auto; }
 .tr-b-check { flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid var(--ink-soft); border-radius: 5px; background: var(--paper); }

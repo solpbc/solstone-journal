@@ -1979,17 +1979,20 @@ fn week_card(context: &HomeContext, stem_date: Date, mut trusted: TrustedWeek) -
             && let Some(mem) = memory_by_id.get(mem_id.as_str())
             && !left_out_keys.contains(&mem.key)
         {
-            first_shown = Some(mem.text.clone());
+            let day =
+                solstone_core_time::parse_day(&mem.day).map(|date| short_day_label(date, locale));
+            first_shown = Some((mem.text.clone(), day));
             break;
         }
     }
     let quote_showing = shown_quote_count(&trusted.said, left_out_keys) > 0;
-    let (memory, empty) = match left_out {
-        LeftOut::Unreadable => (Value::Null, Value::Null),
+    let (memory, memory_day, empty) = match left_out {
+        LeftOut::Unreadable => (Value::Null, Value::Null, Value::Null),
         _ => match first_shown {
-            Some(text) => (Value::String(text), Value::Null),
-            None if quote_showing => (Value::Null, Value::Null),
+            Some((text, day)) => (Value::String(text), json!(day), Value::Null),
+            None if quote_showing => (Value::Null, Value::Null, Value::Null),
             None => (
+                Value::Null,
                 Value::Null,
                 Value::String(text(locale, "journal.window.home.week.card.empty")),
             ),
@@ -2001,6 +2004,7 @@ fn week_card(context: &HomeContext, stem_date: Date, mut trusted: TrustedWeek) -
         "title": title,
         "url": url,
         "memory": memory,
+        "memory_day": memory_day,
         "empty": empty,
         "line": Value::Null,
     })
@@ -2609,6 +2613,7 @@ mod tests {
         assert_eq!(card(&ctx)["url"], "/app/home/week/20260809");
         assert_eq!(card(&ctx)["title"], "week of august 9");
         assert_eq!(card(&ctx)["memory"], "Memory for sunday.");
+        assert_eq!(card(&ctx)["memory_day"], "sun 9");
 
         // 5. all memories left out
         let mut keys = BTreeSet::new();

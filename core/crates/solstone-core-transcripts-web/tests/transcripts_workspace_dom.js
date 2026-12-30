@@ -10693,6 +10693,15 @@ test('sources with one label are told apart by account, and are one source witho
   assert.strictEqual(devices.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2);
 });
 
+test('a stretch with nothing in it says so, and of which source', async () => {
+  for (const [source, id] of [['', 'span'], ['&source=desk', 'source']]) {
+    const env = await createEnvironment(MEMORIES + '?view=list&from=540&span=120' + source, 'analyzed', false, [spanAt('desk', '0900', 5), spanAt('desk', '1000', 5)]);
+    const gaps = env.doc.querySelectorAll('#trBrowse .tr-b-break').map((gap) => gap.textContent);
+    const span = env.window.JournalFormat.clockSpan(readerTime(env, '09:05'), readerTime(env, '10:00'));
+    assert.deepStrictEqual(gaps, [env.window.JournalI18n.render('journal.window.transcripts.browse.gap.' + id, [['span', span]])]);
+  }
+});
+
 test('an entry counts once, in the hour it starts, and shows in every hour it runs into', async () => {
   // The last one began the day before, so it starts here at midnight.
   const segments = [spanAt('desk', '0950', 135), spanAt('desk', '1010', 5), spanAt('room', '1105', 5), spanAt('room', '0000', 70)];
@@ -10720,6 +10729,15 @@ test('an hour an entry only just runs into has nothing on its tile', async () =>
   const long = await hours(spanAt('desk', '0950', 40));
   assert.ok(long[10].querySelector('.tr-b-hint'), 'a long one shows there too');
   assert.strictEqual(long[10].querySelector('.tr-b-count').textContent, '0');
+});
+
+test('a recording that came up empty speaks for its hour only when nothing else can', async () => {
+  const empty = (hhmm) => spanAt('desk', hhmm, 5, { data_state: { audio: 'empty' } });
+  const pier = { ...spanAt('phone', '0920', 0), timing: 'moment', types: [], location_only: true, location_readings: 2, place: 'North Pier' };
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=540', 'analyzed', false, [empty('0905'), pier, empty('1005')]);
+  const hint = (hour) => env.doc.querySelectorAll('#trBrowse .tr-b-hour')[hour].querySelector('.tr-b-hint').textContent;
+  assert.strictEqual(hint(9), 'North Pier');
+  assert.ok(hint(10) && hint(10) !== 'North Pier');
 });
 
 test('a location entry has its place before its hour is opened, and only its kind when it has no name', async () => {

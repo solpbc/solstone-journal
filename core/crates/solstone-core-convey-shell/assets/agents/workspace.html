@@ -138,8 +138,8 @@
     const cursor = before ? `?${new URLSearchParams({before_day: before.day, before_segment: before.segment})}` : '';
     return `/app/agents/api/memories/${encodeURIComponent(source)}${cursor}`;
   }
-  function activityUrl(filters) {
-    const params = new URLSearchParams();
+  function activityUrl(filters, after = null) {
+    const params = new URLSearchParams(after ? {after_day: after.day, after_segment: after.segment} : {});
     for (const [key, value] of Object.entries(filters)) {
       if (value) params.set(key === 'agent' ? 'connection' : key, key === 'from' || key === 'to' ? value.replaceAll('-', '') : value);
     }
@@ -297,7 +297,7 @@
     const KEY_ATTRS = ['data-action', 'data-lane', 'data-way', 'data-agent', 'data-move-byo', 'data-connection', 'data-pause',
       'data-save-permission', 'data-revoke', 'data-rename', 'data-again', 'data-memories', 'data-memories-retry',
       'data-memories-older', 'data-memory-open', 'data-memory-delete', 'data-memory-erase-step', 'data-memory-back',
-      'data-memory-confirm', 'data-memory-erase', 'data-activity-connection', 'data-activity-index', 'data-route',
+      'data-memory-confirm', 'data-memory-erase', 'data-activity-connection', 'data-activity-index', 'data-activity-older', 'data-route',
       'data-copy', 'data-copy-chip', 'data-solstone-outside', 'data-close-modal', 'data-suggestions-switch', 'data-suggestions-link'];
     // The two halves of one control: a press on one draws the other in its place.
     const PAIRS = {'byo-on': 'byo-power', 'byo-off': 'byo-power'};
@@ -430,7 +430,7 @@
       const page = source && memoryPages.get(source);
       // Older ones the owner asked for stay as they were read.
       if (page && !begun.has(source) && (page.failed || !page.extended)) await loadMemories(source, {more: page.failed === 'more'});
-      if (route.name === 'activity' && activity) await applyActivityFilters(activityFilters, {history: 'none'}).catch(() => {});
+      if (route.name === 'activity' && activity && !activity.extended) await applyActivityFilters(activityFilters, {history: 'none'}).catch(() => {});
       if (begun.has(STATE_URL)) render();
       else await reload(true, true);
     }
@@ -1947,7 +1947,11 @@
       }
       const activityOf = activityHash(hash);
       if (activityOf !== null) {
-        await loadActivity(activityOf, {history: 'none', filters: coming?.filters});
+        // Back, within this view, finds the list as it was left.
+        const left = fromPop && activity && activityFilters.agent === activityOf
+          ? {filters: activityFilters, requests: activity.extended ? activity.entries.length : 0} : null;
+        const {filters, requests: rows = 0} = coming || left || {};
+        await loadActivity(activityOf, {history: 'none', filters, rows});
         return;
       }
       if (route.name !== 'home') {
@@ -2115,17 +2119,21 @@
       const entries = activity?.entries || [];
       const counts = activity?.counts || {};
       const shownCounts = Object.entries(outcomeLabel).filter(([key]) => counts[key] > 0);
-      const partialNote = activity && !activity.examination_complete
-        ? `<p class="summary-note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.only.the.first.matching.requests.are')}</p>`
+      const partialNote = entries.length && !activity.examination_complete
+        ? `<p class="summary-note">${window.JournalI18n.renderHtml('journal.window.agents.activity.partial', [['quantity', window.JournalI18n.cardinalQuantity(entries.length)], ['count', entries.length.toLocaleString(window.JournalI18n.formatLocale)]])}</p>`
         : '';
+      const older = activity?.next ? `<div class="button-row"><button class="btn" data-activity-older="1">${window.JournalI18n.renderHtml('journal.window.agents.button.label.show.older')}</button></div>` : '';
       const back = `<a class="sol-parent" href="${esc(ownPath)}" data-route="home">${window.JournalI18n.renderHtml('journal.window.view.agents.label')}</a>`;
-      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key]) => `<span data-tally="${key}">${outcomeTally(key, counts[key])}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button><p class="note" role="status" data-filters-waiting hidden>${window.JournalI18n.renderHtml('journal.window.agents.activity.filters.waiting')}</p></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}" data-place="${esc([entry.timestamp, entry.memory_source || '', entry.tool].join(' '))}" data-place-part="open"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
+      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key]) => `<span data-tally="${key}">${outcomeTally(key, counts[key])}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button><p class="note" role="status" data-filters-waiting hidden>${window.JournalI18n.renderHtml('journal.window.agents.activity.filters.waiting')}</p></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}" data-place="${esc([entry.timestamp, entry.memory_source || '', entry.tool].join(' '))}" data-place-part="open"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>${older}`, '', back);
     }
 
     function askedDay(value) {
       const key = String(value || '').replaceAll('-', '');
       return /^\d{8}$/.test(key) ? (window.JournalFormat?.dayFull || window.JournalFormat?.day)?.(key) || key : String(value || '');
     }
+    // A facet is recorded by its id or its short name. Its title is what the owner knows it by.
+    const FACET_ID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/;
+    const facetFor = value => (state?.facets || []).find(facet => facet.id === value || facet.name === value);
     // What the agent asked for, in the owner's words. A reference is kept only
     // as a fingerprint, so it says nothing here; the released items name it.
     function askedParts(entry) {
@@ -2134,7 +2142,11 @@
       if (asked.query) parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.query', [['query', String(asked.query)]]));
       for (const name of ['person', 'speaker', 'place', 'facet', 'activity']) {
         const value = String(asked[name] || '');
-        if (value && !/^[0-9a-f]{16}$/.test(value)) parts.push(value);
+        if (!value || /^[0-9a-f]{16}$/.test(value)) continue;
+        if (name === 'speaker' && value === 'owner') parts.push(window.JournalI18n.render('journal.window.agents.activity.asked.speaker.owner'));
+        else if (name !== 'facet') parts.push(value);
+        else if (facetFor(value)) parts.push(facetFor(value).title);
+        else if (!FACET_ID.test(value)) parts.push(value);
       }
       const day = asked.day || asked.week;
       if (day) parts.push(askedDay(day));
@@ -2192,7 +2204,17 @@
       const entity = coordinate.match(/(?:^|\/)entity:([^/]+)$/);
       if (entity) return { href: `/app/entities/?entity=${encodeURIComponent(entity[1])}`, label: text('entity', [['name', readable(entity[1])]]) };
       const facet = coordinate.match(/^facet:([^/]+)/);
-      if (facet) return { href: `/app/settings/?facet=${encodeURIComponent(facet[1])}`, label: text('facet', [['name', readable(facet[1])]]) };
+      if (facet) {
+        const known = facetFor(facet[1]);
+        // A facet that's gone has no page, and its id says nothing.
+        if (!known && FACET_ID.test(facet[1])) return { href: '/app/search/', label: text('other') };
+        const name = known?.name || facet[1];
+        const args = [['name', known?.title || readable(facet[1])]];
+        const activity = coordinate.match(/\/day:(\d{8})\/activity:([^/]+)$/);
+        if (activity) return { href: `/app/activities/${activity[1]}?facet=${encodeURIComponent(name)}#${encodeURIComponent(name)}/${encodeURIComponent(activity[2])}`, order: activity[1], label: `${askedDay(activity[1])} · ${text('activity', args)}` };
+        // An older record of an activity kept no day to open it by, so it names only the facet.
+        return { href: `/app/settings/?facet=${encodeURIComponent(name)}`, label: text('facet', args) };
+      }
       if (coordinate.startsWith('week:')) return { href: `/app/home/week/${encodeURIComponent(coordinate.slice(5))}`, label: text('week', [['day', askedDay(coordinate.slice(5))]]) };
       const memory = coordinate.match(/^(\d{8})\/agent-memory-([0-9a-f]{64})\/([^/]+)\/note\.txt$/);
       if (memory) return { href: `/app/agents/#memories/${memory[2]}/${memory[1]}/${encodeURIComponent(memory[3])}`, order: memory[1] + memory[3], label: `${askedDay(memory[1])} · ${text('memory')}` };
@@ -2231,7 +2253,8 @@
       const more = rest.length
         ? `<details class="released-more"><summary>${window.JournalI18n.renderHtml('journal.window.agents.activity.released.more', [['count', String(rest.length)], ['quantity', window.JournalI18n.cardinalQuantity(rest.length)]])}</summary><ul class="released">${rest.map(row).join('')}</ul></details>`
         : '';
-      const partial = entry.result?.targets_truncated ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.activity.released.partial')}</p>` : '';
+      // The pieces of one activity are all behind its one link.
+      const partial = entry.result?.targets_truncated && entry.tool !== 'get_activity_sources' ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.activity.released.partial')}</p>` : '';
       // A saved or deleted memory went into the journal, not out of it.
       const heading = entry.outcome === 'served' ? `<h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.what.was.released')}</h3>` : '';
       return `${heading}<ul class="released">${items.slice(0, SHOWN).map(row).join('')}</ul>${more}${partial}`;
@@ -2620,6 +2643,8 @@
       clearCopyResetTimers();
       view.innerHTML = page;
       if (box) view.insertAdjacentHTML('beforeend', box);
+      const trashLine = view.querySelector?.('[data-memory-step="move"] [data-copy="reach"]');
+      if (trashLine) void window.TrashDays?.sayIn(trashLine);
       if (scrolled) { const card = view.querySelector?.('.modal-card'); if (card) card.scrollTop = scrolled; }
       keepTyped(typed);
       const allFacets = document.getElementById('all-facets');
@@ -2761,20 +2786,35 @@
       }
     }
     let activityAsked = 0;
-    async function applyActivityFilters(filters, {history = 'replace'} = {}) {
+    async function applyActivityFilters(filters, {history = 'replace', rows = 0} = {}) {
       const asked = ++activityAsked;
       const from = routeKey();
-      const result = await api(activityUrl(filters));
       // The owner went somewhere else, asked for other activity, or is being asked something since.
-      if (asked !== activityAsked || routeKey() !== from || asking()) return;
-      activity = result;
+      const moved = () => asked !== activityAsked || routeKey() !== from || asking();
+      let result = await api(activityUrl(filters));
+      // Reads on past a page where nothing matched, and a return until it has as many as were on the page.
+      while (!moved() && result.next && result.entries.length < Math.max(rows, 1)) {
+        try { result = await withOlder(result, filters); }
+        catch (error) { if (!result.entries.length) throw error; break; }
+      }
+      if (moved()) return;
+      activity = {...result, extended: rows > 0};
       activityFilters = filters;
       route = {name: 'activity'};
       writeRouteHistory(route, history);
       render();
     }
-    async function loadActivity(connection = '', {history = 'push', filters = null} = {}) {
-      try { await applyActivityFilters(filters || {outcome: '', tool: '', agent: connection, from: '', to: ''}, {history}); }
+    // The requests given, with the next ones that match added.
+    async function withOlder(shown, filters) {
+      let older = {next: shown.next, entries: []};
+      // A page can come back empty before the end, when none of what it read matched.
+      while (older.next && !older.entries.length) older = await api(activityUrl(filters, older.next));
+      const counts = {...shown.counts};
+      for (const [outcome, count] of Object.entries(older.counts || {})) counts[outcome] = (counts[outcome] || 0) + count;
+      return {...older, entries: [...shown.entries, ...older.entries], counts};
+    }
+    async function loadActivity(connection = '', {history = 'push', filters = null, rows = 0} = {}) {
+      try { await applyActivityFilters(filters || {outcome: '', tool: '', agent: connection, from: '', to: ''}, {history, rows}); }
       catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.activity.could.not.be.read')); }
     }
     async function turnOn() {
@@ -3114,6 +3154,19 @@
       }
       if (target.dataset.memories) { await stepOff(() => openMemories(target.dataset.memories)); return; }
       if (target.dataset.memoriesRetry !== undefined) { const source = target.dataset.memoriesRetry || route.connection?.memory_source; if (source) await loadMemories(source, {more: memoryPages.get(source)?.failed === 'more'}); render(); return; }
+      if (target.dataset.activityOlder) {
+        const shown = activity;
+        let longer;
+        try { longer = await withOlder(shown, activityFilters); }
+        catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.activity.could.not.be.read')); return; }
+        if (route.name !== 'activity' || activity !== shown) return;
+        activity = {...longer, extended: true};
+        // The first one that came takes the focus, where the list was left.
+        const count = shown.entries.length;
+        landing = [`[data-activity-index="${count}"]`, `[data-activity-index="${count - 1}"]`];
+        render();
+        return;
+      }
       if (target.dataset.memoriesOlder) { await loadMemories(route.source, {more: true}); render(); return; }
       if (target.dataset.memoryOpen) { memoryOpen.add(target.dataset.memoryOpen); landing = [deleteKey(target.dataset.memoryOpen)]; render(); return; }
       if (target.dataset.memoryDelete) { memoryToDelete = memoryAt(target.dataset.memoryDelete); if (memoryToDelete) { dialogOpener = keyOf(target); openMemoryDeleteStep('move', '[data-memory-confirm]'); } return; }
@@ -3577,6 +3630,7 @@
             memories: coming ? coming.memories : page && !page.failed ? page.memories.length : 0,
             memoryOpen: [...memoryOpen],
             filters: coming ? coming.filters : route.name === 'activity' ? activityFilters : null,
+            requests: coming ? coming.requests : route.name === 'activity' && activity?.extended ? activity.entries.length : 0,
             picks: coming ? coming.picks : filterPicks(),
           },
           // Until the page the owner was on is drawn, that is still the one to come back to.

@@ -1141,8 +1141,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = మీ జర�
 
 journal.window.agents.visible.text.only.on.the.device.running.your = మీ జర్నల్ నడుస్తున్న పరికరంలో మాత్రమే
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = సరిపోయే అభ్యర్థనలలో ఇప్పటివరకు దొరికిన మొదటి 100 వరకు చూపుతోంది. మొత్తాలు చూపిన అభ్యర్థనలవి మాత్రమే.
-
 journal.window.agents.visible.text.paused = పాజ్ అయి ఉంది
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = ముందు ఏజెంట్ ఎక్కడ ఉందో ఎంచుకోండి. పెయిరింగ్ కోడ్ మీరు ఎంచుకున్న దానికి మాత్రమే పని చేస్తుంది.

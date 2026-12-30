@@ -6,8 +6,21 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
+- on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
+- when you delete something, the confirmation now says how many days the trash is set to keep it.
+- on the today view, the line quoted under "your week" now says which day it's from.
+
 ### Fixed
 
+- on the agents view, an activity an agent read showed as a long id, with a link that didn't open it. it now names the facet, and for requests from now on it links to the activity.
+- on the memories view, the preview for an hour could come from a recording with no speech in it when another source had something to show. it now uses the other source.
+- on the memories view, a stretch with no recordings now says "nothing" before its times, or "nothing from this source" when you're looking at one source. it showed only the times.
+- on the memories view, the time at the top of the list and the number you've selected now stay on one line.
+- on the thinking view, the list of days thinking hasn't caught up with could include days with nothing left to do. it now leaves them out.
+- on the status view, the card that says your journal is caught up no longer has the colored edge that means something is waiting.
 - if your journal holds years of memories, the status view opens faster and `solstone call health summary` answers sooner. both show which checks are still running.
 - in languages other than English, the getting-started steps on the today view could put words in English order, the speakers view showed audio source labels in English with English commas, and the map view joined place names with English commas. they now follow your journal's language.
 - when you hide an activity, what was quoted from it now leaves "your week" too, and search and connected agents no longer find it there. that includes activities you hid before this update. unhide an activity and its quotes come back.

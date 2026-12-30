@@ -1091,8 +1091,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente 
 
 journal.window.agents.visible.text.only.on.the.device.running.your = solo sul dispositivo su cui gira il tuo diario
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = sono mostrate fino alle prime 100 richieste corrispondenti trovate finora. i totali contano solo queste.
-
 journal.window.agents.visible.text.paused = in pausa
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = scegli prima dove si trova l'agente. il codice di abbinamento funziona solo per quello che scegli.

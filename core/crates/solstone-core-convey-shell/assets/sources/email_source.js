@@ -2896,6 +2896,7 @@
           });
         },
       });
+      void window.TrashDays?.sayIn(state.activeModal.bodyContainer);
     }
 
     const listedRun = (snap, id) => (snap.runs || []).find((one) => one.id === id);

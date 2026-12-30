@@ -694,9 +694,16 @@ pub fn backups_view(journal_root: &Path) -> Result<Value, String> {
     }))
 }
 
-/// Backup's state for the choice in an erase-now confirm, on every page.
+/// Backup's state for the choice in an erase-now confirm, on every page, and how
+/// many days the trash keeps what a delete confirm moves there.
 pub async fn backups(locale: &'static str, journal_root: PathBuf) -> Response {
-    match tokio::task::spawn_blocking(move || backups_view(&journal_root)).await {
+    match tokio::task::spawn_blocking(move || {
+        let mut view = backups_view(&journal_root)?;
+        view["erase_after_days"] = json!(solstone_core_trash::erase_after_days(&journal_root));
+        Ok::<_, String>(view)
+    })
+    .await
+    {
         Ok(Ok(view)) => json_response(view),
         Ok(Err(error)) => unreadable(locale, error),
         Err(error) => unreadable(locale, error.to_string()),
@@ -1886,6 +1893,11 @@ mod tests {
             )
             .await;
             assert_eq!(status.is_success(), ok, "{days}");
+            if ok {
+                let backups = "/app/settings/api/trash/backups";
+                let (_, body) = call(root.path(), Method::GET, backups, "").await;
+                assert_eq!(body["erase_after_days"], days);
+            }
         }
         assert_eq!(solstone_core_trash::erase_after_days(root.path()), 30);
     }

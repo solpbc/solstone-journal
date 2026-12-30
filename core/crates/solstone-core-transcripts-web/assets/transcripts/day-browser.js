@@ -984,6 +984,10 @@
       syncError();
       lineControls();
     }
+    function cameUpEmpty(r) {
+      const states = Object.values(r.seg?.data_state || {});
+      return states.length > 0 && states.every(state => state === 'empty');
+    }
     function hours(data, compact = false) {
       const grid = box('hours');
       for (let hour = 0; hour < 24; hour++) {
@@ -1002,7 +1006,9 @@
         const title = box('bar', time, element('span', 'count', starts));
         cell.append(title);
         if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
-        const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow) || set[0];
+        // A recording with nothing in it speaks for the hour only when nothing else can.
+        const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow && !cameUpEmpty(r))
+          || set.find(r => r.seg?.locationRow) || set[0];
         if (clue) {
           const hint = box('hint');
           const paint = () => {
@@ -1031,7 +1037,8 @@
     function ledger(data, incomplete) {
       const list = box(mode === 'previews' ? 'cards' : 'list');
       let end = at;
-      const gap = (from, to) => element('div', 'break', window.JournalFormat.clockSpan(clock(from), clock(to)));
+      const gap = (from, to) => element('div', 'break',
+        render(lane ? 'gap.source' : 'gap.span', { span: window.JournalFormat.clockSpan(clock(from), clock(to)) }));
       for (const r of shown) {
         if (r.start - end >= 10 && !incomplete) list.append(gap(end, r.start));
         const entry = tile(r, mode === 'list' ? 'row' : 'card');

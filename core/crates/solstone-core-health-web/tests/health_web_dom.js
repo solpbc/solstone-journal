@@ -3799,6 +3799,25 @@ test('backlog search note surfaces retained_prune_guarded and edges_failed with 
   assert.ok(note.querySelector('a[href="#integrity"]'));
 });
 
+test('the card is plain only when everything is caught up', () => {
+  const { doc, context } = createEnvironment();
+  const plain = (payload = {}, index = {}, search = {}) => {
+    context.payload = { verdict: 'caught up', degraded: false, freshness: { state: 'fresh' }, pending_days: 0, ...payload };
+    context.searchIndex = { state: 'ok', text: '', index, ...search };
+    vm.runInContext('renderBacklogState(payload, searchIndex);', context);
+    return doc.getElementById('backlogVerdict').classList.contains('is-caught-up');
+  };
+  assert.strictEqual(plain(), true);
+  assert.strictEqual(plain({ freshness: { state: 'stale' } }), false);
+  assert.strictEqual(plain({ degraded: true }), false);
+  assert.strictEqual(plain({ pending_days: 1 }), false);
+  assert.strictEqual(plain({ not_yet: 'tonight' }), false);
+  assert.strictEqual(plain({}, { edges_failed: true }), false);
+  assert.strictEqual(plain({}, { retained_prune_guarded: true }), false);
+  assert.strictEqual(plain({}, {}, { state: 'checking' }), false, 'no answer yet');
+  assert.strictEqual(plain({}, { refreshing_age_seconds: 86400 }), true, 'a good answer being checked again');
+});
+
 test('importer card renders open-import link instead of dead retry-import POST', () => {
   const source = loadHealthSource();
   assert.ok(!source.includes('/app/health/api/retry-import'), 'dead retry-import endpoint is no longer called by health.js');
@@ -6632,6 +6651,20 @@ test('after a move takes its card away, focus is on the line that says so', asyn
   const line = change.doc.getElementById('integrityActionStatus');
   assert.strictEqual(line.textContent, messageOf(change.context, 'journal.window.health.integrity.finding.trash.original.done'));
   assert.ok(change.doc.activeElement === line);
+});
+
+test('a move to the trash is asked about with how long the trash keeps it, and without when that is not known', async () => {
+  for (const [finding, action] of [[emptyDocument(), 'trash-original'], [failedUpload, 'trash-quarantined-ingest'], [oldFacet, 'facet-discard']]) {
+    for (const [said, ends] of [[async () => 'seven days.', true], [() => new Promise(() => {}), false]]) {
+      const change = findingChange(finding, action);
+      change.context.window.TrashDays = { said };
+      const { setTimeout: later } = change.context;
+      change.context.setTimeout = (fn, ms) => (ms === 1000 ? setImmediate(fn) : later(fn, ms));
+      await change.press();
+      assert.strictEqual(change.asked.length, 1, action);
+      assert.strictEqual(change.asked[0].endsWith(' seven days.'), ends, change.asked[0]);
+    }
+  }
 });
 
 test('a refusal says its file is off the list only when it is', async () => {

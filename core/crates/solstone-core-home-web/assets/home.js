@@ -2618,6 +2618,10 @@
           + `<h2 class="pulse-section-header">${window.JournalI18n.renderHtml('journal.window.home.section.heading.your.week')}</h2>`
           + '<div class="pulse-reflection-title">' + esc(reflection.title || '') + '</div>';
         if (typeof reflection.memory === 'string' && reflection.memory) {
+          // One day's line, so it says which day.
+          if (typeof reflection.memory_day === 'string' && reflection.memory_day) {
+            html += '<div class="pulse-reflection-day">' + esc(reflection.memory_day) + '</div>';
+          }
           html += '<div class="pulse-reflection-memory">' + markdown(reflection.memory) + '</div>';
         }
         if (typeof reflection.empty === 'string' && reflection.empty) {

@@ -5919,6 +5919,19 @@ asyncCase('an erase confirm drawn again keeps the backups choice, and the next o
   assert.ok(!body.querySelector('.backup-erase-unchecked') && window.BackupErase.chosenIn(body));
 });
 
+asyncCase('a delete confirm says how long the trash keeps things, and says nothing when that cannot be read', async () => {
+  for (const [answer, days] of [[{ erase_after_days: 12 }, 12], [{ set_up: true }, null], [null, null]]) {
+    const { document, window } = createHarness();
+    window.apiJson = async () => { if (!answer) throw new Error('offline'); return answer; };
+    const line = document.createElement('p');
+    line.append('it waits in the trash.');
+    await window.TrashDays.sayIn(line);
+    assert.strictEqual(/12/.test(line.textContent), days === 12, line.textContent);
+    assert.ok(line.textContent.startsWith('it waits in the trash.'));
+    if (!days) assert.strictEqual(line.textContent, 'it waits in the trash.');
+  }
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();

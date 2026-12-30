@@ -1438,8 +1438,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = फक्त �
 
 journal.window.agents.visible.text.only.on.the.device.running.your = फक्त तुमचे जर्नल चालणाऱ्या डिव्हाइसवर
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = आत्तापर्यंत सापडलेल्या पहिल्या जास्तीत जास्त 100 जुळणाऱ्या विनंत्या दाखवत आहे. बेरीज फक्त दाखवलेल्या विनंत्यांची आहे.
-
 journal.window.agents.visible.text.paused = पॉज केले
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = आधी एजंट कुठे आहे ते निवडा. पेअरिंग कोड फक्त तुम्ही निवडलेल्या जागेसाठीच चालतो.

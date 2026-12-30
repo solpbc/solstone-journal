@@ -67,6 +67,10 @@ pub struct HistoryProgress {
     pub daily_units_owed: u64,
     pub set_aside_units: u64,
     pub unreadable_days: usize,
+    /// Every readable day with work left, today included. `None` in an
+    /// inventory written before this was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owed_days: Option<Vec<String>>,
     pub sample: Option<HistorySample>,
     pub net_per_hour: Option<f64>,
 }

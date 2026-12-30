@@ -1141,8 +1141,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = nur ein Agent a
 
 journal.window.agents.visible.text.only.on.the.device.running.your = nur auf dem Gerät, auf dem dein Journal läuft
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = maximal die ersten 100 bisher gefundenen passenden Anfragen werden angezeigt. Summen zählen nur diese.
-
 journal.window.agents.visible.text.paused = pausiert
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = wähl zuerst, wo der Agent ist. der Kopplungscode gilt nur für den, den du wählst.

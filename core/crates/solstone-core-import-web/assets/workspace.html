@@ -4869,6 +4869,13 @@ function importDayLine(item) {
   return importCopyText(copy, { day: importDeleteDay(importEraseDate(item.at) || item.id) });
 }
 
+// On the step that moves it to the trash, the line also says for how long.
+function importDeleteReach(text, step) {
+  const line = importDeleteEl('p', 'import-delete-reach', text);
+  if (step === 'move') void window.TrashDays?.sayIn(line);
+  return line;
+}
+
 // One import: its source and day, what moves, what stays, and on the first
 // step its size once the preview has it. `originals` is what the erase step
 // says about the ones in the trash, for this and a set.
@@ -4883,7 +4890,7 @@ function importOneBody(step, item, preview, originals = []) {
   const sizeLine = size ? [importDeleteEl('p', 'import-delete-size', importCopyText(copy.size, { size }))] : [];
   const nodes = [
     importMetaLine({ ...item, neverStarted }),
-    importDeleteEl('p', 'import-delete-reach', copy.reach),
+    importDeleteReach(copy.reach, step),
   ];
   if (neverStarted) {
     nodes.push(...originals, importDeleteEl('p', 'import-delete-lead', copy.lead), list,
@@ -4925,7 +4932,7 @@ function importSetBody(step, items, originals = []) {
   }
   const nodes = [
     list,
-    importDeleteEl('p', 'import-delete-reach', copy.reachMany),
+    importDeleteReach(copy.reachMany, step),
   ];
   // The lines about what they brought in are for the ones that started.
   const started = items.filter(item => !item.neverStarted);

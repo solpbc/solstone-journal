@@ -1141,8 +1141,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = सिर्फ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = सिर्फ़ आपके जर्नल वाले डिवाइस पर
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = अब तक मिले मेल खाते अनुरोधों में से पहले 100 तक दिखते हैं। कुल गिनतियाँ सिर्फ़ दिखाए गए अनुरोधों की हैं।
-
 journal.window.agents.visible.text.paused = रुका है
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = पहले चुनें कि एजेंट कहाँ है। जोड़ी कोड सिर्फ़ आपके चुने विकल्प के लिए काम करता है।

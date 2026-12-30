@@ -233,14 +233,15 @@ fn matches(entry: &ActivityEntry, query: &ActivityQuery) -> bool {
 fn display_reason(outcome: &OutcomeRecord, locale: &str) -> Option<String> {
     use solstone_core_convey_http::window_catalog::ENGLISH;
     let saved = outcome.reason.as_ref()?;
-    if locale != ENGLISH
-        && let Some(metadata) = outcome.reason_copy.as_ref()
-        && let Ok(reason) = <crate::audit::Reason as serde::Deserialize>::deserialize(metadata)
-        && reason.render(ENGLISH) == *saved
-    {
-        return Some(reason.render(locale));
-    }
-    Some(saved.clone())
+    let reason = match outcome.reason_copy.as_ref() {
+        Some(metadata) => <crate::audit::Reason as serde::Deserialize>::deserialize(metadata)
+            .ok()
+            .filter(|reason| {
+                reason.render(ENGLISH) == *saved || reason.formerly() == Some(saved.as_str())
+            }),
+        None => crate::audit::Reason::from_former(saved),
+    };
+    Some(reason.map_or_else(|| saved.clone(), |reason| reason.render(locale)))
 }
 
 /// Read one bounded page of the owner's agent-activity log, newest first.
@@ -456,6 +457,61 @@ mod tests {
         ActivityQuery {
             limit,
             ..ActivityQuery::default()
+        }
+    }
+
+    #[test]
+    fn a_reason_recorded_in_its_former_words_reads_in_todays() {
+        use crate::audit::Reason;
+        use solstone_core_convey_http::window_catalog::ENGLISH;
+
+        let journal = fixture();
+        for (hour, reason) in [
+            (10, Reason::ReferenceMissing),
+            (11, Reason::InvalidArguments),
+        ] {
+            let former = reason.formerly().unwrap();
+            // Its own former words, with and without the reason saved beside
+            // them, and words its identity never had.
+            for (minute, saved, copy) in [
+                (0, former, Some(json!(reason))),
+                (10, former, None),
+                (30, "something else", Some(json!(reason))),
+            ] {
+                let asked = admit(&journal, "bearer:one", ToolName::Search, hour, minute);
+                solstone_core_mcp_audit::write_outcome_with_description(
+                    journal.path(),
+                    &asked,
+                    Timestamp::now(),
+                    solstone_core_mcp_audit::OutcomeDescription {
+                        outcome: Outcome::Error,
+                        reason: Some(saved),
+                        reason_copy: copy,
+                        result: None,
+                        paused: false,
+                    },
+                )
+                .unwrap();
+            }
+        }
+        for locale in [ENGLISH, "de"] {
+            let said = super::read_activity_for_locale(journal.path(), &query(10), locale)
+                .unwrap()
+                .entries
+                .into_iter()
+                .map(|entry| entry.reason.unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(
+                said,
+                [
+                    "something else".to_owned(),
+                    Reason::InvalidArguments.render(locale),
+                    Reason::InvalidArguments.render(locale),
+                    "something else".to_owned(),
+                    Reason::ReferenceMissing.render(locale),
+                    Reason::ReferenceMissing.render(locale),
+                ]
+            );
         }
     }
 

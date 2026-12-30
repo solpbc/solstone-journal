@@ -1118,8 +1118,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = ဂျာနယ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်တွင်သာ
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = ယခုအထိ တွေ့ထားသော ကိုက်ညီသည့် ပထမဆုံး တောင်းဆိုချက် 100 ခုအထိ ပြသည်။ စုစုပေါင်းတွင် ပြထားသမျှသာ ပါသည်။
-
 journal.window.agents.visible.text.paused = ခဏရပ်ထားသည်
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = အေးဂျင့်ရှိရာ နေရာကို ဦးစွာ ရွေးပါ။ တွဲချိတ်ကုဒ်ကို ရွေးထားသည့် နေရာအတွက်သာ သုံးနိုင်သည်။

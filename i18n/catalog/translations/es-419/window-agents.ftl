@@ -979,8 +979,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente 
 
 journal.window.agents.visible.text.only.on.the.device.running.your = solo en el dispositivo que ejecuta tu diario
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = se muestran hasta las primeras 100 solicitudes coincidentes ya halladas. los totales reflejan solo esas.
-
 journal.window.agents.visible.text.paused = en pausa
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = elige primero dónde está el agente. el código de vinculación solo funciona para el que eliges.

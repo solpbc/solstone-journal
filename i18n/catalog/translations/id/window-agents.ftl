@@ -1398,8 +1398,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = hanya agen di p
 
 journal.window.agents.visible.text.only.on.the.device.running.your = hanya di perangkat yang menjalankan jurnal Anda
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = menampilkan hingga 100 permintaan cocok pertama yang ditemukan sejauh ini. total hanya mencerminkan permintaan yang ditampilkan.
-
 journal.window.agents.visible.text.paused = dijeda
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = pilih lokasi agen terlebih dahulu. kode pemasangan hanya berlaku untuk yang Anda pilih.

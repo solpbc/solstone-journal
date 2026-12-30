@@ -1117,8 +1117,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = เฉพาะ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = เฉพาะบนอุปกรณ์ที่เปิด journal ของคุณ
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = แสดงคำขอที่ตรงกันสูงสุด 100 รายการแรกที่พบจนถึงตอนนี้ ยอดรวมนับเฉพาะคำขอที่แสดง
-
 journal.window.agents.visible.text.paused = พักอยู่
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = เลือกก่อนว่าเอเจนต์อยู่ที่ไหน รหัสจับคู่จะใช้ได้กับตัวเลือกนั้นเท่านั้น

@@ -412,8 +412,18 @@ pub(crate) async fn api_badge_count(Extension(journal): Extension<Arc<JournalRoo
 pub(crate) async fn api_updated_days(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
     spawn_blocking_response(OwnerReadRole::ThinkingUpdatedDays, move || {
         let zone = owner_zone(&journal.0);
-        let today =
-            solstone_core_time::day_key(jiff::Timestamp::now().to_zoned_datetime(zone).date());
+        let now = jiff::Timestamp::now();
+        let today = solstone_core_time::day_key(now.to_zoned_datetime(zone).date());
+        // The planner's own list, from its last finished pass. A day touched
+        // since its last daily thinking isn't behind when nothing in it needs
+        // doing again. Once passes stop, the touched days are all there is to go by.
+        if let Ok(Some(inventory)) = solstone_core_system::work_inventory::read(&journal.0)
+            && inventory.current_at(now.as_millisecond())
+            && let Some(mut owed) = inventory.history.and_then(|history| history.owed_days)
+        {
+            owed.retain(|day| *day != today);
+            return Json(json!(owed)).into_response();
+        }
         let exclude = BTreeSet::from([today]);
         match updated_days(&journal.0, &exclude) {
             Ok(days) => Json(json!(days)).into_response(),

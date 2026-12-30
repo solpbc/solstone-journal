@@ -1398,8 +1398,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = 내 저널을 �
 
 journal.window.agents.visible.text.only.on.the.device.running.your = 내 저널을 실행 중인 기기에서만
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = 지금까지 찾은 일치하는 요청 중 처음 100건까지 표시합니다. 합계는 표시된 요청만 반영합니다.
-
 journal.window.agents.visible.text.paused = 일시 중지됨
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = 먼저 에이전트가 있는 곳을 선택하세요. 페어링 코드는 선택한 곳에서만 작동합니다.

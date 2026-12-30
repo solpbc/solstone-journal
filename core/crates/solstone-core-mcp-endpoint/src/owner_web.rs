@@ -3905,6 +3905,9 @@ struct ActivityParams {
     outcome: Option<String>,
     from: Option<String>,
     to: Option<String>,
+    /// Where the page before this one stopped, from its `next`.
+    after_day: Option<String>,
+    after_segment: Option<String>,
 }
 
 async fn activity(
@@ -3923,6 +3926,20 @@ async fn activity(
             StatusCode::BAD_REQUEST,
         );
     }
+    let start_after = match (params.after_day, params.after_segment) {
+        (None, None) => None,
+        // Any name goes: the page before this one gave the segment as it found it.
+        (Some(day), Some(segment)) if solstone_core_journal_io::is_day_key(&day) => {
+            Some(crate::activity::ActivityAnchor { day, segment })
+        }
+        _ => {
+            return refusal(
+                "activity_cursor_invalid",
+                "that isn't a place in this activity",
+                StatusCode::BAD_REQUEST,
+            );
+        }
+    };
     let tool = match params.tool.as_deref() {
         Some(value) => match AuditToolName::from_token(value) {
             Some(tool) => Some(tool),
@@ -3956,7 +3973,7 @@ async fn activity(
         day_from: params.from,
         day_to: params.to,
         limit: 100,
-        start_after: None,
+        start_after,
     };
     let locale = owner_response_locale();
     match crate::activity::read_activity_for_locale(&journal, &query, locale) {
@@ -4050,6 +4067,67 @@ mod tests {
         assert_eq!(value["enabled"], false);
         assert_eq!(value["status"], "off");
         assert_eq!(value["connections"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn an_activity_page_goes_on_from_where_the_last_one_stopped() {
+        let temp = TempDir::new_in(crate::test_scratch()).unwrap();
+        for minute in 0..101 {
+            solstone_core_mcp_audit::write_interaction_record(
+                temp.path(),
+                &jiff::civil::date(2026, 8, 31)
+                    .at(10 + minute / 60, minute % 60, 0, 0)
+                    .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                    .unwrap(),
+                &solstone_core_mcp_audit::Admission {
+                    connection: "bearer:one",
+                    agent_identity: "agent",
+                    tool_name: AuditToolName::Search,
+                    arguments: Default::default(),
+                    permission: None,
+                },
+            )
+            .unwrap();
+        }
+        let page = async |query: String| {
+            let mut request = Request::builder()
+                .uri(format!("/app/agents/api/activity{query}"))
+                .body(Body::empty())
+                .unwrap();
+            request.extensions_mut().insert(AccessBasis::Localhost);
+            let response = owner_routes(temp.path().to_path_buf())
+                .oneshot(request)
+                .await
+                .unwrap();
+            let status = response.status();
+            let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            (status, serde_json::from_slice::<Value>(&body).unwrap())
+        };
+        let (status, first) = page(String::new()).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(first["entries"].as_array().unwrap().len(), 100);
+        let (day, segment) = (&first["next"]["day"], &first["next"]["segment"]);
+        let (day, segment) = (day.as_str().unwrap(), segment.as_str().unwrap());
+        let (_, rest) = page(format!("?after_day={day}&after_segment={segment}")).await;
+        assert_eq!(rest["entries"].as_array().unwrap().len(), 1);
+        assert!(rest["next"].is_null());
+        assert!(
+            !first["entries"]
+                .as_array()
+                .unwrap()
+                .contains(&rest["entries"][0])
+        );
+
+        for half in [
+            format!("?after_day={day}"),
+            format!("?after_segment={segment}"),
+        ] {
+            let (status, refused) = page(half).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST);
+            assert_eq!(refused["error"], "activity_cursor_invalid");
+        }
     }
 
     #[test]

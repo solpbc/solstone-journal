@@ -1117,8 +1117,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = 只有运行你
 
 journal.window.agents.visible.text.only.on.the.device.running.your = 只在运行你的 journal 的设备上
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = 最多显示目前已找到的前 100 条符合条件的请求。总数只反映已显示的请求。
-
 journal.window.agents.visible.text.paused = 已暂停
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = 先选择智能体所在的位置。配对码只对你选中的那个位置有效。

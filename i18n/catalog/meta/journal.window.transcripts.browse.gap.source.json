@@ -1,0 +1,21 @@
+{
+  "description": "A stretch of the day with nothing from the one source being shown.",
+  "context": "Journal window, browsing the recorded day with one source picked. The label on a gap in the list: other sources may have recorded then. The span is two times on the recording clock, such as 9:05–10:30 AM.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "span",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "89a8d0c4d8bdf46e8652858855f259208870e337193ab2bacfec5afc1bfcb414",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

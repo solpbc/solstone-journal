@@ -23,6 +23,8 @@ journal.window.agents.activity.asked.since = from { $day_from }
 
 journal.window.agents.activity.asked.through = through { $day_to }
 
+journal.window.agents.activity.asked.speaker.owner = what you said
+
 journal.window.agents.activity.asked.nothing = it gave no search words or dates.
 
 journal.window.agents.activity.counts.none = no requests in this list.
@@ -60,6 +62,8 @@ journal.window.agents.activity.item.other = an item in your journal
 journal.window.agents.activity.item.entity = entity: { $name }
 
 journal.window.agents.activity.item.facet = facet: { $name }
+
+journal.window.agents.activity.item.activity = an activity in { $name }
 
 journal.window.agents.activity.item.week = week of { $day }
 
@@ -7978,7 +7982,10 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = only an agent o
 
 journal.window.agents.visible.text.only.on.the.device.running.your = only on the device running your journal
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = showing up to the first 100 matching requests found so far. totals reflect only the requests shown.
+journal.window.agents.activity.partial = { $quantity ->
+        [one] these totals cover the newest request.
+       *[other] these totals cover the newest { $count } requests.
+    }
 
 journal.window.agents.visible.text.paused = paused
 
@@ -13350,6 +13357,11 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = then restoring your journal from a backup can't bring them back. your backups stay, with everything else in them.
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = your journal couldn't check your backups just now, so this leaves them as they are. to remove it from your backups too, wait and erase it later.
+
+journal.window.shared.app.trash.days = { $quantity ->
+        [one] the trash is set to erase things after 1 day.
+       *[other] the trash is set to erase things after { $days } days.
+    }
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = your journal couldn't check your backups just now, so this leaves them as they are. to remove these from your backups too, wait and erase them later.
 
@@ -22100,7 +22112,7 @@ journal.window.agents.activity.reason.index.locked = the search index was locked
 
 journal.window.agents.activity.reason.index.unreadable = the search index could not be read
 
-journal.window.agents.activity.reason.invalid.arguments = the request's arguments were not valid for this tool
+journal.window.agents.activity.reason.invalid.arguments = it asked in a way your journal couldn't follow.
 
 journal.window.agents.activity.reason.missing.activity.source = this connection does not have the transactions, transcripts, social media, messages, glows, screen text, body, notes, documents or photos category
 
@@ -22170,7 +22182,7 @@ journal.window.agents.activity.reason.record.read = memory record could not be r
 
 journal.window.agents.activity.reason.record.validation = memory record validation failed
 
-journal.window.agents.activity.reason.reference.missing = the reference did not resolve to anything this connection may read
+journal.window.agents.activity.reason.reference.missing = it asked for something your journal couldn't find, or that this agent isn't allowed to read.
 
 journal.window.agents.activity.reason.reservation.publication = memory reservation could not be published
 
@@ -33529,6 +33541,10 @@ journal.window.transcripts.browse.back = back to the day
 journal.window.transcripts.browse.at = at { $time }
 
 journal.window.transcripts.browse.gap = no entries in this window
+
+journal.window.transcripts.browse.gap.span = nothing { $span }
+
+journal.window.transcripts.browse.gap.source = nothing from this source { $span }
 
 journal.window.transcripts.browse.filtered = nothing from this source here
 

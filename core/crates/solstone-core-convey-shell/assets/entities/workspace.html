@@ -10817,6 +10817,13 @@ function entityOneListLines(preview) {
   return lines;
 }
 
+// On the step that moves it to the trash, the line also says for how long.
+function entityDeleteReach(text, step) {
+  const line = entityDeleteEl('p', 'entity-delete-reach', text);
+  if (step === 'move') void window.TrashDays?.sayIn(line);
+  return line;
+}
+
 function entityOneBody(step, item, preview) {
   const copy = ENTITY_DELETE_COPY[step];
   const meta = entityDeleteEl('p', 'trash-dlg-meta');
@@ -10825,7 +10832,7 @@ function entityOneBody(step, item, preview) {
   entityOneListLines(preview).forEach(line => list.append(entityDeleteEl('li', null, line)));
   return [
     meta,
-    entityDeleteEl('p', 'entity-delete-reach', copy.reach),
+    entityDeleteReach(copy.reach, step),
     entityDeleteEl('p', 'entity-delete-lead', copy.lead),
     list,
     entityDeleteEl('p', 'entity-delete-stays', copy.stays),
@@ -10847,7 +10854,7 @@ function entitySetBody(step, items) {
   }
   return [
     list,
-    entityDeleteEl('p', 'entity-delete-reach', copy.reachMany),
+    entityDeleteReach(copy.reachMany, step),
     entityDeleteEl('p', 'entity-delete-own', copy.ownMany),
     entityDeleteEl('p', 'entity-delete-stays', copy.staysMany),
     entityDeleteEl('p', 'entity-delete-again', ENTITY_DELETE_COPY.againMany),

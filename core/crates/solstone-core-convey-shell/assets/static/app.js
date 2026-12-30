@@ -2640,6 +2640,25 @@ window.AppServices = {
   },
 };
 
+// How long the trash keeps things, in every confirm that moves something there.
+window.TrashDays = {
+  /**
+   * Ends `line`, the confirm's own sentence about the trash, with the owner's
+   * setting. The line is true without it, so nothing is said when the setting
+   * can't be read.
+   */
+  async sayIn(line) {
+    const said = await this.said();
+    if (line && said) line.append(` ${said}`);
+  },
+  async said() {
+    const days = (await window.apiJson('/app/settings/api/trash/backups').catch(() => null))?.erase_after_days;
+    return Number.isInteger(days) ? window.JournalI18n.render('journal.window.shared.app.trash.days', [
+      ['quantity', window.JournalI18n.cardinalQuantity(days)], ['days', String(days)],
+    ]) : '';
+  },
+};
+
 // The owner's choice, in every confirm that erases now, to also remove what it
 // erases from their backups. Shown only while backup is set up on this journal
 // (on, paused or unreachable); unticked unless the trash setting ticks it.

@@ -45,12 +45,14 @@ const weekWithMemory = renderWeeklyReflectionHtml({
     title: 'week of august 10',
     url: '/app/home/week/20260810',
     memory: 'a kept line',
+    memory_day: 'wed 12',
     empty: null
   }
 });
 assert(weekWithMemory.includes('your week'), 'contains your week');
 assert(weekWithMemory.includes('week of august 10'), 'contains title');
 assert(weekWithMemory.includes('a kept line'), 'contains memory text');
+assert(weekWithMemory.includes('wed 12'), 'contains the day it is from');
 assert(weekWithMemory.includes('open your week →'), 'contains open link');
 
 const weekEmpty = renderWeeklyReflectionHtml({

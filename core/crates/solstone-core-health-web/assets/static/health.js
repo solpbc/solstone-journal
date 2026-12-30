@@ -1820,7 +1820,16 @@ window.SolViews.register('health', {
     if (verdictLine) renderBacklogVerdict(verdictLine, data, rows.length);
     // Before the nightly run's first chance: calm, not a warning (the day-0 rule).
     const verdictCard = document.getElementById('backlogVerdict');
-    if (verdictCard) verdictCard.classList.toggle('is-not-yet', typeof data.not_yet === 'string' && data.not_yet.length > 0);
+    if (verdictCard) {
+      const notYet = typeof data.not_yet === 'string' && data.not_yet.length > 0;
+      verdictCard.classList.toggle('is-not-yet', notYet);
+      // Anything short of a fresh, finished answer keeps the warning edge. A search
+      // check going on behind a good answer isn't short of one: the line under it says so.
+      verdictCard.classList.toggle('is-caught-up', !notYet && data.freshness?.state === 'fresh'
+        && data.degraded === false && !data.oldest_pending_day && !data.pending_days && rows.length === 0
+        && !data.unfinished_activities?.activities && searchIndex?.state === 'ok'
+        && !searchIndex.index?.edges_failed && !searchIndex.index?.retained_prune_guarded);
+    }
 
     const unfinishedLine = document.querySelector('#backlogVerdict .backlog-unfinished-line');
     if (unfinishedLine) {
@@ -2584,12 +2593,14 @@ window.SolViews.register('health', {
     return document.getElementById('integrityActionStatus');
   }
 
-  async function askIntegrityConfirm({ title, body, action, cancelLabel, opener }) {
+  async function askIntegrityConfirm({ title, body, action, cancelLabel, opener, trash }) {
     if (!window.SolQuestion || typeof window.SolQuestion.ask !== 'function') {
       return false;
     }
+    // The question is true without how long the trash keeps things, so it doesn't wait long to say.
+    const days = trash && await Promise.race([window.TrashDays?.said(), new Promise((done) => { setTimeout(done, 1000); })]);
     const approved = await window.SolQuestion.ask({
-      message: `${title}\n\n${body}`,
+      message: `${title}\n\n${[body, days].filter(Boolean).join(' ')}`,
       action,
       cancelLabel,
       opener,
@@ -3020,6 +3031,7 @@ window.SolViews.register('health', {
                 title: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.title'),
                 body: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.body', [['file', file]]),
                 action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
+                trash: true,
                 opener: btn,
               });
               if (!ok) return;
@@ -3087,6 +3099,7 @@ window.SolViews.register('health', {
                   ['file', String(label)],
                 ]),
                 action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
+                trash: true,
                 opener: btn,
               });
               if (!ok) return;
@@ -3368,6 +3381,7 @@ window.SolViews.register('health', {
           body: window.JournalI18n.render(leftover ? 'journal.window.health.integrity.facets.leftover.confirm.body'
             : 'journal.window.health.integrity.finding.undeclared.facet.confirm.body', [['facet', facet]]),
           action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
+          trash: true,
           opener: btn,
         });
         if (!ok) return;

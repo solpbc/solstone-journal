@@ -605,6 +605,8 @@
       const month = state.photosMonth;
       const keys = items.map(photoKey);
       const count = items.length;
+      const reach = frame.text(doc, 'p', null, t('journal.window.sources.photos.trash.modal.body', [['quantity', count]]));
+      void window.TrashDays?.sayIn(reach);
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-chosen-photos',
         title: t('journal.window.sources.photos.trash.modal.title', [
@@ -612,7 +614,7 @@
           ['count', frame.formatCount(count)],
         ]),
         bodyNodes: [
-          frame.text(doc, 'p', null, t('journal.window.sources.photos.trash.modal.body', [['quantity', count]])),
+          reach,
           whatElseChanges(count),
         ],
         cancelLabel: t('journal.window.sources.selective.action.cancel'),

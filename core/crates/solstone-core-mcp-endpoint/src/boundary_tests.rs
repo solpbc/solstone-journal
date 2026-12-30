@@ -12803,6 +12803,16 @@ fn get_activity_sources_returns_verbatim_long_unit() {
     assert!(text.contains("startlongneedle"));
     assert!(text.contains("endlongneedle"));
     assert!(text.len() > 3840);
+    // The owner's record of the call names the day the activity opens on.
+    let targets: Vec<_> = recorded_calls(journal.path())
+        .into_iter()
+        .filter(|call| call.tool_name == crate::AuditToolName::GetActivitySources)
+        .flat_map(|call| call.result.unwrap().targets)
+        .collect();
+    assert_eq!(
+        targets,
+        [format!("facet:{FACET_A}/day:{day}/activity:act_src")]
+    );
 
     PermissionStore::open(journal.path())
         .set_permission(

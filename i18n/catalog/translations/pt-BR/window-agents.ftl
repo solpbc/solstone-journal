@@ -1404,8 +1404,6 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = somente um agen
 
 journal.window.agents.visible.text.only.on.the.device.running.your = somente no dispositivo que executa seu diário
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = mostrando até as primeiras 100 solicitações correspondentes encontradas até agora. os totais consideram apenas as solicitações mostradas.
-
 journal.window.agents.visible.text.paused = em pausa
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = primeiro escolha onde está o agente. o código de pareamento só funciona para o local que você escolher.

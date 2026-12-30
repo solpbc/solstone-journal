@@ -10601,6 +10601,13 @@
       return node;
     }
 
+    // What a delete reaches, and on the step that moves it to the trash, for how long.
+    function deleteReach(text, step) {
+      const line = deleteDialogElement('p', 'tr-delete-reach', text);
+      if (step === 'move') void window.TrashDays?.sayIn(line);
+      return line;
+    }
+
     // What a delete takes from each segment, so the confirm states its reach:
     // a screenshot's segment holds its screenshot and what was made from it.
     // Where the page knows a segment's kinds it lists only what it holds, and a
@@ -10820,7 +10827,7 @@
       deleteSegmentModalBody.replaceChildren();
       deleteSegmentModalBody.append(
         meta,
-        deleteDialogElement('p', 'tr-delete-reach', copy.reach),
+        deleteReach(copy.reach, step),
         ...importLines([seg], step),
         ...(erasing && eraseOriginals ? [eraseOriginals.node] : []),
         deleteDialogElement('p', 'tr-delete-lead', copy.lead),
@@ -11308,7 +11315,7 @@
         const halves = stretchFromTo(plan.from, plan.to);
         nodes.push(
           deleteDialogElement('p', 'tr-stretch-bounds', renderTranscriptCopy(copy.bounds, halves)),
-          deleteDialogElement('p', 'tr-delete-reach', copy.reach),
+          deleteReach(copy.reach, step),
         );
         const kinds = stretchKindsText(plan.kinds || []);
         if (kinds) nodes.push(deleteDialogElement('p', 'tr-delete-lead', kinds));
@@ -11744,7 +11751,7 @@
       deleteSegmentModalBody.replaceChildren(
         meta,
         shown,
-        deleteDialogElement('p', 'tr-delete-reach', erasing ? copy.eraseReach : copy.moveReach),
+        deleteReach(erasing ? copy.eraseReach : copy.moveReach, step),
         ...importLines(segs, step),
         ...(erasing && eraseOriginals ? [eraseOriginals.node] : []),
         deleteDialogElement('p', 'tr-delete-lead', erasing ? copy.eraseLead : copy.moveLead),

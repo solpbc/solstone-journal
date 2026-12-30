@@ -10403,9 +10403,12 @@ function facetDeleteBody(step, title) {
   meta.append(facetDeleteEl('strong', null, title));
   const list = facetDeleteEl('ul', 'facet-delete-list');
   FACET_DELETE_COPY.list.forEach(line => list.append(facetDeleteEl('li', null, line)));
+  const reach = facetDeleteEl('p', 'facet-delete-reach', copy.reach);
+  // On the step that moves it to the trash, the line also says for how long.
+  if (step === 'move') void window.TrashDays?.sayIn(reach);
   const nodes = [
     meta,
-    facetDeleteEl('p', 'facet-delete-reach', copy.reach),
+    reach,
     facetDeleteEl('p', 'facet-delete-lead', copy.lead),
     list,
     facetDeleteEl('p', 'facet-delete-stays', copy.stays),
