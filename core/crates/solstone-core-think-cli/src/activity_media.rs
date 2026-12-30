@@ -13,11 +13,11 @@ use serde_json::{Map, Value};
 use solstone_core_segment::visual_still::{
     DEFAULT_MAX_MEDIA_DAY_ATTEMPTS, clear_day_media_pending_if_not_newer, record_media_day_failure,
 };
-use solstone_core_talent_config::TalentFilter;
+use solstone_core_talent_config::{TalentConfig, TalentFilter};
 use solstone_core_talent_runtime::activity_media::{
-    D2_ENABLED, DEFAULT_WINDOW_MIN, POLICY_VERSION, TALENT, apply_deterministic_links,
-    finalize_day_media, instruction_from_talent_config, plan_day_media,
-    provenance::{read_provenance, write_provenance},
+    D2_ENABLED, DEFAULT_WINDOW_MIN, DayMediaPlan, POLICY_VERSION, TALENT,
+    apply_deterministic_links, finalize_day_media, instruction_from_talent_config, plan_day_media,
+    provenance::{read_provenance, update_provenance},
 };
 
 use crate::context::{DispatchFailure, ThinkContext};
@@ -32,9 +32,17 @@ pub(crate) fn run(
     log: &mut RunLogWriter,
     refresh: bool,
     window_min: Option<u32>,
+    max_concurrency: i64,
 ) -> Result<ModeResult, String> {
     let run_started_ms = context.event_now_ms();
-    match run_inner(context, log, refresh, window_min, run_started_ms) {
+    match run_inner(
+        context,
+        log,
+        refresh,
+        window_min,
+        max_concurrency,
+        run_started_ms,
+    ) {
         Ok(result) => Ok(result),
         Err(err) => {
             if let Err(record_err) = record_media_day_failure(
@@ -54,17 +62,13 @@ pub(crate) fn run(
     }
 }
 
-fn run_inner(
+/// The installed matching talent, and the day's plan as that talent will make it:
+/// it is asked for a cluster by name, so both must come to the same clusters.
+fn plan(
     context: &ThinkContext,
-    log: &mut RunLogWriter,
-    refresh: bool,
-    window_min: Option<u32>,
-    run_started_ms: i64,
-) -> Result<ModeResult, String> {
-    let win = window_min.unwrap_or(DEFAULT_WINDOW_MIN).clamp(1, 240);
-    let now_ts = jiff::Timestamp::now();
-    let now_iso = solstone_core_time::utc_z(now_ts, solstone_core_time::Precision::Secs);
-
+    win: u32,
+    now_iso: &str,
+) -> Result<(TalentConfig, DayMediaPlan), String> {
     let configs = solstone_core_talent_config::load_talent_configs_in(
         context.locale(),
         &context.talent_root,
@@ -81,16 +85,44 @@ fn run_inner(
         .find(|c| c.key == TALENT)
         .ok_or_else(|| "activity_media talent is not installed".to_owned())?;
     let installed_instruction = instruction_from_talent_config(&config)?;
-
+    let installed_schema = config
+        .metadata
+        .get("schema")
+        .and_then(Value::as_str)
+        .map(|schema| {
+            solstone_core_talent_cli::compose_talent_schema_in(
+                context.locale(),
+                &config.key,
+                &context.talent_root,
+                schema,
+                &context.journal,
+            )
+        })
+        .transpose()?;
     let plan = plan_day_media(
         &context.journal,
         &context.day,
         win,
         Some(installed_instruction),
-        None,
+        installed_schema,
         D2_ENABLED,
-        &now_iso,
+        now_iso,
     )?;
+    Ok((config, plan))
+}
+
+fn run_inner(
+    context: &ThinkContext,
+    log: &mut RunLogWriter,
+    refresh: bool,
+    window_min: Option<u32>,
+    max_concurrency: i64,
+    run_started_ms: i64,
+) -> Result<ModeResult, String> {
+    let win = window_min.unwrap_or(DEFAULT_WINDOW_MIN).clamp(1, 240);
+    let now_ts = jiff::Timestamp::now();
+    let now_iso = solstone_core_time::utc_z(now_ts, solstone_core_time::Precision::Secs);
+    let (config, plan) = plan(context, win, &now_iso)?;
 
     // 1. Apply conservative zero-thought deterministic rules (D1, and D2 if enabled).
     apply_deterministic_links(&context.journal, &plan, refresh, &now_iso)?;
@@ -129,6 +161,25 @@ fn run_inner(
     let mut result = ModeResult::default();
     let mut any_cluster_failed = had_terminal_failure;
     let mut first_error: Option<String> = None;
+    // What was already asked for is still waited for when a failure can't be
+    // saved. The run then fails with the first such error.
+    let mut unsaved: Option<String> = None;
+    let mut record_failure = |cluster_key: &str, fingerprint: &str, reason: &str| {
+        let saved = update_provenance(&context.journal, &context.day, |state| {
+            state.record_cluster_failure(
+                POLICY_VERSION,
+                &plan.prompt_sha,
+                win,
+                cluster_key,
+                fingerprint,
+                reason,
+                &now_iso,
+            );
+        });
+        if let Err(error) = saved {
+            unsaved.get_or_insert(error);
+        }
+    };
 
     if !due_clusters.is_empty() {
         if solstone_core_journal_config::no_thinking_engine_chosen(&context.journal) {
@@ -138,7 +189,8 @@ fn run_inner(
         let mut pending: Vec<PendingUse> = Vec::new();
         let mut use_to_cluster = BTreeMap::<String, (String, String)>::new();
 
-        for cluster in due_clusters {
+        let mut due_clusters = due_clusters.into_iter().peekable();
+        while let Some(cluster) = due_clusters.next() {
             let mut extra = Map::new();
             extra.insert(
                 "cluster_key".to_owned(),
@@ -173,18 +225,7 @@ fn run_inner(
                     if first_error.is_none() {
                         first_error = Some(msg.clone());
                     }
-                    let mut updated =
-                        read_provenance(&context.journal, &context.day).unwrap_or_default();
-                    updated.record_cluster_failure(
-                        POLICY_VERSION,
-                        &plan.prompt_sha,
-                        win,
-                        &cluster.cluster_key,
-                        &cluster.fingerprint,
-                        &msg,
-                        &now_iso,
-                    );
-                    let _ = write_provenance(&context.journal, &context.day, &updated);
+                    record_failure(&cluster.cluster_key, &cluster.fingerprint, &msg);
                     let mut fields = Map::new();
                     fields.insert("mode".to_owned(), Value::String("media".to_owned()));
                     fields.insert("day".to_owned(), Value::String(context.day.clone()));
@@ -203,31 +244,21 @@ fn run_inner(
                     if first_error.is_none() {
                         first_error = Some(msg.clone());
                     }
-                    let mut updated =
-                        read_provenance(&context.journal, &context.day).unwrap_or_default();
-                    updated.record_cluster_failure(
-                        POLICY_VERSION,
-                        &plan.prompt_sha,
-                        win,
-                        &cluster.cluster_key,
-                        &cluster.fingerprint,
-                        &msg,
-                        &now_iso,
-                    );
-                    let _ = write_provenance(&context.journal, &context.day, &updated);
+                    record_failure(&cluster.cluster_key, &cluster.fingerprint, &msg);
                     result.failed += 1;
                     result
                         .failed_names
                         .push(format!("{TALENT}:{}:send", context.day).into());
                 }
             }
-        }
-
-        if !pending.is_empty() {
+            let full = max_concurrency != 0 && pending.len() as i64 >= max_concurrency;
+            if !full && due_clusters.peek().is_some() {
+                continue;
+            }
             let drained = drain_with_deadline_observed(
                 context,
                 &rt,
-                pending,
+                std::mem::take(&mut pending),
                 Some(DEFAULT_THINK_TIMEOUT),
                 &mut |item, outcome| {
                     let mut fields = Map::from_iter([
@@ -247,18 +278,7 @@ fn run_inner(
                                 first_error = Some(reason_code.clone());
                             }
                             if let Some((ck, fp)) = use_to_cluster.get(&item.use_id) {
-                                let mut updated = read_provenance(&context.journal, &context.day)
-                                    .unwrap_or_default();
-                                updated.record_cluster_failure(
-                                    POLICY_VERSION,
-                                    &plan.prompt_sha,
-                                    win,
-                                    ck,
-                                    fp,
-                                    &reason_code,
-                                    &now_iso,
-                                );
-                                let _ = write_provenance(&context.journal, &context.day, &updated);
+                                record_failure(ck, fp, &reason_code);
                             }
                             fields.insert("state".to_owned(), Value::String(state.to_owned()));
                             if let Some(detail) =
@@ -279,16 +299,19 @@ fn run_inner(
             result.timed_out |= drained.timed_out;
         }
     }
+    if let Some(error) = unsaved {
+        return Err(error);
+    }
 
-    // 3. Finalize day: prune stale auto links ONLY if every cluster succeeded AND FTS5 was complete.
+    // 3. Finalize day: prune stale auto links ONLY if every cluster succeeded AND discovery was complete.
     let all_ok = !any_cluster_failed && result.failed == 0;
     finalize_day_media(&context.journal, &plan, all_ok, &now_iso)?;
 
-    if all_ok && plan.discovery.fts_complete {
+    if all_ok && plan.discovery.incomplete().is_none() {
         clear_day_media_pending_if_not_newer(&context.journal, &context.day, run_started_ms)?;
     } else {
         let err = first_error
-            .or_else(|| plan.discovery.fts_error.clone())
+            .or_else(|| plan.discovery.incomplete().map(str::to_owned))
             .unwrap_or_else(|| "activity_media_incomplete".to_owned());
         if let Err(record_err) = record_media_day_failure(
             &context.journal,
@@ -525,7 +548,7 @@ mod tests {
         }));
         let mut log = RunLogWriter::open(tmp.path(), day, "media");
 
-        let err = super::run(&context, &mut log, false, None)
+        let err = super::run(&context, &mut log, false, None, 0)
             .expect_err("finalize_day_media error must propagate loudly");
         assert!(!err.is_empty());
         let pending = read_pending_media_day(tmp.path(), day)
@@ -539,6 +562,191 @@ mod tests {
             "retry backoff must use failure-time clock ({fail_time_ms}), got {:?}",
             pending.next_retry_ms
         );
+    }
+
+    /// An engine that takes every request and ends each wait as `wait` says.
+    struct Engine<F> {
+        sent: AtomicI64,
+        wait: F,
+    }
+    impl<F: Fn(&[String]) -> UseEndState + Send + Sync> CortexBoundary for Engine<F> {
+        fn dispatch(
+            &self,
+            _: &tokio::runtime::Runtime,
+            _: &CortexRequest,
+        ) -> Result<String, DispatchFailure> {
+            panic!("expected dispatch_prepared")
+        }
+        fn dispatch_prepared(
+            &self,
+            _: &tokio::runtime::Runtime,
+            _: &CortexRequest,
+            _: Option<&str>,
+            prepare: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+        ) -> Result<String, DispatchFailure> {
+            let id = format!("use-media-{}", self.sent.fetch_add(1, Ordering::SeqCst));
+            prepare(&id).map_err(|_| DispatchFailure::Unavailable)?;
+            Ok(id)
+        }
+        fn wait(
+            &self,
+            _: &tokio::runtime::Runtime,
+            ids: &[String],
+            _: Option<std::time::Duration>,
+        ) -> Result<WaitForUsesReport, String> {
+            let end_state = (self.wait)(ids);
+            Ok(WaitForUsesReport {
+                completed: ids
+                    .iter()
+                    .map(|id| {
+                        (
+                            id.clone(),
+                            UseCompletion {
+                                end_state,
+                                finish_fields: Default::default(),
+                            },
+                        )
+                    })
+                    .collect(),
+                timed_out: Vec::new(),
+            })
+        }
+    }
+
+    const DAY: &str = "20260414";
+
+    fn media_context(
+        root: &Path,
+        clock: impl Fn() -> i64 + Send + Sync + 'static,
+        wait: impl Fn(&[String]) -> UseEndState + Send + Sync + 'static,
+    ) -> ThinkContext {
+        let (talent_root, apps_root) = shipped_payload_roots();
+        ThinkContext::new_with_roots(
+            root,
+            DAY.to_owned(),
+            root.join("chronicle").join(DAY),
+            1_796_800_000_000,
+            Arc::new(clock),
+            talent_root,
+            apps_root,
+        )
+        .unwrap()
+        .with_boundary(Arc::new(Engine {
+            sent: AtomicI64::new(0),
+            wait,
+        }))
+    }
+
+    /// The matching talent works its groups out again and is told only which one to
+    /// do, so the plan has to be made with the schema the talent is asked with.
+    #[test]
+    fn the_plan_uses_the_schema_the_talent_is_asked_with() {
+        use solstone_core_talent_runtime::{ExecutionContext, prepare};
+        let tmp = tempfile::tempdir().unwrap();
+        seed_media_journal(tmp.path(), DAY, true);
+        let context = media_context(tmp.path(), || 0, |_| UseEndState::Finish);
+        let (_, plan) = super::plan(&context, 30, "2026-04-14T10:00:00Z").unwrap();
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let prepared = prepare::prepare(
+            serde_json::Map::from_iter([
+                ("name".to_owned(), json!(super::TALENT)),
+                ("day".to_owned(), json!(DAY)),
+            ]),
+            &prepare::RuntimePaths {
+                talent_root: base.join("talent"),
+                apps_root: base.join("apps"),
+                templates_dir: base.join("think/templates"),
+            },
+            &ExecutionContext {
+                journal: tmp.path().to_path_buf(),
+            },
+            prepare::PrepareMode::Preview,
+        )
+        .unwrap();
+        assert_eq!(plan.schema, prepared.config["json_schema"]);
+    }
+
+    /// `--jobs` is how many groups may be matched at once, and zero is no limit.
+    #[test]
+    fn no_more_groups_are_asked_for_at_once_than_jobs_allows() {
+        for (jobs, waits) in [("0", vec![3]), ("1", vec![1, 1, 1]), ("2", vec![2, 1])] {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            seed_media_journal(root, DAY, false);
+            let fid = solstone_core_facets::admit_activity_destination(root, "work").unwrap();
+            let rows = ["09", "13", "17"].map(|hour| {
+                write_kept_photo(
+                    root,
+                    DAY,
+                    &format!("{hour}0500_1"),
+                    hour.as_bytes(),
+                    &format!("2026-04-14T{hour}:05:00"),
+                );
+                format!(
+                    "{}\n",
+                    json!({"id": format!("w{hour}"), "destination_id": fid, "title": "Design review",
+                        "stream": "watch", "activity": "meeting", "segments": [format!("{hour}0000_1800")]})
+                )
+            });
+            fs::write(
+                root.join(format!("facets/work/activities/{DAY}.jsonl")),
+                rows.concat(),
+            )
+            .unwrap();
+            let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+            let waited = Arc::clone(&seen);
+            let context = media_context(
+                root,
+                || 1_796_800_000_000,
+                move |ids| {
+                    waited.lock().unwrap().push(ids.len());
+                    UseEndState::Finish
+                },
+            );
+            let crate::args::ParseOutcome::Args(args) = crate::args::parse(
+                &["--activity-media", "--day", DAY, "--jobs", jobs].map(str::to_owned),
+            )
+            .unwrap() else {
+                panic!("think args")
+            };
+            let run = crate::execute_parsed_command(
+                &context,
+                &args,
+                1,
+                &solstone_core_system::process::ChildLaunchContext::default(),
+            )
+            .unwrap();
+            assert_eq!(run.exit_code, 0, "{}", run.stderr);
+            assert_eq!(*seen.lock().unwrap(), waits, "--jobs {jobs}");
+        }
+    }
+
+    /// A group failed and that couldn't be saved, so nothing counts the attempt. The
+    /// run says so, though everything after it could be saved again.
+    #[test]
+    fn a_failure_that_cant_be_saved_fails_the_run() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().to_path_buf();
+        seed_media_journal(&root, DAY, true);
+        let saved = provenance_path(&root, DAY).unwrap();
+        let unblocked = saved.clone();
+        let context = media_context(
+            &root,
+            // The clock is next read once the failure should have been saved.
+            move || {
+                let _ = fs::remove_dir(&unblocked);
+                1_796_800_000_000
+            },
+            move |_| {
+                let _ = fs::remove_file(&saved);
+                fs::create_dir_all(&saved).unwrap();
+                UseEndState::Error
+            },
+        );
+        let mut log = RunLogWriter::open(&root, DAY, "media");
+        super::run(&context, &mut log, false, None, 0)
+            .expect_err("a failure that couldn't be saved is shown");
+        assert_eq!(read_pending_media_day(&root, DAY).unwrap().attempts, 1);
     }
 
     #[test]
@@ -571,7 +779,7 @@ mod tests {
             .unwrap();
             let mut log = RunLogWriter::open(tmp.path(), day, "media");
 
-            let err = super::run(&context, &mut log, false, None).expect_err(
+            let err = super::run(&context, &mut log, false, None, 0).expect_err(
                 "missing/empty activity_media talent must fail even on a 0-cluster day",
             );
             assert!(err.contains("activity_media"), "case={case_name} err={err}");
@@ -673,7 +881,7 @@ mod tests {
         }));
         let mut log = RunLogWriter::open(tmp.path(), day, "media");
 
-        let outcome = super::run(&context, &mut log, false, None).unwrap();
+        let outcome = super::run(&context, &mut log, false, None, 0).unwrap();
         assert_eq!(outcome.success, 1);
         assert_eq!(outcome.failed, 0);
         let prov = read_provenance(tmp.path(), day).expect("settled provenance written");
@@ -858,7 +1066,7 @@ mod tests {
                 succeed: true,
             }));
             let mut log = RunLogWriter::open(tmp.path(), day, "media");
-            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            let outcome = super::run(&context, &mut log, false, None, 0).unwrap();
             assert_eq!(dispatches.load(Ordering::SeqCst), 1);
             assert_eq!(outcome.success, 1);
             assert_eq!(outcome.failed, 0);
@@ -886,7 +1094,7 @@ mod tests {
                 succeed: false,
             }));
             let mut log = RunLogWriter::open(tmp.path(), day, "media");
-            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            let outcome = super::run(&context, &mut log, false, None, 0).unwrap();
             assert_eq!(dispatches.load(Ordering::SeqCst), 1);
             assert_eq!(outcome.failed, 1);
             let prov = read_provenance(tmp.path(), day).unwrap();
@@ -931,7 +1139,7 @@ mod tests {
                 succeed: true,
             }));
             let mut log = RunLogWriter::open(tmp.path(), day, "media");
-            let outcome = super::run(&context, &mut log, false, None).unwrap();
+            let outcome = super::run(&context, &mut log, false, None, 0).unwrap();
             assert_eq!(dispatches.load(Ordering::SeqCst), 0);
             assert_eq!(outcome.success, 0);
         }
@@ -1041,6 +1249,7 @@ mod tests {
                 &mut RunLogWriter::open(root, DAY, "media"),
                 false,
                 None,
+                0,
             )
         }
 

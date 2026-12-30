@@ -56,6 +56,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you brought something into one facet, places in it could be added to another. they now stay in the facet you chose.
 - if your journal couldn't save an activity the first time, that activity could go missing. it now tries again. an activity saved just before your journal stopped now gets its story too.
 - a deleted moment, or one with only a location in it, could hold back the day's activities for up to two hours. it no longer does.
+- when you were in another time zone, a photo or screenshot could be linked to the wrong activity. your journal now uses the time where you were. links it already made stay as they are.
 
 ## [2.0.126] - 2026-12-30
 

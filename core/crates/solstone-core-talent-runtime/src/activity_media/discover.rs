@@ -21,7 +21,7 @@ use solstone_core_facets::{
 };
 use solstone_core_format::segment::{segment_start_and_end_seconds, segment_start_and_length};
 use solstone_core_indexer_query::find_visual_still_token_hits;
-use solstone_core_journal_io::{contained_path, read_bytes};
+use solstone_core_journal_io::{contained_path, read_bytes, resolve_journal_path};
 use solstone_core_location::places::PlaceStore;
 use solstone_core_segment::visual_still::{
     VisualStillKey, VisualStillKind, VisualStillObservation, adjacent_days,
@@ -137,11 +137,29 @@ pub struct DayDiscovery {
     pub fts_complete: bool,
     /// Optional content-free diagnostic string if FTS5 failed.
     pub fts_error: Option<String>,
+    /// Set when a facet's activities on this day couldn't be read, so its pictures
+    /// have not been matched.
+    pub activities_error: Option<String>,
     /// Aggregate counters for offline evaluation / inspection.
     pub duplicate_stills_collapsed: usize,
     pub unavailable_stills_skipped: usize,
     pub d1_links: usize,
     pub d2_links: usize,
+}
+
+impl DayDiscovery {
+    /// Why this isn't everything on the day, if it isn't. What was found is still
+    /// matched, but no saved link is taken off and the day is looked at again.
+    #[must_use]
+    pub fn incomplete(&self) -> Option<&str> {
+        self.activities_error.as_deref().or_else(|| {
+            (!self.fts_complete).then(|| {
+                self.fts_error
+                    .as_deref()
+                    .unwrap_or("activity_media_incomplete")
+            })
+        })
+    }
 }
 
 fn clean_opt(raw: Option<&str>) -> Option<String> {
@@ -156,37 +174,28 @@ fn parse_seg_clock(seg: &str) -> Option<(Time, i64)> {
     Some((times.clock()?, i64::try_from(length).ok()?.max(1)))
 }
 
-fn read_segment_explicit_offset(
+/// The UTC offset a segment was captured at, when its device or photo says.
+fn read_segment_offset(
     journal_root: &Path,
+    owner_tz: &TimeZone,
     day: &str,
     stream: Option<&str>,
     seg: &str,
 ) -> Option<i32> {
     let rel = match stream {
-        Some(s) if !s.is_empty() && s != "_default" => {
-            format!("chronicle/{day}/{s}/{seg}/ingest.json")
-        }
-        _ => format!("chronicle/{day}/{seg}/ingest.json"),
+        Some(s) if !s.is_empty() && s != "_default" => format!("chronicle/{day}/{s}/{seg}"),
+        _ => format!("chronicle/{day}/{seg}"),
     };
-    let path = contained_path(journal_root, &rel).ok()?;
-    let bytes = read_bytes(&path, vec![]).ok()?;
-    let val: Value = serde_json::from_slice(&bytes).ok()?;
-    if let Some(off) = val.get("utc_offset_seconds").and_then(Value::as_i64) {
-        return i32::try_from(off).ok();
-    }
-    if let Some(tz_name) = val
-        .get("tz")
-        .or_else(|| val.get("timezone"))
-        .and_then(Value::as_str)
-        && let Ok(tz) = TimeZone::get(tz_name)
-        && let (Some(date), Some((time, _))) = (parse_day(day), parse_seg_clock(seg))
-        && let Ok(zdt) = tz
-            .to_ambiguous_zoned_datetime(date.to_datetime(time))
-            .unambiguous()
-    {
-        return Some(zdt.offset().seconds());
-    }
-    None
+    let dir = resolve_journal_path(journal_root, &rel).ok()?;
+    let reported = solstone_core_callosum::read_reported_zone(journal_root, &dir)?;
+    solstone_core_journal_config::capture_zone_view(
+        day,
+        seg,
+        reported.tz.as_deref(),
+        reported.utc_offset_seconds,
+        owner_tz,
+    )
+    .map(|zone| zone.utc_offset_seconds)
 }
 
 fn resolve_segment_interval_utc(
@@ -198,7 +207,7 @@ fn resolve_segment_interval_utc(
 ) -> Option<(i64, i64)> {
     let (time, dur) = parse_seg_clock(seg)?;
     let dt = parse_day(day)?.to_datetime(time);
-    if let Some(off_secs) = read_segment_explicit_offset(journal_root, day, stream, seg)
+    if let Some(off_secs) = read_segment_offset(journal_root, owner_tz, day, stream, seg)
         && let Ok(offset) = jiff::tz::Offset::from_seconds(off_secs)
     {
         let start = offset.to_timestamp(dt).ok()?.as_second();
@@ -745,10 +754,17 @@ pub fn discover_day(
 
     // 1. Load live eligible non-media activities on `day` from declared admissible facets.
     let mut activities = Vec::new();
+    let mut activities_error = None;
     let facets = list_admissible_activity_facets(journal_root).map_err(|err| err.to_string())?;
     for facet in facets {
-        let Ok(rows) = read_activity_records_readable(journal_root, &facet, day) else {
-            continue;
+        let rows = match read_activity_records_readable(journal_root, &facet, day) {
+            Ok(rows) => rows,
+            Err(error) => {
+                activities_error.get_or_insert_with(|| {
+                    format!("activities in {facet} on {day} couldn't be read: {error}")
+                });
+                continue;
+            }
         };
         for row in &rows {
             if let Some(cand) = build_candidate_activity(journal_root, &owner_tz, &facet, day, row)
@@ -1005,6 +1021,7 @@ pub fn discover_day(
         entity_names,
         fts_complete,
         fts_error,
+        activities_error,
         duplicate_stills_collapsed,
         unavailable_stills_skipped,
         d1_links,

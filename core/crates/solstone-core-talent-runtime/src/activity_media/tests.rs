@@ -2601,6 +2601,204 @@ fn failed_cluster_state_revision_unlocks_legacy_caps_and_recaps_at_current_revis
     assert!(loaded.cluster_is_terminal_failure(POLICY_VERSION, sha, DEFAULT_WINDOW_MIN, ckey, fp));
 }
 
+const LUNCH_DAY: &str = "20261115";
+
+/// A lunch at 9:00 by the clock its own recording was made by.
+fn write_lunch(root: &Path) -> std::path::PathBuf {
+    write_activity_rows(
+        root,
+        "work",
+        LUNCH_DAY,
+        &[json!({
+            "id": "a1",
+            "title": "lunch at the counter",
+            "stream": "watch",
+            "activity": "meal",
+            "segments": ["090000_600"]
+        })],
+    );
+    let segment = root
+        .join("chronicle")
+        .join(LUNCH_DAY)
+        .join("watch")
+        .join("090000_600");
+    fs::create_dir_all(&segment).unwrap();
+    segment
+}
+
+fn write_lunch_photo(root: &Path, bytes: &[u8], captured_at: &str, offset_secs: i32) -> String {
+    write_photo(
+        root,
+        LUNCH_DAY,
+        "photos",
+        "090500_1",
+        bytes,
+        Some(captured_at),
+        Some(offset_secs),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("A bowl of ramen"),
+        None,
+        None,
+        &[],
+        true,
+    )
+}
+
+fn plan_lunch(root: &Path) -> super::DayMediaPlan {
+    plan_day_media(
+        root,
+        LUNCH_DAY,
+        DEFAULT_WINDOW_MIN,
+        None,
+        None,
+        D2_ENABLED,
+        "2026-11-15T15:00:00Z",
+    )
+    .unwrap()
+}
+
+/// The owner's journal is on UTC and the day was spent in Tokyo. A photo taken
+/// during lunch there is offered for it when the recording says which zone it is in.
+#[test]
+fn an_activity_recorded_while_traveling_is_placed_by_its_own_clock() {
+    let receipt = json!({
+        "record_type": "device_ingest", "record_version": 1, "outcome": "accepted",
+        "protocol_version": 3, "did": format!("sha256:{}", "a".repeat(64)), "source": "",
+        "stream": "watch", "day": LUNCH_DAY, "segment": "090000_600", "files": [],
+        "meta": {"tz": "Asia/Tokyo", "utc_offset_seconds": 32400}
+    });
+    let photo = json!({"schema": 1, "time_source": "capture", "utc_offset_seconds": 32400});
+    for (file, body, offered) in [
+        ("events.jsonl", format!("{receipt}\n"), 1),
+        ("image_meta.json", photo.to_string(), 1),
+        ("", String::new(), 0),
+    ] {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        init_journal(root, "UTC");
+        let segment = write_lunch(root);
+        if !file.is_empty() {
+            fs::write(segment.join(file), body).unwrap();
+        }
+        write_lunch_photo(root, b"ramen", "2026-11-15T09:05:00+09:00", 32400);
+        assert_eq!(plan_lunch(root).clusters.len(), offered, "{file:?}");
+    }
+}
+
+/// One facet's activities can't be read. The others are still matched, but no saved
+/// link is taken off, and the day is looked at again.
+#[test]
+fn a_facet_that_cant_be_read_keeps_saved_links_and_leaves_the_day_open() {
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    init_journal(root, "UTC");
+    write_lunch(root);
+    let sha = write_lunch_photo(root, b"ramen", "2026-11-15T09:05:00Z", 0);
+    let plan = plan_lunch(root);
+    let link = |segment: &str| ActivityMediaLink {
+        r#ref: solstone_core_segment::visual_still::VisualStillRef {
+            day: LUNCH_DAY.into(),
+            stream: "photos".into(),
+            segment: segment.into(),
+            kind: VisualStillKind::Photo,
+            artifact_selector: "original.jpg".into(),
+            source_sha256: Some(sha.clone()),
+            observation_revision: 1,
+        },
+        relation: ActivityMediaRelation::SceneOfActivity,
+        origin: ActivityMediaOrigin::AutoTalent,
+        evidence: vec!["still.description".into()],
+        rank: 1,
+        policy_version: POLICY_VERSION.into(),
+        packet_fingerprint: plan.clusters[0].fingerprint.clone(),
+        partial_input: false,
+        linked_at: "2026-11-15T11:02:00Z".into(),
+    };
+    // A link to a picture that is no longer one of the day's.
+    let day = root
+        .join("facets")
+        .join("work")
+        .join("activities")
+        .join(format!("{LUNCH_DAY}.jsonl"));
+    let mut record: Value = serde_json::from_str(fs::read_to_string(&day).unwrap().trim()).unwrap();
+    record["media"] = json!([link("091500_1")]);
+    fs::write(&day, format!("{record}\n")).unwrap();
+    let saved = || {
+        let record = solstone_core_facets::get_activity_record(root, "work", LUNCH_DAY, "a1")
+            .unwrap()
+            .unwrap();
+        read_activity_media_links(&record).len()
+    };
+    assert_eq!(saved(), 1);
+
+    let unreadable = root
+        .join("facets")
+        .join("personal")
+        .join("activities")
+        .join(format!("{LUNCH_DAY}.jsonl"));
+    fs::create_dir_all(&unreadable).unwrap();
+    let plan = plan_lunch(root);
+    assert_eq!(
+        plan.clusters.len(),
+        1,
+        "the readable facet is still matched"
+    );
+    assert_eq!(
+        finalize_day_media(root, &plan, true, "2026-11-15T12:00:00Z"),
+        Ok(0)
+    );
+    assert_eq!(saved(), 1);
+    assert!(!read_provenance(root, LUNCH_DAY).unwrap().settled);
+
+    fs::remove_dir(&unreadable).unwrap();
+    let plan = plan_lunch(root);
+    assert_eq!(
+        finalize_day_media(root, &plan, true, "2026-11-15T12:10:00Z"),
+        Ok(1)
+    );
+    assert_eq!(saved(), 0);
+    assert!(read_provenance(root, LUNCH_DAY).unwrap().settled);
+}
+
+/// The groups of one day finish at the same time, and each keeps what the others
+/// recorded.
+#[test]
+fn groups_finishing_together_are_all_recorded() {
+    const GROUPS: usize = 8;
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    init_journal(root, "UTC");
+    write_lunch(root);
+    for round in 0..5 {
+        let start = std::sync::Barrier::new(GROUPS);
+        std::thread::scope(|scope| {
+            for group in 0..GROUPS {
+                let start = &start;
+                scope.spawn(move || {
+                    let payload = super::ActivityMediaCommitPayload {
+                        day: LUNCH_DAY.to_owned(),
+                        window_min: DEFAULT_WINDOW_MIN,
+                        prompt_sha: "sha".to_owned(),
+                        cluster_key: format!("group-{round}-{group}"),
+                        fingerprint: "print".to_owned(),
+                        target_facets: BTreeSet::from(["work".to_owned()]),
+                        evaluated_still_keys: BTreeSet::new(),
+                        deferred_still_keys: BTreeSet::new(),
+                        proposed_by_activity: BTreeMap::new(),
+                        linked_at: "2026-11-15T12:00:00Z".to_owned(),
+                    };
+                    start.wait();
+                    super::apply_result(root, &payload).unwrap();
+                });
+            }
+        });
+        let recorded = read_provenance(root, LUNCH_DAY).unwrap().clusters.len();
+        assert_eq!(recorded, (round + 1) * GROUPS);
+    }
+}
+
 /// A plan made from part of the pictures would take saved links off.
 #[cfg(unix)]
 mod unreadable_folder {

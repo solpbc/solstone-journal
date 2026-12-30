@@ -713,7 +713,13 @@ fn execute_parsed_command(
     }
     if parsed.activity_media {
         let (mut log, run) = open_run_log(parsed, &context.journal, context.now_ms, &context.day);
-        let result = activity_media::run(context, &mut log, parsed.refresh, parsed.window_min);
+        let result = activity_media::run(
+            context,
+            &mut log,
+            parsed.refresh,
+            parsed.window_min,
+            parsed.jobs,
+        );
         return logged_mode_outcome(log, run, result);
     }
     if let Some(experience_id) = parsed.experience.as_deref() {

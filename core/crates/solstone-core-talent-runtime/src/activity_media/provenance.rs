@@ -13,7 +13,9 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use solstone_core_format::segment::is_date_key;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, contained_path};
+use solstone_core_journal_io::{
+    AtomicWriteOptions, LockOptions, atomic_replace, contained_path, hold_lock,
+};
 use solstone_core_segment::visual_still::{
     CURRENT_MEDIA_FAILURE_REVISION, VisualStillKey, segment_still_is_ready_for_matching,
 };
@@ -218,6 +220,21 @@ pub fn write_provenance(
         mode: Some(PRIVATE_FILE_MODE),
     };
     atomic_replace(&path, &bytes, opts).map_err(|err| err.to_string())
+}
+
+/// Change `day`'s provenance record under its lock. Clusters of one day finish at
+/// the same time, in more than one process, and each keeps what the others wrote.
+pub fn update_provenance(
+    journal_root: &Path,
+    day: &str,
+    change: impl FnOnce(&mut ActivityMediaProvenance),
+) -> Result<(), String> {
+    let path = provenance_path(journal_root, day)
+        .ok_or_else(|| format!("invalid day key for provenance: {day}"))?;
+    let _lock = hold_lock(&path, LockOptions::default()).map_err(|error| error.to_string())?;
+    let mut state = read_provenance(journal_root, day).unwrap_or_default();
+    change(&mut state);
+    write_provenance(journal_root, day, &state)
 }
 
 /// Fast planner check: whether `day` already carries a settled provenance matching

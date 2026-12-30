@@ -40,9 +40,7 @@ use crate::{
 
 use cluster::{PlannedCluster, build_clusters};
 use discover::{DayDiscovery, discover_day};
-use provenance::{
-    ActivityMediaProvenance, is_backfill_covered_by_provenance, read_provenance, write_provenance,
-};
+use provenance::{is_backfill_covered_by_provenance, read_provenance, update_provenance};
 use validate::parse_and_validate_cluster_output;
 
 /// Talent name and closed hook identifier.
@@ -376,7 +374,7 @@ pub fn apply_deterministic_links(
     refresh: bool,
     now_iso: &str,
 ) -> Result<bool, String> {
-    let mut prov = read_provenance(journal_root, &plan.day).unwrap_or_default();
+    let prov = read_provenance(journal_root, &plan.day).unwrap_or_default();
     if !refresh
         && prov.matches_version(POLICY_VERSION, &plan.prompt_sha, plan.window_min)
         && prov.deterministic_fingerprint == plan.deterministic_fingerprint
@@ -401,16 +399,18 @@ pub fn apply_deterministic_links(
         )
         .map_err(|err| err.to_string())?;
     }
-    prov.reset_if_version_changed(POLICY_VERSION, &plan.prompt_sha, plan.window_min);
-    prov.deterministic_fingerprint = plan.deterministic_fingerprint.clone();
-    prov.updated_at = now_iso.to_owned();
-    write_provenance(journal_root, &plan.day, &prov)?;
+    update_provenance(journal_root, &plan.day, |prov| {
+        prov.reset_if_version_changed(POLICY_VERSION, &plan.prompt_sha, plan.window_min);
+        prov.deterministic_fingerprint = plan.deterministic_fingerprint.clone();
+        prov.updated_at = now_iso.to_owned();
+    })?;
     Ok(true)
 }
 
 /// Finalize a day after all clusters have been evaluated: prune stale auto links
 /// outside `all_eligible_still_keys ∪ deferred_still_keys` ONLY when every cluster
-/// succeeded AND FTS5 lookup completed cleanly, then update `settled` / `fts_complete`.
+/// succeeded AND discovery read everything it looked at, then update `settled` /
+/// `fts_complete`.
 pub fn finalize_day_media(
     journal_root: &Path,
     plan: &DayMediaPlan,
@@ -418,7 +418,8 @@ pub fn finalize_day_media(
     now_iso: &str,
 ) -> Result<usize, String> {
     let mut pruned = 0usize;
-    if all_clusters_ok && plan.discovery.fts_complete {
+    let whole = all_clusters_ok && plan.discovery.incomplete().is_none();
+    if whole {
         let target_facets: BTreeSet<String> = plan
             .discovery
             .activities
@@ -445,34 +446,32 @@ pub fn finalize_day_media(
         }
     }
 
-    let mut prov = read_provenance(journal_root, &plan.day).unwrap_or_default();
-    prov.reset_if_version_changed(POLICY_VERSION, &plan.prompt_sha, plan.window_min);
-    prov.deterministic_fingerprint = plan.deterministic_fingerprint.clone();
-    prov.fts_complete = plan.discovery.fts_complete;
     // Remove retired cluster keys that are no longer part of the day's plan.
     let active_keys: BTreeSet<&str> = plan
         .clusters
         .iter()
         .map(|c| c.cluster_key.as_str())
         .collect();
-    prov.clusters
-        .retain(|k, _| active_keys.contains(k.as_str()));
-    if all_clusters_ok {
-        prov.failed_clusters.clear();
-    } else {
-        prov.failed_clusters
+    update_provenance(journal_root, &plan.day, |prov| {
+        prov.reset_if_version_changed(POLICY_VERSION, &plan.prompt_sha, plan.window_min);
+        prov.deterministic_fingerprint = plan.deterministic_fingerprint.clone();
+        prov.fts_complete = plan.discovery.fts_complete;
+        prov.clusters
             .retain(|k, _| active_keys.contains(k.as_str()));
-    }
-    if all_clusters_ok && plan.discovery.fts_complete {
-        prov.deferred_stills = plan.discovery.deferred_still_keys.iter().cloned().collect();
-    } else {
-        prov.deferred_stills.clear();
-    }
-    prov.settled = all_clusters_ok
-        && plan.discovery.fts_complete
-        && plan.discovery.deferred_still_keys.is_empty();
-    prov.updated_at = now_iso.to_owned();
-    write_provenance(journal_root, &plan.day, &prov)?;
+        if all_clusters_ok {
+            prov.failed_clusters.clear();
+        } else {
+            prov.failed_clusters
+                .retain(|k, _| active_keys.contains(k.as_str()));
+        }
+        if whole {
+            prov.deferred_stills = plan.discovery.deferred_still_keys.iter().cloned().collect();
+        } else {
+            prov.deferred_stills.clear();
+        }
+        prov.settled = whole && plan.discovery.deferred_still_keys.is_empty();
+        prov.updated_at = now_iso.to_owned();
+    })?;
     Ok(pruned)
 }
 
@@ -598,6 +597,7 @@ pub fn inspect_day_packets(
         "d2_enabled": D2_ENABLED,
         "fts_complete": plan.discovery.fts_complete,
         "fts_error": plan.discovery.fts_error,
+        "activities_error": plan.discovery.activities_error,
         "counts": {
             "eligible_activities": plan.discovery.activities.len(),
             "active_stills": plan.discovery.active_stills.len(),
@@ -844,16 +844,14 @@ pub fn apply_result(
     )
     .map_err(|err| err.to_string())?;
 
-    let mut prov: ActivityMediaProvenance =
-        read_provenance(journal_root, &payload.day).unwrap_or_default();
-    prov.record_cluster_success(
-        POLICY_VERSION,
-        &payload.prompt_sha,
-        payload.window_min,
-        &payload.cluster_key,
-        &payload.fingerprint,
-        &payload.linked_at,
-    );
-    write_provenance(journal_root, &payload.day, &prov)?;
-    Ok(())
+    update_provenance(journal_root, &payload.day, |prov| {
+        prov.record_cluster_success(
+            POLICY_VERSION,
+            &payload.prompt_sha,
+            payload.window_min,
+            &payload.cluster_key,
+            &payload.fingerprint,
+            &payload.linked_at,
+        );
+    })
 }
