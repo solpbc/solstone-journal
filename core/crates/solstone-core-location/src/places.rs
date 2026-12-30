@@ -204,12 +204,17 @@ impl PlaceStore {
 
     /// Read the store for a fingerprint.
     ///
-    /// A missing file is an empty store. IO, invalid JSON, and a wrong version
-    /// are errors. This read takes no place-store lock.
+    /// A missing file is an empty store, unless the journal itself is a broken
+    /// link: then the hidden places are unknown, not none. That, IO, invalid
+    /// JSON, and a wrong version are errors. This read takes no place-store
+    /// lock.
     pub fn read_strict(journal: &Path) -> std::io::Result<Self> {
         let bytes = match crate::reconcile_io::read(&store_path(journal)) {
             Ok(bytes) => bytes,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error)
+                if error.kind() == std::io::ErrorKind::NotFound
+                    && (journal.exists() || !journal.is_symlink()) =>
+            {
                 return Ok(Self::default());
             }
             Err(error) => return Err(error),
@@ -1326,5 +1331,19 @@ mod tests {
         let read = PlaceStore::read(journal.path());
         assert_eq!(read.places.len(), 1);
         assert!(read.places[0].hidden);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_journal_that_cant_be_reached_is_not_one_without_places() {
+        let place = tempfile::tempdir().unwrap();
+        let gone = place.path().join("not-here");
+        assert!(PlaceStore::read_strict(&gone).unwrap().places.is_empty());
+        let link = place.path().join("link");
+        std::os::unix::fs::symlink(&gone, &link).unwrap();
+        assert!(PlaceStore::read_strict(&link).is_err());
+        // The same link, once its journal is there and has no places yet.
+        std::fs::create_dir(&gone).unwrap();
+        assert!(PlaceStore::read_strict(&link).unwrap().places.is_empty());
     }
 }

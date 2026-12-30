@@ -15,7 +15,7 @@ use solstone_core_format::content::week_left_out::{LeftOut, read_left_out};
 use solstone_core_format::stored_markdown::week::{month_name, weekday_name};
 use solstone_core_journal_io::observation::FlatDirectoryEntry;
 use solstone_core_journal_io::read_relative_file_bounded;
-use solstone_core_journal_io::{JournalEntryKind, JournalRoot};
+use solstone_core_journal_io::{JournalEntryKind, JournalRoot, path_lexists};
 
 use crate::context::HomeContext;
 
@@ -110,7 +110,8 @@ pub(crate) enum WeeklyDirResult {
 
 pub(crate) fn weekly_dir_entries(journal: &Path) -> WeeklyDirResult {
     let Ok(root) = JournalRoot::open(journal) else {
-        return if !journal.exists() {
+        // A broken link, or a folder that can't be looked in, isn't "no journal".
+        return if matches!(path_lexists(journal), Ok(false)) {
             WeeklyDirResult::Absent
         } else {
             WeeklyDirResult::Unreadable
@@ -3572,6 +3573,22 @@ mod tests {
         let card_unreadable = card(&ctx);
         assert!(card_unreadable["memory"].is_null());
         assert!(card_unreadable["empty"].is_null());
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_journal_that_cant_be_reached_is_not_one_without_weeks() {
+        let place = TempDir::new().unwrap();
+        let gone = place.path().join("not-here");
+        assert!(matches!(weekly_dir_entries(&gone), WeeklyDirResult::Absent));
+        let dangling = place.path().join("dangling");
+        symlink(&gone, &dangling).unwrap();
+        let read = weekly_dir_entries(&dangling);
+        assert!(matches!(read, WeeklyDirResult::Unreadable), "{read:?}");
+        assert!(matches!(
+            newest_week_candidate(&dangling),
+            WeeklyDirectoryCandidate::Unreadable
+        ));
     }
 
     #[test]

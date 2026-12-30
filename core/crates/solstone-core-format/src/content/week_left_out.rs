@@ -20,7 +20,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
+use solstone_core_journal_io::{JournalRoot, path_lexists, read_relative_file_bounded};
 
 use super::hide_list::{Unread, hide_list_bytes, parse_hide_list};
 
@@ -148,10 +148,11 @@ enum Read {
 
 fn read_bounded(journal: &Path, relative: &Path) -> Read {
     let Ok(root) = JournalRoot::open(journal) else {
-        return if journal.exists() {
-            Read::Unreadable
-        } else {
+        // A broken link, or a folder that can't be looked in, isn't "no journal".
+        return if matches!(path_lexists(journal), Ok(false)) {
             Read::Absent
+        } else {
+            Read::Unreadable
         };
     };
     match read_relative_file_bounded(&root, relative, MAX_WEEK_FILE_BYTES) {
@@ -195,6 +196,31 @@ mod tests {
         assert_eq!(read_left_out(journal.path()), LeftOut::None);
         let gone = journal.path().join("not-here");
         assert_eq!(read_left_out(&gone), LeftOut::None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_journal_that_cant_be_opened_is_not_one_with_nothing_left_out() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let place = TempDir::new().unwrap();
+        let dangling = place.path().join("dangling");
+        symlink(place.path().join("not-here"), &dangling).unwrap();
+        assert_eq!(read_left_out(&dangling), LeftOut::Unreadable);
+        assert_eq!(
+            read_week_page_keys(&dangling, "20261129"),
+            WeekPageKeys::Unreadable
+        );
+
+        let shut = place.path().join("shut");
+        let journal = shut.join("journal");
+        fs::create_dir_all(&journal).unwrap();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        // The superuser opens it anyway.
+        let read = fs::read_dir(&shut)
+            .is_err()
+            .then(|| read_left_out(&journal));
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(matches!(read, None | Some(LeftOut::Unreadable)), "{read:?}");
     }
 
     #[test]

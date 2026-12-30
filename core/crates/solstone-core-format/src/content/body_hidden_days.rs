@@ -20,7 +20,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use jiff::tz::TimeZone;
-use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
+use solstone_core_journal_io::{JournalRoot, path_lexists, read_relative_file_bounded};
 
 use super::body_records::{BodyRow, RowKind, parse_source_time};
 use super::hide_list::{Unread, hide_list_bytes, parse_hide_list};
@@ -138,10 +138,11 @@ pub fn hidden_days_bytes_keeping(days: &BTreeSet<String>, unread: Option<&Unread
 /// anywhere on the path reads as unreadable.
 pub fn read_hidden_days(journal: &Path) -> HiddenDays {
     let Ok(root) = JournalRoot::open(journal) else {
-        return if journal.exists() {
-            HiddenDays::Unreadable
-        } else {
+        // A broken link, or a folder that can't be looked in, isn't "no journal".
+        return if matches!(path_lexists(journal), Ok(false)) {
             HiddenDays::Days(BTreeSet::new())
+        } else {
+            HiddenDays::Unreadable
         };
     };
     match read_relative_file_bounded(
@@ -261,6 +262,32 @@ mod tests {
 
     fn days(items: &[&str]) -> BTreeSet<String> {
         items.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_journal_that_cant_be_opened_is_not_one_with_nothing_hidden() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let place = TempDir::new().unwrap();
+        let gone = place.path().join("not-here");
+        assert_eq!(read_hidden_days(&gone), HiddenDays::Days(BTreeSet::new()));
+        let dangling = place.path().join("dangling");
+        symlink(&gone, &dangling).unwrap();
+        assert_eq!(read_hidden_days(&dangling), HiddenDays::Unreadable);
+
+        let shut = place.path().join("shut");
+        let journal = shut.join("journal");
+        fs::create_dir_all(&journal).unwrap();
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+        // The superuser opens it anyway.
+        let read = fs::read_dir(&shut)
+            .is_err()
+            .then(|| read_hidden_days(&journal));
+        fs::set_permissions(&shut, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(
+            matches!(read, None | Some(HiddenDays::Unreadable)),
+            "{read:?}"
+        );
     }
 
     #[test]
