@@ -1,0 +1,21 @@
+{
+  "description": "Linked folders observed during the last successful backup. Folders are journal-relative names.",
+  "context": "Linked folders observed during the last successful backup. Folders are journal-relative names.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "folders",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "733b13711c4d87b1324967a39641739882f5c15bfbb4d2d2444b24b538f3dd0e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

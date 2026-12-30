@@ -2171,6 +2171,14 @@
     // An absent history field can still have an intact successful attempt.
     // Explicit null means success history is unknown, not "never backed up".
     const success = window.BackupStatus.lastSuccessfulCopy(lastBackup);
+    const links = root.querySelector('[data-backup-linked-folders]');
+    if (links) {
+      const folders = backupStatusCurrent && Array.isArray(success?.linked_folders)
+        ? success.linked_folders.filter(name => typeof name === 'string' && name) : [];
+      links.textContent = folders.length
+        ? window.JournalI18n.render('journal.window.backup.linked.folders', [['folders', window.JournalI18n.list(folders)]]) : '';
+      links.hidden = !links.textContent;
+    }
     const latestIsSuccess = Boolean(success && lastBackup.status === 'ok'
       && lastBackup.time === success.time
       && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)

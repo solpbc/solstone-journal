@@ -1941,25 +1941,34 @@ fn finished_run(journal: &Path, executable: Option<&Path>, result: BackupResult)
 }
 
 fn backup_run_result(result: BackupResult) -> CliRun {
-    match (result.status.as_str(), result.error_reason.as_deref()) {
-        // A snapshot exists and some files could not be read. It succeeded, so
-        // it exits 0 and speaks on stdout -- a scheduler that reads the exit
-        // code must not treat a written snapshot as a failed run -- and the
-        // owner is told plainly what is not in it.
-        ("ok", Some("incomplete")) => success(format!(
-            "{}\n",
-            incomplete_backup_message(result.snapshot_id.as_deref(), result.unreadable.as_ref())
-        )),
-        ("ok", _) => success(format!(
-            "{}\n",
-            copy::display(
+    if result.status == "ok" {
+        let snapshot = result.snapshot_id.as_deref();
+        let mut line = if result.error_reason.as_deref() == Some("incomplete") {
+            incomplete_backup_message(snapshot, result.unreadable.as_ref())
+        } else {
+            copy::strings(
                 "journal.cli.backup.run.complete",
-                [(
-                    "snapshot",
-                    &(result.snapshot_id.as_deref().unwrap_or_default())
-                )]
+                [("snapshot", snapshot.unwrap_or_default())],
             )
-        )),
+        };
+        if !result.linked_folders.is_empty() {
+            let locale = copy::cli_locale();
+            let names: Vec<_> = result
+                .linked_folders
+                .iter()
+                .map(|name| solstone_core_system_health::sanitize_str_for_terminal_bounded(name))
+                .collect();
+            let folders = solstone_core_window_catalog::list(locale, &names);
+            line.push('\n');
+            line.push_str(&solstone_core_window_catalog::strings(
+                locale,
+                "journal.window.backup.linked.folders",
+                [("folders", &folders)],
+            ));
+        }
+        return success(format!("{line}\n"));
+    }
+    match (result.status.as_str(), result.error_reason.as_deref()) {
         ("skipped", _) => success(format!(
             "{}\n",
             match result.detail.as_deref() {
@@ -2018,6 +2027,12 @@ fn backup_failure(reason: &str, context: BackupFailure) -> String {
     }
     let mut args = Vec::new();
     let code;
+    if reason == "linked_chronicle" {
+        return solstone_core_window_catalog::text(
+            copy::cli_locale(),
+            "journal.window.backup.linked.chronicle",
+        );
+    }
     let ids = match reason {
         "repo_missing" => [
             "journal.cli.backup.run.failure.repo.missing",
@@ -3169,11 +3184,54 @@ mod tests {
     }
 
     #[test]
+    fn linked_folders_are_named_on_chronicle_failure() {
+        let output = backup_run_result(BackupResult {
+            status: "error".into(),
+            snapshot_id: None,
+            error_reason: Some("linked_chronicle".into()),
+            linked_folders: Vec::new(),
+            unreadable: None,
+            detail: None,
+            error_text: None,
+        });
+        assert_eq!(output.exit_code, 1);
+        assert!(output.stderr.contains(&solstone_core_window_catalog::text(
+            copy::cli_locale(),
+            "journal.window.backup.linked.chronicle"
+        )));
+    }
+
+    #[test]
+    fn linked_folders_are_named_for_clean_and_partial_snapshots() {
+        for reason in [None, Some("incomplete".into())] {
+            let output = backup_run_result(BackupResult {
+                status: "ok".into(),
+                snapshot_id: Some("snapshot-1".into()),
+                error_reason: reason,
+                linked_folders: vec![
+                    "chronicle/20250101".into(),
+                    "facets".into(),
+                    "old\nfolder\x1b".into(),
+                ],
+                unreadable: None,
+                detail: None,
+                error_text: None,
+            });
+            assert_eq!(output.exit_code, 0);
+            assert!(!output.stdout.contains("old\nfolder") && !output.stdout.contains('\x1b'));
+            for name in ["snapshot-1", "chronicle/20250101", "facets"] {
+                assert!(output.stdout.contains(name), "{}", output.stdout);
+            }
+        }
+    }
+
+    #[test]
     fn run_result_branches_use_owner_output() {
         let ok = backup_run_result(BackupResult {
             status: "ok".into(),
             snapshot_id: Some("snapshot-1".into()),
             error_reason: None,
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -3183,6 +3241,7 @@ mod tests {
             status: "skipped".into(),
             snapshot_id: None,
             error_reason: None,
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -3195,6 +3254,7 @@ mod tests {
             status: "skipped".into(),
             snapshot_id: None,
             error_reason: None,
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: Some(TURNING_OFF.into()),
             error_text: None,
@@ -3206,6 +3266,7 @@ mod tests {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("timeout".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -3341,6 +3402,7 @@ mod tests {
             status: "ok".into(),
             snapshot_id: Some("ab12cd34".into()),
             error_reason: Some("incomplete".into()),
+            linked_folders: Vec::new(),
             unreadable: Some(UnreadableSources {
                 count: 3,
                 first_reason: Some("open /journal/b.txt: permission denied".into()),
@@ -3365,6 +3427,7 @@ mod tests {
             status: "ok".into(),
             snapshot_id: Some("ab12cd34".into()),
             error_reason: Some("incomplete".into()),
+            linked_folders: Vec::new(),
             unreadable: Some(UnreadableSources {
                 count: 1,
                 first_reason: None,
@@ -3386,6 +3449,7 @@ mod tests {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("incomplete".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,

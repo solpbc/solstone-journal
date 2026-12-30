@@ -310,6 +310,7 @@ function restoreOperation(phase, reasonCode, portalUrl = 'https://services.solst
 
 function fixture(document) {
   const root = add(document.body, 'section', { class: 'backup-shell', 'data-backup-root': '', 'data-state': 'empty' });
+  add(root, 'p', { 'data-backup-linked-folders': '', hidden: '' });
   add(root, 'p', { 'data-backup-schedule-note': '', hidden: '' });
   const banner = add(root, 'div', { 'data-operation-banner': '', hidden: '' });
   add(banner, 'span', { class: 'backup-spinner' });
@@ -1504,6 +1505,37 @@ asyncCase('success history distinguishes intact legacy evidence from unknown and
     const success = harness.root.querySelector('[data-last-successful-backup]');
     assert.strictEqual(Boolean(success.title), hasDate);
     assert.ok(success.textContent, 'absence/malformed history has a visible unknown state');
+  }
+});
+
+asyncCase('a linked chronicle explains the failed attempt', async () => {
+  const harness = createHarness({ statusQueue: [{
+    ...status(restoreOperation('restoring')), enabled: true,
+    last_backup: { status: 'error', time: 1770000000, error_reason: 'linked_chronicle' },
+  }] });
+  await settle();
+  const reason = harness.root.querySelector('[data-last-backup-reason]');
+  assert.ok(!reason.hidden && reason.textContent.includes('chronicle'), reason.textContent);
+  assert.ok(harness.root.querySelector('[data-backup-linked-folders]').hidden);
+});
+
+asyncCase('linked folder names follow the last saved copy through refresh', async () => {
+  for (const name of ['facets', 'chronicle/20250101']) {
+    const copy = { status: 'ok', time: 1769990000, snapshot_id: 'saved', linked_folders: [name] };
+    const base = { ...status(restoreOperation('restoring')), enabled: true, last_success_current_setup: true };
+    const harness = createHarness({ statusQueue: [
+      { ...base, last_backup: { ...copy, last_success: copy } },
+      { ...base, last_backup: { status: 'error', time: 1770000000, error_reason: 'timeout', last_success: copy } },
+      { ...base, last_backup: { status: 'ok', time: 1770000001 } },
+    ] });
+    await settle();
+    const note = harness.root.querySelector('[data-backup-linked-folders]');
+    for (let i = 0; i < 2; i++) {
+      assert.ok(!note.hidden && note.textContent.includes(name), note.textContent);
+      await harness.runTimer(800);
+      await settle();
+    }
+    assert.ok(note.hidden && !note.textContent);
   }
 });
 

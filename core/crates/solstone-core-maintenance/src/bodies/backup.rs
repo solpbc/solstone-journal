@@ -513,6 +513,7 @@ mod tests {
                 status: "cleared_superseded".into(),
                 snapshot_id: None,
                 error_reason: Some("binding_superseded".into()),
+                linked_folders: Vec::new(),
                 unreadable: None,
                 detail: None,
                 error_text: None,

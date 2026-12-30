@@ -1,0 +1,16 @@
+{
+  "description": "Why a backup stopped before saving a snapshot. Keep the folder name chronicle literal.",
+  "context": "Why a backup stopped before saving a snapshot. Keep the folder name chronicle literal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d1f7d677a4bae15987ba5dccc094a73ef963391444ed056f1a754b68f84d08e7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

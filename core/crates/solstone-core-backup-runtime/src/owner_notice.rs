@@ -639,6 +639,7 @@ mod bus_tests {
             status: status.into(),
             snapshot_id: (status == "ok").then(|| "copy".into()),
             error_reason: reason.map(str::to_owned),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,

@@ -3385,6 +3385,10 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6f70656e2e6578706f7274 = abrir exportación
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b65642e6368726f6e69636c65 = backup stopped because chronicle is a linked folder. backup can't include its contents.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b65642e666f6c64657273 = the last backup saved the links to these folders, but left out their contents: { $folders }
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6e6f746963652e6661696c7572652e617574682e6661696c6564 = la clave de tu diario no pudo abrir la copia en el destino de la copia de seguridad. abre esa sección para revisarlo.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6e6f746963652e6661696c7572652e62696e64696e672e696e76616c6964 = se rechazó el enlace de tu diario con la copia de seguridad cifrada. abre esa sección para ver detalles.

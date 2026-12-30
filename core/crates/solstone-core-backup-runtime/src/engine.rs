@@ -197,6 +197,8 @@ pub struct BackupResult {
     /// line is holding -- and it is a guess: a vanished file, an I/O error and a
     /// mode problem all land here and only one of them is a permission problem.
     pub unreadable: Option<UnreadableSources>,
+    /// Journal-relative directory links observed when preparing this snapshot.
+    pub linked_folders: Vec<String>,
     pub detail: Option<String>,
     /// What the tool or the service said went wrong. Kept with the result for
     /// the owner to open, and never printed by a scheduled run.
@@ -732,6 +734,7 @@ fn backup_args_for(resolved_journal: &Path, linked: bool) -> Vec<String> {
 }
 
 pub(crate) struct PreparedBackup {
+    linked_folders: Vec<String>,
     pub(crate) args: Vec<String>,
     // The child reads this file while running; keep it private and alive throughout.
     _exclude_file: tempfile::NamedTempFile,
@@ -794,6 +797,20 @@ pub(crate) fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup
     prepare_backup_for(root, cfg!(target_os = "ios"))
 }
 
+// A disconnected drive can make the target unreadable. Restic still saves
+// only the link. Omit known file links and the journal's old instruction links.
+fn linked_folder(path: &Path) -> bool {
+    if path.metadata().is_ok_and(|m| !m.is_dir()) {
+        return false;
+    }
+    !path.file_name().is_some_and(|name| {
+        ["CLAUDE.md", "GEMINI.md"].iter().any(|alias| {
+            name == *alias
+                || (cfg!(windows) && name.eq_ignore_ascii_case(std::ffi::OsStr::new(alias)))
+        })
+    })
+}
+
 fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBackup> {
     use solstone_core_journal_io::copy_excludes::{
         BODY_DATABASES, LEGACY_DAY_DATABASES, SQLITE_SUFFIXES,
@@ -827,6 +844,20 @@ fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBack
         }
         Ok(())
     };
+    // Restic records directory links without copying their contents. Look
+    // only at the root and the day entries already inspected below.
+    let mut linked_folders = Vec::new();
+    if !linked && let Ok(entries) = fs::read_dir(root) {
+        for entry in entries.flatten() {
+            if entry.file_type().is_ok_and(|kind| kind.is_symlink()) && linked_folder(&entry.path())
+            {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if !solstone_core_journal_io::copy_excludes::copy_excluded(&name) {
+                    linked_folders.push(name);
+                }
+            }
+        }
+    }
     let mut independent_inputs = None;
     let chronicle = root.join("chronicle");
     // Explicit restic inputs must never traverse a linked chronicle.
@@ -838,10 +869,14 @@ fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBack
                 let day = day?;
                 let name = day.file_name();
                 let Some(name) = name.to_str() else { continue };
-                if name.len() == 8
-                    && name.bytes().all(|byte| byte.is_ascii_digit())
-                    && day.file_type()?.is_dir()
-                {
+                if name.len() != 8 || !name.bytes().all(|byte| byte.is_ascii_digit()) {
+                    continue;
+                }
+                let kind = day.file_type()?;
+                if real_chronicle && !linked && kind.is_symlink() && linked_folder(&day.path()) {
+                    linked_folders.push(format!("chronicle/{name}"));
+                }
+                if kind.is_dir() {
                     // Day databases only ever live in a real indexer directory.
                     // Naming them for every other day costs restic a match per
                     // walked path per line, every run.
@@ -905,7 +940,9 @@ fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBack
             crate::restic_filesystem_path(inputs.path()),
         ]);
     }
+    linked_folders.sort();
     Ok(PreparedBackup {
+        linked_folders,
         args,
         _exclude_file: excludes,
         _independent_inputs: independent_inputs,
@@ -1462,6 +1499,7 @@ pub(crate) fn record_backup(
         result.detail.as_deref(),
         setup_fingerprint,
         result.error_text.as_deref(),
+        &result.linked_folders,
     );
     if recorded.is_ok() {
         crate::owner_notice::observe_attempt(journal, prior_setup.as_deref(), setup_fingerprint);
@@ -1492,6 +1530,7 @@ pub fn record_backup_error(
         status: "error".into(),
         snapshot_id: None,
         error_reason: Some(reason.to_owned()),
+        linked_folders: Vec::new(),
         unreadable: None,
         detail: None,
         error_text,
@@ -1531,6 +1570,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             status: "skipped".into(),
             snapshot_id: None,
             error_reason: None,
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -1539,6 +1579,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             status: "skipped".into(),
             snapshot_id: None,
             error_reason: None,
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: Some(TURNING_OFF.into()),
             error_text: None,
@@ -1550,6 +1591,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
                 status: "skipped".into(),
                 snapshot_id: None,
                 error_reason: None,
+                linked_folders: Vec::new(),
                 unreadable: None,
                 detail: Some("paused".into()),
                 error_text: None,
@@ -1559,6 +1601,7 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("journal_path_unresolved".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -1672,16 +1715,29 @@ impl AdmittedCapability {
         let prepared = match prepare_backup_args(&resolved_journal) {
             Ok(prepared) => prepared,
             Err(error) => {
+                // Log discovery refuses a linked chronicle. Keep that refusal:
+                // an empty replacement snapshot could retire the last real one.
+                let linked_chronicle = resolved_journal.join("chronicle").is_symlink();
                 let result = BackupResult {
                     status: "error".into(),
                     snapshot_id: None,
-                    error_reason: Some("failed".into()),
+                    error_reason: Some(
+                        if linked_chronicle {
+                            "linked_chronicle"
+                        } else {
+                            "failed"
+                        }
+                        .into(),
+                    ),
+                    linked_folders: Vec::new(),
                     unreadable: None,
                     detail: Some(error.to_string()),
-                    error_text: Some(format!(
-                        "the list of what a backup leaves out wasn't made: {}",
-                        error.kind()
-                    )),
+                    error_text: (!linked_chronicle).then(|| {
+                        format!(
+                            "the list of what a backup leaves out wasn't made: {}",
+                            error.kind()
+                        )
+                    }),
                 };
                 record_backup(
                     &resolved_journal,
@@ -1699,6 +1755,7 @@ impl AdmittedCapability {
                 status: "error".into(),
                 snapshot_id: None,
                 error_reason: Some("failed".into()),
+                linked_folders: Vec::new(),
                 unreadable: None,
                 detail: None,
                 error_text: Some(
@@ -1804,6 +1861,7 @@ impl AdmittedCapability {
                                 status: "ok".into(),
                                 snapshot_id: Some(id),
                                 error_reason: None,
+                                linked_folders: prepared.linked_folders,
                                 unreadable: None,
                                 detail: None,
                                 error_text: None,
@@ -1826,6 +1884,7 @@ impl AdmittedCapability {
                                 status: "ok".into(),
                                 snapshot_id: Some(id),
                                 error_reason: Some("incomplete".into()),
+                                linked_folders: prepared.linked_folders,
                                 unreadable: unreadable_sources(&output),
                                 detail: None,
                                 error_text: output.error_text,
@@ -1845,6 +1904,7 @@ impl AdmittedCapability {
                                 } else {
                                     reason_for_returncode(code).into()
                                 }),
+                                linked_folders: Vec::new(),
                                 unreadable: (code == 3)
                                     .then(|| unreadable_sources(&output))
                                     .flatten(),
@@ -1857,6 +1917,7 @@ impl AdmittedCapability {
                         status: "error".into(),
                         snapshot_id: None,
                         error_reason: Some(reason),
+                        linked_folders: Vec::new(),
                         unreadable: None,
                         detail: None,
                         error_text: None,
@@ -1867,6 +1928,7 @@ impl AdmittedCapability {
                 status: "error".into(),
                 snapshot_id: None,
                 error_reason: Some(unreached.reason),
+                linked_folders: Vec::new(),
                 unreadable: None,
                 detail: None,
                 error_text: unreached.error_text,
@@ -1892,6 +1954,7 @@ impl AdmittedCapability {
                     status: "cleared_superseded".into(),
                     snapshot_id: None,
                     error_reason: Some("binding_superseded".into()),
+                    linked_folders: Vec::new(),
                     unreadable: None,
                     detail: None,
                     error_text: None,
@@ -1923,6 +1986,7 @@ impl AdmittedCapability {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some(reason.into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: Some(detail),
             error_text: None,
@@ -4712,6 +4776,71 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn linked_folders_are_named_when_chronicle_stops_backup_before_restic() {
+        let journal = configured_journal();
+        let root = journal.path();
+        let outside = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), root.join("chronicle")).unwrap();
+        let runner = Script {
+            outputs: RefCell::default(),
+            commands: RefCell::default(),
+        };
+        let result = run_backup(root, &services(&runner, &Http, &FixedClock, &Maintenance));
+        assert_eq!(result.status, "error");
+        assert!(result.snapshot_id.is_none());
+        assert!(runner.commands.borrow().is_empty());
+        let attempt = &get_backup_config(root).unwrap()["last_backup"];
+        assert_eq!(attempt["error_reason"], "linked_chronicle");
+        assert!(attempt["snapshot_id"].is_null());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn linked_folders_are_named_on_the_saved_copy() {
+        use std::os::unix::fs::symlink;
+        for (name, available) in [
+            ("chronicle/20250101", true),
+            ("chronicle/20250102", false),
+            ("facets", true),
+            ("facets", false),
+        ] {
+            let journal = configured_journal();
+            let root = journal.path();
+            let outside = tempfile::tempdir().unwrap();
+            let link = root.join(name);
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            let target = outside.path().join("moved");
+            if available {
+                fs::create_dir(&target).unwrap();
+            }
+            symlink(&target, &link).unwrap();
+            fs::write(root.join("AGENTS.md"), b"").unwrap();
+            symlink("AGENTS.md", root.join("other-file")).unwrap();
+            symlink("AGENTS.md", root.join("CLAUDE.md")).unwrap();
+            symlink("missing", root.join("GEMINI.md")).unwrap();
+            for expected in [json!([name]), Value::Null] {
+                let runner = Script {
+                    outputs: RefCell::new(VecDeque::from([
+                        output(11, ""),
+                        output(0, r#"{"message_type":"summary","snapshot_id":"snap"}"#),
+                    ])),
+                    commands: RefCell::new(vec![]),
+                };
+                let result = run_backup(root, &services(&runner, &Http, &FixedClock, &Maintenance));
+                assert_eq!(result.status, "ok", "{result:?}");
+                assert!(result.error_reason.is_none());
+                let attempt = &get_backup_config(root).unwrap()["last_backup"];
+                assert_eq!(attempt["snapshot_id"], "snap");
+                assert_eq!(attempt["last_success"]["linked_folders"], expected);
+                if link.is_symlink() {
+                    fs::remove_file(&link).unwrap();
+                }
+            }
+        }
+    }
+
     #[test]
     fn backup_unlocks_unconditionally_then_records_snapshot_success() {
         let journal = configured_journal();
@@ -5716,6 +5845,7 @@ mod tests {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("restic_unavailable".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -5738,6 +5868,7 @@ mod tests {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("restic_unavailable".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,
@@ -5773,6 +5904,7 @@ mod tests {
             status: "error".into(),
             snapshot_id: None,
             error_reason: Some("restic_unavailable".into()),
+            linked_folders: Vec::new(),
             unreadable: None,
             detail: None,
             error_text: None,

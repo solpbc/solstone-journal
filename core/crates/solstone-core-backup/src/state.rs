@@ -751,6 +751,7 @@ pub fn record_backup_result(
         detail,
         setup_fingerprint,
         None,
+        &[],
     )
 }
 
@@ -765,6 +766,7 @@ pub fn record_backup_attempt(
     detail: Option<&str>,
     setup_fingerprint: Option<&str>,
     error_text: Option<&str>,
+    linked_folders: &[String],
 ) -> Result<(), BackupError> {
     let mut map = Map::from_iter([
         ("time".into(), time),
@@ -774,6 +776,9 @@ pub fn record_backup_attempt(
     ]);
     if let Some(detail) = detail {
         map.insert("detail".into(), Value::String(detail.into()));
+    }
+    if !linked_folders.is_empty() {
+        map.insert("linked_folders".into(), serde_json::json!(linked_folders));
     }
     if let Some(fingerprint) = setup_fingerprint {
         map.insert(
@@ -1578,6 +1583,7 @@ mod tests {
                 None,
                 None,
                 said,
+                &[],
             )
             .unwrap();
             let record = &get_backup_config(journal.path()).unwrap()["last_backup"];

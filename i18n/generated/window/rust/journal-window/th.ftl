@@ -3279,6 +3279,10 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6261636b75702
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b2e6c6162656c2e6f70656e2e6578706f7274 = เปิดหน้าส่งออก
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b65642e6368726f6e69636c65 = backup stopped because chronicle is a linked folder. backup can't include its contents.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6c696e6b65642e666f6c64657273 = the last backup saved the links to these folders, but left out their contents: { $folders }
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6e6f746963652e6661696c7572652e617574682e6661696c6564 = คีย์ของ journal เปิดข้อมูลสำรองที่ปลายทางไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อตรวจสอบ
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6e6f746963652e6661696c7572652e62696e64696e672e696e76616c6964 = การเชื่อมโยง journal กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด

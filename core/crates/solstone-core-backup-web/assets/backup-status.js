@@ -5,6 +5,7 @@
 // history, not a coverage, freshness or destination-integrity assessment.
 (function () {
   const BACKUP_ERROR_REASONS = {
+    "linked_chronicle": window.JournalI18n.render('journal.window.backup.linked.chronicle'),
     "incomplete": window.JournalI18n.render('journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t'),
     "repo_missing": window.JournalI18n.render('journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be'),
     "locked": window.JournalI18n.render('journal.window.backup.status.window.explanation.the.backup.lock.was.already.held'),

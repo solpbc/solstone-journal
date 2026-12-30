@@ -34414,3 +34414,7 @@ journal.window.import.detail.merge.choices.hidden = places or names you hid in t
 journal.window.health.retry.muted = { $facet } is muted. unmute it before trying again.
 
 journal.window.health.retry.no.activity = there's no activity in unmuted facets that day, so there's nothing to retry.
+
+journal.window.backup.linked.chronicle = backup stopped because chronicle is a linked folder. backup can't include its contents.
+
+journal.window.backup.linked.folders = the last backup saved the links to these folders, but left out their contents: { $folders }
