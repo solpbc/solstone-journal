@@ -1285,8 +1285,8 @@ fn active_service_uses_journal(platform: Platform, unit: &UnitSnapshot, journal:
     let Ok(Some(guard)) = parse_service_guard_environment(&environment) else {
         return false;
     };
-    solstone_core_installation_identity::journal_token_from_path(journal)
-        .is_ok_and(|selected| selected == guard.journal_token)
+    solstone_core_installation_identity::journal_path_matches_token(journal, &guard.journal_token)
+        .unwrap_or(false)
 }
 
 fn stop(command: OwnerCommand, platform: Platform, home: &Path) -> Result<u8, String> {
@@ -2697,7 +2697,7 @@ fn ensure_real_dir_chain(home: &Path, target: &Path) -> Result<(), String> {
 }
 
 fn ensure_health_dir(journal: &Path) -> Result<(), String> {
-    match fs::symlink_metadata(journal) {
+    match fs::metadata(journal) {
         Ok(metadata) if metadata.file_type().is_dir() => {}
         Ok(_) => {
             return Err(render_for(
@@ -3223,6 +3223,23 @@ pub(crate) fn version_independent_runtime_dir(runtime_dir: &Path) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn linked_journal_root_allows_only_real_health_directory() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("root");
+        let link = dir.path().join("link");
+        std::fs::create_dir(&root).unwrap();
+        symlink(&root, &link).unwrap();
+        super::ensure_health_dir(&link).unwrap();
+        let health = root.join("health");
+        std::fs::remove_dir(&health).unwrap();
+        symlink(dir.path(), &health).unwrap();
+        assert!(super::ensure_health_dir(&link).is_err());
+        std::fs::write(dir.path().join("file"), b"").unwrap();
+        assert!(super::ensure_health_dir(&dir.path().join("file")).is_err());
+    }
+
     /// The unit's `PATH` is written once and read forever. A resolved version
     /// directory in it pins every PATH-resolved subprocess to whichever build was
     /// current when setup last succeeded -- and setup refuses while a user drop-in
@@ -3308,6 +3325,7 @@ mod tests {
         for platform in [Platform::Linux, Platform::Darwin] {
             for case in [
                 "ready",
+                "linked",
                 "missing",
                 "malformed",
                 "dead",
@@ -3432,6 +3450,10 @@ mod tests {
                     live.signal_ready(1.0, Default::default()).unwrap();
                     other_lifecycle = Some(live);
                     other
+                } else if case == "linked" {
+                    let link = home.join("linked");
+                    std::os::unix::fs::symlink(&journal, &link).unwrap();
+                    link
                 } else {
                     journal.clone()
                 };
@@ -3458,7 +3480,7 @@ mod tests {
                     );
                     assert_eq!(
                         ready_result.is_ok(),
-                        case == "ready",
+                        matches!(case, "ready" | "linked"),
                         "{platform:?}/{case}: {ready_result:?}"
                     );
                 }
