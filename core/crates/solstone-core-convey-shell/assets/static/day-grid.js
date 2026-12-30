@@ -1001,20 +1001,26 @@
     // scroll position to preserve; a manually browsed phone grid does.
     let viewedDay = options.viewed || targetDay;
     let layoutWidth = scroller.clientWidth;
+    // Where the grid last scrolled itself. Against an end of the range the
+    // anchor sits off-centre, so only a scroll away from here may move it.
+    let placedLeft = null;
     const cells = Array.from(root.querySelectorAll(`[${DAY_ATTR}]`));
     function rememberViewedDate() {
       if (scroller.clientWidth !== layoutWidth) return;
-      if (body.offsetWidth - scroller.clientWidth > MIN_AUTOSCROLL_OVERFLOW) {
-        const bounds = scroller.getBoundingClientRect();
-        const center = bounds.left + bounds.width / 2;
-        let nearest = null;
-        let distance = Infinity;
-        for (const cell of cells) {
-          const rect = cell.getBoundingClientRect();
-          const delta = Math.abs(rect.left + rect.width / 2 - center);
-          if (delta < distance) { nearest = cell; distance = delta; }
+      if (placedLeft === null || Math.abs(scroller.scrollLeft - placedLeft) >= 1) {
+        placedLeft = null;
+        if (body.offsetWidth - scroller.clientWidth > MIN_AUTOSCROLL_OVERFLOW) {
+          const bounds = scroller.getBoundingClientRect();
+          const center = bounds.left + bounds.width / 2;
+          let nearest = null;
+          let distance = Infinity;
+          for (const cell of cells) {
+            const rect = cell.getBoundingClientRect();
+            const delta = Math.abs(rect.left + rect.width / 2 - center);
+            if (delta < distance) { nearest = cell; distance = delta; }
+          }
+          if (nearest) viewedDay = nearest.getAttribute(DAY_ATTR);
         }
-        if (nearest) viewedDay = nearest.getAttribute(DAY_ATTR);
       }
       updateOverflowCues();
     }
@@ -1023,9 +1029,12 @@
       layoutWidth = scroller.clientWidth;
       const target = viewedDay ? root.querySelector(`[${DAY_ATTR}="${viewedDay}"]`) : null;
       const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-      if (target && maxScroll > MIN_AUTOSCROLL_OVERFLOW) {
+      // A few pixels of overflow aren't worth a nudge, unless they cut off the day.
+      if (target && (maxScroll > MIN_AUTOSCROLL_OVERFLOW
+          || target.offsetLeft + target.clientWidth > scroller.clientWidth)) {
         const rawLeft = target.offsetLeft - scroller.clientWidth / 2 + target.clientWidth / 2;
         scroller.scrollLeft = clamp(rawLeft, 0, maxScroll);
+        placedLeft = scroller.scrollLeft;
       }
       updateOverflowCues();
     }
@@ -1054,7 +1063,8 @@
     return root;
   }
 
-  // The day in the middle of the grid on `host`, to give back as `viewed`.
+  // The day the grid on `host` is keeping in view, to give back as `viewed`:
+  // the one it opened on until the owner scrolls, then the one mid-view.
   const viewed = (host) => stateByHost.get(host)?.viewed() || null;
 
   window.DayGrid = Object.freeze({ mount, legend, gate, viewed });

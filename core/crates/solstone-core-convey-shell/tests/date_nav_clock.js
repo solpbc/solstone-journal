@@ -957,6 +957,80 @@ async function run() {
   context.requestAnimationFrame = schedule;
   delete windowObj.getComputedStyle;
 
+  // Narrowing keeps the day the grid opened on. Against the newest end it sits
+  // off-centre, so the scroll the grid makes itself mustn't move the anchor to
+  // whatever is mid-view. A scroll the owner makes does move it.
+  {
+    const frames = [];
+    context.requestAnimationFrame = (fn) => frames.push(fn);
+    context.window.DayGrid.mount(gridHost, {
+      data: { coverage: { start: '20260101', end: '20261231' }, days: { 20260601: 1 } },
+      appPath: '/app/records',
+      today: '20261231',
+    });
+    const root = gridHost.querySelector('.daygrid');
+    const strip = gridHost.querySelector('.daygrid-scroller');
+    const body = gridHost.querySelector('.daygrid-body');
+    let left = 0;
+    let width = 900;
+    // 53 week columns, 20px apart, in a body 1060px wide. scrollWidth overstates
+    // it, as a reserved scrollbar gutter does, so a set position can land short.
+    const column = (day) => Math.floor((Date.parse(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T00:00Z`) - Date.parse('2025-12-28T00:00Z')) / 604800000);
+    Object.defineProperty(strip, 'clientWidth', { get: () => width });
+    Object.defineProperty(strip, 'scrollWidth', { get: () => 1075 });
+    Object.defineProperty(body, 'offsetWidth', { get: () => 1060 });
+    Object.defineProperty(strip, 'scrollLeft', { get: () => left, set: (value) => { left = Math.max(0, Math.min(value, 1060 - width)); } });
+    strip.scrollTop = 0;
+    strip.clientHeight = 100;
+    strip.scrollHeight = 300;
+    strip.getBoundingClientRect = () => ({ left: 0, width });
+    gridHost.querySelectorAll('[data-daygrid-date]').forEach((cell) => {
+      const x = column(cell.getAttribute('data-daygrid-date')) * 20;
+      Object.assign(cell, { offsetLeft: x, clientWidth: 16 });
+      cell.getBoundingClientRect = () => ({ left: x - left, width: 16 });
+    });
+    const inView = (day) => column(day) * 20 >= left && column(day) * 20 + 16 <= left + width;
+    const viewed = () => context.window.DayGrid.viewed(gridHost);
+    const scrolled = () => strip.dispatchEvent({ type: 'scroll' });
+    const resizeTo = (next) => {
+      width = next;
+      left = Math.min(left, Math.max(0, 1060 - width));
+      documentObj.dispatchEvent({ type: 'resize' });
+      scrolled();
+    };
+    const byHand = (to) => {
+      left = to;
+      scrolled();
+      return column(viewed());
+    };
+
+    frames.shift()();
+    scrolled();
+    assert.strictEqual(viewed(), '20261231', 'our own scroll keeps the day');
+    resizeTo(300);
+    assert.ok(inView('20261231'), `narrowed: the day is in view at ${left}`);
+    resizeTo(900);
+    resizeTo(300);
+    assert.ok(inView('20261231'), `narrowed again after widening: the day is in view at ${left}`);
+    resizeTo(1100);
+    resizeTo(1052);
+    assert.ok(inView('20261231'), `a few pixels short of fitting, the day is still shown: ${left}`);
+    resizeTo(300);
+
+    assert.strictEqual(byHand(200), 17, 'a hand scroll moves the anchor to mid-view');
+    assert.strictEqual(byHand(760), 45, 'and so does coming back to where the grid had put it');
+    assert.strictEqual(byHand(0), 7, 'and so does reaching the oldest end');
+    const browsed = viewed();
+    resizeTo(400);
+    assert.ok(inView(browsed), 'widening or narrowing keeps the day browsed to');
+
+    assert.strictEqual(root.classList.contains('daygrid--more-above'), false);
+    strip.scrollTop = 40;
+    scrolled();
+    assert.ok(root.classList.contains('daygrid--more-above'), 'the edge cues follow a scroll that keeps the column');
+  }
+  context.requestAnimationFrame = schedule;
+
   // One very busy day: a rank scale still tells ordinary days apart, gives
   // equal counts one shade, and uses the legend's own steps.
   const heatOf = (scale) => {
