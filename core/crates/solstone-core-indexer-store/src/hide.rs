@@ -26,6 +26,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use serde_json::Value;
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys, link_folder_hidden};
@@ -37,7 +38,9 @@ use solstone_core_format::content::strava_body::{STRAVA_STREAM, STRAVA_TILE_FILE
 use solstone_core_format::content::week_left_out::{
     LEFT_OUT_RELATIVE_PATH, LeftOut, WeekPageKeys, read_left_out, read_week_page_keys,
 };
-use solstone_core_format::content::{Family, IndexChunk, indexed, is_hidden_activity};
+use solstone_core_format::content::{
+    Family, IndexChunk, activity_reference, indexed, is_hidden_activity,
+};
 use solstone_core_journal_io::trash_asks::{TrashPending, trash_pending};
 
 /// The day's body document, as search names it.
@@ -58,7 +61,7 @@ pub(crate) enum FileHide {
     ActivityRows {
         body_out: bool,
         retry: Option<solstone_core_cli_copy::MessageDetail>,
-        gone: Rc<HashSet<String>>,
+        gone: Arc<HashSet<String>>,
     },
     /// Nothing: the whole file is hidden.
     Skip,
@@ -115,7 +118,21 @@ struct DayRows {
     /// The file couldn't be read at all.
     unreadable: Option<solstone_core_cli_copy::MessageDetail>,
     /// Rows naming a segment that is no longer in the journal.
-    gone: Rc<HashSet<String>>,
+    gone: Arc<HashSet<String>>,
+}
+
+impl DayRows {
+    /// Whether `id` is hidden, or may be: a damaged line could be its row.
+    /// `None` when the day holds no such activity.
+    fn hides(&self, id: &str) -> Option<bool> {
+        if self.hidden.contains(id) {
+            Some(true)
+        } else if self.visible.contains(id) {
+            Some(false)
+        } else {
+            (self.damaged || self.unreadable.is_some()).then_some(true)
+        }
+    }
 }
 
 /// The index can still hold a row after its hide was saved. Check those
@@ -127,6 +144,9 @@ pub struct SearchVisibility {
     facets: HashMap<String, Option<HiddenKeys>>,
     folders: HashMap<String, bool>,
     last: Option<(String, Vec<IndexChunk>)>,
+    days: HashMap<(String, String), DayRows>,
+    /// Week pages: whether one can be shown whole.
+    weeks: HashMap<String, bool>,
 }
 
 impl SearchVisibility {
@@ -178,18 +198,14 @@ impl SearchVisibility {
             ["facets", _, "experiences", file] if file.ends_with(".jsonl") => {
                 (Family::Experience, None)
             }
+            ["reflections", "weekly", file] if file.ends_with(".md") => {
+                return self.admits_week_row(journal, rel, text);
+            }
             _ => return true,
         };
-        if !self.last.as_ref().is_some_and(|(path, _)| path == rel) {
-            self.last = Some((
-                rel.to_owned(),
-                current_chunks(journal, rel, family).unwrap_or_default(),
-            ));
-        }
-        let Some(chunk) = self
-            .last
-            .as_ref()
-            .and_then(|(_, rows)| rows.get(usize::try_from(idx).ok()?))
+        let Some(chunk) = usize::try_from(idx)
+            .ok()
+            .and_then(|idx| current(&mut self.last, journal, rel, family).get(idx))
         else {
             return false;
         };
@@ -208,6 +224,123 @@ impl SearchVisibility {
                     .is_some_and(|(name, entity_type)| !keys.is_hidden_typed(name, entity_type))
             })
     }
+
+    /// Each quote on a week page is followed by a link to the activity it was
+    /// said in, and a hidden activity's words are out. A row can end before the
+    /// link, when a day's quotes are too long for one, so such a row is out while
+    /// anything the page quotes is hidden, or once the page no longer has it.
+    /// A row of an older page stands on its own.
+    fn admits_week_row(&mut self, journal: &Path, rel: &str, text: &str) -> bool {
+        if is_week_memory(text) {
+            return true;
+        }
+        if self.quotes_hidden(journal, text) {
+            return false;
+        }
+        if is_week_quote(text) {
+            return true;
+        }
+        let kept = current(&mut self.last, journal, rel, Family::Markdown)
+            .iter()
+            .any(|row| row.content.trim() == text);
+        kept && (is_older_week_row(text) || self.admits_whole_week(journal, rel))
+    }
+
+    /// Whether the week page at `rel` can be read, and quotes nothing hidden.
+    pub fn admits_whole_week(&mut self, journal: &Path, rel: &str) -> bool {
+        if let Some(whole) = self.weeks.get(rel) {
+            return *whole;
+        }
+        let quotes: Vec<String> = current(&mut self.last, journal, rel, Family::Markdown)
+            .iter()
+            .map(|row| row.content.trim().to_owned())
+            .collect();
+        let whole = !quotes.is_empty()
+            && !quotes
+                .iter()
+                .any(|text| !is_week_memory(text) && self.quotes_hidden(journal, text));
+        self.weeks.insert(rel.to_owned(), whole);
+        whole
+    }
+
+    fn quotes_hidden(&mut self, journal: &Path, text: &str) -> bool {
+        text.split_whitespace()
+            .filter_map(|word| {
+                activity_reference(word.trim_matches(|c: char| "()[].,;:!?\"'".contains(c)))
+            })
+            .any(|(facet, day, id)| self.activity_hidden(journal, &facet, &day, &id))
+    }
+
+    /// An activity that moved to another facet is hidden there, and the link
+    /// still names the old one. Two facets can each have an activity with the
+    /// same id, so one that hides it decides, whatever the others say.
+    fn activity_hidden(&mut self, journal: &Path, facet: &str, day: &str, id: &str) -> bool {
+        if let Some(hidden) = self.day(journal, facet, day).hides(id) {
+            return hidden;
+        }
+        let (mut visible, mut unsure) = (false, false);
+        for entry in fs::read_dir(journal.join("facets"))
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            // A dot folder is what a stopped merge left behind, not a facet.
+            let Ok(facet) = entry.file_name().into_string() else {
+                continue;
+            };
+            if facet.starts_with('.') || !entry.path().is_dir() {
+                continue;
+            }
+            let rows = self.day(journal, &facet, day);
+            if rows.hidden.contains(id) {
+                return true;
+            }
+            visible |= rows.visible.contains(id);
+            unsure |= rows.hides(id) == Some(true);
+        }
+        unsure && !visible
+    }
+
+    fn day(&mut self, journal: &Path, facet: &str, day: &str) -> &DayRows {
+        self.days
+            .entry((facet.to_owned(), day.to_owned()))
+            .or_insert_with(|| read_day_hides(journal, facet, day, |_, _| {}))
+    }
+}
+
+/// The file's entries as they would be written now; none when it can't be read.
+fn current<'a>(
+    last: &'a mut Option<(String, Vec<IndexChunk>)>,
+    journal: &Path,
+    rel: &str,
+    family: Family,
+) -> &'a [IndexChunk] {
+    if !last.as_ref().is_some_and(|(path, _)| path == rel) {
+        *last = Some((
+            rel.to_owned(),
+            current_chunks(journal, rel, family).unwrap_or_default(),
+        ));
+    }
+    last.as_ref().map_or(&[], |(_, rows)| rows)
+}
+
+/// A week page's memory ends in the briefing it came from.
+fn is_week_memory(text: &str) -> bool {
+    !is_older_week_row(text) && text.ends_with("/talents/morning_briefing")
+}
+
+/// Week pages were once prose with links inline, under headings, and an entry
+/// starts with its heading and a blank line. The pages written since have no
+/// headings, though a piece of a long quote can start with a `#` of its own.
+fn is_older_week_row(text: &str) -> bool {
+    text.starts_with('#') && text.contains("\n\n")
+}
+
+/// A week page's quotes end in the activity the last one was said in.
+fn is_week_quote(text: &str) -> bool {
+    text.split_whitespace()
+        .next_back()
+        .is_some_and(|last| activity_reference(last).is_some())
 }
 
 fn current_chunks(journal: &Path, rel: &str, family: Family) -> Option<Vec<IndexChunk>> {
@@ -255,7 +388,7 @@ impl HideCache {
                         FileHide::Undecidable(cause) => (true, Some(cause)),
                         _ => (true, None),
                     };
-                    let gone = Rc::clone(&self.day_rows(journal, facet, day).gone);
+                    let gone = Arc::clone(&self.day_rows(journal, facet, day).gone);
                     if !body_out && gone.is_empty() {
                         FileHide::Index
                     } else {
@@ -459,6 +592,24 @@ fn is_detected_day(file: &str) -> bool {
 }
 
 fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
+    let mut gone = HashSet::new();
+    let mut gone_segments = solstone_core_segment::GoneSegments::new(journal, day);
+    let mut rows = read_day_hides(journal, facet, day, |id, record| {
+        if gone_segments.record_names_gone_segment(record) {
+            gone.insert(id.to_owned());
+        }
+    });
+    rows.gone = Arc::new(gone);
+    rows
+}
+
+/// Which of a day's activities are hidden. `each` sees every record with an id.
+fn read_day_hides(
+    journal: &Path,
+    facet: &str,
+    day: &str,
+    mut each: impl FnMut(&str, &serde_json::Map<String, Value>),
+) -> DayRows {
     let rel = format!("facets/{facet}/activities/{day}.jsonl");
     let text = match resolve_journal_path(journal, &rel).map(fs::read_to_string) {
         Ok(Ok(text)) => text,
@@ -485,8 +636,6 @@ fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
         }
     };
     let mut rows = DayRows::default();
-    let mut gone = HashSet::new();
-    let mut gone_segments = solstone_core_segment::GoneSegments::new(journal, day);
     for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
         let Ok(Value::Object(record)) = serde_json::from_str::<Value>(line) else {
             rows.damaged = true;
@@ -495,15 +644,12 @@ fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
         let Some(id) = record.get("id").and_then(Value::as_str) else {
             continue;
         };
-        if gone_segments.record_names_gone_segment(&record) {
-            gone.insert(id.to_owned());
-        }
+        each(id, &record);
         if is_hidden_activity(&record) {
             rows.hidden.insert(id.to_owned());
         } else {
             rows.visible.insert(id.to_owned());
         }
     }
-    rows.gone = Rc::new(gone);
     rows
 }

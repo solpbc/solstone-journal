@@ -4526,7 +4526,8 @@ enum MarkdownFetch {
     /// The index admitted no later chunk of this path, and the current file
     /// does not verify it. ac10 keeps that indexed snapshot rather than the
     /// bytes now on disk. A non-markdown path is the same snapshot: this fetch
-    /// does not expand it.
+    /// does not expand it. Nor does it expand a week page that quotes something
+    /// hidden.
     IndexedChunk,
     /// The index admitted a later chunk of this path, or this reference is not
     /// the first chunk, and the current file does not verify it. The indexed
@@ -4545,6 +4546,13 @@ fn markdown_fetch(
         return Ok(MarkdownFetch::IndexedChunk);
     }
     if let Some(full_text) = verified_markdown_document(journal_root, path, idx, indexed) {
+        // The rest of a week page can quote an activity that is hidden.
+        if path.starts_with("reflections/weekly/")
+            && !solstone_core_indexer_store::SearchVisibility::default()
+                .admits_whole_week(journal_root, path)
+        {
+            return Ok(MarkdownFetch::IndexedChunk);
+        }
         return Ok(MarkdownFetch::Document(full_text));
     }
     // A first chunk is the whole indexed document only when the index admitted

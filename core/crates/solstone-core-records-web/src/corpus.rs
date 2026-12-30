@@ -844,6 +844,12 @@ async fn reflection_search_hit_includes_week_url_when_page_exists() {
         }"#,
     )
     .expect("write weekly json");
+    for (page, text) in [
+        ("20260809.md", "valid weekly needle"),
+        ("20260105.md", "missing json weekly needle"),
+    ] {
+        fs::write(weekly_dir.join(page), text).expect("write weekly page");
+    }
 
     // Case 1: weekly path with valid json -> has week_url
     insert_with_path(

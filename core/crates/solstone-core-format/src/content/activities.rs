@@ -40,6 +40,34 @@ pub fn is_retired_plan(record: &JsonObject) -> bool {
     record.get("source").and_then(Value::as_str) == Some("anticipated")
 }
 
+/// The facet, day and id an activity reference
+/// (`sol://facets/{facet}/activities/{day}#{id}`) names. `None` for any other
+/// reference.
+#[must_use]
+pub fn activity_reference(uri: &str) -> Option<(String, String, String)> {
+    let rest = uri.trim().strip_prefix("sol://")?;
+    let (path, id) = rest.split_once('#')?;
+    let mut parts = path.split('/');
+    let (Some("facets"), Some(facet), Some("activities"), Some(day), None) = (
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+    ) else {
+        return None;
+    };
+    if facet.is_empty()
+        || id.is_empty()
+        || id.contains(['/', '#'])
+        || day.len() != 8
+        || !day.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    Some((facet.to_owned(), day.to_owned(), id.to_owned()))
+}
+
 /// Whether the owner or the journal hid an activity record. A hidden record
 /// stays in its file and keeps its entry position, and nothing of it is
 /// indexed.

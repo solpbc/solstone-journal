@@ -9,6 +9,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - in languages other than English, the getting-started steps on the today view could put words in English order, the speakers view showed audio source labels in English with English commas, and the map view joined place names with English commas. they now follow your journal's language.
+- when you hide an activity, what was quoted from it now leaves "your week" too, and search and connected agents no longer find it there. that includes activities you hid before this update. unhide an activity and its quotes come back.
 
 ## [2.0.126] - 2026-12-30
 

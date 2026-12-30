@@ -10,6 +10,7 @@ use std::path::Path;
 use jiff::Timestamp;
 use jiff::civil::{Date, Weekday};
 use serde_json::{Value, json};
+use solstone_core_format::content::activity_reference;
 use solstone_core_format::content::week_left_out::{LeftOut, read_left_out};
 use solstone_core_format::stored_markdown::week::{month_name, weekday_name};
 use solstone_core_journal_io::observation::FlatDirectoryEntry;
@@ -789,33 +790,6 @@ fn encode_uri_ref(uri: &str) -> String {
     encoded
 }
 
-/// The facet, day and id an activity reference
-/// (`sol://facets/{facet}/activities/{day}#{id}`) names. `None` for any other
-/// reference.
-fn activity_reference(uri: &str) -> Option<(String, String, String)> {
-    let rest = uri.trim().strip_prefix("sol://")?;
-    let (path, id) = rest.split_once('#')?;
-    let mut parts = path.split('/');
-    let (Some("facets"), Some(facet), Some("activities"), Some(day), None) = (
-        parts.next(),
-        parts.next(),
-        parts.next(),
-        parts.next(),
-        parts.next(),
-    ) else {
-        return None;
-    };
-    if facet.is_empty()
-        || id.is_empty()
-        || id.contains(['/', '#'])
-        || day.len() != 8
-        || !day.bytes().all(|b| b.is_ascii_digit())
-    {
-        return None;
-    }
-    Some((facet.to_owned(), day.to_owned(), id.to_owned()))
-}
-
 /// The day, stream (when named) and segment a segment reference
 /// (`sol://{day}/{segment}` or `sol://{day}/{stream}/{segment}`) names.
 fn segment_reference(uri: &str) -> Option<(String, Option<String>, String)> {
@@ -1067,7 +1041,9 @@ fn recheck_said(journal: &Path, said: &mut Said) {
             else {
                 return lines;
             };
-            if solstone_core_format::content::is_body_record(&activity)
+            // The page was written before the owner hid it, and unhiding brings it back.
+            if solstone_core_format::content::is_hidden_activity(&activity)
+                || solstone_core_format::content::is_body_record(&activity)
                 || solstone_core_format::content::is_strava_reading(&activity)
             {
                 return lines;
@@ -3322,6 +3298,61 @@ mod tests {
         write(root.path(), "reflections/weekly/20260308.json", &body);
         let model = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
         assert_eq!(model["said"]["days"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_hidden_activity_takes_its_quote_off_the_page_and_the_card_until_it_is_shown() {
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "entities/owner/entity.json",
+            r#"{"id":"owner","type":"Person","name":"Ari","is_principal":true}"#,
+        );
+        let dir = "chronicle/20260309/mic/090000_300";
+        let quote = "I'll get you the deck";
+        write(
+            root.path(),
+            &format!("{dir}/audio.jsonl"),
+            &json!({"start":"00:00:01","sentence_id":1,"speaker":1,"text":quote}).to_string(),
+        );
+        write(
+            root.path(),
+            &format!("{dir}/talents/speaker_labels.json"),
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        );
+        let days: Vec<_> = (8..15)
+            .map(|d| json!({"day": format!("202603{d:02}"), "state": "nothing_shared"}))
+            .collect();
+        let said = activity_said(
+            "s-20260309-0",
+            "said-key",
+            "20260309",
+            quote,
+            "sol://facets/work/activities/20260309#meeting_1",
+        );
+        write(
+            root.path(),
+            "reflections/weekly/20260308.json",
+            &format!(
+                r#"{{"version":1,"days":{},"memories":[],"said":[{said}]}}"#,
+                Value::from(days)
+            ),
+        );
+        let now = crate::test_time::utc_at(2026, 3, 16, 12, 0, 0);
+        let ctx = HomeContext::with_zone(root.path(), now, jiff::tz::TimeZone::UTC);
+        for hidden in [false, true, false] {
+            write(
+                root.path(),
+                "facets/work/activities/20260309.jsonl",
+                &json!({"id":"meeting_1","stream":"mic","segments":["090000_300"],
+                    "hidden":hidden})
+                .to_string(),
+            );
+            let page = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
+            assert_eq!(page["said"].is_null(), hidden);
+            // The card says so when the week has nothing left to show.
+            assert_eq!(card(&ctx)["empty"].is_null(), !hidden);
+        }
     }
 
     #[test]

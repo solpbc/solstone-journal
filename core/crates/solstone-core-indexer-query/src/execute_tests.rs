@@ -1763,6 +1763,7 @@ fn connection_scope_contracts_cover_categories_and_facet_bases() {
         insert(&connection, content, path, day, facet, "fixture", "", 0);
         seed_classification(&connection, path, category, basis, ids);
     }
+    write_rel(&root, REFLECTION_WIDE, "scopefixture reflection-wide");
     finish_classification(&connection);
     drop(connection);
 

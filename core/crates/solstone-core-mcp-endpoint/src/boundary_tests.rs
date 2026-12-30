@@ -18095,6 +18095,304 @@ fn a_week_page_with_something_left_out_leaves_search_and_fetch() {
     );
 }
 
+/// The week of March 1, 2026, as its writer leaves it and a scan indexes it:
+/// one memory, one quote on each of two days, and a day whose quotes are too
+/// long for one entry: `sorbusstart`, `sorbusmiddle` and `sorbusend` are each in
+/// a piece of their own, and the middle one starts with a `#`.
+fn quoted_week_journal() -> tempfile::TempDir {
+    use solstone_core_talent_runtime::weekly_reflection as week;
+    let journal = tempfile::Builder::new()
+        .prefix("week-quotes-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    setup_facets(journal.path());
+    let root = journal.path();
+    let said = |day: &str, id: &str, quote: String| week::Said {
+        speech_file: format!("{day}/mic/090000_300/audio.jsonl"),
+        sentence_id: 1,
+        day: day.to_owned(),
+        facet: "alpha".to_owned(),
+        record_id: id.to_owned(),
+        quote,
+    };
+    let state = week::WeeklyReflectionState {
+        start_day: "20260301".to_owned(),
+        end_day: "20260307".to_owned(),
+        today: jiff::civil::date(2026, 3, 8),
+        generated_at: "2026-03-08T12:00:00Z".to_owned(),
+        day_reports: Vec::new(),
+        slots: Vec::new(),
+        all_candidates: Vec::new(),
+        said: vec![
+            said("20260302", "call", "the quincequote is settled".into()),
+            said("20260303", "lunch", "bring the damsonquote along".into()),
+            said("20260304", "chat", "a medlarquote first".into()),
+            said(
+                "20260304",
+                "long",
+                format!(
+                    "sorbusstart {0}sorbusmiddle {0}sorbusend",
+                    "#and #so #on ".repeat(340)
+                ),
+            ),
+        ],
+        kept: None,
+    };
+    let memory = week::Candidate {
+        day: "20260302".to_owned(),
+        position: 0,
+        text: "Kept the rowanmemory ([call](sol://facets/alpha/activities/20260302#call))."
+            .to_owned(),
+        placeholder: false,
+        word_count: 3,
+    };
+    let (markdown, document) = week::assemble_reflection(&state, "model", None, &[memory]).unwrap();
+    week::write_page(root, "20260301", &markdown, &document).unwrap();
+    hide_quoted(root, &[]);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant_whole_journal(root);
+    journal
+}
+
+/// Save the week's activities with `hidden` hidden. Nothing is queued or scanned.
+fn hide_quoted(root: &Path, hidden: &[&str]) {
+    for (day, ids) in [
+        ("20260302", &["call"][..]),
+        ("20260303", &["lunch"]),
+        ("20260304", &["chat", "long"]),
+    ] {
+        let rows: Vec<String> = ids
+            .iter()
+            .map(|id| {
+                json!({"id": id, "title": "Conversation", "activity": "meeting",
+                    "created_at": 1, "hidden": hidden.contains(id)})
+                .to_string()
+            })
+            .collect();
+        write_activity(
+            root,
+            &format!("facets/alpha/activities/{day}.jsonl"),
+            &format!("{}\n", rows.join("\n")),
+        );
+    }
+}
+
+/// How often the owner's search counts `word`, and the agent's search lists it.
+fn found_by_both(journal: &tempfile::TempDir, word: &str) -> (usize, usize) {
+    use solstone_core_indexer_query::{Order, OwnerBoundary, SearchRequest, search_counts};
+    let owner = search_counts(
+        journal.path(),
+        OwnerBoundary,
+        &SearchRequest::new(word, Order::Relevance),
+        jiff::civil::date(2026, 3, 8),
+    )
+    .unwrap();
+    (
+        usize::try_from(owner.total).unwrap(),
+        activity_hits_for(journal, word).len(),
+    )
+}
+
+#[test]
+fn a_hidden_activitys_words_leave_both_searches_and_come_back_with_no_scan() {
+    let journal = quoted_week_journal();
+    let root = journal.path();
+    let all = [
+        "quincequote",
+        "damsonquote",
+        "medlarquote",
+        "sorbusstart",
+        "sorbusmiddle",
+        "sorbusend",
+        "rowanmemory",
+    ];
+    for word in all {
+        assert_eq!(found_by_both(&journal, word), (1, 1), "{word}");
+    }
+    let quoted = activity_hits_for(&journal, "quincequote");
+    let memory = activity_hits_for(&journal, "rowanmemory");
+    let fetch = |hits: &[Value]| {
+        probe(
+            &journal,
+            "fetch",
+            json!({"reference": hits[0]["reference"]}),
+        )
+        .map(|fetched| fetched["text"].as_str().unwrap().to_owned())
+    };
+    let whole = fetch(&memory).unwrap();
+    assert!(all.iter().all(|word| whole.contains(word)), "{whole}");
+    assert_eq!(fetch(&quoted).as_ref(), Ok(&whole));
+
+    hide_quoted(root, &["call", "long"]);
+    let check = || {
+        for word in ["quincequote", "sorbusstart", "sorbusmiddle", "sorbusend"] {
+            assert_eq!(found_by_both(&journal, word), (0, 0), "{word}");
+        }
+        assert_eq!(fetch(&quoted), Err(McpProbeError::Unavailable));
+        // Opening the page from its memory doesn't bring the words along.
+        let opened = fetch(&memory).unwrap();
+        assert!(opened.contains("rowanmemory"), "{opened}");
+        assert!(
+            !opened.contains("quincequote") && !opened.contains("sorbus"),
+            "{opened}"
+        );
+        // A memory stays, even one that names the hidden activity, and so
+        // does another day's quote.
+        for word in ["rowanmemory", "damsonquote"] {
+            assert_eq!(found_by_both(&journal, word), (1, 1), "{word}");
+        }
+    };
+    check();
+    // The page itself didn't change, so a scan leaves its old entries in place.
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    check();
+
+    hide_quoted(root, &[]);
+    for word in all {
+        assert_eq!(found_by_both(&journal, word), (1, 1), "{word}");
+    }
+    assert_eq!(fetch(&quoted).as_ref(), Ok(&whole));
+}
+
+#[test]
+fn an_old_piece_of_a_long_quote_is_out_once_its_page_no_longer_has_it() {
+    let journal = quoted_week_journal();
+    let page = journal.path().join("reflections/weekly/20260301.md");
+    let text = fs::read_to_string(&page).unwrap();
+    hide_quoted(journal.path(), &["long"]);
+    // A save that stopped halfway leaves the page without the file beside it.
+    fs::remove_file(page.with_extension("json")).unwrap();
+    for word in ["sorbusstart", "sorbusmiddle"] {
+        assert_eq!(found_by_both(&journal, word), (0, 0), "{word}");
+    }
+    // The page is made again without the quote, and the index hasn't caught up.
+    for left in [&text[..text.find("damsonquote").unwrap()], "a quiet week\n"] {
+        fs::write(&page, left).unwrap();
+        for word in ["sorbusstart", "sorbusmiddle", "sorbusend"] {
+            assert_eq!(found_by_both(&journal, word), (0, 0), "{word}: {left}");
+        }
+    }
+}
+
+#[test]
+fn a_week_quote_waits_while_its_day_cant_be_read_and_stays_when_the_activity_is_gone() {
+    let journal = quoted_week_journal();
+    let day = journal
+        .path()
+        .join("facets/alpha/activities/20260302.jsonl");
+    let shown = |text: &str| {
+        fs::write(&day, text).unwrap();
+        found_by_both(&journal, "quincequote")
+    };
+    let other = json!({"id": "other", "title": "Other", "created_at": 1}).to_string();
+    // It could be the damaged line that says the activity is hidden.
+    assert_eq!(shown(&format!("{other}\n{{\"id\":\"call\",\"hid")), (0, 0));
+    assert_eq!(shown(&format!("{other}\n")), (1, 1));
+    fs::remove_file(&day).unwrap();
+    assert_eq!(found_by_both(&journal, "quincequote"), (1, 1));
+    // It moved to another facet, and the quote still links to the first.
+    for hidden in [false, true] {
+        write_activity(
+            journal.path(),
+            "facets/beta/activities/20260302.jsonl",
+            &json!({"id": "call", "title": "Call", "created_at": 1, "hidden": hidden}).to_string(),
+        );
+        let shown = usize::from(!hidden);
+        assert_eq!(found_by_both(&journal, "quincequote"), (shown, shown));
+    }
+    fs::remove_file(journal.path().join("facets/beta/activities/20260302.jsonl")).unwrap();
+    fs::create_dir(&day).unwrap();
+    assert_eq!(found_by_both(&journal, "quincequote"), (0, 0));
+}
+
+#[test]
+fn a_moved_activitys_quote_goes_by_every_facet_and_not_by_the_first_one_read() {
+    let journal = quoted_week_journal();
+    let root = journal.path();
+    fs::remove_file(root.join("facets/alpha/activities/20260302.jsonl")).unwrap();
+    let row = |hidden: bool| {
+        json!({"id": "call", "title": "Call", "created_at": 1, "hidden": hidden}).to_string()
+    };
+    let save = |facet: &str, text: &str| {
+        write_activity(
+            root,
+            &format!("facets/{facet}/activities/20260302.jsonl"),
+            text,
+        );
+    };
+    let shown = || found_by_both(&journal, "quincequote");
+    // Folders are read in no fixed order, so each answer is asked for with the
+    // two files both ways round.
+    for (one, other) in [("beta", "gamma"), ("gamma", "beta")] {
+        save(one, &row(true));
+        save(other, &row(false));
+        assert_eq!(shown(), (0, 0), "hidden in {one}");
+        save(one, "{damaged");
+        assert_eq!(shown(), (1, 1), "damaged in {one}");
+        fs::remove_file(root.join(format!("facets/{other}/activities/20260302.jsonl"))).unwrap();
+        assert_eq!(shown(), (0, 0), "only the damaged {one}");
+        fs::remove_file(root.join(format!("facets/{one}/activities/20260302.jsonl"))).unwrap();
+    }
+    // Neither what a stopped merge left behind nor a file is a facet.
+    save(".facet-merge-1.source", &row(true));
+    fs::write(root.join("facets/retired.json"), "{}").unwrap();
+    assert_eq!(shown(), (1, 1));
+}
+
+#[test]
+fn an_older_week_page_loses_only_what_links_to_the_hidden_activity() {
+    let journal = quoted_week_journal();
+    let root = journal.path();
+    let page = [
+        "## This week",
+        "- The bilberrytalk ran long (sol://facets/alpha/activities/20260302#call; sol://facets/alpha/news/20260302).",
+        "",
+        "## Decisions",
+        "- The rowanberrycall settled it (sol://facets/alpha/activities/20260302#call).",
+        "",
+        "## Follow-ups",
+        "- A whortleberrynote from [the call](sol://facets/alpha/activities/20260302#call), in [that day](sol://chronicle/20260302/talents/morning_briefing)",
+        "",
+        "## Wins",
+        "- The cloudberrywin was the demo (sol://facets/alpha/news/20260303).",
+        "",
+        "## Forward look",
+        "- A lingonberryplan for [lunch](sol://facets/alpha/activities/20260303#lunch)",
+        "",
+    ]
+    .join("\n");
+    fs::write(root.join("reflections/weekly/20260222.md"), page).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let words = [
+        "bilberrytalk",
+        "rowanberrycall",
+        "whortleberrynote",
+        "cloudberrywin",
+        "lingonberryplan",
+    ];
+    for word in words {
+        assert_eq!(found_by_both(&journal, word), (1, 1), "{word}");
+    }
+    hide_quoted(root, &["call"]);
+    for (word, shown) in words.into_iter().zip([0, 0, 0, 1, 1]) {
+        assert_eq!(found_by_both(&journal, word), (shown, shown), "{word}");
+    }
+    let hits = activity_hits_for(&journal, "cloudberrywin");
+    let opened = probe(
+        &journal,
+        "fetch",
+        json!({"reference": hits[0]["reference"]}),
+    )
+    .unwrap();
+    let opened = opened["text"].as_str().unwrap();
+    assert!(
+        !words[..3].iter().any(|word| opened.contains(word)),
+        "{opened}"
+    );
+    fs::remove_file(root.join("reflections/weekly/20260222.md")).unwrap();
+    assert_eq!(found_by_both(&journal, "cloudberrywin"), (0, 0));
+}
+
 // ---- a day's list read in one go, one source at a time, one row per moment ----
 
 fn span_journal(scope: Option<ReadScope>) -> tempfile::TempDir {

@@ -2029,7 +2029,8 @@ fn visible_keys(clause: &str) -> String {
 // Only full rows have content. Key-only projections nominate candidates,
 // whose rows must still pass this check before they can match or count.
 const CURRENT_HIDES: &str = " AND (NOT (chunks.path GLOB 'facets/*/entities/*.jsonl' \
-    OR chunks.path GLOB 'facets/*/experiences/*.jsonl' OR chunks.path GLOB 'entity_search:*') \
+    OR chunks.path GLOB 'facets/*/experiences/*.jsonl' OR chunks.path GLOB 'entity_search:*' \
+    OR chunks.path GLOB 'reflections/weekly/*.md') \
     OR solstone_visible_now(chunks.path,chunks.idx,chunks.content))";
 
 fn visible_rows(clause: &str) -> String {
