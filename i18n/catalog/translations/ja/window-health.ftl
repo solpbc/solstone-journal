@@ -542,7 +542,7 @@ journal.window.health.backlog.action.process.now = この日を優先
 
 journal.window.health.backlog.action.redo.scratch = まとめの文章を作り直す
 
-journal.window.health.backlog.bucket.description = 一部の日は自動で再試行します。ほかの日は操作が必要です。各日に現在の状態が表示されます。
+journal.window.health.backlog.bucket.description = 自動では処理を完了できなかった日です。各日に現在の状態が表示されます。
 
 journal.window.health.backlog.bucket.heading = 手助けが必要な日
 
@@ -2603,7 +2603,7 @@ journal.window.home.languages.unsupported.tell = うまく動いている点も�
 
 journal.window.home.languages.waits.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで「solstone journal open」を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、新しい録音はジャーナルで待機します。この機能がジャーナルで使えるようになると、自動で文字起こしされます。
 
-journal.window.home.link.label.all.connections = すべてのつながり →
+journal.window.home.link.label.all.connections = すべてのエンティティ →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = 思考ページでキャンセル →
 
@@ -3085,11 +3085,11 @@ journal.window.home.originals.row.says.unreadable = 言葉を読み取れませ�
 
 journal.window.home.originals.selection.label = { $checkbox } この項目を選択
 
-journal.window.home.response.briefing.invalid = まとめの応答の形式が正しくありません
+journal.window.home.response.briefing.invalid = このページは、昨日の分についての応答を読み取れませんでした。
 
-journal.window.home.response.pulse.failed = pulseを読み込めませんでした
+journal.window.home.response.pulse.failed = 今日の画面を読み込めませんでした。
 
-journal.window.home.response.pulse.invalid = pulseの応答の形式が正しくありません
+journal.window.home.response.pulse.invalid = このページは、ジャーナルから届いた内容を読み取れませんでした。
 
 journal.window.home.response.yesterday.failed = 昨日の分を読み込めませんでした。
 
@@ -3972,3 +3972,19 @@ journal.window.body.metric.menstrual.cycle.day = 月経周期（何日目）
 journal.window.body.metric.nutrition = 栄養
 
 journal.window.home.languages.hosted.unavailable.body = { $language }に設定された音声はジャーナルで待機し、外へ送信されません。ジャーナルのコンピューターで文字起こしするには、思考ページで「サービス上で音声を文字起こし」をオフにしてください。
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+   *[other] 今日のアクティビティ{ $total }件のうち、長い順に選んだものと最新のもの、合わせて{ $count }件から作成しました。
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+   *[other] 今日のアクティビティ{ $total }件のうち、長い順に選んだものと最新のもの、合わせて{ $count }件と、{ $start_time }以降にジャーナルが処理した内容から作成しました。
+}
+
+journal.window.home.originals.copy.card.subhead.retention = この元の音声と動画には、{ $settings_start }保持設定{ $settings_end }によって削除の印が付いています。削除が途中で終わった項目も表示されます。ここで印が付いたものは、承認するまで削除されません。
+
+journal.window.home.shape.suggestions.review = 確認する候補
+
+journal.window.home.week.peek.open.briefing = 1日のまとめを開く →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day }の1日のまとめを開く

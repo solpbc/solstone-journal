@@ -228,7 +228,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream }で利用可能な�
 
 journal.cli.grab.alternatives.streams = { $day }で利用可能なストリーム:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment }の画面{ $screen }は受け取り済みですが、未分析です
+journal.cli.grab.error.captured.not.analyzed = { $segment }の画面{ $screen }には動画がありますが、分析がありません
 
 journal.cli.grab.error.day.not.found = 日付{ $day }が見つかりません
 
@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = タイムスタンプ
 
 journal.cli.grab.level4.empty = この画面の分析に該当するフレームはありません。
 
-journal.cli.grab.level4.footer = 確認:     { $inspect_command }{ $line_break }1枚保存:  { $save_one_command }{ $line_break }複数保存: { $save_many_command }{ $line_break }{ $line_break }抽出の仕組み:{ $line_break }  デコードはフレーム0から順に動画を走査します。受け取りが1 Hzのため、{ $line_break }  シークは安全ではありません。処理コストは件数ではなく、要求した最大の{ $line_break }  frame_idで決まります。ID 7、12、23の取得コストは23単体と同じです。{ $line_break }  同じ画面から複数のフレームを取得する場合は、バッチモードを使ってください。
+journal.cli.grab.level4.footer = 確認:     { $inspect_command }{ $line_break }1枚保存:  { $save_one_command }{ $line_break }複数保存: { $save_many_command }{ $line_break }{ $line_break }抽出の仕組み:{ $line_break }  フレームを保存するとき、grabは動画の先頭から、指定した最大のframe_idまでを{ $line_break }  デコードします。7,12,23を一度に保存しても、デコードするフレーム数は23だけを{ $line_break }  保存する場合と同じです。同じ画面のフレームは、まとめて指定してください。{ $line_break }  複数のフレームを保存する場合も、PATHには画像のファイル名を使ってください。
 
 journal.cli.grab.level4.legacy = 分析済みフレーム0枚: frame_id導入前のスキーマを使用しています
 
@@ -376,7 +376,7 @@ journal.cli.grab.saved = { $path }を保存しました
 
 journal.cli.grab.status.analyzed = 分析済み
 
-journal.cli.grab.status.captured = 受け取り済み (未分析)
+journal.cli.grab.status.captured = 動画は保存済み。利用できる分析はありません
 
 journal.cli.grab.status.missing.offload = 分析済み。バックアップにコピーされた後で、所有者が元の動画を削除しました
 
@@ -1694,7 +1694,7 @@ journal.cli.journal.facet.record.retired.conflict = 分野名「{ $name }」は�
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。「{ $repair_command }」を実行してください
 
-journal.cli.journal.facet.record.source.snapshot = 取得済みのスナップショット
+journal.cli.journal.facet.record.source.snapshot = スナップショット
 
 journal.cli.journal.facet.retire.argument = { $retire_flag }には{ $name_argument }、続けて{ $into_facet }または{ $deleted_flag }が必要です
 

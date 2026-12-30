@@ -523,3 +523,5 @@ journal.mac.setup.directory.failed = journalアプリに必要なフォルダを
 journal.mac.setup.location.invalid = ここではジャーナルを実行できません。mac用にフォーマットされたドライブにある別のフォルダを選んでください。
 
 journal.mac.setup.identity.refused = journalアプリは、このジャーナルを使えることを確認できませんでした。もう一度試す前に、ヘルプを見てください。
+
+journal.mac.setup.skills = ジャーナルのスキル

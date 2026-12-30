@@ -3585,3 +3585,7 @@ journal.window.time.duration.second.count = { $quantity ->
 journal.window.time.duration.week.count = { $quantity ->
    *[other] { $count }週間
 }
+
+journal.window.network.device.id.copy.failure = デバイスIDをコピーできませんでした
+
+journal.window.network.device.id.copy.success = デバイスIDをコピーしました

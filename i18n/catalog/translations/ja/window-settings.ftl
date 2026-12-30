@@ -300,7 +300,7 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
    *[other] 手がかり{ $listed }/{ $cap }
 }
 
-journal.window.settings.clues.card.meta.listed.waiting = 手がかり{ $listed }/{ $cap } · 待機中{ $waiting }
+journal.window.settings.clues.card.meta.listed.waiting = 使用中の手がかり{ $listed }/{ $cap } · 上限外{ $waiting }
 
 journal.window.settings.clues.card.meta.none.shared = 手がかり0/{ $cap } · 共有{ $shared }
 
@@ -3286,7 +3286,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
 
 journal.window.settings.spoken.language.help = ほかのデバイスやインポート分も含め、ジャーナルに入る録音に適用されます。すでに待機中の録音や完了した文字起こしの言語は変わりません。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。
 
-journal.window.settings.spoken.language.option.follow = ジャーナルの言語に合わせる（{ $language }）
+journal.window.settings.spoken.language.option.follow = { $language }（ジャーナルの言語に合わせる）
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（利用できません）
 
@@ -4363,3 +4363,5 @@ journal.window.settings.vision.detail.unknown.category = 不明なカテゴリ:{
 journal.window.settings.transcribe.languages.body.with.local = 文字起こしは、英語とほかの24のヨーロッパ言語では、ジャーナルのコンピューターとコンフィデンシャル処理で動作します。{ $languages }でも、ジャーナルのコンピューターでのみ動作します。さらに多くの言語への対応を進めています。対応していない言語の発話には、まだ読める文字起こしがありません。
 
 journal.window.settings.transcribe.languages.detail.local = ジャーナルのコンピューターでのみ: { $languages }。
+
+journal.window.settings.clues.card.more = ほか{ $count }件を使用中

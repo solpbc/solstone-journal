@@ -2546,7 +2546,7 @@ journal.cli.sol.link.relay.unauthorized = リレーがこのデバイストー�
 
 journal.cli.sol.link.relay.unknown = リレーがこのジャーナルを認識していません。{ $solstone_link_join }を再実行してください。
 
-journal.cli.sol.link.relay.unpaid = リレーアカウントは利用できません。リレーのサービスまたはアカウントの状態を確認するか、{ $direct }を使用してください。
+journal.cli.sol.link.relay.unpaid = リレーが接続を拒否しました。ジャーナルに直接接続できる場合は、{ $direct }に切り替えてください。
 
 journal.cli.sol.link.relay.upgrade = リレーがWebSocketアップグレードを拒否しました。{ $relay_url }を確認して再試行してください。
 

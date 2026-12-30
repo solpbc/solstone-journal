@@ -1319,7 +1319,7 @@ journal.window.search.agent.possible.names = 名前の候補
 
 journal.window.search.agent.protected.video = 保護された動画
 
-journal.window.search.agent.pulse = pulse
+journal.window.search.agent.pulse = 要約
 
 journal.window.search.agent.reflection = 振り返り
 
@@ -3553,3 +3553,5 @@ journal.window.transcripts.folder.verb.lastchanged = 最終変更
 journal.window.transcripts.folder.verb.moved = 移動
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWindの記事
+
+journal.window.search.hit.also.matched = ここで一致したほかの項目: { $kinds }

@@ -3643,3 +3643,9 @@ journal.window.notifications.security.original = 元のお知らせ: { $title }
 journal.window.notifications.security.resolved = セキュリティアップデートのお知らせは解決済み
 
 journal.window.notifications.security.withdrawn = セキュリティアップデートのお知らせは取り下げ済み
+
+journal.window.import.ox.detail.document.choice = このファイルは、ジャーナルが認識できるエクスポートではありません。書類としてなら取り込んで、読んだり検索したりできます。
+
+journal.window.notifications.security.resolved.device = 「{ $device_name }」のセキュリティアップデートのお知らせは解決済み
+
+journal.window.notifications.security.withdrawn.device = 「{ $device_name }」のセキュリティアップデートのお知らせは取り下げ済み

@@ -184,7 +184,7 @@ journal.cli.maintenance.health.prune.unavailable = { $routine }: ログを整理
 
 journal.cli.maintenance.health.prune.undateable = { $indent }エラー: この項目の保持期限を特定できませんでした
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }エラー: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }エラー: { $detail }
 
 journal.cli.maintenance.health.unavailable = ジャーナルのメンテナンスサービスは利用できません。
 
@@ -236,7 +236,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = 不明なメンテナンス処理です: { $id }。利用できる処理を確認するには`{ $command }`を実行してください。
 
-journal.cli.maintenance.schedule.error = { $path }の読み取りまたは更新中にエラーが発生しました: { $error } (原因: { $error })
+journal.cli.maintenance.schedule.error = { $path }の読み取りまたは更新中にエラーが発生しました: { $error }
 
 journal.cli.maintenance.schedule.io = スケジュールのI/Oに失敗しました: { $detail }
 

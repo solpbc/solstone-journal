@@ -3628,3 +3628,7 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.items.notice.degraded.days = { $days }の一部の項目を読み取れなかったため、この一覧は不完全な可能性があります。
+
+journal.window.talent.story.speech.someone = 誰かの発言: 「{ $quote }」
+
+journal.window.talent.story.speech.someone.more = { $said }「{ $quote }」

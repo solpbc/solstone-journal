@@ -1456,7 +1456,7 @@ journal.window.stats.backlog.scope = 過去30日間
 
 journal.window.stats.backlog.stuck.badge = 止まっています
 
-journal.window.stats.backlog.stuck.description = 一部の日は自動で再試行します。ほかの日は操作が必要です。各日に現在の状態が表示されます。
+journal.window.stats.backlog.stuck.description = 自動では処理を完了できなかった日です。各日に現在の状態が表示されます。
 
 journal.window.stats.backlog.stuck.heading = 手助けが必要な日
 
