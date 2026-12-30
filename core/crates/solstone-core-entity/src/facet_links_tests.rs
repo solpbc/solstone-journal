@@ -848,6 +848,73 @@ fn a_fold_interrupted_after_writing_its_result_heals_on_the_next_run() {
 }
 
 #[test]
+fn a_fold_queues_the_folder_it_writes_and_the_one_it_removes() {
+    // The second time, a fold stopped after writing its result and before
+    // queueing it, so this one finds nothing left to write.
+    for written_before in [false, true] {
+        let journal = Journal::new();
+        for dir in ["a_two", "ada"] {
+            if dir == "a_two" || written_before {
+                journal.link(dir, json!({"entity_id": "ada"}));
+                journal.notes(dir, &[row(1, "first", 1)]);
+            }
+        }
+        journal.dirs().settle("ada", &mut no_hook()).unwrap();
+        assert_eq!(journal.folders(), vec!["ada"]);
+        assert_eq!(
+            solstone_core_indexer_todo::inspect(&journal.0)
+                .unwrap()
+                .keys,
+            [
+                "@entity-search",
+                "facets/work/entities/a_two",
+                "facets/work/entities/ada",
+            ],
+            "written before: {written_before}"
+        );
+    }
+}
+
+#[test]
+fn a_fold_in_a_copy_of_a_facet_queues_nothing() {
+    let journal = Journal::new();
+    journal.link("a_two", json!({"entity_id": "ada"}));
+    journal.notes("a_two", &[row(1, "first", 1)]);
+    LinkDirs::at(&journal.0, "facets/work/entities")
+        .settle("ada", &mut no_hook())
+        .unwrap();
+    assert_eq!(journal.folders(), vec!["ada"]);
+    assert!(!journal.0.join("indexer").exists());
+}
+
+#[test]
+fn a_queue_that_cant_be_written_doesnt_stop_a_link() {
+    let journal = Journal::new();
+    journal.notes("ada", &[row(1, "first", 1)]);
+    fs::create_dir(journal.0.join("indexer")).unwrap();
+    fs::write(journal.0.join("indexer/todo"), "blocked").unwrap();
+    journal
+        .dirs()
+        .place("ada", None, &Map::new(), &mut no_hook())
+        .unwrap();
+    assert_eq!(journal.read_link("ada")["entity_id"], "ada");
+    assert_eq!(journal.read_notes("ada").len(), 1);
+}
+
+#[test]
+fn a_queue_that_cant_be_written_fails_a_fold_that_removes_a_folder() {
+    let journal = Journal::new();
+    for (dir, id, text) in [("a_two", 1, "first"), ("ada", 2, "second")] {
+        journal.link(dir, json!({"entity_id": "ada"}));
+        journal.notes(dir, &[row(1, text, id)]);
+    }
+    fs::create_dir(journal.0.join("indexer")).unwrap();
+    fs::write(journal.0.join("indexer/todo"), "blocked").unwrap();
+    assert!(journal.dirs().settle("ada", &mut no_hook()).is_err());
+    assert_eq!(journal.read_notes("ada").len(), 2);
+}
+
+#[test]
 fn the_doctor_folds_a_merged_ids_folders_into_its_successor_in_place() {
     use crate::facet_links::repair_journal_links;
     let journal = Journal::new();

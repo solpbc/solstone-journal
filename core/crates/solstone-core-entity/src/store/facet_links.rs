@@ -329,6 +329,9 @@ fn read_link_at(dir: &str, path: PathBuf) -> Result<Option<LinkEntry>, LinkFolde
 pub struct LinkDirs {
     root: PathBuf,
     entities: String,
+    /// Whether these are the journal's own folders, which search indexes, and
+    /// not a copy being put together elsewhere.
+    indexed: bool,
 }
 
 impl LinkDirs {
@@ -337,14 +340,17 @@ impl LinkDirs {
         Self {
             root: journal.to_path_buf(),
             entities: format!("facets/{facet}/entities"),
+            indexed: true,
         }
     }
 
-    /// The link folders of an `entities/` directory at `entities` below `root`.
+    /// The link folders of an `entities/` directory at `entities` below `root`,
+    /// in a copy that search doesn't index: nothing here is queued for it.
     pub fn at(root: &Path, entities: &str) -> Self {
         Self {
             root: root.to_path_buf(),
             entities: entities.to_owned(),
+            indexed: false,
         }
     }
 
@@ -380,19 +386,24 @@ impl LinkDirs {
     pub fn remove_folder(&self, dir: &str) -> Result<(), PathError> {
         let rel = self.folder_rel(dir);
         remove_dir_all(&self.root, &rel)?;
-        for result in [
-            solstone_core_indexer_todo::enqueue_path(&self.root, Path::new(&rel)),
-            solstone_core_indexer_todo::enqueue_token(
-                &self.root,
-                solstone_core_indexer_todo::Token::EntitySearch,
-            ),
-        ] {
-            result.map_err(|source| PathError::Io {
-                path: self.root.join(&rel),
-                source,
-            })?;
+        self.queue_for_search(&rel).map_err(|source| PathError::Io {
+            path: self.root.join(&rel),
+            source,
+        })
+    }
+
+    /// Ask search to read folder `rel` again. A queue file written in a copy
+    /// would be published with it, so a copy queues nothing.
+    fn queue_for_search(&self, rel: &str) -> std::io::Result<()> {
+        if !self.indexed {
+            return Ok(());
         }
-        Ok(())
+        let path = solstone_core_indexer_todo::enqueue_path(&self.root, Path::new(rel));
+        let token = solstone_core_indexer_todo::enqueue_token(
+            &self.root,
+            solstone_core_indexer_todo::Token::EntitySearch,
+        );
+        path.and(token)
     }
 
     pub fn folder_path(&self, dir: &str) -> Result<PathBuf, PathError> {
@@ -1037,6 +1048,15 @@ impl LinkDirs {
             let path = self.folder_path(&plan.folder)?.join(name);
             if !path_lexists(&path)? {
                 write_bytes_exclusive(&path, bytes, AtomicWriteOptions { mode: Some(0o600) })?;
+            }
+        }
+        // Even when the notes were already there: a fold that stopped after
+        // writing them may never have queued them. The link is saved by now,
+        // so a queue that can't be written doesn't undo it.
+        if plan.notes.is_some() {
+            let rel = self.folder_rel(&plan.folder);
+            if let Err(error) = self.queue_for_search(&rel) {
+                log::warn!("link folder {rel} couldn't be queued for search: {error}");
             }
         }
         let result = self.folder_path(&plan.folder)?;
