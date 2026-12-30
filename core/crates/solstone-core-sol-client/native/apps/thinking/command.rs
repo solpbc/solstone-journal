@@ -37,6 +37,10 @@ const CONFIDENTIAL_RECHECK_READ_FAILED_GUIDANCE: &str = "refresh was accepted, b
 
 #[must_use]
 pub fn confidential_status(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking confidential status")
+    {
+        return refusal;
+    }
     match get_confidential_state(ctx) {
         Ok(state) => {
             let operation_phase = state
@@ -72,6 +76,11 @@ pub fn confidential_enable(ctx: CommandContext<'_>) -> CommandOutput {
         Ok(value) => value,
         Err(error) => return stderr(error, 1),
     };
+    // A wait of nothing between reads never waits at all.
+    if poll_interval <= 0.0 {
+        let number = render_for(locale, "journal.cli.client.network.option.float", &[]);
+        return stderr(format!("{number} --poll-interval > 0"), 1);
+    }
     let response =
         match post_confidential_action_for(locale, ctx, "/app/thinking/api/confidential/enable") {
             Ok(response) => response,
@@ -129,6 +138,10 @@ pub fn confidential_enable(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn confidential_recheck(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking confidential recheck")
+    {
+        return refusal;
+    }
     let baseline = match get_confidential_state(ctx) {
         Ok(state) => state,
         Err(error) => return thinking_error(error),
@@ -217,6 +230,9 @@ fn strip_credential_binding_fields(mut value: Value) -> Value {
 
 #[must_use]
 pub fn keys_show(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking keys show") {
+        return refusal;
+    }
     match get_keys(ctx) {
         Ok(response) => stdout_json_value(&json!({
             "api_keys": response.get("api_keys").cloned().unwrap_or_else(|| json!({})),
@@ -441,11 +457,17 @@ pub fn clear_local_endpoint(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn local_readiness(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking local readiness") {
+        return refusal;
+    }
     local_provider_status(ctx)
 }
 
 #[must_use]
 pub fn local_status(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking local status") {
+        return refusal;
+    }
     local_provider_status(ctx)
 }
 
@@ -492,6 +514,9 @@ pub fn local_bootstrap_status(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn local_models(ctx: CommandContext<'_>) -> CommandOutput {
+    if let Some(refusal) = refuse_arguments(ctx.args, "solstone call thinking local models") {
+        return refusal;
+    }
     match request_json(
         ctx,
         HttpMethod::Get,
@@ -1163,6 +1188,57 @@ mod tests {
                 transport.assert_done();
             }
         }
+    }
+
+    #[test]
+    fn commands_that_take_no_arguments_refuse_any_before_a_request() {
+        let commands: [(Handler, &str); 6] = [
+            (confidential_recheck, "confidential recheck"),
+            (confidential_status, "confidential status"),
+            (keys_show, "keys show"),
+            (local_readiness, "local readiness"),
+            (local_status, "local status"),
+            (local_models, "local models"),
+        ];
+        for (handler, command) in commands {
+            for args in [["--dry-run"], ["extra"]] {
+                let transport = ScriptedHttpTransport::new(vec![]);
+                let output = run_action(handler, &args, &transport);
+                assert_eq!(output.exit, 1, "{command} {args:?}");
+                assert_eq!(output.stdout, "", "{command} {args:?}");
+                assert!(output.stderr.contains(args[0]), "{}", output.stderr);
+                assert!(
+                    output
+                        .stderr
+                        .contains(&format!("solstone call thinking {command}\n")),
+                    "{}",
+                    output.stderr
+                );
+                transport.assert_done();
+            }
+        }
+    }
+
+    #[test]
+    fn a_turn_on_is_not_sent_with_a_poll_interval_that_never_waits() {
+        for interval in ["0", "0.0", "-1", "-0", "nan", "inf"] {
+            let transport = ScriptedHttpTransport::new(vec![]);
+            let output = run_action(
+                confidential_enable,
+                &["--poll-interval", interval],
+                &transport,
+            );
+            assert_eq!(output.exit, 1, "{interval}");
+            assert_eq!(output.stdout, "", "{interval}");
+            assert_ne!(output.stderr, "", "{interval}");
+            transport.assert_done();
+        }
+        let output = run_action(
+            confidential_enable,
+            &["--poll-interval", "0"],
+            &ScriptedHttpTransport::new(vec![]),
+        );
+        assert!(output.stderr.contains("--poll-interval"));
     }
 
     #[test]
