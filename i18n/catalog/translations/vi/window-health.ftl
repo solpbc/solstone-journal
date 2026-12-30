@@ -3143,7 +3143,7 @@ journal.window.home.originals.selection.label = { $checkbox } chọn mục này
 
 journal.window.home.response.briefing.invalid = trang này không đọc được phản hồi về ngày hôm qua.
 
-journal.window.home.response.pulse.failed = không tải được màn hình hôm nay.
+journal.window.home.response.pulse.failed = không tải được màn hình "hôm nay".
 
 journal.window.home.response.pulse.invalid = trang này không đọc được những gì nhật ký của bạn đã gửi.
 
