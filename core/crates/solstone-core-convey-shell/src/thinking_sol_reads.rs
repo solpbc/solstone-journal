@@ -491,9 +491,42 @@ fn facets(journal: &Path) -> BTreeMap<String, Value> {
 }
 
 fn uses_for_day(journal: &Path, day: &str, facet_filter: Option<&str>) -> Vec<Value> {
+    uses_for_day_with(journal, day, facet_filter, || {})
+}
+
+fn uses_for_day_with(
+    journal: &Path,
+    day: &str,
+    facet_filter: Option<&str>,
+    between_reads: impl FnOnce(),
+) -> Vec<Value> {
     let talents = journal.join("talents");
-    let mut uses = read_day_index(&talents.join(format!("{day}.jsonl")), facet_filter);
-    let Ok(entries) = fs::read_dir(&talents) else {
+    // A run leaves the active files before its row is in the index, so the files
+    // are read first: a run that completes in between is in the index by then.
+    let mut uses = active_uses(journal, &talents, day, facet_filter);
+    between_reads();
+    let indexed = read_day_index(&talents.join(format!("{day}.jsonl")), facet_filter);
+    uses.retain(|run| !indexed.iter().any(|row| row["id"] == run["id"]));
+    uses.extend(indexed);
+    uses.sort_by_key(|value| {
+        std::cmp::Reverse(
+            value
+                .get("start")
+                .and_then(Value::as_i64)
+                .unwrap_or_default(),
+        )
+    });
+    uses
+}
+
+fn active_uses(
+    journal: &Path,
+    talents: &Path,
+    day: &str,
+    facet_filter: Option<&str>,
+) -> Vec<Value> {
+    let mut uses = Vec::new();
+    let Ok(entries) = fs::read_dir(talents) else {
         return uses;
     };
     let mut active = entries
@@ -531,14 +564,6 @@ fn uses_for_day(journal: &Path, day: &str, facet_filter: Option<&str>) -> Vec<Va
             }
         }
     }
-    uses.sort_by_key(|value| {
-        std::cmp::Reverse(
-            value
-                .get("start")
-                .and_then(Value::as_i64)
-                .unwrap_or_default(),
-        )
-    });
     uses
 }
 
@@ -1222,9 +1247,27 @@ fn read_run_candidate_use_id(path: &Path, use_id: &str) -> CandidateOutcome {
     }
 }
 
+/// Find a run's log and whether it is still active. Completion renames an active
+/// log, so a log missed by both scans is looked for once more under its final name.
 fn find_run_file(talents: &Path, use_id: &str) -> Option<(PathBuf, bool)> {
+    find_run_file_with(talents, use_id, || {})
+}
+
+fn find_run_file_with(
+    talents: &Path,
+    use_id: &str,
+    mut between_scans: impl FnMut(),
+) -> Option<(PathBuf, bool)> {
     let mut unparseable: Option<(PathBuf, bool)> = None;
-    for (suffix, active) in [(".jsonl", false), ("_active.jsonl", true)] {
+    let scans = [
+        (".jsonl", false),
+        ("_active.jsonl", true),
+        (".jsonl", false),
+    ];
+    for (scan, (suffix, active)) in scans.into_iter().enumerate() {
+        if scan > 0 {
+            between_scans();
+        }
         let entries = fs::read_dir(talents).ok()?;
         for directory in entries.flatten().map(|entry| entry.path()).filter(|path| {
             path.is_dir()
@@ -1298,7 +1341,10 @@ fn read_run(path: &Path, journal: &Path, use_id: &str) -> Result<Value, RunError
         "id": use_id,
         "name": request.get("name").cloned().unwrap_or(Value::Null),
         "start": start,
-        "status": "completed",
+        "status": match end_state {
+            "finish" => "completed",
+            end_state => end_state,
+        },
         "prompt": request.get("prompt").cloned().unwrap_or_else(|| json!("")),
         "facet": request.get("facet").cloned().unwrap_or(Value::Null),
         "failed": matches!(end_state, "error" | "unknown"),
@@ -1403,7 +1449,8 @@ fn parse_events<'a>(lines: impl Iterator<Item = &'a str>) -> ParsedEvents {
                 parsed.usage = event.get("usage").cloned();
                 parsed.end_state = Some("finish".to_owned());
             }
-            Some("error") => {
+            // An error the run went on after doesn't say how it ended.
+            Some("error") if event.get("terminal") != Some(&Value::Bool(false)) => {
                 parsed.error_ts = event.get("ts").and_then(Value::as_i64);
                 parsed.reason_code = event.get("reason_code").cloned().unwrap_or(Value::Null);
                 if let Some(message) = event
@@ -1779,6 +1826,110 @@ mod tests {
             panic!("run detail");
         };
         assert_eq!(run["day"], "20250101");
+    }
+
+    #[test]
+    fn a_run_that_completes_while_the_day_is_read_is_listed_once() {
+        let root = tempfile::TempDir::new().expect("root");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(talents.join("demo")).expect("talent directory");
+        let request = |id: &str| {
+            format!(
+                r#"{{"event":"request","use_id":"{id}","name":"demo","day":"20260903","ts":{id}}}"#
+            )
+        };
+        let active = talents.join("demo/2000_active.jsonl");
+        let index = talents.join("20260903.jsonl");
+        fs::write(&active, request("2000")).expect("a run under way");
+        fs::write(talents.join("demo/3000_active.jsonl"), request("3000")).expect("another");
+        let row = |id: u32| {
+            format!(r#"{{"use_id":"{id}","name":"demo","status":"completed","ts":{id}}}"#) + "\n"
+        };
+        fs::write(&index, row(1000)).expect("day index");
+
+        let uses = uses_for_day_with(root.path(), "20260903", None, || {
+            fs::rename(&active, talents.join("demo/2000.jsonl")).expect("the run completes");
+            fs::write(&index, row(1000) + &row(2000)).expect("and is indexed");
+        });
+        let listed = uses
+            .iter()
+            .map(|run| (run["id"].as_str().unwrap(), run["status"].as_str().unwrap()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            listed,
+            [
+                ("3000", "running"),
+                ("2000", "completed"),
+                ("1000", "completed")
+            ]
+        );
+    }
+
+    #[test]
+    fn a_run_that_completes_between_the_scans_is_found() {
+        let root = tempfile::TempDir::new().expect("root");
+        let talents = root.path().join("talents");
+        fs::create_dir_all(talents.join("demo")).expect("talent directory");
+        let active = talents.join("demo/run-m_active.jsonl");
+        let completed = talents.join("demo/run-m.jsonl");
+        fs::write(&active, r#"{"event":"request","use_id":"run-m"}"#).expect("active run");
+        let found = find_run_file_with(&talents, "run-m", || {
+            if active.is_file() {
+                fs::rename(&active, &completed).expect("the run completes");
+            }
+        });
+        assert_eq!(found, Some((completed, false)));
+    }
+
+    #[test]
+    fn a_run_reports_how_it_ended() {
+        let root = tempfile::TempDir::new().expect("root");
+        let directory = root.path().join("talents/demo");
+        fs::create_dir_all(&directory).expect("talent directory");
+        let path = directory.join("1000.jsonl");
+        let passing = json!({"event":"error","error":"slow","reason_code":"provider_unavailable","terminal":false,"ts":1500});
+        let failure = |terminal: Value| {
+            let mut event = json!({"event":"error","error":"refused","reason_code":"provider_key_invalid","ts":2000});
+            if !terminal.is_null() {
+                event["terminal"] = terminal;
+            }
+            event
+        };
+        let finish = json!({"event":"finish","result":"Written","ts":3000});
+        for (events, status, failed, reason) in [
+            (vec![finish.clone()], "completed", false, Value::Null),
+            (
+                vec![failure(Value::Null)],
+                "error",
+                true,
+                json!("provider_key_invalid"),
+            ),
+            (
+                vec![failure(json!(true))],
+                "error",
+                true,
+                json!("provider_key_invalid"),
+            ),
+            (
+                vec![finish.clone(), passing.clone()],
+                "completed",
+                false,
+                Value::Null,
+            ),
+            (vec![passing.clone()], "unknown", true, Value::Null),
+            (vec![], "unknown", true, Value::Null),
+        ] {
+            let mut lines = vec![
+                json!({"event":"request","use_id":"1000","name":"demo","ts":1000}).to_string(),
+            ];
+            lines.extend(events.iter().map(Value::to_string));
+            fs::write(&path, lines.join("\n")).expect("run log");
+            let run = read_run(&path, root.path(), "1000").unwrap_or_else(|_| panic!("{lines:?}"));
+            assert_eq!(run["status"], status, "{lines:?}");
+            assert_eq!(run["failed"], failed, "{lines:?}");
+            assert_eq!(run["reason_code"], reason, "{lines:?}");
+            assert_eq!(run["events"], json!(events), "{lines:?}");
+        }
     }
 
     #[test]

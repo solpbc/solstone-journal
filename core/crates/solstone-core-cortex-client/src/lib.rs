@@ -436,6 +436,16 @@ fn request_is_claimed(talents_dir: &Path, name: &str, use_id: &str) -> io::Resul
     Ok(false)
 }
 
+/// How an event ends a use, if it does. An error marked `"terminal": false`
+/// is one the use went on after.
+fn end_state_of(kind: Option<&str>, terminal: Option<&Value>) -> Option<UseEndState> {
+    match kind {
+        Some("finish") => Some(UseEndState::Finish),
+        Some("error") if terminal != Some(&Value::Bool(false)) => Some(UseEndState::Error),
+        _ => None,
+    }
+}
+
 /// Read the last recognized terminal event from a durable use log.
 pub fn get_use_end_state(journal: &Path, use_id: &str) -> Result<UseEndState, io::Error> {
     let (status, events) = read_use_log(&journal.join("talents"), use_id)?;
@@ -443,11 +453,10 @@ pub fn get_use_end_state(journal: &Path, use_id: &str) -> Result<UseEndState, io
         return Ok(UseEndState::Unknown);
     };
     if let Some(event) = events.into_iter().rev().find_map(|event| {
-        match event.get("event").and_then(Value::as_str) {
-            Some("finish") => Some(UseEndState::Finish),
-            Some("error") => Some(UseEndState::Error),
-            _ => None,
-        }
+        end_state_of(
+            event.get("event").and_then(Value::as_str),
+            event.get("terminal"),
+        )
     }) {
         return Ok(event);
     }
@@ -622,11 +631,8 @@ async fn wait_for_uses_with(
             && message.tract == "cortex"
             && let Some(use_id) = message.extra.get("use_id").and_then(Value::as_str)
             && pending.contains(use_id)
-            && let Some(end_state) = match message.event.as_str() {
-                "finish" => Some(UseEndState::Finish),
-                "error" => Some(UseEndState::Error),
-                _ => None,
-            }
+            && let Some(end_state) =
+                end_state_of(Some(message.event.as_str()), message.extra.get("terminal"))
         {
             pending.remove(use_id);
             report.completed.insert(
@@ -931,6 +937,41 @@ mod tests {
             assert!(matches!(error, CortexClientError::ReadUseLog(e) if e.kind() == kind));
             assert!(pending.contains("unreadable"));
             assert!(completed.is_empty());
+        }
+    }
+
+    #[test]
+    fn an_error_that_does_not_end_the_run_leaves_it_as_it_was() {
+        let journal = tempfile::tempdir().unwrap();
+        let passing = r#"{"event":"error","terminal":false}"#;
+        for (use_id, events, expected) in [
+            ("going", passing.to_owned(), UseEndState::Running),
+            (
+                "finished",
+                format!("{{\"event\":\"finish\"}}\n{passing}"),
+                UseEndState::Finish,
+            ),
+            (
+                "ended",
+                r#"{"event":"error","terminal":true}"#.to_owned(),
+                UseEndState::Error,
+            ),
+            (
+                "ended-unmarked",
+                r#"{"event":"error"}"#.to_owned(),
+                UseEndState::Error,
+            ),
+        ] {
+            active_use(
+                journal.path(),
+                use_id,
+                &format!("{{\"use_id\":\"{use_id}\"}}\n{events}\n"),
+            );
+            assert_eq!(
+                get_use_end_state(journal.path(), use_id).unwrap(),
+                expected,
+                "{use_id}"
+            );
         }
     }
 

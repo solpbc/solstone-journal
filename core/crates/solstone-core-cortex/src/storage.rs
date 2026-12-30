@@ -330,7 +330,7 @@ impl CortexStore {
             "error_message": if status == "error" { error_message } else { Value::Null },
             "reason_code": if status == "error" { reason_code } else { Value::Null },
             "degraded": degraded,
-            "output_file": summarize_output_file(&self.journal.join(&day), &self.journal, request)
+            "output_file": summarize_output_file(&self.journal, &day, request)
                 .map(Value::String)
                 .unwrap_or(Value::Null),
             "prompt": request.get("prompt").cloned().unwrap_or_else(|| Value::String(String::new())),
@@ -625,22 +625,22 @@ fn day_from_use_id(use_id: &str, zone: &TimeZone) -> String {
         .unwrap_or_default()
 }
 
+/// The file a run wrote, relative to the journal, as the run's own page names it.
 fn summarize_output_file(
-    day_dir: &Path,
     journal_root: &Path,
+    day: &str,
     request: &Map<String, Value>,
 ) -> Option<String> {
     let output_path = request
         .get("output_path")
         .and_then(Value::as_str)
         .map(PathBuf::from)
-        .or_else(|| derived_output_path(day_dir, request))?;
+        .or_else(|| derived_output_path(&journal_root.join("chronicle").join(day), request))?;
     if !output_path.exists() {
         return None;
     }
     output_path
-        .strip_prefix(day_dir)
-        .or_else(|_| output_path.strip_prefix(journal_root))
+        .strip_prefix(journal_root)
         .ok()
         // Day-index fields are logical links, not native filesystem spellings.
         .and_then(|path| {
@@ -652,7 +652,9 @@ fn summarize_output_file(
 }
 
 fn derived_output_path(day_dir: &Path, request: &Map<String, Value>) -> Option<PathBuf> {
-    let output = request.get("output")?;
+    let output = request
+        .get("output")
+        .filter(|output| !matches!(output, Value::Null | Value::Bool(false)) && *output != "")?;
     let name = request.get("name").and_then(Value::as_str)?;
     let name = match name.split_once(':') {
         Some((app, name)) => format!("_{app}_{name}"),
@@ -1248,7 +1250,7 @@ mod tests {
     fn day_index_summarizes_daily_plain_and_facet_output_files() {
         let directory = tempdir().unwrap();
         let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
-        let day_dir = directory.path().join("19700101");
+        let day_dir = directory.path().join("chronicle/19700101");
         fs::create_dir_all(day_dir.join("talents/work")).unwrap();
         fs::write(day_dir.join("talents/plain.md"), "plain").unwrap();
         fs::write(day_dir.join("talents/work/_app_facet.json"), "{}").unwrap();
@@ -1263,15 +1265,21 @@ mod tests {
         complete_with_request(&store, "one", &plain);
         complete_with_request(&store, "two", &facet);
         let rows = day_rows(&store, "19700101");
-        assert_eq!(rows[0]["output_file"], "talents/plain.md");
-        assert_eq!(rows[1]["output_file"], "talents/work/_app_facet.json");
+        assert_eq!(
+            rows[0]["output_file"],
+            "chronicle/19700101/talents/plain.md"
+        );
+        assert_eq!(
+            rows[1]["output_file"],
+            "chronicle/19700101/talents/work/_app_facet.json"
+        );
     }
 
     #[test]
     fn day_index_summarizes_segment_and_segment_facet_output_files() {
         let directory = tempdir().unwrap();
         let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
-        let day_dir = directory.path().join("19700101");
+        let day_dir = directory.path().join("chronicle/19700101");
         fs::create_dir_all(day_dir.join("segment/talents")).unwrap();
         fs::create_dir_all(day_dir.join("focus/other/talents/work")).unwrap();
         fs::write(day_dir.join("segment/talents/plain.md"), "plain").unwrap();
@@ -1292,10 +1300,13 @@ mod tests {
         complete_with_request(&store, "one", &segment);
         complete_with_request(&store, "two", &facet);
         let rows = day_rows(&store, "19700101");
-        assert_eq!(rows[0]["output_file"], "segment/talents/plain.md");
+        assert_eq!(
+            rows[0]["output_file"],
+            "chronicle/19700101/segment/talents/plain.md"
+        );
         assert_eq!(
             rows[1]["output_file"],
-            "focus/other/talents/work/_app_facet.json"
+            "chronicle/19700101/focus/other/talents/work/_app_facet.json"
         );
     }
 
@@ -1303,7 +1314,7 @@ mod tests {
     fn day_index_summarizes_output_path_override_in_day_and_journal_root() {
         let directory = tempdir().unwrap();
         let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
-        let day_dir = directory.path().join("19700101");
+        let day_dir = directory.path().join("chronicle/19700101");
         let day_override = day_dir.join("custom.md");
         let root_override = directory.path().join("shared/output.json");
         fs::create_dir_all(root_override.parent().unwrap()).unwrap();
@@ -1321,8 +1332,31 @@ mod tests {
         complete_with_request(&store, "one", &in_day);
         complete_with_request(&store, "two", &in_root);
         let rows = day_rows(&store, "19700101");
-        assert_eq!(rows[0]["output_file"], "custom.md");
+        assert_eq!(rows[0]["output_file"], "chronicle/19700101/custom.md");
         assert_eq!(rows[1]["output_file"], "shared/output.json");
+    }
+
+    #[test]
+    fn day_index_names_no_file_for_a_run_that_writes_none() {
+        let directory = tempdir().unwrap();
+        let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
+        let talents = directory.path().join("chronicle/19700101/talents");
+        fs::create_dir_all(&talents).unwrap();
+        fs::write(talents.join("plain.md"), "an earlier run's").unwrap();
+        for (use_id, output) in [
+            ("one", json!(null)),
+            ("two", json!("")),
+            ("three", json!(false)),
+        ] {
+            let request = serde_json::from_value(json!({
+                "name":"plain", "day":"19700101", "output":output
+            }))
+            .unwrap();
+            complete_with_request(&store, use_id, &request);
+        }
+        for row in day_rows(&store, "19700101") {
+            assert!(row["output_file"].is_null(), "{row}");
+        }
     }
 
     #[test]

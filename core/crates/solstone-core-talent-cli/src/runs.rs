@@ -7,8 +7,24 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+/// Find a run's log, still active or completed. Completion renames an active log,
+/// so a log missed by both scans is looked for once more under its final name.
 pub(crate) fn find_run_file(talents_dir: &Path, use_id: &str) -> Option<PathBuf> {
-    for suffix in [".jsonl", "_active.jsonl"] {
+    find_run_file_with(talents_dir, use_id, || {})
+}
+
+fn find_run_file_with(
+    talents_dir: &Path,
+    use_id: &str,
+    mut between_scans: impl FnMut(),
+) -> Option<PathBuf> {
+    for (scan, suffix) in [".jsonl", "_active.jsonl", ".jsonl"]
+        .into_iter()
+        .enumerate()
+    {
+        if scan > 0 {
+            between_scans();
+        }
         let entries = fs::read_dir(talents_dir).ok()?;
         for entry in entries.flatten() {
             let subdir = entry.path();
@@ -95,6 +111,26 @@ mod tests {
             find_run_file(&talents, "run-c"),
             Some(talents.join("complete-second/run-c.jsonl"))
         );
+    }
+
+    #[test]
+    fn a_run_that_completes_between_the_scans_is_found() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let talents = root.path().join("talents");
+        write_run(
+            &talents,
+            "demo",
+            "run-m_active.jsonl",
+            r#"{"event":"request","use_id":"run-m"}"#,
+        );
+        let active = talents.join("demo/run-m_active.jsonl");
+        let completed = talents.join("demo/run-m.jsonl");
+        let found = find_run_file_with(&talents, "run-m", || {
+            if active.is_file() {
+                fs::rename(&active, &completed).expect("the run completes");
+            }
+        });
+        assert_eq!(found, Some(completed));
     }
 
     fn write_run(talents: &Path, dir: &str, name: &str, body: impl AsRef<[u8]>) {

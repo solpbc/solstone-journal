@@ -363,3 +363,48 @@ async fn prepared_dispatch_persists_identity_before_send_and_failure_sends_nothi
     assert_eq!(sent.unwrap(), observed);
     assert_ne!(refused.unwrap(), observed);
 }
+
+#[cfg(unix)]
+#[tokio::test(flavor = "current_thread")]
+async fn a_live_error_that_does_not_end_the_run_keeps_the_wait_going() {
+    use tokio::io::AsyncWriteExt;
+    let journal = tempfile::tempdir().unwrap();
+    fs::create_dir_all(journal.path().join("health")).unwrap();
+    let listener =
+        tokio::net::UnixListener::bind(journal.path().join("health/callosum.sock")).unwrap();
+    write_use(
+        journal.path(),
+        "1",
+        true,
+        br#"{"event":"request","use_id":"1","name":"weekly_reflection"}"#,
+    );
+    let client = CortexRequestClient::with_allocator(
+        journal.path(),
+        CortexRequestPolicy::interactive(),
+        UseIdAllocator::new(|| Some(1)),
+    );
+    let publish = async {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        for event in [
+            r#"{"tract":"cortex","event":"error","use_id":"1","terminal":false}"#,
+            r#"{"tract":"cortex","event":"finish","use_id":"1","output_changed":true}"#,
+        ] {
+            stream
+                .write_all(format!("{event}\n").as_bytes())
+                .await
+                .unwrap();
+        }
+        stream
+    };
+    let ids = ["1".to_owned()];
+    let (report, _stream) = tokio::join!(
+        client.wait_for_uses_with_deadline(&ids, Some(IO_DEADLINE)),
+        publish
+    );
+    let report = report.unwrap();
+    assert_eq!(report.completed["1"].end_state, UseEndState::Finish);
+    assert_eq!(
+        report.completed["1"].finish_fields.output_changed,
+        Some(true)
+    );
+}

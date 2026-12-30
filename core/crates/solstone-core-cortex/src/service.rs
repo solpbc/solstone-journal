@@ -112,12 +112,13 @@ fn execute_callable_with_store(
         .get("name")
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
-        .ok_or_else(|| "request missing name".to_string())?;
+        .ok_or_else(|| "request missing name".to_string())?
+        .to_owned();
 
     if cancel() {
         return Err("thinking cancelled".into());
     }
-    let (active_path, identity) = match store.claim_checked(name, &use_id, &request, cancel) {
+    let (active_path, identity) = match store.claim_checked(&name, &use_id, &request, cancel) {
         Ok(Some((path, identity))) => (path, identity),
         Ok(None) => return Err(format!("cortex use {use_id} for {name} is already claimed")),
         Err(err) => return Err(err.to_string()),
@@ -152,6 +153,19 @@ fn execute_callable_with_store(
             completed: false,
         });
     }
+    // The day index is written from the request, which a direct caller sends
+    // without the provider and model its start event resolved.
+    if let Some(start) = writer
+        .split(|byte| *byte == b'\n')
+        .filter_map(|line| serde_json::from_slice::<Map<String, Value>>(line).ok())
+        .find(|event| event.get("event").and_then(Value::as_str) == Some("start"))
+    {
+        for key in ["provider", "model"] {
+            if let Some(value) = start.get(key).filter(|value| !value.is_null()) {
+                request.insert(key.to_owned(), value.clone());
+            }
+        }
+    }
     // The talent wire deliberately omits caller context. Restore that context
     // at the Cortex boundary, just as the subprocess owner does for its bus.
     let mut terminal = Vec::new();
@@ -163,7 +177,7 @@ fn execute_callable_with_store(
     {
         let mut event: Map<String, Value> =
             serde_json::from_slice(line).map_err(|e| e.to_string())?;
-        event.insert("name".into(), Value::String(name.to_owned()));
+        event.insert("name".into(), Value::String(name.clone()));
         event.insert("use_id".into(), Value::String(use_id.clone()));
         if let Some(day) = request.get("day") {
             event.insert("day".into(), day.clone());
@@ -202,7 +216,7 @@ fn execute_callable_with_store(
         });
     }
 
-    let completed = store.complete_checked(&use_id, name, identity, Some(&request), cancel);
+    let completed = store.complete_checked(&use_id, &name, identity, Some(&request), cancel);
     if completed
         && !cancel()
         && let Some(mut fields) = finish
@@ -839,6 +853,42 @@ mod tests {
                 templates_dir: &self.templates_dir,
             }
         }
+    }
+
+    #[test]
+    fn a_direct_call_records_the_provider_and_model_that_answered() {
+        let fixture = TestFixture::new("call_talent");
+        let called = execute_callable_request(
+            &fixture.journal,
+            fixture.roots(),
+            serde_json::Map::from_iter([
+                ("name".into(), Value::String("call_talent".into())),
+                ("prompt".into(), Value::String("call".into())),
+                ("day".into(), Value::String("20231114".into())),
+            ]),
+            &|_req: &solstone_core_generate::GenerateRequest| Ok(mock_generated_response()),
+            1_700_000_000_000,
+            &|| false,
+        )
+        .unwrap();
+        assert!(called.completed);
+        let log = std::fs::read_to_string(
+            fixture
+                .journal
+                .join(format!("talents/call_talent/{}.jsonl", called.use_id)),
+        )
+        .unwrap();
+        let start = log
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .find(|event| event["event"] == "start")
+            .expect("a start event");
+        let index =
+            std::fs::read_to_string(fixture.journal.join("talents/20231114.jsonl")).unwrap();
+        let row: Value = serde_json::from_str(index.lines().next().unwrap()).unwrap();
+        assert_eq!(row["provider"], "test", "{row}");
+        assert_eq!(row["provider"], start["provider"]);
+        assert_eq!(row["model"], start["model"]);
     }
 
     #[test]
