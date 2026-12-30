@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - when the journal app's window is open at night, the night-sky background now uses less CPU when it updates each minute.
 - if the folder you typed for your journal was a symbolic link to another folder, setup could stay on its progress screen with no way to continue. setup now carries on to your journal's mark.
 - the solstone logo at the top of the setup window was hard to read at night in light mode. now it's easy to read at any hour.
+- setting up a journal could sometimes stop on the progress screen with no way to continue. now it tells you something went wrong and lets you try again.
 
 ## [2.0.125 (build 179)] - 2026-12-29
 

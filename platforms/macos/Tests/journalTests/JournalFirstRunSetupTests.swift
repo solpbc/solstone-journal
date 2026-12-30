@@ -1995,7 +1995,8 @@ extension JournalFirstRunModelTests {
     func anAnswerFromAnotherFolderIsRefused(linked: Bool) async throws {
         let folders = try LinkedFolders()
         defer { folders.remove() }
-        let world = try makeSetupWorld(root: linked ? folders.link : folders.target, configureRoot: true)
+        let world = try makeSetupWorld(root: linked ? folders.link : folders.target, configureRoot: true,
+                                      probes: [.incomplete, .incomplete, .incomplete])
         defer { world.refresh.release() }
         try seedContinuation(world.fixture.continuation, root: world.root)
         world.client.setGets([setupState(root: folders.other)])
@@ -2004,7 +2005,69 @@ extension JournalFirstRunModelTests {
 
         #expect(world.client.stateCalls == 1)
         #expect(world.fixture.model.setupState == nil)
-        #expect(world.fixture.model.route != .ritual(.mark))
+        expectSetupCanBeTriedAgain(world)
+        #expect(world.fixture.model.setupDiagnostic?.contains(folders.other.lastPathComponent) == true)
+        expectQuietLaunch(world)
+
+        // Trying again asks the journal again: the same answer says so again, a good one carries on.
+        await world.fixture.model.retrySetup()
+        #expect(world.client.stateCalls == 2)
+        expectSetupCanBeTriedAgain(world)
+        world.client.setGets([setupState(root: folders.target)])
+        await world.fixture.model.retrySetup()
+        #expect(world.fixture.model.route == .ritual(.mark))
+        #expect(world.fixture.model.errorMessage == nil)
+        #expect(world.fixture.model.setupDiagnostic == nil)
+    }
+
+    /// Answers from the right folder that contradict themselves, or lock a mark that can't be drawn.
+    @Test(arguments: ["undrawable mark", "choice without a save"])
+    func anUnusableFirstAnswerCanBeTriedAgain(problem: String) async throws {
+        let world = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: world.root)
+        var answer = setupState(root: world.root, choice: problem == "undrawable mark" ? nil : "later")
+        if problem == "undrawable mark" {
+            answer.mark = .init(render: nil, state: .locked, proposalID: nil)
+        }
+        world.client.setGets([answer])
+
+        await world.fixture.model.reconcileActivation()
+
+        #expect(world.fixture.model.setupState == nil)
+        expectSetupCanBeTriedAgain(world)
+        expectQuietLaunch(world)
+    }
+
+    /// A new journal has no mark until the app asks for one. When that fails there is still a step to
+    /// press on, and a second press can succeed.
+    @Test(arguments: ["refused", "unreachable"])
+    func aFirstMarkThatFailsCanBeAskedForAgain(problem: String) async throws {
+        let world = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { world.refresh.release() }
+        let model = world.fixture.model
+        try seedContinuation(world.fixture.continuation, root: world.root)
+        world.client.setGets([marklessUnavailableState(root: world.root)])
+        if problem == "refused" {
+            world.client.setPerforms([setupState(root: world.root.appendingPathComponent("elsewhere"))])
+        } else {
+            world.client.setError(.transport("fixture unavailable"))
+        }
+
+        await model.reconcileActivation()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while model.route != .ritual(.mark) || model.userOperationInFlight, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        try #require(model.route == .ritual(.mark))
+        #expect(model.showsMarkRegenerate)
+        #expect(!model.canCommitDisplayedMark)
+        world.client.setError(nil)
+        world.client.setPerforms([setupState(root: world.root)])
+        await model.regenerateDisplayedMark()
+        #expect(model.displayedProposalID == "proposal-1")
+        #expect(model.markFailure == nil)
         expectQuietLaunch(world)
     }
 
@@ -2028,7 +2091,7 @@ extension JournalFirstRunModelTests {
 
         #expect(world.client.stateCalls == 1)
         #expect(world.fixture.model.setupState == nil)
-        #expect(world.fixture.model.route != .ritual(.mark))
+        expectSetupCanBeTriedAgain(world)
         expectQuietLaunch(world)
     }
 
@@ -3221,6 +3284,18 @@ private final class TaskHolder: @unchecked Sendable {
 
 private func supervisorCount(_ trace: FirstRunTrace) async -> Int {
     await trace.snapshot().filter { $0 == "supervisor" }.count
+}
+
+/// What the progress step needs to show an error with its details, Try again and the way back.
+@MainActor
+private func expectSetupCanBeTriedAgain(_ world: SetupWorld) {
+    let model = world.fixture.model
+    #expect(model.route == .ritual(.setupProgress))
+    #expect(model.errorMessage == JournalCopy.setupRunnerFailed())
+    #expect(model.setupDiagnostic?.isEmpty == false)
+    #expect(model.handoffError == nil)
+    #expect(!model.userOperationInFlight)
+    #expect(model.pendingOperation == .none)
 }
 
 @MainActor

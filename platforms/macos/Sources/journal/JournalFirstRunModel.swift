@@ -1818,12 +1818,31 @@ final class JournalFirstRunModel {
         do {
             let answer = try await setupAnswer { try await $0.state() }
             guard stillCurrent(captured) else { return }
-            guard let state = consistentState(answer) else { return }
+            guard let state = consistentState(answer) else {
+                presentRefusedAnswer(answer)
+                return
+            }
             presentInteractiveState(state)
         } catch {
             guard stillCurrent(captured) else { return }
             await handleStateError(error)
         }
+    }
+
+    /// Setup has nothing to show without a usable answer, so say so where it can be tried again.
+    /// The details are untranslated values: both folders, then the mark's state.
+    private func presentRefusedAnswer(_ answer: SetupAnswer) {
+        setupState = nil
+        handoffError = nil
+        errorMessage = JournalCopy.setupRunnerFailed()
+        setupDiagnostic = Self.setupDetail("""
+            \(journalRoot.path)
+            journal_path=\(answer.state.journalPath)
+            mark.state=\(answer.state.mark.state.rawValue)
+            """)
+        failedOperationToken(.setup)
+        route = .ritual(.setupProgress)
+        stopRefresh()
     }
 
     private func routeWithoutIntent(captured: UInt64) async {
@@ -2131,11 +2150,22 @@ final class JournalFirstRunModel {
             } else {
                 guard stillCurrent(captured) else { return }
             }
-            guard let state = consistentState(answer) else { return }
+            guard let state = consistentState(answer) else {
+                showMarkStepAfterFailure()
+                return
+            }
             presentInteractiveState(state)
         } catch {
             await handleActionError(error, captured: captured, operation: .mark, conflictStaysOnMark: true)
         }
+    }
+
+    /// A new journal's first mark is asked for from the progress step, which has nothing to press.
+    /// The mark step says there is no mark yet and offers another try.
+    private func showMarkStepAfterFailure() {
+        guard route != .ritual(.mark) else { return }
+        route = .ritual(.mark)
+        syncRefresh()
     }
 
     private func handleStateError(_ error: Error) async {
@@ -2221,6 +2251,7 @@ final class JournalFirstRunModel {
             if errorMessage == nil { errorMessage = supervisorFailureMessage() }
         case .mark:
             markFailure = setupCopy?.mark.error ?? ""
+            showMarkStepAfterFailure()
         case .thinkingSave, .thinkingFinalize:
             thinkingFailure = JournalFirstRunCopy.thinkingFailed
         case .thinkingDownload:
