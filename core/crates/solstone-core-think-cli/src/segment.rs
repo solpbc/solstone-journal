@@ -576,8 +576,15 @@ fn think(
         && !refresh
         && let Some(continued) = sense_continuation(context, segment, stream, &segment_dir)
     {
-        let change =
-            write_sense_and_change(context, log, segment, stream, &segment_dir, &continued)?;
+        let change = save_sense_and_change(
+            context,
+            log,
+            segment,
+            stream,
+            &segment_dir,
+            &continued,
+            EarlierLists::Keep,
+        )?;
         log_sense(
             log,
             context,
@@ -594,6 +601,15 @@ fn think(
             .unwrap_or_default();
         log_change(log, context, segment, change_class, stream);
         if change_class == "redundant" {
+            remove_ended_lists(
+                context,
+                log,
+                segment,
+                stream,
+                &segment_dir,
+                &continued,
+                false,
+            )?;
             log_skip(log, context, "sense", segment, "continuation", stream);
             log_skip(log, context, "*", segment, "change_redundant", stream);
             let result = ModeResult::default();
@@ -654,6 +670,13 @@ fn think(
         // per-talent dispatch lifecycle before draining the Sense use.
         log_dispatch(log, context, segment, stream, sense_use);
     }
+    // The saved result of a run that asked nothing may be one that was only
+    // carried over, so it ends no earlier list.
+    let earlier = if sense_use.is_some() {
+        EarlierLists::End
+    } else {
+        EarlierLists::Keep
+    };
     let mut sense_observed = Vec::new();
     let mut result = sense_use.map_or_else(ModeResult::default, |sense_use| {
         drain_with_deadline_observed(
@@ -779,7 +802,15 @@ fn think(
     let Some(density) = sense_object.get("density").and_then(Value::as_str) else {
         return Ok(failed("sense (output_invalid)"));
     };
-    let change = write_sense_and_change(context, log, segment, stream, &segment_dir, sense_object)?;
+    let change = save_sense_and_change(
+        context,
+        log,
+        segment,
+        stream,
+        &segment_dir,
+        sense_object,
+        earlier,
+    )?;
     log_sense(log, context, segment, density, stream);
     let change_class = change
         .get("change_class")
@@ -6482,6 +6513,16 @@ fn normalize_sense_subjects(sense: &Map<String, Value>) -> Map<String, Value> {
     normalized
 }
 
+/// What saving a result does with the lists an earlier one left.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EarlierLists {
+    /// The result is the segment's own: a list it says is empty goes.
+    End,
+    /// The result may still be replaced by a run of Sense, so nothing goes yet.
+    Keep,
+}
+
+/// Save a finished result and everything derived from it.
 pub(crate) fn write_sense_and_change<W: std::io::Write>(
     context: &ThinkContext,
     log: &mut RunLogWriter<W>,
@@ -6489,6 +6530,115 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
     stream: Option<&str>,
     segment: &std::path::Path,
     sense: &Map<String, Value>,
+) -> Result<Value, String> {
+    save_sense_and_change(
+        context,
+        log,
+        segment_name,
+        stream,
+        segment,
+        sense,
+        EarlierLists::End,
+    )
+}
+
+/// Remove what an earlier result listed and `sense` says is no longer there: the
+/// people and things in `sense.md`, and the meeting's speakers. A result without
+/// those fields says nothing about them.
+fn remove_ended_lists<W: std::io::Write>(
+    context: &ThinkContext,
+    log: &mut RunLogWriter<W>,
+    segment_name: &str,
+    stream: Option<&str>,
+    segment: &std::path::Path,
+    sense: &Map<String, Value>,
+    transaction: bool,
+) -> Result<(), String> {
+    let remove = |path: &std::path::Path| match std::fs::remove_file(path) {
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error.to_string()),
+    };
+    let talents = segment.join("talents");
+    let no_entities = sense
+        .get("entities")
+        .and_then(Value::as_array)
+        .is_some_and(Vec::is_empty);
+    let sense_md = talents.join("sense.md");
+    let receipt = sense_md.with_extension("md.display");
+    if (transaction || no_entities)
+        && [&sense_md, &receipt]
+            .iter()
+            .any(|path| std::fs::symlink_metadata(path).is_ok_and(|entry| entry.is_file()))
+    {
+        let publication =
+            solstone_core_journal_io::hold_lock_checked(&receipt, LockOptions::default(), &|| {
+                context.checkpoint()
+            })
+            .map_err(|error| error.to_string())?;
+        context.checkpoint()?;
+        // The list goes first: a receipt alone is never shown.
+        let ended = remove(&sense_md)?;
+        let receipt_removed =
+            if std::fs::symlink_metadata(&receipt).is_ok_and(|entry| entry.is_file()) {
+                remove(&receipt)
+            } else {
+                Ok(false)
+            };
+        drop(publication);
+        // Before anything else can stop this run: the next one finds no list to
+        // remove, so it would never tell Search.
+        if ended {
+            queue_removed_list(context, log, segment_name, stream, &sense_md);
+        }
+        receipt_removed?;
+    }
+    if sense
+        .get("meeting_detected")
+        .is_some_and(|met| !python_truthy(met))
+    {
+        context.checkpoint()?;
+        remove(&talents.join("speakers.json"))?;
+    }
+    Ok(())
+}
+
+/// Have Search drop a list that is gone. The ordinary publication path reads the
+/// saved file, so it can't be used for one that was removed.
+fn queue_removed_list<W: std::io::Write>(
+    context: &ThinkContext,
+    log: &mut RunLogWriter<W>,
+    segment_name: &str,
+    stream: Option<&str>,
+    path: &std::path::Path,
+) {
+    use solstone_core_indexer_store::{SavedPublicationAttempt, SavedPublicationOutcome};
+    let cause = context.index.enqueue_path(&context.journal, path).err();
+    let attempt = SavedPublicationAttempt {
+        path: solstone_core_journal_io::jsonl_integrity::journal_relative_path(
+            &context.journal,
+            path,
+        )
+        .unwrap_or_else(|| path.display().to_string()),
+        outcome: if cause.is_none() {
+            SavedPublicationOutcome::Queued
+        } else {
+            SavedPublicationOutcome::Failed
+        },
+        warnings: Vec::new(),
+        cause,
+    };
+    log_index_enqueue(log, context, segment_name, stream, &attempt);
+}
+
+pub(crate) fn save_sense_and_change<W: std::io::Write>(
+    context: &ThinkContext,
+    log: &mut RunLogWriter<W>,
+    segment_name: &str,
+    stream: Option<&str>,
+    segment: &std::path::Path,
+    sense: &Map<String, Value>,
+    earlier: EarlierLists,
 ) -> Result<Value, String> {
     if (context.cancel_checkpoint)() {
         return Err("thinking cancelled".into());
@@ -6647,6 +6797,17 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
                     .unwrap_or(Value::Array(Vec::new())),
             )?;
             published.insert(speakers_json_path.clone());
+        }
+        if earlier == EarlierLists::End {
+            remove_ended_lists(
+                context,
+                log,
+                segment_name,
+                stream,
+                segment,
+                sense,
+                transaction,
+            )?;
         }
         let stream_resolved = Some(stream.unwrap_or(DEFAULT_STREAM));
         let predecessor = resolve_predecessor(
@@ -11810,6 +11971,72 @@ mod transient_detection_retry_tests {
             .unwrap()
             .filter(|record| record.held)
             .map(|record| record.reason)
+    }
+
+    /// The saved result may be one that was only carried over, or another run's.
+    /// Only an answer of Sense ends what an earlier one listed.
+    #[test]
+    fn a_sense_that_failed_or_never_ran_leaves_the_earlier_lists() {
+        for skipped in [true, false] {
+            let (_root, mut ctx, _, dir) =
+                setup_retry_context("20261209", "desktop", "090000_60", false, false);
+            std::fs::write(
+                ctx.talent_root.join("sense.md"),
+                "{\n\"type\":\"generate\",\"schedule\":\"segment\",\"priority\":1,\"output\":\"json\",\"max_output_tokens\":1024\n}\nprompt",
+            )
+            .unwrap();
+            let talents = dir.join("talents");
+            let mut log = RunLogWriter::open(&ctx.journal, &ctx.day, "segment");
+            let earlier = serde_json::json!({"density":"active","content_type":"meeting",
+                "activity_summary":"Talked.","entities":[{"type":"Person","name":"Mina"}],
+                "facets":[],"meeting_detected":true,"speakers":["Mina"]});
+            write_sense_and_change(
+                &ctx,
+                &mut log,
+                "090000_60",
+                Some("desktop"),
+                &dir,
+                earlier.as_object().unwrap(),
+            )
+            .unwrap();
+            let lists = ["sense.md", "speakers.json"].map(|name| talents.join(name));
+            let kept = lists.clone().map(|path| std::fs::read(path).unwrap());
+            std::fs::write(
+                talents.join("sense.json"),
+                r#"{"density":"active","content_type":"work","activity_summary":"Read.","entities":[],"facets":[],"meeting_detected":false}"#,
+            )
+            .unwrap();
+            let attempts = if skipped {
+                Vec::new()
+            } else {
+                vec![(Some(refusal("schema_invalid", false)), End::Error)]
+            };
+            let cortex = Attempts::install(&mut ctx, attempts);
+            let skip = if skipped {
+                vec!["sense".to_owned()]
+            } else {
+                Vec::new()
+            };
+            let result = run(
+                &ctx,
+                &mut log,
+                "090000_60",
+                false,
+                Some("desktop"),
+                1,
+                None,
+                false,
+                &skip,
+            )
+            .unwrap();
+            assert_eq!(cortex.dispatched(), usize::from(!skipped));
+            assert_eq!(result.failed != 0, !skipped, "{result:?}");
+            assert_eq!(
+                lists.map(|path| std::fs::read(path).ok()),
+                kept.map(Some),
+                "skipped {skipped}"
+            );
+        }
     }
 
     /// Dispatch one selected talent and drain it, second attempt included.

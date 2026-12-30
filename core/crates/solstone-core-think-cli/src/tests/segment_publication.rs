@@ -16,7 +16,7 @@ use solstone_core_indexer_store::db::open_index;
 use super::*;
 use crate::context::{CortexBoundary, IndexBoundary, ThinkContext};
 use crate::run_log::RunLogWriter;
-use crate::segment::write_sense_and_change;
+use crate::segment::{EarlierLists, save_sense_and_change, write_sense_and_change};
 
 fn drain_and_stored_chunk_facet_ids(
     journal: &Path,
@@ -81,6 +81,14 @@ fn transaction_publication_keeps_merchant_in_summary_and_entities_only() {
     );
     for name in ["activity.md", "sense.md", "topics.md"] {
         assert!(!talents.join(name).exists());
+    }
+    // A list from before the segment held transactions goes with the next one.
+    for name in ["sense.md", "sense.md.display"] {
+        fs::write(talents.join(name), "earlier").unwrap();
+    }
+    publish().unwrap();
+    for name in ["sense.md", "sense.md.display"] {
+        assert!(!talents.join(name).exists(), "{name}");
     }
     fs::remove_file(segment.join("transaction_summary.md")).unwrap();
     fs::remove_file(talents.join("facets.json")).unwrap();
@@ -373,10 +381,11 @@ fn actual_results_with_entities_indexes_activity_sense_md_and_sense_json() {
         "Sprint planning"
     ));
 
+    // 4. A result that lists no one takes the earlier list with it, from the
+    // segment and from search.
     let sense_md_path = segment_dir.join("talents/sense.md");
-    let original_sense_md = fs::read_to_string(&sense_md_path).unwrap();
-
-    // 4. Empty-entity second call leaves first sense.md bytes in place
+    let receipt_path = segment_dir.join("talents/sense.md.display");
+    assert!(sense_md_path.is_file() && receipt_path.is_file());
     let empty_entity_sense = serde_json::json!({
         "density": "active",
         "content_type": "work",
@@ -395,9 +404,202 @@ fn actual_results_with_entities_indexes_activity_sense_md_and_sense_json() {
     )
     .unwrap();
     log2.finish().unwrap();
+    let attempts = oplog_records(&context.journal, DAY, "segment")
+        .into_iter()
+        .filter(|row| row["event"] == "index.enqueue")
+        .collect::<Vec<_>>();
+    assert!(attempts.iter().all(|row| row["outcome"] != "failed"));
+    let removal = attempts
+        .iter()
+        .rfind(|row| row["path"].as_str().unwrap().ends_with("sense.md"))
+        .unwrap();
+    assert_eq!(removal["outcome"], "queued");
 
-    let post_sense_md = fs::read_to_string(&sense_md_path).unwrap();
-    assert_eq!(post_sense_md, original_sense_md);
+    assert!(!sense_md_path.exists());
+    assert!(!receipt_path.exists());
+    assert!(!drain_and_chunk_text_contains(
+        &context.journal,
+        rel_sense_md,
+        "Alice Developer"
+    ));
+    assert!(drain_and_chunk_text_contains(
+        &context.journal,
+        rel_activity,
+        "Sprint planning"
+    ));
+}
+
+#[test]
+fn a_result_without_a_meeting_takes_the_earlier_speakers_with_it() {
+    let (_journal, context) = fixture_journal();
+    let segment = context.day_dir.join("default/120000_60");
+    let speakers = segment.join("talents/speakers.json");
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    let mut publish = |sense: Value| {
+        write_sense_and_change(
+            &context,
+            &mut log,
+            "120000_60",
+            Some("default"),
+            &segment,
+            sense.as_object().unwrap(),
+        )
+    };
+    let result = |meeting: bool, speakers: Value| {
+        serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Talked.",
+            "entities":[],"facets":[],"meeting_detected":meeting,"speakers":speakers})
+    };
+    let saved = || serde_json::from_slice::<Value>(&fs::read(&speakers).unwrap()).unwrap();
+    publish(result(true, serde_json::json!(["Mina", "Tom"]))).unwrap();
+    publish(result(true, serde_json::json!(["Mina"]))).unwrap();
+    assert_eq!(saved(), serde_json::json!(["Mina"]));
+    publish(result(false, serde_json::json!([]))).unwrap();
+    assert!(!speakers.exists());
+    // Nothing to remove the second time.
+    publish(result(false, serde_json::json!([]))).unwrap();
+    assert!(!speakers.exists());
+}
+
+#[test]
+fn a_result_that_was_never_saved_leaves_the_earlier_lists() {
+    let (_journal, mut context) = fixture_journal();
+    let segment = context.day_dir.join("default/120000_60");
+    let talents = segment.join("talents");
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    let before = serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Talked.",
+        "entities":[{"type":"Person","name":"Mina"}],"facets":[],"meeting_detected":true,"speakers":["Mina"]});
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("default"),
+        &segment,
+        before.as_object().unwrap(),
+    )
+    .unwrap();
+    let kept = ["sense.md", "speakers.json"].map(|name| fs::read(talents.join(name)).unwrap());
+    let after = serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Read.",
+        "entities":[],"facets":[],"meeting_detected":false,"speakers":[]});
+    context.cancel_checkpoint = Arc::new(|| true);
+    assert!(
+        write_sense_and_change(
+            &context,
+            &mut log,
+            "120000_60",
+            Some("default"),
+            &segment,
+            after.as_object().unwrap(),
+        )
+        .is_err()
+    );
+    assert_eq!(
+        ["sense.md", "speakers.json"].map(|name| fs::read(talents.join(name)).unwrap()),
+        kept
+    );
+    // A result that doesn't say who or what was there says nothing about the
+    // earlier lists.
+    context.cancel_checkpoint = Arc::new(|| false);
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("default"),
+        &segment,
+        serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Read.","facets":[]})
+            .as_object()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        ["sense.md", "speakers.json"].map(|name| fs::read(talents.join(name)).unwrap()),
+        kept
+    );
+}
+
+/// A result carried over from the segment before may turn out not to hold, and then
+/// the model is asked. Until it answers, the earlier lists stay where they are.
+#[test]
+fn a_carried_over_result_leaves_the_earlier_lists_until_it_is_known_to_hold() {
+    let (_journal, context) = fixture_journal();
+    let segment = context.day_dir.join("default/120000_60");
+    let talents = segment.join("talents");
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    let mut save = |sense: Value, earlier| {
+        save_sense_and_change(
+            &context,
+            &mut log,
+            "120000_60",
+            Some("default"),
+            &segment,
+            sense.as_object().unwrap(),
+            earlier,
+        )
+        .unwrap();
+    };
+    let listed = || {
+        drain_and_chunk_text_contains(
+            &context.journal,
+            "20260813/default/120000_60/talents/sense.md",
+            "Mina",
+        )
+    };
+    save(
+        serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Talked.",
+            "entities":[{"type":"Person","name":"Mina"}],"facets":[],"meeting_detected":true,"speakers":["Mina"]}),
+        EarlierLists::End,
+    );
+    assert!(listed());
+    let carried = serde_json::json!({"density":"active","content_type":"work","activity_summary":"Read.",
+        "entities":[],"facets":[],"meeting_detected":false,"continuation_of":"115900_60"});
+    save(carried.clone(), EarlierLists::Keep);
+    assert!(talents.join("sense.md").is_file() && talents.join("speakers.json").is_file());
+    assert!(listed());
+    save(carried, EarlierLists::End);
+    assert!(!talents.join("sense.md").exists() && !talents.join("speakers.json").exists());
+    assert!(!listed());
+}
+
+/// The next run finds no list to remove, so this one has to tell Search.
+#[test]
+fn search_drops_a_removed_list_even_when_the_run_stops_right_after() {
+    let (_journal, mut context) = fixture_journal();
+    let segment = context.day_dir.join("default/120000_60");
+    let sense_md = segment.join("talents/sense.md");
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    let mut save = |context: &ThinkContext, sense: Value| {
+        write_sense_and_change(
+            context,
+            &mut log,
+            "120000_60",
+            Some("default"),
+            &segment,
+            sense.as_object().unwrap(),
+        )
+    };
+    let listed = |context: &ThinkContext| {
+        drain_and_chunk_text_contains(
+            &context.journal,
+            "20260813/default/120000_60/talents/sense.md",
+            "Mina",
+        )
+    };
+    save(
+        &context,
+        serde_json::json!({"density":"active","content_type":"meeting","activity_summary":"Talked.",
+            "entities":[{"type":"Person","name":"Mina"}],"facets":[],"meeting_detected":true,"speakers":["Mina"]}),
+    )
+    .unwrap();
+    assert!(listed(&context));
+    let gone = sense_md.clone();
+    context.cancel_checkpoint = Arc::new(move || !gone.exists());
+    let stopped = save(
+        &context,
+        serde_json::json!({"density":"active","content_type":"work","activity_summary":"Read.",
+            "entities":[],"facets":[],"meeting_detected":false}),
+    );
+    assert!(stopped.is_err());
+    assert!(!sense_md.exists());
+    assert!(!listed(&context));
 }
 
 #[test]

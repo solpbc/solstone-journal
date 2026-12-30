@@ -47,6 +47,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone call thinking local status`, `keys show` and four more commands now stop and tell you when you type something they don't take, instead of ignoring it.
 - on the thinking view, local thinking that's on and waiting to be confirmed now says "not ready" instead of "off", and a GPU check that failed no longer points you to the minimum requirements.
 - on linux, `solstone journal think --dry-run` could wake the built-in model just to show you what would run. the model now stays asleep.
+- when your journal looked at a recording again and found nobody in it, the names from the first time could stay and still come up in search. now the recording drops them the next time your journal looks at it.
 
 ## [2.0.126] - 2026-12-30
 
