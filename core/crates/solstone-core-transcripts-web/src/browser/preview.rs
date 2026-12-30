@@ -1530,7 +1530,10 @@ fn without_screen_marks(line: &str) -> String {
 }
 
 /// Saved screen text of one or more lines as one preview line. Each line is
-/// masked before its marks go, so a mark can't keep a secret from the mask.
+/// masked before its marks go, so a mark can't keep a secret from the mask. A
+/// control character nobody sees after a prompt would be masked as its answer,
+/// and the real one on the next line shown. One inside a secret stays, so the
+/// secret is still masked whole.
 fn screen_words(text: &str) -> String {
     let mut words = String::new();
     for line in text.lines() {
@@ -1539,7 +1542,9 @@ fn screen_words(text: &str) -> String {
         }
         words.push(' ');
         words.push_str(&without_screen_marks(
-            &solstone_core_format::content::screen_text::redact_inline(line),
+            &solstone_core_format::content::screen_text::redact_inline(
+                line.trim_end_matches(|ch: char| ch.is_control() || ch.is_whitespace()),
+            ),
         ));
     }
     clean_line(&words)

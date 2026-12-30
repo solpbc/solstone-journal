@@ -4870,6 +4870,48 @@ fn a_terminal_preview_leads_with_what_was_printed() {
     assert_eq!(preview(&[nothing, printed]), is("the line snapped", 1));
 }
 
+/// Saved text is shown as one line, so a prompt and what was typed under it
+/// are masked together.
+#[test]
+fn a_screen_preview_hides_a_secret_typed_under_its_prompt() {
+    let mut wrong = Vec::new();
+    for content in [
+        json!({"visible_text": "Password:\nhunter2"}),
+        json!({"text": "kites\nPassword:\n\nhunter2\nlanded"}),
+        json!({"text": "[sudo] password for kite:\r\nhunter2"}),
+        // A control character nobody sees is not the prompt's answer.
+        json!({"text": "Password:\u{f}\nhunter2"}),
+        json!({"text": "Password:\u{f}\n\u{f}\nhunter2"}),
+        json!({"text": "Password:\u{f} \nhunter2"}),
+        // One inside a secret doesn't split it.
+        json!({"text": "DB_PASSWORD=hun\u{f}ter2"}),
+        json!({"text": "API_KEY=\u{1b}[1mhunter2"}),
+        json!({"anything": {"text": "Password:\nPassword:\nhunter2"}}),
+    ] {
+        let temporary = TempDir::new().unwrap();
+        let path = temporary.path().join("screen.jsonl");
+        write_file(
+            &path,
+            json!({"timestamp": 0, "content": content}).to_string(),
+        );
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            temporary.path(),
+            None,
+            &[path],
+            0,
+            3,
+            &mut lines,
+            &mut false,
+        );
+        let shown = lines.iter().map(|line| &line.text).collect::<Vec<_>>();
+        if shown.is_empty() || shown.iter().any(|line| line.contains("ter2")) {
+            wrong.push(format!("{content} shows {shown:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A screen can be saved while a line is typed. The finished line is what the
 /// entry shows, and a line that was whole stays as it is.
 #[test]

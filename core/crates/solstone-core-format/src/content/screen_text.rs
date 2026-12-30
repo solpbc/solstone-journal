@@ -529,8 +529,23 @@ fn is_non_secret_literal(value: &str) -> bool {
         )
 }
 
-fn mask_known_secret_tokens(line: &str) -> String {
-    let line = JWT_RE.replace_all(line, "${1}[REDACTED]");
+/// Mask the keys that are known by how they are written, and guess at nothing.
+pub(crate) fn mask_known_secret_tokens(line: &str) -> String {
+    mask_and_list_known_tokens(line, &mut Vec::new())
+}
+
+/// The keys that [`mask_known_secret_tokens`] masks in `line`.
+pub(crate) fn known_secret_tokens(line: &str) -> Vec<String> {
+    let mut keys = Vec::new();
+    mask_and_list_known_tokens(line, &mut keys);
+    keys
+}
+
+fn mask_and_list_known_tokens(line: &str, keys: &mut Vec<String>) -> String {
+    let line = JWT_RE.replace_all(line, |captures: &regex::Captures<'_>| {
+        keys.push(captures[2].to_owned());
+        format!("{}[REDACTED]", &captures[1])
+    });
     let mut output = String::with_capacity(line.len());
     let mut cursor = 0;
     while cursor < line.len() {
@@ -550,6 +565,7 @@ fn mask_known_secret_tokens(line: &str) -> String {
         if !trailing_ident && is_valid_prefixed_secret(token) {
             output.push_str(&line[cursor..token_start]);
             output.push_str("[REDACTED]");
+            keys.push(token.to_owned());
         } else {
             output.push_str(&line[cursor..match_end]);
         }

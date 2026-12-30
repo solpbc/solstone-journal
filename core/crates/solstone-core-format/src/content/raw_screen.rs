@@ -498,12 +498,18 @@ fn redact_terminal_preserving_escapes(content: &str) -> String {
     let mut result = String::with_capacity(content.len());
     let mut raw_line = String::new();
     let mut plain_line = String::new();
+    let mut redact_following = false;
     let mut conceal = false;
     let mut characters = content.chars().peekable();
     while let Some(character) = characters.next() {
         match character {
             '\n' => {
-                flush_redacted_line(&mut result, &mut raw_line, &mut plain_line);
+                flush_redacted_line(
+                    &mut result,
+                    &mut raw_line,
+                    &mut plain_line,
+                    &mut redact_following,
+                );
                 result.push('\n');
             }
             '\u{1b}' => match characters.peek().copied() {
@@ -579,13 +585,40 @@ fn redact_terminal_preserving_escapes(content: &str) -> String {
             }
         }
     }
-    flush_redacted_line(&mut result, &mut raw_line, &mut plain_line);
+    flush_redacted_line(
+        &mut result,
+        &mut raw_line,
+        &mut plain_line,
+        &mut redact_following,
+    );
     result
 }
 
-fn flush_redacted_line(result: &mut String, raw_line: &mut String, plain_line: &mut String) {
-    let redacted = super::screen_text::redact_inline(plain_line);
-    if redacted == *plain_line {
+/// Write a line as it was captured, or as it reads masked when it holds a
+/// secret. `redact_following` says that the line above was a bare prompt.
+fn flush_redacted_line(
+    result: &mut String,
+    raw_line: &mut String,
+    plain_line: &mut String,
+    redact_following: &mut bool,
+) {
+    use super::screen_text::{known_secret_tokens, redact_line_with_state};
+    // As `sanitize_terminal` reads it: a control character nobody sees is
+    // neither a prompt's answer nor a line.
+    let seen = |line: &str| {
+        line.chars()
+            .filter(|ch| *ch == '\t' || !ch.is_control())
+            .collect::<String>()
+    };
+    let line = seen(plain_line);
+    let mut redacted = redact_line_with_state(&line, redact_following);
+    // Terminals draw a border in letters between two such characters, which
+    // then are all that tells a key from the border beside it. A key goes only
+    // after the rest: a secret it starts would be taken for masked already.
+    for key in known_secret_tokens(plain_line) {
+        redacted = redacted.replace(&key, "[REDACTED]");
+    }
+    if redacted == line {
         result.push_str(raw_line);
     } else {
         result.push_str(&redacted);
@@ -1636,6 +1669,84 @@ mod tests {
                 json!({"label":"label β", "target":"https://b.test/μ"}),
             ]
         );
+    }
+
+    #[test]
+    fn a_secret_typed_under_its_prompt_is_redacted_beside_kept_escapes() {
+        let mut wrong = Vec::new();
+        for (content, shown) in [
+            ("Password:\nhunter2\n$ ls", "[REDACTED]\n[REDACTED]\n$ ls"),
+            // An empty line is no answer yet, whatever colour it is.
+            (
+                "Password:\n\n\x1b[0m\nhunter2\nok",
+                "[REDACTED]\n\n\x1b[0m\n[REDACTED]\nok",
+            ),
+            (
+                "\x1b[1mPass\x1b[32mword:\x1b[0m\n\x1b[31mhunter2\x1b[0m\nok",
+                "[REDACTED]\n[REDACTED]\nok",
+            ),
+            (
+                "Password:\nPassword:\nhunter2\nok",
+                "[REDACTED]\n[REDACTED]\n[REDACTED]\nok",
+            ),
+            ("Password:\r\nhunter2\r\nok", "[REDACTED]\n[REDACTED]\nok"),
+            // Terminals leave control characters that nobody sees after a prompt.
+            ("Password:\x0f\nhunter2\nok", "[REDACTED]\n[REDACTED]\nok"),
+            (
+                "Password:\n\x0f\nhunter2\nok",
+                "[REDACTED]\n\x0f\n[REDACTED]\nok",
+            ),
+            ("Password:\x0fhunter2\nok", "Password:[REDACTED]\nok"),
+            // A border drawn right beside a key doesn't hide it from the mask.
+            (
+                "\x0ex\x0fAKIAABCDEFGHIJKLMNOP\x0ex\x0f\nok",
+                "x[REDACTED]x\nok",
+            ),
+            (
+                "\x0ex\x0feyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.SflKxwRJSMeKKF2QT4\nok",
+                "x[REDACTED]\nok",
+            ),
+            // A key that starts a longer secret, or is split by such a character,
+            // is masked with the rest of it.
+            (
+                "password: AKIAABCDEFGHIJKLMNOP:hunter2\nok",
+                "password: [REDACTED]\nok",
+            ),
+            (
+                "vault --token AKIAABCDEFGHIJKLMNOP:hunter2\nok",
+                "vault --token [REDACTED]\nok",
+            ),
+            ("AKIAABCDEFGHIJKLMN\x0fOP\nok", "[REDACTED]\nok"),
+            ("bell\x07 and\x0f tab\tkept", "bell\x07 and\x0f tab\tkept"),
+            // Lines with nothing to hide keep their colours.
+            (
+                "\x1b[32mok\x1b[0m\n\x1b[1mdone\x1b[0m",
+                "\x1b[32mok\x1b[0m\n\x1b[1mdone\x1b[0m",
+            ),
+            ("Password: hunter2\nnext", "Password: [REDACTED]\nnext"),
+        ] {
+            let got = redact_terminal_preserving_escapes(content);
+            if got != shown {
+                wrong.push(format!("{content:?} gave {got:?}, not {shown:?}"));
+            }
+        }
+        // What the ordinary path shows and hides, line by line.
+        for content in [
+            "enter the new password:\nthe garden is wet\nand cold",
+            "Password:\n---\nhunter2",
+            "Password:\nPassword: hunter2\nok",
+            "\x0ePassword:\x0f\r\n\x07hunter2\x07",
+            "Authorization: Bearer eyJhbGciOiJkaXIi.eyJzdWIiOiIx.SflKxwRJSMeKKF.2QT4fwpM.hunter2",
+        ] {
+            let got = redact_terminal_preserving_escapes(content);
+            let sibling = sanitize_terminal(content).text;
+            if got != sibling {
+                wrong.push(format!(
+                    "{content:?} gave {got:?}, but {sibling:?} elsewhere"
+                ));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]
