@@ -182,9 +182,9 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: 로그를 정리하지 못했습니다: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }오류: 항목의 보존 날짜를 확인하지 못했습니다: 항목의 보존 날짜를 확인하지 못했습니다
+journal.cli.maintenance.health.prune.undateable = { $indent }오류: 항목의 보존 날짜를 확인하지 못했습니다
 
-journal.cli.maintenance.health.prune.unreadable = { $indent }오류: { $detail }: { $detail }
+journal.cli.maintenance.health.prune.unreadable = { $indent }오류: { $detail }
 
 journal.cli.maintenance.health.unavailable = 저널의 유지 관리 서비스를 사용할 수 없습니다.
 
@@ -236,7 +236,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = 알 수 없는 유지 관리 작업: { $id }. 사용할 수 있는 작업을 보려면 `{ $command }` 명령을 실행하세요.
 
-journal.cli.maintenance.schedule.error = { $path } 읽기/업데이트 오류: { $error } (원인: { $error })
+journal.cli.maintenance.schedule.error = { $path } 읽기/업데이트 오류: { $error }
 
 journal.cli.maintenance.schedule.io = 예약 I/O 실패: { $detail }
 

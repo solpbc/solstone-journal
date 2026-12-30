@@ -300,7 +300,9 @@ journal.window.settings.clues.card.meta.listed = { $quantity ->
        *[other] 단서 { $cap }개 중 { $listed }개
     }
 
-journal.window.settings.clues.card.meta.listed.waiting = 단서 { $cap }개 중 { $listed }개 · { $waiting }개 대기 중
+journal.window.settings.clues.card.meta.listed.waiting = 단서 { $cap }개 중 { $listed }개 사용 중 · 한도 밖 { $waiting }개
+
+journal.window.settings.clues.card.more = { $count }개 더 사용 중
 
 journal.window.settings.clues.card.meta.none.shared = 단서 { $cap }개 중 0개 · 공유 { $shared }개
 
@@ -3286,7 +3288,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
 
 journal.window.settings.spoken.language.help = 다른 기기나 가져오기에서 들어오는 녹음 파일을 포함해 내 저널에 새로 들어오는 녹음 파일에 적용됩니다. 이미 대기 중인 녹음 파일과 완성된 전사문은 현재 언어를 유지합니다. 이 설정은 전사 시 예상할 언어를 지정하며, 번역하지 않고 들린 대로 단어를 유지합니다.
 
-journal.window.settings.spoken.language.option.follow = 내 저널의 언어 따르기({ $language })
+journal.window.settings.spoken.language.option.follow = { $language } (내 저널의 언어 따르기)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (사용할 수 없음)
 

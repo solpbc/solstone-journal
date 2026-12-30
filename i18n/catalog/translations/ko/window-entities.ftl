@@ -2561,6 +2561,10 @@ journal.window.network.identity.header.label = 내 저널입니다
 
 journal.window.network.identity.id.copy.fail.toast = 저널 ID를 복사하지 못했습니다
 
+journal.window.network.device.id.copy.success = 기기 ID 복사됨
+
+journal.window.network.device.id.copy.failure = 기기 ID를 복사하지 못했습니다
+
 journal.window.network.identity.id.copy.label = 복사
 
 journal.window.network.identity.id.copy.success.toast = 저널 ID 복사됨

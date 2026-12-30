@@ -2034,6 +2034,8 @@ journal.window.import.ox.detail.facet.label = 이 항목들을 어느 패싯에 
 
 journal.window.import.ox.detail.found.heading = 내 저널이 찾은 내용
 
+journal.window.import.ox.detail.document.choice = 이 파일은 내 저널이 인식하는 내보내기 파일이 아닙니다. 그래도 문서로 가져와 읽고 검색할 수 있습니다.
+
 journal.window.import.ox.detail.keep.originals.hint = 이 가져오기와 앞으로 하는 같은 종류의 가져오기에 적용됩니다. 끄면 업로드한 사본은 읽은 뒤 내 저널에서 삭제되며, 이전 가져오기는 그대로 유지됩니다.
 
 journal.window.import.ox.detail.no.facet = 패싯 없음
@@ -3752,4 +3754,8 @@ journal.window.notifications.security.original = 원래 알림: { $title }
 
 journal.window.notifications.security.resolved = 보안 업데이트 알림 해결됨
 
+journal.window.notifications.security.resolved.device = "{ $device_name }" 기기의 보안 업데이트 알림 해결됨
+
 journal.window.notifications.security.withdrawn = 보안 업데이트 알림 철회됨
+
+journal.window.notifications.security.withdrawn.device = "{ $device_name }" 기기의 보안 업데이트 알림 철회됨

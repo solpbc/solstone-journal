@@ -1374,7 +1374,7 @@ journal.window.search.agent.possible.names = 후보 이름
 
 journal.window.search.agent.protected.video = 보호된 동영상
 
-journal.window.search.agent.pulse = 하루 현황
+journal.window.search.agent.pulse = 요약
 
 journal.window.search.agent.reflection = 회고
 
@@ -3662,6 +3662,8 @@ journal.window.search.hit.also = 그 밖에 { $times }
 journal.window.search.hit.also.more = { $quantity ->
    *[other] { $count }개 더
 }
+
+journal.window.search.hit.also.matched = 여기에서 함께 일치한 항목: { $kinds }
 
 journal.window.search.status.none.transactions = 일치하는 거래가 없습니다.
 

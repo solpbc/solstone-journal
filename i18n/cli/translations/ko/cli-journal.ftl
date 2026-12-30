@@ -228,7 +228,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream }에서 사용할 �
 
 journal.cli.grab.alternatives.streams = { $day }에서 사용할 수 있는 스트림:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment } 구간의 화면 { $screen }: 받았지만 분석되지 않았습니다
+journal.cli.grab.error.captured.not.analyzed = { $segment } 구간의 화면 { $screen }: 동영상은 있지만 분석이 없습니다
 
 journal.cli.grab.error.day.not.found = 날짜를 찾지 못했습니다: { $day }
 
@@ -340,7 +340,7 @@ journal.cli.grab.header.timestamp = 타임스탬프
 
 journal.cli.grab.level4.empty = 이 화면의 분석에 조건에 맞는 프레임이 없습니다.
 
-journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  디코딩은 프레임 0부터 동영상을 차례로 훑습니다. 1 Hz로 저장된 동영상에서는{ $line_break }  특정 위치로 건너뛰는 것이 안전하지 않습니다. 비용은 개수가 아니라 요청한{ $line_break }  frame_id 중 가장 큰 값이 좌우합니다. ID 7,12,23을 요청하는 것과 23만 요청하는 것은{ $line_break }  비용이 같습니다. 같은 화면에서 프레임이 2개 이상 필요하면 일괄 모드를 사용하세요.
+journal.cli.grab.level4.footer = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  프레임을 저장할 때 grab 명령은 동영상을 처음부터, 요청한 frame_id 중{ $line_break }  가장 큰 값까지 디코딩합니다. 7,12,23을 한 번에 저장하면 23만 저장할 때와{ $line_break }  같은 수의 프레임을 디코딩합니다. 같은 화면의 프레임은 함께 요청하세요.{ $line_break }  여러 프레임을 저장할 때도 PATH에는 이미지 파일 이름을 사용하세요.
 
 journal.cli.grab.level4.legacy = 분석된 프레임 0개: 파일이 frame_id 이전 스키마를 사용합니다
 
@@ -376,7 +376,7 @@ journal.cli.grab.saved = 저장됨: { $path }
 
 journal.cli.grab.status.analyzed = 분석됨
 
-journal.cli.grab.status.captured = 받았지만 분석되지 않음
+journal.cli.grab.status.captured = 동영상 저장됨, 분석 없음
 
 journal.cli.grab.status.missing.offload = 분석됨, 백업이 사본을 만든 뒤 소유자가 원본 동영상을 삭제함
 
@@ -1694,7 +1694,7 @@ journal.cli.journal.facet.record.retired.conflict = 패싯 이름 '{ $name }' �
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path } 파일을 읽지 못했습니다 ({ $detail }). '{ $repair_command }' 명령을 실행하세요
 
-journal.cli.journal.facet.record.source.snapshot = 저장된 스냅샷
+journal.cli.journal.facet.record.source.snapshot = 스냅샷
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } 플래그에는 { $name_argument } 값이 필요하며, 그다음에 { $into_facet } 또는 { $deleted_flag } 플래그가 와야 합니다
 

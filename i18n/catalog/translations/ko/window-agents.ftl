@@ -3617,6 +3617,10 @@ journal.window.talent.story.speech.numbered = 저널이 누구인지 식별하�
 
 journal.window.talent.story.speech.owner = 내가 한 말: "{ $quote }"
 
+journal.window.talent.story.speech.someone = 누군가가 한 말: "{ $quote }"
+
+journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
 journal.window.talent.story.speech.unknown = 식별되지 않은 화자가 한 말: "{ $quote }"
 
 journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->

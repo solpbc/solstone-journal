@@ -2547,7 +2547,7 @@ journal.cli.sol.link.relay.unauthorized = 릴레이가 이 기기 토큰을 거�
 
 journal.cli.sol.link.relay.unknown = 릴레이가 이 저널을 알지 못합니다. { $solstone_link_join } 명령을 다시 실행하세요.
 
-journal.cli.sol.link.relay.unpaid = 릴레이 계정을 사용할 수 없습니다. 릴레이 서비스/계정 상태를 확인하거나 { $direct } 옵션을 사용하세요.
+journal.cli.sol.link.relay.unpaid = 릴레이가 연결을 거부했습니다. 내 저널에 직접 연결할 수 있으면 { $direct } 옵션으로 바꾸세요.
 
 journal.cli.sol.link.relay.upgrade = 릴레이가 WebSocket 업그레이드를 거부했습니다. { $relay_url } 옵션을 확인하고 다시 시도하세요.
 

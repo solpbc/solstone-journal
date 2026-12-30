@@ -586,7 +586,7 @@ journal.window.health.backlog.action.process.now = 이 날짜 먼저 처리
 
 journal.window.health.backlog.action.redo.scratch = 정리 글 다시 작성
 
-journal.window.health.backlog.bucket.description = 어떤 날은 자동으로 다시 시도하고, 어떤 날은 도움이 필요합니다. 날마다 현재 상태가 표시됩니다.
+journal.window.health.backlog.bucket.description = 자동으로 처리를 끝내지 못한 날짜입니다. 날마다 현재 상태가 표시됩니다.
 
 journal.window.health.backlog.bucket.heading = 확인이 필요한 날짜
 
@@ -2647,7 +2647,7 @@ journal.window.home.languages.unsupported.tell = 잘 작동하는 점과 그렇�
 
 journal.window.home.languages.waits.body = { $language } 지원을 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 새 녹음 파일은 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다.
 
-journal.window.home.link.label.all.connections = 모든 연관성 →
+journal.window.home.link.label.all.connections = 모든 개체 →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = 생각 페이지에서 취소 →
 
@@ -2675,6 +2675,14 @@ journal.window.home.narrative.coverage.clock = 이 시각은 일이 일어난 �
 
 journal.window.home.narrative.coverage.day = { $activity_quantity ->
     *[other] 오늘 활동 { $count }개를 바탕으로 작성되었습니다.
+}
+
+journal.window.home.narrative.coverage.day.part = { $activity_quantity ->
+    *[other] 오늘 활동 { $total }개 중 가장 긴 활동과 가장 최근 활동을 합쳐 { $count }개를 바탕으로 작성되었습니다.
+}
+
+journal.window.home.narrative.coverage.day.part.since = { $activity_quantity ->
+    *[other] 오늘 활동 { $total }개 중 가장 긴 활동과 가장 최근 활동을 합쳐 { $count }개, 그리고 { $start_time }부터 내 저널이 처리한 내용을 바탕으로 작성되었습니다.
 }
 
 journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
@@ -2868,6 +2876,8 @@ journal.window.home.originals.copy.card.empty = 기다리는 항목이 없습니
 journal.window.home.originals.copy.card.loading = 원본 불러오는 중…
 
 journal.window.home.originals.copy.card.subhead = 삭제 예정으로 표시된 원본 오디오·동영상과 중단된 삭제 작업입니다. 표시된 항목은 직접 결정하기 전까지 삭제되지 않습니다.
+
+journal.window.home.originals.copy.card.subhead.retention = { $settings_start }보존 설정{ $settings_end }에 따라 삭제 예정으로 표시된 원본 오디오·동영상입니다. 중단된 삭제 작업도 목록에 있습니다. 여기에서 삭제 예정으로 표시된 항목은 직접 결정하기 전까지 삭제되지 않습니다.
 
 journal.window.home.originals.copy.card.support = 도움이 필요하면 지원에 문의
 
@@ -3129,11 +3139,11 @@ journal.window.home.originals.row.says.unreadable = 텍스트를 읽지 못했�
 
 journal.window.home.originals.selection.label = { $checkbox } 이 항목 선택
 
-journal.window.home.response.briefing.invalid = 형식이 잘못된 브리핑 응답
+journal.window.home.response.briefing.invalid = 이 페이지에서 어제에 관한 응답을 읽지 못했습니다.
 
-journal.window.home.response.pulse.failed = 하루 현황을 불러오지 못했습니다
+journal.window.home.response.pulse.failed = 오늘 화면을 불러오지 못했습니다.
 
-journal.window.home.response.pulse.invalid = 형식이 잘못된 하루 현황 응답
+journal.window.home.response.pulse.invalid = 이 페이지에서 내 저널이 보낸 내용을 읽지 못했습니다.
 
 journal.window.home.response.yesterday.failed = 어제 내용을 불러오지 못했습니다.
 
@@ -3176,6 +3186,8 @@ journal.window.home.shape.originals.count = { $quantity ->
 journal.window.home.shape.suggestions.count = { $quantity ->
     *[other] 검토할 제안 { $count }개
 }
+
+journal.window.home.shape.suggestions.review = 검토할 제안
 
 journal.window.home.shape.voice.candidate = 이 목소리가 본인 것인지 확인
 
@@ -3536,6 +3548,10 @@ journal.window.home.week.navigation.today = 오늘
 journal.window.home.week.peek.briefing = { $day }{ $slot1 }일일 브리핑에서
 
 journal.window.home.week.peek.moment = 그 순간 열기 →
+
+journal.window.home.week.peek.open.briefing = 브리핑 열기 →
+
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } 브리핑 열기
 
 journal.window.home.week.peek.thinking = 생각 페이지에서 열기 →
 

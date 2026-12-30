@@ -3016,7 +3016,7 @@ m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e7365676d656e7473 = 
 
 m6a6f75726e616c2e636c692e677261622e616c7465726e6174697665732e73747265616d73 = { $day }에서 사용할 수 있는 스트림:
 
-m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = screen { $screen } in { $segment } has video but no analysis
+m6a6f75726e616c2e636c692e677261622e6572726f722e63617074757265642e6e6f742e616e616c797a6564 = { $segment } 구간의 화면 { $screen }: 동영상은 있지만 분석이 없습니다
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e6461792e6e6f742e666f756e64 = 날짜를 찾지 못했습니다: { $day }
 
@@ -3128,7 +3128,7 @@ m6a6f75726e616c2e636c692e677261622e6865616465722e74696d657374616d70 = 타임스�
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e656d707479 = 이 화면의 분석에 조건에 맞는 프레임이 없습니다.
 
-m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = inspect:    { $inspect_command }{ $line_break }save one:   { $save_one_command }{ $line_break }save many:  { $save_many_command }{ $line_break }{ $line_break }how extraction works:{ $line_break }  to save frames, grab decodes the video from the start through the highest{ $line_break }  frame_id you request. saving 7,12,23 in one pass decodes as many frames{ $line_break }  as saving 23 alone. request frames from the same screen together.{ $line_break }  use an image filename for PATH, even when saving several frames.
+m6a6f75726e616c2e636c692e677261622e6c6576656c342e666f6f746572 = 살펴보기:     { $inspect_command }{ $line_break }하나 저장:    { $save_one_command }{ $line_break }여러 개 저장: { $save_many_command }{ $line_break }{ $line_break }추출 방식:{ $line_break }  프레임을 저장할 때 grab 명령은 동영상을 처음부터, 요청한 frame_id 중{ $line_break }  가장 큰 값까지 디코딩합니다. 7,12,23을 한 번에 저장하면 23만 저장할 때와{ $line_break }  같은 수의 프레임을 디코딩합니다. 같은 화면의 프레임은 함께 요청하세요.{ $line_break }  여러 프레임을 저장할 때도 PATH에는 이미지 파일 이름을 사용하세요.
 
 m6a6f75726e616c2e636c692e677261622e6c6576656c342e6c6567616379 = 분석된 프레임 0개: 파일이 frame_id 이전 스키마를 사용합니다
 
@@ -3164,7 +3164,7 @@ m6a6f75726e616c2e636c692e677261622e7361766564 = 저장됨: { $path }
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e616e616c797a6564 = 분석됨
 
-m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = video saved, no analysis available
+m6a6f75726e616c2e636c692e677261622e7374617475732e6361707475726564 = 동영상 저장됨, 분석 없음
 
 m6a6f75726e616c2e636c692e677261622e7374617475732e6d697373696e672e6f66666c6f6164 = 분석됨, 백업이 사본을 만든 뒤 소유자가 원본 동영상을 삭제함
 
@@ -7588,7 +7588,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e7265746972656
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e726574697265642e64616d61676564 = { "facets/retired.json" } 파일을 읽지 못했습니다 ({ $detail }). '{ "solstone journal facet doctor --fix" }' 명령을 실행하세요
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = snapshot
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265636f72642e736f757263652e736e617073686f74 = 스냅샷
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e617267756d656e74 = { "--retire" } 플래그에는 { "NAME" } 값이 필요하며, 그다음에 { "--into FACET" } 또는 { "--deleted" } 플래그가 와야 합니다
 
@@ -8510,9 +8510,9 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e72657
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e617661696c61626c65 = { "prune-logs" }: 로그를 정리하지 못했습니다: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }error: the entry's retention date could not be determined
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e6461746561626c65 = { "  " }오류: 항목의 보존 날짜를 확인하지 못했습니다
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }error: { $detail }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e7072756e652e756e7265616461626c65 = { "  " }오류: { $detail }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6865616c74682e756e617661696c61626c65 = 저널의 유지 관리 서비스를 사용할 수 없습니다.
 
@@ -8564,7 +8564,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e696d706c656
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726f7574696e652e756e6b6e6f776e = 알 수 없는 유지 관리 작업: { $id }. 사용할 수 있는 작업을 보려면 `{ "solstone journal maintenance list" }` 명령을 실행하세요.
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = error reading/updating { $path }: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e6572726f72 = { $path } 읽기/업데이트 오류: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e7363686564756c652e696f = 예약 I/O 실패: { $detail }
 
@@ -11142,7 +11142,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e617574686f72697a6564 
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e6b6e6f776e = 릴레이가 이 저널을 알지 못합니다. { "solstone link join" } 명령을 다시 실행하세요.
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = the relay refused the connection. if you can reach your journal directly, switch to { "--direct" }.
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e756e70616964 = 릴레이가 연결을 거부했습니다. 내 저널에 직접 연결할 수 있으면 { "--direct" } 옵션으로 바꾸세요.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e72656c61792e75706772616465 = 릴레이가 WebSocket 업그레이드를 거부했습니다. { "--relay-url" } 옵션을 확인하고 다시 시도하세요.
 
