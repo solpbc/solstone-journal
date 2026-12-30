@@ -7,7 +7,7 @@
 use super::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use sha2::{Digest, Sha256};
-use solstone_core_observe_audio::ogg::{EndMark, RawOggPage, ogg_crc, read_raw_ogg_pages};
+use solstone_core_ogg_opus::{EndMark, RawOggPage, ogg_crc, read_raw_ogg_pages};
 use solstone_core_segment::glow;
 use std::{
     ops::Range,

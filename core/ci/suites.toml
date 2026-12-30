@@ -1249,6 +1249,17 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-ogg-opus"
+package = "solstone-core-ogg-opus"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-offload"
 package = "solstone-core-offload"
 set = "component"

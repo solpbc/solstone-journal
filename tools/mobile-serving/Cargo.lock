@@ -6756,6 +6756,7 @@ dependencies = [
  "solstone-core-location",
  "solstone-core-oauth",
  "solstone-core-observe-audio",
+ "solstone-core-ogg-opus",
  "solstone-core-pdf",
  "solstone-core-processing-record",
  "solstone-core-retention",
@@ -7460,6 +7461,13 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-trash",
  "solstone-core-window-catalog",
+]
+
+[[package]]
+name = "solstone-core-ogg-opus"
+version = "2.0.125"
+dependencies = [
+ "thiserror 2.0.21",
 ]
 
 [[package]]

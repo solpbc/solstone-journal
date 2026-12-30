@@ -17,9 +17,7 @@ use solstone_core_import::audio_archive::{
     AudioArchiveError, AudioArchiveMaterializer, AudioArchiveRecordMember, AudioArchiveRecordPart,
     SourceRejection,
 };
-use solstone_core_observe_audio::ogg::{
-    EndMark, OggError, ogg_crc, opus_packet_samples, read_raw_ogg_pages,
-};
+use solstone_core_ogg_opus::{EndMark, OggError, ogg_crc, opus_packet_samples, read_raw_ogg_pages};
 
 pub const SAMPLE_RATE_48K: i64 = 48_000;
 pub const MIN_HISTORY_SAMPLES: i64 = 3_840; // 80 ms at 48 kHz

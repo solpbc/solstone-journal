@@ -117,6 +117,7 @@ members = [
     "crates/solstone-core-grab",
     "crates/solstone-core-handoff-nonce",
     "crates/solstone-core-observe-audio",
+    "crates/solstone-core-ogg-opus",
     "crates/solstone-core-depict",
     "crates/solstone-core-generate",
     "crates/solstone-core-generate-wire",
@@ -191,6 +192,7 @@ solstone-core-entity = { path = "crates/solstone-core-entity" }
 solstone-core-entity-matching = { path = "crates/solstone-core-entity-matching" }
 solstone-core-facets = { path = "crates/solstone-core-facets" }
 solstone-core-observe-audio = { path = "crates/solstone-core-observe-audio" }
+solstone-core-ogg-opus = { path = "crates/solstone-core-ogg-opus" }
 solstone-core-indexer = { path = "crates/solstone-core-indexer" }
 solstone-core-format = { path = "crates/solstone-core-format" }
 solstone-core-structured-exports = { path = "crates/solstone-core-structured-exports" }

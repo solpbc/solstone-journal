@@ -16,6 +16,7 @@ glow-dev = [
     "dep:solstone-core-entity",
     "dep:solstone-core-location",
     "dep:solstone-core-observe-audio",
+    "dep:solstone-core-ogg-opus",
     "solstone-core-format/glow-dev",
 ]
 full-tests = []
@@ -46,6 +47,7 @@ solstone-core-journal-config.workspace = true
 solstone-core-journal-io = { workspace = true }
 solstone-core-location = { workspace = true, optional = true }
 solstone-core-observe-audio = { workspace = true, optional = true }
+solstone-core-ogg-opus = { workspace = true, optional = true }
 solstone-core-photos-library.workspace = true
 solstone-core-segment = { workspace = true }
 solstone-core-sol-link = { workspace = true, features = ["host"] }

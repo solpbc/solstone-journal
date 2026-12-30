@@ -6173,6 +6173,7 @@ dependencies = [
  "solstone-core-mcp-endpoint",
  "solstone-core-oauth",
  "solstone-core-observe-audio",
+ "solstone-core-ogg-opus",
  "solstone-core-pdf",
  "solstone-core-processing-record",
  "solstone-core-removals",
@@ -6389,6 +6390,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-location",
  "solstone-core-observe-audio",
+ "solstone-core-ogg-opus",
  "solstone-core-photos-library",
  "solstone-core-removals",
  "solstone-core-retention",
@@ -7030,6 +7032,13 @@ dependencies = [
  "solstone-core-window-catalog",
  "tempfile",
  "ureq",
+]
+
+[[package]]
+name = "solstone-core-ogg-opus"
+version = "2.0.125"
+dependencies = [
+ "thiserror 2.0.20",
 ]
 
 [[package]]
