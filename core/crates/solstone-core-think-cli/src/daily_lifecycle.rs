@@ -633,22 +633,18 @@ fn maybe_tend_words(context: &ThinkContext, args: &ThinkArgs, completed: bool) {
     {
         return;
     }
+    let acquire = |journal: &std::path::Path| {
+        solstone_core_callosum::local_inference_refresh(journal).map(|refresh| {
+            solstone_core_local::LocalInferenceAuthority::new(0, 0, String::new(), Some(refresh))
+        })
+    };
     solstone_core_talent_runtime::facet_description::after_daily(
         &context.journal,
         &context.day,
         context.event_clock.clone(),
         context.cancel_checkpoint.clone(),
         context.generator.as_deref(),
-        |journal| {
-            solstone_core_callosum::local_inference_refresh(journal).map(|refresh| {
-                solstone_core_local::LocalInferenceAuthority::new(
-                    0,
-                    0,
-                    String::new(),
-                    Some(refresh),
-                )
-            })
-        },
+        acquire,
     );
     solstone_core_talent_runtime::entities::labels::after_daily(
         &context.journal,
@@ -656,6 +652,7 @@ fn maybe_tend_words(context: &ThinkContext, args: &ThinkArgs, completed: bool) {
         context.event_clock.clone(),
         context.cancel_checkpoint.clone(),
         context.generator.as_deref(),
+        acquire,
     );
 }
 

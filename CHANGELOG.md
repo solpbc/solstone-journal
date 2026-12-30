@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - when you exported your journal, the file could include face samples kept beside your glows and some of your recordings. exports now leave those out. backups still keep them, and what your journal learned to recognize people by still goes with an export.
+- the labels your journal writes for entities could draw on a name you'd hidden or taken out of a facet. they no longer do.
 - a new story, or a note about someone, could link to a person you'd hidden or deleted. it no longer does.
 - if you moved a day folder or the whole chronicle folder and left a symbolic link, the backup view and terminal now name the folder. backup still skips the contents of a linked day and stops if the whole chronicle folder is a link.
 - when you set a backup destination in the terminal and the check couldn't run, you saw only the error. the terminal now tells you whether your journal saved the destination.

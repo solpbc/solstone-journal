@@ -13,7 +13,8 @@
 //! is held during it. No other thinking starts while a day's run goes on, so a
 //! run ends after [`RUN_LIMIT_MS`] and the next day's carries on from there.
 //! Nothing from a day the owner hid is sent, and when the hidden days can't be
-//! read nothing is sent at all.
+//! read nothing is sent at all. The same goes for a name the owner hid in a facet
+//! or took out of it, and for a facet where that can't be read.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,13 +25,17 @@ use std::sync::Arc;
 use jiff::{Span, Timestamp, civil::Date};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_entity::{entity_is_hidden, entity_label, identity_is_principal};
-use solstone_core_entity_matching::{normalize_resolution_query, types_apart};
-use solstone_core_format::content::body_hidden_days::read_hidden_days;
-use solstone_core_generate::{
-    ContentPart, GenerateRequest, GenerateResponse, GenerateSessionAdapter,
+use solstone_core_entity_matching::{
+    NameOf, PoliteGuards, entity_type_is_person, honorific_titles_conflict,
+    normalize_resolution_query, polite_base_normalized, types_apart,
 };
-use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkBand, WorkPriority};
+use solstone_core_format::content::body_hidden_days::read_hidden_days;
+use solstone_core_generate::{Cancellation, ContentPart, GenerateRequest, GenerateResponse};
+use solstone_core_generate_wire::{GenerateCallContext, respond_with_context};
+use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
+use solstone_core_local::LocalInferenceAuthority;
 use solstone_core_system::processing::processing_allowed;
 use solstone_core_system::work_policy::WorkPolicy;
 
@@ -90,9 +95,58 @@ struct Entry {
     folder: String,
     /// As it was when the run began.
     identity: Value,
-    descriptions: Vec<String>,
-    /// `(day, note)`, latest first, at most one a day.
-    notes: Vec<(String, String)>,
+    /// `(facet, text)`.
+    descriptions: Vec<(String, String)>,
+    /// Latest first, at most one a day.
+    notes: Vec<Note>,
+}
+
+/// What a day says of an entity, and the name it says it under.
+struct Note {
+    facet: String,
+    day: String,
+    name: String,
+    kind: Option<String>,
+    text: String,
+}
+
+/// What the owner hid in one facet, or took out of it.
+struct SetAside {
+    hidden: HiddenKeys,
+    detached: BTreeSet<String>,
+}
+
+impl SetAside {
+    /// `None` when it can't be read, since anything in the facet may be hidden.
+    fn read(root: &Path, facet: &str) -> Option<Self> {
+        let read = || -> Result<Self, String> {
+            let hidden = facet_hidden_keys(root, facet).map_err(|error| error.to_string())?;
+            let (detached, attached): (Vec<_>, Vec<_>) =
+                solstone_core_facets::list_scoped_facet_entities_tolerant(root, facet, true, true)
+                    .map_err(|error| error.to_string())?
+                    .into_iter()
+                    .partition(|link| link.detached);
+            let attached: BTreeSet<String> =
+                attached.into_iter().map(|link| link.entity_id).collect();
+            Ok(Self {
+                hidden,
+                detached: detached
+                    .into_iter()
+                    .map(|link| link.entity_id)
+                    .filter(|id| !attached.contains(id))
+                    .collect(),
+            })
+        };
+        read()
+            .inspect_err(|error| {
+                log::warn!("entity labels: what is hidden in {facet} can't be read: {error}");
+            })
+            .ok()
+    }
+
+    fn holds(&self, id: &str, name: &str, kind: Option<&str>) -> bool {
+        self.detached.contains(id) || self.hidden.is_hidden_typed(name, kind)
+    }
 }
 
 #[derive(Deserialize)]
@@ -135,6 +189,7 @@ pub fn after_daily(
     now_ms: Arc<dyn Fn() -> i64 + Send + Sync>,
     cancelled: Checkpoint,
     executor: Option<&HostedGenerate>,
+    acquire: impl Fn(&Path) -> Option<LocalInferenceAuthority>,
 ) {
     let zone = solstone_core_journal_config::owner_zone(root);
     let clock = now_ms.clone();
@@ -147,32 +202,7 @@ pub fn after_daily(
         return;
     };
     let stop: Checkpoint = Arc::new(move || cancelled() || today() != Some(started));
-    // Behind every other kind of work, whatever this process runs at.
-    let session = GenerateSessionAdapter::sibling().with_env(
-        WORK_PRIORITY_ENV,
-        WorkPriority {
-            band: WorkBand::Remake,
-            source_time: 0,
-        }
-        .to_string(),
-    );
-    let ask = |request: &GenerateRequest| {
-        let response = match executor {
-            Some(host) => host(request, stop.clone()),
-            None => session.execute(request),
-        };
-        match response {
-            Ok(GenerateResponse::Generated(generated))
-                if generated
-                    .schema_validation
-                    .as_ref()
-                    .is_none_or(|checked| checked["valid"] != false) =>
-            {
-                Some(generated.text)
-            }
-            _ => None,
-        }
-    };
+    let ask = |request: &GenerateRequest| ask(root, request, &stop, executor, &acquire);
     let outcome = tend(
         root,
         day,
@@ -183,7 +213,6 @@ pub fn after_daily(
             ask: &ask,
         },
     );
-    session.finish();
     if outcome.calls > 0 {
         log::info!(
             "entity labels: {} asked, {} written, {} failed",
@@ -191,6 +220,46 @@ pub fn after_daily(
             outcome.written,
             outcome.failed
         );
+    }
+}
+
+/// One call on this journal's own settings, behind every other kind of work
+/// whatever this process runs at. It ends when `stop` does.
+fn ask(
+    root: &Path,
+    request: &GenerateRequest,
+    stop: &Checkpoint,
+    executor: Option<&HostedGenerate>,
+    acquire: &impl Fn(&Path) -> Option<LocalInferenceAuthority>,
+) -> Option<String> {
+    let response = match executor {
+        Some(host) => host(request, stop.clone()).ok()?,
+        None => respond_with_context(
+            request,
+            &Default::default(),
+            root,
+            acquire,
+            &GenerateCallContext {
+                priority: WorkPriority {
+                    band: WorkBand::Remake,
+                    source_time: 0,
+                },
+                cancellation: &Cancellation::from_fn(stop.as_ref()),
+            },
+        )
+        .ok()?,
+    };
+    match response {
+        GenerateResponse::Generated(generated)
+            if !stop()
+                && generated
+                    .schema_validation
+                    .as_ref()
+                    .is_none_or(|checked| checked["valid"] != false) =>
+        {
+            Some(generated.text)
+        }
+        _ => None,
     }
 }
 
@@ -249,7 +318,8 @@ fn tend(root: &Path, day: &str, run: &Run<'_>) -> Outcome {
         }
         entry
             .notes
-            .retain(|(day, _)| hidden.hides(day) == Some(false));
+            .retain(|note| hidden.hides(&note.day) == Some(false));
+        drop_set_aside(root, &mut entry);
         if entry.notes.is_empty() && entry.descriptions.is_empty() {
             continue;
         }
@@ -353,6 +423,28 @@ fn changed_since(root: &Path, entry: &Entry) -> bool {
             .any(|field| now.value().get(*field) != entry.identity.get(*field))
 }
 
+/// Leave out what the owner hid, or took out of a facet, since the run read it.
+fn drop_set_aside(root: &Path, entry: &mut Entry) {
+    let Entry {
+        id,
+        identity,
+        descriptions,
+        notes,
+        ..
+    } = entry;
+    let mut aside: BTreeMap<String, Option<SetAside>> = BTreeMap::new();
+    let mut shown = |facet: &str, name: &str, kind: Option<&str>| {
+        aside
+            .entry(facet.to_owned())
+            .or_insert_with(|| SetAside::read(root, facet))
+            .as_ref()
+            .is_some_and(|aside| !aside.holds(id, name, kind))
+    };
+    notes.retain(|note| shown(&note.facet, &note.name, note.kind.as_deref()));
+    let (name, kind) = (text_of(identity, "name"), text_of(identity, "type"));
+    descriptions.retain(|(facet, _)| shown(facet, name.unwrap_or_default(), kind));
+}
+
 /// The facets the owner hasn't muted. A muted one is set aside, and so is what
 /// it says.
 fn enabled_facets(root: &Path) -> Result<Vec<String>, String> {
@@ -380,14 +472,28 @@ fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due,
         .collect();
     let live: BTreeSet<&str> = entries.iter().map(|entry| entry.id.as_str()).collect();
     tried.retain(|id, _| live.contains(id.as_str()));
-    let names = Names::of(&entries);
+    let guards =
+        solstone_core_entity::load_journal_polite_guards(root).map_err(|e| e.to_string())?;
+    let names = Names::of(&entries, guards);
 
     let facets = enabled_facets(root)?;
+    // What a facet holds is read only where what is hidden there can be.
+    let readable: Vec<(&String, SetAside)> = facets
+        .iter()
+        .filter_map(|facet| Some((facet, SetAside::read(root, facet)?)))
+        .collect();
+    let named_by = |entries: &[Entry], aside: &SetAside, row: &Value| {
+        let name = text_of(row, "name")?;
+        names
+            .holder(entries, row)
+            .filter(|at| !aside.holds(&entries[*at].id, name, text_of(row, "type")))
+    };
+    let hidden = read_hidden_days(root);
     let mut came_up = BTreeSet::new();
-    for facet in &facets {
-        for row in detections(root, facet, day)? {
-            if let Some(at) = names.holder(&entries, &row) {
-                came_up.insert(at);
+    if hidden.hides(day) == Some(false) {
+        for (facet, aside) in &readable {
+            for row in detections(root, facet, day)? {
+                came_up.extend(named_by(&entries, aside, &row));
             }
         }
     }
@@ -413,8 +519,8 @@ fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due,
         .iter()
         .map(|at| (entries[*at].id.clone(), *at))
         .collect();
-    let mut days: Vec<(String, &String)> = Vec::new();
-    for facet in &facets {
+    let mut days: Vec<(String, usize)> = Vec::new();
+    for (index, (facet, aside)) in readable.iter().enumerate() {
         for link in
             solstone_core_facets::list_scoped_facet_entities_tolerant(root, facet, false, false)
                 .map_err(|error| error.to_string())?
@@ -422,40 +528,52 @@ fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due,
             let Some(at) = by_id.get(&link.entity_id) else {
                 continue;
             };
+            let entry = &mut entries[*at];
+            let name = text_of(&entry.identity, "name").unwrap_or_default();
+            if aside.holds(&entry.id, name, text_of(&entry.identity, "type")) {
+                continue;
+            }
             let text = one_line(&link.relationship, "description", DESCRIPTION_CHARS);
-            let descriptions = &mut entries[*at].descriptions;
+            let descriptions = &mut entry.descriptions;
             if descriptions.len() < DESCRIPTIONS
-                && let Some(text) = text.filter(|text| !descriptions.contains(text))
+                && let Some(text) =
+                    text.filter(|text| descriptions.iter().all(|(_, saved)| saved != text))
             {
-                descriptions.push(text);
+                descriptions.push(((*facet).clone(), text));
             }
         }
         for found in solstone_core_facets::detected_days(root, facet).map_err(|e| e.to_string())? {
             if found.as_str() <= day {
-                days.push((found, facet));
+                days.push((found, index));
             }
         }
     }
-    days.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
-    let hidden = read_hidden_days(root);
+    days.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
     let mut short: BTreeSet<usize> = due.clone();
-    for (found, facet) in days {
+    for (found, index) in days {
         if short.is_empty() {
             break;
         }
         if hidden.hides(&found) != Some(false) {
             continue;
         }
+        let (facet, aside) = &readable[index];
         for row in detections(root, facet, &found)? {
-            let Some(at) = names.holder(&entries, &row).filter(|at| short.contains(at)) else {
+            let Some(at) = named_by(&entries, aside, &row).filter(|at| short.contains(at)) else {
                 continue;
             };
             let Some(text) = one_line(&row, "description", NOTE_CHARS) else {
                 continue;
             };
             let notes = &mut entries[at].notes;
-            if notes.last().is_none_or(|(last, _)| *last != found) {
-                notes.push((found.clone(), text));
+            if notes.last().is_none_or(|last| last.day != found) {
+                notes.push(Note {
+                    facet: (*facet).clone(),
+                    day: found.clone(),
+                    name: text_of(&row, "name").unwrap_or_default().to_owned(),
+                    kind: text_of(&row, "type").map(str::to_owned),
+                    text,
+                });
             }
             if notes.len() == NOTE_DAYS {
                 short.remove(&at);
@@ -470,7 +588,7 @@ fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due,
         .map(|(_, entry)| entry)
         .collect();
     picked.sort_by_cached_key(|entry| {
-        let latest = entry.notes.first().map(|(day, _)| day.clone());
+        let latest = entry.notes.first().map(|note| note.day.clone());
         (
             !ids.contains(&entry.id),
             tried.contains_key(&entry.id),
@@ -485,38 +603,61 @@ fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due,
 }
 
 /// Which entity a name belongs to.
-struct Names(BTreeMap<String, Vec<usize>>);
+struct Names {
+    written: BTreeMap<String, Vec<usize>>,
+    /// People by name without a polite ending, so 田中さん finds 田中.
+    polite: BTreeMap<String, BTreeSet<usize>>,
+}
 
 impl Names {
-    fn of(entries: &[Entry]) -> Self {
-        let mut names: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    fn of(entries: &[Entry], guards: PoliteGuards) -> Self {
+        let mut names = Self {
+            written: BTreeMap::new(),
+            polite: BTreeMap::new(),
+        };
         for (at, entry) in entries.iter().enumerate() {
-            let aka = entry.identity.get("aka").and_then(Value::as_array);
-            let written = entry
-                .identity
-                .get("name")
-                .into_iter()
-                .chain(aka.into_iter().flatten());
-            for name in written.filter_map(Value::as_str) {
-                let holders = names.entry(normalize_resolution_query(name)).or_default();
+            let person = entity_type_is_person(text_of(&entry.identity, "type"));
+            let owner = identity_is_principal(&entry.identity);
+            for name in written_names(&entry.identity) {
+                let name = normalize_resolution_query(name);
+                let base = polite_base_normalized(&name);
+                if guards.allows_polite_base(person, owner, base) {
+                    names.polite.entry(base.to_owned()).or_default().insert(at);
+                }
+                let holders = names.written.entry(name).or_default();
                 if holders.last() != Some(&at) {
                     holders.push(at);
                 }
             }
         }
-        Self(names)
+        names
+    }
+
+    /// The one person `name` is a polite way of writing, when nobody is written
+    /// that way. A title that isn't theirs (田中課長 for 田中部長) is someone else's.
+    fn politely(&self, entries: &[Entry], name: &str, kind: Option<&str>) -> Option<usize> {
+        if !NameOf::typed(kind).allows_polite() {
+            return None;
+        }
+        let normalized = normalize_resolution_query(name);
+        let holders = self.polite.get(polite_base_normalized(&normalized))?;
+        let at = holders.first().filter(|_| holders.len() == 1)?;
+        written_names(&entries[*at].identity)
+            .all(|written| !honorific_titles_conflict(name, written))
+            .then_some(*at)
     }
 
     /// The one entity `row` names. When several share the name, the one of the
     /// row's type, and none when that still leaves more than one. What a row
     /// says of a person is never a place's, nor the other way round.
     fn holder(&self, entries: &[Entry], row: &Value) -> Option<usize> {
-        let name = row.get("name").and_then(Value::as_str)?;
-        let kind = |value: &Value| value.get("type").and_then(Value::as_str).map(str::to_owned);
+        let name = text_of(row, "name")?;
+        let kind = |value: &Value| text_of(value, "type").map(str::to_owned);
         let row_kind = kind(row);
-        let holders: Vec<usize> = self
-            .0
-            .get(&normalize_resolution_query(name))?
+        let Some(written) = self.written.get(&normalize_resolution_query(name)) else {
+            return self.politely(entries, name, row_kind.as_deref());
+        };
+        let holders: Vec<usize> = written
             .iter()
             .copied()
             .filter(|at| !types_apart(kind(&entries[*at].identity).as_deref(), row_kind.as_deref()))
@@ -530,6 +671,20 @@ impl Names {
         let first = same_type.next()?;
         same_type.next().is_none().then_some(first)
     }
+}
+
+fn text_of<'a>(value: &'a Value, field: &str) -> Option<&'a str> {
+    value.get(field).and_then(Value::as_str)
+}
+
+/// An entity's name and its other names, as written.
+fn written_names(identity: &Value) -> impl Iterator<Item = &str> {
+    let aka = identity.get("aka").and_then(Value::as_array);
+    identity
+        .get("name")
+        .into_iter()
+        .chain(aka.into_iter().flatten())
+        .filter_map(Value::as_str)
 }
 
 fn detections(root: &Path, facet: &str, day: &str) -> Result<Vec<Value>, String> {
@@ -559,7 +714,7 @@ fn packet(entry: &Entry) -> String {
         entry
             .descriptions
             .iter()
-            .map(|text| format!("Saved description: {text}")),
+            .map(|(_, text)| format!("Saved description: {text}")),
     );
     let others: Vec<&str> = entry
         .identity
@@ -580,7 +735,7 @@ fn packet(entry: &Entry) -> String {
                 .notes
                 .iter()
                 .rev()
-                .map(|(day, text)| format!("- {day}: {text}")),
+                .map(|note| format!("- {}: {}", note.day, note.text)),
         );
     }
     lines.join("\n")

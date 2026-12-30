@@ -210,6 +210,19 @@ fn a_day_the_owner_hid_is_never_sent() {
         "{sent:?}"
     );
 
+    // Coming up on a day the owner hid is no reason to ask again.
+    let journal = Journal::new();
+    journal.entity("pepper", json!({"name": "Pepper", "type": "Person"}));
+    journal.day("home", "20260101", &[("Person", "Pepper", "seen")]);
+    run(&journal, "20260101", |_| answer("cat"));
+    journal.day("home", "20260102", &[("Person", "Pepper", "hidden")]);
+    journal.write(
+        "solstone/apps/body/hidden-days.json",
+        r#"{"days": ["20260102"]}"#,
+    );
+    let (_, sent) = run(&journal, "20260102", |_| answer("cat"));
+    assert!(sent.is_empty(), "{sent:?}");
+
     // Hidden while the run is under way.
     let journal = Journal::new();
     for (id, name) in [("a", "Ada"), ("b", "Bo")] {
@@ -231,6 +244,179 @@ fn a_day_the_owner_hid_is_never_sent() {
         sent[0].contains("hidden") && !sent[1].contains("hidden"),
         "{sent:?}"
     );
+}
+
+const HIDES: &str = "facets/home/hidden-names.json";
+const HIDDEN_PEPPER: &str =
+    r#"{"names": [{"name": "Pepper", "hidden_at": "2026-01-01T00:00:00Z"}]}"#;
+const PEPPER_LINK: &str = "facets/home/entities/pepper/entity.json";
+
+#[test]
+fn what_the_owner_hid_or_took_out_of_a_facet_is_never_sent() {
+    let link = |by: Value| {
+        json!({"entity_id": "pepper", "description": "Saved about pepper",
+            "detached": true, "detached_by": by})
+        .to_string()
+    };
+    for (path, text) in [
+        (HIDES, HIDDEN_PEPPER.to_owned()),
+        (HIDES, "not a list".to_owned()),
+        (PEPPER_LINK, link(json!("hide"))),
+        (PEPPER_LINK, link(Value::Null)),
+    ] {
+        let journal = Journal::new();
+        journal.entity("pepper", json!({"name": "Pepper", "type": "Person"}));
+        journal.day("home", "20260101", &[("Person", "Pepper", "set aside")]);
+        journal.day("work", "20260101", &[("Person", "Pepper", "still there")]);
+        journal.write(path, &text);
+        let (_, sent) = run(&journal, "20260101", |_| answer("cat"));
+        assert_eq!(sent.len(), 1, "{text}");
+        assert!(sent[0].contains("still there"), "{text}: {}", sent[0]);
+        assert!(!sent[0].contains("set aside"), "{text}: {}", sent[0]);
+        assert!(!sent[0].contains("Saved about"), "{text}: {}", sent[0]);
+        // Coming up there again is no reason to ask again.
+        journal.day("home", "20260102", &[("Person", "Pepper", "set aside")]);
+        let (_, sent) = run(&journal, "20260102", |_| answer("cat"));
+        assert!(sent.is_empty(), "{text}: {sent:?}");
+    }
+
+    // Hidden while the run is under way.
+    let journal = Journal::new();
+    journal.entity("ada", json!({"name": "Ada", "type": "Person"}));
+    journal.entity("pepper", json!({"name": "Pepper", "type": "Person"}));
+    journal.day("home", "20260101", &[("Person", "Pepper", "set aside")]);
+    journal.day("home", "20260102", &[("Person", "Ada", "Came by")]);
+    let (_, sent) = run(&journal, "20260102", |_| {
+        journal.write(HIDES, HIDDEN_PEPPER);
+        answer("friend")
+    });
+    assert!(sent[0].starts_with("### Ada\n"), "{sent:?}");
+    assert_eq!(sent.len(), 1, "{sent:?}");
+}
+
+#[test]
+fn a_polite_name_counts_for_the_person_it_names() {
+    for (saved, noted, counts) in [
+        (&[("a", "田中", "Person")][..], "田中さん", true),
+        (&[("a", "김민수", "Person")], "김민수님", true),
+        (&[("a", "田中", "Company")], "田中さん", false),
+        (&[("a", "田中部長", "Person")], "田中課長", false),
+        (
+            &[("a", "田中", "Person"), ("b", "田中様", "Person")],
+            "田中さん",
+            false,
+        ),
+    ] {
+        let journal = Journal::new();
+        for (id, name, kind) in saved {
+            journal.entity(id, json!({"name": name, "type": kind}));
+        }
+        journal.day("home", "20260101", &[("Person", noted, "came by")]);
+        let (_, sent) = run(&journal, "20260101", |_| answer(""));
+        assert_eq!(
+            sent.iter().any(|entry| entry.contains("came by")),
+            counts,
+            "{saved:?} {noted}"
+        );
+    }
+}
+
+/// Answer every completion with a label, telling `asked` what it was sent.
+#[cfg(all(test, feature = "full-tests"))]
+fn model(asked: impl Fn(&str) + Send + 'static) -> String {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut first = String::new();
+            reader.read_line(&mut first).unwrap();
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                    break;
+                }
+                if let Some((name, value)) = line.split_once(':')
+                    && name.eq_ignore_ascii_case("content-length")
+                {
+                    length = value.trim().parse().unwrap();
+                }
+            }
+            let mut body = vec![0; length];
+            reader.read_exact(&mut body).unwrap();
+            let (status, reply) = if first.contains("/chat/completions") {
+                asked(&String::from_utf8(body).unwrap());
+                let reply = json!({"choices": [{"index": 0, "finish_reason": "stop",
+                    "message": {"role": "assistant", "content": answer("cat").unwrap()}}],
+                    "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}});
+                ("200 OK", reply.to_string())
+            } else {
+                ("404 Not Found", "{}".to_owned())
+            };
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
+                reply.len()
+            );
+        }
+    });
+    format!("http://{address}")
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[test]
+fn a_label_is_asked_for_on_this_journals_settings_until_the_day_stops() {
+    use std::sync::Mutex;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for stops in [false, true] {
+        let journal = Journal::new();
+        journal.entity("pepper", json!({"name": "Pepper", "type": "Person"}));
+        journal.day("home", "20260101", &[("Person", "Pepper", "Purred")]);
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let stopped = Arc::new(AtomicBool::new(false));
+        let (seen, stop) = (sent.clone(), stopped.clone());
+        let address = model(move |body| {
+            seen.lock().unwrap().push(body.to_owned());
+            stop.store(stops, Ordering::SeqCst);
+        });
+        journal.write(
+            "config/journal.json",
+            &json!({
+                "identity": {"timezone": "UTC"},
+                "providers": {
+                    "active": {"provider": "local"},
+                    "local": {"endpoint_url": address, "served_model_id": "m",
+                        "served_context_window": 8192},
+                },
+            })
+            .to_string(),
+        );
+        let noon = Date::constant(2026, 1, 2)
+            .at(12, 0, 0, 0)
+            .in_tz("UTC")
+            .unwrap()
+            .timestamp()
+            .as_millisecond();
+        after_daily(
+            journal.root(),
+            "20260101",
+            Arc::new(move || noon),
+            Arc::new(move || stopped.load(Ordering::SeqCst)),
+            None,
+            |_| panic!("the owner's own endpoint needs no local engine"),
+        );
+        let sent = sent.lock().unwrap();
+        assert_eq!(sent.len(), 1, "stops {stops}");
+        assert!(sent[0].contains("### Pepper"), "{}", sent[0]);
+        assert_eq!(
+            journal.text("pepper").as_deref(),
+            (!stops).then_some("cat"),
+            "stops {stops}"
+        );
+    }
 }
 
 #[test]
