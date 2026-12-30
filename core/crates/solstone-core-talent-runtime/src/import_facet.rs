@@ -16,6 +16,7 @@ const FACET_ENUM: &str = "/properties/facets/items/properties/facet/enum";
 const FACET_LEVEL: &str = "/properties/facets/items/properties/level/enum";
 const FACET_LIMIT: &str = "/properties/facets/maxItems";
 const ENTITY_FACET_ENUM: &str = "/properties/entities/items/properties/facet/enum";
+const PLACE_FACET_ENUM: &str = "/properties/places/items/properties/facet/enum";
 
 /// The facet this segment's transcripts name, where all of them agree on one that is
 /// still declared. A facet deleted or renamed since the import names nothing, so the
@@ -93,9 +94,42 @@ pub(crate) fn narrow_schema(composed: &mut Map<String, Value>, facet: &str) {
         (FACET_LEVEL, json!(["high"])),
         (FACET_LIMIT, json!(1)),
         (ENTITY_FACET_ENUM, json!([facet, null])),
+        (PLACE_FACET_ENUM, json!([facet, null])),
     ] {
         if let Some(value) = schema.pointer_mut(pointer) {
             *value = narrowed;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_import_filed_under_one_facet_files_its_places_there_too() {
+        let schema: Value = serde_json::from_slice(
+            &fs::read(
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../payload/solstone/talent/sense_static.schema.json"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let mut composed = Map::from_iter([("json_schema".to_owned(), schema)]);
+        for row in ["entities", "places"] {
+            let facet = composed["json_schema"]
+                .pointer_mut(&format!("/properties/{row}/items/properties/facet"))
+                .unwrap();
+            facet["enum"] = json!(["garden", "work", null]);
+        }
+        narrow_schema(&mut composed, "garden");
+        for row in ["entities", "places"] {
+            assert_eq!(
+                composed["json_schema"]["properties"][row]["items"]["properties"]["facet"]["enum"],
+                json!(["garden", null]),
+                "{row}"
+            );
         }
     }
 }
