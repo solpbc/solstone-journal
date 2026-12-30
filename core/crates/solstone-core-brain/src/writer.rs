@@ -3655,10 +3655,11 @@ fn record_timestamp_invalid(record: &BrainStateRecord, now: Timestamp) -> bool {
         return true;
     }
     record.evidence.values().flatten().any(|component| {
+        // A failed component is stored without an expiry.
         component.observed_at > now
             || component
                 .expires_at
-                .is_none_or(|expires| expires < component.observed_at)
+                .is_some_and(|expires| expires < component.observed_at)
     })
 }
 
@@ -4849,6 +4850,70 @@ mod tests {
         begin_refresh(journal.path(), fixture_now(), None, None, false, None).unwrap();
         let record: Value = serde_json::from_slice(&record_bytes(&journal)).unwrap();
         assert_eq!(record["revision"], 1);
+    }
+
+    #[test]
+    fn a_failed_prerequisite_can_be_renewed_and_a_damaged_expiry_cannot() {
+        let journal = TestJournal::new();
+        let permit = begin_spp_renewal(&journal);
+        let failed = abandon_prerequisite_renewal(
+            journal.path(),
+            permit,
+            "provider_key_missing",
+            Map::new(),
+            fixture_now(),
+            None,
+        )
+        .unwrap();
+        let prerequisite = &failed["evidence"]["lane_prerequisites"];
+        assert_eq!(prerequisite["reason_code"], "provider_key_missing");
+        assert!(prerequisite.get("expires_at").is_none_or(Value::is_null));
+
+        let begin = || {
+            begin_prerequisite_renewal(
+                journal.path(),
+                fixture_now(),
+                Some("again".to_owned()),
+                None,
+                None,
+            )
+        };
+        let refused = |damage: &dyn Fn(&mut Value)| {
+            let mut record = failed.clone();
+            damage(&mut record);
+            journal.seed_value(&record);
+            assert!(
+                matches!(
+                    begin(),
+                    BeginPrerequisiteRenewal::Unsafe { reason } if reason == "unsafe_evidence"
+                ),
+                "{record}"
+            );
+        };
+        refused(&|record| {
+            record["evidence"]["lane_prerequisites"]["expires_at"] =
+                json!(iso(fixture_now() - SignedDuration::from_secs(1)));
+        });
+        for component in ["configuration", "generate"] {
+            refused(&|record| {
+                record["evidence"][component]["expires_at"] = json!(iso(fixture_now()));
+            });
+        }
+
+        journal.seed_value(&failed);
+        let BeginPrerequisiteRenewal::Started(permit) = begin() else {
+            panic!("a failed prerequisite must be renewable");
+        };
+        let renewed = finish_prerequisite_renewal(
+            journal.path(),
+            permit,
+            projection_fixture().records["lane_spp/ready"]["evidence"]["lane_prerequisites"]
+                .clone(),
+            fixture_now(),
+            None,
+        )
+        .unwrap();
+        assert_eq!(renewed["evidence"]["lane_prerequisites"]["status"], "ok");
     }
 
     #[test]

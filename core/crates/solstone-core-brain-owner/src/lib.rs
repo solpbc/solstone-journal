@@ -7,7 +7,6 @@ mod owner_copy;
 pub use owner_copy::{config_failure_in, human_text_in};
 
 use std::collections::BTreeMap;
-use std::env;
 use std::path::Path;
 use std::time::{Duration as StdDuration, SystemTime};
 
@@ -1348,13 +1347,13 @@ fn lane_prerequisite(
                     "anthropic" => "ANTHROPIC_API_KEY",
                     _ => return component_ok(now),
                 };
-                let configured = config
+                // The journal's own key is the only one a call is sent with.
+                let present = config
                     .get("env")
                     .and_then(Value::as_object)
                     .and_then(|env| env.get(key_name))
-                    .and_then(Value::as_str);
-                let present = configured.is_some_and(|key| !key.trim().is_empty())
-                    || env::var(key_name).is_ok_and(|key| !key.trim().is_empty());
+                    .and_then(Value::as_str)
+                    .is_some_and(|key| !key.trim().is_empty());
                 if present {
                     component_ok(now)
                 } else {
@@ -3895,6 +3894,69 @@ mod tests {
             assert_eq!(after, checking.lock().unwrap().clone().unwrap());
             assert!(probe.captured_requests.lock().unwrap().is_empty());
             assert!(!probe_file_lease_held(&brain_refresh_lease_path(temp.path())).unwrap());
+        }
+
+        #[test]
+        fn a_key_outside_the_journal_does_not_count_as_configured() {
+            let temp = tempfile::tempdir().unwrap();
+            let receipt = temp.path().join("child-receipt");
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "tests::full::key_outside_the_journal_child",
+                    "--ignored",
+                ])
+                .env("BRAIN_OWNER_AMBIENT_KEY_RECEIPT", &receipt)
+                .env("GOOGLE_API_KEY", "synthetic-ambient-key")
+                .env("OPENAI_API_KEY", "synthetic-ambient-key")
+                .env("ANTHROPIC_API_KEY", "synthetic-ambient-key")
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "child stdout={} stderr={}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            // A misspelled exact test name may exit zero with no test executed.
+            assert_eq!(std::fs::read(receipt).unwrap(), b"ambient-key-passed");
+        }
+
+        #[test]
+        #[ignore = "run by a_key_outside_the_journal_does_not_count_as_configured in its isolated process"]
+        fn key_outside_the_journal_child() {
+            let receipt = std::env::var_os("BRAIN_OWNER_AMBIENT_KEY_RECEIPT").expect("receipt");
+            let temp = tempfile::tempdir().unwrap();
+            for (provider, key) in [
+                ("google", "GOOGLE_API_KEY"),
+                ("openai", "OPENAI_API_KEY"),
+                ("anthropic", "ANTHROPIC_API_KEY"),
+            ] {
+                assert!(std::env::var(key).is_ok());
+                for (env, reason) in [
+                    (json!({}), Some("provider_key_missing")),
+                    (json!({key: " "}), Some("provider_key_missing")),
+                    (json!({key: "synthetic-journal-key"}), None),
+                ] {
+                    let config = json!({
+                        "providers": {"active": {"provider": provider, "model": "m"}},
+                        "env": env,
+                    });
+                    let seen = lane_prerequisite(
+                        temp.path(),
+                        config.as_object().unwrap(),
+                        "byo-cloud",
+                        None,
+                        Timestamp::now(),
+                        &RespondWithConfigProbe {
+                            runtime: solstone_core_generate_wire::EndpointRuntime::default(),
+                        },
+                        &ProductionSppPrerequisite,
+                    );
+                    assert_eq!(seen["reason_code"].as_str(), reason, "{provider}: {seen}");
+                }
+            }
+            std::fs::write(receipt, b"ambient-key-passed").unwrap();
         }
 
         #[test]
