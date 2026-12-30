@@ -276,7 +276,7 @@ journal.windows.models.downloading = đang tải xuống…
 
 journal.windows.models.missing = sửa hoặc cài lại ứng dụng journal, rồi khởi động lại nhật ký của bạn.
 
-journal.windows.network.close.confirm = đóng nhật ký với thiết bị trên mạng của bạn? thiết bị nào đang kết nối qua mạng của bạn sẽ bị ngắt kết nối.
+journal.windows.network.close.confirm = đóng nhật ký với thiết bị trên mạng của bạn? thiết bị nào hiện đã kết nối qua mạng của bạn sẽ bị ngắt kết nối.
 
 journal.windows.network.close.cta = đóng với thiết bị trên mạng của bạn
 
@@ -336,11 +336,11 @@ journal.windows.paired.heading = "{ $label }" đã có thể kết nối tới n
 
 journal.windows.paired.heading.unnamed = thiết bị mới đã có thể kết nối tới nhật ký của bạn
 
-journal.windows.paired.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. bạn không ghép nối thiết bị này?
+journal.windows.paired.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. không phải bạn ghép nối thiết bị này?
 
-journal.windows.paired.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. bạn không ghép nối thiết bị này?
+journal.windows.paired.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. không phải bạn ghép nối thiết bị này?
 
-journal.windows.paired.note.this.pc = nếu ứng dụng solstone hỏi, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên ứng dụng đó. bạn không ghép nối thiết bị này?
+journal.windows.paired.note.this.pc = nếu ứng dụng solstone hỏi, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên ứng dụng đó. không phải bạn ghép nối thiết bị này?
 
 journal.windows.paired.remove.failed = không hủy ghép nối thiết bị này được. thử lại, hoặc gỡ trong mục thiết bị.
 

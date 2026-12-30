@@ -674,7 +674,7 @@ journal.cli.describe.stored.error.truncated = phản hồi markdown bị cắt b
 
 journal.cli.describe.stored.note.bounded = [{ $mark }: đầu ra trích xuất được giới hạn trước khi đưa vào nhật ký, độ dài bất thường đã được lọc và cắt bớt]
 
-journal.cli.describe.stored.note.ocr = văn bản được nhận dạng từ màn hình của bạn. có thể có lỗi nhận dạng. nội dung này cho biết điều đã hiển thị, không phải điều bạn đã đọc, gõ hay làm. che mật khẩu và bí mật khác chỉ ở mức cố gắng hết sức; những gì bạn bỏ qua trong phần mô tả màn hình không bị gỡ khỏi văn bản này.
+journal.cli.describe.stored.note.ocr = văn bản được nhận dạng từ màn hình của bạn. có thể có lỗi nhận dạng. nội dung này cho biết điều đã hiển thị, không phải điều bạn đã đọc, gõ hay làm. che mật khẩu và bí mật khác chỉ là cố gắng hết sức, không bảo đảm; những gì bạn bỏ qua trong phần mô tả màn hình không bị gỡ khỏi văn bản này.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -740,7 +740,7 @@ journal.cli.host.check.help = cách dùng: { $syntax }{ $line_break }{ $line_bre
 
 journal.cli.host.check.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: từ chối cho phép danh tính chạy: { $error }
+journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: từ chối chấp nhận danh tính: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: không dùng được thư mục chính của bạn: { $error }
 
@@ -1126,7 +1126,7 @@ journal.cli.host.heartbeat.oplog = không tạo được log thao tác tín hi�
 
 journal.cli.host.heartbeat.usage = cách dùng: { $syntax }{ $line_break }
 
-journal.cli.host.hosted.service.hosted.service.admission.refused = từ chối cho dịch vụ hosted { $service } chạy: { $error }
+journal.cli.host.hosted.service.hosted.service.admission.refused = từ chối cho chạy dịch vụ { $service } trong nhật ký: { $error }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = không hiện được thông báo ngày nhập: { $error }{ $line_break }
 
@@ -1366,7 +1366,7 @@ journal.cli.host.mcp.connect.local.unreachable = { $term } trên máy: { $url } 
 
 journal.cli.host.mcp.connect.not.compiled = { $cmd } không được biên dịch trong bản dựng này
 
-journal.cli.host.mcp.connect.pairing.closed = đã hết thời gian ghép nối. mở trang tác nhân trong nhật ký để lấy mã ghép nối:
+journal.cli.host.mcp.connect.pairing.closed = hiện không có mã ghép nối nào còn hiệu lực. mở trang tác nhân trong nhật ký để lấy mã ghép nối:
 
 journal.cli.host.mcp.connect.pairing.locked = thời gian ghép nối: bị khóa do thử quá nhiều lần. mở trang tác nhân trong nhật ký để lấy mã ghép nối mới:
 
@@ -1652,9 +1652,9 @@ journal.cli.host.parser.convey.argument.port.must.be.between.n1.and.n65535 = { $
 
 journal.cli.host.parser.convey.the.following.arguments.are.required.port = { $command }: lỗi: thiếu đối số bắt buộc: { $flag }
 
-journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
-journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: lỗi: đối số { $flag }: giá trị số nguyên không hợp lệ: "{ $value }"
 
@@ -1664,7 +1664,7 @@ journal.cli.host.parser.grab.argument.out.expected.one.argument = { $command }: 
 
 journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: lỗi: các token đường dẫn phải là Unicode hợp lệ
 
-journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.host.parser.mcp.activity.expected.argument.after.name = { $command }: lỗi: cần đối số sau { $name }
 
@@ -1674,7 +1674,7 @@ journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: lỗi
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: lỗi: tùy chọn không rõ { $other }; các tùy chọn được nhận: { $flag }, { $flag_2 }, { $flag_3 }, { $flag_4 }, { $flag_5 }, { $flag_6 }, { $flag_7 }, { $flag_8 }, { $flag_9 }
 
-journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: lỗi: đối số không nhận dạng được cho { $subcommand }: { $value }
+journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: lỗi: đối số không nhận diện được cho { $subcommand }: { $value }
 
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: lỗi: lệnh { $term } không hợp lệ: { $value }
 
@@ -1756,9 +1756,9 @@ journal.cli.host.parser.mcp.target.expected.argument.after.oauth = { $command }:
 
 journal.cli.host.parser.mcp.target.expected.argument.after.token = { $command }: lỗi: cần đối số sau { $flag }
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: lỗi: mã định danh máy khách oauth không được rỗng
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: lỗi: client-id oauth không được rỗng
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: lỗi: mã định danh máy khách oauth phải là { $term } hợp lệ và không rỗng
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: lỗi: client-id oauth phải là { $term } hợp lệ và không rỗng
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: lỗi: cần { $flag } hoặc { $flag_2 }
 
@@ -1782,13 +1782,13 @@ journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.lab
 
 journal.cli.host.parser.mcp.token.the.following.arguments.are.required.create.list.revoke = { $command }: lỗi: thiếu đối số bắt buộc: { $literal }, { $literal_2 }, { $literal_3 }
 
-journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: lỗi: lựa chọn không hợp lệ: { $value } (chọn từ { $literal })
 
 journal.cli.host.parser.spl.the.following.arguments.are.required.service = { $command }: lỗi: thiếu đối số bắt buộc: { $literal }
 
-journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.host.parser.supervisor.argument.direct.port.cannot.be.repeated = { $command }: lỗi: đối số { $flag }: không được lặp lại
 
@@ -2138,7 +2138,7 @@ journal.cli.host.settings.convey.usage = cách dùng: { $syntax }{ $line_break }
 
 journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: lỗi: đối số { $literal }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $literal_3 })
 
-journal.cli.host.settings.error.unrecognized.arguments = { $command }: lỗi: đối số không nhận dạng được: { $value }
+journal.cli.host.settings.error.unrecognized.arguments = { $command }: lỗi: đối số không nhận diện được: { $value }
 
 journal.cli.host.settings.help = cách dùng: { $syntax }{ $line_break }{ $line_break }quản lý cài đặt nhật ký trên máy{ $line_break }{ $line_break }đối số theo vị trí:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_7 }quản lý cài đặt convey{ $line_break }{ $line_break }tùy chọn:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }hiện trợ giúp này rồi thoát{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_2 }bật đầu ra chi tiết{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }bật log gỡ lỗi{ $line_break }
 
@@ -2252,7 +2252,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = máy chủ { $literal_1 } trả về dữ liệu sai định dạng
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập { $literal_1 }. thử lại sau giây lát. nếu vẫn gặp lỗi, kiểm tra xem kho khóa trên máy tính này, chẳng hạn như chùm chìa khóa trên linux, có đang chạy và đã mở khóa chưa.
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = nhật ký của bạn hiện không mở được phiên đăng nhập { $literal_1 }. thử lại sau một lát. nếu vẫn gặp lỗi, kiểm tra xem kho khóa trên máy tính này, chẳng hạn như chùm chìa khóa trên linux, có đang chạy và đã mở khóa chưa.
 
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = đã nhận token { $literal_1 } từ máy chủ nhưng không lưu được vào đĩa
 
@@ -2270,7 +2270,7 @@ journal.cli.host.thinking.run.chatgpt.saved.unlogged = thay đổi của bạn �
 
 journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = không khớp tài khoản: chạy "{ $literal_1 }"
 
-journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome = đăng nhập { $literal_1 } không thành công: { $outcome }
+journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome = không đăng nhập được { $literal_1 }: { $outcome }
 
 journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = cần đăng nhập { $literal_2 }: chạy "{ $literal_1 }"
 
@@ -2354,7 +2354,7 @@ journal.cli.host.windows.service.background.service.stopped = dịch vụ nền 
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = hỗ trợ chạy nền cho nhật ký của bạn không thay đổi được.{ $break_line }chạy `{ $command_solstone_journal_service_status }` để kiểm tra.{ $break_line }chi tiết: { $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = hỗ trợ chạy nền cho nhật ký của bạn không kiểm tra được.{ $break_line }thử lại sau ít phút. nếu vẫn lỗi, gửi kèm các chi tiết bên dưới trong yêu cầu hỗ trợ.{ $break_line }chi tiết: { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = hỗ trợ chạy nền cho nhật ký của bạn không kiểm tra được.{ $break_line }thử lại sau một lát. nếu vẫn lỗi, gửi kèm các chi tiết bên dưới trong yêu cầu hỗ trợ.{ $break_line }chi tiết: { $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = thời hạn trước khi gỡ cài đặt nằm ngoài phạm vi cho phép
 
@@ -2572,7 +2572,7 @@ journal.cli.share.help.package = cách dùng: { $syntax }{ $line_break }{ $line_
 
 journal.cli.share.help.root = cách dùng: { $syntax }{ $line_break }{ $line_break }tìm các hoạt động chung với một người đã liên kết và xem trước những gì sẽ được chia sẻ.{ $line_break }cả hai lệnh con đều chỉ đọc nhật ký.{ $line_break }{ $line_break }lệnh con:{ $line_break }{ $match_command }liệt kê các hoạt động trong ngày khớp với một người, mỗi hoạt động một dòng { $json }{ $line_break }{ $package_command }in gói tóm tắt theo phạm vi cho một hoạt động khớp
 
-journal.cli.share.parse.argument = { $command }: lỗi: đối số không nhận dạng được "{ $argument }"
+journal.cli.share.parse.argument = { $command }: lỗi: đối số không nhận diện được "{ $argument }"
 
 journal.cli.share.parse.duplicate = { $command }: lỗi: { $flag } được truyền nhiều hơn một lần
 
@@ -2640,7 +2640,7 @@ journal.cli.share.provider.talent.tokens = mô-đun xử lý "{ $talent }" khôn
 
 journal.cli.share.provider.talent.type = loại mô-đun xử lý không được hỗ trợ: { $kind }
 
-journal.cli.share.provider.talent.unfinished = mô-đun xử lý "{ $talent }" chưa xong: { $outcome }
+journal.cli.share.provider.talent.unfinished = mô-đun xử lý "{ $talent }" không hoàn tất: { $outcome }
 
 journal.cli.share.startup.failed = { $command } gặp lỗi: { $detail }
 
@@ -2708,7 +2708,7 @@ journal.cli.share.usage.package = cách dùng: { $syntax }
 
 journal.cli.share.usage.root = cách dùng: { $syntax }
 
-journal.cli.streams.arguments = cách dùng: { $syntax }{ $break }{ $command }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.streams.arguments = cách dùng: { $syntax }{ $break }{ $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.streams.empty = chưa tìm thấy luồng dữ liệu nào
 
@@ -2986,7 +2986,7 @@ journal.cli.talent.daily.write.contract = quy ước ghi hàng ngày không đư
 
 journal.cli.talent.error.list.choice = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: lựa chọn không hợp lệ: "{ $value }" (chọn từ { $choices })
 
-journal.cli.talent.error.list.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.list.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.talent.error.list.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
@@ -2998,7 +2998,7 @@ journal.cli.talent.error.logs.value = cách dùng: { $syntax }{ $line_break }{ $
 
 journal.cli.talent.error.passages.required = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
 
-journal.cli.talent.error.passages.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.passages.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.talent.error.passages.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 
@@ -3006,11 +3006,11 @@ journal.cli.talent.error.root.choice = cách dùng: { $syntax }{ $line_break }{ 
 
 journal.cli.talent.error.root.encoding = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không phải { $encoding } hợp lệ
 
-journal.cli.talent.error.root.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.root.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.talent.error.show.required = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: thiếu đối số bắt buộc: { $arguments }
 
-journal.cli.talent.error.show.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận dạng được: { $arguments }
+journal.cli.talent.error.show.unknown = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.talent.error.show.value = cách dùng: { $syntax }{ $line_break }{ $program }: lỗi: đối số { $flag }: cần một đối số
 

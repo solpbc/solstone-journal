@@ -172,7 +172,7 @@ journal.cli.maintenance.health.prune.queue = đã gỡ một log, nhưng không 
 
 journal.cli.maintenance.health.prune.refused = { $routine }: không dọn bớt được một số log: { $summary }
 
-journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: không dọn bớt được một số log: công cụ thời gian giữ từ chối mà không nêu tên mục nào.
+journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: không dọn bớt được một số log: công cụ quản lý thời gian giữ từ chối mà không nêu tên mục nào.
 
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
    *[other] { $dirs_quantity ->

@@ -1210,13 +1210,13 @@ journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = b�
 
 journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = bật nhân chứng không gian tên đệ quy { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = mượn thư mục gốc nhật ký đã cho phép: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = mượn thư mục gốc nhật ký đã chấp nhận: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = mượn thư mục gốc nhật ký đã cho phép { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = mượn thư mục gốc nhật ký đã chấp nhận { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = mượn trình canh không gian tên của thư mục gốc nhật ký đã cho phép: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = mượn trình canh không gian tên của thư mục gốc nhật ký đã chấp nhận: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = mượn trình canh không gian tên của thư mục gốc nhật ký đã cho phép { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = mượn trình canh không gian tên của thư mục gốc nhật ký đã chấp nhận { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = hủy nhân chứng không gian tên đệ quy: { $detail }
 
@@ -1312,11 +1312,11 @@ journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = khô
 
 journal.cli.journal.archive.target.io.open.archive.output.parent = không mở được thư mục cha của đầu ra tệp nén cho { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = không giữ được thư mục cha đầu ra tệp nén đã cho phép cho { $path }: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = không giữ được thư mục cha đầu ra tệp nén đã chấp nhận cho { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = không xác minh lại được thư mục cha đầu ra tệp nén đã cho phép cho { $path }: { $detail }
+journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = không xác minh lại được thư mục cha đầu ra tệp nén đã chấp nhận cho { $path }: { $detail }
 
-journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = không đọc được thông tin thư mục cha đầu ra tệp nén đã cho phép cho { $path }: { $detail }
+journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = không đọc được thông tin thư mục cha đầu ra tệp nén đã chấp nhận cho { $path }: { $detail }
 
 journal.cli.journal.archive.target.io.stat.archive.output.filesystem.root = không đọc được thông tin gốc hệ thống tệp của đầu ra tệp nén cho { $path }: { $detail }
 
@@ -2476,7 +2476,7 @@ journal.cli.journal.root.inspect = không phân giải được thư mục gốc
 
 journal.cli.journal.root.package = không phân giải được thư mục gốc dự án của nhật ký: không tìm thấy bản mã nguồn hoặc gói { $product } đã cài từ { $path }
 
-journal.cli.oauth.callback.failure = chưa đăng nhập xong. quay lại nhật ký và thử lại
+journal.cli.oauth.callback.failure = đăng nhập không hoàn tất. quay lại nhật ký và thử lại
 
 journal.cli.oauth.callback.success = đã đăng nhập. bạn có thể đóng tab này và quay lại nhật ký
 
@@ -3116,7 +3116,7 @@ journal.cli.transcribe.error.writer.speaker.evidence.multi.fraction.is.required.
 
 journal.cli.transcribe.error.writer.speaker.evidence.version.is.required.with.speaker.evidence = cần có { $code_speaker_evidence_version } khi có { $code_speaker_evidence }
 
-journal.cli.transcribe.error.writer.speaker.must.be.a.string.integer.null.or.absent = người nói phải là chuỗi, số nguyên, null hoặc không có
+journal.cli.transcribe.error.writer.speaker.must.be.a.string.integer.null.or.absent = speaker phải là chuỗi, số nguyên, null hoặc không có
 
 journal.cli.transcribe.error.writer.speech.loud.windows.is.required.when.loud.windows.is = cần có { $code_speech_loud_windows } khi { $code_loud_windows } lớn hơn 0
 

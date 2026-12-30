@@ -545,7 +545,7 @@ journal.window.entities.copy.scope.facet.missing = khía cạnh đó không còn
 
 journal.window.entities.copy.scope.showing = đang hiện
 
-journal.window.entities.copy.trust.action.failed = chưa hoàn tất thay đổi thực thể đó.
+journal.window.entities.copy.trust.action.failed = thay đổi thực thể đó không hoàn tất.
 
 journal.window.entities.copy.trust.heading = gộp và tên khác
 
@@ -1473,7 +1473,7 @@ journal.window.entities.response.delete.refusal.ambiguities.unreadable = không 
 
 journal.window.entities.response.delete.refusal.bad.request = không đọc được yêu cầu xóa đó
 
-journal.window.entities.response.delete.refusal.busy = nhật ký đang bận; thử lại sau giây lát
+journal.window.entities.response.delete.refusal.busy = nhật ký đang bận; thử lại sau một lát
 
 journal.window.entities.response.delete.refusal.failed = nhật ký không chuyển mục này vào thùng rác được
 
@@ -2298,7 +2298,7 @@ journal.window.network.device.sources.empty = chưa có gì được chia sẻ t
 
 journal.window.network.device.sources.heading = nguồn từ thiết bị này
 
-journal.window.network.device.sources.open = mở nguồn
+journal.window.network.device.sources.open = mở phần nguồn
 
 journal.window.network.device.sources.recent = âm thanh, màn hình và vị trí chỉ hiện các lượt tải lên gần đây.
 
@@ -2450,7 +2450,7 @@ journal.window.network.local.network.agents.note = nhật ký của bạn luôn 
 
 journal.window.network.local.network.agents.on = nhật ký luôn mở cho thiết bị trên mạng của bạn khi "tác nhân trên mạng của bạn" đang bật. nhật ký sẽ đóng với các thiết bị đó khi bạn tắt mục này trong trang tác nhân.
 
-journal.window.network.local.network.close.confirm = đóng nhật ký với thiết bị trên mạng của bạn? thiết bị nào đang kết nối qua mạng của bạn sẽ bị ngắt kết nối.
+journal.window.network.local.network.close.confirm = đóng nhật ký với thiết bị trên mạng của bạn? thiết bị nào hiện đã kết nối qua mạng của bạn sẽ bị ngắt kết nối.
 
 journal.window.network.local.network.close.cta = đóng với thiết bị trên mạng của bạn
 
@@ -2502,7 +2502,7 @@ journal.window.network.mode.hosted.setup.note = máy chủ chuyển tiếp chỉ
 
 journal.window.network.notice.pair.body = nếu không phải bạn ghép nối, hãy hủy ghép nối thiết bị trong trang kết nối mạng.
 
-journal.window.network.offered.busy = thao tác dịch vụ đang chạy. thử lại sau giây lát.
+journal.window.network.offered.busy = thao tác dịch vụ đang chạy. thử lại sau một lát.
 
 journal.window.network.operation.busy = thao tác đang chạy
 
@@ -2730,7 +2730,7 @@ journal.window.network.success.verify.note.anywhere = trên thiết bị đó, k
 
 journal.window.network.success.verify.note.this.computer = nếu ứng dụng solstone hỏi, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên ứng dụng đó. không phải bạn ghép nối thiết bị này?
 
-journal.window.network.text.loading.network = đang tải mạng…
+journal.window.network.text.loading.network = đang tải trang kết nối mạng…
 
 journal.window.network.this.computer.app.finds = nếu ứng dụng solstone trên máy tính này chưa ghép nối, hãy mở ứng dụng và chọn "tôi đã có nhật ký" hoặc "kết nối" nếu thấy. nếu ứng dụng tìm thấy nhật ký trên máy tính này, chọn "kết nối tới nhật ký của bạn". nếu muốn dùng liên kết:
 
@@ -2780,7 +2780,7 @@ journal.window.network.visible.text.use.this = dùng địa chỉ này
 
 journal.window.network.visible.text.your = nhật ký
 
-journal.window.network.window.closed.button = đã hết thời gian ghép nối. mở lại
+journal.window.network.window.closed.button = không còn mã hiệu lực. tạo mã mới
 
 journal.window.network.window.explanation.a.device.can.add.material.without = thiết bị có thể thêm nội dung mà không cần báo về lại nên hai mốc này có thể khác nhau.
 
@@ -3449,7 +3449,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = đã chạm giới hạn dùng ChatGPT. kiểm tra hạn mức và giới hạn ứng dụng trong cài đặt ChatGPT
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = một bước xử lý liên tục thất bại. thử lại
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = một bước xử lý liên tục không chạy được. thử lại
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = thiếu một cài đặt. kiểm tra thiết lập ban đầu của nhật ký
 

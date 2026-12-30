@@ -6,7 +6,7 @@ journal.setup.cancel.busy = trình cài đặt vẫn đang giữ khóa trình c�
 
 journal.setup.cancel.changed = lần thử cài đã thay đổi
 
-journal.setup.cancel.failed = hủy không thành công
+journal.setup.cancel.failed = không hủy được
 
 journal.setup.cancel.identity = danh tính của trình cài đặt không có sẵn
 
@@ -94,37 +94,37 @@ journal.window.atmosphere.checked = kết nối lần cuối qua địa chỉ c�
 
 journal.window.atmosphere.cleanup = tên của bạn đã ngừng dùng. việc gỡ DNS vẫn đang thực hiện.
 
-journal.window.atmosphere.confirm.ack.endpoint = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint = tôi đồng ý cho đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và mã định danh vĩnh viễn trong các danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ vẫn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.default = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ luôn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.default = tôi đồng ý cho đăng công khai địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn trong các danh bạ Atmosphere công khai, DNS và log chứng chỉ, và biết rằng log chứng chỉ vẫn công khai vĩnh viễn, còn các liên kết công khai khác có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = tôi đồng ý cho đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn trong các danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
 
-journal.window.atmosphere.confirm.ack.endpoint.tunnel = tôi đồng ý đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và mã định danh vĩnh viễn trong danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
+journal.window.atmosphere.confirm.ack.endpoint.tunnel = tôi đồng ý cho đăng công khai địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và mã định danh vĩnh viễn trong các danh bạ Atmosphere công khai, và biết rằng các liên kết công khai có thể vẫn tồn tại.
 
 journal.window.atmosphere.confirm.ack.handle.custom.create = tôi đồng ý bắt đầu với @{ $server_host } rồi chuyển sang @{ $handle } khi bản ghi DNS TXT, mã định danh vĩnh viễn và địa chỉ máy chủ khớp nhau theo cả hai chiều.
 
 journal.window.atmosphere.confirm.ack.handle.custom.migrate = tôi đồng ý gắn @{ $handle } với mã định danh vĩnh viễn hiện có khi bản ghi DNS TXT, mã định danh vĩnh viễn và địa chỉ máy chủ khớp nhau theo cả hai chiều.
 
-journal.window.atmosphere.confirm.ack.handle.managed = tôi đồng ý đăng công khai @{ $handle } trong DNS solstone.me và liên kết với mã định danh vĩnh viễn của tôi. tôi hiểu rằng từ bỏ tên này là quyết định cuối cùng và không ai có thể lấy lại, kể cả tôi.
+journal.window.atmosphere.confirm.ack.handle.managed = tôi đồng ý cho đăng công khai @{ $handle } trong DNS solstone.me và liên kết với mã định danh vĩnh viễn của tôi. tôi hiểu rằng từ bỏ tên này là quyết định cuối cùng và không ai có thể lấy lại, kể cả tôi.
 
 journal.window.atmosphere.confirm.card1.body = nhật ký của bạn luôn riêng tư và ở trên máy của bạn. ký ức nhật ký thông thường không bao giờ vào máy chủ dữ liệu cá nhân trừ khi bạn đăng công khai hoặc chia sẻ. nhật ký không bao giờ gửi khóa khôi phục của bạn về sol pbc.
 
 journal.window.atmosphere.confirm.card1.title = những gì luôn riêng tư
 
-journal.window.atmosphere.confirm.card2.body.custom.create = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.create = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn được ghi vào các danh bạ Atmosphere công khai, DNS và log chứng chỉ trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. log chứng chỉ vẫn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn được ghi vào danh bạ Atmosphere công khai trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn được ghi vào các danh bạ Atmosphere công khai trước, để nhật ký có thể cấp cho bạn đúng bản ghi TXT cho { $domain }. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.migrate = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào các danh bạ Atmosphere công khai, DNS và log chứng chỉ, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. log chứng chỉ vẫn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào danh bạ Atmosphere công khai, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }) và bản cập nhật cho mã định danh vĩnh viễn hiện có được ghi vào các danh bạ Atmosphere công khai, cùng lúc xác minh { $domain } qua bản ghi TXT _atproto. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.default = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn của bạn được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.default = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), tên handle mặc định (@{ $pds_hostname }) và mã định danh vĩnh viễn của bạn được ghi vào các danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ vẫn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.default.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn của bạn được ghi vào danh bạ Atmosphere công khai. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
+journal.window.atmosphere.confirm.card2.body.default.tunnel = địa chỉ máy chủ của nhật ký (https://{ $tunnel_host }), tên handle mặc định (@{ $tunnel_host }) và mã định danh vĩnh viễn của bạn được ghi vào các danh bạ Atmosphere công khai. DNS và log chứng chỉ của đường hầm vẫn công khai độc lập, và các bản ghi Atmosphere công khai có thể còn lại sau khi bạn dừng hoặc chuyển đi nơi khác.
 
-journal.window.atmosphere.confirm.card2.body.managed = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), mã định danh vĩnh viễn và tên handle bạn chọn (@{ $handle }) được ghi vào danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ luôn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, từ bỏ tên, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác. từ bỏ @{ $handle } về sau là quyết định cuối cùng và không ai có thể lấy lại, kể cả bạn.
+journal.window.atmosphere.confirm.card2.body.managed = địa chỉ máy chủ của nhật ký (https://{ $pds_hostname }), mã định danh vĩnh viễn và tên handle bạn chọn (@{ $handle }) được ghi vào các danh bạ Atmosphere công khai, DNS và log chứng chỉ. log chứng chỉ vẫn công khai vĩnh viễn, và các bản ghi công khai khác có thể còn lại sau khi bạn dừng, từ bỏ tên, đóng hồ sơ đăng nhập hoặc chuyển đi nơi khác. từ bỏ @{ $handle } về sau là quyết định cuối cùng và không ai có thể lấy lại, kể cả bạn.
 
 journal.window.atmosphere.confirm.card2.title = những gì sẽ công khai và có thể còn lại
 
@@ -2541,7 +2541,7 @@ journal.window.facets.experiences.sheet.with.link = liên kết với ai đó
 
 journal.window.facets.experiences.sheet.with.unbuilt = bản dựng này chưa hỗ trợ liên kết mọi người và nhóm. bạn vẫn có thể chọn phần muốn gửi và xem trước.
 
-journal.window.facets.experiences.signin.failed = chưa đăng nhập xong. thử lại, hoặc kiểm tra tên handle hay máy chủ.
+journal.window.facets.experiences.signin.failed = đăng nhập không hoàn tất. thử lại, hoặc kiểm tra tên handle hay máy chủ.
 
 journal.window.facets.experiences.signin.open = mở lại trang đăng nhập
 
@@ -2842,7 +2842,7 @@ journal.window.shared.date.format.source.ipad = iPad của bạn
 
 journal.window.shared.date.format.source.iphone = iPhone của bạn
 
-journal.window.shared.date.format.source.mac = máy Mac của bạn
+journal.window.shared.date.format.source.mac = máy mac của bạn
 
 journal.window.shared.date.format.source.named = { $source } ({ $name })
 

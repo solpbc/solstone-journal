@@ -165,16 +165,16 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 }
 
 journal.cli.doctor.backup.check.failed = { $found ->
-    [damage] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; phát hiện hỏng dữ liệu
-    [refused] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; khóa sao lưu bị từ chối
-    [missing] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; không có bản sao lưu ở nơi lưu đích
-   *[unrecorded] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }
+    [damage] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; phát hiện hỏng dữ liệu
+    [refused] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; khóa sao lưu bị từ chối
+    [missing] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; không có bản sao lưu ở nơi lưu đích
+   *[unrecorded] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
-    [damage] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; phát hiện hỏng dữ liệu; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
-    [refused] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; khóa sao lưu bị từ chối; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
-   *[missing] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: thất bại lúc { $date }; không có bản sao lưu ở nơi lưu đích; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
+    [damage] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; phát hiện hỏng dữ liệu; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
+    [refused] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; khóa sao lưu bị từ chối; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
+   *[missing] sao lưu đang bật; lượt kiểm tra ngẫu nhiên gần nhất đã ghi nhận: không đạt lúc { $date }; không có bản sao lưu ở nơi lưu đích; thiết lập đã bị thay thế, có thể đã giữ bản sao duy nhất của tệp phương tiện đã chuyển sang bản sao lưu
 }
 
 journal.cli.doctor.backup.date.unknown = không rõ ngày
@@ -257,7 +257,7 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
     *[other] ứng dụng { $brand } trên { $client } đang gặp khó khăn khi thêm ({ $sources } cần bạn xem)
 }
 
-journal.cli.doctor.client.binding.active = bản ghi máy khách đang hoạt động={ $records }; chưa gắn=0; liên kết { $certificate_term } là chuẩn
+journal.cli.doctor.client.binding.active = máy khách đang hoạt động: records={ $records }; unbound=0; liên kết { $certificate_term } là chuẩn
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = không có dữ liệu hoạt động của thiết bị
 
@@ -849,7 +849,7 @@ journal.cli.doctor.speakers.unavailable = không có bản cài { $command }
 
 journal.cli.doctor.status.error = LỖI
 
-journal.cli.doctor.status.fail = THẤT BẠI
+journal.cli.doctor.status.fail = KHÔNG ĐẠT
 
 journal.cli.doctor.status.ok = OK
 
@@ -862,7 +862,7 @@ journal.cli.doctor.storage.inspection.log = quyền riêng tư bộ lưu trữ: 
 journal.cli.doctor.storage.privacy.choice = các tài khoản khác trên máy tính này có thể đọc nhật ký của bạn. không đặt được thư mục thành riêng tư trên ổ đĩa này. bạn có thể giữ ở ổ đĩa này hoặc chuyển sang ổ đĩa giữ thư mục riêng tư. để giữ ở đây, chọn tùy chọn đó trên trang trạng thái của nhật ký.
 
 journal.cli.doctor.summary = { $total_quantity ->
-    *[other] doctor: { $total } mục kiểm tra, { $failed } thất bại, { $warnings } { $warning_quantity ->
+    *[other] doctor: { $total } mục kiểm tra, { $failed } không đạt, { $warnings } { $warning_quantity ->
         *[other] cảnh báo
     }, { $skipped } bỏ qua, { $errors } { $error_quantity ->
         *[other] lỗi
@@ -1969,7 +1969,7 @@ journal.cli.importer.list.desc.journal.archive = gộp bản xuất nhật ký v
 
 journal.cli.importer.list.desc.oura = xem trước tài liệu JSON Oura API v2 (mẫu tổng hợp; phần lưu là giai đoạn sau có chốt kiểm tra)
 
-journal.cli.importer.list.desc.strava = buổi tập từ bản tải xuống Strava (chỉ đọc activities.csv)
+journal.cli.importer.list.desc.strava = buổi tập từ tệp tải xuống Strava (chỉ đọc activities.csv)
 
 journal.cli.importer.list.header = trình nhập tệp:
 
@@ -2049,11 +2049,11 @@ journal.cli.importer.plaud.connect.detail.exchange.failed = không hoàn tất �
 
 journal.cli.importer.plaud.connect.detail.expired = lần đăng nhập đã hết thời gian chờ
 
-journal.cli.importer.plaud.connect.detail.storage = không lưu được thông tin đăng nhập trong nhật ký này
+journal.cli.importer.plaud.connect.detail.storage = không lưu được phiên đăng nhập trong nhật ký này
 
-journal.cli.importer.plaud.connect.done = đã kết nối { $provider }, và thông tin đăng nhập đã được lưu trong nhật ký này.
+journal.cli.importer.plaud.connect.done = đã kết nối { $provider }, và phiên đăng nhập đã được lưu trong nhật ký này.
 
-journal.cli.importer.plaud.connect.done.account = đã kết nối { $provider } với tài khoản { $account }, và thông tin đăng nhập đã được lưu trong nhật ký này.
+journal.cli.importer.plaud.connect.done.account = đã kết nối { $provider } với tài khoản { $account }, và phiên đăng nhập đã được lưu trong nhật ký này.
 
 journal.cli.importer.plaud.connect.failed = không kết nối được { $provider }: { $detail }
 
@@ -2077,7 +2077,7 @@ journal.cli.importer.plaud.failure.pipeline = không nhập được
 
 journal.cli.importer.plaud.failure.temporary.url = không lấy được URL tải xuống
 
-journal.cli.importer.plaud.failure.token.refused = thông tin đăng nhập đã hết hạn hoặc bị thu hồi; hãy đăng nhập lại trong cài đặt
+journal.cli.importer.plaud.failure.token.refused = phiên đăng nhập đã hết hạn hoặc bị thu hồi; hãy đăng nhập lại trong cài đặt
 
 journal.cli.importer.plaud.preview.complete = xem trước đồng bộ Plaud hoàn tất: files={ $files }
 
@@ -2137,7 +2137,7 @@ journal.cli.importer.registry.originals.keep.failed = không giữ được bả
 
 journal.cli.importer.registry.preview.failed = không xem trước được bản nhập: { $error }
 
-journal.cli.importer.registry.strava.discard.failed = không gỡ được bản tải xuống Strava đã chuẩn bị: { $error }
+journal.cli.importer.registry.strava.discard.failed = không gỡ được tệp tải xuống Strava đã chuẩn bị: { $error }
 
 journal.cli.importer.registry.strava.filing.failed = không nhập được { $source }: không xếp được các buổi tập: { $error }
 
@@ -2469,7 +2469,7 @@ journal.cli.setup.clean.outcome.cancelled = đã hủy
 
 journal.cli.setup.clean.outcome.complete = gỡ cài đặt hoàn toàn xong: đã gỡ { $removed }, đã không còn từ trước { $already_absent }, được giữ lại { $preserved }, bỏ qua { $skipped }, thất bại { $failed }
 
-journal.cli.setup.clean.outcome.no.eligible = không có tệp thiết lập hợp lệ nào để gỡ
+journal.cli.setup.clean.outcome.no.eligible = không có tệp thiết lập phù hợp nào để gỡ
 
 journal.cli.setup.clean.outcome.not.tty = không phải tty; chạy lại với --yes để chạy không tương tác (đã hủy)
 
@@ -2573,7 +2573,7 @@ journal.cli.setup.identity.guard.mismatch = chốt kiểm tra tệp được t�
 
 journal.cli.setup.identity.guard.missing = các trường chốt kiểm tra danh tính chưa đầy đủ
 
-journal.cli.setup.identity.guard.root.mismatch = chốt kiểm tra tệp được tạo không khớp thư mục gốc được cho chạy
+journal.cli.setup.identity.guard.root.mismatch = chốt kiểm tra tệp được tạo không khớp thư mục gốc được chấp nhận
 
 journal.cli.setup.identity.guarded.no.record = tệp lệnh bao hoặc dịch vụ hiện có có chốt kiểm tra nhưng không tìm thấy bản ghi về bản cài khớp trong bộ lưu trữ danh tính
 
@@ -2591,7 +2591,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = tệp được tạo hiện c
 
 journal.cli.setup.identity.not.found = không tồn tại danh tính bản cài
 
-journal.cli.setup.identity.owner.root.changed = thư mục gốc được cho chạy của chủ của nhật ký đã thay đổi khi giữ khóa
+journal.cli.setup.identity.owner.root.changed = thư mục gốc được chấp nhận của chủ của nhật ký đã thay đổi khi giữ khóa
 
 journal.cli.setup.identity.path.outside = PATH phân giải ra ngoài bản cài V2
 
@@ -2707,7 +2707,7 @@ journal.cli.setup.plan.heading.dry.run = chạy thử thiết lập:
 
 journal.cli.setup.plan.heading.explain = kế hoạch thiết lập:
 
-journal.cli.setup.plan.identity.admission = cho phép chạy danh tính: sẽ chạy trước các bước thiết lập có thay đổi
+journal.cli.setup.plan.identity.admission = chấp nhận danh tính: sẽ chạy trước các bước thiết lập có thay đổi
 
 journal.cli.setup.plan.install.models = sẽ chạy: { $binary } journal install-models --variant { $variant }
 
@@ -2747,7 +2747,7 @@ journal.cli.setup.prompt.proceed = tiếp tục? [y/N]:
 
 journal.cli.setup.retarget.config.unreadable = không đọc được cài đặt nhật ký đã lưu: { $error }
 
-journal.cli.setup.retarget.rollback.failed = thiết lập không thành công và không khôi phục được bản cài đã lưu trước đó của nhật ký: { $error }
+journal.cli.setup.retarget.rollback.failed = không thiết lập được và cũng không khôi phục được bản cài đã lưu trước đó của nhật ký: { $error }
 
 journal.cli.setup.service.restart.exited = khởi động lại dịch vụ thoát với mã { $code }
 
@@ -2765,7 +2765,7 @@ journal.cli.speakers.backfill.error.flags.mismatch = cờ xử lý bù bất bi�
 
 journal.cli.speakers.backfill.error.invalid.flags = cờ xử lý bù không hợp lệ: { $detail }
 
-journal.cli.speakers.backfill.error.journal.root = không cho phép chạy được với thư mục gốc của nhật ký: { $error }
+journal.cli.speakers.backfill.error.journal.root = không chấp nhận được thư mục gốc của nhật ký: { $error }
 
 journal.cli.speakers.backfill.error.ledger = không thực hiện được thao tác trên sổ: { $error }
 
@@ -2775,7 +2775,7 @@ journal.cli.speakers.backfill.error.not.found = không tìm thấy thao tác x�
 
 journal.cli.speakers.backfill.error.scan = không quét được để xử lý bù: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = danh tính chủ của nhật ký đã cấu hình không được cho chạy
+journal.cli.speakers.owner.voice.error.identity.invalid = danh tính chủ của nhật ký đã cấu hình không được chấp nhận
 
 journal.cli.speakers.owner.voice.error.no.candidate = không có mẫu giọng nói được đề xuất
 
@@ -2935,7 +2935,7 @@ journal.cli.think.health.source = lỗi nguồn log tình trạng: { $detail }
 
 journal.cli.think.help = cách dùng: { $syntax }
 
-journal.cli.think.host.sense.missing = chương trình đang chạy lệnh không cung cấp trình thực thi Sense
+journal.cli.think.host.sense.missing = trình thực thi Sense do chương trình đang chạy lệnh cung cấp không có sẵn
 
 journal.cli.think.intent.gone = yêu cầu làm lại từ đầu không còn đang chờ
 
@@ -2985,7 +2985,7 @@ journal.cli.think.log.work.discovery = tìm việc: lượt quét { $inspected }
 
 journal.cli.think.markdown.entities = thực thể Sense
 
-journal.cli.think.markdown.entity = { $kind }: { $name } (vai trò={ $role }, nguồn={ $source }): { $context }
+journal.cli.think.markdown.entity = { $kind }: { $name } (role={ $role }, source={ $source }): { $context }
 
 journal.cli.think.markdown.object.both = { $frames ->
     *[other] { $photos ->
@@ -3119,7 +3119,7 @@ journal.cli.think.plan.reprocess.record = ngày { $day }: xử lý lại { $coun
 
 journal.cli.think.plan.schedule.empty = không có câu lệnh nào cho lịch chạy: { $schedule }
 
-journal.cli.think.plan.segment.row = [{ $index }/{ $total }] { $segment } ({ $start }-{ $end }) luồng={ $stream }
+journal.cli.think.plan.segment.row = [{ $index }/{ $total }] { $segment } ({ $start }-{ $end }) stream={ $stream }
 
 journal.cli.think.plan.skip = bỏ qua { $name }: không có hoạt động: { $facets }
 

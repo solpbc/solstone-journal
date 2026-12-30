@@ -92,9 +92,9 @@ journal.mac.devices.paired.heading = "{ $label }" đã có thể kết nối t�
 
 journal.mac.devices.paired.heading.unnamed = thiết bị mới đã có thể kết nối tới nhật ký của bạn
 
-journal.mac.devices.paired.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. bạn không ghép nối thiết bị này?
+journal.mac.devices.paired.note = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. không phải bạn ghép nối thiết bị này?
 
-journal.mac.devices.paired.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. bạn không ghép nối thiết bị này?
+journal.mac.devices.paired.note.anywhere = trên thiết bị đó, kiểm tra dấu nhận biết có giống hệt dấu này không, rồi trả lời trên thiết bị đó. thiết bị có thể kết nối tới nhật ký của bạn từ bất cứ đâu. không phải bạn ghép nối thiết bị này?
 
 journal.mac.devices.paired.remove.failed = không hủy ghép nối thiết bị này được. thử lại, hoặc gỡ trong mục thiết bị.
 

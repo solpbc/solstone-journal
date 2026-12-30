@@ -30,7 +30,7 @@ journal.setup.installer.stopped = trình cài đặt đã dừng
 
 journal.setup.installer.timed.out = hết thời gian chờ cho phép trình cài đặt chạy
 
-journal.setup.installer.tree.not.reaped = chưa dọn được cây tiến trình: { $reason }; còn lại={ $survivors }
+journal.setup.installer.tree.not.reaped = chưa dọn được cây tiến trình: { $reason }; survivors={ $survivors }
 
 journal.setup.service.failed = không khởi động được dịch vụ (mã thoát { $status })
 
@@ -838,7 +838,7 @@ journal.window.speakers.error.change.recoverable = thay đổi người nói đ�
 
 journal.window.speakers.error.change.repair.required = thay đổi người nói đó dừng giữa chừng và chưa hoàn tất được.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = danh tính chủ của nhật ký chưa được cho phép
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = danh tính chủ của nhật ký không được chấp nhận
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = vectơ nhúng quá giống giọng nói của chủ của nhật ký; không lưu được
 
@@ -1086,7 +1086,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = phiên bản đề xuất không khớp hoặc đề xuất đã cũ
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = danh tính chủ của nhật ký chưa được cho phép
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = danh tính chủ của nhật ký không được chấp nhận
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = định dạng ngày không hợp lệ
 
@@ -2002,7 +2002,7 @@ journal.window.thinking.copy.couldn.t.check.gpu.memory.on = không kiểm tra đ
 
 journal.window.thinking.copy.couldn.t.check.local.setup = không kiểm tra được thiết lập trên máy
 
-journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign = không kiểm tra được lượt đăng nhập ChatGPT của bạn. tải lại trang này để kiểm tra lại.
+journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign = không kiểm tra được phiên đăng nhập ChatGPT của bạn. tải lại trang này để kiểm tra lại.
 
 journal.window.thinking.copy.couldn.t.confirm.that.local.processing = không xác nhận được việc xử lý trên máy đã dừng chưa. nhật ký sẽ tiếp tục kiểm tra an toàn.
 
@@ -2184,9 +2184,9 @@ journal.window.thinking.copy.saved = đã lưu
 
 journal.window.thinking.copy.setting.up = đang thiết lập
 
-journal.window.thinking.copy.sign.in.didn.t.finish.continue = chưa đăng nhập xong. tiếp tục với ChatGPT để thử lại.
+journal.window.thinking.copy.sign.in.didn.t.finish.continue = đăng nhập không hoàn tất. tiếp tục với ChatGPT để thử lại.
 
-journal.window.thinking.copy.sign.in.didn.t.finish.in = đăng nhập chưa xong thì đã hết thời gian. tiếp tục với ChatGPT để thử lại.
+journal.window.thinking.copy.sign.in.didn.t.finish.in = đăng nhập không hoàn tất kịp lúc. tiếp tục với ChatGPT để thử lại.
 
 journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = đã đăng nhập xong, nhưng chưa cho phép solstone dùng ChatGPT. tiếp tục với ChatGPT lần nữa và cho phép khi ChatGPT hỏi.
 
@@ -2294,7 +2294,7 @@ journal.window.thinking.copy.turn.off = tắt
 
 journal.window.thinking.copy.turn.on.confidential.processing = bật xử lý bảo mật →
 
-journal.window.thinking.copy.turning.it.on.didn.t.finish = chưa bật xong nên xử lý bảo mật chưa hoạt động. bật lại để bắt đầu lại.
+journal.window.thinking.copy.turning.it.on.didn.t.finish = việc bật không hoàn tất nên xử lý bảo mật chưa được bật. bật lại để bắt đầu lại.
 
 journal.window.thinking.copy.unavailable = không có sẵn
 

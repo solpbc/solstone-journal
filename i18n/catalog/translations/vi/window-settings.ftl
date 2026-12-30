@@ -1417,11 +1417,11 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = cấu hình cài đặt đang bận
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = chưa lưu được các cài đặt đó vì hệ thống đang bận. thử lại sau ít phút.
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = chưa lưu được các cài đặt đó vì hệ thống đang bận. thử lại sau một lát.
 
-journal.window.settings.http.detail.something.went.wrong.try.again.and = đã xảy ra sự cố. thử lại, và nếu vẫn bị, hãy xem tình trạng.
+journal.window.settings.http.detail.something.went.wrong.try.again.and = đã xảy ra sự cố. thử lại, và nếu vẫn bị, hãy xem trạng thái.
 
-journal.window.settings.http.detail.status = đã xảy ra sự cố. thử lại, và nếu cứ lặp lại, hãy xem tình trạng nhật ký.
+journal.window.settings.http.detail.status = đã xảy ra sự cố. thử lại, và nếu cứ lặp lại, hãy xem trạng thái nhật ký.
 
 journal.window.settings.http.facet.not.found.facet.not.found = không tìm thấy khía cạnh
 
@@ -1485,7 +1485,7 @@ journal.window.settings.local.access.open.address = đang mở: bất kỳ ai d�
 
 journal.window.settings.logs.class.awareness = log hoạt động nền
 
-journal.window.settings.logs.class.chronicle.health = log tình trạng nhật ký
+journal.window.settings.logs.class.chronicle.health = log trạng thái nhật ký
 
 journal.window.settings.logs.class.chronicle.task.log = log tác vụ hàng ngày
 
@@ -1592,7 +1592,7 @@ journal.window.settings.ocr.packs.action.retry = thử lại
 
 journal.window.settings.ocr.packs.action.try.again = thử lại
 
-journal.window.settings.ocr.packs.error.busy = máy chạy nhật ký đang bận xử lý các tệp này. thử lại sau ít phút.
+journal.window.settings.ocr.packs.error.busy = máy chạy nhật ký đang bận xử lý các tệp này. thử lại sau một lát.
 
 journal.window.settings.ocr.packs.error.journal.changed = màn hình cài đặt này đang hiện một nhật ký khác. đã làm mới theo trạng thái mới nhất.
 
@@ -1604,7 +1604,7 @@ journal.window.settings.ocr.packs.error.notices.unavailable = chưa tải đư�
 
 journal.window.settings.ocr.packs.error.stale.operation = lượt tải xuống đó đã thay đổi trước khi yêu cầu của bạn đến nơi. đã làm mới theo trạng thái mới nhất.
 
-journal.window.settings.ocr.packs.error.unavailable = chưa kết nối được phần điều khiển chữ trên màn hình và trong PDF trên máy chạy nhật ký. thử lại sau ít phút.
+journal.window.settings.ocr.packs.error.unavailable = chưa kết nối được phần điều khiển chữ trên màn hình và trong PDF trên máy chạy nhật ký. thử lại sau một lát.
 
 journal.window.settings.ocr.packs.meta.downloading = nhật ký vẫn chạy bình thường trong lúc việc này hoàn tất. không có gì tải xuống các thiết bị khác bạn dùng để xem nhật ký, và bạn không cần giữ trang này mở.
 
@@ -1856,7 +1856,7 @@ journal.window.settings.plaud.description = bản ghi âm { $provider } của b�
 
 journal.window.settings.plaud.disconnect.failed = không ngắt kết nối được { $provider }. thử lại.
 
-journal.window.settings.plaud.disconnect.note = ngắt kết nối sẽ dừng kiểm tra tiếp và gỡ thông tin đăng nhập khỏi nhật ký này. các bản ghi âm đã nhập vẫn ở trong nhật ký.
+journal.window.settings.plaud.disconnect.note = ngắt kết nối sẽ dừng kiểm tra tiếp và gỡ phiên đăng nhập khỏi nhật ký này. các bản ghi âm đã nhập vẫn ở trong nhật ký.
 
 journal.window.settings.plaud.disconnected.reconnect = đăng nhập lại để đưa bản ghi âm mới vào; không có mục nào vào hai lần.
 
@@ -1879,13 +1879,13 @@ journal.window.settings.plaud.response.attempt.expired = lần đăng nhập đ�
 
 journal.window.settings.plaud.response.audio.not.ready = một bản ghi âm trên { $provider } chưa sẵn sàng tải xuống. kiểm tra lại sau, hoặc nhật ký sẽ thử lại nếu bật đồng bộ hàng giờ.
 
-journal.window.settings.plaud.response.auth = { $provider } không chấp nhận thông tin đăng nhập này nữa. đăng nhập lại để tiếp tục.
+journal.window.settings.plaud.response.auth = { $provider } không chấp nhận phiên đăng nhập này nữa. đăng nhập lại để tiếp tục.
 
 journal.window.settings.plaud.response.busy = nhật ký đang kiểm tra { $provider }. thử lại khi xong.
 
 journal.window.settings.plaud.response.callback.invalid = đó không phải địa chỉ đăng nhập từ { $provider }. sao chép toàn bộ địa chỉ từ thanh địa chỉ trình duyệt rồi thử lại.
 
-journal.window.settings.plaud.response.credentials.unreadable = nhật ký không đọc được thông tin đăng nhập { $provider } đã lưu. đăng nhập lại, hoặc kiểm tra dung lượng lưu trữ của nhật ký.
+journal.window.settings.plaud.response.credentials.unreadable = nhật ký không đọc được phiên đăng nhập { $provider } đã lưu. đăng nhập lại, hoặc kiểm tra dung lượng lưu trữ của nhật ký.
 
 journal.window.settings.plaud.response.download = không tải xuống được một bản ghi âm từ { $provider }. kiểm tra lại sau, hoặc nhật ký sẽ thử lại nếu bật đồng bộ hàng giờ.
 
@@ -2966,11 +2966,11 @@ journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stre
 
 journal.window.settings.retention.detail.request.body.must.be.an.object = nội dung yêu cầu phải là đối tượng
 
-journal.window.settings.retention.executor.could.not.run = không chạy được công cụ thời gian giữ:{ $slot1 }{ $detail }.
+journal.window.settings.retention.executor.could.not.run = không chạy được công cụ quản lý thời gian giữ:{ $slot1 }{ $detail }.
 
-journal.window.settings.retention.executor.excess.output = công cụ thời gian giữ trả về quá nhiều dữ liệu.
+journal.window.settings.retention.executor.excess.output = công cụ quản lý thời gian giữ trả về quá nhiều dữ liệu.
 
-journal.window.settings.retention.executor.join.failed = không chạy được công cụ thời gian giữ: lỗi nối tác vụ.
+journal.window.settings.retention.executor.join.failed = không chạy được công cụ quản lý thời gian giữ: lỗi nối tác vụ.
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }không có { $slot2 }{ $slot3 }
 
@@ -2978,23 +2978,23 @@ journal.window.settings.retention.executor.override = { $variable }{ $slot1 }tr�
 
 journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }không có trong { $slot2 }. mọi lần gỡ tệp phương tiện của chủ của nhật ký đều qua đó, nên thiếu tệp này thì không có gì bị xóa. cài tệp chạy lõi hoặc đặt{ $slot3 }{ $variable }{ $slot4 }tới đường dẫn đầy đủ.
 
-journal.window.settings.retention.executor.receipt.not.object = xác nhận của công cụ thời gian giữ không phải đối tượng.
+journal.window.settings.retention.executor.receipt.not.object = xác nhận của công cụ quản lý thời gian giữ không phải đối tượng.
 
-journal.window.settings.retention.executor.receipt.rejected = công cụ thời gian giữ bị từ chối (mã thoát{ $slot1 }{ $code }):{ $slot2 }{ $receipt }
+journal.window.settings.retention.executor.receipt.rejected = công cụ quản lý thời gian giữ bị từ chối (mã thoát{ $slot1 }{ $code }):{ $slot2 }{ $receipt }
 
-journal.window.settings.retention.executor.receipt.unreadable = công cụ thời gian giữ không trả về xác nhận đọc được (mã thoát{ $slot1 }{ $code }):{ $slot2 }{ $detail }.
+journal.window.settings.retention.executor.receipt.unreadable = công cụ quản lý thời gian giữ không trả về xác nhận đọc được (mã thoát{ $slot1 }{ $code }):{ $slot2 }{ $detail }.
 
-journal.window.settings.retention.executor.refused.without.entry = công cụ thời gian giữ từ chối mà không nêu mục nào.
+journal.window.settings.retention.executor.refused.without.entry = công cụ quản lý thời gian giữ từ chối mà không nêu mục nào.
 
-journal.window.settings.retention.executor.stderr.failed = không chạy được công cụ thời gian giữ: lỗi đọc { $slot1 }.
+journal.window.settings.retention.executor.stderr.failed = không chạy được công cụ quản lý thời gian giữ: lỗi đọc { $slot1 }.
 
-journal.window.settings.retention.executor.stderr.unavailable = không chạy được công cụ thời gian giữ: { $slot1 } không có sẵn.
+journal.window.settings.retention.executor.stderr.unavailable = không chạy được công cụ quản lý thời gian giữ: { $slot1 } không có sẵn.
 
-journal.window.settings.retention.executor.stdout.failed = không chạy được công cụ thời gian giữ: lỗi đọc { $slot1 }.
+journal.window.settings.retention.executor.stdout.failed = không chạy được công cụ quản lý thời gian giữ: lỗi đọc { $slot1 }.
 
-journal.window.settings.retention.executor.stdout.unavailable = không chạy được công cụ thời gian giữ: { $slot1 } không có sẵn.
+journal.window.settings.retention.executor.stdout.unavailable = không chạy được công cụ quản lý thời gian giữ: { $slot1 } không có sẵn.
 
-journal.window.settings.retention.executor.timeout = công cụ thời gian giữ chưa chạy xong trong 60 giây.
+journal.window.settings.retention.executor.timeout = công cụ quản lý thời gian giữ không chạy xong trong 60 giây.
 
 journal.window.settings.retention.logs.keep.days =
     { $quantity ->
@@ -3013,7 +3013,7 @@ journal.window.settings.retention.originals.after.days.include.silent.audio =
 
 journal.window.settings.retention.unknown.error = lỗi không rõ
 
-journal.window.settings.save.failed = lưu thất bại
+journal.window.settings.save.failed = không lưu được
 
 journal.window.settings.save.not.saved = chưa lưu
 
@@ -3081,7 +3081,7 @@ journal.window.settings.settings.content.no.description.set = chưa đặt mô t
 
 journal.window.settings.settings.content.no.instructions = không có chỉ dẫn
 
-journal.window.settings.settings.content.save.failed = lưu thất bại
+journal.window.settings.settings.content.save.failed = không lưu được
 
 journal.window.settings.settings.content.unknown.error = lỗi không rõ
 
@@ -3125,7 +3125,7 @@ journal.window.settings.settings.feedback.add.a.facet = thêm khía cạnh
 
 journal.window.settings.settings.feedback.add.a.facet.variant2 = + thêm khía cạnh
 
-journal.window.settings.settings.feedback.add.failed = thêm thất bại
+journal.window.settings.settings.feedback.add.failed = không thêm được
 
 journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = đang đưa cuộc họp từ { $slot1 } vào…
 
@@ -3135,7 +3135,7 @@ journal.window.settings.settings.feedback.checking = đang kiểm tra…
 
 journal.window.settings.settings.feedback.checking.the.key = đang kiểm tra khóa…
 
-journal.window.settings.settings.feedback.cleanup.failed = dọn dẹp thất bại
+journal.window.settings.settings.feedback.cleanup.failed = không dọn dẹp được
 
 journal.window.settings.settings.feedback.connect = kết nối
 
@@ -3147,7 +3147,7 @@ journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.show
 
 journal.window.settings.settings.feedback.couldn.t.save.the.key.try = không lưu được khóa. thử lại.
 
-journal.window.settings.settings.feedback.creation.failed = tạo thất bại
+journal.window.settings.settings.feedback.creation.failed = không tạo được
 
 journal.window.settings.settings.feedback.emoji.search.failed = không tải được emoji
 
@@ -3155,11 +3155,11 @@ journal.window.settings.settings.feedback.enter.a.positive.number.of.days = nh�
 
 journal.window.settings.settings.feedback.error.loading.configuration = lỗi khi tải cấu hình
 
-journal.window.settings.settings.feedback.icon.search.failed = tìm biểu tượng thất bại
+journal.window.settings.settings.feedback.icon.search.failed = không tìm kiếm được biểu tượng
 
 journal.window.settings.settings.feedback.invalid.input = dữ liệu nhập không hợp lệ
 
-journal.window.settings.settings.feedback.load.failed = tải thất bại
+journal.window.settings.settings.feedback.load.failed = không tải được
 
 journal.window.settings.settings.feedback.loading.emoji = đang tải emoji...
 
@@ -3187,13 +3187,13 @@ journal.window.settings.settings.feedback.paste.your.personal.api.key.from = dá
 
 journal.window.settings.settings.feedback.personal.api.key = khóa Personal API
 
-journal.window.settings.settings.feedback.remove.failed = gỡ thất bại
+journal.window.settings.settings.feedback.remove.failed = không gỡ được
 
 journal.window.settings.settings.feedback.rule.must.be.characters.or.less = quy tắc tối đa 200 ký tự
 
-journal.window.settings.settings.feedback.save.failed = lưu thất bại
+journal.window.settings.settings.feedback.save.failed = không lưu được
 
-journal.window.settings.settings.feedback.update.failed = cập nhật thất bại
+journal.window.settings.settings.feedback.update.failed = không cập nhật được
 
 journal.window.settings.settings.feedback.use.this.key = dùng khóa này
 
@@ -3236,7 +3236,7 @@ journal.window.settings.speech.packs.details.peak = dung lượng cao nhất c�
 
 journal.window.settings.speech.packs.details.reclaimable = dung lượng được giải phóng nếu gỡ: { $reclaimable }
 
-journal.window.settings.speech.packs.error.busy = máy chạy nhật ký đang bận xử lý { $language }. thử lại sau ít phút.
+journal.window.settings.speech.packs.error.busy = máy chạy nhật ký đang bận xử lý { $language }. thử lại sau một lát.
 
 journal.window.settings.speech.packs.error.journal.changed = màn hình cài đặt này đang hiện một nhật ký khác. đã làm mới theo trạng thái mới nhất.
 
@@ -3248,11 +3248,11 @@ journal.window.settings.speech.packs.error.notices.unavailable = chưa tải đ�
 
 journal.window.settings.speech.packs.error.rollback.unavailable = không có phiên bản trước của { $language } để quay lại.
 
-journal.window.settings.speech.packs.error.save.failed = chưa lưu được cài đặt đó lúc này. thử lại sau ít phút.
+journal.window.settings.speech.packs.error.save.failed = chưa lưu được cài đặt đó lúc này. thử lại sau một lát.
 
 journal.window.settings.speech.packs.error.stale.operation = lượt tải xuống đó đã thay đổi trước khi yêu cầu của bạn đến nơi. đã làm mới theo trạng thái mới nhất.
 
-journal.window.settings.speech.packs.error.unavailable = chưa kết nối được phần điều khiển gói nhận dạng lời nói trên máy chạy nhật ký. thử lại sau ít phút.
+journal.window.settings.speech.packs.error.unavailable = chưa kết nối được phần điều khiển gói nhận dạng lời nói trên máy chạy nhật ký. thử lại sau một lát.
 
 journal.window.settings.speech.packs.heading = gói nhận dạng lời nói
 
@@ -3456,7 +3456,7 @@ journal.window.settings.spoken.readiness.unsupported.language.follow.dark = bả
 
 journal.window.settings.spoken.readiness.verifying = đang kiểm tra tệp nhận dạng lời nói { $language } trên máy chạy nhật ký.
 
-journal.window.settings.spoken.readiness.view.status = xem tình trạng nhật ký
+journal.window.settings.spoken.readiness.view.status = xem trạng thái nhật ký
 
 journal.window.settings.spoken.readiness.waiting.count =
     { $count ->
@@ -3539,7 +3539,7 @@ journal.window.settings.storage.originals.summary =
     }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = mở tính toàn vẹn của nhật ký trong tình trạng
+journal.window.settings.storage.originals.zero.byte.link = mở tính toàn vẹn của nhật ký trên trang trạng thái
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
@@ -3886,7 +3886,7 @@ journal.window.settings.trash.kind.label.facet.facet = khía cạnh
 
 journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = tệp bị bỏ lại sau khi gộp khía cạnh
 
-journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = tệp từ lần gộp khía cạnh chưa hoàn tất
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = tệp từ lần gộp khía cạnh không hoàn tất
 
 journal.window.settings.trash.kind.label.import.import = bản nhập
 
@@ -4386,9 +4386,9 @@ journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = m
 
 journal.window.settings.visible.text.saved = đã lưu
 
-journal.window.settings.visible.text.see.in.health = xem trong tình trạng ›
+journal.window.settings.visible.text.see.in.health = xem trên trang trạng thái ›
 
-journal.window.settings.visible.text.see.in.status = xem trong tình trạng ›
+journal.window.settings.visible.text.see.in.status = xem trên trang trạng thái ›
 
 journal.window.settings.visible.text.segments = đoạn
 

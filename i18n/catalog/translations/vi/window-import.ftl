@@ -60,7 +60,7 @@ journal.setup.refusal.setup.target.use.was.refused = việc dùng đích thiết
 
 journal.setup.refusal.speech.recognition.needs.repair = nhận dạng lời nói cần được sửa
 
-journal.setup.refusal.the.restore.didn.t.complete = lần khôi phục chưa hoàn tất
+journal.setup.refusal.the.restore.didn.t.complete = lần khôi phục không hoàn tất
 
 journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = cần chọn cách suy nghĩ trước khi hoàn tất thiết lập
 
@@ -1805,7 +1805,7 @@ journal.window.import.guide.strava.line7 = { $slot1 } sẽ gửi email chứa li
 
 journal.window.import.guide.strava.line8 = tải lên ở đây
 
-journal.window.import.handoff.busy = ứng dụng vẫn đang thêm tệp. thử lại sau giây lát.
+journal.window.import.handoff.busy = ứng dụng vẫn đang thêm tệp. thử lại sau một lát.
 
 journal.window.import.handoff.cancelled = chưa chọn tệp nào
 
@@ -2019,7 +2019,7 @@ journal.window.import.import.view.could.not.read.the.archive.size = không đọ
 
 journal.window.import.import.view.could.not.read.the.import.size = không đọc được dung lượng bản nhập
 
-journal.window.import.import.view.import.failed = nhập thất bại
+journal.window.import.import.view.import.failed = không nhập được
 
 journal.window.import.import.view.import.status.unavailable = trạng thái bản nhập không có sẵn
 
@@ -2037,7 +2037,7 @@ journal.window.import.import.view.recordings.saved = đã lưu bản nhập
 
 journal.window.import.import.view.recordings.saved.processing.continues = đã lưu các bản ghi âm; quá trình xử lý vẫn tiếp tục
 
-journal.window.import.import.view.validation.failed = kiểm tra hợp lệ thất bại
+journal.window.import.import.view.validation.failed = kiểm tra hợp lệ không đạt
 
 journal.window.import.journal.archive.confirm.action = gộp vào nhật ký
 
@@ -2955,7 +2955,7 @@ journal.window.import.status.conflict.already.started = bản nhập này đã b
 
 journal.window.import.status.conflict.changed = bản nhập này đã thay đổi. làm mới trang rồi thử lại.
 
-journal.window.import.status.error.failed = nhập thất bại
+journal.window.import.status.error.failed = không nhập được
 
 journal.window.import.status.error.never.completed = bản nhập chưa bao giờ hoàn tất
 
@@ -3013,7 +3013,7 @@ journal.window.import.status.text.the.date.is.required.before.starting = cần c
 
 journal.window.import.status.text.unknown.error = lỗi không rõ
 
-journal.window.import.status.text.validation.failed = kiểm tra hợp lệ thất bại
+journal.window.import.status.text.validation.failed = kiểm tra hợp lệ không đạt
 
 journal.window.import.status.unavailable.line.storage = không kiểm tra được trạng thái đã lưu
 
@@ -3803,7 +3803,7 @@ journal.window.notifications.open.device = kiểm tra thiết bị này
 
 journal.window.notifications.open.network = mở mạng
 
-journal.window.notifications.open.status = mở trạng thái
+journal.window.notifications.open.status = mở trang trạng thái
 
 journal.window.notifications.open.storage = mở cài đặt lưu trữ
 
@@ -3952,7 +3952,7 @@ journal.window.notifications.unread.count =
 
 journal.window.notifications.unread.empty = không có thông báo chưa đọc
 
-journal.window.notifications.week.deleted.body = bản nhìn lại tuần qua đó đã bị xóa nên bản tóm tắt đã được gỡ khỏi thông báo này.
+journal.window.notifications.week.deleted.body = bản nhìn lại hàng tuần đó đã bị xóa nên bản tóm tắt đã được gỡ khỏi thông báo này.
 
 journal.window.notifications.week.deleted.title = tuần này không còn trong nhật ký của bạn
 

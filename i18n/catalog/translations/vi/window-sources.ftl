@@ -920,9 +920,9 @@ journal.window.sources.email.discover.hint.generic.app.pw = tạo mật khẩu �
 
 journal.window.sources.email.discover.hint.gmx.webde = bật quyền truy cập POP3 và IMAP trong cài đặt thư của nhà cung cấp trước. nếu đang bật 2FA, hãy dùng mật khẩu dành riêng cho ứng dụng.
 
-journal.window.sources.email.discover.hint.icloud.app.password = tạo mật khẩu dành riêng cho ứng dụng trong cài đặt Tài khoản Apple mục Đăng nhập & Bảo mật, rồi dán vào bên dưới.
+journal.window.sources.email.discover.hint.icloud.app.password = tạo mật khẩu dành cho ứng dụng trong cài đặt Tài khoản Apple mục Đăng nhập và Bảo mật, rồi dán vào bên dưới.
 
-journal.window.sources.email.discover.hint.icloud.custom.domain = với tên miền riêng iCloud+, đăng nhập IMAP bằng địa chỉ @icloud.com chính và mật khẩu dành riêng cho ứng dụng của Apple. nhập địa chỉ @icloud.com chính vào ô tên đăng nhập IMAP bên dưới.
+journal.window.sources.email.discover.hint.icloud.custom.domain = với tên miền riêng iCloud+, đăng nhập IMAP bằng địa chỉ @icloud.com chính và mật khẩu dành cho ứng dụng của Apple. nhập địa chỉ @icloud.com chính vào ô tên đăng nhập IMAP bên dưới.
 
 journal.window.sources.email.discover.hint.imap.toggle.app.pw = bật IMAP trong cài đặt webmail và dùng mật khẩu ứng dụng hoặc mã ủy quyền thay cho mật khẩu thông thường.
 
@@ -978,7 +978,7 @@ journal.window.sources.email.error.auth = Gmail không chấp nhận email và m
 
 journal.window.sources.email.error.busy = đang có một lượt quét hoặc đồng bộ email chạy. chờ một lát rồi thử lại.
 
-journal.window.sources.email.error.imap = không đọc được "Tất cả thư" qua IMAP. trong cài đặt Gmail mục Labels, bật "Show in IMAP" cho "Tất cả thư", hoặc hỏi quản trị viên Google Workspace nếu IMAP đang tắt, rồi thử lại.
+journal.window.sources.email.error.imap = không đọc được "Tất cả thư" qua IMAP. trong cài đặt Gmail mục Nhãn, bật "Show in IMAP" cho "Tất cả thư", hoặc hỏi quản trị viên Google Workspace nếu IMAP đang tắt, rồi thử lại.
 
 journal.window.sources.email.error.imap.auth = máy chủ thư không chấp nhận thông tin đăng nhập này. kiểm tra địa chỉ, tên đăng nhập và mật khẩu hoặc mật khẩu ứng dụng rồi thử lại.
 
@@ -1116,7 +1116,7 @@ journal.window.sources.email.files.originals.label = giữ cả tệp gốc
 
 journal.window.sources.email.files.originals.later = tệp đã có trong nhật ký chỉ giữ phần đã đọc từ tệp đó.
 
-journal.window.sources.email.gmail.disconnect.modal.body = tin nhắn đã có trong nhật ký vẫn giữ nguyên. ngắt kết nối sẽ dừng đồng bộ email ở đây và gỡ thông tin đăng nhập Google đã lưu. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào.
+journal.window.sources.email.gmail.disconnect.modal.body = tin nhắn đã có trong nhật ký vẫn giữ nguyên. ngắt kết nối sẽ dừng đồng bộ email ở đây và gỡ phiên đăng nhập Google đã lưu. nhật ký cũng gỡ chỉ mục header và lựa chọn đã lưu, nên kết nối lại sau này sẽ cần quét lại hộp thư và chọn lại nội dung đưa vào.
 
 journal.window.sources.email.gmail.error.denied = không hoàn tất đăng nhập bằng Google được.
 
@@ -1960,7 +1960,7 @@ journal.window.sources.folders.photos.reason.busy.moments = ảnh thừa trong n
 
 journal.window.sources.folders.photos.reason.near.duplicates = ảnh gần giống nhau
 
-journal.window.sources.folders.photos.reason.noise = bỏ qua vì là ảnh rác
+journal.window.sources.folders.photos.reason.noise = bỏ qua ảnh mờ, ảnh chụp nhầm hoặc ảnh trống
 
 journal.window.sources.folders.photos.reason.rejected = đã đánh dấu loại bỏ
 
@@ -2518,7 +2518,7 @@ journal.window.sources.photos.choose.range.helper.mac = ảnh mới khớp đi�
 
 journal.window.sources.photos.choose.range.none.count = 0 ảnh cũ hơn
 
-journal.window.sources.photos.choose.rules = nhật ký chọn những ảnh bạn đã chụp, ảnh bạn đã đánh dấu (như yêu thích, đã sửa hoặc trong album riêng), và khi đề xuất ảnh hồ sơ đang bật, cả ảnh người khác chụp gần khoảnh khắc của bạn mà có người nhật ký nhận ra từ các cuộc họp. bản gốc vẫn ở trong thư viện ảnh; nhật ký chỉ yêu cầu bản thu nhỏ trong khoảng thời gian bạn chọn.
+journal.window.sources.photos.choose.rules = nhật ký chọn những ảnh bạn đã chụp, ảnh bạn đã đánh dấu (như yêu thích, đã sửa hoặc trong album riêng), và khi đề xuất ảnh hồ sơ đang bật, cả ảnh người khác chụp gần khoảnh khắc của bạn trong đó có người mà nhật ký nhận ra từ các cuộc họp. bản gốc vẫn ở trong thư viện ảnh; nhật ký chỉ yêu cầu bản thu nhỏ trong khoảng thời gian bạn chọn.
 
 journal.window.sources.photos.choose.rules.imports = ảnh nhập từ máy ảnh hoặc thẻ nhớ sẽ vào nhật ký sau khi bạn đánh dấu (như yêu thích, đã sửa hoặc đưa vào album riêng).
 
@@ -2592,7 +2592,7 @@ journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
         *[other] { $count } mục không đưa vào trong toàn bộ thư viện
     }
 
-journal.window.sources.photos.leftout.none.body.faces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh thừa trong những lúc chụp dồn dập, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu cũng không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn.
+journal.window.sources.photos.leftout.none.body.faces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh thừa trong những lúc chụp dồn dập, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu cũng không có người mà nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn.
 
 journal.window.sources.photos.leftout.none.body.nofaces = những mục sau tự động không đưa vào: video, ảnh chụp màn hình, ảnh gần giống nhau, ảnh thừa trong những lúc chụp dồn dập, và ảnh đã lưu hay đã chia sẻ mà bạn không đánh dấu.
 
@@ -2600,13 +2600,13 @@ journal.window.sources.photos.leftout.none.footer = nhật ký không bao giờ 
 
 journal.window.sources.photos.leftout.none.summary = những gì tự động không đưa vào
 
-journal.window.sources.photos.leftout.note.choose.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu (ảnh gần khoảnh khắc của bạn được kiểm tra sau khi bắt đầu và chỉ giữ nếu có người nhật ký nhận ra từ các cuộc họp). ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
+journal.window.sources.photos.leftout.note.choose.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ mà bạn không đánh dấu (ảnh gần khoảnh khắc của bạn được kiểm tra sau khi bắt đầu và chỉ giữ nếu có người mà nhật ký nhận ra từ các cuộc họp). ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
 
-journal.window.sources.photos.leftout.note.choose.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
+journal.window.sources.photos.leftout.note.choose.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ mà bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. nhật ký không bao giờ đọc ảnh ẩn. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua.
 
-journal.window.sources.photos.leftout.note.steady.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu và không có người nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh rác: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
+journal.window.sources.photos.leftout.note.steady.faces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ mà bạn không đánh dấu và không có người mà nhật ký nhận ra từ các cuộc họp gần khoảnh khắc của bạn. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua khi mô tả: ảnh mờ, ảnh chụp nhầm hoặc ảnh trống. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
 
-journal.window.sources.photos.leftout.note.steady.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua vì là ảnh rác: ảnh mờ, chụp nhầm hoặc trống bị bỏ qua khi mô tả. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
+journal.window.sources.photos.leftout.note.steady.nofaces = ảnh đã lưu và đã chia sẻ: ảnh đã lưu hoặc đã chia sẻ mà bạn không đánh dấu. ảnh chụp màn hình: ảnh chụp màn hình có nguồn riêng. bỏ qua khi mô tả: ảnh mờ, ảnh chụp nhầm hoặc ảnh trống. không giữ lại nội dung ảnh nào cho các mục bị bỏ qua. nhật ký không bao giờ đọc ảnh ẩn.
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
         *[other] { $count } mục không đưa vào
@@ -2666,7 +2666,7 @@ journal.window.sources.photos.reason.busy.moments = ảnh thừa trong những l
 
 journal.window.sources.photos.reason.near.duplicates = ảnh gần giống nhau
 
-journal.window.sources.photos.reason.noise = bỏ qua vì là ảnh rác
+journal.window.sources.photos.reason.noise = bỏ qua ảnh mờ, ảnh chụp nhầm hoặc ảnh trống
 
 journal.window.sources.photos.reason.saved.shared = ảnh đã lưu và đã chia sẻ
 

@@ -1087,7 +1087,7 @@ journal.window.map.window.explanation.your.journal.couldn.t.read.part = nhật k
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = đồng hồ của bạn chỉ cung cấp vị trí gần đúng nên điểm vị trí chỉ nêu tên thị trấn, không nêu tòa nhà.
 
-journal.window.oauth.callback.failure = đăng nhập chưa xong. quay lại nhật ký của bạn rồi thử lại
+journal.window.oauth.callback.failure = đăng nhập không hoàn tất. quay lại nhật ký của bạn rồi thử lại
 
 journal.window.oauth.callback.success = đã đăng nhập. bạn có thể đóng tab này và quay lại nhật ký của bạn
 
@@ -1327,7 +1327,7 @@ journal.window.search.agent.protected.video = video được bảo vệ
 
 journal.window.search.agent.pulse = bản tóm tắt
 
-journal.window.search.agent.reflection = nhìn lại tuần qua
+journal.window.search.agent.reflection = nhìn lại hàng tuần
 
 journal.window.search.agent.screen = màn hình
 
@@ -1359,7 +1359,7 @@ journal.window.search.banner.build.action = tạo chỉ mục tìm kiếm
 
 journal.window.search.banner.failing = chỉ mục tìm kiếm đang gặp sự cố nên kết quả có thể chưa đủ hoặc không có sẵn.
 
-journal.window.search.banner.open.status = mở tình trạng
+journal.window.search.banner.open.status = mở trang trạng thái
 
 journal.window.search.banner.rebuilding = đang tạo chỉ mục tìm kiếm…
 
@@ -2545,7 +2545,7 @@ journal.window.transcripts.owner.desc.this.segment.has.no.screen.observations = 
 
 journal.window.transcripts.owner.desc.this.segment.has.no.transcript.content = đoạn này không có nội dung bản chép lời
 
-journal.window.transcripts.owner.desc.try.again.in.a.moment = thử lại sau ít phút
+journal.window.transcripts.owner.desc.try.again.in.a.moment = thử lại sau một lát
 
 journal.window.transcripts.owner.heading.couldn.t.load.body.context = không tải được bối cảnh cơ thể
 
@@ -3067,7 +3067,7 @@ journal.window.transcripts.speech.retarget.error.changed = bản ghi âm này đ
 
 journal.window.transcripts.speech.retarget.error.missing.original = âm thanh gốc không còn sẵn nên không cập nhật được bản ghi âm này.
 
-journal.window.transcripts.speech.retarget.error.refresh.failed = không làm mới được trạng thái mới nhất của bản ghi âm này. thử lại sau ít phút.
+journal.window.transcripts.speech.retarget.error.refresh.failed = không làm mới được trạng thái mới nhất của bản ghi âm này. thử lại sau một lát.
 
 journal.window.transcripts.speech.retarget.lane.confidential = việc chép lời âm thanh đang đặt sang xử lý bảo mật. âm thanh gốc vẫn có sẵn.
 

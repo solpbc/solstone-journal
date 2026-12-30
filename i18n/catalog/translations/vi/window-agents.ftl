@@ -594,7 +594,7 @@ journal.window.agents.connection.this.device = thiết bị này
 
 journal.window.agents.connection.to.bring.it.back.with.its = để đưa tác nhân quay lại cùng ký ức, kết nối lại từ danh sách tác nhân cũ.
 
-journal.window.agents.connection.unreadable.support = nhật ký của bạn không đọc được cài đặt tác nhân, nên không tác nhân nào dùng được nhật ký cho đến khi đọc lại được. các tác nhân đã kết nối và những gì mỗi tác nhân được xem không thay đổi. thử lại sau ít phút, và nếu lỗi vẫn tiếp diễn, { $support_link }.
+journal.window.agents.connection.unreadable.support = nhật ký của bạn không đọc được cài đặt tác nhân, nên không tác nhân nào dùng được nhật ký cho đến khi đọc lại được. các tác nhân đã kết nối và những gì mỗi tác nhân được xem không thay đổi. thử lại sau một lát, và nếu lỗi vẫn tiếp diễn, { $support_link }.
 
 journal.window.agents.disclosure.label.about.these.addresses = về các địa chỉ này
 
@@ -1762,7 +1762,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = không xác nhận đ
 
 journal.window.backup.copy.action.labels.cleanup.checking = đang kiểm tra xem tính năng sao lưu đã sẵn sàng chưa
 
-journal.window.backup.copy.action.labels.cleanup.contended = thử kiểm tra lại sau giây lát.
+journal.window.backup.copy.action.labels.cleanup.contended = thử kiểm tra lại sau một lát.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = thao tác sao lưu đang chờ
 
@@ -2246,7 +2246,7 @@ journal.window.backup.copy.offload.verification.integrity.failed = bản sao lư
 
 journal.window.backup.copy.operation.reason.labels.auth.failed = khóa khôi phục đó không mở được bản sao lưu. kiểm tra khóa trước, rồi kiểm tra thông tin nơi lưu trữ.
 
-journal.window.backup.copy.operation.reason.labels.backup.busy = một tác vụ sao lưu khác đang chạy. thử lại sau giây lát.
+journal.window.backup.copy.operation.reason.labels.backup.busy = một tác vụ sao lưu khác đang chạy. thử lại sau một lát.
 
 journal.window.backup.copy.operation.reason.labels.backup.changed = có thứ thay đổi trong bản sao lưu hoặc nhật ký trong khi thao tác đang chạy, nên lần thử này không xóa gì. thử lại.
 
@@ -2416,9 +2416,9 @@ journal.window.backup.erasure.running.count = { $things_quantity ->
 
 journal.window.backup.history.details = về bản sao lưu này
 
-journal.window.backup.link.label.backup.details.in.health = chi tiết sao lưu trong trạng thái →
+journal.window.backup.link.label.backup.details.in.health = chi tiết sao lưu trên trang trạng thái →
 
-journal.window.backup.link.label.backup.details.in.status = chi tiết sao lưu trong trạng thái →
+journal.window.backup.link.label.backup.details.in.status = chi tiết sao lưu trên trang trạng thái →
 
 journal.window.backup.link.label.open.export = mở mục xuất dữ liệu
 
@@ -2666,7 +2666,7 @@ journal.window.backup.status.activity.active.label = { $operation_kind ->
         [stop] tắt sao lưu: đang thực hiện
         [restore] khôi phục: đang thực hiện
         [prepare] chuẩn bị bản sao: đang thực hiện
-       *[approve] phê duyệt tệp nén: đang thực hiện
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang thực hiện
     }
 
 journal.window.backup.status.activity.active.sentence = { $operation_kind ->
@@ -2675,7 +2675,7 @@ journal.window.backup.status.activity.active.sentence = { $operation_kind ->
         [stop] tắt sao lưu: đang thực hiện.
         [restore] khôi phục: đang thực hiện.
         [prepare] chuẩn bị bản sao: đang thực hiện.
-       *[approve] phê duyệt tệp nén: đang thực hiện.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang thực hiện.
     }
 
 journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
@@ -2684,7 +2684,7 @@ journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
         [stop] tắt sao lưu: đã hủy
         [restore] khôi phục: đã hủy
         [prepare] chuẩn bị bản sao: đã hủy
-       *[approve] phê duyệt tệp nén: đã hủy
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đã hủy
     }
 
 journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
@@ -2693,7 +2693,7 @@ journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
         [stop] tắt sao lưu: đã hủy.
         [restore] khôi phục: đã hủy.
         [prepare] chuẩn bị bản sao: đã hủy.
-       *[approve] phê duyệt tệp nén: đã hủy.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đã hủy.
     }
 
 journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
@@ -2702,7 +2702,7 @@ journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
         [stop] tắt sao lưu: đang hủy
         [restore] khôi phục: đang hủy
         [prepare] chuẩn bị bản sao: đang hủy
-       *[approve] phê duyệt tệp nén: đang hủy
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang hủy
     }
 
 journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
@@ -2711,7 +2711,7 @@ journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
         [stop] tắt sao lưu: đang hủy.
         [restore] khôi phục: đang hủy.
         [prepare] chuẩn bị bản sao: đang hủy.
-       *[approve] phê duyệt tệp nén: đang hủy.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang hủy.
     }
 
 journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
@@ -2720,7 +2720,7 @@ journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
         [stop] tắt sao lưu: đang chờ dọn dẹp
         [restore] khôi phục: đang chờ dọn dẹp
         [prepare] chuẩn bị bản sao: đang chờ dọn dẹp
-       *[approve] phê duyệt tệp nén: đang chờ dọn dẹp
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang chờ dọn dẹp
     }
 
 journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
@@ -2729,7 +2729,7 @@ journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
         [stop] tắt sao lưu: đang chờ dọn dẹp.
         [restore] khôi phục: đang chờ dọn dẹp.
         [prepare] chuẩn bị bản sao: đang chờ dọn dẹp.
-       *[approve] phê duyệt tệp nén: đang chờ dọn dẹp.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang chờ dọn dẹp.
     }
 
 journal.window.backup.status.activity.completed.label = { $operation_kind ->
@@ -2738,7 +2738,7 @@ journal.window.backup.status.activity.completed.label = { $operation_kind ->
         [stop] tắt sao lưu: đã hoàn tất
         [restore] khôi phục: đã hoàn tất
         [prepare] chuẩn bị bản sao: đã hoàn tất
-       *[approve] phê duyệt tệp nén: đã hoàn tất
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đã hoàn tất
     }
 
 journal.window.backup.status.activity.degraded.label = { $operation_kind ->
@@ -2747,7 +2747,7 @@ journal.window.backup.status.activity.degraded.label = { $operation_kind ->
         [stop] tắt sao lưu: hoàn tất nhưng có sự cố
         [restore] khôi phục: hoàn tất nhưng có sự cố
         [prepare] chuẩn bị bản sao: hoàn tất nhưng có sự cố
-       *[approve] phê duyệt tệp nén: hoàn tất nhưng có sự cố
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: hoàn tất nhưng có sự cố
     }
 
 journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
@@ -2756,7 +2756,7 @@ journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
         [stop] tắt sao lưu: hoàn tất nhưng có sự cố.
         [restore] khôi phục: hoàn tất nhưng có sự cố.
         [prepare] chuẩn bị bản sao: hoàn tất nhưng có sự cố.
-       *[approve] phê duyệt tệp nén: hoàn tất nhưng có sự cố.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: hoàn tất nhưng có sự cố.
     }
 
 journal.window.backup.status.activity.failed.label = { $operation_kind ->
@@ -2765,7 +2765,7 @@ journal.window.backup.status.activity.failed.label = { $operation_kind ->
         [stop] tắt sao lưu: không hoàn tất được
         [restore] khôi phục: không hoàn tất được
         [prepare] chuẩn bị bản sao: không hoàn tất được
-       *[approve] phê duyệt tệp nén: không hoàn tất được
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: không hoàn tất được
     }
 
 journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
@@ -2774,7 +2774,7 @@ journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
         [stop] tắt sao lưu: không hoàn tất được.
         [restore] khôi phục: không hoàn tất được.
         [prepare] chuẩn bị bản sao: không hoàn tất được.
-       *[approve] phê duyệt tệp nén: không hoàn tất được.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: không hoàn tất được.
     }
 
 journal.window.backup.status.activity.refused.label = { $operation_kind ->
@@ -2783,7 +2783,7 @@ journal.window.backup.status.activity.refused.label = { $operation_kind ->
         [stop] tắt sao lưu: không bắt đầu được
         [restore] khôi phục: không bắt đầu được
         [prepare] chuẩn bị bản sao: không bắt đầu được
-       *[approve] phê duyệt tệp nén: không bắt đầu được
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: không bắt đầu được
     }
 
 journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
@@ -2792,7 +2792,7 @@ journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
         [stop] tắt sao lưu: không bắt đầu được.
         [restore] khôi phục: không bắt đầu được.
         [prepare] chuẩn bị bản sao: không bắt đầu được.
-       *[approve] phê duyệt tệp nén: không bắt đầu được.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: không bắt đầu được.
     }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
@@ -2801,7 +2801,7 @@ journal.window.backup.status.activity.subscription.label = { $operation_kind ->
         [stop] tắt sao lưu: đang chờ hoàn tất trong trang quản lý dịch vụ
         [restore] khôi phục: đang chờ hoàn tất trong trang quản lý dịch vụ
         [prepare] chuẩn bị bản sao: đang chờ hoàn tất trong trang quản lý dịch vụ
-       *[approve] phê duyệt tệp nén: đang chờ hoàn tất trong trang quản lý dịch vụ
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang chờ hoàn tất trong trang quản lý dịch vụ
     }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
@@ -2810,7 +2810,7 @@ journal.window.backup.status.activity.subscription.sentence = { $operation_kind 
         [stop] tắt sao lưu: đang chờ hoàn tất trong trang quản lý dịch vụ.
         [restore] khôi phục: đang chờ hoàn tất trong trang quản lý dịch vụ.
         [prepare] chuẩn bị bản sao: đang chờ hoàn tất trong trang quản lý dịch vụ.
-       *[approve] phê duyệt tệp nén: đang chờ hoàn tất trong trang quản lý dịch vụ.
+       *[approve] phê duyệt chuyển bản gốc sang bản sao lưu: đang chờ hoàn tất trong trang quản lý dịch vụ.
     }
 
 journal.window.backup.status.attempt.earlier.setup = lần sao lưu gần nhất được ghi nhận dùng nơi lưu trữ hoặc thông tin xác thực khác.
@@ -3567,7 +3567,7 @@ journal.window.pin.offer.speakers.text = nhật ký của bạn hiện đã có 
 
 journal.window.pin.offer.undo = hoàn tác
 
-journal.window.status.report.failed = báo cáo trạng thái thất bại
+journal.window.status.report.failed = không tạo được báo cáo trạng thái
 
 journal.window.status.report.unavailable = không có báo cáo trạng thái
 

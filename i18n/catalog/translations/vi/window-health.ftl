@@ -546,7 +546,7 @@ journal.window.health.action.one.of.those.values.couldn.t.be.used = không dùng
 
 journal.window.health.action.pause.backfill.save.failed = hiện không lưu được cài đặt đó.
 
-journal.window.health.action.reprocess.failed.cause = xử lý lại không thành công:{ $slot1 }{ $cause }
+journal.window.health.action.reprocess.failed.cause = không xử lý lại được:{ $slot1 }{ $cause }
 
 journal.window.health.action.retry.identity.invalid = mã định danh thử lại không hợp lệ
 
@@ -744,9 +744,9 @@ journal.window.health.disclosure.label.inspection.details = chi tiết kiểm tr
 
 journal.window.health.disclosure.label.review.items.on.hold = xem lại mục đã để riêng
 
-journal.window.health.errors.advice.import = nhập không thành công. kiểm tra tệp nguồn rồi thử lại, hoặc { $log_link_start }xem log trình nhập tệp{ $log_link_end }.
+journal.window.health.errors.advice.import = không nhập được. kiểm tra tệp nguồn rồi thử lại, hoặc { $log_link_start }xem log trình nhập tệp{ $log_link_end }.
 
-journal.window.health.errors.advice.import.stage = nhập không thành công tại { $stage }. kiểm tra tệp nguồn rồi thử lại, hoặc { $log_link_start }xem log trình nhập tệp{ $log_link_end }.
+journal.window.health.errors.advice.import.stage = không nhập được tại { $stage }. kiểm tra tệp nguồn rồi thử lại, hoặc { $log_link_start }xem log trình nhập tệp{ $log_link_end }.
 
 journal.window.health.errors.advice.service = đã ghi nhận lỗi dịch vụ. { $log_link_start }xem log trình quản lý hệ thống{ $log_link_end } để biết chi tiết.
 
@@ -1746,7 +1746,7 @@ journal.window.health.status.uploads.rejected = tệp tải lên bị từ chố
 
 journal.window.health.status.warning.services.retrying = cảnh báo, các dịch vụ đang thử lại
 
-journal.window.health.status.weekly.reflection = nhìn lại tuần qua
+journal.window.health.status.weekly.reflection = nhìn lại hàng tuần
 
 journal.window.health.status.working = đang xử lý…
 
@@ -2579,7 +2579,7 @@ journal.window.home.held.search.safety.check = cập nhật tìm kiếm đang t�
 
 journal.window.home.held.segment.safety.check = xử lý đoạn đang tạm giữ để kiểm tra an toàn.
 
-journal.window.home.held.weekly.safety.check = phần nhìn lại tuần qua đang tạm giữ để kiểm tra an toàn.
+journal.window.home.held.weekly.safety.check = phần nhìn lại hàng tuần đang tạm giữ để kiểm tra an toàn.
 
 journal.window.home.integrity.incomplete.days = { $quantity ->
    *[other] kiểm tra tính toàn vẹn dừng ở { $checked } / { $total } ngày.
@@ -2759,13 +2759,13 @@ journal.window.home.night.gap.runs.lost.documents = { $quantity ->
 
 journal.window.home.night.notes.not.written = chưa viết hết ghi chú hôm qua.
 
-journal.window.home.night.processing.did.not.finish = một số xử lý trong đêm chưa xong.
+journal.window.home.night.processing.did.not.finish = một số phần xử lý trong đêm không hoàn tất.
 
 journal.window.home.night.review.did.not.finish = lượt rà soát trong đêm không hoàn tất.
 
 journal.window.home.night.status.unavailable = không có sẵn trạng thái xử lý hôm qua.
 
-journal.window.home.night.work.did.not.finish = một số việc trong đêm chưa xong.
+journal.window.home.night.work.did.not.finish = một số việc trong đêm không hoàn tất.
 
 journal.window.home.originals.back.today = quay lại hôm nay
 
@@ -2927,7 +2927,7 @@ journal.window.home.originals.copy.done.recovered.none = không còn gì để h
 
 journal.window.home.originals.copy.done.unknown = việc xóa dừng trước khi xác nhận được kết quả. không rõ phần nào đã xóa và phần nào chưa.
 
-journal.window.home.originals.copy.failed.badge = chưa hoàn tất
+journal.window.home.originals.copy.failed.badge = không hoàn tất
 
 journal.window.home.originals.copy.failed.body = một lượt xóa bạn bắt đầu đã dừng giữa chừng. hoàn tất sẽ trả lại bản gốc chưa bị xóa, và phần còn lại vẫn bị xóa.
 
@@ -3819,7 +3819,7 @@ journal.window.view.network.label = kết nối mạng
 
 journal.window.view.network.source = thiết bị của bạn
 
-journal.window.view.notifications.description = đọc phần nhìn lại tuần qua, thông báo quyền truy cập và cảnh báo lưu trong nhật ký của bạn.
+journal.window.view.notifications.description = đọc phần nhìn lại hàng tuần, thông báo quyền truy cập và cảnh báo lưu trong nhật ký của bạn.
 
 journal.window.view.notifications.keywords = thông báo, cảnh báo, lịch sử
 

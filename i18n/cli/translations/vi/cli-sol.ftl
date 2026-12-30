@@ -652,7 +652,7 @@ journal.cli.backup.teardown.prelaunch.held = tính năng tắt và xóa bản sa
 
 journal.cli.backup.teardown.question.command = để tắt bản sao lưu và xóa toàn bộ phần này luôn, chạy: { $command }
 
-journal.cli.backup.usage.destination = { $command }: lỗi: đối số không rõ: { $arguments }
+journal.cli.backup.usage.destination = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.backup.usage.missing.destination = { $command }: lỗi: thiếu các đối số bắt buộc: { $required }
 
@@ -662,11 +662,11 @@ journal.cli.backup.usage.missing.recovery.key = { $command }: lỗi: thiếu cá
 
 journal.cli.backup.usage.missing.root = { $command }: lỗi: thiếu các đối số bắt buộc: { $required }
 
-journal.cli.backup.usage.offload = { $command }: lỗi: đối số không rõ: { $arguments }
+journal.cli.backup.usage.offload = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
-journal.cli.backup.usage.recovery.key = { $command }: lỗi: đối số không rõ: { $arguments }
+journal.cli.backup.usage.recovery.key = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
-journal.cli.backup.usage.root = { $command }: lỗi: đối số không rõ: { $arguments }
+journal.cli.backup.usage.root = { $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.brain.arguments.invalid = { $command }: lỗi: đối số không hợp lệ
 
@@ -1106,7 +1106,7 @@ journal.cli.retention.removal.uncertain = không hoàn tất hoặc xác nhận 
 
 journal.cli.segment.argument.missing = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: thiếu các đối số bắt buộc: { $input }
 
-journal.cli.segment.argument.unknown = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: đối số không rõ: { $arguments }
+journal.cli.segment.argument.unknown = cách dùng: { $syntax }{ $line_break }{ $command }: lỗi: đối số không nhận diện được: { $arguments }
 
 journal.cli.segment.check.backward = chuỗi ngược
 
@@ -1560,7 +1560,7 @@ journal.cli.sol.entities.attach.entity.already.attached = đã gắn thực th�
 
 journal.cli.sol.entities.attach.entity.attached = đã gắn thực thể '{ $entity }'.
 
-journal.cli.sol.entities.busy = không cập nhật được thực thể đó ngay lúc này vì đang bận. thử lại sau ít giây.
+journal.cli.sol.entities.busy = không cập nhật được thực thể đó ngay lúc này vì đang bận. thử lại sau một lát.
 
 journal.cli.sol.entities.delete.approval = xóa sẽ chuyển thực thể cùng các liên kết khía cạnh vào thùng rác; { $option_erase } sẽ xóa hẳn. sau khi chủ của nhật ký phê duyệt, chạy lại kèm { $option_yes }.
 
@@ -2307,7 +2307,7 @@ journal.cli.sol.import.argument.media = thiếu các đối số bắt buộc: m
 
 journal.cli.sol.import.argument.unexpected = đối số không mong đợi: { $arguments }
 
-journal.cli.sol.import.argument.unknown = đối số không rõ: { $token }
+journal.cli.sol.import.argument.unknown = đối số không nhận diện được: { $token }
 
 journal.cli.sol.import.duplicate.entries = { $entries_quantity ->
    *[other] { $solstone_import }: đã nhập vào ngày { $date } ({ $entries } mục); bỏ qua
@@ -2395,7 +2395,7 @@ journal.cli.sol.launcher.missing.unix = { $solstone_name }: thiếu tệp cùng 
 
 journal.cli.sol.link.argument.expected = đối số { $option }: cần một đối số
 
-journal.cli.sol.link.argument.unrecognized = đối số không rõ: { $unknown }
+journal.cli.sol.link.argument.unrecognized = đối số không nhận diện được: { $unknown }
 
 journal.cli.sol.link.bundle.chain.empty = { $chain_pem } không chứa chứng chỉ nào
 
@@ -2583,7 +2583,7 @@ journal.cli.sol.link.serve.bridge.failed = không thiết lập được cầu n
 
 journal.cli.sol.link.serve.credentials.invalid = thông tin xác thực liên kết không hợp lệ. chạy { $solstone_link_join } trước { $solstone_link_serve }.
 
-journal.cli.sol.link.serve.endpoint.failed = không tạo được điểm cuối riêng cho liên kết này nên { $solstone_link_serve } chưa khởi động. thử lại sau ít giây.
+journal.cli.sol.link.serve.endpoint.failed = không tạo được điểm cuối riêng cho liên kết này nên { $solstone_link_serve } chưa khởi động. thử lại sau một lát.
 
 journal.cli.sol.link.serve.endpoint.in.use = một { $solstone_link_serve } khác đang chạy cho liên kết này rồi. dừng lại, rồi thử lại.
 
@@ -2621,15 +2621,15 @@ journal.cli.sol.link.serve.warning = cảnh báo: chỉ dùng khi phát triển 
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }cách này kém chắc chắn hơn kết nối trực tiếp.
 
-journal.cli.sol.link.sighting.claim.unshown = bên phản hồi:    { $space_2 }không hiển thị được danh tính tự khai (tự khai, chưa xác minh)
+journal.cli.sol.link.sighting.claim.unshown = nơi phản hồi:    { $space_2 }không hiển thị được danh tính tự khai (tự khai, chưa xác minh)
 
-journal.cli.sol.link.sighting.claimed = bên phản hồi:    { $space_2 }{ $spoken } (tự khai, chưa xác minh)
+journal.cli.sol.link.sighting.claimed = nơi phản hồi:    { $space_2 }{ $spoken } (tự khai, chưa xác minh)
 
 journal.cli.sol.link.sighting.direct = gặp nhật ký không rõ tại { $addr }:
 
 journal.cli.sol.link.sighting.journal = nhật ký của bạn:{ $space_3 }{ $spoken }
 
-journal.cli.sol.link.sighting.no.identity = bên phản hồi:    { $space_2 }không trình danh tính
+journal.cli.sol.link.sighting.no.identity = nơi phản hồi:    { $space_2 }không trình danh tính
 
 journal.cli.sol.link.sighting.relay = gặp nhật ký không rõ qua máy chủ chuyển tiếp:
 
@@ -2741,7 +2741,7 @@ journal.cli.sol.skills.agent.invalid = { $skill_command }: lỗi: không hỗ tr
 
 journal.cli.sol.skills.agent.required = { $skill_command }: lỗi: { $agent_flag } cần có giá trị
 
-journal.cli.sol.skills.argument.invalid = { $skill_command }: lỗi: đối số không rõ { $argument }
+journal.cli.sol.skills.argument.invalid = { $skill_command }: lỗi: đối số không nhận diện được { $argument }
 
 journal.cli.sol.skills.bundle.linked = skill đi kèm chứa các mục liên kết hoặc đặc biệt
 
