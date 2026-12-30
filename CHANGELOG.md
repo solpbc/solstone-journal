@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- paragraphs in a Gemini answer could run together. your journal now keeps the paragraph breaks.
 - long paragraphs in web pages, books and email files could break into short lines when you brought them in. your journal now keeps the paragraphs together.
 - when you brought in a full journal archive, places and names you'd hidden could show up again. they now stay hidden, and your place names come with them.
 - when you brought in an M4A file with two voices on separate audio tracks, one voice could be missing. your journal now keeps both tracks together, even when one starts later.

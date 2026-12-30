@@ -1258,6 +1258,7 @@ fn notes_rendered(
             .collect(),
         entries,
         summary: summary.to_owned(),
+        previous_text: Default::default(),
         calendar_counts: Default::default(),
     }
 }

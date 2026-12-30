@@ -1565,6 +1565,7 @@ impl Plan {
             files: std::mem::take(&mut self.files),
             items: Vec::new(),
             summary: String::new(),
+            previous_text: Default::default(),
             calendar_counts: Default::default(),
         }
     }

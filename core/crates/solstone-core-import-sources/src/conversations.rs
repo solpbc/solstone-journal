@@ -158,6 +158,7 @@ pub fn render(source: RegistrySource, plan: ImportPlan, import_id: &str) -> Rend
         .collect::<Vec<_>>();
 
     RenderedImport {
+        previous_text: Default::default(),
         calendar_counts: Default::default(),
         skipped: plan.skipped.len(),
         source,
@@ -206,8 +207,10 @@ impl<'a> Message<'a> {
     /// The same words from the same speaker, at the same moment of the same
     /// conversation. Earlier imports kept neither the instant nor the conversation.
     fn is(&self, other: &Self) -> bool {
-        self.text == other.text
-            && (self.speaker == other.speaker || (self.owner && other.owner))
+        self.text == other.text && self.same_turn(other)
+    }
+    fn same_turn(&self, other: &Self) -> bool {
+        (self.speaker == other.speaker || (self.owner && other.owner))
             && match (self.source_ms, other.source_ms) {
                 (Some(mine), Some(theirs)) => mine == theirs,
                 _ => self.start == other.start,
@@ -223,7 +226,11 @@ impl<'a> Message<'a> {
 /// messages, and each one already there that the export lacks. An export can
 /// lack a conversation deleted since, and an older one can arrive last. Where
 /// two give one moment different words, nothing says which came later: both stay.
-pub(crate) fn with_messages_already_there(present: &str, arriving: &str) -> String {
+pub(crate) fn with_messages_already_there(
+    present: &str,
+    arriving: &str,
+    previous: Option<&BTreeMap<usize, String>>,
+) -> String {
     let mut all: Vec<_> = arriving.lines().filter_map(Message::read).collect();
     let mut matched = vec![false; all.len()];
     let mut missing = Vec::new();
@@ -238,6 +245,21 @@ pub(crate) fn with_messages_already_there(present: &str, arriving: &str) -> Stri
             Some(at) => matched[at] = true,
             None => missing.push(message),
         }
+    }
+    // Reserve exact matches first, including repeated and edited replies.
+    if let Some(previous) = previous {
+        missing.retain(|message| {
+            if let Some(at) = (0..matched.len()).find(|&at| {
+                !matched[at]
+                    && previous.get(&at) == Some(&message.text)
+                    && all[at].same_turn(message)
+            }) {
+                matched[at] = true;
+                false
+            } else {
+                true
+            }
+        });
     }
     if missing.is_empty() && damaged.is_empty() {
         return arriving.to_owned();
@@ -408,12 +430,15 @@ mod tests {
         let arriving = &export("b", &[(0, "Human", "hello")]).files[0].contents;
         let present = "{\"imported\":{\"id\":\"a\"}}\n\
             {\"start\":\"00:00:00\",\"speaker\":\"Human\",\"text\":\"hello\"}\n";
-        assert_eq!(&with_messages_already_there(present, arriving), arriving);
+        assert_eq!(
+            &with_messages_already_there(present, arriving, None),
+            arriving
+        );
 
         // A line that can't be read isn't dropped, and isn't added twice.
         let damaged = format!("{present}{{\"start\":\"00:0\n");
-        let once = with_messages_already_there(&damaged, arriving);
+        let once = with_messages_already_there(&damaged, arriving, None);
         assert_eq!(once, format!("{arriving}{{\"start\":\"00:0\n"));
-        assert_eq!(with_messages_already_there(&once, arriving), once);
+        assert_eq!(with_messages_already_there(&once, arriving, None), once);
     }
 }

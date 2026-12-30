@@ -2181,6 +2181,7 @@ pub fn apply(placement: &Placement, creating_import_id: &str) -> RenderedImport 
     let summary = format_count_summary(&placement.counts);
 
     RenderedImport {
+        previous_text: Default::default(),
         calendar_counts: Default::default(),
         skipped: 0,
         source: RegistrySource::Strava,

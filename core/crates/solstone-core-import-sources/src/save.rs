@@ -202,6 +202,9 @@ pub struct RenderedImport {
     /// The source's own units: messages, events or notes.
     pub entries: u64,
     pub summary: String,
+    /// Exact previous spellings by file and message index, for comparison
+    /// during a repeat import only. Never written into the transcript.
+    pub previous_text: std::collections::BTreeMap<usize, std::collections::BTreeMap<usize, String>>,
     /// What a calendar import left out of, or shortened in, the calendar
     /// listing.
     pub calendar_counts: crate::ics_notes::CalendarNoteCounts,
@@ -265,7 +268,31 @@ pub fn render(
     Some(match source {
         RegistrySource::Chatgpt => conversations(crate::chatgpt::plan(path, zone)),
         RegistrySource::Claude => conversations(crate::claude::plan(path, zone)),
-        RegistrySource::Gemini => conversations(crate::gemini::plan(path, zone)),
+        RegistrySource::Gemini => {
+            let mut previous = std::collections::BTreeMap::new();
+            crate::gemini::plan_with_previous(path, zone, &mut previous)
+                .map(|plan| {
+                    let mut rows = std::collections::BTreeMap::new();
+                    for (file, segment) in plan.segments.iter().enumerate() {
+                        let texts: std::collections::BTreeMap<_, _> = segment
+                            .entries
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, entry)| entry.speaker == "Assistant")
+                            .filter_map(|(i, entry)| {
+                                previous.remove(&entry.thread).map(|text| (i, text))
+                            })
+                            .collect();
+                        if !texts.is_empty() {
+                            rows.insert(file, texts);
+                        }
+                    }
+                    let mut rendered = crate::conversations::render(source, plan, import_id);
+                    rendered.previous_text = rows;
+                    rendered
+                })
+                .map_err(|error| error.to_string())
+        }
         RegistrySource::Ics => {
             crate::ics::render_with_notes(path, zone, stamp).map_err(|error| error.to_string())
         }
@@ -374,7 +401,7 @@ pub fn write_rendered_with(
     let mut written_files = Vec::with_capacity(rendered.files.len());
     let mut written_segments = std::collections::BTreeSet::new();
 
-    for file in &rendered.files {
+    for (index, file) in rendered.files.iter().enumerate() {
         if !solstone_core_import::work_continues() {
             let path = journal
                 .join("chronicle")
@@ -449,9 +476,12 @@ pub fn write_rendered_with(
         }
         let saved = present.and_then(|present| {
             if let Some(present) = present {
-                contents =
-                    crate::conversations::with_messages_already_there(&present, &file.contents)
-                        .into();
+                contents = crate::conversations::with_messages_already_there(
+                    &present,
+                    &file.contents,
+                    rendered.previous_text.get(&index),
+                )
+                .into();
             }
             write_segment_private(&path, contents.as_bytes(), file.display_receipt.as_deref())
         });
@@ -856,6 +886,7 @@ mod tests {
         let c_dir = stream_dir.join("seg_c");
 
         let rendered = RenderedImport {
+            previous_text: Default::default(),
             calendar_counts: Default::default(),
             skipped: 0,
             source: RegistrySource::Ics,
@@ -1003,6 +1034,7 @@ mod tests {
         assert!(solstone_core_segment::owner_deleted(&segment_dir).is_err());
 
         let rendered = RenderedImport {
+            previous_text: Default::default(),
             calendar_counts: Default::default(),
             skipped: 0,
             source: RegistrySource::Ics,
@@ -1026,6 +1058,7 @@ mod tests {
 
         // Control layout writes successfully with normal name
         let control_rendered = RenderedImport {
+            previous_text: Default::default(),
             calendar_counts: Default::default(),
             skipped: 0,
             source: RegistrySource::Ics,

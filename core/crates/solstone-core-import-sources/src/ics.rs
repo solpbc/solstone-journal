@@ -340,6 +340,7 @@ pub(crate) fn render_with_line_cap(
         items,
         entries: entry_count,
         summary: crate::save::ics_summary(entry_count, days, &counts),
+        previous_text: Default::default(),
         calendar_counts: counts,
     })
 }
