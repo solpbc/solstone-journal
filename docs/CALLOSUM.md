@@ -95,7 +95,7 @@ and remote-network boundary, not a defense against malware already running as th
 |-------|---------|---------|
 | `status` | sense | Periodic state (every 5s) - see the status emitter in `solstone-core-sense` (`dispatch.rs`) |
 | `observing` | ingest | Recording window boundary crossed, files saved |
-| `detected` | sense | File detected, handler spawned |
+| `detected` | sense | File detected, and its handler spawned or, for a recording, given to a transcribe process that was waiting for one |
 | `described` | describe | Vision analysis complete |
 | `transcribed` | transcribe | Audio transcription complete (includes VAD metadata). **Durable-only**: appended by `solstone-core-transcribe` (`event.rs`), never broadcast |
 | `observed` | sense | All files for segment fully processed (may include errors) |
@@ -107,7 +107,7 @@ and remote-network boundary, not a defense against malware already running as th
 **`observing` event fields:**
 - `cid` (str): Linked-device client identity for this ingest.
 - `source` (str): Client-supplied source selected with `cid` when binding the native stream.
-- `meta` (dict, optional): Metadata dict from the ingest request. Contains any client-provided fields (e.g., `facet`, `setting`). Passed to handlers via `SEGMENT_META` env var and unrolled into JSONL metadata headers.
+- `meta` (dict, optional): Metadata dict from the ingest request. Contains any client-provided fields (e.g., `facet`, `setting`). Passed to handlers via `SEGMENT_META` env var (or the job line, for a transcribe process that is already running) and unrolled into JSONL metadata headers.
 - `stream` (str, optional): Native stream name identifying the segment source.
 
 **`interrupted` event fields:**

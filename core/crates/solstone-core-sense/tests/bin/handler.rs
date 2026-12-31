@@ -5,8 +5,59 @@ use std::io::Write;
 use std::process::Command;
 use std::time::Duration;
 
+#[path = "warm_child.rs"]
+mod warm_child;
+
+/// Run live Sense on one recording until this process is killed.
+fn run_sense(journal: &std::path::Path) {
+    let (outbound, _events) = std::sync::mpsc::channel();
+    let dispatcher = solstone_core_sense::SenseDispatcher::new_with_fixture_program(
+        journal.to_path_buf(),
+        false,
+        false,
+        outbound,
+        std::env::current_exe().expect("own path"),
+    );
+    dispatcher.handle(&solstone_core_callosum::CallosumEnvelope {
+        tract: "observe".into(),
+        event: "observing".into(),
+        ts: None,
+        extra: serde_json::Map::from_iter([
+            ("day".into(), "20260812".into()),
+            ("stream".into(), "default".into()),
+            ("segment".into(), "120000_2".into()),
+            ("files".into(), vec!["warm.flac"].into()),
+        ]),
+    });
+    while journal.exists() {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 fn main() {
     let arguments = std::env::args().collect::<Vec<_>>();
+    match arguments.get(1).map(String::as_str) {
+        Some("--worker") => return warm_child::run_worker(arguments[2].as_ref()),
+        Some("--sense") => return run_sense(arguments[2].as_ref()),
+        _ => {}
+    }
+    if let Some((file, journal)) = arguments
+        .iter()
+        .map(std::path::Path::new)
+        .find_map(|file| Some((file, warm_child::journal_of(file)?)))
+    {
+        if arguments[1] == "transcribe" {
+            warm_child::run_child(&journal, file);
+        }
+        let name = file.file_name().expect("name").to_string_lossy();
+        warm_child::event(&journal, &format!("heavy-start {name}"));
+        let release = std::path::PathBuf::from(format!("{}.release", file.display()));
+        while name.contains("held") && !release.is_file() && journal.exists() {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        warm_child::event(&journal, &format!("heavy-end {name}"));
+        std::process::exit(7);
+    }
     if arguments
         .get(1)
         .is_some_and(|value| value == "--grandchild")

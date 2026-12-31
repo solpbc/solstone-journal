@@ -59,6 +59,8 @@ mod event;
 mod model_assets;
 mod overload;
 mod owner_voice;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod recording_jobs;
 mod speakers_installation;
 mod vad_runtime;
 #[cfg(windows)]
@@ -238,6 +240,8 @@ fn owner_route_when_contended_in(
     })
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use recording_jobs::RecordingJobs;
 pub use solstone_core_cli_copy::terminal_locale;
 
 /// Run the standalone transcription contract against an explicitly resolved journal root.
@@ -262,6 +266,10 @@ struct CliHostPolicy<'a> {
     available_bytes: Option<u64>,
     floor_bytes: Option<u64>,
     skip_supervisor_check: bool,
+    /// Runs the recordings of a process that has more than one, so a warm worker can pass
+    /// from each to the next.
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    recognizer: Option<&'a backend::speech_worker::LiveAdditionalSpeechRecognizer>,
 }
 
 pub fn run_cli_in(
@@ -281,6 +289,8 @@ pub fn run_cli_in(
             available_bytes: backend::read_available_bytes(),
             floor_bytes: backend::platform_floor_bytes(),
             skip_supervisor_check: false,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            recognizer: None,
         },
         #[cfg(windows)]
         admitted,
@@ -420,18 +430,20 @@ fn run_cli_in_with_policy(
         )
         .ok();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    let worker_additional_recognizer =
-        backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark()
+    let worker_additional_recognizer = match policy.recognizer {
+        Some(recognizer) => Some(recognizer.clone()),
+        None => backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark()
             .ok()
-            // Only a batch can reuse a warm worker. A single recording closes it at once
-            // rather than holding its memory through speaker analysis.
+            // Only a process with more recordings can reuse a warm worker. A single one
+            // closes it at once rather than holding its memory through speaker analysis.
             .map(|recognizer| {
                 if parsed.all {
                     recognizer
                 } else {
                     recognizer.with_idle_timeout(None)
                 }
-            });
+            }),
+    };
     let mut speech_runtime = additional_recognizer::SpeechRuntime::dark_default();
     speech_runtime.named_backend = parsed.backend.as_deref();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -2022,6 +2034,7 @@ mod tests {
             available_bytes: Some(avail),
             floor_bytes: Some(floor),
             skip_supervisor_check: true,
+            recognizer: None,
         };
 
         // 1. Single pending audio file below memory floor writes the 3-key hold file and exits 69.
@@ -2155,6 +2168,7 @@ mod tests {
                     available_bytes: None,
                     floor_bytes: None,
                     skip_supervisor_check: true,
+                    recognizer: None,
                 },
                 #[cfg(windows)]
                 None,

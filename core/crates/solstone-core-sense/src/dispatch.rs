@@ -14,8 +14,8 @@ use solstone_core_cli_copy::{Diagnostic, ENGLISH};
 use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkBand, WorkPriority};
 use solstone_core_system::lifecycle::HostedServiceParentRuntime;
 use solstone_core_system::process::{
-    ChildLaunchContext, Disposition, ManagedLaunchRequest, ManagedProcess,
-    SERVICE_SHUTDOWN_TIMEOUT, SpawnOptions, TerminationError, launch_managed_hosted,
+    ChildLaunchContext, Disposition, ManagedLaunchRequest, ManagedProcess, ProcessEventSink,
+    RecordingJob, SERVICE_SHUTDOWN_TIMEOUT, SpawnOptions, TerminationError, launch_managed_hosted,
     launch_managed_request,
 };
 
@@ -25,14 +25,16 @@ use crate::config::{
     resolve_max_runtime_in,
 };
 use crate::events;
+use crate::kept_child::{ChildKeeper, Fit, KeptChild};
 use crate::memory::{Admission, SystemMemoryProbe};
 use crate::registry::{
-    DispatcherResolveError, HandlerSpec, command_for, default_registry, match_handler,
-    resolve_dispatcher_in, segment_dir,
+    DispatcherResolveError, HandlerSpec, command_arguments, command_for, default_registry,
+    match_handler, resolve_dispatcher_in, segment_dir,
 };
 use crate::work::{SegmentContext, SegmentKey, SegmentState, WorkItem};
 
 pub(crate) use solstone_core_depict::PROVIDER_BLOCKED;
+const TRANSCRIBE: &str = "transcribe";
 static HOSTED_CHILD_LAUNCH_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 /// How long the live path keeps retrying a same-day admission that lost the
@@ -153,6 +155,9 @@ struct WorkerContext {
     cleanups: Arc<Mutex<Vec<thread::JoinHandle<()>>>>,
     hosted_parent: Option<Arc<HostedServiceParentRuntime>>,
     executor: Option<Arc<dyn SenseExecutor>>,
+    /// Keeps a transcribe child for the next recording. Only the live service has one,
+    /// whatever a job says about itself.
+    keeper: Option<Arc<ChildKeeper>>,
 }
 
 /// Per-run handler outcome counts. Incremented as `run_job` finishes, then
@@ -212,6 +217,7 @@ pub struct SenseDispatcher {
     batch: BatchContext,
     pub(crate) tally: Arc<JobTally>,
     executor: Option<Arc<dyn SenseExecutor>>,
+    keeper: Option<Arc<ChildKeeper>>,
 }
 
 fn archive_pending_files_in(state: &State) -> usize {
@@ -303,6 +309,7 @@ impl SenseDispatcher {
             },
             hosted_parent,
             None,
+            Some(ChildKeeper::new()),
         )
     }
 
@@ -328,6 +335,7 @@ impl SenseDispatcher {
             },
             hosted_parent,
             Some(executor),
+            None,
         )
     }
 
@@ -349,6 +357,7 @@ impl SenseDispatcher {
             BatchContext::default(),
             None,
             None,
+            Some(ChildKeeper::new()),
         )
     }
 
@@ -427,6 +436,7 @@ impl SenseDispatcher {
             },
             None,
             Some(executor),
+            None,
         )
     }
 
@@ -474,6 +484,7 @@ impl SenseDispatcher {
             batch,
             None,
             None,
+            None,
         )
     }
 
@@ -488,7 +499,9 @@ impl SenseDispatcher {
         batch: BatchContext,
         hosted_parent: Option<Arc<HostedServiceParentRuntime>>,
         executor: Option<Arc<dyn SenseExecutor>>,
+        keeper: Option<ChildKeeper>,
     ) -> Self {
+        let keeper = keeper.map(Arc::new);
         let state = Arc::new(Mutex::new(State {
             locale: batch.terminal_locale.unwrap_or(ENGLISH),
             segments: HashMap::new(),
@@ -528,6 +541,7 @@ impl SenseDispatcher {
                     cleanups: Arc::clone(&cleanups),
                     hosted_parent: hosted_parent.clone(),
                     executor: executor.clone(),
+                    keeper: keeper.clone(),
                 };
                 let worker = thread::Builder::new()
                     .name(format!("{handler}-worker"))
@@ -548,6 +562,7 @@ impl SenseDispatcher {
             batch,
             tally,
             executor,
+            keeper,
         }
     }
 
@@ -1064,6 +1079,9 @@ impl SenseDispatcher {
     /// work is intentionally not completed during shutdown, matching sense.py.
     pub fn stop(&self) {
         self.state.lock().expect("sense state").stopping = true;
+        if let Some(keeper) = &self.keeper {
+            keeper.stop();
+        }
     }
     /// Returns whether every worker and cleanup thread joined without panic.
     pub fn stop_and_wait(&self) -> bool {
@@ -1160,6 +1178,9 @@ impl SenseDispatcher {
         let cleanups = std::mem::take(&mut *self.cleanups.lock().expect("sense cleanups"));
         for cleanup in cleanups {
             joined &= cleanup.join().is_ok();
+        }
+        if let Some(keeper) = &self.keeper {
+            joined &= keeper.finish();
         }
         joined
     }
@@ -1478,7 +1499,12 @@ fn worker(
         }
         match job {
             Some(job) => run_job(job, &queue, &state, &outbound, &context, scope.as_deref()),
-            None => thread::sleep(Duration::from_millis(50)),
+            None => {
+                if let Some(keeper) = context.keeper.as_ref().filter(|_| handler == TRANSCRIBE) {
+                    keeper.reap_exited();
+                }
+                thread::sleep(Duration::from_millis(50));
+            }
         }
     }
 }
@@ -1537,6 +1563,9 @@ fn run_job(
         |available, floor| {
             if let Some(scope) = scope {
                 scope.checkpoint(true);
+            }
+            if let Some(keeper) = &worker_context.keeper {
+                keeper.release();
             }
             let _ = outbound.send(Outbound {
                 tract: "observe",
@@ -1896,7 +1925,63 @@ fn run_job(
             .iter()
             .map(|other| other.item.file_path.display().to_string()),
     );
-    let reference = jiff::Timestamp::now().as_millisecond().to_string();
+    // Built when a child is given the recording, so the queue wait it carries is whole.
+    let child_environment = || {
+        build_child_environment(
+            &segment_context.key.segment,
+            segment_context.meta.as_ref(),
+            job.item.queued_at,
+            &worker_context.batch.child_environment,
+            job.priority,
+        )
+    };
+    let keeper = worker_context
+        .keeper
+        .as_ref()
+        .filter(|_| stage == TRANSCRIBE);
+    // Held until this function returns, when a child of any other handler has exited.
+    let _heavy = worker_context
+        .keeper
+        .as_ref()
+        .filter(|_| stage != TRANSCRIBE)
+        .map(|keeper| keeper.admit_heavy());
+    let fit = Fit {
+        day: segment_context.key.day.clone(),
+        command: command
+            .iter()
+            .filter(|argument| **argument != file.display().to_string())
+            .cloned()
+            .collect(),
+    };
+    let kept = keeper.and_then(|keeper| {
+        let recording = |sequence| {
+            let environment = child_environment();
+            let value = |name: &str| {
+                environment
+                    .get(OsStr::new(name))
+                    .and_then(|value| value.to_str())
+                    .map(str::to_owned)
+            };
+            RecordingJob {
+                sequence,
+                arguments: command_arguments(&job.spec, &command),
+                segment_meta: value("SEGMENT_META"),
+                queue_wait_ms: value("SOL_QUEUE_WAIT_MS"),
+            }
+        };
+        let reused = keeper.reuse(&fit, recording, admission_stopping);
+        reused.or_else(|| {
+            keeper.make_way();
+            None
+        })
+    });
+    if keeper.is_some() && kept.is_none() && admission_stopping() {
+        return;
+    }
+    let reference = kept.as_ref().map_or_else(
+        || jiff::Timestamp::now().as_millisecond().to_string(),
+        |child| child.reference.clone(),
+    );
     let _ = outbound.send(Outbound {
         tract: "observe",
         event: "detected",
@@ -1908,79 +1993,112 @@ fn run_job(
             &segment_context,
         ),
     });
-    let mut environment = build_child_environment(
-        &segment_context.key.segment,
-        segment_context.meta.as_ref(),
-        job.item.queued_at,
-        &worker_context.batch.child_environment,
-        job.priority,
-    );
+    let mut environment = child_environment();
     if let Some(grant) = &photo_grant {
         environment.insert(
             PHOTO_BATCH_ADMISSION_ENV.into(),
             grant.path().as_os_str().to_owned(),
         );
     }
-    let hosted_launch_id = format!(
-        "sense-{}-{reference}-{}",
-        job.item.handler,
-        HOSTED_CHILD_LAUNCH_SEQUENCE.fetch_add(1, Ordering::Relaxed),
-    );
-    let options = SpawnOptions {
-        journal_root: worker_context.journal.clone(),
-        reference,
-        day: Some(segment_context.key.day.clone()),
-        sink: None,
-        environment,
-    };
-    let launch = ManagedLaunchRequest {
-        #[cfg(windows)]
-        read_file_grants: worker_context
-            .batch
-            .child_environment
-            .read_file_grants
-            .clone(),
-        command,
-        options,
-    };
-    let launched = match worker_context.hosted_parent.as_ref() {
-        Some(parent) => launch_managed_hosted(
-            Disposition::InheritedParentScope,
-            launch,
-            parent.child_launch_provenance(hosted_launch_id),
-        ),
-        None => {
-            #[cfg(unix)]
-            {
-                solstone_core_system::lifecycle::hosted_child_launch_provenance(
-                    hosted_launch_id,
-                    Duration::from_secs(5),
-                )
-                .map_err(|error| {
-                    solstone_core_system::process::LaunchError::Admission(error.to_string().into())
-                })
-                .and_then(|provenance| match provenance {
-                    Some(provenance) => {
-                        launch_managed_hosted(Disposition::InheritedParentScope, launch, provenance)
-                    }
-                    None => launch_managed_request(Disposition::InheritedParentScope, launch),
-                })
-            }
-            #[cfg(not(unix))]
-            launch_managed_request(Disposition::InheritedParentScope, launch)
+    let mut child = if let Some(kept) = kept {
+        RunningChild::Linked(kept)
+    } else {
+        let hosted_launch_id = format!(
+            "sense-{}-{reference}-{}",
+            job.item.handler,
+            HOSTED_CHILD_LAUNCH_SEQUENCE.fetch_add(1, Ordering::Relaxed),
+        );
+        let link = keeper.and_then(|keeper| keeper.offer());
+        if link.is_some() {
+            environment.extend([ChildKeeper::environment()]);
         }
-    };
-    let authority = match launched {
-        Ok(authority) => authority,
-        Err(error) => {
-            eprintln!(
-                "{}",
-                solstone_core_cli_copy::display_for(
-                    locale,
-                    "journal.cli.think.sense.worker.launch.failed",
-                    [("handler", &job.item.handler), ("error", &error)]
-                )
-            );
+        let options = SpawnOptions {
+            journal_root: worker_context.journal.clone(),
+            reference: reference.clone(),
+            day: Some(segment_context.key.day.clone()),
+            sink: link
+                .clone()
+                .map(|link| -> Arc<dyn ProcessEventSink> { link }),
+            environment,
+        };
+        let launch = ManagedLaunchRequest {
+            #[cfg(windows)]
+            read_file_grants: worker_context
+                .batch
+                .child_environment
+                .read_file_grants
+                .clone(),
+            command,
+            options,
+        };
+        let hosted_parent = worker_context.hosted_parent.clone();
+        let start = move || match hosted_parent.as_ref() {
+            Some(parent) => launch_managed_hosted(
+                Disposition::InheritedParentScope,
+                launch,
+                parent.child_launch_provenance(hosted_launch_id),
+            ),
+            None => {
+                #[cfg(unix)]
+                {
+                    solstone_core_system::lifecycle::hosted_child_launch_provenance(
+                        hosted_launch_id,
+                        Duration::from_secs(5),
+                    )
+                    .map_err(|error| {
+                        solstone_core_system::process::LaunchError::Admission(
+                            error.to_string().into(),
+                        )
+                    })
+                    .and_then(|provenance| match provenance {
+                        Some(provenance) => launch_managed_hosted(
+                            Disposition::InheritedParentScope,
+                            launch,
+                            provenance,
+                        ),
+                        None => launch_managed_request(Disposition::InheritedParentScope, launch),
+                    })
+                }
+                #[cfg(not(unix))]
+                launch_managed_request(Disposition::InheritedParentScope, launch)
+            }
+        };
+        let launched = match keeper.filter(|_| link.is_some()) {
+            Some(keeper) => keeper.launch(start),
+            None => start(),
+        };
+        let authority = match launched {
+            Ok(authority) => authority,
+            Err(error) => {
+                eprintln!(
+                    "{}",
+                    solstone_core_cli_copy::display_for(
+                        locale,
+                        "journal.cli.think.sense.worker.launch.failed",
+                        [("handler", &job.item.handler), ("error", &error)]
+                    )
+                );
+                worker_context.tally.failure();
+                complete(
+                    state,
+                    outbound,
+                    &worker_context.journal,
+                    &key,
+                    Some(&file),
+                    Some(
+                        Diagnostic::new(
+                            "journal.cli.think.sense.worker.launch",
+                            [("handler", &(job.item.handler))],
+                        )
+                        .into(),
+                    ),
+                    None,
+                    worker_context.batch.marker_policy,
+                );
+                return;
+            }
+        };
+        let Ok(process) = authority.into_managed() else {
             worker_context.tally.failure();
             complete(
                 state,
@@ -1990,7 +2108,7 @@ fn run_job(
                 Some(&file),
                 Some(
                     Diagnostic::new(
-                        "journal.cli.think.sense.worker.launch",
+                        "journal.cli.think.sense.worker.authority",
                         [("handler", &(job.item.handler))],
                     )
                     .into(),
@@ -1999,27 +2117,17 @@ fn run_job(
                 worker_context.batch.marker_policy,
             );
             return;
+        };
+        match link {
+            Some(link) => RunningChild::Linked(KeptChild {
+                process,
+                link,
+                sequence: 0,
+                fit,
+                reference,
+            }),
+            None => RunningChild::Plain(process),
         }
-    };
-    let Ok(mut process) = authority.into_managed() else {
-        worker_context.tally.failure();
-        complete(
-            state,
-            outbound,
-            &worker_context.journal,
-            &key,
-            Some(&file),
-            Some(
-                Diagnostic::new(
-                    "journal.cli.think.sense.worker.authority",
-                    [("handler", &(job.item.handler))],
-                )
-                .into(),
-            ),
-            None,
-            worker_context.batch.marker_policy,
-        );
-        return;
     };
     let cap = resolve_max_runtime_in(locale, &job.config, &job.item.handler);
     let mut deadline = std::time::Instant::now() + cap;
@@ -2045,11 +2153,17 @@ fn run_job(
         0
     };
     let mut last_progress_check = std::time::Instant::now();
+    // The child finished this recording and is still there, waiting for another.
+    let mut waiting = false;
     let exit = loop {
-        match process.poll() {
+        match child.process().poll() {
             Ok(Some(code)) => break Some(code),
             Ok(None) => {}
             Err(_) => break None,
+        }
+        if child.finished_recording() {
+            waiting = true;
+            break Some(0);
         }
         if photo_grant.is_some() {
             let urgent = queue
@@ -2072,15 +2186,15 @@ fn run_job(
             break None;
         }
         if state.lock().expect("sense state").stopping {
-            if let Err(error) = process.terminate(Duration::from_secs(2)) {
+            if let Err(error) = child.process().terminate(Duration::from_secs(2)) {
                 let _ = termination_detail(locale, &job.item.handler, error);
             }
-            break process.poll().ok().flatten().or(Some(-15));
+            break child.process().poll().ok().flatten().or(Some(-15));
         }
         thread::sleep(Duration::from_millis(50));
     };
     if exit == Some(PROVIDER_BLOCKED) && job.camera.is_some() {
-        cleanup_async(locale, process, &worker_context.cleanups, true);
+        dismiss(locale, child, waiting, worker_context, true);
         camera_busy(job);
         return;
     }
@@ -2092,11 +2206,11 @@ fn run_job(
         // We withdrew the grant. Keep the undisposed head admitted beside
         // its companions; live work wins the next ordinary queue pick.
         queue.lock().expect("sense handler queue").jobs.push(job);
-        cleanup_async(locale, process, &worker_context.cleanups, false);
+        dismiss(locale, child, waiting, worker_context, false);
         return;
     }
     if exit.is_some_and(|code| job.should_retry(code, before.as_ref())) && !admission_stopping() {
-        cleanup_async(locale, process, &worker_context.cleanups, true);
+        dismiss(locale, child, waiting, worker_context, true);
         job.requeue(queue);
         return;
     }
@@ -2123,7 +2237,7 @@ fn run_job(
             None,
             worker_context.batch.marker_policy,
         );
-        cleanup_async(locale, process, &worker_context.cleanups, true);
+        dismiss(locale, child, waiting, worker_context, true);
         return;
     }
     if exit != Some(0) {
@@ -2153,7 +2267,7 @@ fn run_job(
                     ("handler", &(job.item.handler)),
                     ("file", &(file.display())),
                     ("outcome", &(outcome)),
-                    ("log", &(process.log_path().display()))
+                    ("log", &(child.process().log_path().display()))
                 ]
             )
         );
@@ -2185,7 +2299,7 @@ fn run_job(
             } else {
                 worker_context.tally.failure();
             }
-            cleanup_async(locale, process, &worker_context.cleanups, true);
+            dismiss(locale, child, waiting, worker_context, true);
             return;
         }
         Some(0) => {
@@ -2205,7 +2319,10 @@ fn run_job(
             } else {
                 worker_context.tally.failure();
             }
-            cleanup_async(locale, process, &worker_context.cleanups, false);
+            match (child, &worker_context.keeper) {
+                (RunningChild::Linked(kept), Some(keeper)) if waiting => keeper.park(kept),
+                (child, _) => dismiss(locale, child, waiting, worker_context, false),
+            }
             return;
         }
         Some(code) => {
@@ -2228,7 +2345,7 @@ fn run_job(
             ))
         }
         None => {
-            let termination = process.terminate(Duration::from_secs(2));
+            let termination = child.process().terminate(Duration::from_secs(2));
             let diagnostic = Diagnostic::new(
                 "journal.cli.think.sense.worker.timeout",
                 [
@@ -2259,7 +2376,7 @@ fn run_job(
         None,
         worker_context.batch.marker_policy,
     );
-    cleanup_async(locale, process, &worker_context.cleanups, true);
+    dismiss(locale, child, waiting, worker_context, true);
 }
 
 /// Decide whether Sense admission holds a matched file due to host battery
@@ -2374,6 +2491,53 @@ fn unfinished_output_detail(file: &Path, handler: &str) -> Option<Diagnostic> {
         });
     }
     None
+}
+
+/// The child running one recording or reading.
+#[allow(clippy::large_enum_variant)]
+enum RunningChild {
+    Plain(ManagedProcess),
+    /// A transcribe child with a job pipe, which may stay after this recording.
+    Linked(KeptChild),
+}
+
+impl RunningChild {
+    fn process(&mut self) -> &mut ManagedProcess {
+        match self {
+            Self::Plain(process) => process,
+            Self::Linked(kept) => &mut kept.process,
+        }
+    }
+
+    fn finished_recording(&self) -> bool {
+        match self {
+            Self::Plain(_) => false,
+            Self::Linked(kept) => kept.link.finished(kept.sequence),
+        }
+    }
+}
+
+/// Let go of a child that won't run anything more. One that is `waiting` is alive: it is
+/// asked to close, and has exited when this returns.
+fn dismiss(
+    locale: &'static str,
+    child: RunningChild,
+    waiting: bool,
+    worker_context: &WorkerContext,
+    diagnostic: bool,
+) {
+    match (child, &worker_context.keeper) {
+        (RunningChild::Linked(kept), Some(keeper)) if waiting => {
+            let log_path = kept.process.log_path();
+            keeper.close(kept);
+            if diagnostic {
+                report_diagnostic_tail(locale, &log_path);
+            }
+        }
+        (RunningChild::Plain(process) | RunningChild::Linked(KeptChild { process, .. }), _) => {
+            cleanup_async(locale, process, &worker_context.cleanups, diagnostic)
+        }
+    }
 }
 
 fn cleanup_async(
@@ -2801,6 +2965,7 @@ mod tests {
             BatchContext::default(),
             None,
             None,
+            None,
         );
         let mut live = observing("stream1", "120000_1");
         live.extra.insert("files".into(), json!([]));
@@ -2861,6 +3026,7 @@ mod tests {
             BatchContext::default(),
             None,
             None,
+            None,
         );
         let mut live = observing("stream1", "120000_1");
         live.extra.insert("files".into(), json!([]));
@@ -2911,6 +3077,7 @@ mod tests {
                 path: PathBuf::from("/bin/nonexistent"),
             }),
             BatchContext::default(),
+            None,
             None,
             None,
         );
@@ -3817,6 +3984,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
             BatchContext::default(),
             None,
             None,
+            None,
         );
         let mut message = observing("one", "120000_1");
         message.extra.insert("files".into(), json!(["audio.flac"]));
@@ -3859,6 +4027,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 path: PathBuf::from("/bin/nonexistent"),
             }),
             BatchContext::default(),
+            None,
             None,
             None,
         );
@@ -3916,6 +4085,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 path: PathBuf::from("/bin/nonexistent"),
             }),
             BatchContext::default(),
+            None,
             None,
             None,
         );
@@ -3979,6 +4149,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 path: PathBuf::from("/bin/nonexistent"),
             }),
             BatchContext::default(),
+            None,
             None,
             None,
         );
@@ -4423,6 +4594,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 cleanups: Arc::new(Mutex::new(Vec::new())),
                 hosted_parent: None,
                 executor: Some(executor),
+                keeper: None,
             };
             let (outbound, _receiver) = mpsc::channel();
             let handle = thread::spawn(move || {
@@ -4578,6 +4750,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
             cleanups: Arc::new(Mutex::new(Vec::new())),
             hosted_parent: None,
             executor: Some(executor),
+            keeper: None,
         };
         let file = temp.path().join("frame.jpg");
         let mut job = test_job("describe", &file, "1:20261016120000".parse().unwrap());
@@ -4653,6 +4826,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
             cleanups: Arc::new(Mutex::new(Vec::new())),
             hosted_parent: None,
             executor: Some(executor),
+            keeper: None,
         };
         let file = temp.path().join("frame.jpg");
         let job = test_job("depict", &file, "1:20261016120000".parse().unwrap());
@@ -4734,6 +4908,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 cleanups: Arc::new(Mutex::new(Vec::new())),
                 hosted_parent: None,
                 executor: Some(Arc::new(Writes(written))),
+                keeper: None,
             };
             let job = test_job("depict", &file, "1:20261016120000".parse().unwrap());
             let key = job.item.context.key.clone();
@@ -4849,6 +5024,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 BatchContext::default(),
                 None,
                 Some(Arc::new(OkExecutor)),
+                None,
             );
             let mut message = observing(stream, seg);
             message.extra.insert("files".into(), json!(files));
@@ -5043,6 +5219,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 },
                 None,
                 Some(Arc::new(BlockExecutor(calls.clone()))),
+                None,
             );
             let mut msg = observing("import.email", "120000_0");
             msg.extra.insert("files".into(), json!([fname]));
@@ -5163,6 +5340,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 BatchContext::default(),
                 None,
                 Some(Arc::new(MixedEmailExecutor(fa.clone()))),
+                None,
             );
             let mut msg = observing("import.email", "120001_0");
             msg.extra.insert("files".into(), json!([fa, fb]));
@@ -5226,6 +5404,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 BatchContext::default(),
                 None,
                 Some(Arc::new(BlockExecutor(calls.clone()))),
+                None,
             );
             let mut msg = observing("import.email", "120002_0");
             msg.extra.insert("files".into(), json!([fname]));
@@ -5298,6 +5477,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 BatchContext::default(),
                 None,
                 Some(Arc::new(CleanupExecutor(calls.clone()))),
+                None,
             );
             let mut msg = observing("import.email", "120003_0");
             msg.extra.insert("files".into(), json!([fname]));
@@ -5341,6 +5521,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
                 BatchContext::default(),
                 None,
                 Some(Arc::new(BlockExecutor(calls.clone()))),
+                None,
             );
             let mut msg = observing("import.email", "120004_0");
             msg.extra.insert("files".into(), json!([fname]));

@@ -9,6 +9,7 @@ pub mod beacon;
 pub mod config;
 pub mod dispatch;
 pub mod events;
+mod kept_child;
 pub mod lease;
 pub mod memory;
 pub mod registry;

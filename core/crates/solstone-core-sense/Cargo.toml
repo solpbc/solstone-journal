@@ -43,6 +43,11 @@ name = "service_e2e"
 path = "tests/service_e2e.rs"
 required-features = ["test-stubs"]
 
+[[test]]
+name = "kept_child"
+path = "tests/kept_child.rs"
+required-features = ["test-stubs"]
+
 [features]
 full-tests = ["solstone-core-callosum/test-fixtures"]
 test-stubs = ["full-tests"]

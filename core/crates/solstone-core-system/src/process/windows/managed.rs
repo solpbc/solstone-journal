@@ -23,7 +23,7 @@ use super::super::{
 };
 use super::job::JobResourceLimits;
 use super::job_process::{
-    JOB_HARD_STOP_TIMEOUT, WindowsJobLaunchOptions, WindowsJobProcess, launch_windows_job_process,
+    JOB_HARD_STOP_TIMEOUT, NativeLaunchError, WindowsJobLaunchOptions, WindowsJobProcess,
     launch_windows_job_process_with_options,
 };
 
@@ -129,7 +129,7 @@ impl ManagedProcess {
             Instant::now() + JOB_HARD_STOP_TIMEOUT,
         )
         .map_err(|error| SpawnError::Spawn(io::Error::other(error)))?;
-        let owner = match launch_windows_job_process(&cmd, &options.environment) {
+        let owner = match launch_managed_job(&cmd, &options) {
             Ok(owner) => owner,
             Err(failure) => {
                 return Err(SpawnError::Spawn(io::Error::other(
@@ -217,6 +217,12 @@ impl ManagedProcess {
             bounded_shutdown_detached: false,
             stop_event: None,
         };
+        // Only a launch whose sink asked for it retained this end.
+        if let (Some(sink), Some(input)) =
+            (process.sink.clone(), process.owner_mut().take_input_file())
+        {
+            sink.input(Box::new(input));
+        }
         let (stdout, stderr) = process.owner_mut().take_output_files();
         for (reader, stream) in [
             (stdout, OutputStream::Stdout),
@@ -461,6 +467,20 @@ impl ManagedProcess {
         );
         self.exit_emitted = true;
     }
+}
+
+fn launch_managed_job(
+    cmd: &[String],
+    options: &SpawnOptions,
+) -> Result<WindowsJobProcess, NativeLaunchError> {
+    launch_windows_job_process_with_options(
+        cmd,
+        &options.environment,
+        WindowsJobLaunchOptions {
+            retain_parent_stdin: options.sink.as_ref().is_some_and(|sink| sink.takes_input()),
+            ..WindowsJobLaunchOptions::default()
+        },
+    )
 }
 
 fn prepare_managed_log(
@@ -920,7 +940,7 @@ pub fn launch_managed_hosted(
     let reservation =
         super::bounded_cleanup::Reservation::track_until(Instant::now() + JOB_HARD_STOP_TIMEOUT)
             .map_err(|error| LaunchError::Spawn(io::Error::other(error)))?;
-    let owner = match launch_windows_job_process(&request.command, &options.environment) {
+    let owner = match launch_managed_job(&request.command, &options) {
         Ok(owner) => owner,
         Err(failure) => {
             return Err(LaunchError::Spawn(io::Error::other(
@@ -1223,8 +1243,7 @@ mod tests {
                 Instant::now() + JOB_HARD_STOP_TIMEOUT,
             )
             .expect("track reservation");
-            let owner = launch_windows_job_process(&cmd, &options.environment)
-                .expect("launch Windows sleep fixture");
+            let owner = launch_managed_job(&cmd, &options).expect("launch Windows sleep fixture");
             let instance = owner.identity();
             assert!(
                 matches!(

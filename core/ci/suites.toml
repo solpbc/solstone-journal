@@ -4762,6 +4762,19 @@ required_features = ["test-stubs"]
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-sense::kept_child"
+package = "solstone-core-sense"
+target = "kept_child"
+set = "component"
+areas = ["core"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["test-stubs"]
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-service-unit::derivation"
 package = "solstone-core-service-unit"
 target = "derivation"
@@ -5175,6 +5188,19 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 required_features = []
+runtime = "none"
+
+[[suites]]
+id = "solstone-core-system::job_pipe"
+package = "solstone-core-system"
+target = "job_pipe"
+set = "component"
+areas = ["system"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]

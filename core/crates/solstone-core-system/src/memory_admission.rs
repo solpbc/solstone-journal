@@ -75,6 +75,42 @@ pub fn windows_physical_memory_bytes() -> Option<(u64, u64)> {
         .map(|available| (status.ullTotalPhys, available))
 }
 
+/// Total physical memory, or `None` when it can't be read.
+#[cfg(windows)]
+pub fn total_physical_bytes() -> Option<u64> {
+    windows_physical_memory_bytes().map(|(total, _)| total)
+}
+
+#[cfg(target_os = "linux")]
+pub fn total_physical_bytes() -> Option<u64> {
+    let meminfo = std::fs::read_to_string("/proc/meminfo").ok()?;
+    linux_meminfo_value_kib(&meminfo, "MemTotal")?.checked_mul(1024)
+}
+
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn total_physical_bytes() -> Option<u64> {
+    let mut total = 0_u64;
+    let mut length = std::mem::size_of::<u64>();
+    // SAFETY: the name is NUL-terminated, and the output pointer and its length describe one
+    // live u64, which is the type of hw.memsize. Nothing is written through the new value.
+    let result = unsafe {
+        libc::sysctlbyname(
+            c"hw.memsize".as_ptr(),
+            (&raw mut total).cast(),
+            &mut length,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    (result == 0 && length == std::mem::size_of::<u64>() && total > 0).then_some(total)
+}
+
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+pub fn total_physical_bytes() -> Option<u64> {
+    None
+}
+
 /// Read free plus inactive pages from Darwin's host VM statistics.
 #[cfg(target_os = "macos")]
 #[allow(unsafe_code)]

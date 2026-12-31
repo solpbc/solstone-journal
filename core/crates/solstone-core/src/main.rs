@@ -1692,29 +1692,77 @@ fn run_transcribe(
             return ExitCode::from(EXIT_TEMPFAIL);
         }
     };
-    let mut on_day = |day: &Path| {
-        println!(
-            "{}",
-            day.file_name()
-                .map(|name| name.to_string_lossy())
-                .unwrap_or_default()
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let Some(jobs) = solstone_core_transcribe::RecordingJobs::take(&journal.path) {
+        let code = jobs.run(
+            options.arguments,
+            &mut std::io::stdout(),
+            &mut |worker, arguments| {
+                let Some(arguments) = transcribe_arguments(arguments) else {
+                    return 2;
+                };
+                let result = worker.run_cli_in(
+                    terminal,
+                    arguments,
+                    &journal.path,
+                    &mut print_day,
+                    #[cfg(windows)]
+                    admitted,
+                );
+                finish_transcribe(terminal, &journal.path, result)
+            },
         );
-    };
-    match solstone_core_transcribe::run_cli_in(
+        return ExitCode::from(code);
+    }
+    let result = solstone_core_transcribe::run_cli_in(
         terminal,
         options.arguments,
         &journal.path,
-        &mut on_day,
+        &mut print_day,
         #[cfg(windows)]
         admitted,
-    ) {
-        Ok(result) => complete_transcribe(&journal.path, result),
+    );
+    ExitCode::from(finish_transcribe(terminal, &journal.path, result))
+}
+
+/// What `transcribe` is given for this command line, whether it came from a new process's
+/// own or from the job pipe.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn transcribe_arguments(arguments: Vec<String>) -> Option<Vec<String>> {
+    let command: Vec<OsString> = std::iter::once("transcribe".to_owned())
+        .chain(arguments)
+        .map(OsString::from)
+        .collect();
+    match solstone_core_cli::evaluate_args(&command) {
+        Ok(Command::Transcribe(options)) => Some(options.arguments),
+        _ => None,
+    }
+}
+
+fn print_day(day: &Path) {
+    println!(
+        "{}",
+        day.file_name()
+            .map(|name| name.to_string_lossy())
+            .unwrap_or_default()
+    );
+}
+
+/// Report one transcribe run and return its exit code.
+fn finish_transcribe(
+    terminal: Option<&'static str>,
+    journal: &Path,
+    result: Result<solstone_core_transcribe::CliRun, CliRunError>,
+) -> u8 {
+    let locale = terminal.unwrap_or(solstone_core_cli_copy::ENGLISH);
+    match result {
+        Ok(result) => complete_transcribe(journal, result),
         Err(CliRunError::Cli(CliError::Usage { message })) => {
             eprint!(
                 "{}",
                 solstone_core_transcribe::usage_error(locale, &message)
             );
-            ExitCode::from(2)
+            2
         }
         Err(error) => {
             if let Some(locale) = terminal {
@@ -1722,12 +1770,12 @@ fn run_transcribe(
             } else {
                 eprintln!("{error}");
             }
-            ExitCode::from(error.exit_code() as u8)
+            error.exit_code() as u8
         }
     }
 }
 
-fn complete_transcribe(journal: &Path, result: solstone_core_transcribe::CliRun) -> ExitCode {
+fn complete_transcribe(journal: &Path, result: solstone_core_transcribe::CliRun) -> u8 {
     feed_transcribed_files(journal, &result.files);
     if let Some(summary) = &result.summary {
         println!("{summary}");
@@ -1735,7 +1783,7 @@ fn complete_transcribe(journal: &Path, result: solstone_core_transcribe::CliRun)
     if let Some(stderr) = &result.stderr {
         eprint!("{stderr}");
     }
-    ExitCode::from(result.exit_code as u8)
+    result.exit_code as u8
 }
 
 fn feed_transcribed_files(journal: &Path, files: &[solstone_core_transcribe::TranscribeFile]) {
@@ -7252,6 +7300,29 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn a_waiting_process_reads_a_recording_as_a_new_one_would() {
+        use solstone_core_sense::registry::{command_arguments, command_for, default_registry};
+        let registry = default_registry(1);
+        let spec = registry
+            .iter()
+            .find(|spec| spec.name == "transcribe")
+            .expect("transcribe handler");
+        for (verbose, debug) in [(false, false), (true, false), (false, true)] {
+            let command = command_for(
+                spec,
+                Path::new("/install/bin/solstone"),
+                Path::new("/a.flac"),
+                verbose,
+                debug,
+            );
+            let sent = command_arguments(spec, &command);
+            assert_eq!(sent.len(), 1 + usize::from(verbose || debug));
+            // A path is all that the recording's own parser takes from any of these.
+            assert_eq!(transcribe_arguments(sent), Some(vec!["/a.flac".to_owned()]));
+        }
+    }
+
     struct FailingWriter;
 
     impl Write for FailingWriter {
@@ -7615,7 +7686,7 @@ mod tests {
         };
 
         let exit = complete_transcribe(&dir_path, run.clone());
-        assert_eq!(exit, ExitCode::SUCCESS);
+        assert_eq!(exit, 0);
 
         let pool_path = dir_path.join("awareness/speaker_candidates.json");
         assert!(pool_path.exists());
@@ -7636,7 +7707,7 @@ mod tests {
 
         // Second call with same report leaves pool byte-identical
         let exit2 = complete_transcribe(&dir_path, run);
-        assert_eq!(exit2, ExitCode::SUCCESS);
+        assert_eq!(exit2, 0);
         assert_eq!(fs::read(&pool_path).unwrap(), pool_bytes);
         assert_eq!(
             fs::metadata(&pool_path).unwrap().modified().unwrap(),
@@ -7773,7 +7844,7 @@ mod tests {
             files: vec![direct_file],
         };
         let err_exit = complete_transcribe(&fresh_dir, err_run);
-        assert_eq!(err_exit, ExitCode::from(42));
+        assert_eq!(err_exit, 42);
         assert_eq!(fs::read(&bad_pool).unwrap(), invalid_bytes);
 
         let _ = fs::remove_dir_all(dir_path);

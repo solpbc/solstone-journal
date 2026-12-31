@@ -1077,6 +1077,7 @@ mod standalone_input_tests {
                     available_bytes: None,
                     floor_bytes: None,
                     skip_supervisor_check: true,
+                    recognizer: None,
                 },
                 #[cfg(windows)]
                 None,

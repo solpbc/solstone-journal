@@ -170,6 +170,7 @@ impl ManagedProcess {
         let log_path = writer.path();
         let writer = Arc::new(Mutex::new(writer));
 
+        let takes_input = options.sink.as_ref().is_some_and(|sink| sink.takes_input());
         let mut command = Command::new(&cmd[0]);
         remove_launch_only_environment(&mut command);
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -177,7 +178,11 @@ impl ManagedProcess {
         command
             .args(&cmd[1..])
             .envs(&options.environment)
-            .stdin(Stdio::null())
+            .stdin(if takes_input {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            })
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -192,6 +197,9 @@ impl ManagedProcess {
         let pid = child.id();
         let stdout = child.stdout.take();
         let stderr = child.stderr.take();
+        if let (Some(sink), Some(stdin)) = (options.sink.as_ref(), child.stdin.take()) {
+            sink.input(Box::new(stdin));
+        }
 
         emit(
             &options.sink,

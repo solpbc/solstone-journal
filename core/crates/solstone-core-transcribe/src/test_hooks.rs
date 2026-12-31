@@ -492,6 +492,11 @@ mod speech_worker_hooks {
         }
 
         #[doc(hidden)]
+        pub fn is_warm(&self) -> bool {
+            self.inner.is_warm()
+        }
+
+        #[doc(hidden)]
         pub fn open_session<'a>(
             &self,
             language_tag: &'a str,
@@ -508,6 +513,75 @@ mod speech_worker_hooks {
                 .map_err(to_error_dto)?;
             Ok(SpeechAdapterSession { inner: session })
         }
+    }
+
+    /// Drives the loop that runs later recordings on one kept worker.
+    #[doc(hidden)]
+    pub struct RecordingJobsDriver(crate::recording_jobs::RecordingJobs);
+
+    /// What one recording sees of itself.
+    #[doc(hidden)]
+    pub struct RecordingSeen {
+        pub arguments: Vec<String>,
+        pub segment_meta: Option<serde_json::Map<String, serde_json::Value>>,
+        pub queue_wait_ms: Option<u64>,
+    }
+
+    impl RecordingJobsDriver {
+        #[doc(hidden)]
+        pub fn new(
+            pipe: std::fs::File,
+            recognizer: SpeechAdapterRecognizer,
+            host_total_bytes: Option<u64>,
+            watched: Vec<PathBuf>,
+            idle: Duration,
+        ) -> Self {
+            Self(
+                crate::recording_jobs::RecordingJobs::new(
+                    solstone_core_system::process::JobPipe::new(pipe),
+                    recognizer.inner.kept_between_recordings(host_total_bytes),
+                    watched,
+                    idle,
+                )
+                .expect("job reader"),
+            )
+        }
+
+        #[doc(hidden)]
+        pub fn run(
+            self,
+            output: &mut dyn std::io::Write,
+            record: &mut dyn FnMut(&SpeechAdapterRecognizer, RecordingSeen) -> u8,
+        ) -> u8 {
+            self.0.run(
+                vec!["first".to_owned()],
+                output,
+                &mut |worker, arguments| {
+                    let recognizer = SpeechAdapterRecognizer {
+                        inner: worker.0.clone(),
+                    };
+                    record(
+                        &recognizer,
+                        RecordingSeen {
+                            arguments,
+                            segment_meta: crate::stage::segment_meta(),
+                            queue_wait_ms: crate::stage::queue_wait_ms(),
+                        },
+                    )
+                },
+            )
+        }
+    }
+
+    /// The free memory a recording is judged by, given what each reading would return.
+    #[doc(hidden)]
+    pub fn memory_for_next_recording(
+        recognizer: &SpeechAdapterRecognizer,
+        floor_bytes: Option<u64>,
+        available_bytes: &dyn Fn() -> Option<u64>,
+    ) -> Option<u64> {
+        crate::recording_jobs::KeptWorker(recognizer.inner.clone())
+            .make_room(floor_bytes, available_bytes)
     }
 
     #[doc(hidden)]
@@ -630,7 +704,8 @@ mod speech_worker_hooks {
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[doc(hidden)]
 pub use speech_worker_hooks::{
-    SpeechAdapterErrorDto, SpeechAdapterRecognizer, SpeechAdapterSession, SpeechModelInfoDto,
-    SpeechProvenanceDto, SpeechRecognitionDto, SpeechSpanDto, statements_from_span_dtos,
+    RecordingJobsDriver, RecordingSeen, SpeechAdapterErrorDto, SpeechAdapterRecognizer,
+    SpeechAdapterSession, SpeechModelInfoDto, SpeechProvenanceDto, SpeechRecognitionDto,
+    SpeechSpanDto, memory_for_next_recording, statements_from_span_dtos,
     transcribe_retained_interval_dtos,
 };

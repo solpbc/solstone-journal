@@ -2932,12 +2932,52 @@ fn clear_stt_memory_hold(journal_path: &Path) {
 fn elapsed_ms(start: Instant) -> u64 {
     u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX)
 }
-fn queue_wait_ms() -> Option<u64> {
-    std::env::var("SOL_QUEUE_WAIT_MS").ok()?.parse().ok()
+
+/// What a recording's own process would have found in its environment. `None` until this
+/// process has run more than one recording, when the environment still describes the first.
+static LATER_RECORDING: std::sync::RwLock<Option<RecordingEnvironment>> =
+    std::sync::RwLock::new(None);
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct RecordingEnvironment {
+    pub(crate) segment_meta: Option<String>,
+    pub(crate) queue_wait_ms: Option<String>,
+}
+
+/// Describe the recording about to run, in place of the one this process was started for.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn set_later_recording(environment: RecordingEnvironment) {
+    // `peak_rss_mib` reads the highest value since this process started. "5" starts it
+    // again from what is resident now, so one recording's peak isn't reported for another.
+    #[cfg(target_os = "linux")]
+    if let Err(error) = fs::write("/proc/self/clear_refs", "5") {
+        log::warn!("peak memory still includes earlier recordings: {error}");
+    }
+    *LATER_RECORDING
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(environment);
+}
+
+fn recording_value(
+    name: &str,
+    later: impl FnOnce(&RecordingEnvironment) -> Option<&String>,
+) -> Option<String> {
+    match &*LATER_RECORDING
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
+        Some(environment) => later(environment).cloned(),
+        None => std::env::var(name).ok(),
+    }
+}
+
+pub(crate) fn queue_wait_ms() -> Option<u64> {
+    recording_value("SOL_QUEUE_WAIT_MS", |later| later.queue_wait_ms.as_ref())?
+        .parse()
+        .ok()
 }
 pub(crate) fn segment_meta() -> Option<Map<String, Value>> {
-    std::env::var("SEGMENT_META")
-        .ok()
+    recording_value("SEGMENT_META", |later| later.segment_meta.as_ref())
         .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
         .and_then(|value| value.as_object().cloned())
 }

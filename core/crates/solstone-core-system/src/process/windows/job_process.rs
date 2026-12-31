@@ -448,9 +448,10 @@ impl WindowsJobProcess {
         }
     }
 
-    /// Transfer the explicitly retained parent stdin endpoint to one bounded
-    /// helper invocation. Ordinary managed launches close this endpoint before
-    /// returning, so a caller cannot accidentally retain an input channel.
+    /// Transfer the explicitly retained parent stdin endpoint to its one user: a
+    /// bounded helper invocation, or a managed launch whose sink takes input. Every
+    /// other launch closes this endpoint before returning, so a caller cannot
+    /// accidentally retain an input channel.
     #[cfg(windows)]
     pub(super) fn take_input_file(&mut self) -> Option<std::fs::File> {
         if !self.parent_stdin_open {
@@ -891,13 +892,14 @@ pub(super) struct WindowsJobLaunchOptions<'a> {
     /// Do not copy the parent environment; use only caller-supplied entries.
     pub(super) exact_environment: bool,
     /// Keep the parent input endpoint only for a bounded helper that will
-    /// transfer it immediately to a writer under the same deadline.
+    /// transfer it immediately to a writer under the same deadline, or for a
+    /// managed launch that hands it to its sink.
     pub(super) retain_parent_stdin: bool,
     /// Redirect the selected child stream to NUL, matching CommandLaunchRequest.
     pub(super) null_stdio: [bool; 3],
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, feature = "test-hooks"))]
 pub(super) fn launch_windows_job_process(
     command: &[String],
     environment_overrides: &std::collections::BTreeMap<std::ffi::OsString, std::ffi::OsString>,

@@ -26,7 +26,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
 - you can now search for the label on a person or thing.
 - on macs with apple silicon, Korean and Vietnamese transcription now uses one shared set of speech files, a download of about 510 MB. before, each language had its own, about 1.0 GB each. if you have the old files, your journal deletes them after this update and downloads the new ones. recordings in those languages wait until the new files are ready. if you turned off automatic downloads, install the language again under speech packs in settings.
-- on linux and windows, Korean and Vietnamese transcription now uses less memory. your journal downloads a small update the next time it needs one of those languages, and keeps the speech files you already have. recordings in those languages wait until the update is ready. if you turned off automatic downloads, install the language again under speech packs in settings.
+- on linux and windows, the software that transcribes Korean and Vietnamese now uses less memory. your journal downloads a small update the next time it needs one of those languages, and keeps the speech files you already have. recordings in those languages wait until the update is ready. if you turned off automatic downloads, install the language again under speech packs in settings.
+- when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. except for Korean and Vietnamese on a mac, computers with 8 GB of memory or less start each one as before.
 
 ### Fixed
 

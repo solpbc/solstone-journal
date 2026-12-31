@@ -25,6 +25,27 @@ fn writer_id() -> WriterId {
     WriterId::parse("0123456789abcdef0123456789abcdef").expect("writer ID")
 }
 
+fn measure_stdin() {
+    let mut held = Vec::new();
+    let _ = std::io::stdin().read_to_end(&mut held);
+    println!("inherited stdin held {} bytes", held.len());
+}
+
+fn read_jobs() {
+    let mut pipe = solstone_core_system::process::JobPipe::take()
+        .expect("take the pipe")
+        .expect("a pipe was offered");
+    let status = Command::new(std::env::current_exe().expect("own path"))
+        .arg("job-pipe-stdin")
+        .status()
+        .expect("child with inherited stdin");
+    assert!(status.success());
+    while let Some(job) = pipe.next_job() {
+        println!("job {}", job.sequence);
+    }
+    println!("pipe closed");
+}
+
 fn main() {
     if std::env::args().nth(1).as_deref() == Some("--version") {
         println!("solstone system test child");
@@ -42,6 +63,9 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let mode = args.next().unwrap_or_default();
     match mode.as_str() {
+        "job-pipe" => read_jobs(),
+        "job-pipe-stdin" => measure_stdin(),
+        "job-pipe-bystander" => std::thread::sleep(Duration::from_secs(60)),
         #[cfg(windows)]
         "parakeet-queue-driver" => parakeet_queue::run(args),
         #[cfg(windows)]

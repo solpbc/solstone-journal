@@ -341,6 +341,16 @@ pub fn command_for(
     command
 }
 
+/// The arguments of a [`command_for`] command: what follows the handler's own name.
+pub fn command_arguments(spec: &HandlerSpec, command: &[String]) -> Vec<String> {
+    command
+        .iter()
+        .skip_while(|argument| Some(*argument) != spec.command.first())
+        .skip(1)
+        .cloned()
+        .collect()
+}
+
 pub fn segment_dir(journal: &Path, day: &str, stream: Option<&str>, segment: &str) -> PathBuf {
     match stream {
         Some(stream) => journal

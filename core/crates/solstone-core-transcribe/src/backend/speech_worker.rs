@@ -158,7 +158,7 @@ pub struct LiveAdditionalSpeechRecognizer {
     limits: wire::SpeechWorkerLimits,
     num_threads: u16,
     overlap_samples: usize,
-    idle_timeout: Option<Duration>,
+    keep: Keep,
     warm: Arc<WarmPool>,
 }
 
@@ -181,7 +181,7 @@ impl LiveAdditionalSpeechRecognizer {
             limits: wire::SpeechWorkerLimits::default(),
             num_threads: default_num_threads(),
             overlap_samples: DEFAULT_OVERLAP_SAMPLES,
-            idle_timeout: Some(DEFAULT_WARM_IDLE_TIMEOUT),
+            keep: Keep::For(DEFAULT_WARM_IDLE_TIMEOUT),
             warm: Arc::new(WarmPool::default()),
         })
     }
@@ -208,7 +208,7 @@ impl LiveAdditionalSpeechRecognizer {
             limits: wire::SpeechWorkerLimits::default(),
             num_threads: default_num_threads(),
             overlap_samples: DEFAULT_OVERLAP_SAMPLES,
-            idle_timeout: Some(DEFAULT_WARM_IDLE_TIMEOUT),
+            keep: Keep::For(DEFAULT_WARM_IDLE_TIMEOUT),
             warm: Arc::new(WarmPool::default()),
         }
     }
@@ -252,8 +252,55 @@ impl LiveAdditionalSpeechRecognizer {
     /// the worker as soon as its session drops.
     #[must_use]
     pub fn with_idle_timeout(mut self, idle_timeout: Option<Duration>) -> Self {
-        self.idle_timeout = idle_timeout;
+        self.keep = idle_timeout.map_or(Keep::No, Keep::For);
         self
+    }
+
+    /// Keep a finished recording's worker with no idle limit until [`Self::close_idle_at`]
+    /// sets one. `host_total_bytes` is this computer's memory: with little of it, only the
+    /// small bundled helper is kept. Most downloaded workers don't report a memory profile,
+    /// so what the worker says isn't enough here.
+    #[must_use]
+    pub fn kept_between_recordings(mut self, host_total_bytes: Option<u64>) -> Self {
+        self.keep = Keep::UntilTold {
+            small_host: wire::resolve_memory_profile(None, host_total_bytes).is_low_ram(),
+        };
+        self
+    }
+
+    /// Whether a worker is warm and idle now.
+    pub fn is_warm(&self) -> bool {
+        let slot = self.warm.shared.lock();
+        slot.parked
+            .as_ref()
+            .is_some_and(|(_, worker)| !worker.is_terminated())
+    }
+
+    /// Close the warm worker at `deadline` unless a recording takes it first. Returns
+    /// whether one is warm.
+    pub fn close_idle_at(&self, deadline: Instant) -> bool {
+        self.warm.shared.set_idle_deadline(Some(deadline)) && self.is_warm()
+    }
+
+    /// Stop the idle clock: a recording that may need the warm worker is about to run.
+    pub fn hold_idle(&self) {
+        self.warm.shared.set_idle_deadline(None);
+    }
+
+    /// Like [`Self::flush`], and keep no worker from now on. One a session is using now
+    /// closes with that session.
+    pub fn retire(&self) {
+        self.warm.shared.shutdown();
+    }
+
+    /// How the last session since this was asked got its worker.
+    pub fn take_last_open(&self) -> Option<WorkerOpen> {
+        self.warm
+            .shared
+            .last_open
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
     }
 
     /// Close any warm worker now. When this returns, no worker this recognizer parked is
@@ -262,6 +309,25 @@ impl LiveAdditionalSpeechRecognizer {
     pub fn flush(&self) {
         self.warm.shared.flush();
     }
+}
+
+/// How long a finished recording's worker stays.
+#[derive(Clone, Copy)]
+enum Keep {
+    No,
+    For(Duration),
+    /// Until the owner of the recognizer sets a deadline or closes it.
+    UntilTold {
+        small_host: bool,
+    },
+}
+
+/// How a session got its worker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WorkerOpen {
+    /// It was already running, rather than started for the session.
+    pub warm: bool,
+    pub elapsed: Duration,
 }
 
 type WorkerLease = (GenerationLease, Option<ComponentUseGuard>);
@@ -320,8 +386,12 @@ impl Worker {
     /// A worker that chose its low-memory profile is on a machine where staying resident
     /// next to speaker analysis costs more than the next spawn saves. The bundled helper is
     /// small and slow to open, so it stays.
-    fn may_stay_warm(&self) -> bool {
+    fn may_stay_warm(&self, keep: Keep) -> bool {
+        if matches!(keep, Keep::No) {
+            return false;
+        }
         match self {
+            Self::Downloaded(_) if matches!(keep, Keep::UntilTold { small_host: true }) => false,
             Self::Downloaded(session) => !session
                 .ready()
                 .memory_profile
@@ -370,6 +440,7 @@ struct WarmSlot {
 struct WarmShared {
     slot: Mutex<WarmSlot>,
     changed: Condvar,
+    last_open: Mutex<Option<WorkerOpen>>,
 }
 
 /// Owned by every clone of a recognizer; the last one to drop closes the warm worker.
@@ -430,8 +501,9 @@ impl WarmShared {
         worker.close();
     }
 
-    /// Keep `worker` warm for `idle`, replacing (and closing) any worker already parked.
-    fn park(self: &Arc<Self>, key: WarmKey, worker: Worker, idle: Duration) {
+    /// Keep `worker` warm for `idle`, or with no limit yet, replacing (and closing) any
+    /// worker already parked.
+    fn park(self: &Arc<Self>, key: WarmKey, worker: Worker, idle: Option<Duration>) {
         let mut slot = self.lock();
         if slot.shutdown {
             self.close_taken(slot, worker);
@@ -444,10 +516,33 @@ impl WarmShared {
             Some((_, old)) => self.close_taken(slot, old),
             None => drop(slot),
         }
+        if let Some(idle) = idle {
+            self.start_idle_timer(epoch, Instant::now() + idle);
+        }
+    }
+
+    /// Replace the idle limit of the worker parked now. Returns whether there is one.
+    fn set_idle_deadline(self: &Arc<Self>, deadline: Option<Instant>) -> bool {
+        let mut slot = self.lock();
+        if slot.parked.is_none() {
+            return false;
+        }
+        // A timer only acts on the epoch it was started for, so this ends the old one.
+        slot.epoch = slot.epoch.wrapping_add(1);
+        self.changed.notify_all();
+        let epoch = slot.epoch;
+        drop(slot);
+        if let Some(deadline) = deadline {
+            self.start_idle_timer(epoch, deadline);
+        }
+        true
+    }
+
+    fn start_idle_timer(self: &Arc<Self>, epoch: u64, deadline: Instant) {
         let shared = Arc::clone(self);
         let timer = thread::Builder::new()
             .name("speech-worker-idle".to_owned())
-            .spawn(move || shared.reap_when_idle(epoch, idle));
+            .spawn(move || shared.reap_when_idle(epoch, deadline));
         if timer.is_err() {
             // Without a timer nothing would bound the idle leases: close now instead.
             let mut slot = self.lock();
@@ -459,8 +554,7 @@ impl WarmShared {
         }
     }
 
-    fn reap_when_idle(&self, epoch: u64, idle: Duration) {
-        let deadline = Instant::now() + idle;
+    fn reap_when_idle(&self, epoch: u64, deadline: Instant) {
         let mut slot = self.lock();
         loop {
             if slot.shutdown || slot.epoch != epoch || slot.parked.is_none() {
@@ -867,6 +961,7 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
         };
         let lease = request.lease.clone();
 
+        let opening = Instant::now();
         let (worker, reused) = match self.warm.shared.checkout(&key) {
             Some(warm) => (warm, true),
             None => (
@@ -874,6 +969,15 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                 false,
             ),
         };
+        *self
+            .warm
+            .shared
+            .last_open
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(WorkerOpen {
+            warm: reused,
+            elapsed: opening.elapsed(),
+        });
 
         let provider = worker.provider().to_owned();
         let compute_type = match &key.launch {
@@ -897,9 +1001,8 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                 installer: self.installer.clone(),
             },
             suppressed: SuppressionCounts::default(),
-            warm: self
-                .idle_timeout
-                .map(|idle| (Arc::clone(&self.warm.shared), idle)),
+            warm: Arc::clone(&self.warm.shared),
+            keep: self.keep,
             spoken_tag: request.language_tag.to_owned(),
             profile_id: request.profile_id.to_owned(),
             adapter: family.adapter,
@@ -1018,7 +1121,8 @@ impl SuppressionCounts {
 struct LiveAdditionalSpeechSession {
     worker: ActiveWorker,
     suppressed: SuppressionCounts,
-    warm: Option<(Arc<WarmShared>, Duration)>,
+    warm: Arc<WarmShared>,
+    keep: Keep,
     spoken_tag: String,
     profile_id: String,
     adapter: sp::AdapterKind,
@@ -1042,10 +1146,12 @@ impl Drop for LiveAdditionalSpeechSession {
         };
         if self.faulted_or_cancelled || worker.is_terminated() {
             drop(worker);
-        } else if let Some((shared, idle)) = &self.warm
-            && worker.may_stay_warm()
-        {
-            shared.park(self.worker.key.clone(), worker, *idle);
+        } else if worker.may_stay_warm(self.keep) {
+            let idle = match self.keep {
+                Keep::For(idle) => Some(idle),
+                Keep::No | Keep::UntilTold { .. } => None,
+            };
+            self.warm.park(self.worker.key.clone(), worker, idle);
         } else {
             worker.close();
         }

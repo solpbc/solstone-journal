@@ -3,6 +3,7 @@
 
 mod common;
 mod events;
+mod job_pipe;
 mod launch_context;
 mod log;
 pub use launch_context::ChildLaunchContext;
@@ -52,6 +53,7 @@ pub use common::{
     set_closer_skip_test_fault, set_hosted_admission_test_fault, set_retirement_skip_test_fault,
 };
 pub use events::{OutputStream, ProcessEvent, ProcessEventSink};
+pub use job_pipe::{JOB_PIPE_ENV, JobPipe, JobStatus, MAX_JOB_LINE_BYTES, RecordingJob};
 pub use log::DailyLogWriter;
 pub use observation::{ProcessObservation, ProcessObservationTuple, classify_process_observation};
 #[cfg(unix)]

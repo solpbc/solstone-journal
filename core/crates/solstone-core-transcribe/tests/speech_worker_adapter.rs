@@ -33,14 +33,16 @@ mod desktop {
         ReadyResponse, SAMPLE_RATE, SpeechComponentManifest, SpeechWorkerLimits, Suppression,
         VerifiedMemberDigest, read_worker_request_frame, sha256_hex, write_frame,
     };
+    use solstone_core_system::process::{JobStatus, RecordingJob};
     use solstone_core_system::speech_routing::{
         ComponentInstallOutcome, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
         GenerationLease, HostSpeechComponentInstaller, InstalledPackGeneration, SpeechComponentPin,
         VerifiedPackMember, host_speech_component_target,
     };
     use solstone_core_transcribe::test_hooks::{
-        SpeechAdapterErrorDto, SpeechAdapterRecognizer, SpeechRecognitionDto, SpeechSpanDto,
-        statements_from_span_dtos, transcribe_retained_interval_dtos,
+        RecordingJobsDriver, RecordingSeen, SpeechAdapterErrorDto, SpeechAdapterRecognizer,
+        SpeechRecognitionDto, SpeechSpanDto, memory_for_next_recording, statements_from_span_dtos,
+        transcribe_retained_interval_dtos,
     };
     use tempfile::tempdir;
 
@@ -771,6 +773,33 @@ mod desktop {
         dropped: Arc<AtomicBool>,
         saw_exiting_marker: Arc<AtomicBool>,
         events_log: PathBuf,
+        /// Shared, as an installed lease holds its own lock file.
+        _held: fs::File,
+    }
+
+    fn use_lock(events_log: &Path, name: &str) -> fs::File {
+        OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(events_log.with_file_name(name))
+            .unwrap()
+    }
+
+    fn hold_use_lock(events_log: &Path, name: &str) -> fs::File {
+        let file = use_lock(events_log, name);
+        file.lock_shared().unwrap();
+        file
+    }
+
+    const COMPONENT_LOCK: &str = "component.use.lock";
+    const GENERATION_LOCK: &str = "generation.use.lock";
+
+    /// Which of the component and generation an installer could take for itself now.
+    fn could_be_replaced(fx: &TestFixture) -> [bool; 2] {
+        [COMPONENT_LOCK, GENERATION_LOCK]
+            .map(|name| use_lock(&fx.events_log, name).try_lock().is_ok())
     }
 
     impl Drop for LeaseDropObserver {
@@ -817,6 +846,7 @@ mod desktop {
                 dropped: Arc::clone(&self.comp_dropped),
                 saw_exiting_marker: Arc::clone(&self.comp_saw_exiting),
                 events_log: self.events_log.clone(),
+                _held: hold_use_lock(&self.events_log, COMPONENT_LOCK),
             })))
         }
     }
@@ -947,6 +977,7 @@ mod desktop {
                     dropped: Arc::clone(&self.gen_dropped),
                     saw_exiting_marker: Arc::clone(&self.gen_saw_exiting),
                     events_log: fx.events_log.clone(),
+                    _held: hold_use_lock(&fx.events_log, GENERATION_LOCK),
                 }),
             )
         }
@@ -1451,6 +1482,436 @@ mod desktop {
                 );
             }
         }
+    }
+
+    /// What the loop printed, readable while it runs.
+    #[derive(Clone, Default)]
+    struct Printed(Arc<std::sync::Mutex<Vec<u8>>>);
+
+    impl Write for Printed {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl Printed {
+        fn text(&self) -> String {
+            String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
+        }
+
+        fn has(&self, status: JobStatus) -> bool {
+            self.text()
+                .lines()
+                .any(|l| JobStatus::parse(l) == Some(status))
+        }
+
+        fn wait_for(&self, status: JobStatus) {
+            let deadline = Instant::now() + Duration::from_secs(20);
+            while !self.has(status) {
+                assert!(Instant::now() < deadline, "no {status:?}: {}", self.text());
+                thread::sleep(Duration::from_millis(5));
+            }
+        }
+    }
+
+    /// One process's recordings: the pipe to send more on, and what it answered.
+    struct Series {
+        pipe: Option<io::PipeWriter>,
+        printed: Printed,
+        run: Option<thread::JoinHandle<u8>>,
+    }
+
+    impl Series {
+        fn start(
+            recognizer: SpeechAdapterRecognizer,
+            host_total_bytes: Option<u64>,
+            watched: Vec<PathBuf>,
+            idle: Duration,
+            mut record: impl FnMut(&SpeechAdapterRecognizer, RecordingSeen) -> u8 + Send + 'static,
+        ) -> Self {
+            let (read, write) = io::pipe().unwrap();
+            #[cfg(unix)]
+            let read = fs::File::from(std::os::fd::OwnedFd::from(read));
+            #[cfg(windows)]
+            let read = fs::File::from(std::os::windows::io::OwnedHandle::from(read));
+            let driver =
+                RecordingJobsDriver::new(read, recognizer, host_total_bytes, watched, idle);
+            let printed = Printed::default();
+            let mut output = printed.clone();
+            let run = thread::spawn(move || driver.run(&mut output, &mut record));
+            Self {
+                pipe: Some(write),
+                printed,
+                run: Some(run),
+            }
+        }
+
+        fn send(&mut self, sequence: u64) {
+            self.send_with(
+                sequence,
+                Some(format!("{{\"number\":{sequence}}}")),
+                Some((sequence * 10).to_string()),
+            );
+        }
+
+        fn send_with(&mut self, sequence: u64, meta: Option<String>, wait: Option<String>) {
+            let job = RecordingJob {
+                sequence,
+                arguments: vec![format!("recording-{sequence}")],
+                segment_meta: meta,
+                queue_wait_ms: wait,
+            };
+            let pipe = self.pipe.as_mut().unwrap();
+            pipe.write_all(&job.encode().unwrap()).unwrap();
+        }
+
+        fn close_pipe(&mut self) {
+            drop(self.pipe.take());
+        }
+
+        fn code(&mut self) -> u8 {
+            self.run.take().unwrap().join().expect("job loop")
+        }
+    }
+
+    const LONG: Duration = Duration::from_secs(60);
+
+    fn t15_a_process_s_later_recordings_use_its_warm_worker_and_their_own_values() {
+        // What Sense gives a new process. Only the first recording may ever see it.
+        temp_env::with_vars(
+            [
+                ("SEGMENT_META", Some("{\"number\":0}")),
+                ("SOL_QUEUE_WAIT_MS", Some("7")),
+            ],
+            later_recordings_use_their_own_values,
+        );
+    }
+
+    fn peak_rss_kib() -> Option<u64> {
+        let status = fs::read_to_string("/proc/self/status").ok()?;
+        let line = status.lines().find_map(|l| l.strip_prefix("VmHWM:"))?;
+        line.split_whitespace().next()?.parse().ok()
+    }
+
+    fn later_recordings_use_their_own_values() {
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        // Each recording takes a lease of its own and drops it when it ends. While the
+        // process waits, only the worker still holds the first.
+        let mut first = Some(flags.lease(&fx));
+        let (family, gen_dir) = (fx.family.clone(), fx.gen_dir.clone());
+        let (send, seen) = std::sync::mpsc::channel();
+        let mut series = Series::start(
+            tracked_recognizer(&fx, &flags),
+            None,
+            Vec::new(),
+            LONG,
+            move |recognizer, recording| {
+                let lease = first.take().unwrap_or_else(|| {
+                    let revision = Some("r1".to_owned());
+                    make_lease(&family, Some(gen_dir.clone()), revision, true, noop_guard())
+                });
+                decode_one_interval(recognizer, &lease);
+                if recording.arguments == ["first"] {
+                    std::hint::black_box(vec![1_u8; 256 * 1024 * 1024]);
+                }
+                let _ = send.send((recording, peak_rss_kib()));
+                0
+            },
+        );
+        series.printed.wait_for(JobStatus::Finished(0));
+        for sequence in [1, 2, 3] {
+            thread::sleep(Duration::from_millis(2_500));
+            assert!(
+                !flags.any_released(),
+                "the waiting worker keeps both leases"
+            );
+            assert_eq!(could_be_replaced(&fx), [false, false]);
+            if sequence == 3 {
+                series.send_with(sequence, None, None);
+            } else {
+                series.send(sequence);
+            }
+            series.printed.wait_for(JobStatus::Finished(sequence));
+            assert!(series.printed.has(JobStatus::Started(sequence)));
+        }
+        series.close_pipe();
+        assert_eq!(series.code(), 0);
+        flags.assert_released_after_exit("pipe closed");
+        assert_eq!(could_be_replaced(&fx), [true, true]);
+        let log = read_events(&fx.events_log);
+        assert_eq!(count_lines(&log, "SPAWN"), 1, "{log}");
+        assert_eq!(flags.acquire_calls.load(Ordering::SeqCst), 1);
+        let text = series.printed.text();
+        assert_eq!(text.matches("worker cold").count(), 1, "{text}");
+        assert_eq!(text.matches("worker warm").count(), 3, "{text}");
+
+        let (seen, peaks): (Vec<RecordingSeen>, Vec<_>) = seen.iter().unzip();
+        assert_eq!(seen.len(), 4);
+        assert_eq!(seen[0].queue_wait_ms, Some(7));
+        assert_eq!(seen[0].segment_meta.as_ref().unwrap()["number"], 0);
+        for (sequence, recording) in seen.iter().enumerate().take(3).skip(1) {
+            assert_eq!(recording.arguments, [format!("recording-{sequence}")]);
+            assert_eq!(recording.queue_wait_ms, Some(sequence as u64 * 10));
+            let meta = recording.segment_meta.as_ref().expect("its own metadata");
+            assert_eq!(meta["number"], sequence);
+        }
+        // One sent without them has none, not the first one's.
+        assert_eq!(seen[3].queue_wait_ms, None);
+        assert_eq!(seen[3].segment_meta, None);
+        if cfg!(target_os = "linux") {
+            let peaks: Vec<u64> = peaks.into_iter().flatten().collect();
+            assert_eq!(peaks.len(), 4);
+            let largest = peaks[0] - 128 * 1024;
+            assert!(peaks[1..].iter().all(|peak| *peak < largest), "{peaks:?}");
+        }
+    }
+
+    /// Run one recording, let `change` act while the process waits, and return whether the
+    /// wait ended by itself.
+    fn wait_ends_after(
+        watched: Vec<PathBuf>,
+        idle: Duration,
+        change: impl FnOnce(&mut Series),
+    ) -> bool {
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let mut lease = Some(flags.lease(&fx));
+        let mut series = Series::start(
+            tracked_recognizer(&fx, &flags),
+            None,
+            watched,
+            idle,
+            move |recognizer, _| {
+                // The recording's own lease ends with it, so only the worker's is left.
+                decode_one_interval(recognizer, &lease.take().unwrap());
+                0
+            },
+        );
+        series.printed.wait_for(JobStatus::Finished(0));
+        assert!(!flags.any_released());
+        assert_eq!(could_be_replaced(&fx), [false, false]);
+        change(&mut series);
+        let deadline = Instant::now() + Duration::from_secs(4);
+        let run = series.run.as_ref().unwrap();
+        while !run.is_finished() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        let ended = run.is_finished();
+        series.close_pipe();
+        assert_eq!(series.code(), 0);
+        flags.assert_released_after_exit("wait ended");
+        assert_eq!(could_be_replaced(&fx), [true, true]);
+        ended
+    }
+
+    fn t16_a_wait_ends_on_idle_close_or_changed_settings_and_nothing_else() {
+        assert!(wait_ends_after(
+            Vec::new(),
+            Duration::from_millis(500),
+            |_| {}
+        ));
+        assert!(wait_ends_after(Vec::new(), LONG, Series::close_pipe));
+        // The same rule watches the settings and the installed packs.
+        let dir = tempdir().unwrap();
+        let settings = dir.path().join("journal.json");
+        let state = dir.path().join("state.json");
+        let watched = vec![settings.clone(), state.clone()];
+        fs::write(&settings, "{}").unwrap();
+        assert!(wait_ends_after(watched.clone(), LONG, |_| {
+            fs::write(&settings, "{\"changed\":true}").unwrap();
+        }));
+        assert!(wait_ends_after(watched.clone(), LONG, |_| {
+            fs::write(&state, "{}").unwrap();
+        }));
+        assert!(wait_ends_after(watched.clone(), LONG, |_| {
+            fs::remove_file(&state).unwrap();
+        }));
+        assert!(!wait_ends_after(watched, LONG, |_| {
+            let same = fs::read(&settings).unwrap();
+            fs::write(&settings, same).unwrap();
+        }));
+    }
+
+    fn t17_a_change_during_a_recording_or_a_worker_that_may_not_stay_ends_the_process() {
+        const GIB: u64 = 1024 * 1024 * 1024;
+        let finished = |scenario: &str, host: Option<u64>, touch: bool| {
+            let fx = build_fixture(scenario);
+            let flags = LeaseFlags::new();
+            let lease = flags.lease(&fx);
+            let dir = tempdir().unwrap();
+            let settings = dir.path().join("journal.json");
+            fs::write(&settings, "{}").unwrap();
+            let changed = settings.clone();
+            let mut series = Series::start(
+                tracked_recognizer(&fx, &flags),
+                host,
+                vec![settings],
+                LONG,
+                move |recognizer, _| {
+                    let mut session = recognizer
+                        .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                        .expect("open_session should succeed");
+                    session
+                        .recognize_window(&vec![0.0_f32; 2 * SAMPLE_RATE as usize], &|| false)
+                        .expect("decode should succeed");
+                    if touch {
+                        fs::write(&changed, "{\"changed\":true}").unwrap();
+                    }
+                    0
+                },
+            );
+            let deadline = Instant::now() + Duration::from_secs(3);
+            while !series.run.as_ref().unwrap().is_finished() && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(10));
+            }
+            let waited = series.printed.has(JobStatus::Finished(0));
+            series.close_pipe();
+            assert_eq!(series.code(), 0);
+            flags.assert_released_after_exit("process ended");
+            waited
+        };
+        assert!(finished("same-every-call", Some(16 * GIB), false));
+        assert!(!finished("same-every-call", Some(16 * GIB), true));
+        assert!(!finished("low-ram", Some(16 * GIB), false));
+        // This worker reports no memory profile, so the computer's own memory decides.
+        assert!(!finished("same-every-call", Some(8 * GIB), false));
+    }
+
+    fn t18_a_recording_that_does_not_succeed_ends_the_process_with_its_code() {
+        for code in [1, 69] {
+            let fx = build_fixture("same-every-call");
+            let flags = LeaseFlags::new();
+            let lease = flags.lease(&fx);
+            let mut series = Series::start(
+                tracked_recognizer(&fx, &flags),
+                None,
+                Vec::new(),
+                LONG,
+                move |recognizer, recording| {
+                    decode_one_interval(recognizer, &lease);
+                    if recording.arguments == ["first"] {
+                        0
+                    } else {
+                        code
+                    }
+                },
+            );
+            series.printed.wait_for(JobStatus::Finished(0));
+            series.send(1);
+            assert_eq!(series.code(), code);
+            assert!(!series.printed.has(JobStatus::Finished(1)));
+            flags.assert_released_after_exit("failed recording");
+        }
+        // A decode fault and a cancelled decode each close the worker they had.
+        for (scenario, cancel) in [("redaction-decode", false), ("close-hang-cancel", true)] {
+            let fx = build_fixture(scenario);
+            let flags = LeaseFlags::new();
+            let lease = flags.lease(&fx);
+            let mut series = Series::start(
+                tracked_recognizer(&fx, &flags),
+                None,
+                Vec::new(),
+                LONG,
+                move |recognizer, _| {
+                    let mut session = recognizer
+                        .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                        .expect("open_session should succeed");
+                    let pcm = vec![0.0_f32; 2 * SAMPLE_RATE as usize];
+                    assert!(session.recognize_window(&pcm, &|| cancel).is_err());
+                    drop(session);
+                    u8::from(!recognizer.is_warm())
+                },
+            );
+            assert_eq!(series.code(), 1, "{scenario}: no worker stays warm");
+            assert!(flags.comp_dropped.load(Ordering::SeqCst), "{scenario}");
+            assert!(flags.gen_dropped.load(Ordering::SeqCst), "{scenario}");
+        }
+    }
+
+    fn t19_an_idle_worker_is_closed_before_memory_holds_the_next_recording() {
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let recognizer = tracked_recognizer(&fx, &flags);
+        let readings = std::cell::Cell::new(0);
+        // Free memory rises once the worker is gone.
+        let available = || {
+            readings.set(readings.get() + 1);
+            Some(if flags.comp_dropped.load(Ordering::SeqCst) {
+                5
+            } else {
+                3
+            })
+        };
+        assert_eq!(
+            memory_for_next_recording(&recognizer, Some(4), &available),
+            Some(3),
+            "with no worker to close, the reading stands"
+        );
+        assert_eq!(readings.replace(0), 1);
+        let lease = flags.lease(&fx);
+        decode_one_interval(&recognizer, &lease);
+        drop(lease);
+        assert_eq!(
+            memory_for_next_recording(&recognizer, Some(3), &available),
+            Some(3)
+        );
+        assert!(recognizer.is_warm(), "enough memory leaves it warm");
+        assert_eq!(
+            memory_for_next_recording(&recognizer, Some(4), &available),
+            Some(5)
+        );
+        flags.assert_released_after_exit("made room");
+    }
+
+    fn t20_the_idle_limit_starts_with_the_wait_and_a_closed_pipe_does_not() {
+        // Recognition ends well before the recording does. The limit is shorter than that.
+        let idle = Duration::from_millis(700);
+        let slow = |close_during: bool| {
+            let fx = build_fixture("same-every-call");
+            let flags = LeaseFlags::new();
+            let lease = flags.lease(&fx);
+            let (decoded, after_decode) = std::sync::mpsc::channel();
+            let (send_warm, warm) = std::sync::mpsc::channel();
+            let mut series = Series::start(
+                tracked_recognizer(&fx, &flags),
+                None,
+                Vec::new(),
+                idle,
+                move |recognizer, _| {
+                    decode_one_interval(recognizer, &lease);
+                    decoded.send(()).unwrap();
+                    thread::sleep(Duration::from_millis(1_500));
+                    send_warm.send(recognizer.is_warm()).unwrap();
+                    0
+                },
+            );
+            after_decode.recv().unwrap();
+            if close_during {
+                series.close_pipe();
+            }
+            let still_warm = warm.recv().unwrap();
+            let waiting = Instant::now();
+            assert_eq!(series.code(), 0);
+            flags.assert_released_after_exit("recording ended");
+            (
+                still_warm,
+                series.printed.has(JobStatus::Finished(0)),
+                waiting.elapsed(),
+            )
+        };
+        let (warm, waited, wait) = slow(false);
+        assert!(warm && waited);
+        assert!(wait >= idle - Duration::from_millis(100), "{wait:?}");
+        let (warm, waited, _) = slow(true);
+        assert!(
+            !warm && !waited,
+            "a closed pipe closes the idle worker at once"
+        );
     }
 
     fn t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows() {
@@ -2329,6 +2790,30 @@ mod desktop {
         (
             "t14_no_worker_is_sent_a_memory_profile_or_a_language_tag",
             t14_no_worker_is_sent_a_memory_profile_or_a_language_tag,
+        ),
+        (
+            "t15_a_process_s_later_recordings_use_its_warm_worker_and_their_own_values",
+            t15_a_process_s_later_recordings_use_its_warm_worker_and_their_own_values,
+        ),
+        (
+            "t16_a_wait_ends_on_idle_close_or_changed_settings_and_nothing_else",
+            t16_a_wait_ends_on_idle_close_or_changed_settings_and_nothing_else,
+        ),
+        (
+            "t17_a_change_during_a_recording_or_a_worker_that_may_not_stay_ends_the_process",
+            t17_a_change_during_a_recording_or_a_worker_that_may_not_stay_ends_the_process,
+        ),
+        (
+            "t18_a_recording_that_does_not_succeed_ends_the_process_with_its_code",
+            t18_a_recording_that_does_not_succeed_ends_the_process_with_its_code,
+        ),
+        (
+            "t19_an_idle_worker_is_closed_before_memory_holds_the_next_recording",
+            t19_an_idle_worker_is_closed_before_memory_holds_the_next_recording,
+        ),
+        (
+            "t20_the_idle_limit_starts_with_the_wait_and_a_closed_pipe_does_not",
+            t20_the_idle_limit_starts_with_the_wait_and_a_closed_pipe_does_not,
         ),
     ];
 

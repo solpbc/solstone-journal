@@ -120,6 +120,11 @@ path = "tests/system_lifecycle.rs"
 name = "managed_process"
 path = "tests/managed_process.rs"
 
+[[test]]
+name = "job_pipe"
+path = "tests/job_pipe.rs"
+required-features = ["full-tests"]
+
 # Native Windows lifecycle receipts need the feature-gated checkpoint seam;
 # system_lifecycle's unconditional composed suite must not require test-hooks.
 [[test]]

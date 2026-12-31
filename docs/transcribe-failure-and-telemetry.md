@@ -182,7 +182,7 @@ One event name, four outcomes. Every attempt emits exactly one event. A pass tha
 | `audio_seconds` | original decoded length, 1 dp | whenever decoded |
 | `reduced_seconds` | Length sent to recognition after silence trimming, 1 dp | When long non-speech gaps were reduced |
 | `rtfx` | `audio_seconds / (asr_ms / 1000)`, 2 dp | success, when ASR took ≥ 1 ms |
-| `peak_rss_mib` | peak RSS of this process, MiB | always |
+| `peak_rss_mib` | peak RSS of this process during this recording, MiB. Linux only; 0 elsewhere | always |
 | `timings` | nested `{<stage>_ms: int}` | always (only the stages that ran) |
 | `vad_duration`, `vad_speech`, `noisy`, RMS/loud stats | VAD summary | always |
 | `duration_ms` | total wall-clock of `process_audio` | success |
@@ -210,7 +210,7 @@ any interval is sent; an oversized input is deferred (`69`) with its raw retaine
 
 | Key | Stage |
 |-----|-------|
-| `queue_wait_ms` | Enqueue-to-spawn latency, so it *includes* any memory-gate throttle wait. Measured by `sense.py` and passed in via `SOL_QUEUE_WAIT_MS`; the handler cannot compute it itself. Absent when not supplied. |
+| `queue_wait_ms` | Enqueue-to-spawn latency, so it *includes* any memory-gate throttle wait. For a recording given to a transcribe process that was waiting, it ends when that process is given it. Measured by Sense and passed in via `SOL_QUEUE_WAIT_MS`, or on the job line for a waiting process; the handler cannot compute it itself. Absent when not supplied. |
 | `decode_ms` | `load_audio` |
 | `vad_ms` | `run_vad` |
 | `reduce_ms` | Silence reduction before recognition; present when audio was trimmed |
@@ -246,11 +246,12 @@ right now.
 
 - **Retry count.** Not stored, because it is **derivable**: every attempt emits one
   reason-tagged `deferred` event, so counting those per input across the daily retry
-  cadence *is* the count. An in-memory counter would always read 1 (each retry is a
-  fresh process), and a durable attempt ledger is a metrics service — a much larger
+  cadence *is* the count. An in-memory counter could not be relied on (a retry
+  may run in a different process), and a durable attempt ledger is a metrics service — a much larger
   thing than this problem justifies. An overload emits its event like any other attempt,
   so this count can be higher than the record's `attempts`, which leaves overloads out.
-- **Cold vs. warm start.** STT runs one process per file with a fresh HTTP client. The
+- **Cold vs. warm start.** Each recording uses a fresh HTTP client, even when a process
+  runs several in a row to keep a speech worker warm (its log says which opens were warm). The
   persistent server's warmth is a property of the supervisor, not reliably observable
   from the client. A `cold` flag here would be a guess.
 - **VRAM / GPU memory.** Needs a resource sampler (an `nvidia-smi` or Vulkan polling
