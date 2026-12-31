@@ -1123,7 +1123,9 @@ fn scan_journal_pass(
     report.failed += edge_report.failures.len();
     report.failures.extend(edge_report.failures);
     report.warnings.extend(edge_report.warnings);
-    if !speech_failed
+    // A full pass has tried every transcript, and another would fail on the same
+    // ones. Each stays listed as failed, and any later scan tries it again.
+    if (full || !speech_failed)
         && retained_rows == 0
         && !crate::generation::speech_transcripts_indexed(&conn)?
     {
@@ -5453,6 +5455,123 @@ mod tests {
         );
         drop(conn);
         fs::remove_dir_all(root).expect("cleanup light failed file root");
+    }
+
+    /// Whether the check that runs every half minute leaves a full pass queued,
+    /// an upgrade's or one that was asked for.
+    fn queues_a_full_pass(root: &Path) -> bool {
+        crate::todo::queue_upgrade_if_needed(root).expect("check for an upgrade");
+        let queued = crate::todo::inspect(root).expect("read the queue").keys;
+        [
+            crate::todo::Token::ScanFull,
+            crate::todo::Token::ScanGuarded,
+        ]
+        .iter()
+        .any(|pass| queued.iter().any(|key| key == pass.key()))
+    }
+
+    fn speech_is_marked(root: &Path) -> bool {
+        let conn = open_index(root).expect("open index");
+        crate::generation::speech_transcripts_indexed(&conn).expect("read the speech mark")
+    }
+
+    fn says(words: &str) -> String {
+        format!("{{\"start\":\"09:01:14\",\"speaker\":1,\"text\":\"{words}\"}}\n")
+    }
+
+    /// The transcripts in search, of these two.
+    fn searchable(root: &Path) -> BTreeSet<String> {
+        let conn = open_index(root).expect("open index");
+        let mut read = conn
+            .prepare("SELECT DISTINCT path FROM chunks WHERE path LIKE '%/audio.jsonl'")
+            .expect("prepare");
+        let rows = read.query_map([], |row| row.get(0)).expect("query");
+        rows.map(|row| row.expect("path")).collect()
+    }
+
+    const HEARD: &str = "20260717/talk/090000_300/audio.jsonl";
+    const UNREADABLE: &str = "20260717/talk/091000_300/audio.jsonl";
+
+    fn two_transcripts_one_unreadable(root: &Path) {
+        write(
+            root,
+            &format!("chronicle/{HEARD}"),
+            &says("two cloaks by dusk"),
+        );
+        write(root, &format!("chronicle/{UNREADABLE}"), "");
+        let path = root.join("chronicle").join(UNREADABLE);
+        fs::write(path, [0xFFu8, 0xFE, 0x00, 0xFF]).expect("write bytes that aren't text");
+    }
+
+    #[test]
+    fn a_full_pass_with_an_unreadable_transcript_is_the_last_one_it_needs() {
+        let root = temp_root("speech-unreadable-full");
+        two_transcripts_one_unreadable(&root);
+        assert!(crate::todo::queue_build_if_absent(&root).expect("queue the build"));
+        crate::todo::drain_now(&root).expect("run the full pass");
+
+        assert_eq!(searchable(&root), BTreeSet::from([HEARD.to_owned()]));
+        let status = crate::status::inspect_index(&root).expect("index status");
+        assert_eq!(status.failed, BTreeSet::from([UNREADABLE.to_owned()]));
+        let conn = open_index(&root).expect("open index");
+        let state = read_index_build_state(&conn).expect("read build state");
+        assert!(state.is_none_or(|state| state.state != IndexBuildLifecycle::Complete));
+        drop(conn);
+        // Agents aren't told that transcripts are still to come, and no later
+        // version reads the whole journal again for this one.
+        assert!(
+            speech_is_marked(&root),
+            "the full pass tried every transcript"
+        );
+        assert!(!queues_a_full_pass(&root));
+
+        // Once it can be read, a light pass is enough.
+        let words = says("false beards in the tiring house");
+        write(&root, &format!("chronicle/{UNREADABLE}"), &words);
+        let report = scan_journal(&root, false).expect("light scan");
+        assert_eq!(report.failed, 0, "{report:?}");
+        assert_eq!(searchable(&root).len(), 2);
+        let status = crate::status::inspect_index(&root).expect("index status");
+        assert!(status.failed.is_empty());
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_light_pass_with_an_unreadable_transcript_queues_one_full_pass() {
+        let root = temp_root("speech-unreadable-light");
+        two_transcripts_one_unreadable(&root);
+        scan_journal(&root, false).expect("light scan");
+        assert!(!speech_is_marked(&root));
+        assert!(queues_a_full_pass(&root));
+        crate::todo::drain_now(&root).expect("run the full pass");
+        assert!(speech_is_marked(&root));
+        assert!(!queues_a_full_pass(&root));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_light_pass_that_keeps_a_missing_day_never_marks_the_speech_read() {
+        let root = temp_root("speech-missing-day");
+        write(
+            &root,
+            &format!("chronicle/{HEARD}"),
+            &says("two cloaks by dusk"),
+        );
+        let missing = "20260716/talk/090000_300/audio.jsonl";
+        write(
+            &root,
+            &format!("chronicle/{missing}"),
+            &says("the day before"),
+        );
+        rescan_file(&root, Path::new(missing)).expect("index one file");
+        fs::remove_dir_all(root.join("chronicle").join("20260716")).expect("remove the day");
+        scan_journal(&root, false).expect("light scan");
+        assert!(
+            searchable(&root).contains(missing),
+            "the day's rows are kept"
+        );
+        assert!(!speech_is_marked(&root));
+        fs::remove_dir_all(root).expect("cleanup");
     }
 
     #[test]
