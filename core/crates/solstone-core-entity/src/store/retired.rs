@@ -605,7 +605,7 @@ pub fn fresh_entity_id_excluding(
 }
 
 /// Every facet link folder name and link `entity_id` in the journal.
-fn linked_entity_ids(journal_root: &Path) -> Result<BTreeSet<String>, String> {
+pub fn linked_entity_ids(journal_root: &Path) -> Result<BTreeSet<String>, String> {
     use solstone_core_journal_io::{DirEntryKind, list_dir_entries};
     let mut ids = BTreeSet::new();
     let Ok(facets) = contained_path(journal_root, "facets") else {

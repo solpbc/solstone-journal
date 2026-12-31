@@ -3,6 +3,7 @@
 
 //! Resolution boundary that records entity-name ambiguities.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt;
@@ -73,6 +74,9 @@ pub struct EntityResolution {
     /// caller that records the question itself must not: it would take the
     /// answer's row.
     pub keeps_answer: bool,
+    /// The question is whether a person's name is a shorter or other spelling
+    /// of someone's, which [`possible_person_origin`] says in its record.
+    pub possible_person: bool,
 }
 
 /// Failure while resolving an entity name or recording an ambiguous result.
@@ -532,6 +536,39 @@ pub fn record_entity_resolution_from_name_evidence_with_polite_meta(
     )
 }
 
+/// [`record_entity_resolution_from_name_evidence_with_polite_meta`] that only
+/// reads, and never answers with an entity `ruled_out` marks, whatever the
+/// match would rest on. `ruled_out` goes by position in `entities`.
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_name_evidence_ruling_out(
+    journal_root: &Path,
+    query: &str,
+    entities: &[EntityResolutionEntity],
+    ruled_out: &[bool],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: Option<&PoliteGuards>,
+    asked: NameOf,
+    scope: Value,
+    origin: Value,
+    fuzzy_threshold: f64,
+) -> Result<EntityResolution, EntityResolutionError> {
+    resolve_impl(
+        journal_root,
+        query,
+        entities,
+        ruled_out,
+        Some(polite_meta),
+        polite_guards,
+        asked,
+        scope,
+        origin,
+        fuzzy_threshold,
+        true,
+        true,
+        &|| Ok(()),
+    )
+}
+
 /// What [`activity_name`] finds.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ActivityName {
@@ -620,6 +657,40 @@ pub fn activity_name_with_polite_meta(
     )
 }
 
+/// `origin` as a question about a possible person records it, so an answer
+/// stays with the observations that prompted it.
+pub fn possible_person_origin(origin: &Value) -> Value {
+    let mut origin = origin.clone();
+    if let Some(origin) = origin.as_object_mut() {
+        origin.insert("name_evidence".into(), Value::from("possible_person"));
+    }
+    origin
+}
+
+/// `entities` with the ones `blank` picks left blank: a blank one matches
+/// nothing, and every position still holds.
+fn blank_where(
+    entities: &[EntityResolutionEntity],
+    blank: impl Fn(usize) -> bool,
+) -> Cow<'_, [EntityResolutionEntity]> {
+    if !(0..entities.len()).any(&blank) {
+        return Cow::Borrowed(entities);
+    }
+    let blanked = |(index, entity): (usize, &EntityResolutionEntity)| {
+        if !blank(index) {
+            return entity.clone();
+        }
+        EntityResolutionEntity {
+            id: None,
+            name: String::new(),
+            aka: Vec::new(),
+            emails: Vec::new(),
+            blocked: entity.blocked,
+        }
+    };
+    Cow::Owned(entities.iter().enumerate().map(blanked).collect())
+}
+
 // Keep a confirmation on the observations that prompted it. A later
 // namesake with this exact spelling can still answer for a new observation.
 fn answer_applies(root: &Path, row: &Value, origin: &Value) -> Result<bool, EntityResolutionError> {
@@ -632,11 +703,7 @@ fn answer_applies(root: &Path, row: &Value, origin: &Value) -> Result<bool, Enti
     {
         return Ok(true);
     }
-    let mut tagged = origin.clone();
-    if let Some(obj) = tagged.as_object_mut() {
-        obj.insert("name_evidence".into(), Value::from("possible_person"));
-    }
-    if origins.contains(&tagged) {
+    if origins.contains(&possible_person_origin(origin)) {
         return Ok(true);
     }
     // A day's detections can be empty even when someone else now has
@@ -835,6 +902,39 @@ fn record_entity_resolution_impl(
     name_evidence_only: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<EntityResolution, EntityResolutionError> {
+    resolve_impl(
+        journal_root,
+        query,
+        entities,
+        &[],
+        polite_meta,
+        polite_guards,
+        asked,
+        scope,
+        origin,
+        fuzzy_threshold,
+        read_only,
+        name_evidence_only,
+        checkpoint,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn resolve_impl(
+    journal_root: &Path,
+    query: &str,
+    entities: &[EntityResolutionEntity],
+    ruled_out: &[bool],
+    polite_meta: Option<&[PoliteCandidateMeta]>,
+    polite_guards: Option<&PoliteGuards>,
+    asked: NameOf,
+    scope: Value,
+    origin: Value,
+    fuzzy_threshold: f64,
+    read_only: bool,
+    name_evidence_only: bool,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<EntityResolution, EntityResolutionError> {
     if query.trim().is_empty() {
         return Ok(no_match());
     }
@@ -883,7 +983,8 @@ fn record_entity_resolution_impl(
             entities,
             polite_meta,
         )?;
-        keeps_answer = !applies || about_another;
+        let ruled_out = answered.is_some_and(|index| ruled_out.get(index) == Some(&true));
+        keeps_answer = !applies || about_another || ruled_out;
         if !keeps_answer {
             let Some(entity_index) = answered else {
                 return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
@@ -904,6 +1005,7 @@ fn record_entity_resolution_impl(
                 candidates: Vec::new(),
                 ambiguity_id: None,
                 keeps_answer,
+                possible_person: false,
             });
         }
     }
@@ -912,6 +1014,8 @@ fn record_entity_resolution_impl(
         return Ok(no_match());
     }
 
+    let entities = blank_where(entities, |index| ruled_out.get(index) == Some(&true));
+    let entities = entities.as_ref();
     let candidates: Vec<_> = entities
         .iter()
         .map(|entity| EntityNameCandidate {
@@ -968,6 +1072,7 @@ fn record_entity_resolution_impl(
                     candidates: Vec::new(),
                     ambiguity_id: None,
                     keeps_answer,
+                    possible_person: false,
                 });
             }
             EntityNameMatchOutcome::Ambiguous {
@@ -990,16 +1095,13 @@ fn record_entity_resolution_impl(
                     candidates,
                     ambiguity_id: None,
                     keeps_answer,
+                    possible_person: false,
                 });
             }
             EntityNameMatchOutcome::Ambiguous {
                 tier: tier @ (MatchTier::TokenSubset | MatchTier::FirstWord),
                 candidate_indices,
             } => {
-                let mut origin = origin.clone();
-                if let Some(obj) = origin.as_object_mut() {
-                    obj.insert("name_evidence".into(), Value::from("possible_person"));
-                }
                 let pool = candidate_indices
                     .iter()
                     .map(|i| &entities[*i])
@@ -1012,7 +1114,8 @@ fn record_entity_resolution_impl(
                             query,
                             normalized_query,
                             scope,
-                            origin,
+                            origin: possible_person_origin(&origin),
+                            possible_person: true,
                             read_only,
                             keeps_answer,
                             checkpoint,
@@ -1031,31 +1134,14 @@ fn record_entity_resolution_impl(
     let polite_guard = polite_meta.zip(effective_guards).map(|(meta, guards)| {
         ConfidentMatcher::with_explicit_polite_guards(&candidates, meta, guards)
     });
-    // Left out here as they are above: blank, so every position still holds.
-    let in_question: Vec<_>;
-    let entities = match polite_meta {
-        Some(meta) if meta.iter().any(|meta| asked.leaves_out(*meta)) => {
-            in_question = entities
-                .iter()
-                .enumerate()
-                .map(|(index, entity)| {
-                    if meta.get(index).is_some_and(|meta| asked.leaves_out(*meta)) {
-                        EntityResolutionEntity {
-                            id: None,
-                            name: String::new(),
-                            aka: Vec::new(),
-                            emails: Vec::new(),
-                            blocked: entity.blocked,
-                        }
-                    } else {
-                        entity.clone()
-                    }
-                })
-                .collect();
-            in_question.as_slice()
-        }
-        _ => entities,
+    // Left out here as they are above.
+    let left_out = |index: usize| {
+        polite_meta
+            .and_then(|meta| meta.get(index))
+            .is_some_and(|meta| asked.leaves_out(*meta))
     };
+    let entities = blank_where(entities, left_out);
+    let entities = entities.as_ref();
     let (tier, candidates) = collect_low_confidence_candidates_with_polite(
         &match_query,
         entities,
@@ -1073,6 +1159,7 @@ fn record_entity_resolution_impl(
                 normalized_query,
                 scope,
                 origin,
+                possible_person: false,
                 read_only,
                 keeps_answer,
                 checkpoint,
@@ -1091,6 +1178,7 @@ struct AmbiguityRecordContext<'a> {
     normalized_query: String,
     scope: Value,
     origin: Value,
+    possible_person: bool,
     read_only: bool,
     keeps_answer: bool,
     checkpoint: &'a dyn Fn() -> Result<(), String>,
@@ -1132,6 +1220,7 @@ fn record_resolution_ambiguity(
         candidates,
         ambiguity_id: Some(ambiguity_id),
         keeps_answer: context.keeps_answer,
+        possible_person: context.possible_person,
     })
 }
 
@@ -1178,6 +1267,7 @@ fn no_match() -> EntityResolution {
         candidates: Vec::new(),
         ambiguity_id: None,
         keeps_answer: false,
+        possible_person: false,
     }
 }
 

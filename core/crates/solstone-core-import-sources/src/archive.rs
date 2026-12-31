@@ -16,12 +16,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{
-    AmbiguityObservation, EntityResolutionOutcome, NameOf, PoliteCandidateMeta,
-    archive_dedupe_akas, archive_dedupe_emails, every_journal_entity, live_journal_entities,
-    notify_entity_change, read_journal_principal, record_ambiguity_observations,
-    record_entity_resolution_from_name_evidence_with_polite_meta,
+    AmbiguityObservation, EntityResolutionOutcome, JournalEntity, NameOf, PairRefusals,
+    PoliteCandidateMeta, archive_dedupe_akas, archive_dedupe_emails, every_journal_entity,
+    live_journal_entities, notify_entity_change, read_journal_principal,
+    record_ambiguity_observations, resolve_name_evidence_ruling_out,
 };
-use solstone_core_entity_matching::normalize_resolution_query;
+use solstone_core_entity_matching::{canonical_entity_type, normalize_resolution_query};
 use solstone_core_facets::{
     ObservationParseSource, hold_facet_trust_lock, parse_observation_file, read_activity_file,
     read_experience_file, read_facet_entity_link, read_facet_entity_observations, read_log_file,
@@ -1986,9 +1986,15 @@ fn stage_entities(
             entity_id: "target".to_owned(),
             detail: archive_detail(&error),
         })?;
+    let refusals =
+        PairRefusals::load(target).map_err(|detail| ImportSourcesError::EntityMerge {
+            entity_id: "target".to_owned(),
+            detail: detail.into(),
+        })?;
     // Ids this merge creates, so a second archive entity claiming one is an
     // id collision.
-    let mut created_ids = std::collections::HashSet::new();
+    let mut created_ids = BTreeSet::new();
+    let archive_ids: BTreeSet<String> = source_entities.iter().map(|one| one.id.clone()).collect();
     for source_entity in source_entities {
         let source_id = source_entity.id.clone();
         let source_value = source_entity.value;
@@ -2018,22 +2024,76 @@ fn stage_entities(
         // person. Keep Layer A polite merging off (`as_written`) while passing
         // typed candidate metadata so 4+ char cross-type / guarded polite pairs
         // veto Tiers 7-8 and low-confidence ambiguity collection cleanly.
-        let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
-            target,
-            name,
-            &target_resolution_entities,
-            &target_polite_meta,
-            Some(&target_polite_guards),
-            NameOf::typed(source_type).as_written(),
-            json!({"kind":"journal"}),
-            json!({"source_entity_id": source_id, "lane":"archive_merge"}),
-            ENTITY_FUZZY_THRESHOLD,
-            true,
-        )
-        .map_err(|error| ImportSourcesError::EntityMerge {
-            entity_id: source_id.clone(),
-            detail: archive_detail(&error),
-        })?;
+        let origin = json!({"source_entity_id": source_id, "lane":"archive_merge"});
+        // Whoever the name finds is ruled out when the owner keeps the two
+        // separate or they are of two kinds, and the name is looked up again.
+        let mut ruled_out = vec![false; target_entities.len()];
+        let mut resolution = loop {
+            let resolution = resolve_name_evidence_ruling_out(
+                target,
+                name,
+                &target_resolution_entities,
+                &ruled_out,
+                &target_polite_meta,
+                Some(&target_polite_guards),
+                NameOf::typed(source_type).as_written(),
+                json!({"kind":"journal"}),
+                origin.clone(),
+                ENTITY_FUZZY_THRESHOLD,
+            )
+            .map_err(|error| ImportSourcesError::EntityMerge {
+                entity_id: source_id.clone(),
+                detail: archive_detail(&error),
+            })?;
+            let found: Vec<usize> = match resolution.entity_index {
+                Some(index) => vec![index],
+                None => (0..target_entities.len())
+                    .filter(|index| {
+                        let id = &target_entities[*index].1.id;
+                        resolution.candidates.iter().any(|one| one.id == *id)
+                    })
+                    .collect(),
+            };
+            let mut again = false;
+            for index in found {
+                let (dir, here) = &target_entities[index];
+                let refused = refusals.refused(&source_id, &here.id).map_err(|detail| {
+                    ImportSourcesError::EntityMerge {
+                        entity_id: here.id.clone(),
+                        detail: detail.into(),
+                    }
+                })?;
+                ruled_out[index] = refused || is_another_kind(target, dir, here, source_type)?;
+                again |= ruled_out[index];
+            }
+            if !again {
+                break resolution;
+            }
+        };
+        let nobody = matches!(resolution.outcome, EntityResolutionOutcome::NoMatch);
+        // The one in the way has the id, or only the folder of that name.
+        let in_the_way = holder(&target_entities, &source_id)
+            .or_else(|| target_entities.iter().find(|(dir, _)| *dir == source_id));
+        let id_of_another_kind = match in_the_way {
+            // Without a name, the next import couldn't tell it was here.
+            Some((dir, here)) if nobody && !name.trim().is_empty() => {
+                is_another_kind(target, dir, here, source_type)?
+            }
+            _ => false,
+        };
+        if id_of_another_kind
+            && let Some(index) = earlier_copy(
+                target,
+                &target_entities,
+                &source_id,
+                name,
+                source_type,
+                &archive_ids,
+            )?
+        {
+            resolution.outcome = EntityResolutionOutcome::Resolved;
+            resolution.entity_index = Some(index);
+        }
         match resolution.outcome {
             EntityResolutionOutcome::Resolved => {
                 let index = resolution.entity_index.expect("resolved entity has index");
@@ -2145,8 +2205,20 @@ fn stage_entities(
                                 })
                             })
                             .collect(),
-                        origin: json!({"source_entity_id": source_id, "lane":"archive_merge"}),
+                        origin: if resolution.possible_person {
+                            solstone_core_entity::possible_person_origin(&origin)
+                        } else {
+                            origin
+                        },
                     });
+                }
+                // Its links would go to whoever has its id here, who may not
+                // be the one, so they wait too.
+                if let Some((dir, here)) = holder(&target_entities, &source_id)
+                    && (resolution.possible_person
+                        || is_another_kind(target, dir, here, source_type)?)
+                {
+                    state.ids_apart.insert(source_id.clone());
                 }
                 stage_entity(
                     &source_id,
@@ -2194,6 +2266,23 @@ fn stage_entities(
                         detail: detail.into(),
                     })?
                 {
+                    // Who it matches here is ruled out, so only it is held.
+                    if ruled_out.contains(&true) {
+                        stage_entity(
+                            &source_id,
+                            &source_value,
+                            EntityDispositionKind::StagedIdCollision,
+                            note_staged_principal_claim(
+                                state,
+                                source_claims_principal,
+                                target_principal.as_ref(),
+                                &source_id,
+                                name,
+                            ),
+                            state,
+                        )?;
+                        continue;
+                    }
                     let survivor = solstone_core_entity::live_merge_successor(target, &successor)
                         .unwrap_or(successor);
                     return Err(ImportSourcesError::EntityMerge {
@@ -2213,12 +2302,36 @@ fn stage_entities(
                             entity_id: source_id.clone(),
                             detail: archive_detail(&error),
                         })?;
-                if occupied
+                let taken = occupied
                     || created_ids.contains(&source_id)
                     || target_entities
                         .iter()
-                        .any(|(_, entity)| entity.id == source_id)
-                {
+                        .any(|(_, entity)| entity.id == source_id);
+                let new_id = if !taken {
+                    source_id.clone()
+                } else if id_of_another_kind {
+                    // The one with its id here is of another kind, so this is
+                    // a second entity and gets an id of its own.
+                    let id = unused_id(source, target, &source_id, &archive_ids, &created_ids)?;
+                    if earlier_copy_deleted(target, &source_id, &id, &archive_ids)? {
+                        state.ids_apart.insert(source_id.clone());
+                        stage_entity(
+                            &source_id,
+                            &source_value,
+                            EntityDispositionKind::StagedDeletedHere,
+                            note_staged_principal_claim(
+                                state,
+                                source_claims_principal,
+                                target_principal.as_ref(),
+                                &source_id,
+                                name,
+                            ),
+                            state,
+                        )?;
+                        continue;
+                    }
+                    id
+                } else {
                     stage_entity(
                         &source_id,
                         &source_value,
@@ -2233,8 +2346,12 @@ fn stage_entities(
                         state,
                     )?;
                     continue;
-                }
+                };
+                let moved_to = (new_id != source_id).then(|| new_id.clone());
                 let mut created = source_value.clone();
+                if moved_to.is_some() {
+                    created["id"] = Value::String(new_id.clone());
+                }
                 let principal_adoption = if source_claims_principal {
                     if target_principal.is_some() {
                         PrincipalAdoption::ConflictReportedSeparately
@@ -2260,22 +2377,22 @@ fn stage_entities(
                         .expect("entity is object")
                         .remove("is_principal");
                 }
-                state.decision("prepared", "entities", json!({"source_id": source_id, "create": true, "principal_adoption": principal_adoption}))?;
-                let relative = identity_relative(target, &source_id)?;
+                state.decision("prepared", "entities", json!({"source_id": source_id, "target_id": moved_to, "create": true, "principal_adoption": principal_adoption}))?;
+                let relative = identity_relative(target, &new_id)?;
                 stage_json_file(state, &relative, &created)?;
                 state.decision(
                     "committed",
                     "entities",
-                    json!({"source_id": source_id, "create": true}),
+                    json!({"source_id": source_id, "target_id": moved_to, "create": true}),
                 )?;
-                created_ids.insert(source_id.clone());
+                created_ids.insert(new_id);
                 state.entity_units.insert(relative, PublishUnit::File);
                 state.summary.entities_created += 1;
                 state.writes += 1;
                 state.entity_dispositions.push(EntityDisposition {
                     source_name: owner_visible_entity_name(name, &source_id),
                     source_id,
-                    target_id: None,
+                    target_id: moved_to,
                     disposition: EntityDispositionKind::Created,
                     fields_changed: Vec::new(),
                     principal_adoption,
@@ -2285,6 +2402,136 @@ fn stage_entities(
         }
     }
     Ok(())
+}
+
+/// The live entity here that has `id`, with its folder.
+fn holder<'a>(
+    entities: &'a [(String, JournalEntity)],
+    id: &str,
+) -> Option<&'a (String, JournalEntity)> {
+    entities.iter().find(|(_, entity)| entity.id == id)
+}
+
+/// Whether an archive entity of `archived` type can't be `here`: one is a
+/// person and the other a tool, company or project. Only types that are written
+/// down count, and an entity here that was once saved as `archived` is the same
+/// one, which the owner has corrected since.
+fn is_another_kind(
+    target: &Path,
+    dir: &str,
+    here: &JournalEntity,
+    archived: Option<&str>,
+) -> Result<bool, ImportSourcesError> {
+    let written = |kind: Option<&str>| {
+        let kind = kind.filter(|kind| !kind.trim().is_empty());
+        kind.map(|kind| canonical_entity_type(Some(kind)).to_owned())
+    };
+    let (Some(archived), Some(kind)) = (written(archived), written(here.entity_type())) else {
+        return Ok(false);
+    };
+    let is_thing = |kind: &str| matches!(kind, "Tool" | "Company" | "Project");
+    if !(archived == "Person" && is_thing(&kind) || kind == "Person" && is_thing(&archived)) {
+        return Ok(false);
+    }
+    let history = solstone_core_entity::read_visible_history(target, dir).map_err(|error| {
+        ImportSourcesError::EntityMerge {
+            entity_id: here.id.clone(),
+            detail: archive_detail(&error),
+        }
+    })?;
+    Ok(!history.iter().any(|event| {
+        ["identity_before", "identity_after"].iter().any(|side| {
+            event.value()[side].as_object().is_some_and(|saved| {
+                canonical_entity_type(saved.get("type").and_then(Value::as_str)) == archived
+            })
+        })
+    }))
+}
+
+/// The live entity an earlier import made from the archive's `source_id` under
+/// an id of its own (`unused_id`), whose name the owner has changed since. Its
+/// history still has the archive's name.
+fn earlier_copy(
+    target: &Path,
+    entities: &[(String, JournalEntity)],
+    source_id: &str,
+    name: &str,
+    archived: Option<&str>,
+    archive_ids: &BTreeSet<String>,
+) -> Result<Option<usize>, ImportSourcesError> {
+    let named = |saved: &Value| saved.get("name").and_then(Value::as_str) == Some(name);
+    for (index, (dir, here)) in entities.iter().enumerate() {
+        let numbered = here
+            .id
+            .strip_prefix(source_id)
+            .and_then(|rest| rest.strip_prefix('_'))
+            .is_some_and(|number| number.parse::<u32>().is_ok());
+        if !numbered
+            || archive_ids.contains(&here.id)
+            || is_another_kind(target, dir, here, archived)?
+        {
+            continue;
+        }
+        let history = solstone_core_entity::read_visible_history(target, dir).map_err(|error| {
+            ImportSourcesError::EntityMerge {
+                entity_id: here.id.clone(),
+                detail: archive_detail(&error),
+            }
+        })?;
+        if named(&here.value)
+            || history.iter().any(|event| {
+                named(&event.value()["identity_before"]) || named(&event.value()["identity_after"])
+            })
+        {
+            return Ok(Some(index));
+        }
+    }
+    Ok(None)
+}
+
+/// Whether the owner deleted what an earlier import may have made from `base`:
+/// an id before `free`, the first free one, that isn't the archive's own. Only
+/// the id of a deleted entity is kept, so its name can't be compared.
+fn earlier_copy_deleted(
+    target: &Path,
+    base: &str,
+    free: &str,
+    archive_ids: &BTreeSet<String>,
+) -> Result<bool, ImportSourcesError> {
+    for id in (2..)
+        .map(|number| format!("{base}_{number}"))
+        .take_while(|id| id != free)
+        .filter(|id| !archive_ids.contains(id))
+    {
+        let retired = solstone_core_entity::retired_state(target, &id).map_err(|detail| {
+            ImportSourcesError::EntityMerge {
+                entity_id: base.to_owned(),
+                detail: detail.into(),
+            }
+        })?;
+        if retired == Some(solstone_core_entity::RetiredState::Deleted) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// The first of `base_2`, `base_3`, … that nothing has here, in the archive, or
+/// in what this import has created.
+fn unused_id(
+    source: &Path,
+    target: &Path,
+    base: &str,
+    archive_ids: &BTreeSet<String>,
+    created_ids: &BTreeSet<String>,
+) -> Result<String, ImportSourcesError> {
+    let failed = |detail: String| ImportSourcesError::EntityMerge {
+        entity_id: base.to_owned(),
+        detail: detail.into(),
+    };
+    let mut reserved = solstone_core_entity::linked_entity_ids(source).map_err(failed)?;
+    reserved.extend(archive_ids.iter().chain(created_ids).cloned());
+    solstone_core_entity::fresh_entity_id_excluding(target, base, &reserved).map_err(failed)
 }
 
 /// The journal-relative path, with `/` separators, of an entity folder's

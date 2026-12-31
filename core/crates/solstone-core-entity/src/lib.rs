@@ -17,15 +17,16 @@ pub use archive_dedupe::{archive_dedupe_akas, archive_dedupe_emails, archive_ded
 pub use resolution::{
     ActivityName, EntityResolution, EntityResolutionEntity, EntityResolutionError,
     EntityResolutionOutcome, ResolutionCandidate, activity_name, activity_name_with_polite_meta,
-    answered_or_survivor, record_entity_resolution, record_entity_resolution_checked,
-    record_entity_resolution_from_name_evidence,
+    answered_or_survivor, possible_person_origin, record_entity_resolution,
+    record_entity_resolution_checked, record_entity_resolution_from_name_evidence,
     record_entity_resolution_from_name_evidence_with_polite_meta,
     record_entity_resolution_with_polite_meta, resolve_activity_name,
+    resolve_name_evidence_ruling_out,
 };
 pub use review_owner::{ReviewOwnerConflictKind, ReviewOwnerError};
 pub use solstone_core_entity_matching::{
-    NameOf, PLACE_TYPE, PoliteCandidateMeta, PoliteGuards, entity_id_for, id_name_slug,
-    is_place_id, types_apart,
+    NameOf, PLACE_TYPE, PoliteCandidateMeta, PoliteGuards, canonical_entity_type, entity_id_for,
+    id_name_slug, is_place_id, types_apart,
 };
 pub use solstone_core_journal_io::FileLock;
 pub use solstone_core_journal_io::LockError;
@@ -84,7 +85,7 @@ pub use store::{
     is_placeholder_name_or_slug, is_placeholder_query, is_valid_entity_type, journal_day_start_ms,
     journal_identity_emails, journal_identity_names, journal_identity_names_and_emails,
     journal_label_text, journal_principal_entry, json_i64, last_active_day_for_ts,
-    list_facet_entity_directories, live_journal_entities,
+    linked_entity_ids, list_facet_entity_directories, live_journal_entities,
     live_journal_entities_with_malformed_check, live_merge_successor, live_merge_successor_in,
     load_all_journal_entities, load_all_journal_entities_in, load_entity_voiceprints_file,
     load_existing_voiceprint_keys, load_journal_polite_guards, load_merge_candidates,

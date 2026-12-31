@@ -23,6 +23,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you brought in a journal archive, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks who they're about. if you say they're the same person, bring the archive in again to add them.
+- when you brought in a journal archive, a person could be joined to a company, project or tool of the same name, or to someone you'd said is different. your journal now keeps them apart.
 - in the curation view, you could be asked who spoke with no answer you could choose. those questions are now set aside under "automatic review", and each says why.
 - after you moved someone to the trash, suggestions about them could stay in the curation view for up to a day. those suggestions now go right away, and come back if you recover the person.
 - after you merged two people, your journal could ask again who a name means, and an experience you'd shared could show fewer people until you reviewed it. now it keeps your answer, and the share keeps everyone in it.

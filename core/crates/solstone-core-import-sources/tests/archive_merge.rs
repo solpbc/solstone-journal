@@ -2133,3 +2133,468 @@ fn an_archive_never_replaces_the_answer_about_a_place() {
         assert!(questions.exists());
     }
 }
+
+struct Journals {
+    tree: TempTree,
+    source: PathBuf,
+    target: PathBuf,
+}
+
+impl Journals {
+    fn new() -> Self {
+        let tree = TempTree::new();
+        let (source, target) = (tree.path.join("source"), tree.path.join("target"));
+        save_facet_entity_link(&target, "work", "existing", "existing", &Map::new()).unwrap();
+        Self {
+            tree,
+            source,
+            target,
+        }
+    }
+
+    fn save(&self, root: &Path, id: &str, name: &str, kind: Option<&str>) {
+        let mut identity = json!({"id": id, "name": name});
+        if let Some(kind) = kind {
+            identity["type"] = json!(kind);
+        }
+        save_entity_identity(root, id, &identity, None).unwrap();
+    }
+
+    fn here(&self, id: &str, name: &str, kind: &str) {
+        self.save(&self.target, id, name, Some(kind));
+    }
+
+    fn archived(&self, id: &str, name: &str, kind: &str) {
+        self.save(&self.source, id, name, Some(kind));
+    }
+
+    fn import(
+        &self,
+    ) -> Result<solstone_core_import_sources::archive::ArchiveMergeResult, ImportSourcesError> {
+        let archive = archive_from(&self.source, &self.tree.path);
+        merge_journal_archive(&archive, &self.target, &options(&self.tree), None)
+    }
+
+    /// What became of each archive entity: how, and where its links go.
+    fn outcomes(&self) -> Vec<(EntityDispositionKind, Option<String>)> {
+        let found = self.import().unwrap().entity_dispositions;
+        found
+            .into_iter()
+            .map(|entity| (entity.disposition, entity.target_id))
+            .collect()
+    }
+
+    fn ids(&self) -> Vec<String> {
+        let mut ids: Vec<_> = load_all_journal_entities(&self.target)
+            .unwrap()
+            .into_iter()
+            .map(|entity| entity.id)
+            .collect();
+        ids.sort();
+        ids
+    }
+
+    fn entity(&self, id: &str) -> Value {
+        let file = self.target.join(format!("entities/{id}/entity.json"));
+        serde_json::from_slice(&fs::read(file).unwrap()).unwrap()
+    }
+}
+
+/// The owner said these two aren't the same, so no name match joins them,
+/// wherever that was said and even when a saved answer picks that one.
+#[test]
+fn an_archive_entity_never_joins_one_it_is_kept_separate_from() {
+    use solstone_core_entity::test_refusals::{REFUSAL_STORES, keep_separate_in};
+    for store in REFUSAL_STORES {
+        for answered in [false, true] {
+            let journals = Journals::new();
+            journals.here("sam_vega", "Sam Vega", "Person");
+            journals.archived("sam_other", "Sam Vega", "Person");
+            if answered {
+                answer(&journals.target, "Sam Vega", "sam_vega");
+            }
+            keep_separate_in(&journals.target, store, "sam_vega", "sam_other");
+            assert_eq!(
+                journals.outcomes(),
+                [(EntityDispositionKind::Created, None)],
+                "{store} {answered}"
+            );
+            assert_eq!(journals.ids(), ["sam_other", "sam_vega"]);
+        }
+
+        // Someone else of that name still can be the one.
+        let journals = Journals::new();
+        journals.here("sam_vega", "Sam Vega", "Person");
+        journals.here("sam_two", "Sam Vega", "Person");
+        journals.archived("sam_other", "Sam Vega", "Person");
+        keep_separate_in(&journals.target, store, "sam_vega", "sam_other");
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::Skipped, Some("sam_two".to_owned()))],
+            "{store}"
+        );
+    }
+}
+
+fn answer(root: &Path, name: &str, id: &str) {
+    let scope = json!({"kind": "journal"});
+    solstone_core_entity::record_ambiguity_observation(
+        root,
+        &solstone_core_entity::AmbiguityObservation {
+            scope: scope.clone(),
+            query: name.into(),
+            normalized_query: name.to_lowercase(),
+            observed_tier: 6,
+            ranked_candidates: vec![json!({"id": id, "name": name, "tier": 6, "score": 90.0})],
+            origin: json!({"lane": "test"}),
+        },
+    )
+    .unwrap();
+    solstone_core_entity::record_ambiguity_choice(
+        root,
+        &solstone_core_entity::AmbiguityChoiceRequest {
+            scope,
+            query: name.into(),
+            entity_id: id.into(),
+            origin: None,
+        },
+        &[solstone_core_entity::AmbiguityChoiceEntity {
+            id: id.into(),
+            blocked: false,
+        }],
+    )
+    .unwrap();
+}
+
+/// Its own id leads to someone else here now and its name to somebody it's
+/// kept separate from: it waits for the owner, and the rest comes in.
+#[test]
+fn an_archive_entity_with_nowhere_to_go_is_set_aside_alone() {
+    let journals = Journals::new();
+    journals.here("sam_vega", "Sam Vega", "Person");
+    journals.here("grace", "Grace Lind", "Person");
+    fs::write(
+        journals.target.join("entities/retired.json"),
+        br#"{"ids":{"sam_old":{"state":"merged","dir":"sam_old","successor":"grace"}}}"#,
+    )
+    .unwrap();
+    solstone_core_entity::test_refusals::keep_separate_in(
+        &journals.target,
+        "duplicate",
+        "sam_vega",
+        "grace",
+    );
+    journals.archived("sam_old", "Sam Vega", "Person");
+    journals.archived("zora", "Zora Quill", "Person");
+    assert_eq!(
+        journals.outcomes(),
+        [
+            (EntityDispositionKind::StagedIdCollision, None),
+            (EntityDispositionKind::Created, None),
+        ]
+    );
+    assert_eq!(journals.ids(), ["grace", "sam_vega", "zora"]);
+}
+
+#[test]
+fn an_import_stops_when_what_is_kept_separate_cannot_be_read() {
+    use solstone_core_entity::test_refusals::{REFUSAL_STORES, damage_refusals};
+    for store in REFUSAL_STORES {
+        let journals = Journals::new();
+        journals.here("sam_vega", "Sam Vega", "Person");
+        journals.archived("zora", "Zora Quill", "Person");
+        damage_refusals(&journals.target, store);
+        let error = journals.import().unwrap_err();
+        assert!(
+            matches!(error, ImportSourcesError::EntityMerge { .. }),
+            "{store}: {error}"
+        );
+        assert_eq!(journals.ids(), ["sam_vega"], "{store}");
+    }
+}
+
+/// A person and a tool, company or project of one name are two entities. The
+/// newcomer gets an id nothing else here or in the archive has, and its links
+/// and notes go with it. Importing the same archive again changes nothing.
+#[test]
+fn a_person_and_a_thing_of_one_name_stay_two_entities() {
+    for thing in ["Tool", "Company", "Organization", "Project"] {
+        for (held, arriving) in [(thing, "Person"), ("Person", thing)] {
+            let case = format!("{arriving} into {held}");
+            let journals = Journals::new();
+            journals.here("atlas", "Atlas", held);
+            linked_with_note(&journals.target, "work", "atlas", "atlas");
+            journals.archived("atlas", "Atlas", arriving);
+            journals.archived("atlas_2", "Boreal Finch", "Person");
+            for facet in ["work", "fresh"] {
+                linked_with_note(&journals.source, facet, "atlas", "atlas");
+            }
+            save_facet_entity_link(&journals.target, "work", "atlas_3", "atlas_3", &Map::new())
+                .unwrap();
+            let before = journals.entity("atlas");
+            assert_eq!(
+                journals.outcomes(),
+                [
+                    (EntityDispositionKind::Created, Some("atlas_4".to_owned())),
+                    (EntityDispositionKind::Created, None),
+                ],
+                "{case}"
+            );
+            for again in [false, true] {
+                if again {
+                    journals.import().unwrap();
+                }
+                assert_eq!(journals.ids(), ["atlas", "atlas_2", "atlas_4"], "{case}");
+                assert_eq!(journals.entity("atlas"), before, "{case}");
+                let created = journals.entity("atlas_4");
+                assert_eq!(created["id"], "atlas_4", "{case}");
+                assert_eq!(created["type"], arriving, "{case}");
+                for facet in ["work", "fresh"] {
+                    let notes = notes_at(&journals.target, facet, "atlas_4");
+                    assert_eq!(notes.len(), 1, "{case} {facet}");
+                }
+                assert_eq!(notes_at(&journals.target, "work", "atlas").len(), 1);
+                assert!(!journals.target.join("facets/fresh/entities/atlas").exists());
+            }
+        }
+    }
+}
+
+/// Someone here has another name since: what the archive says of them still
+/// goes to their id, also when a company has the name they had.
+#[test]
+fn someone_renamed_since_keeps_their_id_beside_a_company_of_their_old_name() {
+    for company in [false, true] {
+        let journals = Journals::new();
+        journals.here("jane_doe", "Mom", "Person");
+        if company {
+            journals.here("jane_studio", "Jane Doe", "Company");
+        }
+        let before = journals.ids();
+        journals.archived("jane_doe", "Jane Doe", "Person");
+        linked_with_note(&journals.source, "work", "jane_doe", "jane_doe");
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::StagedIdCollision, None)],
+            "{company}"
+        );
+        assert_eq!(journals.ids(), before, "{company}");
+        assert_eq!(journals.entity("jane_doe")["name"], "Mom");
+        assert_eq!(notes_at(&journals.target, "work", "jane_doe").len(), 1);
+    }
+}
+
+/// Importing again finds the entity an earlier import made beside one of another
+/// kind, whatever the owner has done with it since.
+#[test]
+fn an_entity_made_beside_another_kind_is_known_when_it_is_imported_again() {
+    let made = || {
+        let journals = Journals::new();
+        journals.here("jane_doe", "JD Planner", "Tool");
+        journals.archived("jane_doe", "Jane Doe", "Person");
+        for facet in ["work", "fresh"] {
+            linked_with_note(&journals.source, facet, "jane_doe", "jane_doe");
+        }
+        let created = Some("jane_doe_2".to_owned());
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::Created, created)]
+        );
+        journals
+    };
+    let notes = |journals: &Journals| {
+        ["work", "fresh"].map(|facet| notes_at(&journals.target, facet, "jane_doe_2").len())
+    };
+
+    let journals = made();
+    journals.here("jane_doe_2", "Mom", "Person");
+    assert_eq!(
+        journals.outcomes(),
+        [(
+            EntityDispositionKind::Skipped,
+            Some("jane_doe_2".to_owned())
+        )]
+    );
+    assert_eq!(journals.ids(), ["jane_doe", "jane_doe_2"]);
+    assert_eq!(journals.entity("jane_doe_2")["name"], "Mom");
+    assert_eq!(notes(&journals), [1, 1]);
+
+    let journals = made();
+    fs::remove_dir_all(journals.target.join("entities/jane_doe_2")).unwrap();
+    for facet in ["work", "fresh"] {
+        let link = format!("facets/{facet}/entities/jane_doe_2");
+        fs::remove_dir_all(journals.target.join(link)).unwrap();
+    }
+    tombstone(&journals.target, "jane_doe_2");
+    let again = journals.import().unwrap();
+    assert_eq!(
+        again.entity_dispositions[0].disposition,
+        EntityDispositionKind::StagedDeletedHere
+    );
+    assert_eq!(again.merge_summary.entity_links_skipped, 2);
+    assert_eq!(journals.ids(), ["jane_doe"]);
+    for id in ["jane_doe", "jane_doe_2", "jane_doe_3"] {
+        let link = format!("facets/work/entities/{id}");
+        assert!(!journals.target.join(link).exists(), "{id}");
+    }
+}
+
+/// A newcomer without a name couldn't be found again, so it is held.
+#[test]
+fn an_entity_without_a_name_is_held_beside_one_of_another_kind() {
+    let journals = Journals::new();
+    journals.here("atlas", "Atlas", "Tool");
+    journals.archived("atlas", "", "Person");
+    for _ in 0..2 {
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::StagedIdCollision, None)]
+        );
+        assert_eq!(journals.ids(), ["atlas"]);
+    }
+}
+
+/// The folder of that name can hold an entity whose id is another.
+#[test]
+fn a_folder_that_holds_another_kind_doesnt_keep_a_newcomer_out() {
+    let journals = Journals::new();
+    let here = json!({"id": "atlas_app", "name": "Atlas", "type": "Tool"});
+    fs::create_dir_all(journals.target.join("entities/atlas")).unwrap();
+    fs::write(
+        journals.target.join("entities/atlas/entity.json"),
+        here.to_string(),
+    )
+    .unwrap();
+    journals.archived("atlas", "Atlas", "Person");
+    linked_with_note(&journals.source, "work", "atlas", "atlas");
+    for _ in 0..2 {
+        journals.import().unwrap();
+        assert_eq!(journals.ids(), ["atlas_2", "atlas_app"]);
+        assert_eq!(journals.entity("atlas"), here);
+        assert_eq!(notes_at(&journals.target, "work", "atlas_2").len(), 1);
+        assert!(!journals.target.join("facets/work/entities/atlas").exists());
+    }
+}
+
+/// An id of its own is kept, and a type nobody wrote down sets nobody apart.
+#[test]
+fn an_unwritten_type_still_matches_and_a_free_id_is_kept() {
+    let journals = Journals::new();
+    journals.here("atlas_tool", "Atlas", "Tool");
+    journals.archived("atlas", "Atlas", "Person");
+    assert_eq!(
+        journals.outcomes(),
+        [(EntityDispositionKind::Created, None)]
+    );
+    assert_eq!(journals.ids(), ["atlas", "atlas_tool"]);
+
+    for (held, arriving) in [(Some("Tool"), None), (None, Some("Tool"))] {
+        let journals = Journals::new();
+        journals.save(&journals.target, "atlas", "Atlas", held);
+        journals.save(&journals.source, "atlas", "Atlas", arriving);
+        assert!(journals.import().is_ok());
+        assert_eq!(journals.ids(), ["atlas"], "{arriving:?} into {held:?}");
+    }
+}
+
+/// The owner changed what it is after the archive was made: still the same
+/// entity, and it stays what they made it.
+#[test]
+fn an_archive_from_before_a_type_was_corrected_matches_the_same_entity() {
+    for (first, archived, now) in [
+        ("Person", "Person", "Tool"),
+        ("Organization", "Company", "Person"),
+    ] {
+        let journals = Journals::new();
+        journals.here("atlas", "Atlas", first);
+        journals.here("atlas", "Atlas", now);
+        journals.archived("atlas", "Atlas", archived);
+        linked_with_note(&journals.source, "work", "atlas", "atlas");
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::Skipped, Some("atlas".to_owned()))],
+            "{first} then {now}"
+        );
+        assert_eq!(journals.ids(), ["atlas"]);
+        assert_eq!(journals.entity("atlas")["type"], now);
+        assert_eq!(notes_at(&journals.target, "work", "atlas").len(), 1);
+    }
+
+    // Whether it ever was can't be told, so nothing is imported.
+    let journals = Journals::new();
+    journals.here("atlas", "Atlas", "Tool");
+    let events = journals.target.join("entities/atlas/history/events");
+    fs::create_dir_all(&events).unwrap();
+    fs::write(events.join("00000000000000000009-vh_x.json"), "{broken").unwrap();
+    journals.archived("atlas", "Atlas", "Person");
+    assert!(journals.import().is_err());
+    assert_eq!(journals.ids(), ["atlas"]);
+}
+
+/// The notes left out while the owner hadn't said who it was are added by
+/// bringing the archive in again once they have.
+#[test]
+fn links_that_waited_are_added_by_importing_again_after_the_answer() {
+    let journals = Journals::new();
+    journals.here("jose_garcia", "José García", "Person");
+    journals.archived("jose_garcia", "Jose Garcia", "Person");
+    linked_with_note(&journals.source, "work", "jose_garcia", "jose_garcia");
+    let first = journals.import().unwrap();
+    assert_eq!(first.merge_summary.entity_links_skipped, 1);
+    answer(&journals.target, "Jose Garcia", "jose_garcia");
+    let asked = solstone_core_entity::read_ambiguities(
+        &journals.target,
+        solstone_core_journal_io::MalformedPolicy::Raise,
+    )
+    .unwrap();
+    assert_eq!(
+        asked.len(),
+        1,
+        "the import's own question is what was answered"
+    );
+    for _ in 0..2 {
+        let again = journals.import().unwrap();
+        assert_eq!(again.merge_summary.entity_links_skipped, 0);
+        assert_eq!(notes_at(&journals.target, "work", "jose_garcia").len(), 1);
+    }
+}
+
+/// "Jose Garcia" may be José García. Until the owner says so, the question
+/// says it's only possible, and links that would land on José wait.
+#[test]
+fn links_of_someone_who_may_be_a_person_here_wait_for_the_answer() {
+    for (id, skipped) in [("jose_garcia", 2), ("jose_g", 0)] {
+        let journals = Journals::new();
+        journals.here("jose_garcia", "José García", "Person");
+        journals.archived(id, "Jose Garcia", "Person");
+        for facet in ["work", "fresh"] {
+            linked_with_note(&journals.source, facet, id, id);
+        }
+        let result = journals.import().unwrap();
+        assert_eq!(
+            result.entity_dispositions[0].disposition,
+            EntityDispositionKind::StagedAmbiguous,
+            "{id}"
+        );
+        assert_eq!(result.merge_summary.entity_links_skipped, skipped, "{id}");
+        let asked = solstone_core_entity::read_ambiguities(
+            &journals.target,
+            solstone_core_journal_io::MalformedPolicy::Raise,
+        )
+        .unwrap();
+        assert_eq!(
+            asked[0]["origins"][0]["name_evidence"], "possible_person",
+            "{id}"
+        );
+    }
+
+    // Two people of exactly one name keep their links, which name the right one.
+    let journals = Journals::new();
+    journals.here("sam_one", "Sam Same", "Person");
+    journals.here("sam_two", "Sam Same", "Person");
+    journals.archived("sam_one", "Sam Same", "Person");
+    linked_with_note(&journals.source, "work", "sam_one", "sam_one");
+    let result = journals.import().unwrap();
+    assert_eq!(result.merge_summary.entity_links_skipped, 0);
+    assert_eq!(notes_at(&journals.target, "work", "sam_one").len(), 1);
+}
