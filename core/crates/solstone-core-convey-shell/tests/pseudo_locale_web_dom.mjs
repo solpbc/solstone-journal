@@ -32,7 +32,7 @@ process.on('unhandledRejection', (reason) => {
   unhandledRejections.push(String(reason && reason.stack ? reason.stack : reason));
 });
 
-const bundleSource = fs.readFileSync(args.bundle, 'utf8');
+const bundleSource = fs.readFileSync(path.join(path.dirname(args.bundle), 'locales/en-US.js'), 'utf8') + fs.readFileSync(args.bundle, 'utf8');
 const runtimeSource = fs.readFileSync(
   path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/convey_copy.js'),
   'utf8',
@@ -115,6 +115,7 @@ function decodeHtmlEntities(s) {
     .replaceAll('&hellip;', '\u2026')
     .replaceAll('&middot;', '\u00b7')
     .replaceAll('&rarr;', '\u2192')
+    .replaceAll('&darr;', '\u2193')
     .replaceAll('&larr;', '\u2190')
     .replaceAll('&lsaquo;', '\u2039')
     .replaceAll('&rsaquo;', '\u203a')
@@ -587,10 +588,12 @@ function runLiveJsProbes() {
     path.join(ROOT, 'core/crates/solstone-core-stats-web/assets/static/dashboard.js'),
     'utf8',
   );
+  const retryMatch = statsSrc.match(/function isAutomaticRetryPending\(day\) \{[\s\S]*?\n  \}/);
+  if (!retryMatch) throw new Error('could not locate isAutomaticRetryPending() in stats dashboard.js');
   const dayCopyMatch = statsSrc.match(/function dayCopy\(day, C\) \{[\s\S]*?\n  \}/);
   if (!dayCopyMatch) throw new Error('could not locate dayCopy() in stats dashboard.js');
   const statsCtx = createCatalogContext();
-  vm.runInContext(`${dayCopyMatch[0]}\nwindow.__dayCopy = dayCopy;`, statsCtx, { filename: 'stats-dayCopy.js' });
+  vm.runInContext(`${retryMatch[0]}\n${dayCopyMatch[0]}\nwindow.__dayCopy = dayCopy;`, statsCtx, { filename: 'stats-dayCopy.js' });
   const C = {
     DAY_BADGE: statsCtx.window.JournalI18n.render('journal.window.stats.backlog.stuck.badge'),
     CATCHING_UP_DAY: statsCtx.window.JournalI18n.render('journal.window.stats.backlog.catching.up'),

@@ -73,8 +73,23 @@ const SMALL: &[(&str, [&str; 2])] = &[
     ("journal.window.year.title", ["year", "ann\u{e9}e"]),
 ];
 
+fn split_fixture(source: &str) -> (String, BTreeMap<String, String>) {
+    let (start, rest) = source.split_once("\nconst CATALOGS = {\n").unwrap();
+    let (body, end) = rest.split_once("\n};\n").unwrap();
+    let resources = serde_json::from_str(&format!("{{{}}}", body.trim_end_matches(','))).unwrap();
+    let runtime = format!(
+        "{start}\nconst CATALOGS = ((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))[\"journal-window\"] ??= Object.create(null));\n{end}"
+    );
+    (runtime, resources)
+}
+
+fn parse_fixture(source: &str) -> Result<parts::MessageCatalog, String> {
+    let (runtime, resources) = split_fixture(source);
+    parts::read_message_catalog(&runtime, &resources, LOCALES)
+}
+
 fn read(source: &str) -> parts::MessageCatalog {
-    parts::read_message_catalog(source, LOCALES).unwrap_or_else(|error| panic!("{error}"))
+    parse_fixture(source).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// Every part's file, by language and part, for views that draw their own group.
@@ -217,12 +232,17 @@ fn a_catalog_in_any_other_form_is_refused() {
     read(&valid);
     // Quoted text that looks like a reference is text.
     read(&valid.replacen("k1 = no places", "k1 = { \\\"{k1}\\\" } places", 1));
+    let (runtime, resources) = split_fixture(&valid);
     for (from, to, says) in [
-        (
-            "\nconst CATALOGS = {\n",
-            "\nconst CATALOG = {\n",
-            "CATALOGS",
-        ),
+        ("const CATALOGS =", "const CATALOG =", "CATALOGS"),
+        ("// head", "// héad", "ASCII"),
+    ] {
+        let broken = runtime.replacen(from, to, 1);
+        assert_ne!(broken, runtime);
+        let error = parts::read_message_catalog(&broken, &resources, LOCALES).unwrap_err();
+        assert!(error.contains(says), "{from} -> {to}: {error}");
+    }
+    for (from, to, says) in [
         ("\nconst MESSAGES = {\n", "\nlet MESSAGES = {\n", "MESSAGES"),
         (
             "k1 = no places",
@@ -278,11 +298,10 @@ fn a_catalog_in_any_other_form_is_refused() {
             "ids: Object.freeze(",
             "message engine",
         ),
-        ("menu", "men\u{fc}", "ASCII"),
     ] {
         let broken = valid.replacen(from, to, 1);
         assert_ne!(broken, valid, "{from} is in the catalog");
-        let error = parts::read_message_catalog(&broken, LOCALES).unwrap_err();
+        let error = parse_fixture(&broken).unwrap_err();
         assert!(error.contains(says), "{from} -> {to}: {error}");
     }
     let catalog = read(&valid);

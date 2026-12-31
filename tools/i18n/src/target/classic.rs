@@ -61,16 +61,30 @@ pub fn generate_classic_target(
         "// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright (c) 2026 sol pbc\n// Generated; regenerate from the catalog. Fluent runtime: see LICENSE.fluent.\n(() => {\n\"use strict\";\n",
     );
     code.push_str(&vendor_code(vendor)?);
-    code.push_str("const CATALOGS = {\n");
+    let split = bundle.id == "journal-window";
+    let locales = dir.join("locales");
+    const TABLE: &str = r#"((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))["journal-window"] ??= Object.create(null))"#;
+    if split {
+        fs::create_dir(&locales).map_err(|_| vec![Fault::catalog("io-error")])?;
+        code.push_str(&format!("const CATALOGS = {TABLE};\n"));
+    } else {
+        code.push_str("const CATALOGS = {\n");
+    }
     for locale in &bundle.locales {
         let ftl = generate_compact_bundle_ftl(bundle, &locale.tag).map_err(|f| vec![f])?;
-        code.push_str(&format!(
-            "{}: {},\n",
-            serde_json::to_string(&locale.tag).unwrap(),
-            serde_json::to_string(&ftl).unwrap()
-        ));
+        let key = serde_json::to_string(&locale.tag).unwrap();
+        let value = serde_json::to_string(&ftl).unwrap();
+        if split {
+            let script = ascii_javascript(&format!("{TABLE}[{key}] = {value};\n"));
+            fs::write(locales.join(format!("{}.js", locale.tag)), script)
+                .map_err(|_| vec![Fault::catalog("io-error")])?;
+        } else {
+            code.push_str(&format!("{key}: {value},\n"));
+        }
     }
-    code.push_str("};\n");
+    if !split {
+        code.push_str("};\n");
+    }
     let api = esm::generate_compact_js_api_code(bundle)?;
     for line in api.lines() {
         if !line.starts_with("import ") {

@@ -306,6 +306,12 @@ INVARIANT_PLURAL_RE = re.compile(
     r"|\{ \$[a-z_]+ \}\s+of\s+\{ \$[a-z_]+ \}\s+saved to try again\."
     r"|\{ \$[a-z_]+ \}\s+held\s*·\s*\{ \$[a-z_]+ \}review in status\{ \$[a-z_]+ \}"
     r"|[^A-Za-z]*\{ \$[a-z_]+ \}\s+(?:from shared events only|what your journal keeps about voices|more from Strava(?:\s*·\s*\{ \$[a-z_]+ \})?|more in body)"
+    # These labels use English past forms, modifiers or fragments with no counted noun.
+    r"|show \{ \$count \} more"
+    r"|\{ \$count \} (?:unread|removed from search|updated in search)"
+    r"|\{ \$number_start \}\{ \$count \}\{ \$number_end \} (?:nothing matched|couldn't complete|refused|already stored|served|stored)"
+    r"|\{ \$names \} that came up in the same entries"
+    r"|\{ \$got \} from them|\{ \$sent \} shared"
     r")$",
     re.I,
 )
@@ -477,20 +483,20 @@ def stage_window_pseudo_bundle(root: Path, stage_dir: Path) -> tuple[Path, Path,
     comp = zlib.compressobj(9, zlib.DEFLATED, -15)
     en_deflate_path.write_bytes(comp.compress(xa_compact.encode("utf-8")) + comp.flush())
 
-    classic_js_path = out_root / "classic/journal-window/api.js"
+    classic_js_path = out_root / "classic/journal-window/locales/en-US.js"
     js_text = classic_js_path.read_text(encoding="utf-8")
-    match = re.search(r'"en-US": ("(?:\\.|[^"\\])*"),\n', js_text)
+    match = re.search(r'\["en-US"\] = ("(?:\\.|[^"\\])*");\n', js_text)
     if not match:
-        raise RuntimeError("could not locate embedded en-US FTL bundle in classic journal-window api.js")
+        raise RuntimeError("could not locate embedded en-US FTL bundle in classic journal-window en-US.js")
     classic_en_ftl = json.loads(match.group(1))
     xa_classic, classic_count = shared.transform_ftl_document(classic_en_ftl)
     xa_literal = json.dumps(xa_classic, ensure_ascii=True)
     out_js = js_text[:match.start(1)] + xa_literal + js_text[match.end(1):]
     if not out_js.isascii():
-        raise RuntimeError("staged classic journal-window api.js must remain strictly ASCII")
-    classic_js_path.write_text(out_js, encoding="utf-8")
+        raise RuntimeError("staged classic journal-window en-US.js must remain strictly ASCII")
+    classic_js_path.write_bytes(out_js.encode("ascii"))
 
-    return out_root, classic_js_path, compact_count, classic_count
+    return out_root, classic_js_path.parent.parent / "api.js", compact_count, classic_count
 
 
 def run_rust_seam_tests(root: Path, window_bundle_dir: Path) -> list[dict]:
@@ -573,6 +579,11 @@ def self_test() -> int:
         {"fx.services": "{ $count ->\n    [one] { $count } needs attention\n   *[other] { $count } needs attention\n}"}
     )
     assert len(bad_plural) == 1, f"plural canary failed: {bad_plural}"
+
+    # A counted noun still needs distinct branches even after an invariant prefix.
+    sample = "{ $count ->\n    [one] show { $count } more\n   *[other] show { $count } more\n}"
+    assert not check_web_plural_divergence({"fx.more": sample})
+    assert check_web_plural_divergence({"fx.more": sample.replace("more", "more result")})
 
     print(
         f"pseudo-locale-web self-test ok: catalog={len(msgs)} "

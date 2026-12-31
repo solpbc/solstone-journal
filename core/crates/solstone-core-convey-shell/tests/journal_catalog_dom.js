@@ -15,7 +15,11 @@ function script(file) {
   return new vm.Script(fs.readFileSync(path.join(__dirname, file), 'utf8'), { filename: file });
 }
 
-const bundle = script('../../../../i18n/generated/window/classic/journal-window/api.js');
+const classic = path.resolve(__dirname, '../../../../i18n/generated/window/classic/journal-window');
+const bundle = new vm.Script([
+  ...fs.readdirSync(path.join(classic, 'locales')).map(name => fs.readFileSync(path.join(classic, 'locales', name), 'utf8')),
+  fs.readFileSync(path.join(classic, 'api.js'), 'utf8'),
+].join('\n'));
 const runtime = script('../assets/static/convey_copy.js');
 
 // The generated bundle carries every released locale's catalog. A harness makes a fresh context
