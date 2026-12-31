@@ -572,3 +572,39 @@ fn a_day_is_never_one_of_someone_who_only_shares_its_rows_id() {
         Some(DAY)
     );
 }
+
+#[test]
+fn a_day_is_one_of_whoever_has_its_name_in_another_spelling() {
+    for (heard, own, other) in [
+        ("山 本", "山本", "杉本"),
+        // Renamed since, and kept the id.
+        ("Jane Smith.", "Jane Smith", "Jane Doe"),
+        // Another spelling gives way to the very name.
+        ("山本", "山本", "山 本"),
+        ("山 本", "山 本", "山本"),
+    ] {
+        let plain = solstone_core_entity_matching::entity_slug(heard);
+        let numbered = format!("{plain}_2");
+        for (own_id, other_id) in [(&plain, &numbered), (&numbered, &plain)] {
+            let journal = Journal::new();
+            let people = [(own_id, own), (other_id, other)]
+                .map(|(id, name)| (id, json!({"id": id, "name": name, "type": "Person"})));
+            for (id, identity) in &people {
+                journal.write(&format!("entities/{id}/entity.json"), identity);
+            }
+            journal.heard(DAY, "090000_300", &[("Person", heard, "on a call")]);
+            let links = people.each_ref().map(|(id, identity)| DetectedLinkRef {
+                relationship_dir: id,
+                entity_dir: id,
+                entity_id: id,
+                entity_type: Some("Person"),
+                identity,
+                established_day: None,
+            });
+            let days = load_detected_link_days(&journal.0, "work", &links, "20260110").unwrap();
+            let days: BTreeMap<_, _> = days.into_iter().collect();
+            let expected = BTreeMap::from([(own_id.clone(), DAY.to_owned())]);
+            assert_eq!(days, expected, "{heard} at {own_id}");
+        }
+    }
+}

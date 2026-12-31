@@ -933,7 +933,8 @@ fn holds_name(entity: &solstone_core_entity::JournalEntity, canonical_key: &str)
 ///    accepts, when no entity of the candidate's own kind holds the name.
 /// 3. Any existing entity ID whose exact normalized `name` matches a *different*
 ///    candidate in this batch (`batch_canonical_keys`), for order-independent
-///    same-slug promotion.
+///    same-slug promotion. A person isn't when this candidate is one of their
+///    other names: [`LinkedPeople`] keeps them from being linked twice.
 /// 4. Any existing entity ID (active or blocked, in any facet) that holds this
 ///    candidate's raw `entity_slug` via a genuine transliteration collision
 ///    (such as `home` `杉本` at `entities/shan_ben` when `work` promotes `山本`),
@@ -964,9 +965,16 @@ fn reserved_ids_for_promotion(
         }
         if let Some(stored) = entity.value.get("name").and_then(Value::as_str) {
             let owner_key = solstone_core_entity_matching::normalize_resolution_query(stored);
+            let has_the_name = || {
+                if solstone_core_entity::entity_type_is_person(Some(candidate_type)) {
+                    entity_answers_to_written_name(entity, canonical_name)
+                } else {
+                    same_written_identity_name(stored, canonical_name)
+                }
+            };
             if batch_canonical_keys.contains(&owner_key)
                 && owner_key != canonical_key
-                && !same_written_identity_name(stored, canonical_name)
+                && !has_the_name()
             {
                 effective_reserved.insert(entity.id.clone());
                 continue;
@@ -977,6 +985,65 @@ fn reserved_ids_for_promotion(
         }
     }
     effective_reserved
+}
+
+/// The people linked so far by one review. Each is set aside so that nobody else
+/// takes their id, which would save them again under another spelling.
+#[derive(Default)]
+struct LinkedPeople {
+    names: solstone_core_entity_matching::PersonNames,
+    ids: Vec<String>,
+}
+
+impl LinkedPeople {
+    fn add(&mut self, name: &str, id: &str, saved: &[solstone_core_entity::JournalEntity]) {
+        let saved = saved.iter().find(|entity| entity.id == id);
+        let names = saved
+            .into_iter()
+            .flat_map(|entity| solstone_core_entity::identity_names(&entity.value));
+        for name in std::iter::once(name).chain(names) {
+            self.names.add(name, self.ids.len(), true);
+        }
+        self.ids.push(id.to_owned());
+    }
+
+    /// The ids of those who have a person's `name`, in any spelling or as
+    /// another name: the one whose very name it is first, and nobody while that
+    /// is a saved person who isn't linked yet.
+    fn who_has(
+        &self,
+        name: &str,
+        entity_type: &str,
+        saved: &[solstone_core_entity::JournalEntity],
+    ) -> Vec<String> {
+        use solstone_core_entity_matching::EntityNameMatchOutcome;
+        if entity_type != "Person" {
+            return Vec::new();
+        }
+        let key = solstone_core_entity_matching::normalize_resolution_query(name);
+        let (linked, others): (Vec<_>, Vec<_>) = saved
+            .iter()
+            .filter(|entity| {
+                solstone_core_entity::entity_type_is_person(entity.entity_type())
+                    && holds_name(entity, &key)
+            })
+            .map(|entity| entity.id.clone())
+            .partition(|id| self.ids.contains(id));
+        if !linked.is_empty() || !others.is_empty() {
+            return linked;
+        }
+        let indices = match self.names.same(name) {
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index, ..
+            }) => vec![candidate_index],
+            Some(EntityNameMatchOutcome::Ambiguous {
+                candidate_indices, ..
+            }) => candidate_indices,
+            Some(EntityNameMatchOutcome::NoMatch) | None => Vec::new(),
+        };
+        let ids = indices.into_iter().map(|index| self.ids[index].clone());
+        ids.collect()
+    }
 }
 
 /// The journal's people, to tell a name that can only be someone the owner hid
@@ -1116,6 +1183,15 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal, facet)
         .map_err(|error| error.to_string())?;
     let hidden_people = HiddenPeople::among(&all_entities, &polite_guards);
+    let mut known_people = solstone_core_entity_matching::PersonNames::default();
+    for (index, entity) in known.iter().enumerate().filter(|(_, entity)| {
+        let entity_type = entity.identity.get("type").and_then(Value::as_str);
+        solstone_core_entity::entity_type_is_person(entity_type) && !entity.blocked
+    }) {
+        for name in solstone_core_entity::identity_names(&entity.identity) {
+            known_people.add(name, index, true);
+        }
+    }
     let live = solstone_core_entity::LiveTypes::of(&all_entities);
     let mut window_rows = Vec::new();
     for review_day in review_days(day) {
@@ -1392,6 +1468,11 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         };
         let name = name.to_owned();
         let slug = solstone_core_entity_matching::entity_slug(&name);
+        // A promotion finds a person by any spelling of their name, and would
+        // put back one the owner removed.
+        if !is_place_bucket && entity_type == "Person" && known_people.same(&name).is_some() {
+            continue;
+        }
         if known_covers_candidate(
             &name,
             entity_type,
@@ -2250,6 +2331,7 @@ pub fn prepare_publication(
     // what every entity already answers to, so no alias is given to one entity
     // that another holds, whichever facets they are in.
     let mut batch_claims = journal_name_claims(journal)?;
+    let mut linked_people = LinkedPeople::default();
     for row in promotions {
         let name = row
             .get("name")
@@ -2364,6 +2446,15 @@ pub fn prepare_publication(
             skipped += 1;
             continue;
         }
+        let linked = linked_people.who_has(canonical_name, candidate_type, &existing_entities);
+        if !linked.is_empty() {
+            // Between two of them, nothing says whose it is.
+            if let [id] = linked.as_slice() {
+                promoted_ids.insert(canonical_key, id.clone());
+            }
+            skipped += 1;
+            continue;
+        }
         let effective_reserved = reserved_ids_for_promotion(
             canonical_name,
             &canonical_key,
@@ -2383,10 +2474,16 @@ pub fn prepare_publication(
             batch_claims.seen_by(candidate_type),
             &effective_reserved,
         ) {
-            // Nothing says which of them it is, today or on a later try.
+            // Nothing says which of them it is, or it is hidden, and a later
+            // try would find the same.
             Err(error)
-                if error.kind()
-                    == Some(solstone_core_entity::ReviewOwnerConflictKind::NameMatchesMultiple) =>
+                if matches!(
+                    error.kind(),
+                    Some(
+                        solstone_core_entity::ReviewOwnerConflictKind::NameMatchesMultiple
+                            | solstone_core_entity::ReviewOwnerConflictKind::PromotedEntityBlocked
+                    )
+                ) =>
             {
                 skipped += 1;
                 continue;
@@ -2415,6 +2512,10 @@ pub fn prepare_publication(
         }
         for claim in &promotion.claims {
             batch_claims.claim(claim, &promotion.attachment.entity_id, Some(candidate_type));
+        }
+        if candidate_type == "Person" {
+            let id = &promotion.attachment.entity_id;
+            linked_people.add(canonical_name, id, &existing_entities);
         }
         promoted_ids.insert(
             canonical_key.clone(),
@@ -2669,6 +2770,7 @@ pub(crate) fn apply_result_cancellable(
             .filter(|key| !key.is_empty())
             .collect();
         let mut claims: Option<NameClaims> = None;
+        let mut linked_people = LinkedPeople::default();
         for answer in promotions {
             let Some(row) = answer.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
@@ -2729,6 +2831,15 @@ pub(crate) fn apply_result_cancellable(
                     *counts.get_mut("skipped").unwrap() += 1;
                     continue;
                 }
+                let linked =
+                    linked_people.who_has(canonical_name, candidate_type, &existing_entities);
+                if !linked.is_empty() {
+                    if let [id] = linked.as_slice() {
+                        promoted_ids.insert(canonical_key, id.clone());
+                    }
+                    *counts.get_mut("skipped").unwrap() += 1;
+                    continue;
+                }
                 let effective_reserved = reserved_ids_for_promotion(
                     canonical_name,
                     &canonical_key,
@@ -2753,6 +2864,9 @@ pub(crate) fn apply_result_cancellable(
                         if let Some(ref created_id) = id {
                             batch_reserved_ids.insert(created_id.clone());
                             promoted_ids.insert(canonical_key.clone(), created_id.clone());
+                            if candidate_type == "Person" {
+                                linked_people.add(canonical_name, created_id, &existing_entities);
+                            }
                             if let Some(ref mut claim_map) = claims {
                                 claim_map.claim(&canonical_key, created_id, Some(candidate_type));
                             }
@@ -2781,11 +2895,15 @@ pub(crate) fn apply_result_cancellable(
                         }
                         existing_id
                     }
-                    // A merged entity is never created again; the detection is
-                    // not an error, and nothing is attached for it.
-                    Err(solstone_core_facets::FacetEntityWriteError::EntityWrite(
-                        solstone_core_entity::EntityWriteError::IdentityMerged { .. },
-                    )) => {
+                    // A merged entity is never created again, and a hidden one
+                    // never linked; the detection is not an error, and nothing
+                    // is attached for it.
+                    Err(
+                        solstone_core_facets::FacetEntityWriteError::EntityBlocked { .. }
+                        | solstone_core_facets::FacetEntityWriteError::EntityWrite(
+                            solstone_core_entity::EntityWriteError::IdentityMerged { .. },
+                        ),
+                    ) => {
                         *counts.get_mut("skipped").unwrap() += 1;
                         None
                     }
@@ -3376,14 +3494,19 @@ mod tests {
         journal
     }
 
+    fn promotions_of(names: &[&str]) -> Value {
+        names
+            .iter()
+            .map(|name| {
+                serde_json::json!(
+                    {"name": name, "description": "A colleague.", "promote": true, "aliases": []}
+                )
+            })
+            .collect()
+    }
+
     fn promotion_of(name: &str) -> String {
-        serde_json::json!({
-            "promotions": [
-                {"name": name, "description": "A colleague.", "promote": true, "aliases": []}
-            ],
-            "merges": []
-        })
-        .to_string()
+        serde_json::json!({"promotions": promotions_of(&[name]), "merges": []}).to_string()
     }
 
     fn promote(root: &Path, name: &str) {
@@ -3392,8 +3515,13 @@ mod tests {
 
     /// Whom the review that is out links `name` to.
     fn publishes(root: &Path, name: &str, prepared: &PreparedTalent) -> Vec<String> {
-        prepare_publication(root, &promotion_of(name), "work", "20260103", prepared)
-            .unwrap()
+        linked_by(
+            prepare_publication(root, &promotion_of(name), "work", "20260103", prepared).unwrap(),
+        )
+    }
+
+    fn linked_by(actions: Vec<crate::writers::PreparedDailyAction>) -> Vec<String> {
+        actions
             .into_iter()
             .filter_map(|action| match action {
                 crate::writers::PreparedDailyAction::Attachment { change } => {
@@ -3402,6 +3530,21 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// Whom the review that is out links to, and whom one made on request does.
+    /// Neither may fail.
+    fn both_reviews_link(root: &Path, output: Value) -> [Vec<String>; 2] {
+        let output = output.to_string();
+        let prepared = review_that_is_out(root, "20260103");
+        let actions = prepare_publication(root, &output, "work", "20260103", &prepared).unwrap();
+        apply_result(root, &output, "work", "20260103").unwrap();
+        let outcome = root.join("facets/work/entities/20260103_review_outcome.json");
+        let outcome: Value = serde_json::from_slice(&fs::read(outcome).unwrap()).unwrap();
+        assert_eq!(outcome["error"], Value::Null, "{output}");
+        let mut linked = [linked_by(actions), work_entity_ids(root)];
+        linked.iter_mut().for_each(|ids| ids.sort());
+        linked
     }
 
     fn save_person(root: &Path, id: &str, name: &str, hidden: bool) {
@@ -3448,6 +3591,195 @@ mod tests {
             let prepared = review_that_is_out(root, "20260103");
             assert!(publishes(root, name, &prepared).is_empty(), "{name}");
             assert_eq!(publishes(root, "Grace Hopper", &prepared), ["grace_hopper"]);
+        }
+    }
+
+    #[test]
+    fn a_hidden_one_of_the_name_never_stops_the_review() {
+        for (hidden, shown) in [
+            ("jose_garcia", "jose_garcia_2"),
+            ("jose_garcia_2", "jose_garcia"),
+        ] {
+            for name in ["José García", "José García."] {
+                let held = serde_json::json!(
+                    {"id":hidden,"name":"José García","type":"Person","blocked":true}
+                );
+                let journal = journal_with(held, name);
+                let root = journal.path();
+                save_person(root, shown, "José García", false);
+                let promotions = promotions_of(&[name, "Grace Hopper"]);
+                let output = serde_json::json!({"promotions": promotions, "merges": []});
+                let linked = ["grace_hopper", shown];
+                assert_eq!(
+                    both_reviews_link(root, output),
+                    [linked, linked],
+                    "{name}, {hidden} is hidden"
+                );
+            }
+        }
+        // A tool's name is offered even when only a hidden one has it.
+        for shown in [None, Some("atlas_2")] {
+            let held =
+                serde_json::json!({"id":"atlas","name":"Atlas","type":"Tool","blocked":true});
+            let journal = journal_with(held, "Grace Hopper");
+            let root = journal.path();
+            if let Some(id) = shown {
+                let tool = serde_json::json!({"id":id,"name":"Atlas","type":"Tool"});
+                solstone_core_entity::save_entity_identity(root, id, &tool, None).unwrap();
+            }
+            for day in ["20251229", "20251230", "20251231", "20260101", "20260102"] {
+                detect_typed(root, day, &[("Atlas", "Tool")]);
+            }
+            assert!(eligible_names(root, "20260103").contains(&"Atlas".to_owned()));
+            let promotions = promotions_of(&["Atlas", "Grace Hopper"]);
+            let output = serde_json::json!({"promotions": promotions, "merges": []});
+            let linked: Vec<_> = shown.into_iter().chain(["grace_hopper"]).collect();
+            assert_eq!(both_reviews_link(root, output), [linked.clone(), linked]);
+        }
+    }
+
+    #[test]
+    fn one_person_spelled_two_ways_in_a_night_is_saved_once() {
+        let sean = ["Sean O'Brien", "Sean O’Brien"];
+        let robert = ["Robert Lee", "Bob Lee"];
+        for (id, saved, aka, names) in [
+            ("sean_o_brien", "Sean O'Brien", None, sean),
+            ("ada", "Ada", None, sean),
+            ("robert_lee", "Robert Lee", Some("Bob Lee"), robert),
+        ] {
+            for names in [names, [names[1], names[0]]] {
+                let aka: Vec<_> = aka.into_iter().collect();
+                let held = serde_json::json!({"id":id,"name":saved,"aka":aka,"type":"Person"});
+                let journal = journal_with(held, names[0]);
+                let root = journal.path();
+                for day in ["20260101", "20260102"] {
+                    detect(root, day, names[1]);
+                }
+                let output = serde_json::json!({
+                    "promotions": promotions_of(&names),
+                    "merges": [
+                        {"source": names[0], "canonical": names[1], "evidence": "One name."}
+                    ],
+                });
+                // With nobody saved, the first of them is a new person.
+                let new = solstone_core_entity_matching::entity_slug(names[0]);
+                let linked = [if id == "ada" { new.as_str() } else { id }];
+                assert_eq!(
+                    both_reviews_link(root, output),
+                    [linked, linked],
+                    "{names:?}, {saved} is saved"
+                );
+                // Nor are they asked about as two.
+                let asked =
+                    solstone_core_entity::load_merge_candidates(root, Some("work"), None).unwrap();
+                assert!(asked.is_empty(), "{asked:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_name_of_two_people_still_links_the_one_whose_own_it_is() {
+        for names in [["Robert Lee", "Bob Lee"], ["Bob Lee", "Robert Lee"]] {
+            let held = serde_json::json!(
+                {"id":"robert_lee","name":"Robert Lee","aka":["Bob Lee"],"type":"Person"}
+            );
+            let journal = journal_with(held, names[0]);
+            let root = journal.path();
+            save_person(root, "bob_lee", "Bob Lee", false);
+            for day in ["20260101", "20260102"] {
+                detect(root, day, names[1]);
+            }
+            let promotions = promotions_of(&names);
+            let output = serde_json::json!({"promotions": promotions, "merges": []});
+            let linked = ["bob_lee", "robert_lee"];
+            assert_eq!(both_reviews_link(root, output), [linked, linked]);
+        }
+    }
+
+    #[test]
+    fn the_other_name_of_one_namesake_never_links_the_next_one() {
+        let (own, other) = ("Robert Lee", "Bob Lee");
+        let (first, second) = ("robert_lee", "robert_lee_2");
+        // Who has the other name, what is promoted, and whom it links.
+        for (known_as, names, linked) in [
+            (first, &[other, own][..], &[first][..]),
+            (first, &[own, other], &[first]),
+            (first, &[other], &[first]),
+            (second, &[other, own], &[second]),
+            // The plain id is the first one's, and the other name the second's.
+            (second, &[own, other], &[first, second]),
+            (second, &[other], &[second]),
+        ] {
+            let held = serde_json::json!(
+                {"id":known_as,"name":own,"aka":[other],"type":"Person"}
+            );
+            let journal = journal_with(held, own);
+            let root = journal.path();
+            let namesake = if known_as == first { second } else { first };
+            save_person(root, namesake, own, false);
+            for day in ["20260101", "20260102"] {
+                detect(root, day, other);
+            }
+            let promotions = promotions_of(names);
+            let output = serde_json::json!({"promotions": promotions, "merges": []});
+            assert_eq!(
+                both_reviews_link(root, output),
+                [linked, linked],
+                "{names:?}, {known_as} is {other} too"
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_two_linked_people_share_is_suggested_as_neither() {
+        let held = serde_json::json!(
+            {"id":"robert_lee","name":"Robert Lee","aka":["Bob Lee"],"type":"Person"}
+        );
+        let journal = journal_with(held, "Robert Lee");
+        let root = journal.path();
+        let bobby = serde_json::json!(
+            {"id":"bobb_lee","name":"Bobb Lee","aka":["Bob Lee"],"type":"Person"}
+        );
+        solstone_core_entity::save_entity_identity(root, "bobb_lee", &bobby, None).unwrap();
+        for day in ["20260101", "20260102"] {
+            detect(root, day, "Bobb Lee");
+            detect(root, day, "Bob Lee");
+        }
+        let hints = build_review_inputs(root, "work", "20260103").unwrap().hints;
+        assert!(hints.contains(&("Bob Lee".to_owned(), "Bobb Lee".to_owned())));
+        let output = serde_json::json!({
+            "promotions": promotions_of(&["Robert Lee", "Bobb Lee", "Bob Lee"]),
+            "merges": [
+                {"source": "Bob Lee", "canonical": "Bobb Lee", "evidence": "Close names."}
+            ],
+        });
+        let linked = ["bobb_lee", "robert_lee"];
+        assert_eq!(both_reviews_link(root, output), [linked, linked]);
+        for row in solstone_core_entity::load_merge_candidates(root, Some("work"), None).unwrap() {
+            assert_ne!(row["source_slug"], "robert_lee", "{row}");
+        }
+    }
+
+    #[test]
+    fn a_removed_person_stays_removed_while_a_namesake_is_here() {
+        for (gone, here) in [
+            ("ada_lovelace", "ada_lovelace_2"),
+            ("ada_lovelace_2", "ada_lovelace"),
+        ] {
+            let held = serde_json::json!({"id":gone,"name":"Ada Lovelace","type":"Person"});
+            let journal = journal_with(held, "Ada Lovelace");
+            let root = journal.path();
+            save_person(root, here, "Ada Lovelace", false);
+            for id in [gone, here] {
+                let link = root.join("facets/work/entities").join(id);
+                fs::create_dir_all(&link).unwrap();
+                let entity = serde_json::json!({"entity_id": id}).to_string();
+                fs::write(link.join("entity.json"), entity).unwrap();
+            }
+            solstone_core_facets::detach_facet_entity(root, "work", gone).unwrap();
+            assert_eq!(eligible_names(root, "20260103"), ["Grace Hopper"], "{gone}");
+            promote(root, "Ada Lovelace");
+            assert_eq!(work_entity_ids(root), [here], "{gone}");
         }
     }
 
@@ -3869,16 +4201,25 @@ mod tests {
     #[test]
     fn review_never_brings_back_an_entity_the_owner_detached() {
         let mut wrong = Vec::new();
-        // (what has the name, in the order it was added, and which was removed)
-        let cases: [(&[&str], &str); 5] = [
-            (&["Person"], "Person"),
-            (&["Person", "Tool"], "Person"),
-            (&["Tool", "Person"], "Person"),
-            (&["Person", "Tool"], "Tool"),
-            (&["Tool", "Person"], "Tool"),
+        let ada = ["Ada Lovelace", "Ada Lovelace"];
+        // (what has the name, in the order it was added, which was removed, and
+        // the name as saved and as the days have it)
+        let cases: [(&[&str], &str, [&str; 2]); 7] = [
+            (&["Person"], "Person", ada),
+            (&["Person", "Tool"], "Person", ada),
+            (&["Tool", "Person"], "Person", ada),
+            (&["Person", "Tool"], "Tool", ada),
+            (&["Tool", "Person"], "Tool", ada),
+            (&["Person"], "Person", ["Sean O'Brien", "Sean O’Brien"]),
+            // Saved as shan_ben_2.
+            (&["Person"], "Person", ["山本", "山 本"]),
         ];
-        for (kinds, removed) in cases {
+        let both = cases
+            .into_iter()
+            .flat_map(|case| [(case, true), (case, false)]);
+        for ((kinds, removed, [saved, heard]), nightly) in both {
             let root = owner_journal();
+            save_person(root.path(), "shan_ben", "杉本", false);
             let ids: Vec<_> = kinds
                 .iter()
                 .map(|kind| {
@@ -3886,7 +4227,7 @@ mod tests {
                         root.path(),
                         "work",
                         kind,
-                        "Ada Lovelace",
+                        saved,
                         "Owner's note.",
                     )
                     .unwrap();
@@ -3897,7 +4238,7 @@ mod tests {
             solstone_core_facets::detach_facet_entity(root.path(), "work", gone).unwrap();
             // A tool is offered once it came up on five days.
             for day in 3..=7 {
-                let came_up = [("Ada Lovelace", removed), ("Grace Hopper", "Person")];
+                let came_up = [(heard, removed), ("Grace Hopper", "Person")];
                 detect_typed(root.path(), &format!("2026010{day}"), &came_up);
             }
             let offered = build_review_inputs(root.path(), "work", "20260108")
@@ -3907,13 +4248,13 @@ mod tests {
                 .map(|candidate| candidate["name"].as_str().unwrap().to_owned())
                 .collect::<Vec<_>>();
 
-            review_and_publish(
-                root.path(),
-                serde_json::json!([
-                    {"name":"Ada Lovelace","description":"Model's note.","promote":true,"aliases":[]},
-                    {"name":"Grace Hopper","description":"Writes compilers.","promote":true,"aliases":[]},
-                ]),
-            );
+            let promotions = promotions_of(&[heard, "Grace Hopper"]);
+            if nightly {
+                review_and_publish(root.path(), promotions);
+            } else {
+                let output = serde_json::json!({"promotions": promotions, "merges": []});
+                apply_result(root.path(), &output.to_string(), "work", "20260108").unwrap();
+            }
             let here: BTreeSet<_> = work_entity_ids(root.path()).into_iter().collect();
             let expected: BTreeSet<_> = ids
                 .iter()
@@ -3921,20 +4262,20 @@ mod tests {
                 .cloned()
                 .chain(["grace_hopper".to_owned()])
                 .collect();
-            let ada =
+            let link =
                 solstone_core_facets::list_scoped_facet_entities(root.path(), "work", true, true)
                     .unwrap()
                     .into_iter()
                     .find(|entity| entity.entity_id == *gone)
                     .unwrap();
-            let note = &ada.relationship["description"];
+            let note = &link.relationship["description"];
             if offered != ["Grace Hopper"]
                 || here != expected
-                || !ada.detached
+                || !link.detached
                 || note != "Owner's note."
             {
                 wrong.push(format!(
-                    "{removed} removed, {kinds:?} saved: offered {offered:?}, then in the facet {here:?}, {gone} noted {note}"
+                    "{heard}, {removed} removed, {kinds:?} saved, nightly {nightly}: offered {offered:?}, then in the facet {here:?}, {gone} noted {note}"
                 ));
             }
         }

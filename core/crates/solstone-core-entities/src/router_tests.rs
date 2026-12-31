@@ -14129,6 +14129,9 @@ fn telling_whose_a_row_is_reads_each_entity_at_most_once_more() {
 /// was removed from it.
 type Placed<'a> = &'a [(&'a str, &'a str, &'a str, &'a str, bool)];
 
+/// The id a name is taken for, or the two it could be.
+type Meant<'a> = Result<&'a str, [&'a str; 2]>;
+
 fn placed(entities: Placed<'_>) -> Journal {
     let j = Journal::new();
     for (id, name, kind, facet, removed) in entities {
@@ -14222,7 +14225,7 @@ async fn an_id_typed_as_a_name_says_which_of_several_is_meant() {
                 ("atlas_2", "Atlas", "Tool", facet, removed),
                 ("atlas_3", "Atlas", "Tool", facet, removed),
             ];
-            let cases: [(Placed<'_>, &str, Result<&str, [&str; 2]>); 5] = [
+            let cases: [(Placed<'_>, &str, Meant<'_>); 5] = [
                 (&two, "atlas", Ok("atlas")),
                 (&two, "atlas_2", Ok("atlas_2")),
                 (&two, "Atlas", Err(["atlas", "atlas_2"])),
@@ -14394,7 +14397,7 @@ async fn an_id_typed_as_a_name_is_that_entity_only_when_nobody_has_the_name() {
 /// person. Whoever has the name exactly as typed still comes first.
 #[tokio::test]
 async fn a_person_is_found_by_another_spelling_of_the_same_name() {
-    let cases: [(Placed<'_>, &str, Result<&str, [&str; 2]>); 8] = [
+    let cases: [(Placed<'_>, &str, Meant<'_>); 8] = [
         (
             &[("shan_ben", "山本", "Person", "home", false)],
             "山 本",

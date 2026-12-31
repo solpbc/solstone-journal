@@ -167,8 +167,9 @@ fn a_name_several_have_goes_to_the_nearest_type_and_then_the_plain_id() {
 #[test]
 fn a_days_row_stands_for_the_same_named_one_on_its_side() {
     type Saved = &'static [(&'static str, &'static str, &'static str)];
+    type Rows = &'static [(&'static str, &'static str)];
     // (saved, the row's name, its type and the entity it stands for)
-    let cases: [(Saved, &str, &[(&str, &str)]); 8] = [
+    let cases: [(Saved, &str, Rows); 8] = [
         (
             &[("atlas", "Atlas", "Person"), ("atlas_2", "Atlas", "Tool")],
             "Atlas",

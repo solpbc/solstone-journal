@@ -695,7 +695,9 @@ impl<'a> Namesakes<'a> {
         read
     }
 
+    /// Everybody whose name can be `name`, going by its letters alone.
     fn called(&mut self, name: &str) -> &[Rc<Namesake>] {
+        let letters = |name: &str| NameSpelling::new(name).letters().to_owned();
         if self.by_name.is_none() {
             let folders = self
                 .entities_dir
@@ -707,12 +709,13 @@ impl<'a> Namesakes<'a> {
                 if folder.kind == DirEntryKind::Directory
                     && let Some(one) = self.in_folder(&folder.name.to_string_lossy())
                 {
-                    by_name.entry(one.name.clone()).or_default().push(one);
+                    by_name.entry(letters(&one.name)).or_default().push(one);
                 }
             }
             self.by_name = Some(by_name);
         }
-        let named = self.by_name.as_ref().and_then(|names| names.get(name));
+        let named = self.by_name.as_ref();
+        let named = named.and_then(|names| names.get(&letters(name)));
         named.map_or(&[], Vec::as_slice)
     }
 }
@@ -731,7 +734,8 @@ impl KeyedLink<'_> {
     /// share. So a row belongs to whoever has its name, a person for a person's
     /// row and anything else for the rest, and to whoever holds the id only
     /// while nobody does, if they can be who it names. `person` is the name in a
-    /// person's row.
+    /// person's row, which can be another spelling of theirs when it's nobody's
+    /// very name.
     fn answers_to(
         &self,
         name: Option<&str>,
@@ -744,11 +748,16 @@ impl KeyedLink<'_> {
         let (Some(name), Some(own_name)) = (name, self.name.as_deref()) else {
             return self.holds;
         };
-        let has_the_name = |own_name: &str, own_type: Option<&str>| {
-            own_name == name
-                && entity_type_is_person(own_type) == entity_type_is_person(entity_type)
+        let own_side = |own_type: Option<&str>| {
+            entity_type_is_person(own_type) == entity_type_is_person(entity_type)
         };
-        let named = has_the_name(own_name, self.link.entity_type);
+        let respelled = |own_name: &str| {
+            person.is_some_and(|person| {
+                person.relation(&NameSpelling::new(own_name)) == SpellingRelation::Same
+            })
+        };
+        let exact = own_name == name && own_side(self.link.entity_type);
+        let named = exact || (own_side(self.link.entity_type) && respelled(own_name));
         let can_be_them = || {
             person.is_none_or(|person| {
                 !entity_type_is_person(self.link.entity_type)
@@ -760,16 +769,23 @@ impl KeyedLink<'_> {
             return false;
         }
         let distance = type_distance(entity_type, self.link.entity_type);
-        if named && self.holds && distance == Some(0) {
+        if exact && self.holds && distance == Some(0) {
             return true;
         }
-        let mut others = namesakes
+        let others: Vec<_> = namesakes
             .called(name)
             .iter()
             .filter(|other| {
                 other.entity_id != self.link.entity_id
-                    && has_the_name(&other.name, other.entity_type.as_deref())
+                    && own_side(other.entity_type.as_deref())
+                    && (other.name == name || (!exact && respelled(&other.name)))
             })
+            .collect();
+        if !exact && others.iter().any(|other| other.name == name) {
+            return false;
+        }
+        let mut others = others
+            .iter()
             .map(|other| type_distance(entity_type, other.entity_type.as_deref()));
         if !named {
             others.next().is_none()
@@ -862,7 +878,7 @@ impl<'a> DetectedLinkDays<'a> {
             };
             // With a place and a person of the name here, a company's row is
             // the place's.
-            let nearest = named.iter().filter_map(|link| distance(link)).min();
+            let nearest = named.iter().filter_map(&distance).min();
             let place_here = named.iter().any(|keyed| {
                 solstone_core_entity_matching::entity_type_is_place(keyed.link.entity_type)
             });

@@ -556,7 +556,7 @@ fn find_named(
     scoped.retain(|entity| {
         !reserved_ids.contains(&entity.entity_id) && has_the_name(&entity.identity)
     });
-    let in_facet = one_of_the_name(scoped, entity_type, &plain_ids, |entity| {
+    let in_facet = one_of_the_name(scoped, entity_type, &plain_ids, owner, |entity| {
         (&entity.entity_id, &entity.identity)
     })
     .map_err(several)?;
@@ -591,7 +591,7 @@ fn find_named(
             entity_dir,
         });
     }
-    let winner = one_of_the_name(winners, entity_type, &plain_ids, |(id, identity)| {
+    let winner = one_of_the_name(winners, entity_type, &plain_ids, owner, |(id, identity)| {
         (id, identity)
     })
     .map_err(several)?;
@@ -631,7 +631,11 @@ fn attach_or_reactivate(
         let by_id = if owner {
             live_by_exact_id(journal_root, entity_type, name)?
         } else {
-            live_by_name_id(journal_root, entity_type, name, reserved_ids)?
+            let ids = ids_to_look_under(journal_root, entity_type, name, reserved_ids)?;
+            let ids = ids.map_err(|_| FacetEntityWriteError::EntityExists {
+                name: name.to_owned(),
+            })?;
+            live_by_name_id(journal_root, entity_type, name, &ids, reserved_ids)?
         };
         if let Some((entity_id, entity_dir)) = by_id {
             return attach_existing_identity(
@@ -747,26 +751,44 @@ fn attach_or_reactivate(
     })
 }
 
+/// Leaves out the hidden of `named` while one of them is shown. What a model read
+/// is never linked to a hidden entity, so it would stop there.
+fn leave_out_hidden<T>(named: &mut Vec<T>, hidden: impl Fn(&T) -> bool) {
+    if named.iter().any(|one| !hidden(one)) {
+        named.retain(|one| !hidden(one));
+    }
+}
+
+fn is_hidden(identity: &Value) -> bool {
+    identity.get("blocked") == Some(&Value::Bool(true))
+}
+
 /// Which of the entities that have one name is meant by something of
-/// `entity_type`: the nearest type, then the one with the first of `plain_ids`
-/// that any has. One that can't be the same thing is never it. `Err` has the ids
-/// of several that fit as well. `saved` gives an entity's id and identity.
+/// `entity_type`: the nearest type, then a shown one unless the `owner` asks,
+/// then the one with the first of `plain_ids` that any has. One that can't be
+/// the same thing is never it. `Err` has the ids of several that fit as well.
+/// `saved` gives an entity's id and identity.
 fn one_of_the_name<T>(
     named: Vec<T>,
     entity_type: &str,
     plain_ids: &[String],
+    owner: bool,
     saved: impl for<'a> Fn(&'a T) -> (&'a String, &'a Value),
 ) -> Result<Option<T>, Vec<String>> {
     let distance = |entity: &T| type_distance(Some(entity_type), identity_type(saved(entity).1));
     let Some(nearest) = named.iter().filter_map(distance).min() else {
         return Ok(None);
     };
-    // Older builds could link one entity from two folders.
-    let mut seen = BTreeSet::new();
     let mut near: Vec<T> = named
         .into_iter()
-        .filter(|entity| distance(entity) == Some(nearest) && seen.insert(saved(entity).0.clone()))
+        .filter(|entity| distance(entity) == Some(nearest))
         .collect();
+    if !owner {
+        leave_out_hidden(&mut near, |entity| is_hidden(saved(entity).1));
+    }
+    // Older builds could link one entity from two folders.
+    let mut seen = BTreeSet::new();
+    near.retain(|entity| seen.insert(saved(entity).0.clone()));
     let plain = plain_ids
         .iter()
         .find_map(|id| near.iter().position(|entity| saved(entity).0 == id));
@@ -828,17 +850,20 @@ fn ids_to_look_under(
         else {
             continue;
         };
+        let hidden = is_hidden(person.value());
         if identity_name(person.value()) == query {
-            exact.push(id);
+            exact.push((id, hidden));
             continue;
         }
         match spelling.nearest(identity_names(person.value())) {
-            SpellingRelation::Same => same.push(id),
+            SpellingRelation::Same => same.push((id, hidden)),
             SpellingRelation::Unclear if ids.contains(&id) => unclear.push(id),
             _ => {}
         }
     }
-    let named = if exact.is_empty() { same } else { exact };
+    let mut named = if exact.is_empty() { same } else { exact };
+    leave_out_hidden(&mut named, |(_, hidden)| *hidden);
+    let named: Vec<String> = named.into_iter().map(|(id, _)| id).collect();
     if let Some(own) = ids.iter().find(|id| named.contains(id)) {
         return Ok(Ok(vec![own.clone()]));
     }
@@ -850,23 +875,19 @@ fn ids_to_look_under(
     })
 }
 
-/// The live entity, and its folder, that has this name in another spelling or
-/// whose id is one that something of this name and type would have. One that
-/// can't be the same thing is passed over, and so is a person of another name.
+/// The live entity, and its folder, that holds the first of `ids`, which are
+/// [`ids_to_look_under`] for `name`. One that can't be the same thing is passed
+/// over, and so is a person of another name.
 fn live_by_name_id(
     journal_root: &Path,
     entity_type: &str,
     name: &str,
+    ids: &[String],
     reserved_ids: &BTreeSet<String>,
 ) -> Result<Option<(String, String)>, FacetEntityWriteError> {
-    let ids = ids_to_look_under(journal_root, entity_type, name, reserved_ids)?.map_err(|_| {
-        FacetEntityWriteError::EntityExists {
-            name: name.to_owned(),
-        }
-    })?;
     let resolved = read_identity_map(journal_root)?.resolved;
     for id in ids {
-        let Some(directory) = resolved.get(&id).filter(|_| !reserved_ids.contains(&id)) else {
+        let Some(directory) = resolved.get(id).filter(|_| !reserved_ids.contains(id)) else {
             continue;
         };
         let apart = read_entity_identity(journal_root, directory)?.is_some_and(|identity| {
@@ -874,7 +895,7 @@ fn live_by_name_id(
                 || only_shares_id(entity_type, name, identity.value())
         });
         if !apart {
-            return Ok(Some((id, directory.clone())));
+            return Ok(Some((id.clone(), directory.clone())));
         }
     }
     Ok(None)
@@ -1763,6 +1784,7 @@ pub fn prepare_review_promotion_with_reserved_ids(
         named_here,
         entity_type,
         &ids_for_name(name, Some(entity_type)),
+        false,
         |entity| (&entity.entity_id, &entity.identity),
     )
     .map_err(several)?;
@@ -1849,8 +1871,10 @@ pub fn prepare_review_promotion_with_reserved_ids(
         // on the count alone left whole duplicate families permanently
         // unpromotable; refusing when no member holds the id keeps the
         // ambiguity refusal where it is still the honest answer.
-        let found = one_of_the_name(matches, entity_type, &ids, |(id, identity)| (id, identity))
-            .map_err(several)?;
+        let found = one_of_the_name(matches, entity_type, &ids, false, |(id, identity)| {
+            (id, identity)
+        })
+        .map_err(several)?;
         if let Some(found) = found {
             found
         } else if slug.is_empty() {
@@ -1862,7 +1886,8 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 ),
             ));
         } else if let Some((id, directory)) =
-            live_by_name_id(root, entity_type, name, reserved_ids).map_err(|e| e.to_string())?
+            live_by_name_id(root, entity_type, name, &ids, reserved_ids)
+                .map_err(|e| e.to_string())?
         {
             // The id namespace already holds this promotion.  `entity_slug` is
             // the key the store's own identity map is keyed on, so an id match

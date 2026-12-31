@@ -93,6 +93,12 @@ impl NameSpelling {
         !self.letters.is_empty() && self.letters.is_ascii()
     }
 
+    /// The letters and marks alone. Two spellings that are the same have the
+    /// same ones.
+    pub fn letters(&self) -> &str {
+        &self.letters
+    }
+
     pub(crate) fn bare(&self) -> &str {
         &self.bare
     }
