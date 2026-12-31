@@ -1,0 +1,146 @@
+{
+  "precision": "word_interval",
+  "text": "The morning meeting moved to 10 30, so we still have time to review the budget, check the shipping schedule, and call the supplier about the late order.",
+  "fragments": [
+    {
+      "join": "The",
+      "start_sample": 0,
+      "end_sample": 1120
+    },
+    {
+      "join": " morning",
+      "start_sample": 1120,
+      "end_sample": 7200
+    },
+    {
+      "join": " meeting",
+      "start_sample": 7200,
+      "end_sample": 12480
+    },
+    {
+      "join": " moved",
+      "start_sample": 12480,
+      "end_sample": 16960
+    },
+    {
+      "join": " to",
+      "start_sample": 17120,
+      "end_sample": 18880
+    },
+    {
+      "join": " 10",
+      "start_sample": 18880,
+      "end_sample": 23360
+    },
+    {
+      "join": " 30,",
+      "start_sample": 23360,
+      "end_sample": 30080
+    },
+    {
+      "join": " so",
+      "start_sample": 32960,
+      "end_sample": 36960
+    },
+    {
+      "join": " we",
+      "start_sample": 36960,
+      "end_sample": 39200
+    },
+    {
+      "join": " still",
+      "start_sample": 39200,
+      "end_sample": 43680
+    },
+    {
+      "join": " have",
+      "start_sample": 43680,
+      "end_sample": 47040
+    },
+    {
+      "join": " time",
+      "start_sample": 47200,
+      "end_sample": 51840
+    },
+    {
+      "join": " to",
+      "start_sample": 51840,
+      "end_sample": 53920
+    },
+    {
+      "join": " review",
+      "start_sample": 53920,
+      "end_sample": 60000
+    },
+    {
+      "join": " the",
+      "start_sample": 60000,
+      "end_sample": 61760
+    },
+    {
+      "join": " budget,",
+      "start_sample": 61760,
+      "end_sample": 69600
+    },
+    {
+      "join": " check",
+      "start_sample": 72320,
+      "end_sample": 76800
+    },
+    {
+      "join": " the",
+      "start_sample": 76800,
+      "end_sample": 78400
+    },
+    {
+      "join": " shipping",
+      "start_sample": 78400,
+      "end_sample": 85120
+    },
+    {
+      "join": " schedule,",
+      "start_sample": 85120,
+      "end_sample": 93600
+    },
+    {
+      "join": " and",
+      "start_sample": 96640,
+      "end_sample": 99040
+    },
+    {
+      "join": " call",
+      "start_sample": 99040,
+      "end_sample": 103360
+    },
+    {
+      "join": " the",
+      "start_sample": 103360,
+      "end_sample": 105120
+    },
+    {
+      "join": " supplier",
+      "start_sample": 105120,
+      "end_sample": 113760
+    },
+    {
+      "join": " about",
+      "start_sample": 113760,
+      "end_sample": 118400
+    },
+    {
+      "join": " the",
+      "start_sample": 118400,
+      "end_sample": 119840
+    },
+    {
+      "join": " late",
+      "start_sample": 119840,
+      "end_sample": 123520
+    },
+    {
+      "join": " order.",
+      "start_sample": 123520,
+      "end_sample": 129920
+    }
+  ]
+}

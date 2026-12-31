@@ -44,6 +44,11 @@ harness = false
 required-features = ["full-tests", "test-hooks"]
 
 [[test]]
+name = "cohere_coreml_live"
+path = "tests/cohere_coreml_live.rs"
+required-features = ["full-tests"]
+
+[[test]]
 name = "speech_worker_burmese"
 path = "tests/speech_worker_burmese.rs"
 harness = false

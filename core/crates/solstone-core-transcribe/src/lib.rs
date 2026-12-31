@@ -33,6 +33,8 @@ mod audio;
 #[allow(dead_code)]
 mod backend;
 mod speech;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use backend::cohere_coreml;
 pub use backend::confidential::ConfidentialIoPhase;
 #[allow(dead_code)]
 mod config;

@@ -6182,6 +6182,19 @@ required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-transcribe::cohere_coreml_live"
+package = "solstone-core-transcribe"
+target = "cohere_coreml_live"
+set = "component"
+areas = ["audio"]
+platforms = ["macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests"]
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-transcribe::speech_worker_adapter"
 package = "solstone-core-transcribe"
 target = "speech_worker_adapter"

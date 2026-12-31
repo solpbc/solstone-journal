@@ -1,0 +1,236 @@
+{
+  "precision": "word_interval",
+  "text": "今日は朝から雨が降っていたので、駅まで歩くのをやめてバスに乗りました。午後には晴れるそうなので、帰りは公園を通って帰るつもりです。",
+  "fragments": [
+    {
+      "join": "今",
+      "start_sample": 1280,
+      "end_sample": 5120
+    },
+    {
+      "join": "日",
+      "start_sample": 5120,
+      "end_sample": 6400
+    },
+    {
+      "join": "は",
+      "start_sample": 6400,
+      "end_sample": 8960
+    },
+    {
+      "join": "朝",
+      "start_sample": 11520,
+      "end_sample": 15360
+    },
+    {
+      "join": "から",
+      "start_sample": 15360,
+      "end_sample": 20480
+    },
+    {
+      "join": "雨",
+      "start_sample": 21760,
+      "end_sample": 25600
+    },
+    {
+      "join": "が",
+      "start_sample": 25600,
+      "end_sample": 28160
+    },
+    {
+      "join": "降",
+      "start_sample": 28160,
+      "end_sample": 30720
+    },
+    {
+      "join": "って",
+      "start_sample": 30720,
+      "end_sample": 35840
+    },
+    {
+      "join": "いた",
+      "start_sample": 35840,
+      "end_sample": 39680
+    },
+    {
+      "join": "ので",
+      "start_sample": 39680,
+      "end_sample": 40960
+    },
+    {
+      "join": "、駅",
+      "start_sample": 47360,
+      "end_sample": 51200
+    },
+    {
+      "join": "まで",
+      "start_sample": 51200,
+      "end_sample": 56320
+    },
+    {
+      "join": "歩",
+      "start_sample": 56320,
+      "end_sample": 61440
+    },
+    {
+      "join": "く",
+      "start_sample": 61440,
+      "end_sample": 62720
+    },
+    {
+      "join": "の",
+      "start_sample": 62720,
+      "end_sample": 64000
+    },
+    {
+      "join": "を",
+      "start_sample": 64000,
+      "end_sample": 65280
+    },
+    {
+      "join": "や",
+      "start_sample": 65280,
+      "end_sample": 70400
+    },
+    {
+      "join": "めて",
+      "start_sample": 70400,
+      "end_sample": 71680
+    },
+    {
+      "join": "バ",
+      "start_sample": 75520,
+      "end_sample": 80640
+    },
+    {
+      "join": "ス",
+      "start_sample": 80640,
+      "end_sample": 81920
+    },
+    {
+      "join": "に",
+      "start_sample": 81920,
+      "end_sample": 83200
+    },
+    {
+      "join": "乗",
+      "start_sample": 83200,
+      "end_sample": 87040
+    },
+    {
+      "join": "りました",
+      "start_sample": 87040,
+      "end_sample": 90880
+    },
+    {
+      "join": "。午",
+      "start_sample": 97280,
+      "end_sample": 101120
+    },
+    {
+      "join": "後",
+      "start_sample": 101120,
+      "end_sample": 103680
+    },
+    {
+      "join": "には",
+      "start_sample": 103680,
+      "end_sample": 106240
+    },
+    {
+      "join": "晴",
+      "start_sample": 106240,
+      "end_sample": 111360
+    },
+    {
+      "join": "れる",
+      "start_sample": 111360,
+      "end_sample": 112640
+    },
+    {
+      "join": "そう",
+      "start_sample": 112640,
+      "end_sample": 116480
+    },
+    {
+      "join": "な",
+      "start_sample": 116480,
+      "end_sample": 121600
+    },
+    {
+      "join": "ので",
+      "start_sample": 121600,
+      "end_sample": 124160
+    },
+    {
+      "join": "、帰",
+      "start_sample": 128000,
+      "end_sample": 134400
+    },
+    {
+      "join": "り",
+      "start_sample": 134400,
+      "end_sample": 135680
+    },
+    {
+      "join": "は",
+      "start_sample": 135680,
+      "end_sample": 138240
+    },
+    {
+      "join": "公",
+      "start_sample": 140800,
+      "end_sample": 147200
+    },
+    {
+      "join": "園",
+      "start_sample": 147200,
+      "end_sample": 148480
+    },
+    {
+      "join": "を",
+      "start_sample": 148480,
+      "end_sample": 149760
+    },
+    {
+      "join": "通",
+      "start_sample": 149760,
+      "end_sample": 154880
+    },
+    {
+      "join": "って",
+      "start_sample": 154880,
+      "end_sample": 158720
+    },
+    {
+      "join": "帰",
+      "start_sample": 158720,
+      "end_sample": 163840
+    },
+    {
+      "join": "る",
+      "start_sample": 163840,
+      "end_sample": 165120
+    },
+    {
+      "join": "つ",
+      "start_sample": 165120,
+      "end_sample": 167680
+    },
+    {
+      "join": "も",
+      "start_sample": 167680,
+      "end_sample": 171520
+    },
+    {
+      "join": "り",
+      "start_sample": 171520,
+      "end_sample": 172480
+    },
+    {
+      "join": "です。",
+      "start_sample": 172480,
+      "end_sample": 176640
+    }
+  ]
+}

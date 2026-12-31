@@ -3,6 +3,8 @@
 
 //! Host-input collection around the shared pure STT backend choice.
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub mod cohere_coreml;
 pub(crate) mod confidential;
 pub(crate) mod confidential_v2;
 #[cfg(unix)]
