@@ -6599,6 +6599,45 @@ fn note_readers_agree_in_every_scope_and_lookup_state() {
 }
 
 #[test]
+fn a_note_that_says_only_when_it_was_written_has_the_day_it_is_filed_under() {
+    let path = "facets/work/entities/ada/observations.jsonl";
+    let root = indexed(
+        "written-notes",
+        &[
+            ("facets/work/facet.json", r#"{"title":"Work"}"#),
+            (
+                "entities/ada/entity.json",
+                r#"{"id":"ada","name":"Ada Reyes","type":"Person"}"#,
+            ),
+            (
+                "facets/work/entities/ada/entity.json",
+                r#"{"entity_id":"ada"}"#,
+            ),
+            (
+                path,
+                "{\"content\":\"says so\",\"source_day\":\"20260103\"}\n\
+                 {\"content\":\"was written\",\"observed_at\":1767700800000}\n\
+                 {\"content\":\"no day\"}\n",
+            ),
+        ],
+    );
+    let whole = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
+    let read = |day_to| {
+        let scan =
+            crate::scan_indexed_observation_entries(&root, &whole, path, day_to, 4_096).unwrap();
+        let days: Vec<_> = scan.rows.into_iter().map(|row| row.observed_day).collect();
+        let stats = crate::indexed_observation_stats_by_path(&root, &whole, day_to).unwrap();
+        let stats = stats[path].clone();
+        assert_eq!(scan.latest_day, stats.latest_day);
+        (days, stats.note_count, stats.dated_note_count)
+    };
+    let [said, written] = ["20260103", "20260106"].map(|day| Some(day.to_owned()));
+    assert_eq!(read(None), (vec![said.clone(), written, None], 3, 2));
+    assert_eq!(read(Some("20260105")), (vec![said, None], 2, 1));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn note_totals_are_empty_without_an_index_and_an_error_over_a_damaged_one() {
     let whole = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
     let read = |root: &Path| {

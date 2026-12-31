@@ -131,6 +131,9 @@
   if(isGlowHit(hit))return hit.glow_url;
   const activity=activityLink(hit);
   if(activity)return activity;
+  const experience=hit.experience;
+  if(experience)return '/app/experiences/'+encodeURIComponent(experience.day)+'#'+encodeURIComponent(experience.facet)+'/'+encodeURIComponent(experience.id);
+  if(hit.entity)return '/app/entities/#'+encodeURIComponent(hit.entity.id);
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return '/app/entities/#'+encodeURIComponent(path.slice('entity_search:'.length));
   const purchase=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/transaction_(?:rows\.jsonl|summary\.md)$/.exec(path);
@@ -154,8 +157,9 @@
  function sourceLabel(hit){
   if(isGlowHit(hit))return window.JournalI18n.render('journal.window.search.glow.open');
   if(activityLink(hit))return window.JournalI18n.render('journal.window.facets.experiences.action.open.in.activities');
+  if(hit.experience)return window.JournalI18n.render('journal.window.facets.activities.experiences.open');
   const path=String(hit.path||'');
-  if(path.startsWith('entity_search:'))return window.JournalI18n.render('journal.window.search.link.entity');
+  if(hit.entity||path.startsWith('entity_search:'))return window.JournalI18n.render('journal.window.search.link.entity');
   if(/(?:^|\/)location\.md$/.test(path))return window.JournalI18n.render('journal.window.search.link.map');
   if(memoryPath(path))return window.JournalI18n.render('journal.window.search.link.agents');
   return window.JournalI18n.render('journal.window.search.link.transcript');
@@ -342,6 +346,8 @@
    }
   }
   if(showAgentLabel)meta.append(node('span','',hit.agent_label));
+  // A note says whose it is: its own words often don't.
+  if(hit.entity)meta.append(node('span','',hit.entity.name));
   if(hit.facet_title)meta.append(node('span','',hit.facet_title));
   if(streamLabel&&!social){
    const streamSpan=node('span','',streamLabel);

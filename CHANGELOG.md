@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
 - on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and the today view, the thinking view, and search no longer show their retired sections.
 - on the today view and the week view, your experiences now lead "your week". days without an experience still show a line from their daily summary when there is one, and days with an experience no longer show a daily summary line alongside it. when a week finishes with experiences and no daily summary lines, your journal still sends the "your week is ready" notification.
+- in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
 
 ### Fixed
 
@@ -125,6 +126,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
 - in search, the marked words in a result could be ones your search didn't look for, and a word with an accent often wasn't marked. now the words your search matched are marked.
 - in search, you now see a person at the top of the results when you type a Vietnamese name without its marks, or a Japanese or Korean name with a polite ending like さん or 님. a Japanese name with an ending like さん also finds entries that have only the name. an agent can now look someone up by name the same way.
+- in search, an experience now has a link that opens it.
 - in search, a company's type now reads "organization", as it does elsewhere in your journal.
 - a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
 - in search, after a blank line, the rest of an activity's description or details could run into its story, and a line in the story that began with "Topics:" could be missing. now each part is in its place.

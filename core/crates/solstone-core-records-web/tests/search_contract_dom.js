@@ -1090,6 +1090,19 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(p.searches().length, 1);
   });
 
+  await test('a note opens the person it is about, and an experience its own place', async () => {
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    p.searches()[0].answer(answer([{ day: '20260403', total: 2, showing: 2, results: [
+      { path: 'facets/work/entities/old_name/observations.jsonl', day: '20260403', text: 'likes tea', agent_label: 'note', agent: 'observation', entity: { id: 'ada/1', name: 'Ada Reyes' } },
+      { path: 'facets/work/experiences/20260403.jsonl', day: '20260403', text: 'kiln', agent: 'experience', experience: { id: 'exp 1', facet: 'wo/rk', day: '20260402' } },
+    ] }]));
+    await settle();
+    const hrefs = p.q('.search-results').querySelectorAll('a.search-link').map((a) => a.getAttribute('href'));
+    assert.deepStrictEqual(hrefs, ['/app/entities/#ada%2F1', '/app/experiences/20260402#wo%2Frk/exp%201']);
+    assert.ok(p.q('.search-result').querySelector('.search-meta').textContent.includes('Ada Reyes'));
+  });
+
   await test('an entry read in flight across a move, or a new search, draws nothing', async () => {
     const p = page('/app/search/?q=alpha');
     await p.mount();

@@ -3197,6 +3197,13 @@ pub struct IndexedObservationSummary {
     pub oversized_count: usize,
 }
 
+/// The day of an indexed note: the one its text names, else the one it is filed
+/// under. A note that says only when it was written names none.
+fn observation_day(text: Option<&str>, filed: Option<String>) -> Option<String> {
+    solstone_core_format::content::parse_indexed_observation_day(text.unwrap_or_default())
+        .or_else(|| filed.filter(|day| !day.is_empty()))
+}
+
 /// Scan all admitted bounded observation rows of `path` in file (`idx`) order,
 /// optionally omitting dated notes after `day_to` (`YYYYMMDD`, inclusive).
 ///
@@ -3236,7 +3243,7 @@ pub fn scan_indexed_observation_entries(
         .prepare(&format!(
             "SELECT idx, \
              CASE WHEN length(CAST(content AS BLOB)) <= ? THEN content ELSE NULL END, \
-             substr(rtrim(content, char(9, 10, 13, 32)), -48) \
+             substr(rtrim(content, char(9, 10, 13, 32)), -48), day \
              FROM chunks WHERE {} ORDER BY idx",
             plan.where_clause
         ))
@@ -3247,17 +3254,14 @@ pub fn scan_indexed_observation_entries(
                 row.get::<_, i64>(0)?,
                 row.get::<_, Option<String>>(1)?,
                 row.get::<_, Option<String>>(2)?,
+                row.get::<_, Option<String>>(3)?,
             ))
         })
         .map_err(|error| reader.classify(error))?;
     let mut scan = IndexedObservationScan::default();
     for row in rows {
-        let (idx, maybe_content, tail) = row.map_err(|error| reader.classify(error))?;
-        let day_source = maybe_content
-            .as_deref()
-            .or(tail.as_deref())
-            .unwrap_or_default();
-        let obs_day = solstone_core_format::content::parse_indexed_observation_day(day_source);
+        let (idx, maybe_content, tail, day) = row.map_err(|error| reader.classify(error))?;
+        let obs_day = observation_day(maybe_content.as_deref().or(tail.as_deref()), day);
         if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
             && note_day > cutoff
         {
@@ -3384,7 +3388,7 @@ fn observation_summaries(
         .connection
         .prepare(&format!(
             "SELECT chunks.path, {body}, \
-             substr(rtrim(chunks.content, char(9, 10, 13, 32)), -48) \
+             substr(rtrim(chunks.content, char(9, 10, 13, 32)), -48), chunks.day \
              FROM chunks WHERE {}",
             plan.where_clause
         ))
@@ -3395,17 +3399,14 @@ fn observation_summaries(
                 row.get::<_, String>(0)?,
                 row.get::<_, Option<String>>(1)?,
                 row.get::<_, Option<String>>(2)?,
+                row.get::<_, Option<String>>(3)?,
             ))
         })
         .map_err(|error| reader.classify(error))?;
     let mut summaries: BTreeMap<String, IndexedObservationSummary> = BTreeMap::new();
     for row in rows {
-        let (path, maybe_content, tail) = row.map_err(|error| reader.classify(error))?;
-        let day_source = maybe_content
-            .as_deref()
-            .or(tail.as_deref())
-            .unwrap_or_default();
-        let obs_day = solstone_core_format::content::parse_indexed_observation_day(day_source);
+        let (path, maybe_content, tail, day) = row.map_err(|error| reader.classify(error))?;
+        let obs_day = observation_day(maybe_content.as_deref().or(tail.as_deref()), day);
         if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
             && note_day > cutoff
         {

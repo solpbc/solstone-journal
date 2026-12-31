@@ -15,7 +15,9 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
-use solstone_core_convey_http::window_catalog::{ENGLISH, list, response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{
+    ENGLISH, entity_type_label, list, response_locale, strings, text,
+};
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
 use solstone_core_format::content::{is_activity_path, owner_activity, owner_activity_ids};
 use solstone_core_format::markdown::plain_text_from_literal;
@@ -29,7 +31,7 @@ use solstone_core_indexer_query::{
     memory_row_matches_original, open_own_memory_index, read_own_memory_row,
 };
 use solstone_core_journal_io::bounded_read::{JournalReadError, MAX_BYTES, read_text};
-use solstone_core_journal_io::is_day_key;
+use solstone_core_journal_io::{JournalRoot, is_day_key, read_relative_file_bounded};
 use solstone_core_memory_original::{OriginalRead, read_original};
 
 use crate::{owner_text, talent_outputs};
@@ -354,6 +356,12 @@ fn search_response_with_index_in(
     } else {
         BTreeMap::new()
     };
+    let mut experiences = if owner_view {
+        experience_hits(journal_root, &day_hits_vec)
+    } else {
+        BTreeMap::new()
+    };
+    let mut noted = BTreeMap::new();
     let days_on_page = page.len();
     let mut day_results = Vec::new();
     let mut folded_in_all = 0_u64;
@@ -554,6 +562,17 @@ fn search_response_with_index_in(
                 }
                 if let Some(id) = activity_ids.remove(&hit.row_id) {
                     hit_obj["activity_id"] = Value::String(id);
+                }
+                if let Some(experience) = experiences.remove(&hit.row_id) {
+                    hit_obj["experience"] = experience;
+                }
+                if owner_view && let Some((facet, folder)) = note_folder(&hit.metadata.path) {
+                    let about = noted
+                        .entry(hit.metadata.path.clone())
+                        .or_insert_with(|| note_is_about(journal_root, facet, folder));
+                    if let Some(entity) = about {
+                        hit_obj["entity"] = entity.clone();
+                    }
                 }
                 if whole {
                     hit_obj["whole"] = Value::Bool(true);
@@ -1970,6 +1989,12 @@ fn owner_entry_text(path: &str, english: &str, shown: Option<&str>, locale: &str
     if is_facet_entity_path(path) {
         return owner_facet_entity_text(text, locale);
     }
+    if path.starts_with("entity_search:") {
+        return entity_in_owner_words(text, locale);
+    }
+    if note_folder(path).is_some() {
+        return note_without_its_day(english).to_owned();
+    }
     if is_activity_path(path) {
         return owner_activity(text, locale).text;
     }
@@ -1993,6 +2018,92 @@ fn owner_entry_text(path: &str, english: &str, shown: Option<&str>, locale: &str
     } else {
         Cow::Borrowed(text)
     })
+}
+
+/// An entity's own entry opens `Name (Type)`. The type reads in the owner's
+/// words. What is stored, and what an agent reads, keeps its own.
+fn entity_in_owner_words(entry: &str, locale: &str) -> String {
+    let (first, rest) = entry.split_at(entry.find('\n').unwrap_or(entry.len()));
+    match first
+        .strip_suffix(')')
+        .and_then(|line| line.rsplit_once(" ("))
+    {
+        Some((name, stored)) => format!("{name} ({}){rest}", entity_type_label(locale, stored)),
+        None => entry.to_owned(),
+    }
+}
+
+/// A note as it was written. Its day is the one it is listed under.
+fn note_without_its_day(note: &str) -> &str {
+    solstone_core_format::content::parse_indexed_observation_day(note)
+        .and_then(|_| note.rsplit_once("(observed:"))
+        .map_or(note, |(said, _)| said.trim_end())
+}
+
+/// The facet and folder that hold the notes at this path, if it is one.
+fn note_folder(path: &str) -> Option<(&str, &str)> {
+    use solstone_core_format::content::{Family, resolve_spec};
+    resolve_spec(path).filter(|spec| spec.family == Family::Observation)?;
+    let mut parts = path.split('/');
+    Some((parts.nth(1)?, parts.nth(1)?))
+}
+
+/// Whose notes a folder holds. Its link says, because a folder can keep the
+/// name of someone since renamed or merged.
+fn note_is_about(root: &std::path::Path, facet: &str, folder: &str) -> Option<Value> {
+    let link = solstone_core_facets::facet_links::LinkDirs::for_facet(root, facet)
+        .read_link(folder)
+        .ok()??;
+    let record = solstone_core_entity::read_entity_identity(root, &link.entity_id).ok()??;
+    let record = record.value();
+    if solstone_core_entity::entity_is_hidden(record) {
+        return None;
+    }
+    Some(json!({"id": link.entity_id, "name": record["name"].as_str()?}))
+}
+
+/// The Experience each hit was written from, as its page is addressed. Search
+/// lists an entry only while its file still has it in its place.
+fn experience_hits(
+    root: &std::path::Path,
+    days: &[(String, Vec<SearchHit>)],
+) -> BTreeMap<i64, Value> {
+    use solstone_core_format::content::{Family, produce_chunks};
+    const MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
+    let read = |path: &str| {
+        let journal = JournalRoot::open(root).ok()?;
+        let file = read_relative_file_bounded(&journal, std::path::Path::new(path), MAX_FILE_BYTES);
+        let bytes = file.ok()??.bytes;
+        let text = std::str::from_utf8(&bytes).ok()?;
+        Some(produce_chunks(Family::Experience, path, text).chunks)
+    };
+    let mut files = BTreeMap::new();
+    let mut found = BTreeMap::new();
+    for hit in days.iter().flat_map(|(_, hits)| hits) {
+        if hit.metadata.agent != "experience" {
+            continue;
+        }
+        let path = hit.metadata.path.as_str();
+        let written = files
+            .entry(path)
+            .or_insert_with(|| read(path).unwrap_or_default());
+        let experience = usize::try_from(hit.metadata.idx)
+            .ok()
+            .and_then(|at| written.get(at))
+            .filter(|chunk| chunk.content.trim() == hit.text.trim())
+            .and_then(|chunk| {
+                let field = |name| chunk.source.as_ref()?.get(name)?.as_str();
+                Some(json!({
+                    "id": field("id")?,
+                    "facet": field("primary_facet").unwrap_or(&hit.metadata.facet),
+                    "day": field("anchor_day").unwrap_or(&hit.metadata.day),
+                }))
+            });
+        if let Some(experience) = experience {
+            found.insert(hit.row_id, experience);
+        }
+    }
+    found
 }
 
 enum OwnerDisplay {
@@ -4620,6 +4731,127 @@ mod facet_reader_tests {
         assert!(relaxed && text.starts_with('\u{2026}'), "{text}");
         assert_eq!(text.matches("<strong>").count(), 1, "{text}");
         assert!(text.contains("the <strong>kiln</strong> at last"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn a_note_is_listed_under_its_day_and_leads_to_the_person_it_is_about() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        // Renamed since: the folder keeps the first name.
+        write(
+            root,
+            "entities/ada/entity.json",
+            r#"{"id":"ada","name":"Ada Reyes","type":"Person"}"#,
+        );
+        write(
+            root,
+            "facets/work/entities/addie/entity.json",
+            r#"{"entity_id":"ada","description":"Runs the studio."}"#,
+        );
+        write(
+            root,
+            "facets/work/entities/addie/observations.jsonl",
+            "{\"content\":\"Prefers marigold tea\",\"source_day\":\"20260105\"}\n\
+             {\"content\":\"Keeps marigold seeds\",\"observed_at\":1767787200000}\n",
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let found = owner_search(root, "marigold", ENGLISH).await;
+        let listed: Vec<_> = found["days"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|day| {
+                let hit = &day["results"][0];
+                assert_eq!(hit["entity"], json!({"id": "ada", "name": "Ada Reyes"}));
+                [&day["day"], &hit["text"]].map(|value| value.as_str().unwrap().to_owned())
+            })
+            .collect();
+        assert_eq!(
+            listed,
+            [
+                ["20260107", "Keeps <strong>marigold</strong> seeds"],
+                ["20260105", "Prefers <strong>marigold</strong> tea"],
+            ]
+        );
+        // Hidden since it was indexed: its name isn't given.
+        write(
+            root,
+            "entities/ada/entity.json",
+            r#"{"id":"ada","name":"Ada Reyes","type":"Person","blocked":true}"#,
+        );
+        let found = owner_search(root, "marigold", ENGLISH).await;
+        assert!(!found.to_string().contains("Ada Reyes"), "{found}");
+    }
+
+    #[tokio::test]
+    async fn a_type_reads_in_the_owners_words_and_is_stored_in_its_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        write(
+            root,
+            "entities/acme/entity.json",
+            r#"{"id":"acme","name":"Acme (West)","type":"Company"}"#,
+        );
+        write(
+            root,
+            "facets/work/entities/acme/entity.json",
+            r#"{"entity_id":"acme","description":"Makes hinges (Company)","last_seen":"20260105"}"#,
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        for (locale, word) in [(ENGLISH, "organization"), ("fr", "organisation")] {
+            let found = owner_search(root, "hinges", locale).await;
+            assert_eq!(
+                found["days"][0]["results"][0]["text"],
+                format!("Acme (West) ({word}) Makes <strong>hinges</strong> (Company)")
+            );
+        }
+        let agent = SearchQuery {
+            q: Some("hinges".into()),
+            ..Default::default()
+        };
+        let stored = body_to_json(search_response(root.to_path_buf(), agent)).await;
+        let stored = stored["days"][0]["results"][0]["text"].as_str().unwrap();
+        assert!(stored.starts_with("Acme (West) (Company) "), "{stored}");
+    }
+
+    #[tokio::test]
+    async fn an_experience_result_says_where_its_page_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let path = "facets/work/experiences/20260105.jsonl";
+        let experience = |id: &str, title: &str| {
+            json!({
+                "id": id, "title": title, "primary_facet": "work", "anchor_day": "20260105",
+                "started_at": "2026-01-05T09:00:00", "summary": "Fired the kiln.",
+            })
+            .to_string()
+                + "\n"
+        };
+        let first = experience("exp-1", "Studio day");
+        write(root, path, &first);
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let listed = async || {
+            let found = owner_search(root, "kiln", ENGLISH).await;
+            let mut listed: Vec<Value> = (found["days"].as_array().unwrap().iter())
+                .flat_map(|day| day["results"].as_array().unwrap())
+                .map(|hit| {
+                    let text = hit["text"].as_str().unwrap();
+                    json!([hit["experience"], text.contains("Studio day")])
+                })
+                .collect();
+            listed.sort_by_key(Value::to_string);
+            listed
+        };
+        let page = |id: &str| json!({"id": id, "facet": "work", "day": "20260105"});
+        assert_eq!(listed().await, [json!([page("exp-1"), true])]);
+        // Another in its place in the file.
+        write(root, path, &(experience("exp-0", "Early walk") + &first));
+        assert!(listed().await.is_empty());
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        assert_eq!(
+            listed().await,
+            [json!([page("exp-0"), false]), json!([page("exp-1"), true])]
+        );
     }
 
     #[tokio::test]
