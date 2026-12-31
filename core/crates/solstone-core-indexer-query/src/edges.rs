@@ -217,15 +217,14 @@ impl EdgeAliases {
     }
 }
 
+/// What an entity is listed by: the name it has now. A row keeps the name it
+/// was written with, which is all there is for one with no entity.
 fn resolved_name(
     survivor: Option<&str>,
     stored: Option<String>,
     registry: Option<&str>,
 ) -> Option<String> {
-    survivor
-        .map(str::to_owned)
-        .or(stored)
-        .or_else(|| registry.map(str::to_owned))
+    survivor.or(registry).map(str::to_owned).or(stored)
 }
 
 /// The `WITH` head the pair queries start from: CTE `e` holds the stored
@@ -1061,6 +1060,10 @@ fn load_only_with_places(
             continue;
         }
         for (one, other) in [(src, dst), (dst, src)] {
+            // Someone deleted is no company: nothing here lists them.
+            if !aliases.is_live(other) {
+                continue;
+            }
             let beside = if aliases.is_place(other) {
                 &mut beside_place
             } else {

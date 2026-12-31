@@ -765,6 +765,41 @@ fn sharing_moments_with_a_place_is_coming_up_never_attendance() {
 }
 
 #[test]
+fn beside_a_place_someone_gone_or_an_invite_is_still_only_coming_up() {
+    let root = seed(
+        "place_and_nobody_else",
+        &[
+            SeedEdge::new("me", "rome", "co-present", Some("20260501"), "p_1"),
+            SeedEdge::new("me", "gone", "co-present", Some("20260501"), "p_2"),
+            SeedEdge::new("bo", "rome", "co-present", Some("20260501"), "p_3"),
+            // An invite says nobody was there.
+            SeedEdge::new("bo", "ada", "scheduled-with", Some("20260501"), "p_4"),
+            SeedEdge::new("cy", "rome", "co-present", Some("20260501"), "p_5"),
+            SeedEdge::new("cy", "ada", "co-present", Some("20260501"), "p_6"),
+        ],
+    );
+    let mut aliases = EdgeAliases::default();
+    aliases.set_places(["rome".to_owned()]);
+    aliases.set_live_entities(["me", "bo", "cy", "ada", "rome"].map(str::to_owned));
+    let overview = crate::load_network_overview(
+        &root,
+        &default_overview("20260530"),
+        ATTENDANCE,
+        &|_| None,
+        &aliases,
+    )
+    .unwrap();
+    let class = |id: &str| {
+        let row = overview.entities.iter().find(|row| row.entity_id == id);
+        row.map(|row| row.evidence_class.as_str())
+    };
+    assert_eq!(class("bo"), Some("came-up"), "a place and an invite");
+    assert_eq!(class("cy"), Some("attendance"), "a place and someone");
+    assert_eq!(class("me"), Some("came-up"), "a place and someone gone");
+    cleanup(root);
+}
+
+#[test]
 fn history_evidence_class_reads_every_matching_row_not_the_page() {
     let root = seed(
         "history_classes",
@@ -2072,12 +2107,14 @@ fn connections_fallback_to_registry_name_when_other_merges_exist_but_peer_is_unm
 }
 
 #[test]
-fn stored_edge_name_overrides_registry_name() {
-    let mut edge = SeedEdge::new("me", "angela", "scheduled-with", Some("20260105"), "p1");
-    edge.dst_name = Some("Stored Name");
-    let root = seed("stored-overrides-registry", &[edge]);
+fn an_entity_is_listed_by_its_name_now_and_by_the_stored_one_without_an_entity() {
+    let mut angela = SeedEdge::new("me", "angela", "scheduled-with", Some("20260105"), "p1");
+    angela.dst_name = Some("Stored Name");
+    let mut gone = SeedEdge::new("me", "gone", "scheduled-with", Some("20260105"), "p2");
+    gone.dst_name = Some("Gone Name");
+    let root = seed("name-now-over-stored", &[angela, gone]);
     let mut aliases = EdgeAliases::default();
-    aliases.set_entity_names([("angela".to_string(), "Registry Name".to_string())]);
+    aliases.set_entity_names([("angela".to_string(), "Name Now".to_string())]);
 
     let network = crate::load_entity_network(
         &root,
@@ -2088,19 +2125,6 @@ fn stored_edge_name_overrides_registry_name() {
         &aliases,
     )
     .unwrap();
-    assert_eq!(network.neighbors[0].name.as_deref(), Some("Stored Name"));
-
-    let history = crate::load_edge_evidence(
-        &root,
-        "me",
-        "angela",
-        &EdgeEvidenceRequest::default(),
-        ATTENDANCE,
-        &aliases,
-    )
-    .unwrap();
-    assert_eq!(history.peer_name.as_deref(), Some("Stored Name"));
-
     let overview = crate::load_network_overview(
         &root,
         &default_overview("20260110"),
@@ -2109,12 +2133,22 @@ fn stored_edge_name_overrides_registry_name() {
         &aliases,
     )
     .unwrap();
-    let peer = overview
-        .entities
-        .iter()
-        .find(|e| e.entity_id == "angela")
-        .expect("peer");
-    assert_eq!(peer.name.as_deref(), Some("Stored Name"));
+    for (id, name) in [("angela", "Name Now"), ("gone", "Gone Name")] {
+        let neighbor = network.neighbors.iter().find(|row| row.entity_id == id);
+        assert_eq!(neighbor.unwrap().name.as_deref(), Some(name));
+        let listed = overview.entities.iter().find(|row| row.entity_id == id);
+        assert_eq!(listed.unwrap().name.as_deref(), Some(name));
+        let history = crate::load_edge_evidence(
+            &root,
+            "me",
+            id,
+            &EdgeEvidenceRequest::default(),
+            ATTENDANCE,
+            &aliases,
+        )
+        .unwrap();
+        assert_eq!(history.peer_name.as_deref(), Some(name));
+    }
 
     cleanup(root);
 }
