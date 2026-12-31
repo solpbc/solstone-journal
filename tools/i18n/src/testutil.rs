@@ -3779,15 +3779,6 @@ fn test_sharded_translations_scoped_ack_and_english_edit_staleness() {
         "expected stale fault, got {stale_faults:?}"
     );
 
-    assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "lock".into(),
-            cat.as_os_str().into(),
-            "--split".into()
-        ]),
-        0
-    );
     // Unit B lands shard-b.ftl and acknowledges ONLY link.test.second -> unit A stays stale!
     fs::write(
         shard_dir.join("unit-b.ftl"),
@@ -5647,7 +5638,36 @@ fn split_lock_publishes_only_complete_generations() {
         "lock-syntax"
     );
     fs::write(&path, data).unwrap();
-    fs::write(cat.join(&paths[0]), b"{}").unwrap();
+    let part: serde_json::Value =
+        serde_json::from_slice(&fs::read(cat.join(&paths[0])).unwrap()).unwrap();
+    for mutation in ["locale", "unknown", "duplicate"] {
+        let mut damaged = part.clone();
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        match mutation {
+            "locale" => damaged["locale"] = "it".into(),
+            "unknown" => damaged["rows"][0]["id"] = "aaa.foreign".into(),
+            _ => {
+                let row = damaged["rows"][0].clone();
+                damaged["rows"].as_array_mut().unwrap().insert(0, row);
+                manifest["acknowledgments"] =
+                    (manifest["acknowledgments"].as_u64().unwrap() + 1).into();
+            }
+        }
+        let bytes = serde_json::to_vec(&damaged).unwrap();
+        let digest = crate::hexutil::sha256_hex(&bytes);
+        fs::write(cat.join(format!("source-lock.d/{digest}.json")), bytes).unwrap();
+        manifest["parts"][0]["sha256"] = digest.into();
+        assert_eq!(
+            crate::split_lock::load(&path, &serde_json::to_vec(&manifest).unwrap())
+                .unwrap_err()
+                .rule,
+            "lock-syntax"
+        );
+    }
+    let mut changed = part;
+    changed["rows"][0]["contract"] = "0".repeat(64).into();
+    fs::write(cat.join(&paths[0]), changed.to_string()).unwrap();
     assert_eq!(
         SourceLock::load_from_file(&path).unwrap_err().rule,
         "lock-syntax"
@@ -5658,4 +5678,58 @@ fn split_lock_publishes_only_complete_generations() {
         "lock-missing"
     );
     fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn split_lock_refreshes_only_the_reviewed_cell() {
+    use crate::freshness::{LocaleAck, SourceLock};
+    let cat = build_draft_test_catalog("split_scoped");
+    let path = cat.join("source-lock.json");
+    fs::write(
+        cat.join("translations/es-419.ftl"),
+        "link.test.hello = hola\nlink.test.second = abre tu diario\n",
+    )
+    .unwrap();
+    let mut expected = SourceLock::load_from_file(&path).unwrap();
+    expected.lock_version = 2;
+    for m in &mut expected.messages {
+        if matches!(m.id.as_str(), "link.test.hello" | "link.test.second") {
+            for tag in ["de", "es-419"] {
+                m.locales.push(LocaleAck {
+                    locale: tag.into(),
+                    source: "0".repeat(64),
+                    contract: "1".repeat(64),
+                    protected: "2".repeat(64),
+                });
+            }
+        }
+    }
+    expected.save_to_file(&path).unwrap();
+    let lock = |args: &[&str]| {
+        let mut argv = vec!["i18n-catalog".into(), "lock".into(), cat.as_os_str().into()];
+        argv.extend(args.iter().map(std::ffi::OsString::from));
+        crate::cli::run(argv)
+    };
+    assert_eq!(lock(&[]), 0);
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), expected);
+    assert_eq!(
+        lock(&["--acknowledge", "es-419", "--id", "link.test.hello"]),
+        0
+    );
+    let m = expected
+        .messages
+        .iter_mut()
+        .find(|m| m.id == "link.test.hello")
+        .unwrap();
+    m.locales[1] = LocaleAck {
+        locale: "es-419".into(),
+        source: m.source.clone(),
+        contract: m.contract.clone(),
+        protected: m.protected.clone(),
+    };
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), expected);
+    fs::remove_file(&path).unwrap();
+    assert_ne!(lock(&[]), 0);
+    assert!(!path.exists());
+    fs::remove_dir_all(cat).unwrap();
 }
