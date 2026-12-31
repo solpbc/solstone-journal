@@ -1037,6 +1037,16 @@ async function run() {
     'daygrid today cell is 20261001'
   );
 
+  // Drawn again, a calendar shows the days that were chosen before.
+  const chosenDays = { data: { coverage: { start: '20260901', end: '20261031' }, days: { 20260915: 3 } }, mode: 'select', range: { from: '20260914', to: '20260916' } };
+  const classOf = (day) => gridHost.querySelector(`[data-daygrid-date="${day}"]`).className;
+  context.window.DayGrid.mount(gridHost, chosenDays);
+  assert.match(classOf('20260914'), /range-endpoint/);
+  assert.match(classOf('20260915'), /range-inner/);
+  assert.match(classOf('20260917'), /range-outside/);
+  context.window.DayGrid.mount(gridHost, { ...chosenDays, range: null });
+  assert.doesNotMatch(classOf('20260915'), /range-/);
+
   // On a return to Year, WebKit can give the grid its scrolling style a frame late.
   const schedule = context.requestAnimationFrame;
   for (const interrupt of ['none', 'wheel', 'scroll', 'remount', 'styled']) {

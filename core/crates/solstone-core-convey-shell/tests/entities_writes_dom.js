@@ -5285,6 +5285,86 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(many.j.pairs.length, 10);
   });
 
+  // ---- a facet's notes by day
+
+  // Sixty notes on p1 in work, one a day from September 1, and the newest fifty on the page.
+  // The first was written down last, and the second has no day of its own.
+  const byDay = (n) => new Date(Date.UTC(2026, 8, n)).toISOString().slice(0, 10).replaceAll('-', '');
+  const dayed = (j) => {
+    j.dayed = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, content: `note ${i + 1}`, observed_at: Date.UTC(2026, 8, i + 1, 12), source_day: byDay(i + 1) }));
+    j.dayed[0].observed_at = Date.UTC(2026, 11, 1);
+    j.dayed[1].source_day = null;
+    j.reads.unshift(
+      [/^\/app\/entities\/api\/work\/entity\/p1$/, () => {
+        const { entity_id: id, ...entity } = j.entities.get('p1');
+        return { entity: { ...entity, id }, observations: j.dayed.slice(-50).reverse(), total: j.dayed.length, has_more: true };
+      }],
+      [/^\/app\/entities\/api\/work\/entity\/p1\/grid$/, () => ({ days: Object.fromEntries(j.dayed.map((_, i) => [byDay(i + 1), 1])) })],
+      [/^\/app\/entities\/api\/work\/observations$/, (query) => {
+        if (j.noNotes) return j.noNotes();
+        const items = j.dayed.filter((one) => one.id > Number(query.get('after_id'))).slice(0, 25);
+        return { items, total: j.dayed.length, has_more: items.at(-1)?.id !== j.dayed.length };
+      }],
+    );
+  };
+  const openDays = async () => {
+    const p = await open('/app/entities/?facet=work#p1', dayed);
+    p.window.JournalClock.dayKey = (day) => day.toISOString().slice(0, 10).replaceAll('-', '');
+    p.window.DayGrid = {
+      gate: () => ({ ok: true }),
+      mount: (_host, options) => {
+        p.marked = options.range;
+        p.choose = (from, to) => options.onRange({ from: byDay(from), to: byDay(to) });
+      },
+      legend() {},
+    };
+    await linkBack(p);
+    return p;
+  };
+  const notesNow = (p) => p.byId('detail-observations').querySelectorAll('.observation-content').map((node) => node.textContent);
+  const notesText = (p) => p.byId('detail-observations').textContent;
+  const noNotes = (p) => p.window.JournalI18n.render('journal.window.entities.observation.none.with.entity', [['entity_name', 'Person p1']]);
+  const showAll = (p) => p.byId('detail-observations').querySelector('.entity-observation-show-all');
+
+  await test('days chosen that are older than the notes on the page: their notes are read, and stay chosen when the owner is back', async () => {
+    const p = await openDays();
+    p.choose(1, 3);
+    assert.ok(!notesText(p).includes(noNotes(p)), 'nothing says there are none while they are read');
+    await settle();
+    assert.deepStrictEqual(notesNow(p), ['note 3', 'note 2', 'note 1']);
+    await linkBack(p, () => { p.j.dayed[2].content = 'note 3, changed'; });
+    assert.deepStrictEqual(notesNow(p), ['note 3, changed', 'note 2', 'note 1']);
+    assert.deepStrictEqual({ ...p.marked }, { from: byDay(1), to: byDay(3) }, 'the calendar still shows them as chosen');
+    p.choose(9, 12);
+    assert.deepStrictEqual(notesNow(p), ['note 12', 'note 11', 'note 10', 'note 9']);
+  });
+
+  await test('all of someone\'s notes go by the day they are about, whenever they were written down', async () => {
+    const p = await openDays();
+    showAll(p).click();
+    await settle();
+    assert.deepStrictEqual(notesNow(p), Array.from({ length: 60 }, (_, i) => `note ${60 - i}`));
+  });
+
+  await test('older days whose notes can\'t be read: it says so, nothing says there are none, and all of them can still be asked for', async () => {
+    const p = await openDays();
+    const unread = p.window.JournalI18n.render('journal.window.entities.window.explanation.failed.to.load.observations');
+    p.j.noNotes = refusal(500, 'entity_operation_failed');
+    p.choose(1, 3);
+    await settle();
+    assert.ok(!notesText(p).includes(noNotes(p)));
+    assert.ok(notesText(p).includes(unread));
+    p.choose(9, 12);
+    await settle();
+    assert.deepStrictEqual(notesNow(p), ['note 12', 'note 11'], 'two of the four are among the newest');
+    assert.ok(notesText(p).includes(unread), 'some of them don\'t pass for all of them');
+    delete p.j.noNotes;
+    showAll(p).click();
+    await settle();
+    assert.strictEqual(notesNow(p).length, 60);
+    assert.ok(!notesText(p).includes(unread));
+  });
+
   return cases;
 };
 

@@ -502,6 +502,10 @@
       appPath: options?.appPath || '',
       monthLinks: Boolean(options?.monthLinks),
       onRange: typeof options?.onRange === 'function' ? options.onRange : null,
+      // The days already chosen, when a calendar is drawn again.
+      range: validDay(options?.range?.from) && validDay(options.range.to)
+        ? { from: options.range.from, to: options.range.to }
+        : null,
       today: validDay(options?.today) ? options.today : todayString(),
       granularity: options?.granularity === 'week' ? 'week' : 'day',
       encode: options?.encode === 'presence' ? 'presence' : 'heat',
@@ -632,7 +636,7 @@
     let armedCell = null;
     let selectionAnchor = null;
     let previewDay = null;
-    let selectedRange = null;
+    let selectedRange = config.range;
     let dragStartDay = null;
     let suppressNextSelectClick = false;
     const coarsePointer = Boolean(
@@ -697,6 +701,8 @@
         }
       }
     }
+
+    if (selectedRange) syncRangeClasses();
 
     function startAnchor(day) {
       selectionAnchor = day;

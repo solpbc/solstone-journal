@@ -5333,7 +5333,7 @@ function beginDetailObservationOpen() {
     hasSharedConnections: false,
     hasMore: false,
     totalCount: 0,
-    loadingAll: false,
+    allRead: null,
     mode: 'default',
     range: null,
     gridData: null,
@@ -5361,9 +5361,12 @@ function detailObservationTokenCurrent(token) {
   return token === detailObservationOpenToken && token === detailObservationState.token;
 }
 
-function observationSourceDay(obs) {
-  const day = obs && typeof obs === 'object' ? obs.source_day : null;
-  return typeof day === 'string' && /^\d{8}$/.test(day) ? day : null;
+// The day a note is about, as the journal counts it: its own, or else the one it was
+// written down on.
+function observationDay(obs) {
+  const day = String(obs?.source_day || '').replaceAll('-', '');
+  if (/^\d{8}$/.test(day)) return day;
+  return Number(obs?.observed_at) > 0 ? window.JournalClock.dayKey(new Date(Number(obs.observed_at))) : null;
 }
 
 // A recording's key: its start clock and length, maybe a suffix.
@@ -5571,6 +5574,7 @@ function renderObservationDayGridForState() {
     data,
     mode: 'select',
     unit,
+    range: detailObservationState.range,
     onRange: setObservationGridRange,
   });
   window.DayGrid.legend(legend, { unit, data });
@@ -5637,6 +5641,8 @@ function setObservationGridRange(range) {
   }
   detailObservationState.mode = 'range';
   detailObservationState.range = next;
+  // The calendar has every note, and the page may have only the newest.
+  if (detailObservationState.hasMore && !detailObservationState.allRead) fetchAllDetailObservations();
   renderObservationGridControls();
   renderDetailObservationsForState();
 }
@@ -5653,11 +5659,16 @@ function clearObservationGridRange() {
   }
 }
 
+// Reads all of their notes in this facet, for the days or the whole list the owner has
+// chosen. What is shown stays until then, and if they can't be read.
 async function fetchAllDetailObservations() {
-  const entity = detailObservationState.entity || currentDetailEntity;
-  if (!entity || !entity.id || detailObservationState.loadingAll) return;
-  detailObservationState.loadingAll = true;
-  const currentToken = detailObservationState.token;
+  const state = detailObservationState;
+  const entity = state.entity || currentDetailEntity;
+  if (!entity?.id) return;
+  const read = {};
+  state.allRead = read;
+  state.allFailed = false;
+  const current = () => detailObservationTokenCurrent(state.token) && state.allRead === read;
   try {
     // Walk every live row by id cursor from the start: stable under an
     // update (id unchanged), an append (higher id) and a retirement (nothing
@@ -5670,7 +5681,7 @@ async function fetchAllDetailObservations() {
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error(window.JournalI18n.render('journal.window.entities.window.explanation.failed.to.load.observations'));
       const data = await res.json();
-      if (!detailObservationTokenCurrent(currentToken)) return;
+      if (!current()) return;
       const items = Array.isArray(data.items) ? data.items : [];
       if (items.length === 0) break;
       for (const item of items) {
@@ -5681,37 +5692,34 @@ async function fetchAllDetailObservations() {
       afterId = last.id;
       hasMore = Boolean(data.has_more);
     }
-    if (!detailObservationTokenCurrent(currentToken)) return;
-    const all = [...byId.values()].sort((a, b) => {
-      const ta = Number(a.observed_at) || 0;
-      const tb = Number(b.observed_at) || 0;
-      if (tb !== ta) return tb - ta;
-      return (Number(b.id) || 0) - (Number(a.id) || 0);
-    });
-    detailObservationState.observations = all;
-    detailObservationState.hasMore = false;
-    detailObservationState.mode = 'all';
-    detailObservationState.range = null;
-    renderObservationGridControls();
-    renderDetailObservationsForState();
+    if (!current()) return;
+    state.observations = [...byId.values()]
+      .map((obs) => ({ obs, day: observationDay(obs) || '' }))
+      .sort((a, b) => b.day.localeCompare(a.day)
+        || (Number(b.obs.observed_at) || 0) - (Number(a.obs.observed_at) || 0)
+        || b.obs.id - a.obs.id)
+      .map(({ obs }) => obs);
+    state.hasMore = false;
   } catch (err) {
     console.error('Failed to load all observations:', err);
-  } finally {
-    if (detailObservationTokenCurrent(currentToken)) {
-      detailObservationState.loadingAll = false;
-    }
+    if (current()) state.allFailed = true;
   }
+  if (!current()) return;
+  state.allRead = null;
+  renderObservationGridControls();
+  renderDetailObservationsForState();
 }
 
 function showAllDetailObservations() {
-  if (detailObservationState.hasMore) {
-    fetchAllDetailObservations();
-  } else {
-    detailObservationState.mode = 'all';
-    detailObservationState.range = null;
-    renderObservationGridControls();
-    renderDetailObservationsForState();
+  const state = detailObservationState;
+  state.mode = 'all';
+  state.range = null;
+  if (state.hasMore) {
+    if (!state.allRead) fetchAllDetailObservations();
+    return;
   }
+  renderObservationGridControls();
+  renderDetailObservationsForState();
 }
 
 function observationsForDetailState() {
@@ -5724,12 +5732,12 @@ function observationsForDetailState() {
   if (detailObservationState.mode === 'range' && detailObservationState.range) {
     const range = detailObservationState.range;
     return observations.filter((obs) => {
-      const day = observationSourceDay(obs);
+      const day = observationDay(obs);
       return day && day >= range.from && day <= range.to;
     });
   }
   if (detailObservationState.defaultDay) {
-    return observations.filter((obs) => observationSourceDay(obs) === detailObservationState.defaultDay);
+    return observations.filter((obs) => observationDay(obs) === detailObservationState.defaultDay);
   }
   return observations;
 }
@@ -6242,8 +6250,8 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
 function renderObservationList(entity, observations, options = {}) {
   const obsContainer = document.getElementById('detail-observations');
   const rows = Array.isArray(observations) ? observations : [];
+  obsContainer.replaceChildren();
   if (rows.length > 0) {
-    obsContainer.replaceChildren();
     if (options.heading) {
       const heading = document.createElement('div');
       heading.className = 'entity-observation-list-heading';
@@ -6256,18 +6264,23 @@ function renderObservationList(entity, observations, options = {}) {
       list.appendChild(renderObservationItem(obs));
     });
     obsContainer.appendChild(list);
-    if (options.footer) {
-      const footer = document.createElement('div');
-      footer.className = 'entity-observation-footer';
-      footer.appendChild(options.footer);
-      obsContainer.appendChild(footer);
-    }
-  } else {
-    obsContainer.innerHTML = '<span class="observations-empty"></span>';
+  }
+  if (options.footer) {
+    const footer = document.createElement('div');
+    footer.className = 'entity-observation-footer';
+    footer.appendChild(options.footer);
+    obsContainer.appendChild(footer);
+  } else if (!rows.length) {
+    // There are none, or they are still being read.
     const emptyKey = (detailObservationState.mode === 'default' && detailObservationState.hasSharedConnections)
       ? 'journal.window.entities.observation.none.with.entity.shared'
       : 'journal.window.entities.observation.none.with.entity';
-    obsContainer.querySelector('.observations-empty').textContent = entityWindowText(emptyKey, { entity_name: entity.name });
+    const empty = document.createElement('span');
+    empty.className = 'observations-empty';
+    empty.textContent = options.loading
+      ? window.JournalI18n.render('journal.window.entities.visible.text.loading')
+      : entityWindowText(emptyKey, { entity_name: entity.name });
+    obsContainer.appendChild(empty);
   }
 }
 
@@ -6286,18 +6299,32 @@ function renderDetailObservationsForState() {
     });
   }
 
-  const hasMore = Boolean(detailObservationState.hasMore || detailObservationState.observations_has_more);
+  const { hasMore } = detailObservationState;
+  const inRange = detailObservationState.mode === 'range';
   const isDefaultDay = detailObservationState.mode === 'default' && detailObservationState.defaultDay;
 
+  if (hasMore && inRange && detailObservationState.allRead) {
+    // Only some of the notes on those days are here so far.
+    renderObservationList(entity, [], { loading: true });
+    return;
+  }
   if (hasMore) {
-    const n = detailObservationState.observations.length;
+    const n = rows.length;
     const footerContainer = document.createElement('div');
     footerContainer.className = 'entity-observation-disclosure-container';
-    const disclosure = document.createElement('span');
-    disclosure.className = 'entity-observation-disclosure-text';
-    disclosure.textContent = window.JournalI18n.render('journal.window.entities.observation.disclosure', [...entityCountArgs('visible', n, n.toLocaleString(window.JournalI18n?.formatLocale)), ...entityCountArgs('total', totalCount, totalCount.toLocaleString(window.JournalI18n?.formatLocale))]);
-    footerContainer.appendChild(disclosure);
-    footerContainer.appendChild(document.createTextNode(' '));
+    if (detailObservationState.allFailed && !isDefaultDay) {
+      const unread = document.createElement('span');
+      unread.className = 'entity-observation-disclosure-text';
+      unread.setAttribute('role', 'alert');
+      unread.textContent = window.JournalI18n.render('journal.window.entities.window.explanation.failed.to.load.observations');
+      footerContainer.append(unread, ' ');
+    } else if (n && !inRange) {
+      const disclosure = document.createElement('span');
+      disclosure.className = 'entity-observation-disclosure-text';
+      disclosure.textContent = window.JournalI18n.render('journal.window.entities.observation.disclosure', [...entityCountArgs('visible', n, n.toLocaleString(window.JournalI18n?.formatLocale)), ...entityCountArgs('total', totalCount, totalCount.toLocaleString(window.JournalI18n?.formatLocale))]);
+      footerContainer.appendChild(disclosure);
+      footerContainer.appendChild(document.createTextNode(' '));
+    }
     const showAllButton = document.createElement('button');
     showAllButton.type = 'button';
     showAllButton.className = 'entity-observation-show-all';
@@ -6305,7 +6332,7 @@ function renderDetailObservationsForState() {
     showAllButton.onclick = showAllDetailObservations;
     footerContainer.appendChild(showAllButton);
     options.footer = footerContainer;
-  } else if (isDefaultDay) {
+  } else if (isDefaultDay && totalCount) {
     const showAllButton = document.createElement('button');
     showAllButton.type = 'button';
     showAllButton.className = 'entity-observation-show-all';
@@ -12135,9 +12162,10 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
 
   // Observations
   detailObservationState.entity = entity;
-  const all = again && detailObservationState.mode === 'all';
-  if (all) fetchAllDetailObservations();
+  // The days or the whole list the owner has chosen need more than the newest.
+  if (again && detailObservationState.mode !== 'default' && detailData?.has_more) fetchAllDetailObservations();
   else {
+    detailObservationState.allRead = null;
     detailObservationState.observations = Array.isArray(observations) ? observations : [];
     detailObservationState.hasMore = Boolean(detailData && detailData.has_more);
   }
