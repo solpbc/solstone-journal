@@ -24,8 +24,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_dns::{MxRecord, SrvLookupOutcome, lookup_mx, lookup_srv, lookup_txt};
 use solstone_core_oauth::discovery::{AuthorizationServerMetadata, discover_authorization_server};
 use solstone_core_oauth::ssrf::{
-    HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError, SsrfHttpsClient,
-    classify_unusable_ip, validate_https_url,
+    HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError, SsrfHttpsClient, validate_https_url,
 };
 
 use crate::error::Result;
@@ -2177,7 +2176,7 @@ fn is_safe_remote_imap_host(raw: &str) -> Option<String> {
         return None;
     }
     if let Ok(ip) = host.parse::<IpAddr>()
-        && classify_unusable_ip(ip).is_some()
+        && solstone_core_dns::unusable_ip(ip)
     {
         return None;
     }

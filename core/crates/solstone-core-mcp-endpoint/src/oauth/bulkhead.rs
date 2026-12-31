@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::Notify;
 use tokio::time::{Instant, sleep_until};
 
-use super::cimd::canonicalize_ip;
+use solstone_core_dns::canonicalize_ip;
 
 const CIMD_GLOBAL_PERMITS: usize = 16;
 const CIMD_PER_SOURCE_PERMITS: usize = 2;

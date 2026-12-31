@@ -6,7 +6,7 @@
 
 use std::fmt;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream, ToSocketAddrs};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -148,153 +148,6 @@ fn split_path_query(path_query: &str) -> Option<(String, Option<String>)> {
         Some((path, query)) => Some((path.to_owned(), Some(query.to_owned()))),
         None => Some((path_query.to_owned(), None)),
     }
-}
-
-/// Why a resolved address must not be contacted by outbound SSRF-safe fetches.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum UnusableIpClass {
-    Unspecified,
-    Loopback,
-    Private,
-    LinkLocal,
-    Multicast,
-    ReservedDocumentation,
-    Broadcast,
-}
-
-/// Map IPv4-mapped IPv6 (`::ffff:a.b.c.d`) to IPv4; leave every other address unchanged.
-pub fn canonicalize_ip(ip: IpAddr) -> IpAddr {
-    match ip {
-        IpAddr::V6(v6) => v6.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(ip),
-        IpAddr::V4(_) => ip,
-    }
-}
-
-/// Classify an IP address that must not be contacted by outbound OAuth HTTP requests.
-pub fn classify_unusable_ip(ip: IpAddr) -> Option<UnusableIpClass> {
-    match canonicalize_ip(ip) {
-        IpAddr::V4(address) => classify_v4(address),
-        IpAddr::V6(address) => classify_v6(address),
-    }
-}
-
-fn classify_v4(address: Ipv4Addr) -> Option<UnusableIpClass> {
-    if address.is_broadcast() {
-        return Some(UnusableIpClass::Broadcast);
-    }
-    let bits = u32::from(address);
-    if in_range(
-        bits,
-        Ipv4Addr::new(0, 0, 0, 0),
-        Ipv4Addr::new(0, 255, 255, 255),
-    ) {
-        return Some(UnusableIpClass::Unspecified);
-    }
-    if address.is_loopback() {
-        return Some(UnusableIpClass::Loopback);
-    }
-    if in_range(
-        bits,
-        Ipv4Addr::new(10, 0, 0, 0),
-        Ipv4Addr::new(10, 255, 255, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(100, 64, 0, 0),
-        Ipv4Addr::new(100, 127, 255, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(172, 16, 0, 0),
-        Ipv4Addr::new(172, 31, 255, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(192, 168, 0, 0),
-        Ipv4Addr::new(192, 168, 255, 255),
-    ) {
-        return Some(UnusableIpClass::Private);
-    }
-    if in_range(
-        bits,
-        Ipv4Addr::new(169, 254, 0, 0),
-        Ipv4Addr::new(169, 254, 255, 255),
-    ) {
-        return Some(UnusableIpClass::LinkLocal);
-    }
-    if in_range(
-        bits,
-        Ipv4Addr::new(224, 0, 0, 0),
-        Ipv4Addr::new(239, 255, 255, 255),
-    ) {
-        return Some(UnusableIpClass::Multicast);
-    }
-    if in_range(
-        bits,
-        Ipv4Addr::new(192, 0, 2, 0),
-        Ipv4Addr::new(192, 0, 2, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(198, 51, 100, 0),
-        Ipv4Addr::new(198, 51, 100, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(203, 0, 113, 0),
-        Ipv4Addr::new(203, 0, 113, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(192, 0, 0, 0),
-        Ipv4Addr::new(192, 0, 0, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(192, 88, 99, 0),
-        Ipv4Addr::new(192, 88, 99, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(198, 18, 0, 0),
-        Ipv4Addr::new(198, 19, 255, 255),
-    ) || in_range(
-        bits,
-        Ipv4Addr::new(240, 0, 0, 0),
-        Ipv4Addr::new(255, 255, 255, 254),
-    ) {
-        return Some(UnusableIpClass::ReservedDocumentation);
-    }
-    None
-}
-
-fn classify_v6(address: Ipv6Addr) -> Option<UnusableIpClass> {
-    if address.is_unspecified() {
-        return Some(UnusableIpClass::Unspecified);
-    }
-    if address.is_loopback() {
-        return Some(UnusableIpClass::Loopback);
-    }
-    if address.is_unique_local() {
-        return Some(UnusableIpClass::Private);
-    }
-    if address.is_unicast_link_local() {
-        return Some(UnusableIpClass::LinkLocal);
-    }
-    if address.is_multicast() {
-        return Some(UnusableIpClass::Multicast);
-    }
-    let segments = address.segments();
-    // 2001:db8::/32 documentation; 100::/64 discard; 64:ff9b::/96 & 64:ff9b:1::/48 NAT64.
-    if (segments[0] == 0x2001 && segments[1] == 0x0db8)
-        || (segments[0] == 0x0100 && segments[1] == 0 && segments[2] == 0 && segments[3] == 0)
-        || (segments[0] == 0x0064 && segments[1] == 0xff9b)
-    {
-        return Some(UnusableIpClass::ReservedDocumentation);
-    }
-    // Deprecated IPv4-compatible IPv6 ::a.b.c.d (0:0:0:0:0:0:x:y where not :: or ::1).
-    if segments[0..6] == [0, 0, 0, 0, 0, 0] {
-        return Some(UnusableIpClass::ReservedDocumentation);
-    }
-    None
-}
-
-fn in_range(bits: u32, start: Ipv4Addr, end: Ipv4Addr) -> bool {
-    let start = u32::from(start);
-    let end = u32::from(end);
-    start <= bits && bits <= end
 }
 
 /// HTTP request method supported by the SSRF-safe OAuth client.
@@ -572,7 +425,7 @@ pub fn send_with_io<IO: HttpsAttemptIo>(
 /// redirects under a single shared deadline. Non-`GET` requests never follow
 /// redirects. `Authorization` and `Cookie` headers are stripped on every hop.
 /// Every hop re-runs `validate_https_url`, DNS resolution, and
-/// `classify_unusable_ip` across all returned addresses.
+/// `solstone_core_dns::unusable_ip` across all returned addresses.
 pub fn send_with_io_following_redirects<IO: HttpsAttemptIo>(
     request: &HttpRequest,
     io: &mut IO,
@@ -622,7 +475,7 @@ fn send_once_with_io<IO: HttpsAttemptIo>(
     // Fail closed if ANY resolved address is unusable (blocks dual-record DNS rebinding).
     if addresses
         .iter()
-        .any(|address| classify_unusable_ip(address.ip()).is_some())
+        .any(|address| solstone_core_dns::unusable_ip(address.ip()))
     {
         return Err(SsrfFetchError::UnusableAddress);
     }
@@ -1120,50 +973,6 @@ mod tests {
                 validate_https_url(rejected).is_err(),
                 "expected reject for {rejected:?}"
             );
-        }
-    }
-
-    #[test]
-    fn unusable_ip_classification_blocks_private_cgnat_loopback_link_local_and_mapped_v6() {
-        for blocked in [
-            "0.0.0.0",
-            "127.0.0.1",
-            "10.0.0.1",
-            "100.64.0.1",
-            "172.16.0.1",
-            "192.168.1.1",
-            "169.254.169.254",
-            "224.0.0.1",
-            "192.0.2.1",
-            "255.255.255.255",
-            "::",
-            "::1",
-            "fc00::1",
-            "fd12::1",
-            "fe80::1",
-            "ff02::1",
-            "2001:db8::1",
-            "64:ff9b::10.0.0.1",
-            "::ffff:127.0.0.1",
-            "::ffff:169.254.169.254",
-            "::ffff:100.64.0.5",
-        ] {
-            let ip: IpAddr = blocked.parse().unwrap();
-            assert!(
-                classify_unusable_ip(ip).is_some(),
-                "expected {blocked} to be classified unusable"
-            );
-        }
-
-        for public in [
-            "8.8.8.8",
-            "1.1.1.1",
-            "172.32.0.1",
-            "2001:4860:4860::8888",
-            "::ffff:8.8.8.8",
-        ] {
-            let ip: IpAddr = public.parse().unwrap();
-            assert_eq!(classify_unusable_ip(ip), None, "expected {public} usable");
         }
     }
 

@@ -223,7 +223,7 @@ impl OAuthRuntime {
                 let canonical = format!("{origin}/mcp");
                 format!("byo:{canonical}")
             }
-            _ => cimd::canonicalize_ip(source).to_string(),
+            _ => solstone_core_dns::canonicalize_ip(source).to_string(),
         }
     }
 

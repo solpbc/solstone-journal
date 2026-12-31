@@ -6,11 +6,51 @@
 //! servers on Windows, with no public fallback and no search suffix. Every
 //! query is a single bounded question to those servers.
 
+use std::net::{IpAddr, Ipv4Addr};
 use std::time::Duration;
 
 use hickory_resolver::config::{NameServerConfig, Protocol};
 pub use hickory_resolver::config::{ResolverConfig, ResolverOpts};
 use hickory_resolver::error::ResolveErrorKind;
+
+/// For per-address accounting only IPv4-mapped addresses share an identity.
+pub fn canonicalize_ip(ip: IpAddr) -> IpAddr {
+    ip.to_canonical()
+}
+
+/// Addresses excluded from public service discovery and downloads.
+pub fn unusable_ip(ip: IpAddr) -> bool {
+    match canonicalize_ip(ip) {
+        IpAddr::V4(v4) => unusable_v4(v4),
+        IpAddr::V6(v6) => {
+            let s = v6.segments();
+            // Only the well-known NAT64 prefix represents an ordinary IPv4 destination.
+            if s[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+                return unusable_v4(Ipv4Addr::from(u128::from(v6) as u32));
+            }
+            v6.is_unique_local() || v6.is_unicast_link_local() || v6.is_multicast()
+                || s[..6] == [0;6] // unspecified, loopback and old IPv4-compatible addresses
+                || s[..4] == [0x100,0,0,0]
+                || s[..2] == [0x2001,0xdb8]
+                || s[..2] == [0x64,0xff9b]
+        }
+    }
+}
+
+fn unusable_v4(ip: Ipv4Addr) -> bool {
+    ip.is_private()
+        || ip.is_loopback()
+        || ip.is_link_local()
+        || ip.is_documentation()
+        || matches!(
+            ip.octets(),
+            [0 | 224..=255, ..]
+                | [100, 64..=127, ..]
+                | [192, 0, 0, _]
+                | [192, 88, 99, _]
+                | [198, 18..=19, ..]
+        )
+}
 
 /// The resolver configuration this computer uses.
 #[cfg(not(windows))]
@@ -248,6 +288,59 @@ pub fn lookup_srv(qname: &str, timeout: Duration) -> Result<SrvLookupOutcome, Dn
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn translated_address_uses_the_embedded_address_without_changing_identity() {
+        for address in [
+            "0.1.2.3",
+            "10.0.0.1",
+            "100.64.0.1",
+            "127.0.0.1",
+            "169.254.1.1",
+            "172.31.0.1",
+            "192.168.1.1",
+            "192.0.0.1",
+            "192.0.2.1",
+            "192.88.99.1",
+            "198.18.0.1",
+            "198.19.255.255",
+            "198.51.100.1",
+            "203.0.113.1",
+            "224.0.0.1",
+            "240.0.0.1",
+            "255.255.255.255",
+            "8.8.8.8",
+            "100.128.0.1",
+            "172.32.0.1",
+        ] {
+            let blocked = !matches!(address, "8.8.8.8" | "100.128.0.1" | "172.32.0.1");
+            let original = address.parse().unwrap();
+            for prefix in ["", "::ffff:", "64:ff9b::"] {
+                let ip = format!("{prefix}{address}").parse().unwrap();
+                assert_eq!(super::unusable_ip(ip), blocked, "{ip}");
+                assert_eq!(
+                    super::canonicalize_ip(ip),
+                    if prefix == "::ffff:" { original } else { ip }
+                );
+            }
+        }
+        for address in [
+            "::",
+            "::1",
+            "::8.8.8.8",
+            "100::1",
+            "fc00::1",
+            "fd00::1",
+            "fe80::1",
+            "ff02::1",
+            "2001:db8::1",
+            "64:ff9b:1::1",
+            "64:ff9b:2::1",
+        ] {
+            assert!(super::unusable_ip(address.parse().unwrap()), "{address}");
+        }
+        assert!(!super::unusable_ip("2001:4860:4860::8888".parse().unwrap()));
+    }
+
     use super::*;
 
     #[test]

@@ -33,6 +33,7 @@ unsafe_code = "deny"
 [dependencies]
 hickory-proto = { version = "0.24", default-features = false }
 cid = "0.11.3"
+solstone-core-dns.workspace = true
 solstone-core-https.workspace = true
 solstone-core-entity.workspace = true
 jiff.workspace = true

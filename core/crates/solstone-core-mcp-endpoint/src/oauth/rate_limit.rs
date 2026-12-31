@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use tokio::time::Instant;
 
-use super::cimd::canonicalize_ip;
+use solstone_core_dns::canonicalize_ip;
 
 const MAX_PAIRING_LIMIT_ENTRIES: usize = 4096;
 const PAIRING_LIMIT_TTL: Duration = Duration::from_secs(600);

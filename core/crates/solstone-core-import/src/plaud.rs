@@ -36,7 +36,7 @@ use solstone_core_oauth::registration::{
     DcrRequest, RegistrationError, RegistrationMode, resolve_public_client,
 };
 use solstone_core_oauth::ssrf::{
-    HttpRequest, OAuthHttpClient, SsrfHttpsClient, classify_unusable_ip, validate_https_url,
+    HttpRequest, OAuthHttpClient, SsrfHttpsClient, validate_https_url,
 };
 use solstone_core_oauth::store::{
     ClientRegistration, CredentialError, LoadResult, OAuthCredentialDoc, OAuthCredentialManager,
@@ -1877,7 +1877,7 @@ impl PlaudMcpClient {
         let mut any = false;
         for addr in addresses {
             any = true;
-            if classify_unusable_ip(addr.ip()).is_some() {
+            if solstone_core_dns::unusable_ip(addr.ip()) {
                 return Err(PlaudFailureKind::Download);
             }
         }

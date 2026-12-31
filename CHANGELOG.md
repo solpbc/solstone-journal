@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on some IPv6 networks, signing in could fail. you can now sign in on those networks.
 - a proxy could keep your journal from reaching a model on the same computer. your journal now connects to it directly.
 - on windows, checking for an update could get stuck on "checking". you can now try again if the server stops responding.
 - a short pause could interrupt a long Plaud recording download. the download now continues after the pause.

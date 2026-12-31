@@ -23,7 +23,7 @@ pub fn public_address(ip: IpAddr) -> bool {
             return false;
         }
     }
-    crate::oauth::cimd::classify_unusable_ip(ip).is_none()
+    !solstone_core_dns::unusable_ip(ip)
 }
 
 pub struct OwnerTunnel {
