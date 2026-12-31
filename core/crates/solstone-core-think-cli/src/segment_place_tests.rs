@@ -45,10 +45,10 @@ fn named(journal: &Path, day: &str, found: &[(&str, &str)]) {
     .unwrap();
 }
 
-/// Give each person's rows the weight an older row carries, which a person
-/// needs and a place doesn't.
-fn people_were_central(journal: &Path) {
-    for day in DAYS {
+/// Give rows of these types the mark an older row carries where it was central
+/// to the day. A person or a tool needs it, and a place doesn't.
+fn were_central(journal: &Path, kinds: &[&str]) {
+    for day in WEEK {
         let path = journal.join(format!("facets/work/entities/{day}.jsonl"));
         let Ok(text) = std::fs::read_to_string(&path) else {
             continue;
@@ -57,7 +57,7 @@ fn people_were_central(journal: &Path) {
             .lines()
             .map(|line| {
                 let mut row: Value = serde_json::from_str(line).unwrap();
-                if row["type"] == "Person" {
+                if kinds.iter().any(|kind| row["type"] == *kind) {
                     row["centrality"] = json!("high");
                 }
                 format!("{row}\n")
@@ -65,6 +65,10 @@ fn people_were_central(journal: &Path) {
             .collect();
         std::fs::write(path, rows).unwrap();
     }
+}
+
+fn people_were_central(journal: &Path) {
+    were_central(journal, &["Person"]);
 }
 
 /// Every live entity but the email's sender, with its type.
@@ -109,6 +113,157 @@ fn a_place_in_older_history_needs_two_days_and_shares_them_with_a_company() {
         }
         consolidate_historical_backfill_span(root.path(), SPAN_NOW).unwrap();
         assert_eq!(found(root.path()), entities(expected), "{kinds:?}");
+    }
+}
+
+/// A week and a day of older history.
+const WEEK: [&str; 8] = [
+    "20210510", "20210511", "20210512", "20210513", "20210514", "20210515", "20210516", "20210517",
+];
+
+/// No model looks at these names, so coming up isn't enough for a person or a
+/// tool, on however many days.
+#[test]
+fn being_named_in_older_history_saves_no_person_and_no_tool() {
+    for (kind, central, days, saved) in [
+        ("Person", false, 8, false),
+        ("Person", true, 1, false),
+        ("Person", true, 2, true),
+        ("Tool", false, 8, false),
+        ("Tool", true, 4, false),
+        ("Tool", true, 5, true),
+        ("Company", false, 3, true),
+        ("Project", false, 2, false),
+        ("Project", false, 3, true),
+    ] {
+        let root = span_journal();
+        for day in &WEEK[..days] {
+            named(root.path(), day, &[(kind, "Quill")]);
+        }
+        if central {
+            were_central(root.path(), &[kind]);
+        }
+        consolidate_historical_backfill_span(root.path(), SPAN_NOW).unwrap();
+        let expected: &[_] = if saved { &[("quill", kind)] } else { &[] };
+        assert_eq!(
+            found(root.path()),
+            entities(expected),
+            "{kind} on {days} days, central: {central}"
+        );
+    }
+}
+
+/// An agent or a pet is read as a person on some days and as a project or a tool on
+/// others. It is one thing, whichever it was read as most.
+#[test]
+fn one_name_read_as_several_types_in_older_history_is_one_entity() {
+    /// On how many days it was read as each type.
+    type ReadAs = &'static [(&'static str, usize)];
+    const ANY: &[&str] = &["Person", "Project", "Tool"];
+    let cases: [(ReadAs, &[&str], Option<&str>); 9] = [
+        (&[("Person", 2), ("Tool", 5)], ANY, Some("Tool")),
+        (&[("Tool", 2), ("Person", 3)], ANY, Some("Person")),
+        (
+            &[("Project", 4), ("Tool", 1), ("Person", 2)],
+            ANY,
+            Some("Project"),
+        ),
+        // Nobody can say which.
+        (&[("Person", 3), ("Project", 3)], ANY, None),
+        // It was a tool on the most days, and those are too few for one.
+        (&[("Person", 2), ("Tool", 4)], ANY, None),
+        // People do share a name with a company.
+        (&[("Person", 2), ("Company", 1)], ANY, Some("Person")),
+        // The days it only came up tell what it is, and don't save it. Nor
+        // are they a reason to save it as what it was on fewer.
+        (&[("Person", 5), ("Project", 3)], &[], None),
+        (&[("Person", 2), ("Tool", 5)], &["Person"], None),
+        (&[("Person", 3), ("Project", 3)], &["Person"], None),
+    ];
+    for (read_as, central, expected) in cases {
+        let root = span_journal();
+        let kinds = read_as
+            .iter()
+            .flat_map(|(kind, days)| std::iter::repeat_n(*kind, *days));
+        for (day, kind) in WEEK.iter().zip(kinds) {
+            named(root.path(), day, &[(kind, "Quill")]);
+        }
+        were_central(root.path(), central);
+        consolidate_historical_backfill_span(root.path(), SPAN_NOW).unwrap();
+        let saved: Vec<_> = expected.iter().map(|kind| ("quill", *kind)).collect();
+        assert_eq!(
+            found(root.path()),
+            entities(&saved),
+            "{read_as:?}, central: {central:?}"
+        );
+        let notes = root
+            .path()
+            .join("facets/work/entities/quill/observations.jsonl");
+        let notes = std::fs::read_to_string(notes).unwrap_or_default();
+        let of_one_thing: usize = read_as
+            .iter()
+            .filter(|(kind, _)| expected.is_some() && *kind != "Company")
+            .map(|(_, days)| days)
+            .sum();
+        assert_eq!(notes.lines().count(), of_one_thing, "{read_as:?}: {notes}");
+    }
+}
+
+/// What is saved keeps its type and gets the notes. One saved only in another facet
+/// is added to this one on the same count as anyone new.
+#[test]
+fn what_is_saved_already_keeps_its_type_when_older_history_reads_it_as_another() {
+    for (kind, named_as) in [
+        ("Tool", "Person"),
+        ("Person", "Tool"),
+        ("Project", "Person"),
+    ] {
+        for (facet, central, noted) in [("work", false, 5), ("home", false, 0), ("home", true, 5)] {
+            let root = span_journal();
+            let journal = root.path();
+            solstone_core_facets::create_facet(journal, "home", "home", "", "", "", None).unwrap();
+            let identity = json!({"id": "quill", "name": "Quill", "type": kind});
+            span_write_entity(journal, "quill", identity);
+            span_write_link(journal, facet, "quill", json!({"entity_id": "quill"}));
+            for day in &WEEK[..5] {
+                named(journal, day, &[(named_as, "Quill")]);
+            }
+            if central {
+                were_central(journal, &[named_as]);
+            }
+            consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+            assert_eq!(found(journal), entities(&[("quill", kind)]), "{facet}");
+            let notes = journal.join("facets/work/entities/quill/observations.jsonl");
+            let notes = std::fs::read_to_string(notes).unwrap_or_default();
+            assert_eq!(
+                notes.lines().count(),
+                noted,
+                "{kind} in {facet}, central: {central}: {notes}"
+            );
+        }
+    }
+}
+
+/// Someone who wrote is a person, so a tool with their name isn't given their mail.
+#[test]
+fn a_correspondent_in_older_history_is_never_a_tool() {
+    for facet in ["work", "home"] {
+        let root = span_journal();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "home", "home", "", "", "", None).unwrap();
+        let identity = json!({"id": "quill", "name": "Quill", "type": "Tool"});
+        span_write_entity(journal, "quill", identity.clone());
+        span_write_link(journal, facet, "quill", json!({"entity_id": "quill"}));
+        span_two_mails(journal, "100000_0", "Quill", "quill@x.example");
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(found(journal)["quill"], "Tool");
+        let saved = std::fs::read(journal.join("entities/quill/entity.json")).unwrap();
+        assert_eq!(serde_json::from_slice::<Value>(&saved).unwrap(), identity);
+        assert!(
+            !journal
+                .join("facets/work/entities/quill/observations.jsonl")
+                .exists()
+        );
     }
 }
 

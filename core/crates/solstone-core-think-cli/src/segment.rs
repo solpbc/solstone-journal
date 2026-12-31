@@ -4578,9 +4578,102 @@ fn consolidate_span_days(
         entity_type: String,
         names: BTreeMap<String, usize>,
         emails: BTreeSet<String>,
+        /// Every day it was read as this type, which tells the type.
+        read_on: BTreeSet<String>,
+        /// What counts toward saving it: for a person or a tool, only where it
+        /// was central.
         active_episodes: BTreeSet<(String, String)>,
         days: BTreeSet<String>,
         day_notes: BTreeMap<String, String>,
+    }
+
+    impl SpanCandidate {
+        fn canonical_name(&self) -> Option<&String> {
+            self.names
+                .iter()
+                .max_by_key(|(n, count)| (n.split_whitespace().count(), **count, n.len()))
+                .map(|(n, _)| n)
+        }
+
+        /// Add what the same thing was called, came up on and had noted of it
+        /// under another type.
+        fn absorb(&mut self, other: Self) {
+            for (written, count) in other.names {
+                *self.names.entry(written).or_default() += count;
+            }
+            self.read_on.extend(other.read_on);
+            self.active_episodes.extend(other.active_episodes);
+            self.days.extend(other.days);
+            for (day, note) in other.day_notes {
+                self.day_notes.entry(day).or_insert(note);
+            }
+        }
+
+        /// Whether this may be one thing read as several types: an agent, a pet
+        /// or a character is a project or a tool on some days and a person on
+        /// others. People do share a name with a company, and whoever writes
+        /// from an address is a person.
+        fn is_read_several_ways(&self) -> bool {
+            self.emails.is_empty() && is_person_project_or_tool(&self.entity_type)
+        }
+
+        /// Whether what is saved as `name` is this, read as whichever type.
+        fn has_name(&self, name: &str, entity_type: &str) -> bool {
+            let written = solstone_core_entity_matching::normalize_resolution_query;
+            self.is_read_several_ways()
+                && is_person_project_or_tool(entity_type)
+                && self
+                    .canonical_name()
+                    .is_some_and(|own| written(own) == written(name))
+        }
+
+        /// Whether an entity that its name finds is this.
+        fn is(&self, found: &ActiveFacetTarget) -> bool {
+            let kind = solstone_core_entity::canonical_entity_type;
+            kind(Some(&found.entity_type)) == kind(Some(&self.entity_type))
+                || self.has_name(&found.name, &found.entity_type)
+        }
+
+        /// The type to save this as: that of the entity in the journal that has
+        /// its name, or its own when none does. `None` when two are as near,
+        /// since nobody can say which it is.
+        fn type_to_save(
+            &self,
+            journal: &solstone_core_entity::ResolvedEntityIdentities,
+        ) -> Option<String> {
+            let mut near = BTreeSet::new();
+            for (_, identity) in journal.values() {
+                let text = |key: &str| {
+                    identity
+                        .get(key)
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                };
+                if self.has_name(text("name"), text("type")) {
+                    let kind = solstone_core_entity::canonical_entity_type(Some(text("type")));
+                    near.insert((
+                        solstone_core_entity_matching::type_distance(
+                            Some(&self.entity_type),
+                            Some(kind),
+                        ),
+                        kind,
+                    ));
+                }
+            }
+            let mut near = near.into_iter();
+            match (near.next(), near.next()) {
+                (Some((nearest, _)), Some((next, _))) if nearest == next => None,
+                (Some((_, kind)), _) => Some(kind.to_owned()),
+                (None, _) => Some(self.entity_type.clone()),
+            }
+        }
+    }
+
+    fn is_person_project_or_tool(entity_type: &str) -> bool {
+        matches!(
+            solstone_core_entity::canonical_entity_type(Some(entity_type)),
+            "Person" | "Project" | "Tool"
+        )
     }
 
     #[derive(Clone)]
@@ -4589,6 +4682,7 @@ fn consolidate_span_days(
         entity_dir: String,
         relationship_dir: String,
         entity_type: String,
+        name: String,
     }
 
     enum ActiveLookup {
@@ -4894,6 +4988,7 @@ fn consolidate_span_days(
                         .and_then(Value::as_str)
                         .unwrap_or_default()
                         .to_owned(),
+                    name: item_name,
                 };
                 active_index.insert_entity(&target, &item.identity);
                 claimed_by_entity
@@ -5029,6 +5124,7 @@ fn consolidate_span_days(
                         });
                     *entry.names.entry(name.to_owned()).or_default() += 1;
                     entry.emails.extend(email);
+                    entry.read_on.insert(day.clone());
                     entry.active_episodes.insert((day.clone(), act_id.clone()));
                     entry.days.insert(day.clone());
                     let note = part
@@ -5128,6 +5224,7 @@ fn consolidate_span_days(
                         ..Default::default()
                     });
                 *entry.names.entry(name.to_owned()).or_default() += 1;
+                entry.read_on.insert(day.clone());
                 if qualifies_episode {
                     entry
                         .active_episodes
@@ -5166,14 +5263,7 @@ fn consolidate_span_days(
             } else {
                 (place, company)
             };
-            for (written, count) in other.names {
-                *most.names.entry(written).or_default() += count;
-            }
-            most.active_episodes.extend(other.active_episodes);
-            most.days.extend(other.days);
-            for (day, note) in other.day_notes {
-                most.day_notes.entry(day).or_insert(note);
-            }
+            most.absorb(other);
             groups.insert((most.entity_type.to_ascii_lowercase(), name), most);
         }
 
@@ -5196,24 +5286,56 @@ fn consolidate_span_days(
                 && let Some(unaddressed) = groups.remove(&("person".to_owned(), name_key))
                 && let Some(person) = groups.get_mut(&("person".to_owned(), key.clone()))
             {
-                for (name, count) in unaddressed.names {
-                    *person.names.entry(name).or_default() += count;
-                }
-                person.active_episodes.extend(unaddressed.active_episodes);
-                person.days.extend(unaddressed.days);
-                for (day, note) in unaddressed.day_notes {
-                    person.day_notes.entry(day).or_insert(note);
-                }
+                person.absorb(unaddressed);
             }
         }
 
-        for mut cand in groups.into_values() {
-            let Some(canonical_name) = cand
-                .names
+        // One thing read as several types is whichever it was on the most days,
+        // and only what counts toward that type saves it. Nobody can say when
+        // two have as many. Where it is saved here already, each finds it below.
+        let mut read_as: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for ((kind, name), cand) in &groups {
+            if cand.is_read_several_ways() {
+                read_as.entry(name.clone()).or_default().push(kind.clone());
+            }
+        }
+        for (name, kinds) in read_as {
+            let is_saved = |kind: &String| {
+                let cand = &groups[&(kind.clone(), name.clone())];
+                cand.canonical_name().is_some_and(|written| {
+                    matches!(
+                        active_index.lookup(written, &cand.entity_type),
+                        ActiveLookup::Unique(target) if cand.is(&target)
+                    )
+                })
+            };
+            if kinds.len() < 2 || kinds.iter().any(is_saved) {
+                continue;
+            }
+            let mut read: Vec<_> = kinds
+                .into_iter()
+                .filter_map(|kind| groups.remove(&(kind, name.clone())))
+                .collect();
+            read.sort_by_key(|cand| cand.read_on.len());
+            let Some(mut most) = read.pop() else {
+                continue;
+            };
+            if read
                 .iter()
-                .max_by_key(|(n, count)| (n.split_whitespace().count(), **count, n.len()))
-                .map(|(n, _)| n.clone())
-            else {
+                .any(|other| other.read_on.len() == most.read_on.len())
+            {
+                continue;
+            }
+            for mut other in read {
+                other.days.clear();
+                other.active_episodes.clear();
+                most.absorb(other);
+            }
+            groups.insert((most.entity_type.to_ascii_lowercase(), name), most);
+        }
+
+        for mut cand in groups.into_values() {
+            let Some(canonical_name) = cand.canonical_name().cloned() else {
                 continue;
             };
             // A day's note says what happened there, and a place coming up
@@ -5268,12 +5390,7 @@ fn consolidate_span_days(
             let (target, fresh_identity) = match lookup {
                 ActiveLookup::Ambiguous => continue,
                 ActiveLookup::Unique(target) => {
-                    // An entity saved with no type is a person.
-                    let is_person =
-                        |kind: &str| solstone_core_entity::entity_type_is_person(Some(kind));
-                    if target.entity_type != cand.entity_type
-                        && !(is_person(&target.entity_type) && is_person(&cand.entity_type))
-                    {
+                    if !cand.is(&target) {
                         continue;
                     }
                     (target, None)
@@ -5282,6 +5399,9 @@ fn consolidate_span_days(
                     if !meets_promotion {
                         continue;
                     }
+                    let Some(entity_type) = cand.type_to_save(&resolved_identities) else {
+                        continue;
+                    };
                     let latest_desc =
                         cand.day_notes
                             .values()
@@ -5293,13 +5413,13 @@ fn consolidate_span_days(
                                 }
                                 format!(
                                     "Recurring {} across journal history.",
-                                    cand.entity_type.to_ascii_lowercase()
+                                    entity_type.to_ascii_lowercase()
                                 )
                             });
                     match solstone_core_facets::create_or_attach_facet_entity(
                         journal,
                         facet,
-                        &cand.entity_type,
+                        &entity_type,
                         &canonical_name,
                         &latest_desc,
                     ) {
@@ -5328,6 +5448,11 @@ fn consolidate_span_days(
                                     .and_then(Value::as_str)
                                     .unwrap_or_default()
                                     .to_owned(),
+                                name: identity
+                                    .get("name")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_owned(),
                             };
                             resolved_identities.insert(entity_id, (entity_dir, identity.clone()));
                             active_index.insert_entity(&target, &identity);
@@ -5345,6 +5470,11 @@ fn consolidate_span_days(
                                 relationship_dir,
                                 entity_type: identity
                                     .get("type")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_owned(),
+                                name: identity
+                                    .get("name")
                                     .and_then(Value::as_str)
                                     .unwrap_or_default()
                                     .to_owned(),
