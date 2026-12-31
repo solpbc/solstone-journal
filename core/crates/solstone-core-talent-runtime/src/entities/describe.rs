@@ -145,6 +145,9 @@ fn render_evidence(entity_name: &str, facet: &str, journal: &std::path::Path) ->
     request.glow_owner_text = true;
     // A name matching a payee does not make a purchase evidence for its description.
     request.transactions = solstone_core_indexer_query::TransactionSearch::Exclude;
+    // An entity's own entry holds the owner's label for it, which is only for
+    // the owner. A description can be read by a connected assistant.
+    request.without_entity_entries = true;
     request.limit = 5;
     request.facet = (!facet.is_empty()).then_some(facet.to_owned());
     let today = jiff::Timestamp::now()
@@ -186,5 +189,42 @@ mod tests {
         assert_eq!(fields.entity_name, "Ada");
         assert_eq!(fields.current_description, "");
         assert_eq!(fields.facet, "work");
+    }
+
+    #[test]
+    fn evidence_never_holds_an_entitys_own_entry() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let write = |path: &str, text: &str| {
+            let path = root.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        write(
+            "entities/ada/entity.json",
+            r#"{"id":"ada","name":"Ada Reyes","type":"Person"}"#,
+        );
+        // Many others are described by her name, in entries shorter than any note.
+        for other in 0..12 {
+            write(
+                &format!("entities/p{other}/entity.json"),
+                &format!(r#"{{"id":"p{other}","name":"P{other}","type":"Person"}}"#),
+            );
+            write(
+                &format!("facets/work/entities/p{other}/entity.json"),
+                &format!(r#"{{"entity_id":"p{other}","description":"Ada Reyes"}}"#),
+            );
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        assert_eq!(render_evidence("Ada Reyes", "", root), NO_EVIDENCE);
+
+        write(
+            "chronicle/20260102/desk/100000_300/talents/a.md",
+            "On the second day of the month Ada Reyes fired the kiln.",
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let evidence = render_evidence("Ada Reyes", "", root);
+        assert!(evidence.contains("fired the kiln"), "{evidence}");
+        assert_eq!(evidence.lines().count(), 1, "{evidence}");
     }
 }

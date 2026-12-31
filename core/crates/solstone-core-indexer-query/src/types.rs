@@ -295,6 +295,10 @@ pub struct SearchRequest {
     pub glow_owner_text: bool,
     #[serde(skip)]
     pub transactions: TransactionSearch,
+    /// Leave out each entity's own entry. It repeats the entity's record, and
+    /// holds a label that is only for the owner.
+    #[serde(skip)]
+    pub without_entity_entries: bool,
 }
 
 impl Default for SearchRequest {
@@ -316,6 +320,7 @@ impl Default for SearchRequest {
             body_owner_words: false,
             glow_owner_text: false,
             transactions: Default::default(),
+            without_entity_entries: false,
         }
     }
 }

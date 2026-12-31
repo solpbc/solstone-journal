@@ -248,6 +248,7 @@ fn search_request(
         } else {
             Default::default()
         },
+        without_entity_entries: false,
     }
 }
 

@@ -4008,6 +4008,7 @@ fn group_offset_populates_when_present_and_none_when_absent() {
         body_owner_words: false,
         glow_owner_text: false,
         transactions: Default::default(),
+        without_entity_entries: false,
     };
     let response = owner_index
         .search(&request, jiff::civil::date(2026, 1, 1))

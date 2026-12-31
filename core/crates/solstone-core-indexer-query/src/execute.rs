@@ -596,6 +596,7 @@ fn owner_request_for_connection(request: &ConnectionSearchRequest) -> SearchRequ
         body_owner_words: false,
         glow_owner_text: false,
         transactions: Default::default(),
+        without_entity_entries: false,
     }
 }
 
@@ -1145,6 +1146,13 @@ pub(super) fn plan_with_options(
         push_keyed(&mut plan, " AND chunks.path NOT GLOB '*/glow.json'", &[]);
     } else {
         plan.where_clause.push_str(" AND (chunks.path NOT GLOB '*/glow.json' OR solstone_current_glow_chunk(chunks.path,chunks.idx,chunks.content))");
+    }
+    if request.without_entity_entries {
+        push_keyed(
+            &mut plan,
+            " AND chunks.path NOT GLOB 'entity_search:*'",
+            &[],
+        );
     }
     if boundary.is_none() {
         use crate::TransactionSearch;
