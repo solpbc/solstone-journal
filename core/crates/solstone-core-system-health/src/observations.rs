@@ -141,8 +141,16 @@ pub fn summary_expected(root: &Path, now: Timestamp) -> bool {
 /// Pending or degraded work gets a clock check each quarter hour. Settled
 /// work is checked at least every six hours, inside the 36-hour stale bound.
 pub fn health_observation_due(root: &Path, now: Timestamp) -> bool {
+    health_observation_due_with(root, now, || summary_expected(root, now))
+}
+
+pub fn health_observation_due_with(
+    root: &Path,
+    now: Timestamp,
+    expected: impl FnOnce() -> bool,
+) -> bool {
     let Ok(value) = read_projection(&root.join(HEALTH_OBSERVATION_FILE), valid_health) else {
-        return summary_expected(root, now);
+        return expected();
     };
     let Some(observed) = value["generated_at"].as_str().and_then(parse_summary_time) else {
         return true;

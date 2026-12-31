@@ -103,6 +103,31 @@ fn elapsed(now_ms: i64, since: i64) -> bool {
 }
 
 pub fn full_maintenance_due(journal: &Path, now: Timestamp) -> Result<bool, String> {
+    maintenance_due(journal, now, || {
+        solstone_core_system_health::summary_expected(journal, now)
+    })
+}
+
+/// Both independent refresh clocks may ask about the first night. Its
+/// journal walk belongs to this check alone.
+pub fn refresh_flag(journal: &Path, now: Timestamp) -> Result<Option<&'static str>, String> {
+    let expected =
+        std::cell::LazyCell::new(|| solstone_core_system_health::summary_expected(journal, now));
+    if maintenance_due(journal, now, || *expected)? {
+        Ok(Some("--refresh-if-due"))
+    } else {
+        Ok(
+            solstone_core_system_health::health_observation_due_with(journal, now, || *expected)
+                .then_some("--refresh-health"),
+        )
+    }
+}
+
+fn maintenance_due(
+    journal: &Path,
+    now: Timestamp,
+    expected: impl FnOnce() -> bool,
+) -> Result<bool, String> {
     let state = read(&journal.join(NAME))?;
     let now_ms = now.as_millisecond();
     if let Some(claimed) = state.claimed_at {
@@ -127,7 +152,7 @@ pub fn full_maintenance_due(journal: &Path, now: Timestamp) -> Result<bool, Stri
         .try_exists()
         .map_err(|e| e.to_string())?
     {
-        return Ok(solstone_core_system_health::summary_expected(journal, now));
+        return Ok(expected());
     }
     Ok(crate::historical_evidence_due(journal, now))
 }

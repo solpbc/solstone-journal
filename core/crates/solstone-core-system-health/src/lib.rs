@@ -120,8 +120,8 @@ pub use not_yet::{
 };
 pub use observations::{
     EVIDENCE_OBSERVATION_FILE, EvidenceObservation, HEALTH_OBSERVATION_FILE, HealthObservation,
-    evidence_checked_at, health_observation_due, read_evidence_observation,
-    read_health_observation, summary_expected,
+    evidence_checked_at, health_observation_due, health_observation_due_with,
+    read_evidence_observation, read_health_observation, summary_expected,
 };
 pub use progress::{
     read_pending_facet_routing, read_segment_progress, read_segment_progress_for_backlog,

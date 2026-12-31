@@ -332,7 +332,7 @@ pub(crate) async fn run(
     >,
 ) -> SupervisorStopReason {
     let _clear_retained_on_exit = ClearRetainedStatusOnDrop(Arc::clone(&state.server));
-    let mut last_stats_check = None;
+    let mut stats = StatsCheck::default();
     let mut last_status = Instant::now() - state.timing.status_interval;
     let mut last_sync = Instant::now() - Duration::from_secs_f64(DEFAULT_INTERVAL_SECONDS);
     loop {
@@ -370,12 +370,7 @@ pub(crate) async fn run(
             tick,
         );
         let today = solstone_core_time::day_key(wall.date());
-        if last_stats_check
-            .is_none_or(|last| tick.saturating_duration_since(last) >= Duration::from_secs(30))
-        {
-            last_stats_check = Some(tick);
-            check_stats_refresh(&state.journal, &state.queue, wall.timestamp());
-        }
+        stats.tick(&state.journal, &state.queue, tick, wall.timestamp());
         check_index_todo(
             &state.journal,
             &state.queue,
@@ -531,31 +526,53 @@ fn scratch_sweep_due(last: Option<Instant>, tick: Instant) -> bool {
     last.is_none_or(|last| tick.saturating_duration_since(last) >= SCRATCH_SWEEP_INTERVAL)
 }
 
-fn check_stats_refresh(journal: &Path, queue: &TaskQueue, now: jiff::Timestamp) {
-    const REFERENCE: &str = "supervisor-statistics-refresh";
-    if queue.contains_reference(REFERENCE) {
-        return;
-    }
-    let flag = match solstone_core_journal_stats_cli::historical_refresh::full_maintenance_due(
-        journal, now,
-    ) {
-        Ok(true) => "--refresh-if-due",
-        Ok(false) if solstone_core_system_health::health_observation_due(journal, now) => {
-            "--refresh-health"
-        }
-        Ok(false) => return,
-        Err(error) => {
-            log::warn!("could not check pending journal statistics: {error}");
+/// Only the supervisor can submit a result. Stopping drops a read in
+/// progress, which then has no way to publish or queue anything.
+#[derive(Default)]
+struct StatsCheck {
+    started: Option<Instant>,
+    worker: Option<std::thread::JoinHandle<Result<Option<&'static str>, String>>>,
+}
+impl StatsCheck {
+    fn tick(&mut self, journal: &Path, queue: &TaskQueue, tick: Instant, now: jiff::Timestamp) {
+        const REFERENCE: &str = "supervisor-statistics-refresh";
+        if self.worker.as_ref().is_some_and(|job| !job.is_finished()) {
             return;
         }
-    };
-    submit_task(
-        queue,
-        canonical_journal_command(["journal-stats", flag]),
-        REFERENCE.into(),
-        None,
-        None,
-    );
+        if let Some(job) = self.worker.take() {
+            match job.join() {
+                Ok(Ok(Some(flag))) if !queue.contains_reference(REFERENCE) => {
+                    submit_task(
+                        queue,
+                        canonical_journal_command(["journal-stats", flag]),
+                        REFERENCE.into(),
+                        None,
+                        None,
+                    );
+                }
+                Ok(Err(error)) => log::warn!("could not check pending journal statistics: {error}"),
+                Err(_) => log::warn!("journal statistics check panicked"),
+                _ => {}
+            }
+        }
+        if self
+            .started
+            .is_some_and(|last| tick.saturating_duration_since(last) < Duration::from_secs(30))
+            || queue.contains_reference(REFERENCE)
+        {
+            return;
+        }
+        self.started = Some(tick);
+        let root = journal.to_owned();
+        match std::thread::Builder::new()
+            .name("statistics-check".into())
+            .spawn(move || {
+                solstone_core_journal_stats_cli::historical_refresh::refresh_flag(&root, now)
+            }) {
+            Ok(job) => self.worker = Some(job),
+            Err(error) => log::warn!("could not start statistics check: {error}"),
+        }
+    }
 }
 
 pub(crate) fn check_index_todo(

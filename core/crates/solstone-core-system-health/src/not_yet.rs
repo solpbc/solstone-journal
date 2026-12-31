@@ -162,11 +162,10 @@ fn earliest_day(journal: &Path) -> Result<Option<Date>, solstone_core_journal_io
         Some(tz.to_datetime(ts).date())
     });
     let days = solstone_core_journal_io::day_dirs(journal)?;
-    let earliest_live = days
-        .keys()
-        .filter(|day| !solstone_core_segment::day_is_backfill_only(journal, day))
-        .filter_map(|day| solstone_core_time::parse_day(day))
-        .min();
+    let history = solstone_core_segment::BackfillDays::new(journal);
+    let earliest_live = first_live(days.keys().map(String::as_str), |day| {
+        history.is_only_backfill(day)
+    });
     Ok(match (earliest_live, setup_day) {
         (Some(live), Some(setup)) => Some(live.max(setup)),
         (Some(live), None) => Some(live),
@@ -174,8 +173,31 @@ fn earliest_day(journal: &Path) -> Result<Option<Date>, solstone_core_journal_io
     })
 }
 
+fn first_live<'a>(
+    days: impl Iterator<Item = &'a str>,
+    mut backfill: impl FnMut(&str) -> bool,
+) -> Option<Date> {
+    let mut days = days
+        .filter_map(|day| Some((solstone_core_time::parse_day(day)?, day)))
+        .collect::<Vec<_>>();
+    days.sort_unstable();
+    days.into_iter()
+        .find_map(|(date, key)| (!backfill(key)).then_some(date))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn first_live_stops_reading_after_the_earliest_live_day() {
+        let mut seen = Vec::new();
+        let first = super::first_live(["20261231", "20261230", "20261229"].into_iter(), |day| {
+            seen.push(day.to_owned());
+            day == "20261229"
+        });
+        assert_eq!(first, solstone_core_time::parse_day("20261230"));
+        assert_eq!(seen, ["20261229", "20261230"]);
+    }
+
     use super::*;
 
     fn at(day: &str, hour: i8, minute: i8) -> DateTime {
