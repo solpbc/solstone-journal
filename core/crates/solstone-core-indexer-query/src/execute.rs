@@ -1771,6 +1771,9 @@ pub struct DayHits {
     /// How many matches say what a better one on their day says, or are in its
     /// moment, whether or not that one is among the hits.
     pub repeats: u64,
+    /// How many matches were read and left out because their screen entry has
+    /// changed since it was indexed.
+    pub out_of_date: u64,
 }
 
 /// How many of a day's matches are read to find what they say. It is the same
@@ -5081,11 +5084,19 @@ impl QueryConnection {
                         .is_some_and(|digest| Some(&digest) == hit.metadata.source_digest.as_ref())
                     })
             };
+            // One that is out of date says nothing, so another that would have
+            // said the same is a hit of its own. Checking reads its file, which
+            // a full day's other matches don't need.
+            let full = read.found.hits.len() == per_day_limit;
+            if !full && !current(&hit) {
+                read.found.out_of_date += 1;
+                continue;
+            }
             let said = said
                 .and_then(|said| said(&hit))
                 .map(|Said { keys, time, moment }| {
                     let before = keys.iter().filter_map(|key| read.said.get(key).copied());
-                    // One of them may have been out of date, and so not a hit.
+                    // Not all of them are shown.
                     let same = before.min_by_key(|place| read.shown[*place].is_none());
                     let beside = moment
                         .as_ref()
@@ -5140,7 +5151,7 @@ impl QueryConnection {
                 }
                 continue;
             }
-            if read.found.hits.len() == per_day_limit || !current(&hit) {
+            if full {
                 continue;
             }
             if let Some((place, _, at)) = said {

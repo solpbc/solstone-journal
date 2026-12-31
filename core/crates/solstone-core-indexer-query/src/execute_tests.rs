@@ -2729,7 +2729,7 @@ fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
             ..Default::default()
         })
     };
-    let read = || {
+    let read = |limit| {
         let mut owner_index = open_owner_index(root, OwnerBoundary).unwrap();
         let resolved = owner_index
             .resolve_counts(
@@ -2738,7 +2738,13 @@ fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
             )
             .unwrap();
         let mut days = owner_index
-            .fetch_day_hits_said_once(&resolved.plan, &["20260102".to_owned()], 5, false, &said)
+            .fetch_day_hits_said_once(
+                &resolved.plan,
+                &["20260102".to_owned()],
+                limit,
+                false,
+                &said,
+            )
             .unwrap();
         let day = days.remove(0);
         let shown: Vec<_> = day
@@ -2747,19 +2753,24 @@ fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
             .map(|hit| hit.metadata.path.clone())
             .collect();
         let times = day.said_at.values().map(Vec::len).sum::<usize>();
-        (shown, times, day.repeats)
+        (shown, times, day.repeats, day.out_of_date)
     };
-    let (shown, times, repeats) = read();
+    let (shown, times, repeats, out_of_date) = read(5);
     assert!(
         shown[0].ends_with("/100000_300/talents/screen_text.md"),
         "{shown:?}"
     );
-    assert_eq!((shown.len(), times, repeats), (1, 3, 2));
+    assert_eq!((shown.len(), times, repeats, out_of_date), (1, 3, 2, 0));
 
+    // The other two say nothing in common, so each is a hit with its own time.
     fs::write(&files[0], "something else since").unwrap();
-    let (shown, times, repeats) = read();
+    let (shown, times, repeats, out_of_date) = read(5);
     assert!(shown[0].ends_with("/activity.md"), "{shown:?}");
-    assert_eq!((shown.len(), times, repeats), (1, 2, 2));
+    assert_eq!((shown.len(), times, repeats, out_of_date), (2, 2, 0, 1));
+    // A full day opens no more screen entries: this changed one goes unnoticed.
+    fs::write(&files[2], "and this has changed since").unwrap();
+    assert_eq!(read(1).3, 1);
+    assert_eq!(read(5).3, 2);
     fs::remove_dir_all(root).unwrap();
 }
 

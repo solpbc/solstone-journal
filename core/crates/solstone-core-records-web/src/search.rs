@@ -324,7 +324,8 @@ fn search_response_with_index_in(
             .map(|days| {
                 days.into_iter()
                     .map(|day| {
-                        said_at.insert(day.day.clone(), (day.said_at, day.repeats));
+                        said_at
+                            .insert(day.day.clone(), (day.said_at, day.repeats, day.out_of_date));
                         beside.extend(day.beside);
                         (day.day, day.hits)
                     })
@@ -353,8 +354,10 @@ fn search_response_with_index_in(
     } else {
         BTreeMap::new()
     };
+    let days_on_page = page.len();
     let mut day_results = Vec::new();
     let mut folded_in_all = 0_u64;
+    let mut dropped_in_all = 0_u64;
     let mut source_checks = std::collections::BTreeMap::new();
     let mut projections = if owner_view && locale != ENGLISH {
         localized_hit_text(journal_root, &day_hits_vec, locale)
@@ -371,7 +374,9 @@ fn search_response_with_index_in(
         .flatten();
     for ((day, total), (_hit_day, hits)) in page.into_iter().zip(day_hits_vec) {
         let mut said_already = BTreeMap::new();
-        let (mut said_at, mut folded) = said_at.remove(&day).unwrap_or_default();
+        let (mut said_at, mut folded, mut dropped) = said_at.remove(&day).unwrap_or_default();
+        // What was read, less what is folded or shown, is what was dropped.
+        dropped += folded + hits.len() as u64;
         let results = hits
             .into_iter()
             .filter_map(|hit| {
@@ -581,6 +586,7 @@ fn search_response_with_index_in(
                 Some((hit.row_id, hit_obj))
             })
             .collect::<Vec<_>>();
+        dropped -= folded + results.len() as u64;
         let results = results
             .into_iter()
             .take(request.limit)
@@ -608,8 +614,12 @@ fn search_response_with_index_in(
                 hit
             })
             .collect::<Vec<_>>();
-        let total = total.saturating_sub(folded);
+        let total = total.saturating_sub(folded + dropped);
         folded_in_all += folded;
+        dropped_in_all += dropped;
+        if results.is_empty() && total == 0 {
+            continue;
+        }
         day_results.push(json!({
             "day": day,
             "date": format_date(&day),
@@ -618,12 +628,14 @@ fn search_response_with_index_in(
             "results": results,
         }));
     }
+    let total = total.saturating_sub(dropped_in_all);
     // With every day on this page, the count at the top is the days' own.
-    let total = if day_results.len() == total_days {
+    let total = if days_on_page == total_days {
         total.saturating_sub(folded_in_all)
     } else {
         total
     };
+    let total_days = total_days - (days_on_page - day_results.len());
     let mut body = json!({
         "total": total,
         "total_days": total_days,
@@ -4608,6 +4620,34 @@ mod facet_reader_tests {
         assert!(relaxed && text.starts_with('\u{2026}'), "{text}");
         assert_eq!(text.matches("<strong>").count(), 1, "{text}");
         assert!(text.contains("the <strong>kiln</strong> at last"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn a_day_whose_matches_have_all_changed_is_not_listed_or_counted() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let screen = |day: &str| format!("chronicle/{day}/desk/100000_300/talents/screen_text.md");
+        for day in ["20260102", "20260103"] {
+            write(root, &screen(day), "### 0:00\n\nkiln schedule\n");
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let counted = async || {
+            let found = owner_search(root, "kiln", ENGLISH).await;
+            let days: Vec<_> = found["days"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|day| day["day"].as_str().unwrap().to_owned())
+                .collect();
+            (days, found["total"].clone(), found["total_days"].clone())
+        };
+        let both = vec!["20260103".to_owned(), "20260102".to_owned()];
+        assert_eq!(counted().await, (both, json!(2), json!(2)));
+        write(root, &screen("20260103"), "### 0:00\n\nsomething else\n");
+        assert_eq!(
+            counted().await,
+            (vec!["20260102".to_owned()], json!(1), json!(1))
+        );
     }
 
     #[tokio::test]
