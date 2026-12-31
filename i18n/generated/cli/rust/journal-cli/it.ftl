@@ -7548,7 +7548,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = l'ispezione dello spazio su disco non è supportata su questa piattaforma
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = questa copia potrebbe non entrare sul disco che hai scelto. l'esportazione verrà comunque eseguita.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = questa copia potrebbe non entrare nel disco che hai scelto. l'esportazione verrà comunque eseguita.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = riprova e, se si ferma ancora, chiedi aiuto.
 

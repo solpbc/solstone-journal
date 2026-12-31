@@ -6050,7 +6050,7 @@ journal.window.health.backlog.media.checking = controllo delle registrazioni anc
 
 journal.window.health.backlog.media.refresh = ultimo controllo dei segmenti avviato { $age }. nuovo controllo in corso…
 
-journal.window.health.retry.muted = { $facet } è silenziata. riattivala prima di riprovare.
+journal.window.health.retry.muted = la faccetta { $facet } è silenziata. riattivala prima di riprovare.
 
 journal.window.health.retry.no.activity = non c'è alcuna attività nelle faccette non silenziate quel giorno, quindi non c'è niente da riprovare.
 

@@ -4268,7 +4268,7 @@ journal.cli.journal.archive.import.hidden.partial = alcuni luoghi o nomi dell'ar
 
 journal.cli.journal.archive.space.floor = questa copia potrebbe lasciare troppo poco spazio per il tuo diario. l'esportazione verrà comunque eseguita.
 
-journal.cli.journal.archive.space.short = questa copia potrebbe non entrare sul disco che hai scelto. l'esportazione verrà comunque eseguita.
+journal.cli.journal.archive.space.short = questa copia potrebbe non entrare nel disco che hai scelto. l'esportazione verrà comunque eseguita.
 
 journal.cli.sol.health.backlog.checking = controllo dei segmenti ancora da elaborare in corso…
 

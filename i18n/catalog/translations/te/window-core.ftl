@@ -5302,9 +5302,9 @@ journal.window.home.setup.sources.all = మీరు చేర్చగలిగ
 
 journal.window.home.setup.sources.email = మీరు రాసినవి, మీరు సమాధానం ఇచ్చిన సందేశాలు కనుగొనండి.
 
-journal.window.home.setup.sources.photos = మీ iphone, ipad లేదా mac లో తీసిన ఫోటోలను అవి తీసిన రోజుల్లోనే చూడండి. ఎంత వెనుకకు వెళ్ళాలో మీరే ఎంచుకోండి.
+journal.window.home.setup.sources.photos = మీ iphone, ipad లేదా mac లోని ఫోటోలను అవి తీసిన రోజుల్లోనే చూడండి. ఎంత వెనుకకు వెళ్ళాలో మీరే ఎంచుకోండి.
 
-journal.window.home.setup.thinking.action.how = ఎలాగో ఎంచుకోండి
+journal.window.home.setup.thinking.action.how = ఎలా చేయాలో ఎంచుకోండి
 
 journal.window.home.setup.thinking.action.local = మీ జర్నల్ ఉన్న కంప్యూటర్‌ను వాడండి
 

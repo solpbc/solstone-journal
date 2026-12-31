@@ -3859,9 +3859,9 @@ journal.window.entities.response.candidate.facet.candidate.restore.failed = ह�
 
 journal.window.entities.response.detail.your.own.entity.is.a.person = हे तुम्ही आहात आणि तुमचा स्वतःचा घटक नेहमी व्यक्ती असतो.
 
-journal.window.entities.response.merge.refusal.name.missing = { $name } आढळले नाही. तुम्हाला { $other } म्हणायचे असल्यास, { $id } हा ID वापरा.
+journal.window.entities.response.merge.refusal.name.missing = { $name } हे नाव आढळले नाही. तुम्हाला { $other } म्हणायचे असल्यास, { $id } हा ID वापरा.
 
-journal.window.entities.response.merge.refusal.no.type = यांपैकी एकाचा प्रकार नाही, त्यामुळे तो व्यक्ती मानला जातो. आधी त्याचा प्रकार सेट करा.
+journal.window.entities.response.merge.refusal.no.type = यांपैकी एकाचा प्रकार नाही, त्यामुळे त्याला व्यक्ती मानले जाते. आधी त्याचा प्रकार सेट करा.
 
 journal.window.entities.response.name.shared = एकापेक्षा जास्त घटकांचे नाव { $name } आहे. तुम्हाला हवा असलेला घटक उघडा, किंवा त्याचा ID वापरा: { $ids }
 

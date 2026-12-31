@@ -5002,13 +5002,13 @@ journal.window.home.setup.sources.photos = iphone၊ ipad သို့မဟု�
 
 journal.window.home.setup.thinking.action.how = နည်းလမ်း ရွေး
 
-journal.window.home.setup.thinking.action.local = သင့်ဂျာနယ်ရှိ ကွန်ပျူတာကို သုံး
+journal.window.home.setup.thinking.action.local = သင့်ဂျာနယ်၏ ကွန်ပျူတာကို သုံး
 
 journal.window.home.setup.thinking.action.other = အခြားနည်းလမ်း သုံး
 
 journal.window.home.setup.thinking.body = သင့်ဂျာနယ်က ဝင်လာသမျှ အားလုံးကို သိမ်းထားသည်။ စဉ်းစားမှုက ယင်းကို ဖတ်ပြီး ဓာတ်ပုံများကို ဖော်ပြကာ နေ့စဉ် ဖော်ပြချက်များ ရေးပေးသည်။
 
-journal.window.home.setup.thinking.fits = သင့်ဂျာနယ်ရှိ ကွန်ပျူတာသည် ယင်းအတွက် မော်ဒယ်တစ်ခုကို လည်ပတ်နိုင်သည်။
+journal.window.home.setup.thinking.fits = သင့်ဂျာနယ်၏ ကွန်ပျူတာသည် ယင်းအတွက် မော်ဒယ်တစ်ခုကို လည်ပတ်နိုင်သည်။
 
 journal.window.home.setup.thinking.title = စဉ်းစားမှု ဖွင့်
 

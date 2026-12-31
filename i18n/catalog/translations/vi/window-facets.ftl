@@ -3566,5 +3566,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
 }
 
 journal.window.shared.app.trash.days = { $quantity ->
-   *[other] thùng rác được đặt xóa hẳn mục sau { $days } ngày.
+   *[other] thùng rác được đặt để xóa hẳn mục sau { $days } ngày.
 }

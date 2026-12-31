@@ -1638,7 +1638,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = entitas yang disarankan tidak lagi ada di sini
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = tidak satu pun saran di sini disimpan sebagai orang. jika salah satunya adalah orang, atur jenisnya menjadi orang di tampilan entitas.
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = tidak satu pun entitas yang disarankan di sini disimpan sebagai orang. jika salah satunya adalah orang, atur jenisnya menjadi orang di tampilan entitas.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ini tidak dapat diterima saat ini.
 

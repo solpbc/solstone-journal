@@ -4996,7 +4996,7 @@ journal.window.entities.trust.merge.preview.also.joins.same.name = โน้ต 
 
 journal.window.entities.trust.merge.preview.photo.conflict.same.name = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของเอนทิตีที่เปิดอยู่ไว้
 
-journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของเอนทิตีที่เลือกไว้
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของเอนทิตีที่คุณเลือกไว้
 
 journal.window.entities.trust.merge.swap.same.name = เก็บรายละเอียดของเอนทิตีนี้แทน
 

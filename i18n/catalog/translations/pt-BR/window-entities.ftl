@@ -4194,7 +4194,7 @@ journal.window.entities.response.candidate.facet.candidate.restore.accepted = vo
 
 journal.window.entities.response.candidate.facet.candidate.restore.failed = não foi possível restaurar esta sugestão. tente novamente.
 
-journal.window.entities.response.detail.your.own.entity.is.a.person = esta é você, e sua própria entidade é sempre uma pessoa.
+journal.window.entities.response.detail.your.own.entity.is.a.person = é você, e sua própria entidade é sempre uma pessoa.
 
 journal.window.entities.response.merge.refusal.name.missing = não foi possível encontrar { $name }. se você quis dizer { $other }, use o id { $id }.
 

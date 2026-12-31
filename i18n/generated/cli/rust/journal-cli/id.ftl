@@ -9876,7 +9876,7 @@ m6a6f75726e616c2e636c692e73686172652e75736167652e726f6f74 = usage: { "solstone j
 
 m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
 
-m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = saat ini jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda. coba lagi sebentar lagi.
 
 m6a6f75726e616c2e636c692e736f6369616c2e6661696c6564 = tidak dapat menyelesaikan: { $detail }
 

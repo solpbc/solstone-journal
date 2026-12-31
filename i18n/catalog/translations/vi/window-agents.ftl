@@ -228,7 +228,7 @@ journal.window.agents.activity.reason.record.read = không đọc được bản
 
 journal.window.agents.activity.reason.record.validation = bản ghi ký ức không qua được bước kiểm tra hợp lệ
 
-journal.window.agents.activity.reason.reference.missing = tác nhân đã yêu cầu nội dung nhật ký của bạn không tìm thấy, hoặc tác nhân này không được phép đọc.
+journal.window.agents.activity.reason.reference.missing = tác nhân đã yêu cầu nội dung mà nhật ký của bạn không tìm thấy, hoặc mà tác nhân này không được phép đọc.
 
 journal.window.agents.activity.reason.reservation.publication = không ghi được phần giữ chỗ cho ký ức
 
@@ -3636,7 +3636,7 @@ journal.window.agents.activity.asked.speaker.owner = những gì bạn đã nói
 journal.window.agents.activity.item.activity = một hoạt động trong { $name }
 
 journal.window.agents.activity.partial = { $quantity ->
-   *[other] các tổng này gồm { $count } yêu cầu mới nhất.
+   *[other] các con số này tính trên { $count } yêu cầu mới nhất.
 }
 
 journal.window.backup.linked.chronicle = sao lưu đã dừng vì chronicle là thư mục liên kết. sao lưu không thể gồm nội dung bên trong.

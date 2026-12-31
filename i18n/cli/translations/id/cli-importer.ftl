@@ -3986,7 +3986,7 @@ journal.cli.importer.body.apple.space.estimate = impor ini mungkin perlu sekitar
 
 journal.cli.signin.store.locked = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
 
-journal.cli.signin.store.unavailable = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
+journal.cli.signin.store.unavailable = saat ini jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda. coba lagi sebentar lagi.
 
 journal.cli.think.plan.muted = dilewati { $name } karena faset dijeda: { $facets }
 

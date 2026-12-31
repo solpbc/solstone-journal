@@ -5789,9 +5789,9 @@ journal.window.entities.response.name.shared = plusieurs entités portent le nom
 
 journal.window.entities.trust.merge.action.same.name = fusionner en une seule
 
-journal.window.entities.trust.merge.confirm.same.name = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as ouverte garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+journal.window.entities.trust.merge.confirm.same.name = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as ouverte garde ses détails. leurs autres noms, adresses e-mail, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
 
-journal.window.entities.trust.merge.confirm.same.name.picked = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as choisie garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+journal.window.entities.trust.merge.confirm.same.name.picked = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as choisie garde ses détails. leurs autres noms, adresses e-mail, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
 
 journal.window.entities.trust.merge.preview.also.joins.same.name = leurs notes, liens vers des facettes, échantillons de voix et photos sont réunis.
 

@@ -1786,7 +1786,7 @@ journal.window.health.thinking.check.progress.segments = đoạn: { $completed }
 
 journal.window.health.thinking.check.running = đang chạy: { $agents }
 
-journal.window.health.thinking.last.run.finished = lần chạy gần nhất xong { $age }
+journal.window.health.thinking.last.run.finished = thời điểm kết thúc lần chạy gần nhất: { $age }
 
 journal.window.health.thinking.recent.errors = { $quantity ->
    *[other] { $count } lỗi gần đây
@@ -3865,13 +3865,13 @@ journal.window.home.proof.heard.saved = đã chép lời phần nói trong đo�
 
 journal.window.health.backlog.media.checking = đang kiểm tra tệp phương tiện nào còn cần xử lý…
 
-journal.window.health.backlog.media.refresh = lần kiểm tra đoạn gần nhất bắt đầu { $age }. đang kiểm tra lại…
+journal.window.health.backlog.media.refresh = thời điểm bắt đầu lần kiểm tra đoạn gần nhất: { $age }. đang kiểm tra lại…
 
 journal.window.health.retry.muted = { $facet } đang tắt tiếng. bật tiếng trước khi thử lại.
 
-journal.window.health.retry.no.activity = không có hoạt động nào trong các khía cạnh chưa tắt tiếng ngày đó nên không có gì để thử lại.
+journal.window.health.retry.no.activity = ngày đó không có hoạt động nào trong các khía cạnh chưa tắt tiếng nên không có gì để thử lại.
 
-journal.window.health.search.refresh = lần kiểm tra tìm kiếm gần nhất bắt đầu { $age }. đang kiểm tra lại…
+journal.window.health.search.refresh = thời điểm bắt đầu lần kiểm tra tìm kiếm gần nhất: { $age }. đang kiểm tra lại…
 
 journal.window.home.setup.sources.all = xem tất cả những gì bạn có thể thêm
 

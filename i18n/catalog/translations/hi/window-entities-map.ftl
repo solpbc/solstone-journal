@@ -5332,7 +5332,7 @@ journal.window.map.response.places.unavailable = आपका जर्नल �
 
 journal.window.entities.delete.rest.unanswered = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ ट्रैश में भी हो सकती हैं। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.delete.rest.unanswered.erase = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ पूरी तरह मिट भी सकती हैं। जाँचने के लिए फिर लोड करें।
+journal.window.entities.delete.rest.unanswered.erase = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए हो सकता है कि उनमें से कुछ पूरी तरह मिट भी चुकी हों। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.merge.preview.direction.same.name = { $target_name } नाम की दो पहचानी गई इकाइयाँ एक हो जाएँगी
 
@@ -5348,7 +5348,7 @@ journal.window.entities.response.merge.refusal.name.missing = { $name } नह�
 
 journal.window.entities.response.merge.refusal.no.type = इनमें से किसी एक का कोई प्रकार नहीं है, इसलिए उसे व्यक्ति माना जाता है। पहले उसका प्रकार तय करें।
 
-journal.window.entities.response.name.shared = { $name } नाम की एक से ज़्यादा पहचानी गई इकाइयाँ हैं। अपने मतलब की इकाई खोलें, या उसका id इस्तेमाल करें: { $ids }
+journal.window.entities.response.name.shared = { $name } नाम की एक से ज़्यादा पहचानी गई इकाइयाँ हैं। जिस इकाई से आपका मतलब है, उसे खोलें, या उसका id इस्तेमाल करें: { $ids }
 
 journal.window.entities.trust.merge.action.same.name = एक में मिलाएँ
 
@@ -5362,7 +5362,7 @@ journal.window.entities.trust.merge.preview.photo.conflict.same.name = दोन
 
 journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = दोनों की प्रोफ़ाइल फ़ोटो चुनी गई हैं, इसलिए आपने जिसे चुना है उसकी फ़ोटो रहेगी।
 
-journal.window.entities.trust.merge.swap.same.name = इसके बजाय इसका विवरण रखें
+journal.window.entities.trust.merge.swap.same.name = इसके बजाय खुली इकाई का विवरण रखें
 
 journal.window.entities.trust.merge.swap.same.name.picked = इसके बजाय चुनी गई इकाई का विवरण रखें
 

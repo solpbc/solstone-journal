@@ -4987,9 +4987,9 @@ journal.window.entities.response.name.shared = 有多个实体的名称都是“
 
 journal.window.entities.trust.merge.action.same.name = 合并为一个
 
-journal.window.entities.trust.merge.confirm.same.name = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。当前打开的那一项会保留详细信息。它们的其他名称、电子邮件、笔记、分面关联、声音样本和照片会合并到一起。
+journal.window.entities.trust.merge.confirm.same.name = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。当前打开的那一项会保留详细信息。它们的其他名称、电子邮件地址、笔记、分面关联、声音样本和照片会合并到一起。
 
-journal.window.entities.trust.merge.confirm.same.name.picked = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。你选中的那一项会保留详细信息。它们的其他名称、电子邮件、笔记、分面关联、声音样本和照片会合并到一起。
+journal.window.entities.trust.merge.confirm.same.name.picked = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。你选中的那一项会保留详细信息。它们的其他名称、电子邮件地址、笔记、分面关联、声音样本和照片会合并到一起。
 
 journal.window.entities.trust.merge.preview.also.joins.same.name = 它们的笔记、分面关联、声音样本和照片会合并到一起。
 

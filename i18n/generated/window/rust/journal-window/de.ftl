@@ -7359,9 +7359,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e63616e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d = { $source_name } in { $target_name } zusammenführen? das lässt sich nicht rückgängig machen.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d65 = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du geöffnet hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d65 = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du geöffnet hast, behält ihre Details. die weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos beider werden zusammengeführt.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d652e7069636b6564 = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du gewählt hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d652e7069636b6564 = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du gewählt hast, behält ihre Details. die weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos beider werden zusammengeführt.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e7632 = "{ $source_name }" in "{ $target_name }" zusammenführen? das lässt sich nicht rückgängig machen. "{ $target_name }" bleibt der Name. Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden unter "{ $target_name }" zusammengeführt. "{ $source_name }" bleibt als weiterer Name erhalten.
 

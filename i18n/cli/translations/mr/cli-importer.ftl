@@ -3634,4 +3634,4 @@ journal.cli.importer.body.apple.space.estimate = या इंपोर्टस
 
 journal.cli.think.plan.muted = म्यूट केलेल्या पैलूंमुळे { $name } वगळा: { $facets }
 
-journal.cli.think.plan.no.active = एकही पैलू चालू नसल्यामुळे { $name } वगळा
+journal.cli.think.plan.no.active = कोणताही पैलू सक्रिय नसल्यामुळे { $name } वगळा

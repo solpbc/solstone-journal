@@ -232,7 +232,7 @@ journal.window.health.device.activity.last.added = เพิ่มล่าส�
 
 journal.window.health.device.activity.last.reported = รายงานล่าสุด { $age }
 
-journal.window.health.device.activity.paired = จับคู่เมื่อ { $age }
+journal.window.health.device.activity.paired = จับคู่ { $age }
 
 journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] ไม่ได้ใช้งาน: { $seconds } วินาที
@@ -5004,15 +5004,15 @@ journal.window.speakers.source.imported = นำเข้าแล้ว
 
 journal.window.health.backlog.media.checking = กำลังตรวจสอบว่าไฟล์ที่บันทึกไว้ไฟล์ใดยังต้องประมวลผล…
 
-journal.window.health.backlog.media.refresh = การตรวจสอบช่วงครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+journal.window.health.backlog.media.refresh = การตรวจสอบช่วงครั้งล่าสุดเริ่ม { $age } กำลังตรวจสอบอีกครั้ง…
 
 journal.window.health.retry.muted = { $facet } ปิดเสียงอยู่ เปิดเสียงก่อนลองอีกครั้ง
 
 journal.window.health.retry.no.activity = ไม่มีกิจกรรมใน facet ที่ไม่ได้ปิดเสียงในวันนั้น จึงไม่มีรายการให้ลองอีกครั้ง
 
-journal.window.health.search.refresh = การตรวจสอบการค้นหาครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+journal.window.health.search.refresh = การตรวจสอบการค้นหาครั้งล่าสุดเริ่ม { $age } กำลังตรวจสอบอีกครั้ง…
 
-journal.window.speakers.error.voice.required = เปิดเสียงนั้นอีกครั้ง ในเทอร์มินัลให้รัน `solstone call speakers presence CLUSTER_ID` แล้วลองตั้งชื่อหรือละทิ้งเสียงนั้นอีกครั้งด้วย `--lines-digest CODE`
+journal.window.speakers.error.voice.required = เปิดดูเสียงนั้นอีกครั้ง ในเทอร์มินัลให้รัน `solstone call speakers presence CLUSTER_ID` แล้วลองตั้งชื่อหรือละทิ้งเสียงนั้นอีกครั้งด้วย `--lines-digest CODE`
 
 journal.window.speakers.error.voice.update = อัปเดต solstone เพื่อตั้งชื่อเสียงนี้
 

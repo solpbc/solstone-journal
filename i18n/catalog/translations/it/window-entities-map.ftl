@@ -5817,7 +5817,7 @@ journal.window.entities.trust.merge.confirm.same.name = vuoi unire le due entit�
 
 journal.window.entities.trust.merge.confirm.same.name.picked = vuoi unire le due entità chiamate "{ $target_name }" in una sola? non si può annullare. quella che hai scelto mantiene i propri dettagli. i loro altri nomi, email, note, collegamenti alle faccette, campioni di voce e foto si uniscono.
 
-journal.window.entities.trust.merge.preview.also.joins.same.name = le loro note, collegamenti alle faccette, campioni di voce e foto si uniscono.
+journal.window.entities.trust.merge.preview.also.joins.same.name = le loro note, i collegamenti alle faccette, i campioni di voce e le foto si uniscono.
 
 journal.window.entities.trust.merge.preview.photo.conflict.same.name = entrambe hanno una foto del profilo scelta, quindi resta quella dell'entità che hai aperto.
 

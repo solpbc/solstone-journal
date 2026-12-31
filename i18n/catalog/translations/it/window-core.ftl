@@ -5797,7 +5797,7 @@ journal.window.home.proof.heard.saved = il parlato del { $time } è stato trascr
 
 journal.window.home.setup.sources.all = vedi tutto ciò che puoi aggiungere
 
-journal.window.home.setup.sources.email = trova ciò che hai scritto e a cosa stavi rispondendo.
+journal.window.home.setup.sources.email = trova ciò che hai scritto e ciò a cui stavi rispondendo.
 
 journal.window.home.setup.sources.photos = vedi le foto dal tuo iphone, ipad o mac nei giorni in cui le hai scattate. scegli tu fino a quando risalire.
 

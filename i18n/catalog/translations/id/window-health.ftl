@@ -3936,7 +3936,7 @@ journal.window.health.backlog.media.refresh = pemeriksaan segmen terakhir dimula
 
 journal.window.health.retry.muted = { $facet } sedang dijeda. aktifkan lagi sebelum mencoba ulang.
 
-journal.window.health.retry.no.activity = tidak ada aktivitas di faset yang tidak dijeda pada hari itu, jadi tidak ada yang dapat dicoba ulang.
+journal.window.health.retry.no.activity = tidak ada aktivitas pada hari itu di faset yang tidak dijeda, jadi tidak ada yang dapat dicoba ulang.
 
 journal.window.health.search.refresh = pemeriksaan pencarian terakhir dimulai { $age }. memeriksa lagi…
 
@@ -3960,4 +3960,4 @@ journal.window.home.setup.thinking.title = aktifkan pemikiran
 
 journal.window.signin.store.locked = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
 
-journal.window.signin.store.unavailable = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
+journal.window.signin.store.unavailable = saat ini jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda. coba lagi sebentar lagi.

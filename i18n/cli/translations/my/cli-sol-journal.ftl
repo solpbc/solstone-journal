@@ -3820,7 +3820,7 @@ journal.cli.journal.archive.import.hidden.partial = စုစည်းဖို�
 
 journal.cli.journal.archive.space.floor = ဤမိတ္တူကြောင့် သင့်ဂျာနယ်အတွက် နေရာလွတ် နည်းလွန်းသွားနိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
 
-journal.cli.journal.archive.space.short = ဤမိတ္တူသည် ရွေးထားသည့် ဒစ်ခ်တွင် မဆံ့ဖြစ်နိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
+journal.cli.journal.archive.space.short = ဤမိတ္တူသည် ရွေးထားသည့် ဒစ်ခ်တွင် မဆံ့ဘဲ ဖြစ်နိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
 
 journal.cli.sol.health.backlog.checking = လုပ်ဆောင်ရန် ကျန်ရှိနေသည့် အပိုင်းများကို စစ်ဆေးနေသည်…
 

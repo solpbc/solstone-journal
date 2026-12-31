@@ -550,7 +550,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e7061727469616c = { $i18nCategory ->
     [one] questi totali coprono la richiesta più recente.
-    [many] questi totali coprono le { $count } di richieste più recenti.
+    [many] questi totali coprono le richieste più recenti ({ $count }).
    *[other] questi totali coprono le { $count } richieste più recenti.
 }
 
@@ -7738,7 +7738,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e707265766965772e616c736f2e6a6f696e73 = note, collegamenti alle faccette, campioni di voce e foto confluiscono in "{ $target_name }". "{ $source_name }" resta come altro nome.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e707265766965772e616c736f2e6a6f696e732e73616d652e6e616d65 = le loro note, collegamenti alle faccette, campioni di voce e foto si uniscono.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e707265766965772e616c736f2e6a6f696e732e73616d652e6e616d65 = le loro note, i collegamenti alle faccette, i campioni di voce e le foto si uniscono.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e707265766965772e636f756e7473 = { $i18nCategory ->
     [one] campioni di voce aggiunti: { $voice_samples } · campioni dopo l'unione: { $i18nCategory-voice_total_quantity ->
@@ -11860,7 +11860,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7265706f72742e6d697373696e67 = Camp
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7265706f72742e756e617661696c61626c65 = rapporto sullo stato non disponibile
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e72657472792e6d75746564 = { $facet } è silenziata. riattivala prima di riprovare.
+m6a6f75726e616c2e77696e646f772e6865616c74682e72657472792e6d75746564 = la faccetta { $facet } è silenziata. riattivala prima di riprovare.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e72657472792e6e6f2e6163746976697479 = non c'è alcuna attività nelle faccette non silenziate quel giorno, quindi non c'è niente da riprovare.
 
@@ -14054,7 +14054,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e70686f6e652e646f776e6c6f616
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e736f75726365732e616c6c = vedi tutto ciò che puoi aggiungere
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e736f75726365732e656d61696c = trova ciò che hai scritto e a cosa stavi rispondendo.
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e736f75726365732e656d61696c = trova ciò che hai scritto e ciò a cui stavi rispondendo.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e736f75726365732e70686f746f73 = vedi le foto dal tuo iphone, ipad o mac nei giorni in cui le hai scattate. scegli tu fino a quando risalire.
 

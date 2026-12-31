@@ -1267,32 +1267,32 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e7374617475732e756e656e726
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e646179 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } రోజు క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } రోజులు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } రోజుల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e686f7572 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } గంట క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } గంటలు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } గంటల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e6d696e757465 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } నిమిషం క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } నిమిషాలు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } నిమిషాల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e6d6f6e7468 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } నెల క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } నెలలు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } నెలల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e7365636f6e64 = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } సెకను క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } సెకన్లు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } సెకన్ల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d652e7765656b = { $i18nCategory ->
     [one] { NUMBER($quantity, useGrouping: 0) } వారం క్రితం
-   *[other] { NUMBER($quantity, useGrouping: 0) } వారాలు క్రితం
+   *[other] { NUMBER($quantity, useGrouping: 0) } వారాల క్రితం
 }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e74696d656f75742e696e7465676572 = లోపం: ఆప్షన్ { "--timeout" } కు పూర్ణాంకం అవసరం.

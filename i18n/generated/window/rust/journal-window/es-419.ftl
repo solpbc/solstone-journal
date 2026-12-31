@@ -550,7 +550,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6f7574636f6d652e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e7061727469616c = { $i18nCategory ->
     [one] estos totales cubren la solicitud más reciente.
-    [many] estos totales cubren las { $count } de solicitudes más recientes.
+    [many] estos totales cubren las solicitudes más recientes ({ $count }).
    *[other] estos totales cubren las { $count } solicitudes más recientes.
 }
 

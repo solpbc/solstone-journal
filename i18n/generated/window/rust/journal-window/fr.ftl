@@ -7730,9 +7730,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e63616e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d = fusionner { $source_name } dans { $target_name } ? une fusion est irréversible.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d65 = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as ouverte garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d65 = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as ouverte garde ses détails. leurs autres noms, adresses e-mail, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d652e7069636b6564 = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as choisie garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e73616d652e6e616d652e7069636b6564 = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as choisie garde ses détails. leurs autres noms, adresses e-mail, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e636f6e6669726d2e7632 = fusionner "{ $source_name }" dans "{ $target_name }" ? la fusion est irréversible et "{ $target_name }" reste le nom. notes, liens vers des facettes, échantillons de voix et photos sont réunis sous "{ $target_name }". "{ $source_name }" est conservé comme autre nom.
 

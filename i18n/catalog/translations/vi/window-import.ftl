@@ -3976,4 +3976,4 @@ journal.window.security.notice.journal.title = có bản cập nhật bảo mậ
 
 journal.window.security.notice.restart.title = khởi động lại để hoàn tất bản cập nhật bảo mật
 
-journal.window.import.detail.merge.choices.hidden = địa điểm hoặc tên bạn đã ẩn trong tệp nén cũng được ẩn ở đây.
+journal.window.import.detail.merge.choices.hidden = địa điểm hoặc tên mà bạn đã ẩn trong tệp nén cũng được ẩn ở đây.

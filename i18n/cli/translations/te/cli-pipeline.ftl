@@ -2258,32 +2258,32 @@ journal.cli.client.network.status.unenrolled = చేరిక:      కాద�
 
 journal.cli.client.network.time.day = { $quantity ->
     [one] { $quantity } రోజు క్రితం
-   *[other] { $quantity } రోజులు క్రితం
+   *[other] { $quantity } రోజుల క్రితం
 }
 
 journal.cli.client.network.time.hour = { $quantity ->
     [one] { $quantity } గంట క్రితం
-   *[other] { $quantity } గంటలు క్రితం
+   *[other] { $quantity } గంటల క్రితం
 }
 
 journal.cli.client.network.time.minute = { $quantity ->
     [one] { $quantity } నిమిషం క్రితం
-   *[other] { $quantity } నిమిషాలు క్రితం
+   *[other] { $quantity } నిమిషాల క్రితం
 }
 
 journal.cli.client.network.time.month = { $quantity ->
     [one] { $quantity } నెల క్రితం
-   *[other] { $quantity } నెలలు క్రితం
+   *[other] { $quantity } నెలల క్రితం
 }
 
 journal.cli.client.network.time.second = { $quantity ->
     [one] { $quantity } సెకను క్రితం
-   *[other] { $quantity } సెకన్లు క్రితం
+   *[other] { $quantity } సెకన్ల క్రితం
 }
 
 journal.cli.client.network.time.week = { $quantity ->
     [one] { $quantity } వారం క్రితం
-   *[other] { $quantity } వారాలు క్రితం
+   *[other] { $quantity } వారాల క్రితం
 }
 
 journal.cli.client.network.timeout.integer = లోపం: ఆప్షన్ { $flag } కు పూర్ణాంకం అవసరం.

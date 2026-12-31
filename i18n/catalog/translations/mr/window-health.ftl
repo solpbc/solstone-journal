@@ -4203,7 +4203,7 @@ journal.window.health.backlog.media.refresh = भागांची शेवट
 
 journal.window.health.retry.muted = { $facet } हा पैलू म्यूट केलेला आहे. पुन्हा प्रयत्न करण्यापूर्वी तो अनम्यूट करा.
 
-journal.window.health.retry.no.activity = त्या दिवशी अनम्यूट केलेल्या पैलूंमध्ये कोणतीही ॲक्टिव्हिटी नाही, त्यामुळे पुन्हा प्रयत्न करण्यासारखे काही नाही.
+journal.window.health.retry.no.activity = म्यूट न केलेल्या पैलूंमध्ये त्या दिवशी कोणतीही ॲक्टिव्हिटी नाही, त्यामुळे पुन्हा प्रयत्न करण्यासारखे काही नाही.
 
 journal.window.health.search.refresh = शोधाची शेवटची तपासणी { $age } सुरू झाली. पुन्हा तपासत आहे…
 

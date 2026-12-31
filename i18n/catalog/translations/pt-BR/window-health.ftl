@@ -4852,7 +4852,7 @@ journal.window.health.backlog.media.checking = verificando quais gravações ain
 
 journal.window.health.backlog.media.refresh = a última verificação de segmentos começou { $age }. verificando de novo…
 
-journal.window.health.retry.muted = { $facet } está em pausa. reative-a antes de tentar novamente.
+journal.window.health.retry.muted = a faceta { $facet } está em pausa. reative-a antes de tentar novamente.
 
 journal.window.health.retry.no.activity = não há atividade em facetas que não estejam em pausa naquele dia, então não há nada para tentar novamente.
 
@@ -4860,9 +4860,9 @@ journal.window.health.search.refresh = a última verificação da busca começou
 
 journal.window.home.setup.sources.all = ver tudo o que você pode adicionar
 
-journal.window.home.setup.sources.email = encontre o que você escreveu e a que estava respondendo.
+journal.window.home.setup.sources.email = encontre o que você escreveu e aquilo a que estava respondendo.
 
-journal.window.home.setup.sources.photos = veja fotos do seu iphone, ipad ou mac nos dias em que você as tirou. você escolhe até quando voltar.
+journal.window.home.setup.sources.photos = veja fotos do seu iphone, ipad ou mac nos dias em que você as tirou. você escolhe até onde voltar no tempo.
 
 journal.window.home.setup.thinking.action.how = escolher como
 

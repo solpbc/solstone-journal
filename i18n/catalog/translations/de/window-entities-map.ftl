@@ -5400,9 +5400,9 @@ journal.window.entities.response.name.shared = mehr als eine Entität heißt { $
 
 journal.window.entities.trust.merge.action.same.name = zu einer zusammenführen
 
-journal.window.entities.trust.merge.confirm.same.name = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du geöffnet hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+journal.window.entities.trust.merge.confirm.same.name = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du geöffnet hast, behält ihre Details. die weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos beider werden zusammengeführt.
 
-journal.window.entities.trust.merge.confirm.same.name.picked = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du gewählt hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+journal.window.entities.trust.merge.confirm.same.name.picked = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du gewählt hast, behält ihre Details. die weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos beider werden zusammengeführt.
 
 journal.window.entities.trust.merge.preview.also.joins.same.name = ihre Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
 

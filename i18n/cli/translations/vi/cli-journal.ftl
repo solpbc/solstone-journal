@@ -3384,7 +3384,7 @@ journal.cli.transcribe.summary.failed = { $processed } đã xử lý, { $skipped
 
 journal.cli.transcribe.usage.error = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: lỗi: { $message }
 
-journal.cli.journal.archive.import.hidden.choices = địa điểm hoặc tên bạn đã ẩn trong tệp nén cũng được ẩn ở đây.
+journal.cli.journal.archive.import.hidden.choices = địa điểm hoặc tên mà bạn đã ẩn trong tệp nén cũng được ẩn ở đây.
 
 journal.cli.journal.archive.import.hidden.partial = một số địa điểm hoặc tên từ tệp nén hiện đã được ẩn ở đây.
 
