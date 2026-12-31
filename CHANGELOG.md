@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- in the terminal, `solstone journal experiences update` now takes `--expected-revision`, so it won't write over a change made since you last looked.
+
 ### Changed
 
 - in the entities view, you can now delete more than 200 at once.
@@ -28,6 +32,41 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - on windows, if a status check takes too long after setup, the journal window now keeps trying on its own. you can also see when it's waiting for your browser to open your journal.
 - if you discard an export after the app paused or couldn't save it, your journal now asks the app to remove its unfinished copy too. a copy you've already saved stays where you put it.
+- when you merged one facet into another, experiences you'd shared from it stopped being shared. now they stay shared, and what you left out stays out. shares that ended in an earlier merge don't come back, so share those again.
+- if you recovered an experience you'd shared, or part of one, while your journal couldn't read your shares, what came back could go to the other person before you'd looked at it. now it waits for your review.
+- an older like or repost could show an account code in an experience, and send it when you shared one. now it doesn't.
+- when your journal joined two activities into one, an experience that held one of them could lose it. now it holds the joined one, unless you'd taken part of it out. if the joined one is new to an experience you've shared, it waits for your review.
+- if you'd hidden someone, your journal could still use their name when it wrote your daily summary, matched photos, found experiences or suggested facts about people. now it leaves them out of the people it tells the model about. what's already written, by you or your journal, can still have the name.
+- the words around a glow could include a nickname of someone you'd hidden. now they don't.
+- an agent that can read your summaries could be given a name someone no longer goes by. now the people listed on an activity have the name they go by today, and an agent can find the activity by either one. people you've hidden are left out of who took part and who was connected to whom.
+- when you shared an experience with one person and then switched to someone else, the share could be refused over something you'd left out that the experience no longer has. now it goes, and what you left out stays out.
+- after you hid an experience you'd shared, you could still choose to change or share it. now you can only stop sharing it.
+- an experience that ran over several days was missing from the third day on. it now shows on each day it has an activity.
+- when you started a new experience, an activity you'd picked from another facet could be left out. now everything you pick is in it.
+- if an activity had no device name, taking it out of an experience said it had worked but left it in, and adding it could put it in twice. both now work.
+- if your journal's answer got lost while you were saving an edit to an activity, the edit could open again as if it hadn't been saved. now it doesn't.
+- an activity you'd added, unhidden or reworded could stay without its photos. now each of those changes makes your journal match photos again.
+- an activity from an experience you'd hidden or edited could be put in a new one. now it isn't.
+- a call with a friend who has your first name could be written up as time alone. now a friend your journal knows is counted.
+- someone whose name was only on your screen could be counted as being with you. now that alone doesn't count.
+- after you renamed someone, your journal could still use the old name. connections, the people on your activities and the year view now show the new name, and so do new daily summaries.
+- if you'd renamed someone more than once, connections from day entries, documents and messages could go missing. they come back the next time your journal refreshes them.
+- a possible name in a transcript went away when you renamed the person. now it stays, under their new name, as long as the words in the transcript are still close to one of their names.
+- moving someone's notes to another facet could add them to a different person's. when that could happen, your journal now leaves them where they are and tells you.
+- if you'd merged a name into someone else, adding that name again could make a second entry. now your journal says it's taken.
+- if hiding several people at once stopped partway, undoing it could put someone back in a facet you'd taken them out of. now it doesn't. a facet merge that stopped partway also no longer keeps you from hiding anyone.
+- if your journal couldn't read the voices you'd said aren't yours, the next change could lose them. now it stops first and keeps them.
+- when you make a facet with the name of one you deleted, your journal now sorts that name's recordings into it, however you made it. before, only settings did.
+- when you changed how someone is described in a facet, added them to it or took them out, search could keep the old version. it now changes in about a minute.
+- in settings, adding a facet could say it failed when it had worked. now it doesn't, and a facet can't be saved with a blank title.
+- when your journal looked at a recording again, someone it had got wrong the first time could stay on that day's list. now they go, unless another recording found them too or you wrote something about them.
+- in older history, one name could be saved as a person, a project and a tool. now it's saved once at most, as what it was on the most days.
+- in mail you bring in, one person writing from the same address under two names could be added twice. their mail now goes to the person you already have.
+- if you brought in transactions from Lunch Money, a payment to yourself could keep your journal from noting anyone else you paid around then. it now notes them.
+- when the only thing left on a day was waiting for you, your journal kept thinking about that day over and over. now it waits, and the status view says which step is waiting and why.
+- when you asked your journal to think about a day, the rest of that day could end up behind other work. your request now lasts until the day's activities are done.
+- if your journal couldn't read one transcript, search kept reading everything again. now it does that once.
+- in the terminal, `solstone journal share` could put everyone's messages in a group chat under one person's name. now each message goes under whoever wrote it.
 - in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
 - if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
 - if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.
