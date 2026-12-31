@@ -27,6 +27,7 @@ use solstone_core_entity::{ChosenEntity, EntityLifecycleError};
 use solstone_core_entity_matching::{
     EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta, name_filter_key,
 };
+use solstone_core_facets::TitledFacet;
 use solstone_core_indexer::entity_search::json_truthy;
 use solstone_core_indexer_query::{
     EdgeEvidenceRequest, EdgeFilters, EdgeQueryError, IndexAccessError, IndexDegraded,
@@ -2638,12 +2639,23 @@ async fn accept_facet_candidate_route(
     let title = solstone_core_facets::humanize_facet_title(&raw_name);
     let facet_slug = match solstone_core_serving::seam::run_blocking({
         let root = Arc::clone(&root);
-        move || solstone_core_facets::create_titled_facet(&root, &title, "", "", "", None)
+        move || {
+            let made = solstone_core_facets::create_titled_facet(&root, &title, "", "", "", None)?;
+            // One of that very title is what an earlier try left, or the owner's own: the
+            // suggestion is answered by it.
+            if let TitledFacet::Exists(name) = &made
+                && solstone_core_facets::read_facet_declaration(&root, name)?
+                    .is_some_and(|facet| facet.title == title)
+            {
+                return Ok(TitledFacet::Created(name.clone()));
+            }
+            Ok::<_, solstone_core_facets::FacetWriteError>(made)
+        }
     })
     .await
     {
-        Ok(Ok(solstone_core_facets::TitledFacet::Created(name))) => name,
-        Ok(Ok(solstone_core_facets::TitledFacet::Unusable(name))) => {
+        Ok(Ok(TitledFacet::Created(name))) => name,
+        Ok(Ok(TitledFacet::Unusable(name))) => {
             return facet_candidate_error(
                 &name_key,
                 strings(
@@ -2653,7 +2665,7 @@ async fn accept_facet_candidate_route(
                 ),
             );
         }
-        Ok(Ok(solstone_core_facets::TitledFacet::Exists(name))) => {
+        Ok(Ok(TitledFacet::Exists(name))) => {
             return facet_candidate_error(
                 &name_key,
                 strings(
@@ -2951,10 +2963,9 @@ async fn restore_facet_candidate_route(
     if status != "dismissed" {
         return facet_candidate_error(
             &name_key,
-            strings(
+            text(
                 locale,
-                "journal.window.entities.response.candidate.status.dismiss",
-                [("status", status)],
+                "journal.window.entities.response.candidate.facet.candidate.restore.accepted",
             ),
         );
     }
@@ -2988,7 +2999,7 @@ async fn restore_facet_candidate_route(
             &response_key,
             text(
                 locale,
-                "journal.window.entities.response.candidate.facet.candidate.dismiss.failed",
+                "journal.window.entities.response.candidate.facet.candidate.restore.failed",
             ),
         ),
     }

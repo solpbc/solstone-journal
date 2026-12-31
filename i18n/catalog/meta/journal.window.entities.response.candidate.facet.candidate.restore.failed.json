@@ -1,0 +1,16 @@
+{
+  "description": "Shown on a dismissed facet suggestion when restoring it failed.",
+  "context": "Journal window, entities view. Facet candidate response.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d188fcd8dd584a794a9a1217457c7a138efad190c73faec3977ce3c4f1154c2",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

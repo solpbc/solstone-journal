@@ -12,6 +12,7 @@ use axum::http::Request;
 use rusqlite::Connection;
 use serde_json::{Value, json};
 use solstone_core_convey_http::identity::{AccessBasis, Carrier};
+use solstone_core_convey_http::window_catalog;
 use solstone_core_entity::{AmbiguityObservation, record_ambiguity_observation};
 use solstone_core_indexer_store::{db::db_path, scan::scan_journal};
 use tower::ServiceExt;
@@ -7990,6 +7991,50 @@ async fn accept_facet_candidate_refuses_existing_facet_without_overwriting_it() 
     assert_eq!(response["status"], "error");
     assert_eq!(response["error"], "Facet 'work' already exists");
     assert_eq!(fs::read(declaration).unwrap(), before);
+}
+
+// The facet is made before its suggestion is marked, so a try can stop in between.
+#[tokio::test]
+async fn accept_facet_candidate_finishes_what_an_earlier_try_began() {
+    let j = Journal::new();
+    seed_facet_candidate(j.path(), "project-alpha", "Project Alpha", "open");
+    solstone_core_facets::create_titled_facet(j.path(), "Project Alpha", "", "", "", None).unwrap();
+    let declaration = j.path().join("facets/project-alpha/facet.json");
+    let before = fs::read(&declaration).unwrap();
+
+    let (status, response) = post(
+        j.path(),
+        "/app/curation/api/facet/accept",
+        json!({"name_key":"project-alpha"}),
+    )
+    .await;
+
+    assert_eq!(status, 200, "{response}");
+    assert_eq!(response["status"], "accepted");
+    assert_eq!(response["facet_slug"], "project-alpha");
+    assert_eq!(response["candidate"]["status"], "accepted");
+    assert_eq!(fs::read(declaration).unwrap(), before);
+}
+
+#[tokio::test]
+async fn a_facet_suggestion_that_cannot_be_restored_says_why() {
+    let j = Journal::new();
+    seed_facet_candidate(j.path(), "work", "Work", "accepted");
+    let (status, response) = post(
+        j.path(),
+        "/app/curation/api/facet/restore",
+        json!({"name_key":"work"}),
+    )
+    .await;
+    assert_eq!(status, 400);
+    assert_eq!(
+        response["error"],
+        window_catalog::text(
+            window_catalog::ENGLISH,
+            "journal.window.entities.response.candidate.facet.candidate.restore.accepted",
+        )
+        .to_string()
+    );
 }
 
 #[tokio::test]

@@ -25,6 +25,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the curation view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
+- suggestions from agents now show each entity's type in your language.
 - after you edited an entity or changed its photo, the list could still show the old name or photo. it now changes right away.
 - in a facet, if someone had more than 50 notes, choosing an older day said there were none. you now see that day's notes.
 - in the entities view, notes about someone could be missing after you hid and unhid that person. they're now there right away.

@@ -1200,6 +1200,13 @@ const SAME_PERSON = {
   ...ACCOUNT, id: 's2', kind: 'same_person', editable: false, value: { keep_id: 'p1' },
   change_parts: { keep_id: 'p1', people: [{ id: 'p1', name: 'Ana' }, { id: 'p2', name: 'Anna' }] }, place: {},
 };
+asyncTest('a suggestion about an entity says what it is as the journal\'s other pages do', async () => {
+  const card = { ...A_NAME, place: { kind: 'entity', entity_id: 'acme', name: 'Acme', type: 'Company' } };
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [card] });
+  const place = cardOf(root, 's1').querySelector('.sg-place').textContent;
+  assert.ok(place.includes('Acme') && place.includes(root.page.JournalFormat.entityType('Company')), place);
+  assert.ok(!place.includes('Company'), place);
+});
 const TWO_FAMILIES = {
   candidate_ids: ['alex-smith'], revision: 'r2', candidates: [{ id: 'alex-smith', name: 'Alex Smith' }],
   members: ['alex', 'al', 'lex'].map((query) => ({

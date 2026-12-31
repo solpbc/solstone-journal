@@ -192,7 +192,7 @@ window.startAgentSuggestions = (ctx, kept) => {
   function placeText(card) {
     const place = card.place || {};
     if (place.kind === 'entity') {
-      return [place.name, place.type].filter(Boolean).join(SEP);
+      return [place.name, global.JournalFormat.entityType(place.type)].filter(Boolean).join(SEP);
     }
     const span = global.JournalFormat.clockSpan(clock(place.start), clock(place.end));
     const when = [place.day ? day(place.day) : '', span].filter(Boolean).join(', ');

@@ -9934,6 +9934,10 @@ journal.window.entities.response.candidate.facet.candidate.dismiss.failed = cand
 
 journal.window.entities.response.candidate.facet.candidate.read.failed = candidate read failed
 
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = you've already accepted this suggestion, so it can't be restored.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = couldn't restore this suggestion. try again.
+
 journal.window.entities.response.candidate.facet.facet.creation.failed = facet creation failed
 
 journal.window.entities.response.candidate.facet.facet.lookup.failed = facet lookup failed

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the owner restores a facet suggestion that was accepted since.",
+  "context": "Journal window, entities view. Facet candidate response.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "932e7ce0e2c5f01b96afebd3220efb3e56f851626682fe3ddda152596f801252",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
