@@ -1257,6 +1257,8 @@ journal.cli.importer.body.apple.reads.sleep = 睡眠
 
 journal.cli.importer.body.apple.reads.workouts = ワークアウト
 
+journal.cli.importer.body.apple.space.estimate = このインポートには約{ $need }の空き容量が必要になる可能性があります。ディスクの空き容量は{ $free }です。インポートはこのまま実行されます。
+
 journal.cli.importer.body.apple.unknown.import = --import-idに一致するインポートがないため、何も取り込まれませんでした。
 
 journal.cli.importer.body.apple.whole = Apple Healthのインポートは常にエクスポート全体を読み取るため、--date-from、--date-to、--forceは使えません。何も保存されていません; これらのフラグを外してもう一度実行してください。
@@ -3090,6 +3092,10 @@ journal.cli.think.plan.flush.talent = { $kind ->
 }
 
 journal.cli.think.plan.idle = 操作なしの区間: スタブのみ書き込む ({ $refresh_flag }指定時を除く)
+
+journal.cli.think.plan.muted = 一時停止中の分野の{ $name }をスキップ: { $facets }
+
+journal.cli.think.plan.no.active = アクティブな分野がないため、{ $name }をスキップ
 
 journal.cli.think.plan.orchestrator = Senseオーケストレーター (線形):
 

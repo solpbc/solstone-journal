@@ -1004,6 +1004,10 @@ journal.window.facets.activities.title.show.less = 折りたたむ
 
 journal.window.facets.activities.unhide.failed = 再表示できませんでした。非表示のままです。もう一度お試しください。
 
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+   *[other] 名前のない声{ $count }件
+}
+
 journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = 違う人が表示されている発言
 
 journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = アクティビティは終了から少し後にここへ表示され、さらに情報が入るにつれて充実していきます。
@@ -1638,7 +1642,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = 提案されたエンティティはもう存在しません
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = 提案されたエンティティは人ではありません
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ここで提案された中に、人として保存されているものはありません。人が含まれている場合は、エンティティ画面でその種類を「人」に設定してください。
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = 今は承認できません。
 
@@ -2617,6 +2621,10 @@ journal.window.shared.app.request.failed = うまくいきませんでした。�
 journal.window.shared.app.timeout.stalled = 応答が始まりましたが、その後{ $seconds }秒間何も届きませんでした。
 
 journal.window.shared.app.timeout.waiting = { $seconds }秒以内に応答が返ってきませんでした。
+
+journal.window.shared.app.trash.days = { $quantity ->
+   *[other] ゴミ箱の項目は、{ $days }日後に消去する設定になっています。
+}
 
 journal.window.shared.app.visible.text.click.to.copy = （クリックでコピー）
 

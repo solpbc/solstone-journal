@@ -794,6 +794,10 @@ journal.window.entities.delete.recovered.of = { $processed_quantity ->
 
 journal.window.entities.delete.recovered.one = エンティティを復元しました
 
+journal.window.entities.delete.rest.unanswered = 残りについてはジャーナルから応答がなかったため、その一部もゴミ箱に入っている可能性があります。再読み込みして確認してください。
+
+journal.window.entities.delete.rest.unanswered.erase = 残りについてはジャーナルから応答がなかったため、その一部も消去されている可能性があります。再読み込みして確認してください。
+
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
    *[other] { $selected }件選択中
 }
@@ -1320,6 +1324,10 @@ journal.window.entities.merge.preview.direction = { $source_name }を{ $target_n
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name }を{ $target_name }に統合 · 「{ $source_name }」を別名として残す
 
+journal.window.entities.merge.preview.direction.same.name = { $target_name }という名前の2件のエンティティを1件に統合
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name }と{ $target_name }を1件に統合します。2つ目のほうの詳細が残ります。
+
 journal.window.entities.merge.preview.failed = 統合のプレビューを読み込めませんでした。変更はありません。
 
 journal.window.entities.merge.progress = { $done_quantity ->
@@ -1413,6 +1421,10 @@ journal.window.entities.response.candidate.facet.candidate.accept.failed = 候�
 journal.window.entities.response.candidate.facet.candidate.dismiss.failed = 候補を閉じることに失敗しました
 
 journal.window.entities.response.candidate.facet.candidate.read.failed = 候補の読み取りに失敗しました
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = この候補はすでに承認しているため、元に戻せません。
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = この候補を元に戻せませんでした。もう一度お試しください。
 
 journal.window.entities.response.candidate.facet.facet.creation.failed = 分野の作成に失敗しました
 
@@ -1676,6 +1688,8 @@ journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.
 
 journal.window.entities.response.detail.version.id.is.required = { $slot1 }は必須です
 
+journal.window.entities.response.detail.your.own.entity.is.a.person = これは自分です。自分のエンティティの種類は、常に人です。
+
 journal.window.entities.response.entity.exists = エンティティ'{ $entity_name }'はすでに存在します
 
 journal.window.entities.response.entity.merged.permanent = '{ $merged_id }'は'{ $survivor_id }'に統合されました。統合は元に戻せないため、その名前を新しいエンティティとして追加することはできません。代わりに'{ $survivor_id }'を使ってください。
@@ -1696,6 +1710,10 @@ journal.window.entities.response.label.too.long = ラベルは{ $maximum }文字
 
 journal.window.entities.response.merge.refusal.both.principal = 両方とも自分として印が付いているため、統合できません。
 
+journal.window.entities.response.merge.refusal.name.missing = { $name }は見つかりませんでした。{ $other }を指す場合は、IDとして{ $id }を使ってください。
+
+journal.window.entities.response.merge.refusal.no.type = このうち1件は種類が設定されていないため、人として扱われます。先に種類を設定してください。
+
 journal.window.entities.response.merge.refusal.person.place = 人と場所を統合することはできません。
 
 journal.window.entities.response.merge.refusal.person.type = 人を人以外のものに統合することはできません。
@@ -1713,6 +1731,8 @@ journal.window.entities.response.merge.refusal.target.hidden = 非表示のも�
 journal.window.entities.response.merge.refusal.target.missing = 統合先のエンティティが見つかりません:{ $slot1 }{ $id }
 
 journal.window.entities.response.merge.repair = この統合を修復するにはオペレーターにお問い合わせください。
+
+journal.window.entities.response.name.shared = { $name }という名前のエンティティが複数あります。該当するエンティティを開くか、そのIDを使ってください: { $ids }
 
 journal.window.entities.response.operation.already.undone = 操作{ $operation_id }はすでに元に戻されています
 
@@ -1844,13 +1864,21 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = 「{ $target_name }」に統合
 
+journal.window.entities.trust.merge.action.same.name = 1件に統合
+
 journal.window.entities.trust.merge.cancel = 別々のままにする
 
 journal.window.entities.trust.merge.confirm = { $source_name }を{ $target_name }に統合しますか？ 統合は元に戻せません。
 
+journal.window.entities.trust.merge.confirm.same.name = 「{ $target_name }」という名前の2件のエンティティを1件に統合しますか？ この操作は元に戻せません。開いているほうの詳細が残ります。両方の別名、メールアドレス、メモ、分野の関連付け、声のサンプル、写真は1つにまとまります。
+
+journal.window.entities.trust.merge.confirm.same.name.picked = 「{ $target_name }」という名前の2件のエンティティを1件に統合しますか？ この操作は元に戻せません。統合相手として選んだほうの詳細が残ります。両方の別名、メールアドレス、メモ、分野の関連付け、声のサンプル、写真は1つにまとまります。
+
 journal.window.entities.trust.merge.confirm.v2 = 「{ $source_name }」を「{ $target_name }」に統合しますか？ この操作は元に戻せず、名前は「{ $target_name }」が残ります。メモ、分野の関連付け、声のサンプル、写真は「{ $target_name }」にまとまり、「{ $source_name }」は別名として残ります。
 
 journal.window.entities.trust.merge.preview.also.joins = メモ、分野の関連付け、声のサンプル、写真は「{ $target_name }」にまとまり、「{ $source_name }」は別名として残ります。
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = 両方のメモ、分野の関連付け、声のサンプル、写真は1つにまとまります。
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
    *[other] { $voice_total_quantity ->
@@ -1892,6 +1920,10 @@ journal.window.entities.trust.merge.preview.no.counts = 更新するメモ、声
 
 journal.window.entities.trust.merge.preview.photo.conflict = どちらにも選んだプロフィール写真があるため、「{ $target_name }」のものが残ります。
 
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = どちらにも選んだプロフィール写真があるため、開いているほうの写真が残ります。
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = どちらにも選んだプロフィール写真があるため、統合相手として選んだほうの写真が残ります。
+
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
    *[other] { $emails_quantity ->
        *[other] 追加される別名: { $aliases } · 追加されるメールアドレス: { $emails }
@@ -1899,6 +1931,10 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 }
 
 journal.window.entities.trust.merge.swap.direction = 代わりに「{ $source_name }」を名前として残す
+
+journal.window.entities.trust.merge.swap.same.name = 代わりにこのエンティティの詳細を残す
+
+journal.window.entities.trust.merge.swap.same.name.picked = 代わりに統合相手として選んだほうの詳細を残す
 
 journal.window.entities.unhide.done = { $entity_name }を再表示しました。
 
@@ -3477,6 +3513,8 @@ journal.window.system.health.index.building = 検索をまだ構築中です。
 journal.window.system.health.index.catching.up = 検索がジャーナルに追いつこうとしています。
 
 journal.window.system.health.index.check.overdue = 検索の毎日の確認が2日以上完了していないため、一部の変更が検索に漏れている可能性があります。
+
+journal.window.system.health.index.checking = 検索を確認しています…
 
 journal.window.system.health.index.classification.stalled = 検索が一部の古い項目を分野に振り分けるのをやめており、修復が必要です。
 

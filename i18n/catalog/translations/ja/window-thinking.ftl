@@ -884,7 +884,11 @@ journal.window.speakers.error.that.speaker.command.didn.t.finish = その話者�
 
 journal.window.speakers.error.that.speaker.review.couldn.t.be.loaded = その話者の確認画面を読み込めませんでした。
 
+journal.window.speakers.error.voice.required = 声をもう一度開いてください。ターミナルでは、`solstone call speakers presence CLUSTER_ID`を実行してから、`--lines-digest CODE`を付けて、声の名前付けまたは却下をもう一度実行してください。
+
 journal.window.speakers.error.voice.sentence.id.must.be.an.integer = voice_sentence_idは整数にしてください
+
+journal.window.speakers.error.voice.update = この声に名前を付けるには、solstoneをアップデートしてください。
 
 journal.window.speakers.error.wipe.busy = ジャーナルは今、録音を処理中です。しばらくしてからもう一度お試しください。
 
@@ -965,6 +969,10 @@ journal.window.speakers.known.search.empty = 知っている声の中に「{ $qu
 journal.window.speakers.known.show.all.count = { $count_quantity ->
        *[other] すべての声を表示（{ $count }件）
     }
+
+journal.window.speakers.line.confirm.refresh = 話者を確認しました。ジャーナルが要約を更新します。
+
+journal.window.speakers.line.correct.refresh = 行を修正しました。ジャーナルが要約を更新します。
 
 journal.window.speakers.line.picked = { $name }（未保存）
 

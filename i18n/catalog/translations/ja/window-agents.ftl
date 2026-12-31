@@ -90,6 +90,8 @@ journal.window.agents.activity.asked.range = { $day_from }～{ $day_to }
 
 journal.window.agents.activity.asked.since = { $day_from }以降
 
+journal.window.agents.activity.asked.speaker.owner = 自分の発言
+
 journal.window.agents.activity.asked.through = { $day_to }まで
 
 journal.window.agents.activity.counts.none = このリストにリクエストはありません。
@@ -103,6 +105,8 @@ journal.window.agents.activity.entry.used = { $agent_name }が{ $tool_name }を�
 journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key }が{ $tool_name }を使いました
 
 journal.window.agents.activity.filters.waiting = 選択した内容はまだ適用されていません。
+
+journal.window.agents.activity.item.activity = { $name }のアクティビティ
 
 journal.window.agents.activity.item.entity = エンティティ: { $name }
 
@@ -132,6 +136,10 @@ journal.window.agents.activity.outcome.served = 提供済み
 
 journal.window.agents.activity.outcome.stored = 保存済み
 
+journal.window.agents.activity.partial = { $quantity ->
+   *[other] この合計は、最新のリクエスト{ $count }件を対象としています。
+}
+
 journal.window.agents.activity.reason.audit.unavailable = 監査記録を書き込めませんでした
 
 journal.window.agents.activity.reason.cursor.unavailable = 記憶カーソルの初期化は利用できません
@@ -148,7 +156,7 @@ journal.window.agents.activity.reason.index.locked = 検索の索引がロック
 
 journal.window.agents.activity.reason.index.unreadable = 検索の索引を読み取れませんでした
 
-journal.window.agents.activity.reason.invalid.arguments = このツールに対するリクエストの引数が無効です
+journal.window.agents.activity.reason.invalid.arguments = エージェントからのリクエストを、ジャーナルが解釈できませんでした。
 
 journal.window.agents.activity.reason.missing.activity.source = この接続には、取引、文字起こし、SNS、メッセージ、glow、画面のテキスト、からだのデータ、メモ、書類、写真のカテゴリがありません
 
@@ -228,7 +236,7 @@ journal.window.agents.activity.reason.record.read = 記憶の項目を読み取�
 
 journal.window.agents.activity.reason.record.validation = 記憶の項目が検証に通りませんでした
 
-journal.window.agents.activity.reason.reference.missing = この接続が読めるものの中に、参照先が見つかりませんでした
+journal.window.agents.activity.reason.reference.missing = リクエストされたものは、ジャーナルで見つからなかったか、このエージェントが読むことを許可されていません。
 
 journal.window.agents.activity.reason.reservation.publication = 記憶の確保を反映できませんでした
 
@@ -2419,6 +2427,10 @@ journal.window.backup.link.label.backup.details.in.health = システム状態�
 journal.window.backup.link.label.backup.details.in.status = 状態のバックアップ詳細 →
 
 journal.window.backup.link.label.open.export = エクスポートを開く
+
+journal.window.backup.linked.chronicle = chronicleがリンクされたフォルダになっているため、バックアップが停止しました。バックアップにその内容を含めることはできません。
+
+journal.window.backup.linked.folders = 前回のバックアップでは、次のフォルダへのリンクは保存されましたが、フォルダの内容は含まれていません: { $folders }
 
 journal.window.backup.notice.failure.auth.failed = ジャーナルのキーでは、保存先にあるバックアップを開けませんでした。バックアップ画面を開いて確認してください。
 

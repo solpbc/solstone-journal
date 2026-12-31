@@ -972,7 +972,11 @@ journal.cli.journal.archive.import.handling = { $path }の処理中: { $detail }
 
 journal.cli.journal.archive.import.hidden.archive = このアーカイブで非表示になっているからだのデータの日付を読み取れないため、インポートできません
 
+journal.cli.journal.archive.import.hidden.choices = アーカイブで非表示にした場所または名前は、ここでも非表示になっています。
+
 journal.cli.journal.archive.import.hidden.details = { $detail }。{ $warning }
+
+journal.cli.journal.archive.import.hidden.partial = アーカイブにある場所または名前の一部が、ここで非表示になりました。
 
 journal.cli.journal.archive.import.hidden.target = このジャーナルは、からだのデータのどの日を非表示にしたかを読み取れないため、このアーカイブはインポートできません
 
@@ -1288,9 +1292,13 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = { $member }で再帰的な名前空間のウィットネスを待機できませんでした: { $detail }
 
+journal.cli.journal.archive.space.floor = このコピーを作成すると、ジャーナル用の空き容量が足りなくなる可能性があります。エクスポートはこのまま実行されます。
+
 journal.cli.journal.archive.space.overflow = 利用可能なディスク容量の計算がオーバーフローしました
 
 journal.cli.journal.archive.space.platform = このプラットフォームではディスク容量の確認に対応していません
+
+journal.cli.journal.archive.space.short = このコピーは、選んだディスクに収まらない可能性があります。エクスポートはこのまま実行されます。
 
 journal.cli.journal.archive.stopped.try.again = もう一度お試しください。それでも停止する場合は、ヘルプを見てください。
 

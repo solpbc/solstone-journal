@@ -1748,6 +1748,10 @@ journal.window.transcripts.browse.future = 次は{ $time }
 
 journal.window.transcripts.browse.gap = この時間帯に項目はありません
 
+journal.window.transcripts.browse.gap.source = { $span }: このソースの項目はありません
+
+journal.window.transcripts.browse.gap.span = { $span }: 項目はありません
+
 journal.window.transcripts.browse.generated = 生成された説明
 
 journal.window.transcripts.browse.go = 移動

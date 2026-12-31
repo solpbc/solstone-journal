@@ -1202,6 +1202,8 @@ journal.window.import.detail.merge.body.days.hidden = { $quantity ->
    *[other] アーカイブでからだのデータ{ $count }日分が非表示になっていたため、このジャーナルでも非表示になっています。
 }
 
+journal.window.import.detail.merge.choices.hidden = アーカイブで非表示にした場所または名前は、ここでも非表示になっています。
+
 journal.window.import.detail.merge.clock.hours = { $quantity ->
    *[other] { $source }の{ $count }時間分は、正しい時刻に表示されない可能性があります。このジャーナルが{ $source }用に保持しているものとは異なるタイムゾーンで保存されていました。
 }

@@ -552,7 +552,11 @@ journal.window.health.backlog.confirm.redo.scratch = この日を最初からや
 
 journal.window.health.backlog.day.badge = 止まっています
 
+journal.window.health.backlog.media.checking = まだ処理が必要な区間を確認しています…
+
 journal.window.health.backlog.media.error = 現在、待機中のメディアを確認できません。
+
+journal.window.health.backlog.media.refresh = 前回の区間の確認開始: { $age }。もう一度確認しています…
 
 journal.window.health.backlog.media.segments = { $quantity ->
    *[other] メディア処理待ちの区間が{ $count }個
@@ -1370,6 +1374,10 @@ journal.window.health.report.missing = 必須の入力欄が未入力です
 
 journal.window.health.report.unavailable = システムの状態レポートは利用できません
 
+journal.window.health.retry.muted = { $facet }は一時停止中です。もう一度試す前に、一時停止を解除してください。
+
+journal.window.health.retry.no.activity = その日は、一時停止中でない分野にアクティビティがないため、再試行するものはありません。
+
 journal.window.health.schedule.names.brain.processing.check = 処理チェック
 
 journal.window.health.schedule.names.cadence.processing.schedule = 処理スケジュール
@@ -1443,6 +1451,8 @@ journal.window.health.search.checked.updated = { $quantity ->
 journal.window.health.search.queued = { $quantity ->
    *[other] 更新{ $count }件が順番待ち
 }
+
+journal.window.health.search.refresh = 前回の検索の確認開始: { $age }。もう一度確認しています…
 
 journal.window.health.search.removals = { $quantity ->
    *[other] 検索から外すのを待っている項目{ $count }件
@@ -3077,7 +3087,25 @@ journal.window.home.setup.agent.description = { $slot1 }{ $slot2 }{ $agent }ま�
 
 journal.window.home.setup.phone.download = { $slot1 }{ $site }でスマートフォンにsolstoneを入手し、ジャーナルとペアリングしてください。
 
+journal.window.home.setup.sources.all = 追加できるものをすべて見る
+
+journal.window.home.setup.sources.email = 自分が書いた内容と、返信元の内容を見つけられます。
+
+journal.window.home.setup.sources.photos = iphone、ipad、またはmacの写真を、撮影した日に見られます。どこまでさかのぼるかは自分で選びます。
+
 journal.window.home.setup.speech.package.repair = journalアプリを修復または再インストールしてから、ジャーナルを再起動してください。
+
+journal.window.home.setup.thinking.action.how = 方法を選択
+
+journal.window.home.setup.thinking.action.local = ジャーナルのコンピューターを使う
+
+journal.window.home.setup.thinking.action.other = 別の方法を使う
+
+journal.window.home.setup.thinking.body = ジャーナルは、入ってきたものをすべて残します。思考は、それを読み、写真の説明を付け、日々のまとめの文章を書きます。
+
+journal.window.home.setup.thinking.fits = ジャーナルのコンピューターで、このためのモデルを実行できます。
+
+journal.window.home.setup.thinking.title = 思考をオンにする
 
 journal.window.home.shape.duplicates.count = { $quantity ->
    *[other] 重複の候補{ $count }件
@@ -3490,6 +3518,10 @@ journal.window.home.window.explanation.your.journal.s.computer.can.t = ジャー
 journal.window.home.yesterday.activities.heading = アクティビティ
 
 journal.window.home.yesterday.experiences.heading = 体験
+
+journal.window.signin.store.locked = ジャーナルが動いているコンピューターのキーリングがロックされています。ロックを解除してから、もう一度お試しください。
+
+journal.window.signin.store.unavailable = ジャーナルは今、ジャーナルが動いているコンピューターのキーストアを開けません。少し待ってからもう一度お試しください。
 
 journal.window.sol.link.capability.runtime.unavailable = journalアプリはこのローカルランタイムを提供していません
 

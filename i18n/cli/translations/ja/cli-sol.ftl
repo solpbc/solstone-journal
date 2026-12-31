@@ -54,6 +54,8 @@ journal.cli.backup.config.unsupported.backend = 対応していない保存先�
 
 journal.cli.backup.destination.backend.prefix = リポジトリは{ $backend }:で始まる必要があります (例: { $example })。
 
+journal.cli.backup.destination.concurrent = 確認中にバックアップがオンになったため、この保存先は保存されませんでした。{ $error }
+
 journal.cli.backup.destination.hosted = バックアップの保存先は{ $company }が運営しているため、ここで変更できる保存先はありません。サービスポータルで管理してください。
 
 journal.cli.backup.destination.refused.access = ストレージへのアクセスが拒否されました。バケット名と、この認証情報でそのバケットに対して読み取り・書き込み・削除ができるか確認してください。何も保存されませんでした。
@@ -75,6 +77,8 @@ journal.cli.backup.destination.refused.repository.key.refused = 復旧キーで�
 journal.cli.backup.destination.refused.setup.cut.short = 以前のセットアップが途中で止まっており、完了できません。バケット内の空のフォルダを使用してください。何も保存されませんでした。
 
 journal.cli.backup.destination.refused.timeout = 保存先から時間内に応答がありませんでした。リポジトリと認証情報を確認してから、もう一度お試しください。何も保存されませんでした。
+
+journal.cli.backup.destination.saved.unchecked = バックアップの保存先は保存されましたが、ジャーナルはその保存先を確認できませんでした。{ $error }
 
 journal.cli.backup.destination.setup.failed = そこにバックアップをセットアップできませんでした ({ $reason })。何も保存されませんでした。
 
@@ -1347,6 +1351,10 @@ journal.cli.segment.verify.result = { $quantity ->
    *[other] { $total }件中{ $passed }件のチェックに合格しました
 }
 
+journal.cli.signin.store.locked = ジャーナルが動いているコンピューターのキーリングがロックされています。ロックを解除してから、もう一度お試しください。
+
+journal.cli.signin.store.unavailable = ジャーナルは今、ジャーナルが動いているコンピューターのキーストアを開けません。少し待ってからもう一度お試しください。
+
 journal.cli.sol.call.activities.day.invalid = エラー: 日付'{ $value }'は無効です
 
 journal.cli.sol.call.activities.day.missing = エラー: 日付が必要です (引数で指定するか、{ $literal_1 }を設定してください)。
@@ -1807,6 +1815,8 @@ journal.cli.sol.health.activities.with.story = { $space_2 }{ $activities_with_st
 
 journal.cli.sol.health.argument.unexpected = エラー: 予期しない引数{ $token }です。
 
+journal.cli.sol.health.backlog.checking = まだ処理が必要な区間を確認しています…
+
 journal.cli.sol.health.backlog.days = { $days_quantity ->
    *[other] { $space_3 }{ $days }日分
 }
@@ -1826,6 +1836,8 @@ journal.cli.sol.health.backlog.media.days.incomplete = { $media_quantity ->
        *[other] { $space_2 }メディア処理待ちの区間が{ $media }個以上 ({ $days }日分、ステータス不完全)
     }
 }
+
+journal.cli.sol.health.backlog.refresh = 前回の区間の確認開始: { $age }。もう一度確認しています…
 
 journal.cli.sol.health.backlog.thinking.days = { $thinking_quantity ->
    *[other] { $days_quantity ->
@@ -1872,6 +1884,10 @@ journal.cli.sol.health.hours.with.capture = { $space_2 }{ $hours_with_capture }:
 journal.cli.sol.health.index = { $space_2 }search_index: { $state } (stale { $stale }, missing { $missing }, orphaned { $orphaned }, failed { $failed })
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
+
+journal.cli.sol.health.index.checking = 検索を確認しています…
+
+journal.cli.sol.health.index.refresh = 前回の検索の確認開始: { $age }。もう一度確認しています…
 
 journal.cli.sol.health.intake = 受け取り
 
@@ -3175,6 +3191,14 @@ journal.cli.sol.speakers.tag.owner.voice.saved.updating = 声が保存されま�
 journal.cli.sol.speakers.tag.owner.voice.saved.waiting = 声が保存されました。過去の会話は1日以内に更新されます。
 
 journal.cli.sol.speakers.tag.owner.voice.unsaved = 声はまだ保存されていません。理由を確認するには{ $command }を実行してください。
+
+journal.cli.sol.speakers.voice.changed = この声は変更されました。`solstone call speakers presence { $cluster_id }`をもう一度実行してください。
+
+journal.cli.sol.speakers.voice.code = 声のコード
+
+journal.cli.sol.speakers.voice.empty = この声で利用できるサンプルはありません。
+
+journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }`を実行してください。その後、`--lines-digest CODE`を付けて、声の名前付けまたは却下をもう一度実行してください。
 
 journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = 今は消去できませんでした。ゴミ箱で待機しています
 
