@@ -280,6 +280,77 @@ fn rename_block_detach_merge_and_delete_hide_that_entity_only() {
     assert_eq!(fixture.live(&Viewer::Owner), only_ana);
 }
 
+/// The name shown on `heard`, chosen for someone saved as `saved`, once they are
+/// called `now` and go by `aka`.
+fn shown_after_a_rename(heard: &str, saved: &str, now: &str, aka: &[&str]) -> Option<String> {
+    let fixture = Fixture::new();
+    fs::write(
+        fixture.segment().join("audio.jsonl"),
+        format!(
+            "{}\n",
+            json!({"start": "00:00:01", "speaker": 1, "text": format!("ask {heard} now")})
+        ),
+    )
+    .unwrap();
+    fixture.entity("jen", saved, &["alpha"]);
+    fixture.save(vec![entry(1, 4, heard, "jen", saved)]);
+    assert_eq!(fixture.live(&Viewer::Owner), [format!("0:{saved}")]);
+    fixture.identity("jen", json!({"id": "jen", "name": now, "aka": aka}));
+    let entries = live_entries(fixture.path(), &fixture.segment(), &Viewer::Owner);
+    entries.into_iter().next().map(|entry| entry.name)
+}
+
+#[test]
+fn a_possible_name_follows_a_rename_while_the_words_still_fit() {
+    for (heard, saved, now, aka) in [
+        ("Fryer", "Friar", "Friar Tuck", &["Fryer"] as &[&str]),
+        // The name it had is now another name of theirs.
+        ("Friar", "Friar", "Friar Tuck", &["Friar"]),
+        ("Jenifer Smyth", "Jennifer Smyth", "Jennifer Smith", &[]),
+        ("Keatsbey", "Keatsby", "Keatsbie", &[]),
+    ] {
+        let shown = shown_after_a_rename(heard, saved, now, aka);
+        assert_eq!(shown.as_deref(), Some(now), "{heard}");
+    }
+}
+
+#[test]
+fn a_possible_name_goes_when_a_rename_leaves_nothing_the_words_fit() {
+    for (heard, saved, now, aka) in [
+        // Heard as another name, which was dropped.
+        ("Fryer", "Friar", "Friar Tuck", &[] as &[&str]),
+        ("Jennifer Smyth", "Jen Smith", "Jennifer Smith", &[]),
+        // The name itself was the mistake, however it was written down.
+        ("Katesby", "Katesby", "Keatsby", &[]),
+        ("KATESBY", "Katesby", "Keatsby", &[]),
+        ("Kates-by", "Katesby", "Keatsby", &[]),
+        ("Anna", "Ana Lima", "Bea Moss", &[]),
+    ] {
+        assert_eq!(
+            shown_after_a_rename(heard, saved, now, aka),
+            None,
+            "{heard}"
+        );
+    }
+}
+
+#[test]
+fn search_keeps_a_renamed_row_and_gives_the_name_they_have_now() {
+    let fixture = Fixture::new();
+    fixture.save(standard_entries());
+    fixture.identity(
+        "friar",
+        json!({"id": "friar", "name": "Friar Tuck", "aka": ["Fryer"]}),
+    );
+    let live = LiveSegments::new(fixture.path(), Viewer::Owner);
+    let path = format!("{SEGMENT}/{POSSIBLE_NAMES_RELATIVE_PATH}");
+    let found = |content: &str| live.indexed(&path, 0, content).map(|entry| entry.name);
+    // The row holds the name it was indexed with.
+    let shown = found(&possible_name_label("Friar"));
+    assert_eq!(shown.as_deref(), Some("Friar Tuck"));
+    assert_eq!(found(&possible_name_label("Someone")), None);
+}
+
 #[test]
 fn indexed_paths_name_their_segment() {
     let root = Path::new("/journal");
@@ -406,6 +477,7 @@ fn a_label_that_only_repeats_its_words_is_not_shown_beside_them() {
         heard: heard.to_owned(),
         entity_id: "e".to_owned(),
         name: name.to_owned(),
+        saved_name: name.to_owned(),
     };
     for (heard, name) in [
         ("ChatGPT", "ChatGPT"),

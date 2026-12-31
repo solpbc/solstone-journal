@@ -72,6 +72,104 @@ fn compact_keys_fold_like_python() {
     assert_eq!(super::retrieval::casefold("İSTANBUL"), "i\u{307}stanbul");
 }
 
+/// Labels are kept after a rename by the rule they were chosen with, and the
+/// reader that keeps them can't reach this crate.
+#[test]
+fn both_near_spelling_rules_agree() {
+    let near = |left: &str, right: &str| {
+        let chosen = super::retrieval::near_spelling(left, right);
+        let kept = solstone_core_possible_names::near_spelling(left, right);
+        assert_eq!(chosen, kept, "{left:?} {right:?}");
+        assert_eq!(
+            kept,
+            solstone_core_possible_names::near_spelling(right, left)
+        );
+        kept
+    };
+    for (left, right) in [
+        ("Jennifer Smyth", "Jennifer Smith"),
+        ("Katesby", "Keatsby"),
+        ("O\u{2019}Donnell", "O'Donell"),
+        ("Zo\u{eb} M\u{fc}ller", "Zoe M\u{fc}ller"),
+        ("Stra\u{df}er", "Strassen"),
+        (
+            "\u{ff2b}\u{ff41}\u{ff54}\u{ff45}\u{ff53}\u{ff42}\u{ff59}",
+            "Keatsby",
+        ),
+        (
+            "\u{41c}\u{430}\u{440}\u{438}\u{43d}\u{430}",
+            "\u{41c}\u{430}\u{440}\u{44c}\u{438}\u{43d}\u{430}",
+        ),
+        (
+            "\u{caf}\u{bbf}\u{bb7}\u{bcd}\u{ba3}\u{bae}\u{bc2}\u{bb0}\u{bcd}\u{ba4}\u{bcd}\u{ba4}\u{bbf}",
+            "\u{caf}\u{bbf}\u{bb7}\u{bcd}\u{ba3}\u{bae}\u{bc2}\u{bb0}\u{bcd}\u{ba4}\u{bbf}",
+        ),
+        ("Studio 54321", "Studio 54312"),
+    ] {
+        assert!(near(left, right), "{left:?} {right:?}");
+    }
+    for (left, right) in [
+        // One name written two ways.
+        ("Katesby", "KATESBY"),
+        ("Kates-by", "Katesby"),
+        ("Kates by", "Katesby"),
+        // Too short, too far apart, or of another length.
+        ("Ana", "Anna"),
+        ("Katie", "Katia"),
+        ("Jennifer", "Jonathan"),
+        ("Keatsby", "Keatsbyshire"),
+        // Another first letter or word count.
+        ("Catesby", "Katesby"),
+        ("Mary Anne Lee", "Maryanne Leigh"),
+        ("Jennifer\u{1f}Smyth", "JenniferSmith"),
+        (
+            "\u{305f}\u{306a}\u{304b}",
+            "\u{305f}\u{306a}\u{304b}\u{3055}\u{3093}",
+        ),
+        (
+            "\u{92d}\u{93e}\u{930}\u{924}\u{940}",
+            "\u{92d}\u{93e}\u{930}\u{924}\u{93f}",
+        ),
+        ("", ""),
+        ("", "Katesby"),
+        ("!!!!!!!", "???????"),
+    ] {
+        assert!(!near(left, right), "{left:?} {right:?}");
+    }
+    // Every pair of a list, for the ones nobody thought of.
+    let names = [
+        "Jennifer Smyth",
+        "Jenifer Smith",
+        "Jennifer  Smith",
+        "Zo\u{eb} M\u{fc}ller",
+        "Zoe\u{308} Mu\u{308}ller",
+        "Bj\u{f6}rnsson",
+        "Bjornson",
+        "\u{130}brahim Kaya",
+        "Ibrahim Kaya",
+        "\u{395}\u{3bb}\u{3ad}\u{3bd}\u{3b7} \u{3a0}\u{3b1}\u{3c0}\u{3c0}\u{3ac}",
+        "\u{395}\u{3bb}\u{3ad}\u{3bd}\u{3b7} \u{3a0}\u{3b1}\u{3c0}\u{3ac}",
+        "\u{5e9}\u{5b0}\u{5de}\u{5d5}\u{5bc}\u{5d0}\u{5b5}\u{5dc}",
+        "\u{5e9}\u{5de}\u{5d5}\u{5d0}\u{5dc}",
+        "\u{e2a}\u{e21}\u{e0a}\u{e32}\u{e22} \u{e43}\u{e08}\u{e14}\u{e35}",
+        "\u{e2a}\u{e21}\u{e0a}\u{e32}\u{e22} \u{e43}\u{e08}\u{e14}",
+        "\u{ae40}\u{c601}\u{c218}\u{d55c}\u{ad6d}\u{c778}",
+        "\u{ae40}\u{c601}\u{c218}\u{d55c}\u{ad6d}",
+        "\u{2167}\u{2167} Holdings",
+        "VIIIVIII Holding",
+        "\u{24b6}\u{24b7}\u{24b8} Studios",
+        // Right at the limit.
+        "abcdefghijklmnopqrst",
+        "abcdefghijklmnopqxyz",
+        "\u{1f600} Studios",
+    ];
+    for left in names {
+        for right in names {
+            near(left, right);
+        }
+    }
+}
+
 #[test]
 fn sound_keys_match_the_evaluated_prototype() {
     for (word, key) in [

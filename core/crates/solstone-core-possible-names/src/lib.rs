@@ -11,10 +11,11 @@
 //!
 //! The transcript is never changed. A possible name is a tentative label shown
 //! beside the words it may refer to, and only while it still holds:
-//! [`live_entries`] hides an entry whose transcript bytes, words, entity,
-//! canonical name or facet relationship no longer match, and limits an agent
-//! connection to entities attached to a facet it may see. Nothing is written
-//! to hide an entry; the next run of the talent regenerates the file.
+//! [`live_entries`] hides an entry whose transcript bytes, words, entity or
+//! facet relationship no longer match, or whose words no longer fit what the
+//! entity is called, and limits an agent connection to entities attached to a
+//! facet it may see. Nothing is written to hide or rename an entry; the next
+//! run of the talent regenerates the file.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
@@ -34,6 +35,9 @@ pub use solstone_core_format::content::possible_names::{
     POSSIBLE_NAMES_RELATIVE_PATH, POSSIBLE_NAMES_SCHEMA, is_possible_names_path,
     possible_name_label,
 };
+
+mod spelling;
+pub use spelling::near_spelling;
 
 /// Largest sidecar a reader accepts.
 pub const MAX_SIDECAR_BYTES: u64 = 1024 * 1024;
@@ -302,7 +306,11 @@ pub struct LiveEntry {
     pub end_byte: usize,
     pub heard: String,
     pub entity_id: String,
+    /// What the entity is called now.
     pub name: String,
+    /// What it was called when the entry was chosen, which is the name the
+    /// entry's search row holds.
+    pub saved_name: String,
 }
 
 /// The entity facts possible names are checked against, read once and then
@@ -316,6 +324,7 @@ pub struct Registry {
 
 struct AttachedEntity {
     name: Option<String>,
+    aka: Vec<String>,
     facets: BTreeSet<String>,
     principal: bool,
 }
@@ -374,17 +383,44 @@ impl Registry {
     /// Whether `entity_id` still exists under `name`, is not the journal
     /// principal, and this viewer may see it.
     pub fn admits(&self, entity_id: &str, name: &str, viewer: &Viewer) -> bool {
-        let Some(entity) = self.attached().and_then(|attached| attached.get(entity_id)) else {
-            return false;
-        };
-        if entity.principal || entity.name.as_deref() != Some(name) || entity.facets.is_empty() {
-            return false;
+        self.shown(entity_id, viewer)
+            .is_some_and(|entity| entity.name.as_deref() == Some(name))
+    }
+
+    /// What the entity of `entry` is called now, while this viewer may see it
+    /// and the words heard still fit it.
+    ///
+    /// After a rename they fit when they are, or nearly spell, a name it has
+    /// now. Words that were the old name fit only exactly: a corrected name
+    /// nearly spells the mistake, which the owner just took back. Nearly
+    /// spelling counts only for words that nearly spelled the old name too.
+    /// Any others were chosen for another name it had.
+    fn name_now(&self, entry: &SidecarEntry, viewer: &Viewer) -> Option<&str> {
+        let entity = self.shown(&entry.entity_id, viewer)?;
+        let now = entity.name.as_deref()?;
+        if now == entry.name {
+            return Some(now);
         }
+        let heard = fold(&entry.heard);
+        let near = near_spelling(&entry.heard, &entry.name);
+        std::iter::once(now)
+            .chain(entity.aka.iter().map(String::as_str))
+            .any(|name| {
+                (!heard.is_empty() && fold(name) == heard)
+                    || (near && near_spelling(&entry.heard, name))
+            })
+            .then_some(now)
+    }
+
+    /// The entity `entity_id` still names, when this viewer may see it and it
+    /// isn't the journal principal.
+    fn shown(&self, entity_id: &str, viewer: &Viewer) -> Option<&AttachedEntity> {
+        let entity = self.attached()?.get(entity_id)?;
         let visible = match viewer {
-            Viewer::Owner => true,
+            Viewer::Owner => !entity.facets.is_empty(),
             Viewer::Agent { facets, entities } => *entities && !entity.facets.is_disjoint(facets),
         };
-        visible && !self.retired(entity_id)
+        (visible && !entity.principal && !self.retired(entity_id)).then_some(entity)
     }
 }
 
@@ -413,6 +449,7 @@ fn load_attached(journal_root: &Path) -> Result<BTreeMap<String, AttachedEntity>
                         .get("name")
                         .and_then(Value::as_str)
                         .map(str::to_owned),
+                    aka: other_names(&entity.identity),
                     facets: BTreeSet::new(),
                     principal: solstone_core_entity::identity_is_principal(&entity.identity),
                 })
@@ -421,6 +458,17 @@ fn load_attached(journal_root: &Path) -> Result<BTreeMap<String, AttachedEntity>
         }
     }
     Ok(attached)
+}
+
+/// An entity's recorded alternative names, in stored order, blank ones left out.
+fn other_names(identity: &Value) -> Vec<String> {
+    let aka = identity.get("aka").and_then(Value::as_array);
+    aka.into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|aka| !aka.trim().is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// One entity the talent may offer as a possible name: the same population
@@ -505,16 +553,7 @@ pub fn read_candidate_entities(
                         .and_then(Value::as_str)
                         .unwrap_or_default()
                         .to_owned(),
-                    aka: entity
-                        .identity
-                        .get("aka")
-                        .and_then(Value::as_array)
-                        .into_iter()
-                        .flatten()
-                        .filter_map(Value::as_str)
-                        .filter(|aka| !aka.trim().is_empty())
-                        .map(str::to_owned)
-                        .collect(),
+                    aka: other_names(&entity.identity),
                     facets: BTreeMap::new(),
                 })
                 .facets
@@ -620,10 +659,10 @@ fn audio_speech_transcript(segment_dir: &Path) -> Option<String> {
 ///
 /// An entry is shown only when the transcript file still has the bytes the
 /// entries were chosen from (otherwise none is), its statement still holds
-/// `heard` at its span, its entity exists, is not blocked, merged or deleted,
-/// still has `name` as its canonical name and a non-detached facet
-/// relationship, and, for an agent, its grant includes the entities category
-/// and one of those facets is one it may see.
+/// `heard` at its span, its entity exists, is not blocked, merged or deleted
+/// and has a non-detached facet relationship, and, for an agent, its grant
+/// includes the entities category and one of those facets is one it may see.
+/// An entity renamed since shows its name now, while the words still fit it.
 #[must_use]
 pub fn live_entries(journal_root: &Path, segment_dir: &Path, viewer: &Viewer) -> Vec<LiveEntry> {
     live_entries_with(&Registry::new(journal_root), segment_dir, viewer)
@@ -696,16 +735,18 @@ pub fn live_entries_with(
                 .and_then(|words| words.get(entry.start_byte..entry.end_byte))
                 .is_some_and(|words| !words.is_empty() && words == entry.heard)
         })
-        .filter(|(_, entry)| registry.admits(&entry.entity_id, &entry.name, viewer))
-        .map(|(index, entry)| LiveEntry {
-            index,
-            file: sidecar.source.file.clone(),
-            sentence: entry.sentence,
-            start_byte: entry.start_byte,
-            end_byte: entry.end_byte,
-            heard: entry.heard,
-            entity_id: entry.entity_id,
-            name: entry.name,
+        .filter_map(|(index, entry)| {
+            Some(LiveEntry {
+                index,
+                name: registry.name_now(&entry, viewer)?.to_owned(),
+                file: sidecar.source.file.clone(),
+                sentence: entry.sentence,
+                start_byte: entry.start_byte,
+                end_byte: entry.end_byte,
+                heard: entry.heard,
+                entity_id: entry.entity_id,
+                saved_name: entry.name,
+            })
         })
         .collect()
 }
@@ -847,7 +888,8 @@ pub fn segment_dir_for_indexed_path(journal_root: &Path, rel: &str) -> Option<Pa
 }
 
 /// The live entry an indexed chunk stands for: the entry at chunk `idx`,
-/// provided the chunk still reads as that entry's label.
+/// provided the chunk still reads as that entry's label. The chunk holds the
+/// name the entry was saved with; the entry has the one to show.
 #[must_use]
 pub fn indexed_entry<'a>(
     entries: &'a [LiveEntry],
@@ -858,7 +900,7 @@ pub fn indexed_entry<'a>(
     entries
         .iter()
         .find(|entry| entry.index == index)
-        .filter(|entry| possible_name_label(&entry.name) == content)
+        .filter(|entry| possible_name_label(&entry.saved_name) == content)
 }
 
 #[cfg(test)]
