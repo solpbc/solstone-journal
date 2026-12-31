@@ -3752,6 +3752,8 @@ journal.window.security.notice.restart.title = 보안 업데이트를 마치려�
 
 journal.window.notifications.security.original = 원래 알림: { $title }
 
+journal.window.import.detail.merge.choices.hidden = 내보내기 파일의 저널에서 숨긴 장소나 이름은 여기에서도 숨겨집니다.
+
 journal.window.notifications.security.resolved = 보안 업데이트 알림 해결됨
 
 journal.window.notifications.security.resolved.device = "{ $device_name }" 기기의 보안 업데이트 알림 해결됨

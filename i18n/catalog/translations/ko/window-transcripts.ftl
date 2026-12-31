@@ -1818,6 +1818,10 @@ journal.window.transcripts.browse.future = 다음 항목: { $time }
 
 journal.window.transcripts.browse.gap = 이 시간 범위에는 항목이 없습니다
 
+journal.window.transcripts.browse.gap.span = { $span } 항목 없음
+
+journal.window.transcripts.browse.gap.source = { $span } 이 소스의 항목 없음
+
 journal.window.transcripts.browse.generated = 생성된 설명
 
 journal.window.transcripts.browse.go = 이동

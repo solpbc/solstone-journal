@@ -92,6 +92,8 @@ journal.window.agents.activity.asked.since = { $day_from }부터
 
 journal.window.agents.activity.asked.through = { $day_to }까지
 
+journal.window.agents.activity.asked.speaker.owner = 내가 말한 내용
+
 journal.window.agents.activity.counts.none = 이 목록에 요청이 없습니다.
 
 journal.window.agents.activity.entry.paused = { $agent_name }: 일시 중지된 동안 { $tool_name } 시도함
@@ -105,6 +107,8 @@ journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key
 journal.window.agents.activity.item.entity = 개체: { $name }
 
 journal.window.agents.activity.item.facet = 패싯: { $name }
+
+journal.window.agents.activity.item.activity = { $name } 패싯의 활동
 
 journal.window.agents.activity.item.memory = 저장한 기억
 
@@ -146,7 +150,7 @@ journal.window.agents.activity.reason.index.locked = 검색 색인이 잠겨 있
 
 journal.window.agents.activity.reason.index.unreadable = 검색 색인을 읽지 못했습니다
 
-journal.window.agents.activity.reason.invalid.arguments = 요청의 인수가 이 도구에 유효하지 않았습니다
+journal.window.agents.activity.reason.invalid.arguments = 내 저널이 이해하지 못하는 방식으로 요청했습니다.
 
 journal.window.agents.activity.reason.missing.activity.source = 이 연결에는 거래, 전사문, 소셜 미디어, 메시지, glow, 화면 텍스트, 신체, 메모, 문서 또는 사진 카테고리가 없습니다
 
@@ -226,7 +230,7 @@ journal.window.agents.activity.reason.record.read = 기억 항목을 읽지 못�
 
 journal.window.agents.activity.reason.record.validation = 기억 항목 유효성 검사 실패
 
-journal.window.agents.activity.reason.reference.missing = 이 연결이 읽을 수 있는 항목 중에 이 참조가 가리키는 것이 없습니다
+journal.window.agents.activity.reason.reference.missing = 내 저널이 찾지 못했거나 이 에이전트가 읽도록 허용되지 않은 항목을 요청했습니다.
 
 journal.window.agents.activity.reason.reservation.publication = 기억 예약을 반영하지 못했습니다
 
@@ -1397,6 +1401,10 @@ journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = 서�
 journal.window.agents.visible.text.only.an.agent.on.the.device = 내 저널을 실행 중인 기기에 있는 에이전트만 이 주소를 사용할 수 있습니다. 페어링 코드로 연결하고 볼 수 있는 것을 선택하기 전까지 아무것도 읽지 않습니다.
 
 journal.window.agents.visible.text.only.on.the.device.running.your = 내 저널을 실행 중인 기기에서만
+
+journal.window.agents.activity.partial = { $quantity ->
+    *[other] 이 합계는 최신 요청 { $count }건을 기준으로 합니다.
+}
 
 journal.window.agents.visible.text.paused = 일시 중지됨
 
@@ -3392,6 +3400,10 @@ journal.window.backup.offload.storage.unknown = { $dates }의 일부 녹음·녹
 journal.window.backup.offload.storage.skipped = 내 저널이 이전 저장소에 백업한 일부 녹음·녹화가 복원되지 않았습니다.
 
 journal.window.backup.offload.storage.restore = 내 저널이 지금 사용하는 백업에 있는 녹음·녹화의 복원을 시도합니다.
+
+journal.window.backup.linked.chronicle = chronicle 폴더가 다른 곳으로 링크된 폴더여서 백업이 중지되었습니다. 백업에는 그 안의 내용을 포함할 수 없습니다.
+
+journal.window.backup.linked.folders = 마지막 백업에서 다음 폴더의 링크는 저장했지만, 그 안의 내용은 제외했습니다: { $folders }
 
 journal.window.items.filter.label = 항목 필터링
 

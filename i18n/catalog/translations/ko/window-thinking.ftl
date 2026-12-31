@@ -3450,3 +3450,11 @@ journal.window.thinking.runs.suggest.facts = 개체 정보 제안
 journal.window.speakers.source.system = 시스템 오디오
 
 journal.window.speakers.source.imported = 가져옴
+
+journal.window.speakers.line.confirm.refresh = 화자를 확인했습니다. 내 저널이 요약을 업데이트합니다.
+
+journal.window.speakers.line.correct.refresh = 줄을 수정했습니다. 내 저널이 요약을 업데이트합니다.
+
+journal.window.speakers.error.voice.update = 이 목소리에 이름을 지정하려면 solstone을 업데이트하세요.
+
+journal.window.speakers.error.voice.required = 목소리를 다시 여세요. 터미널에서는 `solstone call speakers presence CLUSTER_ID` 명령을 실행하세요. 그런 다음 `--lines-digest CODE` 옵션을 붙여 목소리에 이름을 지정하거나 목소리를 무시하는 명령을 다시 시도하세요.

@@ -3679,6 +3679,30 @@ journal.cli.sol.journal.retention.older = 실행 중인 내 저널이 이 명령
 
 journal.cli.sol.skills.setup.warning.fix = 그 자리에 { $brand } 스킬을 두려면 { $paths } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요
 
+journal.cli.sol.health.index.checking = 검색을 확인하는 중…
+
+journal.cli.sol.health.backlog.checking = 아직 작업이 필요한 구간을 확인하는 중…
+
+journal.cli.sol.health.index.refresh = 마지막 검색 확인 시작: { $age }. 다시 확인하는 중…
+
+journal.cli.sol.health.backlog.refresh = 마지막 구간 확인 시작: { $age }. 다시 확인하는 중…
+
+journal.cli.backup.destination.saved.unchecked = 백업 위치를 저장했지만, 내 저널이 그 위치를 확인하지 못했습니다. { $error }
+
+journal.cli.backup.destination.concurrent = 확인하는 동안 백업이 켜져서 이 백업 위치를 저장하지 않았습니다. { $error }
+
+journal.cli.sol.speakers.voice.code = 목소리 코드
+
+journal.cli.sol.speakers.voice.empty = 이 목소리에 사용할 수 있는 샘플이 없습니다.
+
+journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` 명령을 실행하세요. 그런 다음 `--lines-digest CODE` 옵션을 붙여 목소리에 이름을 지정하거나 목소리를 무시하는 명령을 다시 시도하세요.
+
+journal.cli.sol.speakers.voice.changed = 이 목소리가 바뀌었습니다. `solstone call speakers presence { $cluster_id }` 명령을 다시 실행하세요.
+
+journal.cli.signin.store.unavailable = 지금은 내 저널이 실행되는 컴퓨터의 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
+
+journal.cli.signin.store.locked = 내 저널이 실행되는 컴퓨터의 키 모음이 잠겨 있습니다. 잠금을 해제하고 다시 시도하세요.
+
 journal.cli.sol.skills.setup.warning.message = { $paths }에 이미 있던 항목을 그대로 두었습니다
 
 journal.cli.sol.skills.status.conflict = { $agent } { $skill } 충돌

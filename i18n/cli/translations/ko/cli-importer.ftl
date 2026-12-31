@@ -3473,6 +3473,12 @@ journal.cli.doctor.skill.state.mixed.fix = 나머지를 업데이트하려면 { 
 
 journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } 경고: { $message }
 
+journal.cli.think.plan.no.active = 건너뜀 { $name }, 활성 패싯 없음
+
+journal.cli.think.plan.muted = 건너뜀 { $name }, 일시 중지된 패싯: { $facets }
+
+journal.cli.importer.body.apple.space.estimate = 이 가져오기에는 남은 공간이 약 { $need } 필요할 수 있습니다. 디스크의 남은 공간은 { $free }입니다. 가져오기는 그대로 실행됩니다.
+
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] 아직 다시 전사할 수 없는 전사문 { $count }개를 유지했습니다. 무엇을 기다리는지는 전사 설정에서 확인할 수 있습니다. 준비되면 이 명령을 다시 실행하세요
 }

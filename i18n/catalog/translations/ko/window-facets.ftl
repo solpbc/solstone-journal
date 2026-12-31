@@ -1673,7 +1673,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = 제안된 개체가 더 이상 여기에 없음
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = 제안된 개체가 사람이 아님
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = 여기에 제안된 항목 중 사람으로 저장된 것이 없습니다. 그중에 사람이 있으면 개체 화면에서 유형을 사람으로 지정하세요.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = 지금은 수락할 수 없습니다.
 
@@ -2438,6 +2438,10 @@ journal.window.facets.experiences.sheet.group.moments = 순간
 
 journal.window.facets.experiences.sheet.group.about = 주제
 
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    *[other] 이름 없는 목소리 { $count }개
+}
+
 journal.window.facets.experiences.sheet.group.people = 사람
 
 journal.window.facets.experiences.sheet.group.photos = 사진
@@ -2729,6 +2733,10 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = 그러면 백업에서 내 저널을 복원해도 되살릴 수 없습니다. 백업은 그 안의 다른 모든 내용과 함께 그대로 남습니다.
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 방금 내 저널이 백업을 확인하지 못해서, 이번에는 백업을 그대로 둡니다. 백업에서도 제거하려면 기다렸다가 나중에 영구 삭제하세요.
+
+journal.window.shared.app.trash.days = { $quantity ->
+    *[other] 휴지통은 { $days }일 뒤에 항목을 영구 삭제하도록 설정되어 있습니다.
+}
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = 방금 내 저널이 백업을 확인하지 못해서, 이번에는 백업을 그대로 둡니다. 이 항목들을 백업에서도 제거하려면 기다렸다가 나중에 영구 삭제하세요.
 

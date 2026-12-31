@@ -833,6 +833,10 @@ journal.window.entities.delete.recovered.of =
 
 journal.window.entities.delete.recovered.one = 개체를 복원했습니다
 
+journal.window.entities.delete.rest.unanswered = 나머지에 대해서는 내 저널이 응답하지 않았으므로, 그중 일부도 휴지통에 있을 수 있습니다. 새로 고쳐 확인하세요.
+
+journal.window.entities.delete.rest.unanswered.erase = 나머지에 대해서는 내 저널이 응답하지 않았으므로, 그중 일부도 영구 삭제되었을 수 있습니다. 새로 고쳐 확인하세요.
+
 journal.window.entities.delete.selected.selected =
     { $selected_quantity ->
        *[other] { $selected }개 선택됨
@@ -1408,6 +1412,10 @@ journal.window.entities.merge.pair.confirm.heading =
 
 journal.window.entities.merge.preview.direction = { $source_name } 항목을 { $target_name } 항목에 합치기
 
+journal.window.entities.merge.preview.direction.same.name = { $target_name } 이름의 두 개체를 하나로 합치기
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } 항목과 { $target_name } 항목이 하나가 됩니다. 두 번째 항목의 세부 정보가 유지됩니다.
+
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } 항목을 { $target_name } 항목에 합치기 · "{ $source_name }" 이름은 다른 이름으로 유지
 
 journal.window.entities.merge.preview.failed = 합치기 미리보기를 불러오지 못했습니다. 바뀐 것은 없습니다.
@@ -1499,6 +1507,8 @@ journal.window.entities.observation.show.all =
 
 journal.window.entities.response.type.choices = { $choices }, { $last } 중에서 선택하세요.
 
+journal.window.system.health.index.checking = 검색을 확인하는 중…
+
 journal.window.entities.response.alias.conflict = '{ $alias }' 별칭이 '{ $conflicting_name }' 개체와 충돌합니다.
 
 journal.window.entities.response.alias.conflict.rename = '{ $alias }' 별칭이 '{ $conflicting_name }' 개체와 충돌합니다
@@ -1514,6 +1524,10 @@ journal.window.entities.response.candidate.facet.candidate.accept.failed = 후�
 journal.window.entities.response.candidate.facet.candidate.dismiss.failed = 후보 닫기 실패
 
 journal.window.entities.response.candidate.facet.candidate.read.failed = 후보 읽기 실패
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = 이미 수락한 제안이므로 복원할 수 없습니다.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = 이 제안을 복원하지 못했습니다. 다시 시도하세요.
 
 journal.window.entities.response.candidate.facet.facet.creation.failed = 패싯 만들기 실패
 
@@ -1765,6 +1779,8 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = 이 개체는 숨겨져 있어, 숨김을 해제하기 전에는 이름을 변경할 수 없습니다
 
+journal.window.entities.response.detail.your.own.entity.is.a.person = 이 항목은 나 자신을 나타내는 개체이며, 이 개체의 유형은 항상 사람입니다.
+
 journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = 이 개체는 숨겨져 있습니다. 먼저 개체 화면에서 숨김을 해제하세요.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } 필드가 필요합니다
@@ -1795,7 +1811,13 @@ journal.window.entities.response.ids.count.invalid = 잘못된 ids 개수: { $id
 
 journal.window.entities.response.label.too.long = 레이블은 { $maximum }자 이하로 입력하세요.
 
+journal.window.entities.response.name.shared = { $name } 이름의 개체가 둘 이상 있습니다. 원하는 개체를 열거나 그 개체의 ID를 사용하세요: { $ids }
+
 journal.window.entities.response.merge.refusal.both.principal = 이 둘은 합칠 수 없습니다: 둘 다 나로 표시되어 있습니다.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } 항목을 찾지 못했습니다. { $other } 항목을 가리킨 것이라면 { $id } ID를 사용하세요.
+
+journal.window.entities.response.merge.refusal.no.type = 이 둘 중 하나에 유형이 없어 사람으로 간주됩니다. 먼저 그 유형을 지정하세요.
 
 journal.window.entities.response.merge.refusal.person.place = 사람과 장소는 합칠 수 없습니다.
 
@@ -1949,13 +1971,21 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = "{ $target_name }" 항목에 합치기
 
+journal.window.entities.trust.merge.action.same.name = 하나로 합치기
+
 journal.window.entities.trust.merge.cancel = 합치지 않기
 
 journal.window.entities.trust.merge.confirm = { $source_name } 항목을 { $target_name } 항목에 합치시겠습니까? 합치기는 되돌릴 수 없습니다.
 
 journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" 항목을 "{ $target_name }" 항목에 합치시겠습니까? 이 작업은 되돌릴 수 없으며, "{ $target_name }" 이름이 남습니다. 메모, 패싯 연결, 목소리 샘플, 사진은 "{ $target_name }" 항목 아래로 모이고, "{ $source_name }" 이름은 다른 이름으로 유지됩니다.
 
+journal.window.entities.trust.merge.confirm.same.name = "{ $target_name }" 이름의 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 지금 열려 있는 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = "{ $target_name }" 이름의 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 합칠 대상으로 선택한 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
+
 journal.window.entities.trust.merge.preview.also.joins = 메모, 패싯 연결, 목소리 샘플, 사진은 "{ $target_name }" 항목 아래로 모이고, "{ $source_name }" 이름은 다른 이름으로 유지됩니다.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = 두 개체의 메모, 패싯 연결, 목소리 샘플, 사진이 하나로 모입니다.
 
 journal.window.entities.trust.merge.preview.counts =
     { $voice_samples_quantity ->
@@ -2008,6 +2038,10 @@ journal.window.entities.trust.merge.preview.no.counts = 업데이트할 메모, 
 
 journal.window.entities.trust.merge.preview.photo.conflict = 둘 다 직접 선택한 프로필 사진이 있으므로 "{ $target_name }" 항목의 사진이 남습니다.
 
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = 둘 다 직접 선택한 프로필 사진이 있으므로 지금 열려 있는 개체의 사진이 남습니다.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = 둘 다 직접 선택한 프로필 사진이 있으므로 합칠 대상으로 선택한 개체의 사진이 남습니다.
+
 journal.window.entities.trust.merge.preview.summary =
     { $aliases_quantity ->
        *[other]
@@ -2017,6 +2051,10 @@ journal.window.entities.trust.merge.preview.summary =
     }
 
 journal.window.entities.trust.merge.swap.direction = 대신 "{ $source_name }" 이름을 남기기
+
+journal.window.entities.trust.merge.swap.same.name = 대신 이 개체의 세부 정보를 유지하기
+
+journal.window.entities.trust.merge.swap.same.name.picked = 대신 합칠 대상으로 선택한 개체의 세부 정보를 유지하기
 
 journal.window.entities.unhide.done = { $entity_name } 항목의 숨김을 해제했습니다.
 
