@@ -487,3 +487,264 @@ fn a_hidden_person_named_like_a_visible_place_took_nothing_on() {
     // Someone can be connected to a place.
     assert_eq!(record["relations"][0]["to"], "Finchy");
 }
+
+#[test]
+fn activity_search_keeps_writing_and_leaves_out_hidden_people_and_their_ties() {
+    let journal = journal();
+    let root = journal.path();
+    let mut record = meeting(
+        "planning",
+        json!([
+            {"name":"Ada Lark","entity_id":"ada","role":"attendee"},
+            {"name":"Finchy","role":"mentioned"},
+            {"entity_id":"bob_finch","role":"heard"},
+            {"name":"Robbie","entity_id":"rob","role":"attendee"}
+        ]),
+    );
+    record["relations"] = json!([
+        {"from":"Bob Finch","to":"Ada Lark","note":"windmill"},
+        {"from":"Ada Lark","to":"Robbie","to_entity_id":"rob","note":"tulips"},
+        {"from":"Ada Lark","to":"Sam Rivera","note":"rowboat"}
+    ]);
+    save(root, "work", &[&record]);
+    let search = |query: &str| ask(root, "search", json!({"query":query}))["results"].clone();
+    let bob = |blocked| {
+        entity(
+            root,
+            "bob_finch",
+            json!({"name":"Bob Finch","aka":["Finchy"],"blocked":blocked}),
+            &[],
+        );
+    };
+    let scan = || solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let queries = ["Finchy", "bob_finch", "Robbie", "windmill", "tulips"];
+    let visible = || {
+        for query in queries {
+            let hits = search(query);
+            assert_eq!(hits.as_array().unwrap().len(), 1, "{query}: {hits}");
+        }
+    };
+    let hidden = || {
+        assert_eq!(search("Planning NOT Finchy").as_array().unwrap().len(), 1);
+        for query in ["Planning", "Lark", "rowboat"] {
+            let hits = search(query);
+            assert_eq!(hits.as_array().unwrap().len(), 1, "{query}: {hits}");
+            let snippet = hits[0]["snippet"].as_str().unwrap();
+            for word in queries {
+                assert!(
+                    !snippet.replace('\\', "").contains(word),
+                    "{word}: {snippet}"
+                );
+            }
+        }
+        for query in queries {
+            let hits = search(query);
+            assert_eq!(hits, json!([]), "{query}: {hits}");
+        }
+    };
+    bob(false);
+    scan();
+    visible();
+    let reference = search("Finchy")[0]["reference"].clone();
+    bob(true);
+    let fetched = ask(root, "fetch", json!({"reference":reference}));
+    let text = fetched["text"].as_str().unwrap();
+    assert!(
+        !text.contains("Finchy") && !text.contains("windmill"),
+        "{text}"
+    );
+    hidden();
+    scan();
+    hidden();
+    bob(false);
+    visible();
+}
+
+#[test]
+fn activity_search_applies_a_name_hide_only_in_its_facet() {
+    let journal = journal();
+    let root = journal.path();
+    let record = meeting("plans", json!([{"name":"Quill","role":"attendee"}]));
+    save(root, "home", &[&record]);
+    save(root, "work", &[&record]);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    for categories in [&["facets", "entities"][..], &["facets"]] {
+        grant(root, categories);
+        for args in [
+            json!({"query":"Quill","summary":true}),
+            json!({"query":"","person":"Quill","summary":true}),
+        ] {
+            let answer = ask(root, "search", args);
+            assert_eq!(answer["total_matches"], 1, "{answer}");
+        }
+        let answer = ask(root, "search", json!({"query":"","day":DAY}));
+        let hits = answer["results"].as_array().unwrap();
+        assert_eq!(hits.len(), 2);
+        assert_eq!(
+            hits.iter()
+                .filter(|h| h["snippet"].as_str().unwrap().contains("Quill"))
+                .count(),
+            1
+        );
+    }
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned()],
+                scope: ReadScope::Facets {
+                    ids: vec!["123e4567-e89b-42d3-a456-426614174000".to_owned()],
+                },
+            },
+        )
+        .unwrap();
+    let answer = ask(root, "search", json!({"query":"Quill","compact":true}));
+    assert_eq!(answer["results"], json!([]));
+}
+
+#[test]
+fn activity_search_checks_each_attempt_and_keeps_independent_writing() {
+    use solstone_core_indexer_query::{OwnerBoundary, SearchRequest, search};
+    let journal = journal();
+    let root = journal.path();
+    let mut record = meeting("plans", json!([{"name":"Finchy","role":"attendee"}]));
+    record["story"] = json!({"body":"orchard 東京"});
+    record["relations"] = json!([{"from":"Finchy","to":"Ada","note":"清水 windmill"}]);
+    save(root, "work", &[&record]);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let owner = search(
+        root,
+        OwnerBoundary,
+        &SearchRequest {
+            query: "Finchy".to_owned(),
+            ..SearchRequest::default()
+        },
+        jiff::civil::date(2025, 3, 9),
+    )
+    .unwrap();
+    assert_eq!(owner.results.len(), 1);
+    let find = |query: &str| ask(root, "search", json!({"query":query}));
+    for query in [
+        "orchard NOT Finchy",
+        "東京 NOT Finchy",
+        "東京",
+        "Lark OR orchard",
+    ] {
+        assert_eq!(
+            find(query)["results"].as_array().unwrap().len(),
+            1,
+            "{query}"
+        );
+    }
+    for query in [
+        "清水",
+        "windm",
+        "\"Bob Finch\"",
+        "orchard AND Finchy",
+        "東京 NOT orchard",
+    ] {
+        assert_eq!(find(query)["results"], json!([]), "{query}");
+    }
+    let retry = find("orchard Finchy");
+    assert_eq!(retry["relaxed"], true, "{retry}");
+    assert_eq!(retry["results"].as_array().unwrap().len(), 1);
+    let db = solstone_core_indexer_store::db::open_index(root).unwrap();
+    db.execute(
+        "INSERT OR IGNORE INTO word_search_pending SELECT rowid FROM activity_provenance",
+        [],
+    )
+    .unwrap();
+    assert_eq!(
+        find("東京 NOT Finchy")["results"].as_array().unwrap().len(),
+        1
+    );
+    assert_eq!(find("清水")["results"], json!([]));
+}
+
+#[test]
+fn activity_search_pages_past_hidden_hits_and_keeps_the_same_name_in_prose() {
+    let journal = journal();
+    let root = journal.path();
+    let mut rows = vec![json!({"source":"anticipated", "title":"Finchy"})];
+    for field in ["title", "description", "details", "story"] {
+        let mut row = meeting(field, json!([{"name":"Finchy","role":"attendee"}]));
+        let prose = format!("Finchy in the {field}");
+        row[field] = if field == "story" {
+            json!({"body":prose})
+        } else {
+            json!(prose)
+        };
+        rows.push(row);
+    }
+    for i in 0..260 {
+        rows.push(meeting(
+            &format!("party{i}"),
+            json!([{"name":"Finchy","role":"attendee"}]),
+        ));
+    }
+    save(root, "work", &rows.iter().collect::<Vec<_>>());
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let summary = ask(root, "search", json!({"query":"Finchy","summary":true}));
+    assert_eq!(summary["total_matches"], 4, "{summary}");
+    let first = ask(root, "search", json!({"query":"Finchy","limit":2}));
+    let next = first["next_cursor"].as_str().unwrap();
+    let second = ask(
+        root,
+        "search",
+        json!({"query":"Finchy","limit":2,"cursor":next}),
+    );
+    assert!(second["next_cursor"].is_null(), "{second}");
+    let mut snippets = std::collections::BTreeSet::new();
+    for page in [first, second] {
+        for result in page["results"].as_array().unwrap() {
+            let text = result["snippet"].as_str().unwrap();
+            assert_eq!(text.matches("Finchy").count(), 1, "{text}");
+            snippets.insert(text.to_owned());
+        }
+    }
+    assert_eq!(snippets.len(), 4);
+}
+
+#[test]
+fn activity_search_uses_the_indexed_family_and_leaves_other_kinds_alone() {
+    let journal = journal();
+    let root = journal.path();
+    write(
+        root,
+        "facets/work/events/shape.json",
+        r#"{"20250309.jsonl":"Activity","20250310.jsonl":"Event"}"#,
+    );
+    let mut activity = meeting(
+        "review",
+        json!([{"name":"Quill","role":"attendee"},{"name":"Linden","role":"attendee"}]),
+    );
+    activity["relations"] = json!([{"from":"Linden","to":"Project June","note":"sailboat"}]);
+    write(
+        root,
+        "facets/work/events/20250309.jsonl",
+        &format!("{activity}\n"),
+    );
+    write(
+        root,
+        "facets/work/events/20250310.jsonl",
+        "{\"title\":\"Quill fair\"}\n",
+    );
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let find = |query: &str| ask(root, "search", json!({"query":query}))["results"].clone();
+    assert_eq!(find("Quill").as_array().unwrap().len(), 1);
+    assert!(
+        find("Quill")[0]["snippet"]
+            .as_str()
+            .unwrap()
+            .contains("fair")
+    );
+    assert_eq!(find("sailboat").as_array().unwrap().len(), 1);
+    write(root, "facets/work/hidden-names.json", "{");
+    assert_eq!(find("Linden"), json!([]));
+    assert_eq!(find("sailboat"), json!([]));
+    assert_eq!(find("Planning").as_array().unwrap().len(), 1);
+    fs::remove_dir_all(root.join("entities")).unwrap();
+    write(root, "entities", "not a folder");
+    assert_eq!(find("Planning").as_array().unwrap().len(), 1);
+    assert_eq!(find("sailboat"), json!([]));
+}

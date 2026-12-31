@@ -40,6 +40,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you'd hidden someone, your journal could still use their name when it wrote your daily summary, matched photos, found experiences or suggested facts about people. now it leaves them out of the people it tells the model about. what's already written, by you or your journal, can still have the name.
 - the words around a glow could include a nickname of someone you'd hidden. now they don't.
 - an agent that can read your summaries could be given a name someone no longer goes by. now the people listed on an activity have the name they go by today, and an agent can find the activity by either one. people you've hidden are left out of who took part and who was connected to whom.
+- an agent could find an activity by the name of someone you'd hidden. now an agent's search leaves them out of the list of people who took part and skips their saved relationships. their name can still appear in the story.
 - when you shared an experience with one person and then switched to someone else, the share could be refused over something you'd left out that the experience no longer has. now it goes, and what you left out stays out.
 - after you hid an experience you'd shared, you could still choose to change or share it. now you can only stop sharing it.
 - an experience that ran over several days was missing from the third day on. it now shows on each day it has an activity.

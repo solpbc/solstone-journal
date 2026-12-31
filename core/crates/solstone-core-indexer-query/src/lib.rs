@@ -7,11 +7,13 @@
 //! `open_edges_reader` are a separate relationship-edge surface and are not
 //! bounded by this chunk-query claim.
 
+mod activity_search;
 mod atomize;
 mod compile;
 mod edges;
 mod execute;
 mod ladder;
+pub use activity_search::{ActivityText, ActivityTextReader};
 mod matching;
 mod own_memory;
 mod predicate;

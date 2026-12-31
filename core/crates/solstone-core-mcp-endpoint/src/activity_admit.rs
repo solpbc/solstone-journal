@@ -257,7 +257,7 @@ impl ActivityRecords {
     }
 }
 
-fn kept_records(text: &str) -> Option<Vec<ActivityRecord>> {
+pub(super) fn kept_records(text: &str) -> Option<Vec<ActivityRecord>> {
     let mut kept = Vec::new();
     let mut body = Vec::new();
     for line in text.lines() {

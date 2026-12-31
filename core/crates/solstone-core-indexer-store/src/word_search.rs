@@ -271,6 +271,11 @@ fn project(text: &str) -> Projection {
     project_with_mode(text, han_mode)
 }
 
+/// The same searchable words as a stored chunk, for rechecking a shorter view.
+pub fn project_content(text: &str) -> String {
+    project(text).text
+}
+
 /// Transform compiled FTS operands and keep syntax and other scripts intact.
 ///
 /// Kana-bearing quoted phrases project with ICU4X (`cjdict`). Kanji-only

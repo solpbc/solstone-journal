@@ -160,10 +160,28 @@ fn parts(text: &str) -> Vec<Part> {
 }
 
 pub(super) fn compile_expression(text: &str) -> Option<String> {
+    expression(parts(text))
+}
+
+/// Keep positive operators intact when looking up activities that might
+/// lose an excluded term. Quoted "NOT" is an ordinary term.
+pub(super) fn without_exclusions(text: &str) -> Option<String> {
+    let mut skip = false;
+    let kept = parts(text).into_iter().filter(|part| {
+        if matches!(part, Part::Operator(Operator::Not)) {
+            skip = true;
+            return false;
+        }
+        !std::mem::take(&mut skip)
+    });
+    expression(kept)
+}
+
+fn expression(parts: impl IntoIterator<Item = Part>) -> Option<String> {
     let mut output = String::new();
     let mut previous_was_term = false;
     let mut has_term = false;
-    for part in parts(text) {
+    for part in parts {
         match part {
             Part::Operator(operator) => {
                 if !output.is_empty() {

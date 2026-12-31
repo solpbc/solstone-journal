@@ -2825,10 +2825,7 @@ fn search_beside(
         .flatten()
         .into_iter()
         .collect();
-    let person_filter_owner = request
-        .person
-        .as_ref()
-        .map(|_| crate::people_view::OwnerIdentity::load(journal_root));
+    let activity_search = Arc::new(crate::activity_search::ActivitySearch::new(journal_root));
     let person_filter = match request.person.as_deref() {
         Some(raw) => {
             if snapshot.categories.contains(&AdmittedCategory::Entities) {
@@ -2924,7 +2921,8 @@ fn search_beside(
         boundary.clone(),
         Some(possible_names.admission()),
         speech_admission.clone(),
-    );
+    )
+    .with_activity_text(activity_search.reader());
     let max_examined = if request.summary || browse_person {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -3274,7 +3272,8 @@ fn search_beside(
                 category,
                 topic.as_ref(),
                 person_filter.as_ref(),
-                person_filter_owner.as_ref(),
+                request.person.as_ref().map(|_| activity_search.owner()),
+                crate::activity_search::facet(&hit.metadata.path),
             ) {
                 continue;
             }
@@ -3681,7 +3680,10 @@ fn search_beside(
                 json!({
                     "title": entry_title(&hit.metadata.day),
                     "date": hit.metadata.day,
-                    "snippet": if is_screen_text {
+                    "snippet": if let Some(record) = record.as_ref() {
+                        let visible = activity_search.visible(&hit.metadata.path, record);
+                        snippet(visible.as_deref().unwrap_or(&served_text))
+                    } else if is_screen_text {
                         screen_text_snippet(&served_text)
                     } else if imported {
                         snippet(preview.as_deref().unwrap_or_default())
@@ -3872,6 +3874,7 @@ fn search_beside(
             break;
         }
     }
+    live_dropped |= activity_search.unavailable();
     let transcript_index_note = if speech_transcripts_indexed {
         "search reads spoken transcript lines when transcripts are allowed. use get_transcript on a result's segment for surrounding context before quoting anyone."
     } else {
@@ -4325,6 +4328,7 @@ fn matches_find_filters(
     topic: Option<&TopicDocument>,
     person_filter: Option<&crate::tools::activities::EntityFilter>,
     owner: Option<&crate::people_view::OwnerIdentity>,
+    facet: Option<&str>,
 ) -> bool {
     use crate::tools::activities::{
         activity_kind, participant_matches_filter, resolve_activity_participants,
@@ -4349,10 +4353,20 @@ fn matches_find_filters(
     }
     if let Some(person_filter) = person_filter {
         let matched = record.is_some_and(|record| {
-            resolve_activity_participants(std::iter::once(record), None, None, None, owner)
-                .participants
-                .iter()
-                .any(|participant| participant_matches_filter(participant, person_filter))
+            let participant_record = match facet {
+                Some(dir) => crate::tools::activities::FacetRecord::from((dir, record)),
+                None => record.into(),
+            };
+            resolve_activity_participants(
+                std::iter::once(participant_record),
+                None,
+                None,
+                None,
+                owner,
+            )
+            .participants
+            .iter()
+            .any(|participant| participant_matches_filter(participant, person_filter))
         });
         if !matched {
             return false;

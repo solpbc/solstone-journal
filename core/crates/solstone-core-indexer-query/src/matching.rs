@@ -187,25 +187,76 @@ fn word_predicate(ahead: bool) -> String {
     )
 }
 
+/// A hidden name may be the reason the index rejected an activity for
+/// `NOT`. Keep every original score and add only missing activity candidates.
+/// Full row admission checks those against the original expression.
+fn with_activities(words: bool, ranked: bool) -> String {
+    let postings = if words {
+        matches(ranked, false, false)
+    } else if ranked {
+        "SELECT rowid AS rid, bm25(chunks) AS score FROM chunks WHERE chunks MATCH ?".to_owned()
+    } else {
+        "SELECT rowid AS rid FROM chunks WHERE chunks MATCH ?".to_owned()
+    };
+    format!(
+        "WITH original AS MATERIALIZED ({postings}), positive AS ({postings})
+         SELECT * FROM original UNION ALL SELECT * FROM positive
+         WHERE EXISTS (SELECT 1 FROM activity_provenance p WHERE p.rowid=positive.rid)
+         AND rid NOT IN (SELECT rid FROM original)"
+    )
+}
+
+pub(super) fn activity_predicate(words: bool) -> String {
+    format!(
+        "{WORD_MATCH_PREFIX}{}) AS word_matches)",
+        with_activities(words, false)
+    )
+}
+
 /// A plan that matches in both indexes, taken apart.
 pub(super) struct WordClause<'a> {
     /// The rest of its conditions.
     pub(super) rest: &'a str,
     ahead: bool,
+    extra_activities: Option<bool>,
 }
 
 impl<'a> WordClause<'a> {
     pub(super) fn of(clause: &'a str) -> Option<Self> {
         clause.strip_prefix(WORD_MATCH_PREFIX)?;
-        [false, true].into_iter().find_map(|ahead| {
-            let rest = clause.strip_prefix(&word_predicate(ahead))?;
-            Some(Self { rest, ahead })
+        for ahead in [false, true] {
+            if let Some(rest) = clause.strip_prefix(&word_predicate(ahead)) {
+                return Some(Self {
+                    rest,
+                    ahead,
+                    extra_activities: None,
+                });
+            }
+        }
+        [false, true].into_iter().find_map(|words| {
+            let rest = clause.strip_prefix(&activity_predicate(words))?;
+            Some(Self {
+                rest,
+                ahead: false,
+                extra_activities: Some(words),
+            })
         })
+    }
+
+    pub(super) fn binding_count(&self) -> usize {
+        if self.extra_activities == Some(true) {
+            4
+        } else {
+            2
+        }
     }
 
     /// Each row it matches once, with its rank, and which index a passage of it
     /// is marked in.
     pub(super) fn ranked(&self, passages: bool) -> String {
+        if let Some(words) = self.extra_activities {
+            return with_activities(words, true);
+        }
         matches(true, passages, self.ahead)
     }
 }

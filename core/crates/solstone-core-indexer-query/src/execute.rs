@@ -226,6 +226,7 @@ pub struct ConnectionIndexReader {
     boundary: ConnectionBoundary,
     possible_names: Option<PossibleNameAdmission>,
     speech_lines: Option<SpeechLineAdmission>,
+    activity_text: Option<crate::ActivityTextReader>,
     connection: Option<Option<QueryConnection>>,
     coverage_complete: Option<bool>,
     #[cfg(any(test, feature = "test-hooks"))]
@@ -247,6 +248,7 @@ impl ConnectionIndexReader {
             boundary,
             possible_names,
             speech_lines,
+            activity_text: None,
             connection: None,
             coverage_complete: None,
             #[cfg(any(test, feature = "test-hooks"))]
@@ -260,6 +262,13 @@ impl ConnectionIndexReader {
         self.coverage_calls
     }
 
+    /// Check the words an agent may see before choosing a page or retrying.
+    #[must_use]
+    pub fn with_activity_text(mut self, read: crate::ActivityTextReader) -> Self {
+        self.activity_text = Some(read);
+        self
+    }
+
     fn ensure_open(&mut self) -> Result<Option<&mut QueryConnection>, IndexAccessError> {
         if self.connection.is_none() {
             let query_boundary = QueryBoundary::Connection(self.boundary.clone());
@@ -270,6 +279,13 @@ impl ConnectionIndexReader {
                     }
                     if let Some(admission) = &self.speech_lines {
                         connection.admit_speech_lines(Arc::clone(admission))?;
+                    }
+                    if let Some(read) = self.activity_text.take()
+                        && connection.has_table("activity_provenance")?
+                    {
+                        crate::activity_search::register(&connection.connection, read)
+                            .map_err(|error| connection.classify(error))?;
+                        connection.activity_text = true;
                     }
                     Some(connection)
                 }
@@ -1033,6 +1049,7 @@ fn resolve_plan_with_boundary(
         speech_lines_only,
         calendar_filter,
         words_available: words,
+        activity_text: connection.activity_text,
     };
     let mut plan = plan_with_options(
         compilation.outcome.clone(),
@@ -1078,6 +1095,7 @@ pub(super) struct PlanOptions<'a> {
     speech_lines_only: bool,
     calendar_filter: Option<&'a CalendarQueryFilter>,
     words_available: bool,
+    activity_text: bool,
 }
 
 pub(super) fn plan_with_options(
@@ -1091,6 +1109,7 @@ pub(super) fn plan_with_options(
         speech_lines_only,
         calendar_filter,
         words_available,
+        activity_text,
     } = options;
     let predicate = QueryPredicate::new(outcome, temporal, predicate_input(request));
     let mut plan = match &predicate.outcome {
@@ -1186,6 +1205,12 @@ pub(super) fn plan_with_options(
             &temporal.remaining_text,
             words,
         );
+    }
+    if activity_text
+        && plan.has_live_match_expression
+        && crate::activity_search::admit(&mut plan, &temporal.remaining_text, words)
+    {
+        return plan;
     }
     if words {
         plan.where_clause = plan.where_clause.replacen(
@@ -2012,6 +2037,7 @@ impl OwnerIndex {
 pub(crate) struct QueryConnection {
     connection: Connection,
     path: PathBuf,
+    activity_text: bool,
     /// What this session's queries do with a body record's entry. The SQL
     /// function reads it, so a long-lived session can change it per request.
     body_entries: Arc<Mutex<BodyEntryState>>,
@@ -2473,7 +2499,7 @@ fn activity_day_of(path: &str) -> Option<(&str, &str)> {
 }
 
 /// A row's position, which the index can hold as text.
-fn row_index(value: rusqlite::types::ValueRef<'_>) -> Option<i64> {
+pub(crate) fn row_index(value: rusqlite::types::ValueRef<'_>) -> Option<i64> {
     match value {
         rusqlite::types::ValueRef::Integer(idx) => Some(idx),
         rusqlite::types::ValueRef::Text(text) => std::str::from_utf8(text).ok()?.parse().ok(),
@@ -3540,6 +3566,7 @@ impl QueryConnection {
             connection,
             path,
             body_entries,
+            activity_text: false,
             #[cfg(any(test, feature = "test-hooks"))]
             aggregate_calls: 0,
             #[cfg(any(test, feature = "test-hooks"))]
@@ -4200,7 +4227,11 @@ impl QueryConnection {
                 plan,
                 words.rest,
                 &words.ranked(false),
-                plan.params[..2].iter().cloned().map(Value::Text).collect(),
+                plan.params[..words.binding_count()]
+                    .iter()
+                    .cloned()
+                    .map(Value::Text)
+                    .collect(),
                 limit,
                 start_after,
                 collapse_segments,
@@ -4246,11 +4277,8 @@ impl QueryConnection {
         } else {
             "NULL"
         };
-        let binding_count = if plan.where_clause.starts_with(matching::WORD_MATCH_PREFIX) {
-            2
-        } else {
-            1
-        };
+        let binding_count =
+            WordClause::of(&plan.where_clause).map_or(1, |words| words.binding_count());
         values.extend(
             plan.params[binding_count..]
                 .iter()
