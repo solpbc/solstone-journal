@@ -16,7 +16,7 @@ use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::screenshots::{SCREENSHOTS_SOURCE, is_screenshots_stream_name};
 use solstone_core_segment::visual_still::{
     VisualStillKey, VisualStillKind, VisualStillObservation, VisualStillRef, VisualStillResolution,
-    resolve_visual_still,
+    read_segment_visual_still, resolve_visual_still,
 };
 
 use crate::store::{
@@ -419,6 +419,56 @@ fn infer_kind(key: &VisualStillKey, stored: Option<VisualStillKind>) -> VisualSt
     }
 }
 
+fn hydrated(
+    obs: &VisualStillObservation,
+    relation: ActivityMediaRelation,
+    origin: ActivityMediaOrigin,
+) -> HydratedActivityMedia {
+    let key = obs.r#ref.key();
+    let clock = &obs.clock;
+    HydratedActivityMedia {
+        serve_url: build_serve_url(&key),
+        transcript_href: build_transcript_href(&key),
+        day: key.day.clone(),
+        stream: key.stream.clone(),
+        segment: key.segment.clone(),
+        kind: obs.r#ref.kind,
+        artifact_selector: key.artifact_selector.clone(),
+        relation,
+        origin,
+        rank: 0,
+        captured_at_utc: clock.captured_at_utc.filter(|_| clock.trusted),
+        captured_at_iso: clock.captured_at_iso.clone().filter(|_| clock.trusted),
+        offset_seconds: clock.offset_seconds,
+        clock_trusted: clock.trusted,
+        alt: plain_summary(obs, 140),
+        caption: plain_summary(obs, 360),
+        partial_input: false,
+        key,
+    }
+}
+
+/// The picture an activity was made from, when it was made from one picture and
+/// nothing else. It is read from the moment, not linked, so the owner can't move
+/// it or take it off. `None` when there is no picture there to show.
+#[must_use]
+pub fn activity_own_picture(
+    journal_root: &Path,
+    day: &str,
+    record: &ActivityRecord,
+) -> Option<HydratedActivityMedia> {
+    let stream = record.get("stream")?.as_str()?;
+    let [segment] = record.get("segments")?.as_array()?.as_slice() else {
+        return None;
+    };
+    let obs = read_segment_visual_still(journal_root, day, stream, segment.as_str()?).ok()??;
+    Some(hydrated(
+        &obs,
+        ActivityMediaRelation::ArtifactShown,
+        ActivityMediaOrigin::AutoRule,
+    ))
+}
+
 /// Live-hydrate an activity's `media` and collapsed `removed_media` using a per-request cache.
 #[must_use]
 pub fn hydrate_activity_media_cached(
@@ -454,32 +504,9 @@ pub fn hydrate_activity_media_cached(
             continue;
         }
         live.push(HydratedActivityMedia {
-            serve_url: build_serve_url(&key),
-            transcript_href: build_transcript_href(&key),
-            day: obs.r#ref.day.clone(),
-            stream: obs.r#ref.stream.clone(),
-            segment: obs.r#ref.segment.clone(),
-            kind: obs.r#ref.kind,
-            artifact_selector: obs.r#ref.artifact_selector.clone(),
-            relation: link.relation,
-            origin: link.origin,
             rank: link.rank,
-            captured_at_utc: obs
-                .clock
-                .trusted
-                .then_some(obs.clock.captured_at_utc)
-                .flatten(),
-            captured_at_iso: obs
-                .clock
-                .trusted
-                .then_some(obs.clock.captured_at_iso.clone())
-                .flatten(),
-            offset_seconds: obs.clock.offset_seconds,
-            clock_trusted: obs.clock.trusted,
-            alt: plain_summary(&obs, 140),
-            caption: plain_summary(&obs, 360),
             partial_input: link.partial_input,
-            key,
+            ..hydrated(&obs, link.relation, link.origin)
         });
     }
 

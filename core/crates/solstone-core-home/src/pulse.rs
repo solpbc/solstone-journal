@@ -16,11 +16,12 @@ use crate::connections::build_connections_card_in;
 use crate::formatting::{format_gap_links_in, format_processing_summary_in, relative_time_ago};
 use crate::health_glance::{
     build_health_glance_with_integrity_in, integrity_slot_from_receipt, search_index_issue,
+    unassessed_has_reason,
 };
 use crate::needs_you::{classify_needs_you, classify_owner_voice_needs_in, needs_dedup_key};
 use crate::readers::{
     briefing_freshness, briefing_lateness_state, collect_activities,
-    collect_top_activities_yesterday, compute_briefing_phase, count_journal_age_days,
+    collect_top_activities_yesterday, compute_briefing_phase, count_journal_age_days, first_import,
     get_capture_health, last_observe_relative_seconds, load_awareness, load_backlog_source,
     load_briefing, load_connections_network, load_flow_md, load_pulse_narrative_at,
     overnight_window_passed, read_attention, read_home_day, render_briefing_sections,
@@ -72,7 +73,12 @@ fn build_pulse_context(
     let today = account_context.today();
     let yesterday = account_context.yesterday();
     let journal_age_days = count_journal_age_days(context);
-    let capture_health = get_capture_health(context);
+    let mut capture_health = get_capture_health(context);
+    if unassessed_has_reason(&capture_health, "awaiting_first_delivery")
+        && let Some(import) = first_import(context, &capture_health)
+    {
+        capture_health["import"] = import;
+    }
     let awareness = load_awareness(context);
     let attention_source = read_attention(context, &awareness);
     let attention = attention_source

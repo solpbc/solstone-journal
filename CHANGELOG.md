@@ -12,6 +12,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in search, a result about a person, project or other entity now puts the name on its own line, with what your journal says about them below it. a result for a name your journal found on one day now links to that person or thing too, if only one in your journal has that name.
+- on the entities view, the number on each card now says what it counts, such as "7 notes".
+- on the today view, the "updated at" line under your summary now shows only the time if the summary was updated today.
+- new photo activities now say what's in the photo, such as "photographed a bowl of oranges". activities you already have keep their words.
 - when you set up a new journal, the suggested marks skip a short list of words that can be awkward to say aloud. your existing journal mark stays the same.
 - in the entities view, you can now delete more than 200 at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
@@ -22,6 +26,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- an activity made from one photo or screenshot didn't show it. now it's at the top, and you can tap it to see it larger.
+- on a phone, the entities view squeezed the names your journal found into narrow columns. now each has its description below it. in a facet's own list, "select" now sits beside the search box.
+- after your first import, the today view could still lead with a paired device that hadn't added anything yet, and not mention the import. now it says "what you imported is in your journal", and "getting started" links to the import.
+- a link to your devices could open the network view with the heading cut off at the top. now it doesn't.
 - on windows, if a status check takes too long after setup, the journal window now keeps trying on its own. you can also see when it's waiting for your browser to open your journal.
 - if you discard an export after the app paused or couldn't save it, your journal now asks the app to remove its unfinished copy too. a copy you've already saved stays where you put it.
 - when you merged one facet into another, experiences you'd shared from it stopped being shared. now they stay shared, and what you left out stays out. shares that ended in an earlier merge don't come back, so share those again.

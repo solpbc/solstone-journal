@@ -327,6 +327,14 @@ for (const all of [{day_total: 12}, {}, {day_total: null}]) {
   assert(covers(all, 'day.since', [...ofDay, startTime]), JSON.stringify(all));
   assert(covers({...all, since_ms: null}, 'day', ofDay), JSON.stringify(all));
 }
+// Today's account says its hour. One left from another day says which day.
+window.JournalFormat = { timestamp: (iso) => `day of ${iso}`, time: (iso) => `hour of ${iso}` };
+const prevClock = window.JournalClock;
+window.JournalClock = { today: () => '20260907', dayKey: (iso) => iso.slice(0, 10).replaceAll('-', '') };
+const updated = (narrative_updated_at) => renderNarrativeHtml({...scopeBase, narrative_updated_at});
+assert(updated('2026-09-07T09:00:00Z').includes('hour of 2026-09-07'));
+assert(updated('2026-09-06T21:00:00Z').includes('day of 2026-09-06'));
+window.JournalClock = prevClock;
 window.JournalFormat = prevFormat;
 assert(laterBatch.includes(clockSentence), laterBatch);
 assert(dayAccount.includes('12') && dayAccount.includes(new Date(1700000000000).toISOString()), dayAccount);

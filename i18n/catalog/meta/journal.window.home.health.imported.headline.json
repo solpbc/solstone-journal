@@ -1,0 +1,16 @@
+{
+  "description": "Shown in the journal's home view when something was imported and no device has added anything yet.",
+  "context": "Journal window, home view. The day's first line, and a line in getting started with a link to the import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ac4bb9bcfe645a4105035e54e497ef6ea1f96fbb74899deb03646f4bcf6e80e",
+  "max_length": 112,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

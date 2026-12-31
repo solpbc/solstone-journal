@@ -215,21 +215,44 @@ pub fn owner_facet_entity_text(content: &str, locale: &str) -> String {
 
 /// The same, as the plain line a search result shows.
 pub fn owner_facet_entity_excerpt(content: &str, locale: &str) -> String {
+    let (heading, rest) = owner_plain(content, locale);
+    std::iter::once(owner_heading(heading, locale))
+        .chain(rest)
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// The same, as a search result sets it out: the name and what it is on the
+/// first line, as an entity's own entry has it, then what was said of it.
+pub fn owner_facet_entity_lines(content: &str, locale: &str) -> Vec<String> {
+    let (heading, rest) = owner_plain(content, locale);
+    let heading = heading.trim_start_matches('#').trim_start();
+    let named = heading.split_once(": ").map_or_else(
+        || heading.to_owned(),
+        |(stored_type, name)| format!("{name} ({})", entity_type_label(locale, stored_type)),
+    );
+    std::iter::once(named)
+        .chain(rest)
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+/// An entity's heading as it is stored, and the plain words under it.
+fn owner_plain<'a>(content: &'a str, locale: &str) -> (&'a str, Vec<String>) {
     let (lines, fields) = owner_lines(content, locale);
     let nothing_said = [locale, ENGLISH]
         .map(|locale| text(locale, "journal.window.content.entity.description.none"));
     let mut lines = lines.into_iter();
-    let heading = owner_heading(lines.next().unwrap_or_default(), locale);
+    let heading = lines.next().unwrap_or_default();
     let said = lines
         .filter(|line| !line.is_empty() && nothing_said.iter().all(|nothing| line != nothing))
         .collect::<Vec<_>>()
         .join("\n");
-    [heading, said]
-        .into_iter()
+    let rest = std::iter::once(said)
         .chain(fields.iter().map(|line| line.replacen("**", "", 2)))
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<_>>()
-        .join(" · ")
+        .collect();
+    (heading, rest)
 }
 
 /// Whether `rel` is a facet's list of entities, detected or attached.
@@ -366,6 +389,10 @@ mod tests {
         assert_eq!(
             owner_facet_entity_excerpt("### Person: Ada Reyes\n\nPaints.", ENGLISH),
             "person: Ada Reyes · Paints."
+        );
+        assert_eq!(
+            owner_facet_entity_lines("### Person: Ada Reyes\n\nPaints.", ENGLISH),
+            ["Ada Reyes (person)", "Paints."]
         );
     }
 

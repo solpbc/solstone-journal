@@ -1140,6 +1140,23 @@ module.exports = async function searchContractCases(env) {
     assert.ok(p.q('.search-result').querySelector('.search-meta').textContent.includes('Ada Reyes'));
   });
 
+  await test('an entry about someone sets out its name, and a day\'s note opens them', async () => {
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    const lines = ['Ada Reyes (person)', 'Paints with <strong>alpha</strong> &amp; blue'];
+    p.searches()[0].answer(answer([{ day: '20260403', total: 2, showing: 2, results: [
+      { path: 'facets/work/entities/20260403.jsonl', day: '20260403', text: 'one line', lines, agent_label: 'note', agent: 'entity:detected', entity: { id: 'ada/1', name: 'Ada Reyes' } },
+      { path: 'facets/work/entities/20260403.jsonl', day: '20260403', text: 'one line', lines: ['Sam Ito (person)'], agent_label: 'note', agent: 'entity:detected' },
+    ] }]));
+    await settle();
+    const [ada, sam] = p.q('.search-results').querySelectorAll('.search-result');
+    assert.deepStrictEqual(ada.querySelector('.search-excerpt').querySelectorAll('p').map((line) => line.textContent), ['Ada Reyes (person)', 'Paints with alpha & blue']);
+    assert.strictEqual(ada.querySelector('mark').textContent, 'alpha');
+    assert.ok(!ada.querySelector('.search-meta').textContent.includes('Ada Reyes'), 'the name is said once');
+    assert.strictEqual(ada.querySelector('a.search-link').getAttribute('href'), '/app/entities/#ada%2F1');
+    assert.strictEqual(sam.querySelector('a.search-link'), null);
+  });
+
   await test('an entry read in flight across a move, or a new search, draws nothing', async () => {
     const p = page('/app/search/?q=alpha');
     await p.mount();

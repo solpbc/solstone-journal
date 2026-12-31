@@ -312,9 +312,13 @@ async fn record(
                 )
                 .unwrap_or_default()
                 .to_owned();
+                let own_media = solstone_core_facets::activity_own_picture(&root, &day, &value);
                 let mut body = payload(value);
                 if let Some(obj) = body.as_object_mut() {
                     obj.insert("effective_stream".to_owned(), json!(known));
+                    if let Some(own_media) = own_media {
+                        obj.insert("own_media".to_owned(), json!(own_media));
+                    }
                     if !media.is_empty() {
                         obj.insert("media".to_owned(), json!(media));
                     }
@@ -5068,7 +5072,8 @@ mod tests {
                 .path()
                 .join(format!("facets/work/activities/{day}.jsonl")),
             &format!(
-                "{}\n{}\n",
+                "{}\n{}\n{}\n",
+                json!({"id":"photo","destination_id":w_id,"title":"a whiteboard","stream":"photos","segments":["141000_1"]}),
                 json!({"id":"shared","destination_id":w_id,"title":"work sync","segments":["140000_600"],"media":[link]}),
                 json!({"id":"hid","destination_id":w_id,"title":"hidden act","hidden":true,"segments":["140000_600"],"media":[link]}),
             ),
@@ -5110,6 +5115,26 @@ mod tests {
         assert_eq!(st, StatusCode::OK);
         assert_eq!(rec_body["media"].as_array().unwrap().len(), 1);
         assert_eq!(rec_body["media"][0]["alt"], "whiteboard!");
+        assert!(rec_body.get("own_media").is_none());
+
+        // One made from a single picture says which, until the picture is private.
+        let own_picture = || async {
+            let uri = format!("/app/activities/api/day/{day}/record/photo?facet=work");
+            let (st, body) = request(gated(root.path(), fixed_clock()), "GET", &uri, None).await;
+            assert_eq!(st, StatusCode::OK);
+            assert!(body.get("media").is_none());
+            body["own_media"].clone()
+        };
+        let own = own_picture().await;
+        assert_eq!(own["alt"], "whiteboard!");
+        assert_eq!(
+            own["serve_url"],
+            format!("/app/transcripts/api/serve_file/{day}/photos/141000_1/original.jpg")
+        );
+        let kept = seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT);
+        std::fs::write(&kept, br#"{"status":"private"}"#).unwrap();
+        assert_eq!(own_picture().await, Value::Null);
+        std::fs::write(&kept, br#"{"status":"kept"}"#).unwrap();
 
         // Missing owner actor -> 403.
         let key_body = json!({"key":{"day":day,"stream":"photos","segment":"141000_1","artifact_selector":"original.jpg"}});

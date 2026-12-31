@@ -730,6 +730,24 @@ async function runTests() {
   });
   renderPulse(welcomePulse);
   assert(!surface.querySelector('[data-segment-thinking]'), 'no segment element when first_segment is null');
+  assert(!surface.querySelector('[data-first-import]'), 'nor an import when there is none');
+
+  // An import is what there is to open until a device adds something.
+  const firstImport = { id: '20261010_120000', href: '/app/import/20261010_120000' };
+  const withImport = (first_segment) => {
+    setState({
+      firstMinutesPayload: {
+        window_open: true, devices_known: true, devices: [], first_segment, first_import: firstImport,
+        checks: { phone: false, thinking: true },
+      },
+      agentsPayload: { connections: [] },
+      agentsSettled: true,
+    });
+    renderPulse(welcomePulse);
+    return surface.querySelector('[data-first-import]');
+  };
+  assert(withImport(null).querySelector('a[href="/app/import/20261010_120000"]'), 'an import can be opened');
+  assert(!withImport({ start_at: '2026-10-10T12:00:00Z', href: '/app/memories/20261010', thinking: 'done' }), 'a first moment comes before it');
 
   // 4. THINKING STEPS & CLIENT ADJUSTMENTS:
   const thinkingExpectedLinks = {

@@ -102628,6 +102628,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.home.health.imported.headline",
+      "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e696d706f727465642e686561646c696e65",
+      "namespace": "journal.window.home.health.imported",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.home.health.no.eligible.headline",
       "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e6e6f2e656c696769626c652e686561646c696e65",
       "namespace": "journal.window.home.health.no.eligible",

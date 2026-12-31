@@ -960,6 +960,8 @@ pub fn read_first_minutes_with(
     // Any segment at all, imports included, unlike `first_segment`, which is
     // only ever from a paired device.
     out["holds_anything"] = Value::Bool(holds_anything);
+    out["first_import"] =
+        crate::readers::first_import(context, &input.capture).unwrap_or(Value::Null);
     out["setup"] = project_setup(
         read_progress(context.journal_root()),
         saved_choice,

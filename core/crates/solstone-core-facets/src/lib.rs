@@ -36,10 +36,10 @@ pub use activity_media::{
     ACTIVITY_MEDIA_CORRECTIONS_FIELD, ACTIVITY_MEDIA_FIELD, ActivityMediaCache,
     ActivityMediaCorrection, ActivityMediaCorrectionAction, ActivityMediaLink, ActivityMediaOrigin,
     ActivityMediaRelation, ActivityMediaTarget, HydratedActivityMedia, HydratedRemovedMedia,
-    MAX_AUTO_MEDIA_LINKS_PER_ACTIVITY, carry_forward_activity_media, day_has_non_media_activity,
-    hydrate_activity_media_cached, is_eligible_non_media_activity, read_activity_media_corrections,
-    read_activity_media_links, sort_activity_media_links, strip_raw_activity_media,
-    write_activity_media_fields,
+    MAX_AUTO_MEDIA_LINKS_PER_ACTIVITY, activity_own_picture, carry_forward_activity_media,
+    day_has_non_media_activity, hydrate_activity_media_cached, is_eligible_non_media_activity,
+    read_activity_media_corrections, read_activity_media_links, sort_activity_media_links,
+    strip_raw_activity_media, write_activity_media_fields,
 };
 pub use activity_placement::{
     ActivityCourse, PlacedRecord, ResolvedSegment, activity_span, place_activity_records,

@@ -273,6 +273,50 @@ pub fn is_import_id(id: &str) -> bool {
         })
 }
 
+/// The newest import that finished and still has something it brought in here.
+/// A failed one, or one whose every segment was deleted since, isn't it.
+pub fn newest_import_held(journal: &Path) -> Option<String> {
+    let mut ids: Vec<String> = std::fs::read_dir(journal.join(IMPORTS_DIR))
+        .ok()?
+        .flatten()
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|id| is_import_id(id))
+        .collect();
+    ids.sort_unstable_by(|a, b| b.cmp(a));
+    ids.into_iter().find(|id| {
+        let projection = crate::projection::project_import_result(journal, id);
+        if projection.status != crate::projection::ProjectionStatus::Success {
+            return false;
+        }
+        // Another journal merged into this one keeps its own streams, and its
+        // record lists none of them.
+        if let Some(merged) = &projection.merge_summary {
+            return merged["segments_copied"].as_u64() > Some(0) && any_live_segment(journal);
+        }
+        listed_segments(journal, id, &source_of(journal, id))
+            .iter()
+            .any(|segment| live_segment(journal, segment))
+    })
+}
+
+/// Whether a segment is here that something other than an agent's note made.
+fn any_live_segment(journal: &Path) -> bool {
+    let included =
+        |stream: &std::ffi::OsStr| !stream.to_string_lossy().starts_with("agent-memory-");
+    let live = |segment: &Path| {
+        matches!(
+            solstone_core_segment::owner_deletion_state(segment),
+            Ok(solstone_core_segment::OwnerDeletionState::Live)
+        )
+    };
+    solstone_core_segment::list_days(journal).is_ok_and(|days| {
+        days.iter().any(|(day, _)| {
+            solstone_core_journal_io::paths::any_day_segment(journal, day, included, live)
+                .unwrap_or(false)
+        })
+    })
+}
+
 /// Which imports still here list each segment. A body import's windows are its
 /// own stream's: no other import lists them.
 type Listers = BTreeMap<String, BTreeSet<String>>;
@@ -1763,6 +1807,104 @@ mod tests {
             root.join("chronicle/20260801/import.ics/090000_300/event_transcript.md")
                 .is_file()
         );
+    }
+
+    #[test]
+    fn the_newest_import_held_finished_and_is_still_here() {
+        let root = journal();
+        let held = || newest_import_held(root.path());
+        assert_eq!(held().as_deref(), Some(OTHER));
+
+        // A later one that failed, or brought nothing in, isn't it.
+        published(root.path(), "20260801_110000", &[]);
+        write(
+            root.path(),
+            "imports/20260801_120000/imported.json",
+            serde_json::json!({"schema": "solstone.import.publication.v2", "status": "failure",
+                "segments": [{"day": "20260803", "segment": "090000_300", "stream": "import.ics",
+                    "outcome": {"status": "bound", "prev_day": null, "prev_segment": null, "seq": 1}}],
+                "indexing": {"queued": [], "declined": [], "errored": []}, "day_markers": []})
+            .to_string()
+            .as_bytes(),
+        );
+        assert_eq!(held().as_deref(), Some(OTHER));
+
+        // A deleted segment leaves its folder behind, and holds nothing.
+        let delete = |day: &str| {
+            let place = format!("chronicle/{day}/import.ics/090000_300");
+            fs::remove_dir_all(root.path().join(&place)).unwrap();
+            write(root.path(), &format!("{place}/tombstone.json"), b"{}");
+        };
+        delete("20260803");
+        delete("20260802");
+        assert_eq!(held().as_deref(), Some(ID));
+        delete("20260801");
+        assert_eq!(held(), None);
+
+        // What a merged journal brought in is wherever that journal kept it.
+        write(
+            root.path(),
+            "imports/20260801_130000/import.json",
+            br#"{"import_id": "20260801_130000", "processing_completed": true, "merge_summary": {"segments_copied": 1}}"#,
+        );
+        assert_eq!(held(), None);
+        // An agent's note is nothing it brought in.
+        write(
+            root.path(),
+            "chronicle/20260101/agent-memory-notes/090000_300/note.md",
+            b"A note.\n",
+        );
+        assert_eq!(held(), None);
+        write(
+            root.path(),
+            "chronicle/20260101/phone.audio/090000_300/audio.jsonl",
+            b"{}\n",
+        );
+        assert_eq!(held().as_deref(), Some("20260801_130000"));
+        // One that copied nothing brought nothing in.
+        write(
+            root.path(),
+            "imports/20260801_140000/import.json",
+            br#"{"import_id": "20260801_140000", "processing_completed": true, "merge_summary": {"segments_copied": 0}}"#,
+        );
+        assert_eq!(held().as_deref(), Some("20260801_130000"));
+
+        // A recording whose transcript came after its import stopped waiting
+        // finished then, though its record was written before.
+        let audio = "20260801_150000";
+        write(
+            root.path(),
+            &format!("imports/{audio}/import.json"),
+            serde_json::json!({"original_filename": "memo.m4a", "source": "audio",
+                "attempt": {"attempt_id": format!("{audio}:1"), "generation": 1, "state": "unconfirmed",
+                    "started_at_ms": 1_785_600_000_000_u64, "finished_at_ms": 1_785_600_030_000_u64,
+                    "duration_ms": 30_000}})
+            .to_string()
+            .as_bytes(),
+        );
+        write(
+            root.path(),
+            &format!("imports/{audio}/imported.json"),
+            serde_json::json!({"schema": "solstone.import.publication.v1", "status": "success",
+                "segments": [{"day": "20260804", "segment": "120000_300", "stream": "import.audio",
+                    "outcome": {"status": "bound", "prev_day": null, "prev_segment": null, "seq": 1}}],
+                "indexing": {"published": [], "declined": [], "errored": []}, "day_markers": []})
+            .to_string()
+            .as_bytes(),
+        );
+        let segment = "chronicle/20260804/import.audio/120000_300";
+        write(
+            root.path(),
+            &format!("{segment}/imported_audio.m4a"),
+            b"audio",
+        );
+        write(
+            root.path(),
+            &format!("{segment}/imported_audio.jsonl"),
+            br#"{"_solstone_processing": {"schema": "solstone.processing.v1", "state": "analyzed", "handler": "transcribe", "input_size": 5}}
+"#,
+        );
+        assert_eq!(held().as_deref(), Some(audio));
     }
 
     #[test]

@@ -18,6 +18,7 @@ const UNAVAILABLE_HEADLINE_ID: &str = "journal.window.home.health.unavailable.he
 const EMPTY_REGISTRY_HEADLINE_ID: &str = "journal.window.home.status.headline.ready.empty";
 const QUIET_HEADLINE_ID: &str = "journal.window.home.status.headline.quiet";
 const AWAITING_FIRST_HEADLINE_ID: &str = "journal.window.home.health.awaiting.first.headline";
+const IMPORTED_HEADLINE_ID: &str = "journal.window.home.health.imported.headline";
 const RESIDUE_HEADLINE_ID: &str = "journal.window.home.health.residue.headline";
 const NO_ELIGIBLE_HEADLINE_ID: &str = "journal.window.home.health.no.eligible.headline";
 // Day 0 with a device already delivering: things are arriving, and the summary
@@ -28,6 +29,7 @@ const NOT_YET_ACTIVE_HEADLINE_ID: &str = "journal.window.home.health.not.yet.act
 enum CalmKind {
     EmptyRegistry,
     AwaitingFirst,
+    Imported,
     Residue,
     NoEligible,
 }
@@ -490,6 +492,10 @@ fn calm_kind(capture: &Value) -> CalmKind {
         Some("no_eligible_records") => CalmKind::NoEligible,
         _ => {
             if unassessed_has_reason(capture, "awaiting_first_delivery") {
+                // "nothing yet" is false once an import is in, whoever made it.
+                if capture.get("import").is_some_and(Value::is_object) {
+                    return CalmKind::Imported;
+                }
                 CalmKind::AwaitingFirst
             } else {
                 CalmKind::Residue
@@ -498,7 +504,7 @@ fn calm_kind(capture: &Value) -> CalmKind {
     }
 }
 
-fn unassessed_has_reason(capture: &Value, reason: &str) -> bool {
+pub(crate) fn unassessed_has_reason(capture: &Value, reason: &str) -> bool {
     capture
         .get("unassessed")
         .and_then(Value::as_array)
@@ -551,6 +557,14 @@ fn calm_json(kind: CalmKind, locale: &str) -> Value {
             "verdict": "calm",
             "severity": "neutral",
             "headline": text(locale, AWAITING_FIRST_HEADLINE_ID),
+            "last_observation": null,
+            "cta": null,
+            "issues": [],
+        }),
+        CalmKind::Imported => json!({
+            "verdict": "calm",
+            "severity": "neutral",
+            "headline": text(locale, IMPORTED_HEADLINE_ID),
             "last_observation": null,
             "cta": null,
             "issues": [],
@@ -1324,6 +1338,18 @@ mod tests {
                     .unwrap()
                     .contains("it's unclear whether your journal is caught up"))
         );
+
+        let mut waiting = json!({
+            "status": "no_clients",
+            "clients": [],
+            "unassessed": [unassessed("new", "awaiting_first_delivery", "active")],
+            "registry": "registry_complete",
+        });
+        let nothing_yet = glance_at(&waiting, None, &Value::Null, now());
+        waiting["import"] = json!({"href": "/app/import/20260601_101500"});
+        let imported = glance_at(&waiting, None, &Value::Null, now());
+        assert_eq!(imported["verdict"], "calm");
+        assert_ne!(imported["headline"], nothing_yet["headline"]);
 
         let active_awaiting = json!({
             "status": "active",

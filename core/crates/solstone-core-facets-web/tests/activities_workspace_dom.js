@@ -115,7 +115,7 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null, sources = {} }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null, sources = {}, records = {} }) {
   const doc = new Document();
   if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
@@ -275,6 +275,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
       return respond(200, await transcripts[key] || SCREEN_ONLY);
     }
     if (u === '/app/entities/api/journal') return respond(200, PEOPLE);
+    if (method === 'GET' && u in records) return respond(200, await records[u]);
     return respond(404, { error: 'not found' });
   };
   const sandbox = {
@@ -2215,6 +2216,80 @@ test('a write in flight is not drawn after the view is gone', async () => {
   await settle();
   assert.strictEqual(env.viewReads(), reads);
   assert.strictEqual(keyed(env.doc, 'hidden-outline'), null);
+});
+
+test('an activity made from one photo shows it, opens it, and says its time once', async () => {
+  const segments = [{ key: '101500_1', start: '10:15', start_min: 615, seconds: 1, stream: 'photos' }];
+  const photo = activity({ id: 'photo', title: 'Photographed a bowl of oranges', start: '10:15', end: '10:15', end_min: null, stream: 'photos', record_stream: 'photos', segments });
+  const own_media = {
+    key: { day: DAY, stream: 'photos', segment: '101500_1', artifact_selector: 'original.jpg' },
+    day: DAY, stream: 'photos', segment: '101500_1', kind: 'photo', relation: 'artifact_shown', origin: 'auto_rule',
+    serve_url: '/photo.jpg', transcript_href: '/app/memories/x', clock_trusted: true, captured_at_iso: `2026-10-29T10:15:00-06:00`,
+    alt: 'oranges', caption: 'oranges in a blue bowl',
+  };
+  let answer;
+  const record = `/app/activities/api/day/${DAY}/record/photo?facet=work`;
+  const env = await createPage({
+    items: [photo, activity()], narrow: true, url: `https://journal.example/app/activities/${DAY}#work/photo`,
+    records: { [record]: new Promise((resolve) => { answer = resolve; }) },
+  });
+  assert.ok(env.panel().querySelector('.act-own-picture'), 'its place is held');
+  assert.strictEqual(env.panel().querySelector('[data-own-picture]'), null);
+  answer({ own_media });
+  await settle();
+  const button = env.panel().querySelector('[data-own-picture]');
+  assert.strictEqual(button.querySelector('img').getAttribute('src'), '/photo.jpg');
+  const times = env.panel().textContent.match(/10:15/g);
+  assert.strictEqual(times.length, 1, env.panel().textContent);
+  await env.click(button);
+  const viewer = env.doc.getElementById('dashboard-lock-photo');
+  assert.ok(viewer.textContent.includes('oranges in a blue bowl'));
+  assert.strictEqual(viewer.querySelector('[data-media-viewer-remove]'), null, 'it is the activity itself');
+  assert.strictEqual(env.requests.filter(({ url }) => url === record).length, 1);
+});
+
+test('a photo is asked for again with each read of its day, and after the day was left', async () => {
+  const segments = [{ key: '101500_1', start: '10:15', start_min: 615, seconds: 1, stream: 'photos' }];
+  const photo = activity({ id: 'photo', stream: 'photos', record_stream: 'photos', segments, updating: true });
+  const own_media = { day: DAY, kind: 'photo', serve_url: '/photo.jpg', alt: 'oranges' };
+  const record = `/app/activities/api/day/${DAY}/record/photo?facet=work`;
+  const records = { [record]: { own_media } };
+  const env = await createPage({ items: [photo], url: `https://journal.example/app/activities/${DAY}#work/photo`, records, views: { [DAY]: view([photo]), [NEXT_DAY]: view([activity({ id: 'fresh' })]) } });
+  await settle();
+  const shown = () => env.panel().querySelector('.act-own-picture');
+  assert.ok(shown().matches('[data-own-picture]'));
+  // Made private since.
+  records[record] = {};
+  await env.poll();
+  assert.strictEqual(shown(), null);
+  // Seeing the day another way asks too.
+  records[record] = { own_media };
+  await env.poll();
+  assert.ok(shown());
+  records[record] = {};
+  await env.click(env.doc.querySelector('[data-toggle-hidden]'));
+  assert.strictEqual(shown(), null);
+  // Shared again while another day was open.
+  assert.strictEqual(await stepTo(env, NEXT_DAY), 'committed');
+  records[record] = { own_media };
+  assert.strictEqual(await stepTo(env, DAY, '#work/photo'), 'committed');
+  await settle();
+  assert.ok(shown().matches('[data-own-picture]'));
+  // Under a form the way to look at it stays.
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  assert.ok(env.panel().querySelector('[data-evidence] [data-look="moment"]'));
+});
+
+test('an activity whose photo is gone holds no place for it', async () => {
+  const segments = [{ key: '101500_1', start: '10:15', start_min: 615, seconds: 1, stream: 'photos' }];
+  const env = await createPage({
+    items: [activity({ id: 'photo', stream: 'photos', record_stream: 'photos', segments })],
+    url: `https://journal.example/app/activities/${DAY}#work/photo`,
+    records: { [`/app/activities/api/day/${DAY}/record/photo?facet=work`]: {} },
+  });
+  await settle();
+  assert.strictEqual(env.panel().querySelector('.act-own-picture'), null);
+  assert.ok(env.panel().querySelector('[data-evidence] a').getAttribute('href').includes('stream=photos#101500_1'));
 });
 
 test('activity media strip renders, removes with owner header and undo, moves, respects hidden read-only and dashboard lock', async () => {

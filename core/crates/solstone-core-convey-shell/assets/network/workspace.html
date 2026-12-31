@@ -372,7 +372,9 @@ solstone-linux setup &lt; pairing-link.txt
   .network-sections-flow { display: flex; flex-direction: column; gap: 1.5em; }
   .network-devices-section { margin: 0; }
   .network-devices-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 0.5em; }
-  .network-devices-head .section-title { margin: 0; }
+  /* The button beside the heading is taller than it, so a link that lands here
+     needs room above for both. */
+  .network-devices-head .section-title { margin: 0; scroll-margin-top: 24px; }
   .device-detail { display: flex; flex-direction: column; gap: 1rem; }
   #device-detail-body { display: flex; flex-direction: column; gap: 1rem; }
   .device-detail-nav { display: flex; align-items: center; }

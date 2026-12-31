@@ -11884,6 +11884,8 @@ journal.window.home.health.devices.view = view devices →
 
 journal.window.home.health.empty.registry.headline = no devices are running the solstone app yet. set one up to start your journal.
 
+journal.window.home.health.imported.headline = what you imported is in your journal.
+
 journal.window.home.health.no.eligible.headline = none of your devices have the solstone app set up to add to your journal right now.
 
 journal.window.home.health.not.yet.active.headline = the solstone app is adding to your journal.
@@ -12814,7 +12816,7 @@ journal.window.more.group.runs = how it runs
 
 journal.window.more.group.shape = what you shape
 
-journal.window.more.dock.pins = the bottom bar shows the two pinned first.
+journal.window.more.dock.pins = the bottom bar shows the two views pinned first.
 
 journal.window.more.page.heading.more = more
 
@@ -23600,9 +23602,9 @@ journal.window.search.agent.document.transcript = document transcript
 
 journal.window.search.agent.documents = documents
 
-journal.window.search.agent.entity.attached = from your journal's people and projects
+journal.window.search.agent.entity.attached = note
 
-journal.window.search.agent.entity.detected = from your journal's people and projects
+journal.window.search.agent.entity.detected = note
 
 journal.window.search.agent.event = event
 
@@ -23628,7 +23630,7 @@ journal.window.search.agent.note.transcript = note transcript
 
 journal.window.search.agent.objects = objects
 
-journal.window.search.agent.observation = from your journal's people and projects
+journal.window.search.agent.observation = note
 
 journal.window.search.agent.possible.names = possible names
 

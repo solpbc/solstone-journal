@@ -952,6 +952,18 @@ pub fn get_capture_health(context: &HomeContext) -> Value {
     )
 }
 
+/// The newest import whose content is here, while no device has delivered:
+/// until then it is the only thing the owner can have put in. Finding it reads
+/// the import's whole record, so it is for the views that say so and not part
+/// of every health read.
+pub(crate) fn first_import(context: &HomeContext, capture_health: &Value) -> Option<Value> {
+    if capture_health["status"] != "no_clients" {
+        return None;
+    }
+    let id = solstone_core_import::import_trash::newest_import_held(context.journal_root())?;
+    Some(json!({"id": id, "href": format!("/app/import/{id}")}))
+}
+
 #[cfg(test)]
 pub(crate) fn capture_health_json(inspection: &ClientInspection) -> Value {
     capture_health_json_with(inspection, None, None)
@@ -3582,6 +3594,28 @@ mod tests {
         assert_eq!(health["unassessed"].as_array().unwrap().len(), 1);
         assert_eq!(health["unassessed"][0]["cid"], "sha256:phone");
         assert_eq!(health["unassessed"][0]["reason"], "awaiting_first_delivery");
+
+        // An import counts while the journal holds what it brought in.
+        let import = || {
+            let context = context(root.path());
+            first_import(&context, &get_capture_health(&context))
+        };
+        let record = json!({"schema": "solstone.import.publication.v2", "status": "success",
+            "segments": [{"day": "20200102", "segment": "090000_60", "stream": "import.document",
+                "outcome": {"status": "bound", "prev_day": null, "prev_segment": null, "seq": 1}}],
+            "indexing": {"queued": [], "declined": [], "errored": []}, "day_markers": []});
+        write(
+            root.path(),
+            "imports/20260531_101500/imported.json",
+            &record.to_string(),
+        );
+        assert_eq!(import(), None);
+        let brought_in = root
+            .path()
+            .join("chronicle/20200102/import.document/090000_60");
+        fs::create_dir_all(&brought_in).unwrap();
+        fs::write(brought_in.join("document_transcript.md"), "A lease.\n").unwrap();
+        assert_eq!(import().unwrap()["href"], "/app/import/20260531_101500");
 
         // 3. Declared State::On or State::Paused emits reason: "declared_quiet", whereas NeedsAttention alone stays awaiting.
         for state in [State::On, State::Paused] {

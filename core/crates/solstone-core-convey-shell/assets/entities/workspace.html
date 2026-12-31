@@ -89,6 +89,11 @@
   color: var(--facet-color, var(--orange-ink));
 }
 
+.entity-card-notes:not(:first-child)::before {
+  content: '·';
+  margin-right: 0.5em;
+}
+
 .voiceprint-icon svg,
 .facet-rel-voiceprint svg,
 .entity-delete-btn svg {
@@ -100,7 +105,6 @@
   display: block;
 }
 
-.entity-card-mention-badge,
 .entity-card-badge {
   position: absolute;
   top: -1px;
@@ -1055,7 +1059,8 @@ tr:hover .entity-delete-btn {
 }
 
 /* The detected row's hide sits where the delete did; hide isn't destructive,
-   so it never turns red. */
+   so it never turns red. The description ends before it. */
+.ent-detected-table td.entity-desc { padding-right: calc(44px + 1em); }
 .entity-delete-btn.ent-hide-btn:hover,
 .entity-delete-btn.ent-hide-btn:focus-visible {
   color: var(--ink);
@@ -2036,6 +2041,55 @@ tr:hover .entity-delete-btn {
     min-height: 44px;
   }
 
+  /* A detected name is a block of its own: its star, name and hide on one
+     line, and what was found about it below, the full width of the card. */
+  .ent-detected-table,
+  .ent-detected-table tbody {
+    display: block;
+  }
+
+  .ent-detected-table thead {
+    display: none;
+  }
+
+  .ent-detected-table tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    padding: 0.5em 1em 1em;
+    border-bottom: 1px solid var(--hairline-2);
+  }
+
+  .ent-detected-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .ent-detected-table .star-button {
+    justify-content: flex-start;
+  }
+
+  .ent-detected-table .entity-name {
+    overflow-wrap: anywhere;
+  }
+
+  .ent-detected-table .entity-desc {
+    display: contents;
+  }
+
+  .ent-detected-table .ent-detected-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .ent-detected-table .ent-hide-btn {
+    position: static;
+    transform: none;
+    justify-content: flex-end;
+    opacity: 1;
+  }
+
   /* Pagination button touch targets */
   .detected-pagination button {
     min-height: 44px;
@@ -2411,6 +2465,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 /* The search keeps its place at the right whether or not select shows beside it. */
 #facet-entities-heading .entity-search-input { margin-left: auto; }
 #facet-entities-heading .ent-select-btn { margin-left: .75em; }
+@media (max-width: 480px) {
+  #facet-entities-heading > span:first-child { flex: 1 0 100%; }
+  #facet-entities-heading .entity-search-input { flex: 1 1 0; width: auto; min-width: 0; margin-left: 0; }
+  #facet-entities-heading .ent-select-btn { flex: none; margin: .5em 0 0 .5em; }
+  #facet-entities-heading .entity-card-search-count { order: 1; flex: 1 0 100%; margin: .5em 0 0; }
+}
 .entity-cards-picking .entity-card { padding-left: 2.4em; }
 .entity-card-tick { position: absolute; top: .6em; left: .6em; display: flex; }
 .entity-card-tick input { width: 1.1rem; height: 1.1rem; margin: 0; }
@@ -3775,7 +3835,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         </h3>
         <p class="entities-subtitle">{{journal.window.entities.visible.text.found.by.ai.in.the.last}}</p>
         <div id="detected-action-error" class="error-message" role="status" style="display: none;"></div>
-        <table class="entities-table">
+        <table class="entities-table ent-detected-table">
           <thead>
             <tr>
               <th></th>
@@ -13583,15 +13643,6 @@ function createEntityCard(entity) {
   });
   if (facetPick.on && facetPickable(entity)) card.append(facetPickTick(entity));
 
-  // Mention count badge (top-right corner)
-  if (entity.observation_count && entity.observation_count > 0) {
-    const badge = document.createElement('div');
-    badge.className = 'entity-card-mention-badge';
-    badge.textContent = groupedCount(entity.observation_count);
-    badge.title = journalNotesLabel(entity.observation_count);
-    card.appendChild(badge);
-  }
-
   // Name
   const name = document.createElement('div');
   name.className = 'entity-card-name';
@@ -13600,7 +13651,7 @@ function createEntityCard(entity) {
   if (thumb) name.prepend(thumb);
   card.appendChild(name);
 
-  // Meta line (last seen, voiceprint)
+  // Meta line (last seen, notes, voiceprint)
   const meta = document.createElement('div');
   meta.className = 'entity-card-meta';
 
@@ -13609,6 +13660,13 @@ function createEntityCard(entity) {
     const textSpan = document.createElement('span');
     fillLastMentionedDate(textSpan, entity.last_active_day);
     meta.appendChild(textSpan);
+  }
+
+  if (entity.observation_count && entity.observation_count > 0) {
+    const notes = document.createElement('span');
+    notes.className = 'entity-card-notes';
+    notes.textContent = journalNotesLabel(entity.observation_count);
+    meta.appendChild(notes);
   }
 
   // Voiceprint icon
@@ -13773,7 +13831,10 @@ function createDetectedRow(entity) {
   // Description
   const descCell = document.createElement('td');
   descCell.className = 'entity-desc';
-  descCell.textContent = entity.description || '—';
+  const desc = document.createElement('span');
+  desc.className = 'ent-detected-desc';
+  desc.textContent = entity.description || '—';
+  descCell.appendChild(desc);
 
   // Hide: it keeps the name's detections and holds against new ones, so it
   // needs no confirm; the receipt and the hidden list undo it.

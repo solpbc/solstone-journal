@@ -382,6 +382,19 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
         }
     }
     changed |= dedup_facets_keep_highest(&mut output);
+    let only_pictures = prepared.topic_input_kinds.as_ref().is_some_and(|kinds| {
+        !kinds.is_empty()
+            && kinds.iter().all(|kind| {
+                matches!(
+                    kind,
+                    solstone_core_format::content::AdmittedCategory::Photos
+                        | solstone_core_format::content::AdmittedCategory::Screenshots
+                )
+            })
+    });
+    if is_static_sense && only_pictures {
+        changed |= say_the_picture_once(&mut output);
+    }
     let meeting_detected = output
         .get("meeting_detected")
         .and_then(Value::as_bool)
@@ -810,6 +823,34 @@ fn dedup_facets_keep_highest(output: &mut Value) -> bool {
     }
     *facets = kept;
     changed
+}
+
+/// One facet's line about a picture is the summary itself. A small model that
+/// writes the summary as asked still opens the second line with "Documented a
+/// scene", and the second line is the one an activity is named by.
+fn say_the_picture_once(output: &mut Value) -> bool {
+    let Some(summary) = output
+        .get("activity_summary")
+        .and_then(Value::as_str)
+        .filter(|summary| !summary.trim().is_empty())
+        .map(str::to_owned)
+    else {
+        return false;
+    };
+    let Some(facets) = output.get_mut("facets").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let mut active = facets
+        .iter_mut()
+        .filter(|entry| entry.get("level").and_then(Value::as_str) != Some("low"));
+    let (Some(Value::Object(only)), None) = (active.next(), active.next()) else {
+        return false;
+    };
+    if only.get("activity").and_then(Value::as_str) == Some(&summary) {
+        return false;
+    }
+    only.insert("activity".to_owned(), Value::String(summary));
+    true
 }
 
 /// A Person label for someone the input never named: the journal's own
@@ -1323,6 +1364,39 @@ mod tests {
             serde_json::from_str(&ground(&prepared, journal.path(), &response).unwrap()).unwrap();
         assert_eq!(rows(&output), pairs(&[("Austin", "Place")]));
         assert_eq!(output["entities"][0]["source"], "transcript");
+    }
+
+    #[test]
+    fn a_pictures_activity_is_its_summary() {
+        use solstone_core_format::content::AdmittedCategory::{Notes, Photos, Screenshots};
+        let summary = "Photographed a bowl of oranges.";
+        let lines = |kinds: &[_], facets: Value| -> Vec<String> {
+            let journal = journal();
+            let mut prepared = sense(0, 0, Vec::new());
+            prepared
+                .config
+                .insert("_sense_static".to_owned(), Value::Bool(true));
+            prepared.topic_input_kinds = Some(kinds.iter().copied().collect());
+            let response =
+                json!({"activity_summary":summary,"facets":facets,"entities":[]}).to_string();
+            let output: Value =
+                serde_json::from_str(&ground(&prepared, journal.path(), &response).unwrap())
+                    .unwrap();
+            output["facets"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row["activity"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        let row = |facet: &str, level: &str| json!({"facet":facet,"level":level,"activity":facet});
+        let one = json!([row("home", "high"), row("work", "low")]);
+        assert_eq!(lines(&[Photos], one.clone()), [summary, "work"]);
+        assert_eq!(lines(&[Screenshots], one.clone()), [summary, "work"]);
+        // Words beside the picture, or a second thread, have their own line.
+        assert_eq!(lines(&[Photos, Notes], one), ["home", "work"]);
+        let two = json!([row("home", "high"), row("work", "medium")]);
+        assert_eq!(lines(&[Photos], two), ["home", "work"]);
     }
 
     /// Each place's name, type and context after `entities` and `places` join.

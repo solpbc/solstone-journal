@@ -363,6 +363,7 @@ fn search_response_with_index_in(
         BTreeMap::new()
     };
     let mut noted = BTreeMap::new();
+    let mut named = BTreeMap::new();
     let days_on_page = page.len();
     let mut day_results = Vec::new();
     let mut folded_in_all = 0_u64;
@@ -582,6 +583,19 @@ fn search_response_with_index_in(
                         .or_insert_with(|| note_is_about(journal_root, facet, folder));
                     if let Some(entity) = about {
                         hit_obj["entity"] = entity.clone();
+                    }
+                }
+                if owner_view && let Some(lines) = entity_lines(&hit.metadata.path, shown_record, locale) {
+                    hit_obj["lines"] = lines.iter().map(|line| highlight(line, &words)).collect();
+                }
+                // A day's note names who it is about. It leads to them when
+                // that name is one entity's and no other's.
+                if owner_view && let Some(name) = noted_name(&hit.metadata.path, &hit.text) {
+                    let about = named
+                        .entry(name.to_owned())
+                        .or_insert_with(|| named_entities(journal_root, owner_index, name));
+                    if let [entity] = about.as_slice() {
+                        hit_obj["entity"] = json!({"id": entity["id"], "name": entity["name"]});
                     }
                 }
                 if whole {
@@ -2041,6 +2055,30 @@ fn entity_in_owner_words(entry: &str, locale: &str) -> String {
         Some((name, stored)) => format!("{name} ({}){rest}", entity_type_label(locale, stored)),
         None => entry.to_owned(),
     }
+}
+
+/// An entry about someone or something, as a card sets it out: the name on its
+/// own line, then each thing said of it.
+fn entity_lines(path: &str, entry: &str, locale: &str) -> Option<Vec<String>> {
+    if solstone_core_format::content::is_facet_entity_path(path) {
+        return Some(solstone_core_format::content::owner_facet_entity_lines(
+            entry, locale,
+        ));
+    }
+    path.starts_with("entity_search:").then(|| {
+        entity_in_owner_words(entry, locale)
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(str::to_owned)
+            .collect()
+    })
+}
+
+/// The name a facet's list gives an entry, `### Person: Ada`, as it is stored.
+fn noted_name<'a>(path: &str, entry: &'a str) -> Option<&'a str> {
+    solstone_core_format::content::is_facet_entity_path(path)
+        .then(|| entry.trim_start().lines().next()?.split_once(": "))?
+        .map(|(_, name)| name.trim())
 }
 
 /// A note as it was written. Its day is the one it is listed under.
@@ -4872,6 +4910,60 @@ mod facet_reader_tests {
     }
 
     #[tokio::test]
+    async fn a_days_note_leads_to_the_one_entity_of_that_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let entity = |id: &str, name: &str, blocked: bool| {
+            let record = json!({"id": id, "name": name, "type": "Person", "blocked": blocked});
+            write(
+                root,
+                &format!("entities/{id}/entity.json"),
+                &record.to_string(),
+            );
+        };
+        entity("ada", "Ada Reyes", false);
+        // Hidden: the note still says what was written that day, and leads nowhere.
+        entity("sam", "Sam Ito", true);
+        entity("lee_1", "Lee Park", false);
+        entity("lee_2", "Lee Park", false);
+        let note = |name: &str| {
+            json!({"type": "Person", "name": name, "description": "Brought marigold tea"})
+                .to_string()
+        };
+        write(
+            root,
+            "facets/work/entities/20260105.jsonl",
+            &["Ada Reyes", "Sam Ito", "Lee Park", "Someone New"]
+                .map(note)
+                .join("\n"),
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let found = owner_search(root, "marigold", ENGLISH).await;
+        let mut listed: Vec<_> = found["days"][0]["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|hit| {
+                assert_eq!(hit["lines"][1], "Brought <strong>marigold</strong> tea");
+                (
+                    hit["lines"][0].as_str().unwrap().to_owned(),
+                    hit["entity"]["id"].as_str(),
+                )
+            })
+            .collect();
+        listed.sort();
+        assert_eq!(
+            listed,
+            [
+                ("Ada Reyes (person)".to_owned(), Some("ada")),
+                ("Lee Park (person)".to_owned(), None),
+                ("Sam Ito (person)".to_owned(), None),
+                ("Someone New (person)".to_owned(), None),
+            ]
+        );
+    }
+
+    #[tokio::test]
     async fn a_type_reads_in_the_owners_words_and_is_stored_in_its_own() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
@@ -4891,6 +4983,13 @@ mod facet_reader_tests {
             assert_eq!(
                 found["days"][0]["results"][0]["text"],
                 format!("Acme (West) ({word}) Makes <strong>hinges</strong> (Company)")
+            );
+            assert_eq!(
+                found["days"][0]["results"][0]["lines"],
+                json!([
+                    format!("Acme (West) ({word})"),
+                    "Makes <strong>hinges</strong> (Company)"
+                ])
             );
         }
         let agent = SearchQuery {

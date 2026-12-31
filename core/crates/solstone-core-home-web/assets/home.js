@@ -2243,6 +2243,11 @@
           + '<p>' + text + '</p>'
           + '<a href="' + esc(seg.href || '#') + `">${window.JournalI18n.renderHtml('journal.window.home.action.open.it')}</a>`
           + '</div>';
+      } else if (typeof firstMinutesPayload.first_import?.href === 'string') {
+        html += '<div class="pulse-first-segment" data-first-import>'
+          + `<p>${window.JournalI18n.renderHtml('journal.window.home.health.imported.headline')}</p>`
+          + '<a href="' + esc(firstMinutesPayload.first_import.href) + `">${window.JournalI18n.renderHtml('journal.window.home.action.open.it')}</a>`
+          + '</div>';
       }
 
       html += renderSayASentence();
@@ -2632,12 +2637,22 @@
         : listHref;
     }
 
+    // Today's account says only its hour. One still showing from another day
+    // says which day too.
+    function narrativeUpdatedAt(pulse) {
+      const at = pulse.narrative_updated_at;
+      const clock = window.JournalClock;
+      return clock && clock.dayKey(at) === clock.today()
+        ? window.JournalFormat.time(at)
+        : window.JournalFormat.timestamp(at);
+    }
+
     // The today side's written account. The tab is its heading, so it carries
     // none of its own.
     function renderNarrativeHtml(pulse) {
       if (pulse.narrative_content !== null && pulse.narrative_content !== undefined) {
         const updated = pulse.narrative_updated_at
-          ? `<span>${window.JournalI18n.renderHtml('journal.window.home.narrative.updated.timestamp', [['updated_at', window.JournalFormat.timestamp(pulse.narrative_updated_at)]])}</span>`
+          ? `<span>${window.JournalI18n.renderHtml('journal.window.home.narrative.updated.timestamp', [['updated_at', narrativeUpdatedAt(pulse)]])}</span>`
           : '';
         const runs = '/app/thinking/#runs/' + encodeURIComponent(pulse.today) + '/' + encodeURIComponent(pulse.narrative_source || 'pulse');
         return '<div class="pulse-narrative" id="pulse-narrative">'

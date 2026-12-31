@@ -1484,6 +1484,15 @@
   }
 }
 
+.act-own-picture {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  border-radius: var(--radius-m, 6px);
+  background: var(--cream);
+  overflow: hidden;
+}
+
 .act-media-fallback {
   display: flex;
   align-items: center;
@@ -2402,6 +2411,7 @@
     const seq = ++state.fetchSequence;
     const epoch = dayEpoch;
     const stale = () => seq !== state.fetchSequence || epoch !== dayEpoch || !live();
+    const own = state.ownPicture;
     try {
       const next = await readView(readJson, shownView());
       if (stale()) return;
@@ -2415,6 +2425,7 @@
       } else {
         take(next);
       }
+      if (own && own === state.ownPicture) askOwnPicture();
     } catch (err) {
       if (stale()) return;
       const outcome = window.readOutcome(err);
@@ -2469,7 +2480,9 @@
       state.fetchSequence += 1;
       state.outlineBlock = null;
       settle();
+      const own = state.ownPicture;
       take(next);
+      if (own && own === state.ownPicture) askOwnPicture();
       // The day was read again since this was asked for, for a change perhaps.
       if (older) readAgain({ quiet: true });
     });
@@ -3303,6 +3316,8 @@
     const metaSourceHtml = metaSource ? `<span class="act-panel-source">${esc(metaSource)}</span> · ` : '';
     phtml += `<div class="act-panel-meta"><span class="act-panel-time">${esc(timeRange)}</span> · ${metaSourceHtml}<span class="act-panel-kind">${esc(item.activity_label || item.kind)}</span> · <span class="act-panel-facet">${dot}${esc(facetTitle)}</span>${editedCue}</div></div>`;
 
+    phtml += ownPictureHtml(item);
+
     // Hidden status & reason line
     if (item.hidden) {
       if (justHidden) {
@@ -3389,7 +3404,7 @@
     // Pictures (attached screenshots and photos)
     phtml += renderActivityMediaSection(item);
 
-    phtml += evidenceHtml(item);
+    phtml += evidenceHtml(item, { underPicture: isStandaloneStill(item) });
 
     // History
     const historyEntries = [];
@@ -3650,9 +3665,16 @@
   }
 
   // The recordings an activity was found in. They are under its forms too, so
-  // the owner can check one while they write.
-  function evidenceHtml(item) {
+  // the owner can check one while they write. Under its own picture, which says
+  // the time, a lone one is only the way to it.
+  function evidenceHtml(item, { underPicture = false } = {}) {
     if (!item.segments?.length) return '';
+    const heading = `<h3 class="act-panel-heading" data-copy-key="evidence-heading">${esc(STRINGS['evidence-heading'])}</h3>`;
+    if (underPicture && item.segments[0].stream) {
+      const [{ key, stream }] = item.segments;
+      const href = `/app/memories/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key || '')}`;
+      return `<div class="act-panel-section" data-evidence>${heading}<ul class="act-panel-evidence-list"><li class="act-panel-evidence-item"><a class="act-panel-evidence-look" href="${esc(href)}" data-copy-key="evidence-open" data-place-part="source:${esc(`${stream}/${key || ''}`)}">${esc(STRINGS['evidence-open'])}</a></li></ul></div>`;
+    }
     const count = item.segments.length;
     const shown = state.expandedEvidence ? item.segments : item.segments.slice(0, 4);
     let eitems = '';
@@ -3686,7 +3708,7 @@
     if (sourceKind === 'named') evidence.push(['stream_name', sourceName(item.stream)]);
     const countLine = activityText(`evidence.segments.${sourceKind}`, evidence);
 
-    return `<div class="act-panel-section" data-evidence><h3 class="act-panel-heading" data-copy-key="evidence-heading">${esc(STRINGS['evidence-heading'])}</h3><div class="act-panel-text" data-copy-key="evidence-count">${esc(countLine)}</div><ul class="act-panel-evidence-list">${eitems}</ul>${showAllBtn}</div>`;
+    return `<div class="act-panel-section" data-evidence>${heading}<div class="act-panel-text" data-copy-key="evidence-count">${esc(countLine)}</div><ul class="act-panel-evidence-list">${eitems}</ul>${showAllBtn}</div>`;
   }
 
   function bindEvidence(panelArea, item) {
@@ -4494,6 +4516,34 @@
     return null;
   }
 
+  // Made from one photo or screenshot and nothing else.
+  function isStandaloneStill(it) {
+    const s = it.record_stream || it.stream || '';
+    const stillStream = s === 'photos' || s === 'import.image' || s === 'screenshots' || s.endsWith('_screenshots');
+    return stillStream && (!it.segments || it.segments.length <= 1);
+  }
+
+  // The picture such an activity was made from. Its place is held until the
+  // first answer.
+  function ownPictureHtml(item) {
+    if (!isStandaloneStill(item)) return '';
+    const url = `/app/activities/api/day/${encodeURIComponent(state.day)}/record/${encodeURIComponent(item.id)}?facet=${encodeURIComponent(item.facet)}`;
+    if (state.ownPicture?.url !== url) {
+      state.ownPicture = { url };
+      askOwnPicture();
+    }
+    const { media } = state.ownPicture;
+    if (media === null) return '';
+    if (!media) return '<div class="act-own-picture" aria-hidden="true"></div>';
+    const kindTag = mediaKindTag(media);
+    const time = ['time', formatMediaTime(media, state.day)];
+    const label = media.alt
+      ? activityText(`media.open.label.${kindTag}.described`, [time, ['description', media.alt]])
+      : activityText(`media.open.label.${kindTag}`, [time]);
+    return `<button type="button" class="act-media-open act-own-picture" data-own-picture data-place-part="own-picture" aria-label="${esc(label)}">`
+      + `<img class="act-media-thumb" src="${esc(media.serve_url)}" alt="${esc(media.alt || mediaKindLabel(media))}" decoding="async"></button>`;
+  }
+
   function mediaMoveCandidates(item, movingMedia) {
     const viewItems = (state.view && Array.isArray(state.view.items)) ? state.view.items : [];
     const facetTitle = (f) => {
@@ -4501,11 +4551,6 @@
         ? state.view.facets.find(x => x.name === f || x.dir === f)
         : null;
       return (found && (found.title || found.name)) || f;
-    };
-    const isStandaloneStill = (it) => {
-      const s = it.record_stream || it.stream || '';
-      const stillStream = s === 'photos' || s === 'import.image' || s === 'screenshots' || s.endsWith('_screenshots');
-      return stillStream && (!it.segments || it.segments.length <= 1);
     };
     const list = [];
     for (const it of viewItems) {
@@ -4886,7 +4931,20 @@
     });
   }
 
-  function openActivityMediaViewer(item, media, triggerEl, idx) {
+  // Asked again with each read of the day: a photo can have been made private or
+  // removed since. One that fails leaves what an earlier one said.
+  function askOwnPicture() {
+    const own = state.ownPicture;
+    const settle = (media) => {
+      own.media = media;
+      if (state.ownPicture === own) renderPanel({ ifChanged: true });
+    };
+    readJson(own.url).then((record) => settle(record?.own_media || null), () => settle(own.media || null));
+  }
+
+  // Without its place in the strip a picture is the activity's own, and can't be
+  // moved or taken off.
+  function openActivityMediaViewer(item, media, triggerEl, idx = null) {
     const existing = document.getElementById('dashboard-lock-photo');
     if (existing) existing.remove();
     const kindTag = mediaKindTag(media);
@@ -4895,7 +4953,7 @@
     const cue = mediaRelationCue(media, item);
     const meta = cue ? `${nbsp(timeStr)}\u00a0· ${kindLbl}\u00a0· ${nbsp(cue.text)}` : `${nbsp(timeStr)}\u00a0· ${kindLbl}`;
     const locked = !!window.solDashboardLock?.enabled;
-    const readOnly = !!item.hidden;
+    const readOnly = !!item.hidden || idx === null;
     const closeLbl = window.JournalI18n.render('journal.window.chrome.console.action.close');
     const dialog = document.createElement('dialog');
     dialog.id = 'dashboard-lock-photo';
@@ -4991,6 +5049,10 @@
         fb.textContent = activityText('media.load.failed');
         img.replaceWith(fb);
       });
+    });
+
+    container.querySelector('[data-own-picture]')?.addEventListener('click', (e) => {
+      openActivityMediaViewer(item, state.ownPicture.media, e.currentTarget);
     });
 
     container.querySelectorAll('[data-media-open]').forEach((btn) => {
@@ -5552,6 +5614,7 @@
     state.peoplePromise = null;
     state.peopleFailed = false;
     state.notice = null;
+    state.ownPicture = null;
   }
 
   function clearShownDay() {
@@ -5578,6 +5641,7 @@
     state.listboxOpen = false;
     state.expandedEvidence = false;
     resetMediaUiState();
+    state.ownPicture = null;
     state.outlineBlock = null;
     state.justHidden = null;
     state.linked = null;
