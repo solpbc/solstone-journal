@@ -241,6 +241,55 @@ fn the_owners_label_survives_a_merge_from_either_side() {
 }
 
 #[test]
+fn the_owners_own_entity_keeps_no_label_on_disk() {
+    let label = json!({"text":"runner","set_by":"journal","at":1});
+    let labeled = |name: &str| json!({"name":name,"type":"Person","label":label.clone()});
+    let on_disk = |root: &Path, id: &str| -> Value {
+        serde_json::from_slice(
+            &std::fs::read(root.join("entities").join(id).join("entity.json")).unwrap(),
+        )
+        .unwrap()
+    };
+
+    // An entry from before the rule still holds one: any save clears it.
+    let root = tempfile::tempdir().unwrap();
+    let root = root.path();
+    let dir = root.join("entities/ines");
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut old = labeled("Ines");
+    old["id"] = json!("ines");
+    old["is_principal"] = json!(true);
+    std::fs::write(dir.join("entity.json"), serde_json::to_vec(&old).unwrap()).unwrap();
+    save(root, "ines", old.clone());
+    assert_eq!(on_disk(root, "ines")["is_principal"], true);
+    assert_eq!(on_disk(root, "ines").get("label"), None, "saved");
+
+    // Merging someone in clears it too, and brings none along.
+    std::fs::write(dir.join("entity.json"), serde_json::to_vec(&old).unwrap()).unwrap();
+    save(root, "ines_b", labeled("Ines B"));
+    merge(root, "ines_b", "ines");
+    assert_eq!(on_disk(root, "ines")["is_principal"], true);
+    assert_eq!(on_disk(root, "ines").get("label"), None, "merged");
+
+    // So does the journal working out which person is the owner.
+    let root = tempfile::tempdir().unwrap();
+    let root = root.path();
+    std::fs::create_dir_all(root.join("config")).unwrap();
+    std::fs::write(
+        root.join("config/journal.json"),
+        serde_json::to_vec(&json!({"identity": {"name": "Ines"}})).unwrap(),
+    )
+    .unwrap();
+    save(root, "ines", labeled("Ines"));
+    assert!(on_disk(root, "ines").get("label").is_some());
+    assert_eq!(
+        crate::adopt_configured_principal(root).unwrap(),
+        Some("ines".to_owned())
+    );
+    assert_eq!(on_disk(root, "ines").get("label"), None, "adopted");
+}
+
+#[test]
 fn restoring_an_older_version_keeps_the_owners_label() {
     let root = tempfile::tempdir().unwrap();
     let root = root.path();

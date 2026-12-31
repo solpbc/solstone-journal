@@ -609,8 +609,7 @@ pub fn save_entity_identity_with_map(
         }
     };
 
-    let after =
-        without_stray_principal_flag(before.as_ref().map(IdentitySnapshot::value), normalized);
+    let after = identity_as_written(before.as_ref().map(IdentitySnapshot::value), normalized);
 
     if before
         .as_ref()
@@ -747,7 +746,7 @@ pub fn prepare_identity_changes(
         .map(|s| s.value().clone());
     let mut changes = Vec::new();
     for state in states {
-        let after = without_stray_principal_flag(
+        let after = identity_as_written(
             before.as_ref(),
             normalized_identity(entity_id, state).map_err(|e| e.to_string())?,
         );
@@ -822,7 +821,7 @@ pub fn publish_identity_change(
         .map(|s| s.value().clone());
     // A plan prepared before the flag rule may still carry a flag the writer
     // drops; compare against what the writer will actually leave.
-    let after = without_stray_principal_flag(change.before.as_ref(), change.after.clone());
+    let after = identity_as_written(change.before.as_ref(), change.after.clone());
     if current
         .as_ref()
         .is_some_and(|current| renames_hidden_entity(current, &after))
@@ -1427,12 +1426,13 @@ pub fn reconcile_prepared_history_reporting(
     }
 }
 
-/// `identity` as a write leaves it, with a stray principal flag dropped
-/// (`drop_stray_principal_flag`). `prepare_identity_changes` and
-/// `publish_identity_change` apply the same rule, so a prepared state and the
-/// written one stay equal.
-fn without_stray_principal_flag(before: Option<&Value>, mut identity: Value) -> Value {
+/// `identity` as a write leaves it: a stray principal flag is dropped
+/// (`drop_stray_principal_flag`), and so is a label on the owner's own entity.
+/// `prepare_identity_changes` and `publish_identity_change` apply the same
+/// rule, so a prepared state and the written one stay equal.
+fn identity_as_written(before: Option<&Value>, mut identity: Value) -> Value {
     super::lifecycle::drop_stray_principal_flag(before, &mut identity);
+    super::label::drop_principal_label(&mut identity);
     identity
 }
 

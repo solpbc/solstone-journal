@@ -9138,13 +9138,38 @@ fn entity_search_item(record: &Value) -> Value {
         .iter()
         .filter_map(|facet| facet.get("name").and_then(Value::as_str))
         .collect();
-    json!({
+    let mut item = json!({
         "entity_id": entity_record_id(record).unwrap_or_default(),
         "name": record.get("name").and_then(Value::as_str).unwrap_or_default(),
         "type": record.get("type").and_then(Value::as_str).unwrap_or_default(),
         "description": description,
         "has_photo": record.get("has_photo").cloned().unwrap_or(Value::Bool(false)),
         "facets": facet_names,
+    });
+    if let Some(label) = record.get("label") {
+        item["label"] = label.clone();
+    }
+    item
+}
+
+/// The entities whose label holds `query`, compared as the Entities page's
+/// filter does: the ones it is the whole label of, then the rest, each by name.
+fn entities_labeled(records: &HashMap<String, Value>, query: &str) -> [Vec<String>; 2] {
+    let needle = name_filter_key(query);
+    let mut found = [Vec::new(), Vec::new()];
+    for (id, record) in records {
+        let Some(label) = record.get("label").and_then(Value::as_str) else {
+            continue;
+        };
+        let label = name_filter_key(label);
+        if label.contains(&needle) {
+            let name = record.get("name").and_then(Value::as_str).unwrap_or("");
+            found[usize::from(label != needle)].push((name.to_lowercase(), id.clone()));
+        }
+    }
+    found.map(|mut entities| {
+        entities.sort();
+        entities.into_iter().map(|(_, id)| id).collect()
     })
 }
 
@@ -9241,7 +9266,7 @@ pub(crate) fn entity_search_work_at(
         })
         .transpose()?;
 
-    let mut records = if params.query.is_some() {
+    let mut records: Vec<Value> = if let Some(query) = params.query.as_deref() {
         let mut hits: Vec<_> = entity_hits
             .into_iter()
             .map(|hit| (0_u8, hit))
@@ -9255,9 +9280,10 @@ pub(crate) fn entity_search_work_at(
                 .then_with(|| left.metadata.idx.cmp(&right.metadata.idx))
         });
 
+        // The index doesn't hold labels.
+        let [labeled_so, label_includes] = entities_labeled(&requested_by_id, query);
         let mut names_by_day = HashMap::new();
-        let mut seen = HashSet::new();
-        let mut records = Vec::new();
+        let mut found = labeled_so;
         for (priority, hit) in hits {
             let entity_id = if priority == 0 {
                 hit.metadata
@@ -9279,20 +9305,16 @@ pub(crate) fn entity_search_work_at(
                 };
                 entity_id
             };
-            if since_ids
-                .as_ref()
-                .is_some_and(|ids| !ids.contains(&entity_id))
-            {
-                continue;
-            }
-            let Some(record) = requested_by_id.get(&entity_id) else {
-                continue;
-            };
-            if seen.insert(entity_id) {
-                records.push(record.clone());
-            }
+            found.push(entity_id);
         }
-        records
+        found.extend(label_includes);
+        let mut seen = HashSet::new();
+        found
+            .into_iter()
+            .filter(|id| since_ids.as_ref().is_none_or(|ids| ids.contains(id)))
+            .filter(|id| seen.insert(id.clone()))
+            .filter_map(|id| requested_by_id.get(&id).cloned())
+            .collect()
     } else {
         requested_by_id
             .into_values()

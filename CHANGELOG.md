@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in the terminal, `solstone call entities search` now finds entities by their label too.
 - on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
 - on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
 - when you delete something, the confirmation now says how many days the trash is set to keep it.

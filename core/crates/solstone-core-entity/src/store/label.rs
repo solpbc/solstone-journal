@@ -54,6 +54,15 @@ pub fn entity_label(identity: &Value) -> Option<EntityLabel> {
     })
 }
 
+/// Remove the label the owner's own entity still holds, which nothing shows.
+pub(crate) fn drop_principal_label(identity: &mut Value) {
+    if super::lifecycle::identity_is_principal(identity)
+        && let Some(object) = identity.as_object_mut()
+    {
+        object.remove(FIELD);
+    }
+}
+
 /// Apply what the owner left in the label field. Text that matches the label
 /// already there changes nothing, so saving the form for another reason never
 /// turns the journal's label into the owner's. Empty text removes the label.

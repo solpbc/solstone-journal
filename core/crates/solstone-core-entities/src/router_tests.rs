@@ -432,6 +432,47 @@ async fn entity_search_combines_index_agents_and_applies_filters() {
 }
 
 #[tokio::test]
+async fn entity_search_finds_an_entity_by_its_label() {
+    let j = Journal::new();
+    for (id, name, label) in [
+        ("ada", "Ada", Some("sister")),
+        ("bo", "Bo", None),
+        ("cy", "Cy", None),
+        ("sol", "Sol", Some("sister")),
+    ] {
+        let mut identity = json!({"id": id, "name": name, "type": "Person"});
+        if let Some(label) = label {
+            identity["label"] = json!({"text": label, "set_by": "owner", "at": 1});
+        }
+        if id == "sol" {
+            identity["is_principal"] = json!(true);
+        }
+        write(j.path(), &format!("entities/{id}/entity.json"), identity);
+    }
+    seed_search_facet(j.path(), "work", "cy", "Ada's sister", &[]);
+    scan_search_journal(j.path());
+    // Written since that scan, so the index doesn't have it yet.
+    let label = json!({"text": "Step sister", "set_by": "owner", "at": 2});
+    let bo = json!({"id": "bo", "name": "Bo", "type": "Person", "label": label});
+    write(j.path(), "entities/bo/entity.json", bo);
+
+    // The label itself, then what the index finds, then longer labels. The
+    // owner's own entity has no label.
+    let (status, body) = call(j.path(), "/app/entities/api/search?query=SISTER").await;
+    assert_eq!(status, 200);
+    assert_eq!(search_item_ids(&body), ["ada", "cy", "bo"]);
+    assert_eq!(body["items"][0]["label"], "sister");
+    assert!(body["items"][1].get("label").is_none());
+
+    let (_, first) = call(j.path(), "/app/entities/api/search?query=sister&limit=1").await;
+    assert_eq!(search_item_ids(&first), ["ada"]);
+    let (_, tools) = call(j.path(), "/app/entities/api/search?query=sister&type=Tool").await;
+    assert_eq!(tools, json!({"items": []}));
+    let (_, work) = call(j.path(), "/app/entities/api/search?query=sister&facet=work").await;
+    assert_eq!(search_item_ids(&work), ["cy"]);
+}
+
+#[tokio::test]
 async fn entity_search_excludes_truthy_detached_facet_relationships() {
     let journal = Journal::new();
     seed_search_entity(journal.path(), "ada", "Ada", "Person", &[]);
