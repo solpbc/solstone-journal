@@ -6054,8 +6054,8 @@ async fn review_route(
     let mut set_aside_merge_candidates = Vec::new();
 
     for candidate in merge_candidates {
-        if let Some(review) = candidate.get("review").and_then(Value::as_object)
-            && review.get("suppression").is_some_and(|s| !s.is_null())
+        if solstone_core_entity::entity_merge_open_class(&candidate)
+            == solstone_core_entity::EntityMergeOpenClass::SuppressedOpen
         {
             set_aside_merge_candidates.push(candidate);
         }
@@ -6095,6 +6095,7 @@ async fn review_route(
             .filter_map(|c| c.get("id").and_then(Value::as_str).map(str::to_owned))
             .collect();
         candidate_ids.sort();
+        candidate_ids.dedup();
 
         candidate_data_by_set
             .entry(candidate_ids.clone())

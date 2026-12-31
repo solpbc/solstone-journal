@@ -498,6 +498,9 @@ impl Kind for Entities<'_> {
             .ok_or_else(|| format!("trash item {}: its entity can't be read", item.id))?;
         match change {
             Change::Detached => {
+                // Asked before its own rows go: what's left of them may no
+                // longer have an answer.
+                let named = solstone_core_entity::review_names_entity(journal, &id);
                 solstone_core_entity::remove_entity_ambiguity_references_keeping(
                     journal,
                     &id,
@@ -512,6 +515,9 @@ impl Kind for Entities<'_> {
                     solstone_core_entity::remove_open_merge_candidates_for(journal, &id)
                 {
                     log::warn!("trash: {id}'s open duplicate suggestions weren't removed: {error}");
+                }
+                if named {
+                    look_again(journal, &id);
                 }
                 if let Some(hook) = self.on_detached {
                     hook(journal, &id);
@@ -543,6 +549,9 @@ impl Kind for Entities<'_> {
                 let kept = kept_ambiguities(journal, &item.id)?;
                 solstone_core_entity::restore_entity_ambiguity_references(journal, &id, &kept)
                     .map_err(|error| format!("its ambiguities weren't put back: {error}"))?;
+                if solstone_core_entity::review_names_entity(journal, &id) {
+                    look_again(journal, &id);
+                }
                 queue_moved_links_detections(journal, files)
             }
         }
@@ -574,6 +583,14 @@ impl Kind for Entities<'_> {
         };
         solstone_core_entity::linkedin::forget_person(journal, &id)
             .map_err(|error| format!("what was said about its connections stayed: {error}"))
+    }
+}
+
+/// Set aside or reopen what asks about an entity that came or went. Its files
+/// have moved by now, so a failure is noted and the daily look tries again.
+fn look_again(journal: &Path, id: &str) {
+    if let Err(error) = solstone_core_entity::refresh_entity_review_policy(journal) {
+        log::warn!("trash: questions about {id} weren't looked at again: {error}");
     }
 }
 

@@ -1243,6 +1243,19 @@ pub fn record_ambiguity_choice(
             });
         }
         let object = row.as_object_mut().expect("strict rows are objects");
+        if super::review_policy::is_speaker_only(object) {
+            let census = super::census::scan_identity_census(journal_root)
+                .map_err(EntityWriteError::Read)?;
+            if census
+                .get_entity(&choice.entity_id)
+                .is_some_and(|chosen| chosen.entity_type.as_deref() != Some("Person"))
+            {
+                return Err(EntityWriteError::AmbiguityChoiceInvalid {
+                    entity_id: choice.entity_id.clone(),
+                    detail: "only a person can be whose voice it is".to_owned(),
+                });
+            }
+        }
         let now = ambiguity_now_iso();
         let previous_id = object
             .get("resolved_entity_id")

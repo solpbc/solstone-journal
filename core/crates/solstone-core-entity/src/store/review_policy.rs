@@ -346,6 +346,21 @@ fn suggestion_write_error(
     }
 }
 
+/// Whether every time this name was asked about, it was about whose voice it
+/// is. Only a person can answer that.
+pub(super) fn is_speaker_only(row: &Map<String, Value>) -> bool {
+    let origins = row.get("origins").and_then(Value::as_array);
+    origins.is_some_and(|origins| {
+        !origins.is_empty()
+            && origins.iter().all(|origin| {
+                matches!(
+                    origin.get("lane").and_then(Value::as_str),
+                    Some("apps.speakers.attribution" | "talent.speaker_attribution")
+                )
+            })
+    })
+}
+
 /// Evaluate and apply automatic review policies to one ambiguity row.
 /// `unavailable` holds the suggested names that exist but can't be chosen.
 pub(crate) fn apply_ambiguity_review_policy(
@@ -409,16 +424,7 @@ pub(crate) fn apply_ambiguity_review_policy(
         census.complete && (proved_present.len() + proved_absent.len() == candidate_ids.len());
     let none_available = proved_present.iter().all(|id| unavailable.contains(id));
 
-    let is_speaker_only = !origins.is_empty()
-        && origins.iter().all(|origin| {
-            origin
-                .as_object()
-                .and_then(|o| o.get("lane"))
-                .and_then(Value::as_str)
-                .is_some_and(|lane| {
-                    lane == "apps.speakers.attribution" || lane == "talent.speaker_attribution"
-                })
-        });
+    let is_speaker_only = is_speaker_only(row);
 
     // Check suppression predicates in priority order
     let mut qualifying_suppression: Option<(&'static str, String)> = None;
@@ -690,8 +696,7 @@ pub fn apply_merge_candidate_review_policy(
     census: &IdentityCensus,
     now: &str,
 ) {
-    let status = row.get("status").and_then(Value::as_str).unwrap_or("open");
-    if status == "accepted" || status == "dismissed" || status == "resolved" {
+    if super::review_candidates::settled(row) {
         return;
     }
 
@@ -1089,23 +1094,7 @@ pub fn record_ambiguity_group_choice(
                     detail: format!("member {member_id} is not in the card group"),
                 })?;
 
-            let is_speaker_only = member_row
-                .get("origins")
-                .and_then(Value::as_array)
-                .map(|origins| {
-                    !origins.is_empty()
-                        && origins.iter().all(|o| {
-                            o.as_object()
-                                .and_then(|obj| obj.get("lane"))
-                                .and_then(Value::as_str)
-                                .is_some_and(|lane| {
-                                    lane == "apps.speakers.attribution"
-                                        || lane == "talent.speaker_attribution"
-                                })
-                        })
-                })
-                .unwrap_or(false);
-            if is_speaker_only {
+            if is_speaker_only(member_row) {
                 let is_eligible_person = chosen_entity
                     .is_some_and(|e| e.entity_type.as_deref() == Some("Person") && !e.blocked);
                 if !is_eligible_person {
@@ -1449,14 +1438,21 @@ fn review_questions(
     Ok(())
 }
 
-/// Look again at every question about a name, because names are deleted,
-/// hidden and moved after a question is asked. It sets aside what can no
-/// longer be answered and reopens what can, never answers a question, and
-/// leaves the file alone when nothing changed.
+fn review_suggestions(rows: &mut [Value], census: &IdentityCensus, now: &str) {
+    for row in rows.iter_mut().filter_map(Value::as_object_mut) {
+        apply_merge_candidate_review_policy(row, census, now);
+    }
+}
+
+/// Look again at every question about a name and every suggested duplicate,
+/// because names are deleted, hidden and moved after a question is asked. It
+/// sets aside what can no longer be answered and reopens what can, never
+/// answers a question, and leaves a file alone when nothing in it changed.
 pub fn refresh_entity_review_policy(journal_root: &Path) -> Result<(), EntityWriteError> {
     let _trust = hold_entity_trust_lock(journal_root)?;
-    let before = super::ambiguity::read_ambiguities(journal_root, MalformedPolicy::Raise)?;
-    if before.is_empty() {
+    let questions = super::ambiguity::read_ambiguities(journal_root, MalformedPolicy::Raise)?;
+    let suggestions = super::review_candidates::load_merge_candidates_strict(journal_root)?;
+    if questions.is_empty() && suggestions.is_empty() {
         return Ok(());
     }
     let census = scan_identity_census(journal_root).map_err(EntityWriteError::Read)?;
@@ -1466,16 +1462,45 @@ pub fn refresh_entity_review_policy(journal_root: &Path) -> Result<(), EntityWri
         });
     }
     let now = ambiguity_now_iso();
-    let mut after = before.clone();
+    let mut after = questions.clone();
     review_questions(journal_root, &mut after, &census, false, &now)?;
-    if after == before {
-        return Ok(());
+    if after != questions {
+        mutate_ambiguities(journal_root, |rows| {
+            review_questions(journal_root, rows, &census, false, &now)?;
+            Ok(Value::Null)
+        })?;
     }
-    mutate_ambiguities(journal_root, |rows| {
-        review_questions(journal_root, rows, &census, false, &now)?;
-        Ok(Value::Null)
-    })?;
+    let mut after = suggestions.clone();
+    review_suggestions(&mut after, &census, &now);
+    if after != suggestions {
+        super::review_candidates::mutate_candidates(journal_root, |rows| {
+            review_suggestions(rows, &census, &now);
+            Ok(())
+        })
+        .map_err(suggestion_write_error)?;
+    }
     Ok(())
+}
+
+/// Whether [`refresh_entity_review_policy`] has anything to look at again when
+/// `entity_id` comes or goes: a question or an unanswered suggestion naming it.
+/// A file that can't be read might, so the look reports it.
+pub fn review_names_entity(journal_root: &Path, entity_id: &str) -> bool {
+    let asked = super::ambiguity::read_ambiguities(journal_root, MalformedPolicy::Raise);
+    let suggested = super::review_candidates::load_merge_candidates_strict(journal_root);
+    asked.map_or(true, |rows| {
+        rows.iter().any(|row| {
+            row["resolved_entity_id"] == entity_id
+                || row["ranked_candidates"]
+                    .as_array()
+                    .is_some_and(|names| names.iter().any(|name| name["id"] == entity_id))
+        })
+    }) || suggested.map_or(true, |rows| {
+        rows.iter().any(|row| {
+            !super::review_candidates::is_settled(row)
+                && (row["source_slug"] == entity_id || row["target_slug"] == entity_id)
+        })
+    })
 }
 
 /// One-shot startup sweep executing review policy across ambiguities and merge candidates.
@@ -1516,10 +1541,8 @@ pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWrite
     })?;
 
     super::review_candidates::mutate_candidates(journal_root, |rows| {
-        for row in rows.iter_mut().filter_map(Value::as_object_mut) {
-            apply_merge_candidate_review_policy(row, &census, &now);
-        }
-        Ok(Value::Null)
+        review_suggestions(rows, &census, &now);
+        Ok(())
     })
     .map_err(suggestion_write_error)?;
 

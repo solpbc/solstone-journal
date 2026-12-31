@@ -14797,3 +14797,53 @@ async fn a_name_merged_away_is_refused_and_one_like_it_is_new() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// An answered suggestion isn't one set aside, and a name listed twice in a
+/// question is one choice, so its card can still be answered.
+#[tokio::test]
+async fn the_review_lists_open_rows_and_answers_a_card_that_names_someone_twice() {
+    let j = Journal::new();
+    seed_entity(j.path(), "a", "Alice");
+    let aside = json!({"suppression": {"reason": "stale", "at": "2026-01-01T00:00:00Z",
+        "evidence_key": "stale:b"}, "history": [], "released": []});
+    let suggested = |source: &str, status: &str| {
+        json!({"facet": "work", "source": source, "source_slug": source, "target": "b",
+            "target_slug": "b", "status": status, "review": aside.clone()})
+    };
+    let rows = format!(
+        "{}\n{}\n",
+        suggested("a", "open"),
+        suggested("c", "dismissed")
+    );
+    write_raw(
+        j.path(),
+        "entities/review-candidates.jsonl",
+        rows.as_bytes(),
+    );
+    let candidate = json!({"id": "a", "name": "Alice", "tier": 5, "score": 90.0});
+    let row = record_ambiguity_observation(
+        j.path(),
+        &AmbiguityObservation {
+            scope: json!({"kind": "journal"}),
+            query: "Al".to_owned(),
+            normalized_query: "al".to_owned(),
+            observed_tier: 5,
+            ranked_candidates: vec![candidate.clone(), candidate],
+            origin: json!({"lane": "test"}),
+        },
+    )
+    .unwrap();
+    let (_, list) = call(j.path(), "/app/entities/api/review").await;
+    let shown = list["set_aside_merge_candidates"].as_array().unwrap();
+    assert_eq!(shown.len(), 1, "{list}");
+    assert_eq!(shown[0]["source"], "a");
+    let card = &list["ambiguity_cards"][0];
+    assert_eq!(card["candidate_ids"], json!(["a"]));
+    let (status, answer) = post(
+        j.path(),
+        "/app/entities/api/ambiguities/group-resolve",
+        json!({"entity_id": "a", "member_ids": [row["ambiguity_id"]], "revision": card["revision"]}),
+    )
+    .await;
+    assert_eq!(status, 200, "{answer}");
+}

@@ -1660,3 +1660,77 @@ fn permanent_erase_skips_trust_lock_when_cache_absent_and_fails_fast_when_conten
         );
     }
 }
+
+/// Why each question and suggestion was set aside, by what it asks about.
+fn set_aside(journal: &Journal) -> BTreeMap<String, bool> {
+    let aside = |row: &Value| {
+        row.pointer("/review/suppression")
+            .is_some_and(|why| !why.is_null())
+    };
+    let questions =
+        solstone_core_entity::read_ambiguities(journal.root(), MalformedPolicy::Raise).unwrap();
+    let suggestions =
+        solstone_core_entity::load_merge_candidates(journal.root(), None, None).unwrap();
+    let asked = |row: &Value| row["normalized_query"].as_str().unwrap().to_owned();
+    let pair = |row: &Value| format!("{}>{}", row["source"], row["target"]).replace('"', "");
+    questions
+        .iter()
+        .map(|row| (asked(row), aside(row)))
+        .chain(suggestions.iter().map(|row| (pair(row), aside(row))))
+        .collect()
+}
+
+/// Bob goes and the other name is hidden: nobody is left to choose, so the
+/// question stops counting at once, and counts again when Bob is back. So does
+/// a pair that was suggested while he was gone.
+#[test]
+fn a_trashed_entitys_questions_and_suggestions_are_looked_at_again_at_once() {
+    let journal = bob_and_ann();
+    let told = Told::default();
+    let ann = journal.root().join("entities/ann/entity.json");
+    let mut hidden: Value = serde_json::from_slice(&fs::read(&ann).unwrap()).unwrap();
+    hidden["blocked"] = json!(true);
+    fs::write(&ann, hidden.to_string()).unwrap();
+    journal.person("cal", "Cal");
+    journal.observe("robert", &["ann", "bob"]);
+    journal.observe("calvin", &["cal"]);
+    assert!(!set_aside(&journal)["robert"]);
+
+    let item = trash(&journal, &told, "bob").unwrap();
+    assert!(set_aside(&journal)["robert"]);
+    assert!(!set_aside(&journal)["calvin"]);
+    solstone_core_entity::record_merge_candidate(
+        journal.root(),
+        "work",
+        "20260110",
+        "bob",
+        "bob",
+        "cal",
+        "cal",
+        "",
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    assert!(set_aside(&journal)["bob>cal"]);
+
+    recover(&journal, &told, &item.id).unwrap();
+    assert!(!set_aside(&journal)["robert"]);
+    assert!(!set_aside(&journal)["bob>cal"]);
+}
+
+/// The files have moved by then, so a look that fails is only noted.
+#[test]
+fn suggestions_that_can_not_be_read_do_not_stop_a_move_to_the_trash() {
+    let journal = bob_and_ann();
+    let told = Told::default();
+    journal.observe("robert", &["ann", "bob"]);
+    let path = journal.root().join("entities/review-candidates.jsonl");
+    fs::write(&path, "{broken\n").unwrap();
+    let item = trash(&journal, &told, "bob").unwrap();
+    assert!(!journal.root().join("entities/bob").exists());
+    recover(&journal, &told, &item.id).unwrap();
+    assert!(journal.root().join("entities/bob").exists());
+    assert_eq!(fs::read_to_string(&path).unwrap(), "{broken\n");
+}

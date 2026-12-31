@@ -212,6 +212,9 @@ fn record_evidence(
                 .iter_mut()
                 .find(|row| candidate_key_for_row(row) == key)
             {
+                if is_settled(existing) {
+                    return Ok((existing.clone(), false));
+                }
                 let object = existing
                     .as_object_mut()
                     .expect("candidate reader returns objects");
@@ -909,6 +912,18 @@ pub enum EntityMergeOpenClass {
     Open,
     SuppressedOpen,
     Other,
+}
+
+/// Whether the suggestion has its answer, which nothing found later changes.
+pub(super) fn settled(row: &Map<String, Value>) -> bool {
+    matches!(
+        row.get("status").and_then(Value::as_str),
+        Some("accepted" | "dismissed" | "resolved")
+    )
+}
+
+pub(super) fn is_settled(row: &Value) -> bool {
+    row.as_object().is_some_and(settled)
 }
 
 pub fn entity_merge_open_class(row: &Value) -> EntityMergeOpenClass {

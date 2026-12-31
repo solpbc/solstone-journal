@@ -4476,3 +4476,98 @@ fn batched_ambiguity_observations_rewrite_once_and_match_one_at_a_time() {
     assert_eq!(expected.len(), 30);
     assert_eq!(settled(batched.path()), expected);
 }
+
+fn suggest(root: &Path, source: &str, target: &str) -> Value {
+    crate::record_merge_candidate(
+        root, "work", "20260909", source, source, target, target, "alike", None, None, None,
+    )
+    .unwrap()
+    .0
+}
+
+/// A suggestion is set aside while one side is gone, with no question about a
+/// name in the journal at all.
+#[test]
+fn the_look_after_each_day_covers_suggested_duplicates() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    save_name(root, "robin_a", false);
+    save_name(root, "robin_b", false);
+    assert_eq!(set_aside_reason(&suggest(root, "robin_a", "robin_b")), None);
+    let path = root.join("entities/review-candidates.jsonl");
+    let only = || crate::load_merge_candidates(root, None, None).unwrap()[0].clone();
+
+    // Nothing changed, so nothing is written.
+    let written = fs::metadata(&path).unwrap().modified().unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), written);
+
+    fs::remove_dir_all(root.join("entities/robin_b")).unwrap();
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only()), Some("stale"));
+    save_name(root, "robin_b", false);
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only()), None);
+}
+
+#[test]
+fn seeing_an_answered_pair_again_changes_nothing() {
+    for status in ["dismissed", "accepted", "resolved", "open"] {
+        let temporary = TempDir::new();
+        let root = temporary.path();
+        save_name(root, "robin_a", false);
+        save_name(root, "robin_b", false);
+        suggest(root, "robin_a", "robin_b");
+        let path = root.join("entities/review-candidates.jsonl");
+        let mut row: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        row["status"] = json!(status);
+        row["evidence"]["summary"] = json!("as it was answered");
+        let before = format!("{row}\n");
+        fs::write(&path, &before).unwrap();
+        suggest(root, "robin_a", "robin_b");
+        let after = fs::read_to_string(&path).unwrap();
+        assert_eq!(after == before, status != "open", "{status}");
+    }
+}
+
+/// A question only about whose voice it is can only be answered with a person,
+/// one at a time as well as in a group.
+#[test]
+fn a_question_about_a_speaker_is_only_answered_with_a_person() {
+    for (kind, lane, allowed) in [
+        (json!("Tool"), "apps.speakers.attribution", false),
+        (Value::Null, "apps.speakers.attribution", false),
+        (json!("Person"), "apps.speakers.attribution", true),
+        (json!("Tool"), "talent.participation", true),
+    ] {
+        let temporary = TempDir::new();
+        let root = temporary.path();
+        let folder = root.join("entities/robin_a");
+        fs::create_dir_all(&folder).unwrap();
+        let mut identity = json!({"id": "robin_a", "name": "Robin"});
+        if !kind.is_null() {
+            identity["type"] = kind.clone();
+        }
+        fs::write(folder.join("entity.json"), identity.to_string()).unwrap();
+        let scope = json!({"kind": "journal"});
+        let mut asked = question(scope.clone(), &["robin_a"]);
+        asked.origin = json!({"lane": lane, "speaker_id": "spk_1"});
+        record_ambiguity_observation(root, &asked).unwrap();
+        let answer = crate::record_ambiguity_choice(
+            root,
+            &crate::AmbiguityChoiceRequest {
+                scope,
+                query: asked.query.clone(),
+                entity_id: "robin_a".into(),
+                origin: None,
+            },
+            &[crate::AmbiguityChoiceEntity {
+                id: "robin_a".into(),
+                blocked: false,
+            }],
+        );
+        assert_eq!(answer.is_ok(), allowed, "{kind} in {lane}");
+        let status = if allowed { "resolved" } else { "open" };
+        assert_eq!(only_question(root)["status"], status, "{kind} in {lane}");
+    }
+}
