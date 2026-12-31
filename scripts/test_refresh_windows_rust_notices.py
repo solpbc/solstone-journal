@@ -961,7 +961,10 @@ class CanonicalLicenceText(unittest.TestCase):
             with self.assertRaisesRegex(refresh.RefreshError, "not needed"):
                 self.promote(archive, {self.key: None},
                              self.upstream(("Cargo.toml", "LICENSE"), {"LICENSE": licence}))
-            for path in ("other/LICENSE-MIT", "LICENSES/MIT.txt", "MIT-LICENSE.txt",
+            with self.assertRaisesRegex(refresh.RefreshError, "not needed"):
+                self.promote(archive, {self.key: None}, self.upstream(
+                    ("Cargo.toml", "LICENSES/MIT.txt"), {"LICENSES/MIT.txt": licence}))
+            for path in ("other/LICENSE-MIT", "LICENSES/old/MIT.txt", "MIT-LICENSE.txt",
                          "docs/mit.txt", "UNLICENSE", "Apache-2.0.md", "GPL-3.0.txt",
                          "licenses/apache.txt"):
                 with self.subTest(upstream=path):
@@ -1244,17 +1247,34 @@ class InClosureNoticeTexts(unittest.TestCase):
             (directory / "LICENSE-MIT").write_bytes(licence)
         return pathlib.Path(root)
 
-    def rows(self, vendor_root, fetch=None):
+    def rows(self, vendor_root, fetch=None, declared="MIT", standard_apache=frozenset()):
         lock_row = package("webview", source=SOURCE)
         lock_row["checksum"] = "c" * 64
         metadata = {("webview", "1.0.0"): {
-            "license": "MIT", "repository": "https://github.com/upstream/webview-rs",
+            "license": declared, "repository": "https://github.com/upstream/webview-rs",
         }}
         return refresh.added_package_rows(
             [lock_row], metadata, vendor_root,
             in_closure=frozenset({("webview", "1.0.0")}),
-            fetch=fetch or self.fail_fetch,
+            fetch=fetch or self.fail_fetch, standard_apache=standard_apache,
         )
+
+    def upstream_with(self, texts):
+        """An upstream that has these files beside the crate's manifest."""
+        import json
+
+        tree = {"truncated": False, "tree": [
+            {"path": "crates/webview/Cargo.toml", "type": "blob", "sha": "1" * 40},
+            *({"path": path, "type": "blob", "sha": refresh.git_blob_sha1(data)}
+              for path, data in texts.items()),
+        ]}
+        responses = {
+            "https://api.github.com/repos/upstream/webview-rs/git/trees/"
+            + "a" * 40 + "?recursive=1": json.dumps(tree).encode(),
+            **{"https://raw.githubusercontent.com/upstream/webview-rs/"
+               + "a" * 40 + "/" + path: data for path, data in texts.items()},
+        }
+        return lambda url: (200, responses[url])
 
     def fail_fetch(self, url):
         self.fail(f"unexpected fetch of {url}")
@@ -1326,6 +1346,62 @@ class InClosureNoticeTexts(unittest.TestCase):
         self.assertEqual(reference["source"]["revision"], "a" * 40)
         self.assertEqual(reference["source"]["git_blob_sha1"], refresh.git_blob_sha1(self.mit))
         self.assertEqual(texts, {refresh.sha256_bytes(self.mit): self.mit})
+
+    def test_upstream_reuse_licenses_directory_is_read_when_nothing_is_beside_it(self):
+        import tempfile
+
+        apache = b"Apache License\nVersion 2.0, January 2004\n"
+        reuse = {"LICENSES/Apache-2.0.txt": apache, "LICENSES/MIT.txt": self.mit}
+        for more, expected in (
+            ({}, sorted(reuse)),
+            ({"LICENSES/old/MIT.txt": b"not read"}, sorted(reuse)),
+            # The crate's own come first, and so does a licence file beside it.
+            ({"crates/webview/LICENSES/MIT.txt": self.mit}, ["crates/webview/LICENSES/MIT.txt"]),
+            ({"LICENSE": self.mit}, ["LICENSE"]),
+        ):
+            with self.subTest(more=list(more)), tempfile.TemporaryDirectory() as root:
+                rows, _, texts = self.rows(self.vendor(root), self.upstream_with(reuse | more))
+                references = rows[0]["notice_references"]
+                self.assertEqual([r["source"]["member"] for r in references], expected)
+                self.assertEqual({r["source"]["kind"] for r in references}, {"pinned-upstream-git-blob"})
+                self.assertEqual(set(texts), {r["sha256"] for r in references})
+
+    def test_a_named_addition_without_any_text_takes_the_standard_apache_one(self):
+        import tempfile
+        from unittest import mock
+
+        apache = b"Apache License\nVersion 2.0, January 2004\n"
+        named = {"standard_apache": frozenset({("webview", "1.0.0")}), "declared": "MIT OR Apache-2.0"}
+
+        def fetch(upstream):
+            return lambda url: (
+                (200, apache) if url == "https://www.apache.org/licenses/LICENSE-2.0.txt" else upstream(url)
+            )
+
+        real = refresh.sha256_bytes
+        digest = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        with mock.patch.object(refresh, "sha256_bytes", lambda data: digest if data == apache else real(data)):
+            none = fetch(self.upstream_with({}))
+            with tempfile.TemporaryDirectory() as root:
+                rows, _, texts = self.rows(self.vendor(root), none, **named)
+            (reference,) = rows[0]["notice_references"]
+            self.assertEqual(reference["source"]["kind"], "standard-license-text")
+            self.assertEqual(reference["source"]["declaration"], "MIT OR Apache-2.0")
+            self.assertEqual((rows[0]["notice_status"], texts), ("texts-acquired", {digest: apache}))
+            # Not without its name, nor beside a text of its own, wherever that is.
+            with tempfile.TemporaryDirectory() as root:
+                with self.assertRaisesRegex(refresh.RefreshError, "publishes no licence text"):
+                    self.rows(self.vendor(root), none, declared="MIT OR Apache-2.0")
+            with tempfile.TemporaryDirectory() as root:
+                with self.assertRaisesRegex(refresh.RefreshError, "requires an absent text"):
+                    self.rows(self.vendor(root), none, **named | {"declared": "MIT"})
+            with tempfile.TemporaryDirectory() as root:
+                with self.assertRaisesRegex(refresh.RefreshError, "requires an absent text"):
+                    self.rows(self.vendor(root, self.mit), none, **named)
+            for path in ("LICENSE", "LICENSES/MIT.txt", "docs/mit.txt"):
+                with self.subTest(upstream=path), tempfile.TemporaryDirectory() as root:
+                    with self.assertRaisesRegex(refresh.RefreshError, "requires an absent text"):
+                        self.rows(self.vendor(root), fetch(self.upstream_with({path: self.mit})), **named)
 
     def test_upstream_licence_name_with_surrounding_space_is_found_and_quoted(self):
         import json

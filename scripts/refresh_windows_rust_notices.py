@@ -66,8 +66,8 @@ addition outside the closure, recorded as a notice population row, and its
 licence texts are added to the NOTICES file and indexed by byte range. The texts
 come from the crate archive; a crate that publishes none gets them from its
 upstream repository at the revision its `.cargo_vcs_info.json` records, each
-text checked against the git blob id that revision lists. A crate with neither
-refuses. Licence terms the crate's own texts do not cover -- a vendored
+text checked against the git blob id that revision lists. In both places a
+REUSE `LICENSES/` directory counts. A crate with neither refuses. Licence terms the crate's own texts do not cover -- a vendored
 prebuilt binary under someone else's licence, for one -- are outside this
 script's view, and the named review has to account for them separately.
 
@@ -84,7 +84,9 @@ Cargo metadata always includes the canonical shipped-core-features list.
 A reviewed promotion that declares an Apache-2.0 option but publishes no text
 can name `--admit-standard-apache-text NAME@VERSION`. This acquires the
 canonical Apache text at its reviewed digest; it cannot replace an existing
-crate notice or select a licence the package does not declare.
+crate notice or select a licence the package does not declare. An admitted
+in-closure addition can be named the same way, and for that one the upstream
+lookup above has to find no text either (the worked case is io_tee 0.1.1).
 A reviewed promotion that is its authors' own source, declares exactly one
 permissive licence, and publishes no text in its crate archive or upstream at
 the shipped revision can instead name `--admit-canonical-licence-text
@@ -1694,7 +1696,9 @@ def pinned_upstream_licence_references(
 
     The crate's own directory in that repository is searched first, then each
     parent up to the repository root; the first directory holding licence
-    files supplies them all. Each text must hash to the blob id the revision's
+    files supplies them all. A directory without any supplies the files directly
+    inside its REUSE `LICENSES/` (cookie-factory keeps its MIT text only at
+    `LICENSES/MIT.txt`). Each text must hash to the blob id the revision's
     tree lists for it, so the bytes are the ones the revision holds and not
     merely whatever the URL served. A file name is matched with surrounding
     whitespace ignored (mriise/smol-base-x keeps its MIT text as ` LICENSE`),
@@ -1726,6 +1730,12 @@ def pinned_upstream_licence_references(
             if path.startswith(prefix)
             and "/" not in path[len(prefix):]
             and path[len(prefix):].strip().upper().startswith(LICENSE_FILE_PREFIXES)
+        )
+        reuse = f"{prefix}{REUSE_LICENSE_DIRECTORY}/"
+        members = members or sorted(
+            path
+            for path in blobs
+            if path.startswith(reuse) and "/" not in path[len(reuse):]
         )
         if members or not directory:
             break
@@ -2027,12 +2037,32 @@ def parse_canonical_admissions(
     return result
 
 
+def standard_apache_reference(
+    package: dict[str, Any], has_text: bool, fetch: Any
+) -> tuple[dict[str, Any], bytes]:
+    """The standard Apache-2.0 text, for a reviewed crate that offers that
+    licence and publishes no text."""
+    if has_text or package.get("license") not in (
+        "Apache-2.0", "Apache-2.0 OR MIT", "MIT OR Apache-2.0", "MIT/Apache-2.0"
+    ):
+        raise RefreshError("standard Apache text requires an absent text and an explicit Apache-2.0 licence option")
+    url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    status, data = fetch(url)
+    if status != 200 or sha256_bytes(data) != "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30":
+        raise RefreshError("canonical Apache-2.0 licence text could not be acquired")
+    return {"bytes": len(data), "sha256": sha256_bytes(data), "source": {
+        "kind": "standard-license-text", "source_url": url,
+        "license_identifier": "Apache-2.0", "declaration": package["license"],
+    }}, data
+
+
 def added_package_rows(
     added: list[dict[str, Any]],
     metadata: dict[tuple[str, str], dict[str, Any]],
     vendor_root: Path,
     in_closure: frozenset[tuple[str, str]] = frozenset(),
     fetch: Any = http_fetch,
+    standard_apache: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[list[dict[str, Any]], dict[str, bytes], dict[str, bytes]]:
     """Index rows, vendored archive members and new notice texts for admitted
     additions.
@@ -2083,7 +2113,18 @@ def added_package_rows(
         package = metadata[(name, version)]
         population = (name, version) in in_closure
         if population:
-            if not references:
+            if (name, version) in standard_apache:
+                has_text = bool(references)
+                if not has_text:
+                    try:
+                        pinned_upstream_licence_references(
+                            name, package.get("repository"), vcs, fetch
+                        )
+                        has_text = True
+                    except NoUpstreamLicenceText as error:
+                        has_text = any(map(canonical_guard_licence_member, error.paths))
+                references = [standard_apache_reference(package, has_text, fetch)]
+            elif not references:
                 references = pinned_upstream_licence_references(
                     name, package.get("repository"), vcs, fetch
                 )
@@ -2359,18 +2400,9 @@ def promote_notice_rows(
                     and Path(member).name.upper().startswith(LICENSE_FILE_PREFIXES)
                     for member in members
                 )
-                if references or has_notice or package.get("license") not in (
-                    "Apache-2.0", "Apache-2.0 OR MIT", "MIT OR Apache-2.0", "MIT/Apache-2.0"
-                ):
-                    raise RefreshError("standard Apache text requires an absent text and an explicit Apache-2.0 licence option")
-                url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-                status, data = fetch(url)
-                if status != 200 or sha256_bytes(data) != "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30":
-                    raise RefreshError("canonical Apache-2.0 licence text could not be acquired")
-                references = [({"bytes": len(data), "sha256": sha256_bytes(data), "source": {
-                    "kind": "standard-license-text", "source_url": url,
-                    "license_identifier": "Apache-2.0", "declaration": package["license"],
-                }}, data)]
+                references = [
+                    standard_apache_reference(package, bool(references) or has_notice, fetch)
+                ]
             elif (row["name"], row["version"]) in canonical:
                 if references:
                     raise RefreshError(
@@ -2969,8 +3001,10 @@ def refresh(
             "additions in this lock; refusing a review that does not describe it"
         )
 
-    if not standard_apache <= promotions:
-        raise RefreshError("standard licence review must name an admitted closure promotion")
+    if not standard_apache <= promotions | admissions:
+        raise RefreshError(
+            "standard licence review must name an admitted closure promotion or addition"
+        )
     promotion_rows = [
         row for row in old["packages"]
         if (row["name"], row["version"]) in promotions
@@ -3178,6 +3212,7 @@ def refresh(
                     for row in added_external
                     if added_identity(row) in gained
                 ),
+                standard_apache=standard_apache,
             )
         collisions = sorted(set(added_members) & set(substitutions))
         if collisions:
@@ -3645,7 +3680,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--admit-standard-apache-text", action="append", default=[], metavar="NAME@VERSION",
-        help="reviewed promotion publishing an Apache-2.0 option but no text; acquire the canonical licence",
+        help="reviewed promotion or in-closure addition publishing an Apache-2.0 option but no text; "
+        "acquire the canonical licence",
     )
     parser.add_argument(
         "--admit-canonical-licence-text", action="append", default=[], metavar="NAME@VERSION",
