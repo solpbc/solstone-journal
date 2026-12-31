@@ -2147,8 +2147,10 @@ fn process_segment(
 }
 
 /// Project a segment's Markdown talent companions (`activity.md`, `sense.md`,
-/// `topics.md`, `objects.md`, `screen_text.md`) for the transcript page and
-/// talent `load.talents` assembly, as stored.
+/// `topics.md`, `objects.md`, `screen_text.md`) for talent `load.talents`
+/// assembly, as stored. One note that can't be read or accounted for fails the
+/// whole read. The transcript page reads the same files with
+/// `read_talent_notes`, which gives each note its own outcome.
 ///
 /// JSON talent files (`sense.json`, `screen.json`, `documents.json`,
 /// `possible_names.json`) and any sibling `talents/shape.json` sidecar (valid
@@ -4911,6 +4913,31 @@ mod tests {
         let (_, _, memory) = read();
         assert!(memory.sources.is_empty());
         assert!(memory.incomplete);
+    }
+
+    #[test]
+    fn a_talents_input_is_incomplete_when_one_note_of_several_is_damaged() {
+        let root = TempDir::new().unwrap();
+        let talents = segment(&root).join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        for name in ["activity.md", "summary.md", "topics.md"] {
+            fs::write(talents.join(name), "Walked to the greenhouse.").unwrap();
+        }
+        let incomplete = || {
+            let (_, _, memory) =
+                cluster_with_memory(root.path(), DAY, &sources(false, false, TalentSource::All));
+            memory.incomplete
+        };
+        assert!(!incomplete());
+
+        let sidecar = talents.join("summary.md.sources.json");
+        fs::write(&sidecar, "not-json").unwrap();
+        assert!(incomplete());
+        fs::remove_file(&sidecar).unwrap();
+        assert!(!incomplete());
+
+        fs::write(talents.join("summary.md"), b"Walked \xff").unwrap();
+        assert!(incomplete());
     }
 
     #[test]

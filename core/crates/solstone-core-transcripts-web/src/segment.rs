@@ -734,49 +734,52 @@ fn prepare_segment_localized_with(
     screenshot_entry(&mut chunks, &mut media, &context, &files, &data_state);
     let talents_dir = dir.join("talents");
     let mut sense_display = None;
-    let mut md_files: std::collections::BTreeMap<_, _> =
-        solstone_core_transcripts::segment_talent_text(&dir, None)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|entry| {
-                if entry.key == "sense" {
-                    sense_display = solstone_core_format::stored_markdown::project_sense_file(
-                        root,
-                        &talents_dir.join(&entry.relative_path),
-                        &entry.text,
-                        locale,
-                    )
-                    .or_else(|| solstone_core_format::content::owner_sense_text(&entry.text));
-                }
-                let screen = entry.key == "screen_text";
-                let projected = if matches!(
-                    entry.key.as_str(),
-                    "objects" | "topics" | "activity" | "screen_text" | "sense"
-                ) {
-                    solstone_core_format::stored_markdown::project_file(
-                        root,
-                        &talents_dir.join(&entry.relative_path),
-                        &entry.text,
-                        locale,
-                        screen.then_some(key),
-                    )
-                } else {
-                    None
-                };
-                let text = match projected {
-                    Some(text) => text,
-                    None if screen => {
-                        solstone_core_format::content::screen_text::screen_text_with_clock(
-                            &entry.text,
-                            key,
-                        )
-                        .into_owned()
-                    }
-                    None => entry.text,
-                };
-                (entry.key, text)
-            })
-            .collect();
+    let mut md_files = std::collections::BTreeMap::new();
+    let notes = solstone_core_format::content::read_talent_notes(&talents_dir, None)
+        .unwrap_or_else(|error| {
+            warnings.push(warning("markdown", &talents_dir, error, now));
+            Vec::new()
+        });
+    for note in notes {
+        let path = talents_dir.join(&note.relative_path);
+        let stored = match note.text {
+            Ok(stored) => stored,
+            Err(error) => {
+                warnings.push(warning("markdown", &path, error, now));
+                continue;
+            }
+        };
+        if note.key == "sense" {
+            sense_display = solstone_core_format::stored_markdown::project_sense_file(
+                root, &path, &stored, locale,
+            )
+            .or_else(|| solstone_core_format::content::owner_sense_text(&stored));
+        }
+        let screen = note.key == "screen_text";
+        let projected = if matches!(
+            note.key.as_str(),
+            "objects" | "topics" | "activity" | "screen_text" | "sense"
+        ) {
+            solstone_core_format::stored_markdown::project_file(
+                root,
+                &path,
+                &stored,
+                locale,
+                screen.then_some(key),
+            )
+        } else {
+            None
+        };
+        let text = match projected {
+            Some(text) => text,
+            None if screen => {
+                solstone_core_format::content::screen_text::screen_text_with_clock(&stored, key)
+                    .into_owned()
+            }
+            None => stored,
+        };
+        md_files.insert(note.key, text);
+    }
     if data_state.contains_key("audio") {
         md_files.remove("audio");
     }
@@ -2933,6 +2936,53 @@ mod tests {
         for key in ["summary", "details/note"] {
             assert_eq!(value["md_files"][key], format!("projection witness {key}"));
         }
+    }
+
+    #[test]
+    fn one_damaged_note_costs_only_its_own_tab() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let talents = root
+            .join("chronicle")
+            .join("20260101")
+            .join("120000_60")
+            .join("talents");
+        std::fs::create_dir_all(&talents).unwrap();
+        for name in ["activity", "summary", "topics"] {
+            std::fs::write(talents.join(format!("{name}.md")), format!("The {name}.")).unwrap();
+        }
+        let shown = || {
+            super::prepare_segment(
+                root,
+                "20260101",
+                "_default",
+                "120000_60",
+                jiff::Timestamp::now(),
+            )
+            .unwrap()
+        };
+        let all = json!({
+            "activity": "The activity.", "summary": "The summary.", "topics": "The topics.",
+        });
+
+        // What a note was made from says nothing against its words.
+        std::fs::write(talents.join("summary.md.sources.json"), "not-json").unwrap();
+        let value = shown();
+        assert_eq!(value["md_files"], all);
+        assert_eq!(value["warnings"], 0);
+
+        std::fs::write(talents.join("topics.md"), b"The \xff topics.").unwrap();
+        let value = shown();
+        assert_eq!(
+            value["md_files"],
+            json!({"activity": "The activity.", "summary": "The summary."})
+        );
+        assert_eq!(value["warnings"], 1);
+        assert_eq!(value["warning_details"][0]["type"], "markdown");
+        assert_eq!(
+            value["warning_details"][0]["file"],
+            "chronicle/20260101/120000_60/talents/topics.md"
+        );
     }
 
     #[test]

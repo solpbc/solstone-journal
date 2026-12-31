@@ -124,6 +124,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
 - a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
 - in search, after a blank line, the rest of an activity's description or details could run into its story, and a line in the story that began with "Topics:" could be missing. now each part is in its place.
+- on the memories view, one damaged part of an entry, such as its summary or topics, could hide the others. now you see the others, and the view names the file it couldn't read.
 
 ## [2.0.126] - 2026-12-30
 

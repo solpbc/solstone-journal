@@ -25,7 +25,33 @@ pub struct ConsumedOriginal {
     pub origin: Origin,
 }
 
-/// Return one text projection per Markdown talent companion under `talents_dir`.
+/// One note as it is on disk. Its words and what it was made from are read
+/// apart, so damage to one note, or only to its sources, doesn't cost another.
+#[derive(Debug)]
+pub struct TalentNote {
+    pub key: String,
+    pub stem: String,
+    pub relative_path: String,
+    pub text: io::Result<String>,
+    sources: io::Result<Vec<ConsumedOriginal>>,
+}
+
+impl TalentNote {
+    /// The note with everything it was made from, or what was damaged. A reader
+    /// that passes a note on has to be able to say where it came from.
+    fn accounted_for(self) -> io::Result<TalentTextProjection> {
+        Ok(TalentTextProjection {
+            key: self.key,
+            stem: self.stem,
+            relative_path: self.relative_path,
+            text: self.text?,
+            sources: self.sources?,
+        })
+    }
+}
+
+/// Return one text projection per Markdown talent companion under `talents_dir`,
+/// or an error when any one of them can't be read or accounted for.
 ///
 /// JSON talent artifacts and any sibling `shape.json` sidecar (valid or
 /// malformed) are ignored so segment tabs and talent `load.talents` assembly
@@ -36,6 +62,18 @@ pub fn project_talent_markdown(
     talents_dir: &Path,
     stem_filter: Option<&dyn Fn(&str) -> bool>,
 ) -> io::Result<Vec<TalentTextProjection>> {
+    read_talent_notes(talents_dir, stem_filter)?
+        .into_iter()
+        .map(TalentNote::accounted_for)
+        .collect()
+}
+
+/// The same companions for a reader that shows them to their owner: every note,
+/// each with its own outcome.
+pub fn read_talent_notes(
+    talents_dir: &Path,
+    stem_filter: Option<&dyn Fn(&str) -> bool>,
+) -> io::Result<Vec<TalentNote>> {
     if !talents_dir.is_dir() {
         return Ok(Vec::new());
     }
@@ -43,7 +81,7 @@ pub fn project_talent_markdown(
     let mut keys = BTreeSet::new();
     collect_keys(talents_dir, talents_dir, &mut keys)?;
 
-    let mut projections = Vec::new();
+    let mut notes = Vec::new();
     for key in keys {
         let stem = key
             .rsplit('/')
@@ -52,33 +90,28 @@ pub fn project_talent_markdown(
         if stem_filter.is_some_and(|filter| !filter(stem)) {
             continue;
         }
-        if let Some(projection) = read_markdown_projection(talents_dir, &key, stem)? {
-            projections.push(projection);
-        }
+        notes.extend(read_note(talents_dir, &key, stem));
     }
-    Ok(projections)
+    Ok(notes)
 }
 
-fn read_markdown_projection(
-    talents_dir: &Path,
-    key: &str,
-    stem: &str,
-) -> io::Result<Option<TalentTextProjection>> {
+/// `None` for a note with nothing in it.
+fn read_note(talents_dir: &Path, key: &str, stem: &str) -> Option<TalentNote> {
     let md_path = talents_dir.join(format!("{key}.md"));
     if !md_path.is_file() {
-        return Ok(None);
+        return None;
     }
-    let text = fs::read_to_string(&md_path)?.trim().to_string();
-    if text.is_empty() {
-        return Ok(None);
+    let text = fs::read_to_string(&md_path).map(|text| text.trim().to_string());
+    if text.as_ref().is_ok_and(String::is_empty) {
+        return None;
     }
-    Ok(Some(TalentTextProjection {
+    Some(TalentNote {
         key: key.to_string(),
         stem: stem.to_string(),
         relative_path: format!("{key}.md"),
         text,
-        sources: read_sources(&md_path)?,
-    }))
+        sources: read_sources(&md_path),
+    })
 }
 
 fn read_sources(output_path: &Path) -> io::Result<Vec<ConsumedOriginal>> {
