@@ -4875,3 +4875,196 @@ fn hidden_places_and_deleted_recordings_stay_out_of_the_prompt() {
         assert!(!prompt.contains(private), "{private}: {prompt}");
     }
 }
+
+/// Ada, who is shown, Bob, who is blocked, Rob, who was merged into Bob, and
+/// Cal, who a facet hides.
+fn journal_with_people_kept_out_of_sight() -> tempfile::TempDir {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let person = |id: &str, name: &str, blocked: bool| {
+        let entity = json!({"id": id, "name": name, "type": "Person", "blocked": blocked});
+        write_entity(root, id, entity, None);
+    };
+    person("ada_lark", "Ada Lark", false);
+    person("bob_finch", "Bob Finch", true);
+    person("cal_reed", "Cal Reed", false);
+    let link = root.join("facets/personal/entities/cal_reed");
+    fs::create_dir_all(&link).unwrap();
+    fs::write(
+        link.join("entity.json"),
+        json!({"entity_id": "cal_reed", "detached": true, "detached_by": "hide"}).to_string(),
+    )
+    .unwrap();
+    let merged = json!({"state": "merged", "successor": "bob_finch", "dir": "rob"});
+    fs::write(
+        root.join("entities/retired.json"),
+        json!({"ids": {"rob": merged}}).to_string(),
+    )
+    .unwrap();
+    dir
+}
+
+#[test]
+fn someone_kept_out_of_sight_isnt_among_the_days_people_by_a_nickname() {
+    let dir = journal_with_people_kept_out_of_sight();
+    let root = dir.path();
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    assert!(!catalog.unreadable);
+    let mut day = 20_261_200;
+    for id in ["bob_finch", "rob", "cal_reed"] {
+        for role in ["attendee", "heard"] {
+            day += 1;
+            let day = day.to_string();
+            write_activity(
+                root,
+                "personal",
+                &day,
+                json!({
+                    "id": "dinner",
+                    "stream": "watch",
+                    "activity": "social",
+                    "description": "Dinner by the lake.",
+                    "participation": [
+                        {"name": "Finchy", "entity_id": id, "role": role},
+                        {"name": "Addie", "entity_id": "ada_lark", "role": role},
+                        {"name": "Theo", "role": role}
+                    ]
+                }),
+            );
+            let none = WordsLedger::default();
+            let prompt = gather_day_context(root, &day, &none, &catalog, &owner).full_context;
+            assert!(!prompt.contains("Finchy"), "{id} {role}: {prompt}");
+            for shown in ["- Addie (", "- Theo ("] {
+                assert!(prompt.contains(shown), "{id} {role}: {prompt}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_nickname_of_someone_kept_out_of_sight_is_no_word() {
+    let dir = journal_with_people_kept_out_of_sight();
+    let root = dir.path();
+    // The words about the day name them too.
+    write_activity(
+        root,
+        "personal",
+        "20261210",
+        json!({
+            "id": "dinner",
+            "stream": "watch",
+            "activity": "social",
+            "description": "Dinner with Finchy, Robert Finch, Calico and Addie, then cedar tea.",
+            "participation": [
+                {"name": "Finchy", "entity_id": "bob_finch", "role": "attendee"},
+                {"name": "Robert Finch", "entity_id": "rob", "role": "mentioned"},
+                {"name": "Calico", "entity_id": "cal_reed", "role": "heard"},
+                {"name": "Speaker 2", "entity_id": "bob_finch", "role": "heard"},
+                {"name": "Addie", "entity_id": "ada_lark", "role": "attendee"}
+            ]
+        }),
+    );
+    let ledger = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261209".to_owned()),
+        entries: vec![
+            learned("calico", WordKind::Person, None),
+            learned("harbor walk", WordKind::Moment, None),
+        ],
+    };
+    fs::create_dir_all(words_dir(root)).unwrap();
+    fs::write(ledger_path(root), serde_json::to_vec(&ledger).unwrap()).unwrap();
+    let state = WordsState {
+        version: 1,
+        last_tended_day: Some("20261209".to_owned()),
+        ..WordsState::default()
+    };
+    fs::write(state_path(root), serde_json::to_vec(&state).unwrap()).unwrap();
+
+    let picks = [
+        ("finchy", "person"),
+        ("robert finch", "person"),
+        ("robert", "person"),
+        ("finchy", "theme"),
+        ("addie", "person"),
+        ("cedar tea", "moment"),
+    ]
+    .map(|(word, kind)| json!({"word": word, "importance": "high", "kind": kind}));
+    refresh_for_day_with_executor(
+        root,
+        "20261210",
+        "2026-12-11T15:00:00Z".parse().unwrap(),
+        &|_: &GenerateRequest| {
+            generated_ok(json!({"words": picks, "refine": [], "drop": []}).to_string())
+        },
+        &|| Ok(()),
+    )
+    .unwrap();
+    let words: Vec<String> =
+        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
+    let words: BTreeSet<_> = words.iter().map(String::as_str).collect();
+    assert_eq!(words, BTreeSet::from(["addie", "cedar tea", "harbor walk"]));
+}
+
+/// The word was learned while they were still shown, and the day being looked at
+/// doesn't call them by it.
+#[test]
+fn a_nickname_learned_before_someone_was_hidden_goes_on_a_day_without_them() {
+    let dir = journal_with_people_kept_out_of_sight();
+    let root = dir.path();
+    let day = |day: &str, description: &str, people: Value| {
+        let dinner = json!({
+            "id": "dinner", "stream": "watch", "activity": "social",
+            "description": description, "participation": people,
+        });
+        write_activity(root, "personal", day, dinner);
+    };
+    let named = |name: &str, id: &str| json!([{"name": name, "entity_id": id, "role": "heard"}]);
+    // `learned` words were first seen on the 1st and last on the 9th.
+    day("20261201", "Dinner.", named("Calico", "cal_reed"));
+    day("20261209", "Dinner.", named("Finchy", "bob_finch"));
+    day("20261210", "Cedar tea.", named("Addie", "ada_lark"));
+    let ledger = WordsLedger {
+        version: 1,
+        last_tended_day: Some("20261209".to_owned()),
+        entries: vec![
+            learned("calico", WordKind::Person, None),
+            learned("finchy", WordKind::Person, None),
+            learned("harbor walk", WordKind::Moment, None),
+        ],
+    };
+    fs::create_dir_all(words_dir(root)).unwrap();
+    fs::write(ledger_path(root), serde_json::to_vec(&ledger).unwrap()).unwrap();
+    let state = WordsState {
+        version: 1,
+        last_tended_day: Some("20261209".to_owned()),
+        ..WordsState::default()
+    };
+    fs::write(state_path(root), serde_json::to_vec(&state).unwrap()).unwrap();
+
+    let asked = Arc::new(Mutex::new(String::new()));
+    let seen = Arc::clone(&asked);
+    refresh_for_day_with_executor(
+        root,
+        "20261210",
+        "2026-12-11T15:00:00Z".parse().unwrap(),
+        &move |request: &GenerateRequest| {
+            *seen.lock().unwrap() = request_text(request).to_lowercase();
+            let word = json!({"word": "cedar tea", "importance": "high", "kind": "moment"});
+            generated_ok(json!({"words": [word], "refine": [], "drop": []}).to_string())
+        },
+        &|| Ok(()),
+    )
+    .unwrap();
+    let asked = asked.lock().unwrap();
+    assert!(asked.contains("harbor walk"), "{asked}");
+    assert!(
+        !asked.contains("finchy") && !asked.contains("calico"),
+        "{asked}"
+    );
+    let words: Vec<String> =
+        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
+    let words: BTreeSet<_> = words.iter().map(String::as_str).collect();
+    assert_eq!(words, BTreeSet::from(["cedar tea", "harbor walk"]));
+}

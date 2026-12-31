@@ -5,15 +5,17 @@
 //! talent. Gathers today's human-meaningful evidence in priority order and
 //! appends decayed previous words strictly as reference.
 
+use std::cell::LazyCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use serde_json::Value;
-use solstone_core_entity::PrivateWords;
+use serde_json::{Value, json};
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_entity::private_words::is_hidden;
+use solstone_core_entity::{JournalEntity, PrivateWords, is_placeholder_name};
+use solstone_core_facets::activity_people::ActivityPeople;
 use solstone_core_facets::{
     ActivityRecord, ExperienceRecord, activity_value_truthy, calendar_on_day, leave_out_removed,
     list_scoped_facet_entities_tolerant_with_resolved_ids, load_activity_records_readable,
@@ -239,8 +241,13 @@ pub struct EntityCatalog {
     pub blocked_entities: BTreeSet<String>,
     pub ambiguous_first_names: BTreeSet<String>,
     pub hidden_keys: Vec<HiddenKeys>,
+    /// The ids of the people and things that are blocked, or that a facet hides.
+    pub hidden_ids: BTreeSet<String>,
     /// Names no word may be or have in it.
     pub private: PrivateWords,
+    /// More of them, for one day: what its activities call people who are kept
+    /// out of sight. See [`DayContext::private`].
+    pub private_that_day: PrivateWords,
     /// Hidden names, a facet, the entities, the places or the settings can't be
     /// read, so nothing says what else is private.
     pub unreadable: bool,
@@ -282,14 +289,24 @@ impl EntityCatalog {
     /// Whether `word` would show someone or something kept out of sight.
     #[must_use]
     pub(crate) fn is_private(&self, word: &str, kind: WordKind) -> bool {
-        match kind {
-            WordKind::Person => self.private.refuses_person(word),
-            WordKind::Place => {
-                self.hidden_or_work_places.contains(word) || self.private.refuses_place(word)
-            }
+        let refuses = |private: &PrivateWords| match kind {
+            WordKind::Person => private.refuses_person(word),
+            WordKind::Place => private.refuses_place(word),
             WordKind::Theme | WordKind::Moment | WordKind::Project | WordKind::Health => {
-                self.private.refuses_thing(word)
+                private.refuses_thing(word)
             }
+        };
+        (kind == WordKind::Place && self.hidden_or_work_places.contains(word))
+            || refuses(&self.private)
+            || refuses(&self.private_that_day)
+    }
+
+    /// The catalog for the words of one day.
+    #[must_use]
+    pub(crate) fn on_day(&self, private: &PrivateWords) -> Self {
+        Self {
+            private_that_day: private.clone(),
+            ..self.clone()
         }
     }
 }
@@ -300,6 +317,36 @@ pub struct DayContext {
     pub today_text: String,
     pub has_today_content: bool,
     pub day_ambig: BTreeSet<String>,
+    /// What the day's activities call people who are kept out of sight, and what
+    /// those of the days a word was learned do. An activity can have a name for
+    /// someone that the journal doesn't, and what is written about the day uses it
+    /// too.
+    pub private: PrivateWords,
+}
+
+/// The names `acts` have for people who are kept out of sight, as each of them
+/// says by the id beside the name.
+fn names_of_people_out_of_sight<'a>(
+    acts: impl IntoIterator<Item = &'a (String, ActivityRecord)>,
+    is_out_of_sight: impl Fn(&str, &ActivityRecord) -> bool,
+) -> PrivateWords {
+    let mut people = Vec::new();
+    for (facet, act) in acts {
+        let participation = act.get("participation").and_then(Value::as_array);
+        for person in participation
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_object)
+        {
+            let name = act_str(person, "name");
+            if !is_placeholder_name(name) && is_out_of_sight(facet, person) {
+                let id = act_str(person, "entity_id").to_owned();
+                let value = json!({"id": id, "name": name, "type": "Person", "blocked": true});
+                people.push((id.clone(), JournalEntity { id, value }));
+            }
+        }
+    }
+    PrivateWords::of_entities(&[], &people, "")
 }
 
 fn truncate_chars_ellipsis(text: &str, max_chars: usize) -> String {
@@ -629,6 +676,10 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             .collect();
         let richness =
             combined_desc.len() + 20 * akas.len() + if has_personal_attach { 50 } else { 0 };
+        let is_hidden = is_hidden(&catalog.hidden_keys, &folder, &entity);
+        if is_hidden || entity.is_blocked() {
+            catalog.hidden_ids.insert(entity.id.clone());
+        }
         let entry = entity_richness.entry(canon.clone()).or_insert(0);
         *entry = (*entry).max(richness);
 
@@ -641,7 +692,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             personal_desc,
             has_personal_attach,
             is_blocked: entity.is_blocked(),
-            is_hidden: is_hidden(&catalog.hidden_keys, &folder, &entity),
+            is_hidden,
             is_principal: entity.is_principal(),
             akas,
             richness,
@@ -1342,6 +1393,36 @@ pub fn gather_day_context(
         }
     }
 
+    let people = LazyCell::new(|| ActivityPeople::load(journal));
+    // Whether the id beside a name is, or may be, of someone who is kept out of
+    // sight, or was merged into them. Without an id, only the name can tell.
+    let is_out_of_sight = |facet: &str, participant: &ActivityRecord| {
+        let name = act_str(participant, "name");
+        let id = Some(act_str(participant, "entity_id")).filter(|id| !id.is_empty());
+        id.is_some()
+            && (people.hides_person(Some(facet), name, id)
+                || (people.for_agents(Some(facet), name, id))
+                    .and_then(|person| person.entity_id)
+                    .is_some_and(|id| catalog.hidden_ids.contains(&id)))
+    };
+    // A word can be from before they were hidden, and today's activities needn't
+    // call them by it. Those of the days it was seen on do.
+    let mut learned_from = BTreeSet::new();
+    if !catalog.hidden_ids.is_empty() {
+        for entry in ledger.entries.iter().filter(|e| e.entity_id.is_none()) {
+            learned_from.extend([entry.first_seen.as_str(), entry.last_seen.as_str()]);
+        }
+        learned_from.remove(day);
+    }
+    let mut earlier_acts: Vec<(String, ActivityRecord)> = Vec::new();
+    for (day, facet) in (learned_from.iter()).flat_map(|day| facets.iter().map(move |f| (day, f))) {
+        let rows = load_activity_records_readable(journal, facet, day, true).unwrap_or_default();
+        earlier_acts.extend(rows.into_iter().map(|row| (facet.clone(), row)));
+    }
+    let private =
+        names_of_people_out_of_sight(raw_acts.iter().chain(&earlier_acts), is_out_of_sight);
+    let catalog = &catalog.on_day(&private);
+
     let mut act_index: BTreeMap<(String, String, String), &ActivityRecord> = BTreeMap::new();
     for (_, act) in &raw_acts {
         let key = (
@@ -1552,6 +1633,7 @@ pub fn gather_day_context(
                 if catalog.blocked_entities.contains(&nl)
                     || catalog.is_hidden_name_typed(nm, Some("Person"))
                     || catalog.is_private(&nl, WordKind::Person)
+                    || is_out_of_sight(fac, obj)
                     || is_hard_system_token(&nl)
                     || is_owner_self_name(&nl, owner, &catalog.distinct_other_persons)
                 {
@@ -1932,5 +2014,6 @@ pub fn gather_day_context(
         today_text,
         has_today_content,
         day_ambig,
+        private,
     }
 }

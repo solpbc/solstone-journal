@@ -471,6 +471,7 @@ fn refresh_day_internal(
             return Err("glow words: cancelled".to_owned());
         }
         let ctx = gather_day_context(journal, day, &working_ledger, &catalog, &owner);
+        let catalog = catalog.on_day(&ctx.private);
 
         if !ctx.has_today_content {
             if ledger_was_corrupt && has_existing_words_dir {
