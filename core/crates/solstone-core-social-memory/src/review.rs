@@ -619,7 +619,9 @@ impl Reviewed<'_> {
             .iter()
             .filter(|p| {
                 let sent = &ready.hydrated.people;
-                !mask.people.contains(&p.entity_id)
+                // Nothing left in the share names them, so nothing would send
+                // their name.
+                crate::experience::supported(h, mask, &p.entity_id)
                     && p.name != p.entity_id
                     && !sent.iter().any(|had| had.entity_id == p.entity_id)
             })
@@ -674,4 +676,60 @@ fn drop_words(rec: &mut ExperienceRecord) {
     }
     rec.locations.clear();
     rec.entity_refs.clear();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn someone_only_a_left_out_activity_names_never_waits_for_a_look() {
+        let root = tempfile::tempdir().unwrap();
+        let walk = json!({"day": "20261120", "stream": "watch", "id": "walk_1"});
+        let words = json!({
+            "started_at": "2026-11-20 10:00", "ended_at": "2026-11-20 11:00",
+            "title": "Errands", "activities": [&walk],
+        });
+        let mut row = json!({
+            "id": "exp_1", "primary_facet": "home", "anchor_day": "20261120",
+            "entity_refs": ["sam"], "revision": 2,
+            // The journal has added someone since the owner last looked.
+            "journal_additions": [{"revision": 2, "rewrote_words": true, "prior": &words}],
+            "hydrated": {
+                "people": [{"entity_id": "sam", "name": "Sam", "type": "Person"}],
+                "name_sources": {"sam": [&walk]},
+                "activities": [{
+                    "ref": &walk, "facet": "home", "activity": "walk", "title": "",
+                    "description": "", "started_at": "", "ended_at": "", "duration_min": 60,
+                    "seg_count": 1, "has_story": false, "hidden": false, "missing": false,
+                }],
+                "media": [],
+            },
+        });
+        for (field, value) in words.as_object().unwrap() {
+            row[field] = value.clone();
+        }
+        let h: HydratedExperience = serde_json::from_value(row).unwrap();
+        let waits = |mask: &Mask| {
+            let reviewed = Reviewed {
+                tier: "overview",
+                mask,
+                revision: 1,
+                unfinished: false,
+                hid_one: false,
+                unseen: Some(false),
+                unlisted: &BTreeSet::new(),
+                came_back: None,
+                synced: None,
+                approved: &ApprovedWords::default(),
+            };
+            reviewed.split(root.path(), &h).1
+        };
+        let pending = waits(&Mask::default()).expect("Sam is new to this share");
+        assert_eq!(pending["people"][0]["entity_id"], "sam", "{pending}");
+        let mut mask = Mask::default();
+        mask.activities
+            .insert(serde_json::from_value(walk).unwrap());
+        assert_eq!(waits(&mask), None);
+    }
 }

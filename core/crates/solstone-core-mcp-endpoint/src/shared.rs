@@ -120,14 +120,18 @@ fn bounded_record(record: Value) -> (Value, bool) {
             ("summary", 4000, 16_000),
         ],
     );
-    if let Some(people) = obj.get("people").and_then(Value::as_array) {
-        let out_people: Vec<Value> = people
+    // Who was there, and whoever and whatever else it was about.
+    for field in ["people", "about"] {
+        let Some(named) = obj.get(field).and_then(Value::as_array) else {
+            continue;
+        };
+        let out_named: Vec<Value> = named
             .iter()
             .take(50)
             .filter_map(Value::as_object)
-            .map(|person| {
+            .map(|one| {
                 project_str_fields(
-                    person,
+                    one,
                     &[
                         ("name", 120, 480),
                         ("did", 128, 256),
@@ -139,8 +143,8 @@ fn bounded_record(record: Value) -> (Value, bool) {
             .filter(|m| !m.is_empty())
             .map(Value::Object)
             .collect();
-        if !out_people.is_empty() {
-            compact.insert("people".to_owned(), Value::Array(out_people));
+        if !out_named.is_empty() {
+            compact.insert(field.to_owned(), Value::Array(out_named));
         }
     }
     if let Some(locations) = obj.get("locations").and_then(Value::as_array) {
@@ -196,6 +200,12 @@ fn bounded_record(record: Value) -> (Value, bool) {
             break;
         };
         if let Some(arr) = map.get_mut("moments").and_then(Value::as_array_mut)
+            && !arr.is_empty()
+        {
+            arr.pop();
+            continue;
+        }
+        if let Some(arr) = map.get_mut("about").and_then(Value::as_array_mut)
             && !arr.is_empty()
         {
             arr.pop();
@@ -272,8 +282,10 @@ fn matching(
             for field in ["title", "summary"] {
                 terms.extend(item.record[field].as_str());
             }
-            for person in item.record["people"].as_array().into_iter().flatten() {
-                terms.extend(person["name"].as_str());
+            for field in ["people", "about"] {
+                for one in item.record[field].as_array().into_iter().flatten() {
+                    terms.extend(one["name"].as_str());
+                }
             }
             for location in item.record["locations"].as_array().into_iter().flatten() {
                 terms.extend(location["name"].as_str());
@@ -597,6 +609,72 @@ mod bounded_tests {
         assert!(bounded["locations"][0].get("pad").is_none());
         assert!(bounded["locations"][1].get("blob").is_none());
         assert!(bounded.get("unknownTop").is_none());
+    }
+
+    #[test]
+    fn a_trimmed_record_keeps_what_it_is_about() {
+        let pad = "z".repeat(MAX_FETCH_RECORD_BYTES);
+        let record = json!({
+            "title": "Mountain hike",
+            "about": [{"name": "Juniper Hall", "pad": pad}, {"pad": pad}],
+        });
+        let (bounded, truncated) = bounded_record(record);
+        assert!(truncated);
+        assert_eq!(bounded["about"], json!([{"name": "Juniper Hall"}]));
+
+        // It gives way like the rest when the record is still too large.
+        let about = vec![json!({"name": "\u{0001}".repeat(120), "ref": "r".repeat(512)}); 50];
+        let moments = vec![json!({"summary": "\u{0001}".repeat(1500)}); 50];
+        let record = json!({"title": "Hike", "about": about, "people": about, "moments": moments});
+        let (bounded, _) = bounded_record(record);
+        let size = serde_json::to_vec(&bounded).unwrap().len();
+        assert!(size <= MAX_FETCH_RECORD_BYTES, "{size}");
+        assert_eq!(bounded["title"], "Hike");
+    }
+
+    #[test]
+    fn a_shared_experience_is_found_by_what_it_is_about() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let space = "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n";
+        let record = json!({
+            "$type": "app.solstone.memory.experience",
+            "startedAt": "2026-11-20T12:00:00Z",
+            "createdAt": "2026-11-22T12:00:00Z",
+            "title": "ridge hike",
+            "about": [{"name": "Juniper Hall"}],
+        });
+        let item = ReceivedExperience {
+            author: received::Author {
+                did: "did:plc:sender".into(),
+                handle: "sender.test".into(),
+                name: None,
+            },
+            space: space.into(),
+            link_id: "link1".into(),
+            cid: received::experience_cid(&record).unwrap(),
+            rkey: "3n2wamhgx6k2a".into(),
+            hidden: false,
+            record,
+        };
+        received::store_verified(journal, &item).unwrap();
+        let links = json!([{"id": "link1", "space": space, "name": "Crew", "pending": false}]);
+        std::fs::write(journal.join("social").join("links.json"), links.to_string()).unwrap();
+        let visibility = received::Visibility::load(journal).unwrap();
+        let found = |query| {
+            let filter = Filter {
+                from: None,
+                to: None,
+                query,
+                limit: 10,
+                after: None,
+                compact: false,
+            };
+            matching(journal, &visibility, &filter).unwrap().len()
+        };
+        assert_eq!(found("ridge"), 1);
+        assert_eq!(found("cedar"), 0);
+        assert_eq!(found("juniper hall"), 1);
     }
 }
 
