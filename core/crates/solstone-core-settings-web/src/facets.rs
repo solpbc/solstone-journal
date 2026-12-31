@@ -320,6 +320,19 @@ pub async fn update(
     else {
         return facet_not_found(locale);
     };
+    if data
+        .get("title")
+        .and_then(Value::as_str)
+        .is_some_and(|title| title.trim().is_empty())
+    {
+        return missing_required_field(
+            locale,
+            text(
+                locale,
+                "journal.window.settings.facets.detail.title.is.required",
+            ),
+        );
+    }
     let title = data
         .get("title")
         .and_then(Value::as_str)
@@ -371,16 +384,17 @@ pub async fn update(
             changed_fields.insert(key.to_owned(), json!({"old": current.get(key), "new": new}));
         }
     }
-    if solstone_core_facets::update_facet(
-        &journal_root,
-        &facet_name,
-        title,
-        description,
-        color,
-        emoji,
-        icon,
-    )
-    .is_err()
+    if !changed_fields.is_empty()
+        && solstone_core_facets::update_facet(
+            &journal_root,
+            &facet_name,
+            title,
+            description,
+            color,
+            emoji,
+            icon,
+        )
+        .is_err()
     {
         return settings_operation_failed(locale);
     }
@@ -824,6 +838,35 @@ mod tests {
         assert_eq!(status, 201, "{body}");
         assert_eq!(body["facet"], "garden");
         assert!(folder.join("facet.json").is_file());
+    }
+
+    #[tokio::test]
+    async fn muting_a_facet_changes_nothing_else_about_it() {
+        let root = populated_root();
+        let file = root.path().join("facets/work-life/facet.json");
+        let mut facet = json!({"id": "11111111-1111-4111-8111-111111111111", "title": "Work"});
+        fs::write(&file, facet.to_string()).unwrap();
+        let path = "/app/settings/api/facet/work-life";
+        let (status, body) = send(root.path(), "PUT", path, json!({"muted": true})).await;
+        assert_eq!(status, 200, "{body}");
+        facet["muted"] = json!(true);
+        let saved: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        assert_eq!(saved, facet);
+    }
+
+    #[tokio::test]
+    async fn a_blank_title_is_refused_and_changes_nothing() {
+        let root = populated_root();
+        let file = root.path().join("facets/work-life/facet.json");
+        let before = fs::read(&file).unwrap();
+        let path = "/app/settings/api/facet/work-life";
+        for title in ["", "  "] {
+            let change = json!({"title": title, "color": "blue", "muted": true});
+            let (status, body) = send(root.path(), "PUT", path, change).await;
+            assert_eq!(status, 400, "{title:?}: {body}");
+            assert_eq!(body["reason_code"], "missing_required_field");
+            assert_eq!(fs::read(&file).unwrap(), before);
+        }
     }
 
     #[tokio::test]
