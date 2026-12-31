@@ -416,7 +416,7 @@ The package also includes Swift's Span compatibility library from the build
 toolchain, under Apache-2.0 with the Swift runtime library exception. Its
 license is in `swift-runtime/LICENSE.txt` with the helper notices.
 
-## FluidAudio (macos speech helper)
+## FluidAudio (macos speech helpers)
 
 The macos journal's speech helper (`bin/parakeet-helper`) compiles in
 FluidAudio 0.17.7 by FluidInference
@@ -434,6 +434,52 @@ text-processing library.
 macos packages carry FluidAudio's `LICENSE` and its `fastcluster-LICENSE.md`,
 `vbx-LICENSE.md` and `JapaneseG2P-LICENSE.md`, unchanged from the tagged
 source, in `share/licenses/fluidaudio/`.
+
+A second speech helper, `bin/cohere-coreml-helper`, compiles in FluidAudio
+0.18.8 by FluidInference
+(https://github.com/FluidInference/FluidAudio/tree/v0.18.8, commit
+`7e73ea3099706a21cf06e478c4440d1e9cdd0830`), unmodified, under the Apache
+License 2.0. It is built without FluidAudio's optional text-to-speech, speaker
+diarization and NeMo text-processing parts.
+
+Its word timing uses code that FluidAudio ported to Swift from two projects:
+
+- Hugging Face Transformers, `cohere_asr_v2`
+  (https://github.com/huggingface/transformers), under the Apache License 2.0.
+  Copyright 2026 Cohere and the HuggingFace Inc. team. All rights reserved.
+- torchaudio, `forced_align` (https://github.com/pytorch/audio), under the BSD
+  2-Clause License below.
+
+In macos packages, the Apache License 2.0 text is in
+`share/licenses/fluidaudio/LICENSE`.
+
+```
+BSD 2-Clause License
+
+Copyright (c) 2017 Facebook Inc. (Soumith Chintala),
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
 
 ## provider artifacts (parakeet-cpp)
 

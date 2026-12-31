@@ -692,6 +692,17 @@ dest = "bin/parakeet-helper"
 mode = 0o755
 targets = ["macos-arm64"]
 
+# cohere-coreml-helper is the second Swift/Core ML speech helper, macOS-only
+# (`make cohere-coreml-helper` builds it). Its resolver (cohere_coreml.rs) looks
+# in the same `bin/`. No route selects it and nothing installs its model yet.
+[[entry]]
+kind = "copy"
+class = "first-party"
+source = "core/crates/solstone-core-transcribe/cohere-coreml-helper/.build/release/cohere-coreml-helper"
+dest = "bin/cohere-coreml-helper"
+mode = 0o755
+targets = ["macos-arm64"]
+
 [[entry]]
 kind = "copy"
 class = "component"
@@ -1198,8 +1209,8 @@ dest = "share/licenses/mlx-helper/yyjson/LICENSE"
 mode = 0o644
 targets = ["macos-arm64"]
 
-# FluidAudio is compiled into parakeet-helper; its licence and the texts for
-# the code it adapts travel with the macOS package.
+# FluidAudio is compiled into parakeet-helper and cohere-coreml-helper; its
+# licence and the texts for the code it adapts travel with the macOS package.
 [[entry]]
 kind = "copy"
 class = "notice"

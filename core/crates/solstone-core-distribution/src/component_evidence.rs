@@ -3,7 +3,7 @@
 
 //! The inventory lists files, not an SBOM. Code compiled into an executable is
 //! outside it: FFmpeg, the WebView2 loader, Velopack, the Rust crates, and
-//! FluidAudio in `parakeet-helper`.
+//! FluidAudio in `parakeet-helper` and `cohere-coreml-helper`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

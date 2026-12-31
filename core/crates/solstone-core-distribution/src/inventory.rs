@@ -2271,7 +2271,9 @@ mod tests {
         // backend (parakeet_cpp.rs) talks over owner-scoped framed IPC to the
         // bundled Rust helper (`bin/solstone-core-parakeet-serve`) and its
         // paired `lib/solstone-parakeet/{cpu,vulkan}/libparakeet.so` libraries,
-        // which are listed in LINUX_ONLY. The RF-DETR engine archives are likewise
+        // which are listed in LINUX_ONLY. bin/cohere-coreml-helper is the
+        // second Core ML speech helper (cohere_coreml.rs); no route selects it
+        // yet. The RF-DETR engine archives are likewise
         // target-specific payloads: each target receives its own archive.
         // `libced.so` / `libced.dylib` are the same engine with a platform
         // library filename, same reason as the RF-DETR archives.
@@ -2349,6 +2351,7 @@ mod tests {
             "share/licenses/mlx-helper/swift-system/LICENSE.txt",
             "share/licenses/mlx-helper/swift-transformers/LICENSE",
             "share/licenses/mlx-helper/yyjson/LICENSE",
+            "bin/cohere-coreml-helper",
             "bin/parakeet-helper",
             "lib/solstone-ced/libced.dylib",
             "lib/solstone-nvattest/lib/libnvat.1.dylib",

@@ -687,7 +687,8 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 },
                 helper,
             );
-            build_parakeet_helper(&checkout)?;
+            build_swift_helper(&checkout, "parakeet-helper")?;
+            build_swift_helper(&checkout, "cohere-coreml-helper")?;
             build_mlx_helper(
                 &checkout,
                 mlx_toolchain.as_ref().expect("macOS toolchain"),
@@ -2658,19 +2659,24 @@ fn git_run(repo: &Path, args: &[&str]) -> Result<(), ProduceError> {
     git_stdout(repo, args).map(|_| ())
 }
 
-/// The CoreML helper (parakeet-helper) is Swift, not Rust, so cargo build
-/// never produces it. Building it here — inside the isolated checkout, from
-/// nothing but what that commit tracks — keeps it inside the same
-/// reproducibility boundary as every cargo-built binary: the artifact traces
-/// to a commit, not to whatever happened to be lying around in the working
-/// tree that invoked produce. The entry that stages the result is a plain
-/// copy entry in the inventory, matched against this same relative path.
-fn build_parakeet_helper(checkout: &Path) -> Result<(), ProduceError> {
-    let dir = checkout.join("core/crates/solstone-core-transcribe/parakeet-helper");
+/// The Core ML speech helpers (parakeet-helper, cohere-coreml-helper) are
+/// Swift, not Rust, so cargo build never produces them. Building one here —
+/// inside the isolated checkout, from nothing but what that commit tracks —
+/// keeps it inside the same reproducibility boundary as every cargo-built
+/// binary: the artifact traces to a commit, not to whatever happened to be
+/// lying around in the working tree that invoked produce. SwiftPM may use only
+/// the package revisions the tracked `Package.resolved` names, and never
+/// rewrites that file. The entry that stages the result is a plain copy entry
+/// in the inventory, matched against this same relative path.
+fn build_swift_helper(checkout: &Path, name: &str) -> Result<(), ProduceError> {
+    let dir = checkout
+        .join("core/crates/solstone-core-transcribe")
+        .join(name);
     let output = Command::new("swift")
         .arg("build")
         .arg("-c")
         .arg("release")
+        .arg("--only-use-versions-from-resolved-file")
         .current_dir(&dir)
         .output()
         .map_err(|error| ProduceError::new(format!("swift build: {error}")))?;
@@ -2681,7 +2687,7 @@ fn build_parakeet_helper(checkout: &Path) -> Result<(), ProduceError> {
             String::from_utf8_lossy(&output.stderr)
         )));
     }
-    let bin_path = dir.join(".build/release/parakeet-helper");
+    let bin_path = dir.join(".build/release").join(name);
     let bytes = fs::read(&bin_path)
         .map_err(|error| ProduceError::new(format!("read {}: {error}", bin_path.display())))?;
     let rewritten = crate::macho::retain_allowed_rpaths(&bytes).map_err(|error| {

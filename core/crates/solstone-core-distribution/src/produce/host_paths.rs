@@ -18,7 +18,11 @@ use super::ProduceError;
 /// Staged files the gate does not hold yet: the macOS Swift/Xcode helpers. Their
 /// builds take no rustc remap, and they carry the checkout path in object and
 /// source references until they get Swift prefix maps and a debug-map strip.
-pub const NOT_YET_REMAPPED: &[&str] = &["bin/mlx-helper", "bin/parakeet-helper"];
+pub const NOT_YET_REMAPPED: &[&str] = &[
+    "bin/cohere-coreml-helper",
+    "bin/mlx-helper",
+    "bin/parakeet-helper",
+];
 
 /// The cargo home a build in this environment reads crate sources from:
 /// `CARGO_HOME`, else `$HOME/.cargo`. A relative `CARGO_HOME` is refused:
