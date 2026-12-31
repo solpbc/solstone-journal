@@ -3,20 +3,23 @@
 
 //! Safe movement of facet-scoped entity directories.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use jiff::Timestamp;
 use serde_json::{Map, Value};
-use solstone_core_entity::facet_links::{FolderState, LinkDirs, LinkFieldPolicy};
-use solstone_core_entity::{read_entity_identity, read_identity_map};
-use solstone_core_entity_matching::{entity_slug, normalize_resolution_query};
+use solstone_core_entity::facet_links::{
+    FolderState, LinkDirs, LinkEntry, LinkFieldPolicy, LinkFolderError,
+};
+use solstone_core_entity::{identity_names, read_entity_identity, read_identity_map};
+use solstone_core_entity_matching::{entity_slug, ids_for_name, normalize_resolution_query};
 use solstone_core_time::Precision;
 
 use crate::hold_facet_trust_lock;
 
 use super::declaration::require_declared_facet;
 use super::error::FacetEntityWriteError;
-use super::facet_entities::{ScopedFacetEntity, list_scoped_facet_entities};
+use super::facet_entities::ScopedFacetEntity;
 use super::hidden_names::queue_facet_detections;
 use super::identity::read_facet_entity_link;
 use super::write::save_facet_entity_link;
@@ -49,26 +52,120 @@ pub struct FacetEntityMoveResult {
     pub left_detached: bool,
 }
 
-/// The entity a written name links in a facet, if any.
+fn is_named(identity: &Value, name: &str) -> bool {
+    let own = identity.get("name").and_then(Value::as_str);
+    normalize_resolution_query(own.unwrap_or_default()) == normalize_resolution_query(name)
+}
+
+/// The entity a written name links, if any, among a facet's readable `links`.
 ///
 /// The link folder is a label, not an identity: a name can change after the
 /// link is written, so the linked identities are matched by name first.
 fn linked_entity_for_name(
     journal_root: &Path,
-    facet_dir: &str,
+    links: &[LinkEntry],
     entity_name: &str,
 ) -> Result<Option<String>, FacetEntityWriteError> {
-    let wanted = normalize_resolution_query(entity_name);
-    let mut named = list_scoped_facet_entities(journal_root, facet_dir, true, true)?;
-    named.retain(|entity| {
-        let name = entity
-            .identity
-            .get("name")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        normalize_resolution_query(name) == wanted
-    });
+    let live = read_identity_map(journal_root)?.resolved;
+    let mut named = Vec::new();
+    for link in links {
+        if let Some(entity_dir) = live.get(&link.entity_id)
+            && let Some(identity) = read_entity_identity(journal_root, entity_dir)?
+            && is_named(identity.value(), entity_name)
+        {
+            named.push(ScopedFacetEntity {
+                entity_id: link.entity_id.clone(),
+                entity_dir: entity_dir.clone(),
+                relationship_dir: link.dir.clone(),
+                relationship: link.value.clone(),
+                detached: link.detached(),
+                blocked: identity.value().get("blocked") == Some(&Value::Bool(true)),
+                identity: identity.value().clone(),
+            });
+        }
+    }
     Ok(one_named(entity_name, named)?.map(|entity| entity.entity_id))
+}
+
+/// Every live entity that has a written name, linked in the facet or not.
+fn live_entities_named(
+    journal_root: &Path,
+    entity_name: &str,
+) -> Result<BTreeSet<String>, FacetEntityWriteError> {
+    let mut named = BTreeSet::new();
+    for (entity_id, entity_dir) in read_identity_map(journal_root)?.resolved {
+        if read_entity_identity(journal_root, &entity_dir)?
+            .is_some_and(|identity| is_named(identity.value(), entity_name))
+        {
+            named.insert(entity_id);
+        }
+    }
+    Ok(named)
+}
+
+/// The live entity the folder of a written name links, when it goes by another
+/// name now.
+fn linked_entity_for_folder(
+    journal_root: &Path,
+    from: &LinkDirs,
+    folder: &str,
+) -> Result<Option<String>, FacetEntityWriteError> {
+    let FolderState::Link(link) = from.state(folder)? else {
+        return Ok(None);
+    };
+    let live = read_identity_map(journal_root)?.resolved;
+    Ok(live.contains_key(&link.entity_id).then_some(link.entity_id))
+}
+
+fn needs_repair(dirs: &LinkDirs, folder: &str) -> FacetEntityWriteError {
+    LinkFolderError::NeedsRepair {
+        entities: dirs.entities_rel().to_owned(),
+        entity_id: folder.to_owned(),
+    }
+    .into()
+}
+
+/// Refuse while a folder whose link can't be read could be this entity's,
+/// since the move would leave its notes behind. That is one named for its id
+/// or for a name it has now.
+fn check_unreadable_folders(
+    journal_root: &Path,
+    from: &LinkDirs,
+    entity_id: &str,
+    unreadable: &[String],
+) -> Result<(), FacetEntityWriteError> {
+    if unreadable.is_empty() {
+        return Ok(());
+    }
+    let mut own = vec![entity_id.to_owned()];
+    if let Some(entity_dir) = read_identity_map(journal_root)?.resolved.get(entity_id)
+        && let Some(identity) = read_entity_identity(journal_root, entity_dir)?
+    {
+        let entity_type = identity.value().get("type").and_then(Value::as_str);
+        own.extend(
+            identity_names(identity.value()).flat_map(|name| ids_for_name(name, entity_type)),
+        );
+    }
+    match unreadable.iter().find(|folder| own.contains(folder)) {
+        Some(folder) => Err(needs_repair(from, folder)),
+        None => Ok(()),
+    }
+}
+
+/// Remove a folder whose notes the other facet has now. One that is gone but
+/// couldn't be queued for search is removed all the same.
+fn remove_moved_folder(from: &LinkDirs, folder: &str) -> Result<(), FacetEntityWriteError> {
+    let Err(error) = from.remove_folder(folder) else {
+        return Ok(());
+    };
+    if from.state(folder)? != FolderState::Absent {
+        return Err(FacetEntityWriteError::FacetStore(error.into()));
+    }
+    log::warn!(
+        "{} was moved but search was not queued: {error}",
+        from.folder_rel(folder)
+    );
+    Ok(())
 }
 
 /// The first of the linked entities `named` by a name with no type. A person
@@ -83,8 +180,7 @@ pub fn one_named(
         )
     };
     if named.iter().any(is_person) && !named.iter().all(is_person) {
-        let ids: std::collections::BTreeSet<_> =
-            named.into_iter().map(|entity| entity.entity_id).collect();
+        let ids: BTreeSet<_> = named.into_iter().map(|entity| entity.entity_id).collect();
         return Err(FacetEntityWriteError::NameUnclear {
             name: name.to_owned(),
             ids: ids.into_iter().collect(),
@@ -114,8 +210,9 @@ fn now_iso() -> String {
 ///
 /// A linked entity brings every folder that links it, and lands in the folder
 /// named by its id, folding into the link the destination already has. Notes
-/// under a name no link claims move by that name's folder, as they always
-/// have. Without `merge`, a destination that already holds the entity refuses.
+/// under a name no link claims move by that name's folder, and join only a
+/// folder that is nobody's or the same entity's. Without `merge`, a destination
+/// that already holds the entity refuses.
 pub fn move_facet_entity(
     journal_root: &Path,
     entity_name: &str,
@@ -162,9 +259,7 @@ pub fn move_facet_entity_with_options(
     }
     let outcome = {
         let _trust = hold_facet_trust_lock(journal_root)?;
-        if options.leave_detached || options.entity_id.is_some() {
-            require_declared_facet(journal_root, to_facet)?;
-        }
+        require_declared_facet(journal_root, to_facet)?;
         let from = LinkDirs::for_facet(journal_root, from_facet);
         let to = LinkDirs::for_facet(journal_root, to_facet);
         let result =
@@ -181,10 +276,23 @@ pub fn move_facet_entity_with_options(
             .map(str::trim)
             .filter(|name| !name.is_empty());
         let display_label = requested_name.or(requested_id).unwrap_or("");
+        let (links, unreadable) = from.scan()?;
         let resolved_id = match requested_id {
             Some(id) => Some(id.to_owned()),
             None => match requested_name {
-                Some(name) => linked_entity_for_name(journal_root, from_facet, name)?,
+                Some(name) => {
+                    // A damaged folder can be the only one that says who was
+                    // meant, so it is looked for before anyone is chosen.
+                    if !unreadable.is_empty() {
+                        for entity_id in live_entities_named(journal_root, name)? {
+                            check_unreadable_folders(journal_root, &from, &entity_id, &unreadable)?;
+                        }
+                    }
+                    match linked_entity_for_name(journal_root, &links, name)? {
+                        Some(entity_id) => Some(entity_id),
+                        None => linked_entity_for_folder(journal_root, &from, &entity_slug(name))?,
+                    }
+                }
                 None => {
                     return Err(FacetEntityWriteError::EntityNotFound {
                         entity_id: String::new(),
@@ -193,16 +301,29 @@ pub fn move_facet_entity_with_options(
             },
         };
 
-        match resolved_id {
+        let moved = match resolved_id {
             None => {
                 let entity_name = requested_name.unwrap_or("");
                 let entity_dir = entity_slug(entity_name);
-                if from.state(&entity_dir)? == FolderState::Absent {
-                    return Err(FacetEntityWriteError::EntityNotFound {
-                        entity_id: entity_name.to_owned(),
-                    });
+                let not_found = || FacetEntityWriteError::EntityNotFound {
+                    entity_id: entity_name.to_owned(),
+                };
+                // A name with no letters or digits has no folder of its own, and
+                // the path without one is the folder of everybody's.
+                if entity_dir.is_empty() {
+                    return Err(not_found());
                 }
-                if to.state(&entity_dir)? == FolderState::Absent {
+                // An unlinked folder is the entity's it is named for.
+                let entity_id = match from.state(&entity_dir)? {
+                    FolderState::Absent => return Err(not_found()),
+                    FolderState::Link(link) => link.entity_id,
+                    FolderState::Orphan => entity_dir.clone(),
+                    FolderState::Unreadable | FolderState::NotADirectory => {
+                        return Err(needs_repair(&from, &entity_dir));
+                    }
+                };
+                let target = to.state(&entity_dir)?;
+                if target == FolderState::Absent {
                     let store_error = |error: solstone_core_journal_io::PathError| {
                         FacetEntityWriteError::FacetStore(error.into())
                     };
@@ -224,6 +345,11 @@ pub fn move_facet_entity_with_options(
                             name: entity_name.to_owned(),
                         });
                     }
+                    match target {
+                        FolderState::Orphan => {}
+                        FolderState::Link(link) if link.entity_id == entity_id => {}
+                        _ => return Err(needs_repair(&to, &entity_dir)),
+                    }
                     to.fold_into(
                         &from,
                         &entity_dir,
@@ -231,16 +357,19 @@ pub fn move_facet_entity_with_options(
                         LinkFieldPolicy::Merge,
                         &mut |_| Ok(()),
                     )?;
-                    remove_folder(&from, &entity_dir)?;
+                    remove_moved_folder(&from, &entity_dir)?;
                     result(entity_dir, true, false)
                 }
             }
             Some(entity_id) => {
-                let mut folders: Vec<String> = from
-                    .folders_for(&entity_id)?
+                check_unreadable_folders(journal_root, &from, &entity_id, &unreadable)?;
+                let mut folders: Vec<String> = links
                     .into_iter()
+                    .filter(|link| link.entity_id == entity_id)
                     .map(|link| link.dir)
                     .collect();
+                // The folder named by the id leads, so its fields stand.
+                folders.sort_by_key(|dir| *dir != entity_id);
                 if folders.is_empty() {
                     return Err(FacetEntityWriteError::EntityNotFound {
                         entity_id: display_label.to_owned(),
@@ -254,6 +383,11 @@ pub fn move_facet_entity_with_options(
                     folders.iter().map(|dir| (&from, dir.as_str())).collect();
                 // Checked before anything is written, so a refusal changes nothing.
                 to.check_take_in_all(&entity_id, &incoming)?;
+                if options.leave_detached {
+                    // The guard goes in the folder named by the id, which can
+                    // be someone else's.
+                    from.check_placeable(&entity_id)?;
+                }
                 let occupied =
                     to.find(&entity_id)?.is_some() || to.state(&entity_id)? != FolderState::Absent;
                 if occupied && !options.merge {
@@ -292,7 +426,7 @@ pub fn move_facet_entity_with_options(
                 }
 
                 for dir in &folders {
-                    remove_folder(&from, dir)?;
+                    remove_moved_folder(&from, dir)?;
                 }
 
                 // Leave a clean 0-note detached guard in `from_facet` so daily
@@ -314,18 +448,16 @@ pub fn move_facet_entity_with_options(
 
                 result(entity_dir, occupied, left_detached)
             }
+        };
+        for folder in &unreadable {
+            log::warn!(
+                "the link in {} can't be read, so it was left out of a move",
+                from.folder_rel(folder)
+            );
         }
+        moved
     };
     let _ = queue_facet_detections(journal_root, from_facet);
     let _ = queue_facet_detections(journal_root, to_facet);
     Ok(outcome)
-}
-
-#[expect(
-    clippy::disallowed_methods,
-    reason = "not a removal: a facet-entity move keeps the content in the target facet"
-)]
-fn remove_folder(dirs: &LinkDirs, dir: &str) -> Result<(), FacetEntityWriteError> {
-    solstone_core_journal_io::remove_dir_all(dirs.root(), &dirs.folder_rel(dir))
-        .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))
 }

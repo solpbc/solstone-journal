@@ -253,6 +253,8 @@ mod facet_entity_fixture_tests;
 mod facet_entity_move_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod facet_entity_tests;
+#[cfg(test)]
+mod facet_move_safety_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod fixture_tests;
 #[cfg(test)]

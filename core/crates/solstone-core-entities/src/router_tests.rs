@@ -4855,6 +4855,7 @@ async fn update_detected_refuses_unknown_entity() {
 #[tokio::test]
 async fn move_transfers_facet_entity() {
     let j = Journal::new();
+    write(j.path(), "facets/to/facet.json", json!({"title":"to"}));
     seed_entity(j.path(), "a", "Alice");
     seed_facet_entity(j.path(), "from", "a");
     let (status, response) = post(
@@ -8646,6 +8647,11 @@ async fn refusal_sites_batch_3_mutation_conditions_are_exact() {
     );
 
     let destination_conflict = Journal::new();
+    write(
+        destination_conflict.path(),
+        "facets/to/facet.json",
+        json!({"title":"to"}),
+    );
     seed_entity(destination_conflict.path(), "a", "Alice");
     seed_facet_entity(destination_conflict.path(), "from", "a");
     seed_facet_entity(destination_conflict.path(), "to", "a");
@@ -9511,6 +9517,7 @@ async fn every_success_envelope_branch_sets_success_true() {
     }
     {
         let j = Journal::new();
+        write(j.path(), "facets/to/facet.json", json!({"title":"to"}));
         seed_entity(j.path(), "a", "Alice");
         seed_facet_entity(j.path(), "from", "a");
         let (status, body) = post(
