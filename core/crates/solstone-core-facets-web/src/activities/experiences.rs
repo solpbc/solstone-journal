@@ -22,9 +22,9 @@ use solstone_core_facets::{
     ShareDetailPolicy, create_owner_experience, experience_needs_composition, get_experience,
     hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
     list_experiences_in_range, load_experiences, load_experiences_overlapping_day,
-    mutate_experience_activities, observe_facet_declaration, place_activity_records,
-    project_experience_for_share, resolve_default_stream, set_experience_hidden,
-    update_experience_direct,
+    match_default_stream, mutate_experience_activities, observe_facet_declaration,
+    place_activity_records, project_experience_for_share, resolve_default_stream,
+    set_experience_hidden, update_experience_direct,
 };
 use solstone_core_journal_io::is_day_key;
 use solstone_core_system::owner_ask::AskedExperience;
@@ -210,16 +210,13 @@ fn resolve_experience_facet(
 }
 
 fn parse_share_tier(raw: Option<&str>) -> Result<ShareDetailPolicy, Box<Response>> {
-    match raw.unwrap_or("overview").trim().to_lowercase().as_str() {
-        "overview" | "overview_only" => Ok(ShareDetailPolicy::OverviewOnly),
-        "moments" | "overview_moments_media" => Ok(ShareDetailPolicy::OverviewMomentsMedia),
-        "full" | "full_hydrated" | "full_hydrated_detail" => {
-            Ok(ShareDetailPolicy::FullHydratedDetail)
-        }
-        other => Err(Box::new(invalid(http::Detail::Raw(format!(
-            "unsupported share tier `{other}` (expected overview, moments, or full)"
-        ))))),
-    }
+    let token = raw.unwrap_or("overview");
+    ShareDetailPolicy::parse_tier(token).ok_or_else(|| {
+        let token = token.trim().to_lowercase();
+        Box::new(invalid(http::Detail::Raw(format!(
+            "unsupported share tier `{token}` (expected overview, moments, or full)"
+        ))))
+    })
 }
 
 fn unmuted_facets(root: &Path) -> Vec<String> {
@@ -399,7 +396,7 @@ pub(super) async fn index(
     .await
 }
 
-/// `GET /app/activities/api/experiences?facet={slug}&before={day}&limit={n}&from={YYYYMMDD}&to={YYYYMMDD}&include_hidden=0|1&order=desc|asc`
+/// `GET /app/activities/api/experiences?facet={slug}&before={day}&limit={n}&from={YYYYMMDD}&to={YYYYMMDD}&include_hidden=0|1`
 pub(super) async fn list_range(
     State((root, _)): State<(PathBuf, Clock)>,
     RawQuery(query): RawQuery,
@@ -435,7 +432,6 @@ pub(super) async fn list_range(
     }
     let facet = query_value(query.as_deref(), "facet").filter(|s| !s.is_empty());
     let include_hidden = query_value(query.as_deref(), "include_hidden").as_deref() == Some("1");
-    let ascending = query_value(query.as_deref(), "order").as_deref() == Some("asc");
     spawn_blocking_response(OwnerReadRole::ExperiencesList, move || {
         let from_bound = from.as_deref().unwrap_or("00010101");
         let to_bound = to.as_deref().unwrap_or("99991231");
@@ -485,19 +481,11 @@ pub(super) async fn list_range(
         if let Some(ref before_day) = before {
             all.retain(|row| row.anchor_day.as_str() < before_day.as_str());
         }
-        if ascending {
-            all.sort_by(|a, b| {
-                a.started_at
-                    .cmp(&b.started_at)
-                    .then_with(|| a.id.cmp(&b.id))
-            });
-        } else {
-            all.sort_by(|a, b| {
-                b.started_at
-                    .cmp(&a.started_at)
-                    .then_with(|| b.id.cmp(&a.id))
-            });
-        }
+        all.sort_by(|a, b| {
+            b.started_at
+                .cmp(&a.started_at)
+                .then_with(|| b.id.cmp(&a.id))
+        });
         let mut has_more = false;
         let mut next_before: Option<String> = None;
         if let Some(cap) = limit
@@ -862,10 +850,18 @@ pub(super) async fn mutate_activities(
         Ok(f) => f,
         Err(resp) => return *resp,
     };
-    let payload: MutateActivitiesRequest = match serde_json::from_slice(&body) {
+    let mut payload: MutateActivitiesRequest = match serde_json::from_slice(&body) {
         Ok(v) => v,
         Err(error) => return invalid(http::Detail::Raw(format!("invalid JSON body: {error}"))),
     };
+    if let Ok(Some(saved)) = get_experience(&root, &facet, &anchor_day, &exp_id) {
+        for act in &mut payload.add {
+            match_default_stream(&root, &saved, act, true);
+        }
+        for act in &mut payload.remove {
+            match_default_stream(&root, &saved, act, false);
+        }
+    }
     let mutation = ExperienceActivitiesMutation {
         add: payload.add,
         remove: payload.remove,
@@ -1560,6 +1556,74 @@ mod tests {
                 missing,
                 "{rows}"
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn an_activity_with_no_stream_is_added_and_removed_by_the_name_that_made_it() {
+        let dir = TempDir::new().unwrap();
+        create_facet(dir.path(), "garden", "Garden", "", "#6366f1", "", None).unwrap();
+        // The walk was recorded straight into the day's folder, which readers call `_default`.
+        std::fs::create_dir_all(dir.path().join("chronicle/20260304/180000_600")).unwrap();
+        for (id, segments) in [("dinner", json!([])), ("walk", json!(["180000_600"]))] {
+            let row = json!({"id": id, "activity": "social", "title": id, "segments": segments});
+            let row = row.as_object().unwrap().clone();
+            let _ = append_activity_record(dir.path(), "garden", "20260304", row).unwrap();
+        }
+        let app = super::super::routes(dir.path().to_path_buf(), Clock::owner(dir.path()));
+        let named = |id: &str| json!({"day": "20260304", "stream": "default", "id": id});
+        let body = json!({
+            "primary_facet": "garden",
+            "activities": [named("dinner"), named("walk")],
+        });
+        let (status, created) =
+            call(&app, "POST", "/app/activities/api/experiences/create", body).await;
+        assert_eq!(status, StatusCode::CREATED, "{created}");
+        let id = created["experience"]["id"].as_str().unwrap();
+        let uri =
+            format!("/app/activities/api/day/20260304/experience/{id}/activities?facet=garden");
+        let held = |shown: &Value| {
+            let held = shown["experience"]["hydrated"]["activities"].as_array();
+            let mut held = held
+                .unwrap()
+                .iter()
+                .inspect(|act| assert_ne!(act["missing"], true, "{shown}"))
+                .map(|act| act["title"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>();
+            held.sort();
+            held
+        };
+        for (act, other) in [("dinner", "walk"), ("walk", "dinner")] {
+            for (change, left) in [
+                (json!({"remove": [named(act)]}), vec![other]),
+                (json!({"add": [named(act)]}), vec!["dinner", "walk"]),
+                // One that is there already isn't added twice.
+                (json!({"add": [named(act)]}), vec!["dinner", "walk"]),
+            ] {
+                let (status, shown) = call(&app, "POST", &uri, change.clone()).await;
+                assert_eq!(status, StatusCode::OK, "{change}: {shown}");
+                assert_eq!(held(&shown), left, "{change}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_preview_takes_every_name_of_a_level_of_detail_and_no_other() {
+        let dir = TempDir::new().unwrap();
+        let (app, made) = grouped(&dir, json!({"summary": "A story."})).await;
+        let id = made["id"].as_str().unwrap();
+        for (tier, expected) in [
+            ("overview", StatusCode::OK),
+            ("moments", StatusCode::OK),
+            ("full", StatusCode::OK),
+            ("full_hydrated", StatusCode::OK),
+            ("everything", StatusCode::BAD_REQUEST),
+        ] {
+            let uri = format!(
+                "/app/activities/api/day/20260304/experience/{id}/share-preview?facet=personal&tier={tier}"
+            );
+            let (status, body) = call(&app, "GET", &uri, json!({})).await;
+            assert_eq!(status, expected, "{tier}: {body}");
         }
     }
 
