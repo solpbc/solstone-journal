@@ -9108,7 +9108,8 @@ pub(crate) fn digest(value: &str) -> String {
 /// ✅ So the digest covers what was served — titles, dates, snippets, text,
 /// names, coverage — with every sealed token (`reference`, `message_reference`,
 /// `next_cursor`, `shared_next_cursor`, `span_reference`, `next_reference`,
-/// `continuation`, and journal `link`) and classification label
+/// `continuation`, journal `link`, and one in `facet_references`, whose plain
+/// names stay) and classification label
 /// (`content_kind`, `content_kinds`) excluded, and object keys sorted so a
 /// later field reordering does not silently invalidate every record already
 /// written. ⚠ It is therefore a
@@ -9147,7 +9148,13 @@ pub(crate) fn canonical_content(value: &Value) -> Value {
             keys.sort_unstable();
             let mut canonical = Map::new();
             for key in keys {
-                canonical.insert(key.to_owned(), canonical_content(&fields[key]));
+                let mut content = canonical_content(&fields[key]);
+                if key == "facet_references"
+                    && let Some(references) = content.as_object_mut()
+                {
+                    references.retain(|_, value| value.as_str().is_none_or(crate::names::is_name));
+                }
+                canonical.insert(key.to_owned(), content);
             }
             Value::Object(canonical)
         }
@@ -9210,6 +9217,31 @@ mod literal_tests {
         assert_eq!(with("first".into()), with("second".into()));
         assert_ne!(with(serde_json::Value::Null), with("first".into()));
         assert_ne!(with(serde_json::Value::Null), content_digest(&served));
+    }
+
+    #[test]
+    fn audit_digest_ignores_a_sealed_facet_reference_but_keeps_a_plain_name() {
+        let with = |name: &str, beta: &str| {
+            content_digest(&serde_json::json!({"entities": [{
+                "name": name,
+                "facet_references": {"facet-a": "ada@alpha", "facet-b": beta},
+            }]}))
+        };
+        assert_eq!(with("Ada Ward", "first"), with("Ada Ward", "second"));
+        assert_ne!(with("Ada Ward", "first"), with("Ada Hill", "first"));
+        assert_ne!(with("Ada Ward", "ada@beta"), with("Ada Ward", "ada@gamma"));
+    }
+
+    #[test]
+    fn audit_digest_of_plain_facet_references_stays_as_first_recorded() {
+        let served = serde_json::json!({"entities": [{
+            "name": "Ada Ward",
+            "facet_references": {"facet-a": "ada@alpha", "facet-b": "ada@beta"},
+        }]});
+        assert_eq!(
+            content_digest(&served),
+            "3900598588a6df624723ea2d6c56dd8768143dbd9f4f6be1bc4c863cae0e280e"
+        );
     }
 
     #[test]

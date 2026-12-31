@@ -34683,6 +34683,52 @@ fn a_topic_that_changes_on_its_turn_is_never_where_the_next_page_starts() {
     page_past_a_topic_changed_while_checking(2);
 }
 
+#[test]
+fn listing_someone_again_records_the_same_content_though_their_links_are_new() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    // An id with a space can't be written in a name, so its links are sealed.
+    for facet in ["alpha", "beta"] {
+        for (id, name) in [("ada", "Ada Ward"), ("zoe hart", "Zoe Hart")] {
+            write_entity_fixture(root, facet, id, id, name, Some("Person"), None, None);
+        }
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let read = || {
+        let list = probe(&journal, "list_entities", json!({})).unwrap();
+        let rows = list["entities"].as_array().unwrap();
+        let links = |name: &str| {
+            let row = rows.iter().find(|row| row["name"] == name).unwrap();
+            row["facet_references"].clone()
+        };
+        let digest = recorded_calls(root).remove(0).result.unwrap().digest;
+        (links("Ada Ward"), links("Zoe Hart"), digest)
+    };
+    let (ada, zoe, digest) = read();
+    let (ada_again, zoe_again, again) = read();
+    assert_eq!(ada, json!({FACET_A: "ada@alpha", FACET_B: "ada@beta"}));
+    assert_eq!(ada, ada_again);
+    assert_ne!(
+        zoe[FACET_A], zoe_again[FACET_A],
+        "each read seals a new link"
+    );
+    assert_eq!(digest, again);
+
+    write_entity_fixture(
+        root,
+        "beta",
+        "zoe hart",
+        "zoe hart",
+        "Zoe Hartley",
+        Some("Person"),
+        None,
+        None,
+    );
+    probe(&journal, "list_entities", json!({})).unwrap();
+    let renamed = recorded_calls(root).remove(0).result.unwrap().digest;
+    assert_ne!(digest, renamed);
+}
+
 #[cfg(feature = "glow-dev")]
 mod glow_tests;
 mod place_tests;
