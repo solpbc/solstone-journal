@@ -55,8 +55,10 @@ impl ActivityWindow {
         if let Some(minutes) = relative_minutes(&stamp) {
             return match captured_at {
                 Some(captured) => {
-                    let sent = captured.saturating_sub(minutes * 60);
-                    sent + LEAD_SECONDS >= self.start && sent <= self.end + TRAIL_SECONDS
+                    // Negative when it was sent before midnight.
+                    let sent = i64::from(captured) - i64::from(minutes) * 60;
+                    sent + i64::from(LEAD_SECONDS) >= i64::from(self.start)
+                        && sent <= i64::from(self.end) + i64::from(TRAIL_SECONDS)
                 }
                 None => {
                     let length = (self.end - self.start).div_ceil(60);
@@ -195,5 +197,15 @@ mod tests {
         // Without a capture time the activity length bounds it.
         assert!(!window.is_live("24m", None));
         assert!(window.is_live("Now", captured));
+    }
+
+    #[test]
+    fn a_relative_stamp_is_counted_back_across_midnight() {
+        // 00:05:00 to 00:10:00, captured at 00:06.
+        let window = ActivityWindow::from_segments(&["000500_300"]).unwrap();
+        let captured = Some(6 * 60);
+        // 23:56 the day before, inside the ten-minute lead.
+        assert!(window.is_live("10m", captured));
+        assert!(!window.is_live("300m", captured));
     }
 }

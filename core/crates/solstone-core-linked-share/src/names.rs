@@ -81,8 +81,16 @@ impl PersonRef {
     /// person's names (a bare first name included) counts; anything longer
     /// must name them structurally.
     pub fn is_sender(&self, sender: &str) -> bool {
-        let label = normalize(sender);
-        !label.is_empty() && (self.forms().any(|form| form == label) || self.names(sender))
+        self.goes_by(sender) || self.names(sender)
+    }
+
+    /// Whether a label is exactly one of this person's names, a bare first name
+    /// and a first name with an initial included.
+    pub(crate) fn goes_by(&self, label: &str) -> bool {
+        let label = normalize(label);
+        self.forms()
+            .chain(self.structural_forms())
+            .any(|form| form == label)
     }
 
     /// Whether spoken text mentions this person, a bare first name included.

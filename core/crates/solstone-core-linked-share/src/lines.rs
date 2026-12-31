@@ -4,7 +4,7 @@
 //! Id-tagged source lines with code-settled parties.
 
 use crate::messages::{Party, Thread, ThreadKey};
-use crate::names::PersonRef;
+use crate::names::{PersonRef, normalize};
 use crate::people::Owner;
 use crate::source::{SegmentSource, Utterance, Voice};
 
@@ -85,7 +85,15 @@ pub(crate) fn message_lines(
         .iter()
         .filter(|thread| matched.contains(&thread.key))
     {
-        let one_to_one = thread.title_names(person);
+        // A title that names the person can still be a group's: with a message from
+        // someone else in it, each keeps their own words.
+        let one_to_one = thread.title_names(person)
+            && !thread.messages.iter().any(|message| {
+                matches!(
+                    message.party(person, owner, false),
+                    Party::Other(sender) if !normalize(&sender).is_empty()
+                )
+            });
         for message in thread
             .messages
             .iter()

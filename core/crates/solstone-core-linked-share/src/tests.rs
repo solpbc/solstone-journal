@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 
 use crate::lines::message_lines;
 use crate::matching::{ActivityMatch, Basis, Shape, match_sources, with_neighbours};
-use crate::messages::conversation_threads;
+use crate::messages::{Party, conversation_threads};
 use crate::names::PersonRef;
 use crate::people::Owner;
 use crate::source::{FrameMessage, MessagingFrame, SegmentSource, Utterance, Voice};
@@ -458,6 +458,48 @@ fn message_scope_keeps_only_the_matched_thread_deduplicated() {
         .map(|line| line.render())
         .collect::<Vec<_>>();
     assert_eq!(second, vec!["[m1] Jane Doe: If legal agrees (3:07 PM)"]);
+}
+
+#[test]
+fn a_group_titled_with_the_person_leaves_others_their_own_words() {
+    let speakers = |title: &str, messages: Vec<FrameMessage>| {
+        let sources = vec![segment(
+            SEGMENTS[0],
+            vec![frame(title, "conversation", messages)],
+        )];
+        let (threads, _) = conversation_threads(&sources);
+        let keys = threads.iter().map(|t| t.key.clone()).collect::<Vec<_>>();
+        message_lines(&threads, &keys, SEGMENTS[0], &person(), &owner())
+            .into_iter()
+            .map(|line| line.party)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        speakers(
+            "Jane Doe, Lee Chen",
+            vec![
+                message("Lee Chen", None, "", "My visa fell through"),
+                message("Jane Doe", None, "", "Oh no"),
+                message("Sam Rivera", None, "", "What now?"),
+            ],
+        ),
+        vec![
+            Party::Other("Lee Chen".to_owned()),
+            Party::Person,
+            Party::Owner
+        ]
+    );
+    // A one-to-one often shows no name beside what the other person wrote.
+    assert_eq!(
+        speakers(
+            "Jane Doe",
+            vec![
+                message("", None, "", "Lunch at noon?"),
+                message("Me", Some(true), "", "Yes"),
+            ],
+        ),
+        vec![Party::Person, Party::Owner]
+    );
 }
 
 #[test]

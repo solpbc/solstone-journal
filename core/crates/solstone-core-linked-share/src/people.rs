@@ -82,10 +82,20 @@ impl Owner {
     }
 
     /// Whether a message sender is the owner: "me", "you", or one of the
-    /// owner's names.
+    /// owner's names, a bare first name included.
     pub(crate) fn is_sender(&self, sender: &str) -> bool {
-        matches!(normalize(sender).as_str(), "me" | "you") || self.names.names(sender)
+        is_self(sender) || self.names.is_sender(sender)
     }
+
+    /// The same in a thread with `person`: a name they both go by is theirs,
+    /// as a chat app seldom shows the owner their own name.
+    pub(crate) fn is_sender_beside(&self, person: &PersonRef, sender: &str) -> bool {
+        self.is_sender(sender) && (is_self(sender) || !person.goes_by(sender))
+    }
+}
+
+fn is_self(sender: &str) -> bool {
+    matches!(normalize(sender).as_str(), "me" | "you")
 }
 
 /// Resolve `--person`: an admissible person's entity id exactly, else the one

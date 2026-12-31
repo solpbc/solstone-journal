@@ -72,13 +72,14 @@ impl ThreadMessage {
     }
 
     /// Settle who sent this message. `from_me` decides the owner's side when
-    /// present; otherwise the sender's name does. In a 1:1 thread every
+    /// present; otherwise the sender's name does, and one the person has too
+    /// is the person's. In a 1:1 thread every
     /// message not from the owner is the person's.
     pub(crate) fn party(&self, person: &PersonRef, owner: &Owner, one_to_one: bool) -> Party {
         let sender = self.sender();
         let is_owner = self
             .sent_by_owner()
-            .unwrap_or_else(|| owner.is_sender(sender));
+            .unwrap_or_else(|| owner.is_sender_beside(person, sender));
         if is_owner {
             Party::Owner
         } else if one_to_one || person.is_sender(sender) {
@@ -281,5 +282,35 @@ mod tests {
         distinct.from_me = vec![true, false];
         distinct.senders = vec!["Sam Rivera".into()];
         assert_eq!(distinct.party(&person(), &owner(), false), Party::Owner);
+    }
+
+    #[test]
+    fn a_first_name_is_the_owners_unless_the_person_has_it_too() {
+        let sent_by = |label: &str| ThreadMessage {
+            text: "See you".to_owned(),
+            segment: "150000_300".to_owned(),
+            senders: vec![label.to_owned()],
+            from_me: Vec::new(),
+            timestamps: Vec::new(),
+        };
+        let party = |label: &str, person: &PersonRef, owner: &Owner| {
+            sent_by(label).party(person, owner, false)
+        };
+        assert_eq!(party("Sam", &person(), &owner()), Party::Owner);
+
+        let other_jane = Owner::new(Some("jane_smith".to_owned()), "Jane Smith", &[]);
+        assert_eq!(party("Jane", &person(), &other_jane), Party::Person);
+        assert_eq!(party("Jane Smith", &person(), &other_jane), Party::Owner);
+
+        // A long first name stands for its owner inside longer labels too.
+        let roberta = PersonRef::new("roberta_kim", "Roberta Kim", &[]);
+        let other_roberta = Owner::new(Some("roberta_lane".to_owned()), "Roberta Lane", &[]);
+        for label in ["Roberta", "Roberta Kim"] {
+            assert_eq!(party(label, &roberta, &other_roberta), Party::Person);
+        }
+        assert_eq!(
+            party("Roberta Lane", &roberta, &other_roberta),
+            Party::Owner
+        );
     }
 }
