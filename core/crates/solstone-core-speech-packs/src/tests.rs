@@ -277,7 +277,7 @@ fn catalog_validation_rejects_unsafe_filenames_digests_roles_and_unknown_fields(
     bad_key.members[0].origin_key = "other/path/weights.bin".to_owned();
     assert!(bad_key.validate().is_err());
 
-    // This model's helper can't be told the language, so only packs made for it are admitted.
+    // This pack's helper isn't told the language, so only the two made for it are admitted.
     let mut other_language =
         FamilyDescriptor::from_toml_str(crate::VI_NANO_EXT_R1_RECIPE_TOML).expect("vi");
     other_language.profiles[0].language_tag = "tr".to_owned();
@@ -418,6 +418,17 @@ fn current_host_is_speech_pack_qualified() -> bool {
     )
 }
 
+/// Whether this computer downloads the pack. The Cohere model has one pack for Apple silicon and
+/// another for everything else.
+fn this_host_downloads(family_id: &str) -> bool {
+    let fits = match family_id {
+        crate::COHERE_NANO_COREML_FAMILY_ID => cfg!(target_os = "macos"),
+        crate::COHERE_NANO_EXT_FAMILY_ID => !cfg!(target_os = "macos"),
+        _ => true,
+    };
+    fits && current_host_is_speech_pack_qualified()
+}
+
 #[test]
 fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_and_pin_mismatches()
 {
@@ -430,13 +441,14 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
         NARA_SAR_EXT2_FAMILY_ID,
         crate::PERKUTUT_0_6B_EXT2_FAMILY_ID,
         crate::COHERE_NANO_EXT_FAMILY_ID,
+        crate::COHERE_NANO_COREML_FAMILY_ID,
         crate::JA_HAAS_FAMILY_ID,
     ] {
         let family = catalog
             .family(family_id)
             .unwrap_or_else(|| panic!("missing compiled family {family_id}"));
         for member in &family.members {
-            if current_host_is_speech_pack_qualified() {
+            if this_host_downloads(family_id) {
                 let handle = auth.mint_member(&family.unit, member).unwrap_or_else(|e| {
                     panic!(
                         "qualified host must mint pinned {family_id} member {}: {e}",
@@ -450,7 +462,7 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
             } else {
                 let err = auth
                     .mint_member(&family.unit, member)
-                    .expect_err("unqualified host must fail closed");
+                    .expect_err("a host that doesn't use the pack must fail closed");
                 assert!(matches!(
                     err,
                     SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)

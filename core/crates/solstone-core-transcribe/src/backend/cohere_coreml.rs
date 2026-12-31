@@ -5,7 +5,7 @@
 //! `cohere-coreml-helper` it runs in, reached through
 //! [`solstone_core_speech_wire::CoreMlWorkerSession`].
 //!
-//! Korean and Vietnamese on Apple silicon use it, opened by
+//! The languages it serves on Apple silicon use it, opened by
 //! [`super::speech_worker`]. It compiles on Linux too, so its checks run in the
 //! routine gate.
 
@@ -235,6 +235,20 @@ mod tests {
         for tag in solstone_core_speech_wire::COHERE_LANGUAGE_TAGS {
             let request = open_request(Path::new("/models/cohere"), PROFILE, tag).unwrap();
             assert_eq!(validate_coreml_open_request(&request), Ok(()), "{tag}");
+        }
+        let catalog = sp::SpeechPackCatalog::compiled().unwrap();
+        for family_id in [
+            sp::COHERE_NANO_COREML_FAMILY_ID,
+            sp::COHERE_NANO_EXT_FAMILY_ID,
+        ] {
+            for profile in &catalog.family(family_id).unwrap().profiles {
+                let name = sp::cohere_language_tag(&profile.language_tag).unwrap();
+                assert!(
+                    solstone_core_speech_wire::COHERE_LANGUAGE_TAGS.contains(&name),
+                    "{}",
+                    profile.profile_id
+                );
+            }
         }
     }
 

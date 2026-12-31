@@ -1962,12 +1962,12 @@ mod tests {
             )),
             with_not_offered(offered(State::NotInstalledManual)),
         );
-        // A journal moved to a device these languages aren't offered on. Korean, Japanese and
-        // Vietnamese say so themselves.
+        // A journal moved to a device these languages aren't offered on. Korean, Japanese,
+        // Vietnamese and Arabic say so themselves.
         let not_offered_there = |state: State| {
             let mut waits = with_not_offered(offered(state));
             for (tag, state) in &mut waits {
-                if ["ko", "ja", "vi"].contains(tag) {
+                if ["ko", "ja", "vi", "ar"].contains(tag) {
                     *state = State::NotOfferedYet;
                 }
             }
@@ -3721,7 +3721,7 @@ mod tests {
                     )
                 };
 
-                for tag in ["ko", "ja", "mr", "vi"] {
+                for tag in ["ko", "ja", "mr", "vi", "ar"] {
                     let waits = journal(tag);
                     let shown = settings(&waits);
                     let spoken = shown.speech_language.expect("its own line");
@@ -4413,10 +4413,13 @@ mod tests {
             ("vi", Some("tiếng Việt")),
             ("vi-VN", Some("tiếng Việt")),
             ("vi-Latn", Some("tiếng Việt")),
+            ("ar", Some("العربية")),
+            ("ar-EG", Some("العربية")),
             ("ko-Latn", None),
             ("ja-Latn", None),
             ("mr-Latn", None),
             ("vi-Hani", None),
+            ("ar-Latn", None),
         ] {
             let cfg = json!({
                 "identity": { "language": raw },

@@ -5271,7 +5271,7 @@ module.exports = async function settingsContractCases(crateDir) {
   await test('Settings speech notes and picker name every additional speech language including Korean and Japanese', async () => {
     const dup = (v) => JSON.parse(JSON.stringify(v));
     const baseAnswers = journal();
-    const additionalTags = (process.env.SOLSTONE_ADDITIONAL_SPEECH_TAGS || 'zh-Hans,hi,th,te,my,id,ko,ja,mr,vi')
+    const additionalTags = (process.env.SOLSTONE_ADDITIONAL_SPEECH_TAGS || 'zh-Hans,hi,th,te,my,id,ko,ja,mr,vi,ar')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
@@ -5279,6 +5279,7 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(additionalTags.includes('ja'), 'additional speech tags must include ja');
     assert.ok(additionalTags.includes('mr'), 'additional speech tags must include mr');
     assert.ok(additionalTags.includes('vi'), 'additional speech tags must include vi');
+    assert.ok(additionalTags.includes('ar'), 'additional speech tags must include ar');
 
     const keyFor = (tag) => `journal.window.settings.transcribe.language.name.${tag.toLowerCase().replace(/-/g, '.')}`;
     const makePayload = ({

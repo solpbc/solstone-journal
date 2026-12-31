@@ -1748,15 +1748,15 @@ sha256 = "{}"
                 assert_eq!(handle.unit(), "speech-worker");
                 let catalog =
                     solstone_core_journal_config::speech_language::ReleaseCatalog::default();
-                let ko = catalog.offer_for("ko").unwrap().family_id.unwrap();
-                let vi = catalog.offer_for("vi").unwrap().family_id.unwrap();
+                let families = ["ar", "ko", "vi"]
+                    .map(|tag| catalog.offer_for(tag).unwrap().family_id.unwrap());
                 let downloads_cohere = host != "macos-arm64";
                 assert_eq!(
-                    [ko, vi],
+                    families,
                     if downloads_cohere {
-                        [sp::COHERE_NANO_EXT_FAMILY_ID; 2]
+                        [sp::COHERE_NANO_EXT_FAMILY_ID; 3]
                     } else {
-                        [sp::COHERE_NANO_COREML_FAMILY_ID; 2]
+                        [sp::COHERE_NANO_COREML_FAMILY_ID; 3]
                     }
                 );
                 for family in sp::SpeechPackCatalog::compiled().unwrap().families() {

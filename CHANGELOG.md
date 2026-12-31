@@ -9,6 +9,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - in the sources view, you can now select saved likes from a Bluesky account across days and move them to trash together. your likes on Bluesky stay as they are.
+- transcription now works in Arabic on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings. when your first Arabic recording arrives, your journal downloads about 510 MB of speech files on a mac, or 1.0 GB on linux and windows. Arabic, Korean and Vietnamese share the same files, so they're downloaded once for all three. if your audio goes to confidential processing, nothing is downloaded, and recordings set to Arabic wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
 - in the terminal, `solstone journal experiences update` now takes `--expected-revision`, so it won't write over a change made since you last looked.
 
 ### Changed
@@ -24,7 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone call entities search` now finds entities by their label too.
 - on macs with apple silicon, Korean and Vietnamese transcription now uses one shared set of speech files, a download of about 510 MB. before, each language had its own, about 1.0 GB each. if you have the old files, your journal deletes them after this update and downloads the new ones. recordings in those languages wait until the new files are ready. if you turned off automatic downloads, install the language again under speech packs in settings.
 - on linux and windows, the software that transcribes Korean and Vietnamese now uses less memory. your journal downloads a small update the next time it needs one of those languages, and keeps the speech files you already have. recordings in those languages wait until the update is ready. if you turned off automatic downloads, install the language again under speech packs in settings.
-- when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. except for Korean and Vietnamese on a mac, computers with 8 GB of memory or less start each one as before.
+- when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. on computers with 8 GB of memory or less, only Arabic, Korean and Vietnamese on a mac start sooner.
 
 ### Fixed
 

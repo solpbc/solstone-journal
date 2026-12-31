@@ -1446,6 +1446,10 @@ mod desktop {
             ("vi", "vi-nano-ext", "ko-words", None),
             ("ko", "cohere-nano-ext", "ko-words", Some("ko")),
             ("vi", "cohere-nano-ext", "ko-words", Some("vi")),
+            ("ar", "cohere-nano-ext", "ko-words", Some("ar")),
+            // The model has names of its own for these two.
+            ("en-US", "cohere-nano-ext", "ko-words", Some("en")),
+            ("es-419", "cohere-nano-ext", "ko-words", Some("es")),
         ] {
             let fx = build_fixture(scenario);
             let family = catalog.family(family_id).unwrap();

@@ -190786,6 +190786,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.transcribe.language.name.ar",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172",
+      "namespace": "journal.window.settings.transcribe.language.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.transcribe.language.name.hi",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6869",
       "namespace": "journal.window.settings.transcribe.language.name",

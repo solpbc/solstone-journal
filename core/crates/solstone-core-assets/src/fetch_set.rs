@@ -215,8 +215,8 @@ fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
 /// catalog so that a journal that has one can be moved off it.
 const RETIRED_SPEECH_PACK_UNITS: &[&str] = &["speech-ko-nano-ext", "speech-vi-nano-ext"];
 
-/// Units an Apple silicon Mac never downloads: Korean and Vietnamese run there on
-/// `cohere-nano-coreml` with the helper in the package.
+/// Units an Apple silicon Mac never downloads: their languages run there on `cohere-nano-coreml`
+/// with the helper in the package.
 const MACOS_ARM64_REPLACED_SPEECH_UNITS: &[&str] = &["speech-cohere-nano-ext", "speech-worker-ko"];
 
 fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
@@ -1321,7 +1321,7 @@ mod tests {
             "windows-aarch64",
         ] {
             let set = runtime_fetch_set(qualified).expect("qualified fetch set");
-            // Korean and Vietnamese run on Core ML on a Mac, so nothing else serves them there.
+            // Their languages run on Core ML on a Mac, so nothing else serves them there.
             let on_coreml = |unit: &str| {
                 qualified == "macos-arm64"
                     && matches!(unit, "speech-cohere-nano-ext" | "speech-worker-ko")

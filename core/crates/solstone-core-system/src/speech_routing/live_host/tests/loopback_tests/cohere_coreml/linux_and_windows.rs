@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Korean and Vietnamese on Linux and Windows: one pack for both, made out of the files of the two
-//! it replaces.
+//! The one pack Korean, Vietnamese and Arabic share on Linux and Windows, made out of the files of
+//! the two it replaces.
 //!
 //! As after a real update, the speech program the new pack runs in isn't there yet. It has an
 //! origin of its own, so every request the first one sees is for a pack.
@@ -150,6 +150,28 @@ fn an_installed_pack_moves_over_with_nothing_to_download() {
             assert!(!report.left_superseded_pack, "{case}");
             pc.assert_moved(&service, &languages, requests, &case);
         }
+    }
+}
+
+#[test]
+fn a_language_added_to_the_pack_needs_no_new_files() {
+    for target in TARGETS {
+        let mut pc = Pc::on(target);
+        let compiled = pc.host.packs.clone();
+        pc.host.with_only_korean_and_vietnamese();
+        let journal = pc.host.journal("j", KO);
+        let (service, _) = pc.start(&journal);
+        install(&service, "ko");
+        pc.assert_works_once_the_program_is_here(&service, "ko");
+        let pack = pc.host.generation(NEW);
+        let (before, requests) = (written(&pack), pc.host.origin.requests());
+
+        pc.host.packs = compiled;
+        let (service, report) = pc.start(&journal);
+        assert!(!report.left_superseded_pack, "{target:?}");
+        let origin = &pc.host.origin;
+        assert_added_language_needs_no_files(&service, &pack, &before, origin, requests);
+        assert_eq!(pc.programs.requests(), 1, "{target:?}");
     }
 }
 
@@ -575,7 +597,7 @@ fn an_unfinished_download_carries_on_with_the_new_pack() {
 }
 
 #[test]
-fn settings_shows_one_model_shared_by_both_languages() {
+fn settings_shows_one_model_shared_by_every_offered_language() {
     let pc = Pc::new();
     let journal = pc.host.journal("j", KO);
     let service = pc.build(&journal, UNMETERED, PLENTY);
@@ -591,9 +613,13 @@ fn settings_shows_one_model_shared_by_both_languages() {
     )
     .speech_packs
     .unwrap();
-    for (tag, other) in [("ko", "vi"), ("vi", "ko")] {
+    for (tag, others) in [
+        ("ko", ["vi", "ar"]),
+        ("vi", ["ko", "ar"]),
+        ("ar", ["ko", "vi"]),
+    ] {
         let rows = packs["packs"].as_array().unwrap();
         let row = rows.iter().find(|row| row["tag"] == tag).unwrap();
-        assert_eq!(row["shared_with_offered_tags"], json!([other]), "{row}");
+        assert_eq!(row["shared_with_offered_tags"], json!(others), "{row}");
     }
 }

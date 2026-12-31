@@ -5,9 +5,9 @@ Apple silicon. It speaks the journal's `SPCH` v1 speech-worker framing on
 stdin and stdout, so the host drives it through
 `solstone_core_speech_wire::CoreMlWorkerSession`.
 
-The journal uses it for Korean and Vietnamese. The helper ships inside the
-macOS package, and the `cohere-nano-coreml` speech pack brings the model, one
-download for both languages.
+The journal uses it for Arabic, Korean and Vietnamese. The helper ships inside
+the macOS package, and the `cohere-nano-coreml` speech pack brings the model,
+one download for all of them.
 
 The helper pins upstream FluidAudio 0.18.8 by commit in `Package.swift`, with
 no package traits and no patches. It depends on nothing else.

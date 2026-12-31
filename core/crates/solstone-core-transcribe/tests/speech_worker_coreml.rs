@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Korean and Vietnamese through the bundled Core ML helper, against a mock
-//! helper: where recordings are cut, when the pack's lease is released, and
+//! Speech through the bundled Core ML helper, against a mock helper: which
+//! language it is asked for, where recordings are cut, when the pack's lease is released, and
 //! what happens to windows the helper blanks or can't time.
 //!
 //! `harness = false`: the test binary doubles as the mock helper. It is
@@ -567,6 +567,35 @@ mod unix {
         assert_eq!(pack.opens(), 0);
     }
 
+    /// A journal that had the pack before a language was added has the same files, and the
+    /// language is asked for by the name the model has for it.
+    fn an_installed_pack_opens_in_a_language_added_later() {
+        let pack = Pack::installed("words");
+        let mut before = pack.family.clone();
+        before
+            .profiles
+            .retain(|profile| ["ko", "vi"].contains(&profile.language_tag.as_str()));
+        assert_eq!(before.profiles.len(), 2);
+        let recognizer = recognizer();
+        for (language, name) in [
+            ("ko", "ko"),
+            ("ar", "ar"),
+            ("en-US", "en"),
+            ("es-419", "es"),
+        ] {
+            let profile = format!("cohere-nano-coreml-{language}");
+            let (lease, _) = pack.lease_of(&profile, before.descriptor_digest());
+            transcribe(&recognizer, (language, &profile), &lease, &sound(1, &[])).unwrap();
+            recognizer.flush();
+            let events = pack.events();
+            let open = events.iter().rfind(|line| line.starts_with("OPEN:"));
+            assert!(
+                open.unwrap().ends_with(&format!(":{profile}:{name}")),
+                "{events:?}"
+            );
+        }
+    }
+
     type TestFn = fn();
 
     const TESTS: &[(&str, TestFn)] = &[
@@ -593,6 +622,10 @@ mod unix {
         (
             "nothing_starts_without_the_helper_or_the_exact_pack",
             nothing_starts_without_the_helper_or_the_exact_pack,
+        ),
+        (
+            "an_installed_pack_opens_in_a_language_added_later",
+            an_installed_pack_opens_in_a_language_added_later,
         ),
     ];
 

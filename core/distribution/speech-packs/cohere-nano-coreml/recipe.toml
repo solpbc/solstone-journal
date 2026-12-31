@@ -10,8 +10,58 @@ sample_rate_hz = 16000
 max_window_samples = 320000
 
 [[profiles]]
+profile_id = "cohere-nano-coreml-ar"
+language_tag = "ar"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-de"
+language_tag = "de"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-el"
+language_tag = "el"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-en-US"
+language_tag = "en-US"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-es-419"
+language_tag = "es-419"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-fr"
+language_tag = "fr"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-it"
+language_tag = "it"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
 profile_id = "cohere-nano-coreml-ko"
 language_tag = "ko"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-nl"
+language_tag = "nl"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-pl"
+language_tag = "pl"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-pt"
+language_tag = "pt"
 graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
 
 [[profiles]]

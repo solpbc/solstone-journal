@@ -76,7 +76,7 @@ pub const PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/NOTICE.txt");
 pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_R1_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
-/// Korean and Vietnamese on Linux and Windows: one model that is told the language, for both.
+/// Cohere's languages on Linux and Windows: one model that is told the language, for all of them.
 pub const COHERE_NANO_EXT_R1_RECIPE_TOML: &str =
     include_str!("../../../distribution/speech-packs/cohere-nano-ext-r1/recipe.toml");
 pub const COHERE_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
@@ -99,7 +99,7 @@ pub const VI_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
 pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
 pub const VI_NANO_EXT_R1_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
 
-/// Korean and Vietnamese on Apple silicon: one Core ML model that serves both.
+/// Cohere's languages on Apple silicon: one Core ML model that serves all of them.
 pub const COHERE_NANO_COREML_RECIPE_TOML: &str =
     include_str!("../../../distribution/speech-packs/cohere-nano-coreml/recipe.toml");
 /// This pack's files are mirrored unchanged from upstream, which has no notice file
@@ -115,6 +115,27 @@ pub const JA_HAAS_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/ja-haas-r1/NOTICE.txt");
 pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
 pub const JA_HAAS_R1_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
+
+/// What Cohere's model calls a spoken language of the journal's that it serves. `None` is a
+/// language it isn't used for, and is refused: with any other name it would write another one.
+#[must_use]
+pub fn cohere_language_tag(language_tag: &str) -> Option<&'static str> {
+    Some(match language_tag {
+        "ar" => "ar",
+        "de" => "de",
+        "el" => "el",
+        "en-US" => "en",
+        "es-419" => "es",
+        "fr" => "fr",
+        "it" => "it",
+        "ko" => "ko",
+        "nl" => "nl",
+        "pl" => "pl",
+        "pt" => "pt",
+        "vi" => "vi",
+        _ => return None,
+    })
+}
 
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -526,7 +547,7 @@ impl FamilyDescriptor {
             }
             match self.adapter {
                 AdapterKind::FluidAudioCohereV1 => {
-                    if !["ko", "vi"].contains(&profile.language_tag.as_str())
+                    if cohere_language_tag(&profile.language_tag).is_none()
                         || !core_ml_files.contains(profile.graph_member.as_str())
                         || profile.decoder_member.is_some()
                         || profile.joiner_member.is_some()
@@ -535,11 +556,15 @@ impl FamilyDescriptor {
                     }
                 }
                 AdapterKind::SherpaCohereV1 => {
-                    // The languages with a published pack for this adapter. The released helper
-                    // always asks for `<|ko|>`, and the Vietnamese pack's token file puts
-                    // `<|vi|>` there. It's a hint. The model can write either language with
-                    // either label.
-                    if !["ko", "vi"].contains(&profile.language_tag.as_str())
+                    // A one-language pack isn't told its language. Its helper always asks for
+                    // `<|ko|>`, and the Vietnamese pack's token file puts `<|vi|>` there. Those
+                    // two are the only ones there are.
+                    let served = if self.takes_language_tag() {
+                        cohere_language_tag(&profile.language_tag).is_some()
+                    } else {
+                        ["ko", "vi"].contains(&profile.language_tag.as_str())
+                    };
+                    if !served
                         || !encoder_graphs.contains(profile.graph_member.as_str())
                         || !profile
                             .decoder_member
@@ -1044,18 +1069,70 @@ mod core_ml_catalog_tests {
     }
 
     #[test]
-    fn one_pack_serves_korean_and_vietnamese() {
+    fn each_shared_pack_serves_all_of_coheres_languages() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        for (family_id, prefix) in [
+            (COHERE_NANO_COREML_FAMILY_ID, "cohere-nano-coreml"),
+            (COHERE_NANO_EXT_FAMILY_ID, "cohere-nano-ext-r1"),
+        ] {
+            let family = catalog.family(family_id).unwrap();
+            let served: Vec<&str> = family
+                .profiles
+                .iter()
+                .map(|profile| profile.language_tag.as_str())
+                .collect();
+            assert_eq!(
+                served,
+                [
+                    "ar", "de", "el", "en-US", "es-419", "fr", "it", "ko", "nl", "pl", "pt", "vi"
+                ],
+                "{family_id}"
+            );
+            for tag in served {
+                assert!(
+                    family
+                        .profile_for_demand(&format!("{prefix}-{tag}"), tag)
+                        .is_some(),
+                    "{family_id} {tag}"
+                );
+            }
+        }
         let family = family();
         assert_eq!(family.total_member_bytes(), 509_944_000);
         assert_eq!(family.max_window_samples, 320_000);
-        for (profile, tag) in [
-            (COHERE_NANO_COREML_KO_PROFILE_ID, "ko"),
-            (COHERE_NANO_COREML_VI_PROFILE_ID, "vi"),
-        ] {
-            assert!(family.profile_for_demand(profile, tag).is_some());
-        }
         let generation = family.to_artifact_generation().unwrap();
         assert_eq!(generation.files.len(), 22);
+    }
+
+    #[test]
+    fn a_language_without_a_name_for_the_model_is_refused() {
+        for (tag, name) in [
+            ("en-US", "en"),
+            ("es-419", "es"),
+            ("ar", "ar"),
+            ("pt", "pt"),
+        ] {
+            assert_eq!(cohere_language_tag(tag), Some(name));
+        }
+        // Cohere has Japanese and Chinese too, but other packs serve those.
+        for other in [
+            "ja", "zh-Hans", "en", "es", "en-GB", "AR", "ar-EG", "th", "",
+        ] {
+            assert_eq!(cohere_language_tag(other), None, "{other:?}");
+        }
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        for (family_id, refused) in [
+            (COHERE_NANO_COREML_FAMILY_ID, "ja"),
+            (COHERE_NANO_EXT_FAMILY_ID, "ja"),
+            // Its token file would have the helper write Korean.
+            (KO_NANO_EXT_FAMILY_ID, "ar"),
+            (VI_NANO_EXT_FAMILY_ID, "ar"),
+        ] {
+            let mut family = catalog.family(family_id).unwrap().clone();
+            family.profiles.truncate(1);
+            family.profiles[0].language_tag = refused.to_owned();
+            assert!(family.validate().is_err(), "{family_id} {refused}");
+        }
     }
 
     /// Journals are on these packs. A different digest would have each of them replace its pack.

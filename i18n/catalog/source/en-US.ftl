@@ -31440,6 +31440,8 @@ journal.window.settings.transcribe.language.name.mr = Marathi
 
 journal.window.settings.transcribe.language.name.vi = Vietnamese
 
+journal.window.settings.transcribe.language.name.ar = Arabic
+
 journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run when you choose another supported language.
 
 journal.window.settings.field.label.spoken.language = spoken language

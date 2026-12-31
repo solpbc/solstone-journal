@@ -84,14 +84,16 @@ pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
 /// Model and tokenizer bytes, excluding the notice.
 pub const PERKUTUT_0_6B_EXT2_MODEL_BYTES: u64 = 954_248_964;
-/// One ONNX model for Korean and Vietnamese on Linux and Windows.
+/// One ONNX model for Arabic, Korean and Vietnamese on Linux and Windows.
 pub const COHERE_NANO_EXT_FAMILY_ID: &str = "cohere-nano-ext";
+pub const COHERE_NANO_EXT_AR_PROFILE_ID: &str = "cohere-nano-ext-r1-ar";
 pub const COHERE_NANO_EXT_KO_PROFILE_ID: &str = "cohere-nano-ext-r1-ko";
 pub const COHERE_NANO_EXT_VI_PROFILE_ID: &str = "cohere-nano-ext-r1-vi";
 /// Model and tokenizer bytes, excluding the notice.
 pub const COHERE_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
-/// One Core ML model for Korean and Vietnamese on Apple silicon.
+/// One Core ML model for Arabic, Korean and Vietnamese on Apple silicon.
 pub const COHERE_NANO_COREML_FAMILY_ID: &str = "cohere-nano-coreml";
+pub const COHERE_NANO_COREML_AR_PROFILE_ID: &str = "cohere-nano-coreml-ar";
 pub const COHERE_NANO_COREML_KO_PROFILE_ID: &str = "cohere-nano-coreml-ko";
 pub const COHERE_NANO_COREML_VI_PROFILE_ID: &str = "cohere-nano-coreml-vi";
 /// Every file of the model. Its notice ships with the app.
@@ -571,18 +573,23 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 ];
 
 /// Additional cataloged non-European languages, in canonical display order.
-pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 10] = [
-    "zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "mr", "vi",
+pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 11] = [
+    "zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "mr", "vi", "ar",
 ];
+
+/// Arabic's name for itself. The journal can't be shown in Arabic yet, so the list
+/// [`native_name`] reads doesn't have it.
+const ARABIC_AUTONYM: &str = "العربية";
 
 /// Languages whose recordings wait until their own speech is offered to the journal. The other
 /// additional languages go to the baseline recognizer until then.
-pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr", "vi"];
+pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr", "vi", "ar"];
 
 /// Additional languages whose speech is on for every journal. A language joins this list once its
 /// model has met its accuracy bar, its licence is cleared and its first use has passed.
-pub const OFFERED_LANGUAGE_TAGS: [&str; 9] =
-    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "vi"];
+pub const OFFERED_LANGUAGE_TAGS: [&str; 10] = [
+    "zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "vi", "ar",
+];
 
 /// Desktop targets on which every offered language's speech pack is qualified.
 pub const SPEECH_PACK_QUALIFIED_TARGETS: &[&str] = &[
@@ -903,6 +910,7 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
         ("vi", None | Some("latn")) => "vi",
         ("ko", None | Some("kore" | "hang")) => "ko",
         ("ja", None | Some("jpan")) => "ja",
+        ("ar", None | Some("arab")) => "ar",
         (other, script) => {
             let baseline = BASELINE_LANGUAGES.iter().find(|entry| {
                 entry.primary == other
@@ -928,7 +936,10 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
     };
     CanonicalizeOutcome::Known {
         canonical,
-        autonym: native_name(canonical),
+        autonym: match canonical {
+            "ar" => ARABIC_AUTONYM,
+            _ => native_name(canonical),
+        },
         is_baseline: false,
     }
 }
@@ -1025,6 +1036,7 @@ impl ReleaseCatalog {
             for (tag, profile_id) in [
                 ("ko", COHERE_NANO_COREML_KO_PROFILE_ID),
                 ("vi", COHERE_NANO_COREML_VI_PROFILE_ID),
+                ("ar", COHERE_NANO_COREML_AR_PROFILE_ID),
             ] {
                 catalog = catalog.with_language_pack(tag, COHERE_NANO_COREML_FAMILY_ID, profile_id);
                 for offer in catalog.offers.iter_mut().filter(|offer| offer.tag == tag) {
@@ -1159,6 +1171,17 @@ impl ReleaseCatalog {
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(COHERE_NANO_EXT_FAMILY_ID),
                 profile_id: COHERE_NANO_EXT_VI_PROFILE_ID,
+                model_bytes: Some(COHERE_NANO_EXT_MODEL_BYTES),
+                timing_precision: SpeechTimingPrecision::WordBounds,
+                supports_desktop_local: true,
+                qualified_local_targets: None,
+            },
+            LanguageOffer {
+                tag: "ar",
+                autonym: ARABIC_AUTONYM,
+                release_state: ReleaseOfferState::Dark,
+                family_id: Some(COHERE_NANO_EXT_FAMILY_ID),
+                profile_id: COHERE_NANO_EXT_AR_PROFILE_ID,
                 model_bytes: Some(COHERE_NANO_EXT_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
@@ -1569,6 +1592,11 @@ mod tests {
             ("th-TH", "th", false),
             ("my", "my", false),
             ("my-MM", "my", false),
+            ("ar", "ar", false),
+            ("ar-EG", "ar", false),
+            ("ar_SA", "ar", false),
+            ("ar-Arab-MA", "ar", false),
+            ("ar-001", "ar", false),
             ("id", "id", false),
             ("id-ID", "id", false),
             ("ID-Latn-ID", "id", false),
@@ -1607,6 +1635,7 @@ mod tests {
         assert_eq!(speech_language_autonym("pt-BR"), Some("Português"));
         assert_eq!(speech_language_autonym("de"), Some("Deutsch"));
         assert_eq!(speech_language_autonym("vi"), Some("tiếng Việt"));
+        assert_eq!(speech_language_autonym("ar-EG"), Some("العربية"));
     }
 
     #[test]
@@ -1630,6 +1659,8 @@ mod tests {
             "ru-Latn",
             "ja-Latn",
             "ko-Latn",
+            "ar-Latn",
+            "ar-Hebr-IL",
             "xx-unknown",
             "follow",
         ] {
@@ -1788,12 +1819,17 @@ mod tests {
             }
             assert!(summary.confidential_enabled_tags.is_empty(), "{os}/{arch}");
         }
-        for (os, arch) in [("macos", "aarch64"), ("linux", "aarch64")] {
-            let en = default
-                .evaluate("en-US", os, arch, ActiveSpeechLane::Local, false)
-                .unwrap();
-            assert!(en.target_eligible, "{os}/{arch}");
-            assert_eq!(en.route_tier, RouteTier::Baseline, "{os}/{arch}");
+        // The shared Cohere packs have these languages too, and they stay on the standard engine.
+        for (os, arch, _) in HOSTS.into_iter().filter(|(_, _, eligible)| *eligible) {
+            let host = ReleaseCatalog::for_target(os, arch);
+            for tag in ["en-US", "de", "el", "es-419", "fr", "it", "nl", "pl", "pt"] {
+                let eval = host
+                    .evaluate(tag, os, arch, ActiveSpeechLane::Local, false)
+                    .unwrap();
+                assert!(eval.target_eligible, "{os}/{arch} {tag}");
+                assert_eq!(eval.route_tier, RouteTier::Baseline, "{os}/{arch} {tag}");
+                assert_eq!(host.offer_for(tag).unwrap().family_id, None, "{tag}");
+            }
         }
 
         // Family sharing includes self for family view, excludes self for option view.
@@ -1846,7 +1882,7 @@ mod tests {
 
         // A language the catalog doesn't list is transcribed as before, whatever else is offered.
         for catalog in [&dark, &default] {
-            for raw in ["zh-Hant", "zh-TW", "tr", "ar-EG"] {
+            for raw in ["zh-Hant", "zh-TW", "tr", "fa-IR"] {
                 assert!(catalog.keeps_legacy_dark_follow_mode(&follow(raw)), "{raw}");
                 assert!(
                     !catalog.keeps_legacy_dark_follow_mode(&explicit(raw)),
@@ -1863,6 +1899,7 @@ mod tests {
             ("ja", ["ja", "ja-JP", "ja-Jpan-JP", "ja-Jpan"]),
             ("mr", ["mr", "mr-IN", "mr-Deva-IN", "mr-Deva"]),
             ("vi", ["vi", "vi-VN", "vi-Latn-VN", "vi-Latn"]),
+            ("ar", ["ar", "ar-EG", "ar-Arab-SA", "ar-Arab"]),
         ] {
             let registered = ReleaseCatalog::dark().with_language_pack(tag, "family", "profile");
             for (name, catalog, waits) in [
@@ -1983,7 +2020,7 @@ mod tests {
                 "language": "te",
                 "speech_packs": {
                     "auto_download": false,
-                    "suppressed_languages": [" te_IN ", "en-US", "hi-IN", "ar-EG", "te"],
+                    "suppressed_languages": [" te_IN ", "en-US", "hi-IN", "fa-IR", "te"],
                     "future_field": 7
                 }
             }
@@ -1993,11 +2030,11 @@ mod tests {
         assert!(loaded.is_suppressed("te"));
         assert!(loaded.is_suppressed("te-IN"));
         assert!(loaded.is_suppressed("hi"));
-        assert!(loaded.is_suppressed("ar-EG"));
+        assert!(loaded.is_suppressed("fa-IR"));
         assert!(!loaded.is_suppressed("en-US"));
         assert_eq!(
             loaded.suppressed_list(),
-            vec!["ar-EG".to_owned(), "hi".to_owned(), "te".to_owned()]
+            vec!["fa-IR".to_owned(), "hi".to_owned(), "te".to_owned()]
         );
 
         // Applying keeps sibling transcribe keys and unknown future speech_packs keys.
@@ -2012,7 +2049,7 @@ mod tests {
         assert_eq!(transcribe["speech_packs"]["auto_download"], false);
         assert_eq!(
             transcribe["speech_packs"]["suppressed_languages"],
-            json!(["ar-EG", "hi"])
+            json!(["fa-IR", "hi"])
         );
 
         // Resetting back to default without unknown siblings removes speech_packs cleanly.

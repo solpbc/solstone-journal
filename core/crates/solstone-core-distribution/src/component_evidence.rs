@@ -492,7 +492,7 @@ const SPEECH_WORKER_TARGETS: &[&str] = &[
     "windows-aarch64",
 ];
 
-/// Apple silicon runs Korean and Vietnamese in the bundled Core ML helper instead.
+/// Apple silicon runs its languages in the bundled Core ML helper instead.
 const SPEECH_WORKER_KO_TARGETS: &[&str] = &[
     "linux-x86_64",
     "linux-aarch64",
@@ -5898,7 +5898,7 @@ mod tests {
                 assert_eq!(row.inputs.len(), 22);
             }
             for id in expected_speech_ids {
-                // A Mac runs Korean and Vietnamese on Core ML instead.
+                // A Mac runs their languages on Core ML instead.
                 if target == "macos-arm64"
                     && matches!(id, "speech-cohere-nano-ext" | "speech-worker-ko")
                 {

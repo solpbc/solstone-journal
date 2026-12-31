@@ -43,7 +43,7 @@ pub use catalog::{
     ProfileDescriptor, SpeechPackCatalog, VI_NANO_EXT_FAMILY_ID, VI_NANO_EXT_R1_NOTICE_BYTES,
     VI_NANO_EXT_R1_RECIPE_TOML, VI_NANO_EXT_R1_VI_PROFILE_ID, X_ASR_ZH_EN_EXT2_FAMILY_ID,
     X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES, X_ASR_ZH_EN_EXT2_R1_RECIPE_TOML,
-    X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID,
+    X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID, cohere_language_tag,
 };
 pub use disk::{
     DEFAULT_HEADROOM_BYTES, DiskSpaceProvider, OsDiskSpaceProvider, PackPlan, compute_pack_plan,

@@ -880,6 +880,16 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             return Err(prereq_err("speech_pack_withdrawn"));
         }
 
+        // Only a pack made for it is told the language, by the name the model has for it.
+        let language_tag = if family.takes_language_tag() {
+            let Some(tag) = sp::cohere_language_tag(&profile.language_tag) else {
+                return Err(prereq_err("speech_pack_unknown_profile"));
+            };
+            Some(tag)
+        } else {
+            None
+        };
+
         let launch = match component {
             Some((pin, data_root)) => {
                 let (Some(adapter), Some(helper_protocol)) = (
@@ -916,11 +926,9 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                         expected_vocab_size: family.expected_vocab_size,
                         expected_subsampling_factor: family.expected_subsampling_factor,
                         // A v2 worker refuses any field it doesn't know, and a v4 worker picks its
-                        // own memory profile. Only a pack made for it is told the language.
+                        // own memory profile.
                         memory_profile: None,
-                        language_tag: family
-                            .takes_language_tag()
-                            .then(|| profile.language_tag.clone()),
+                        language_tag: language_tag.map(str::to_owned),
                     },
                     limits: self.limits,
                 }
@@ -930,6 +938,9 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                 if request.lease.generation.generation_id != family.descriptor_digest() {
                     return Err(prereq_err("speech_pack_generation_digest_mismatch"));
                 }
+                let Some(language_tag) = language_tag else {
+                    return Err(prereq_err("speech_pack_unknown_profile"));
+                };
                 let helper = self
                     .bundled_helper
                     .clone()
@@ -940,7 +951,7 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                     open: cohere_coreml::open_request(
                         Path::new(&generation_dir_utf8),
                         request.profile_id,
-                        request.language_tag,
+                        language_tag,
                     )
                     .map_err(|err| map_open_error(&err))?,
                 }

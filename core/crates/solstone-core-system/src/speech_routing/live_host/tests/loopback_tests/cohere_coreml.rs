@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Korean and Vietnamese on Apple silicon: one pack for both, run by the helper that ships with
-//! the app, and the way there from the two packs and the speech program they replace.
+//! The one pack Korean, Vietnamese and Arabic share on Apple silicon, run by the helper that ships
+//! with the app, and the way there from the two packs and the speech program it replaces.
 //!
 //! The packs keep their real names, paths and notices over tiny contents, and the origin serves
 //! the old files too, so a request for one would succeed and be seen.
@@ -13,6 +13,7 @@ use super::*;
 use crate::speech_routing::native_runtime::{NativeSpeechRuntimeProbe, SpeechComponentPin};
 use crate::speech_routing::read_settings_speech_projections;
 use solstone_core_journal_io::hold_shared_lock;
+use std::time::SystemTime;
 
 const KO: &str = r#"{"transcribe":{"language":"ko"}}"#;
 const KO_MANUAL: &str =
@@ -237,6 +238,18 @@ impl Mac {
         self.origin.dripping.store(false, Ordering::Release);
     }
 
+    /// A build from before the shared packs had any language but Korean and Vietnamese.
+    fn with_only_korean_and_vietnamese(&mut self) {
+        for family_id in [
+            sp::COHERE_NANO_EXT_FAMILY_ID,
+            sp::COHERE_NANO_COREML_FAMILY_ID,
+        ] {
+            let profiles = &mut self.packs.get_mut(family_id).unwrap().profiles;
+            profiles.retain(|p| ["ko", "vi"].contains(&p.language_tag.as_str()));
+            assert_eq!(profiles.len(), 2);
+        }
+    }
+
     fn generation(&self, family_id: &str) -> PathBuf {
         self.packs[family_id]
             .to_artifact_generation()
@@ -409,6 +422,41 @@ fn tree(root: &Path) -> Vec<PathBuf> {
     files
 }
 
+/// Korean and Arabic work on `service` from the files Korean already had: nothing was asked for
+/// since `requests`, no file was replaced, and no update is waiting.
+fn assert_added_language_needs_no_files(
+    service: &Service,
+    pack: &Path,
+    before: &[(PathBuf, SystemTime)],
+    origin: &MiniOriginServer,
+    requests: usize,
+) {
+    service.ensure_demand(&demand(service, "ar"), "recording");
+    settle(service);
+    for language_tag in ["ko", "ar"] {
+        assert_ready(service, language_tag, "a language was added");
+        let snapshot = service.probe(&demand(service, language_tag));
+        assert_eq!(snapshot.update_status, PackUpdateStatus::None);
+        assert_eq!(snapshot.transfer.incremental_bytes, Some(0));
+    }
+    assert_eq!(written(pack), before);
+    assert_eq!(origin.requests(), requests);
+}
+
+/// Every file of an installed pack and when it was written.
+fn written(pack: &Path) -> Vec<(PathBuf, SystemTime)> {
+    let mut files: Vec<_> = tree(pack)
+        .into_iter()
+        .map(|file| {
+            let at = fs::metadata(&file).unwrap().modified().unwrap();
+            (file, at)
+        })
+        .collect();
+    files.sort();
+    assert!(!files.is_empty());
+    files
+}
+
 fn turn_off(journal: &Path, language_tag: &str) {
     let config = json!({"transcribe": {
         "language": language_tag,
@@ -458,6 +506,53 @@ fn both_languages_share_one_install_and_no_speech_program() {
     service.remove(binding, &demand(&service, "vi")).unwrap();
     assert!(!files.exists());
     assert_eq!(mac.origin.requests(), 22);
+}
+
+#[test]
+fn a_language_added_to_the_pack_needs_no_new_files() {
+    let mut mac = Mac::new();
+    let compiled = mac.packs.clone();
+    mac.with_only_korean_and_vietnamese();
+    let journal = mac.journal("j", KO);
+    install(&mac.new_build(&journal), "ko");
+    let pack = mac.generation(sp::COHERE_NANO_COREML_FAMILY_ID);
+    let (before, requests) = (written(&pack), mac.origin.requests());
+
+    mac.packs = compiled;
+    let (service, report) = mac.start(&journal);
+    assert!(!report.left_superseded_pack);
+    assert_added_language_needs_no_files(&service, &pack, &before, &mac.origin, requests);
+}
+
+/// The packs nothing installs any more are given up, and never the one in use.
+#[test]
+fn only_the_replaced_packs_are_superseded() {
+    let mac = Mac::new();
+    let journal = mac.journal("j", KO);
+    for (os, arch) in [
+        ("macos", "aarch64"),
+        ("linux", "x86_64"),
+        ("linux", "aarch64"),
+        ("windows", "x86_64"),
+        ("windows", "aarch64"),
+    ] {
+        let catalog = ReleaseCatalog::for_target(os, arch);
+        let service = mac.service(
+            &journal,
+            catalog,
+            None,
+            sp::MeteredConnectionState::Unmetered,
+            PLENTY,
+        );
+        let superseded = superseded_families(&service);
+        for old in [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID] {
+            assert!(superseded.iter().any(|id| id == old), "{os}/{arch}: {old}");
+        }
+        for language_tag in ["ko", "vi", "ar"] {
+            let used = demand(&service, language_tag).family_id;
+            assert!(!superseded.contains(&used), "{os}/{arch}: {used}");
+        }
+    }
 }
 
 #[test]
@@ -585,7 +680,7 @@ fn a_missing_helper_is_a_broken_app_and_downloads_nothing() {
 }
 
 #[test]
-fn settings_shows_one_size_shared_by_both_languages() {
+fn settings_shows_one_size_shared_by_every_offered_language() {
     let mut mac = Mac::new();
     let compiled = sp::SpeechPackCatalog::compiled().unwrap();
     for (family_id, pack) in &mut mac.packs {
@@ -605,7 +700,11 @@ fn settings_shows_one_size_shared_by_both_languages() {
     )
     .speech_packs
     .unwrap();
-    for (tag, other) in [("ko", "vi"), ("vi", "ko")] {
+    for (tag, others) in [
+        ("ko", ["vi", "ar"]),
+        ("vi", ["ko", "ar"]),
+        ("ar", ["ko", "vi"]),
+    ] {
         let row = packs["packs"]
             .as_array()
             .unwrap()
@@ -614,7 +713,7 @@ fn settings_shows_one_size_shared_by_both_languages() {
             .unwrap();
         assert_eq!(row["model_bytes"], 509_944_000, "{row}");
         assert_eq!(row["runtime_bytes"], 0, "{row}");
-        assert_eq!(row["shared_with_offered_tags"], json!([other]), "{row}");
+        assert_eq!(row["shared_with_offered_tags"], json!(others), "{row}");
     }
 }
 

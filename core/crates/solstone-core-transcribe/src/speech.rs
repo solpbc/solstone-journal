@@ -881,6 +881,9 @@ fn is_trailing_punctuation_only(text: &str) -> bool {
                     | '॥'
                     | '။'
                     | '၊'
+                    | '؟'
+                    | '،'
+                    | '؛'
             )
         })
 }
@@ -956,7 +959,7 @@ impl StatementBoundary {
         self.previous_end = end;
         self.last_precision = Some(span.precision);
         self.uses_pause = pause_aware || (!should_break && self.uses_pause);
-        let span_ends_sentence = span.text.trim_end().ends_with(['.', '?', '!'])
+        let span_ends_sentence = span.text.trim_end().ends_with(['.', '?', '!', '؟'])
             || span
                 .text
                 .trim_end()
@@ -1593,6 +1596,11 @@ mod tests {
         };
         assert!(!state.observe(&word(" long", 0.0), None));
         assert!(state.observe(&word(" pause", 5.0), None));
+        // An Arabic question, and an answer right after it.
+        let mut state = StatementBoundary::default();
+        assert!(!state.observe(&word(" وصلت؟", 0.0), None));
+        assert!(state.observe(&word(" نعم،", 0.3), None));
+        assert!(!state.observe(&word(" وصلت", 0.6), None));
     }
 
     #[test]

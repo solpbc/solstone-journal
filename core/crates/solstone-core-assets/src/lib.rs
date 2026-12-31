@@ -820,7 +820,7 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
-    // Core ML conversion of Cohere Transcribe 2 Nano: one model for Korean and Vietnamese on
+    // Core ML conversion of Cohere Transcribe 2 Nano: one model for all of its languages on
     // Apple silicon, declared in `core/distribution/speech-packs/cohere-nano-coreml/recipe.toml`.
     Artifact {
         unit: "cohere-nano-coreml",
@@ -2340,7 +2340,8 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
-    // Optional Korean and Vietnamese pack (`r1`): the Korean pack's model files, unchanged, from
+    // Optional Cohere Transcribe 2 Nano pack (`r1`), one model for all of its languages: the
+    // Korean pack's model files, unchanged, from
     // `core/distribution/speech-packs/cohere-nano-ext-r1/recipe.toml`.
     Artifact {
         unit: "speech-cohere-nano-ext",
