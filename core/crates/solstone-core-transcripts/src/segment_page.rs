@@ -20,7 +20,6 @@ use solstone_core_format::content::conversation::{ConversationMedium, file_mediu
 use solstone_core_format::content::transactions;
 use solstone_core_format::content::{
     ContentResolution, Family, RawPerceptFamily, classify, produce_chunks,
-    produce_raw_percept_chunks,
 };
 use solstone_core_journal_io::paths::{Segment, segment_origin};
 use solstone_core_processing_record::is_transcribe_output;
@@ -251,21 +250,15 @@ fn glow_page(
     })
 }
 
-fn peek_untimed(path: &Path) -> bool {
-    let Ok(file) = File::open(path) else {
-        return false;
-    };
+/// A file's first line, which can say something about every line after it. A
+/// page that starts further on reads it here.
+fn first_record(path: &Path) -> Option<serde_json::Map<String, Value>> {
     use std::io::BufRead;
+    let file = File::open(path).ok()?;
     let mut reader = std::io::BufReader::new(file.take(MAX_TRANSCRIPT_PAGE_BYTES as u64));
     let mut line = String::new();
-    if reader.read_line(&mut line).is_err() {
-        return false;
-    }
-    if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(line.trim()) {
-        map.get("untimed") == Some(&Value::Bool(true))
-    } else {
-        false
-    }
+    reader.read_line(&mut line).ok()?;
+    serde_json::from_str(line.trim()).ok()
 }
 
 /// Read one bounded page of approved transcript text from exactly one segment.
@@ -399,11 +392,15 @@ pub fn read_segment_transcript_page_with_body_policy(
         withhold_womens_health,
         body_policy.map_or(0, |policy| policy.policy_tag),
     )?;
-    let untimed_files: BTreeSet<_> = files
+    let first_records: BTreeMap<_, _> = files
         .iter()
-        .filter(|path| {
-            path.extension().and_then(|ext| ext.to_str()) == Some("jsonl") && peek_untimed(path)
-        })
+        .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("jsonl"))
+        .filter_map(|path| Some((path, first_record(path)?)))
+        .collect();
+    let untimed_files: BTreeSet<_> = first_records
+        .iter()
+        .filter(|(_, record)| record.get("untimed") == Some(&Value::Bool(true)))
+        .map(|(path, _)| *path)
         .collect();
     let untimed = !untimed_files.is_empty() || transaction_time_unknown(segment);
     let (mut source_index, mut byte_offset, mut statement_ordinal) = match cursor {
@@ -541,7 +538,8 @@ pub fn read_segment_transcript_page_with_body_policy(
             let text = if is_left_out(name, line, left_out, withhold_womens_health) {
                 String::new()
             } else {
-                project_line(
+                project_line_after(
+                    first_records.get(path),
                     &segment_origin,
                     name,
                     speech,
@@ -1267,7 +1265,54 @@ fn source_channel(
     }
 }
 
+/// One line of a recording's transcript. Its file's `first` line can say that
+/// only the computer's own sound was recorded, so that an unnamed line isn't
+/// taken for the owner's. Granola's first line is left out: it is an entry of its
+/// own, and each of its lines says who spoke.
+fn speech_line(rel: &str, first: Option<&serde_json::Map<String, Value>>, line: &str) -> String {
+    use solstone_core_format::content::{
+        granola, parse_jsonl_objects, produce_raw_percept_chunks_by_shape,
+    };
+    let records = first
+        .filter(|first| {
+            !first.contains_key("start")
+                && !first.get(granola::HEADER_KEY).is_some_and(Value::is_object)
+        })
+        .cloned()
+        .into_iter()
+        .chain(parse_jsonl_objects(line))
+        .collect::<Vec<_>>();
+    let text = produce_raw_percept_chunks_by_shape(RawPerceptFamily::Audio, Some(rel), &records)
+        .chunks
+        .into_iter()
+        .map(|chunk| chunk.content)
+        .collect::<Vec<_>>()
+        .join("\n");
+    append_speaker_change_warning(&text, line)
+}
+
 fn project_line(
+    segment_origin: &str,
+    name: &str,
+    speech: bool,
+    untimed: bool,
+    line: &str,
+    body_policy: Option<&BodyReadPolicy<'_>>,
+) -> String {
+    project_line_after(
+        None,
+        segment_origin,
+        name,
+        speech,
+        untimed,
+        line,
+        body_policy,
+    )
+}
+
+/// The same, for a line whose file's `first` line is known.
+fn project_line_after(
+    first: Option<&serde_json::Map<String, Value>>,
     segment_origin: &str,
     name: &str,
     speech: bool,
@@ -1290,15 +1335,7 @@ fn project_line(
     let rel = format!("{segment_origin}/{name}");
     match classify(&rel) {
         ContentResolution::Indexed(Family::Audio)
-        | ContentResolution::Unindexed(RawPerceptFamily::Audio) => {
-            let text = produce_raw_percept_chunks(RawPerceptFamily::Audio, &rel, line)
-                .chunks
-                .into_iter()
-                .map(|chunk| chunk.content)
-                .collect::<Vec<_>>()
-                .join("\n");
-            append_speaker_change_warning(&text, line)
-        }
+        | ContentResolution::Unindexed(RawPerceptFamily::Audio) => speech_line(&rel, first, line),
         ContentResolution::Indexed(Family::BodyRecords) => {
             if let Some(policy) = body_policy {
                 // A connection's rules need the row, so a line that isn't one has no text.
@@ -1350,13 +1387,7 @@ fn project_line(
                     .collect::<Vec<_>>()
                     .join("\n")
             } else if speech {
-                let text = produce_raw_percept_chunks(RawPerceptFamily::Audio, &rel, line)
-                    .chunks
-                    .into_iter()
-                    .map(|chunk| chunk.content)
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                append_speaker_change_warning(&text, line)
+                speech_line(&rel, first, line)
             } else {
                 solstone_core_format::content::format_file(
                     solstone_core_format::content::FileFormat::Content(Family::Markdown),
@@ -2930,6 +2961,117 @@ mod tests {
         assert_eq!(second.entries.len(), 10);
         assert_eq!(second.entries[0].text, "**User:** turn 101");
         assert!(second.next.is_none());
+    }
+
+    /// The folder of a segment on `20260914`, made in `root`.
+    fn segment_folder(root: &std::path::Path, stream: &str) -> std::path::PathBuf {
+        let segment = root
+            .join("chronicle")
+            .join("20260914")
+            .join(stream)
+            .join("090000_300");
+        fs::create_dir_all(&segment).unwrap();
+        segment
+    }
+
+    /// Every page of the only segment on `20260914`, read one after another.
+    fn pages(
+        root: &std::path::Path,
+        speakers: Option<&super::AgentSpeakers>,
+    ) -> Vec<super::SegmentTranscriptPage> {
+        let segment = iter_segments(root, PathOrDay::Day("20260914"))
+            .unwrap()
+            .pop()
+            .unwrap();
+        let mut pages: Vec<super::SegmentTranscriptPage> = Vec::new();
+        loop {
+            let cursor = pages.last().map(|page| page.next.as_ref());
+            if cursor == Some(None) {
+                return pages;
+            }
+            pages.push(
+                read_segment_transcript_page(&segment, cursor.flatten(), speakers, None).unwrap(),
+            );
+        }
+    }
+
+    #[test]
+    fn a_computer_only_recording_names_no_one_as_the_owner_on_any_page() {
+        for header in [
+            r#"{"audio_sources":["computer"]}"#,
+            r#"{"audio_capture":{"sources":[{"kind":"system","accepted_frames":9},{"kind":"microphone","accepted_frames":0}]}}"#,
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let segment = segment_folder(root.path(), "default");
+            let mut lines = format!("{header}\n");
+            for i in 1..=MAX_TRANSCRIPT_PAGE_ITEMS + 5 {
+                let speaker = if i % 50 == 0 { r#""speaker":2,"# } else { "" };
+                lines.push_str(&format!(
+                    "{{\"start\":\"09:00:01\",{speaker}\"text\":\"line {i}\"}}\n"
+                ));
+            }
+            fs::write(segment.join("audio.jsonl"), lines).unwrap();
+
+            for speakers in [None, Some(speakers())] {
+                let read = pages(root.path(), speakers.as_ref());
+                assert_eq!(
+                    read.iter()
+                        .map(|page| page.entries.len())
+                        .collect::<Vec<_>>(),
+                    [MAX_TRANSCRIPT_PAGE_ITEMS, 5],
+                    "{header}"
+                );
+                for (at, entry) in read.iter().flat_map(|page| &page.entries).enumerate() {
+                    let i = at + 1;
+                    let who = if i % 50 == 0 {
+                        "Speaker 2"
+                    } else {
+                        "Someone else"
+                    };
+                    assert_eq!(
+                        entry.text,
+                        format!("[09:00:01] {who}: line {i}"),
+                        "{header}"
+                    );
+                    assert_eq!(entry.channel, "Transcript");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_granola_note_shows_its_notes_once_and_its_speakers_on_every_page() {
+        let root = tempfile::tempdir().unwrap();
+        let segment = segment_folder(root.path(), "import.granola.not_abcdefghijk123");
+        // Granola says who spoke, so where the sound came from adds nothing.
+        let mut lines = String::from(
+            "{\"granola\":{\"title\":\"Planning\"},\"audio_sources\":[\"computer\"]}\n",
+        );
+        let who = |i: usize| ["Granola: me", "Granola: Speaker A"][i % 2];
+        for i in 1..=MAX_TRANSCRIPT_PAGE_ITEMS + 4 {
+            lines.push_str(&format!(
+                "{{\"start\":\"09:00:01\",\"source_ms\":{i},\"speaker\":\"{}\",\"text\":\"line {i}\"}}\n",
+                who(i)
+            ));
+        }
+        fs::write(segment.join("audio.jsonl"), lines).unwrap();
+
+        let read = pages(root.path(), None);
+        assert_eq!(read.len(), 2);
+        assert_eq!(
+            read[0].entries[0].text,
+            "Granola meeting notes (not spoken):\n\ntitle:\nPlanning"
+        );
+        let spoken = read
+            .iter()
+            .flat_map(|page| &page.entries)
+            .skip(1)
+            .map(|entry| entry.text.clone())
+            .collect::<Vec<_>>();
+        let expected = (1..=MAX_TRANSCRIPT_PAGE_ITEMS + 4)
+            .map(|i| format!("[09:00:01] {}: line {i}", who(i)))
+            .collect::<Vec<_>>();
+        assert_eq!(spoken, expected);
     }
 
     #[test]

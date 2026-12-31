@@ -125,6 +125,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
 - in search, after a blank line, the rest of an activity's description or details could run into its story, and a line in the story that began with "Topics:" could be missing. now each part is in its place.
 - on the memories view, one damaged part of an entry, such as its summary or topics, could hide the others. now you see the others, and the view names the file it couldn't read.
+- in a recording of only your computer's sound, an agent now reads a voice with no name as "someone else", so it isn't taken for you.
 
 ## [2.0.126] - 2026-12-30
 
