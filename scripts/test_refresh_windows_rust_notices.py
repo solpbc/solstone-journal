@@ -503,6 +503,13 @@ class RegistryAdditionOutsideClosure(unittest.TestCase):
         for license in ("MIT OR Apache-2.0", "MIT/Apache-2.0", "(MIT OR Apache-2.0) AND Unicode-3.0", "MIT OR Apache-2.0 OR BSD-1-Clause"):
             refresh.require_permissive_additions(self.meta(license), [self.added()])
 
+    def test_bzip2s_own_licence_is_admitted(self):
+        refresh.require_permissive_additions(self.meta("bzip2-1.0.6"), [self.added()])
+        # Only that one: an identifier is never matched by how it starts.
+        for license in ("bzip2-1.0.5", "bzip2", "bzip2-1.0.6 AND GPL-2.0-only"):
+            with self.assertRaisesRegex(refresh.RefreshError, "permissive"):
+                refresh.require_permissive_additions(self.meta(license), [self.added()])
+
     def test_copyleft_or_missing_licence_refuses(self):
         for license in ("GPL-3.0-only", "MIT OR LGPL-2.1",
                         "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT", "", None):

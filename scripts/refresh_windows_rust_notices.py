@@ -1511,6 +1511,8 @@ PERMISSIVE_LICENSE_IDS = frozenset(
         "Unicode-DFS-2016",
         "Unlicense",
         "Zlib",
+        # libbz2-rs-sys keeps bzip2's own BSD-style licence, as core/deny.toml says.
+        "bzip2-1.0.6",
     }
 )
 LICENSE_FILE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE")
