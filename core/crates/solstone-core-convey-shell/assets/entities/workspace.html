@@ -4331,10 +4331,14 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
   // The notes a page of an entity's has in one facet, hidden ones too: id to
   // content and hidden.
+  // A note that several facets have is one row, with each facet's own in `copies`.
   function entitiesNotesIn(page, facet) {
     const notes = new Map();
-    (page?.items || []).forEach((note) => { if (note.facet === facet) notes.set(note.id, { content: note.content, hidden: false }); });
-    (page?.hidden_items || []).forEach((note) => { if (note.facet === facet) notes.set(note.id, { content: note.content, hidden: true }); });
+    const add = (rows, hidden) => (rows || []).flatMap((row) => row.copies || [row]).forEach((note) => {
+      if (note.facet === facet) notes.set(note.id, { content: note.content, hidden });
+    });
+    add(page?.items, false);
+    add(page?.hidden_items, true);
     return notes;
   }
 
@@ -4821,7 +4825,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     if (from.startsWith(`${entityNotesUrl(entity.id)} `)) return journalMoments.filterFacet === 'all' && journalMoments.items.length >= journalMoments.total;
     return from === url
       || (from === chosenEntityUrl(entity, '/history') && journalDetailTabState.active === 'manage')
-      || (from === chosenEntityUrl(entity, '/faces') && facesPanel.read);
+      || (from === chosenEntityUrl(entity, '/faces') && facesPanel.read && facesPanel.data?.state !== 'none');
   }
 
   async function readOnReturn() {
@@ -4843,6 +4847,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // A change that ended in a lock hasn't been looked for yet.
   function askAfterRest({ state }) {
     return rested && state === 'unconfirmed' ? askEntityDoubts(ctx.view, pageShows) : undefined;
+  }
+  // The page doesn't read this after all: by its record now, there is none.
+  function pageLeavesOut(url) {
+    return askEntityDoubts(ctx.view, (from) => from !== url);
   }
   // A change from an earlier visit has ended, which what is shown may not know. Answers
   // false when it couldn't be read.
@@ -5397,7 +5405,10 @@ async function loadLinkedinConnection(entity, boxId, { again = false } = {}) {
     box.hidden = true;
     box.replaceChildren();
   }
-  if (none) return;
+  if (none) {
+    if (entity?.id) pageLeavesOut(linkedinUrl(entity));
+    return;
+  }
   try {
     const { connection } = await apiJson(linkedinUrl(entity));
     if (request !== linkedinRequest) return;
@@ -6592,6 +6603,18 @@ function journalEditorSlot(key) {
   return journalEditors.get(key);
 }
 
+// A note's editor goes with its row. What was being written in it is shown on its own
+// until the note is back, or the owner discards it.
+function dropNoteEditors(entity, rows) {
+  const here = new Set(rows.map((row) => `note:${row.facet}:${row.id}`));
+  [...journalEditors].forEach(([name, slot]) => {
+    if (!name.startsWith('note:') || here.has(name)) return;
+    const keys = [...writing.values()].filter((one) => one.slot === slot).map(({ key }) => key());
+    carryWords(entity.id, (key) => keys.includes(key));
+    journalEditors.delete(name);
+  });
+}
+
 // Draws around the field the owner is in: a field that is moved loses the
 // focus and the caret.
 function keepingField(draw) {
@@ -6872,6 +6895,8 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
   const filtersEl = document.getElementById('journal-notes-filters');
   const hiddenEl = document.getElementById('journal-hidden-notes');
   if (!section || !container || !entity?.id) return Promise.resolve();
+  // Hidden or shown since, it has no notes on the page to keep.
+  if (section.hidden || entity.blocked === true) again = false;
   // Read again after a change: the notes shown stay until the new ones come.
   if (again) {
     if (document.getElementById('journal-notes-composer')?.hidden !== false) setupJournalNoteComposer(entity);
@@ -6885,6 +6910,7 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
     setupJournalNoteComposer(entity);
     if (section.hidden) {
       container.replaceChildren();
+      dropNoteEditors(entity, []);
       drawKeptWords(true);
       return Promise.resolve();
     }
@@ -6957,6 +6983,7 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
       const liveFacets = (entity.facets || []).filter((facet) => facet?.muted !== true && facet?.detached !== true);
       renderJournalDetailIndicators(entity, liveFacets, state.allCount);
     }
+    if (!more) dropNoteEditors(entity, state.items);
     keepingField(() => renderJournalMoments(entity, token));
     if (more) return drawKeptWords(true);
     return putNewNoteBack(entity, token).then(() => { if (detailObservationTokenCurrent(token)) drawKeptWords(true); });
@@ -8979,7 +9006,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   // from the keyboard either.
   const editForm = document.getElementById('journal-detail-edit-form');
   if (editForm) editForm.inert = isBlocked;
-  if (isBlocked && before) carryWords(entity.id, (key) => key.startsWith('edit '));
+  if (isBlocked && before) carryWords(entity.id, (key) => /^(edit|new-note) /.test(key));
 
   // Header
   document.getElementById('journal-detail-name').textContent = entity.name;
@@ -11721,8 +11748,8 @@ async function detachFacetSet(asked) {
     const failed = items.slice(done);
     endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
-  await refreshEntitiesAfterMutation({ behind: currentFacet !== facet });
   unsaid = tell();
+  await refreshEntitiesAfterMutation({ behind: currentFacet !== facet });
 
   function tell() {
     const failed = items.slice(done);
@@ -11993,9 +12020,9 @@ async function executeFacetMove(state, toFacet) {
     const failed = items.slice(done);
     endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
-  await reload();
   told = true;
   unsaid = tell();
+  await reload();
 
   function tell() {
     const failed = items.slice(done);
@@ -15087,7 +15114,7 @@ async function runDuplicateMerge(plan) {
           return;
         }
         statuses.set(key, outcome);
-        unsettled = '';
+        unsettled = outcome === 'merged' && index + 1 < t ? window.SolWrites.unsettledText('not_sent') : '';
         if (told) await finishDuplicateReport(report(), { again: true });
       },
     });
@@ -15164,7 +15191,7 @@ async function keepDuplicatesSeparate() {
           }
           return;
         }
-        unsettled = '';
+        unsettled = start + TIDY_HIDE_BATCH < rows.length ? window.SolWrites.unsettledText('not_sent') : '';
         if (told) await finishDuplicateReport(report(), { again: true });
       },
     });
@@ -16220,6 +16247,7 @@ function openFacesPanel(entity) {
   facesPanel.busy = false;
   renderFacesPanel();
   if (entity.photo_state && entity.photo_state !== 'none') loadFacesPanel(entity);
+  else pageLeavesOut(chosenEntityUrl(entity, '/faces'));
 }
 
 function resetFacesPanel() {

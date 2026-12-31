@@ -153,6 +153,7 @@ module.exports = async function facesCases(manifestDir) {
     context.entitiesNotSaved = (result, fallback) => fallback;
     context.notifyNotSaved = () => { throw new Error('the panel shows its own ending'); };
     context.entitiesShowed = () => {};
+    context.pageLeavesOut = () => {};
     context.holdReturn = (work) => work();
     const copyHelpers = workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal'));
     vm.runInContext(copyHelpers, context);

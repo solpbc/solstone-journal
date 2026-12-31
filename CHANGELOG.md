@@ -24,6 +24,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the entities view, notes about someone could be missing after you hid and unhid that person. they're now there right away.
+- if you hid a note while you were changing it, your unsaved words were nowhere to be seen, but the page asked about them when you left. you now see them and can discard them.
+- when an answer came late while you were changing several entities at once, the entities view could tell you twice, or not say that some changes weren't saved. now it tells you once, and tells you if a change wasn't saved.
 - when your journal replaced a note with a newer one, the note kept its old time. it now has the new time.
 - you could merge a place into a person by hand. now your journal tells you why you can't.
 - when you brought in a journal archive, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks who they're about. if you say they're the same person, bring the archive in again to add them.

@@ -5150,6 +5150,141 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(p.byId('journal-detail-name').textContent, 'Person p1');
   });
 
+  // ---- notes and answers that come late, or for something gone
+
+  await test('an entity hidden or shown elsewhere: its notes go, or are there, once the owner is back', async () => {
+    const p = await open('/app/entities/#p1', withNote);
+    const shown = () => [p.visible('journal-detail-moments-section'), p.visible('journal-detail-moments-hidden-notice'), Boolean(noteRow(p))];
+    const reads = () => p.reads(`${ONE}/p1/observations`).length;
+    assert.deepStrictEqual(shown(), [true, false, true]);
+    const before = reads();
+    await linkBack(p, () => { p.j.entities.get('p1').blocked = true; });
+    assert.deepStrictEqual([shown(), reads()], [[false, true, false], before]);
+    await linkBack(p, () => { p.j.entities.get('p1').blocked = false; });
+    assert.deepStrictEqual(shown(), [true, false, true]);
+  });
+
+  for (const after of ['discarded', 'the note back']) {
+    await test(`a note hidden while its words are being changed, then ${after}: the words show until then, and nothing is asked for later`, async () => {
+      const p = await open('/app/entities/#p1', withNote);
+      const box = () => p.byId('journal-detail-words');
+      noteDo(p, 'edit');
+      const field = noteRow(p).querySelector('textarea');
+      field.value = 'runs reviews';
+      p.doc.dispatch(field, { type: 'input' });
+      noteDo(p, 'hide');
+      await settle();
+      assert.ok(!noteRow(p));
+      assert.ok(p.visible('journal-detail-words') && box().textContent.includes('runs reviews'));
+      if (after === 'discarded') box().querySelector('button').click();
+      else {
+        p.notices.at(-1).buttons[0].onClick();
+        await settle();
+        assert.strictEqual(noteRow(p).querySelector('textarea').value, 'runs reviews');
+        noteRow(p).querySelector('.btn-secondary').click();
+      }
+      assert.ok(!p.visible('journal-detail-words'));
+      p.byId('journal-entity-detail-view').querySelector('[data-entities-action="list"]').click();
+      await settle();
+      assert.deepStrictEqual([asking(p), p.location.hash], [false, '']);
+    });
+  }
+
+  await test('a note two facets have, saved in the second after it was given up on: told as saved on return', async () => {
+    const p = await open('/app/entities/#p1', (j) => {
+      j.entities.get('p1').facets = [j.facetOf('work'), j.facetOf('home')];
+      j.notes = [{ id: 1, entity: 'p1', facet: 'work', content: 'runs planning' }, { id: 2, entity: 'p1', facet: 'home', content: 'runs planning' }];
+      const [, read] = j.reads.find(([address]) => address.test(`${ONE}/p1/observations`));
+      // The same words in both are one row, as the journal has it for the whole page.
+      j.reads.unshift([/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/observations$/, (id, query) => {
+        const page = read(id, query);
+        if (query.get('facet') || new Set(page.items.map((one) => one.content)).size !== 1 || page.items.length < 2) return page;
+        return { ...page, total: 1, all_count: 1, items: [{ ...page.items[0], copies: page.items }] };
+      }]);
+    });
+    noteDo(p, 'edit');
+    noteRow(p).querySelector('textarea').value = 'runs reviews';
+    p.holds.push((call) => call.method === 'PATCH' && /\/home\//.test(call.url));
+    noteRow(p).querySelector('.btn-primary').click();
+    await settle();
+    p.holds.length = 0;
+    p.writes().at(-1).fail(noAnswer());
+    await settle();
+    assert.ok(doubted(p));
+    await linkBack(p, () => { p.j.notes[1].content = 'runs reviews'; });
+    assert.ok(!doubted(p));
+    assert.strictEqual(noteRow(p).dataset.foldedCopies, '2');
+  });
+
+  await test('the last face turned down after it was given up on: the change is asked about on return', async () => {
+    const p = await open('/app/entities/#p1', (j) => {
+      withFaces(j);
+      j.faces.get('p1').faces = [face(1)];
+    });
+    p.j.next = { commit: false, reply: noAnswer };
+    faceButtons(p, 'reject')[0].click();
+    await settle();
+    assert.ok(faceLine(p, 'error').textContent.startsWith(unconfirmed(p)));
+    const known = p.reads(`${ONE}/p1/faces`).length;
+    await linkBack(p, () => {
+      p.j.faces.set('p1', { state: 'none', faces: [], default: null, looks: 0, last_action: 'token-1' });
+      p.j.entities.get('p1').photo_state = 'none';
+    });
+    assert.ok(p.reads(`${ONE}/p1/faces`).length > known);
+  });
+
+  // The second of two is answered after it was given up on, with the list being read for it.
+  for (const [name, start, done] of [
+    ['kept out of', async (p) => {
+      p.byId('facet-pick-detach').click();
+      p.byId('confirmDetachBtn').click();
+      await settle();
+    }, (p) => p.window.JournalI18n.render('journal.window.entities.facet.detach.set.done', [['total_quantity', p.window.JournalI18n.cardinalQuantity(2)], ['total', '2'], ['facet_name', 'work']])],
+    ['moved from', async (p) => {
+      p.byId('facet-pick-move').click();
+      await moveTo(p, 'home');
+    }, (p) => p.window.JournalI18n.render('journal.window.settings.clues.banner.moved.many', [['count', '2'], ['to_facet', 'home'], ['from_facet', 'work']])],
+  ]) {
+    await test(`two ${name} a facet, the second answered while the list is read again: told once as done, and nothing stays picked`, async () => {
+      const p = await open('/app/entities/?facet=work', withClub);
+      p.byId('facet-select-btn').click();
+      [0, 1].forEach((at) => cardPick(p, at, true));
+      p.holds.push((call) => call.method !== 'GET' && JSON.stringify([call.url, call.body]).includes('p2'));
+      await start(p);
+      const write = p.writes().at(-1);
+      p.holds.length = 0;
+      p.holds.push((call) => call.method === 'GET' && call.url === `${API}/work`);
+      const reading = () => p.calls.find((call) => call.method === 'GET' && call.url === `${API}/work` && !call.settled);
+      for (let i = 0; i < 120 && !reading(); i += 1) await pass(p, 3000);
+      const list = reading();
+      p.holds.length = 0;
+      await answered(p, write);
+      await answered(p, list);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual(p.notices.map((one) => one.title), [done(p)]);
+      assert.ok(p.byId('facet-pick-bar').hidden);
+    });
+  }
+
+  await test('several pairs, and the first answered after it was given up on: those that weren\'t sent are told as not sent', async () => {
+    const { p, write } = await heldMerge([pair(1), pair(2), pair(3)], [0, 1, 2]);
+    p.holds.length = 0;
+    commitPair(p.j, 1);
+    write.answer(ACCEPTED);
+    await settle();
+    assert.ok(dupStatus(p).includes(notSent(p)), dupStatus(p));
+    assert.deepStrictEqual([acceptCalls(p).length, dupChecked(p)], [1, [true, true]]);
+
+    const many = await TIDY['keeping many separate'].open();
+    many.holds.push((call) => call.url === KEEP);
+    await TIDY['keeping many separate'].press(many);
+    await waitDupUnconfirmed(many);
+    many.holds.length = 0;
+    await answered(many, many.writes().at(-1));
+    assert.ok(dupStatus(many).includes(notSent(many)), dupStatus(many));
+    assert.strictEqual(many.j.pairs.length, 10);
+  });
+
   return cases;
 };
 

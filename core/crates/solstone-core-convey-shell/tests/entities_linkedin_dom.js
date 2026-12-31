@@ -37,6 +37,7 @@ module.exports = async function (manifestDir) {
     },
     followChange: followChangeAlone,
     entitiesShowed: () => {},
+    pageLeavesOut: () => {},
     drawnFrom: () => false,
   };
   context.settleChange = settleChangeAlone(context.apiJson);
