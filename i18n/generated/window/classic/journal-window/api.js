@@ -84109,32 +84109,38 @@ const MESSAGES = {
     arguments: [
     ],
   },
-  "journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page": {
+  "journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key": {
     resourceKey: "k12399",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.backlog.verdict.age.unknown": {
+  "journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page": {
     resourceKey: "k12400",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.backlog.verdict.all.caught.up": {
+  "journal.window.system.health.backlog.verdict.age.unknown": {
     resourceKey: "k12401",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.backlog.verdict.caught.up": {
+  "journal.window.system.health.backlog.verdict.all.caught.up": {
     resourceKey: "k12402",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.backlog.verdict.mixed": {
+  "journal.window.system.health.backlog.verdict.caught.up": {
     resourceKey: "k12403",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.system.health.backlog.verdict.mixed": {
+    resourceKey: "k12404",
     formatIntent: "cardinal",
     selectorVar: "stuck_quantity",
     inlineSelectors: ["pending_quantity"],
@@ -84146,15 +84152,6 @@ const MESSAGES = {
     ],
   },
   "journal.window.system.health.backlog.verdict.pending": {
-    resourceKey: "k12404",
-    formatIntent: "cardinal",
-    selectorVar: "quantity",
-    arguments: [
-      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.system.health.backlog.verdict.stale.day": {
     resourceKey: "k12405",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -84163,7 +84160,7 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.system.health.backlog.verdict.stale.hour": {
+  "journal.window.system.health.backlog.verdict.stale.day": {
     resourceKey: "k12406",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -84172,14 +84169,23 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.system.health.backlog.verdict.stale.unknown": {
+  "journal.window.system.health.backlog.verdict.stale.hour": {
     resourceKey: "k12407",
+    formatIntent: "cardinal",
+    selectorVar: "quantity",
+    arguments: [
+      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.system.health.backlog.verdict.stale.unknown": {
+    resourceKey: "k12408",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.system.health.backlog.verdict.stuck": {
-    resourceKey: "k12408",
+    resourceKey: "k12409",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -84188,13 +84194,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.system.health.backlog.verdict.unclear.now": {
-    resourceKey: "k12409",
+    resourceKey: "k12410",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.system.health.index.behind.count": {
-    resourceKey: "k12410",
+    resourceKey: "k12411",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -84203,85 +84209,85 @@ const MESSAGES = {
     ],
   },
   "journal.window.system.health.index.building": {
-    resourceKey: "k12411",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.system.health.index.catching.up": {
     resourceKey: "k12412",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.check.overdue": {
+  "journal.window.system.health.index.catching.up": {
     resourceKey: "k12413",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.checking": {
+  "journal.window.system.health.index.check.overdue": {
     resourceKey: "k12414",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.classification.stalled": {
+  "journal.window.system.health.index.checking": {
     resourceKey: "k12415",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.damage.check": {
+  "journal.window.system.health.index.classification.stalled": {
     resourceKey: "k12416",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.failed.deletions": {
+  "journal.window.system.health.index.damage.check": {
     resourceKey: "k12417",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.failed.files": {
+  "journal.window.system.health.index.failed.deletions": {
     resourceKey: "k12418",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.newer.generation": {
+  "journal.window.system.health.index.failed.files": {
     resourceKey: "k12419",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.ok": {
+  "journal.window.system.health.index.newer.generation": {
     resourceKey: "k12420",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.queued.unavailable": {
+  "journal.window.system.health.index.ok": {
     resourceKey: "k12421",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.repair": {
+  "journal.window.system.health.index.queued.unavailable": {
     resourceKey: "k12422",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.repeated.rebuild": {
+  "journal.window.system.health.index.repair": {
     resourceKey: "k12423",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.index.retained.count": {
+  "journal.window.system.health.index.repeated.rebuild": {
     resourceKey: "k12424",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.system.health.index.retained.count": {
+    resourceKey: "k12425",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -84290,73 +84296,73 @@ const MESSAGES = {
     ],
   },
   "journal.window.system.health.index.unreadable": {
-    resourceKey: "k12425",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.system.health.not.yet.engine": {
     resourceKey: "k12426",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.not.yet.engine.byo": {
+  "journal.window.system.health.not.yet.engine": {
     resourceKey: "k12427",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.not.yet.engine.local": {
+  "journal.window.system.health.not.yet.engine.byo": {
     resourceKey: "k12428",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.not.yet.engine.spp": {
+  "journal.window.system.health.not.yet.engine.local": {
     resourceKey: "k12429",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.not.yet.first.night": {
+  "journal.window.system.health.not.yet.engine.spp": {
     resourceKey: "k12430",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.not.yet.search": {
+  "journal.window.system.health.not.yet.first.night": {
     resourceKey: "k12431",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.unfinished.template.many.days": {
+  "journal.window.system.health.not.yet.search": {
     resourceKey: "k12432",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.unfinished.template.many.one.day": {
+  "journal.window.system.health.unfinished.template.many.days": {
     resourceKey: "k12433",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.system.health.unfinished.template.one": {
+  "journal.window.system.health.unfinished.template.many.one.day": {
     resourceKey: "k12434",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.talent.pulse.body.unavailable": {
+  "journal.window.system.health.unfinished.template.one": {
     resourceKey: "k12435",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.talent.pulse.gap.activities.read": {
+  "journal.window.talent.pulse.body.unavailable": {
     resourceKey: "k12436",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.talent.pulse.gap.activities.read": {
+    resourceKey: "k12437",
     formatIntent: "text",
     arguments: [
       { name: "facet", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84364,20 +84370,20 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.pulse.gap.activity.empty": {
-    resourceKey: "k12437",
+    resourceKey: "k12438",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.pulse.gap.activity.id": {
-    resourceKey: "k12438",
+    resourceKey: "k12439",
     formatIntent: "text",
     arguments: [
       { name: "activity", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.talent.pulse.gap.activity.missing": {
-    resourceKey: "k12439",
+    resourceKey: "k12440",
     formatIntent: "text",
     arguments: [
       { name: "facet", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84385,68 +84391,68 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.pulse.gap.awareness.current": {
-    resourceKey: "k12440",
-    formatIntent: "text",
-    arguments: [
-      { name: "error", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.talent.pulse.gap.awareness.import": {
     resourceKey: "k12441",
     formatIntent: "text",
     arguments: [
       { name: "error", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.pulse.gap.day": {
+  "journal.window.talent.pulse.gap.awareness.import": {
     resourceKey: "k12442",
+    formatIntent: "text",
+    arguments: [
+      { name: "error", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.talent.pulse.gap.day": {
+    resourceKey: "k12443",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.pulse.gap.recent": {
-    resourceKey: "k12443",
+    resourceKey: "k12444",
     formatIntent: "text",
     arguments: [
       { name: "error", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.talent.pulse.gap.segment.id": {
-    resourceKey: "k12444",
+    resourceKey: "k12445",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.pulse.gap.segment.missing": {
-    resourceKey: "k12445",
-    formatIntent: "text",
-    arguments: [
-      { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.talent.pulse.gap.segment.summary": {
     resourceKey: "k12446",
     formatIntent: "text",
     arguments: [
       { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.pulse.gap.sense.invalid": {
+  "journal.window.talent.pulse.gap.segment.summary": {
     resourceKey: "k12447",
     formatIntent: "text",
     arguments: [
       { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.pulse.gap.sense.limit": {
+  "journal.window.talent.pulse.gap.sense.invalid": {
     resourceKey: "k12448",
     formatIntent: "text",
     arguments: [
       { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.pulse.gap.sense.read": {
+  "journal.window.talent.pulse.gap.sense.limit": {
     resourceKey: "k12449",
+    formatIntent: "text",
+    arguments: [
+      { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.talent.pulse.gap.sense.read": {
+    resourceKey: "k12450",
     formatIntent: "text",
     arguments: [
       { name: "segment", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84454,13 +84460,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.pulse.title.unavailable": {
-    resourceKey: "k12450",
+    resourceKey: "k12451",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.story.line.message.owner": {
-    resourceKey: "k12451",
+    resourceKey: "k12452",
     formatIntent: "text",
     arguments: [
       { name: "date", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84468,21 +84474,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.story.line.owner": {
-    resourceKey: "k12452",
+    resourceKey: "k12453",
     formatIntent: "text",
     arguments: [
       { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.talent.story.message.agent": {
-    resourceKey: "k12453",
-    formatIntent: "text",
-    arguments: [
-      { name: "date", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.talent.story.message.owner": {
     resourceKey: "k12454",
     formatIntent: "text",
     arguments: [
@@ -84490,34 +84488,42 @@ const MESSAGES = {
       { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.story.notes.date.missing": {
+  "journal.window.talent.story.message.owner": {
     resourceKey: "k12455",
+    formatIntent: "text",
+    arguments: [
+      { name: "date", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.talent.story.notes.date.missing": {
+    resourceKey: "k12456",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.story.notes.date.missing.sender": {
-    resourceKey: "k12456",
+    resourceKey: "k12457",
     formatIntent: "text",
     arguments: [
       { name: "sender", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.talent.story.notes.heading": {
-    resourceKey: "k12457",
+    resourceKey: "k12458",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.talent.story.notes.recorded": {
-    resourceKey: "k12458",
+    resourceKey: "k12459",
     formatIntent: "text",
     arguments: [
       { name: "date", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.talent.story.notes.recorded.app": {
-    resourceKey: "k12459",
+    resourceKey: "k12460",
     formatIntent: "text",
     arguments: [
       { name: "date", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84525,7 +84531,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.story.speech.named": {
-    resourceKey: "k12460",
+    resourceKey: "k12461",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84533,7 +84539,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.story.speech.numbered": {
-    resourceKey: "k12461",
+    resourceKey: "k12462",
     formatIntent: "text",
     arguments: [
       { name: "speaker", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84541,21 +84547,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.story.speech.owner": {
-    resourceKey: "k12462",
-    formatIntent: "text",
-    arguments: [
-      { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.talent.story.speech.someone": {
     resourceKey: "k12463",
     formatIntent: "text",
     arguments: [
       { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.talent.story.speech.someone.more": {
+  "journal.window.talent.story.speech.someone": {
     resourceKey: "k12464",
+    formatIntent: "text",
+    arguments: [
+      { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.talent.story.speech.someone.more": {
+    resourceKey: "k12465",
     formatIntent: "text",
     arguments: [
       { name: "said", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84563,337 +84569,337 @@ const MESSAGES = {
     ],
   },
   "journal.window.talent.story.speech.unknown": {
-    resourceKey: "k12465",
+    resourceKey: "k12466",
     formatIntent: "text",
     arguments: [
       { name: "quote", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.accessible.name.provider": {
-    resourceKey: "k12466",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.accessible.name.provider.choices": {
     resourceKey: "k12467",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.accessible.name.show.the.last": {
+  "journal.window.thinking.accessible.name.provider.choices": {
     resourceKey: "k12468",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.accessible.name.thinking.options": {
+  "journal.window.thinking.accessible.name.show.the.last": {
     resourceKey: "k12469",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the": {
+  "journal.window.thinking.accessible.name.thinking.options": {
     resourceKey: "k12470",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.brain.action.local.setup": {
+  "journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the": {
     resourceKey: "k12471",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.brain.action.open.thinking": {
+  "journal.window.thinking.brain.action.local.setup": {
     resourceKey: "k12472",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.brain.age.d": {
+  "journal.window.thinking.brain.action.open.thinking": {
     resourceKey: "k12473",
     formatIntent: "text",
     arguments: [
-      { name: "age", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.brain.age.h": {
+  "journal.window.thinking.brain.age.d": {
     resourceKey: "k12474",
     formatIntent: "text",
     arguments: [
       { name: "age", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.brain.age.m": {
+  "journal.window.thinking.brain.age.h": {
     resourceKey: "k12475",
     formatIntent: "text",
     arguments: [
       { name: "age", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.brain.age.s": {
+  "journal.window.thinking.brain.age.m": {
     resourceKey: "k12476",
     formatIntent: "text",
     arguments: [
       { name: "age", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.brain.cant.run.local": {
+  "journal.window.thinking.brain.age.s": {
     resourceKey: "k12477",
+    formatIntent: "text",
+    arguments: [
+      { name: "age", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.brain.cant.run.local": {
+    resourceKey: "k12478",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.brain.register.mismatch": {
-    resourceKey: "k12478",
+    resourceKey: "k12479",
     formatIntent: "text",
     arguments: [
       { name: "register", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.brain.unsupported": {
-    resourceKey: "k12479",
+    resourceKey: "k12480",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.budget.choice.tokens": {
-    resourceKey: "k12480",
-    formatIntent: "text",
-    arguments: [
-      { name: "token_budget", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.budget.endpoint.current": {
     resourceKey: "k12481",
     formatIntent: "text",
     arguments: [
       { name: "token_budget", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.budget.key.current": {
+  "journal.window.thinking.budget.endpoint.current": {
     resourceKey: "k12482",
     formatIntent: "text",
     arguments: [
       { name: "token_budget", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.button.label.cancel": {
+  "journal.window.thinking.budget.key.current": {
     resourceKey: "k12483",
     formatIntent: "text",
     arguments: [
+      { name: "token_budget", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.button.label.check.again": {
+  "journal.window.thinking.button.label.cancel": {
     resourceKey: "k12484",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.check.setup": {
+  "journal.window.thinking.button.label.check.again": {
     resourceKey: "k12485",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.check.this.key": {
+  "journal.window.thinking.button.label.check.setup": {
     resourceKey: "k12486",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.choose.claude": {
+  "journal.window.thinking.button.label.check.this.key": {
     resourceKey: "k12487",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.choose.gemini": {
+  "journal.window.thinking.button.label.choose.claude": {
     resourceKey: "k12488",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.choose.gpt": {
+  "journal.window.thinking.button.label.choose.gemini": {
     resourceKey: "k12489",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.clear.endpoint": {
+  "journal.window.thinking.button.label.choose.gpt": {
     resourceKey: "k12490",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.clear.key": {
+  "journal.window.thinking.button.label.clear.endpoint": {
     resourceKey: "k12491",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.close": {
+  "journal.window.thinking.button.label.clear.key": {
     resourceKey: "k12492",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.days": {
+  "journal.window.thinking.button.label.close": {
     resourceKey: "k12493",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.days.variant2": {
+  "journal.window.thinking.button.label.days": {
     resourceKey: "k12494",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.hours": {
+  "journal.window.thinking.button.label.days.variant2": {
     resourceKey: "k12495",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.instructions": {
+  "journal.window.thinking.button.label.hours": {
     resourceKey: "k12496",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.output": {
+  "journal.window.thinking.button.label.instructions": {
     resourceKey: "k12497",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.run.log": {
+  "journal.window.thinking.button.label.output": {
     resourceKey: "k12498",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.runs": {
+  "journal.window.thinking.button.label.run.log": {
     resourceKey: "k12499",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.save.endpoint": {
+  "journal.window.thinking.button.label.runs": {
     resourceKey: "k12500",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.setup": {
+  "journal.window.thinking.button.label.save.endpoint": {
     resourceKey: "k12501",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.thinking": {
+  "journal.window.thinking.button.label.setup": {
     resourceKey: "k12502",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.thoughts.per.hour": {
+  "journal.window.thinking.button.label.thinking": {
     resourceKey: "k12503",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.try.again": {
+  "journal.window.thinking.button.label.thoughts.per.hour": {
     resourceKey: "k12504",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.try.starting.local.again": {
+  "journal.window.thinking.button.label.try.again": {
     resourceKey: "k12505",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.button.label.turn.on.local": {
+  "journal.window.thinking.button.label.try.starting.local.again": {
     resourceKey: "k12506",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.byo.clear.key.confirm.action": {
+  "journal.window.thinking.button.label.turn.on.local": {
     resourceKey: "k12507",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.byo.clear.key.confirm.body": {
+  "journal.window.thinking.byo.clear.key.confirm.action": {
     resourceKey: "k12508",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.byo.clear.key.confirm.body": {
+    resourceKey: "k12509",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.byo.clear.key.confirm.cancel": {
-    resourceKey: "k12509",
+    resourceKey: "k12510",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.byo.clear.key.confirm.title": {
-    resourceKey: "k12510",
+    resourceKey: "k12511",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.chatgpt.account.signed.in": {
-    resourceKey: "k12511",
+    resourceKey: "k12512",
     formatIntent: "text",
     arguments: [
       { name: "account_email", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.chatgpt.model.lightness": {
-    resourceKey: "k12512",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.chatgpt.signout.confirm.action": {
     resourceKey: "k12513",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.signout.confirm.body": {
+  "journal.window.thinking.chatgpt.signout.confirm.action": {
     resourceKey: "k12514",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.signout.confirm.cancel": {
+  "journal.window.thinking.chatgpt.signout.confirm.body": {
     resourceKey: "k12515",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.signout.confirm.title": {
+  "journal.window.thinking.chatgpt.signout.confirm.cancel": {
     resourceKey: "k12516",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.store.unavailable": {
+  "journal.window.thinking.chatgpt.signout.confirm.title": {
     resourceKey: "k12517",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.training": {
+  "journal.window.thinking.chatgpt.store.unavailable": {
     resourceKey: "k12518",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.chatgpt.training": {
+    resourceKey: "k12519",
     formatIntent: "text",
     arguments: [
       { name: "controls_start", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -84901,113 +84907,113 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.chatgpt.unlink.confirm.action": {
-    resourceKey: "k12519",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.chatgpt.unlink.confirm.body": {
     resourceKey: "k12520",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.unlink.confirm.body.inactive": {
+  "journal.window.thinking.chatgpt.unlink.confirm.body": {
     resourceKey: "k12521",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.unlink.confirm.body.signed.out": {
+  "journal.window.thinking.chatgpt.unlink.confirm.body.inactive": {
     resourceKey: "k12522",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.unlink.confirm.cancel": {
+  "journal.window.thinking.chatgpt.unlink.confirm.body.signed.out": {
     resourceKey: "k12523",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.chatgpt.unlink.confirm.title": {
+  "journal.window.thinking.chatgpt.unlink.confirm.cancel": {
     resourceKey: "k12524",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.column.heading.hour": {
+  "journal.window.thinking.chatgpt.unlink.confirm.title": {
     resourceKey: "k12525",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.column.heading.older.days": {
+  "journal.window.thinking.column.heading.hour": {
     resourceKey: "k12526",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.column.heading.recent.days": {
+  "journal.window.thinking.column.heading.older.days": {
     resourceKey: "k12527",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.column.heading.thoughts": {
+  "journal.window.thinking.column.heading.recent.days": {
     resourceKey: "k12528",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.attestation.checked": {
+  "journal.window.thinking.column.heading.thoughts": {
     resourceKey: "k12529",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.confidential.attestation.checked": {
+    resourceKey: "k12530",
     formatIntent: "text",
     arguments: [
       { name: "checked_at", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.confidential.attestation.failed.detail.legacy": {
-    resourceKey: "k12530",
+    resourceKey: "k12531",
     formatIntent: "text",
     arguments: [
       { name: "attestation_detail", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.confidential.off.body.chatgpt.local.speech": {
-    resourceKey: "k12531",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.off.body.chatgpt.no.speech": {
     resourceKey: "k12532",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.chatgpt.pause.speech": {
+  "journal.window.thinking.confidential.off.body.chatgpt.no.speech": {
     resourceKey: "k12533",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.dynamic.chatgpt": {
+  "journal.window.thinking.confidential.off.body.chatgpt.pause.speech": {
     resourceKey: "k12534",
     formatIntent: "text",
     arguments: [
-      { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.dynamic.endpoint": {
+  "journal.window.thinking.confidential.off.body.dynamic.chatgpt": {
     resourceKey: "k12535",
     formatIntent: "text",
     arguments: [
       { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.dynamic.key": {
+  "journal.window.thinking.confidential.off.body.dynamic.endpoint": {
     resourceKey: "k12536",
+    formatIntent: "text",
+    arguments: [
+      { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.confidential.off.body.dynamic.key": {
+    resourceKey: "k12537",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -85015,239 +85021,239 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.confidential.off.body.dynamic.local": {
-    resourceKey: "k12537",
-    formatIntent: "text",
-    arguments: [
-      { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.confidential.off.body.dynamic.pause": {
     resourceKey: "k12538",
     formatIntent: "text",
     arguments: [
       { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.endpoint.local.speech": {
+  "journal.window.thinking.confidential.off.body.dynamic.pause": {
     resourceKey: "k12539",
     formatIntent: "text",
     arguments: [
+      { name: "speech_clause", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.endpoint.no.speech": {
+  "journal.window.thinking.confidential.off.body.endpoint.local.speech": {
     resourceKey: "k12540",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.endpoint.pause.speech": {
+  "journal.window.thinking.confidential.off.body.endpoint.no.speech": {
     resourceKey: "k12541",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.key.local.speech": {
+  "journal.window.thinking.confidential.off.body.endpoint.pause.speech": {
     resourceKey: "k12542",
     formatIntent: "text",
     arguments: [
-      { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.key.no.speech": {
+  "journal.window.thinking.confidential.off.body.key.local.speech": {
     resourceKey: "k12543",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.key.pause.speech": {
+  "journal.window.thinking.confidential.off.body.key.no.speech": {
     resourceKey: "k12544",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.local.local.speech": {
+  "journal.window.thinking.confidential.off.body.key.pause.speech": {
     resourceKey: "k12545",
     formatIntent: "text",
     arguments: [
+      { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.body.local.no.speech": {
+  "journal.window.thinking.confidential.off.body.local.local.speech": {
     resourceKey: "k12546",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.local.pause.speech": {
+  "journal.window.thinking.confidential.off.body.local.no.speech": {
     resourceKey: "k12547",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.pause.local.speech": {
+  "journal.window.thinking.confidential.off.body.local.pause.speech": {
     resourceKey: "k12548",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.pause.no.speech": {
+  "journal.window.thinking.confidential.off.body.pause.local.speech": {
     resourceKey: "k12549",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.body.pause.pause.speech": {
+  "journal.window.thinking.confidential.off.body.pause.no.speech": {
     resourceKey: "k12550",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.confirm.action.endpoint": {
+  "journal.window.thinking.confidential.off.body.pause.pause.speech": {
     resourceKey: "k12551",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.confirm.action.local": {
+  "journal.window.thinking.confidential.off.confirm.action.endpoint": {
     resourceKey: "k12552",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.confirm.action.pause": {
+  "journal.window.thinking.confidential.off.confirm.action.local": {
     resourceKey: "k12553",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.confirm.action.provider": {
+  "journal.window.thinking.confidential.off.confirm.action.pause": {
     resourceKey: "k12554",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.confidential.off.confirm.action.provider": {
+    resourceKey: "k12555",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.confidential.off.confirm.keep": {
-    resourceKey: "k12555",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.off.confirm.title": {
     resourceKey: "k12556",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.receipt.chatgpt": {
+  "journal.window.thinking.confidential.off.confirm.title": {
     resourceKey: "k12557",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.receipt.endpoint": {
+  "journal.window.thinking.confidential.off.receipt.chatgpt": {
     resourceKey: "k12558",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.receipt.key": {
+  "journal.window.thinking.confidential.off.receipt.endpoint": {
     resourceKey: "k12559",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.confidential.off.receipt.key": {
+    resourceKey: "k12560",
     formatIntent: "text",
     arguments: [
       { name: "provider", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.confidential.off.receipt.local": {
-    resourceKey: "k12560",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.off.receipt.pause": {
     resourceKey: "k12561",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.manual": {
+  "journal.window.thinking.confidential.off.receipt.pause": {
     resourceKey: "k12562",
     formatIntent: "text",
     arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.metered": {
+  "journal.window.thinking.confidential.off.speech.clause.manual": {
     resourceKey: "k12563",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.needs.setup": {
+  "journal.window.thinking.confidential.off.speech.clause.metered": {
     resourceKey: "k12564",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.ready": {
+  "journal.window.thinking.confidential.off.speech.clause.needs.setup": {
     resourceKey: "k12565",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.off.speech.clause.ready.predecessor": {
-    resourceKey: "k12566",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed": {
+  "journal.window.thinking.confidential.off.speech.clause.ready": {
+    resourceKey: "k12566",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.confidential.off.speech.clause.ready.predecessor": {
     resourceKey: "k12567",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.suppressed": {
+  "journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed": {
     resourceKey: "k12568",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.unknown": {
+  "journal.window.thinking.confidential.off.speech.clause.suppressed": {
     resourceKey: "k12569",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.unknown.generic": {
+  "journal.window.thinking.confidential.off.speech.clause.unknown": {
     resourceKey: "k12570",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.off.speech.clause.unsupported.host": {
-    resourceKey: "k12571",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.unsupported.language": {
+  "journal.window.thinking.confidential.off.speech.clause.unknown.generic": {
+    resourceKey: "k12571",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.confidential.off.speech.clause.unsupported.host": {
     resourceKey: "k12572",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.confidential.off.speech.clause.will.download.model.only": {
+  "journal.window.thinking.confidential.off.speech.clause.unsupported.language": {
     resourceKey: "k12573",
+    formatIntent: "text",
+    arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.confidential.off.speech.clause.will.download.model.only": {
+    resourceKey: "k12574",
     formatIntent: "text",
     arguments: [
       { name: "model_size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -85255,7 +85261,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.confidential.off.speech.clause.will.download.total": {
-    resourceKey: "k12574",
+    resourceKey: "k12575",
     formatIntent: "text",
     arguments: [
       { name: "total_size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -85263,1447 +85269,1447 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.confidential.off.speech.clause.will.use.installed": {
-    resourceKey: "k12575",
+    resourceKey: "k12576",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.confidential.open.portal": {
-    resourceKey: "k12576",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.confidential.setup.status.heading": {
     resourceKey: "k12577",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.setup.trust.heading": {
+  "journal.window.thinking.confidential.setup.status.heading": {
     resourceKey: "k12578",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.confidential.status.unreachable": {
+  "journal.window.thinking.confidential.setup.trust.heading": {
     resourceKey: "k12579",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached": {
+  "journal.window.thinking.confidential.status.unreachable": {
     resourceKey: "k12580",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.a.model.is.running.on.your": {
+  "journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached": {
     resourceKey: "k12581",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.a.model.on.your.device": {
+  "journal.window.thinking.copy.a.model.is.running.on.your": {
     resourceKey: "k12582",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.a.provider": {
+  "journal.window.thinking.copy.a.model.on.your.device": {
     resourceKey: "k12583",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.a.saved.key": {
+  "journal.window.thinking.copy.a.provider": {
     resourceKey: "k12584",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.active": {
+  "journal.window.thinking.copy.a.saved.key": {
     resourceKey: "k12585",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.another.sign.in.finished.first": {
+  "journal.window.thinking.copy.active": {
     resourceKey: "k12586",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.any.openai.compatible.url.your.server": {
+  "journal.window.thinking.copy.another.sign.in.finished.first": {
     resourceKey: "k12587",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.available": {
+  "journal.window.thinking.copy.any.openai.compatible.url.your.server": {
     resourceKey: "k12588",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.bring.your.own.model.sol.pbc": {
+  "journal.window.thinking.copy.available": {
     resourceKey: "k12589",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.can.t.reach.confidential.processing.right": {
+  "journal.window.thinking.copy.bring.your.own.model.sol.pbc": {
     resourceKey: "k12590",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.can.t.verify": {
+  "journal.window.thinking.copy.can.t.reach.confidential.processing.right": {
     resourceKey: "k12591",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.cancel": {
+  "journal.window.thinking.copy.can.t.verify": {
     resourceKey: "k12592",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.changing": {
+  "journal.window.thinking.copy.cancel": {
     resourceKey: "k12593",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal": {
+  "journal.window.thinking.copy.changing": {
     resourceKey: "k12594",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.chatgpt.opened.in.a.new.tab": {
+  "journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal": {
     resourceKey: "k12595",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.check": {
+  "journal.window.thinking.copy.chatgpt.opened.in.a.new.tab": {
     resourceKey: "k12596",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.check.again": {
+  "journal.window.thinking.copy.check": {
     resourceKey: "k12597",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.check.again.before.changing.local.setup": {
+  "journal.window.thinking.copy.check.again": {
     resourceKey: "k12598",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.check.this.key": {
+  "journal.window.thinking.copy.check.again.before.changing.local.setup": {
     resourceKey: "k12599",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.checking": {
+  "journal.window.thinking.copy.check.this.key": {
     resourceKey: "k12600",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.checking.local.setup": {
+  "journal.window.thinking.copy.checking": {
     resourceKey: "k12601",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.checking.the.hardware": {
+  "journal.window.thinking.copy.checking.local.setup": {
     resourceKey: "k12602",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.checking.the.model.before.using.it": {
+  "journal.window.thinking.copy.checking.the.hardware": {
     resourceKey: "k12603",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.checking.the.selected.model.and.your": {
+  "journal.window.thinking.copy.checking.the.model.before.using.it": {
     resourceKey: "k12604",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.claude.key": {
+  "journal.window.thinking.copy.checking.the.selected.model.and.your": {
     resourceKey: "k12605",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.clear.key": {
+  "journal.window.thinking.copy.claude.key": {
     resourceKey: "k12606",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.confidential.processing": {
+  "journal.window.thinking.copy.clear.key": {
     resourceKey: "k12607",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.confidential.processing.is.available": {
+  "journal.window.thinking.copy.confidential.processing": {
     resourceKey: "k12608",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.confidential.processing.isn.t.active.for": {
+  "journal.window.thinking.copy.confidential.processing.is.available": {
     resourceKey: "k12609",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.confidential.processing.isn.t.on.yet": {
+  "journal.window.thinking.copy.confidential.processing.isn.t.active.for": {
     resourceKey: "k12610",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.continue.with.chatgpt": {
+  "journal.window.thinking.copy.confidential.processing.isn.t.on.yet": {
     resourceKey: "k12611",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.correct.the.local.file.access.problem": {
+  "journal.window.thinking.copy.continue.with.chatgpt": {
     resourceKey: "k12612",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.check": {
+  "journal.window.thinking.copy.correct.the.local.file.access.problem": {
     resourceKey: "k12613",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.check.gpu.memory": {
+  "journal.window.thinking.copy.couldn.t.check": {
     resourceKey: "k12614",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.check.gpu.memory.on": {
+  "journal.window.thinking.copy.couldn.t.check.gpu.memory": {
     resourceKey: "k12615",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.check.local.setup": {
+  "journal.window.thinking.copy.couldn.t.check.gpu.memory.on": {
     resourceKey: "k12616",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign": {
+  "journal.window.thinking.copy.couldn.t.check.local.setup": {
     resourceKey: "k12617",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.confirm.that.local.processing": {
+  "journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign": {
     resourceKey: "k12618",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.find.a.supported.gpu": {
+  "journal.window.thinking.copy.couldn.t.confirm.that.local.processing": {
     resourceKey: "k12619",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.finish": {
+  "journal.window.thinking.copy.couldn.t.find.a.supported.gpu": {
     resourceKey: "k12620",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.finish.the.download.for": {
+  "journal.window.thinking.copy.couldn.t.finish": {
     resourceKey: "k12621",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.load.your.chatgpt.models": {
+  "journal.window.thinking.copy.couldn.t.finish.the.download.for": {
     resourceKey: "k12622",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.reach.the.endpoint": {
+  "journal.window.thinking.copy.couldn.t.load.your.chatgpt.models": {
     resourceKey: "k12623",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.reach.your.journal.just": {
+  "journal.window.thinking.copy.couldn.t.reach.the.endpoint": {
     resourceKey: "k12624",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.read.gpu.memory.on": {
+  "journal.window.thinking.copy.couldn.t.reach.your.journal.just": {
     resourceKey: "k12625",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.refresh.the.local.status": {
+  "journal.window.thinking.copy.couldn.t.read.gpu.memory.on": {
     resourceKey: "k12626",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.save.that.choice.try": {
+  "journal.window.thinking.copy.couldn.t.refresh.the.local.status": {
     resourceKey: "k12627",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.sign.out.of.chatgpt": {
+  "journal.window.thinking.copy.couldn.t.save.that.choice.try": {
     resourceKey: "k12628",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.start.signing.in.try": {
+  "journal.window.thinking.copy.couldn.t.sign.out.of.chatgpt": {
     resourceKey: "k12629",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.tell.why.local.setup": {
+  "journal.window.thinking.copy.couldn.t.start.signing.in.try": {
     resourceKey: "k12630",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.couldn.t.verify.the.service.nothing": {
+  "journal.window.thinking.copy.couldn.t.tell.why.local.setup": {
     resourceKey: "k12631",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.default": {
+  "journal.window.thinking.copy.couldn.t.verify.the.service.nothing": {
     resourceKey: "k12632",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.downloading": {
+  "journal.window.thinking.copy.default": {
     resourceKey: "k12633",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.finish.signing.in": {
+  "journal.window.thinking.copy.downloading": {
     resourceKey: "k12634",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.finish.signing.in.with.chatgpt": {
+  "journal.window.thinking.copy.finish.signing.in": {
     resourceKey: "k12635",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.finish.turning.it.on.in.your": {
+  "journal.window.thinking.copy.finish.signing.in.with.chatgpt": {
     resourceKey: "k12636",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.finishing.the.local.change": {
+  "journal.window.thinking.copy.finish.turning.it.on.in.your": {
     resourceKey: "k12637",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.gemini.key": {
+  "journal.window.thinking.copy.finishing.the.local.change": {
     resourceKey: "k12638",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.get.a.key": {
+  "journal.window.thinking.copy.gemini.key": {
     resourceKey: "k12639",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.gpt.key": {
+  "journal.window.thinking.copy.get.a.key": {
     resourceKey: "k12640",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.holding": {
+  "journal.window.thinking.copy.gpt.key": {
     resourceKey: "k12641",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.how.it.works": {
+  "journal.window.thinking.copy.holding": {
     resourceKey: "k12642",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.if.it.keeps.failing.start.over": {
+  "journal.window.thinking.copy.how.it.works": {
     resourceKey: "k12643",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.install": {
+  "journal.window.thinking.copy.if.it.keeps.failing.start.over": {
     resourceKey: "k12644",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.install.local.model": {
+  "journal.window.thinking.copy.install": {
     resourceKey: "k12645",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.installation.cancelled": {
+  "journal.window.thinking.copy.install.local.model": {
     resourceKey: "k12646",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.installation.stopped": {
+  "journal.window.thinking.copy.installation.cancelled": {
     resourceKey: "k12647",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.installing": {
+  "journal.window.thinking.copy.installation.stopped": {
     resourceKey: "k12648",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.it.didn.t.accept.the.key": {
+  "journal.window.thinking.copy.installing": {
     resourceKey: "k12649",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.it.didn.t.answer.in.time": {
+  "journal.window.thinking.copy.it.didn.t.accept.the.key": {
     resourceKey: "k12650",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.it.rejected.the.request": {
+  "journal.window.thinking.copy.it.didn.t.answer.in.time": {
     resourceKey: "k12651",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.it.sent.back.nothing.usable": {
+  "journal.window.thinking.copy.it.rejected.the.request": {
     resourceKey: "k12652",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.it.will.start.when.your.journal": {
+  "journal.window.thinking.copy.it.sent.back.nothing.usable": {
     resourceKey: "k12653",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.leave.room.for.the.model.to": {
+  "journal.window.thinking.copy.it.will.start.when.your.journal": {
     resourceKey: "k12654",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.let.the.model.think.longer.before": {
+  "journal.window.thinking.copy.leave.room.for.the.model.to": {
     resourceKey: "k12655",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.loading": {
+  "journal.window.thinking.copy.let.the.model.think.longer.before": {
     resourceKey: "k12656",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local": {
+  "journal.window.thinking.copy.loading": {
     resourceKey: "k12657",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.couldn.t.finish.changing.state": {
+  "journal.window.thinking.copy.local": {
     resourceKey: "k12658",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.setup.didn.t.finish": {
+  "journal.window.thinking.copy.local.couldn.t.finish.changing.state": {
     resourceKey: "k12659",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.setup.stopped.before.it.finished": {
+  "journal.window.thinking.copy.local.setup.didn.t.finish": {
     resourceKey: "k12660",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.status.can.t.be.confirmed": {
+  "journal.window.thinking.copy.local.setup.stopped.before.it.finished": {
     resourceKey: "k12661",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.status.can.t.be.read": {
+  "journal.window.thinking.copy.local.status.can.t.be.confirmed": {
     resourceKey: "k12662",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.status.couldn.t.be.refreshed": {
+  "journal.window.thinking.copy.local.status.can.t.be.read": {
     resourceKey: "k12663",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.couldn.t.start": {
+  "journal.window.thinking.copy.local.status.couldn.t.be.refreshed": {
     resourceKey: "k12664",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.is.ready": {
+  "journal.window.thinking.copy.local.thinking.couldn.t.start": {
     resourceKey: "k12665",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.is.recovering": {
+  "journal.window.thinking.copy.local.thinking.is.ready": {
     resourceKey: "k12666",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.is.still.running": {
+  "journal.window.thinking.copy.local.thinking.is.recovering": {
     resourceKey: "k12667",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.is.waiting": {
+  "journal.window.thinking.copy.local.thinking.is.still.running": {
     resourceKey: "k12668",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu": {
+  "journal.window.thinking.copy.local.thinking.is.waiting": {
     resourceKey: "k12669",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.needs.supported.hardware.where": {
+  "journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu": {
     resourceKey: "k12670",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.ran.out.of.memory": {
+  "journal.window.thinking.copy.local.thinking.needs.supported.hardware.where": {
     resourceKey: "k12671",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.thinking.will.stay.in.your": {
+  "journal.window.thinking.copy.local.thinking.ran.out.of.memory": {
     resourceKey: "k12672",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.local.variant2": {
+  "journal.window.thinking.copy.local.thinking.will.stay.in.your": {
     resourceKey: "k12673",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.manage.chatgpt": {
+  "journal.window.thinking.copy.local.variant2": {
     resourceKey: "k12674",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.manage.usage": {
+  "journal.window.thinking.copy.manage.chatgpt": {
     resourceKey: "k12675",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.manage.usage.variant2": {
+  "journal.window.thinking.copy.manage.usage": {
     resourceKey: "k12676",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.model.id": {
+  "journal.window.thinking.copy.manage.usage.variant2": {
     resourceKey: "k12677",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.needs.attention": {
+  "journal.window.thinking.copy.model.id": {
     resourceKey: "k12678",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.no.content.is.retained.no.human": {
+  "journal.window.thinking.copy.needs.attention": {
     resourceKey: "k12679",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.not.on.your.journal.s.computer": {
+  "journal.window.thinking.copy.no.content.is.retained.no.human": {
     resourceKey: "k12680",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.not.ready": {
+  "journal.window.thinking.copy.not.on.your.journal.s.computer": {
     resourceKey: "k12681",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.not.thinking.yet": {
+  "journal.window.thinking.copy.not.ready": {
     resourceKey: "k12682",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.now": {
+  "journal.window.thinking.copy.not.thinking.yet": {
     resourceKey: "k12683",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.on": {
+  "journal.window.thinking.copy.now": {
     resourceKey: "k12684",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.on.needs.a.check": {
+  "journal.window.thinking.copy.on": {
     resourceKey: "k12685",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.open.the.chatgpt.tab.again": {
+  "journal.window.thinking.copy.on.needs.a.check": {
     resourceKey: "k12686",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.open.the.services.portal": {
+  "journal.window.thinking.copy.open.the.chatgpt.tab.again": {
     resourceKey: "k12687",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.openai.will.see.the.parts.of": {
+  "journal.window.thinking.copy.open.the.services.portal": {
     resourceKey: "k12688",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.opening.your.browser.to.confirm": {
+  "journal.window.thinking.copy.openai.will.see.the.parts.of": {
     resourceKey: "k12689",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.operated.by.sol.pbc": {
+  "journal.window.thinking.copy.opening.your.browser.to.confirm": {
     resourceKey: "k12690",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.pair.a.device": {
+  "journal.window.thinking.copy.operated.by.sol.pbc": {
     resourceKey: "k12691",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.pick.a.model.first": {
+  "journal.window.thinking.copy.pair.a.device": {
     resourceKey: "k12692",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.pick.another.provider": {
+  "journal.window.thinking.copy.pick.a.model.first": {
     resourceKey: "k12693",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.pick.your.provider": {
+  "journal.window.thinking.copy.pick.another.provider": {
     resourceKey: "k12694",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.point.processing.at.your.own.endpoint": {
+  "journal.window.thinking.copy.pick.your.provider": {
     resourceKey: "k12695",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.processing.checks.the.endpoint.works.before": {
+  "journal.window.thinking.copy.point.processing.at.your.own.endpoint": {
     resourceKey: "k12696",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.processing.runs.at.the.endpoint.you": {
+  "journal.window.thinking.copy.processing.checks.the.endpoint.works.before": {
     resourceKey: "k12697",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.processing.with": {
+  "journal.window.thinking.copy.processing.runs.at.the.endpoint.you": {
     resourceKey: "k12698",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.recovering": {
+  "journal.window.thinking.copy.processing.with": {
     resourceKey: "k12699",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.refresh": {
+  "journal.window.thinking.copy.recovering": {
     resourceKey: "k12700",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.remember.this.model": {
+  "journal.window.thinking.copy.refresh": {
     resourceKey: "k12701",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.resolving": {
+  "journal.window.thinking.copy.remember.this.model": {
     resourceKey: "k12702",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.retrying": {
+  "journal.window.thinking.copy.resolving": {
     resourceKey: "k12703",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.runs.right.on.your.journal.s": {
+  "journal.window.thinking.copy.retrying": {
     resourceKey: "k12704",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.save.key": {
+  "journal.window.thinking.copy.runs.right.on.your.journal.s": {
     resourceKey: "k12705",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.saved": {
+  "journal.window.thinking.copy.save.key": {
     resourceKey: "k12706",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.setting.up": {
+  "journal.window.thinking.copy.saved": {
     resourceKey: "k12707",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sign.in.didn.t.finish.continue": {
+  "journal.window.thinking.copy.setting.up": {
     resourceKey: "k12708",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sign.in.didn.t.finish.in": {
+  "journal.window.thinking.copy.sign.in.didn.t.finish.continue": {
     resourceKey: "k12709",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage": {
+  "journal.window.thinking.copy.sign.in.didn.t.finish.in": {
     resourceKey: "k12710",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt": {
+  "journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage": {
     resourceKey: "k12711",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sign.out": {
+  "journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt": {
     resourceKey: "k12712",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.signed.in": {
+  "journal.window.thinking.copy.sign.out": {
     resourceKey: "k12713",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.signed.in.to.chatgpt": {
+  "journal.window.thinking.copy.signed.in": {
     resourceKey: "k12714",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.signed.out.of.chatgpt.continue.with": {
+  "journal.window.thinking.copy.signed.in.to.chatgpt": {
     resourceKey: "k12715",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.signed.out.of.chatgpt.sign.in": {
+  "journal.window.thinking.copy.signed.out.of.chatgpt.continue.with": {
     resourceKey: "k12716",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.signed.out.on.this.journal.to": {
+  "journal.window.thinking.copy.signed.out.of.chatgpt.sign.in": {
     resourceKey: "k12717",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.sol.pbc.runs.the.model.itself": {
+  "journal.window.thinking.copy.signed.out.on.this.journal.to": {
     resourceKey: "k12718",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.some.files.needed.for.local.thinking": {
+  "journal.window.thinking.copy.sol.pbc.runs.the.model.itself": {
     resourceKey: "k12719",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2": {
+  "journal.window.thinking.copy.some.files.needed.for.local.thinking": {
     resourceKey: "k12720",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.something.went.wrong": {
+  "journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2": {
     resourceKey: "k12721",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.speech.becomes.text.on.your.device": {
+  "journal.window.thinking.copy.something.went.wrong": {
     resourceKey: "k12722",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.start.over.with.chatgpt": {
+  "journal.window.thinking.copy.speech.becomes.text.on.your.device": {
     resourceKey: "k12723",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.starting": {
+  "journal.window.thinking.copy.start.over.with.chatgpt": {
     resourceKey: "k12724",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.starting.a.new.recovery.attempt": {
+  "journal.window.thinking.copy.starting": {
     resourceKey: "k12725",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.starting.it.again.shortly": {
+  "journal.window.thinking.copy.starting.a.new.recovery.attempt": {
     resourceKey: "k12726",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.starting.local.thinking": {
+  "journal.window.thinking.copy.starting.it.again.shortly": {
     resourceKey: "k12727",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.switch": {
+  "journal.window.thinking.copy.starting.local.thinking": {
     resourceKey: "k12728",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.switch.how.processing.runs": {
+  "journal.window.thinking.copy.switch": {
     resourceKey: "k12729",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.switch.to": {
+  "journal.window.thinking.copy.switch.how.processing.runs": {
     resourceKey: "k12730",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.terms": {
+  "journal.window.thinking.copy.switch.to": {
     resourceKey: "k12731",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.that.address.isn.t.from.this": {
+  "journal.window.thinking.copy.terms": {
     resourceKey: "k12732",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.that.page.s.address": {
+  "journal.window.thinking.copy.that.address.isn.t.from.this": {
     resourceKey: "k12733",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.that.s.a.different.chatgpt.account": {
+  "journal.window.thinking.copy.that.page.s.address": {
     resourceKey: "k12734",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.downloaded.files.couldn.t.be": {
+  "journal.window.thinking.copy.that.s.a.different.chatgpt.account": {
     resourceKey: "k12735",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.gpu.didn.t.have.enough": {
+  "journal.window.thinking.copy.the.downloaded.files.couldn.t.be": {
     resourceKey: "k12736",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.key.stays.in.your.journal": {
+  "journal.window.thinking.copy.the.gpu.didn.t.have.enough": {
     resourceKey: "k12737",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.local.model.stopped.before.it": {
+  "journal.window.thinking.copy.the.key.stays.in.your.journal": {
     resourceKey: "k12738",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.selected.gpu.has.less.than": {
+  "journal.window.thinking.copy.the.local.model.stopped.before.it": {
     resourceKey: "k12739",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.selected.gpu.needs.more.memory": {
+  "journal.window.thinking.copy.the.selected.gpu.has.less.than": {
     resourceKey: "k12740",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.the.services.portal.no.longer.recognizes": {
+  "journal.window.thinking.copy.the.selected.gpu.needs.more.memory": {
     resourceKey: "k12741",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.there.isn.t.enough.free.disk": {
+  "journal.window.thinking.copy.the.services.portal.no.longer.recognizes": {
     resourceKey: "k12742",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.these.are.the.models.your.chatgpt": {
+  "journal.window.thinking.copy.there.isn.t.enough.free.disk": {
     resourceKey: "k12743",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.they.all.work.the.same.in": {
+  "journal.window.thinking.copy.these.are.the.models.your.chatgpt": {
     resourceKey: "k12744",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking": {
+  "journal.window.thinking.copy.they.all.work.the.same.in": {
     resourceKey: "k12745",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking.budget": {
+  "journal.window.thinking.copy.thinking": {
     resourceKey: "k12746",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking.may.improve.results.and.it": {
+  "journal.window.thinking.copy.thinking.budget": {
     resourceKey: "k12747",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2": {
+  "journal.window.thinking.copy.thinking.may.improve.results.and.it": {
     resourceKey: "k12748",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking.room": {
+  "journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2": {
     resourceKey: "k12749",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.thinking.works.on.what.goes.into": {
+  "journal.window.thinking.copy.thinking.room": {
     resourceKey: "k12750",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.this.chatgpt.account.can.t.be": {
+  "journal.window.thinking.copy.thinking.works.on.what.goes.into": {
     resourceKey: "k12751",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.this.local.model.isn.t.supported": {
+  "journal.window.thinking.copy.this.chatgpt.account.can.t.be": {
     resourceKey: "k12752",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.transcribe.audio.on.the.service": {
+  "journal.window.thinking.copy.this.local.model.isn.t.supported": {
     resourceKey: "k12753",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent": {
+  "journal.window.thinking.copy.transcribe.audio.on.the.service": {
     resourceKey: "k12754",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.try.checking.again.in.a.moment": {
+  "journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent": {
     resourceKey: "k12755",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.try.setup.again": {
+  "journal.window.thinking.copy.try.checking.again.in.a.moment": {
     resourceKey: "k12756",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.try.starting.local.again": {
+  "journal.window.thinking.copy.try.setup.again": {
     resourceKey: "k12757",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.trying.local.thinking.again": {
+  "journal.window.thinking.copy.try.starting.local.again": {
     resourceKey: "k12758",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.tuning": {
+  "journal.window.thinking.copy.trying.local.thinking.again": {
     resourceKey: "k12759",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.turn.it.off.any.time.it": {
+  "journal.window.thinking.copy.tuning": {
     resourceKey: "k12760",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.turn.off": {
+  "journal.window.thinking.copy.turn.it.off.any.time.it": {
     resourceKey: "k12761",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.turn.on.confidential.processing": {
+  "journal.window.thinking.copy.turn.off": {
     resourceKey: "k12762",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.turning.it.on.didn.t.finish": {
+  "journal.window.thinking.copy.turn.on.confidential.processing": {
     resourceKey: "k12763",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.unavailable": {
+  "journal.window.thinking.copy.turning.it.on.didn.t.finish": {
     resourceKey: "k12764",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.usage.limit.reached": {
+  "journal.window.thinking.copy.unavailable": {
     resourceKey: "k12765",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.use.a.different.key": {
+  "journal.window.thinking.copy.usage.limit.reached": {
     resourceKey: "k12766",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.use.this.lane": {
+  "journal.window.thinking.copy.use.a.different.key": {
     resourceKey: "k12767",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.use.this.model": {
+  "journal.window.thinking.copy.use.this.lane": {
     resourceKey: "k12768",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.use.your.chatgpt.plan.you.sign": {
+  "journal.window.thinking.copy.use.this.model": {
     resourceKey: "k12769",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.using.chatgpt.manage": {
+  "journal.window.thinking.copy.use.your.chatgpt.plan.you.sign": {
     resourceKey: "k12770",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.using.chatgpt.plan": {
+  "journal.window.thinking.copy.using.chatgpt.manage": {
     resourceKey: "k12771",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.validating": {
+  "journal.window.thinking.copy.using.chatgpt.plan": {
     resourceKey: "k12772",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.verifying": {
+  "journal.window.thinking.copy.validating": {
     resourceKey: "k12773",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.waiting": {
+  "journal.window.thinking.copy.verifying": {
     resourceKey: "k12774",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.waiting.for.chatgpt": {
+  "journal.window.thinking.copy.waiting": {
     resourceKey: "k12775",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.waiting.for.current.local.work.to": {
+  "journal.window.thinking.copy.waiting.for.chatgpt": {
     resourceKey: "k12776",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.waiting.on": {
+  "journal.window.thinking.copy.waiting.for.current.local.work.to": {
     resourceKey: "k12777",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.what.leaves.your.device.the.text": {
+  "journal.window.thinking.copy.waiting.on": {
     resourceKey: "k12778",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.what.leaves.your.device.the.text.variant2": {
+  "journal.window.thinking.copy.what.leaves.your.device.the.text": {
     resourceKey: "k12779",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.when.you.finish.there.the.last": {
+  "journal.window.thinking.copy.what.leaves.your.device.the.text.variant2": {
     resourceKey: "k12780",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.which.model.should.processing.use": {
+  "journal.window.thinking.copy.when.you.finish.there.the.last": {
     resourceKey: "k12781",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.which.model.should.your.key.use": {
+  "journal.window.thinking.copy.which.model.should.processing.use": {
     resourceKey: "k12782",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.while.this.is.off.processing.asks": {
+  "journal.window.thinking.copy.which.model.should.your.key.use": {
     resourceKey: "k12783",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.you.can.try.setup.again.when": {
+  "journal.window.thinking.copy.while.this.is.off.processing.asks": {
     resourceKey: "k12784",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.audio.is.transcribed.on.the": {
+  "journal.window.thinking.copy.you.can.try.setup.again.when": {
     resourceKey: "k12785",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab": {
+  "journal.window.thinking.copy.your.audio.is.transcribed.on.the": {
     resourceKey: "k12786",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.chatgpt.account.no.longer.offers": {
+  "journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab": {
     resourceKey: "k12787",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.endpoint": {
+  "journal.window.thinking.copy.your.chatgpt.account.no.longer.offers": {
     resourceKey: "k12788",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.can.t.read.its": {
+  "journal.window.thinking.copy.your.endpoint": {
     resourceKey: "k12789",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.is.here.choose.how": {
+  "journal.window.thinking.copy.your.journal.can.t.read.its": {
     resourceKey: "k12790",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.must.verify.the.service": {
+  "journal.window.thinking.copy.your.journal.is.here.choose.how": {
     resourceKey: "k12791",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.needs.to.re.check": {
+  "journal.window.thinking.copy.your.journal.must.verify.the.service": {
     resourceKey: "k12792",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.s.computer.can.t": {
+  "journal.window.thinking.copy.your.journal.needs.to.re.check": {
     resourceKey: "k12793",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.s.computer.doesn.t": {
+  "journal.window.thinking.copy.your.journal.s.computer.can.t": {
     resourceKey: "k12794",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.was.busy.try.again": {
+  "journal.window.thinking.copy.your.journal.s.computer.doesn.t": {
     resourceKey: "k12795",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.journal.was.busy.with.other": {
+  "journal.window.thinking.copy.your.journal.was.busy.try.again": {
     resourceKey: "k12796",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.own.endpoint": {
+  "journal.window.thinking.copy.your.journal.was.busy.with.other": {
     resourceKey: "k12797",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.own.model": {
+  "journal.window.thinking.copy.your.own.endpoint": {
     resourceKey: "k12798",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.sign.in.doesn.t.have": {
+  "journal.window.thinking.copy.your.own.model": {
     resourceKey: "k12799",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.copy.your.sign.in.s.confidential.processing": {
+  "journal.window.thinking.copy.your.sign.in.doesn.t.have": {
     resourceKey: "k12800",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.disclosure.label.current.template": {
+  "journal.window.thinking.copy.your.sign.in.s.confidential.processing": {
     resourceKey: "k12801",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.disclosure.label.exact.ids": {
+  "journal.window.thinking.disclosure.label.current.template": {
     resourceKey: "k12802",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.disclosure.label.processing.details": {
+  "journal.window.thinking.disclosure.label.exact.ids": {
     resourceKey: "k12803",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.disclosure.label.show.the.numbers": {
+  "journal.window.thinking.disclosure.label.processing.details": {
     resourceKey: "k12804",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.endpoint.clear.confirm.action": {
+  "journal.window.thinking.disclosure.label.show.the.numbers": {
     resourceKey: "k12805",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.endpoint.clear.confirm.body": {
+  "journal.window.thinking.endpoint.clear.confirm.action": {
     resourceKey: "k12806",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.endpoint.clear.confirm.cancel": {
+  "journal.window.thinking.endpoint.clear.confirm.body": {
     resourceKey: "k12807",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.endpoint.clear.confirm.title": {
+  "journal.window.thinking.endpoint.clear.confirm.cancel": {
     resourceKey: "k12808",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.endpoint.model.image.checking": {
+  "journal.window.thinking.endpoint.clear.confirm.title": {
     resourceKey: "k12809",
     formatIntent: "text",
     arguments: [
-      { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.endpoint.model.image.not.read": {
+  "journal.window.thinking.endpoint.model.image.checking": {
     resourceKey: "k12810",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.endpoint.model.image.unchecked": {
+  "journal.window.thinking.endpoint.model.image.not.read": {
     resourceKey: "k12811",
+    formatIntent: "text",
+    arguments: [
+      { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.endpoint.model.image.unchecked": {
+    resourceKey: "k12812",
     formatIntent: "enum",
     selectorVar: "reason",
     enumValues: ["unreachable", "timeout", "busy", "key", "rejected", "unusable", "other"],
     enumDefault: "other",
     variantKeys: {
-      "unreachable": "k12811v0",
-      "timeout": "k12811v1",
-      "busy": "k12811v2",
-      "key": "k12811v3",
-      "rejected": "k12811v4",
-      "unusable": "k12811v5",
-      "other": "k12811v6",
+      "unreachable": "k12812v0",
+      "timeout": "k12812v1",
+      "busy": "k12812v2",
+      "key": "k12812v3",
+      "rejected": "k12812v4",
+      "unusable": "k12812v5",
+      "other": "k12812v6",
     },
-    defaultKey: "k12811v6",
+    defaultKey: "k12812v6",
     arguments: [
       { name: "reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.endpoint.model.image.unchecked.legacy": {
-    resourceKey: "k12812",
+    resourceKey: "k12813",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86711,118 +86717,118 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.endpoint.model.schema.not.followed": {
-    resourceKey: "k12813",
+    resourceKey: "k12814",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.error.confidential.platform": {
-    resourceKey: "k12814",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.error.generic": {
     resourceKey: "k12815",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.error.save": {
+  "journal.window.thinking.error.generic": {
     resourceKey: "k12816",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.error.status.generic": {
+  "journal.window.thinking.error.save": {
     resourceKey: "k12817",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.error.status.save": {
+  "journal.window.thinking.error.status.generic": {
     resourceKey: "k12818",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.error.the.pace.read.stopped.before.it.finished": {
+  "journal.window.thinking.error.status.save": {
     resourceKey: "k12819",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.error.thoughts.per.hour.couldn.t.be.read": {
+  "journal.window.thinking.error.the.pace.read.stopped.before.it.finished": {
     resourceKey: "k12820",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.credential": {
+  "journal.window.thinking.error.thoughts.per.hour.couldn.t.be.read": {
     resourceKey: "k12821",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.endpoint.url": {
+  "journal.window.thinking.field.label.credential": {
     resourceKey: "k12822",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.facet": {
+  "journal.window.thinking.field.label.endpoint.url": {
     resourceKey: "k12823",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.journal.day": {
+  "journal.window.thinking.field.label.facet": {
     resourceKey: "k12824",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.key": {
+  "journal.window.thinking.field.label.journal.day": {
     resourceKey: "k12825",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.model": {
+  "journal.window.thinking.field.label.key": {
     resourceKey: "k12826",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.provider": {
+  "journal.window.thinking.field.label.model": {
     resourceKey: "k12827",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.field.label.served.model": {
+  "journal.window.thinking.field.label.provider": {
     resourceKey: "k12828",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.glance.byo.model": {
+  "journal.window.thinking.field.label.served.model": {
     resourceKey: "k12829",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.glance.byo.model": {
+    resourceKey: "k12830",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.glance.byo.provider": {
-    resourceKey: "k12830",
+    resourceKey: "k12831",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.glance.lane.confirmed.elapsed": {
-    resourceKey: "k12831",
+    resourceKey: "k12832",
     formatIntent: "text",
     arguments: [
       { name: "lane_label", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86830,7 +86836,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.glance.lane.details": {
-    resourceKey: "k12832",
+    resourceKey: "k12833",
     formatIntent: "text",
     arguments: [
       { name: "lane_label", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86838,38 +86844,38 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.heading.couldn.t.load.thinking.settings": {
-    resourceKey: "k12833",
+    resourceKey: "k12834",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.keys.checking.provider": {
-    resourceKey: "k12834",
+    resourceKey: "k12835",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.failed.by.reason.v2": {
-    resourceKey: "k12835",
+    resourceKey: "k12836",
     formatIntent: "enum",
     selectorVar: "reason",
     enumValues: ["rejected", "quota", "network", "other"],
     enumDefault: "other",
     variantKeys: {
-      "rejected": "k12835v0",
-      "quota": "k12835v1",
-      "network": "k12835v2",
-      "other": "k12835v3",
+      "rejected": "k12836v0",
+      "quota": "k12836v1",
+      "network": "k12836v2",
+      "other": "k12836v3",
     },
-    defaultKey: "k12835v3",
+    defaultKey: "k12836v3",
     arguments: [
       { name: "reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.failed.legacy": {
-    resourceKey: "k12836",
+    resourceKey: "k12837",
     formatIntent: "text",
     arguments: [
       { name: "failure_reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86877,34 +86883,34 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.keys.google.free.use": {
-    resourceKey: "k12837",
+    resourceKey: "k12838",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.keys.in.use.manage": {
-    resourceKey: "k12838",
-    formatIntent: "text",
-    arguments: [
-      { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.keys.label.provider": {
     resourceKey: "k12839",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.manage.provider": {
+  "journal.window.thinking.keys.label.provider": {
     resourceKey: "k12840",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.model.absent": {
+  "journal.window.thinking.keys.manage.provider": {
     resourceKey: "k12841",
+    formatIntent: "text",
+    arguments: [
+      { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.keys.model.absent": {
+    resourceKey: "k12842",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86912,25 +86918,25 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.keys.model.checking": {
-    resourceKey: "k12842",
+    resourceKey: "k12843",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.model.failed.by.reason.v2": {
-    resourceKey: "k12843",
+    resourceKey: "k12844",
     formatIntent: "enum",
     selectorVar: "reason",
     enumValues: ["rejected", "quota", "network", "other"],
     enumDefault: "other",
     variantKeys: {
-      "rejected": "k12843v0",
-      "quota": "k12843v1",
-      "network": "k12843v2",
-      "other": "k12843v3",
+      "rejected": "k12844v0",
+      "quota": "k12844v1",
+      "network": "k12844v2",
+      "other": "k12844v3",
     },
-    defaultKey: "k12843v3",
+    defaultKey: "k12844v3",
     arguments: [
       { name: "reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86938,21 +86944,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.keys.model.provider.instructions": {
-    resourceKey: "k12844",
+    resourceKey: "k12845",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.model.restored": {
-    resourceKey: "k12845",
+    resourceKey: "k12846",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.model.unresponsive.legacy": {
-    resourceKey: "k12846",
+    resourceKey: "k12847",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86960,21 +86966,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.keys.openai.endpoint.option": {
-    resourceKey: "k12847",
+    resourceKey: "k12848",
     formatIntent: "text",
     arguments: [
       { name: "endpoint_button", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.paste.provider": {
-    resourceKey: "k12848",
+    resourceKey: "k12849",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.keys.provider.processing.terms": {
-    resourceKey: "k12849",
+    resourceKey: "k12850",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -86982,49 +86988,41 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.keys.provider.processing.terms.legacy": {
-    resourceKey: "k12850",
-    formatIntent: "text",
-    arguments: [
-      { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.keys.reason.network": {
     resourceKey: "k12851",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.reason.quota": {
+  "journal.window.thinking.keys.reason.network": {
     resourceKey: "k12852",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.reason.rejected": {
+  "journal.window.thinking.keys.reason.quota": {
     resourceKey: "k12853",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.reason.unknown": {
+  "journal.window.thinking.keys.reason.rejected": {
     resourceKey: "k12854",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.verified.provider": {
+  "journal.window.thinking.keys.reason.unknown": {
     resourceKey: "k12855",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "checked_at", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.worked.date": {
+  "journal.window.thinking.keys.verified.provider": {
     resourceKey: "k12856",
     formatIntent: "text",
     arguments: [
@@ -87032,211 +87030,219 @@ const MESSAGES = {
       { name: "checked_at", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.keys.worked.undated": {
+  "journal.window.thinking.keys.worked.date": {
     resourceKey: "k12857",
+    formatIntent: "text",
+    arguments: [
+      { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "checked_at", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.keys.worked.undated": {
+    resourceKey: "k12858",
     formatIntent: "text",
     arguments: [
       { name: "provider_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.label.thinking.events": {
-    resourceKey: "k12858",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.label.tool.calls": {
     resourceKey: "k12859",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.attestation.your.journal.must.verify.the.service": {
+  "journal.window.thinking.label.tool.calls": {
     resourceKey: "k12860",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.check.failed.keep.active": {
+  "journal.window.thinking.lane.attestation.your.journal.must.verify.the.service": {
     resourceKey: "k12861",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.lane.check.failed.keep.active": {
+    resourceKey: "k12862",
     formatIntent: "text",
     arguments: [
       { name: "active_lane", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.lane.claims.no.content.is.retained.no.human": {
-    resourceKey: "k12862",
+    resourceKey: "k12863",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.lane.current.can.continue": {
-    resourceKey: "k12863",
+    resourceKey: "k12864",
     formatIntent: "text",
     arguments: [
       { name: "active_lane", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.lane.description.model.requests.stay.on.your.journal": {
-    resourceKey: "k12864",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.lane.description.sol.pbc.runs.the.model.on": {
     resourceKey: "k12865",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.description.your.journal.sends.model.requests.to": {
+  "journal.window.thinking.lane.description.sol.pbc.runs.the.model.on": {
     resourceKey: "k12866",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.early.access.the.services.portal.shows.how.to": {
+  "journal.window.thinking.lane.description.your.journal.sends.model.requests.to": {
     resourceKey: "k12867",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.egress.when.it.s.on.the.thinking": {
+  "journal.window.thinking.lane.early.access.the.services.portal.shows.how.to": {
     resourceKey: "k12868",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.endpoint.check": {
+  "journal.window.thinking.lane.egress.when.it.s.on.the.thinking": {
     resourceKey: "k12869",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.lane.endpoint.check": {
+    resourceKey: "k12870",
     formatIntent: "text",
     arguments: [
       { name: "active_lane", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.lane.fact.byo.computer": {
-    resourceKey: "k12870",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.lane.fact.byo.where": {
     resourceKey: "k12871",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.computer.label": {
+  "journal.window.thinking.lane.fact.byo.where": {
     resourceKey: "k12872",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.confidential.computer": {
+  "journal.window.thinking.lane.fact.computer.label": {
     resourceKey: "k12873",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.confidential.where": {
+  "journal.window.thinking.lane.fact.confidential.computer": {
     resourceKey: "k12874",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.local.computer": {
+  "journal.window.thinking.lane.fact.confidential.where": {
     resourceKey: "k12875",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.local.where": {
+  "journal.window.thinking.lane.fact.local.computer": {
     resourceKey: "k12876",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.fact.where.label": {
+  "journal.window.thinking.lane.fact.local.where": {
     resourceKey: "k12877",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.heading.confidential.processing": {
+  "journal.window.thinking.lane.fact.where.label": {
     resourceKey: "k12878",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.label.byo.short": {
+  "journal.window.thinking.lane.heading.confidential.processing": {
     resourceKey: "k12879",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.label.confidential.processing": {
+  "journal.window.thinking.lane.label.byo.short": {
     resourceKey: "k12880",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.label.local": {
+  "journal.window.thinking.lane.label.confidential.processing": {
     resourceKey: "k12881",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.label.your.own.model": {
+  "journal.window.thinking.lane.label.local": {
     resourceKey: "k12882",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.languages.confidential": {
+  "journal.window.thinking.lane.label.your.own.model": {
     resourceKey: "k12883",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.languages.local": {
+  "journal.window.thinking.lane.languages.confidential": {
     resourceKey: "k12884",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself": {
+  "journal.window.thinking.lane.languages.local": {
     resourceKey: "k12885",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.retry.or.use.active": {
+  "journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself": {
     resourceKey: "k12886",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.lane.retry.or.use.active": {
+    resourceKey: "k12887",
     formatIntent: "text",
     arguments: [
       { name: "active_lane", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.lane.schedule.display": {
-    resourceKey: "k12887",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.lane.schedule.paused": {
     resourceKey: "k12888",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.schedule.realtime": {
+  "journal.window.thinking.lane.schedule.paused": {
     resourceKey: "k12889",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.schedule.window": {
+  "journal.window.thinking.lane.schedule.realtime": {
     resourceKey: "k12890",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.lane.schedule.window": {
+    resourceKey: "k12891",
     formatIntent: "text",
     arguments: [
       { name: "start", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -87244,65 +87250,65 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.lane.sub.on.your.journal.s.computer": {
-    resourceKey: "k12891",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.lane.sub.operated.by.sol.pbc": {
     resourceKey: "k12892",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.sub.your.key.or.your.own.endpoint": {
+  "journal.window.thinking.lane.sub.operated.by.sol.pbc": {
     resourceKey: "k12893",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.lane.switch.byo": {
+  "journal.window.thinking.lane.sub.your.key.or.your.own.endpoint": {
     resourceKey: "k12894",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.lane.switch.byo": {
+    resourceKey: "k12895",
     formatIntent: "text",
     arguments: [
       { name: "saved_setup", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.lane.switch.keep.current": {
-    resourceKey: "k12895",
-    formatIntent: "text",
-    arguments: [
-      { name: "current_setup", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.lane.switch.local": {
     resourceKey: "k12896",
     formatIntent: "text",
     arguments: [
       { name: "current_setup", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.lane.switch.local.from.endpoint": {
+  "journal.window.thinking.lane.switch.local": {
     resourceKey: "k12897",
+    formatIntent: "text",
+    arguments: [
+      { name: "current_setup", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.lane.switch.local.from.endpoint": {
+    resourceKey: "k12898",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.lane.unsupported.keep.active": {
-    resourceKey: "k12898",
+    resourceKey: "k12899",
     formatIntent: "text",
     arguments: [
       { name: "active_lane", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.link.label.minimum.requirements": {
-    resourceKey: "k12899",
+    resourceKey: "k12900",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.local.download.quantity": {
-    resourceKey: "k12900",
+    resourceKey: "k12901",
     formatIntent: "text",
     arguments: [
       { name: "received", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -87310,33 +87316,33 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.local.hardware.gpu.required": {
-    resourceKey: "k12901",
+    resourceKey: "k12902",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.local.install.button.sized": {
-    resourceKey: "k12902",
-    formatIntent: "text",
-    arguments: [
-      { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.local.install.note.sized": {
     resourceKey: "k12903",
     formatIntent: "text",
     arguments: [
       { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.local.install.note.unsized": {
+  "journal.window.thinking.local.install.note.sized": {
     resourceKey: "k12904",
+    formatIntent: "text",
+    arguments: [
+      { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.local.install.note.unsized": {
+    resourceKey: "k12905",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.local.requirements.or.own.model": {
-    resourceKey: "k12905",
+    resourceKey: "k12906",
     formatIntent: "text",
     arguments: [
       { name: "requirements_link", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -87344,152 +87350,152 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.local.standby.battery.pill": {
-    resourceKey: "k12906",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.local.standby.battery.reason": {
     resourceKey: "k12907",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.battery.verdict": {
+  "journal.window.thinking.local.standby.battery.reason": {
     resourceKey: "k12908",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.deferred.pill": {
+  "journal.window.thinking.local.standby.battery.verdict": {
     resourceKey: "k12909",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.deferred.reason": {
+  "journal.window.thinking.local.standby.deferred.pill": {
     resourceKey: "k12910",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.deferred.verdict": {
+  "journal.window.thinking.local.standby.deferred.reason": {
     resourceKey: "k12911",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.idle.pill": {
+  "journal.window.thinking.local.standby.deferred.verdict": {
     resourceKey: "k12912",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.idle.reason": {
+  "journal.window.thinking.local.standby.idle.pill": {
     resourceKey: "k12913",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.idle.verdict": {
+  "journal.window.thinking.local.standby.idle.reason": {
     resourceKey: "k12914",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.paused.pill": {
+  "journal.window.thinking.local.standby.idle.verdict": {
     resourceKey: "k12915",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.paused.reason": {
+  "journal.window.thinking.local.standby.paused.pill": {
     resourceKey: "k12916",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.standby.paused.verdict": {
+  "journal.window.thinking.local.standby.paused.reason": {
     resourceKey: "k12917",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.local.status.endpoint": {
+  "journal.window.thinking.local.standby.paused.verdict": {
     resourceKey: "k12918",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.check.again.after.the.local.service": {
+  "journal.window.thinking.local.status.endpoint": {
     resourceKey: "k12919",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.choose.another.thinking.option": {
+  "journal.window.thinking.notice.check.again.after.the.local.service": {
     resourceKey: "k12920",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.finish.local.setup.before.turning.on": {
+  "journal.window.thinking.notice.choose.another.thinking.option": {
     resourceKey: "k12921",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.local.thinking.will.stay.in.your": {
+  "journal.window.thinking.notice.finish.local.setup.before.turning.on": {
     resourceKey: "k12922",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.try.checking.again.in.a.moment": {
+  "journal.window.thinking.notice.local.thinking.will.stay.in.your": {
     resourceKey: "k12923",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.notice.you.re.pointed.at.your.own": {
+  "journal.window.thinking.notice.try.checking.again.in.a.moment": {
     resourceKey: "k12924",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.option.label.all": {
+  "journal.window.thinking.notice.you.re.pointed.at.your.own": {
     resourceKey: "k12925",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.option.label.claude": {
+  "journal.window.thinking.option.label.all": {
     resourceKey: "k12926",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.option.label.gemini": {
+  "journal.window.thinking.option.label.claude": {
     resourceKey: "k12927",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.option.label.gpt": {
+  "journal.window.thinking.option.label.gemini": {
     resourceKey: "k12928",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pace.counted.through": {
+  "journal.window.thinking.option.label.gpt": {
     resourceKey: "k12929",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.pace.counted.through": {
+    resourceKey: "k12930",
     formatIntent: "text",
     arguments: [
       { name: "through_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.pace.counted.through.with.thoughts": {
-    resourceKey: "k12930",
+    resourceKey: "k12931",
     formatIntent: "cardinal",
     selectorVar: "thoughts_quantity",
     arguments: [
@@ -87499,7 +87505,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pace.day.summary": {
-    resourceKey: "k12931",
+    resourceKey: "k12932",
     formatIntent: "cardinal",
     selectorVar: "day_quantity",
     inlineSelectors: ["hours_quantity","thoughts_quantity"],
@@ -87515,15 +87521,6 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pace.first.hour.thoughts": {
-    resourceKey: "k12932",
-    formatIntent: "cardinal",
-    selectorVar: "thoughts_quantity",
-    arguments: [
-      { name: "thoughts_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "thoughts_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.pace.glance.typical.thoughts": {
     resourceKey: "k12933",
     formatIntent: "cardinal",
     selectorVar: "thoughts_quantity",
@@ -87532,8 +87529,17 @@ const MESSAGES = {
       { name: "thoughts_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.pace.hour.summary": {
+  "journal.window.thinking.pace.glance.typical.thoughts": {
     resourceKey: "k12934",
+    formatIntent: "cardinal",
+    selectorVar: "thoughts_quantity",
+    arguments: [
+      { name: "thoughts_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "thoughts_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.pace.hour.summary": {
+    resourceKey: "k12935",
     formatIntent: "cardinal",
     selectorVar: "thoughts_quantity",
     inlineSelectors: ["older_quantity"],
@@ -87546,7 +87552,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pace.none.finished.hours": {
-    resourceKey: "k12935",
+    resourceKey: "k12936",
     formatIntent: "cardinal",
     selectorVar: "hours_quantity",
     arguments: [
@@ -87555,14 +87561,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pace.period.none.finished": {
-    resourceKey: "k12936",
+    resourceKey: "k12937",
     formatIntent: "text",
     arguments: [
       { name: "period", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.pace.thinking.hours": {
-    resourceKey: "k12937",
+    resourceKey: "k12938",
     formatIntent: "cardinal",
     selectorVar: "hours_quantity",
     inlineSelectors: ["finished_quantity"],
@@ -87574,69 +87580,69 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pace.typical.level": {
-    resourceKey: "k12938",
+    resourceKey: "k12939",
     formatIntent: "text",
     arguments: [
       { name: "level", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.pace.unfinished.share": {
-    resourceKey: "k12939",
+    resourceKey: "k12940",
     formatIntent: "text",
     arguments: [
       { name: "share", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.pressure.dismiss": {
-    resourceKey: "k12940",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.pressure.local.body": {
     resourceKey: "k12941",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.local.body.gpu": {
+  "journal.window.thinking.pressure.local.body": {
     resourceKey: "k12942",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.local.heading": {
+  "journal.window.thinking.pressure.local.body.gpu": {
     resourceKey: "k12943",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.local.primary": {
+  "journal.window.thinking.pressure.local.heading": {
     resourceKey: "k12944",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.local.secondary": {
+  "journal.window.thinking.pressure.local.primary": {
     resourceKey: "k12945",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.local.tertiary": {
+  "journal.window.thinking.pressure.local.secondary": {
     resourceKey: "k12946",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.stt.body.fallback": {
+  "journal.window.thinking.pressure.local.tertiary": {
     resourceKey: "k12947",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.stt.body.measured": {
+  "journal.window.thinking.pressure.stt.body.fallback": {
     resourceKey: "k12948",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.pressure.stt.body.measured": {
+    resourceKey: "k12949",
     formatIntent: "text",
     arguments: [
       { name: "floor", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -87644,55 +87650,55 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.pressure.stt.heading": {
-    resourceKey: "k12949",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.pressure.stt.primary": {
     resourceKey: "k12950",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.pressure.stt.secondary": {
+  "journal.window.thinking.pressure.stt.primary": {
     resourceKey: "k12951",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.provider.local": {
+  "journal.window.thinking.pressure.stt.secondary": {
     resourceKey: "k12952",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.response.error.confidential.off.status": {
+  "journal.window.thinking.provider.local": {
     resourceKey: "k12953",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.response.error.confidential.on.status": {
+  "journal.window.thinking.response.error.confidential.off.status": {
     resourceKey: "k12954",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.response.error.key.check.status": {
+  "journal.window.thinking.response.error.confidential.on.status": {
     resourceKey: "k12955",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.response.error.log.unconfirmed.status": {
+  "journal.window.thinking.response.error.key.check.status": {
     resourceKey: "k12956",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.run.read.activities": {
+  "journal.window.thinking.response.error.log.unconfirmed.status": {
     resourceKey: "k12957",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.run.read.activities": {
+    resourceKey: "k12958",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -87702,7 +87708,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.run.read.activities.since": {
-    resourceKey: "k12958",
+    resourceKey: "k12959",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -87713,7 +87719,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.run.read.activities.stories": {
-    resourceKey: "k12959",
+    resourceKey: "k12960",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -87724,7 +87730,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.run.read.entries": {
-    resourceKey: "k12960",
+    resourceKey: "k12961",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -87734,13 +87740,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.run.read.incomplete": {
-    resourceKey: "k12961",
+    resourceKey: "k12962",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.runs.all.completed": {
-    resourceKey: "k12962",
+    resourceKey: "k12963",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87749,78 +87755,68 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.all.day": {
-    resourceKey: "k12963",
+    resourceKey: "k12964",
     formatIntent: "text",
     arguments: [
       { name: "day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.answer.truncated": {
-    resourceKey: "k12964",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.runs.column.facet": {
     resourceKey: "k12965",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.model": {
+  "journal.window.thinking.runs.column.facet": {
     resourceKey: "k12966",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.output": {
+  "journal.window.thinking.runs.column.model": {
     resourceKey: "k12967",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.provider": {
+  "journal.window.thinking.runs.column.output": {
     resourceKey: "k12968",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.ran": {
+  "journal.window.thinking.runs.column.provider": {
     resourceKey: "k12969",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.runtime": {
+  "journal.window.thinking.runs.column.ran": {
     resourceKey: "k12970",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.column.status": {
+  "journal.window.thinking.runs.column.runtime": {
     resourceKey: "k12971",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.confirmation.time": {
+  "journal.window.thinking.runs.column.status": {
     resourceKey: "k12972",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.runs.confirmation.time": {
+    resourceKey: "k12973",
     formatIntent: "text",
     arguments: [
       { name: "confirmation_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.day.none.in.facet": {
-    resourceKey: "k12973",
-    formatIntent: "cardinal",
-    selectorVar: "runs_quantity",
-    arguments: [
-      { name: "runs_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "runs_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "facet_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.runs.facet.all.completed": {
     resourceKey: "k12974",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
@@ -87830,8 +87826,18 @@ const MESSAGES = {
       { name: "facet_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.runs.failed.total": {
+  "journal.window.thinking.runs.facet.all.completed": {
     resourceKey: "k12975",
+    formatIntent: "cardinal",
+    selectorVar: "runs_quantity",
+    arguments: [
+      { name: "runs_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "runs_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "facet_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.runs.failed.total": {
+    resourceKey: "k12976",
     formatIntent: "cardinal",
     selectorVar: "failed_quantity",
     arguments: [
@@ -87840,19 +87846,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.filter.failed.only": {
-    resourceKey: "k12976",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.runs.find.experiences": {
     resourceKey: "k12977",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.group.completed": {
+  "journal.window.thinking.runs.find.experiences": {
     resourceKey: "k12978",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.runs.group.completed": {
+    resourceKey: "k12979",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87862,7 +87868,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.completed.duration": {
-    resourceKey: "k12979",
+    resourceKey: "k12980",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87873,7 +87879,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.completed.model": {
-    resourceKey: "k12980",
+    resourceKey: "k12981",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87884,7 +87890,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.completed.model.duration": {
-    resourceKey: "k12981",
+    resourceKey: "k12982",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87896,7 +87902,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.failed": {
-    resourceKey: "k12982",
+    resourceKey: "k12983",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87906,7 +87912,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.failed.duration": {
-    resourceKey: "k12983",
+    resourceKey: "k12984",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87917,7 +87923,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.failed.model": {
-    resourceKey: "k12984",
+    resourceKey: "k12985",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87928,7 +87934,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.failed.model.duration": {
-    resourceKey: "k12985",
+    resourceKey: "k12986",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87940,14 +87946,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.model.line": {
-    resourceKey: "k12986",
+    resourceKey: "k12987",
     formatIntent: "text",
     arguments: [
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.group.running": {
-    resourceKey: "k12987",
+    resourceKey: "k12988",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87957,17 +87963,6 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.running.model": {
-    resourceKey: "k12988",
-    formatIntent: "cardinal",
-    selectorVar: "runs_quantity",
-    arguments: [
-      { name: "runs_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "runs_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "talent_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.thinking.runs.group.summary.model": {
     resourceKey: "k12989",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
@@ -87978,8 +87973,19 @@ const MESSAGES = {
       { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.thinking.runs.group.summary.model.duration": {
+  "journal.window.thinking.runs.group.summary.model": {
     resourceKey: "k12990",
+    formatIntent: "cardinal",
+    selectorVar: "runs_quantity",
+    arguments: [
+      { name: "runs_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "runs_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "talent_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "model_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.thinking.runs.group.summary.model.duration": {
+    resourceKey: "k12991",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -87991,7 +87997,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.group.total.and.failed": {
-    resourceKey: "k12991",
+    resourceKey: "k12992",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     inlineSelectors: ["failed_quantity"],
@@ -88003,27 +88009,27 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.none.for.facet": {
-    resourceKey: "k12992",
+    resourceKey: "k12993",
     formatIntent: "text",
     arguments: [
       { name: "facet_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.quoted.task": {
-    resourceKey: "k12993",
+    resourceKey: "k12994",
     formatIntent: "text",
     arguments: [
       { name: "task", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.review.experiences": {
-    resourceKey: "k12994",
+    resourceKey: "k12995",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.runs.show.more": {
-    resourceKey: "k12995",
+    resourceKey: "k12996",
     formatIntent: "cardinal",
     selectorVar: "next_quantity",
     inlineSelectors: ["remaining_quantity"],
@@ -88035,44 +88041,44 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.status.completed": {
-    resourceKey: "k12996",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.runs.status.failed": {
     resourceKey: "k12997",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.status.running": {
+  "journal.window.thinking.runs.status.failed": {
     resourceKey: "k12998",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.status.unknown": {
+  "journal.window.thinking.runs.status.running": {
     resourceKey: "k12999",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.suggest.facts": {
+  "journal.window.thinking.runs.status.unknown": {
     resourceKey: "k13000",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.runs.talent.exact.id": {
+  "journal.window.thinking.runs.suggest.facts": {
     resourceKey: "k13001",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.thinking.runs.talent.exact.id": {
+    resourceKey: "k13002",
     formatIntent: "text",
     arguments: [
       { name: "talent_id", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.thinking.runs.total": {
-    resourceKey: "k13002",
+    resourceKey: "k13003",
     formatIntent: "cardinal",
     selectorVar: "runs_quantity",
     arguments: [
@@ -88081,13 +88087,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.updated.days.reason": {
-    resourceKey: "k13003",
+    resourceKey: "k13004",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.thinking.runs.updated.days.summary": {
-    resourceKey: "k13004",
+    resourceKey: "k13005",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -88096,7 +88102,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.runs.updated.days.year": {
-    resourceKey: "k13005",
+    resourceKey: "k13006",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -88106,1900 +88112,1900 @@ const MESSAGES = {
     ],
   },
   "journal.window.thinking.schedule.awake.mac.desktop": {
-    resourceKey: "k13006",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.thinking.schedule.awake.mac.laptop": {
     resourceKey: "k13007",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.awake.other": {
+  "journal.window.thinking.schedule.awake.mac.laptop": {
     resourceKey: "k13008",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.battery.label": {
+  "journal.window.thinking.schedule.awake.other": {
     resourceKey: "k13009",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.battery.note": {
+  "journal.window.thinking.schedule.battery.label": {
     resourceKey: "k13010",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.display.label": {
+  "journal.window.thinking.schedule.battery.note": {
     resourceKey: "k13011",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.display.sub": {
+  "journal.window.thinking.schedule.display.label": {
     resourceKey: "k13012",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.display.windows": {
+  "journal.window.thinking.schedule.display.sub": {
     resourceKey: "k13013",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.heading": {
+  "journal.window.thinking.schedule.display.windows": {
     resourceKey: "k13014",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.intro": {
+  "journal.window.thinking.schedule.heading": {
     resourceKey: "k13015",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.mode.deferred.label": {
+  "journal.window.thinking.schedule.intro": {
     resourceKey: "k13016",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.mode.deferred.sub": {
+  "journal.window.thinking.schedule.mode.deferred.label": {
     resourceKey: "k13017",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.mode.realtime.label": {
+  "journal.window.thinking.schedule.mode.deferred.sub": {
     resourceKey: "k13018",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.mode.realtime.sub": {
+  "journal.window.thinking.schedule.mode.realtime.label": {
     resourceKey: "k13019",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.no.active.rule": {
+  "journal.window.thinking.schedule.mode.realtime.sub": {
     resourceKey: "k13020",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.save": {
+  "journal.window.thinking.schedule.no.active.rule": {
     resourceKey: "k13021",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.save.error": {
+  "journal.window.thinking.schedule.save": {
     resourceKey: "k13022",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.saved": {
+  "journal.window.thinking.schedule.save.error": {
     resourceKey: "k13023",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.unload.label": {
+  "journal.window.thinking.schedule.saved": {
     resourceKey: "k13024",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.unload.note": {
+  "journal.window.thinking.schedule.unload.label": {
     resourceKey: "k13025",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.window.from": {
+  "journal.window.thinking.schedule.unload.note": {
     resourceKey: "k13026",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.window.label": {
+  "journal.window.thinking.schedule.window.from": {
     resourceKey: "k13027",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.window.same.time": {
+  "journal.window.thinking.schedule.window.label": {
     resourceKey: "k13028",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.schedule.window.to": {
+  "journal.window.thinking.schedule.window.same.time": {
     resourceKey: "k13029",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.claude": {
+  "journal.window.thinking.schedule.window.to": {
     resourceKey: "k13030",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.gemini": {
+  "journal.window.thinking.section.heading.claude": {
     resourceKey: "k13031",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.gpt": {
+  "journal.window.thinking.section.heading.gemini": {
     resourceKey: "k13032",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.local": {
+  "journal.window.thinking.section.heading.gpt": {
     resourceKey: "k13033",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.run.instructions": {
+  "journal.window.thinking.section.heading.local": {
     resourceKey: "k13034",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.runs": {
+  "journal.window.thinking.section.heading.run.instructions": {
     resourceKey: "k13035",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.saved.request": {
+  "journal.window.thinking.section.heading.runs": {
     resourceKey: "k13036",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.thoughts.per.hour": {
+  "journal.window.thinking.section.heading.saved.request": {
     resourceKey: "k13037",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.where.the.thinking.happens": {
+  "journal.window.thinking.section.heading.thoughts.per.hour": {
     resourceKey: "k13038",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.section.heading.your.journal.s.computer.can.t": {
+  "journal.window.thinking.section.heading.where.the.thinking.happens": {
     resourceKey: "k13039",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.setup.spare.body": {
+  "journal.window.thinking.section.heading.your.journal.s.computer.can.t": {
     resourceKey: "k13040",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.setup.spare.summary": {
+  "journal.window.thinking.setup.spare.body": {
     resourceKey: "k13041",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.footer.link": {
+  "journal.window.thinking.setup.spare.summary": {
     resourceKey: "k13042",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.footer.prompt": {
+  "journal.window.thinking.spare.footer.link": {
     resourceKey: "k13043",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.heading": {
+  "journal.window.thinking.spare.footer.prompt": {
     resourceKey: "k13044",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.intro": {
+  "journal.window.thinking.spare.heading": {
     resourceKey: "k13045",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step1.action": {
+  "journal.window.thinking.spare.intro": {
     resourceKey: "k13046",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step1.body": {
+  "journal.window.thinking.spare.step1.action": {
     resourceKey: "k13047",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step1.heading": {
+  "journal.window.thinking.spare.step1.body": {
     resourceKey: "k13048",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step2.action": {
+  "journal.window.thinking.spare.step1.heading": {
     resourceKey: "k13049",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step2.body": {
+  "journal.window.thinking.spare.step2.action": {
     resourceKey: "k13050",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step2.heading": {
+  "journal.window.thinking.spare.step2.body": {
     resourceKey: "k13051",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step3.body": {
+  "journal.window.thinking.spare.step2.heading": {
     resourceKey: "k13052",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.spare.step3.heading": {
+  "journal.window.thinking.spare.step3.body": {
     resourceKey: "k13053",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.active": {
+  "journal.window.thinking.spare.step3.heading": {
     resourceKey: "k13054",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.off": {
+  "journal.window.thinking.status.active": {
     resourceKey: "k13055",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.about.older.days": {
+  "journal.window.thinking.status.off": {
     resourceKey: "k13056",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.add.a.key.or.endpoint": {
+  "journal.window.thinking.status.text.about.older.days": {
     resourceKey: "k13057",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.continue.in.browser": {
+  "journal.window.thinking.status.text.add.a.key.or.endpoint": {
     resourceKey: "k13058",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.details": {
+  "journal.window.thinking.status.text.continue.in.browser": {
     resourceKey: "k13059",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.downloading.the.local.model": {
+  "journal.window.thinking.status.text.details": {
     resourceKey: "k13060",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.manage": {
+  "journal.window.thinking.status.text.downloading.the.local.model": {
     resourceKey: "k13061",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.manage.endpoint": {
+  "journal.window.thinking.status.text.manage": {
     resourceKey: "k13062",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.no.busy.hour.yet": {
+  "journal.window.thinking.status.text.manage.endpoint": {
     resourceKey: "k13063",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.not.available": {
+  "journal.window.thinking.status.text.no.busy.hour.yet": {
     resourceKey: "k13064",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.not.in.use.while.confidential.processing": {
+  "journal.window.thinking.status.text.not.available": {
     resourceKey: "k13065",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.not.in.use.while.your.own": {
+  "journal.window.thinking.status.text.not.in.use.while.confidential.processing": {
     resourceKey: "k13066",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.of.the.thinking.was.about.older": {
+  "journal.window.thinking.status.text.not.in.use.while.your.own": {
     resourceKey: "k13067",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.older.days": {
+  "journal.window.thinking.status.text.of.the.thinking.was.about.older": {
     resourceKey: "k13068",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.one.at.a.time.the.one": {
+  "journal.window.thinking.status.text.older.days": {
     resourceKey: "k13069",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.pick.a.different.provider": {
+  "journal.window.thinking.status.text.one.at.a.time.the.one": {
     resourceKey: "k13070",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.pick.one.of.these.or.choose": {
+  "journal.window.thinking.status.text.pick.a.different.provider": {
     resourceKey: "k13071",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.pick.one.use.local.when.it": {
+  "journal.window.thinking.status.text.pick.one.of.these.or.choose": {
     resourceKey: "k13072",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.recent.days": {
+  "journal.window.thinking.status.text.pick.one.use.local.when.it": {
     resourceKey: "k13073",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.right.now": {
+  "journal.window.thinking.status.text.recent.days": {
     resourceKey: "k13074",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.run.a.thinking.model.right.in": {
+  "journal.window.thinking.status.text.right.now": {
     resourceKey: "k13075",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.set.up": {
+  "journal.window.thinking.status.text.run.a.thinking.model.right.in": {
     resourceKey: "k13076",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.set.up.the.bundled.model": {
+  "journal.window.thinking.status.text.set.up": {
     resourceKey: "k13077",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.thinking": {
+  "journal.window.thinking.status.text.set.up.the.bundled.model": {
     resourceKey: "k13078",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.thoughts.that.day": {
+  "journal.window.thinking.status.text.thinking": {
     resourceKey: "k13079",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.turn.off.confidential.processing.first.then": {
+  "journal.window.thinking.status.text.thoughts.that.day": {
     resourceKey: "k13080",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.turn.on.local": {
+  "journal.window.thinking.status.text.turn.off.confidential.processing.first.then": {
     resourceKey: "k13081",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.typical.hour": {
+  "journal.window.thinking.status.text.turn.on.local": {
     resourceKey: "k13082",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.use.a.google.ai.studio.key": {
+  "journal.window.thinking.status.text.typical.hour": {
     resourceKey: "k13083",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.using.endpoint.manage": {
+  "journal.window.thinking.status.text.use.a.google.ai.studio.key": {
     resourceKey: "k13084",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.you.can.switch.back.anytime": {
+  "journal.window.thinking.status.text.using.endpoint.manage": {
     resourceKey: "k13085",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.you.re.pointed.at.your.own": {
+  "journal.window.thinking.status.text.you.can.switch.back.anytime": {
     resourceKey: "k13086",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.status.text.your.journal.hasn.t.finished.any": {
+  "journal.window.thinking.status.text.you.re.pointed.at.your.own": {
     resourceKey: "k13087",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.bundled.local.thinking.isn.t.available": {
+  "journal.window.thinking.status.text.your.journal.hasn.t.finished.any": {
     resourceKey: "k13088",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.checking.local.readiness": {
+  "journal.window.thinking.sub.bundled.local.thinking.isn.t.available": {
     resourceKey: "k13089",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.couldn.t.check.local.setup": {
+  "journal.window.thinking.sub.checking.local.readiness": {
     resourceKey: "k13090",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.couldn.t.get.local.thinking.ready": {
+  "journal.window.thinking.sub.couldn.t.check.local.setup": {
     resourceKey: "k13091",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.local.setup.is.not.finished.yet": {
+  "journal.window.thinking.sub.couldn.t.get.local.thinking.ready": {
     resourceKey: "k13092",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.local.thinking.isn.t.ready.yet": {
+  "journal.window.thinking.sub.local.setup.is.not.finished.yet": {
     resourceKey: "k13093",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.setting.up.a.local.model": {
+  "journal.window.thinking.sub.local.thinking.isn.t.ready.yet": {
     resourceKey: "k13094",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.starting.the.local.model": {
+  "journal.window.thinking.sub.setting.up.a.local.model": {
     resourceKey: "k13095",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.you.re.pointed.at.your.own": {
+  "journal.window.thinking.sub.starting.the.local.model": {
     resourceKey: "k13096",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.your.journal.s.computer.can.run": {
+  "journal.window.thinking.sub.you.re.pointed.at.your.own": {
     resourceKey: "k13097",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.your.journal.s.computer.can.t": {
+  "journal.window.thinking.sub.your.journal.s.computer.can.run": {
     resourceKey: "k13098",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.your.journal.s.computer.can.t.variant2": {
+  "journal.window.thinking.sub.your.journal.s.computer.can.t": {
     resourceKey: "k13099",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.your.journal.s.computer.needs.more": {
+  "journal.window.thinking.sub.your.journal.s.computer.can.t.variant2": {
     resourceKey: "k13100",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.sub.your.own.endpoint.didn.t.answer": {
+  "journal.window.thinking.sub.your.journal.s.computer.needs.more": {
     resourceKey: "k13101",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.text.loading.thinking.settings": {
+  "journal.window.thinking.sub.your.own.endpoint.didn.t.answer": {
     resourceKey: "k13102",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right": {
+  "journal.window.thinking.text.loading.thinking.settings": {
     resourceKey: "k13103",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.checking.on.thinking": {
+  "journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right": {
     resourceKey: "k13104",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for": {
+  "journal.window.thinking.thinking.brain.headline.checking.on.thinking": {
     resourceKey: "k13105",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.local.thinking.isn.t.running": {
+  "journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for": {
     resourceKey: "k13106",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.setting.up.local.thinking": {
+  "journal.window.thinking.thinking.brain.headline.local.thinking.isn.t.running": {
     resourceKey: "k13107",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.thinking.is.ready": {
+  "journal.window.thinking.thinking.brain.headline.setting.up.local.thinking": {
     resourceKey: "k13108",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.thinking.isn.t.set.up.yet": {
+  "journal.window.thinking.thinking.brain.headline.thinking.is.ready": {
     resourceKey: "k13109",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.thinking.needs.attention": {
+  "journal.window.thinking.thinking.brain.headline.thinking.isn.t.set.up.yet": {
     resourceKey: "k13110",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.headline.thinking.status.unavailable": {
+  "journal.window.thinking.thinking.brain.headline.thinking.needs.attention": {
     resourceKey: "k13111",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.a.check.is.already.running": {
+  "journal.window.thinking.thinking.brain.headline.thinking.status.unavailable": {
     resourceKey: "k13112",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached": {
+  "journal.window.thinking.thinking.brain.reason.a.check.is.already.running": {
     resourceKey: "k13113",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.checking.now": {
+  "journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached": {
     resourceKey: "k13114",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for": {
+  "journal.window.thinking.thinking.brain.reason.checking.now": {
     resourceKey: "k13115",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model": {
+  "journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for": {
     resourceKey: "k13116",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider": {
+  "journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model": {
     resourceKey: "k13117",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to": {
+  "journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider": {
     resourceKey: "k13118",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable": {
+  "journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to": {
     resourceKey: "k13119",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware": {
+  "journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable": {
     resourceKey: "k13120",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.no.key.added.yet": {
+  "journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware": {
     resourceKey: "k13121",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.not.checked.yet": {
+  "journal.window.thinking.thinking.brain.reason.no.key.added.yet": {
     resourceKey: "k13122",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.nothing.chosen.yet": {
+  "journal.window.thinking.thinking.brain.reason.not.checked.yet": {
     resourceKey: "k13123",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.ok": {
+  "journal.window.thinking.thinking.brain.reason.nothing.chosen.yet": {
     resourceKey: "k13124",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt": {
+  "journal.window.thinking.thinking.brain.reason.ok": {
     resourceKey: "k13125",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read": {
+  "journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt": {
     resourceKey: "k13126",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish": {
+  "journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read": {
     resourceKey: "k13127",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.check.was.cut.short": {
+  "journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish": {
     resourceKey: "k13128",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.key.was.refused": {
+  "journal.window.thinking.thinking.brain.reason.the.check.was.cut.short": {
     resourceKey: "k13129",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be": {
+  "journal.window.thinking.thinking.brain.reason.the.key.was.refused": {
     resourceKey: "k13130",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish": {
+  "journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be": {
     resourceKey: "k13131",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of": {
+  "journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish": {
     resourceKey: "k13132",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.last.check.was.interrupted": {
+  "journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of": {
     resourceKey: "k13133",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.changed.since.it": {
+  "journal.window.thinking.thinking.brain.reason.the.last.check.was.interrupted": {
     resourceKey: "k13134",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.installed": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.changed.since.it": {
     resourceKey: "k13135",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.running": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.installed": {
     resourceKey: "k13136",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.s.status.can": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.running": {
     resourceKey: "k13137",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.s.status.can": {
     resourceKey: "k13138",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.local.model.stopped.responding": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is": {
     resourceKey: "k13139",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the": {
+  "journal.window.thinking.thinking.brain.reason.the.local.model.stopped.responding": {
     resourceKey: "k13140",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the.variant2": {
+  "journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the": {
     resourceKey: "k13141",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.model.isn.t.available.right": {
+  "journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the.variant2": {
     resourceKey: "k13142",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.model.wasn.t.found": {
+  "journal.window.thinking.thinking.brain.reason.the.model.isn.t.available.right": {
     resourceKey: "k13143",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.provider.s.usage.limit.was": {
+  "journal.window.thinking.thinking.brain.reason.the.model.wasn.t.found": {
     resourceKey: "k13144",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.request.was.turned.down": {
+  "journal.window.thinking.thinking.brain.reason.the.provider.s.usage.limit.was": {
     resourceKey: "k13145",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.service.didn.t.pass.verification": {
+  "journal.window.thinking.thinking.brain.reason.the.request.was.turned.down": {
     resourceKey: "k13146",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.the.thinking.settings.need.fixing": {
+  "journal.window.thinking.thinking.brain.reason.the.service.didn.t.pass.verification": {
     resourceKey: "k13147",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.this.chatgpt.account.isn.t.eligible": {
+  "journal.window.thinking.thinking.brain.reason.the.thinking.settings.need.fixing": {
     resourceKey: "k13148",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set": {
+  "journal.window.thinking.thinking.brain.reason.this.chatgpt.account.isn.t.eligible": {
     resourceKey: "k13149",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the": {
+  "journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set": {
     resourceKey: "k13150",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.component.status.unknown.unknown": {
+  "journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the": {
     resourceKey: "k13151",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing": {
+  "journal.window.thinking.thinking.component.status.unknown.unknown": {
     resourceKey: "k13152",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required": {
+  "journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing": {
     resourceKey: "k13153",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.active": {
+  "journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required": {
     resourceKey: "k13154",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with": {
+  "journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.active": {
     resourceKey: "k13155",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned": {
+  "journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with": {
     resourceKey: "k13156",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2": {
+  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned": {
     resourceKey: "k13157",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned": {
+  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2": {
     resourceKey: "k13158",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.set.up": {
+  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned": {
     resourceKey: "k13159",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.not.active": {
+  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.set.up": {
     resourceKey: "k13160",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.endpoint.url.must.be.an.http": {
+  "journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.not.active": {
     resourceKey: "k13161",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.changed": {
+  "journal.window.thinking.thinking.response.error.or.detail.endpoint.url.must.be.an.http": {
     resourceKey: "k13162",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again": {
+  "journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.changed": {
     resourceKey: "k13163",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on": {
+  "journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again": {
     resourceKey: "k13164",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty": {
+  "journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on": {
     resourceKey: "k13165",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.no.data.provided": {
+  "journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty": {
     resourceKey: "k13166",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t": {
+  "journal.window.thinking.thinking.response.error.or.detail.no.data.provided": {
     resourceKey: "k13167",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.operation.already.running": {
+  "journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t": {
     resourceKey: "k13168",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery": {
+  "journal.window.thinking.thinking.response.error.or.detail.operation.already.running": {
     resourceKey: "k13169",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in": {
+  "journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery": {
     resourceKey: "k13170",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved": {
+  "journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in": {
     resourceKey: "k13171",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with": {
+  "journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved": {
     resourceKey: "k13172",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved": {
+  "journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with": {
     resourceKey: "k13173",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string": {
+  "journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved": {
     resourceKey: "k13174",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty": {
+  "journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string": {
     resourceKey: "k13175",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your": {
+  "journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty": {
     resourceKey: "k13176",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked": {
+  "journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your": {
     resourceKey: "k13177",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again": {
+  "journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked": {
     resourceKey: "k13178",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.tooltip.this.run.left.no.log": {
+  "journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again": {
     resourceKey: "k13179",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.active": {
+  "journal.window.thinking.tooltip.this.run.left.no.log": {
     resourceKey: "k13180",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.all": {
+  "journal.window.thinking.visible.text.active": {
     resourceKey: "k13181",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.all.runs.for.this.day": {
+  "journal.window.thinking.visible.text.all": {
     resourceKey: "k13182",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.busiest.hour": {
+  "journal.window.thinking.visible.text.all.runs.for.this.day": {
     resourceKey: "k13183",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.catching.up": {
+  "journal.window.thinking.visible.text.busiest.hour": {
     resourceKey: "k13184",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.check.back.soon": {
+  "journal.window.thinking.visible.text.catching.up": {
     resourceKey: "k13185",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.checking": {
+  "journal.window.thinking.visible.text.check.back.soon": {
     resourceKey: "k13186",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.checking.local.readiness": {
+  "journal.window.thinking.visible.text.checking": {
     resourceKey: "k13187",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.couldn.t.load.runs": {
+  "journal.window.thinking.visible.text.checking.local.readiness": {
     resourceKey: "k13188",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.couldn.t.load.that.output": {
+  "journal.window.thinking.visible.text.couldn.t.load.runs": {
     resourceKey: "k13189",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.couldn.t.load.that.run": {
+  "journal.window.thinking.visible.text.couldn.t.load.that.output": {
     resourceKey: "k13190",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.couldn.t.load.the.current.template": {
+  "journal.window.thinking.visible.text.couldn.t.load.that.run": {
     resourceKey: "k13191",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.didn.t.finish": {
+  "journal.window.thinking.visible.text.couldn.t.load.the.current.template": {
     resourceKey: "k13192",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.each.thought.is.one.run.your": {
+  "journal.window.thinking.visible.text.didn.t.finish": {
     resourceKey: "k13193",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.it.needs.supported.hardware": {
+  "journal.window.thinking.visible.text.each.thought.is.one.run.your": {
     resourceKey: "k13194",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.current.template": {
+  "journal.window.thinking.visible.text.it.needs.supported.hardware": {
     resourceKey: "k13195",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.output": {
+  "journal.window.thinking.visible.text.loading.current.template": {
     resourceKey: "k13196",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.run.details": {
+  "journal.window.thinking.visible.text.loading.output": {
     resourceKey: "k13197",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.runs": {
+  "journal.window.thinking.visible.text.loading.run.details": {
     resourceKey: "k13198",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.thinking.settings": {
+  "journal.window.thinking.visible.text.loading.runs": {
     resourceKey: "k13199",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.loading.your.processing.setup": {
+  "journal.window.thinking.visible.text.loading.thinking.settings": {
     resourceKey: "k13200",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.minimum.requirements": {
+  "journal.window.thinking.visible.text.loading.your.processing.setup": {
     resourceKey: "k13201",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.failed.runs.match.this.view": {
+  "journal.window.thinking.visible.text.minimum.requirements": {
     resourceKey: "k13202",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.request.text.was.saved.for": {
+  "journal.window.thinking.visible.text.no.failed.runs.match.this.view": {
     resourceKey: "k13203",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.runs.in.this.facet.on": {
+  "journal.window.thinking.visible.text.no.request.text.was.saved.for": {
     resourceKey: "k13204",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.runs.of.this.kind.on": {
+  "journal.window.thinking.visible.text.no.runs.in.this.facet.on": {
     resourceKey: "k13205",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.runs.on.this.day": {
+  "journal.window.thinking.visible.text.no.runs.of.this.kind.on": {
     resourceKey: "k13206",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.no.runs.on.this.day.match": {
+  "journal.window.thinking.visible.text.no.runs.on.this.day": {
     resourceKey: "k13207",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.off": {
+  "journal.window.thinking.visible.text.no.runs.on.this.day.match": {
     resourceKey: "k13208",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.older.days": {
+  "journal.window.thinking.visible.text.off": {
     resourceKey: "k13209",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.one.at.a.time.the.one": {
+  "journal.window.thinking.visible.text.older.days": {
     resourceKey: "k13210",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.pick": {
+  "journal.window.thinking.visible.text.one.at.a.time.the.one": {
     resourceKey: "k13211",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.reading.your.journal.s.thinking": {
+  "journal.window.thinking.visible.text.pick": {
     resourceKey: "k13212",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.recent.days": {
+  "journal.window.thinking.visible.text.reading.your.journal.s.thinking": {
     resourceKey: "k13213",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.run.a.thinking.model.right.in": {
+  "journal.window.thinking.visible.text.recent.days": {
     resourceKey: "k13214",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.run.log": {
+  "journal.window.thinking.visible.text.run.a.thinking.model.right.in": {
     resourceKey: "k13215",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.runs.appear.here.when.processing.takes": {
+  "journal.window.thinking.visible.text.run.log": {
     resourceKey: "k13216",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.show.all.facets": {
+  "journal.window.thinking.visible.text.runs.appear.here.when.processing.takes": {
     resourceKey: "k13217",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.show.all.runs": {
+  "journal.window.thinking.visible.text.show.all.facets": {
     resourceKey: "k13218",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.still.working": {
+  "journal.window.thinking.visible.text.show.all.runs": {
     resourceKey: "k13219",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.stored.text": {
+  "journal.window.thinking.visible.text.still.working": {
     resourceKey: "k13220",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with": {
+  "journal.window.thinking.visible.text.stored.text": {
     resourceKey: "k13221",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.this.run.doesn.t.have.a": {
+  "journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with": {
     resourceKey: "k13222",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.this.run.is.still.in.progress": {
+  "journal.window.thinking.visible.text.this.run.doesn.t.have.a": {
     resourceKey: "k13223",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.this.uses.the.current.template.and": {
+  "journal.window.thinking.visible.text.this.run.is.still.in.progress": {
     resourceKey: "k13224",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.thoughts.per.hour": {
+  "journal.window.thinking.visible.text.this.uses.the.current.template.and": {
     resourceKey: "k13225",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.thoughts.per.hour.couldn.t.be": {
+  "journal.window.thinking.visible.text.thoughts.per.hour": {
     resourceKey: "k13226",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.try.again": {
+  "journal.window.thinking.visible.text.thoughts.per.hour.couldn.t.be": {
     resourceKey: "k13227",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.typical.hour": {
+  "journal.window.thinking.visible.text.try.again": {
     resourceKey: "k13228",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.use.a.google.ai.studio.key": {
+  "journal.window.thinking.visible.text.typical.hour": {
     resourceKey: "k13229",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.use.an.anthropic.api.key": {
+  "journal.window.thinking.visible.text.use.a.google.ai.studio.key": {
     resourceKey: "k13230",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.use.an.openai.api.key": {
+  "journal.window.thinking.visible.text.use.an.anthropic.api.key": {
     resourceKey: "k13231",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.visible.text.you.re.pointed.at.your.own": {
+  "journal.window.thinking.visible.text.use.an.openai.api.key": {
     resourceKey: "k13232",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer": {
+  "journal.window.thinking.visible.text.you.re.pointed.at.your.own": {
     resourceKey: "k13233",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.choose.another.thinking.option.your.journal": {
+  "journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer": {
     resourceKey: "k13234",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.choose.or.check.your.model.in": {
+  "journal.window.thinking.window.explanation.choose.another.thinking.option.your.journal": {
     resourceKey: "k13235",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your": {
+  "journal.window.thinking.window.explanation.choose.or.check.your.model.in": {
     resourceKey: "k13236",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.couldn.t.check.local.setup": {
+  "journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your": {
     resourceKey: "k13237",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.couldn.t.check.local.setup.check": {
+  "journal.window.thinking.window.explanation.couldn.t.check.local.setup": {
     resourceKey: "k13238",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.couldn.t.finish.that.request": {
+  "journal.window.thinking.window.explanation.couldn.t.check.local.setup.check": {
     resourceKey: "k13239",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready": {
+  "journal.window.thinking.window.explanation.couldn.t.finish.that.request": {
     resourceKey: "k13240",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.couldn.t.tell.whether.your.journal": {
+  "journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready": {
     resourceKey: "k13241",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.each.day.of.the.last.by": {
+  "journal.window.thinking.window.explanation.couldn.t.tell.whether.your.journal": {
     resourceKey: "k13242",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.each.hour.of.the.last": {
+  "journal.window.thinking.window.explanation.each.day.of.the.last.by": {
     resourceKey: "k13243",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.each.hour.of.the.last.days": {
+  "journal.window.thinking.window.explanation.each.hour.of.the.last": {
     resourceKey: "k13244",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.confidential.processing": {
+  "journal.window.thinking.window.explanation.each.hour.of.the.last.days": {
     resourceKey: "k13245",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.confidential.processing.your": {
+  "journal.window.thinking.window.explanation.finish.setting.up.confidential.processing": {
     resourceKey: "k13246",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.local.thinking": {
+  "journal.window.thinking.window.explanation.finish.setting.up.confidential.processing.your": {
     resourceKey: "k13247",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.local.thinking.your": {
+  "journal.window.thinking.window.explanation.finish.setting.up.local.thinking": {
     resourceKey: "k13248",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.your.own.model": {
+  "journal.window.thinking.window.explanation.finish.setting.up.local.thinking.your": {
     resourceKey: "k13249",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.finish.setting.up.your.own.model.variant2": {
+  "journal.window.thinking.window.explanation.finish.setting.up.your.own.model": {
     resourceKey: "k13250",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.installed.but.it.won.t.start": {
+  "journal.window.thinking.window.explanation.finish.setting.up.your.own.model.variant2": {
     resourceKey: "k13251",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm": {
+  "journal.window.thinking.window.explanation.installed.but.it.won.t.start": {
     resourceKey: "k13252",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled": {
+  "journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm": {
     resourceKey: "k13253",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.setup.didn.t.start.check": {
+  "journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled": {
     resourceKey: "k13254",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.setup.is.already.running.check": {
+  "journal.window.thinking.window.explanation.local.setup.didn.t.start.check": {
     resourceKey: "k13255",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned": {
+  "journal.window.thinking.window.explanation.local.setup.is.already.running.check": {
     resourceKey: "k13256",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your": {
+  "journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned": {
     resourceKey: "k13257",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.thinking.isn.t.available.where": {
+  "journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your": {
     resourceKey: "k13258",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.local.thinking.isn.t.ready.yet": {
+  "journal.window.thinking.window.explanation.local.thinking.isn.t.available.where": {
     resourceKey: "k13259",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.no.detail.was.recorded.for.this": {
+  "journal.window.thinking.window.explanation.local.thinking.isn.t.ready.yet": {
     resourceKey: "k13260",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.not.set.up.on.your.journal": {
+  "journal.window.thinking.window.explanation.no.detail.was.recorded.for.this": {
     resourceKey: "k13261",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.point.at.a.bar.or.select": {
+  "journal.window.thinking.window.explanation.not.set.up.on.your.journal": {
     resourceKey: "k13262",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.qwen.b.local": {
+  "journal.window.thinking.window.explanation.point.at.a.bar.or.select": {
     resourceKey: "k13263",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.some.run.details.aren.t.available": {
+  "journal.window.thinking.window.explanation.qwen.b.local": {
     resourceKey: "k13264",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.that.run.isn.t.available": {
+  "journal.window.thinking.window.explanation.some.run.details.aren.t.available": {
     resourceKey: "k13265",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.tool.call.did.not.complete": {
+  "journal.window.thinking.window.explanation.that.run.isn.t.available": {
     resourceKey: "k13266",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.your.journal.s.computer.can.t": {
+  "journal.window.thinking.window.explanation.tool.call.did.not.complete": {
     resourceKey: "k13267",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2": {
+  "journal.window.thinking.window.explanation.your.journal.s.computer.can.t": {
     resourceKey: "k13268",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.your.model.is.ready.you.can": {
+  "journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2": {
     resourceKey: "k13269",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be": {
+  "journal.window.thinking.window.explanation.your.model.is.ready.you.can": {
     resourceKey: "k13270",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.a.saved.key": {
+  "journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be": {
     resourceKey: "k13271",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.confidential.processing": {
+  "journal.window.thinking.window.state.text.a.saved.key": {
     resourceKey: "k13272",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.continue.in.browser": {
+  "journal.window.thinking.window.state.text.confidential.processing": {
     resourceKey: "k13273",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.couldn.t.check": {
+  "journal.window.thinking.window.state.text.continue.in.browser": {
     resourceKey: "k13274",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.did.not.complete": {
+  "journal.window.thinking.window.state.text.couldn.t.check": {
     resourceKey: "k13275",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.endpoint.cleared": {
+  "journal.window.thinking.window.state.text.did.not.complete": {
     resourceKey: "k13276",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.endpoint.saved": {
+  "journal.window.thinking.window.state.text.endpoint.cleared": {
     resourceKey: "k13277",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.entity.detection": {
+  "journal.window.thinking.window.state.text.endpoint.saved": {
     resourceKey: "k13278",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.entity.facts": {
+  "journal.window.thinking.window.state.text.entity.detection": {
     resourceKey: "k13279",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.just.now": {
+  "journal.window.thinking.window.state.text.entity.facts": {
     resourceKey: "k13280",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.not.active": {
+  "journal.window.thinking.window.state.text.just.now": {
     resourceKey: "k13281",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.not.ready": {
+  "journal.window.thinking.window.state.text.not.active": {
     resourceKey: "k13282",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.not.yet": {
+  "journal.window.thinking.window.state.text.not.ready": {
     resourceKey: "k13283",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.possible.names": {
+  "journal.window.thinking.window.state.text.not.yet": {
     resourceKey: "k13284",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.run.log": {
+  "journal.window.thinking.window.state.text.possible.names": {
     resourceKey: "k13285",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.screen.descriptions": {
+  "journal.window.thinking.window.state.text.run.log": {
     resourceKey: "k13286",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.setup.needed": {
+  "journal.window.thinking.window.state.text.screen.descriptions": {
     resourceKey: "k13287",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.still.running": {
+  "journal.window.thinking.window.state.text.setup.needed": {
     resourceKey: "k13288",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.thinking.events": {
+  "journal.window.thinking.window.state.text.still.running": {
     resourceKey: "k13289",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.tool.calls": {
+  "journal.window.thinking.window.state.text.thinking.events": {
     resourceKey: "k13290",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.under": {
+  "journal.window.thinking.window.state.text.tool.calls": {
     resourceKey: "k13291",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.thinking.window.state.text.your.endpoint": {
+  "journal.window.thinking.window.state.text.under": {
     resourceKey: "k13292",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.add": {
+  "journal.window.thinking.window.state.text.your.endpoint": {
     resourceKey: "k13293",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.cancel": {
+  "journal.window.tiles.action.add": {
     resourceKey: "k13294",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.check.update": {
+  "journal.window.tiles.action.cancel": {
     resourceKey: "k13295",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.checking.update": {
+  "journal.window.tiles.action.check.update": {
     resourceKey: "k13296",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.close": {
+  "journal.window.tiles.action.checking.update": {
     resourceKey: "k13297",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.copied": {
+  "journal.window.tiles.action.close": {
     resourceKey: "k13298",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.copy.prompt": {
+  "journal.window.tiles.action.copied": {
     resourceKey: "k13299",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.more.aria": {
+  "journal.window.tiles.action.copy.prompt": {
     resourceKey: "k13300",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.action.more.aria": {
+    resourceKey: "k13301",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.action.open": {
-    resourceKey: "k13301",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.action.pin": {
     resourceKey: "k13302",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.pin.aria": {
+  "journal.window.tiles.action.pin": {
     resourceKey: "k13303",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.action.pin.aria": {
+    resourceKey: "k13304",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.action.pinned": {
-    resourceKey: "k13304",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.action.remove": {
     resourceKey: "k13305",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.retry": {
+  "journal.window.tiles.action.remove": {
     resourceKey: "k13306",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.action.unpin.aria": {
+  "journal.window.tiles.action.retry": {
     resourceKey: "k13307",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.action.unpin.aria": {
+    resourceKey: "k13308",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.action.update.file": {
-    resourceKey: "k13308",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.add.address.helper": {
     resourceKey: "k13309",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.address.invalid": {
+  "journal.window.tiles.add.address.helper": {
     resourceKey: "k13310",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.address.label": {
+  "journal.window.tiles.add.address.invalid": {
     resourceKey: "k13311",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.address.placeholder": {
+  "journal.window.tiles.add.address.label": {
     resourceKey: "k13312",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.address.submit": {
+  "journal.window.tiles.add.address.placeholder": {
     resourceKey: "k13313",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.address.submitting": {
+  "journal.window.tiles.add.address.submit": {
     resourceKey: "k13314",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.duplicate.jump": {
+  "journal.window.tiles.add.address.submitting": {
     resourceKey: "k13315",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.error.heading": {
+  "journal.window.tiles.add.duplicate.jump": {
     resourceKey: "k13316",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.button": {
+  "journal.window.tiles.add.error.heading": {
     resourceKey: "k13317",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.drop": {
+  "journal.window.tiles.add.file.button": {
     resourceKey: "k13318",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.limits": {
+  "journal.window.tiles.add.file.drop": {
     resourceKey: "k13319",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.missing": {
+  "journal.window.tiles.add.file.limits": {
     resourceKey: "k13320",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.selected": {
+  "journal.window.tiles.add.file.missing": {
     resourceKey: "k13321",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.add.file.selected": {
+    resourceKey: "k13322",
     formatIntent: "text",
     arguments: [
       { name: "filename", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -90007,75 +90013,75 @@ const MESSAGES = {
     ],
   },
   "journal.window.tiles.add.file.submit": {
-    resourceKey: "k13322",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.add.file.submitting": {
     resourceKey: "k13323",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.file.too.large": {
+  "journal.window.tiles.add.file.submitting": {
     resourceKey: "k13324",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.heading": {
+  "journal.window.tiles.add.file.too.large": {
     resourceKey: "k13325",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.intro": {
+  "journal.window.tiles.add.heading": {
     resourceKey: "k13326",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.pin.checkbox": {
+  "journal.window.tiles.add.intro": {
     resourceKey: "k13327",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.receipt": {
+  "journal.window.tiles.add.pin.checkbox": {
     resourceKey: "k13328",
     formatIntent: "text",
     arguments: [
-      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.add.receipt.pinned": {
+  "journal.window.tiles.add.receipt": {
     resourceKey: "k13329",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.add.tab.address": {
+  "journal.window.tiles.add.receipt.pinned": {
     resourceKey: "k13330",
     formatIntent: "text",
     arguments: [
+      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.add.tab.file": {
+  "journal.window.tiles.add.tab.address": {
     resourceKey: "k13331",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.add.tabs.aria": {
+  "journal.window.tiles.add.tab.file": {
     resourceKey: "k13332",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.added.count": {
+  "journal.window.tiles.add.tabs.aria": {
     resourceKey: "k13333",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.added.count": {
+    resourceKey: "k13334",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -90084,516 +90090,516 @@ const MESSAGES = {
     ],
   },
   "journal.window.tiles.added.heading": {
-    resourceKey: "k13334",
+    resourceKey: "k13335",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.detail.address": {
-    resourceKey: "k13335",
+    resourceKey: "k13336",
     formatIntent: "text",
     arguments: [
       { name: "uri", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.detail.readonly": {
-    resourceKey: "k13336",
+    resourceKey: "k13337",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.detail.version": {
-    resourceKey: "k13337",
+    resourceKey: "k13338",
     formatIntent: "text",
     arguments: [
       { name: "cid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.empty.body": {
-    resourceKey: "k13338",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.empty.heading": {
     resourceKey: "k13339",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.assetcorrupt": {
+  "journal.window.tiles.empty.heading": {
     resourceKey: "k13340",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.assettoolarge": {
+  "journal.window.tiles.err.assetcorrupt": {
     resourceKey: "k13341",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.blobsizemismatch": {
+  "journal.window.tiles.err.assettoolarge": {
     resourceKey: "k13342",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.cidmismatch": {
+  "journal.window.tiles.err.blobsizemismatch": {
     resourceKey: "k13343",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.didresolutionfailed": {
+  "journal.window.tiles.err.cidmismatch": {
     resourceKey: "k13344",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.duplicatetile": {
+  "journal.window.tiles.err.didresolutionfailed": {
     resourceKey: "k13345",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invalidaturi": {
+  "journal.window.tiles.err.duplicatetile": {
     resourceKey: "k13346",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invalidcar": {
+  "journal.window.tiles.err.invalidaturi": {
     resourceKey: "k13347",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invaliddrisl": {
+  "journal.window.tiles.err.invalidcar": {
     resourceKey: "k13348",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invalidpath": {
+  "journal.window.tiles.err.invaliddrisl": {
     resourceKey: "k13349",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invalidrootmime": {
+  "journal.window.tiles.err.invalidpath": {
     resourceKey: "k13350",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.invalidstate": {
+  "journal.window.tiles.err.invalidrootmime": {
     resourceKey: "k13351",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.libraryquotaexceeded": {
+  "journal.window.tiles.err.invalidstate": {
     resourceKey: "k13352",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.makermismatch": {
+  "journal.window.tiles.err.libraryquotaexceeded": {
     resourceKey: "k13353",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.manifestcidmismatch": {
+  "journal.window.tiles.err.makermismatch": {
     resourceKey: "k13354",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.missingresource": {
+  "journal.window.tiles.err.manifestcidmismatch": {
     resourceKey: "k13355",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.missingroot": {
+  "journal.window.tiles.err.missingresource": {
     resourceKey: "k13356",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.packagetoolarge": {
+  "journal.window.tiles.err.missingroot": {
     resourceKey: "k13357",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.payloadtoolarge": {
+  "journal.window.tiles.err.packagetoolarge": {
     resourceKey: "k13358",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.pdsfetchfailed": {
+  "journal.window.tiles.err.payloadtoolarge": {
     resourceKey: "k13359",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.registrycorrupt": {
+  "journal.window.tiles.err.pdsfetchfailed": {
     resourceKey: "k13360",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.reservedpath": {
+  "journal.window.tiles.err.registrycorrupt": {
     resourceKey: "k13361",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.sessionlimit": {
+  "journal.window.tiles.err.reservedpath": {
     resourceKey: "k13362",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.sessionnotfound": {
+  "journal.window.tiles.err.sessionlimit": {
     resourceKey: "k13363",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.ssrfblocked": {
+  "journal.window.tiles.err.sessionnotfound": {
     resourceKey: "k13364",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.storeunavailable": {
+  "journal.window.tiles.err.ssrfblocked": {
     resourceKey: "k13365",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.tilenotfound": {
+  "journal.window.tiles.err.storeunavailable": {
     resourceKey: "k13366",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.toomanyresources": {
+  "journal.window.tiles.err.tilenotfound": {
     resourceKey: "k13367",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.unreferencedblock": {
+  "journal.window.tiles.err.toomanyresources": {
     resourceKey: "k13368",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.unsupportedheader": {
+  "journal.window.tiles.err.unreferencedblock": {
     resourceKey: "k13369",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.err.wasmhint": {
+  "journal.window.tiles.err.unsupportedheader": {
     resourceKey: "k13370",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.heading": {
+  "journal.window.tiles.err.wasmhint": {
     resourceKey: "k13371",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.lede": {
+  "journal.window.tiles.heading": {
     resourceKey: "k13372",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.lede.browser": {
+  "journal.window.tiles.lede": {
     resourceKey: "k13373",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.load.error.fallback": {
+  "journal.window.tiles.lede.browser": {
     resourceKey: "k13374",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.load.error.heading": {
+  "journal.window.tiles.load.error.fallback": {
     resourceKey: "k13375",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.loading": {
+  "journal.window.tiles.load.error.heading": {
     resourceKey: "k13376",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.offers.dismissed": {
+  "journal.window.tiles.loading": {
     resourceKey: "k13377",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.offers.heading": {
+  "journal.window.tiles.offers.dismissed": {
     resourceKey: "k13378",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.offers.note": {
+  "journal.window.tiles.offers.heading": {
     resourceKey: "k13379",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.offers.public": {
+  "journal.window.tiles.offers.note": {
     resourceKey: "k13380",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.offers.unavailable": {
+  "journal.window.tiles.offers.public": {
     resourceKey: "k13381",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.origin.agent": {
+  "journal.window.tiles.offers.unavailable": {
     resourceKey: "k13382",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.origin.agent": {
+    resourceKey: "k13383",
     formatIntent: "text",
     arguments: [
       { name: "agent", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.origin.atproto.handle": {
-    resourceKey: "k13383",
+    resourceKey: "k13384",
     formatIntent: "text",
     arguments: [
       { name: "handle", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.origin.atproto.nohandle": {
-    resourceKey: "k13384",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.origin.file": {
     resourceKey: "k13385",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.origin.file.named": {
+  "journal.window.tiles.origin.file": {
     resourceKey: "k13386",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.origin.file.named": {
+    resourceKey: "k13387",
     formatIntent: "text",
     arguments: [
       { name: "filename", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.placeholder.browser.open.mac": {
-    resourceKey: "k13387",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.placeholder.offline.body": {
     resourceKey: "k13388",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.placeholder.remove": {
+  "journal.window.tiles.placeholder.offline.body": {
     resourceKey: "k13389",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.placeholder.unavailable.body": {
+  "journal.window.tiles.placeholder.remove": {
     resourceKey: "k13390",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.placeholder.unavailable.heading": {
+  "journal.window.tiles.placeholder.unavailable.body": {
     resourceKey: "k13391",
     formatIntent: "text",
     arguments: [
-      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.placeholder.unsupported.body": {
+  "journal.window.tiles.placeholder.unavailable.heading": {
     resourceKey: "k13392",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.placeholder.unsupported.heading": {
+  "journal.window.tiles.placeholder.unsupported.body": {
     resourceKey: "k13393",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.readonly.banner": {
-    resourceKey: "k13394",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.receipt.opened": {
-    resourceKey: "k13395",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.receipt.pinned": {
+  "journal.window.tiles.placeholder.unsupported.heading": {
+    resourceKey: "k13394",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.readonly.banner": {
+    resourceKey: "k13395",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.receipt.opened": {
     resourceKey: "k13396",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.receipt.unpinned": {
+  "journal.window.tiles.receipt.pinned": {
     resourceKey: "k13397",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.receipt.up.to.date": {
+  "journal.window.tiles.receipt.unpinned": {
     resourceKey: "k13398",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.receipt.update.found": {
+  "journal.window.tiles.receipt.up.to.date": {
     resourceKey: "k13399",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.remove.body": {
+  "journal.window.tiles.receipt.update.found": {
     resourceKey: "k13400",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.remove.confirm": {
+  "journal.window.tiles.remove.body": {
     resourceKey: "k13401",
     formatIntent: "text",
     arguments: [
+      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.remove.heading": {
+  "journal.window.tiles.remove.confirm": {
     resourceKey: "k13402",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.remove.keep": {
+  "journal.window.tiles.remove.heading": {
     resourceKey: "k13403",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.remove.receipt": {
+  "journal.window.tiles.remove.keep": {
     resourceKey: "k13404",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.remove.receipt": {
+    resourceKey: "k13405",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.standard.note": {
-    resourceKey: "k13405",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.tiles.starter.heading": {
     resourceKey: "k13406",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.starter.prompt.people": {
+  "journal.window.tiles.starter.heading": {
     resourceKey: "k13407",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.starter.prompt.places": {
+  "journal.window.tiles.starter.prompt.people": {
     resourceKey: "k13408",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.starter.prompt.sleep": {
+  "journal.window.tiles.starter.prompt.places": {
     resourceKey: "k13409",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.suggested.action.add": {
+  "journal.window.tiles.starter.prompt.sleep": {
     resourceKey: "k13410",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.suggested.action.add.named": {
+  "journal.window.tiles.suggested.action.add": {
     resourceKey: "k13411",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.suggested.action.add.named": {
+    resourceKey: "k13412",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.suggested.action.add.pin": {
-    resourceKey: "k13412",
+    resourceKey: "k13413",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.suggested.action.add.pin.named": {
-    resourceKey: "k13413",
+    resourceKey: "k13414",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.suggested.action.dismiss": {
-    resourceKey: "k13414",
+    resourceKey: "k13415",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.suggested.action.dismiss.named": {
-    resourceKey: "k13415",
+    resourceKey: "k13416",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.suggested.count": {
-    resourceKey: "k13416",
+    resourceKey: "k13417",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -90602,71 +90608,71 @@ const MESSAGES = {
     ],
   },
   "journal.window.tiles.suggested.heading": {
-    resourceKey: "k13417",
+    resourceKey: "k13418",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.suggested.meta": {
-    resourceKey: "k13418",
+    resourceKey: "k13419",
     formatIntent: "text",
     arguments: [
       { name: "agent", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.suggested.note": {
-    resourceKey: "k13419",
+    resourceKey: "k13420",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.tiles.suggested.receipt.added": {
-    resourceKey: "k13420",
-    formatIntent: "text",
-    arguments: [
-      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.tiles.suggested.receipt.added.pinned": {
     resourceKey: "k13421",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.suggested.receipt.dismissed": {
+  "journal.window.tiles.suggested.receipt.added.pinned": {
     resourceKey: "k13422",
     formatIntent: "text",
     arguments: [
+      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.update.action.apply": {
+  "journal.window.tiles.suggested.receipt.dismissed": {
     resourceKey: "k13423",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.update.action.dismiss": {
+  "journal.window.tiles.update.action.apply": {
     resourceKey: "k13424",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.update.banner": {
+  "journal.window.tiles.update.action.dismiss": {
     resourceKey: "k13425",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.tiles.update.file.loaded": {
+  "journal.window.tiles.update.banner": {
     resourceKey: "k13426",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.tiles.update.file.loaded": {
+    resourceKey: "k13427",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.tiles.update.meta.agent": {
-    resourceKey: "k13427",
+    resourceKey: "k13428",
     formatIntent: "text",
     arguments: [
       { name: "agent", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -90674,55 +90680,46 @@ const MESSAGES = {
     ],
   },
   "journal.window.tiles.update.meta.atproto": {
-    resourceKey: "k13428",
-    formatIntent: "text",
-    arguments: [
-      { name: "cid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.tiles.update.meta.file": {
     resourceKey: "k13429",
     formatIntent: "text",
     arguments: [
       { name: "cid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.update.receipt.applied": {
+  "journal.window.tiles.update.meta.file": {
     resourceKey: "k13430",
     formatIntent: "text",
     arguments: [
-      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "cid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.update.receipt.dismissed": {
+  "journal.window.tiles.update.receipt.applied": {
     resourceKey: "k13431",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.update.wasm.hint": {
+  "journal.window.tiles.update.receipt.dismissed": {
     resourceKey: "k13432",
     formatIntent: "text",
     arguments: [
+      { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.tiles.wasm.hint": {
+  "journal.window.tiles.update.wasm.hint": {
     resourceKey: "k13433",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.time.duration.day.count": {
+  "journal.window.tiles.wasm.hint": {
     resourceKey: "k13434",
-    formatIntent: "cardinal",
-    selectorVar: "quantity",
+    formatIntent: "text",
     arguments: [
-      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.time.duration.hour.count": {
+  "journal.window.time.duration.day.count": {
     resourceKey: "k13435",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -90731,7 +90728,7 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.time.duration.minute.count": {
+  "journal.window.time.duration.hour.count": {
     resourceKey: "k13436",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -90740,7 +90737,7 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.time.duration.month.count": {
+  "journal.window.time.duration.minute.count": {
     resourceKey: "k13437",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -90749,7 +90746,7 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.time.duration.second.count": {
+  "journal.window.time.duration.month.count": {
     resourceKey: "k13438",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -90758,7 +90755,7 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.time.duration.week.count": {
+  "journal.window.time.duration.second.count": {
     resourceKey: "k13439",
     formatIntent: "cardinal",
     selectorVar: "quantity",
@@ -90767,56 +90764,65 @@ const MESSAGES = {
       { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.accessible.label.current.time": {
+  "journal.window.time.duration.week.count": {
     resourceKey: "k13440",
-    formatIntent: "text",
+    formatIntent: "cardinal",
+    selectorVar: "quantity",
     arguments: [
+      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.accessible.label.screenshot.viewer": {
+  "journal.window.transcripts.accessible.label.current.time": {
     resourceKey: "k13441",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.accessible.name.body.context.events": {
+  "journal.window.transcripts.accessible.label.screenshot.viewer": {
     resourceKey: "k13442",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.accessible.name.close": {
+  "journal.window.transcripts.accessible.name.body.context.events": {
     resourceKey: "k13443",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.accessible.name.copy.stream.id": {
+  "journal.window.transcripts.accessible.name.close": {
     resourceKey: "k13444",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.accessible.name.day.timeline": {
+  "journal.window.transcripts.accessible.name.copy.stream.id": {
     resourceKey: "k13445",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.accessible.name.items": {
+  "journal.window.transcripts.accessible.name.day.timeline": {
     resourceKey: "k13446",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.also.at.this.time": {
+  "journal.window.transcripts.accessible.name.items": {
     resourceKey: "k13447",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.also.item": {
+  "journal.window.transcripts.also.at.this.time": {
     resourceKey: "k13448",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.also.item": {
+    resourceKey: "k13449",
     formatIntent: "text",
     arguments: [
       { name: "label", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -90824,185 +90830,185 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.analysis.analyzing.audio": {
-    resourceKey: "k13449",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.analysis.analyzing.image": {
     resourceKey: "k13450",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.analyzing.other": {
+  "journal.window.transcripts.analysis.analyzing.image": {
     resourceKey: "k13451",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.analysis.analyzing.other": {
+    resourceKey: "k13452",
     formatIntent: "text",
     arguments: [
       { name: "modality", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.analysis.analyzing.screen": {
-    resourceKey: "k13452",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.analysis.failed.audio": {
     resourceKey: "k13453",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.failed.image": {
+  "journal.window.transcripts.analysis.failed.audio": {
     resourceKey: "k13454",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.failed.other": {
+  "journal.window.transcripts.analysis.failed.image": {
     resourceKey: "k13455",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.analysis.failed.other": {
+    resourceKey: "k13456",
     formatIntent: "text",
     arguments: [
       { name: "modality", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.analysis.failed.screen": {
-    resourceKey: "k13456",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.analysis.pending.audio": {
     resourceKey: "k13457",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.pending.image": {
+  "journal.window.transcripts.analysis.pending.audio": {
     resourceKey: "k13458",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.pending.other": {
+  "journal.window.transcripts.analysis.pending.image": {
     resourceKey: "k13459",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.analysis.pending.other": {
+    resourceKey: "k13460",
     formatIntent: "text",
     arguments: [
       { name: "modality", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.analysis.pending.screen": {
-    resourceKey: "k13460",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.analysis.request.failed": {
     resourceKey: "k13461",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.analyzing": {
+  "journal.window.transcripts.analysis.request.failed": {
     resourceKey: "k13462",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.image": {
+  "journal.window.transcripts.analysis.state.analyzing": {
     resourceKey: "k13463",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.no.audio": {
+  "journal.window.transcripts.analysis.state.empty.image": {
     resourceKey: "k13464",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.no.frames": {
+  "journal.window.transcripts.analysis.state.empty.no.audio": {
     resourceKey: "k13465",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.no.speech": {
+  "journal.window.transcripts.analysis.state.empty.no.frames": {
     resourceKey: "k13466",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.other": {
+  "journal.window.transcripts.analysis.state.empty.no.speech": {
     resourceKey: "k13467",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.empty.screen": {
+  "journal.window.transcripts.analysis.state.empty.other": {
     resourceKey: "k13468",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.failed.audio": {
+  "journal.window.transcripts.analysis.state.empty.screen": {
     resourceKey: "k13469",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.failed.final": {
+  "journal.window.transcripts.analysis.state.failed.audio": {
     resourceKey: "k13470",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.failed.other": {
+  "journal.window.transcripts.analysis.state.failed.final": {
     resourceKey: "k13471",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.failed.screen": {
+  "journal.window.transcripts.analysis.state.failed.other": {
     resourceKey: "k13472",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.pending": {
+  "journal.window.transcripts.analysis.state.failed.screen": {
     resourceKey: "k13473",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.purged": {
+  "journal.window.transcripts.analysis.state.pending": {
     resourceKey: "k13474",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analysis.state.waiting.language": {
+  "journal.window.transcripts.analysis.state.purged": {
     resourceKey: "k13475",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.analyzing.label.label.analyzing": {
+  "journal.window.transcripts.analysis.state.waiting.language": {
     resourceKey: "k13476",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.attachment.sender": {
+  "journal.window.transcripts.analyzing.label.label.analyzing": {
     resourceKey: "k13477",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.attachment.sender": {
+    resourceKey: "k13478",
     formatIntent: "text",
     arguments: [
       { name: "sender", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.audio.warning.capture": {
-    resourceKey: "k13478",
+    resourceKey: "k13479",
     formatIntent: "text",
     arguments: [
       { name: "stage", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91011,19 +91017,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.audio.warning.history": {
-    resourceKey: "k13479",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.audio.warning.incomplete": {
     resourceKey: "k13480",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.audio.warning.remix": {
+  "journal.window.transcripts.audio.warning.incomplete": {
     resourceKey: "k13481",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.audio.warning.remix": {
+    resourceKey: "k13482",
     formatIntent: "text",
     arguments: [
       { name: "stage", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91031,27 +91037,18 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.awaiting.thinking.label.label.awaiting.thinking": {
-    resourceKey: "k13482",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.body.context": {
     resourceKey: "k13483",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.body.entries.held": {
+  "journal.window.transcripts.body.context": {
     resourceKey: "k13484",
-    formatIntent: "cardinal",
-    selectorVar: "entries_quantity",
+    formatIntent: "text",
     arguments: [
-      { name: "entries_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "entries", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.body.entry.count": {
+  "journal.window.transcripts.body.entries.held": {
     resourceKey: "k13485",
     formatIntent: "cardinal",
     selectorVar: "entries_quantity",
@@ -91060,26 +91057,35 @@ const MESSAGES = {
       { name: "entries", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.body.full.day": {
+  "journal.window.transcripts.body.entry.count": {
     resourceKey: "k13486",
-    formatIntent: "text",
+    formatIntent: "cardinal",
+    selectorVar: "entries_quantity",
     arguments: [
+      { name: "entries_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "entries", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.body.hidden.copy.hidden.you.hid.this.day.s.body": {
+  "journal.window.transcripts.body.full.day": {
     resourceKey: "k13487",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.body.hour": {
+  "journal.window.transcripts.body.hidden.copy.hidden.you.hid.this.day.s.body": {
     resourceKey: "k13488",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.body.hour.with.data": {
+  "journal.window.transcripts.body.hour": {
     resourceKey: "k13489",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.body.hour.with.data": {
+    resourceKey: "k13490",
     formatIntent: "text",
     arguments: [
       { name: "hour", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91087,14 +91093,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.body.hour.without.data": {
-    resourceKey: "k13490",
+    resourceKey: "k13491",
     formatIntent: "text",
     arguments: [
       { name: "hour", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.body.hours.remaining": {
-    resourceKey: "k13491",
+    resourceKey: "k13492",
     formatIntent: "cardinal",
     selectorVar: "hours_quantity",
     arguments: [
@@ -91103,7 +91109,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.body.panel.more.count": {
-    resourceKey: "k13492",
+    resourceKey: "k13493",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -91112,25 +91118,25 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.body.section.brief": {
-    resourceKey: "k13493",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.body.section.events": {
     resourceKey: "k13494",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.body.section.sources": {
+  "journal.window.transcripts.body.section.events": {
     resourceKey: "k13495",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.body.sleep.count": {
+  "journal.window.transcripts.body.section.sources": {
     resourceKey: "k13496",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.body.sleep.count": {
+    resourceKey: "k13497",
     formatIntent: "cardinal",
     selectorVar: "sessions_quantity",
     arguments: [
@@ -91139,7 +91145,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.body.workout.count": {
-    resourceKey: "k13497",
+    resourceKey: "k13498",
     formatIntent: "cardinal",
     selectorVar: "workouts_quantity",
     arguments: [
@@ -91148,98 +91154,98 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.browse.absent": {
-    resourceKey: "k13498",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.after": {
     resourceKey: "k13499",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.all": {
+  "journal.window.transcripts.browse.after": {
     resourceKey: "k13500",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.at": {
+  "journal.window.transcripts.browse.all": {
     resourceKey: "k13501",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.at": {
+    resourceKey: "k13502",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.browse.back": {
-    resourceKey: "k13502",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.before": {
     resourceKey: "k13503",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.body": {
+  "journal.window.transcripts.browse.before": {
     resourceKey: "k13504",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.choose": {
+  "journal.window.transcripts.browse.body": {
     resourceKey: "k13505",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.close": {
+  "journal.window.transcripts.browse.choose": {
     resourceKey: "k13506",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.compareerror": {
+  "journal.window.transcripts.browse.close": {
     resourceKey: "k13507",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.day": {
+  "journal.window.transcripts.browse.compareerror": {
     resourceKey: "k13508",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.dayerror": {
+  "journal.window.transcripts.browse.day": {
     resourceKey: "k13509",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.dayerror.remedy": {
+  "journal.window.transcripts.browse.dayerror": {
     resourceKey: "k13510",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.earlier": {
+  "journal.window.transcripts.browse.dayerror.remedy": {
     resourceKey: "k13511",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.entries": {
+  "journal.window.transcripts.browse.earlier": {
     resourceKey: "k13512",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.entries.count": {
+  "journal.window.transcripts.browse.entries": {
     resourceKey: "k13513",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.entries.count": {
+    resourceKey: "k13514",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -91248,112 +91254,112 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.browse.entry.absent": {
-    resourceKey: "k13514",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.entry.ambiguous": {
     resourceKey: "k13515",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.entry.error": {
+  "journal.window.transcripts.browse.entry.ambiguous": {
     resourceKey: "k13516",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.entry.loading": {
+  "journal.window.transcripts.browse.entry.error": {
     resourceKey: "k13517",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.entry.unreadable": {
+  "journal.window.transcripts.browse.entry.loading": {
     resourceKey: "k13518",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.filtered": {
+  "journal.window.transcripts.browse.entry.unreadable": {
     resourceKey: "k13519",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.four": {
+  "journal.window.transcripts.browse.filtered": {
     resourceKey: "k13520",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.future": {
+  "journal.window.transcripts.browse.four": {
     resourceKey: "k13521",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.future": {
+    resourceKey: "k13522",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.browse.gap": {
-    resourceKey: "k13522",
+    resourceKey: "k13523",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.browse.gap.source": {
-    resourceKey: "k13523",
-    formatIntent: "text",
-    arguments: [
-      { name: "span", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.browse.gap.span": {
     resourceKey: "k13524",
     formatIntent: "text",
     arguments: [
       { name: "span", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.browse.generated": {
+  "journal.window.transcripts.browse.gap.span": {
     resourceKey: "k13525",
     formatIntent: "text",
     arguments: [
+      { name: "span", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.browse.go": {
+  "journal.window.transcripts.browse.generated": {
     resourceKey: "k13526",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.half": {
+  "journal.window.transcripts.browse.go": {
     resourceKey: "k13527",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.hour": {
+  "journal.window.transcripts.browse.half": {
     resourceKey: "k13528",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.hours": {
+  "journal.window.transcripts.browse.hour": {
     resourceKey: "k13529",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.later": {
+  "journal.window.transcripts.browse.hours": {
     resourceKey: "k13530",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.line": {
+  "journal.window.transcripts.browse.later": {
     resourceKey: "k13531",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.line": {
+    resourceKey: "k13532",
     formatIntent: "text",
     arguments: [
       { name: "line", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91361,67 +91367,67 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.browse.list": {
-    resourceKey: "k13532",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.loading": {
     resourceKey: "k13533",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.locationerror": {
+  "journal.window.transcripts.browse.loading": {
     resourceKey: "k13534",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.minute": {
+  "journal.window.transcripts.browse.locationerror": {
     resourceKey: "k13535",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.missing": {
+  "journal.window.transcripts.browse.minute": {
     resourceKey: "k13536",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.more": {
+  "journal.window.transcripts.browse.missing": {
     resourceKey: "k13537",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.nearby": {
+  "journal.window.transcripts.browse.more": {
     resourceKey: "k13538",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.next": {
+  "journal.window.transcripts.browse.nearby": {
     resourceKey: "k13539",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.none": {
+  "journal.window.transcripts.browse.next": {
     resourceKey: "k13540",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.overview": {
+  "journal.window.transcripts.browse.none": {
     resourceKey: "k13541",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.partial": {
+  "journal.window.transcripts.browse.overview": {
     resourceKey: "k13542",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.partial": {
+    resourceKey: "k13543",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -91430,38 +91436,38 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.browse.partial.heading": {
-    resourceKey: "k13543",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.partial.region": {
     resourceKey: "k13544",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.partial.resolved": {
+  "journal.window.transcripts.browse.partial.region": {
     resourceKey: "k13545",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.past": {
+  "journal.window.transcripts.browse.partial.resolved": {
     resourceKey: "k13546",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.browse.past": {
+    resourceKey: "k13547",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.browse.photos": {
-    resourceKey: "k13547",
+    resourceKey: "k13548",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.browse.position": {
-    resourceKey: "k13548",
+    resourceKey: "k13549",
     formatIntent: "text",
     arguments: [
       { name: "current", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91469,296 +91475,296 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.browse.prev": {
-    resourceKey: "k13549",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.browse.previews": {
     resourceKey: "k13550",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.previewserror": {
+  "journal.window.transcripts.browse.previews": {
     resourceKey: "k13551",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.prompt": {
+  "journal.window.transcripts.browse.previewserror": {
     resourceKey: "k13552",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.quarter": {
+  "journal.window.transcripts.browse.prompt": {
     resourceKey: "k13553",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.retry": {
+  "journal.window.transcripts.browse.quarter": {
     resourceKey: "k13554",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.screen": {
+  "journal.window.transcripts.browse.retry": {
     resourceKey: "k13555",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.sources": {
+  "journal.window.transcripts.browse.screen": {
     resourceKey: "k13556",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.start.heading": {
+  "journal.window.transcripts.browse.sources": {
     resourceKey: "k13557",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.start.invite": {
+  "journal.window.transcripts.browse.start.heading": {
     resourceKey: "k13558",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.start.waiting": {
+  "journal.window.transcripts.browse.start.invite": {
     resourceKey: "k13559",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.time": {
+  "journal.window.transcripts.browse.start.waiting": {
     resourceKey: "k13560",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.unknown": {
+  "journal.window.transcripts.browse.time": {
     resourceKey: "k13561",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.untimed": {
+  "journal.window.transcripts.browse.unknown": {
     resourceKey: "k13562",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.week": {
+  "journal.window.transcripts.browse.untimed": {
     resourceKey: "k13563",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.browse.window": {
+  "journal.window.transcripts.browse.week": {
     resourceKey: "k13564",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.label.failed.label.try.again": {
+  "journal.window.transcripts.browse.window": {
     resourceKey: "k13565",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.label.pending.label.analyze.now": {
+  "journal.window.transcripts.btn.label.failed.label.try.again": {
     resourceKey: "k13566",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.title.audio.transcribe.this.segment.s.audio.and": {
+  "journal.window.transcripts.btn.label.pending.label.analyze.now": {
     resourceKey: "k13567",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.title.image.describe.this.segment.s.photos.and": {
+  "journal.window.transcripts.btn.title.audio.transcribe.this.segment.s.audio.and": {
     resourceKey: "k13568",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.title.label.process.this.segment.and.add.the": {
+  "journal.window.transcripts.btn.title.image.describe.this.segment.s.photos.and": {
     resourceKey: "k13569",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.btn.title.screen.describe.this.segment.s.screen.and": {
+  "journal.window.transcripts.btn.title.label.process.this.segment.and.add.the": {
     resourceKey: "k13570",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.button.label.close": {
+  "journal.window.transcripts.btn.title.screen.describe.this.segment.s.screen.and": {
     resourceKey: "k13571",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.button.label.open.details": {
+  "journal.window.transcripts.button.label.close": {
     resourceKey: "k13572",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.content.kinds": {
+  "journal.window.transcripts.button.label.open.details": {
     resourceKey: "k13573",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.consent.stretch.content.kinds": {
+    resourceKey: "k13574",
     formatIntent: "text",
     arguments: [
       { name: "content_kinds", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.stretch.copy.arriving.anything.still.arriving.from.a.device": {
-    resourceKey: "k13574",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.consent.stretch.copy.audio.audio": {
     resourceKey: "k13575",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.body.body.data": {
+  "journal.window.transcripts.consent.stretch.copy.audio.audio": {
     resourceKey: "k13576",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s": {
+  "journal.window.transcripts.consent.stretch.copy.body.body.data": {
     resourceKey: "k13577",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.imported.things.you.imported": {
+  "journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s": {
     resourceKey: "k13578",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that": {
+  "journal.window.transcripts.consent.stretch.copy.imported.things.you.imported": {
     resourceKey: "k13579",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch": {
+  "journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that": {
     resourceKey: "k13580",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.location.location": {
+  "journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch": {
     resourceKey: "k13581",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and": {
+  "journal.window.transcripts.consent.stretch.copy.location.location": {
     resourceKey: "k13582",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2": {
+  "journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and": {
     resourceKey: "k13583",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from": {
+  "journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2": {
     resourceKey: "k13584",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2": {
+  "journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from": {
     resourceKey: "k13585",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it": {
+  "journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2": {
     resourceKey: "k13586",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that": {
+  "journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it": {
     resourceKey: "k13587",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal": {
+  "journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that": {
     resourceKey: "k13588",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working": {
+  "journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal": {
     resourceKey: "k13589",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now": {
+  "journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working": {
     resourceKey: "k13590",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2": {
+  "journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now": {
     resourceKey: "k13591",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.screen.screen": {
+  "journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2": {
     resourceKey: "k13592",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal": {
+  "journal.window.transcripts.consent.stretch.copy.screen.screen": {
     resourceKey: "k13593",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time": {
+  "journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal": {
     resourceKey: "k13594",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now": {
+  "journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time": {
     resourceKey: "k13595",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a": {
+  "journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now": {
     resourceKey: "k13596",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.stretch.erase.range": {
+  "journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a": {
     resourceKey: "k13597",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.consent.stretch.erase.range": {
+    resourceKey: "k13598",
     formatIntent: "text",
     arguments: [
       { name: "start_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91766,14 +91772,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.stretch.journal.zone": {
-    resourceKey: "k13598",
+    resourceKey: "k13599",
     formatIntent: "text",
     arguments: [
       { name: "journal_zone", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.stretch.move.range": {
-    resourceKey: "k13599",
+    resourceKey: "k13600",
     formatIntent: "text",
     arguments: [
       { name: "start_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -91781,319 +91787,319 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.copy.analysis.analysis.stored.with.it": {
-    resourceKey: "k13600",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.consent.trash.copy.audio.audio": {
     resourceKey: "k13601",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.conversation.conversation": {
+  "journal.window.transcripts.consent.trash.copy.audio.audio": {
     resourceKey: "k13602",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment": {
+  "journal.window.transcripts.consent.trash.copy.conversation.conversation": {
     resourceKey: "k13603",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments": {
+  "journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment": {
     resourceKey: "k13604",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and": {
+  "journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments": {
     resourceKey: "k13605",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own": {
+  "journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and": {
     resourceKey: "k13606",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erasenow.erase.now": {
+  "journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own": {
     resourceKey: "k13607",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and": {
+  "journal.window.transcripts.consent.trash.copy.erasenow.erase.now": {
     resourceKey: "k13608",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them": {
+  "journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and": {
     resourceKey: "k13609",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and": {
+  "journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them": {
     resourceKey: "k13610",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2": {
+  "journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and": {
     resourceKey: "k13611",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.imported.content": {
+  "journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2": {
     resourceKey: "k13612",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own": {
+  "journal.window.transcripts.consent.trash.copy.imported.content": {
     resourceKey: "k13613",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own": {
+  "journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own": {
     resourceKey: "k13614",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.location.location": {
+  "journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own": {
     resourceKey: "k13615",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay": {
+  "journal.window.transcripts.consent.trash.copy.location.location": {
     resourceKey: "k13616",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in": {
+  "journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay": {
     resourceKey: "k13617",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.messages.message": {
+  "journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in": {
     resourceKey: "k13618",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.messages.messages": {
+  "journal.window.transcripts.consent.trash.copy.messages.message": {
     resourceKey: "k13619",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment": {
+  "journal.window.transcripts.consent.trash.copy.messages.messages": {
     resourceKey: "k13620",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments": {
+  "journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment": {
     resourceKey: "k13621",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and": {
+  "journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments": {
     resourceKey: "k13622",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own": {
+  "journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and": {
     resourceKey: "k13623",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and": {
+  "journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own": {
     resourceKey: "k13624",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them": {
+  "journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and": {
     resourceKey: "k13625",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash": {
+  "journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them": {
     resourceKey: "k13626",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from": {
+  "journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash": {
     resourceKey: "k13627",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2": {
+  "journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from": {
     resourceKey: "k13628",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from": {
+  "journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2": {
     resourceKey: "k13629",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2": {
+  "journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from": {
     resourceKey: "k13630",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in": {
+  "journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2": {
     resourceKey: "k13631",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays": {
+  "journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in": {
     resourceKey: "k13632",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in": {
+  "journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays": {
     resourceKey: "k13633",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the": {
+  "journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in": {
     resourceKey: "k13634",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2": {
+  "journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the": {
     resourceKey: "k13635",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the": {
+  "journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2": {
     resourceKey: "k13636",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2": {
+  "journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the": {
     resourceKey: "k13637",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in": {
+  "journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2": {
     resourceKey: "k13638",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.openimport.open.the.import": {
+  "journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in": {
     resourceKey: "k13639",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.photo.photo": {
+  "journal.window.transcripts.consent.trash.copy.openimport.open.the.import": {
     resourceKey: "k13640",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and": {
+  "journal.window.transcripts.consent.trash.copy.photo.photo": {
     resourceKey: "k13641",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2": {
+  "journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and": {
     resourceKey: "k13642",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.screen.screen.frames": {
+  "journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2": {
     resourceKey: "k13643",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.screenshot.screenshot": {
+  "journal.window.transcripts.consent.trash.copy.screen.screen.frames": {
     resourceKey: "k13644",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it": {
+  "journal.window.transcripts.consent.trash.copy.screenshot.screenshot": {
     resourceKey: "k13645",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.title.delete.segment": {
+  "journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it": {
     resourceKey: "k13646",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now": {
+  "journal.window.transcripts.consent.trash.copy.title.delete.segment": {
     resourceKey: "k13647",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.transcript.transcript": {
+  "journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now": {
     resourceKey: "k13648",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays": {
+  "journal.window.transcripts.consent.trash.copy.transcript.transcript": {
     resourceKey: "k13649",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from": {
+  "journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays": {
     resourceKey: "k13650",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2": {
+  "journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from": {
     resourceKey: "k13651",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.consent.trash.import.erase.files.count": {
+  "journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2": {
     resourceKey: "k13652",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.consent.trash.import.erase.files.count": {
+    resourceKey: "k13653",
     formatIntent: "cardinal",
     selectorVar: "retained_files_quantity",
     arguments: [
@@ -92102,14 +92108,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.import.erase.named": {
-    resourceKey: "k13653",
+    resourceKey: "k13654",
     formatIntent: "text",
     arguments: [
       { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.trash.import.move.files.count": {
-    resourceKey: "k13654",
+    resourceKey: "k13655",
     formatIntent: "cardinal",
     selectorVar: "retained_files_quantity",
     arguments: [
@@ -92118,14 +92124,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.import.move.named": {
-    resourceKey: "k13655",
+    resourceKey: "k13656",
     formatIntent: "text",
     arguments: [
       { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.trash.import.pending.count": {
-    resourceKey: "k13656",
+    resourceKey: "k13657",
     formatIntent: "cardinal",
     selectorVar: "waiting_segments_quantity",
     arguments: [
@@ -92134,21 +92140,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.import.set.erase.named": {
-    resourceKey: "k13657",
-    formatIntent: "text",
-    arguments: [
-      { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.consent.trash.import.set.move.named": {
     resourceKey: "k13658",
     formatIntent: "text",
     arguments: [
       { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.consent.trash.import.set.pending.count": {
+  "journal.window.transcripts.consent.trash.import.set.move.named": {
     resourceKey: "k13659",
+    formatIntent: "text",
+    arguments: [
+      { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.consent.trash.import.set.pending.count": {
+    resourceKey: "k13660",
     formatIntent: "cardinal",
     selectorVar: "waiting_segments_quantity",
     arguments: [
@@ -92157,22 +92163,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.import.stay.named": {
-    resourceKey: "k13660",
+    resourceKey: "k13661",
     formatIntent: "text",
     arguments: [
       { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.trash.imports.set.erase.count": {
-    resourceKey: "k13661",
-    formatIntent: "cardinal",
-    selectorVar: "imports_quantity",
-    arguments: [
-      { name: "imports_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "imports", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.consent.trash.imports.set.erase.without.files.count": {
     resourceKey: "k13662",
     formatIntent: "cardinal",
     selectorVar: "imports_quantity",
@@ -92181,7 +92178,7 @@ const MESSAGES = {
       { name: "imports", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.consent.trash.imports.set.move.count": {
+  "journal.window.transcripts.consent.trash.imports.set.erase.without.files.count": {
     resourceKey: "k13663",
     formatIntent: "cardinal",
     selectorVar: "imports_quantity",
@@ -92190,7 +92187,7 @@ const MESSAGES = {
       { name: "imports", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.consent.trash.imports.set.move.without.files.count": {
+  "journal.window.transcripts.consent.trash.imports.set.move.count": {
     resourceKey: "k13664",
     formatIntent: "cardinal",
     selectorVar: "imports_quantity",
@@ -92199,8 +92196,17 @@ const MESSAGES = {
       { name: "imports", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.consent.trash.imports.set.pending.count": {
+  "journal.window.transcripts.consent.trash.imports.set.move.without.files.count": {
     resourceKey: "k13665",
+    formatIntent: "cardinal",
+    selectorVar: "imports_quantity",
+    arguments: [
+      { name: "imports_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "imports", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.consent.trash.imports.set.pending.count": {
+    resourceKey: "k13666",
     formatIntent: "cardinal",
     selectorVar: "waiting_segments_quantity",
     arguments: [
@@ -92209,7 +92215,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.imports.stay.count": {
-    resourceKey: "k13666",
+    resourceKey: "k13667",
     formatIntent: "cardinal",
     selectorVar: "imports_quantity",
     arguments: [
@@ -92218,35 +92224,26 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.consent.trash.imports.stay.named": {
-    resourceKey: "k13667",
+    resourceKey: "k13668",
     formatIntent: "text",
     arguments: [
       { name: "import_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.trash.media.size": {
-    resourceKey: "k13668",
+    resourceKey: "k13669",
     formatIntent: "text",
     arguments: [
       { name: "media_size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.consent.trash.photo.library.stays": {
-    resourceKey: "k13669",
+    resourceKey: "k13670",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.consent.trash.selection.erase.title": {
-    resourceKey: "k13670",
-    formatIntent: "cardinal",
-    selectorVar: "segments_quantity",
-    arguments: [
-      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.consent.trash.selection.more": {
     resourceKey: "k13671",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
@@ -92255,7 +92252,7 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.consent.trash.selection.move.title": {
+  "journal.window.transcripts.consent.trash.selection.more": {
     resourceKey: "k13672",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
@@ -92264,48 +92261,46 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.conversation.reason.insufficient.evidence": {
+  "journal.window.transcripts.consent.trash.selection.move.title": {
     resourceKey: "k13673",
-    formatIntent: "text",
+    formatIntent: "cardinal",
+    selectorVar: "segments_quantity",
     arguments: [
+      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.conversation.reason.origin.unknown": {
+  "journal.window.transcripts.conversation.reason.insufficient.evidence": {
     resourceKey: "k13674",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.conversation.reason.original.missing": {
+  "journal.window.transcripts.conversation.reason.origin.unknown": {
     resourceKey: "k13675",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.conversation.unresolved": {
+  "journal.window.transcripts.conversation.reason.original.missing": {
     resourceKey: "k13676",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.conversation.why": {
+  "journal.window.transcripts.conversation.unresolved": {
     resourceKey: "k13677",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.damaged.body.kept": {
+  "journal.window.transcripts.conversation.why": {
     resourceKey: "k13678",
-    formatIntent: "cardinal",
-    selectorVar: "valid_quantity",
-    inlineSelectors: ["damaged_quantity"],
+    formatIntent: "text",
     arguments: [
-      { name: "valid_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "damaged_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "valid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.body.kept.tail": {
+  "journal.window.transcripts.damaged.body.kept": {
     resourceKey: "k13679",
     formatIntent: "cardinal",
     selectorVar: "valid_quantity",
@@ -92316,15 +92311,18 @@ const MESSAGES = {
       { name: "valid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.body.none": {
+  "journal.window.transcripts.damaged.body.kept.tail": {
     resourceKey: "k13680",
     formatIntent: "cardinal",
-    selectorVar: "damaged_quantity",
+    selectorVar: "valid_quantity",
+    inlineSelectors: ["damaged_quantity"],
     arguments: [
+      { name: "valid_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
       { name: "damaged_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "valid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.body.none.tail": {
+  "journal.window.transcripts.damaged.body.none": {
     resourceKey: "k13681",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
@@ -92332,20 +92330,15 @@ const MESSAGES = {
       { name: "damaged_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.details.row": {
+  "journal.window.transcripts.damaged.body.none.tail": {
     resourceKey: "k13682",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
-    inlineSelectors: ["valid_quantity"],
     arguments: [
       { name: "damaged_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "file", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "valid_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "valid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "damaged", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.details.row.tail": {
+  "journal.window.transcripts.damaged.details.row": {
     resourceKey: "k13683",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
@@ -92358,14 +92351,27 @@ const MESSAGES = {
       { name: "damaged", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.damaged.details.trigger": {
+  "journal.window.transcripts.damaged.details.row.tail": {
     resourceKey: "k13684",
+    formatIntent: "cardinal",
+    selectorVar: "damaged_quantity",
+    inlineSelectors: ["valid_quantity"],
+    arguments: [
+      { name: "damaged_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "file", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "valid_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "valid", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "damaged", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.damaged.details.trigger": {
+    resourceKey: "k13685",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.damaged.headline": {
-    resourceKey: "k13685",
+    resourceKey: "k13686",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
     arguments: [
@@ -92374,7 +92380,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.damaged.set.aside.action": {
-    resourceKey: "k13686",
+    resourceKey: "k13687",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
     arguments: [
@@ -92382,19 +92388,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.damaged.set.aside.busy": {
-    resourceKey: "k13687",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.damaged.set.aside.confirm.action": {
     resourceKey: "k13688",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.damaged.set.aside.confirm.body": {
+  "journal.window.transcripts.damaged.set.aside.confirm.action": {
     resourceKey: "k13689",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.damaged.set.aside.confirm.body": {
+    resourceKey: "k13690",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
     arguments: [
@@ -92402,7 +92408,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.damaged.set.aside.confirm.title": {
-    resourceKey: "k13690",
+    resourceKey: "k13691",
     formatIntent: "cardinal",
     selectorVar: "damaged_quantity",
     arguments: [
@@ -92411,98 +92417,98 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.damaged.set.aside.failed": {
-    resourceKey: "k13691",
+    resourceKey: "k13692",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.date.last.weekday": {
-    resourceKey: "k13692",
+    resourceKey: "k13693",
     formatIntent: "text",
     arguments: [
       { name: "weekday", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.date.narrow.friday": {
-    resourceKey: "k13693",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.date.narrow.monday": {
     resourceKey: "k13694",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.narrow.saturday": {
+  "journal.window.transcripts.date.narrow.monday": {
     resourceKey: "k13695",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.narrow.sunday": {
+  "journal.window.transcripts.date.narrow.saturday": {
     resourceKey: "k13696",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.narrow.thursday": {
+  "journal.window.transcripts.date.narrow.sunday": {
     resourceKey: "k13697",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.narrow.tuesday": {
+  "journal.window.transcripts.date.narrow.thursday": {
     resourceKey: "k13698",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.narrow.wednesday": {
+  "journal.window.transcripts.date.narrow.tuesday": {
     resourceKey: "k13699",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.next.week": {
+  "journal.window.transcripts.date.narrow.wednesday": {
     resourceKey: "k13700",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.previous.week": {
+  "journal.window.transcripts.date.next.week": {
     resourceKey: "k13701",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.today": {
+  "journal.window.transcripts.date.previous.week": {
     resourceKey: "k13702",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.today.narrow": {
+  "journal.window.transcripts.date.today": {
     resourceKey: "k13703",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.years": {
+  "journal.window.transcripts.date.today.narrow": {
     resourceKey: "k13704",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.date.yesterday": {
+  "journal.window.transcripts.date.years": {
     resourceKey: "k13705",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.day.latest": {
+  "journal.window.transcripts.date.yesterday": {
     resourceKey: "k13706",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.day.latest": {
+    resourceKey: "k13707",
     formatIntent: "text",
     arguments: [
       { name: "device", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -92510,56 +92516,56 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.day.load.error.status": {
-    resourceKey: "k13707",
+    resourceKey: "k13708",
     formatIntent: "text",
     arguments: [
       { name: "status", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.day.load.retry": {
-    resourceKey: "k13708",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.desktop.active": {
     resourceKey: "k13709",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.desktop.idle": {
+  "journal.window.transcripts.desktop.active": {
     resourceKey: "k13710",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.desktop.locked": {
+  "journal.window.transcripts.desktop.idle": {
     resourceKey: "k13711",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.desktop.terminal": {
+  "journal.window.transcripts.desktop.locked": {
     resourceKey: "k13712",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.desktop.unavailable": {
+  "journal.window.transcripts.desktop.terminal": {
     resourceKey: "k13713",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.disclosure.label.recent.raw.signal.rows": {
+  "journal.window.transcripts.desktop.unavailable": {
     resourceKey: "k13714",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.entries.quantity": {
+  "journal.window.transcripts.disclosure.label.recent.raw.signal.rows": {
     resourceKey: "k13715",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.entries.quantity": {
+    resourceKey: "k13716",
     formatIntent: "cardinal",
     selectorVar: "items_quantity",
     arguments: [
@@ -92568,7 +92574,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.entries.show.remaining": {
-    resourceKey: "k13716",
+    resourceKey: "k13717",
     formatIntent: "cardinal",
     selectorVar: "remaining_quantity",
     arguments: [
@@ -92577,7 +92583,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.entries.shown": {
-    resourceKey: "k13717",
+    resourceKey: "k13718",
     formatIntent: "cardinal",
     selectorVar: "shown_quantity",
     inlineSelectors: ["total_quantity"],
@@ -92589,58 +92595,58 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.entry.play.from.time": {
-    resourceKey: "k13718",
+    resourceKey: "k13719",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.entry.possible.name": {
-    resourceKey: "k13719",
+    resourceKey: "k13720",
     formatIntent: "text",
     arguments: [
       { name: "entity_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.field.label.segments.in.this.range": {
-    resourceKey: "k13720",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.folder.activity.heading": {
     resourceKey: "k13721",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.delete.part": {
+  "journal.window.transcripts.folder.activity.heading": {
     resourceKey: "k13722",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.delete.reassurance": {
+  "journal.window.transcripts.folder.delete.part": {
     resourceKey: "k13723",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.details.only": {
+  "journal.window.transcripts.folder.delete.reassurance": {
     resourceKey: "k13724",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.group.all": {
+  "journal.window.transcripts.folder.details.only": {
     resourceKey: "k13725",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.folder.group.all": {
+    resourceKey: "k13726",
     formatIntent: "text",
     arguments: [
       { name: "extensions", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.folder.group.files": {
-    resourceKey: "k13726",
+    resourceKey: "k13727",
     formatIntent: "cardinal",
     selectorVar: "files_quantity",
     arguments: [
@@ -92649,14 +92655,14 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.folder.group.mostly": {
-    resourceKey: "k13727",
+    resourceKey: "k13728",
     formatIntent: "text",
     arguments: [
       { name: "extensions", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.folder.group.moved": {
-    resourceKey: "k13728",
+    resourceKey: "k13729",
     formatIntent: "cardinal",
     selectorVar: "files_quantity",
     arguments: [
@@ -92667,7 +92673,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.folder.group.place": {
-    resourceKey: "k13729",
+    resourceKey: "k13730",
     formatIntent: "cardinal",
     selectorVar: "files_quantity",
     arguments: [
@@ -92677,13 +92683,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.folder.group.show": {
-    resourceKey: "k13730",
+    resourceKey: "k13731",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.folder.group.subfolders": {
-    resourceKey: "k13731",
+    resourceKey: "k13732",
     formatIntent: "cardinal",
     selectorVar: "more_quantity",
     arguments: [
@@ -92693,40 +92699,40 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.folder.origin": {
-    resourceKey: "k13732",
+    resourceKey: "k13733",
     formatIntent: "text",
     arguments: [
       { name: "domain", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.folder.rail.label": {
-    resourceKey: "k13733",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.folder.revision": {
     resourceKey: "k13734",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.summary.all.content": {
+  "journal.window.transcripts.folder.revision": {
     resourceKey: "k13735",
     formatIntent: "text",
     arguments: [
-      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.folder.summary.all.details": {
+  "journal.window.transcripts.folder.summary.all.content": {
     resourceKey: "k13736",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.folder.summary.mixed": {
+  "journal.window.transcripts.folder.summary.all.details": {
     resourceKey: "k13737",
+    formatIntent: "text",
+    arguments: [
+      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.folder.summary.mixed": {
+    resourceKey: "k13738",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -92735,158 +92741,158 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.folder.summary.one.content": {
-    resourceKey: "k13738",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.folder.summary.one.details": {
     resourceKey: "k13739",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.added": {
+  "journal.window.transcripts.folder.summary.one.details": {
     resourceKey: "k13740",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.edited": {
+  "journal.window.transcripts.folder.verb.added": {
     resourceKey: "k13741",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.lastchanged": {
+  "journal.window.transcripts.folder.verb.edited": {
     resourceKey: "k13742",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.moved": {
+  "journal.window.transcripts.folder.verb.lastchanged": {
     resourceKey: "k13743",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.removed": {
+  "journal.window.transcripts.folder.verb.moved": {
     resourceKey: "k13744",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.renamed": {
+  "journal.window.transcripts.folder.verb.removed": {
     resourceKey: "k13745",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.folder.verb.revised": {
+  "journal.window.transcripts.folder.verb.renamed": {
     resourceKey: "k13746",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.audio.clip.at": {
+  "journal.window.transcripts.folder.verb.revised": {
     resourceKey: "k13747",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.glow.audio.clip.at": {
+    resourceKey: "k13748",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.glow.audio.expired": {
-    resourceKey: "k13748",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.glow.delete.erase.learning.note.both": {
     resourceKey: "k13749",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.erase.learning.note.face": {
+  "journal.window.transcripts.glow.delete.erase.learning.note.both": {
     resourceKey: "k13750",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.erase.learning.note.voice": {
+  "journal.window.transcripts.glow.delete.erase.learning.note.face": {
     resourceKey: "k13751",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.erase.title": {
+  "journal.window.transcripts.glow.delete.erase.learning.note.voice": {
     resourceKey: "k13752",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.learning.note.both": {
+  "journal.window.transcripts.glow.delete.erase.title": {
     resourceKey: "k13753",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.learning.note.face": {
+  "journal.window.transcripts.glow.delete.learning.note.both": {
     resourceKey: "k13754",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.learning.note.voice": {
+  "journal.window.transcripts.glow.delete.learning.note.face": {
     resourceKey: "k13755",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.part.frames": {
+  "journal.window.transcripts.glow.delete.learning.note.voice": {
     resourceKey: "k13756",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.part.tapped": {
+  "journal.window.transcripts.glow.delete.part.frames": {
     resourceKey: "k13757",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.part.typed": {
+  "journal.window.transcripts.glow.delete.part.tapped": {
     resourceKey: "k13758",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.delete.title": {
+  "journal.window.transcripts.glow.delete.part.typed": {
     resourceKey: "k13759",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frame.empty": {
+  "journal.window.transcripts.glow.delete.title": {
     resourceKey: "k13760",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frame.failed": {
+  "journal.window.transcripts.glow.frame.empty": {
     resourceKey: "k13761",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frame.front": {
+  "journal.window.transcripts.glow.frame.failed": {
     resourceKey: "k13762",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frame.group": {
+  "journal.window.transcripts.glow.frame.front": {
     resourceKey: "k13763",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.glow.frame.group": {
+    resourceKey: "k13764",
     formatIntent: "cardinal",
     selectorVar: "frames_quantity",
     arguments: [
@@ -92896,7 +92902,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.glow.frame.group.both": {
-    resourceKey: "k13764",
+    resourceKey: "k13765",
     formatIntent: "cardinal",
     selectorVar: "frames_quantity",
     arguments: [
@@ -92905,25 +92911,25 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.glow.frame.pending": {
-    resourceKey: "k13765",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.glow.frame.rear": {
     resourceKey: "k13766",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frame.viewer.label": {
+  "journal.window.transcripts.glow.frame.rear": {
     resourceKey: "k13767",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.frames.expired": {
+  "journal.window.transcripts.glow.frame.viewer.label": {
     resourceKey: "k13768",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.glow.frames.expired": {
+    resourceKey: "k13769",
     formatIntent: "cardinal",
     selectorVar: "frames_quantity",
     arguments: [
@@ -92931,164 +92937,164 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.glow.heading": {
-    resourceKey: "k13769",
+    resourceKey: "k13770",
     formatIntent: "text",
     arguments: [
       { name: "device", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.glow.label": {
-    resourceKey: "k13770",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.glow.speaker.you": {
     resourceKey: "k13771",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.tab.frames": {
+  "journal.window.transcripts.glow.speaker.you": {
     resourceKey: "k13772",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.tapped.label": {
+  "journal.window.transcripts.glow.tab.frames": {
     resourceKey: "k13773",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.typed.label": {
+  "journal.window.transcripts.glow.tapped.label": {
     resourceKey: "k13774",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.voice.empty": {
+  "journal.window.transcripts.glow.typed.label": {
     resourceKey: "k13775",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.voice.failed": {
+  "journal.window.transcripts.glow.voice.empty": {
     resourceKey: "k13776",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.glow.voice.pending": {
+  "journal.window.transcripts.glow.voice.failed": {
     resourceKey: "k13777",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.attendees.attendees": {
+  "journal.window.transcripts.glow.voice.pending": {
     resourceKey: "k13778",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.calendar.calendar.event": {
+  "journal.window.transcripts.granola.copy.attendees.attendees": {
     resourceKey: "k13779",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting": {
+  "journal.window.transcripts.granola.copy.calendar.calendar.event": {
     resourceKey: "k13780",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this": {
+  "journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting": {
     resourceKey: "k13781",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.open.open.in.granola": {
+  "journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this": {
     resourceKey: "k13782",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.privatenotes.your.notes": {
+  "journal.window.transcripts.granola.copy.open.open.in.granola": {
     resourceKey: "k13783",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.speakerassistive.as.granola.labelled.the.speaker": {
+  "journal.window.transcripts.granola.copy.privatenotes.your.notes": {
     resourceKey: "k13784",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.granola.copy.summary.summary": {
+  "journal.window.transcripts.granola.copy.speakerassistive.as.granola.labelled.the.speaker": {
     resourceKey: "k13785",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.audio.and.screen": {
+  "journal.window.transcripts.granola.copy.summary.summary": {
     resourceKey: "k13786",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.audio.plus.screen": {
+  "journal.window.transcripts.kind.audio.and.screen": {
     resourceKey: "k13787",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.desktop.activity": {
+  "journal.window.transcripts.kind.audio.plus.screen": {
     resourceKey: "k13788",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.location": {
+  "journal.window.transcripts.kind.desktop.activity": {
     resourceKey: "k13789",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.pages": {
+  "journal.window.transcripts.kind.location": {
     resourceKey: "k13790",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.kind.photos": {
+  "journal.window.transcripts.kind.pages": {
     resourceKey: "k13791",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.legend.failed": {
+  "journal.window.transcripts.kind.photos": {
     resourceKey: "k13792",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.link.label.open.full.body.day": {
+  "journal.window.transcripts.legend.failed": {
     resourceKey: "k13793",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.link.label.open.in.map": {
+  "journal.window.transcripts.link.label.open.full.body.day": {
     resourceKey: "k13794",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.location.only.readings": {
+  "journal.window.transcripts.link.label.open.in.map": {
     resourceKey: "k13795",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.location.only.readings": {
+    resourceKey: "k13796",
     formatIntent: "cardinal",
     selectorVar: "readings_quantity",
     arguments: [
@@ -93097,7 +93103,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.location.show.count": {
-    resourceKey: "k13796",
+    resourceKey: "k13797",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
     arguments: [
@@ -93106,26 +93112,26 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.media.audio.duration": {
-    resourceKey: "k13797",
+    resourceKey: "k13798",
     formatIntent: "text",
     arguments: [
       { name: "duration", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.media.audio.format.unsupported": {
-    resourceKey: "k13798",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.media.audio.label": {
     resourceKey: "k13799",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.frame.count": {
+  "journal.window.transcripts.media.audio.label": {
     resourceKey: "k13800",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.media.frame.count": {
+    resourceKey: "k13801",
     formatIntent: "cardinal",
     selectorVar: "frames_quantity",
     arguments: [
@@ -93134,7 +93140,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.media.frames.decoding": {
-    resourceKey: "k13801",
+    resourceKey: "k13802",
     formatIntent: "cardinal",
     selectorVar: "decoded_quantity",
     inlineSelectors: ["total_quantity"],
@@ -93147,195 +93153,195 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.media.original.audio": {
-    resourceKey: "k13802",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.media.original.audio.waiting": {
     resourceKey: "k13803",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.original.screen": {
+  "journal.window.transcripts.media.original.audio.waiting": {
     resourceKey: "k13804",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.original.screen.waiting": {
+  "journal.window.transcripts.media.original.screen": {
     resourceKey: "k13805",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.pending.duration": {
+  "journal.window.transcripts.media.original.screen.waiting": {
     resourceKey: "k13806",
     formatIntent: "text",
     arguments: [
-      { name: "value", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.pending.raw.media": {
+  "journal.window.transcripts.media.pending.duration": {
     resourceKey: "k13807",
     formatIntent: "text",
     arguments: [
       { name: "value", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.import": {
+  "journal.window.transcripts.media.pending.raw.media": {
     resourceKey: "k13808",
     formatIntent: "text",
     arguments: [
+      { name: "value", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.missing.unrecorded.audio": {
+  "journal.window.transcripts.media.removal.import": {
     resourceKey: "k13809",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.removal.missing.unrecorded.screen": {
+  "journal.window.transcripts.media.removal.missing.unrecorded.audio": {
     resourceKey: "k13810",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.removal.offload": {
+  "journal.window.transcripts.media.removal.missing.unrecorded.screen": {
     resourceKey: "k13811",
     formatIntent: "text",
     arguments: [
-      { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.owner": {
+  "journal.window.transcripts.media.removal.offload": {
     resourceKey: "k13812",
     formatIntent: "text",
     arguments: [
       { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.owner.voice": {
+  "journal.window.transcripts.media.removal.owner": {
     resourceKey: "k13813",
     formatIntent: "text",
     arguments: [
       { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.policy": {
+  "journal.window.transcripts.media.removal.owner.voice": {
     resourceKey: "k13814",
     formatIntent: "text",
     arguments: [
       { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.removal.unavailable": {
+  "journal.window.transcripts.media.removal.policy": {
     resourceKey: "k13815",
     formatIntent: "text",
     arguments: [
       { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.screen.activity": {
+  "journal.window.transcripts.media.removal.unavailable": {
     resourceKey: "k13816",
     formatIntent: "text",
     arguments: [
+      { name: "what", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.screen.image": {
+  "journal.window.transcripts.media.screen.activity": {
     resourceKey: "k13817",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.size.audio": {
+  "journal.window.transcripts.media.screen.image": {
     resourceKey: "k13818",
     formatIntent: "text",
     arguments: [
-      { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.size.photo": {
+  "journal.window.transcripts.media.size.audio": {
     resourceKey: "k13819",
     formatIntent: "text",
     arguments: [
       { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.size.screen": {
+  "journal.window.transcripts.media.size.photo": {
     resourceKey: "k13820",
     formatIntent: "text",
     arguments: [
       { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.trash.copy.desc.you.can.recover.it.there.until": {
+  "journal.window.transcripts.media.size.screen": {
     resourceKey: "k13821",
     formatIntent: "text",
     arguments: [
+      { name: "size", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.media.trash.copy.link.open.trash": {
+  "journal.window.transcripts.media.trash.copy.desc.you.can.recover.it.there.until": {
     resourceKey: "k13822",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.media.video.error.code": {
+  "journal.window.transcripts.media.trash.copy.link.open.trash": {
     resourceKey: "k13823",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.media.video.error.code": {
+    resourceKey: "k13824",
     formatIntent: "text",
     arguments: [
       { name: "code", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.assistant": {
-    resourceKey: "k13824",
+    resourceKey: "k13825",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.message.attached": {
-    resourceKey: "k13825",
+    resourceKey: "k13826",
     formatIntent: "text",
     arguments: [
       { name: "name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.cc.only": {
-    resourceKey: "k13826",
+    resourceKey: "k13827",
     formatIntent: "text",
     arguments: [
       { name: "cc", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.forwarded.from": {
-    resourceKey: "k13827",
+    resourceKey: "k13828",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.forwarded.heading": {
-    resourceKey: "k13828",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.message.open.document": {
     resourceKey: "k13829",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.message.possible.quote": {
+  "journal.window.transcripts.message.open.document": {
     resourceKey: "k13830",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.message.reply.to": {
+  "journal.window.transcripts.message.possible.quote": {
     resourceKey: "k13831",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.message.reply.to": {
+    resourceKey: "k13832",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -93343,27 +93349,27 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.message.reply.to.undated": {
-    resourceKey: "k13832",
+    resourceKey: "k13833",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.show.from.start": {
-    resourceKey: "k13833",
+    resourceKey: "k13834",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.message.to": {
-    resourceKey: "k13834",
+    resourceKey: "k13835",
     formatIntent: "text",
     arguments: [
       { name: "recipients", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.to.cc": {
-    resourceKey: "k13835",
+    resourceKey: "k13836",
     formatIntent: "text",
     arguments: [
       { name: "recipients", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -93371,26 +93377,26 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.message.to.everyone": {
-    resourceKey: "k13836",
+    resourceKey: "k13837",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.message.to.only": {
-    resourceKey: "k13837",
+    resourceKey: "k13838",
     formatIntent: "text",
     arguments: [
       { name: "recipient", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.message.truncated": {
-    resourceKey: "k13838",
+    resourceKey: "k13839",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.message.truncated.chars": {
-    resourceKey: "k13839",
+    resourceKey: "k13840",
     formatIntent: "cardinal",
     selectorVar: "chars_quantity",
     arguments: [
@@ -93399,13 +93405,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.message.unknown": {
-    resourceKey: "k13840",
+    resourceKey: "k13841",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.message.words.before": {
-    resourceKey: "k13841",
+    resourceKey: "k13842",
     formatIntent: "cardinal",
     selectorVar: "words_quantity",
     arguments: [
@@ -93414,19 +93420,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.message.you": {
-    resourceKey: "k13842",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.moment.nav.label": {
     resourceKey: "k13843",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.moment.nav.position": {
+  "journal.window.transcripts.moment.nav.label": {
     resourceKey: "k13844",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.moment.nav.position": {
+    resourceKey: "k13845",
     formatIntent: "text",
     arguments: [
       { name: "current", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -93434,7 +93440,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.moment.stack.accessible": {
-    resourceKey: "k13845",
+    resourceKey: "k13846",
     formatIntent: "text",
     arguments: [
       { name: "summary", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -93442,15 +93448,6 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.moment.stack.items": {
-    resourceKey: "k13846",
-    formatIntent: "cardinal",
-    selectorVar: "count_quantity",
-    arguments: [
-      { name: "count_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.moment.stack.photos": {
     resourceKey: "k13847",
     formatIntent: "cardinal",
     selectorVar: "count_quantity",
@@ -93459,7 +93456,7 @@ const MESSAGES = {
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.moment.stack.screenshots": {
+  "journal.window.transcripts.moment.stack.photos": {
     resourceKey: "k13848",
     formatIntent: "cardinal",
     selectorVar: "count_quantity",
@@ -93468,646 +93465,655 @@ const MESSAGES = {
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.notice.age.days": {
+  "journal.window.transcripts.moment.stack.screenshots": {
     resourceKey: "k13849",
-    formatIntent: "text",
+    formatIntent: "cardinal",
+    selectorVar: "count_quantity",
     arguments: [
+      { name: "count_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.notice.age.hours": {
+  "journal.window.transcripts.notice.age.days": {
     resourceKey: "k13850",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.notice.age.minutes": {
+  "journal.window.transcripts.notice.age.hours": {
     resourceKey: "k13851",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.option.label.choose.a.segment": {
+  "journal.window.transcripts.notice.age.minutes": {
     resourceKey: "k13852",
     formatIntent: "text",
     arguments: [
+      { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.owner.desc.no.observations.were.found.for.this": {
+  "journal.window.transcripts.option.label.choose.a.segment": {
     resourceKey: "k13853",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.now.pick.a.block.in.the": {
+  "journal.window.transcripts.owner.desc.no.observations.were.found.for.this": {
     resourceKey: "k13854",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.pick.part.of.the.day.on": {
+  "journal.window.transcripts.owner.desc.now.pick.a.block.in.the": {
     resourceKey: "k13855",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.reload.to.try.again": {
+  "journal.window.transcripts.owner.desc.pick.part.of.the.day.on": {
     resourceKey: "k13856",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.something.went.wrong.decoding.the.screen": {
+  "journal.window.transcripts.owner.desc.reload.to.try.again": {
     resourceKey: "k13857",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcript": {
+  "journal.window.transcripts.owner.desc.something.went.wrong.decoding.the.screen": {
     resourceKey: "k13858",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.audio.content": {
+  "journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcript": {
     resourceKey: "k13859",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.imported.mentra": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.audio.content": {
     resourceKey: "k13860",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.page.content": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.imported.mentra": {
     resourceKey: "k13861",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.photos": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.page.content": {
     resourceKey: "k13862",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.screen.observations": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.photos": {
     resourceKey: "k13863",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.this.segment.has.no.transcript.content": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.screen.observations": {
     resourceKey: "k13864",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.desc.try.again.in.a.moment": {
+  "journal.window.transcripts.owner.desc.this.segment.has.no.transcript.content": {
     resourceKey: "k13865",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.couldn.t.load.body.context": {
+  "journal.window.transcripts.owner.desc.try.again.in.a.moment": {
     resourceKey: "k13866",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.couldn.t.load.screen.entries": {
+  "journal.window.transcripts.owner.heading.couldn.t.load.body.context": {
     resourceKey: "k13867",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.couldn.t.load.this.segment": {
+  "journal.window.transcripts.owner.heading.couldn.t.load.screen.entries": {
     resourceKey: "k13868",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.audio.entries": {
+  "journal.window.transcripts.owner.heading.couldn.t.load.this.segment": {
     resourceKey: "k13869",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.page.entries": {
+  "journal.window.transcripts.owner.heading.no.audio.entries": {
     resourceKey: "k13870",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.photos": {
+  "journal.window.transcripts.owner.heading.no.page.entries": {
     resourceKey: "k13871",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.screen.entries": {
+  "journal.window.transcripts.owner.heading.no.photos": {
     resourceKey: "k13872",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.signal.context": {
+  "journal.window.transcripts.owner.heading.no.screen.entries": {
     resourceKey: "k13873",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.no.transcript.entries": {
+  "journal.window.transcripts.owner.heading.no.signal.context": {
     resourceKey: "k13874",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.nothing.here": {
+  "journal.window.transcripts.owner.heading.no.transcript.entries": {
     resourceKey: "k13875",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded": {
+  "journal.window.transcripts.owner.heading.nothing.here": {
     resourceKey: "k13876",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.heading.your.day.at.a.glance": {
+  "journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded": {
     resourceKey: "k13877",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id": {
+  "journal.window.transcripts.owner.heading.your.day.at.a.glance": {
     resourceKey: "k13878",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.owner.status.or.action.stream.id.copied": {
+  "journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id": {
     resourceKey: "k13879",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.captionlabel.your.note": {
+  "journal.window.transcripts.owner.status.or.action.stream.id.copied": {
     resourceKey: "k13880",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.descriptionlabel.generated.description": {
+  "journal.window.transcripts.photo.copy.captionlabel.your.note": {
     resourceKey: "k13881",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.label.photo": {
+  "journal.window.transcripts.photo.copy.descriptionlabel.generated.description": {
     resourceKey: "k13882",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.noprocessing.thinking.isn.t.set.up.yet": {
+  "journal.window.transcripts.photo.copy.label.photo": {
     resourceKey: "k13883",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.noprocessingaction.set.up.thinking": {
+  "journal.window.transcripts.photo.copy.noprocessing.thinking.isn.t.set.up.yet": {
     resourceKey: "k13884",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.pending": {
+  "journal.window.transcripts.photo.copy.noprocessingaction.set.up.thinking": {
     resourceKey: "k13885",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described": {
+  "journal.window.transcripts.photo.copy.pending": {
     resourceKey: "k13886",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at": {
+  "journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described": {
     resourceKey: "k13887",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.photo.copy.viewerlabel.photo.viewer": {
+  "journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at": {
     resourceKey: "k13888",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.preview.unavailable": {
+  "journal.window.transcripts.photo.copy.viewerlabel.photo.viewer": {
     resourceKey: "k13889",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.raw.json.summary": {
+  "journal.window.transcripts.preview.unavailable": {
     resourceKey: "k13890",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.raw.json.summary": {
+    resourceKey: "k13891",
     formatIntent: "text",
     arguments: [
       { name: "summary", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.response.detail.day.not.found": {
-    resourceKey: "k13891",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.response.detail.day.stream.and.segment.name.one": {
     resourceKey: "k13892",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail": {
+  "journal.window.transcripts.response.detail.day.stream.and.segment.name.one": {
     resourceKey: "k13893",
     formatIntent: "text",
     arguments: [
-      { name: "detail", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.response.detail.failed.to.start.analysis.detail": {
+  "journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail": {
     resourceKey: "k13894",
     formatIntent: "text",
     arguments: [
       { name: "detail", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.response.detail.file.not.found": {
+  "journal.window.transcripts.response.detail.failed.to.start.analysis.detail": {
     resourceKey: "k13895",
     formatIntent: "text",
     arguments: [
+      { name: "detail", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.day.format": {
+  "journal.window.transcripts.response.detail.file.not.found": {
     resourceKey: "k13896",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.delete.body": {
+  "journal.window.transcripts.response.detail.invalid.day.format": {
     resourceKey: "k13897",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.month.format": {
+  "journal.window.transcripts.response.detail.invalid.delete.body": {
     resourceKey: "k13898",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.segment.in.the.set": {
+  "journal.window.transcripts.response.detail.invalid.month.format": {
     resourceKey: "k13899",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.segment.key.format": {
+  "journal.window.transcripts.response.detail.invalid.segment.in.the.set": {
     resourceKey: "k13900",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.segment.path": {
+  "journal.window.transcripts.response.detail.invalid.segment.key.format": {
     resourceKey: "k13901",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.stream.format": {
+  "journal.window.transcripts.response.detail.invalid.segment.path": {
     resourceKey: "k13902",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.invalid.stretch.body": {
+  "journal.window.transcripts.response.detail.invalid.stream.format": {
     resourceKey: "k13903",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.modality.must.be.audio.screen.or": {
+  "journal.window.transcripts.response.detail.invalid.stretch.body": {
     resourceKey: "k13904",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.raw.media.is.no.longer.available": {
+  "journal.window.transcripts.response.detail.modality.must.be.audio.screen.or": {
     resourceKey: "k13905",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.saying.who.said.a.line.needs": {
+  "journal.window.transcripts.response.detail.raw.media.is.no.longer.available": {
     resourceKey: "k13906",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.segment.directory.not.found": {
+  "journal.window.transcripts.response.detail.saying.who.said.a.line.needs": {
     resourceKey: "k13907",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.segment.modality.is.already.analyzed": {
+  "journal.window.transcripts.response.detail.segment.directory.not.found": {
     resourceKey: "k13908",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.segment.not.found": {
+  "journal.window.transcripts.response.detail.segment.modality.is.already.analyzed": {
     resourceKey: "k13909",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.source.and.sentence.id.name.the": {
+  "journal.window.transcripts.response.detail.segment.not.found": {
     resourceKey: "k13910",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person": {
+  "journal.window.transcripts.response.detail.source.and.sentence.id.name.the": {
     resourceKey: "k13911",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.the.delete.task.stopped": {
+  "journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person": {
     resourceKey: "k13912",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.the.preview.task.stopped": {
+  "journal.window.transcripts.response.detail.the.delete.task.stopped": {
     resourceKey: "k13913",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.the.stretch.holds.no.segment": {
+  "journal.window.transcripts.response.detail.the.preview.task.stopped": {
     resourceKey: "k13914",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.the.stretch.task.stopped": {
+  "journal.window.transcripts.response.detail.the.stretch.holds.no.segment": {
     resourceKey: "k13915",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.unregistered.media.extension": {
+  "journal.window.transcripts.response.detail.the.stretch.task.stopped": {
     resourceKey: "k13916",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.detail.workout.not.found": {
+  "journal.window.transcripts.response.detail.unregistered.media.extension": {
     resourceKey: "k13917",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.analysis.couldn.t.run.because.the": {
+  "journal.window.transcripts.response.detail.workout.not.found": {
     resourceKey: "k13918",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.choose.days.or.less": {
+  "journal.window.transcripts.response.error.analysis.couldn.t.run.because.the": {
     resourceKey: "k13919",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.nothing.from.that.time.could.go": {
+  "journal.window.transcripts.response.error.choose.days.or.less": {
     resourceKey: "k13920",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.one.of.those.values.couldn.t": {
+  "journal.window.transcripts.response.error.nothing.from.that.time.could.go": {
     resourceKey: "k13921",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.only.you.can.say.who.said": {
+  "journal.window.transcripts.response.error.one.of.those.values.couldn.t": {
     resourceKey: "k13922",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.reason.nothing.was.deleted": {
+  "journal.window.transcripts.response.error.only.you.can.say.who.said": {
     resourceKey: "k13923",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.response.error.reason.nothing.was.deleted": {
+    resourceKey: "k13924",
     formatIntent: "text",
     arguments: [
       { name: "reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.response.error.that.action.isn.t.available.in": {
-    resourceKey: "k13924",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.response.error.that.day.couldn.t.be.used": {
     resourceKey: "k13925",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.delete.couldn.t.be.read": {
+  "journal.window.transcripts.response.error.that.day.couldn.t.be.used": {
     resourceKey: "k13926",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.file.couldn.t.be.read": {
+  "journal.window.transcripts.response.error.that.delete.couldn.t.be.read": {
     resourceKey: "k13927",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.file.isn.t.available": {
+  "journal.window.transcripts.response.error.that.file.couldn.t.be.read": {
     resourceKey: "k13928",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.month.couldn.t.be.used": {
+  "journal.window.transcripts.response.error.that.file.isn.t.available": {
     resourceKey: "k13929",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.path.couldn.t.be.used": {
+  "journal.window.transcripts.response.error.that.month.couldn.t.be.used": {
     resourceKey: "k13930",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.request.didn.t.finish": {
+  "journal.window.transcripts.response.error.that.path.couldn.t.be.used": {
     resourceKey: "k13931",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.segment.or.stream.couldn.t": {
+  "journal.window.transcripts.response.error.that.request.didn.t.finish": {
     resourceKey: "k13932",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.stretch.couldn.t.be.read": {
+  "journal.window.transcripts.response.error.that.segment.or.stream.couldn.t": {
     resourceKey: "k13933",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.that.workout.isn.t.in.your": {
+  "journal.window.transcripts.response.error.that.stretch.couldn.t.be.read": {
     resourceKey: "k13934",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.the.end.has.to.be.after": {
+  "journal.window.transcripts.response.error.that.workout.isn.t.in.your": {
     resourceKey: "k13935",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.who.said.that.line.couldn.t": {
+  "journal.window.transcripts.response.error.the.end.has.to.be.after": {
     resourceKey: "k13936",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.your.journal.couldn.t.finish.that": {
+  "journal.window.transcripts.response.error.who.said.that.line.couldn.t": {
     resourceKey: "k13937",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.your.journal.couldn.t.move.that": {
+  "journal.window.transcripts.response.error.your.journal.couldn.t.finish.that": {
     resourceKey: "k13938",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2": {
+  "journal.window.transcripts.response.error.your.journal.couldn.t.move.that": {
     resourceKey: "k13939",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.error.your.journal.couldn.t.read.what": {
+  "journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2": {
     resourceKey: "k13940",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.set.member.failed": {
+  "journal.window.transcripts.response.error.your.journal.couldn.t.read.what": {
     resourceKey: "k13941",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.response.set.member.held": {
+  "journal.window.transcripts.response.set.member.failed": {
     resourceKey: "k13942",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.response.set.member.held": {
+    resourceKey: "k13943",
     formatIntent: "text",
     arguments: [
       { name: "reason", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.response.set.member.missing": {
-    resourceKey: "k13943",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.screenshot.copy.j1.screenshot": {
     resourceKey: "k13944",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn": {
+  "journal.window.transcripts.screenshot.copy.j1.screenshot": {
     resourceKey: "k13945",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j4.screenshots": {
+  "journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn": {
     resourceKey: "k13946",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j5.screenshot": {
+  "journal.window.transcripts.screenshot.copy.j4.screenshots": {
     resourceKey: "k13947",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j6.action.set.up.thinking": {
+  "journal.window.transcripts.screenshot.copy.j5.screenshot": {
     resourceKey: "k13948",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j6.thinking.isn.t.set.up.yet": {
+  "journal.window.transcripts.screenshot.copy.j6.action.set.up.thinking": {
     resourceKey: "k13949",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn": {
+  "journal.window.transcripts.screenshot.copy.j6.thinking.isn.t.set.up.yet": {
     resourceKey: "k13950",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.section.heading.body.context": {
+  "journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn": {
     resourceKey: "k13951",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.section.heading.location": {
+  "journal.window.transcripts.section.heading.body.context": {
     resourceKey: "k13952",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.section.heading.transcripts": {
+  "journal.window.transcripts.section.heading.location": {
     resourceKey: "k13953",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.segment.range.entries": {
+  "journal.window.transcripts.section.heading.transcripts": {
     resourceKey: "k13954",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.segment.range.entries": {
+    resourceKey: "k13955",
     formatIntent: "cardinal",
     selectorVar: "entries_quantity",
     arguments: [
@@ -94117,19 +94123,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.show.everything": {
-    resourceKey: "k13955",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.show.label": {
     resourceKey: "k13956",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.show.left.out": {
+  "journal.window.transcripts.show.label": {
     resourceKey: "k13957",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.show.left.out": {
+    resourceKey: "k13958",
     formatIntent: "cardinal",
     selectorVar: "conversations_quantity",
     arguments: [
@@ -94140,19 +94146,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.show.messages": {
-    resourceKey: "k13958",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.show.transcripts": {
     resourceKey: "k13959",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.calendar.hidden.count": {
+  "journal.window.transcripts.show.transcripts": {
     resourceKey: "k13960",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.signals.calendar.hidden.count": {
+    resourceKey: "k13961",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -94161,7 +94167,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.signals.calendar.repeated": {
-    resourceKey: "k13961",
+    resourceKey: "k13962",
     formatIntent: "cardinal",
     selectorVar: "visits_quantity",
     arguments: [
@@ -94171,729 +94177,729 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.signals.no": {
-    resourceKey: "k13962",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.signals.row.accuracy": {
     resourceKey: "k13963",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.button": {
+  "journal.window.transcripts.signals.row.accuracy": {
     resourceKey: "k13964",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.camera": {
+  "journal.window.transcripts.signals.row.button": {
     resourceKey: "k13965",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.camera.resolution": {
+  "journal.window.transcripts.signals.row.camera": {
     resourceKey: "k13966",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.charging": {
+  "journal.window.transcripts.signals.row.camera.resolution": {
     resourceKey: "k13967",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.latest": {
+  "journal.window.transcripts.signals.row.charging": {
     resourceKey: "k13968",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.latitude": {
+  "journal.window.transcripts.signals.row.latest": {
     resourceKey: "k13969",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.level": {
+  "journal.window.transcripts.signals.row.latitude": {
     resourceKey: "k13970",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.longitude": {
+  "journal.window.transcripts.signals.row.level": {
     resourceKey: "k13971",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.microphone": {
+  "journal.window.transcripts.signals.row.longitude": {
     resourceKey: "k13972",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.raw.rows": {
+  "journal.window.transcripts.signals.row.microphone": {
     resourceKey: "k13973",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.speaker": {
+  "journal.window.transcripts.signals.row.raw.rows": {
     resourceKey: "k13974",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.unique.events": {
+  "journal.window.transcripts.signals.row.speaker": {
     resourceKey: "k13975",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.updates": {
+  "journal.window.transcripts.signals.row.unique.events": {
     resourceKey: "k13976",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.video.recording": {
+  "journal.window.transcripts.signals.row.updates": {
     resourceKey: "k13977",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.row.wifi": {
+  "journal.window.transcripts.signals.row.video.recording": {
     resourceKey: "k13978",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.section.calendar.snapshot": {
+  "journal.window.transcripts.signals.row.wifi": {
     resourceKey: "k13979",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.section.device.capabilities": {
+  "journal.window.transcripts.signals.section.calendar.snapshot": {
     resourceKey: "k13980",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.section.glasses.battery": {
+  "journal.window.transcripts.signals.section.device.capabilities": {
     resourceKey: "k13981",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.section.location": {
+  "journal.window.transcripts.signals.section.glasses.battery": {
     resourceKey: "k13982",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.signals.yes": {
+  "journal.window.transcripts.signals.section.location": {
     resourceKey: "k13983",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.alt.none": {
+  "journal.window.transcripts.signals.yes": {
     resourceKey: "k13984",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.alt.prefix": {
+  "journal.window.transcripts.social.alt.none": {
     resourceKey: "k13985",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.alt.prefix": {
+    resourceKey: "k13986",
     formatIntent: "text",
     arguments: [
       { name: "alt", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.article.meta.only": {
-    resourceKey: "k13986",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.social.article.rich.unsupported": {
     resourceKey: "k13987",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.att.missing": {
+  "journal.window.transcripts.social.article.rich.unsupported": {
     resourceKey: "k13988",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.att.pending": {
+  "journal.window.transcripts.social.att.missing": {
     resourceKey: "k13989",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.att.unsupported": {
+  "journal.window.transcripts.social.att.pending": {
     resourceKey: "k13990",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.cw.hide": {
+  "journal.window.transcripts.social.att.unsupported": {
     resourceKey: "k13991",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.cw.note": {
+  "journal.window.transcripts.social.cw.hide": {
     resourceKey: "k13992",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.cw.note": {
+    resourceKey: "k13993",
     formatIntent: "text",
     arguments: [
       { name: "labels", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.cw.show": {
-    resourceKey: "k13993",
+    resourceKey: "k13994",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.social.edited": {
-    resourceKey: "k13994",
+    resourceKey: "k13995",
     formatIntent: "text",
     arguments: [
       { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.filter.all": {
-    resourceKey: "k13995",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.social.filter.label": {
     resourceKey: "k13996",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.filter.reactions": {
+  "journal.window.transcripts.social.filter.label": {
     resourceKey: "k13997",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.filter.writing": {
+  "journal.window.transcripts.social.filter.reactions": {
     resourceKey: "k13998",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.article": {
+  "journal.window.transcripts.social.filter.writing": {
     resourceKey: "k13999",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.like": {
+  "journal.window.transcripts.social.kind.article": {
     resourceKey: "k14000",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.post": {
+  "journal.window.transcripts.social.kind.like": {
     resourceKey: "k14001",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.quote": {
+  "journal.window.transcripts.social.kind.post": {
     resourceKey: "k14002",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.reply": {
+  "journal.window.transcripts.social.kind.quote": {
     resourceKey: "k14003",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.repost": {
+  "journal.window.transcripts.social.kind.reply": {
     resourceKey: "k14004",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.kind.whitewind.article": {
+  "journal.window.transcripts.social.kind.repost": {
     resourceKey: "k14005",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.liked.by": {
+  "journal.window.transcripts.social.kind.whitewind.article": {
     resourceKey: "k14006",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.liked.by": {
+    resourceKey: "k14007",
     formatIntent: "text",
     arguments: [
       { name: "account", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.no.text": {
-    resourceKey: "k14007",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.social.open.article": {
     resourceKey: "k14008",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.open.bluesky": {
+  "journal.window.transcripts.social.open.article": {
     resourceKey: "k14009",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.open.current": {
+  "journal.window.transcripts.social.open.bluesky": {
     resourceKey: "k14010",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.open.local": {
+  "journal.window.transcripts.social.open.current": {
     resourceKey: "k14011",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.open.original": {
+  "journal.window.transcripts.social.open.local": {
     resourceKey: "k14012",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.open.parent": {
+  "journal.window.transcripts.social.open.original": {
     resourceKey: "k14013",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.originally.by": {
+  "journal.window.transcripts.social.open.parent": {
     resourceKey: "k14014",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.originally.by": {
+    resourceKey: "k14015",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.parent.missing": {
-    resourceKey: "k14015",
+    resourceKey: "k14016",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.social.published.by": {
-    resourceKey: "k14016",
+    resourceKey: "k14017",
     formatIntent: "text",
     arguments: [
       { name: "account", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.removed.upstream": {
-    resourceKey: "k14017",
+    resourceKey: "k14018",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.social.reposted.by": {
-    resourceKey: "k14018",
+    resourceKey: "k14019",
     formatIntent: "text",
     arguments: [
       { name: "account", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.row.like": {
-    resourceKey: "k14019",
+    resourceKey: "k14020",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.social.row.like.author": {
-    resourceKey: "k14020",
+    resourceKey: "k14021",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.row.repost": {
-    resourceKey: "k14021",
+    resourceKey: "k14022",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.social.row.repost.author": {
-    resourceKey: "k14022",
+    resourceKey: "k14023",
     formatIntent: "text",
     arguments: [
       { name: "author", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.target.newer": {
-    resourceKey: "k14023",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.social.target.redacted": {
     resourceKey: "k14024",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.target.unavailable": {
+  "journal.window.transcripts.social.target.redacted": {
     resourceKey: "k14025",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.thread.heading": {
+  "journal.window.transcripts.social.target.unavailable": {
     resourceKey: "k14026",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.thread.heading": {
+    resourceKey: "k14027",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.social.trash.note": {
-    resourceKey: "k14027",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.social.unliked.upstream": {
     resourceKey: "k14028",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.unreposted.upstream": {
+  "journal.window.transcripts.social.unliked.upstream": {
     resourceKey: "k14029",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.social.written.by": {
+  "journal.window.transcripts.social.unreposted.upstream": {
     resourceKey: "k14030",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.social.written.by": {
+    resourceKey: "k14031",
     formatIntent: "text",
     arguments: [
       { name: "byline", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.chip.maybe.name": {
-    resourceKey: "k14031",
+    resourceKey: "k14032",
     formatIntent: "text",
     arguments: [
       { name: "speaker_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.chip.maybe.owner": {
-    resourceKey: "k14032",
+    resourceKey: "k14033",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speaker.chip.probable.name": {
-    resourceKey: "k14033",
+    resourceKey: "k14034",
     formatIntent: "text",
     arguments: [
       { name: "speaker_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.chip.probable.owner": {
-    resourceKey: "k14034",
+    resourceKey: "k14035",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speaker.chip.voice.number": {
-    resourceKey: "k14035",
+    resourceKey: "k14036",
     formatIntent: "text",
     arguments: [
       { name: "voice_number", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.copy.action.unavailable": {
-    resourceKey: "k14036",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speaker.copy.already.correct": {
     resourceKey: "k14037",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.assign.label": {
+  "journal.window.transcripts.speaker.copy.already.correct": {
     resourceKey: "k14038",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.change.label": {
+  "journal.window.transcripts.speaker.copy.assign.label": {
     resourceKey: "k14039",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.confidence.high": {
+  "journal.window.transcripts.speaker.copy.change.label": {
     resourceKey: "k14040",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.confidence.unknown": {
+  "journal.window.transcripts.speaker.copy.confidence.high": {
     resourceKey: "k14041",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.correct.busy": {
+  "journal.window.transcripts.speaker.copy.confidence.unknown": {
     resourceKey: "k14042",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.correct.retry": {
+  "journal.window.transcripts.speaker.copy.correct.busy": {
     resourceKey: "k14043",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.hedge.maybe": {
+  "journal.window.transcripts.speaker.copy.correct.retry": {
     resourceKey: "k14044",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.hedge.probable": {
+  "journal.window.transcripts.speaker.copy.hedge.maybe": {
     resourceKey: "k14045",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.changed": {
+  "journal.window.transcripts.speaker.copy.hedge.probable": {
     resourceKey: "k14046",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.only": {
+  "journal.window.transcripts.speaker.copy.line.changed": {
     resourceKey: "k14047",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.only.body": {
+  "journal.window.transcripts.speaker.copy.line.only": {
     resourceKey: "k14048",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.only.link": {
+  "journal.window.transcripts.speaker.copy.line.only.body": {
     resourceKey: "k14049",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.owner": {
+  "journal.window.transcripts.speaker.copy.line.only.link": {
     resourceKey: "k14050",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.person": {
+  "journal.window.transcripts.speaker.copy.line.owner": {
     resourceKey: "k14051",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.refused": {
+  "journal.window.transcripts.speaker.copy.line.person": {
     resourceKey: "k14052",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.source": {
+  "journal.window.transcripts.speaker.copy.line.refused": {
     resourceKey: "k14053",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.line.unreadable": {
+  "journal.window.transcripts.speaker.copy.line.source": {
     resourceKey: "k14054",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.margin.acoustic": {
+  "journal.window.transcripts.speaker.copy.line.unreadable": {
     resourceKey: "k14055",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.margin.owner": {
+  "journal.window.transcripts.speaker.copy.margin.acoustic": {
     resourceKey: "k14056",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.no.embedding": {
+  "journal.window.transcripts.speaker.copy.margin.owner": {
     resourceKey: "k14057",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.owner.identity.required": {
+  "journal.window.transcripts.speaker.copy.no.embedding": {
     resourceKey: "k14058",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.owner.name": {
+  "journal.window.transcripts.speaker.copy.owner.identity.required": {
     resourceKey: "k14059",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.owner.set": {
+  "journal.window.transcripts.speaker.copy.owner.name": {
     resourceKey: "k14060",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.owner.too.close": {
+  "journal.window.transcripts.speaker.copy.owner.set": {
     resourceKey: "k14061",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.owner.unknown.chip": {
+  "journal.window.transcripts.speaker.copy.owner.too.close": {
     resourceKey: "k14062",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.empty": {
+  "journal.window.transcripts.speaker.copy.owner.unknown.chip": {
     resourceKey: "k14063",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.guess": {
+  "journal.window.transcripts.speaker.copy.picker.empty": {
     resourceKey: "k14064",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.no.results": {
+  "journal.window.transcripts.speaker.copy.picker.guess": {
     resourceKey: "k14065",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.owner": {
+  "journal.window.transcripts.speaker.copy.picker.no.results": {
     resourceKey: "k14066",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.search.placeholder": {
+  "journal.window.transcripts.speaker.copy.picker.owner": {
     resourceKey: "k14067",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.title": {
+  "journal.window.transcripts.speaker.copy.picker.search.placeholder": {
     resourceKey: "k14068",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.picker.unknown": {
+  "journal.window.transcripts.speaker.copy.picker.title": {
     resourceKey: "k14069",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.propagation.dismiss": {
+  "journal.window.transcripts.speaker.copy.picker.unknown": {
     resourceKey: "k14070",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.someone.else": {
+  "journal.window.transcripts.speaker.copy.propagation.dismiss": {
     resourceKey: "k14071",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.unknown.chip": {
+  "journal.window.transcripts.speaker.copy.someone.else": {
     resourceKey: "k14072",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.assistive": {
+  "journal.window.transcripts.speaker.copy.unknown.chip": {
     resourceKey: "k14073",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.chip": {
+  "journal.window.transcripts.speaker.copy.voice.assistive": {
     resourceKey: "k14074",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.named.assistive": {
+  "journal.window.transcripts.speaker.copy.voice.chip": {
     resourceKey: "k14075",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.named.count": {
+  "journal.window.transcripts.speaker.copy.voice.named.assistive": {
     resourceKey: "k14076",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.named.one": {
+  "journal.window.transcripts.speaker.copy.voice.named.count": {
     resourceKey: "k14077",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.scope": {
+  "journal.window.transcripts.speaker.copy.voice.named.one": {
     resourceKey: "k14078",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.copy.voice.scope.note": {
+  "journal.window.transcripts.speaker.copy.voice.scope": {
     resourceKey: "k14079",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.line.only.help": {
+  "journal.window.transcripts.speaker.copy.voice.scope.note": {
     resourceKey: "k14080",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speaker.line.only.help": {
+    resourceKey: "k14081",
     formatIntent: "text",
     arguments: [
       { name: "link_start", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -94901,7 +94907,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.named.sentences": {
-    resourceKey: "k14081",
+    resourceKey: "k14082",
     formatIntent: "cardinal",
     selectorVar: "sentences_quantity",
     arguments: [
@@ -94910,7 +94916,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.offer.action.counted": {
-    resourceKey: "k14082",
+    resourceKey: "k14083",
     formatIntent: "text",
     arguments: [
       { name: "count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -94918,21 +94924,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.offer.action.one": {
-    resourceKey: "k14083",
-    formatIntent: "text",
-    arguments: [
-      { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speaker.offer.action.uncounted": {
     resourceKey: "k14084",
     formatIntent: "text",
     arguments: [
       { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speaker.offer.body.many.lines": {
+  "journal.window.transcripts.speaker.offer.action.uncounted": {
     resourceKey: "k14085",
+    formatIntent: "text",
+    arguments: [
+      { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.speaker.offer.body.many.lines": {
+    resourceKey: "k14086",
     formatIntent: "cardinal",
     selectorVar: "recordings_quantity",
     arguments: [
@@ -94942,44 +94948,44 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.offer.body.one.line": {
-    resourceKey: "k14086",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speaker.offer.body.uncounted": {
     resourceKey: "k14087",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.offer.dismiss": {
+  "journal.window.transcripts.speaker.offer.body.uncounted": {
     resourceKey: "k14088",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.offer.fold.body": {
+  "journal.window.transcripts.speaker.offer.dismiss": {
     resourceKey: "k14089",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.offer.fold.summary": {
+  "journal.window.transcripts.speaker.offer.fold.body": {
     resourceKey: "k14090",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.offer.title": {
+  "journal.window.transcripts.speaker.offer.fold.summary": {
     resourceKey: "k14091",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speaker.offer.title": {
+    resourceKey: "k14092",
     formatIntent: "text",
     arguments: [
       { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.voice.named.receipt": {
-    resourceKey: "k14092",
+    resourceKey: "k14093",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -94989,7 +94995,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.voice.only.action.counted": {
-    resourceKey: "k14093",
+    resourceKey: "k14094",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -94998,13 +95004,13 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.voice.only.action.uncounted": {
-    resourceKey: "k14094",
+    resourceKey: "k14095",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speaker.voice.only.body.counted": {
-    resourceKey: "k14095",
+    resourceKey: "k14096",
     formatIntent: "cardinal",
     selectorVar: "recordings_quantity",
     arguments: [
@@ -95015,27 +95021,27 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.voice.only.body.one.line": {
-    resourceKey: "k14096",
-    formatIntent: "text",
-    arguments: [
-      { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speaker.voice.only.body.uncounted": {
     resourceKey: "k14097",
     formatIntent: "text",
     arguments: [
       { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speaker.voice.only.cancel": {
+  "journal.window.transcripts.speaker.voice.only.body.uncounted": {
     resourceKey: "k14098",
+    formatIntent: "text",
+    arguments: [
+      { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.speaker.voice.only.cancel": {
+    resourceKey: "k14099",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speaker.voice.only.title.counted": {
-    resourceKey: "k14099",
+    resourceKey: "k14100",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -95045,158 +95051,158 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speaker.voice.only.title.uncounted": {
-    resourceKey: "k14100",
+    resourceKey: "k14101",
     formatIntent: "text",
     arguments: [
       { name: "person_name", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speaker.warning.ambiguous": {
-    resourceKey: "k14101",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speaker.warning.unavailable": {
     resourceKey: "k14102",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speaker.warning.unreadable": {
+  "journal.window.transcripts.speaker.warning.unavailable": {
     resourceKey: "k14103",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.bound.language": {
+  "journal.window.transcripts.speaker.warning.unreadable": {
     resourceKey: "k14104",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.bound.language": {
+    resourceKey: "k14105",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.origin.override": {
-    resourceKey: "k14105",
+    resourceKey: "k14106",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.provenance.hindi.script.note": {
-    resourceKey: "k14106",
-    formatIntent: "text",
-    arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speech.provenance.language": {
     resourceKey: "k14107",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.provenance.summary": {
+  "journal.window.transcripts.speech.provenance.language": {
     resourceKey: "k14108",
     formatIntent: "text",
     arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.provenance.timing.segment": {
+  "journal.window.transcripts.speech.provenance.summary": {
     resourceKey: "k14109",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.provenance.timing.token.starts": {
+  "journal.window.transcripts.speech.provenance.timing.segment": {
     resourceKey: "k14110",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.provenance.timing.word.bounds": {
+  "journal.window.transcripts.speech.provenance.timing.token.starts": {
     resourceKey: "k14111",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.cancel": {
+  "journal.window.transcripts.speech.provenance.timing.word.bounds": {
     resourceKey: "k14112",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.retarget.cancel": {
+    resourceKey: "k14113",
     formatIntent: "text",
     arguments: [
       { name: "current_language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.retarget.error.already.analyzed": {
-    resourceKey: "k14113",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.retarget.error.changed": {
     resourceKey: "k14114",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.error.missing.original": {
+  "journal.window.transcripts.speech.retarget.error.changed": {
     resourceKey: "k14115",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.error.refresh.failed": {
+  "journal.window.transcripts.speech.retarget.error.missing.original": {
     resourceKey: "k14116",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.lane.confidential": {
+  "journal.window.transcripts.speech.retarget.error.refresh.failed": {
     resourceKey: "k14117",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.lane.disabled": {
+  "journal.window.transcripts.speech.retarget.lane.confidential": {
     resourceKey: "k14118",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.lane.local": {
+  "journal.window.transcripts.speech.retarget.lane.disabled": {
     resourceKey: "k14119",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.language.label": {
+  "journal.window.transcripts.speech.retarget.lane.local": {
     resourceKey: "k14120",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.retarget.saved": {
+  "journal.window.transcripts.speech.retarget.language.label": {
     resourceKey: "k14121",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.retarget.saved": {
+    resourceKey: "k14122",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.retarget.scope": {
-    resourceKey: "k14122",
+    resourceKey: "k14123",
     formatIntent: "text",
     arguments: [
       { name: "default_language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.retarget.scope.generic": {
-    resourceKey: "k14123",
+    resourceKey: "k14124",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.retarget.size.note.model.only": {
-    resourceKey: "k14124",
+    resourceKey: "k14125",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95204,7 +95210,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.retarget.size.note.total": {
-    resourceKey: "k14125",
+    resourceKey: "k14126",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95212,33 +95218,33 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.retarget.size.note.zero.extra": {
-    resourceKey: "k14126",
+    resourceKey: "k14127",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.retarget.source.label": {
-    resourceKey: "k14127",
+    resourceKey: "k14128",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.retarget.submit": {
-    resourceKey: "k14128",
+    resourceKey: "k14129",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.retarget.trigger": {
-    resourceKey: "k14129",
+    resourceKey: "k14130",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.wait.downloading.body": {
-    resourceKey: "k14130",
+    resourceKey: "k14131",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95247,21 +95253,21 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.wait.downloading.heading": {
-    resourceKey: "k14131",
-    formatIntent: "text",
-    arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speech.wait.downloading.preparing": {
     resourceKey: "k14132",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.downloading.received.only": {
+  "journal.window.transcripts.speech.wait.downloading.preparing": {
     resourceKey: "k14133",
+    formatIntent: "text",
+    arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.speech.wait.downloading.received.only": {
+    resourceKey: "k14134",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95269,54 +95275,54 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.wait.failed.body": {
-    resourceKey: "k14134",
-    formatIntent: "text",
-    arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speech.wait.failed.heading": {
     resourceKey: "k14135",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local": {
+  "journal.window.transcripts.speech.wait.failed.heading": {
     resourceKey: "k14136",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local": {
+  "journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local": {
     resourceKey: "k14137",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.hosted.unavailable.heading": {
+  "journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local": {
     resourceKey: "k14138",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.lane.disabled.body": {
+  "journal.window.transcripts.speech.wait.hosted.unavailable.heading": {
     resourceKey: "k14139",
     formatIntent: "text",
     arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.lane.disabled.heading": {
+  "journal.window.transcripts.speech.wait.lane.disabled.body": {
     resourceKey: "k14140",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.speech.wait.low.disk.body": {
+  "journal.window.transcripts.speech.wait.lane.disabled.heading": {
     resourceKey: "k14141",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.low.disk.body": {
+    resourceKey: "k14142",
     formatIntent: "text",
     arguments: [
       { name: "required", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95325,78 +95331,78 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.wait.low.disk.heading": {
-    resourceKey: "k14142",
+    resourceKey: "k14143",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.wait.manual.body": {
-    resourceKey: "k14143",
-    formatIntent: "text",
-    arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speech.wait.manual.heading": {
     resourceKey: "k14144",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.metered.body": {
+  "journal.window.transcripts.speech.wait.manual.heading": {
     resourceKey: "k14145",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.metered.heading": {
+  "journal.window.transcripts.speech.wait.metered.body": {
     resourceKey: "k14146",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.missing.original.purged": {
-    resourceKey: "k14147",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.missing.original.purged.heading": {
-    resourceKey: "k14148",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.missing.original.trash": {
-    resourceKey: "k14149",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.missing.original.trash.heading": {
-    resourceKey: "k14150",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.not.offered.yet.body": {
-    resourceKey: "k14151",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.not.offered.yet.heading": {
+  "journal.window.transcripts.speech.wait.metered.heading": {
+    resourceKey: "k14147",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.missing.original.purged": {
+    resourceKey: "k14148",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.missing.original.purged.heading": {
+    resourceKey: "k14149",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.missing.original.trash": {
+    resourceKey: "k14150",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.missing.original.trash.heading": {
+    resourceKey: "k14151",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.not.offered.yet.body": {
     resourceKey: "k14152",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.offline.body": {
+  "journal.window.transcripts.speech.wait.not.offered.yet.heading": {
     resourceKey: "k14153",
+    formatIntent: "text",
+    arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.speech.wait.offline.body": {
+    resourceKey: "k14154",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -95404,383 +95410,366 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.speech.wait.offline.body.zero.saved": {
-    resourceKey: "k14154",
-    formatIntent: "text",
-    arguments: [
-      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.speech.wait.offline.heading": {
     resourceKey: "k14155",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.suppressed.body": {
+  "journal.window.transcripts.speech.wait.offline.heading": {
     resourceKey: "k14156",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.suppressed.heading": {
+  "journal.window.transcripts.speech.wait.suppressed.body": {
     resourceKey: "k14157",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.target.unsupported.body": {
+  "journal.window.transcripts.speech.wait.suppressed.heading": {
     resourceKey: "k14158",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.speech.wait.target.unsupported.heading": {
-    resourceKey: "k14159",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.unknown.body": {
+  "journal.window.transcripts.speech.wait.target.unsupported.body": {
+    resourceKey: "k14159",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.speech.wait.target.unsupported.heading": {
     resourceKey: "k14160",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.unknown.heading": {
+  "journal.window.transcripts.speech.wait.unknown.body": {
     resourceKey: "k14161",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.speech.wait.unsupported.language.body": {
+  "journal.window.transcripts.speech.wait.unknown.heading": {
     resourceKey: "k14162",
+    formatIntent: "text",
+    arguments: [
+      { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.speech.wait.unsupported.language.body": {
+    resourceKey: "k14163",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.wait.unsupported.language.heading": {
-    resourceKey: "k14163",
+    resourceKey: "k14164",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.speech.wait.verifying.body": {
-    resourceKey: "k14164",
+    resourceKey: "k14165",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.speech.wait.verifying.heading": {
-    resourceKey: "k14165",
+    resourceKey: "k14166",
     formatIntent: "text",
     arguments: [
       { name: "language", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.state.action.move.to.trash": {
-    resourceKey: "k14166",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.state.action.open.backup": {
     resourceKey: "k14167",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.image.desc": {
+  "journal.window.transcripts.state.action.open.backup": {
     resourceKey: "k14168",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.no.audio.desc": {
+  "journal.window.transcripts.state.empty.image.desc": {
     resourceKey: "k14169",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.no.frames.desc": {
+  "journal.window.transcripts.state.empty.no.audio.desc": {
     resourceKey: "k14170",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.no.speech.desc": {
+  "journal.window.transcripts.state.empty.no.frames.desc": {
     resourceKey: "k14171",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.other.desc": {
+  "journal.window.transcripts.state.empty.no.speech.desc": {
     resourceKey: "k14172",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.empty.screen.desc": {
+  "journal.window.transcripts.state.empty.other.desc": {
     resourceKey: "k14173",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.audio.desc": {
+  "journal.window.transcripts.state.empty.screen.desc": {
     resourceKey: "k14174",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.audio.part": {
+  "journal.window.transcripts.state.failed.final.audio.desc": {
     resourceKey: "k14175",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.exhausted.desc": {
+  "journal.window.transcripts.state.failed.final.audio.part": {
     resourceKey: "k14176",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.no.audio.stream.desc": {
+  "journal.window.transcripts.state.failed.final.exhausted.desc": {
     resourceKey: "k14177",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.other.desc": {
+  "journal.window.transcripts.state.failed.final.no.audio.stream.desc": {
     resourceKey: "k14178",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.screen.desc": {
+  "journal.window.transcripts.state.failed.final.other.desc": {
     resourceKey: "k14179",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.state.failed.final.screen.part": {
+  "journal.window.transcripts.state.failed.final.screen.desc": {
     resourceKey: "k14180",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.status.text.hide.location.segments": {
+  "journal.window.transcripts.state.failed.final.screen.part": {
     resourceKey: "k14181",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.status.text.raw.json": {
+  "journal.window.transcripts.status.text.hide.location.segments": {
     resourceKey: "k14182",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.status.text.screen.image": {
+  "journal.window.transcripts.status.text.raw.json": {
     resourceKey: "k14183",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.status.text.untitled.event": {
+  "journal.window.transcripts.status.text.screen.image": {
     resourceKey: "k14184",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after": {
+  "journal.window.transcripts.status.text.untitled.event": {
     resourceKey: "k14185",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time": {
+  "journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after": {
     resourceKey: "k14186",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal": {
+  "journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time": {
     resourceKey: "k14187",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go": {
+  "journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal": {
     resourceKey: "k14188",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that": {
+  "journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go": {
     resourceKey: "k14189",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in": {
+  "journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that": {
     resourceKey: "k14190",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.from.from": {
+  "journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in": {
     resourceKey: "k14191",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash": {
+  "journal.window.transcripts.stretch.copy.from.from": {
     resourceKey: "k14192",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal": {
+  "journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash": {
     resourceKey: "k14193",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the": {
+  "journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal": {
     resourceKey: "k14194",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go": {
+  "journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the": {
     resourceKey: "k14195",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an": {
+  "journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go": {
     resourceKey: "k14196",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be": {
+  "journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an": {
     resourceKey: "k14197",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.retry.try.again": {
+  "journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be": {
     resourceKey: "k14198",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.title.couldn.t.recover.that": {
+  "journal.window.transcripts.stretch.copy.retry.try.again": {
     resourceKey: "k14199",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet": {
+  "journal.window.transcripts.stretch.copy.title.couldn.t.recover.that": {
     resourceKey: "k14200",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.title.nothing.was.moved": {
+  "journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet": {
     resourceKey: "k14201",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.to.to": {
+  "journal.window.transcripts.stretch.copy.title.nothing.was.moved": {
     resourceKey: "k14202",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.toolong.choose.days.or.less": {
+  "journal.window.transcripts.stretch.copy.to.to": {
     resourceKey: "k14203",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.copy.waits.rest": {
+  "journal.window.transcripts.stretch.copy.toolong.choose.days.or.less": {
     resourceKey: "k14204",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.stretch.delete.start.label": {
+  "journal.window.transcripts.stretch.copy.waits.rest": {
     resourceKey: "k14205",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.stretch.delete.start.label": {
+    resourceKey: "k14206",
     formatIntent: "text",
     arguments: [
       { name: "day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.stretch.receipt.erase.range": {
-    resourceKey: "k14206",
+    resourceKey: "k14207",
     formatIntent: "text",
     arguments: [
       { name: "date_range", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.stretch.receipt.erase.when": {
-    resourceKey: "k14207",
+    resourceKey: "k14208",
     formatIntent: "enum",
     selectorVar: "when",
     enumValues: ["today", "tomorrow", "date"],
     enumDefault: "date",
     variantKeys: {
-      "today": "k14207v0",
-      "tomorrow": "k14207v1",
-      "date": "k14207v2",
+      "today": "k14208v0",
+      "tomorrow": "k14208v1",
+      "date": "k14208v2",
     },
-    defaultKey: "k14207v2",
+    defaultKey: "k14208v2",
     arguments: [
       { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.stretch.receipt.move.range": {
-    resourceKey: "k14208",
-    formatIntent: "text",
-    arguments: [
-      { name: "date_range", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.stretch.receipt.recover.range": {
     resourceKey: "k14209",
     formatIntent: "text",
     arguments: [
       { name: "date_range", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.stretch.removed.erase.when": {
+  "journal.window.transcripts.stretch.receipt.recover.range": {
     resourceKey: "k14210",
-    formatIntent: "enum",
-    selectorVar: "when",
-    enumValues: ["today", "tomorrow", "date"],
-    enumDefault: "date",
-    variantKeys: {
-      "today": "k14210v0",
-      "tomorrow": "k14210v1",
-      "date": "k14210v2",
-    },
-    defaultKey: "k14210v2",
+    formatIntent: "text",
     arguments: [
-      { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "date_range", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.stretch.removed.range.and.when": {
+  "journal.window.transcripts.stretch.removed.erase.when": {
     resourceKey: "k14211",
     formatIntent: "enum",
     selectorVar: "when",
@@ -95793,74 +95782,83 @@ const MESSAGES = {
     },
     defaultKey: "k14211v2",
     arguments: [
+      { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.stretch.removed.range.and.when": {
+    resourceKey: "k14212",
+    formatIntent: "enum",
+    selectorVar: "when",
+    enumValues: ["today", "tomorrow", "date"],
+    enumDefault: "date",
+    variantKeys: {
+      "today": "k14212v0",
+      "tomorrow": "k14212v1",
+      "date": "k14212v2",
+    },
+    defaultKey: "k14212v2",
+    arguments: [
       { name: "date_range", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.tab.names": {
-    resourceKey: "k14212",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.tab.screen.text": {
     resourceKey: "k14213",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tab.signals": {
+  "journal.window.transcripts.tab.screen.text": {
     resourceKey: "k14214",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tab.transcript": {
+  "journal.window.transcripts.tab.signals": {
     resourceKey: "k14215",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.terminal.empty": {
+  "journal.window.transcripts.tab.transcript": {
     resourceKey: "k14216",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.text.loading.body.context": {
+  "journal.window.transcripts.terminal.empty": {
     resourceKey: "k14217",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.text.loading.screen.entries": {
+  "journal.window.transcripts.text.loading.body.context": {
     resourceKey: "k14218",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.text.loading.segment": {
+  "journal.window.transcripts.text.loading.screen.entries": {
     resourceKey: "k14219",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.text.loading.this.day": {
+  "journal.window.transcripts.text.loading.segment": {
     resourceKey: "k14220",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.timeline.day.range": {
+  "journal.window.transcripts.text.loading.this.day": {
     resourceKey: "k14221",
     formatIntent: "text",
     arguments: [
-      { name: "start_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "end_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.timeline.detail.range": {
+  "journal.window.transcripts.timeline.day.range": {
     resourceKey: "k14222",
     formatIntent: "text",
     arguments: [
@@ -95868,8 +95866,16 @@ const MESSAGES = {
       { name: "end_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.timeline.duration.minute": {
+  "journal.window.transcripts.timeline.detail.range": {
     resourceKey: "k14223",
+    formatIntent: "text",
+    arguments: [
+      { name: "start_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "end_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.timeline.duration.minute": {
+    resourceKey: "k14224",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -95878,310 +95884,302 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.timeline.midnight": {
-    resourceKey: "k14224",
+    resourceKey: "k14225",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.timeline.segment.accessible": {
-    resourceKey: "k14225",
+    resourceKey: "k14226",
     formatIntent: "text",
     arguments: [
       { name: "details", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.timeline.segment.start": {
-    resourceKey: "k14226",
+    resourceKey: "k14227",
     formatIntent: "text",
     arguments: [
       { name: "time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.tooltip.close.esc": {
-    resourceKey: "k14227",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.tooltip.delete.segment": {
     resourceKey: "k14228",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tooltip.drag.to.adjust.end": {
+  "journal.window.transcripts.tooltip.delete.segment": {
     resourceKey: "k14229",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tooltip.drag.to.adjust.start": {
+  "journal.window.transcripts.tooltip.drag.to.adjust.end": {
     resourceKey: "k14230",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tooltip.next.frame.right.arrow": {
+  "journal.window.transcripts.tooltip.drag.to.adjust.start": {
     resourceKey: "k14231",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.tooltip.previous.frame.left.arrow": {
+  "journal.window.transcripts.tooltip.next.frame.right.arrow": {
     resourceKey: "k14232",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.failed": {
+  "journal.window.transcripts.tooltip.previous.frame.left.arrow": {
     resourceKey: "k14233",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.mixed": {
+  "journal.window.transcripts.transaction.failed": {
     resourceKey: "k14234",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.retry": {
+  "journal.window.transcripts.transaction.mixed": {
     resourceKey: "k14235",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.rows": {
+  "journal.window.transcripts.transaction.retry": {
     resourceKey: "k14236",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.source": {
+  "journal.window.transcripts.transaction.rows": {
     resourceKey: "k14237",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.summary": {
+  "journal.window.transcripts.transaction.source": {
     resourceKey: "k14238",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.transaction.waiting": {
+  "journal.window.transcripts.transaction.summary": {
     resourceKey: "k14239",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.back.back": {
+  "journal.window.transcripts.transaction.waiting": {
     resourceKey: "k14240",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or": {
+  "journal.window.transcripts.trash.copy.back.back": {
     resourceKey: "k14241",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.cancel.cancel": {
+  "journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or": {
     resourceKey: "k14242",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.delete.delete": {
+  "journal.window.transcripts.trash.copy.cancel.cancel": {
     resourceKey: "k14243",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.done.done": {
+  "journal.window.transcripts.trash.copy.delete.delete": {
     resourceKey: "k14244",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it": {
+  "journal.window.transcripts.trash.copy.done.done": {
     resourceKey: "k14245",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again": {
+  "journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it": {
     resourceKey: "k14246",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it": {
+  "journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again": {
     resourceKey: "k14247",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.may.already.be.back.in": {
+  "journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it": {
     resourceKey: "k14248",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload": {
+  "journal.window.transcripts.trash.copy.message.it.may.already.be.back.in": {
     resourceKey: "k14249",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.may.already.be.in.the": {
+  "journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload": {
     resourceKey: "k14250",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal": {
+  "journal.window.transcripts.trash.copy.message.it.may.already.be.in.the": {
     resourceKey: "k14251",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you": {
+  "journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal": {
     resourceKey: "k14252",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash": {
+  "journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you": {
     resourceKey: "k14253",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal": {
+  "journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash": {
     resourceKey: "k14254",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.they.may.already.be.back.in": {
+  "journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal": {
     resourceKey: "k14255",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload": {
+  "journal.window.transcripts.trash.copy.message.they.may.already.be.back.in": {
     resourceKey: "k14256",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.they.may.already.be.in.the": {
+  "journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload": {
     resourceKey: "k14257",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal": {
+  "journal.window.transcripts.trash.copy.message.they.may.already.be.in.the": {
     resourceKey: "k14258",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash": {
+  "journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal": {
     resourceKey: "k14259",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.opentrash.open.trash": {
+  "journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash": {
     resourceKey: "k14260",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.other.this.wasn.t.moved.try.again": {
+  "journal.window.transcripts.trash.copy.opentrash.open.trash": {
     resourceKey: "k14261",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.recover.recover": {
+  "journal.window.transcripts.trash.copy.other.this.wasn.t.moved.try.again": {
     resourceKey: "k14262",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.select.select": {
+  "journal.window.transcripts.trash.copy.recover.recover": {
     resourceKey: "k14263",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.selectall.select.all": {
+  "journal.window.transcripts.trash.copy.select.select": {
     resourceKey: "k14264",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.couldn.t.erase.those": {
+  "journal.window.transcripts.trash.copy.selectall.select.all": {
     resourceKey: "k14265",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the": {
+  "journal.window.transcripts.trash.copy.title.couldn.t.erase.those": {
     resourceKey: "k14266",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the": {
+  "journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the": {
     resourceKey: "k14267",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.couldn.t.recover.those": {
+  "journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the": {
     resourceKey: "k14268",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.moved.to.the.trash": {
+  "journal.window.transcripts.trash.copy.title.couldn.t.recover.those": {
     resourceKey: "k14269",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer": {
+  "journal.window.transcripts.trash.copy.title.moved.to.the.trash": {
     resourceKey: "k14270",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.waits.erase": {
+  "journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer": {
     resourceKey: "k14271",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.copy.waits.move": {
+  "journal.window.transcripts.trash.copy.waits.erase": {
     resourceKey: "k14272",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.receipt.erase.none.help": {
+  "journal.window.transcripts.trash.copy.waits.move": {
     resourceKey: "k14273",
-    formatIntent: "cardinal",
-    selectorVar: "remaining_quantity",
+    formatIntent: "text",
     arguments: [
-      { name: "remaining_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.erase.partial.help": {
+  "journal.window.transcripts.trash.receipt.erase.none.help": {
     resourceKey: "k14274",
     formatIntent: "cardinal",
     selectorVar: "remaining_quantity",
@@ -96189,16 +96187,15 @@ const MESSAGES = {
       { name: "remaining_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.keep.remaining": {
+  "journal.window.transcripts.trash.receipt.erase.partial.help": {
     resourceKey: "k14275",
     formatIntent: "cardinal",
     selectorVar: "remaining_quantity",
     arguments: [
       { name: "remaining_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "remaining", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.marked.remaining": {
+  "journal.window.transcripts.trash.receipt.keep.remaining": {
     resourceKey: "k14276",
     formatIntent: "cardinal",
     selectorVar: "remaining_quantity",
@@ -96207,19 +96204,16 @@ const MESSAGES = {
       { name: "remaining", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.partial.erase": {
+  "journal.window.transcripts.trash.receipt.marked.remaining": {
     resourceKey: "k14277",
     formatIntent: "cardinal",
-    selectorVar: "processed_quantity",
-    inlineSelectors: ["segments_quantity"],
+    selectorVar: "remaining_quantity",
     arguments: [
-      { name: "processed_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "processed", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "remaining_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "remaining", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.partial.move": {
+  "journal.window.transcripts.trash.receipt.partial.erase": {
     resourceKey: "k14278",
     formatIntent: "cardinal",
     selectorVar: "processed_quantity",
@@ -96231,7 +96225,7 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.partial.recovery": {
+  "journal.window.transcripts.trash.receipt.partial.move": {
     resourceKey: "k14279",
     formatIntent: "cardinal",
     selectorVar: "processed_quantity",
@@ -96243,8 +96237,20 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.recovery.partial.help": {
+  "journal.window.transcripts.trash.receipt.partial.recovery": {
     resourceKey: "k14280",
+    formatIntent: "cardinal",
+    selectorVar: "processed_quantity",
+    inlineSelectors: ["segments_quantity"],
+    arguments: [
+      { name: "processed_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "processed", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.trash.receipt.recovery.partial.help": {
+    resourceKey: "k14281",
     formatIntent: "cardinal",
     selectorVar: "remaining_quantity",
     arguments: [
@@ -96252,73 +96258,64 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.trash.receipt.segment.erase.failed": {
-    resourceKey: "k14281",
+    resourceKey: "k14282",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.transcripts.trash.receipt.segment.erase.when": {
-    resourceKey: "k14282",
+    resourceKey: "k14283",
     formatIntent: "enum",
     selectorVar: "when",
     enumValues: ["today", "tomorrow", "date"],
     enumDefault: "date",
     variantKeys: {
-      "today": "k14282v0",
-      "tomorrow": "k14282v1",
-      "date": "k14282v2",
+      "today": "k14283v0",
+      "tomorrow": "k14283v1",
+      "date": "k14283v2",
     },
-    defaultKey: "k14282v2",
+    defaultKey: "k14283v2",
     arguments: [
       { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.trash.receipt.segment.erased": {
-    resourceKey: "k14283",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.trash.receipt.segment.recovered": {
     resourceKey: "k14284",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.receipt.segment.recovery.failed": {
+  "journal.window.transcripts.trash.receipt.segment.recovered": {
     resourceKey: "k14285",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.trash.receipt.segments.erase.when": {
+  "journal.window.transcripts.trash.receipt.segment.recovery.failed": {
     resourceKey: "k14286",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.trash.receipt.segments.erase.when": {
+    resourceKey: "k14287",
     formatIntent: "enum",
     selectorVar: "when",
     enumValues: ["today", "tomorrow", "date"],
     enumDefault: "date",
     variantKeys: {
-      "today": "k14286v0",
-      "tomorrow": "k14286v1",
-      "date": "k14286v2",
+      "today": "k14287v0",
+      "tomorrow": "k14287v1",
+      "date": "k14287v2",
     },
-    defaultKey: "k14286v2",
+    defaultKey: "k14287v2",
     arguments: [
       { name: "when", type: "string", min: null, max: null, numericStyle: "ungrouped" },
       { name: "erase_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.transcripts.trash.receipt.segments.erased": {
-    resourceKey: "k14287",
-    formatIntent: "cardinal",
-    selectorVar: "segments_quantity",
-    arguments: [
-      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.transcripts.trash.receipt.segments.moved": {
     resourceKey: "k14288",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
@@ -96327,7 +96324,7 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.receipt.segments.recovered": {
+  "journal.window.transcripts.trash.receipt.segments.moved": {
     resourceKey: "k14289",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
@@ -96336,7 +96333,7 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.selection.count": {
+  "journal.window.transcripts.trash.receipt.segments.recovered": {
     resourceKey: "k14290",
     formatIntent: "cardinal",
     selectorVar: "segments_quantity",
@@ -96345,8 +96342,17 @@ const MESSAGES = {
       { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.transcripts.trash.selection.range": {
+  "journal.window.transcripts.trash.selection.count": {
     resourceKey: "k14291",
+    formatIntent: "cardinal",
+    selectorVar: "segments_quantity",
+    arguments: [
+      { name: "segments_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "segments", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.transcripts.trash.selection.range": {
+    resourceKey: "k14292",
     formatIntent: "text",
     arguments: [
       { name: "start_time", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -96354,193 +96360,193 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had": {
-    resourceKey: "k14292",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.visible.text.analysis.errored.for.this.segment": {
     resourceKey: "k14293",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.analysis.request.failed": {
+  "journal.window.transcripts.visible.text.analysis.errored.for.this.segment": {
     resourceKey: "k14294",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.audio": {
+  "journal.window.transcripts.visible.text.analysis.request.failed": {
     resourceKey: "k14295",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.audio.may.be.incomplete.for.this": {
+  "journal.window.transcripts.visible.text.audio": {
     resourceKey: "k14296",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.audio.variant2": {
+  "journal.window.transcripts.visible.text.audio.may.be.incomplete.for.this": {
     resourceKey: "k14297",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.body.context": {
+  "journal.window.transcripts.visible.text.audio.variant2": {
     resourceKey: "k14298",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.body.data.present": {
+  "journal.window.transcripts.visible.text.body.context": {
     resourceKey: "k14299",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.day": {
+  "journal.window.transcripts.visible.text.body.data.present": {
     resourceKey: "k14300",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.day.rhythm": {
+  "journal.window.transcripts.visible.text.day": {
     resourceKey: "k14301",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.detail": {
+  "journal.window.transcripts.visible.text.day.rhythm": {
     resourceKey: "k14302",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.import": {
+  "journal.window.transcripts.visible.text.detail": {
     resourceKey: "k14303",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.loading.screen.entries": {
+  "journal.window.transcripts.visible.text.import": {
     resourceKey: "k14304",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.loading.this.day": {
+  "journal.window.transcripts.visible.text.loading.screen.entries": {
     resourceKey: "k14305",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.location.for.this.day.couldn.t": {
+  "journal.window.transcripts.visible.text.loading.this.day": {
     resourceKey: "k14306",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.no.body.context.in.this.window": {
+  "journal.window.transcripts.visible.text.location.for.this.day.couldn.t": {
     resourceKey: "k14307",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.nothing.in.this.range": {
+  "journal.window.transcripts.visible.text.no.body.context.in.this.window": {
     resourceKey: "k14308",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.now": {
+  "journal.window.transcripts.visible.text.nothing.in.this.range": {
     resourceKey: "k14309",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.pages": {
+  "journal.window.transcripts.visible.text.now": {
     resourceKey: "k14310",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.rendering.screen.entries": {
+  "journal.window.transcripts.visible.text.pages": {
     resourceKey: "k14311",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.screen": {
+  "journal.window.transcripts.visible.text.rendering.screen.entries": {
     resourceKey: "k14312",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.screen.variant2": {
+  "journal.window.transcripts.visible.text.screen": {
     resourceKey: "k14313",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.show.fewer.entries": {
+  "journal.window.transcripts.visible.text.screen.variant2": {
     resourceKey: "k14314",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.show.full.output": {
+  "journal.window.transcripts.visible.text.show.fewer.entries": {
     resourceKey: "k14315",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.show.less.output": {
+  "journal.window.transcripts.visible.text.show.full.output": {
     resourceKey: "k14316",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.sleep": {
+  "journal.window.transcripts.visible.text.show.less.output": {
     resourceKey: "k14317",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.still.working": {
+  "journal.window.transcripts.visible.text.sleep": {
     resourceKey: "k14318",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.transcripts": {
+  "journal.window.transcripts.visible.text.still.working": {
     resourceKey: "k14319",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.warning.details.unavailable": {
+  "journal.window.transcripts.visible.text.transcripts": {
     resourceKey: "k14320",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.workout": {
+  "journal.window.transcripts.visible.text.warning.details.unavailable": {
     resourceKey: "k14321",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.visible.text.your.browser.does.not.support.audio": {
+  "journal.window.transcripts.visible.text.workout": {
     resourceKey: "k14322",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.warning.audio.source": {
+  "journal.window.transcripts.visible.text.your.browser.does.not.support.audio": {
     resourceKey: "k14323",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.warning.audio.source": {
+    resourceKey: "k14324",
     formatIntent: "text",
     arguments: [
       { name: "detail", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -96548,19 +96554,19 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.warning.detail.label": {
-    resourceKey: "k14324",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.warning.file.unknown": {
     resourceKey: "k14325",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.warning.processing.count": {
+  "journal.window.transcripts.warning.file.unknown": {
     resourceKey: "k14326",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.transcripts.warning.processing.count": {
+    resourceKey: "k14327",
     formatIntent: "cardinal",
     selectorVar: "warnings_quantity",
     arguments: [
@@ -96569,67 +96575,67 @@ const MESSAGES = {
     ],
   },
   "journal.window.transcripts.warning.time.unknown": {
-    resourceKey: "k14327",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this": {
     resourceKey: "k14328",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day": {
+  "journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this": {
     resourceKey: "k14329",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.body.data.present.for.this.day": {
+  "journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day": {
     resourceKey: "k14330",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.body.during.this.hour": {
+  "journal.window.transcripts.window.explanation.body.data.present.for.this.day": {
     resourceKey: "k14331",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.body.during.this.segment": {
+  "journal.window.transcripts.window.explanation.body.during.this.hour": {
     resourceKey: "k14332",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.failed.to.fetch.ranges": {
+  "journal.window.transcripts.window.explanation.body.during.this.segment": {
     resourceKey: "k14333",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.no.compact.body.context.in.this": {
+  "journal.window.transcripts.window.explanation.failed.to.fetch.ranges": {
     resourceKey: "k14334",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.photos.and.button.presses": {
+  "journal.window.transcripts.window.explanation.no.compact.body.context.in.this": {
     resourceKey: "k14335",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.transcripts.window.explanation.this.segment.holds.location.only": {
+  "journal.window.transcripts.window.explanation.photos.and.button.presses": {
     resourceKey: "k14336",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.date.count": {
+  "journal.window.transcripts.window.explanation.this.segment.holds.location.only": {
     resourceKey: "k14337",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.activities.date.count": {
+    resourceKey: "k14338",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -96638,121 +96644,121 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.activities.date.none": {
-    resourceKey: "k14338",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.activities.date.one": {
     resourceKey: "k14339",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.date.other": {
+  "journal.window.view.activities.date.one": {
     resourceKey: "k14340",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.description": {
+  "journal.window.view.activities.date.other": {
     resourceKey: "k14341",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.keywords": {
+  "journal.window.view.activities.description": {
     resourceKey: "k14342",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.label": {
+  "journal.window.view.activities.keywords": {
     resourceKey: "k14343",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.activities.source": {
+  "journal.window.view.activities.label": {
     resourceKey: "k14344",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.agents.description": {
+  "journal.window.view.activities.source": {
     resourceKey: "k14345",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.agents.keywords": {
+  "journal.window.view.agents.description": {
     resourceKey: "k14346",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.agents.label": {
+  "journal.window.view.agents.keywords": {
     resourceKey: "k14347",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.agents.source": {
+  "journal.window.view.agents.label": {
     resourceKey: "k14348",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.atmosphere.description": {
+  "journal.window.view.agents.source": {
     resourceKey: "k14349",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.atmosphere.keywords": {
+  "journal.window.view.atmosphere.description": {
     resourceKey: "k14350",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.atmosphere.label": {
+  "journal.window.view.atmosphere.keywords": {
     resourceKey: "k14351",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.atmosphere.source": {
+  "journal.window.view.atmosphere.label": {
     resourceKey: "k14352",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.backup.description": {
+  "journal.window.view.atmosphere.source": {
     resourceKey: "k14353",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.backup.keywords": {
+  "journal.window.view.backup.description": {
     resourceKey: "k14354",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.backup.label": {
+  "journal.window.view.backup.keywords": {
     resourceKey: "k14355",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.backup.source": {
+  "journal.window.view.backup.label": {
     resourceKey: "k14356",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.date.count": {
+  "journal.window.view.backup.source": {
     resourceKey: "k14357",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.body.date.count": {
+    resourceKey: "k14358",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -96761,97 +96767,97 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.body.date.none": {
-    resourceKey: "k14358",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.body.date.one": {
     resourceKey: "k14359",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.date.other": {
+  "journal.window.view.body.date.one": {
     resourceKey: "k14360",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.description": {
+  "journal.window.view.body.date.other": {
     resourceKey: "k14361",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.keywords": {
+  "journal.window.view.body.description": {
     resourceKey: "k14362",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.label": {
+  "journal.window.view.body.keywords": {
     resourceKey: "k14363",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.body.source": {
+  "journal.window.view.body.label": {
     resourceKey: "k14364",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.curation.description": {
+  "journal.window.view.body.source": {
     resourceKey: "k14365",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.curation.keywords": {
+  "journal.window.view.curation.description": {
     resourceKey: "k14366",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.curation.label": {
+  "journal.window.view.curation.keywords": {
     resourceKey: "k14367",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.curation.source": {
+  "journal.window.view.curation.label": {
     resourceKey: "k14368",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.entities.description": {
+  "journal.window.view.curation.source": {
     resourceKey: "k14369",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.entities.keywords": {
+  "journal.window.view.entities.description": {
     resourceKey: "k14370",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.entities.label": {
+  "journal.window.view.entities.keywords": {
     resourceKey: "k14371",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.entities.source": {
+  "journal.window.view.entities.label": {
     resourceKey: "k14372",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.experiences.date.count": {
+  "journal.window.view.entities.source": {
     resourceKey: "k14373",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.experiences.date.count": {
+    resourceKey: "k14374",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -96860,151 +96866,151 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.experiences.description": {
-    resourceKey: "k14374",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.experiences.keywords": {
     resourceKey: "k14375",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.experiences.label": {
+  "journal.window.view.experiences.keywords": {
     resourceKey: "k14376",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.experiences.source": {
+  "journal.window.view.experiences.label": {
     resourceKey: "k14377",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.export.description": {
+  "journal.window.view.experiences.source": {
     resourceKey: "k14378",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.export.keywords": {
+  "journal.window.view.export.description": {
     resourceKey: "k14379",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.export.label": {
+  "journal.window.view.export.keywords": {
     resourceKey: "k14380",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.export.source": {
+  "journal.window.view.export.label": {
     resourceKey: "k14381",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.health.description": {
+  "journal.window.view.export.source": {
     resourceKey: "k14382",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.health.keywords": {
+  "journal.window.view.health.description": {
     resourceKey: "k14383",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.health.label": {
+  "journal.window.view.health.keywords": {
     resourceKey: "k14384",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.health.source": {
+  "journal.window.view.health.label": {
     resourceKey: "k14385",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.home.description": {
+  "journal.window.view.health.source": {
     resourceKey: "k14386",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.home.keywords": {
+  "journal.window.view.home.description": {
     resourceKey: "k14387",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.home.label": {
+  "journal.window.view.home.keywords": {
     resourceKey: "k14388",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.home.source": {
+  "journal.window.view.home.label": {
     resourceKey: "k14389",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.import.description": {
+  "journal.window.view.home.source": {
     resourceKey: "k14390",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.import.keywords": {
+  "journal.window.view.import.description": {
     resourceKey: "k14391",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.import.label": {
+  "journal.window.view.import.keywords": {
     resourceKey: "k14392",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.import.source": {
+  "journal.window.view.import.label": {
     resourceKey: "k14393",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.items.description": {
+  "journal.window.view.import.source": {
     resourceKey: "k14394",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.items.keywords": {
+  "journal.window.view.items.description": {
     resourceKey: "k14395",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.items.label": {
+  "journal.window.view.items.keywords": {
     resourceKey: "k14396",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.items.source": {
+  "journal.window.view.items.label": {
     resourceKey: "k14397",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.date.count": {
+  "journal.window.view.items.source": {
     resourceKey: "k14398",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.map.date.count": {
+    resourceKey: "k14399",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -97013,199 +97019,199 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.map.date.none": {
-    resourceKey: "k14399",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.map.date.one": {
     resourceKey: "k14400",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.date.other": {
+  "journal.window.view.map.date.one": {
     resourceKey: "k14401",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.description": {
+  "journal.window.view.map.date.other": {
     resourceKey: "k14402",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.keywords": {
+  "journal.window.view.map.description": {
     resourceKey: "k14403",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.label": {
+  "journal.window.view.map.keywords": {
     resourceKey: "k14404",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.map.source": {
+  "journal.window.view.map.label": {
     resourceKey: "k14405",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.memories.date.holds": {
+  "journal.window.view.map.source": {
     resourceKey: "k14406",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.memories.description": {
+  "journal.window.view.memories.date.holds": {
     resourceKey: "k14407",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.memories.keywords": {
+  "journal.window.view.memories.description": {
     resourceKey: "k14408",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.memories.label": {
+  "journal.window.view.memories.keywords": {
     resourceKey: "k14409",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.memories.source": {
+  "journal.window.view.memories.label": {
     resourceKey: "k14410",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.more.label": {
+  "journal.window.view.memories.source": {
     resourceKey: "k14411",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.network.description": {
+  "journal.window.view.more.label": {
     resourceKey: "k14412",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.network.keywords": {
+  "journal.window.view.network.description": {
     resourceKey: "k14413",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.network.label": {
+  "journal.window.view.network.keywords": {
     resourceKey: "k14414",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.network.source": {
+  "journal.window.view.network.label": {
     resourceKey: "k14415",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.notifications.description": {
+  "journal.window.view.network.source": {
     resourceKey: "k14416",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.notifications.keywords": {
+  "journal.window.view.notifications.description": {
     resourceKey: "k14417",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.notifications.label": {
+  "journal.window.view.notifications.keywords": {
     resourceKey: "k14418",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.notifications.source": {
+  "journal.window.view.notifications.label": {
     resourceKey: "k14419",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.search.description": {
+  "journal.window.view.notifications.source": {
     resourceKey: "k14420",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.search.keywords": {
+  "journal.window.view.search.description": {
     resourceKey: "k14421",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.search.label": {
+  "journal.window.view.search.keywords": {
     resourceKey: "k14422",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.search.source": {
+  "journal.window.view.search.label": {
     resourceKey: "k14423",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.settings.description": {
+  "journal.window.view.search.source": {
     resourceKey: "k14424",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.settings.keywords": {
+  "journal.window.view.settings.description": {
     resourceKey: "k14425",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.settings.label": {
+  "journal.window.view.settings.keywords": {
     resourceKey: "k14426",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.sources.description": {
+  "journal.window.view.settings.label": {
     resourceKey: "k14427",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.sources.keywords": {
+  "journal.window.view.sources.description": {
     resourceKey: "k14428",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.sources.label": {
+  "journal.window.view.sources.keywords": {
     resourceKey: "k14429",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.sources.source": {
+  "journal.window.view.sources.label": {
     resourceKey: "k14430",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.date.count": {
+  "journal.window.view.sources.source": {
     resourceKey: "k14431",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.speakers.date.count": {
+    resourceKey: "k14432",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -97214,145 +97220,145 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.speakers.date.none": {
-    resourceKey: "k14432",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.speakers.date.one": {
     resourceKey: "k14433",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.date.other": {
+  "journal.window.view.speakers.date.one": {
     resourceKey: "k14434",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.description": {
+  "journal.window.view.speakers.date.other": {
     resourceKey: "k14435",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.keywords": {
+  "journal.window.view.speakers.description": {
     resourceKey: "k14436",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.label": {
+  "journal.window.view.speakers.keywords": {
     resourceKey: "k14437",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.speakers.source": {
+  "journal.window.view.speakers.label": {
     resourceKey: "k14438",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.stats.description": {
+  "journal.window.view.speakers.source": {
     resourceKey: "k14439",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.stats.keywords": {
+  "journal.window.view.stats.description": {
     resourceKey: "k14440",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.stats.label": {
+  "journal.window.view.stats.keywords": {
     resourceKey: "k14441",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.stats.source": {
+  "journal.window.view.stats.label": {
     resourceKey: "k14442",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.status.label": {
+  "journal.window.view.stats.source": {
     resourceKey: "k14443",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.support.description": {
+  "journal.window.view.status.label": {
     resourceKey: "k14444",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.support.keywords": {
+  "journal.window.view.support.description": {
     resourceKey: "k14445",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.support.label": {
+  "journal.window.view.support.keywords": {
     resourceKey: "k14446",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.thinking.description": {
+  "journal.window.view.support.label": {
     resourceKey: "k14447",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.thinking.keywords": {
+  "journal.window.view.thinking.description": {
     resourceKey: "k14448",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.thinking.label": {
+  "journal.window.view.thinking.keywords": {
     resourceKey: "k14449",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.thinking.source": {
+  "journal.window.view.thinking.label": {
     resourceKey: "k14450",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.tiles.description": {
+  "journal.window.view.thinking.source": {
     resourceKey: "k14451",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.tiles.keywords": {
+  "journal.window.view.tiles.description": {
     resourceKey: "k14452",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.tiles.label": {
+  "journal.window.view.tiles.keywords": {
     resourceKey: "k14453",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.tiles.source": {
+  "journal.window.view.tiles.label": {
     resourceKey: "k14454",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.transcripts.date.count": {
+  "journal.window.view.tiles.source": {
     resourceKey: "k14455",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.view.transcripts.date.count": {
+    resourceKey: "k14456",
     formatIntent: "cardinal",
     selectorVar: "quantity",
     arguments: [
@@ -97361,350 +97367,350 @@ const MESSAGES = {
     ],
   },
   "journal.window.view.transcripts.date.none": {
-    resourceKey: "k14456",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.view.transcripts.date.one": {
     resourceKey: "k14457",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.transcripts.date.other": {
+  "journal.window.view.transcripts.date.one": {
     resourceKey: "k14458",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.transcripts.description": {
+  "journal.window.view.transcripts.date.other": {
     resourceKey: "k14459",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.transcripts.label": {
+  "journal.window.view.transcripts.description": {
     resourceKey: "k14460",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.transcripts.source": {
+  "journal.window.view.transcripts.label": {
     resourceKey: "k14461",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.year.description": {
+  "journal.window.view.transcripts.source": {
     resourceKey: "k14462",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.year.keywords": {
+  "journal.window.view.year.description": {
     resourceKey: "k14463",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.year.label": {
+  "journal.window.view.year.keywords": {
     resourceKey: "k14464",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.view.year.source": {
+  "journal.window.view.year.label": {
     resourceKey: "k14465",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.days.days": {
+  "journal.window.view.year.source": {
     resourceKey: "k14466",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.days.lede.activities": {
+  "journal.window.year.copy.days.days": {
     resourceKey: "k14467",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.days.lede.experiences": {
+  "journal.window.year.copy.days.lede.activities": {
     resourceKey: "k14468",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.days.lede.location": {
+  "journal.window.year.copy.days.lede.experiences": {
     resourceKey: "k14469",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.empty.action.see.your.sources": {
+  "journal.window.year.copy.days.lede.location": {
     resourceKey: "k14470",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.empty.detail.once.your.journal.has.activities.places": {
+  "journal.window.year.copy.empty.action.see.your.sources": {
     resourceKey: "k14471",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.empty.nothing.here.yet": {
+  "journal.window.year.copy.empty.detail.once.your.journal.has.activities.places": {
     resourceKey: "k14472",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.error.this.didn.t.load": {
+  "journal.window.year.copy.empty.nothing.here.yet": {
     resourceKey: "k14473",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.find.find.a.place.or.a.name": {
+  "journal.window.year.copy.error.this.didn.t.load": {
     resourceKey: "k14474",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.layer.label.what.to.count": {
+  "journal.window.year.copy.find.find.a.place.or.a.name": {
     resourceKey: "k14475",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal": {
+  "journal.window.year.copy.layer.label.what.to.count": {
     resourceKey: "k14476",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.other.names.other.names": {
+  "journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal": {
     resourceKey: "k14477",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.peek.hint.choose.a.row.or.a.week": {
+  "journal.window.year.copy.other.names.other.names": {
     resourceKey: "k14478",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.places.places": {
+  "journal.window.year.copy.peek.hint.choose.a.row.or.a.week": {
     resourceKey: "k14479",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place": {
+  "journal.window.year.copy.places.places": {
     resourceKey: "k14480",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.retry.try.again": {
+  "journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place": {
     resourceKey: "k14481",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.step.label.other.years": {
+  "journal.window.year.copy.retry.try.again": {
     resourceKey: "k14482",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.switch.label.how.to.see.this.year": {
+  "journal.window.year.copy.step.label.other.years": {
     resourceKey: "k14483",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.threads.lede.each.row.is.a.place.or": {
+  "journal.window.year.copy.switch.label.how.to.see.this.year": {
     resourceKey: "k14484",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.threads.threads": {
+  "journal.window.year.copy.threads.lede.each.row.is.a.place.or": {
     resourceKey: "k14485",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.title.year": {
+  "journal.window.year.copy.threads.threads": {
     resourceKey: "k14486",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.week.after.the.later.week.with.days.on": {
+  "journal.window.year.copy.title.year": {
     resourceKey: "k14487",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.copy.week.before.the.earlier.week.with.days.on": {
+  "journal.window.year.copy.week.after.the.later.week.with.days.on": {
     resourceKey: "k14488",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.days.empty": {
+  "journal.window.year.copy.week.before.the.earlier.week.with.days.on": {
     resourceKey: "k14489",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.year.days.empty": {
+    resourceKey: "k14490",
     formatIntent: "text",
     arguments: [
       { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.year.days.scroll.earlier": {
-    resourceKey: "k14490",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.year.months.label.apr": {
     resourceKey: "k14491",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.aug": {
+  "journal.window.year.months.label.apr": {
     resourceKey: "k14492",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.dec": {
+  "journal.window.year.months.label.aug": {
     resourceKey: "k14493",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.feb": {
+  "journal.window.year.months.label.dec": {
     resourceKey: "k14494",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.jan": {
+  "journal.window.year.months.label.feb": {
     resourceKey: "k14495",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.jul": {
+  "journal.window.year.months.label.jan": {
     resourceKey: "k14496",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.jun": {
+  "journal.window.year.months.label.jul": {
     resourceKey: "k14497",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.mar": {
+  "journal.window.year.months.label.jun": {
     resourceKey: "k14498",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.may": {
+  "journal.window.year.months.label.mar": {
     resourceKey: "k14499",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.nov": {
+  "journal.window.year.months.label.may": {
     resourceKey: "k14500",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.oct": {
+  "journal.window.year.months.label.nov": {
     resourceKey: "k14501",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.months.label.sep": {
+  "journal.window.year.months.label.oct": {
     resourceKey: "k14502",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.activities": {
+  "journal.window.year.months.label.sep": {
     resourceKey: "k14503",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.activity": {
+  "journal.window.year.source.or.date.unit.label.activities": {
     resourceKey: "k14504",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.experience": {
+  "journal.window.year.source.or.date.unit.label.activity": {
     resourceKey: "k14505",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.experiences": {
+  "journal.window.year.source.or.date.unit.label.experience": {
     resourceKey: "k14506",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.location": {
+  "journal.window.year.source.or.date.unit.label.experiences": {
     resourceKey: "k14507",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.no.activities": {
+  "journal.window.year.source.or.date.unit.label.location": {
     resourceKey: "k14508",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.no.experiences": {
+  "journal.window.year.source.or.date.unit.label.no.activities": {
     resourceKey: "k14509",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.no.location": {
+  "journal.window.year.source.or.date.unit.label.no.experiences": {
     resourceKey: "k14510",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.record": {
+  "journal.window.year.source.or.date.unit.label.no.location": {
     resourceKey: "k14511",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.source.or.date.unit.label.records": {
+  "journal.window.year.source.or.date.unit.label.record": {
     resourceKey: "k14512",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.thread.cell.week.days": {
+  "journal.window.year.source.or.date.unit.label.records": {
     resourceKey: "k14513",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.year.thread.cell.week.days": {
+    resourceKey: "k14514",
     formatIntent: "cardinal",
     selectorVar: "days_quantity",
     arguments: [
@@ -97715,7 +97721,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.year.thread.days.in.year": {
-    resourceKey: "k14514",
+    resourceKey: "k14515",
     formatIntent: "cardinal",
     selectorVar: "days_quantity",
     inlineSelectors: ["weeks_quantity"],
@@ -97730,35 +97736,26 @@ const MESSAGES = {
     ],
   },
   "journal.window.year.thread.empty": {
-    resourceKey: "k14515",
-    formatIntent: "text",
-    arguments: [
-      { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.year.thread.find.empty": {
     resourceKey: "k14516",
     formatIntent: "text",
     arguments: [
       { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.year.thread.group.came.up.once": {
+  "journal.window.year.thread.find.empty": {
     resourceKey: "k14517",
+    formatIntent: "text",
+    arguments: [
+      { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.year.thread.group.came.up.once": {
+    resourceKey: "k14518",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.year.thread.group.name.count": {
-    resourceKey: "k14518",
-    formatIntent: "cardinal",
-    selectorVar: "total_quantity",
-    arguments: [
-      { name: "total_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
-      { name: "total_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
-    ],
-  },
-  "journal.window.year.thread.group.place.count": {
     resourceKey: "k14519",
     formatIntent: "cardinal",
     selectorVar: "total_quantity",
@@ -97767,28 +97764,37 @@ const MESSAGES = {
       { name: "total_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
-  "journal.window.year.thread.group.seen.once": {
+  "journal.window.year.thread.group.place.count": {
     resourceKey: "k14520",
+    formatIntent: "cardinal",
+    selectorVar: "total_quantity",
+    arguments: [
+      { name: "total_quantity", type: "cardinal", min: null, max: null, numericStyle: "ungrouped" },
+      { name: "total_count", type: "string", min: null, max: null, numericStyle: "ungrouped" },
+    ],
+  },
+  "journal.window.year.thread.group.seen.once": {
+    resourceKey: "k14521",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.year.thread.jump.to.first.day": {
-    resourceKey: "k14521",
+    resourceKey: "k14522",
     formatIntent: "text",
     arguments: [
       { name: "first_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.year.thread.list.empty": {
-    resourceKey: "k14522",
+    resourceKey: "k14523",
     formatIntent: "text",
     arguments: [
       { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.year.thread.week.day.links": {
-    resourceKey: "k14523",
+    resourceKey: "k14524",
     formatIntent: "cardinal",
     selectorVar: "days_quantity",
     arguments: [
@@ -97798,7 +97804,7 @@ const MESSAGES = {
     ],
   },
   "journal.window.year.thread.week.range": {
-    resourceKey: "k14524",
+    resourceKey: "k14525",
     formatIntent: "text",
     arguments: [
       { name: "start_day", type: "string", min: null, max: null, numericStyle: "ungrouped" },
@@ -97806,57 +97812,57 @@ const MESSAGES = {
     ],
   },
   "journal.window.year.threads.show.more": {
-    resourceKey: "k14525",
+    resourceKey: "k14526",
     formatIntent: "text",
     arguments: [
       { name: "remaining", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.year.type.labels.organization.organizations": {
-    resourceKey: "k14526",
-    formatIntent: "text",
-    arguments: [
-    ],
-  },
-  "journal.window.year.type.labels.person.people": {
     resourceKey: "k14527",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.type.labels.place.named.places": {
+  "journal.window.year.type.labels.person.people": {
     resourceKey: "k14528",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.type.labels.project.projects": {
+  "journal.window.year.type.labels.place.named.places": {
     resourceKey: "k14529",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.type.labels.tool.tools": {
+  "journal.window.year.type.labels.project.projects": {
     resourceKey: "k14530",
     formatIntent: "text",
     arguments: [
     ],
   },
-  "journal.window.year.view.empty": {
+  "journal.window.year.type.labels.tool.tools": {
     resourceKey: "k14531",
+    formatIntent: "text",
+    arguments: [
+    ],
+  },
+  "journal.window.year.view.empty": {
+    resourceKey: "k14532",
     formatIntent: "text",
     arguments: [
       { name: "year", type: "string", min: null, max: null, numericStyle: "ungrouped" },
     ],
   },
   "journal.window.year.year.invalid": {
-    resourceKey: "k14532",
+    resourceKey: "k14533",
     formatIntent: "text",
     arguments: [
     ],
   },
   "journal.window.year.year.invalid.detail": {
-    resourceKey: "k14533",
+    resourceKey: "k14534",
     formatIntent: "text",
     arguments: [
     ],

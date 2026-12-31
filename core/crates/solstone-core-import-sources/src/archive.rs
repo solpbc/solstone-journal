@@ -2100,8 +2100,11 @@ fn stage_entities(
                 let (target_dir, target_entity) = &mut target_entities[index];
                 let mut merged = target_entity.value.clone();
                 // A hidden entity keeps the names and emails it was hidden
-                // with, so an archive adds none to it.
-                let fields_changed = if solstone_core_entity::entity_is_hidden(&merged) {
+                // with, so an archive adds none to it. Nor does an archive's
+                // copy the owner hid add its names and emails to one shown here.
+                let fields_changed = if solstone_core_entity::entity_is_hidden(&merged)
+                    || solstone_core_entity::entity_is_hidden(&source_value)
+                {
                     Vec::new()
                 } else {
                     merge_entity_fields(&mut merged, &source_value)

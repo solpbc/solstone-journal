@@ -62,6 +62,11 @@ fn backlog_day_reason_id(day: &Map<String, Value>) -> &'static str {
         Some("chatgpt_usage_limit") => {
             return "journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt";
         }
+        // A usage limit isn't an outage: a retry meets the same limit until the
+        // plan or key changes.
+        Some("provider_quota_exceeded") => {
+            return "journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key";
+        }
         Some("chatgpt_not_eligible") => {
             return "journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o";
         }
@@ -160,12 +165,9 @@ fn category(reason: Option<&str>) -> &'static str {
         Some("provider_key_invalid") => "key",
         // The model reached its ceiling mid-thought: a retry meets the same wall.
         Some("thinking_consumed_budget") => "thinking",
-        Some(
-            "local_server_unhealthy"
-            | "local_endpoint_unreachable"
-            | "provider_quota_exceeded"
-            | "provider_unavailable",
-        ) => "provider",
+        Some("local_server_unhealthy" | "local_endpoint_unreachable" | "provider_unavailable") => {
+            "provider"
+        }
         Some("provider_request_rejected") => "request",
         Some(
             "local_endpoint_contract_failed"
@@ -192,8 +194,19 @@ fn category(reason: Option<&str>) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{backlog_day_reason_talent, category, day_reason_marker};
+    use super::{backlog_day_reason_id, backlog_day_reason_talent, category, day_reason_marker};
     use serde_json::json;
+
+    #[test]
+    fn a_usage_limit_is_not_told_as_an_unreachable_provider() {
+        let day = |code: &str| json!({"reason": "failing_step", "reason_code": code});
+        let quota = backlog_day_reason_id(day("provider_quota_exceeded").as_object().unwrap());
+        let unavailable = backlog_day_reason_id(day("provider_unavailable").as_object().unwrap());
+        assert_ne!(quota, unavailable);
+        let rendered =
+            solstone_core_window_catalog::text(solstone_core_window_catalog::ENGLISH, quota);
+        assert!(!rendered.is_empty() && rendered != quota, "{rendered}");
+    }
 
     #[test]
     fn day_state_instructions_precede_another_units_failure_code() {

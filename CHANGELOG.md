@@ -27,6 +27,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
+- if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
+- if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.
+- when your AI provider's usage limit was reached, the status view said the provider was unreachable. it now says the limit was reached, and to check your plan, or your key on the thinking view.
 - in the solstone app, the words around a glow could still include a name you'd hidden, as part of a phrase such as "Bob's birthday". now your journal leaves those out too. while it can't read what you've hidden, it sends no words.
 - in the curation view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
 - suggestions from agents now show each entity's type in your language.

@@ -1538,6 +1538,32 @@ fn an_activity_naming_a_recording_that_went_to_the_trash_leaves_search_with_its_
 }
 
 #[test]
+fn an_activity_whose_recordings_are_not_on_disk_stays_in_search_when_its_day_is_rewritten() {
+    let journal = Journal::new("made-from-missing");
+    // No recording of that day is on disk, as when the day is on storage that isn't there.
+    journal.lines(
+        ACTIVITIES,
+        &[
+            over("a", "deltaneedle", &["090000_300"]),
+            over("b", "echoneedle", &["090500_300"]),
+        ],
+    );
+    let report = journal.scan(true);
+    assert_eq!(report.failed, 0, "{report:?}");
+    assert_eq!(journal.search("deltaneedle"), [(ACTIVITIES.to_owned(), 0)]);
+
+    // Hiding one rewrites the day's list; the other stays findable.
+    let mut hidden = over("a", "deltaneedle", &["090000_300"]);
+    hidden["hidden"] = json!(true);
+    journal.lines(
+        ACTIVITIES,
+        &[hidden, over("b", "echoneedle", &["090500_300"])],
+    );
+    journal.rescan(ACTIVITIES);
+    assert_eq!(journal.search("echoneedle"), [(ACTIVITIES.to_owned(), 1)]);
+}
+
+#[test]
 fn a_streamless_named_stream_activity_leaves_search_with_its_story_and_returns_when_narrowed() {
     let journal = Journal::new("made-from-streamless");
     recording(&journal, "090000_300", false);

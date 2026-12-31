@@ -244020,6 +244020,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key",
+      "resource": "m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e732e75736167652e6c696d69742e7761732e726561636865642e636865636b2e796f75722e706c616e2e6f722e6b6579",
+      "namespace": "journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page",
       "resource": "m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e7475726e65642e646f776e2e796f75722e6b65792e636865636b2e69742e6f6e2e7468652e7468696e6b696e672e70616765",
       "namespace": "journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking",

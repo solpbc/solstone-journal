@@ -88,6 +88,19 @@ pub struct LegacyAliasCleanupReport {
     pub already_absent: usize,
     /// Candidates intentionally preserved, including their paths and reasons.
     pub refused: Vec<LegacyAliasRefused>,
+    /// Day partitions the pass couldn't finish, such as one it can't read. Their
+    /// aliases are left for a later pass: one day must not stop the journal from
+    /// starting.
+    pub skipped_days: Vec<LegacyAliasSkippedDay>,
+}
+
+/// A day partition the cleanup pass couldn't finish.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LegacyAliasSkippedDay {
+    /// The day partition that was skipped.
+    pub path: PathBuf,
+    /// Why it couldn't be finished.
+    pub error: String,
 }
 
 /// Failure while inspecting or removing retired aliases.
@@ -295,19 +308,30 @@ pub fn cleanup_legacy_log_aliases(
         if day.kind != DirEntryKind::Directory || !is_valid_day(&day.name) {
             continue;
         }
-        let health = nofollow_directory_entries(&day.path)?
-            .into_iter()
-            .find(|entry| {
-                entry.name == OsStr::new("health") && entry.kind == DirEntryKind::Directory
+        if let Err(error) = cleanup_day_log_aliases(&day.path, &mut report) {
+            report.skipped_days.push(LegacyAliasSkippedDay {
+                path: day.path,
+                error: error.to_string(),
             });
-        if let Some(health) = health {
-            cleanup_managed_log_aliases(&health.path, false, &mut report)?;
         }
     }
 
     cleanup_talent_run_aliases(&journal.join("talents"), &mut report)?;
     cleanup_talent_run_aliases(&journal.join("agents"), &mut report)?;
     Ok(report)
+}
+
+fn cleanup_day_log_aliases(
+    day: &Path,
+    report: &mut LegacyAliasCleanupReport,
+) -> Result<(), LegacyAliasCleanupError> {
+    let health = nofollow_directory_entries(day)?
+        .into_iter()
+        .find(|entry| entry.name == OsStr::new("health") && entry.kind == DirEntryKind::Directory);
+    if let Some(health) = health {
+        cleanup_managed_log_aliases(&health.path, false, report)?;
+    }
+    Ok(())
 }
 
 fn cleanup_managed_log_aliases(
@@ -837,5 +861,35 @@ mod tests {
         let second = cleanup_legacy_log_aliases(journal).unwrap();
         assert_eq!(second.removed, 0);
         assert_eq!(second.refused, report.refused);
+        assert!(second.skipped_days.is_empty());
+    }
+
+    #[test]
+    fn an_unreadable_day_is_skipped_and_the_other_days_are_cleaned() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let directory = tempdir().unwrap();
+        let journal = directory.path();
+        let readable_health = journal.join("chronicle/20240101/health");
+        let unreadable_day = journal.join("chronicle/20240102");
+        fs::create_dir_all(&readable_health).unwrap();
+        fs::create_dir_all(unreadable_day.join("health")).unwrap();
+        fs::write(readable_health.join("launch-1_convey.log"), "payload").unwrap();
+        symlink("launch-1_convey.log", readable_health.join("convey.log")).unwrap();
+        fs::set_permissions(&unreadable_day, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(&unreadable_day).is_ok() {
+            // Permissions are not enforced for this user (e.g. root); nothing to test.
+            fs::set_permissions(&unreadable_day, fs::Permissions::from_mode(0o700)).unwrap();
+            return;
+        }
+
+        let report = cleanup_legacy_log_aliases(journal);
+        fs::set_permissions(&unreadable_day, fs::Permissions::from_mode(0o700)).unwrap();
+        let report = report.expect("one unreadable day does not fail the pass");
+
+        assert_eq!(report.removed, 1);
+        assert!(fs::symlink_metadata(readable_health.join("convey.log")).is_err());
+        assert_eq!(report.skipped_days.len(), 1);
+        assert_eq!(report.skipped_days[0].path, unreadable_day);
     }
 }

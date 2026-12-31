@@ -419,10 +419,21 @@ pub async fn run_hosted_in(
         },
         None => None,
     };
-    if let Err(error) = cleanup_legacy_log_aliases(journal) {
-        return SupervisorHostOutcome::Refused {
-            reason: SupervisorBootRefusal::LegacyLogCleanup(error.to_string()),
-        };
+    match cleanup_legacy_log_aliases(journal) {
+        Ok(report) => {
+            for skipped in &report.skipped_days {
+                log::warn!(
+                    "supervisor: retired log alias cleanup left day {} for a later start: {}",
+                    skipped.path.display(),
+                    skipped.error
+                );
+            }
+        }
+        Err(error) => {
+            return SupervisorHostOutcome::Refused {
+                reason: SupervisorBootRefusal::LegacyLogCleanup(error.to_string()),
+            };
+        }
     }
     // Segments route only to enabled facets; with none, nothing reaches the owner's
     // activity lists. Not a boot refusal: talents already fail loudly on an

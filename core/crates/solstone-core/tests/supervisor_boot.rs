@@ -520,6 +520,41 @@ fn run_hosted_with_parent(journal: &TempJournal, pid: u32, ticks: u64) -> Superv
 }
 
 #[test]
+fn one_unreadable_day_does_not_stop_the_supervisor_reaching_readiness() {
+    struct Restore(PathBuf);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o700));
+        }
+    }
+    let journal = TempJournal::new();
+    let day = journal.0.join("chronicle/20240102");
+    fs::create_dir_all(day.join("health")).expect("day directory");
+    fs::set_permissions(&day, fs::Permissions::from_mode(0o000)).expect("make day unreadable");
+    let _restore = Restore(day.clone());
+    if fs::read_dir(&day).is_ok() {
+        return; // permissions are not enforced for this user
+    }
+    let mut child = start(&journal);
+    let ready = journal.0.join("health/supervisor.ready");
+    for _ in 0..1_600 {
+        if ready.exists() {
+            return;
+        }
+        if let Some(status) = child.try_wait().expect("supervisor status") {
+            let mut stderr = String::new();
+            if let Some(mut pipe) = child.stderr.take() {
+                pipe.read_to_string(&mut stderr)
+                    .expect("read supervisor stderr");
+            }
+            panic!("supervisor exited during boot: {status}; stderr: {stderr}");
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    panic!("supervisor did not reach readiness with one unreadable day");
+}
+
+#[test]
 fn legacy_log_cleanup_failure_refuses_before_lifecycle_activation() {
     let journal = TempJournal::new();
     let unreadable_chronicle = journal.0.join("chronicle");

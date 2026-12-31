@@ -275,11 +275,13 @@ pub fn extract_file_edges(
         EdgeSourceKind::Activity => {
             let mut entries = read_jsonl_objects(path)?;
             // A record naming a recording that went to the trash keeps no
-            // connections, as its row keeps no search entry.
+            // connections, as its row keeps no search entry. One whose recording
+            // just isn't on disk keeps them: nothing would bring them back when
+            // its day returns.
             if let Some(journal) = path.ancestors().nth(4) {
                 let mut gone_segments =
                     solstone_core_segment::GoneSegments::new(journal, &context.day);
-                entries.retain(|entry| !gone_segments.record_names_gone_segment(entry));
+                entries.retain(|entry| !gone_segments.record_names_removed_segment(entry));
             }
             activity::extract_activity_edges(&entries, &context, resolver)?
         }
@@ -2168,5 +2170,70 @@ mod tests {
             extracted.rows
         );
         fs::remove_dir_all(root).expect("cleanup streamless edge root");
+    }
+
+    #[test]
+    fn an_activity_whose_day_is_missing_keeps_its_edges_and_a_trashed_one_does_not() {
+        let root =
+            std::env::temp_dir().join(format!("solstone-edges-missing-day-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let activity = |id: &str, day_key: &str, who: &str| {
+            json!({
+                "id": id,
+                "title": id,
+                "created_at": 1777554000000_i64,
+                "stream": "phone",
+                "segments": [day_key],
+                "participation": [
+                    {"role": "attendee", "entity_id": who},
+                    {"role": "attendee", "entity_id": "edge_bob"}
+                ],
+            })
+        };
+        let missing_rel = "facets/work/activities/20260430.jsonl";
+        write_jsonl(
+            &root,
+            missing_rel,
+            &[activity("on_missing_day", "090000_300", "edge_zoe")],
+        );
+        fs::create_dir_all(root.join("chronicle/20260501/phone/090000_300")).unwrap();
+        fs::write(
+            root.join("chronicle/20260501/phone/090000_300/tombstone.json"),
+            b"{}",
+        )
+        .unwrap();
+        let trashed_rel = "facets/work/activities/20260501.jsonl";
+        write_jsonl(
+            &root,
+            trashed_rel,
+            &[activity("trashed", "090000_300", "edge_ada")],
+        );
+
+        let mut resolver = EdgeResolver::new(&root);
+        resolver.begin_file();
+        let missing =
+            extract_file_edges(&root, missing_rel, &root.join(missing_rel), &mut resolver)
+                .expect("edges for the missing day");
+        assert!(
+            missing
+                .rows
+                .iter()
+                .any(|row| row.anchor.as_deref() == Some("on_missing_day")),
+            "{:?}",
+            missing.rows
+        );
+        resolver.begin_file();
+        let trashed =
+            extract_file_edges(&root, trashed_rel, &root.join(trashed_rel), &mut resolver)
+                .expect("edges for the trashed recording");
+        assert!(
+            trashed
+                .rows
+                .iter()
+                .all(|row| row.anchor.as_deref() != Some("trashed")),
+            "{:?}",
+            trashed.rows
+        );
+        fs::remove_dir_all(root).expect("cleanup missing-day edge root");
     }
 }

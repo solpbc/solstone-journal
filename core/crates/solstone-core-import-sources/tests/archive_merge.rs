@@ -607,6 +607,56 @@ fn ambiguous_and_id_colliding_entities_are_staged_for_later_review() {
 }
 
 #[test]
+fn an_archive_copy_the_owner_hid_adds_no_names_or_emails_to_one_shown_here() {
+    let tree = TempTree::new();
+    let source = tree.path.join("source");
+    let target = tree.path.join("target");
+    save_entity_identity(
+        &target,
+        "dana-lee",
+        &json!({"id":"dana-lee","name":"Dana Lee","type":"Person"}),
+        None,
+    )
+    .unwrap();
+    save_entity_identity(
+        &source,
+        "source-dana",
+        &json!({"id":"source-dana","name":"Dana Lee","type":"Person","blocked":true,
+            "aka":["Dee Lee"],"emails":["dana@example.test"]}),
+        None,
+    )
+    .unwrap();
+    let archive = archive_from(&source, &tree.path);
+    let result = merge_journal_archive(&archive, &target, &options(&tree), None).unwrap();
+    assert_eq!(
+        result.entity_dispositions.len(),
+        1,
+        "{:?}",
+        result.entity_dispositions
+    );
+    let dana = &result.entity_dispositions[0];
+    assert_ne!(dana.disposition, EntityDispositionKind::Created, "{dana:?}");
+    assert!(dana.fields_changed.is_empty(), "{dana:?}");
+    let written = load_all_journal_entities(&target).unwrap();
+    let here = written
+        .iter()
+        .find(|entity| entity.value.get("id") == Some(&json!("dana-lee")))
+        .expect("the person shown here");
+    assert!(
+        here.value.get("aka").is_none_or(|aka| aka == &json!([])),
+        "{}",
+        here.value
+    );
+    assert!(
+        here.value
+            .get("emails")
+            .is_none_or(|emails| emails == &json!([])),
+        "{}",
+        here.value
+    );
+}
+
+#[test]
 fn unrelated_names_are_created_rather_than_set_aside_as_near_matches() {
     let tree = TempTree::new();
     let source = tree.path.join("source");

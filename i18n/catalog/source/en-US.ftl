@@ -14982,6 +14982,8 @@ journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.actio
 
 journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = your AI provider turned down your key. check it on the thinking page
 
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = your AI provider's usage limit was reached. check your plan, or your key on the thinking view
+
 journal.window.system.health.backlog.verdict.age.unknown = without a reliable time for its last status update, your journal can't tell whether it's caught up.
 
 journal.window.system.health.backlog.verdict.all.caught.up = your journal's all caught up.

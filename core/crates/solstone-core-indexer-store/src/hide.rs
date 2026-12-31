@@ -619,7 +619,9 @@ fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
     let mut gone = HashSet::new();
     let mut gone_segments = solstone_core_segment::GoneSegments::new(journal, day);
     let mut rows = read_day_hides(journal, facet, day, |id, record| {
-        if gone_segments.record_names_gone_segment(record) {
+        // Only a recording that went to the trash takes its activity out of
+        // search; one whose day is just not on disk keeps its rows.
+        if gone_segments.record_names_removed_segment(record) {
             gone.insert(id.to_owned());
         }
     });

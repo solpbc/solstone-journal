@@ -248,8 +248,8 @@ pub use lease::{
 pub use legacy_log_alias::{
     LegacyAliasCleanupError, LegacyAliasCleanupReport, LegacyAliasDisposition,
     LegacyAliasObservation, LegacyAliasObservationResult, LegacyAliasRefusal, LegacyAliasRefused,
-    LegacyAliasTarget, cleanup_legacy_log_aliases, observe_legacy_alias_symlink,
-    remove_observed_legacy_alias_symlink,
+    LegacyAliasSkippedDay, LegacyAliasTarget, cleanup_legacy_log_aliases,
+    observe_legacy_alias_symlink, remove_observed_legacy_alias_symlink,
 };
 #[cfg(any(unix, windows))]
 pub use locking::hold_shared_lock;
