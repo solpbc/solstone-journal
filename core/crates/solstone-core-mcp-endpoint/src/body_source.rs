@@ -934,7 +934,7 @@ pub(crate) fn range_totals(
     }
     let page_set: BTreeSet<&str> = page_days.iter().map(String::as_str).collect();
     let mut summaries = BTreeMap::new();
-    let mut targets = Vec::new();
+    let mut targets = BTreeSet::new();
     let mut rollups: BTreeMap<(String, Option<String>), SourceRecorderRollup> = BTreeMap::new();
     let hides = BodyHides::read(journal);
     let labels = source_labels(journal);
@@ -991,10 +991,11 @@ pub(crate) fn range_totals(
                     {
                         continue;
                     }
-                    used |= count_row(row, &mut sleep, in_span.then_some(&mut rows));
+                    let of_day = in_span.then_some(&mut rows);
+                    used |= count_row(row, &segment_path, &mut sleep, of_day);
                 }
                 if used {
-                    targets.push(segment_path);
+                    targets.insert(segment_path);
                 }
             }
 
@@ -1076,6 +1077,7 @@ pub(crate) fn range_totals(
             if day.as_str() < day_from || day.as_str() > day_to || hides.day_hidden(&day) {
                 continue;
             }
+            targets.extend(sleep.windows.remove(&id).unwrap_or_default());
             let night_stages = sleep.stages.remove(&id);
             let asleep_seconds = time_asleep(&row, night_stages.as_ref());
             if asleep_seconds.is_some_and(|s| s > 0) {
@@ -1144,7 +1146,7 @@ pub(crate) fn range_totals(
     Ok(BodyRangeSummary {
         days: summaries,
         totals,
-        targets,
+        targets: targets.into_iter().collect(),
     })
 }
 
@@ -1169,7 +1171,7 @@ pub(crate) fn week_totals_checked(
     unread: &mut bool,
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
     let mut summaries = BTreeMap::new();
-    let mut targets = Vec::new();
+    let mut targets = BTreeSet::new();
     let hides = BodyHides::read(journal);
     let labels = source_labels(journal);
     let declarations =
@@ -1250,10 +1252,11 @@ pub(crate) fn week_totals_checked(
                     {
                         continue;
                     }
-                    used |= count_row(row, &mut sleep, asked_for.then_some(&mut rows));
+                    let of_day = asked_for.then_some(&mut rows);
+                    used |= count_row(row, &segment_path, &mut sleep, of_day);
                 }
                 if used {
-                    targets.push(segment_path);
+                    targets.insert(segment_path);
                 }
             }
             for (recorder, movement) in rows.movement {
@@ -1276,13 +1279,14 @@ pub(crate) fn week_totals_checked(
             if !days.contains(&day) || hides.day_hidden(&day) {
                 continue;
             }
+            targets.extend(sleep.windows.remove(&id).unwrap_or_default());
             let night_stages = sleep.stages.remove(&id);
             let asleep_seconds = time_asleep(&row, night_stages.as_ref());
             let night = night_json(&stream_label, row, night_stages, asleep_seconds);
             add_to_day(&mut summaries, &day, "nights", night);
         }
     }
-    Ok((summaries, targets))
+    Ok((summaries, targets.into_iter().collect()))
 }
 
 /// One source's movement and readings on one day, kept by recorder.
@@ -1330,14 +1334,31 @@ impl DayRows {
 struct SourceSleep {
     nights: BTreeMap<String, BodyRow>,
     stages: BTreeMap<String, NightStages>,
+    /// The windows that hold each night's rows: sources of an answer only when
+    /// the night is in it.
+    windows: BTreeMap<String, BTreeSet<String>>,
 }
 
-/// Counts one row toward its night, or toward `day`. Without a `day` only sleep
-/// counts. Returns whether the row counted.
-fn count_row(row: BodyRow, sleep: &mut SourceSleep, day: Option<&mut DayRows>) -> bool {
+impl SourceSleep {
+    fn told_by(&mut self, night: &str, window: &str) {
+        let windows = self.windows.entry(night.to_owned()).or_default();
+        windows.insert(window.to_owned());
+    }
+}
+
+/// Counts one row of `window` toward its night, or toward `day`. Without a
+/// `day` only sleep counts. Returns whether the row counted toward `day`.
+fn count_row(
+    row: BodyRow,
+    window: &str,
+    sleep: &mut SourceSleep,
+    day: Option<&mut DayRows>,
+) -> bool {
     match (row.kind, day) {
         (RowKind::Experience, _) if row.experience.as_deref() == Some("sleep") => {
+            sleep.told_by(&row.id, window);
             sleep.nights.insert(row.id.clone(), row);
+            return false;
         }
         (RowKind::Stage, _) => {
             let (Some(stage), Some(parent), Some(interval)) =
@@ -1345,11 +1366,13 @@ fn count_row(row: BodyRow, sleep: &mut SourceSleep, day: Option<&mut DayRows>) -
             else {
                 return false;
             };
+            sleep.told_by(parent, window);
             let entry = sleep.stages.entry(parent.clone()).or_default();
             if stage.counts_as_asleep {
                 entry.asleep.push(interval);
             }
             entry.by_stage.entry(stage.key).or_default().push(interval);
+            return false;
         }
         (RowKind::Count, Some(day))
             if matches!(

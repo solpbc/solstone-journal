@@ -5852,3 +5852,34 @@ fn the_waking_hours_of_the_day_before_are_no_source_of_an_answer() {
     assert_eq!(sources_at_the_edges(root), FIRST_NIGHTS);
 }
 
+/// A night is in the answer of the morning it ended, and a source of no other.
+#[test]
+fn a_night_that_ended_outside_the_answer_is_no_source_of_it() {
+    let journal = journal();
+    let root = journal.path();
+    fix_zone(root, "America/Denver");
+    let last_nights = [
+        ("20250509", "2025-05-09", "2025-05-10"),
+        ("20250510", "2025-05-10", "2025-05-11"),
+    ];
+    for (day, dashed, morning) in EVES.into_iter().chain(last_nights) {
+        write_night(
+            root,
+            day,
+            "230000_3600",
+            &format!("{dashed} 23:00:00 -0600"),
+            &format!("{morning} 06:00:00 -0600"),
+        );
+    }
+    for (eve, dashed, _) in EVES {
+        write_night(
+            root,
+            eve,
+            "000000_3600",
+            &format!("{dashed} 00:30:00 -0600"),
+            &format!("{dashed} 07:00:00 -0600"),
+        );
+    }
+    assert_eq!(sources_at_the_edges(root), FIRST_NIGHTS);
+}
+
