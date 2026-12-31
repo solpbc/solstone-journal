@@ -414,10 +414,10 @@ async function openLines(env) {
   return env.panel().querySelector('[data-correct-step="who"]');
 }
 
-function tick(env, sentence) {
+function tick(env, sentence, on = true) {
   const box = env.panel().querySelector(`[data-line-key="room|100000_300|audio|${sentence}"]`);
   assert.ok(box, `line ${sentence} offered`);
-  box.checked = true;
+  box.checked = on;
   box.dispatchEvent({ type: 'change' });
 }
 
@@ -630,6 +630,13 @@ function bodyActivity(accounts, overrides = {}) {
     ...overrides,
   });
 }
+
+test('an experience can be started from an activity, and not from a body record', async () => {
+  for (const [item, offered] of [[activity(), true], [bodyActivity([{}]), false]]) {
+    const env = await createPage({ items: [item] });
+    assert.strictEqual(Boolean(env.panel().querySelector('.act-panel-exp-start-link')), offered);
+  }
+});
 
 test('a body account says its state, and a live one says none', async () => {
   for (const state of ['removed_by_you', 'removed', 'part_removed', 'unreadable', 'not_found']) {
@@ -2418,6 +2425,32 @@ test('a form that was sent and saved doesn\'t come back, and one the journal nev
   const lost = await createPage({ items: [activity()], place });
   assert.strictEqual(typedNow(lost, 'title'), 'the vendor call');
   assert.deepStrictEqual([...saved.posts(), ...lost.posts()], [], 'and nothing is sent again');
+});
+
+test('a save whose answer was lost is done with once the journal has it, after a way back too', async () => {
+  const env = await createPage({ items: [activity()], post: LOST[0] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await submit(env, '[data-edit-form]', 'title', 'the vendor call');
+  assert.ok(says(env, 'unconfirmed'));
+  assert.strictEqual(typedNow(env, 'title'), 'the vendor call', 'it stays on the page');
+  const back = await createPage({ items: [activity({ title: 'the vendor call' })], place: env.place() });
+  assert.ok(!back.panel().querySelector('[data-edit-form]'));
+  const lost = await createPage({ items: [activity()], place: env.place() });
+  assert.strictEqual(typedNow(lost, 'title'), 'the vendor call');
+});
+
+test('lines whose answer was lost stay ticked, and are no loss to leave once they are unticked', async () => {
+  const change = CHANGES['who said a line'];
+  const env = await readyTo(change, LOST[0]);
+  await change.press(env);
+  assert.ok(says(env, 'unconfirmed'));
+  assert.strictEqual(env.place().state.form.ticked.length, 1);
+  assert.strictEqual(env.place().out?.length, 1, 'what they went with is still known');
+  tick(env, 2);
+  assert.strictEqual(env.place().out, null, 'another line has not gone');
+  tick(env, 2, false);
+  tick(env, 1, false);
+  assert.strictEqual(env.place().unfinished, false);
 });
 
 test('an edit counts as on its way only while all of it is', async () => {

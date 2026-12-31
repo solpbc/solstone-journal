@@ -3014,7 +3014,7 @@
     }
     const { words, changed } = wordsIn(form);
     if (state.editing) return changed.length ? JSON.stringify(words) : null;
-    const ticked = [...whereAmong(form).ticked, ...(form.sentLines?.keys || [])];
+    const ticked = [...whereAmong(form).ticked, ...linesOut(form)];
     return changed.length || ticked.length ? JSON.stringify([words.details ?? null, ticked]) : null;
   }
 
@@ -3031,18 +3031,23 @@
   // meanwhile, so more can have been typed or ticked since.
   function sentWith() {
     const form = openForm();
-    if (!form || (state.correct && whereAmong(form).ticked.length)) return null;
+    // Lines whose answer was lost stay ticked, though they did go.
+    const notSent = (key) => !form.sentLines?.keys.includes(key);
+    if (!form || (state.correct && whereAmong(form).ticked.some(notSent))) return null;
     const { words, changed } = wordsIn(form);
     if (changed.some(name => words[name] !== form.sent?.words[name])) return null;
     return [changed.length && form.sent.carries, form.sentLines?.carries].filter(Boolean);
   }
+
+  // The lines of a correction that are on their way, or that the journal has.
+  const linesOut = ({ sentLines }) => (window.SolWrites.standing([sentLines?.carries]) ? sentLines.keys : []);
 
   // Where the owner is among the lines of a correction. After a return that is where
   // they were, until the lines are read. A line that has gone isn't ticked again. One
   // that waits behind another change would go with the view, so it is.
   function whereAmong({ step, picking, query, ticked, sentLines, toRestore }) {
     if (toRestore) return step === 'choose' ? toRestore : { step, picking, query, ticked: toRestore.ticked };
-    const gone = window.SolWrites.standing([sentLines?.carries]) ? sentLines.keys : [];
+    const gone = linesOut({ sentLines });
     return { step, picking, query, ticked: [...ticked].filter(key => !gone.includes(key)) };
   }
 
@@ -3490,8 +3495,9 @@
       phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-accounts">${esc(STRINGS['heading-accounts'])}</h3><ul class="act-panel-history-list">${ahtml}</ul></div>`;
     }
 
-    // Start an experience from this activity (when visible and not already part of one)
-    if (!item.hidden && !(Array.isArray(item.experiences) && item.experiences.length)) {
+    // Start an experience from this activity (when visible and not already part of one).
+    // None is made of a body record.
+    if (!item.hidden && item.source !== 'body' && !(Array.isArray(item.experiences) && item.experiences.length)) {
       const startParams = new URLSearchParams();
       startParams.set('create_from', `${item.facet}/${item.id}`);
       const recStream = typeof item.record_stream === 'string'
@@ -3775,8 +3781,11 @@
         return readAgain();
       },
       failed(error) {
-        if (error.unsettled !== 'unconfirmed') Object.assign(known, before);
-        form.sent = undefined;
+        // Without an answer the journal may have them, so what was sent is still known.
+        if (error.unsettled !== 'unconfirmed') {
+          Object.assign(known, before);
+          form.sent = undefined;
+        }
         const key = error.unsettled || 'save-failure';
         errEl.textContent = STRINGS[key];
         errEl.setAttribute('data-copy-key', key);
@@ -4366,8 +4375,10 @@
         return readAgain();
       },
       failed(error) {
-        if (error.unsettled !== 'unconfirmed' && linesSent.get(url) === before + 1) linesSent.set(url, before);
-        c.sentLines = undefined;
+        if (error.unsettled !== 'unconfirmed') {
+          if (linesSent.get(url) === before + 1) linesSent.set(url, before);
+          c.sentLines = undefined;
+        }
         c.refusal = error.unsettled || LINE_REFUSALS[error.reasonCode] || 'refusal-line-other';
         renderForm();
         focusNext(document.querySelector('[data-panel-area] .act-correct-refusal'));
