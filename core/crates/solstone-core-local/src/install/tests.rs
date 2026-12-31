@@ -6161,3 +6161,120 @@ fn installer_receipts_follow_typed_writes_and_keep_raw_english() {
         json!({"gpu":{"record":before,"human":detail.render("en-US")},"archive":{"record":raw_archive,"human":archive_detail.render("en-US")}})
     );
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn ready_cleanup_keeps_the_current_engine_and_the_newest_alternative() {
+    let temp = tempfile::tempdir().unwrap();
+    let journal = temp.path();
+    let key = pins::platform_key();
+    let current = pins::vulkan_identity(&key).unwrap();
+    let tag = current["release_tag"].as_str().unwrap();
+    let mut trees = Vec::new();
+    for (kind, pin) in [
+        ("bin", current.clone()),
+        ("cuda", pins::cuda_identity(&key).unwrap()),
+    ] {
+        let root = pins::cache_root(journal).join(kind).join(&key);
+        let mut paths = Vec::new();
+        for i in 0..4 {
+            let mut identity = pin.clone();
+            if kind == "cuda" || i != 1 {
+                identity["release_tag"] = json!(["b1", "b2", "b90000", "b90001"][i]);
+                identity["sha256"] = json!(format!("{i:064x}"));
+            }
+            let dir = root.join(
+                identity[if kind == "cuda" {
+                    "sha256"
+                } else {
+                    "release_tag"
+                }]
+                .as_str()
+                .unwrap(),
+            );
+            fs::create_dir_all(&dir).unwrap();
+            if kind == "bin" && i == 0 && cfg!(feature = "full-tests") {
+                fs::copy("/bin/sleep", dir.join("llama-server")).unwrap();
+            } else {
+                fs::write(dir.join("llama-server"), b"binary").unwrap();
+            }
+            if kind == "bin" {
+                fs::write(dir.join("libexample.so.1"), b"library").unwrap();
+                std::os::unix::fs::symlink("libexample.so.1", dir.join("libexample.so")).unwrap();
+            }
+            let manifest = manifest::build_manifest(
+                "local",
+                pin["unit"].as_str().unwrap(),
+                &"a".repeat(64),
+                json!({"pin_identity": identity}),
+                manifest::runtime_inventory(&dir, &[]).unwrap(),
+                None,
+                None,
+            )
+            .unwrap();
+            let path = manifest::artifact_manifest_path(&dir);
+            manifest::write_manifest(&path, &manifest).unwrap();
+            fs::File::open(path)
+                .unwrap()
+                .set_modified(
+                    std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(100 + i as u64),
+                )
+                .unwrap();
+            paths.push(dir);
+        }
+        fs::create_dir_all(root.join("b42")).unwrap();
+        trees.push((root, paths));
+    }
+    let lease = lease::acquire(journal, "local").unwrap().unwrap();
+    pins::collect_model_generations(journal);
+    assert!(
+        trees
+            .iter()
+            .all(|(_, dirs)| dirs.iter().all(|dir| dir.exists()))
+    );
+    drop(lease);
+    // Both the newest and oldest entries are ambiguous if their dates disagree.
+    let manifest = manifest::artifact_manifest_path(&trees[0].1[0]);
+    let set_time = |seconds| {
+        fs::File::open(&manifest)
+            .unwrap()
+            .set_modified(std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(seconds))
+            .unwrap()
+    };
+    set_time(200);
+    let unknown = trees[1].1[0].join("other");
+    fs::write(&unknown, b"unknown").unwrap();
+    pins::collect_model_generations(journal);
+    assert!(manifest.exists() && unknown.exists());
+    fs::remove_file(unknown).unwrap();
+    set_time(100);
+    #[cfg(feature = "full-tests")]
+    check_busy_engine(journal, &trees[0].1[0], &trees[1].1[0]);
+    pins::collect_model_generations(journal);
+    for (root, dirs) in trees {
+        assert!(root.join("b42").exists());
+        for (i, dir) in dirs.iter().enumerate() {
+            assert_eq!(
+                dir.is_dir(),
+                i == 3 || dir.ends_with(tag) || (i == 2 && !root.join(tag).exists()),
+                "{}",
+                dir.display()
+            );
+        }
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(target_os = "linux")]
+fn check_busy_engine(journal: &Path, busy: &Path, sibling: &Path) {
+    let mut child = std::process::Command::new(busy.join("llama-server"))
+        .arg("30")
+        .spawn()
+        .unwrap();
+    pins::collect_model_generations(journal);
+    let kept = busy.is_dir();
+    let removed = !sibling.exists();
+    let _ = child.kill();
+    child.wait().unwrap();
+    assert!(kept && removed);
+}

@@ -1214,6 +1214,8 @@ pub fn collect_model_generations(journal: &Path) {
         return;
     };
     collect_model_generations_under_install_lease(journal);
+    #[cfg(target_os = "linux")]
+    super::engine_cleanup::collect(journal);
 }
 
 /// Called only while the successful installer owns the existing local lease.

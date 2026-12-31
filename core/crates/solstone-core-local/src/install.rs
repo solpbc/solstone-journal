@@ -19,6 +19,8 @@ pub mod capability_status;
 pub mod ced_readiness;
 pub mod ced_runtime;
 pub mod coreml_install;
+#[cfg(target_os = "linux")]
+mod engine_cleanup;
 pub mod fingerprint;
 pub mod fit_report;
 pub mod lease;
