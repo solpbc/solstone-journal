@@ -85,6 +85,8 @@
       // The state `save()` gave when the owner left, or null when the view is
       // opened afresh, as a link to something named does.
       place: window.solPlaces?.arriving(name) ?? null,
+      // Which row and control to reveal, even if the link didn't take focus.
+      placeControl: window.solPlaces?.arrivingControl?.(name) ?? null,
       // The `out` it gave with that.
       placeOut: window.solPlaces?.arrivingOut?.(name) ?? null,
       kept: null,
@@ -258,6 +260,8 @@
       //   load of the whole page is what it's asked for. `out` is what the view gave
       //   as `carries` (writes.js) with the changes that all of the unfinished work went
       //   with, if it did.
+      // - `restoring(control)` can return the pending read that draws that
+      //   control, to keep following it until it arrives or the owner acts.
       // - `blocks()` is for work `state` can't hold: true, or `{ message, action }`,
       //   when leaving would lose it.
       // The shell puts the scroll and the focus back by the `data-place` of a row

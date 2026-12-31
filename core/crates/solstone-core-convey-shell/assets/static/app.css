@@ -3687,8 +3687,13 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
+  max-width: 100%;
   flex-wrap: wrap;
+}
+.sol-device-card-meta .sol-device-pill {
+  border-radius: 1em;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .sol-device-pill {
   display: inline-flex;
@@ -3757,6 +3762,11 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   flex-direction: column;
   gap: 4px;
 }
+.sol-device-source-row,
+.sol-device-source-link {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
 .sol-device-source-row {
   display: flex;
   align-items: baseline;
@@ -3805,7 +3815,6 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
 .sol-device-source-time {
   color: var(--ink-faint);
   font-size: 0.8rem;
-  white-space: nowrap;
 }
 .sol-device-source-row.is-attention .sol-device-source-label {
   color: var(--danger-ink, var(--danger));

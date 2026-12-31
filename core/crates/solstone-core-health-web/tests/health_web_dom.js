@@ -7237,8 +7237,9 @@ test('a missed read ends what the one before it showed after three minutes, in c
     assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', false]);
     assert.strictEqual(page.el('#integrity').dataset.verdict, 'unavailable');
     assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
-    assert.strictEqual(page.el('#backlogVerdict .backlog-verdict-line').textContent,
-      word(page, 'journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right'));
+    assert.ok(page.el('#backlogVerdict').hidden);
+    assert.ok(page.el('#healthGlanceSentence').hidden);
+    assert.ok(page.el('#integrityHeadline').hidden);
   }
 });
 
@@ -7962,9 +7963,26 @@ test('a part still out after thirty seconds is unavailable until its answer come
   await page.stay(10000);
   assert.deepStrictEqual([...headline(page), page.el('[data-health-state-error]').hidden, page.count(STATE_READ)],
     ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, false, 1]);
+  assert.ok(page.el('#healthGlanceSentence').hidden && page.el('#backlogVerdict').hidden);
+  assert.ok(page.el('#integrityHeadline').hidden);
+  assert.strictEqual(page.el('#integrityActions').children.length, 0);
   await page.answer(STATE_READ);
+  assert.ok(!page.el('#healthGlanceSentence').hidden && !page.el('#backlogVerdict').hidden);
+  assert.ok(!page.el('#integrityHeadline').hidden);
   assert.deepStrictEqual([...headline(page), page.el('[data-health-state-error]').hidden, page.count(STATE_READ)],
     ['HEALTH_GLANCE_OK', false, true, 1]);
+});
+
+test('only an answer saying the saved check is unavailable offers to replace it', async () => {
+  const page = await openWaiting([STATE_READ]);
+  await page.report();
+  await page.advance(31000);
+  assert.ok(page.el('#integrityHeadline').hidden);
+  assert.strictEqual(page.el('#integrityActions').children.length, 0);
+  await page.answer(STATE_READ, stateWith({ integrity: { state: 'unavailable' } }));
+  assert.ok(page.el('[data-health-state-error]').hidden);
+  assert.ok(!page.el('#integrityHeadline').hidden);
+  assert.ok(page.el('#integrityActions').querySelector('[data-integrity-action="check-now"]'));
 });
 
 test('the thirty seconds count from the read of this visit, and an earlier read that ends says nothing', async () => {

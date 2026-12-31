@@ -6421,7 +6421,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.ctx = ctx;
         k.draws?.();
         if (k.throws) throw new Error('no view');
-        if (!k.keepsNothing) ctx.keep({ save: (about) => { k.saves += 1; k.told?.push(about); return typeof k.save === 'function' ? k.save(about) : k.save; }, blocks: () => k.blocks });
+        if (!k.keepsNothing) ctx.keep({ restoring: k.restoring, save: (about) => { k.saves += 1; k.told?.push(about); return typeof k.save === 'function' ? k.save(about) : k.save; }, blocks: () => k.blocks });
         ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
         ctx.on(window, 'hashchange', () => k.heard?.push('hash'));
         ctx.ready(k.fails ? 'error' : 'content');
@@ -6596,6 +6596,32 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   await page.menu('support');
   assert.strictEqual(page.main().querySelector('[data-place="support:b"]'), null);
   assert.strictEqual(page.window.scrollY, 850, 'with none of its rows left, the page is as far down as it was');
+});
+
+asyncCase('places: a pending row read can outlast the usual wait, but the owner still ends it', async () => {
+  for (const moved of [false, true]) {
+    const page = await keeperPage();
+    const { support } = page.kept;
+    page.focusOn('support-b');
+    await page.menu('home');
+    let row, answer;
+    support.draws = () => {
+      row = page.main().querySelector('[data-place="support:b"]');
+      row.removeAttribute('data-place');
+    };
+    support.restoring = () => new Promise(resolve => { answer = resolve; });
+    await page.menu('support');
+    assert.strictEqual(support.ctx.placeControl.row, 'support:b');
+    await page.clock.advance(11000);
+    assert.ok(page.window.solPlaces.held().following);
+    if (moved) page.window.dispatchEvent({ type: 'wheel' });
+    row.setAttribute('data-place', 'support:b');
+    page.drew();
+    answer();
+    await page.clock.advance(50);
+    assert.strictEqual(page.document.activeElement?.id === 'support-b', !moved);
+    assert.ok(!page.window.solPlaces.held().following);
+  }
 });
 
 asyncCase('places: of a control that is drawn for each layout, the one that is shown takes the focus', async () => {

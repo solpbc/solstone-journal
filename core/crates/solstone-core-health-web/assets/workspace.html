@@ -2330,6 +2330,7 @@ h2.card-title {
   <h1 class="page-title">{{journal.window.view.status.label}}</h1>
   <div class="health-glance" id="healthGlance" data-place="glance">
     <div class="glance-lines">
+      <div class="backlog-state-error" data-health-state-error hidden></div>
       <p class="glance-sentence" id="healthGlanceSentence" aria-live="polite">{{journal.window.health.glance.glance.checking.checking.where.your.journal.stands}}</p>
       <p class="glance-note" id="healthGlanceNote" hidden><span></span> <a class="glance-action" href="#processingHolds">{{journal.window.health.label.view.set.aside}} →</a></p>
       <p class="glance-note" id="healthGlanceUnread" hidden><span></span> <a class="glance-action" href="#workProgress">{{journal.window.health.label.view.queued.work}} →</a></p>
@@ -2347,7 +2348,6 @@ h2.card-title {
     <p class="backlog-unfinished-line" hidden></p>
     <p class="backlog-search-line" hidden></p>
     <p class="backlog-search-note" hidden></p>
-    <div class="backlog-state-error" data-health-state-error hidden></div>
   </section>
 
   <section class="dashboard-card integrity-card" id="integrity" data-place="integrity" aria-labelledby="integrityTitle" tabindex="-1">

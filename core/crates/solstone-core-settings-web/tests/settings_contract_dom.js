@@ -617,7 +617,7 @@ function journal(overrides = {}) {
 
 const HOME_MARKUP = '<section id="home"><h1>home</h1><p id="home-text">home as it was</p><a id="to-settings" href="/app/settings/">settings</a><a id="to-trash" href="/app/settings#trash">trash</a></section>';
 
-function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, journalHost = null, nativeV1Capability = false, place = null } = {}) {
+function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, journalHost = null, nativeV1Capability = false, place = null, placeControl = null } = {}) {
   let current = new URL(address, origin);
   const loads = [];
   const openedUrls = [];
@@ -929,7 +929,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     vm.runInContext(fs.readFileSync(path.join(env.shellDir, 'places.js'), 'utf8'), context);
     // The next page settings opens by itself isn't given it again.
     let arrived = place;
-    window.solPlaces = { ...window.solPlaces, arriving() { const one = arrived; arrived = null; return one; } };
+    window.solPlaces = { ...window.solPlaces, arrivingControl: () => placeControl, arriving() { const one = arrived; arrived = null; return one; } };
   }
   if (nativeV1Capability) {
     window[window.solstoneJournalWebHost.javascriptCapability] = 1;
@@ -10544,6 +10544,38 @@ module.exports = async function settingsContractCases(crateDir) {
     p = await boots([device('desk', { app_version: '3.1.0' })]);
     assert.ok(!p.byId('settingsAboutDevices').querySelector('details'), 'no line when every device has a version');
     p.leave();
+  });
+
+  await test('about follows a device across groups and leaves its place on the heading if gone', async () => {
+    const first = { cid_short: 'aaaa111122223333', display_label: 'first', reported: {} };
+    const second = { cid_short: 'bbbb111122223333', display_label: 'second', reported: {} };
+    const boots = (clients, place, row) => boot(env, '/app/settings/#about', {
+      answers: journal({ '/app/network/api/clients': { clients } }), place, placeControl: { row },
+    });
+    const page = await boots([first, second]);
+    const fold = page.byId('settingsAboutDevices').querySelector('details');
+    assert.ok(!fold.open);
+    fold.open = true;
+    const link = fold.querySelectorAll('a')[1];
+    // Following a link need not focus it. The shell supplies what was pressed.
+    const { state } = page.kept();
+    page.leave();
+    const back = await boots([{ ...second, reported: { app_version: '3.1.0' } }, first], state, link.dataset.place);
+    const list = back.byId('settingsAboutDevices');
+    assert.ok(list.querySelector('details').open);
+    const moved = list.querySelector('a');
+    assert.ok(moved.dataset.place);
+    assert.strictEqual(moved.dataset.place, link.dataset.place);
+    list.querySelector('details').open = false;
+    const again = back.kept().state;
+    back.leave();
+    const folded = await boots([second, first], again, moved.dataset.place);
+    assert.ok(folded.byId('settingsAboutDevices').querySelector('details').open);
+    folded.leave();
+    const gone = await boots([first], again, moved.dataset.place);
+    assert.strictEqual(gone.byId('settingsAboutDevicesHeading').dataset.place, link.dataset.place);
+    assert.ok(!gone.byId('settingsAboutDevices').querySelector('details').open);
+    gone.leave();
   });
 
   // ---- coming back to settings

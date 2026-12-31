@@ -3557,7 +3557,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
       <button type="button" class="btn-secondary" id="settingsAboutCopy">{{journal.window.settings.button.label.copy}}</button>
       <button type="button" class="btn-secondary" id="settingsAboutRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
       <p id="settingsAboutFeedback" role="status"></p>
-      <h3>{{journal.window.settings.section.heading.devices}}</h3>
+      <h3 id="settingsAboutDevicesHeading">{{journal.window.settings.section.heading.devices}}</h3>
       <p id="settingsAboutDevicesFeedback" role="status"></p>
       <button type="button" class="btn-secondary" id="settingsAboutDevicesRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
       <div id="settingsAboutDevices"></div>
@@ -5599,6 +5599,9 @@ Object.entries(came?.folds || {}).forEach(([id, open]) => { document.getElementB
 drawTypedOver();
 
 ctx.keep({
+  restoring({ row }) {
+    return row?.startsWith('about device ') && settingsAboutLoad;
+  },
   // `whole`: it's asked for a load of the whole page. What hasn't been sent yet may not
   // get out with that, so it counts as unfinished then.
   save({ whole = false } = {}) {
@@ -5610,6 +5613,7 @@ ctx.keep({
     return {
       state: {
         typed: typed.map(plain), over: typedOver, rules: rules.map(plain),
+        aboutOpen: document.querySelector('.settings-devices-unversioned')?.open,
         folds: Object.fromEntries(FOLDS.map(id => [id, document.getElementById(id).open])),
         kinds: cameKinds || Array.from(document.querySelectorAll('.vision-kind')).filter(row => !row.querySelector('.vision-kind-panel').hidden).map(row => row.dataset.category),
         facetsTab: cameToClues ? 'clues' : facetsSubtabState,
@@ -6116,6 +6120,12 @@ async function loadAbout(again) {
         deviceFeedback.textContent = response.clients.length ? '' : window.JournalI18n.render('journal.window.settings.visible.text.no.paired.devices');
         return;
       }
+      // Only the first successful read restores a visit. On a refresh keep
+      // the disclosure as the owner has since left it.
+      const rowName = ctx.placeControl?.row;
+      const returning = !settingsAboutClients && rowName?.startsWith('about device ') && rowName;
+      let open = settingsAboutClients ? devices.querySelector('details')?.open : came?.aboutOpen;
+      let found = false;
       settingsAboutClients = response.clients;
       devices.replaceChildren();
       const unversioned = [];
@@ -6134,6 +6144,11 @@ async function loadAbout(again) {
         if (cidShort) {
           const link = document.createElement('a');
           link.href = '/app/network/devices/' + encodeURIComponent(cidShort);
+          link.dataset.place = 'about device ' + cidShort;
+          if (returning === link.dataset.place) {
+            found = true;
+            if (folds) open = true;
+          }
           link.textContent = deviceName;
           label.appendChild(link);
         } else {
@@ -6167,9 +6182,13 @@ async function loadAbout(again) {
         if (facts) wrapper.append(text, copy, feedback);
         devices.append(wrapper);
       }
+      if (returning && !found) {
+        document.getElementById('settingsAboutDevicesHeading').dataset.place = returning;
+      }
       if (unversioned.length) {
         const fold = document.createElement('details');
         fold.className = 'settings-devices-unversioned';
+        fold.open = !!open;
         const summary = document.createElement('summary');
         summary.textContent = window.JournalI18n.render('journal.window.settings.about.devices.unversioned', [
           ['quantity', window.JournalI18n.cardinalQuantity(unversioned.length)],

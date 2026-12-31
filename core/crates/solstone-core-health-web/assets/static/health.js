@@ -290,6 +290,9 @@ window.SolViews.register('health', {
   function missed(name, error = null) {
     const last = readingOf(name);
     const refused = error && window.readOutcome(error) !== 'transient';
+    // Report the latest failure even when a slow or failed state read is
+    // already showing its warning.
+    if (name === 'state' && error && !last.error && last.drawn === null) last.drawn = undefined;
     Object.assign(last, { value: refused ? null : last.value ?? null, doubted: true, error });
     drawReadings();
   }
@@ -1724,11 +1727,14 @@ window.SolViews.register('health', {
     } else {
       errorHost.innerHTML = `<button type="button" class="surface-state-retry">${window.JournalI18n.renderHtml('journal.window.health.button.label.try.again')}</button>`;
     }
-    errorHost.querySelector('.surface-state-retry')?.addEventListener('click', () => {
-      clearHealthStateError();
-      // Said again if this one fails as well.
-      readingOf('state').drawn = undefined;
-      loadHealthState();
+    const retry = errorHost.querySelector('.surface-state-retry');
+    retry?.addEventListener('click', async () => {
+      // A slow read is still in flight. Keep the warning until it answers.
+      // Replace the report details on a failed retry, without announcing
+      // the same failure every minute on automatic refreshes.
+      readingOf('state').error = null;
+      window.SolFocus.setBusy(retry, true);
+      try { await loadHealthState(); } finally { window.SolFocus.setBusy(retry, false); }
     });
   }
 
@@ -1799,6 +1805,7 @@ window.SolViews.register('health', {
     // Before the nightly run's first chance: calm, not a warning (the day-0 rule).
     const verdictCard = document.getElementById('backlogVerdict');
     if (verdictCard) {
+      verdictCard.hidden = false;
       const notYet = typeof data.not_yet === 'string' && data.not_yet.length > 0;
       verdictCard.classList.toggle('is-not-yet', notYet);
       // Anything short of a fresh, finished answer keeps the warning edge. A search
@@ -2296,8 +2303,8 @@ window.SolViews.register('health', {
   drawnBy('state', (saved, error) => {
     if (!saved) {
       renderHealthStateError(error);
-      const line = document.querySelector('#backlogVerdict .backlog-verdict-line');
-      if (line) line.textContent = window.JournalI18n.render('journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right');
+      const verdictCard = document.getElementById('backlogVerdict');
+      if (verdictCard) verdictCard.hidden = true;
       ['.backlog-search-line', '.backlog-search-note'].forEach((part) => {
         const search = document.querySelector(`#backlogVerdict ${part}`);
         if (search) search.hidden = true;
@@ -3832,6 +3839,8 @@ window.SolViews.register('health', {
   function renderIntegrityCard(rawReceipt, rawJournalDisk) {
     const section = document.getElementById('integrity');
     if (!section) return;
+    // A missed page read says nothing about whether a saved check can be read.
+    const missedState = reading('state') === null;
     const norm = normalizeIntegrityState(rawReceipt, rawJournalDisk);
     // Drawing the same buttons and findings again would close what is open,
     // and drop focus and a result shown on a row.
@@ -3841,7 +3850,7 @@ window.SolViews.register('health', {
     integrityDrawn = drawing;
     // Without a read that holds, the last receipt keeps its date and what it
     // found, and no longer says that the records are fine.
-    const verdict = reading('state') !== null || ['needs_attention', 'maintenance'].includes(norm.effectiveState)
+    const verdict = !missedState || ['needs_attention', 'maintenance'].includes(norm.effectiveState)
       ? norm.effectiveState : 'unavailable';
     section.dataset.verdict = verdict;
 
@@ -3876,6 +3885,12 @@ window.SolViews.register('health', {
       badge.hidden = false;
     }
 
+    if (headline) headline.hidden = missedState && verdict === 'unavailable';
+    if (missedState && !rawReceipt) {
+      // Even an unavailable receipt, when it does arrive, has actions to draw.
+      integrityDrawn = '';
+      return;
+    }
     if (actions && !same) {
       actions.replaceChildren();
       const runCheck = (mode, btn) => postIntegrityJson(
@@ -5591,6 +5606,9 @@ window.SolViews.register('health', {
   // Anything the verdict calls out has to be somewhere the owner can go.
   function renderGlanceVerdict(selection) {
     const line = elements.healthGlanceSentence;
+    // The state warning and its controls already occupy this line. Keep any
+    // more pressing problem alongside them.
+    line.hidden = reading('state') === null && selection?.key === 'HEALTH_GLANCE_WORK_UNAVAILABLE';
     line.textContent = formatGlanceSentence(selection);
     const action = selection && selection.action;
     if (action) {

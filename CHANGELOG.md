@@ -29,6 +29,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when the status view takes a while to load, you'll see one warning. a slow reply no longer makes it look like your journal couldn't read the last integrity check.
+- when you open a device from about in settings and go back, you return to that device in the list.
+- with larger text, the time a device last added something now wraps inside its card in the network and sources views.
 - in settings, the links to edit a facet's description and review its clues are easier to tap.
 - on the memories view, switching between the transcript and audio tabs used to send you back to the start of a recording. now the recording pauses and keeps your place.
 - on a phone, when you went back to the list on the memories view, the photo you just closed could slide out of view as previews loaded. now it stays in view until you scroll.

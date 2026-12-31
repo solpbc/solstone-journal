@@ -642,14 +642,22 @@
       grown.observe(main());
       watching.push(grown);
     }
-    const timer = window.setTimeout(release, FOLLOW_MS);
+    const timer = window.setTimeout(() => {
+      // A view may still be reading the row to focus. Owner input and
+      // navigation still stop following it, even while that read is out.
+      const pending = due && ask('restoring', due);
+      if (!pending?.then) return release();
+      const finish = () => { if (follow === stop) release(); };
+      pending.then(finish, finish);
+    }, FOLLOW_MS);
     OWNER_INPUT.forEach((type) => window.addEventListener(type, release, { capture: true, passive: true }));
-    follow = () => {
+    const stop = () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
       watching.forEach((observer) => observer.disconnect());
       window.clearTimeout(timer);
       OWNER_INPUT.forEach((type) => window.removeEventListener(type, release, true));
     };
+    follow = stop;
     return true;
   }
 
@@ -674,7 +682,7 @@
     if (on) Object.assign(on, { place: null, parent: null });
     arm();
     const view = window.SolViews?.current();
-    if (view) Object.assign(view.ctx, { place: null, placeOut: null, kept: null, keep() {} });
+    if (view) Object.assign(view.ctx, { place: null, placeControl: null, placeOut: null, kept: null, keep() {} });
     showReturn();
   }
   window.addEventListener('sol-dashboard-journal-left', clear);
@@ -708,6 +716,7 @@
     stateIn,
     // What the view being mounted was opened with.
     arriving: (view) => (on?.view === view && !on.drew ? stateIn(on.place) : null),
+    arrivingControl: (view) => (on?.view === view && !on.drew && on.place?.control ? { ...on.place.control } : null),
     // And what stood for its unfinished work, when all of that went with changes.
     arrivingOut: (view) => (on?.view === view && !on.drew ? on.place?.out || null : null),
     returning: () => !!origin,
