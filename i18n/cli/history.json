@@ -55938,6 +55938,33 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.body.apple.space.estimate",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465",
+      "namespace": "journal.cli.importer.body.apple.space",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "need",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "free",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.body.apple.unknown.import",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e756e6b6e6f776e2e696d706f7274",
       "namespace": "journal.cli.importer.body.apple.unknown",

@@ -14623,3 +14623,5 @@ journal.cli.signin.store.locked = the keyring on the computer running your journ
 journal.cli.journal.archive.space.short = this copy may not fit on the disk you chose. the export will still run.
 
 journal.cli.journal.archive.space.floor = this copy may leave too little room for your journal. the export will still run.
+
+journal.cli.importer.body.apple.space.estimate = this import may need about { $need } free. the disk has { $free } free. the import will still run.

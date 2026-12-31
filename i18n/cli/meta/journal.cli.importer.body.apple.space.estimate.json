@@ -1,0 +1,25 @@
+{
+  "description": "Estimated space when a previous Apple Health import has no size.",
+  "context": "Estimated space when a previous Apple Health import has no size.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "need",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9f592709ec0ffd569a6fe2f9a9d01999aa25475cc16ea61227453856cf1e2784",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

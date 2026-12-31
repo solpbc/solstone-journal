@@ -90,6 +90,40 @@ pub fn need(xml_bytes: u64, covered: u64, staging_now: u64) -> u64 {
     ((need as u64).saturating_add(RESERVE)).saturating_sub(staging_now)
 }
 
+/// The largest measured history and whether any finished history has no size.
+pub fn apple_export_covered_here(root: &Path) -> (u64, bool) {
+    use serde_json::Value;
+    use solstone_core_import::{ProjectionStatus, read_import_metadata};
+    let mut unknown = false;
+    let Ok(entries) = std::fs::read_dir(root.join("imports")) else {
+        return (0, false);
+    };
+    let largest = entries
+        .flatten()
+        .filter_map(|entry| {
+            let id = entry.file_name().to_string_lossy().into_owned();
+            if id.starts_with('.') || !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                return None;
+            }
+            let metadata = read_import_metadata(root, &id).ok()?;
+            if metadata.get("source_hint").and_then(Value::as_str) != Some("apple_health")
+                || solstone_core_import::project_import_result(root, &id).status
+                    != ProjectionStatus::Success
+            {
+                return None;
+            }
+            let size = metadata
+                .get("preview")
+                .and_then(|preview| preview.pointer("/size/apple_health/export_bytes"))
+                .and_then(Value::as_u64);
+            unknown |= size.is_none();
+            size
+        })
+        .max()
+        .unwrap_or(0);
+    (largest, unknown)
+}
+
 /// Whether an Apple import fits now.
 pub fn apple_space(journal: &Path, xml_bytes: u64, covered: u64) -> Result<Space, String> {
     apple_space_with(
@@ -240,5 +274,58 @@ mod tests {
         assert!(need(long, small, 0) > need(long, long, 0));
         // A shorter export than one already held adds nothing.
         assert_eq!(need(small, long, 0), need(small, small, 0));
+    }
+}
+
+#[cfg(test)]
+mod coverage_tests {
+    use super::*;
+    use serde_json::json;
+    use solstone_core_import::{ImportMetadata, ProjectionStatus};
+
+    fn finished(root: &Path, id: &str, source: &str, export_bytes: Option<u64>, done: bool) {
+        let mut metadata = ImportMetadata::new();
+        metadata.insert("source_hint".into(), json!(source));
+        if let Some(bytes) = export_bytes {
+            metadata.insert(
+                "preview".into(),
+                json!({"size": {"apple_health": {"export_bytes": bytes}}}),
+            );
+        }
+        solstone_core_import::write_import_metadata(root, id, &metadata).unwrap();
+        if done {
+            let facts =
+                solstone_core_import::admit_running_attempt(root, id, 1_000, Some(source)).unwrap();
+            solstone_core_import::record_completed_attempt(
+                root,
+                id,
+                facts.generation,
+                1_001,
+                None,
+                None,
+            )
+            .unwrap();
+            solstone_core_import::metadata::release_attempt(root, id);
+        }
+    }
+
+    #[test]
+    fn what_earlier_apple_imports_covered_is_the_largest_finished_one_that_says() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        std::fs::create_dir_all(root.join("imports")).unwrap();
+        assert_eq!(apple_export_covered_here(root), (0, false), "none yet");
+        finished(root, "20261001_120000", "apple_health", Some(1_000), true);
+        finished(root, "20261002_120000", "apple_health", Some(5_000), true);
+        assert_eq!(
+            solstone_core_import::project_import_result(root, "20261002_120000").status,
+            ProjectionStatus::Success
+        );
+        // Not finished, another source, or a command-line run that recorded no size.
+        finished(root, "20261003_120000", "apple_health", Some(9_000), false);
+        finished(root, "20261004_120000", "strava", Some(99_000), true);
+        assert_eq!(apple_export_covered_here(root), (5_000, false));
+        finished(root, "20261005_120000", "apple_health", None, true);
+        assert_eq!(apple_export_covered_here(root), (5_000, true));
     }
 }

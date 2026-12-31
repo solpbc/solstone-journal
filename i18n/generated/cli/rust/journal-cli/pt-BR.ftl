@@ -5506,6 +5506,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e736
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e776f726b6f757473 = treinos
 
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = this import may need about { $need } free. the disk has { $free } free. the import will still run.
+
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e756e6b6e6f776e2e696d706f7274 = --import-id não corresponde a nenhuma importação, então nada foi importado.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e77686f6c65 = uma importação do app Saúde sempre lê a exportação inteira, por isso não aceita --date-from, --date-to nem --force. nada foi salvo; execute novamente sem eles.

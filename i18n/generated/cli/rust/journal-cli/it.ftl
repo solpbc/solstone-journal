@@ -5506,6 +5506,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e736
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e776f726b6f757473 = allenamenti
 
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = this import may need about { $need } free. the disk has { $free } free. the import will still run.
+
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e756e6b6e6f776e2e696d706f7274 = --import-id non corrisponde a nessuna importazione. non è stato importato niente.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e77686f6c65 = un'importazione di Apple Health legge sempre l'intera esportazione e non accetta --date-from, --date-to o --force. non è stato salvato niente; avvia di nuovo l'importazione senza queste opzioni.

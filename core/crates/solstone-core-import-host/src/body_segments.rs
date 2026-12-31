@@ -2567,6 +2567,31 @@ fn run_segments_bound(
     admitted.set(true);
     if source.source == APPLE.source {
         solstone_core_import_sources::body_runs::stamp(journal, &import_id);
+        // Use the actual bound ID, including when resuming an earlier command.
+        // The page has its own complete preview, which must stay intact.
+        if request.exact_import.is_none()
+            && let Input::Apple(path) = request.input
+            && let Ok(size) = solstone_core_import_sources::apple_export::apple_export_bytes(path)
+            && let Ok(_lock) = hold_import_lock(journal, &import_id)
+            && let Ok(mut metadata) =
+                solstone_core_import::read_import_metadata(journal, &import_id)
+        {
+            let mut preview = metadata.remove("preview").unwrap_or_default();
+            // A terminal resume can bind a stopped page import. Keep all its other fields.
+            if [&preview, &preview["size"], &preview["size"]["apple_health"]]
+                .iter()
+                .all(|v| v.is_object() || v.is_null())
+            {
+                preview["size"]["apple_health"]["export_bytes"] = serde_json::json!(size);
+                if let Err(error) = solstone_core_import::metadata::record_import_results_unlocked(
+                    journal,
+                    &import_id,
+                    [("preview".to_owned(), preview)].into_iter().collect(),
+                ) {
+                    log::warn!("could not save Apple Health export size: {error}");
+                }
+            }
+        }
     }
     let run = Run {
         journal,

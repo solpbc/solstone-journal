@@ -176,11 +176,65 @@ pub(crate) fn save_apple(
     command: &BodyCommand<'_>,
     journal: &Path,
 ) -> (CliRun, Option<&'static str>) {
+    save_apple_with_space(
+        media,
+        command,
+        journal,
+        solstone_core_import_sources::body_space::apple_space,
+    )
+}
+
+fn save_apple_with_space(
+    media: &str,
+    command: &BodyCommand<'_>,
+    journal: &Path,
+    measure: impl FnOnce(
+        &Path,
+        u64,
+        u64,
+    ) -> Result<solstone_core_import_sources::body_space::Space, String>,
+) -> (CliRun, Option<&'static str>) {
+    use solstone_core_import_sources::{apple_export::apple_export_bytes, body_space};
     if !command.confirm {
         return (failure("", &apple_confirm_words(), 1), Some("go_ahead"));
     }
     if command.date_from.is_some() || command.date_to.is_some() || command.force {
         return (failure("", &apple_whole_words(), 1), Some("whole_export"));
+    }
+    // The page already checked its snapshot. Only a terminal start needs admission here.
+    if command.import_id.is_none()
+        && let Ok(xml) = apple_export_bytes(Path::new(media))
+    {
+        let (covered, unknown) = body_space::apple_export_covered_here(journal);
+        if let Ok(space) = measure(journal, xml, covered)
+            && !space.fits
+        {
+            let locale = solstone_core_cli_copy::cli_locale();
+            if !unknown {
+                let words = body_space::too_full_words_localized(locale, &space);
+                return (failure("", &format!("{words}\n"), 1), Some("no_room"));
+            }
+            let warning = solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.importer.body.apple.space.estimate",
+                &[
+                    (
+                        "need",
+                        solstone_core_cli_copy::Value::String(&body_space::size_words_localized(
+                            locale, space.need,
+                        )),
+                    ),
+                    (
+                        "free",
+                        solstone_core_cli_copy::Value::String(&body_space::size_words_localized(
+                            locale, space.free,
+                        )),
+                    ),
+                ],
+            );
+            use std::io::Write as _;
+            let _ = writeln!(std::io::stderr().lock(), "{warning}");
+        }
     }
     let (facet, listed) = match settled_facet(command, &APPLE, journal) {
         Ok(settled) => settled,

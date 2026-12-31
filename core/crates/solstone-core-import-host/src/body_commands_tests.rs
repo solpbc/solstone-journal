@@ -346,8 +346,64 @@ mod page_start {
         journal
     }
 
-    /// The page's record for an upload, with the export (a folder, here) where
-    /// its preview snapshot would be.
+    #[test]
+    fn terminal_import_records_the_unpacked_size() {
+        let journal = journal();
+        let export = small_export();
+        let media = export.path().to_str().unwrap();
+        let short = |_: &Path, xml, covered| {
+            use solstone_core_import_sources::body_space::{Space, need};
+            let need = need(xml, covered, 0);
+            Ok(Space {
+                need,
+                free: need - 1,
+                fits: false,
+            })
+        };
+        let (_, code) = save_apple_with_space(media, &command(), journal.path(), short);
+        assert_eq!(code, Some("no_room"));
+        assert!(!journal.path().join("imports").exists());
+        let (run, _) = save_apple(
+            export.path().to_str().unwrap(),
+            &BodyCommand {
+                json: true,
+                ..command()
+            },
+            journal.path(),
+        );
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        let result: serde_json::Value = serde_json::from_str(&run.stdout).unwrap();
+        let metadata = solstone_core_import::read_import_metadata(
+            journal.path(),
+            result["import_id"].as_str().unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            metadata["preview"]["size"]["apple_health"]["export_bytes"],
+            fs::metadata(export.path().join("export.xml"))
+                .unwrap()
+                .len()
+        );
+        let (_, code) =
+            save_apple_with_space(media, &command(), journal.path(), |path, xml, covered| {
+                assert_eq!(covered, xml);
+                short(path, xml, covered)
+            });
+        assert_eq!(code, Some("no_room"));
+        let (run, _) =
+            save_apple_with_space(media, &command(), journal.path(), |_, xml, covered| {
+                use solstone_core_import_sources::body_space::{Space, need};
+                let free = need(xml, xml, 0);
+                let need = need(xml, covered, 0);
+                Ok(Space {
+                    need,
+                    free,
+                    fits: free >= need,
+                })
+            });
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    }
+
     fn page_record(root: &Path, id: &str, records: &[String]) -> std::path::PathBuf {
         let snapshot = root
             .join("imports")
@@ -624,6 +680,38 @@ mod page_start {
             solstone_core_import_sources::body_status::read(root, P),
             Some(("export_incomplete".to_owned(), facts.generation))
         );
+    }
+
+    #[test]
+    fn terminal_resume_keeps_the_page_preview() {
+        use crate::body_segments::{AppleSegmentsRequest, run_apple_health_segments};
+        let journal = journal();
+        let root = journal.path();
+        let media = page_record(
+            root,
+            P,
+            &[
+                heart("2026-10-09 06:40:00 -0600"),
+                heart("2026-10-11 06:40:00 -0600"),
+            ],
+        );
+        let mut metadata = solstone_core_import::read_import_metadata(root, P).unwrap();
+        metadata.insert(
+            "preview".into(),
+            json!({"name":"day","size":{"apple_health":{"days":2}}}),
+        );
+        solstone_core_import::write_import_metadata(root, P, &metadata).unwrap();
+        let mut page = AppleSegmentsRequest::new(&media, P, None);
+        page.import_id = Some(P);
+        page.stop_at = Some(&|point| point == "published");
+        assert!(run_apple_health_segments(root, &page).is_err());
+        let terminal = AppleSegmentsRequest::new(&media, "20261012_120000", None);
+        assert!(run_apple_health_segments(root, &terminal).is_ok());
+        let metadata = solstone_core_import::read_import_metadata(root, P).unwrap();
+        assert_eq!(metadata["preview"]["name"], "day");
+        let health = &metadata["preview"]["size"]["apple_health"];
+        assert_eq!(health["days"], 2);
+        assert!(health["export_bytes"].as_u64().unwrap() > 0);
     }
 
     #[test]

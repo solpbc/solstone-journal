@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you import Apple Health data from the terminal, your journal now checks for room first, just as it does in the imports view.
 - when you export your journal from the terminal, you now get a warning if the copy may not fit on the disk you chose. the export still runs.
 - a long page with a wide table could fail to import. your journal now keeps as much text as fits and tells you when it cut the page short.
 - after you rename a device, `solstone journal doctor` now shows the same name as your journal.
