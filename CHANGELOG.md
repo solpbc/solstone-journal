@@ -24,7 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
-- an agent you hadn't given your body data could be told that data matched a search when it only shared a word with it and your other entries had already answered. now it isn't.
+- an agent you hadn't given your body data could be told your body data had a match, when it matched only part of a search that your other entries matched in full. now it isn't.
 - when two facets had the same id, for example if you'd copied a facet's folder by hand, an agent that can read your whole journal could be given links that didn't open. now no agent sees either facet until one of them has its own id.
 - on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the details below no longer give a second answer about your devices.
 - in lists, photo titles and text from your screen could show `&amp;` in place of an ampersand. a long first line from your screen could also appear twice.
@@ -107,7 +107,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your Claude account reaches its spending limit or runs out of credit, your journal now says the usage limit was reached. before, it said it couldn't read Claude's answer.
 - if the connection to ChatGPT or your own endpoint drops partway through an answer, your journal now says the answer couldn't be read, not that it couldn't connect.
 - saving your own endpoint again with its address typed a little differently, such as `Example.com` for `example.com`, no longer clears its key.
-- on the thinking view, opening a run, or its day, just as the run finished could leave it missing until you looked again. that's fixed. some runs also didn't say which provider answered. new runs now say.
+- on the thinking view, opening a run, or its day, just as the run finished could leave it missing until you looked again. that's fixed. some runs also didn't say which provider answered. new runs now name it.
 - `solstone call thinking local status`, `keys show` and four more commands now stop and tell you when you type something they don't take, instead of ignoring it.
 - on the thinking view, local thinking that's on and waiting to be confirmed now says "not ready" instead of "off", and when your journal can't check the GPU, the view no longer points you to the minimum requirements.
 - on linux, `solstone journal think --dry-run` could wake the built-in model just to show you what would run. the model now stays asleep.
@@ -144,7 +144,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you asked an agent about a person, it could bring in a city's activities if the city also went by that name. now, when an agent asks about a person, the city is left out.
 - the most recent day an agent gives for someone no longer comes from an activity where they were only on a screen or only spoken of.
 - when an agent asked how many memories match, the ones shared with you weren't counted properly. now they're all in the total. when it asks for short results, the shared ones are short too.
-- for a week of body data, the agents view now lists only the body entries the answer used.
+- when an agent asks for a week of body data, the agents view now lists only the body entries the agent was shown.
 
 ## [2.0.126] - 2026-12-30
 
