@@ -156,7 +156,10 @@ pub fn journal_identity_names(journal_root: &Path) -> Vec<String> {
 /// this writer.
 pub fn ensure_configured_principal(journal_root: &Path) -> Result<Option<String>, String> {
     let _trust = hold_entity_trust_lock(journal_root).map_err(|error| error.to_string())?;
-    if has_journal_principal(journal_root).map_err(|error| error.to_string())? {
+    let live = super::journal_entities::load_all_journal_entities(journal_root)
+        .map_err(|error| error.to_string())?;
+    // Even a blocked principal prevents creating another.
+    if live.iter().any(|entity| entity.is_principal()) {
         return Ok(None);
     }
     let names =
@@ -169,8 +172,7 @@ pub fn ensure_configured_principal(journal_root: &Path) -> Result<Option<String>
     {
         return Ok(None);
     }
-    let matches = super::journal_entities::load_all_journal_entities(journal_root)
-        .map_err(|error| error.to_string())?
+    let matches = live
         .into_iter()
         .filter(|entity| entity.entity_type() == Some("Person"))
         .filter(|entity| {

@@ -229,6 +229,7 @@ pub(crate) struct SupervisorState {
     pub last_activity_media_scan: Instant,
     pub last_index_todo_scan: Option<Instant>,
     /// The index checks running beside the loop, if they are.
+    pub review: ReviewWorker,
     pub index_checks: Option<std::thread::JoinHandle<()>>,
     /// Last sweep for analysis scratch a killed process left behind; `None` until
     /// the first tick, so a boot sweeps at once.
@@ -1994,27 +1995,6 @@ pub(crate) async fn boot_and_tick(
         server.stop().await;
         return Err(abort_pre_ready(&lifecycle, error));
     }
-    if let Err(err) = solstone_core_entity::sweep_entity_review_policy(&journal) {
-        log::error!("failed to sweep entity review policy: {err}");
-    }
-    // A finished journal whose owner's name is set but who has no person yet
-    // (named before entity creation or a profile save made one) gets that
-    // person now, so voice setup can run.
-    match ensure_owner_principal(&journal) {
-        Ok(Some(entity_id)) => log::info!("supervisor: marked {entity_id} as the journal's owner"),
-        Ok(None) => {}
-        Err(err) => log::warn!("supervisor: owner adoption skipped: {err}"),
-    }
-    // References to "you" written while the journal had no owner gained no id;
-    // with an owner now known, fill them in the background.
-    let owner_journal = journal.clone();
-    std::thread::spawn(move || {
-        match solstone_core_talent_runtime::owner_actors::resolve_owner_actors(&owner_journal) {
-            Ok(0) => {}
-            Ok(filled) => log::info!("supervisor: linked {filled} references to you"),
-            Err(err) => log::warn!("supervisor: references to you not linked: {err}"),
-        }
-    });
     let default_cap = std::env::var("SOLSTONE_SUPERVISOR_TASK_CAP_SECONDS")
         .ok()
         .and_then(|value| value.parse::<u64>().ok())
@@ -2047,6 +2027,14 @@ pub(crate) async fn boot_and_tick(
             connection.stop().await;
             server.stop().await;
             return Err(abort_pre_ready(&lifecycle, error));
+        }
+    };
+    let mut owner = match OwnerCheck::start(Arc::clone(&admission_root)) {
+        Ok(check) => check,
+        Err(error) => {
+            return Err(
+                abort_published_setup(&lifecycle, &queue, &mut connection, &server, error).await,
+            );
         }
     };
     queue
@@ -2340,6 +2328,7 @@ pub(crate) async fn boot_and_tick(
         last_activity_settle_scan: Instant::now() - Duration::from_secs(60),
         last_activity_media_scan: Instant::now() - Duration::from_secs(60),
         last_index_todo_scan: None,
+        review: ReviewWorker::default(),
         index_checks: None,
         last_scratch_sweep: None,
         last_disk_space_check: None,
@@ -2356,6 +2345,80 @@ pub(crate) async fn boot_and_tick(
     } else {
         Duration::from_secs_f64(DEFAULT_INTERVAL_SECONDS)
     };
+    // Voice setup is served by the app stack. Keep it behind the
+    // decision, but maintain the lease and honour a stop while we wait.
+    let mut renewed = Instant::now();
+    #[cfg(windows)]
+    let mut pending = Vec::new();
+    while !owner.finished() {
+        if let Some(watch) = parent_watch
+            && let ParentWatchStatus::Lost(reason) =
+                watch.check(&solstone_core_system::process::SystemProcessInstanceSource)
+        {
+            drop(owner);
+            return Err(abort_pre_ready_state(
+                &mut state,
+                &lifecycle,
+                RuntimeBootError::ParentLostBeforeReadiness(reason),
+            )
+            .await);
+        }
+        if renewed.elapsed() >= pre_ready_heartbeat_interval {
+            if let Err(error) = renew_pre_ready_heartbeat(&mut lifecycle) {
+                drop(owner);
+                return Err(abort_pre_ready_state(
+                    &mut state,
+                    &lifecycle,
+                    classify_pre_ready_sync_error(error),
+                )
+                .await);
+            }
+            renewed = Instant::now();
+        }
+        let stop = tokio::time::timeout(Duration::from_millis(50), shutdown_signals.wait())
+            .await
+            .ok()
+            .map(tick::SupervisorStopReason::Signal);
+        #[cfg(windows)]
+        let mut stop = stop;
+        #[cfg(windows)]
+        {
+            if tick::host_session_ending(installed_task) {
+                stop = Some(tick::SupervisorStopReason::HostSessionEnd);
+            }
+            for _ in 0..64 {
+                let Ok(Some(message)) =
+                    tokio::time::timeout(Duration::ZERO, state.connection.next_message()).await
+                else {
+                    break;
+                };
+                if tick::service_stop_is_admitted(&state, &message) {
+                    stop = Some(tick::SupervisorStopReason::Signal(
+                        tick::SupervisorSignal::SigTerm,
+                    ));
+                    break;
+                }
+                pending.push(message);
+            }
+        }
+        if let Some(stop_reason) = stop {
+            drop(owner);
+            return Ok(SupervisorOutcome {
+                lifecycle,
+                state,
+                regime: shutdown_regime_for(&stop_reason),
+                stop_reason,
+            });
+        }
+    }
+    if owner.worker.take().expect("owner check").join().is_err() {
+        return Err(abort_pre_ready_state(
+            &mut state,
+            &lifecycle,
+            RuntimeBootError::Startup("owner check panicked".into()),
+        )
+        .await);
+    }
     let startup_sense_child_environment = state.sense_child_environment.clone();
     if let Err(outcome) = start_app_stack(
         &mut state.app_processes,
@@ -2420,6 +2483,11 @@ pub(crate) async fn boot_and_tick(
     ) {
         let startup = RuntimeBootError::Startup(error.to_string());
         return Err(abort_pre_ready_state(&mut state, &lifecycle, startup).await);
+    }
+    state.review.start(&state.journal, true);
+    #[cfg(windows)]
+    for message in pending {
+        tick::handle_message(&mut state, message);
     }
     if !state.no_daily {
         state.discovery.request();
@@ -2659,7 +2727,110 @@ async fn wait_for_callosum_connection(
 /// configured name when nothing matches. An ambiguous or blocked match is left
 /// for the owner. A journal still in setup, or one a restore holds, is left
 /// alone: finishing setup makes the owner's person.
+#[cfg(test)]
 fn ensure_owner_principal(journal: &Path) -> Result<Option<String>, String> {
+    owner_check(journal, &AtomicBool::new(false))
+}
+
+struct OwnerCheck {
+    cancel: Arc<AtomicBool>,
+    worker: Option<std::thread::JoinHandle<()>>,
+}
+impl OwnerCheck {
+    fn finished(&self) -> bool {
+        self.worker
+            .as_ref()
+            .is_none_or(std::thread::JoinHandle::is_finished)
+    }
+
+    fn start(root: Arc<solstone_core_journal_io::JournalRoot>) -> std::io::Result<Self> {
+        let cancel = Arc::new(AtomicBool::new(false));
+        let stopped = cancel.clone();
+        let worker = std::thread::Builder::new()
+            .name("journal-owner".into())
+            .spawn(move || {
+                let Ok(_guard) =
+                    solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(
+                        root.clone(),
+                    )
+                else {
+                    return;
+                };
+                match owner_check(root.canonical_path(), &stopped) {
+                    Ok(Some(id)) => log::info!("supervisor: marked {id} as the journal's owner"),
+                    Ok(None) => {}
+                    Err(error) => log::warn!("supervisor: owner adoption skipped: {error}"),
+                }
+            })?;
+        Ok(Self {
+            cancel,
+            worker: Some(worker),
+        })
+    }
+}
+impl Drop for OwnerCheck {
+    fn drop(&mut self) {
+        self.cancel
+            .store(true, std::sync::atomic::Ordering::Release);
+        super::shutdown::finish_workers_until(Instant::now() + Duration::from_millis(500), || {
+            self.finished()
+        });
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct ReviewWorker {
+    worker: Option<std::thread::JoinHandle<()>>,
+    pending: bool,
+}
+impl ReviewWorker {
+    pub(super) fn finished(&self) -> bool {
+        self.worker
+            .as_ref()
+            .is_none_or(std::thread::JoinHandle::is_finished)
+    }
+    pub(super) fn refresh(&mut self) {
+        self.pending = true;
+    }
+    pub(super) fn tick(&mut self, journal: &Path) {
+        if self.pending && self.finished() {
+            self.start(journal, false);
+        }
+    }
+    fn start(&mut self, journal: &Path, startup: bool) {
+        self.pending = false;
+        let journal = journal.to_owned();
+        match std::thread::Builder::new()
+            .name("journal-name-review".into())
+            .spawn(move || {
+                let Ok(_guard) =
+                    solstone_core_journal_io::whole_journal_restore::begin_target_use(&journal)
+                else {
+                    return;
+                };
+                if startup {
+                    if let Err(err) = solstone_core_entity::sweep_entity_review_policy(&journal) {
+                        log::error!("failed to sweep entity review policy: {err}");
+                    }
+                    match solstone_core_talent_runtime::owner_actors::resolve_owner_actors(&journal)
+                    {
+                        Ok(0) => {}
+                        Ok(filled) => log::info!("supervisor: linked {filled} references to you"),
+                        Err(err) => log::warn!("supervisor: references to you not linked: {err}"),
+                    }
+                } else if let Err(error) =
+                    solstone_core_entity::refresh_entity_review_policy(&journal)
+                {
+                    log::warn!("supervisor: questions about names not looked at again: {error}");
+                }
+            }) {
+            Ok(job) => self.worker = Some(job),
+            Err(error) => log::warn!("could not start name review: {error}"),
+        }
+    }
+}
+
+fn owner_check(journal: &Path, cancel: &AtomicBool) -> Result<Option<String>, String> {
     let setup_finished = solstone_core_journal_config::read_journal_config(journal)
         .map_err(|error| error.to_string())?
         .config
@@ -2672,6 +2843,22 @@ fn ensure_owner_principal(journal: &Path) -> Result<Option<String>, String> {
     if !setup_finished
         || solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(journal)
     {
+        return Ok(None);
+    }
+    let deadline = Instant::now() + solstone_core_journal_io::LockOptions::default().timeout;
+    let _trust = loop {
+        if cancel.load(std::sync::atomic::Ordering::Acquire) {
+            return Ok(None);
+        }
+        match solstone_core_entity::try_hold_entity_trust_lock(journal, Duration::from_millis(50)) {
+            Ok(lock) => break lock,
+            Err(solstone_core_entity::TrustLockError::Busy) if Instant::now() < deadline => {
+                continue;
+            }
+            Err(error) => return Err(error.to_string()),
+        }
+    };
+    if cancel.load(std::sync::atomic::Ordering::Acquire) {
         return Ok(None);
     }
     solstone_core_entity::ensure_configured_principal(journal)
@@ -2705,7 +2892,7 @@ mod tests {
     };
     #[cfg(unix)]
     use std::path::{Path, PathBuf};
-    #[cfg(unix)]
+    #[cfg(any(unix, feature = "full-tests"))]
     use std::sync::atomic::AtomicBool;
     #[cfg(unix)]
     use std::time::Duration;
@@ -2833,6 +3020,32 @@ mod tests {
         )
         .unwrap();
         journal
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn stopping_owner_check_does_not_wait_for_a_profile_edit() {
+        let journal = owner_journal(
+            serde_json::json!({"setup":{"completed_at":1767225600},"identity":{"name":"Jordan Rivera"}}),
+        );
+        let lock = solstone_core_entity::hold_entity_trust_lock(journal.path()).unwrap();
+        let root = journal.path().to_owned();
+        let cancel = std::sync::Arc::new(AtomicBool::new(false));
+        let stopped = cancel.clone();
+        let (done, finished) = std::sync::mpsc::channel();
+        let worker =
+            std::thread::spawn(move || done.send(super::owner_check(&root, &stopped)).unwrap());
+        assert!(
+            finished
+                .recv_timeout(std::time::Duration::from_millis(150))
+                .is_err()
+        );
+        cancel.store(true, std::sync::atomic::Ordering::Release);
+        let result = finished.recv_timeout(std::time::Duration::from_secs(1));
+        drop(lock);
+        worker.join().unwrap();
+        assert_eq!(result.unwrap().unwrap(), None);
+        assert!(!solstone_core_entity::has_journal_principal(journal.path()).unwrap());
     }
 
     #[test]

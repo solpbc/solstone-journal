@@ -159,7 +159,7 @@ impl ShutdownSignals {
         }
     }
 
-    async fn wait(&mut self) -> SupervisorSignal {
+    pub(super) async fn wait(&mut self) -> SupervisorSignal {
         #[cfg(unix)]
         tokio::select! {
             _ = self.terminate.recv() => SupervisorSignal::SigTerm,
@@ -307,7 +307,7 @@ async fn await_host_session_end(
 /// ends the windowless children at once, and only a process it asks first
 /// can clear the lifecycle markers.
 #[cfg(windows)]
-fn host_session_ending(
+pub(super) fn host_session_ending(
     installed_task: Option<&solstone_core_system::process::AdmittedInstalledTaskLaunch>,
 ) -> bool {
     installed_task.is_some_and(|task| task.stop_requested().unwrap_or(false))
@@ -370,6 +370,7 @@ pub(crate) async fn run(
             tick,
         );
         let today = solstone_core_time::day_key(wall.date());
+        state.review.tick(&state.journal);
         stats.tick(&state.journal, &state.queue, tick, wall.timestamp());
         check_index_todo(
             &state.journal,
@@ -1057,7 +1058,10 @@ async fn drain_inbound(state: &mut SupervisorState) -> Option<SupervisorStopReas
 /// This handler is reachable only through the existing authenticated Callosum
 /// transport. Guard metadata cannot itself authenticate a process or borrow a generation.
 #[cfg(windows)]
-fn service_stop_is_admitted(state: &SupervisorState, message: &CallosumEnvelope) -> bool {
+pub(super) fn service_stop_is_admitted(
+    state: &SupervisorState,
+    message: &CallosumEnvelope,
+) -> bool {
     use solstone_core_installation_identity::{
         GuardFields, journal_token_from_path, load_installation_binding, owner_base,
         parse_service_guard_environment, root_token_from_path,
@@ -1116,7 +1120,7 @@ fn service_stop_is_admitted(state: &SupervisorState, message: &CallosumEnvelope)
     loaded.as_ref() == Some(&guard)
 }
 
-fn handle_message(state: &mut SupervisorState, message: CallosumEnvelope) {
+pub(super) fn handle_message(state: &mut SupervisorState, message: CallosumEnvelope) {
     #[cfg(feature = "social-memory-dev")]
     if message.tract == "social" && message.event == "experience_changed" {
         submit_task(
@@ -1226,12 +1230,7 @@ fn handle_think_daily_complete(state: &mut SupervisorState, message: &CallosumEn
     if message.tract != "think" || message.event != "daily_complete" {
         return;
     }
-    let journal = state.journal.clone();
-    std::thread::spawn(move || {
-        if let Err(error) = solstone_core_entity::refresh_entity_review_policy(&journal) {
-            log::warn!("supervisor: questions about names not looked at again: {error}");
-        }
-    });
+    state.review.refresh();
     let heartbeat_pid = state.journal.join("health/heartbeat.pid");
     #[cfg(unix)]
     if let Ok(contents) = std::fs::read_to_string(&heartbeat_pid)
@@ -1672,6 +1671,7 @@ mod tests {
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,
+            review: Default::default(),
             index_checks: None,
             wedge: solstone_core_system::provider_runtime::WedgeState::default(),
             timing: super::super::runtime::SupervisorTiming {

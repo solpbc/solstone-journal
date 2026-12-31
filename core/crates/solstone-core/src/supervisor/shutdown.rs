@@ -200,6 +200,7 @@ impl ShutdownDriver for SupervisorShutdownDriver {
         // add an unbounded join after the final shutdown phase.
         finish_workers_until(deadline, || {
             self.state.discovery.is_finished()
+                && self.state.review.finished()
                 && self
                     .state
                     .index_checks
@@ -515,6 +516,7 @@ mod tests {
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,
+            review: Default::default(),
             index_checks: None,
             wedge: WedgeState::default(),
             timing: SupervisorTiming {
