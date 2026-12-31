@@ -817,6 +817,16 @@ fn process(
                     "connections not checked after an entity change: {error}"
                 ),
             }
+            // Someone saved, or gone, may change which names are hidden.
+            let left =
+                crate::scan::mark_names_left_to_others_admitted(journal, admission, checkpoint)?;
+            if left.len() > scan_turns_min() {
+                enqueue_token(journal, Token::ScanFull)?;
+            } else {
+                for day in left {
+                    enqueue_path(journal, &journal.join(day))?;
+                }
+            }
             Ok(Some("indexed"))
         }
         Some(4) => {

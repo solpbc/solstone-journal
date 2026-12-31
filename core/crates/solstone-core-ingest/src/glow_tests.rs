@@ -2653,6 +2653,47 @@ mod enabled {
         assert_eq!(typed_words(&app).await, without_blocked_person);
     }
 
+    #[tokio::test]
+    async fn glow_bundle_keeps_someone_whose_id_only_reads_like_a_hidden_name() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let person = |id: &str, name: &str, hidden: bool| {
+            let person = json!({"id": id, "name": name, "type": "Person", "blocked": hidden});
+            write_entity_record(dir.path(), id, person, true);
+        };
+        person("hung", "Hưng", false);
+        person("bo_ren", "Bo Ren", false);
+        std::fs::write(
+            dir.path().join("facets/personal/hidden-names.json"),
+            json!({"names": [{"name": "Hung", "hidden_at": "2026-12-10T00:00:00Z"}]}).to_string(),
+        )
+        .unwrap();
+        let word = |word: &str, display: &str, id: &str| {
+            json!({"word": word, "display": display, "kind": "person", "entity_id": id})
+        };
+        let entries = json!([
+            word("hưng", "Hưng", "hung"),
+            word("hung", "Hung", "hung_2"),
+            word("bo", "Bo", "bo_ren")
+        ]);
+        publish_words(
+            dir.path(),
+            json!(["hưng", "hung", "bo"]),
+            Some(json!({"v": 1, "entries": entries}).to_string()),
+            None,
+        );
+        assert_eq!(bundle_words(&app).await, ["hưng", "bo"]);
+        assert_eq!(typed_words(&app).await, ["hưng", "bo"]);
+
+        // Hùng is hidden: Hung is shown once someone else has that name.
+        std::fs::remove_file(dir.path().join("facets/personal/hidden-names.json")).unwrap();
+        person("hung", "Hùng", true);
+        assert_eq!(bundle_words(&app).await, ["bo"]);
+        person("hung_2", "Hung", false);
+        assert_eq!(bundle_words(&app).await, ["hung", "bo"]);
+        assert_eq!(typed_words(&app).await, ["hung", "bo"]);
+    }
+
     /// The bundle checks a word against everything stored about it, and by its
     /// name alone when nothing is.
     #[tokio::test]

@@ -18,7 +18,9 @@ use solstone_core_entity::hidden_names::{
 use solstone_core_entity_matching::EntityNameMatchOutcome;
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::MatchTier;
-use solstone_core_entity_matching::{EntityNameCandidate, KindKeys, NameOf};
+use solstone_core_entity_matching::{
+    EntityNameCandidate, KindKeys, NameOf, NameSpelling, SpellingRelation,
+};
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::{EntityNameMatchOutcome, find_matching_entity_detailed};
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
@@ -475,6 +477,7 @@ fn exclusion_keys_for_facet(
                 polite_guards.allows_polite_base(true, is_principal, base)
             });
     }
+    covered.of(Some("Person")).leave_to_others(&polite_guards);
     Ok(covered)
 }
 
@@ -546,6 +549,9 @@ pub struct DetectedLinkRef<'a> {
     /// The entity's type: a person's days never count for a place of the same
     /// name, nor a place's for a person.
     pub entity_type: Option<&'a str>,
+    /// Its saved record. A person's days are only those of someone who can be
+    /// them, not of everyone whose name has their id.
+    pub identity: &'a Value,
     /// Best YYYYMMDD already known from last_seen and source_day.
     /// Caller has already dropped days later than today.
     pub established_day: Option<&'a str>,
@@ -692,8 +698,19 @@ impl<'a> DetectedLinkDays<'a> {
                 continue;
             };
             let row_type = row.get("type").and_then(Value::as_str);
+            let person = row
+                .get("name")
+                .and_then(Value::as_str)
+                .filter(|_| solstone_core_entity::entity_type_is_person(row_type))
+                .map(NameSpelling::new);
             let distance = |link: &DetectedLinkRef<'_>| {
+                let theirs = person.as_ref().is_none_or(|person| {
+                    !solstone_core_entity::entity_type_is_person(link.entity_type)
+                        || person.to_id_holder(solstone_core_entity::identity_names(link.identity))
+                            == SpellingRelation::Same
+                });
                 solstone_core_entity_matching::type_distance(row_type, link.entity_type)
+                    .filter(|_| theirs)
             };
             // With a place and a person of the name here, a company's row is
             // the place's.
@@ -906,6 +923,7 @@ mod suppression_tests {
                 entity_dir: "a",
                 entity_id: "a",
                 entity_type: None,
+                identity: &serde_json::Value::Null,
                 established_day: Some("20260102"),
             },
             DetectedLinkRef {
@@ -913,6 +931,7 @@ mod suppression_tests {
                 entity_dir: "shared",
                 entity_id: "b",
                 entity_type: None,
+                identity: &serde_json::Value::Null,
                 established_day: None,
             },
             DetectedLinkRef {
@@ -920,6 +939,7 @@ mod suppression_tests {
                 entity_dir: "c",
                 entity_id: "shared",
                 entity_type: None,
+                identity: &serde_json::Value::Null,
                 established_day: None,
             },
             DetectedLinkRef {
@@ -927,6 +947,7 @@ mod suppression_tests {
                 entity_dir: "unseen",
                 entity_id: "unseen",
                 entity_type: None,
+                identity: &serde_json::Value::Null,
                 established_day: None,
             },
         ];
@@ -964,6 +985,7 @@ mod suppression_tests {
                 entity_dir: id,
                 entity_id: id,
                 entity_type: Some(entity_type),
+                identity: &serde_json::Value::Null,
                 established_day,
             }]
         };
@@ -1036,6 +1058,7 @@ mod suppression_tests {
             entity_dir: "ida",
             entity_id: "ida",
             entity_type: None,
+            identity: &serde_json::Value::Null,
             established_day: None,
         }];
 

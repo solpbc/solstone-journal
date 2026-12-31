@@ -279,6 +279,16 @@ fn string_list_field(value: &Value, field: &str) -> Vec<String> {
 
 pub use solstone_core_entity_matching::{entity_type_is_person, entity_type_is_place};
 
+/// The names saved for an entity: its own, then its aliases.
+pub fn identity_names(identity: &Value) -> impl Iterator<Item = &str> {
+    let aliases = identity.get("aka").and_then(Value::as_array);
+    identity
+        .get("name")
+        .into_iter()
+        .chain(aliases.into_iter().flatten())
+        .filter_map(Value::as_str)
+}
+
 /// The live entities by id, to tell whose an id is.
 pub struct LiveTypes<'a> {
     by_id: std::collections::BTreeMap<&'a str, &'a JournalEntity>,
@@ -362,13 +372,14 @@ impl<'a> LiveTypes<'a> {
         entity_type: Option<&str>,
     ) -> Option<String> {
         use solstone_core_entity_matching::{
-            ids_for_name, normalize_resolution_query, type_distance,
+            NameSpelling, SpellingRelation, ids_for_name, normalize_resolution_query, type_distance,
         };
 
         let row_id = row_id.filter(|id| !id.is_empty())?;
-        if solstone_core_entity_matching::entity_type_is_person(entity_type) {
+        let person = entity_type_is_person(entity_type).then(|| NameSpelling::new(name));
+        if person.is_some() {
             use solstone_core_entity_matching::EntityNameMatchOutcome;
-            match self.people.exact(name) {
+            match self.people.exact(name).or_else(|| self.people.same(name)) {
                 Some(EntityNameMatchOutcome::Matched {
                     candidate_index, ..
                 }) => return Some(self.entities[candidate_index].id.clone()),
@@ -382,10 +393,21 @@ impl<'a> LiveTypes<'a> {
             ids.insert(0, row_id.to_owned());
         }
         let distance = |entity: &JournalEntity| type_distance(entity_type, entity.entity_type());
+        // Two people's names can have one id. It is the row's only when its
+        // holder can be the person named.
+        let only_shares_id = |entity: &JournalEntity| {
+            person.as_ref().is_some_and(|person| {
+                entity_type_is_person(entity.entity_type())
+                    && person.to_id_holder(identity_names(&entity.value)) == SpellingRelation::Apart
+            })
+        };
         let saved = ids
             .iter()
             .enumerate()
-            .filter_map(|(order, id)| Some((distance(self.by_id.get(id.as_str())?)?, order)))
+            .filter_map(|(order, id)| {
+                let entity = self.by_id.get(id.as_str())?;
+                Some((distance(entity).filter(|_| !only_shares_id(entity))?, order))
+            })
             .min();
         if let Some((_, order)) = saved {
             return Some(ids.swap_remove(order));
@@ -408,7 +430,15 @@ impl<'a> LiveTypes<'a> {
     }
 }
 
-fn record_entity_value_into_polite_guards(
+/// Whether `value` is a person who isn't hidden and has a name.
+pub(super) fn is_shown_person(value: &Value) -> bool {
+    let text = |key| value.get(key).and_then(Value::as_str);
+    entity_type_is_person(text("type"))
+        && !value.get("blocked").is_some_and(value_is_truthy)
+        && text("name").is_some_and(|name| !name.is_empty() && !is_placeholder_name(name))
+}
+
+pub(super) fn record_entity_value_into_polite_guards(
     guards: &mut solstone_core_entity_matching::PoliteGuards,
     value: &Value,
 ) {
@@ -427,8 +457,8 @@ fn record_entity_value_into_polite_guards(
         .filter_map(Value::as_str);
     if value.get("blocked").is_some_and(value_is_truthy) {
         guards.record_blocked_person_forms(std::iter::once(name).chain(aka));
-    } else if !name.is_empty() && !is_placeholder_name(name) {
-        guards.record_person_forms(
+    } else if is_shown_person(value) {
+        guards.record_saved_person(
             super::lifecycle::identity_is_principal(value),
             std::iter::once(name).chain(aka),
         );

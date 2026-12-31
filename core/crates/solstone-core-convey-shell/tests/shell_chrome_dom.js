@@ -1205,7 +1205,7 @@ asyncCase('more page filter finds a word typed without its accents, joined lette
   const harness = createHarness({ pinned: [] });
   const only = (name, label) => { harness.shell.apps.find((app) => app.name === name).label = label; };
   only('home', 'zz aujourd’hui');
-  only('body', 'zz cœur');
+  only('body', 'zz cœur Þórð');
   only('map', 'zz où');
   only('speakers', 'zz की');
   only('entities', 'zz が');
@@ -1218,7 +1218,7 @@ asyncCase('more page filter finds a word typed without its accents, joined lette
   };
   for (const [name, spellings] of [
     ['home', ["zz aujourd'hui", 'ZZ AUJOURD’HUI']],
-    ['body', ['zz coeur', 'zz cœur', 'ZZ CŒUR']],
+    ['body', ['zz coeur', 'zz cœur', 'ZZ CŒUR', 'zz coeur thord']],
     ['map', ['zz ou', 'zz où', 'zz ou\u0300']],
     ['speakers', ['zz की']],
   ]) {

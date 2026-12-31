@@ -120,6 +120,7 @@ fn detected_link_ref<'a>(
         entity_dir: &scoped.entity_dir,
         entity_id: &scoped.entity_id,
         entity_type: scoped.identity.get("type").and_then(Value::as_str),
+        identity: &scoped.identity,
         established_day: link_established_day(&scoped.relationship, observations, today),
     }
 }
@@ -1338,6 +1339,7 @@ async fn facet_route(
                         .identity
                         .get("type")
                         .and_then(serde_json::Value::as_str),
+                    identity: &entity.identity,
                     established_day,
                 }
             })
@@ -6519,16 +6521,14 @@ fn facet_observation_entity_dir(
         // A note addressed only by name must not fall into another
         // person's folder just because both spellings have the same slug.
         let slug = solstone_core_entity_matching::entity_slug(name);
-        let mut people = solstone_core_entity_matching::PersonNames::default();
-        for other in inclusive()? {
-            if other.relationship_dir == slug
+        let spelling = solstone_core_entity_matching::NameSpelling::new(name);
+        let someone_elses = |other: &solstone_core_facets::ScopedFacetEntity| {
+            other.relationship_dir == slug
                 && solstone_core_entity::entity_type_is_person(other.identity["type"].as_str())
-                && let Some(saved) = other.identity["name"].as_str()
-            {
-                people.add(saved, 0, true);
-            }
-        }
-        if people.possible(name).is_some() {
+                && spelling.to_id_holder(solstone_core_entity::identity_names(&other.identity))
+                    != solstone_core_entity_matching::SpellingRelation::Same
+        };
+        if inclusive()?.iter().any(someone_elses) {
             return Err(solstone_core_facets::FacetEntityWriteError::NameUnclear {
                 name: name.to_owned(),
             });
@@ -7921,6 +7921,7 @@ async fn entity_detail_route(
                 entity_dir: &row.entity_dir,
                 entity_id: &row.entity_id,
                 entity_type: row.identity.get("type").and_then(serde_json::Value::as_str),
+                identity: &row.identity,
                 established_day,
             };
             let detected_days = solstone_core_facets::load_detected_link_days(

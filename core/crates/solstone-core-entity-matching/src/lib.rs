@@ -9,6 +9,7 @@ mod kind;
 mod matcher;
 mod normalize;
 mod slug;
+mod spelling;
 
 pub use batch::{build_name_resolution_map, find_entity_by_email, is_name_variant_match};
 pub use exclusion::{ExclusionKeys, KindKeys, NameProbe};
@@ -35,3 +36,4 @@ pub use normalize::{
     strip_title_suffix_normalized,
 };
 pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug, html_entity};
+pub use spelling::{NameSpelling, SpellingRelation, vowel_signs_differ};

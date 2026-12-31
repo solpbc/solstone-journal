@@ -244,6 +244,7 @@ pub fn daily_summary_lines(
 ) -> Vec<String> {
     let slug = solstone_core_entity_matching::entity_slug(name);
     let key = solstone_core_entity_matching::normalize_resolution_query(name);
+    let spelling = solstone_core_entity_matching::NameSpelling::new(name);
     let mut lines = Vec::new();
     for row in facets {
         let Some(facet) = row.get("facet").and_then(Value::as_str) else {
@@ -261,7 +262,8 @@ pub fn daily_summary_lines(
             )
         };
         // The row for this name as written, else a row that shares its slug.
-        // Never a person's for a place, nor a place's for a person.
+        // Never a person's for a place, nor a place's for a person, nor one
+        // person's for another whose name only reads the same.
         let row_where = |matches: &dyn Fn(&Value) -> bool| {
             solstone_core_facets::detected_row_for(
                 entities.iter().enumerate(),
@@ -272,14 +274,10 @@ pub fn daily_summary_lines(
         let entity = row_where(&|entity| row_name(entity) == key)
             .or_else(|| {
                 row_where(&|entity| {
-                    if entity.get("id").and_then(Value::as_str) != Some(slug.as_str()) {
-                        return false;
-                    }
-                    let mut people = solstone_core_entity_matching::PersonNames::default();
-                    if solstone_core_entity::entity_type_is_person(entity["type"].as_str()) {
-                        people.add(&row_name(entity), 0, true);
-                    }
-                    people.possible(name).is_none()
+                    entity.get("id").and_then(Value::as_str) == Some(slug.as_str())
+                        && (!solstone_core_entity::entity_type_is_person(entity["type"].as_str())
+                            || spelling.to_id_holder(entity["name"].as_str())
+                                == solstone_core_entity_matching::SpellingRelation::Same)
                 })
             })
             .and_then(|index| entities.get(index));
@@ -1615,6 +1613,35 @@ mod tests {
             );
             assert!(!root.join("entities/ambiguities.jsonl").exists());
         }
+    }
+
+    #[test]
+    fn a_person_is_never_given_the_notes_of_one_who_shares_their_slug() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::upsert_detection_segment(
+            root.path(),
+            "work",
+            "20260101",
+            "090000_300",
+            &[solstone_core_facets::DetectedEntityInput {
+                entity_type: "Person".to_owned(),
+                name: "张三".to_owned(),
+                description: "on the call".to_owned(),
+            }],
+        )
+        .unwrap();
+        let facets = [Map::from_iter([(
+            "facet".to_owned(),
+            Value::String("work".to_owned()),
+        )])];
+        let found = |name| {
+            daily_summary_lines(root.path(), "20260101", name, Some("Person"), &facets)
+                .iter()
+                .any(|line| line.contains("on the call"))
+        };
+        assert!(found("张三") && found("张 三"));
+        assert!(!found("章三") && !found("Zhang San"));
     }
 
     #[test]

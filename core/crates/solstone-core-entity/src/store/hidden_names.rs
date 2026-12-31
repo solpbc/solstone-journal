@@ -19,7 +19,7 @@
 //! (`detached_by: "hide"`) or whose entity is hidden (`blocked`). It reads links and entities strictly, and when something it needs
 //! can't be read it answers [`HideUndecidable`] rather than guessing.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -36,7 +36,8 @@ use super::create::journal_identity_names;
 use super::facet_links::{LinkDirs, is_folder_name};
 use super::identity::{IdentityObservation, IdentitySnapshot, observe_entity_identity};
 use super::journal_entities::{
-    entity_type_is_person, load_journal_polite_guards, polite_guards_from_identities,
+    entity_type_is_person, identity_names, is_shown_person, load_journal_polite_guards,
+    polite_guards_from_identities, record_entity_value_into_polite_guards,
 };
 use super::lifecycle::{identity_is_principal, value_is_truthy};
 
@@ -256,20 +257,29 @@ impl HideUndecidable {
             | Self::Entity { path, .. } => path,
         }
     }
+
+    /// What couldn't be read, naming nothing.
+    pub fn what(&self) -> &'static str {
+        match self {
+            Self::HiddenNames { .. } => "the facet's hidden names",
+            Self::Links { .. } => "the facet's entity links",
+            Self::Link { .. } => "an entity link",
+            Self::Entity { .. } => "a hidden entity",
+        }
+    }
 }
 
 impl fmt::Display for HideUndecidable {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (what, path, detail) = match self {
-            Self::HiddenNames { path, detail } => ("the facet's hidden names", path, detail),
-            Self::Links { path, detail } => ("the facet's entity links", path, detail),
-            Self::Link { path, detail } => ("an entity link", path, detail),
-            Self::Entity { path, detail } => ("a hidden entity", path, detail),
-        };
+        let (Self::HiddenNames { detail, .. }
+        | Self::Links { detail, .. }
+        | Self::Link { detail, .. }
+        | Self::Entity { detail, .. }) = self;
         write!(
             formatter,
-            "can't tell what is hidden: {what} at {} can't be read: {detail}",
-            path.display()
+            "can't tell what is hidden: {} at {} can't be read: {detail}",
+            self.what(),
+            self.path().display()
         )
     }
 }
@@ -301,11 +311,6 @@ pub struct HidingEntity {
 }
 
 impl HidingEntity {
-    /// Whether this entity keeps the detected name hidden (exact/slug keys).
-    pub fn covers(&self, name: &str) -> bool {
-        self.keys.contains_without_polite(name)
-    }
-
     fn left_out(&self, asked: NameOf) -> bool {
         asked.leaves_out(PoliteCandidateMeta::typed(
             self.entity_type.as_deref(),
@@ -339,6 +344,8 @@ pub struct HiddenKeys {
     owner: HashSet<String>,
     entities: Vec<HidingEntity>,
     journal: PathBuf,
+    /// What the people linked in the facet who aren't hidden go by, normalized.
+    linked: HashSet<String>,
     polite_guards: OnceLock<Option<PoliteGuards>>,
 }
 
@@ -352,6 +359,7 @@ impl Clone for HiddenKeys {
             owner: self.owner.clone(),
             entities: self.entities.clone(),
             journal: self.journal.clone(),
+            linked: self.linked.clone(),
             polite_guards,
         }
     }
@@ -456,9 +464,26 @@ impl HiddenKeys {
     }
 
     fn entity_probe_inner(&self, probe: &NameProbe<'_>, asked: NameOf) -> Option<&HidingEntity> {
-        if let Some(exact) = self.entities.iter().find(|entity| {
-            !entity.left_out(asked) && entity.keys.contains_probe_without_polite(probe)
-        }) {
+        // A name that only a hidden person's id reads like is shown once
+        // someone else has it. Everyone in the journal is read to tell only
+        // when no one linked in the facet does.
+        let is_someone_elses = || {
+            self.linked.contains(probe.normalized())
+                || (self.polite_guards())
+                    .and_then(|guards| guards.spellings_like(probe.name()))
+                    .is_some_and(|names| names.contains(probe.normalized()))
+        };
+        let covers = |entity: &HidingEntity| {
+            if entity.is_person {
+                entity.keys.covers_name(probe)
+                    || (entity.keys.may_read_as(probe) && !is_someone_elses())
+            } else {
+                entity.keys.contains_probe_without_polite(probe)
+            }
+        };
+        if let Some(exact) =
+            (self.entities.iter()).find(|entity| !entity.left_out(asked) && covers(entity))
+        {
             return Some(exact);
         }
         if !asked.allows_polite() {
@@ -485,6 +510,30 @@ impl HiddenKeys {
     /// The normalized names the owner hid directly in this facet's `hidden-names.json`.
     pub fn owner_names(&self) -> &HashSet<String> {
         &self.owner
+    }
+
+    /// Whether a person is hidden here, and not only names or things.
+    pub fn hides_a_person(&self) -> bool {
+        self.entities.iter().any(|entity| entity.is_person)
+    }
+
+    /// The names, normalized, that the people hidden here leave to a saved
+    /// person who goes by them.
+    pub fn left_to_others(&self, guards: &PoliteGuards) -> BTreeSet<String> {
+        let mut keys = ExclusionKeys::default();
+        for entity in self.entities.iter().filter(|entity| entity.is_person) {
+            keys.add_keys(&entity.keys);
+        }
+        keys.leave_to_others(guards);
+        keys.left_to_others().clone()
+    }
+
+    /// Whether the saved entity `id`, kept in `folder`, is hidden in the facet
+    /// by its id. A person's is compared with ids alone: how their name reads
+    /// may be how someone else's is written.
+    pub fn hides_saved(&self, id: &str, folder: &str, entity_type: Option<&str>) -> bool {
+        (self.entities.iter()).any(|hidden| hidden.id == id || hidden.folder == folder)
+            || (!entity_type_is_person(entity_type) && self.is_hidden_as_written(id, entity_type))
     }
 
     /// Whether the link folder `folder` is marked by a hide.
@@ -638,35 +687,21 @@ fn facet_hidden_keys_inner(
         .collect();
 
     let polite_guards = OnceLock::new();
+    let hides_a_person = entities.iter().any(|entity| entity.is_person);
+    let mut linked = HashSet::new();
+    if hides_a_person {
+        for person in (read.values().flatten()).filter(|read| is_shown_person(read.value())) {
+            linked.extend(identity_names(person.value()).map(normalize_resolution_query));
+        }
+    }
     if let Some(preloaded) = given
-        && entities.iter().any(|entity| entity.is_person)
+        && hides_a_person
     {
         let owner_names = journal_identity_names(journal);
         let mut guards =
             polite_guards_from_identities(preloaded, owner_names.iter().map(String::as_str));
         for snapshot in read.values().flatten() {
-            if entity_type_is_person(snapshot.value().get("type").and_then(Value::as_str)) {
-                let name = snapshot
-                    .value()
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                let aka = snapshot
-                    .value()
-                    .get("aka")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str);
-                if is_hidden_entity(snapshot) {
-                    guards.record_blocked_person_forms(std::iter::once(name).chain(aka));
-                } else if !name.is_empty() && !super::journal_entities::is_placeholder_name(name) {
-                    guards.record_person_forms(
-                        identity_is_principal(snapshot.value()),
-                        std::iter::once(name).chain(aka),
-                    );
-                }
-            }
+            record_entity_value_into_polite_guards(&mut guards, snapshot.value());
         }
         for entity in &entities {
             if entity.is_person {
@@ -680,6 +715,7 @@ fn facet_hidden_keys_inner(
         owner,
         entities,
         journal: journal.to_path_buf(),
+        linked,
         polite_guards,
     })
 }

@@ -942,6 +942,116 @@ fn an_index_rebuilt_after_hides_made_since_it_was_built_leaves_each_out() {
     assert_every_hide_out_of_search(&journal);
 }
 
+const DAY: &str = "facets/work/entities/20260304.jsonl";
+
+/// A day that found Hùng, who is hidden, Hưng, Hung and Alice, in an index
+/// that leaves out every name reading like Hùng's id, as an older build did.
+fn index_that_hides_by_id(name: &str, detached: bool) -> Journal {
+    let journal = Journal::new(name);
+    let link = if detached {
+        json!({"entity_id": "hung", "detached": true, "detached_by": "hide"})
+    } else {
+        json!({"entity_id": "hung"})
+    };
+    journal.link("work", "hung", link);
+    // By a name the id wasn't read from, they hide all the id reads like.
+    journal.entity("hung", "Grace", true);
+    journal.detected("work", "20260304", &["Hùng", "Hưng", "Hung", "Alice"]);
+    journal.scan(true);
+    assert_eq!(found(&journal), ["Alice"]);
+    journal.entity("hung", "Hùng", true);
+    journal
+}
+
+/// The names of the day that are in the index.
+fn found(journal: &Journal) -> Vec<&'static str> {
+    let names = ["Hùng", "Hưng", "Hung", "Alice"];
+    let rows = journal.rows(DAY);
+    rows.iter().map(|(at, _)| names[*at as usize]).collect()
+}
+
+/// Whether search shows the entry it holds for Hung.
+fn search_shows_hung(journal: &Journal) -> bool {
+    let rows = journal.rows(DAY);
+    let (at, text) = rows.iter().find(|(at, _)| *at == 2).unwrap();
+    crate::SearchVisibility::default().admits(journal.path(), DAY, *at, text)
+}
+
+#[test]
+fn days_hidden_with_someone_else_come_back_after_an_upgrade() {
+    for (detached, earlier_step_ran) in [(true, true), (true, false), (false, true)] {
+        let case = format!("{detached}-{earlier_step_ran}");
+        let journal = index_that_hides_by_id(&format!("freed-{case}"), detached);
+        if !earlier_step_ran {
+            journal
+                .conn()
+                .execute("DELETE FROM index_meta WHERE key='hides_left_out'", [])
+                .unwrap();
+        }
+        journal.scan(false);
+        assert_eq!(found(&journal), ["Hưng", "Alice"], "{case}");
+        assert_eq!(journal.scan(false).indexed, 0, "once only: {case}");
+    }
+}
+
+#[test]
+fn a_saved_persons_days_come_and_go_with_them() {
+    let journal = index_that_hides_by_id("freed-saved", true);
+    journal.scan(false);
+    // Neither someone new nor a name that is shown already changes a day.
+    journal.entity("alice", "Alice", false);
+    journal.entity("hung_3", "Hưng", false);
+    assert_eq!(journal.scan(false).indexed, 0);
+
+    journal.entity("hung_2", "Hung", false);
+    journal.scan(false);
+    assert_eq!(found(&journal), ["Hưng", "Hung", "Alice"]);
+    assert!(search_shows_hung(&journal));
+    assert_eq!(journal.scan(false).indexed, 0);
+
+    // Search leaves them out at once, and the next scan the index.
+    fs::remove_dir_all(journal.path().join("entities/hung_2")).unwrap();
+    assert!(!search_shows_hung(&journal));
+    journal.scan(false);
+    assert_eq!(found(&journal), ["Hưng", "Alice"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_day_waits_while_a_hidden_persons_file_cant_be_read() {
+    let journal = index_that_hides_by_id("freed-unread", true);
+    journal.entity("hung_2", "Hung", false);
+    journal.scan(false);
+    assert_eq!(found(&journal), ["Hưng", "Hung", "Alice"]);
+    let entities = journal.path().join("entities");
+    let outside = journal.path().with_extension("people");
+    fs::rename(&entities, &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, &entities).unwrap();
+    let _ = scan_journal(journal.path(), false);
+    fs::remove_file(&entities).unwrap();
+    fs::rename(&outside, &entities).unwrap();
+    assert_eq!(journal.scan(false).indexed, 0);
+    assert_eq!(found(&journal), ["Hưng", "Hung", "Alice"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_day_waits_while_the_journals_people_cant_be_listed() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = index_that_hides_by_id("freed-unlisted", true);
+    journal.entity("hung_2", "Hung", false);
+    journal.scan(false);
+    let entities = journal.path().join("entities");
+    let allow = |mode| fs::set_permissions(&entities, fs::Permissions::from_mode(mode)).unwrap();
+    // Each person's own file can still be read, the hidden one's too.
+    allow(0o300);
+    let left = crate::scan::reindex_names_left_to_others(&journal.conn(), journal.path());
+    allow(0o700);
+    assert!(left.unwrap().is_empty());
+    assert_eq!(journal.scan(false).indexed, 0);
+    assert_eq!(found(&journal), ["Hưng", "Hung", "Alice"]);
+}
+
 /// Hides served by the drain: a directory hint, and a full pass taking turns.
 #[cfg(feature = "full-tests")]
 mod drained {
@@ -966,6 +1076,48 @@ mod drained {
         assert_eq!(journal.stored_mtime(&day), Some(-1));
         assert_eq!(journal.search("annnoteneedle"), [(notes, 0)]);
         assert_eq!(journal.search("cidnoteneedle"), [(later, 0)]);
+    }
+
+    #[test]
+    fn a_saved_persons_days_come_back_with_the_next_entity_update() {
+        let journal = index_that_hides_by_id("freed-update", true);
+        let update = || {
+            enqueue_token(journal.path(), Token::EntitySearch).unwrap();
+            // The update queues the days it finds; the next drain does them.
+            for _ in 0..2 {
+                let report = drain_now(journal.path()).unwrap();
+                assert_eq!(report.failed, 0, "{report:?}");
+            }
+        };
+        update();
+        assert_eq!(found(&journal), ["Hưng", "Alice"]);
+        journal.entity("hung_2", "Hung", false);
+        update();
+        assert_eq!(found(&journal), ["Hưng", "Hung", "Alice"]);
+        fs::remove_dir_all(journal.path().join("entities/hung_2")).unwrap();
+        update();
+        assert_eq!(found(&journal), ["Hưng", "Alice"]);
+    }
+
+    #[test]
+    fn an_entity_update_reads_only_the_days_it_changes_unless_there_are_many() {
+        for (turns_min, full_pass) in [(1, false), (0, true)] {
+            let journal = index_that_hides_by_id(&format!("freed-queue-{turns_min}"), true);
+            // In the same folder, and in no hint: only a full pass reads it.
+            journal.notes("work", "ann", "annnoteneedle");
+            enqueue_token(journal.path(), Token::EntitySearch).unwrap();
+            TEST_SCAN_LIMITS.set(Some(ScanLimits { turns_min, ..TURNS }));
+            let reports = [drain_now(journal.path()), drain_now(journal.path())];
+            TEST_SCAN_LIMITS.set(None);
+            for report in reports {
+                assert_eq!(report.unwrap().failed, 0);
+            }
+            assert_eq!(found(&journal), ["Hưng", "Alice"]);
+            assert_eq!(
+                journal.search("annnoteneedle").len(),
+                usize::from(full_pass)
+            );
+        }
     }
 
     const TURNS: ScanLimits = ScanLimits {

@@ -4561,6 +4561,9 @@ fn consolidate_span_days(
                         }
                     }
                 }
+                owner_or_blocked
+                    .of(Some("Person"))
+                    .leave_to_others(&polite_guards);
                 resolved_identities
             }
             Err(error) => {
@@ -4621,6 +4624,8 @@ fn consolidate_span_days(
     struct ActiveFacetIndex {
         by_norm: ActiveSlots,
         by_id: ActiveSlots,
+        /// Each person's names, by id. Two people's names can have one id.
+        people: std::collections::HashMap<String, Vec<String>>,
     }
 
     impl ActiveFacetIndex {
@@ -4655,7 +4660,13 @@ fn consolidate_span_days(
 
         fn insert_entity(&mut self, target: &ActiveFacetTarget, identity: &Value) {
             Self::insert_slot(&mut self.by_id, target.entity_id.clone(), target);
-            self.insert_norm(&target.entity_id, target);
+            if Side::of(&target.entity_type) == Side::Person {
+                let names = solstone_core_entity::identity_names(identity);
+                self.people
+                    .insert(target.entity_id.clone(), names.map(str::to_owned).collect());
+            } else {
+                self.insert_norm(&target.entity_id, target);
+            }
             if let Some(name) = identity.get("name").and_then(Value::as_str) {
                 self.insert_norm(name, target);
             }
@@ -4708,10 +4719,25 @@ fn consolidate_span_days(
             let norm = solstone_core_entity_matching::normalize_resolution_query(canonical_name);
             let ids =
                 solstone_core_entity_matching::ids_for_name(canonical_name, Some(entity_type));
+            let person = (Side::of(entity_type) == Side::Person)
+                .then(|| solstone_core_entity_matching::NameSpelling::new(canonical_name));
+            let can_be = |slot: &Option<ActiveFacetTarget>| {
+                let (Some(person), Some(target)) = (&person, slot) else {
+                    return true;
+                };
+                self.people.get(&target.entity_id).is_none_or(|names| {
+                    person.to_id_holder(names.iter().map(String::as_str))
+                        == solstone_core_entity_matching::SpellingRelation::Same
+                })
+            };
             let mut found: Option<&ActiveFacetTarget> = None;
             let entries = sides.iter().flat_map(|side| {
                 let named = self.by_norm.get(&(*side, norm.clone()));
-                let held = ids.iter().map(|id| self.by_id.get(&(*side, id.clone())));
+                let held = ids.iter().map(|id| {
+                    self.by_id
+                        .get(&(*side, id.clone()))
+                        .filter(|&slot| can_be(slot))
+                });
                 std::iter::once(named).chain(held).collect::<Vec<_>>()
             });
             for entry in entries.flatten() {
@@ -4846,6 +4872,10 @@ fn consolidate_span_days(
                     .extend(normalized_emails_of(&item.identity));
             }
         }
+
+        detached_or_blocked
+            .of(Some("Person"))
+            .leave_to_others(&polite_guards);
 
         // A person is one address where an exchange gives one, and one name
         // where none does: two senders who share a display name stay two.
@@ -12763,6 +12793,88 @@ fn person_forms_protect_span_observations_and_keep_known_people() {
                     .exists()
             );
         }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_span_files_nobody_under_someone_who_only_shares_their_id() {
+    use serde_json::json;
+    for (id, saved, name, theirs) in [
+        ("shan_ben", "山本", "杉本", Some("shan_ben_2")),
+        ("tran_thuy", "Trần Thủy", "Trần Thúy", None),
+        ("jose", "José", "Jose", None),
+        ("tanaka", "たなか", "Tanaka", None),
+        // An older name of someone renamed since is still theirs.
+        ("jane_smith", "Jane Doe", "Jane Smith", Some("jane_smith")),
+    ] {
+        let root = span_journal();
+        let j = root.path();
+        span_write_entity(j, id, json!({"id":id,"type":"Person","name":saved}));
+        span_write_link(j, "work", id, json!({"entity_id":id}));
+        for day in ["20210510", "20210512"] {
+            span_email(j, day, "100000_0", "a", name, "someone@example.com");
+        }
+        consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+        let has_notes = |id: &str| {
+            j.join("facets/work/entities")
+                .join(id)
+                .join("observations.jsonl")
+                .exists()
+        };
+        assert_eq!(has_notes(id), theirs == Some(id), "{name} for {saved}");
+        assert!(theirs.is_none_or(has_notes), "{name}");
+        let ids = std::iter::once(id).chain(theirs).collect::<BTreeSet<_>>();
+        assert_eq!(span_entity_ids(j), Vec::from_iter(ids), "{name}");
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_span_saves_someone_who_only_shares_the_id_of_the_owner_or_a_hidden_person() {
+    use serde_json::json;
+    let hide = |id: &str| json!({"entity_id":id,"detached":true,"detached_by":"hide"});
+    for (role, facet) in [
+        ("is_principal", "work"),
+        ("blocked", "home"),
+        ("blocked", "work"),
+    ] {
+        let root = span_journal();
+        let j = root.path();
+        solstone_core_facets::create_facet(j, "home", "home", "", "", "", None).unwrap();
+        let mut held = json!({"id":"shan_ben","type":"Person","name":"山本"});
+        held[role] = json!(true);
+        span_write_entity(j, "shan_ben", held);
+        if role == "blocked" {
+            span_write_link(j, facet, "shan_ben", hide("shan_ben"));
+        }
+        for day in ["20210510", "20210512"] {
+            span_email(j, day, "100000_0", "a", "杉本", "someone@example.com");
+        }
+        consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+        assert_eq!(
+            span_entity_ids(j),
+            ["shan_ben", "shan_ben_2"],
+            "{role} {facet}"
+        );
+    }
+    // Someone saved keeps their history though a hidden name reads like theirs.
+    for (hidden, saved) in [("hung", "hung_2"), ("hung_2", "hung")] {
+        let root = span_journal();
+        let j = root.path();
+        for (id, name) in [(hidden, "Hùng"), (saved, "Hung")] {
+            let person = json!({"id":id,"type":"Person","name":name,"blocked":id == hidden});
+            span_write_entity(j, id, person);
+        }
+        span_write_link(j, "work", hidden, hide(hidden));
+        span_write_link(j, "work", saved, json!({"entity_id":saved}));
+        for day in ["20210510", "20210512"] {
+            span_email(j, day, "100000_0", "a", "Hung", "someone@example.com");
+        }
+        consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+        let notes = |id: &str| format!("facets/work/entities/{id}/observations.jsonl");
+        assert!(j.join(notes(saved)).exists(), "{saved}");
+        assert!(!j.join(notes(hidden)).exists(), "{hidden}");
     }
 }
 

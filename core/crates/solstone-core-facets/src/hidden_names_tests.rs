@@ -11,8 +11,9 @@ use serde_json::{Value, json};
 use solstone_core_entity::hidden_names::{HiddenNames, hidden_names_rel, read_hidden_names};
 
 use crate::{
-    FacetEntityWriteError, HiddenNamesError, create_facet, hide_detected_name_at,
-    load_detected_entities_recent_at, merge_hidden_names_locked, unhide_detected_name,
+    FacetEntityWriteError, HiddenNamesError, block_journal_entity, create_facet,
+    delete_journal_entity, hide_detected_name_at, load_detected_entities_recent_at,
+    merge_hidden_names_locked, unhide_detected_name,
 };
 
 const AT: &str = "2026-11-11T07:00:00Z";
@@ -285,4 +286,67 @@ fn a_merge_unions_hidden_names_keeping_the_destinations_entry() {
         fs::read(root.join(hidden_names_rel("home"))).unwrap(),
         before
     );
+}
+
+fn person(root: &Path, id: &str, name: &str, aliases: &[&str]) {
+    let folder = root.join("entities").join(id);
+    fs::create_dir_all(&folder).unwrap();
+    let identity = json!({"id": id, "name": name, "aka": aliases, "type": "Person"});
+    fs::write(folder.join("entity.json"), identity.to_string()).unwrap();
+}
+
+/// A journal where Hùng is linked and four spellings came up in the facet.
+fn hung_came_up(aliases: &[&str]) -> tempfile::TempDir {
+    let journal = journal();
+    let root = journal.path();
+    person(root, "hung", "Hùng", aliases);
+    let link = root.join("facets/work/entities/hung");
+    fs::create_dir_all(&link).unwrap();
+    let relationship = json!({"entity_id": "hung"}).to_string();
+    fs::write(link.join("entity.json"), relationship).unwrap();
+    let names = ["Hùng", "Hưng", "Hung", "Grace Hopper"];
+    detected(root, "work", "20261110", &names);
+    journal
+}
+
+fn is_listed(root: &Path, name: &str) -> bool {
+    listed(root).0.iter().any(|listed| listed == name)
+}
+
+/// Attached or hidden, Hùng takes Hung out of the list too: it may be them
+/// with the mark left off. Neither an alias of their own nor coming up again
+/// makes it someone else.
+#[test]
+fn a_person_takes_only_what_may_be_their_name_out_of_the_list() {
+    for aliases in [&[][..], &["Hung"][..]] {
+        let journal = hung_came_up(aliases);
+        let root = journal.path();
+        for hidden in [false, true] {
+            if hidden {
+                block_journal_entity(root, "hung").unwrap();
+            }
+            assert!(is_listed(root, "Grace Hopper"));
+            assert!(is_listed(root, "Hưng"), "hidden: {hidden}");
+            assert!(!is_listed(root, "Hùng"), "hidden: {hidden}");
+            assert!(!is_listed(root, "Hung"), "{aliases:?}, hidden: {hidden}");
+        }
+    }
+}
+
+#[test]
+fn a_saved_person_keeps_their_spelling_listed_until_they_are_deleted() {
+    for (name, aliases) in [("Hung", &[][..]), ("Trần Văn Minh", &["Hung"][..])] {
+        for hidden in [false, true] {
+            let journal = hung_came_up(&[]);
+            let root = journal.path();
+            if hidden {
+                block_journal_entity(root, "hung").unwrap();
+            }
+            person(root, "someone", name, aliases);
+            assert!(!is_listed(root, "Hùng"));
+            assert!(is_listed(root, "Hung"), "{name} {aliases:?} is saved");
+            delete_journal_entity(root, "someone").unwrap();
+            assert!(!is_listed(root, "Hung"), "{name} {aliases:?} was deleted");
+        }
+    }
 }

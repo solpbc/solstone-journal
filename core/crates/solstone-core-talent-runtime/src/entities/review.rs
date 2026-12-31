@@ -447,10 +447,12 @@ fn known_covers_candidate(
         .iter()
         .zip(candidates)
         .filter(|(known, _)| {
-            !solstone_core_entity_matching::types_apart(
-                days,
-                known.identity.get("type").and_then(Value::as_str),
-            )
+            let known_type = known.identity.get("type").and_then(Value::as_str);
+            // A name that is still here is none of the hidden people's, though
+            // one of them may hold the id it would have.
+            let hidden_person =
+                known.blocked && solstone_core_entity::entity_type_is_person(known_type);
+            !hidden_person && !solstone_core_entity_matching::types_apart(days, known_type)
         })
         .unzip();
     let norm = solstone_core_entity_matching::normalize_resolution_query(name);
@@ -606,9 +608,11 @@ fn alnum_filter_key(value: &str) -> String {
 }
 
 fn same_written_identity_name(a: &str, b: &str) -> bool {
+    use solstone_core_entity_matching::{NameSpelling, SpellingRelation};
     let fa = alnum_filter_key(a);
     let fb = alnum_filter_key(b);
-    !fa.is_empty() && fa == fb
+    (!fa.is_empty() && fa == fb)
+        || NameSpelling::new(a).relation(&NameSpelling::new(b)) == SpellingRelation::Same
 }
 
 fn entity_answers_to_written_name(
@@ -961,6 +965,65 @@ fn reserved_ids_for_promotion(
     effective_reserved
 }
 
+/// The journal's people, to tell a name that can only be someone the owner hid
+/// in any facet. Saving it would bring them back as a second person.
+struct HiddenPeople {
+    matcher: solstone_core_entity_matching::ConfidentMatcher,
+    hidden: Vec<bool>,
+}
+
+impl HiddenPeople {
+    fn among(
+        entities: &[solstone_core_entity::JournalEntity],
+        polite_guards: &solstone_core_entity_matching::PoliteGuards,
+    ) -> Self {
+        let people: Vec<_> = entities
+            .iter()
+            .filter(|entity| solstone_core_entity::entity_type_is_person(entity.entity_type()))
+            .collect();
+        let candidates: Vec<_> = people
+            .iter()
+            .map(|entity| {
+                let entity = entity.resolution_entity();
+                solstone_core_entity_matching::EntityNameCandidate {
+                    id: entity.id,
+                    name: entity.name,
+                    aka: entity.aka,
+                    emails: entity.emails,
+                }
+            })
+            .collect();
+        let meta: Vec<_> = people
+            .iter()
+            .map(|entity| {
+                solstone_core_entity_matching::PoliteCandidateMeta::person(entity.is_principal())
+            })
+            .collect();
+        Self {
+            matcher: solstone_core_entity_matching::ConfidentMatcher::with_explicit_polite_guards(
+                &candidates,
+                &meta,
+                polite_guards.clone(),
+            ),
+            hidden: people.iter().map(|entity| entity.is_blocked()).collect(),
+        }
+    }
+
+    /// Whether everyone a person's `name` is, or may be, is hidden.
+    fn cover(&self, name: &str) -> bool {
+        use solstone_core_entity_matching::{EntityNameMatchOutcome, NameOf};
+        match self.matcher.outcome_for(name, NameOf::PERSON) {
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index, ..
+            }) => self.hidden[candidate_index],
+            Some(EntityNameMatchOutcome::Ambiguous {
+                candidate_indices, ..
+            }) => candidate_indices.iter().all(|index| self.hidden[*index]),
+            Some(EntityNameMatchOutcome::NoMatch) | None => false,
+        }
+    }
+}
+
 struct WindowRow {
     day: String,
     name: String,
@@ -1038,6 +1101,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     // matches, is never promoted behind the owner's back.
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal, facet)
         .map_err(|error| error.to_string())?;
+    let hidden_people = HiddenPeople::among(&all_entities, &polite_guards);
     let live = solstone_core_entity::LiveTypes::of(&all_entities);
     let mut window_rows = Vec::new();
     for review_day in review_days(day) {
@@ -1089,6 +1153,9 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
                             &known_confident_matcher,
                             &owner,
                         )));
+            if entity_type == "Person" && !is_owner && hidden_people.cover(name) {
+                continue;
+            }
             window_rows.push(WindowRow {
                 day: review_day.clone(),
                 name: name.to_owned(),
@@ -2270,7 +2337,16 @@ pub fn prepare_publication(
         }
         let existing_entities =
             solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?;
-        if candidate_type == "Person" && batch_claims.people.possible(canonical_name).is_some() {
+        // Someone can be hidden while the review is out.
+        let hidden = || {
+            let owner_names = solstone_core_entity::journal_identity_names(journal);
+            let guards =
+                saved_polite_guards(&existing_entities, owner_names.iter().map(String::as_str));
+            HiddenPeople::among(&existing_entities, &guards).cover(canonical_name)
+        };
+        if candidate_type == "Person"
+            && (batch_claims.people.possible(canonical_name).is_some() || hidden())
+        {
             skipped += 1;
             continue;
         }
@@ -2282,7 +2358,7 @@ pub fn prepare_publication(
             &batch_canonical_keys,
             &existing_entities,
         );
-        let promotion = solstone_core_facets::prepare_review_promotion_with_reserved_ids(
+        let promotion = match solstone_core_facets::prepare_review_promotion_with_reserved_ids(
             journal,
             facet,
             candidate_type,
@@ -2292,7 +2368,17 @@ pub fn prepare_publication(
             batch_principal_taken,
             batch_claims.seen_by(candidate_type),
             &effective_reserved,
-        )?;
+        ) {
+            // Nothing says which of them it is, today or on a later try.
+            Err(error)
+                if error.kind()
+                    == Some(solstone_core_entity::ReviewOwnerConflictKind::NameMatchesMultiple) =>
+            {
+                skipped += 1;
+                continue;
+            }
+            promotion => promotion?,
+        };
         // A merged entity is never created again. A name a live entity
         // carries (one the owner added again under a new id) resolves to that
         // entity and is promoted as usual, and a name kept from a deleted one
@@ -3250,6 +3336,221 @@ mod tests {
         assert!(grace.value()["aka"].as_array().is_none_or(Vec::is_empty));
     }
 
+    /// The journal with one person saved in `home` as `held`, and `name`
+    /// coming up in `work` beside Grace Hopper.
+    fn journal_with(held: Value, name: &str) -> tempfile::TempDir {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for facet in ["home", "work"] {
+            solstone_core_facets::create_facet(root, facet, facet, "", "", "", None).unwrap();
+        }
+        let id = held["id"].as_str().unwrap();
+        for (path, value) in [
+            (format!("entities/{id}"), held.clone()),
+            (
+                format!("facets/home/entities/{id}"),
+                serde_json::json!({"entity_id": id}),
+            ),
+        ] {
+            fs::create_dir_all(root.join(&path)).unwrap();
+            fs::write(root.join(path).join("entity.json"), value.to_string()).unwrap();
+        }
+        for day in ["20260101", "20260102"] {
+            detect(root, day, name);
+            detect(root, day, "Grace Hopper");
+        }
+        journal
+    }
+
+    fn promotion_of(name: &str) -> String {
+        serde_json::json!({
+            "promotions": [
+                {"name": name, "description": "A colleague.", "promote": true, "aliases": []}
+            ],
+            "merges": []
+        })
+        .to_string()
+    }
+
+    fn promote(root: &Path, name: &str) {
+        apply_result(root, &promotion_of(name), "work", "20260103").unwrap();
+    }
+
+    /// Whom the review that is out links `name` to.
+    fn publishes(root: &Path, name: &str, prepared: &PreparedTalent) -> Vec<String> {
+        prepare_publication(root, &promotion_of(name), "work", "20260103", prepared)
+            .unwrap()
+            .into_iter()
+            .filter_map(|action| match action {
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    Some(change.entity_id)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn save_person(root: &Path, id: &str, name: &str, hidden: bool) {
+        let person = serde_json::json!({"id":id,"name":name,"type":"Person","blocked":hidden});
+        solstone_core_entity::save_entity_identity(root, id, &person, None).unwrap();
+    }
+
+    #[test]
+    fn a_name_is_promoted_as_the_person_who_has_it_whoever_holds_its_id() {
+        for (name, own, other) in [
+            ("Nguyễn Thị Hoà", "Nguyễn Thị Hòa", "Nguyễn Thị Hoa"),
+            ("José García.", "José García", "Jose Garcia"),
+            ("山 本", "山本", "杉本"),
+            ("عل\u{64a}", "عل\u{6cc}", "Ly"),
+        ] {
+            let plain = solstone_core_entity_matching::entity_slug(name);
+            let numbered = format!("{plain}_2");
+            for (own_id, other_id) in [(&plain, &numbered), (&numbered, &plain)] {
+                let held = serde_json::json!({"id":own_id,"name":own,"type":"Person"});
+                let journal = journal_with(held, name);
+                let root = journal.path();
+                save_person(root, other_id, other, false);
+                let prepared = review_that_is_out(root, "20260103");
+                let case = format!("{name} at {own_id}");
+                assert_eq!(
+                    publishes(root, name, &prepared),
+                    [own_id.as_str()],
+                    "{case}"
+                );
+                promote(root, name);
+                assert_eq!(work_entity_ids(root), [own_id.as_str()], "{case}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_name_two_people_have_is_passed_over_and_the_day_is_done() {
+        for name in ["José García", "José García."] {
+            let held =
+                serde_json::json!({"id":"jose_garcia_2","name":"José García","type":"Person"});
+            let journal = journal_with(held, name);
+            let root = journal.path();
+            save_person(root, "jose_garcia_3", "José García", false);
+            let prepared = review_that_is_out(root, "20260103");
+            assert!(publishes(root, name, &prepared).is_empty(), "{name}");
+            assert_eq!(publishes(root, "Grace Hopper", &prepared), ["grace_hopper"]);
+        }
+    }
+
+    #[test]
+    fn a_person_hidden_while_the_review_is_out_is_not_promoted() {
+        let held = serde_json::json!({"id":"tian_zhong","name":"田中","type":"Person"});
+        let journal = journal_with(held, "田中さん");
+        let root = journal.path();
+        let prepared = review_that_is_out(root, "20260103");
+        assert_eq!(publishes(root, "田中さん", &prepared).len(), 1);
+        save_person(root, "tian_zhong", "田中", true);
+        assert!(publishes(root, "田中さん", &prepared).is_empty());
+        assert_eq!(publishes(root, "Grace Hopper", &prepared), ["grace_hopper"]);
+    }
+
+    #[test]
+    fn someone_who_only_shares_an_id_is_promoted_as_a_new_person() {
+        for held in [
+            serde_json::json!({"id":"shan_ben","name":"山本","type":"Person"}),
+            serde_json::json!({"id":"shan_ben","name":"田中","type":"Person"}),
+            serde_json::json!({"id":"shan_ben","name":"山本","type":"Person","blocked":true}),
+        ] {
+            let journal = journal_with(held.clone(), "杉本");
+            let root = journal.path();
+            assert!(eligible_names(root, "20260103").contains(&"杉本".to_owned()));
+            let prepared = solstone_core_facets::prepare_review_promotion(
+                root,
+                "work",
+                "Person",
+                "杉本",
+                "A colleague.",
+                &[],
+                false,
+                &BTreeMap::new(),
+            )
+            .unwrap();
+            assert_eq!(prepared.identity.unwrap().entity_id, "shan_ben_2", "{held}");
+            promote(root, "杉本");
+            let named = |id: &str| {
+                solstone_core_entity::read_entity_identity(root, id)
+                    .unwrap()
+                    .unwrap()
+                    .value()["name"]
+                    .clone()
+            };
+            assert_eq!(named("shan_ben"), held["name"]);
+            assert_eq!(named("shan_ben_2"), "杉本");
+        }
+    }
+
+    #[test]
+    fn a_name_that_may_be_a_hidden_persons_is_not_promoted() {
+        for (id, hidden, name) in [
+            ("jose", "José", "Jose"),
+            ("jose", "José", "José"),
+            ("hung", "Hùng", "Hưng"),
+            ("wang_wei", "王伟", "Wang Wei"),
+            ("tian_zhong", "田中", "田中さん"),
+        ] {
+            let held = serde_json::json!({"id":id,"name":hidden,"type":"Person","blocked":true});
+            let journal = journal_with(held, name);
+            let root = journal.path();
+            assert_eq!(eligible_names(root, "20260103"), ["Grace Hopper"], "{name}");
+            promote(root, name);
+            let saved = fs::read_dir(root.join("entities"))
+                .unwrap()
+                .filter(|entry| entry.as_ref().unwrap().path().is_dir())
+                .count();
+            assert_eq!(saved, 1, "{name}");
+            assert!(!root.join("facets/work/entities").join(id).exists());
+        }
+        // Someone else goes by it, so it is theirs.
+        let held = serde_json::json!({"id":"jose_2","name":"José","type":"Person","blocked":true});
+        let journal = journal_with(held, "Jose");
+        save(journal.path(), "Jose", "Person");
+        assert!(eligible_names(journal.path(), "20260103").contains(&"Jose".to_owned()));
+    }
+
+    #[test]
+    fn a_name_near_a_hidden_persons_is_reviewed_only_once_someone_else_has_it() {
+        for (hidden, other) in [("hung", "hung_2"), ("hung_2", "hung")] {
+            let held =
+                serde_json::json!({"id":hidden,"name":"Hùng","type":"Person","blocked":true});
+            let journal = journal_with(held, "Hưng");
+            let root = journal.path();
+            let link = root.join("facets/work/entities").join(hidden);
+            fs::create_dir_all(&link).unwrap();
+            let hide = serde_json::json!({"entity_id":hidden,"detached":true,"detached_by":"hide"});
+            fs::write(link.join("entity.json"), hide.to_string()).unwrap();
+            for day in ["20260101", "20260102"] {
+                detect(root, day, "Hung");
+            }
+            assert_eq!(eligible_names(root, "20260103"), ["Grace Hopper"]);
+
+            // With nothing else to ask about, the day is done.
+            solstone_core_facets::hide_detected_name(root, "work", "Grace Hopper").unwrap();
+            let inputs = build_review_inputs(root, "work", "20260103").unwrap();
+            assert!(inputs.eligible.is_empty() && inputs.hints.is_empty());
+            let config = serde_json::json!({"day":"20260103","facet":"work"});
+            let prepared = PreparedTalent::new(
+                "entities:entities_review".into(),
+                config.as_object().unwrap().clone(),
+            );
+            let context = ExecutionContext {
+                journal: root.to_path_buf(),
+            };
+            assert_eq!(
+                gate(&prepared, &context).unwrap(),
+                GateDecision::Skip("no_candidates".to_owned())
+            );
+
+            let person = serde_json::json!({"id":other,"name":"Hung","type":"Person"});
+            solstone_core_entity::save_entity_identity(root, other, &person, None).unwrap();
+            assert_eq!(eligible_names(root, "20260103"), ["Hung"], "{other}");
+        }
+    }
+
     #[test]
     fn a_name_the_owner_hid_is_not_promoted_and_comes_back_on_unhide() {
         let root = tempfile::tempdir().unwrap();
@@ -3492,12 +3793,12 @@ mod tests {
         root
     }
 
-    fn review_and_publish(root: &Path, promotions: Value) {
-        use crate::{ExecutionContext, PreparedTalent};
+    /// The review of `day` as it is while the model answers it.
+    fn review_that_is_out(root: &Path, day: &str) -> PreparedTalent {
         let prepared = PreparedTalent::new(
             "entities:entities_review".to_owned(),
             serde_json::json!({
-                "day": "20260108",
+                "day": day,
                 "facet": "work",
                 "type": "generate",
                 "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
@@ -3510,7 +3811,11 @@ mod tests {
             journal: root.to_path_buf(),
         };
         let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
-        let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+        crate::daily_prepare::thaw(&packet).unwrap().0
+    }
+
+    fn review_and_publish(root: &Path, promotions: Value) {
+        let prepared = review_that_is_out(root, "20260108");
         let output = serde_json::json!({"promotions": promotions, "merges": []}).to_string();
         for action in prepare_publication(root, &output, "work", "20260108", &prepared).unwrap() {
             match action {
@@ -3590,29 +3895,12 @@ mod tests {
 
     #[test]
     fn a_name_hidden_after_the_review_was_prepared_is_not_promoted() {
-        use crate::{ExecutionContext, PreparedTalent};
         let root = owner_journal();
         for day in ["20260106", "20260107"] {
             detect(root.path(), day, "Grace Hopper");
             detect(root.path(), day, "Alan Turing");
         }
-        let prepared = PreparedTalent::new(
-            "entities:entities_review".to_owned(),
-            serde_json::json!({
-                "day": "20260108",
-                "facet": "work",
-                "type": "generate",
-                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
-            })
-            .as_object()
-            .unwrap()
-            .clone(),
-        );
-        let context = ExecutionContext {
-            journal: root.path().to_path_buf(),
-        };
-        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
-        let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+        let prepared = review_that_is_out(root.path(), "20260108");
         // While the model is thinking, the owner hides one of the names.
         solstone_core_facets::hide_detected_name(root.path(), "work", "Grace Hopper").unwrap();
         let hidden = serde_json::json!({"promotions": [
@@ -7031,7 +7319,7 @@ mod tests {
             })
             .to_string();
 
-            // 1a. Blocked entity in `home` must refuse promotion (never mint `_2`).
+            // 1a. Blocked entity in `home` must never be offered or promoted (never mint `_2`).
             let setup_blocked = || {
                 let root = tempfile::tempdir().unwrap();
                 solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
@@ -7064,47 +7352,7 @@ mod tests {
                 }
                 root
             };
-            let rb_prep = setup_blocked();
-            let pt = PreparedTalent::new(
-                "entities:entities_review".to_owned(),
-                serde_json::json!({
-                    "day": "20260110",
-                    "facet": "work",
-                    "type": "generate",
-                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
-                })
-                .as_object()
-                .unwrap()
-                .clone(),
-            );
-            let pkt = crate::daily_prepare::freeze(
-                pt,
-                &ExecutionContext {
-                    journal: rb_prep.path().to_path_buf(),
-                },
-            )
-            .unwrap();
-            let (thawed, _) = crate::daily_prepare::thaw(&pkt).unwrap();
-            let err =
-                prepare_publication(rb_prep.path(), &promote_output, "work", "20260110", &thawed)
-                    .expect_err("blocked entity must refuse promotion");
-            assert!(
-                matches!(
-                    err,
-                    solstone_core_entity::ReviewOwnerError::Conflict {
-                        kind: solstone_core_entity::ReviewOwnerConflictKind::PromotedEntityBlocked,
-                        ..
-                    }
-                ),
-                "{entity_id}: {err:?}"
-            );
-            assert!(
-                !rb_prep
-                    .path()
-                    .join(format!("entities/{duplicate_id}"))
-                    .exists(),
-                "{entity_id}: prepare_publication must not mint {duplicate_id}"
-            );
+            assert!(eligible_names(setup_blocked().path(), "20260110").is_empty());
 
             let rb_apply = setup_blocked();
             apply_result(rb_apply.path(), &promote_output, "work", "20260110").unwrap();

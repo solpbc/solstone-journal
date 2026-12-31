@@ -1011,3 +1011,221 @@ fn placeholder_and_non_entity_person_labels_decline_and_never_respawn() {
         assert!(matches!(err, FacetEntityWriteError::Io(_)), "got {err:?}");
     }
 }
+
+#[test]
+fn someone_who_only_shares_an_id_is_saved_as_a_new_person() {
+    for (taken, free) in [("shan_ben", "shan_ben_2"), ("shan_ben_2", "shan_ben")] {
+        // Saved, renamed since, hidden in another facet, and the owner.
+        for held in [
+            json!({"name": "山本"}),
+            json!({"name": "田中"}),
+            json!({"name": "山本", "blocked": true}),
+            json!({"name": "山本", "is_principal": true}),
+        ] {
+            let temporary = tempfile::tempdir().unwrap();
+            let root = temporary.path();
+            create_test_facet(root, "work");
+            create_test_facet(root, "home");
+            write_json(
+                root,
+                "config/journal.json",
+                &json!({"identity": {"name": "山本"}}),
+            );
+            let mut identity = held.clone();
+            identity["id"] = json!(taken);
+            identity["type"] = json!("Person");
+            write_identity(root, taken, identity.clone());
+            write_link(root, "home", taken, json!({"entity_id": taken}));
+            for again in [false, true] {
+                let outcome =
+                    create_or_attach_facet_entity(root, "work", "Person", "杉本", "note").unwrap();
+                let id = match &outcome {
+                    FacetEntityEnsureOutcome::Created { entity_id, .. } if !again => entity_id,
+                    FacetEntityEnsureOutcome::AlreadyAttached { entity_id, .. } if again => {
+                        entity_id
+                    }
+                    other => panic!("{held} at {taken}: {other:?}"),
+                };
+                assert_eq!(id, free, "{held}");
+            }
+            let kept = read_json(root, &format!("entities/{taken}/entity.json"));
+            assert_eq!(kept, identity);
+            let saved = read_json(root, &format!("entities/{free}/entity.json"));
+            assert_eq!(saved["name"], "杉本");
+            assert_ne!(saved["is_principal"], true);
+        }
+    }
+}
+
+#[test]
+fn a_name_that_may_be_someones_is_neither_saved_nor_attached() {
+    for (saved, name) in [
+        ("José", "Jose"),
+        ("Hùng", "Hưng"),
+        ("Hùng", "Hưng."),
+        ("王伟", "Wang Wei"),
+        ("Tanaka", "たなか"),
+    ] {
+        for (id, hidden) in [
+            ("one", false),
+            ("one", true),
+            ("plain", false),
+            ("plain", true),
+        ] {
+            let slug = solstone_core_entity_matching::entity_slug(saved);
+            let id = if id == "plain" { slug.as_str() } else { id };
+            let temporary = tempfile::tempdir().unwrap();
+            let root = temporary.path();
+            create_test_facet(root, "work");
+            create_test_facet(root, "home");
+            write_identity(
+                root,
+                id,
+                json!({"id": id, "name": saved, "type": "Person", "blocked": hidden}),
+            );
+            write_link(root, "home", id, json!({"entity_id": id}));
+            assert_ensure_declined_and_nothing_written(root, "Person", name);
+            assert_exists_and_nothing_written(root, "Person", name);
+        }
+    }
+}
+
+#[test]
+fn a_saved_person_is_attached_by_their_own_name_or_an_old_plain_one() {
+    for (id, saved, name) in [
+        ("shan_ben", "山本", "山 本"),
+        ("jane_smith", "Jane Doe", "Jane Smith"),
+        ("tanaka", "たなか", "たなか"),
+    ] {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        // A name the owner hid hides that name, and no one whose id reads so.
+        crate::hide_detected_name(root, "work", "Tanaka").unwrap();
+        write_identity(root, id, json!({"id": id, "name": saved, "type": "Person"}));
+        let outcome = create_or_attach_facet_entity(root, "work", "Person", name, "note").unwrap();
+        assert!(
+            matches!(&outcome, FacetEntityEnsureOutcome::Attached { entity_id, .. }
+                if entity_id == id),
+            "{name}: {outcome:?}"
+        );
+    }
+}
+
+#[test]
+fn someone_is_saved_where_a_person_who_shares_their_id_is_hidden() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    create_test_facet(root, "work");
+    let hidden = json!({"id": "shan_ben", "name": "山本", "type": "Person", "blocked": true});
+    write_identity(root, "shan_ben", hidden);
+    let link = json!({"entity_id": "shan_ben", "detached": true, "detached_by": "hide"});
+    write_link(root, "work", "shan_ben", link);
+    assert_ensure_declined_and_nothing_written(root, "Person", "Shan Ben");
+    let outcome = create_or_attach_facet_entity(root, "work", "Person", "杉本", "note").unwrap();
+    assert!(
+        matches!(&outcome, FacetEntityEnsureOutcome::Created { entity_id, .. }
+            if entity_id == "shan_ben_2"),
+        "{outcome:?}"
+    );
+}
+
+#[test]
+fn a_review_finds_the_person_who_has_the_name_whoever_holds_its_id() {
+    for (name, own, other) in [
+        ("Nguyễn Thị Hoà", "Nguyễn Thị Hòa", "Nguyễn Thị Hoa"),
+        ("José García.", "José García", "Jose Garcia"),
+        ("山 本", "山本", "杉本"),
+        // The other was called this once.
+        ("Jane Smith.", "Jane Smith", "Jane Doe"),
+    ] {
+        let plain = solstone_core_entity_matching::entity_slug(name);
+        let numbered = format!("{plain}_2");
+        for (own_id, other_id) in [(&plain, &numbered), (&numbered, &plain)] {
+            for other_is_linked in [false, true] {
+                let case = format!("{name} at {own_id}, {other_is_linked}");
+                let temporary = tempfile::tempdir().unwrap();
+                let root = temporary.path();
+                create_test_facet(root, "work");
+                for (id, saved) in [(own_id, own), (other_id, other)] {
+                    write_identity(root, id, json!({"id": id, "name": saved, "type": "Person"}));
+                }
+                if other_is_linked {
+                    write_link(root, "work", other_id, json!({"entity_id": other_id}));
+                }
+                let promotion = review_promotion(root, name).unwrap();
+                assert_eq!(&promotion.attachment.entity_id, own_id, "{case}");
+                assert_eq!(promotion.identity, None, "{case}");
+                // The review is made again when that person changes meanwhile.
+                let state = || {
+                    crate::review_promotion_snapshot_typed(root, "work", Some("Person"), name)
+                        .unwrap()
+                };
+                let before = state();
+                let told = json!({"id": own_id, "name": own, "type": "Person", "aka": ["Kit"]});
+                write_identity(root, own_id, told);
+                assert_ne!(state(), before, "{case}");
+                let attached =
+                    crate::attach_or_reactivate_entity(root, "work", "Person", name, "note")
+                        .unwrap();
+                assert_eq!(
+                    attached.relationship["entity_id"],
+                    own_id.as_str(),
+                    "{case}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_review_leaves_a_name_that_may_be_someone_elses() {
+    for (name, saved) in [
+        // Which of the two is it?
+        (
+            "José García.",
+            [("one", "José García"), ("two", "José García")],
+        ),
+        // Whoever holds the id may be them.
+        (
+            "José García",
+            [("jose_garcia", "Jose Garcia"), ("ada", "Ada")],
+        ),
+    ] {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        for (id, saved) in saved {
+            write_identity(root, id, json!({"id": id, "name": saved, "type": "Person"}));
+        }
+        assert_eq!(
+            review_promotion(root, name).unwrap_err().kind(),
+            Some(solstone_core_entity::ReviewOwnerConflictKind::NameMatchesMultiple),
+            "{name}"
+        );
+        assert!(
+            matches!(
+                crate::attach_or_reactivate_entity(root, "work", "Person", name, "note"),
+                Err(FacetEntityWriteError::EntityExists { .. })
+            ),
+            "{name}"
+        );
+        assert_eq!(fs::read_dir(root.join("entities")).unwrap().count(), 2);
+    }
+}
+
+fn review_promotion(
+    root: &Path,
+    name: &str,
+) -> Result<crate::PreparedReviewPromotion, solstone_core_entity::ReviewOwnerError> {
+    crate::prepare_review_promotion(
+        root,
+        "work",
+        "Person",
+        name,
+        "note",
+        &[],
+        false,
+        &std::collections::BTreeMap::new(),
+    )
+}

@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 
 use super::*;
 use crate::db::{db_path, prune_by_paths};
-use crate::scan::{rebuild_edges, rescan_file};
+use crate::scan::{rebuild_edges, rescan_file, scan_journal};
 
 const GOLDEN: &str = include_str!("../../../fixtures/calendar_notes/golden.jsonl");
 const CALENDAR: &str = "phone_calendar";
@@ -447,6 +447,32 @@ fn an_invite_to_a_hidden_persons_address_is_no_longer_a_namesakes() {
     hide(false);
     assert_eq!(invited(), ["sam_rivera_2"]);
     assert_eq!(journal.links(), [link("sam_rivera_2", "design review")]);
+}
+
+#[test]
+fn a_light_rescan_looks_again_at_the_guests_an_older_version_matched() {
+    let journal = Journal::new();
+    journal.people();
+    journal.save("20261019", "094200_300", &meeting(json!({})));
+    scan_journal(journal.path(), false).unwrap();
+    let links = journal.links();
+    assert!(!links.is_empty());
+    let conn = Connection::open(db_path(journal.path())).unwrap();
+    conn.execute(
+        "DELETE FROM edges WHERE source=?",
+        [CALENDAR_NOTE_EDGE_SOURCE],
+    )
+    .unwrap();
+    let aged = conn
+        .execute(
+            "UPDATE edge_files SET mtime=1 WHERE path='edges:extractor'",
+            [],
+        )
+        .unwrap();
+    assert_eq!(aged, 1);
+    drop(conn);
+    scan_journal(journal.path(), false).unwrap();
+    assert_eq!(journal.links(), links);
 }
 
 #[test]

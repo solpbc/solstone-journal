@@ -584,3 +584,153 @@ fn hidden_person_polite_keys_respect_conflicting_titles_and_colliding_principals
     assert!(!combined.cover("山田さん", person));
     assert!(!combined.cover("김민수 씨", person));
 }
+
+/// Save a person under `id` by the first of `names`, the rest their aliases.
+/// A hidden one is linked in the facet.
+fn person(journal: &Journal, id: &str, names: &[&str], hidden: bool) {
+    let identity = json!({
+        "id": id, "name": names[0], "aka": names[1..], "type": "Person", "blocked": hidden
+    });
+    journal.entity(id, identity.to_string().as_bytes());
+    if hidden {
+        let link = json!({"entity_id": id, "detached": true, "detached_by": "hide"});
+        journal.link(id, link);
+    }
+}
+
+fn is_hidden(journal: &Journal, name: &str) -> bool {
+    let keys = facet_hidden_keys(&journal.0, "work").unwrap();
+    let hidden = keys.is_hidden_typed(name, Some("Person"));
+    assert_eq!(keys.is_hidden(name), hidden, "{name}, of no type");
+    hidden
+}
+
+#[test]
+fn hiding_a_person_hides_what_may_be_their_name_and_nobody_else() {
+    for (names, hidden, shown) in [
+        (
+            &["Hùng"][..],
+            &["Hung", "HÙNG", "hung"][..],
+            &["Hưng", "HƯNG"][..],
+        ),
+        (
+            &["Nguyễn Phượng"],
+            &["Nguyen Phuong", "Nguyễn Phuong"],
+            &["Nguyễn Phương"],
+        ),
+        (&["Jose Muñoz"], &["José Muñoz", "Jose Munoz"], &[]),
+        (&["Dvořák"], &["Dvorák", "Dvorak"], &[]),
+        (&["山本"], &["Shan Ben", "山本さん"], &["杉本", "杉本さん"]),
+        (&["高橋"], &["髙橋", "Gao Qiao"], &[]),
+        (&["ゆき"], &["ユキ", "Yuki"], &[]),
+        (&["Юлия"], &["Юлія"], &[]),
+        (&["张伟", "張偉"], &["張偉"], &["章伟"]),
+    ] {
+        let journal = Journal::new();
+        let id = solstone_core_entity_matching::entity_slug(names[0]);
+        person(&journal, &id, names, true);
+        assert!(is_hidden(&journal, names[0]), "{names:?}");
+        for name in hidden {
+            assert!(is_hidden(&journal, name), "{name} with {names:?}");
+        }
+        for name in shown {
+            assert!(!is_hidden(&journal, name), "{name} with {names:?}");
+        }
+    }
+    // Renamed since: none of their names says what the id was read from.
+    let journal = Journal::new();
+    person(&journal, "shan_ben", &["田中"], true);
+    for name in ["田中", "山本", "杉本"] {
+        assert!(is_hidden(&journal, name), "{name}");
+    }
+}
+
+#[test]
+fn a_spelling_someone_else_has_is_shown_while_they_have_it() {
+    for (held, spelling) in [("Hùng", "Hung"), ("ゆき", "ユキ")] {
+        let plain = solstone_core_entity_matching::entity_slug(held);
+        let numbered = format!("{plain}_2");
+        for (hidden, other) in [(&plain, &numbered), (&numbered, &plain)] {
+            let journal = Journal::new();
+            person(&journal, hidden, &[held], true);
+            // A numbered id doesn't read like the name, so it hides less.
+            let without = hidden == &plain;
+            assert_eq!(is_hidden(&journal, spelling), without, "{hidden}");
+            for names in [&[spelling][..], &["Trần Minh", spelling]] {
+                person(&journal, other, names, false);
+                assert!(!is_hidden(&journal, spelling), "{names:?}");
+                assert!(!is_hidden(&journal, &spelling.to_uppercase()));
+                assert!(is_hidden(&journal, held));
+            }
+            // They lose the name, are hidden, are a company, or are gone.
+            person(&journal, other, &["Trần Minh"], false);
+            assert_eq!(is_hidden(&journal, spelling), without, "renamed");
+            let identity =
+                json!({"id": other, "name": spelling, "type": "Person", "blocked": true});
+            journal.entity(other, identity.to_string().as_bytes());
+            assert_eq!(is_hidden(&journal, spelling), without, "hidden");
+            let identity = json!({"id": other, "name": spelling, "type": "Company"});
+            journal.entity(other, identity.to_string().as_bytes());
+            assert_eq!(is_hidden(&journal, spelling), without, "a company");
+            fs::remove_dir_all(journal.0.join("entities").join(other)).unwrap();
+            assert_eq!(is_hidden(&journal, spelling), without, "deleted");
+            // An alias of the hidden person's own stays theirs.
+            person(&journal, other, &[spelling], false);
+            person(&journal, hidden, &[held, spelling], true);
+            assert!(is_hidden(&journal, spelling), "{hidden}");
+        }
+    }
+}
+
+#[test]
+fn a_merge_shows_the_spelling_only_where_it_keeps_it() {
+    for keep_source_as_aka in [true, false] {
+        let journal = Journal::new();
+        person(&journal, "hung", &["Hùng"], true);
+        person(&journal, "hung_2", &["Hung"], false);
+        person(&journal, "tran_minh", &["Trần Minh"], false);
+        assert!(!is_hidden(&journal, "Hung"));
+        let encoder = crate::EncoderIdentity {
+            id: "test".to_owned(),
+            sha256: "a".repeat(64),
+            width: 256,
+        };
+        let options = crate::EntityMergeOptions { keep_source_as_aka };
+        crate::commit_entity_merge(&journal.0, "hung_2", "tran_minh", options, &encoder).unwrap();
+        assert_eq!(is_hidden(&journal, "Hung"), !keep_source_as_aka);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_spelling_stays_hidden_when_the_journals_people_cant_be_read() {
+    let journal = Journal::new();
+    person(&journal, "hung", &["Hùng"], true);
+    person(&journal, "hung_2", &["Hung"], false);
+    let keys = facet_hidden_keys(&journal.0, "work").unwrap();
+    // People kept outside the journal aren't read.
+    let entities = journal.0.join("entities");
+    let outside = journal.0.with_extension("people");
+    fs::rename(&entities, &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, &entities).unwrap();
+    assert!(keys.is_hidden_typed("Hung", Some("Person")));
+    fs::remove_file(&entities).unwrap();
+    fs::rename(&outside, &entities).unwrap();
+    assert!(!is_hidden(&journal, "Hung"));
+}
+
+#[test]
+fn a_spelling_someone_in_the_facet_has_is_told_without_reading_everyone() {
+    use crate::store::test_counters::test_instrumentation::identity_read_count;
+
+    let journal = Journal::new();
+    person(&journal, "hung", &["Hùng"], true);
+    person(&journal, "hung_2", &["Hung"], false);
+    journal.link("hung_2", json!({"entity_id": "hung_2"}));
+    let keys = facet_hidden_keys(&journal.0, "work").unwrap();
+    let before = identity_read_count();
+    for (name, hidden) in [("Hung", false), ("Hưng", false), ("Hùng", true)] {
+        assert_eq!(keys.is_hidden_typed(name, Some("Person")), hidden, "{name}");
+    }
+    assert_eq!(identity_read_count(), before);
+}

@@ -145,7 +145,9 @@ pub fn detected_name_days_with_basis(
         } else {
             2
         };
-        let promoted = rules.promoted.cover(name, NameOf::typed(Some(entity_type)));
+        let promoted = rules
+            .promoted
+            .read_like(name, NameOf::typed(Some(entity_type)));
         days >= enough || promoted
     };
     let in_question: BTreeSet<&str> = found
@@ -378,6 +380,10 @@ impl NameRules {
         }) {
             hides?.add_to(&mut rules.left_out);
         }
+        rules
+            .left_out
+            .of(Some("Person"))
+            .leave_to_others(&polite_guards);
         for name in also_left_out {
             let candidate = EntityNameCandidate {
                 id: None,
@@ -407,7 +413,7 @@ impl NameRules {
             .facets
             .iter()
             .all(|facet| self.facets.contains(facet))
-            && earlier.left_out.holds_every_key_of(&self.left_out)
+            && earlier.left_out.cover_all_of(&self.left_out)
             && self.promoted.holds_every_key_of(&earlier.promoted)
     }
 }
@@ -727,6 +733,80 @@ mod tests {
             names(root.path()),
             [("Ben Okri".to_owned(), vec!["20250310".to_owned()])]
         );
+    }
+
+    /// The people of a journal by id, name and whether they are hidden, and
+    /// the names each of two days found.
+    fn people_and_days(people: &[(&str, &str, bool)], found: &[&str]) -> tempfile::TempDir {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        facet(root, "work");
+        for (id, name, hidden) in people {
+            let person =
+                serde_json::json!({"id": id, "name": name, "type": "Person", "blocked": hidden});
+            entity(root, id, person);
+            let hide =
+                serde_json::json!({"entity_id": id, "detached": true, "detached_by": "hide"});
+            if *hidden {
+                link(root, "work", id, hide);
+            }
+        }
+        let rows: Vec<_> = found.iter().map(|name| ("Person", *name)).collect();
+        for day in ["20250310", "20250311"] {
+            detect(root, "work", day, &rows);
+        }
+        journal
+    }
+
+    fn listed(root: &Path) -> Vec<String> {
+        names(root).into_iter().map(|(name, _)| name).collect()
+    }
+
+    #[test]
+    fn a_hidden_person_is_left_out_with_nobody_who_only_shares_their_id() {
+        let hung = ("hung", "Hùng", true);
+        for (people, expected) in [
+            (&[hung][..], &["Hưng"][..]),
+            (&[hung, ("hung_2", "Hung", false)], &["Hung", "Hưng"]),
+            (&[hung, ("hung_2", "Hưng", true)], &[]),
+            // Renamed since: nothing says which name the id was read from.
+            (&[("hung", "Grace", true)], &[]),
+            (&[hung, ("hung__person", "Grace", true)], &[]),
+        ] {
+            let journal = people_and_days(people, &["Hùng", "Hưng", "Hung"]);
+            let mut listed = listed(journal.path());
+            listed.sort();
+            assert_eq!(listed, expected, "{people:?}");
+        }
+    }
+
+    #[test]
+    fn a_list_is_withdrawn_when_the_one_who_had_a_spelling_goes() {
+        let people = [("hung", "Hùng", true), ("hung_2", "Hung", false)];
+        let journal = people_and_days(&people, &["Hung", "Hưng"]);
+        let root = journal.path();
+        let basis = || {
+            let (rows, basis) =
+                detected_name_days_with_basis(root, "20250101", "20251231", &[]).unwrap();
+            (rows.len(), basis)
+        };
+        let (rows, before) = basis();
+        assert_eq!(rows, 2);
+        // Someone new frees nothing and hides nothing.
+        let grace = serde_json::json!({"id": "grace", "name": "Grace", "type": "Person"});
+        entity(root, "grace", grace);
+        assert_eq!(before.standing(root, &[]), Standing::Changed);
+        fs::remove_dir_all(root.join("entities/hung_2")).unwrap();
+        assert_eq!(before.standing(root, &[]), Standing::Withdrawn);
+        let (rows, after) = basis();
+        assert_eq!(rows, 1);
+        // Theirs again: the shorter list may still be shown.
+        entity(
+            root,
+            "hung_2",
+            serde_json::json!({"id": "hung_2", "name": "Hung", "type": "Person"}),
+        );
+        assert_eq!(after.standing(root, &[]), Standing::Changed);
     }
 
     #[test]

@@ -365,3 +365,230 @@ fn with_no_place_every_kind_of_match_is_as_it_was() {
         }
     }
 }
+
+/// The pool with a numbered id on each, as when someone else has the plain one.
+fn numbered(mut pool: Pool) -> Pool {
+    for candidate in &mut pool.candidates {
+        candidate.id.as_mut().unwrap().push_str("_2");
+    }
+    pool
+}
+
+/// One saved person, under the plain id and then under a numbered one.
+fn saved_either_way(name: &str) -> [Pool; 2] {
+    let person = || Pool::new(&[(name, "Person")]);
+    [person(), numbered(person())]
+}
+
+/// Every way one name of a pair is taken for the other. Both people saved,
+/// each name finds its own.
+fn taken_for(pairs: &[(&str, &str)]) -> Vec<String> {
+    let mut taken = Vec::new();
+    for &(one, other) in pairs {
+        for (saved, query) in [(one, other), (other, one)] {
+            for pool in saved_either_way(saved) {
+                let outcome = pool.outcome(query, NameOf::PERSON);
+                if outcome != EntityNameMatchOutcome::NoMatch {
+                    taken.push(format!("{query} for {saved}: {outcome:?}"));
+                }
+            }
+            let mut both = Pool::new(&[(saved, "Person"), (query, "Person")]);
+            both.candidates[1].id.as_mut().unwrap().push_str("_2");
+            for candidate in &both.candidates {
+                assert_eq!(
+                    both.finds(&candidate.name, NameOf::PERSON),
+                    candidate.id.as_deref()
+                );
+            }
+        }
+    }
+    taken
+}
+
+#[test]
+fn people_who_only_share_a_latin_spelling_are_never_taken_for_each_other() {
+    let taken = taken_for(&[
+        ("山本", "杉本"),
+        ("王伟", "王薇"),
+        ("张三", "章三"),
+        ("김유나", "김윤아"),
+    ]);
+    assert!(taken.is_empty(), "{taken:#?}");
+}
+
+#[test]
+fn a_mark_that_changes_the_letter_makes_another_name() {
+    let taken = taken_for(&[
+        ("कमल", "कमला"),
+        ("राम", "रमा"),
+        ("राम", "रीमा"),
+        ("रमा", "रीमा"),
+        ("रीमा", "रूमी"),
+        ("प्रिय", "प्रिया"),
+        ("রবি", "রাবি"),
+        ("రవి", "రావి"),
+        ("ரவி", "ராவி"),
+        ("รุ่ง", "รุ้ง"),
+        ("ແກ້ວ", "ແກວ"),
+        ("សុខ", "សុខា"),
+        // One name begins with the other, or nearly all of it is the same.
+        ("सुनील", "सुनीला"),
+        ("सुनील शर्मा", "सुनीला शर्मा"),
+        ("कमल चतुर्वेदी", "कमला चतुर्वेदी"),
+    ]);
+    assert!(taken.is_empty(), "{taken:#?}");
+}
+
+#[test]
+fn a_dot_left_off_a_borrowed_letter_is_asked_about() {
+    for (one, other) in [("ज़ाकिर", "जाकिर"), ("चाँदनी", "चांदनी"), ("ਸਿੰਘ", "ਸਿਂਘ")]
+    {
+        for (saved, query) in [(one, other), (other, one)] {
+            for pool in saved_either_way(saved) {
+                assert_eq!(pool.unclear(query).len(), 1, "{query} for {saved}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_vowel_sign_leaves_part_of_a_name_and_a_company_found_as_before() {
+    let sunita = Pool::new(&[("सुनीता चतुर्वेदी", "Person")]);
+    for query in ["सुनीता", "सुनीता चतुर्वेदी जी"] {
+        assert!(
+            matches!(
+                sunita.outcome(query, NameOf::PERSON),
+                EntityNameMatchOutcome::Matched { .. }
+            ),
+            "{query}"
+        );
+    }
+    let shop = Pool::new(&[("सुनीला", "Company")]);
+    assert_eq!(
+        shop.outcome("सुनील", NameOf::THING),
+        EntityNameMatchOutcome::Matched {
+            candidate_index: 0,
+            tier: MatchTier::Prefix,
+        }
+    );
+}
+
+#[test]
+fn one_persons_name_is_found_however_the_same_letters_are_written() {
+    let mut missed = Vec::new();
+    for (saved, query) in [
+        ("山本", "山本"),
+        ("山本", "山本さん"),
+        ("山本", "『山本』"),
+        ("山本", "山 本"),
+        ("山本", "山\u{3000}本"),
+        ("王伟", "王 伟"),
+        ("神田", "\u{fa19}田"),
+        ("辻", "辻\u{e0100}"),
+        ("タナカ", "ﾀﾅｶ"),
+        ("محمد", "مح\u{640}مد"),
+        ("محمد", "مح\u{200d}مد"),
+        ("Jane Doe", "Ｊａｎｅ　Ｄｏｅ"),
+        ("Jane Doe", "Ja\u{34f}ne Doe"),
+        ("कमला", "कमला"),
+        ("फ\u{93c}ातिमा", "\u{95e}ातिमा"),
+        ("রবি", "রবি."),
+        ("Nguyễn Hùng", "NGUYE\u{302}\u{303}N HU\u{300}NG"),
+        ("Conan O'Brien", "Conan O’Brien"),
+        ("Conan O’Brien", "Conan O'Brien"),
+        ("김유나", "김 유나"),
+        ("김 유나", "김유나"),
+        ("たなかたろう", "たなか たろう"),
+        ("たなか たろう", "たなかたろう"),
+        ("รุ้ง", "รุ้ง"),
+    ] {
+        for pool in saved_either_way(saved) {
+            let outcome = pool.outcome(query, NameOf::PERSON);
+            if !matches!(outcome, EntityNameMatchOutcome::Matched { .. }) {
+                missed.push(format!("{query} for {saved}: {outcome:?}"));
+            }
+        }
+    }
+    assert!(missed.is_empty(), "{missed:#?}");
+    let mut named = Pool::new(&[("山本", "Person")]);
+    named.candidates[0].aka.push("杉本".to_owned());
+    assert_eq!(named.finds("杉本", NameOf::PERSON), Some("shan_ben"));
+}
+
+#[test]
+fn a_tone_may_sit_on_either_vowel_and_a_letter_may_have_two_codes() {
+    for (one, other) in [
+        ("Trần Hòa", "Trần Hoà"),
+        ("Hòe", "Hoè"),
+        ("Thúy", "THUÝ"),
+        ("Thu\u{309}y", "Thuỷ"),
+        ("عل\u{6cc}", "عل\u{64a}"),
+        ("\u{110}ức", "\u{d0}ức"),
+        ("\u{218}tefan", "\u{15e}tefan"),
+        ("Ayşe Işık", "AYŞE IŞIK"),
+        ("Gökhan Yıldırım", "Gökhan Yildirim"),
+        ("Yeşim", "YEŞİM"),
+    ] {
+        for (saved, query) in [(one, other), (other, one)] {
+            for pool in saved_either_way(saved) {
+                let outcome = pool.outcome(query, NameOf::PERSON);
+                assert!(
+                    matches!(outcome, EntityNameMatchOutcome::Matched { .. }),
+                    "{query} for {saved}: {outcome:?}"
+                );
+            }
+        }
+    }
+    // Only a word ending in oa, oe or uy has the choice.
+    for (one, other) in [("Tomás", "Tómas"), ("Trần Thúy", "Trần Thủy")] {
+        for (saved, query) in [(one, other), (other, one)] {
+            for pool in saved_either_way(saved) {
+                assert_eq!(pool.unclear(query).len(), 1, "{query} for {saved}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_name_that_may_be_a_saved_persons_is_asked_about() {
+    for (one, other) in [
+        ("たなか", "Tanaka"),
+        ("Иван Петров", "Ivan Petrov"),
+        ("王伟", "Wang Wei"),
+        ("ゆき", "ユキ"),
+        ("Hùng", "Hưng"),
+        ("Hùng", "Hưng."),
+        ("José", "Jose"),
+        ("Søren Kjær", "Søren Kjaer"),
+    ] {
+        for (saved, query) in [(one, other), (other, one)] {
+            for pool in saved_either_way(saved) {
+                assert_eq!(
+                    pool.outcome(query, NameOf::PERSON),
+                    EntityNameMatchOutcome::Ambiguous {
+                        tier: MatchTier::TokenSubset,
+                        candidate_indices: vec![0],
+                    },
+                    "{query} for {saved}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn an_old_name_finds_a_renamed_person_only_in_plain_letters() {
+    let renamed = |old: &str, new: &str| {
+        let mut pool = Pool::new(&[(old, "Person")]);
+        pool.candidates[0].name = new.to_owned();
+        pool
+    };
+    let jane = renamed("Jane Smith", "Jane Doe");
+    for query in ["Jane Smith", "jane_smith", "Jane Doe"] {
+        assert_eq!(jane.finds(query, NameOf::PERSON), Some("jane_smith"));
+    }
+    let tanaka = renamed("山本", "田中");
+    assert_eq!(tanaka.finds("Shan Ben", NameOf::PERSON), Some("shan_ben"));
+    assert_eq!(tanaka.finds("田中", NameOf::PERSON), Some("shan_ben"));
+    assert_eq!(tanaka.finds("杉本", NameOf::PERSON), None);
+}

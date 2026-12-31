@@ -15,7 +15,7 @@ use solstone_core_entity_matching::{
     PoliteCandidateMeta, PoliteGuards, candidate_has_role_title_mismatch, char_len,
     find_matching_entity_detailed, first_word_match, matchable_resolution_query,
     normalize_resolution_query, polite_heuristic_veto_untyped, prefix_token_match,
-    single_token_first_word_match, token_sort, token_subset_match,
+    single_token_first_word_match, token_sort, token_subset_match, vowel_signs_differ,
 };
 
 use crate::{
@@ -216,13 +216,21 @@ pub(crate) fn collect_low_confidence_candidates_with_polite(
             .collect();
         candidate_has_role_title_mismatch(match_query, &forms)
             || match polite_guard {
-                Some(guard) => guard.vetoes_polite_heuristic(
-                    index,
-                    &normalized_query,
-                    &forms,
-                    asked.allows_polite(),
-                ),
-                None => polite_heuristic_veto_untyped(&normalized_query, &forms),
+                Some(guard) => {
+                    guard.is_another_person(index, match_query, &forms)
+                        || guard.vetoes_polite_heuristic(
+                            index,
+                            &normalized_query,
+                            &forms,
+                            asked.allows_polite(),
+                        )
+                }
+                None => {
+                    forms
+                        .iter()
+                        .any(|form| vowel_signs_differ(match_query, form))
+                        || polite_heuristic_veto_untyped(&normalized_query, &forms)
+                }
             }
     };
 

@@ -267,13 +267,9 @@ impl EntityCatalog {
 
     #[must_use]
     pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: &str) -> bool {
-        self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden_as_written(id, Some(entity_type))
-                || keys
-                    .entities()
-                    .iter()
-                    .any(|hidden| hidden.id == id || hidden.folder == folder)
-        })
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.hides_saved(id, folder, Some(entity_type)))
     }
 
     #[must_use]

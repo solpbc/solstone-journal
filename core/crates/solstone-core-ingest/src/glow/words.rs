@@ -400,13 +400,9 @@ impl LivePrivacyState {
     }
 
     fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: Option<&str>) -> bool {
-        self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden_as_written(id, entity_type)
-                || keys
-                    .entities()
-                    .iter()
-                    .any(|hidden| hidden.id == id || hidden.folder == folder)
-        })
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.hides_saved(id, folder, entity_type))
     }
 
     fn persons_blocked(&self) -> bool {
@@ -720,11 +716,7 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
                 let etype = entity.entity_type().unwrap_or("");
                 let is_hidden_entity = hidden_keys.iter().any(|keys| {
                     keys.is_hidden_typed(&name, Some(etype))
-                        || keys.is_hidden_as_written(&entity.id, Some(etype))
-                        || keys
-                            .entities()
-                            .iter()
-                            .any(|hidden| hidden.id == entity.id || hidden.folder == folder)
+                        || keys.hides_saved(&entity.id, &folder, Some(etype))
                         || akas
                             .iter()
                             .any(|aka| keys.is_hidden_typed(aka, Some(etype)))

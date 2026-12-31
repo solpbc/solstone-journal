@@ -69,7 +69,7 @@ pub use identity::{
 pub use journal_entities::{
     JournalEntity, LiveTypes, ResolvedEntityIdentities, entity_type_is_person,
     entity_type_is_place, every_journal_entity, every_journal_entity_with_resolved_identities,
-    is_admissible_person, is_non_entity_person_label, is_placeholder_name,
+    identity_names, is_admissible_person, is_non_entity_person_label, is_placeholder_name,
     is_placeholder_name_or_slug, live_journal_entities, live_journal_entities_with_malformed_check,
     load_all_journal_entities, load_all_journal_entities_in, load_journal_polite_guards,
     polite_guards_from_entities, polite_guards_from_identities, polite_guards_from_resolved,

@@ -1,29 +1,12 @@
 {
   "cause": "The native matcher now uses NFKC, Python-compatible whitespace collapse, and full Unicode case folding for its tier-2, tier-3, tier-5, tier-6, and tier-7 comparisons. The recorded matching fixture remains the pre-unification reference, so entries here state the deliberate native answers where that reference differs.",
   "counts": {
-    "match_to_refusal": 2,
+    "match_to_refusal": 0,
     "refusal_to_match": 3,
     "tier_changes": 12,
-    "total": 17
+    "total": 15
   },
   "entries": [
-    {
-      "candidate_ids": [
-        "istanbul_metal_works"
-      ],
-      "fixture_index": 18,
-      "native_outcome": {
-        "matched": false
-      },
-      "query": "İstanbul Metal Works",
-      "reason": "The dot on capital I survives case folding. A person needs confirmation when only a mark distinguishes two spellings.",
-      "reference_outcome": {
-        "candidate_index": 0,
-        "high_confidence": true,
-        "matched": true,
-        "tier": 4
-      }
-    },
     {
       "candidate_ids": [
         "strasse_handels_gmbh"
@@ -318,23 +301,6 @@
       "reason": "NFKC expands the U+FB01 fi ligature, turning the former non-slug refusal into a tier-2 match.",
       "reference_outcome": {
         "matched": false
-      }
-    },
-    {
-      "candidate_ids": [
-        "istanbul_works"
-      ],
-      "fixture_index": 35,
-      "native_outcome": {
-        "matched": false
-      },
-      "query": "İstanbul Works",
-      "reason": "The dot on capital I survives case folding. A person needs confirmation when only a mark distinguishes two spellings.",
-      "reference_outcome": {
-        "candidate_index": 0,
-        "high_confidence": true,
-        "matched": true,
-        "tier": 4
       }
     }
   ],

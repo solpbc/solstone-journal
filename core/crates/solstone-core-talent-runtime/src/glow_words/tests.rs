@@ -3649,6 +3649,54 @@ fn fallback_location_places_honors_owner_names_hidden_places_work_alias_and_dama
 }
 
 #[test]
+fn a_persons_id_that_reads_like_a_hidden_name_doesnt_hide_them() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let friend = Some("Close friend.");
+    let person = |id: &str, name: &str| json!({"id": id, "name": name, "type": "Person"});
+    write_entity(root, "hung", person("hung", "Hưng"), friend);
+    write_entity(
+        root,
+        "harbor",
+        json!({"id": "harbor", "name": "Harbor House", "type": "Project"}),
+        friend,
+    );
+    let hidden =
+        ["Hung", "harbor"].map(|name| json!({"name": name, "hidden_at": "2026-12-09T07:00:00Z"}));
+    fs::write(
+        root.join("facets/personal/hidden-names.json"),
+        json!({ "names": hidden }).to_string(),
+    )
+    .unwrap();
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    let bound = |word: &str| {
+        catalog
+            .unique_person_entities
+            .get(word)
+            .map(|to| to.0.as_str())
+    };
+    assert_eq!(bound("hưng"), Some("hung"));
+    // Only a person's id is no name.
+    assert!(catalog.blocked_entities.contains("harbor house"));
+
+    // Hung, saved, is someone else than Hùng, who is hidden.
+    fs::remove_file(root.join("facets/personal/hidden-names.json")).unwrap();
+    let mut hidden = person("hung", "Hùng");
+    hidden["blocked"] = json!(true);
+    write_entity(root, "hung", hidden, friend);
+    write_entity(root, "hung_2", person("hung_2", "Hung"), friend);
+    let catalog = load_entity_catalog(root, &owner);
+    let bound = |word: &str| {
+        catalog
+            .unique_person_entities
+            .get(word)
+            .map(|to| to.0.as_str())
+    };
+    assert_eq!((bound("hung"), bound("hùng")), (Some("hung_2"), None));
+}
+
+#[test]
 fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
     let dir = init_journal("Samantha Lee", json!({}));
     let root = dir.path();

@@ -77,7 +77,7 @@ pub use store::{
     find_active_recorded_merge, fresh_entity_id, fresh_entity_id_excluding,
     guard_restore_does_not_cross_merge, guard_visible_event_collision, guess_stream_layout,
     has_journal_principal, hidden_participation_entity_ids, hidden_participation_ids_for_live,
-    identity_is_principal, identity_name_restore_allowed, is_admissible_person,
+    identity_is_principal, identity_name_restore_allowed, identity_names, is_admissible_person,
     is_journal_label_event, is_non_entity_person_label, is_placeholder_name,
     is_placeholder_name_or_slug, is_placeholder_query, is_valid_entity_type, journal_day_start_ms,
     journal_identity_emails, journal_identity_names, journal_identity_names_and_emails,

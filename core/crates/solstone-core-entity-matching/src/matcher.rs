@@ -39,6 +39,7 @@ use crate::normalize::{
     strip_polite_honorific_normalized,
 };
 use crate::slug::entity_slug;
+use crate::spelling::{NameSpelling, SpellingRelation, plain_name, vowel_signs_differ};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u8)]
@@ -236,6 +237,8 @@ pub struct PoliteGuards {
     pub conflicting_titles: ConflictingTitleIndex,
     pub other_person_guard_bases: HashSet<String>,
     pub principal_polite_bases: HashSet<String>,
+    /// What saved people who aren't hidden go by, normalized, by its slug.
+    spellings: BTreeMap<String, HashSet<String>>,
 }
 
 impl PoliteGuards {
@@ -263,6 +266,28 @@ impl PoliteGuards {
                 insert_person_guard_bases(&mut self.other_person_guard_bases, raw);
             }
         }
+    }
+
+    /// [`Self::record_person_forms`] for a saved person who isn't hidden, whose
+    /// spellings are then no one else's to hide.
+    pub fn record_saved_person<'a>(
+        &mut self,
+        is_principal: bool,
+        forms: impl IntoIterator<Item = &'a str>,
+    ) {
+        for form in forms {
+            self.spellings
+                .entry(entity_slug(form))
+                .or_default()
+                .insert(normalize_resolution_query(form));
+            self.record_person_forms(is_principal, [form]);
+        }
+    }
+
+    /// The spellings, normalized, that read as `name` does and that a saved
+    /// person who isn't hidden goes by.
+    pub fn spellings_like(&self, name: &str) -> Option<&HashSet<String>> {
+        self.spellings.get(&entity_slug(name))
     }
 
     /// Record a blocked `Person` entity's written forms (`name` and `aka`) into
@@ -449,21 +474,6 @@ impl PoliteHeuristicGuards {
     }
 }
 
-/// Plain letters are useful for suggesting a person, never for choosing one.
-fn plain_name(normalized: &str) -> String {
-    use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
-    normalized
-        .nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .map(|c| match c {
-            'đ' => 'd',
-            'ł' => 'l',
-            'ø' => 'o',
-            _ => c,
-        })
-        .collect()
-}
-
 // Conservative surname-first cases. A first word is not a general
 // surname signal: keep ordinary given-name matching unchanged.
 fn vietnamese_family_name(name: &str) -> bool {
@@ -496,15 +506,33 @@ fn vietnamese_family_name(name: &str) -> bool {
     )
 }
 
+/// The names people go by. It tells a name that is one of theirs from one that
+/// may be.
 #[derive(Default)]
 pub struct PersonNames {
     written: BTreeMap<String, BTreeSet<usize>>,
     plain: BTreeMap<String, BTreeSet<usize>>,
     families: BTreeMap<String, BTreeSet<usize>>,
+    spellings: Vec<(usize, NameSpelling)>,
+    /// Where in `spellings` each bare form and each reading is.
+    bare: BTreeMap<String, Vec<usize>>,
+    readings: BTreeMap<String, Vec<usize>>,
+}
+
+/// Whether a name is typed the way an id is, like `jose-munoz`.
+fn typed_as_an_id(name: &str) -> bool {
+    name.contains(['-', '_'])
+        && name
+            .bytes()
+            .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_'))
 }
 
 impl PersonNames {
     pub fn add(&mut self, name: &str, index: usize, primary: bool) {
+        self.add_spelling(name, NameSpelling::new(name), index, primary);
+    }
+
+    fn add_spelling(&mut self, name: &str, spelling: NameSpelling, index: usize, primary: bool) {
         let key = normalize_resolution_query(name);
         let plain = plain_name(&key);
         if plain.is_empty() {
@@ -518,48 +546,89 @@ impl PersonNames {
         }
         insert_candidate(&mut self.plain, plain, index);
         insert_candidate(&mut self.written, key, index);
+        let at = self.spellings.len();
+        for (map, form) in [
+            (&mut self.bare, spelling.bare()),
+            (&mut self.readings, spelling.reading()),
+        ] {
+            if !form.is_empty() {
+                map.entry(form.to_owned()).or_default().push(at);
+            }
+        }
+        self.spellings.push((index, spelling));
+    }
+
+    /// The people one of whose names is `name`, and the people one of whose
+    /// names it may be.
+    fn related(&self, name: &str) -> (BTreeSet<usize>, BTreeSet<usize>) {
+        if typed_as_an_id(name) {
+            // An id finds its holder. As a name it is only what is written.
+            let key = normalize_resolution_query(name);
+            let held = |map: &BTreeMap<String, BTreeSet<usize>>, form: &str| {
+                map.get(form).cloned().unwrap_or_default()
+            };
+            return (
+                held(&self.written, &key),
+                held(&self.plain, &plain_name(&key)),
+            );
+        }
+        let asked = NameSpelling::new(name);
+        let (mut same, mut unclear) = (BTreeSet::new(), BTreeSet::new());
+        for at in [
+            self.bare.get(asked.bare()),
+            self.readings.get(asked.reading()),
+        ]
+        .into_iter()
+        .flatten()
+        .flatten()
+        {
+            let (index, spelling) = &self.spellings[*at];
+            match asked.relation(spelling) {
+                SpellingRelation::Same => same.insert(*index),
+                SpellingRelation::Unclear => unclear.insert(*index),
+                SpellingRelation::Apart => false,
+            };
+        }
+        (same, unclear)
+    }
+
+    /// The people with this name, in other spacing, punctuation or tone
+    /// placement.
+    pub fn same(&self, name: &str) -> Option<EntityNameMatchOutcome> {
+        outcome_among(&self.related(name).0, MatchTier::Slug)
     }
 
     pub fn possible(&self, name: &str) -> Option<EntityNameMatchOutcome> {
-        let key = normalize_resolution_query(name);
-        if self.written.contains_key(&key) {
+        let (same, unclear) = self.related(name);
+        if !same.is_empty() {
             return None;
         }
-        let plain = plain_name(&key);
-        let (tier, ids) = self
-            .plain
-            .get(&plain)
-            .map(|ids| (MatchTier::TokenSubset, ids))
-            .or_else(|| {
-                self.families
-                    .get(&plain)
-                    .map(|ids| (MatchTier::FirstWord, ids))
-            })?;
+        let (tier, ids) = if unclear.is_empty() {
+            (MatchTier::FirstWord, self.family(name)?)
+        } else {
+            (MatchTier::TokenSubset, &unclear)
+        };
         Some(EntityNameMatchOutcome::Ambiguous {
             tier,
             candidate_indices: ids.iter().copied().collect(),
         })
     }
 
-    /// Include a later exact namesake when reconsidering an earlier answer.
-    /// A lone exact name takes the ordinary matching path.
+    /// The people whose family name alone is `name`.
+    fn family(&self, name: &str) -> Option<&BTreeSet<usize>> {
+        self.families
+            .get(&plain_name(&normalize_resolution_query(name)))
+    }
+
+    /// Include a later namesake when reconsidering an earlier answer.
+    /// A name that is only someone's own takes the ordinary matching path.
     pub fn review_pool(&self, name: &str) -> Vec<usize> {
-        let key = normalize_resolution_query(name);
-        let plain = plain_name(&key);
-        let mut pool = BTreeSet::new();
-        for indices in [self.plain.get(&plain), self.families.get(&plain)]
-            .into_iter()
-            .flatten()
-        {
-            pool.extend(indices.iter().copied());
-        }
-        if self
-            .written
-            .get(&key)
-            .is_some_and(|exact| pool.is_subset(exact))
-        {
+        let (same, mut pool) = self.related(name);
+        pool.extend(self.family(name).into_iter().flatten());
+        if pool.is_subset(&same) {
             return Vec::new();
         }
+        pool.extend(same);
         pool.into_iter().collect()
     }
 
@@ -579,6 +648,7 @@ pub struct ConfidentMatcher {
     polite: BTreeMap<String, BTreeSet<usize>>,
     email: BTreeMap<String, BTreeSet<usize>>,
     id: BTreeMap<String, BTreeSet<usize>>,
+    is_person: Vec<bool>,
     written_keys: Vec<Vec<String>>,
     polite_guards: Option<Arc<PoliteHeuristicGuards>>,
     views: Option<Views<ConfidentMatcher>>,
@@ -663,6 +733,7 @@ impl ConfidentMatcher {
             polite: BTreeMap::new(),
             email: BTreeMap::new(),
             id: BTreeMap::new(),
+            is_person: Vec::with_capacity(candidates.len()),
             written_keys: Vec::with_capacity(candidates.len()),
             polite_guards,
             views: None,
@@ -670,6 +741,12 @@ impl ConfidentMatcher {
         for (candidate_index, candidate) in candidates.iter().enumerate() {
             let name = candidate.name.as_str();
             let entity_id = candidate.id.as_deref().unwrap_or("");
+            let person = matcher
+                .polite_guards
+                .as_ref()
+                .and_then(|g| g.meta.get(candidate_index))
+                .is_none_or(|m| m.is_person);
+            matcher.is_person.push(person);
             if name.is_empty() {
                 matcher.written_keys.push(Vec::new());
                 continue;
@@ -699,13 +776,19 @@ impl ConfidentMatcher {
 
             insert_candidate(&mut matcher.exact_case, name.to_string(), candidate_index);
             let name_lower = normalize_resolution_query(name);
-            let person = matcher
-                .polite_guards
-                .as_ref()
-                .and_then(|g| g.meta.get(candidate_index))
-                .is_none_or(|m| m.is_person);
+            // A generated id like "dung" or "tanaka" is how Dũng or たなか reads,
+            // and not a second spelling.
+            let mut id_is_a_reading = false;
             if person {
-                matcher.people.add(name, candidate_index, true);
+                let forms = std::iter::once(name).chain(candidate.aka.iter().map(String::as_str));
+                for (position, form) in forms.enumerate().filter(|(_, form)| !form.is_empty()) {
+                    let spelling = NameSpelling::new(form);
+                    id_is_a_reading |= !spelling.is_plain() && spelling.reading() == entity_id;
+                    matcher
+                        .people
+                        .add_spelling(form, spelling, candidate_index, position == 0);
+                }
+                id_is_a_reading &= !entity_id.contains('_');
             }
             let name_polite = polite_base_normalized(&name_lower);
             if allow_polite_base(name_polite) {
@@ -717,9 +800,8 @@ impl ConfidentMatcher {
                     insert_candidate(&mut matcher.id, name_slug, candidate_index);
                 }
             } else {
-                // A generated id like "dung" isn't a second spelling of Dũng.
                 let key = normalize_resolution_query(entity_id);
-                if !person || key == name_lower || key != plain_name(&name_lower) {
+                if !id_is_a_reading || key == name_lower {
                     insert_candidate(
                         &mut matcher.exact_case,
                         entity_id.to_string(),
@@ -739,9 +821,6 @@ impl ConfidentMatcher {
                 if !aka.is_empty() {
                     insert_candidate(&mut matcher.exact_case, aka.clone(), candidate_index);
                     let aka_lower = normalize_resolution_query(aka);
-                    if person {
-                        matcher.people.add(aka, candidate_index, false);
-                    }
                     let aka_polite = polite_base_normalized(&aka_lower);
                     if allow_polite_base(aka_polite) {
                         insert_candidate(
@@ -839,22 +918,33 @@ impl ConfidentMatcher {
         {
             return Some(outcome);
         }
-        // The same tokens without their marks, or a family name alone,
-        // can suggest even a single person without identifying them.
+        if let Some(outcome) = self.people.same(detected_name) {
+            return Some(outcome);
+        }
+        // The same tokens without their accents, a name in plain letters, or a
+        // family name alone can suggest even a single person without
+        // identifying them.
         if let Some(outcome) = self.people.possible(detected_name) {
             return Some(outcome);
         }
         let detected_slug = entity_slug(detected_name);
-        let slug_outcome = if !detected_slug.is_empty() {
-            map_outcome(&self.id, &detected_slug, MatchTier::Slug)
-        } else {
-            None
-        };
+        let slug_outcome = self.id.get(&detected_slug).and_then(|holders| {
+            // Every name with this reading shares the id. Someone who was
+            // renamed can still be found by it, in plain letters.
+            if NameSpelling::new(detected_name).is_plain() {
+                return outcome_among(holders, MatchTier::Slug);
+            }
+            let things: BTreeSet<usize> = holders
+                .iter()
+                .copied()
+                .filter(|index| !self.is_person[*index])
+                .collect();
+            outcome_among(&things, MatchTier::Slug)
+        });
         // Non-transliteration Tier 4 Slug matches (e.g. `A.L.I.C.E.` at `alice`
         // or `『田中』` at `tian_zhong`) take precedence over Layer A polite
         // matching so polite variants cannot shadow an existing slug match.
-        // Genuine transliteration collisions (`山本` at `shan_ben` vs `杉本`)
-        // and renames (`entities/jane` -> `"Jane Doe"`) defer to Layer A polite
+        // Renames (`entities/jane` -> `"Jane Doe"`) defer to Layer A polite
         // matching first and still fall back to Tier 4 Slug if polite misses.
         if let Some(ref outcome) = slug_outcome {
             let query_key = alnum_written_key(detected_name);
@@ -891,6 +981,20 @@ impl ConfidentMatcher {
                     .as_ref()
                     .is_some_and(|guards| guards.allow_polite_base(candidate_index, base))
         })
+    }
+
+    /// Whether the candidate is a person whose name has other vowel signs than
+    /// `detected_name`, so no looser step may take one for the other.
+    pub fn is_another_person(
+        &self,
+        candidate_index: usize,
+        detected_name: &str,
+        candidate_forms: &[String],
+    ) -> bool {
+        self.is_person[candidate_index]
+            && candidate_forms
+                .iter()
+                .any(|form| vowel_signs_differ(detected_name, form))
     }
 
     /// The one candidate a name names with high confidence; a tie is no match.
@@ -1047,6 +1151,11 @@ impl NameMatcher {
         allow_polite: bool,
     ) -> bool {
         candidate_has_role_title_mismatch(detected_name, &self.forms[candidate_index])
+            || self.confident.is_another_person(
+                candidate_index,
+                detected_name,
+                &self.forms[candidate_index],
+            )
             || self.confident.vetoes_polite_heuristic(
                 candidate_index,
                 detected_lower,
@@ -1226,19 +1335,21 @@ fn map_outcome(
     key: &str,
     tier: MatchTier,
 ) -> Option<EntityNameMatchOutcome> {
-    map.get(key).map(|candidate_indices| {
-        if candidate_indices.len() == 1 {
-            matched_outcome(
-                *candidate_indices
-                    .first()
-                    .expect("one candidate index exists"),
-                tier,
-            )
-        } else {
-            EntityNameMatchOutcome::Ambiguous {
-                tier,
-                candidate_indices: candidate_indices.iter().copied().collect(),
-            }
+    outcome_among(map.get(key)?, tier)
+}
+
+/// The one candidate, or a tie between several. None when there are none.
+fn outcome_among(
+    candidate_indices: &BTreeSet<usize>,
+    tier: MatchTier,
+) -> Option<EntityNameMatchOutcome> {
+    let first = *candidate_indices.first()?;
+    Some(if candidate_indices.len() == 1 {
+        matched_outcome(first, tier)
+    } else {
+        EntityNameMatchOutcome::Ambiguous {
+            tier,
+            candidate_indices: candidate_indices.iter().copied().collect(),
         }
     })
 }

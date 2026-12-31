@@ -11,12 +11,12 @@ use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use solstone_core_entity::{
     ChosenEntity, EntityOperationContext, EntityOperationKind, ReviewOwnerConflictKind,
-    ReviewOwnerError, read_entity_identity, read_identity_group_map, read_identity_map,
-    resolve_entity_dir, save_entity_identity,
+    ReviewOwnerError, identity_names, read_entity_identity, read_identity_group_map,
+    read_identity_map, resolve_entity_dir, save_entity_identity,
 };
 use solstone_core_entity_matching::{
-    entity_id_for, entity_slug, ids_for_name, normalize_resolution_query, type_distance,
-    types_apart,
+    NameSpelling, SpellingRelation, entity_id_for, entity_slug, entity_type_is_person,
+    ids_for_name, normalize_resolution_query, type_distance, types_apart,
 };
 use solstone_core_time::Precision;
 
@@ -571,7 +571,7 @@ fn attach_or_reactivate(
     let slug = entity_slug(name);
     if winners.is_empty()
         && let Some((entity_id, entity_dir)) =
-            live_by_name_id(journal_root, entity_type, name, reserved_ids)?
+            live_by_name_id(journal_root, entity_type, name, reserved_ids, owner)?
     {
         // The name's slug is already a live entity's id under a different
         // display name. An id match is an identity match: attach that entity
@@ -645,21 +645,90 @@ fn nearest(
         .map(|(_, entity)| entity)
 }
 
-/// The live entity, and its folder, whose id is one that something of this
-/// name and type would have. One that can't be the same thing is passed over.
+/// Whether `identity` is a person who only holds the id that a person called
+/// `name` would have. 山本 and 杉本 are both `shan_ben`.
+fn only_shares_id(entity_type: &str, name: &str, identity: &Value) -> bool {
+    entity_type_is_person(Some(entity_type))
+        && entity_type_is_person(identity_type(identity))
+        && NameSpelling::new(name).to_id_holder(identity_names(identity)) == SpellingRelation::Apart
+}
+
+/// The ids to look for `name` under. A person's is that of whoever has the name,
+/// in any spelling, before the ids the name would have: 山 本 is 山本, though
+/// 杉本 holds `shan_ben`. `Err` has the people it may be when nothing says which:
+/// several have the name, or whoever holds its id may be them.
+fn ids_to_look_under(
+    journal_root: &Path,
+    entity_type: &str,
+    name: &str,
+    reserved_ids: &BTreeSet<String>,
+) -> Result<Result<Vec<String>, Vec<String>>, FacetEntityWriteError> {
+    let ids = ids_for_name(name, Some(entity_type));
+    if !entity_type_is_person(Some(entity_type)) {
+        return Ok(Ok(ids));
+    }
+    let query = normalize_resolution_query(name);
+    let spelling = NameSpelling::new(name);
+    let (mut exact, mut same, mut unclear) = (Vec::new(), Vec::new(), Vec::new());
+    for (id, directory) in read_identity_map(journal_root)?.resolved {
+        if reserved_ids.contains(&id) {
+            continue;
+        }
+        let Some(person) = read_entity_identity(journal_root, &directory)?
+            .filter(|identity| entity_type_is_person(identity_type(identity.value())))
+        else {
+            continue;
+        };
+        if identity_name(person.value()) == query {
+            exact.push(id);
+            continue;
+        }
+        match spelling.nearest(identity_names(person.value())) {
+            SpellingRelation::Same => same.push(id),
+            SpellingRelation::Unclear if ids.contains(&id) => unclear.push(id),
+            _ => {}
+        }
+    }
+    let named = if exact.is_empty() { same } else { exact };
+    if let Some(own) = ids.iter().find(|id| named.contains(id)) {
+        return Ok(Ok(vec![own.clone()]));
+    }
+    Ok(match named.len() {
+        0 if unclear.is_empty() => Ok(ids),
+        0 => Err(unclear),
+        1 => Ok(named),
+        _ => Err(named),
+    })
+}
+
+/// The live entity, and its folder, that has this name in another spelling or
+/// whose id is one that something of this name and type would have. One that
+/// can't be the same thing is passed over, and so is a person of another name.
+/// An owner adding by hand gets whoever holds the id.
 fn live_by_name_id(
     journal_root: &Path,
     entity_type: &str,
     name: &str,
     reserved_ids: &BTreeSet<String>,
+    owner: bool,
 ) -> Result<Option<(String, String)>, FacetEntityWriteError> {
+    let ids = if owner {
+        ids_for_name(name, Some(entity_type))
+    } else {
+        ids_to_look_under(journal_root, entity_type, name, reserved_ids)?.map_err(|_| {
+            FacetEntityWriteError::EntityExists {
+                name: name.to_owned(),
+            }
+        })?
+    };
     let resolved = read_identity_map(journal_root)?.resolved;
-    for id in ids_for_name(name, Some(entity_type)) {
+    for id in ids {
         let Some(directory) = resolved.get(&id).filter(|_| !reserved_ids.contains(&id)) else {
             continue;
         };
         let apart = read_entity_identity(journal_root, directory)?.is_some_and(|identity| {
             types_apart(Some(entity_type), identity_type(identity.value()))
+                || (!owner && only_shares_id(entity_type, name, identity.value()))
         });
         if !apart {
             return Ok(Some((id, directory.clone())));
@@ -792,7 +861,10 @@ pub enum FacetEntityEnsureOutcome {
 ///   whatever facets link it and whether it is attached, detached or hidden;
 ///   a tie between identities counts, since either may be the one meant. A
 ///   place never takes a person's name this way, nor a person a place's;
-/// - its slug is a live identity's id, or one merged away;
+/// - it may be a person's: the same letters with other marks, or how the name
+///   reads in plain letters;
+/// - its slug is a live identity's id, or one merged away. A person whose name
+///   only shares the id of another's doesn't take it;
 /// - it is one of the owner's configured names or emails and `entity_type` is
 ///   `Person`. The owner's principal entity is covered by the first rule;
 /// - it is a placeholder name/slug (e.g. `Speaker 1`, `speaker_1`, `Unknown`)
@@ -949,13 +1021,13 @@ fn create_or_attach_facet_entity_inner(
             let display_name = identity_display_name(&identity);
             let aliases = identity_aliases(&identity);
             let emails = identity_emails(&identity);
-            let matched_hidden = hides.is_hidden_as_written(&entity_id, Some(entity_type))
-                || std::iter::once(display_name.as_str())
-                    .chain(aliases.iter().map(String::as_str))
-                    .chain(emails.iter().map(String::as_str))
-                    .any(|value| {
-                        !value.trim().is_empty() && hides.is_hidden_typed(value, Some(entity_type))
-                    });
+            // Not by the id, which a hidden name can read like.
+            let matched_hidden = std::iter::once(display_name.as_str())
+                .chain(aliases.iter().map(String::as_str))
+                .chain(emails.iter().map(String::as_str))
+                .any(|value| {
+                    !value.trim().is_empty() && hides.is_hidden_typed(value, Some(entity_type))
+                });
             if matched_hidden {
                 return Ok(FacetEntityEnsureOutcome::Declined);
             }
@@ -1058,11 +1130,17 @@ fn classify_name_claim(
             return false;
         }
         let norm = normalize_resolution_query(value);
-        let val_slug = entity_slug(value);
+        let spelling = NameSpelling::new(value);
         owner_names.iter().any(|owner_name| {
             owner_name == value
                 || (!norm.is_empty() && normalize_resolution_query(owner_name) == norm)
-                || (!val_slug.is_empty() && entity_slug(owner_name) == val_slug)
+                || spelling.relation(&NameSpelling::new(owner_name)) != SpellingRelation::Apart
+        })
+    };
+    // An id is the owner's name only as far as it is written the way one is.
+    let owner_matches_id = |id: &str| -> bool {
+        owner_names.iter().any(|owner_name| {
+            NameSpelling::new(owner_name).is_plain() && entity_slug(owner_name) == id
         })
     };
     let owner_matches_email = |value: &str| -> bool {
@@ -1086,6 +1164,7 @@ fn classify_name_claim(
         .then(|| parts(&query_norm))
         .flatten();
     let mut possible_duplicate = false;
+    let spelling = entity_type_is_person(Some(entity_type)).then(|| NameSpelling::new(name));
     for directories in groups.groups.values() {
         let group_collided = directories.len() > 1;
         for (index, entity_dir) in directories.iter().enumerate() {
@@ -1106,15 +1185,32 @@ fn classify_name_claim(
                         || (!query_norm.is_empty()
                             && normalize_resolution_query(value) == query_norm))
             };
+            let holds_id = text_matches(entity_id) || ids.iter().any(|id| id == entity_id);
+            let names = identity_names(identity.value());
+            // Two people's names can have one id, so for a person the names
+            // say whether they are one.
+            let relation = match &spelling {
+                Some(spelling) if entity_type_is_person(identity_type(identity.value())) => {
+                    if holds_id {
+                        spelling.to_id_holder(names)
+                    } else {
+                        spelling.nearest(names)
+                    }
+                }
+                _ if holds_id => SpellingRelation::Same,
+                _ => SpellingRelation::Apart,
+            };
             let matched = text_matches(&display_name)
                 || aliases.iter().any(|alias| text_matches(alias))
-                || text_matches(entity_id)
                 || (query_is_email
                     && !query_norm.is_empty()
                     && emails.iter().any(|email| {
                         !email.is_empty() && normalize_resolution_query(email) == query_norm
                     }))
-                || ids.iter().any(|id| id == entity_id);
+                || relation == SpellingRelation::Same;
+            // Jose may be José, hidden or not. The owner is asked, and until
+            // then the name is neither theirs nor someone new's.
+            possible_duplicate |= relation == SpellingRelation::Unclear;
 
             // An exact claim anywhere wins. A middle word alone cannot
             // justify either attaching to a person or creating another.
@@ -1156,7 +1252,7 @@ fn classify_name_claim(
         if entity_type == "Person" {
             let aliases = identity_aliases(&matched.identity);
             let emails = identity_emails(&matched.identity);
-            let matches_owner = owner_matches_name(&matched.entity_id)
+            let matches_owner = owner_matches_id(&matched.entity_id)
                 || owner_matches_name(&display_name)
                 || aliases
                     .iter()
@@ -1382,15 +1478,24 @@ pub fn review_promotion_snapshot_typed(
     let query = normalize_resolution_query(name);
     // The freeze has to cover every namespace the promotion resolves against,
     // or it reports no change over the one it cannot see.  `prepare_review_promotion`
-    // consults the display name and then the minted id, so both are captured here.
+    // consults the display name, a person's name in another spelling and then the
+    // minted id, so all three are captured here.
     // One that can't be what the promotion is about doesn't invalidate it.
     let ids = ids_for_name(name, entity_type);
     let own = ids.first().map(String::as_str);
+    let spelling = NameSpelling::new(name);
+    let same_person = |identity: &Value| {
+        entity_type_is_person(entity_type)
+            && entity_type_is_person(identity_type(identity))
+            && spelling.nearest(identity_names(identity)) == SpellingRelation::Same
+    };
     let could_be = |id: &str, identity: &Value| {
         own == Some(id)
             || (entity_type
                 .is_none_or(|entity_type| !types_apart(Some(entity_type), identity_type(identity)))
-                && (identity_name(identity) == query || ids.iter().any(|own| own == id)))
+                && (identity_name(identity) == query
+                    || ids.iter().any(|own| own == id)
+                    || same_person(identity)))
     };
     let groups = read_identity_group_map(root).map_err(|e| e.to_string())?;
     let mut identities = Vec::new();
@@ -1473,27 +1578,47 @@ pub fn prepare_review_promotion_with_reserved_ids(
     // unmatchable by name and uncreatable by id at the same time: a promotion
     // that could never succeed, and nothing stopped it being retried, so its day
     // never closed.  The id namespace is consulted as well, after the name, so
-    // an exact name match still decides first.
+    // an exact name match still decides first, then a person's name in another
+    // spelling.
     let slug = entity_slug(name);
-    let ids = ids_for_name(name, Some(entity_type));
     let scoped = list_scoped_facet_entities(root, facet, true, true).map_err(|e| e.to_string())?;
     // Neither namespace ever gives a person for a place, or a place for a person.
     let could_be = |entity: &ScopedFacetEntity| {
         !reserved_ids.contains(&entity.entity_id)
             && !types_apart(Some(entity_type), identity_type(&entity.identity))
     };
-    let existing = nearest(
+    let several = |count: usize| {
+        ReviewOwnerError::conflict_message(
+            ReviewOwnerConflictKind::NameMatchesMultiple,
+            solstone_core_cli_copy::MessageDetail::message(
+                "journal.cli.talent.daily.owner.name.matches.multiple",
+                [("name", &format!("{name:?}")), ("count", &count)],
+            ),
+        )
+    };
+    let named_here = nearest(
         scoped
             .iter()
             .filter(|entity| could_be(entity) && identity_name(&entity.identity) == query)
             .cloned(),
         entity_type,
-    )
-    .or_else(|| {
+    );
+    let ids = if named_here.is_some() {
+        Vec::new()
+    } else {
+        ids_to_look_under(root, entity_type, name, reserved_ids)
+            .map_err(|e| e.to_string())?
+            .map_err(|people| several(people.len()))?
+    };
+    let existing = named_here.or_else(|| {
         ids.iter().find_map(|id| {
             scoped
                 .iter()
-                .find(|entity| could_be(entity) && entity.entity_id == *id)
+                .find(|entity| {
+                    could_be(entity)
+                        && entity.entity_id == *id
+                        && !only_shares_id(entity_type, name, &entity.identity)
+                })
                 .cloned()
         })
     });
@@ -1567,13 +1692,7 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 .iter()
                 .find_map(|own| matches.iter().position(|(id, _)| id == own))
             else {
-                return Err(ReviewOwnerError::conflict_message(
-                    ReviewOwnerConflictKind::NameMatchesMultiple,
-                    solstone_core_cli_copy::MessageDetail::message(
-                        "journal.cli.talent.daily.owner.name.matches.multiple",
-                        [("name", &format!("{name:?}")), ("count", &matches.len())],
-                    ),
-                ));
+                return Err(several(matches.len()));
             };
             Some(matches.swap_remove(index))
         } else {
@@ -1590,12 +1709,13 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 ),
             ));
         } else if let Some((id, directory)) =
-            live_by_name_id(root, entity_type, name, reserved_ids).map_err(|e| e.to_string())?
+            live_by_name_id(root, entity_type, name, reserved_ids, false)
+                .map_err(|e| e.to_string())?
         {
             // The id namespace already holds this promotion.  `entity_slug` is
             // the key the store's own identity map is keyed on, so an id match
-            // is an identity match -- the same tier review eligibility already
-            // treats as high confidence before any name reaches here.  Adopt
+            // is an identity match, except between two people's names that only
+            // share a reading, which the lookup passes over.  Adopt
             // the group's winner, the directory `read_identity_map` resolves
             // the id to; its collision losers stay lost.  Refusing here is what
             // made the identity uncreatable, and the refusal was permanent.

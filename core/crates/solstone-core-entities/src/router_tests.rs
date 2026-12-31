@@ -13365,3 +13365,23 @@ async fn an_edit_makes_a_label_the_owners_only_when_it_carries_one() {
     assert_eq!(body["entity"].get("label"), None);
     assert_eq!(stored(), None, "a cleared label leaves nothing behind");
 }
+
+#[tokio::test]
+async fn a_note_never_lands_with_someone_who_only_shares_a_latin_spelling() {
+    let j = Journal::new();
+    seed_entity(j.path(), "shan_ben", "山本");
+    seed_facet_entity(j.path(), "work", "shan_ben");
+    let notes = j
+        .path()
+        .join("facets/work/entities/shan_ben/observations.jsonl");
+    for (name, lands) in [("杉本", false), ("Shan Ben", false), ("山 本", true)] {
+        let (status, body) = post(
+            j.path(),
+            "/app/entities/api/work/observe",
+            json!({"name":name,"content":"new"}),
+        )
+        .await;
+        assert_eq!(status == 200, lands, "{name}: {status} {body}");
+        assert_eq!(notes.exists(), lands, "{name}: {status} {body}");
+    }
+}

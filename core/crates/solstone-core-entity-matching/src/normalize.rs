@@ -37,16 +37,26 @@ pub fn name_filter_key(name: &str) -> String {
     for ch in name_spelling_key(name).chars() {
         match ch {
             '‘' | '’' => key.push('\''),
-            'œ' => key.push_str("oe"),
-            'æ' => key.push_str("ae"),
-            'ø' => key.push('o'),
-            'ł' => key.push('l'),
-            'đ' => key.push('d'),
-            'ı' => key.push('i'),
-            _ => key.push(ch),
+            _ => push_plain_letter(&mut key, ch),
         }
     }
     key
+}
+
+/// Add a lower-case letter as people type it on a plain keyboard. These are the
+/// letters no accent comes off of.
+pub(crate) fn push_plain_letter(text: &mut String, letter: char) {
+    let plain = match letter {
+        'œ' => "oe",
+        'æ' => "ae",
+        'þ' => "th",
+        'ø' => "o",
+        'ł' => "l",
+        'đ' | 'ð' => "d",
+        'ı' => "i",
+        _ => return text.push(letter),
+    };
+    text.push_str(plain);
 }
 
 pub fn matchable_resolution_query(query: &str) -> String {
@@ -82,7 +92,7 @@ pub fn person_name_parts(normalized: &str) -> Option<(&str, Option<&str>, &str)>
     Some((first, middle, last))
 }
 
-fn is_han_or_kana(ch: char) -> bool {
+pub(crate) fn is_han_or_kana(ch: char) -> bool {
     matches!(
         ch,
         '\u{3005}'..='\u{3007}'
@@ -100,7 +110,11 @@ fn is_han_or_kana(ch: char) -> bool {
     )
 }
 
-fn is_hangul_syllable(ch: char) -> bool {
+pub(crate) fn is_han(ch: char) -> bool {
+    is_han_or_kana(ch) && !matches!(ch, '\u{3041}'..='\u{31ff}' | '\u{ff66}'..='\u{ff9f}')
+}
+
+pub(crate) fn is_hangul_syllable(ch: char) -> bool {
     matches!(ch, '\u{ac00}'..='\u{d7a3}')
 }
 
@@ -1155,6 +1169,9 @@ mod tests {
         assert!(finds("o'brien", "Siobhán O’Brien"));
         assert!(finds("coeur", "Sacré-Cœur"));
         assert!(finds("soren", "Søren"));
+        assert!(finds("yildiz", "Yıldız"));
+        assert!(finds("strasse", "Straße"));
+        assert!(finds("gudrun thorsdottir", "Guðrún Þórsdóttir"));
         assert!(!finds("か", "がく"));
         assert!(!finds("कमला", "कमल"));
     }

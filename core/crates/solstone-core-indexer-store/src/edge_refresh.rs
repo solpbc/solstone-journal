@@ -24,6 +24,7 @@ use solstone_core_indexer::edges::candidates::{EdgeResolver, LookupMode, is_owne
 use solstone_core_indexer::edges::registry::{EdgeSourceKind, edge_source_for_rel};
 
 use crate::StoreError;
+use crate::scan::CALENDAR_PEOPLE_EDGES_PATH;
 
 /// The `edge_files.mtime` of a file whose rows wait to be re-extracted
 /// because something it was resolved against changed. No real file has it.
@@ -31,7 +32,7 @@ pub(crate) const STALE_EDGE_MTIME: i64 = -1;
 
 /// Raise this when extraction changes what it produces from the same inputs.
 /// Every edge file is then refreshed once, progressively.
-pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 1;
+pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 2;
 
 const EXTRACTOR_PATH: &str = "edges:extractor";
 const TIMEZONE_PATH: &str = "edges:timezone";
@@ -118,8 +119,15 @@ pub(crate) fn invalidate_edges(
         report.marked += mark_where(&tx, "1", &[])?;
         set_marker(&tx, EXTRACTOR_PATH, EDGE_EXTRACTOR_VERSION)?;
         set_marker(&tx, TIMEZONE_PATH, timezone)?;
+        // Calendar guests are matched the same way, and aren't in a marked file.
+        // Until they are linked again, a pass that finds this gone does it.
+        tx.execute(
+            "DELETE FROM edge_files WHERE path = ?",
+            [CALENDAR_PEOPLE_EDGES_PATH],
+        )?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
+        report.people_changed = true;
     }
 
     // Retire old identity edges before the bounded refresh. A missing or
@@ -300,6 +308,7 @@ pub(crate) fn invalidate_edges(
     if report.people_changed {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         crate::calendar_schedule::relink_all_people(&tx, journal)?;
+        set_marker(&tx, CALENDAR_PEOPLE_EDGES_PATH, 1)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
     }

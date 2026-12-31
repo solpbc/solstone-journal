@@ -1445,3 +1445,108 @@ fn a_days_row_stands_for_the_entity_of_its_own_kind() {
     assert!(live.is_place("austin__place") && !live.is_place("austin"));
     assert_eq!(live.row_entity_id(None, "Austin", Some("Place")), None);
 }
+
+#[test]
+fn a_days_row_never_stands_for_someone_who_only_shares_its_id() {
+    let row = |saved: &[(&str, &str)], id: &str, name: &str| {
+        let journal = TempDir::new();
+        for (id, name) in saved {
+            write_person(journal.path(), id, name, false);
+        }
+        let loaded = crate::load_all_journal_entities(journal.path()).unwrap();
+        crate::LiveTypes::of(&loaded).row_entity_id(Some(id), name, Some("Person"))
+    };
+    let shan_ben = Some("shan_ben".to_owned());
+    for saved in ["山本", "田中"] {
+        assert_eq!(row(&[("shan_ben", saved)], "shan_ben", saved), shan_ben);
+        assert_eq!(row(&[("shan_ben", saved)], "shan_ben", "杉本"), None);
+        assert_eq!(
+            row(
+                &[("shan_ben", saved), ("shan_ben_2", "杉本")],
+                "shan_ben",
+                "杉本"
+            )
+            .as_deref(),
+            Some("shan_ben_2")
+        );
+    }
+    assert_eq!(row(&[("shan_ben", "山本")], "shan_ben", "山 本"), shan_ben);
+    assert_eq!(
+        row(&[("jane_smith", "Jane Doe")], "jane_smith", "Jane Smith").as_deref(),
+        Some("jane_smith")
+    );
+}
+
+#[test]
+fn a_name_in_plain_letters_is_asked_about_and_links_once_answered() {
+    for (saved, query) in [
+        ("たなか", "Tanaka"),
+        ("王伟", "Wang Wei"),
+        ("Tanaka", "たなか"),
+    ] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        let id = solstone_core_entity_matching::entity_slug(saved);
+        write_person(root, &id, saved, false);
+        let people = [entity(Some(&id), saved, false)];
+        let ask = || {
+            let scope = json!({"kind":"facet","facet":"work"});
+            resolve(root, query, &people, scope, origin("speaker"), false).unwrap()
+        };
+        let asked = ask();
+        assert_eq!(asked.outcome, EntityResolutionOutcome::Ambiguous, "{query}");
+        assert_eq!(asked.tier, Some(MatchTier::TokenSubset), "{query}");
+        single_ambiguity_row(root);
+        answer_in_facet(root, "work", query, &people);
+        let answered = ask();
+        assert_eq!(answered.outcome, EntityResolutionOutcome::Resolved);
+        assert_eq!(answered.entity_index, Some(0));
+    }
+}
+
+#[test]
+fn a_name_that_only_shares_an_id_raises_no_question() {
+    let journal = TempDir::new();
+    let people = [entity(Some("shan_ben"), "山本", false)];
+    let result = resolve(
+        journal.path(),
+        "杉本",
+        &people,
+        journal_scope(),
+        origin("speaker"),
+        false,
+    )
+    .unwrap();
+    assert_eq!(result.outcome, EntityResolutionOutcome::NoMatch);
+    assert!(!ambiguities_path(journal.path()).exists());
+}
+
+#[test]
+fn a_name_with_another_vowel_sign_raises_no_question() {
+    for (saved, query) in [
+        ("कमल", "कमला"),
+        ("सुनील", "सुनीला"),
+        ("सुनीला", "सुनील"),
+        ("सुनील शर्मा", "सुनीला शर्मा"),
+    ] {
+        let journal = TempDir::new();
+        let people = [entity(Some("someone"), saved, false)];
+        let (_, close) = collect_low_confidence_candidates(query, &people, 90.0);
+        assert!(close.is_empty(), "{query} for {saved}: {close:?}");
+        let result = record_entity_resolution_with_polite_meta(
+            journal.path(),
+            query,
+            &people,
+            &[PoliteCandidateMeta::person(false)],
+            None,
+            NameOf::PERSON,
+            journal_scope(),
+            origin("speaker"),
+            90.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(result.outcome, EntityResolutionOutcome::NoMatch, "{query}");
+        assert!(!ambiguities_path(journal.path()).exists(), "{query}");
+    }
+}

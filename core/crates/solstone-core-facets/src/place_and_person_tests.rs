@@ -373,6 +373,7 @@ fn each_saved_one_has_the_days_of_its_own_rows() {
                 entity_dir: id,
                 entity_id: id,
                 entity_type: Some(kind),
+                identity: &Value::Null,
                 established_day: None,
             })
             .collect();
@@ -531,4 +532,33 @@ fn notes_go_to_the_one_they_are_about() {
         "{unclear}"
     );
     assert_eq!((notes("austin"), notes("austin__place")), before);
+}
+
+#[test]
+fn a_day_is_never_one_of_someone_who_only_shares_its_rows_id() {
+    let last_day = |id: &str, saved: &str, heard: &str| {
+        let journal = Journal::new();
+        let identity = json!({"id": id, "name": saved, "type": "Person"});
+        journal.write(&format!("entities/{id}/entity.json"), &identity);
+        journal.heard(DAY, "090000_300", &[("Person", heard, "on a call")]);
+        let links = [DetectedLinkRef {
+            relationship_dir: id,
+            entity_dir: id,
+            entity_id: id,
+            entity_type: Some("Person"),
+            identity: &identity,
+            established_day: None,
+        }];
+        load_detected_link_days(&journal.0, "work", &links, "20260110")
+            .unwrap()
+            .remove(id)
+    };
+    assert_eq!(last_day("shan_ben", "山本", "山本").as_deref(), Some(DAY));
+    assert_eq!(last_day("shan_ben", "山本", "杉本"), None);
+    assert_eq!(last_day("shan_ben", "田中", "杉本"), None);
+    assert_eq!(last_day("hung", "Hùng", "Hưng"), None);
+    assert_eq!(
+        last_day("jane_smith", "Jane Doe", "Jane Smith").as_deref(),
+        Some(DAY)
+    );
 }

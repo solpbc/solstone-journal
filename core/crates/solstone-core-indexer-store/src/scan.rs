@@ -2053,7 +2053,13 @@ fn mark_once_reindexes(
     let tx = conn.transaction_with_behavior(TransactionBehavior::Deferred)?;
     let hidden = reindex_hidden_once(&tx, journal)?;
     let markdown = reindex_long_markdown_once(&tx, files)?;
-    if hidden.is_some() || markdown.is_some() {
+    // This reads everyone in the journal, so only the daily light scan does it.
+    let left = if queue_full_pass {
+        reindex_names_left_to_others(&tx, journal)?.len()
+    } else {
+        0
+    };
+    if hidden.is_some() || markdown.is_some() || left > 0 {
         commit_scanned(tx, checkpoint)?;
     } else {
         tx.rollback()?;
@@ -2061,7 +2067,7 @@ fn mark_once_reindexes(
     // Too many for one light scan to carry: a full pass takes turns with
     // saves instead.
     if queue_full_pass
-        && hidden.unwrap_or(0) + markdown.unwrap_or(0) > crate::todo::scan_turns_min()
+        && hidden.unwrap_or(0) + markdown.unwrap_or(0) + left > crate::todo::scan_turns_min()
         && let Err(error) = solstone_core_indexer_todo::enqueue_token(
             journal,
             solstone_core_indexer_todo::Token::ScanFull,
@@ -2250,6 +2256,101 @@ fn reindex_hidden_once(conn: &Connection, journal: &Path) -> Result<Option<usize
     Ok(Some(leave.len()))
 }
 
+/// The `index_meta` key, by facet, of the names that the people hidden there
+/// left to others when its days were last left for indexing.
+const LEFT_TO_OTHERS_META: &str = "names_left_to_others:";
+
+/// Raise this when the same people hide other names than before, so that each
+/// facet's days are indexed again once.
+const LEFT_TO_OTHERS_RULE: u32 = 1;
+
+/// Leave for indexing again each facet's days of detected names when other
+/// names than before are hidden with the people hidden there: someone else was
+/// saved under one, or is gone, or an older build hid more. No file of the
+/// facet changes then. A facet whose hides can't be read keeps what it has, and
+/// so does each one while the journal's people can't be. Says which days it
+/// left.
+pub(crate) fn reindex_names_left_to_others(
+    conn: &Connection,
+    journal: &Path,
+) -> Result<Vec<String>, StoreError> {
+    let stored = conn
+        .prepare("SELECT path FROM files WHERE path GLOB 'facets/*/entities/[0-9]*.jsonl'")?
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut days: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for rel in stored {
+        let facet = match rel.split('/').collect::<Vec<_>>()[..] {
+            ["facets", facet, "entities", _] => facet.to_owned(),
+            _ => continue,
+        };
+        days.entry(facet).or_default().push(rel);
+    }
+    let guards = std::cell::OnceCell::new();
+    let mut left = Vec::new();
+    for (facet, days) in days {
+        let hides = match solstone_core_entity::hidden_names::facet_hidden_keys(journal, &facet) {
+            Ok(hides) => hides,
+            Err(error) => {
+                // A path can hold a name, so say only which kind of file it is.
+                log::warn!(
+                    target: "solstone::indexer",
+                    "a facet's days are not checked for hidden names: {} can't be read",
+                    error.what()
+                );
+                continue;
+            }
+        };
+        if !hides.hides_a_person() {
+            continue;
+        }
+        let guards = match guards
+            .get_or_init(|| solstone_core_entity::load_journal_polite_guards(journal))
+        {
+            Ok(guards) => guards,
+            Err(error) => {
+                log::warn!(
+                    target: "solstone::indexer",
+                    "days are not checked for hidden names: people can't be listed: {error}"
+                );
+                break;
+            }
+        };
+        // A digest, so that no hidden name is kept in the index.
+        let names = format!("{:?}", (LEFT_TO_OTHERS_RULE, hides.left_to_others(guards)));
+        let digest = <sha2::Sha256 as sha2::Digest>::digest(names);
+        let changed = conn.execute(
+            "INSERT INTO index_meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE \
+             SET value=excluded.value WHERE value!=excluded.value",
+            params![
+                format!("{LEFT_TO_OTHERS_META}{facet}"),
+                format!("{digest:x}")
+            ],
+        )?;
+        if changed == 0 {
+            continue;
+        }
+        for rel in &days {
+            conn.execute("UPDATE files SET mtime=-1 WHERE path=?", [rel])?;
+        }
+        left.extend(days);
+    }
+    Ok(left)
+}
+
+/// [`reindex_names_left_to_others`] once an entity changed.
+pub(crate) fn mark_names_left_to_others_admitted(
+    journal: &Path,
+    admission: &IndexAdmission,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<Vec<String>, StoreError> {
+    let mut conn = open_index_admitted(journal, admission, checkpoint)?;
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Deferred)?;
+    let left = reindex_names_left_to_others(&tx, journal)?;
+    commit_scanned(tx, checkpoint)?;
+    Ok(left)
+}
+
 /// Whether some link in the facet is detached, or can't be read: only those
 /// can be a hidden entity's.
 fn facet_may_hide_entities(journal: &Path, facet: &str) -> bool {
@@ -2325,7 +2426,7 @@ const RETIRED_PLAN_EDGES_VERSION: i64 = 2;
 
 /// Marks that the people on every listed calendar event have been linked.
 /// Calendar notes indexed before people links existed get theirs once.
-const CALENDAR_PEOPLE_EDGES_PATH: &str = "edges:calendar-people";
+pub(crate) const CALENDAR_PEOPLE_EDGES_PATH: &str = "edges:calendar-people";
 
 fn calendar_people_linked(conn: &Connection) -> Result<bool, StoreError> {
     Ok(conn
@@ -6145,6 +6246,52 @@ mod tests {
         assert!(edge_file_mtime(&conn, rel).is_some_and(|mtime| mtime > 0));
         drop(conn);
         fs::remove_dir_all(root).expect("cleanup unchanged refresh root");
+    }
+
+    #[test]
+    fn a_light_rescan_looks_again_once_at_what_an_older_version_connected() {
+        let root = temp_root("edge-older-version");
+        seed_edge_entity(&root, "alice", "Alice Edge");
+        seed_edge_entity(&root, "bob", "Bob Edge");
+        let rel = "facets/work/entities/20260304.jsonl";
+        write(
+            &root,
+            rel,
+            r#"{"name":"Alice Edge","segments":["s1"]}
+{"name":"Bob Edge","segments":["s1"]}
+"#,
+        );
+        scan_journal(&root, true).expect("scan");
+        // The first version of the extractor, which read a name differently.
+        let conn = Connection::open(db_path(&root)).expect("open db");
+        conn.execute("DELETE FROM edges WHERE path = ?", [rel])
+            .expect("lose the connection");
+        let aged = conn
+            .execute(
+                "UPDATE edge_files SET mtime = 1 WHERE path = 'edges:extractor'",
+                [],
+            )
+            .expect("age the extractor marker");
+        assert_eq!(aged, 1);
+        drop(conn);
+
+        scan_journal(&root, false).expect("light rescan");
+        let conn = Connection::open(db_path(&root)).expect("open db after rescan");
+        let waiting = edge_file_mtime(&conn, rel) == Some(crate::edge_refresh::STALE_EDGE_MTIME);
+        assert!(waiting || edge_rowids(&conn, rel).len() == 1);
+        drop(conn);
+        rebuild_edges(&root).expect("refresh what waits");
+        let conn = Connection::open(db_path(&root)).expect("open db after refresh");
+        let rows = edge_rowids(&conn, rel);
+        assert_eq!(rows.len(), 1);
+        drop(conn);
+
+        scan_journal(&root, false).expect("second light rescan");
+        let conn = Connection::open(db_path(&root)).expect("open db after second rescan");
+        assert_eq!(edge_rowids(&conn, rel), rows);
+        assert!(edge_file_mtime(&conn, rel).is_some_and(|mtime| mtime > 0));
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup older version root");
     }
 
     #[test]
@@ -11464,6 +11611,25 @@ not json
         fs::remove_dir_all(root).expect("cleanup retire speaker mentions root");
     }
 
+    /// A calendar note of Bob asking Alice, whose journal it is, to meet.
+    fn write_invite(root: &Path) {
+        write(
+            root,
+            "streams/phone_calendar.json",
+            r#"{"name":"phone_calendar","kind":"observer","host":null,"platform":null,"created_at":0,"last_day":null,"last_segment":null,"seq":1,"cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source":"calendar"}"#,
+        );
+        write(
+            root,
+            "chronicle/20261019/phone_calendar/094200_60/stream.json",
+            r#"{"stream":"phone_calendar","prev_day":null,"prev_segment":null,"seq":1}"#,
+        );
+        write(
+            root,
+            "chronicle/20261019/phone_calendar/094200_60/calendar_test.jsonl",
+            "{\"all_day\":false,\"attendees\":[{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\",\"status\":\"accepted\",\"you\":false},{\"email\":\"alice@example.com\",\"name\":null,\"status\":\"accepted\",\"you\":true}],\"calendar\":\"Work\",\"change\":\"added\",\"changed_at\":\"2026-10-19T09:42:00-06:00\",\"end\":\"2026-10-27T11:00:00-06:00\",\"event\":\"6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10\",\"location\":null,\"notes\":null,\"occurrence\":null,\"organizer\":{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\"},\"repeats\":null,\"start\":\"2026-10-27T10:00:00-06:00\",\"time_zone\":\"America/Denver\",\"title\":\"Sync\",\"url\":null,\"v\":1}\n",
+        );
+    }
+
     #[test]
     fn principal_lifecycle_invalidates_messaging_me_lookups_and_relinks_calendar_people() {
         let root = temp_root("principal-messaging-lifecycle");
@@ -11495,21 +11661,7 @@ not json
 "#,
         );
 
-        write(
-            &root,
-            "streams/phone_calendar.json",
-            r#"{"name":"phone_calendar","kind":"observer","host":null,"platform":null,"created_at":0,"last_day":null,"last_segment":null,"seq":1,"cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source":"calendar"}"#,
-        );
-        write(
-            &root,
-            "chronicle/20261019/phone_calendar/094200_60/stream.json",
-            r#"{"stream":"phone_calendar","prev_day":null,"prev_segment":null,"seq":1}"#,
-        );
-        write(
-            &root,
-            "chronicle/20261019/phone_calendar/094200_60/calendar_test.jsonl",
-            "{\"all_day\":false,\"attendees\":[{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\",\"status\":\"accepted\",\"you\":false},{\"email\":\"alice@example.com\",\"name\":null,\"status\":\"accepted\",\"you\":true}],\"calendar\":\"Work\",\"change\":\"added\",\"changed_at\":\"2026-10-19T09:42:00-06:00\",\"end\":\"2026-10-27T11:00:00-06:00\",\"event\":\"6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10\",\"location\":null,\"notes\":null,\"occurrence\":null,\"organizer\":{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\"},\"repeats\":null,\"start\":\"2026-10-27T10:00:00-06:00\",\"time_zone\":\"America/Denver\",\"title\":\"Sync\",\"url\":null,\"v\":1}\n",
-        );
+        write_invite(&root);
 
         // Initial scan without a principal: "Me" drops (never binds to entities/me),
         // and the calendar note cannot emit scheduled-with yet because there is no principal.
@@ -11608,6 +11760,65 @@ not json
         drop(conn);
 
         fs::remove_dir_all(root).expect("cleanup principal lifecycle root");
+    }
+
+    #[test]
+    fn calendar_people_are_linked_again_after_a_new_extractor_was_cut_short() {
+        let root = temp_root("extractor-cut-short");
+        write(
+            &root,
+            "config/journal.json",
+            r#"{"identity":{"timezone":"America/Denver","email_addresses":["alice@example.com"]}}"#,
+        );
+        write(
+            &root,
+            "entities/alice/entity.json",
+            r#"{"name":"Alice Owner","type":"Person","emails":["alice@example.com"],"is_principal":true}"#,
+        );
+        write(
+            &root,
+            "entities/bob/entity.json",
+            r#"{"name":"Bob Colleague","type":"Person","emails":["bob@example.com"]}"#,
+        );
+        write_invite(&root);
+        let guests = "SELECT count(*) FROM edges WHERE kind = 'scheduled-with'";
+        scan_journal(&root, true).expect("scan");
+        let mut conn = open_index(&root).expect("open index");
+        assert_eq!(count(&conn, guests), 1);
+
+        // An older build's index, whose guests were matched its way.
+        conn.execute_batch(
+            "UPDATE edge_files SET mtime = 1 WHERE path = 'edges:extractor'; \
+             DELETE FROM edges WHERE kind = 'scheduled-with';",
+        )
+        .expect("age the index");
+        let asked = std::cell::Cell::new(0);
+        let stop_after_the_first_change = || {
+            asked.set(asked.get() + 1);
+            if asked.get() > 1 {
+                return Err("stopping".to_owned());
+            }
+            Ok(())
+        };
+        crate::edge_refresh::invalidate_edges(
+            &mut conn,
+            &root,
+            &mut EdgeResolver::new(&root),
+            &stop_after_the_first_change,
+        )
+        .expect_err("cut short");
+        assert_eq!(
+            edge_file_mtime(&conn, "edges:extractor"),
+            Some(crate::edge_refresh::EDGE_EXTRACTOR_VERSION)
+        );
+        assert_eq!(count(&conn, guests), 0);
+        drop(conn);
+
+        scan_journal(&root, false).expect("next scan");
+        let conn = open_index(&root).expect("open index");
+        assert_eq!(count(&conn, guests), 1);
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup");
     }
 
     #[test]

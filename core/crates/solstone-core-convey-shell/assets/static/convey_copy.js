@@ -122,10 +122,10 @@
   // Text as a filter on the page compares it: without case, accents, curly
   // apostrophes or joined letters, so "jose" finds "José" and "coeur" finds
   // "cœur". Pass both sides through it, and never show what it returns.
-  const plainLetters = { '‘': "'", '’': "'", 'œ': 'oe', 'æ': 'ae', 'ß': 'ss', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ı': 'i' };
+  const plainLetters = { '‘': "'", '’': "'", 'œ': 'oe', 'æ': 'ae', 'ß': 'ss', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
   function filterText(value) {
     return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
-      .replace(/[‘’œæßøłđı]/g, letter => plainLetters[letter]);
+      .replace(/[‘’œæßøłđðþı]/g, letter => plainLetters[letter]);
   }
 
   // A time of day on the reader's own clock, or null in English, where the
