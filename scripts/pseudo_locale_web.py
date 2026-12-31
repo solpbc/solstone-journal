@@ -306,6 +306,12 @@ INVARIANT_PLURAL_RE = re.compile(
     r"|\{ \$[a-z_]+ \}\s+of\s+\{ \$[a-z_]+ \}\s+saved to try again\."
     r"|\{ \$[a-z_]+ \}\s+held\s*·\s*\{ \$[a-z_]+ \}review in status\{ \$[a-z_]+ \}"
     r"|[^A-Za-z]*\{ \$[a-z_]+ \}\s+(?:from shared events only|what your journal keeps about voices|more from Strava(?:\s*·\s*\{ \$[a-z_]+ \})?|more in body)"
+    # These labels use English past forms, modifiers or fragments with no counted noun.
+    r"|show \{ \$count \} more"
+    r"|\{ \$count \} (?:unread|removed from search|updated in search)"
+    r"|\{ \$number_start \}\{ \$count \}\{ \$number_end \} (?:nothing matched|couldn't complete|refused|already stored|served|stored)"
+    r"|\{ \$names \} that came up in the same entries"
+    r"|\{ \$got \} from them|\{ \$sent \} shared"
     r")$",
     re.I,
 )
@@ -573,6 +579,11 @@ def self_test() -> int:
         {"fx.services": "{ $count ->\n    [one] { $count } needs attention\n   *[other] { $count } needs attention\n}"}
     )
     assert len(bad_plural) == 1, f"plural canary failed: {bad_plural}"
+
+    # A counted noun still needs distinct branches even after an invariant prefix.
+    sample = "{ $count ->\n    [one] show { $count } more\n   *[other] show { $count } more\n}"
+    assert not check_web_plural_divergence({"fx.more": sample})
+    assert check_web_plural_divergence({"fx.more": sample.replace("more", "more result")})
 
     print(
         f"pseudo-locale-web self-test ok: catalog={len(msgs)} "

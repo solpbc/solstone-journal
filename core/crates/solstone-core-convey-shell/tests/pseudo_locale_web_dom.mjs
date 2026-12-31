@@ -115,6 +115,7 @@ function decodeHtmlEntities(s) {
     .replaceAll('&hellip;', '\u2026')
     .replaceAll('&middot;', '\u00b7')
     .replaceAll('&rarr;', '\u2192')
+    .replaceAll('&darr;', '\u2193')
     .replaceAll('&larr;', '\u2190')
     .replaceAll('&lsaquo;', '\u2039')
     .replaceAll('&rsaquo;', '\u203a')
