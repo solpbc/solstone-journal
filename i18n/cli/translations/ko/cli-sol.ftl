@@ -3699,7 +3699,7 @@ journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cl
 
 journal.cli.sol.speakers.voice.changed = 이 목소리가 바뀌었습니다. `solstone call speakers presence { $cluster_id }` 명령을 다시 실행하세요.
 
-journal.cli.signin.store.unavailable = 지금은 내 저널이 실행되는 컴퓨터의 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
+journal.cli.signin.store.unavailable = 내 저널이 실행되는 컴퓨터에서 저널이 지금 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
 
 journal.cli.signin.store.locked = 내 저널이 실행되는 컴퓨터의 키 모음이 잠겨 있습니다. 잠금을 해제하고 다시 시도하세요.
 

@@ -3381,9 +3381,9 @@ journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.journal.help.overview.v3 = { $invocation } - 이 컴퓨터에 있는 저널{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }자주 쓰는 명령:{ $line_break }{ $common }{ $line_break }{ $line_break }로컬 및 유지 관리 명령:{ $line_break }{ $local }{ $line_break }{ $line_break }서비스 및 파이프라인 명령:{ $line_break }{ $processes }{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }이 도움말 표시{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }버전 표시{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }자세한 출력 활성화
 
-journal.cli.journal.archive.import.hidden.choices = 내보내기 파일의 저널에서 숨긴 장소나 이름은 여기에서도 숨겨집니다.
+journal.cli.journal.archive.import.hidden.choices = 내보낸 저널에서 직접 숨긴 장소나 이름은 여기에서도 숨겨집니다.
 
-journal.cli.journal.archive.import.hidden.partial = 내보내기 파일의 저널에 있던 장소나 이름 중 일부가 이제 여기에서 숨겨져 있습니다.
+journal.cli.journal.archive.import.hidden.partial = 저널 내보내기 파일에 있는 장소나 이름 중 일부가 이제 여기에서 숨겨져 있습니다.
 
 journal.cli.journal.archive.space.short = 이 사본은 선택한 디스크에 다 들어가지 않을 수 있습니다. 내보내기는 그대로 실행됩니다.
 

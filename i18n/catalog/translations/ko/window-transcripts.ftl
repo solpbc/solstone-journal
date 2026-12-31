@@ -957,7 +957,7 @@ journal.window.map.time.until = { $end }까지
 
 journal.window.map.time.until.day = { $end }까지
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = 숨긴 장소는 지도에 표시되지 않으며, 내 저널이 날마다 내가 있던 곳에 대해 쓰는 글에서도 제외됩니다. 검색, 연결된 에이전트, 활동에서 모두 그렇습니다. 새 일일 요약에서도 제외됩니다.
+journal.window.map.visible.text.a.hidden.place.is.off.the = 숨긴 장소는 지도에 표시되지 않으며, 내 저널이 날마다 내가 있던 곳에 대해 쓰는 글에서도 제외됩니다. 이 글이 검색 결과나 활동에 표시될 때도, 연결된 에이전트에 제공될 때도 마찬가지입니다. 새 일일 요약에서도 제외됩니다.
 
 journal.window.map.visible.text.a.night.counts = 한 장소의 방문이나 머문 곳이 { $from }부터 { $to }까지의 시간 중 두 시간 이상을 차지하면 1박으로 계산합니다.
 

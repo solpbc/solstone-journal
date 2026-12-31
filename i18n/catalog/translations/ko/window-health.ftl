@@ -3133,7 +3133,7 @@ journal.window.home.setup.phone.download = { $site }에서{ $slot1 }휴대전화
 
 journal.window.home.setup.thinking.title = 생각 켜기
 
-journal.window.home.setup.thinking.body = 내 저널은 들어오는 모든 것을 보관합니다. 생각 기능은 그것을 읽고, 사진을 설명하고, 하루하루를 글로 정리합니다.
+journal.window.home.setup.thinking.body = 내 저널은 들어오는 모든 것을 보관합니다. 생각 기능은 이 내용을 읽고 사진을 설명하며 하루하루를 글로 정리합니다.
 
 journal.window.home.setup.thinking.fits = 내 저널이 있는 컴퓨터에서 여기에 쓸 모델을 실행할 수 있습니다.
 
@@ -3145,9 +3145,9 @@ journal.window.home.setup.thinking.action.other = 다른 방식 사용
 
 journal.window.home.setup.sources.all = 추가할 수 있는 모든 소스 보기
 
-journal.window.home.setup.sources.email = 내가 쓴 메일과, 그것이 어떤 메일에 대한 답장이었는지 찾을 수 있습니다.
+journal.window.home.setup.sources.email = 내가 쓴 메일을 찾을 수 있습니다. 답장이라면 원래 메일도 찾을 수 있습니다.
 
-journal.window.home.setup.sources.photos = iphone, ipad 또는 mac의 사진을 찍은 날짜에서 볼 수 있습니다. 얼마나 이전까지 가져올지는 직접 선택합니다.
+journal.window.home.setup.sources.photos = iphone, ipad 또는 mac에 있는 사진은 찍은 날의 저널에서 볼 수 있습니다. 얼마나 이전까지 가져올지는 직접 선택합니다.
 
 journal.window.home.setup.speech.package.repair = 저널 앱을 복구하거나 다시 설치한 뒤 내 저널을 다시 시작하세요.
 
@@ -3891,6 +3891,6 @@ journal.window.health.retry.muted = { $facet } 패싯이 일시 중지되어 있
 
 journal.window.health.retry.no.activity = 그날은 일시 중지되지 않은 패싯에 활동이 없으므로 다시 시도할 것이 없습니다.
 
-journal.window.signin.store.unavailable = 지금은 내 저널이 실행되는 컴퓨터의 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
+journal.window.signin.store.unavailable = 내 저널이 실행되는 컴퓨터에서 저널이 지금 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
 
 journal.window.signin.store.locked = 내 저널이 실행되는 컴퓨터의 키 모음이 잠겨 있습니다. 잠금을 해제하고 다시 시도하세요.

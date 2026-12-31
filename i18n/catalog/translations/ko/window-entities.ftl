@@ -1412,7 +1412,7 @@ journal.window.entities.merge.pair.confirm.heading =
 
 journal.window.entities.merge.preview.direction = { $source_name } 항목을 { $target_name } 항목에 합치기
 
-journal.window.entities.merge.preview.direction.same.name = { $target_name } 이름의 두 개체를 하나로 합치기
+journal.window.entities.merge.preview.direction.same.name = 이름이 { $target_name }인 두 개체를 하나로 합치기
 
 journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } 항목과 { $target_name } 항목이 하나가 됩니다. 두 번째 항목의 세부 정보가 유지됩니다.
 
@@ -1811,7 +1811,7 @@ journal.window.entities.response.ids.count.invalid = 잘못된 ids 개수: { $id
 
 journal.window.entities.response.label.too.long = 레이블은 { $maximum }자 이하로 입력하세요.
 
-journal.window.entities.response.name.shared = { $name } 이름의 개체가 둘 이상 있습니다. 원하는 개체를 열거나 그 개체의 ID를 사용하세요: { $ids }
+journal.window.entities.response.name.shared = 이름이 { $name }인 개체가 둘 이상 있습니다. 원하는 개체를 열거나 그 개체의 ID를 사용하세요: { $ids }
 
 journal.window.entities.response.merge.refusal.both.principal = 이 둘은 합칠 수 없습니다: 둘 다 나로 표시되어 있습니다.
 
@@ -1979,9 +1979,9 @@ journal.window.entities.trust.merge.confirm = { $source_name } 항목을 { $targ
 
 journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" 항목을 "{ $target_name }" 항목에 합치시겠습니까? 이 작업은 되돌릴 수 없으며, "{ $target_name }" 이름이 남습니다. 메모, 패싯 연결, 목소리 샘플, 사진은 "{ $target_name }" 항목 아래로 모이고, "{ $source_name }" 이름은 다른 이름으로 유지됩니다.
 
-journal.window.entities.trust.merge.confirm.same.name = "{ $target_name }" 이름의 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 지금 열려 있는 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
+journal.window.entities.trust.merge.confirm.same.name = 이름이 "{ $target_name }"인 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 지금 열려 있는 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
 
-journal.window.entities.trust.merge.confirm.same.name.picked = "{ $target_name }" 이름의 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 합칠 대상으로 선택한 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
+journal.window.entities.trust.merge.confirm.same.name.picked = 이름이 "{ $target_name }"인 두 개체를 하나로 합치시겠습니까? 이 작업은 되돌릴 수 없습니다. 합칠 대상으로 선택한 개체의 세부 정보가 유지됩니다. 두 개체의 다른 이름, 이메일, 메모, 패싯 연결, 목소리 샘플, 사진은 하나로 모입니다.
 
 journal.window.entities.trust.merge.preview.also.joins = 메모, 패싯 연결, 목소리 샘플, 사진은 "{ $target_name }" 항목 아래로 모이고, "{ $source_name }" 이름은 다른 이름으로 유지됩니다.
 
