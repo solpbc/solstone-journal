@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on a mac, your journal now checks for room before downloading the speech model. if the disk fills up, it tells you what went wrong.
 - when you import Apple Health data from the terminal, your journal now checks for room first, just as it does in the imports view.
 - when you export your journal from the terminal, you now get a warning if the copy may not fit on the disk you chose. the export still runs.
 - a long page with a wide table could fail to import. your journal now keeps as much text as fits and tells you when it cut the page short.

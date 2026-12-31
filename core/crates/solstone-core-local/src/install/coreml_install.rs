@@ -46,14 +46,21 @@ struct PublicationMarker {
     published_files: Option<Vec<ParakeetCoremlFile>>,
 }
 
+fn publication_io(error: solstone_core_journal_io::AtomicWriteError) -> std::io::Error {
+    match error {
+        solstone_core_journal_io::AtomicWriteError::Io { source, .. } => source,
+        #[cfg(windows)]
+        other => std::io::Error::other(other),
+    }
+}
+
 fn write_publication_marker(path: &Path, marker: &PublicationMarker) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
     let mut bytes = serde_json::to_vec_pretty(marker)?;
     bytes.push(b'\n');
-    atomic_replace(path, &bytes, AtomicWriteOptions::default())
-        .map_err(|e| std::io::Error::other(e.to_string()))
+    atomic_replace(path, &bytes, AtomicWriteOptions::default()).map_err(publication_io)
 }
 
 /// Recover any interrupted CoreML publication.
@@ -343,26 +350,32 @@ fn require_coreml_host(os_name: &str, arch: &str) -> Result<(), CoremlInstallErr
     }
 }
 
-fn archive_error_reason_code(error: &archive::ArchiveError) -> &'static str {
-    match error {
-        archive::ArchiveError::HostRefused { .. } => "download_host_refused",
-        archive::ArchiveError::InsecureScheme { .. } => "download_insecure_scheme",
-        archive::ArchiveError::UrlUserinfoRefused { .. } => "download_url_userinfo_refused",
-        archive::ArchiveError::SizeMismatch { .. } => "download_size_mismatch",
-        archive::ArchiveError::DigestMismatch { .. } => "download_digest_mismatch",
-        archive::ArchiveError::RedirectHopLimitExceeded { .. } => "download_redirect_hop_limit",
-        archive::ArchiveError::OriginUnavailable { .. } => "download_origin_unreachable",
-        archive::ArchiveError::Io(_) | archive::ArchiveError::Download(_) => "download_failed",
-        archive::ArchiveError::PathEscape(_) => "download_failed",
+fn insufficient_space() -> CoremlInstallError {
+    CoremlInstallError::new(
+        "disk_space_insufficient",
+        MessageDetail::message("journal.cli.install.disk.insufficient", []),
+        74,
+    )
+}
+
+fn install_io(error: std::io::Error) -> CoremlInstallError {
+    install_failure("install_failed", error)
+}
+
+fn install_failure(reason: &str, error: std::io::Error) -> CoremlInstallError {
+    if error.kind() == std::io::ErrorKind::StorageFull {
+        insufficient_space()
+    } else {
+        CoremlInstallError::new(reason, error.to_string(), 74)
     }
 }
 
 fn archive_error(error: archive::ArchiveError) -> CoremlInstallError {
-    CoremlInstallError::new(
-        archive_error_reason_code(&error),
-        super::archive_detail(error),
-        74,
-    )
+    let reason = super::download_artifact_reason_code(&error, "download_failed");
+    if reason == "disk_space_insufficient" {
+        return insufficient_space();
+    }
+    CoremlInstallError::new(reason, super::archive_detail(error), 74)
 }
 
 fn write_sentinel(path: &Path, sentinel: &ParakeetCoremlSentinel) -> std::io::Result<()> {
@@ -603,34 +616,62 @@ fn heal_with(
     )
     .map_err(|error| error.to_string())?;
     let result = install();
-    let state = current_attempt_status(journal, &state).map_err(|error| error.to_string())?;
     let outcome = match result {
         Ok(_) => {
+            let state =
+                current_attempt_status(journal, &state).map_err(|error| error.to_string())?;
             let next =
                 status::transition(state, "installed", None, None).map_err(|e| e.to_string())?;
             status::write_status(journal, next).map_err(|e| e.to_string())?;
             CoremlHeal::Installed
         }
         Err(error) => {
-            write_failure(journal, state, &error).map_err(|e| e.to_string())?;
+            record_failure(journal, &state, &error).map_err(|e| e.to_string())?;
             CoremlHeal::Failed(error.to_string())
         }
     };
     Ok(outcome)
 }
 
-fn write_failure(
+fn record_failure(
     journal: &Path,
-    record: super::status::InstallStatus,
+    admitted: &super::status::InstallStatus,
     error: &CoremlInstallError,
-) -> Result<super::status::InstallStatus, super::status::StatusError> {
-    let failed = super::status::transition(
-        record,
-        "failed",
-        Some(error.to_string()),
-        Some(error.reason_code.clone()),
-    )?;
-    super::status::write_status_detail(journal, failed, Some(&error.message))
+) -> Result<(), CoremlInstallError> {
+    let report = current_attempt_status(journal, admitted).and_then(|record| {
+        super::status::transition(
+            record,
+            "failed",
+            Some(error.to_string()),
+            Some(error.reason_code.clone()),
+        )
+        .and_then(|failed| {
+            super::status::write_status_detail(journal, failed, Some(&error.message))
+        })
+        .map(|_| ())
+        .map_err(|e| CoremlInstallError::new("status_write_failed", e.into_detail(), 74))
+    });
+    // The status file may be on the same full disk as the download.
+    if error.reason_code == "disk_space_insufficient"
+        && let Err(e) = &report
+    {
+        log::warn!("could not record a full disk: {e}");
+        return Ok(());
+    }
+    report
+}
+
+fn transfer_result(
+    result: Result<(), CoremlInstallError>,
+    progress_error: Option<CoremlInstallError>,
+) -> Result<(), CoremlInstallError> {
+    if result
+        .as_ref()
+        .is_err_and(|e| e.reason_code == "disk_space_insufficient")
+    {
+        return result;
+    }
+    progress_error.map_or(result, Err)
 }
 
 fn write_attempt_phase(journal: &Path, phase: &str) -> Result<(), CoremlInstallError> {
@@ -700,15 +741,7 @@ pub fn run_coreml_parakeet_attempt(
             Ok(target)
         }
         Err(error) => {
-            let record = current_attempt_status(journal, &state)?;
-            let write_res = write_failure(journal, record, &error);
-            if let Err(term_err) = write_res {
-                return Err(CoremlInstallError::new(
-                    "status_write_failed",
-                    term_err.into_detail(),
-                    74,
-                ));
-            }
+            record_failure(journal, &state, &error)?;
             Err(error)
         }
     }
@@ -844,8 +877,7 @@ fn install_observed_with_rows(
     let target = parakeet_coreml_model_root(&cache_dir);
 
     let default_cache_dir = default_parakeet_coreml_cache_dir(home_dir);
-    fs::create_dir_all(&default_cache_dir)
-        .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+    fs::create_dir_all(&default_cache_dir).map_err(install_io)?;
     let lock_path = default_cache_dir.join(".publish.lock");
     let _lock = hold_lock(
         &lock_path,
@@ -941,10 +973,7 @@ fn install_observed_with_rows(
                 .map_err(archive_error)
             }
         };
-        if let Some(error) = progress_error {
-            return Err(error);
-        }
-        result?;
+        transfer_result(result, progress_error)?;
         completed = completed.saturating_add(row.size_bytes);
         Ok(())
     };
@@ -1325,12 +1354,9 @@ pub fn check_parakeet_coreml_cache_doctor_in(
     Ok(sentinel.cache_dir().to_path_buf())
 }
 
-fn publication_failure(
-    home: &Path,
-    reason: &str,
-    error: impl std::fmt::Display,
-) -> CoremlInstallError {
+fn publication_failure(home: &Path, reason: &str, error: std::io::Error) -> CoremlInstallError {
     let message = match recover_publication_locked(home) {
+        Ok(()) if error.kind() == std::io::ErrorKind::StorageFull => return insufficient_space(),
         Ok(()) => MessageDetail::from(error.to_string()),
         Err(restore) => MessageDetail::message(
             "journal.cli.install.coreml.publish.restore",
@@ -1375,13 +1401,11 @@ fn publish_coreml(
     // Downloads use the worker lease. Only this short tree/receipt switch
     // excludes readers, so readiness never waits behind a model download.
     let _admission = hold_coreml_admission(home_dir)?;
-    fs::create_dir_all(cache_dir)
-        .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+    fs::create_dir_all(cache_dir).map_err(install_io)?;
 
     let sentinel_path = parakeet_coreml_sentinel_path(home_dir);
     let sentinel_parent = sentinel_path.parent().expect("sentinel has parent");
-    fs::create_dir_all(sentinel_parent)
-        .map_err(|error| CoremlInstallError::new("install_failed", error.to_string(), 74))?;
+    fs::create_dir_all(sentinel_parent).map_err(install_io)?;
     let temp_sentinel = sentinel_parent.join(format!(
         ".install-complete.tmp.{}.{}",
         std::process::id(),
@@ -1402,15 +1426,10 @@ fn publish_coreml(
             let _ = fs::remove_dir_all(staging_dir);
         }
         let _ = fs::remove_file(&temp_sentinel);
-        return Err(CoremlInstallError::new(
-            "sentinel_write_failed",
-            error.to_string(),
-            74,
-        ));
+        return Err(install_failure("sentinel_write_failed", error));
     }
 
-    fs::create_dir_all(cache_dir)
-        .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+    fs::create_dir_all(cache_dir).map_err(install_io)?;
 
     let default_cache = default_parakeet_coreml_cache_dir(home_dir);
     let marker_path = default_cache.join(".publication.json");
@@ -1420,8 +1439,7 @@ fn publish_coreml(
 
     if let Some(staging_dir) = staging {
         let target_parent = target.parent().expect("target has parent");
-        fs::create_dir_all(target_parent)
-            .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+        fs::create_dir_all(target_parent).map_err(install_io)?;
         tree_aside = target_parent.join(format!(
             ".parakeet-tdt-0.6b-v3.previous.{}.{}",
             std::process::id(),
@@ -1445,22 +1463,14 @@ fn publish_coreml(
         if let Err(error) = write_publication_marker(&marker_path, &pending_marker) {
             let _ = fs::remove_dir_all(staging_dir);
             let _ = fs::remove_file(&temp_sentinel);
-            return Err(CoremlInstallError::new(
-                "publish_failed",
-                error.to_string(),
-                74,
-            ));
+            return Err(install_failure("publish_failed", error));
         }
 
         if had_target && let Err(error) = fs::rename(target, &tree_aside) {
             let _ = fs::remove_file(&marker_path);
             let _ = fs::remove_dir_all(staging_dir);
             let _ = fs::remove_file(&temp_sentinel);
-            return Err(CoremlInstallError::new(
-                "publish_failed",
-                error.to_string(),
-                74,
-            ));
+            return Err(install_failure("publish_failed", error));
         }
 
         if let Err(error) = publish(staging_dir, target) {
@@ -1490,7 +1500,7 @@ fn publish_coreml(
         return Err(publication_failure(
             home_dir,
             "sentinel_write_failed",
-            error,
+            publication_io(error),
         ));
     }
     let _ = fs::remove_file(&temp_sentinel);
@@ -1654,15 +1664,7 @@ fn refresh_with_rows(
             Ok(target)
         }
         Err(error) => {
-            let record = current_attempt_status(journal, &state)?;
-            let write_res = write_failure(journal, record, &error);
-            if let Err(term_err) = write_res {
-                return Err(CoremlInstallError::new(
-                    "status_write_failed",
-                    term_err.into_detail(),
-                    74,
-                ));
-            }
+            record_failure(journal, &state, &error)?;
             Err(error)
         }
     }
@@ -1685,6 +1687,27 @@ fn download_and_commit_coreml(
     )
 }
 
+fn required_space(fetch_root: &Path, rows: &[&Artifact], links: bool) -> u64 {
+    rows.iter().fold(0_u64, |total, row| {
+        let destination = fetch_root.join(row.sha256).join(row.filename);
+        let retained = solstone_core_artifact_download::retained_prefix_bytes(
+            &destination,
+            row.sha256,
+            row.size_bytes,
+        );
+        total
+            .saturating_add(row.size_bytes.saturating_sub(retained))
+            .saturating_add(if links { 0 } else { row.size_bytes })
+    })
+}
+
+fn check_room(path: &Path, bytes: u64) -> Result<(), CoremlInstallError> {
+    if super::fit_report::free_bytes(path).is_ok_and(|free| free < bytes) {
+        return Err(insufficient_space());
+    }
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 fn download_and_commit_coreml_observed(
     home_dir: &Path,
@@ -1703,40 +1726,52 @@ fn download_and_commit_coreml_observed(
     let catalog_version = shared_catalog_version(rows)?;
 
     let parent = target.parent().expect("CoreML model root has a parent");
-    fs::create_dir_all(parent)
-        .map_err(|error| CoremlInstallError::new("install_failed", error.to_string(), 74))?;
+    fs::create_dir_all(parent).map_err(install_io)?;
     let staging = parent.join(format!(
         ".parakeet-tdt-0.6b-v3.stage.{}",
         uuid::Uuid::new_v4().simple()
     ));
 
-    fs::create_dir(&staging)
-        .map_err(|error| CoremlInstallError::new("install_failed", error.to_string(), 74))?;
+    fs::create_dir(&staging).map_err(install_io)?;
 
     let download_result = (|| {
+        let fetch_root = cache_dir.join(".fetch");
+        fs::create_dir_all(&fetch_root).map_err(install_io)?;
+        let links = {
+            let probe = tempfile::NamedTempFile::new_in(&fetch_root).map_err(install_io)?;
+            let link = staging.join(".link-test");
+            match fs::hard_link(probe.path(), &link) {
+                Ok(()) => {
+                    fs::remove_file(link).map_err(install_io)?;
+                    true
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::StorageFull => {
+                    return Err(insufficient_space());
+                }
+                Err(_) => false,
+            }
+        };
+        check_room(&fetch_root, required_space(&fetch_root, rows, links))?;
         for row in rows {
             let query = RuntimeFetchQuery {
                 unit: Some(row.unit),
                 origin_key: Some(row.origin_key),
                 ..Default::default()
             };
-            let destination = cache_dir.join(".fetch").join(row.sha256).join(row.filename);
+            let destination = fetch_root.join(row.sha256).join(row.filename);
             if let Some(dest_parent) = destination.parent() {
-                fs::create_dir_all(dest_parent).map_err(|error| {
-                    CoremlInstallError::new("install_failed", error.to_string(), 74)
-                })?;
+                fs::create_dir_all(dest_parent).map_err(install_io)?;
             }
             fetch(&query, &destination)?;
             let staged = staging.join(row.filename);
             if let Some(parent) = staged.parent() {
-                fs::create_dir_all(parent)
-                    .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+                fs::create_dir_all(parent).map_err(install_io)?;
             }
             // A retained transfer survives later-member/publication failures.
             // Hard links avoid a second allocation on supported owner volumes.
             if fs::hard_link(&destination, &staged).is_err() {
-                fs::copy(&destination, &staged)
-                    .map_err(|e| CoremlInstallError::new("install_failed", e.to_string(), 74))?;
+                check_room(&staging, row.size_bytes)?;
+                fs::copy(&destination, &staged).map_err(install_io)?;
             }
         }
         Ok(())
@@ -1879,64 +1914,55 @@ mod tests {
     }
 
     #[test]
-    fn coreml_archive_error_reason_codes_cover_every_archive_error() {
-        use archive::ArchiveError;
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::HostRefused {
-                host: "blocked.test".to_owned(),
-            }),
-            "download_host_refused"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::InsecureScheme {
-                scheme: "http".to_owned(),
-                host: "example.test".to_owned(),
-            }),
-            "download_insecure_scheme"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::UrlUserinfoRefused {
-                authority: "user@host".to_owned(),
-            }),
-            "download_url_userinfo_refused"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::SizeMismatch {
-                expected: 1,
-                actual: 2,
-            }),
-            "download_size_mismatch"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::DigestMismatch {
-                expected: "a".repeat(64),
-                actual: "b".repeat(64),
-            }),
-            "download_digest_mismatch"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::RedirectHopLimitExceeded { limit: 11 }),
-            "download_redirect_hop_limit"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::OriginUnavailable {
-                host: "updates.invalid".to_owned(),
-                message: "timeout".to_owned(),
-            }),
-            "download_origin_unreachable"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::Io(std::io::Error::other("failure"))),
-            "download_failed"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::Download("network".to_owned())),
-            "download_failed"
-        );
-        assert_eq!(
-            archive_error_reason_code(&ArchiveError::PathEscape("..".to_owned())),
-            "download_failed"
-        );
+    fn full_disk_has_one_reason_during_transfer_and_staging() {
+        let full = || std::io::Error::from(std::io::ErrorKind::StorageFull);
+        for error in [
+            archive_error(archive::ArchiveError::Io(full())),
+            install_io(full()),
+        ] {
+            assert_eq!(error.reason_code, "disk_space_insufficient");
+        }
+    }
+
+    #[test]
+    fn full_disk_survives_failed_progress_and_terminal_status_writes() {
+        let journal = tempfile::tempdir().unwrap();
+        let full = archive_error(archive::ArchiveError::Io(
+            std::io::ErrorKind::StorageFull.into(),
+        ));
+        let expected = full.to_string();
+        let result = heal_with(journal.path(), false, "v1", jiff::Timestamp::now(), || {
+            let path = super::super::status::status_path(journal.path(), "parakeet");
+            let lock = PathBuf::from(format!("{}.lock", path.display()));
+            fs::remove_file(&lock).unwrap();
+            fs::create_dir(lock).unwrap();
+            let progress = write_attempt_phase(journal.path(), "verifying").unwrap_err();
+            transfer_result(Err(full), Some(progress))?;
+            unreachable!()
+        })
+        .unwrap();
+        assert!(matches!(result, CoremlHeal::Failed(message) if message == expected));
+    }
+
+    #[test]
+    fn staging_counts_only_missing_download_bytes_and_any_required_copies() {
+        let temp = tempfile::tempdir().unwrap();
+        let first = row("one", b"done");
+        let last = row("two", b"finish");
+        let rows = [&first, &last];
+        let root = temp.path();
+        fs::create_dir(root.join(first.sha256)).unwrap();
+        fs::write(root.join(first.sha256).join(first.filename), b"done").unwrap();
+        assert_eq!(required_space(root, &rows, true), 6);
+        let parent = root.join(last.sha256);
+        fs::create_dir(&parent).unwrap();
+        let partial = parent.join(format!(".two.{}.part", last.sha256));
+        fs::write(&partial, b"fin").unwrap();
+        let meta = serde_json::json!({"sha256": last.sha256, "size_bytes": 6,
+            "destination_name": "two", "representation": "identity"});
+        fs::write(partial.with_extension("part.json"), meta.to_string()).unwrap();
+        assert_eq!(required_space(root, &rows, true), 3);
+        assert_eq!(required_space(root, &rows, false), 13);
     }
 
     fn config(cache_dir: &Path) -> JournalConfigRead {
@@ -1965,6 +1991,25 @@ mod tests {
             backend: None,
             extracted_binary_sha256: None,
         }
+    }
+
+    #[test]
+    fn coreml_short_disk_stops_before_fetch() {
+        let temp = tempfile::tempdir().unwrap();
+        let mut huge = row("model.bin", b"model");
+        huge.size_bytes = u64::MAX;
+        let error = download_and_commit_coreml(
+            temp.path(),
+            &config(&temp.path().join("cache")),
+            ("darwin", "arm64"),
+            &[&huge],
+            false,
+            &mut |_, _| panic!("started a download that cannot fit"),
+            &mut |_, _| unreachable!(),
+            &mut |_, _| unreachable!(),
+        )
+        .unwrap_err();
+        assert_eq!(error.reason_code, "disk_space_insufficient");
     }
 
     fn stage_installed(home: &Path, cache: &Path, bytes: &[u8]) {

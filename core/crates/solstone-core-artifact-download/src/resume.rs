@@ -316,7 +316,14 @@ pub(super) fn fetch_verified_url(
                 .map_err(|error| ArchiveError::Download(error.to_string()))?,
             AtomicWriteOptions::default(),
         )
-        .map_err(|error| ArchiveError::Download(error.to_string()))?;
+        .map_err(|error| match error {
+            solstone_core_journal_io::AtomicWriteError::Io { source, .. }
+                if source.kind() == io::ErrorKind::StorageFull =>
+            {
+                ArchiveError::Io(source)
+            }
+            other => ArchiveError::Download(other.to_string()),
+        })?;
     }
     if expected_size.is_some_and(|size| prefix > size) {
         remove_file(&partial)?;
