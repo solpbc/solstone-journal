@@ -18682,7 +18682,7 @@
       "stub_exit_code": null
     },
     "POST stub.executor-halted": {
-      "digest": "3606777c7006f190",
+      "digest": "73980f0f4be9d66c",
       "executor_invocations": [
         [
           "marks",
@@ -18704,7 +18704,7 @@
       "normalized": {
         "detail": "could not build the list: the retention tool refused without naming an entry.",
         "error": "those settings couldn't be saved.",
-        "reason_code": "settings_operation_failed"
+        "reason_code": "retention_refused"
       },
       "normalized_paths": [],
       "path": "/app/settings/api/storage/list",
@@ -18718,7 +18718,7 @@
       "stub_exit_code": "4"
     },
     "POST stub.executor-refused": {
-      "digest": "3606777c7006f190",
+      "digest": "73980f0f4be9d66c",
       "executor_invocations": [
         [
           "marks",
@@ -18740,7 +18740,7 @@
       "normalized": {
         "detail": "could not build the list: the retention tool refused without naming an entry.",
         "error": "those settings couldn't be saved.",
-        "reason_code": "settings_operation_failed"
+        "reason_code": "retention_refused"
       },
       "normalized_paths": [],
       "path": "/app/settings/api/storage/list",

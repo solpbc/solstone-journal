@@ -42,37 +42,27 @@ pub(crate) struct Refused(pub(crate) Value);
 
 impl Refused {
     fn summary(&self, locale: &str) -> String {
-        let entries = self
-            .0
-            .get("outcome")
-            .and_then(|value| value.get("targets"))
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .flat_map(|target| {
-                target
-                    .get("not_removed")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-            })
-            .map(|entry| {
-                format!(
-                    "{}: {}",
-                    entry.get("entry").and_then(Value::as_str).unwrap_or("?"),
-                    entry.get("reason").and_then(Value::as_str).unwrap_or("?")
-                )
-            })
-            .collect::<Vec<_>>();
-        if entries.is_empty() {
+        solstone_core_retention::receipt::refusal_summary(&self.0).unwrap_or_else(|| {
             text(
                 locale,
                 "journal.window.settings.retention.executor.refused.without.entry",
             )
-        } else {
-            entries.join("; ")
-        }
+        })
     }
+}
+
+#[test]
+fn a_refusal_without_a_target_keeps_the_reported_error() {
+    use serde_json::json;
+    let summary = |v| Refused(v).summary("en-US");
+    assert_eq!(summary(json!({"error":"no space"})), "no space");
+    assert_eq!(
+        summary(
+            json!({"error":"no space", "outcome":{"targets":[{"not_removed":[{"entry":"one", "reason":"held"}]}]}})
+        ),
+        "one: held"
+    );
+    assert!(!summary(json!({})).is_empty());
 }
 
 pub(crate) async fn marks(locale: &'static str, journal: PathBuf) -> Result<Value, ExecutorError> {

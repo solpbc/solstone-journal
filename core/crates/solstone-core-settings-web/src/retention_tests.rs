@@ -639,6 +639,7 @@ fn ac9_refused_stub_receipts_preserve_media_and_carry_the_refusal_summary() {
             },
         );
         assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{name}");
+        assert_eq!(body["reason_code"], "retention_refused");
         assert_eq!(
             body["detail"],
             "could not build the list: the retention tool refused without naming an entry."

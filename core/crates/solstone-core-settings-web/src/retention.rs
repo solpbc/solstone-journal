@@ -739,16 +739,7 @@ pub async fn purge(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
     let policy = policy_from_journal_config(&config);
     let before = match retention_executor::marks(locale, journal_root.clone()).await {
         Ok(value) => value,
-        Err(error) => {
-            return settings_operation_failed_with_detail(
-                locale,
-                strings(
-                    locale,
-                    "journal.window.settings.retention.detail.mark.failure",
-                    [("detail", &error.detail(locale))],
-                ),
-            );
-        }
+        Err(error) => return mark_error(locale, error),
     };
     if !policy_would_release(&policy) {
         return json_response(
@@ -783,14 +774,28 @@ pub async fn purge(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
             }
             json_response(response)
         }
-        Err(error) => settings_operation_failed_with_detail(
-            locale,
-            strings(
+        Err(error) => mark_error(locale, error),
+    }
+}
+
+fn mark_error(locale: &str, error: ExecutorError) -> Response {
+    let refused = matches!(error, ExecutorError::Refused(_));
+    let detail = strings(
+        locale,
+        "journal.window.settings.retention.detail.mark.failure",
+        [("detail", &error.detail(locale))],
+    );
+    if refused {
+        crate::storage::read_failed(
+            "retention_refused",
+            text(
                 locale,
-                "journal.window.settings.retention.detail.mark.failure",
-                [("detail", &error.detail(locale))],
+                "journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved",
             ),
-        ),
+            detail,
+        )
+    } else {
+        settings_operation_failed_with_detail(locale, detail)
     }
 }
 

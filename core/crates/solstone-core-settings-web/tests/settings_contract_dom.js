@@ -8324,6 +8324,25 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('a list refusal gives its reason without confirming the change', async () => {
+    for (const code of ['retention_refused', 'settings_operation_failed']) {
+      const p = await keptPage('/app/settings/#storage');
+      p.journal.mode = 'refuse';
+      const reason = '<sample> not removed';
+      p.journal.refusal = [{reason_code: code, error: 'failed', detail: reason}, 500];
+      p.press(p.byId('cleanupNowBtn'));
+      p.clock.advance(20);
+      await settle();
+      p.press(p.byId('cleanupPreviewBtn'));
+      await settle();
+      const line = p.byId('cleanupPreviewText');
+      assert.ok(line.textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')), line.textContent);
+      assert.strictEqual(line.textContent.includes(reason), code === 'retention_refused', line.textContent);
+      assert.strictEqual(line.children.length, 0);
+      p.leave();
+    }
+  });
+
   await test('what a dialog was asked for is not drawn in its next showing', async () => {
     let p = await keptPage('/app/settings/#storage');
     p.journal.mode = 'late';

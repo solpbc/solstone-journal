@@ -16016,6 +16016,9 @@ async function runCleanupMark() {
       }
       previewText.textContent = window.SolWrites.unsettledText(change.state)
         || window.JournalI18n.render('journal.window.settings.storage.mark.failure', [['detail', settingsUnsaved(change)]]);
+      if (change.error?.reasonCode === 'retention_refused' && change.error.rawDetail) {
+        previewText.textContent += ' ' + change.error.rawDetail;
+      }
       document.getElementById('cleanupConfirmBtn').disabled = true;
       return;
     }

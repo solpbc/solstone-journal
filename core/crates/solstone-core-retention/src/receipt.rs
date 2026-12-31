@@ -9,6 +9,43 @@
 //! the segment each was proven in.
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// Explain named refusals first, then a run-wide error. Callers supply a
+/// fallback in their own language if the receipt gives neither.
+#[must_use]
+pub fn refusal_summary(receipt: &Value) -> Option<String> {
+    let entries = receipt
+        .get("outcome")
+        .and_then(|value| value.get("targets"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .flat_map(|target| {
+            target
+                .get("not_removed")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+        })
+        .map(|entry| {
+            format!(
+                "{}: {}",
+                entry.get("entry").and_then(Value::as_str).unwrap_or("?"),
+                entry.get("reason").and_then(Value::as_str).unwrap_or("?")
+            )
+        })
+        .collect::<Vec<_>>();
+    if entries.is_empty() {
+        receipt
+            .get("error")
+            .and_then(Value::as_str)
+            .filter(|error| !error.trim().is_empty())
+            .map(str::to_owned)
+    } else {
+        Some(entries.join("; "))
+    }
+}
 
 /// One segment a removal run acted on. The unit BOTH verbs report against.
 ///

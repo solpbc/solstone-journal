@@ -77,7 +77,8 @@ pub struct Refused {
 
 impl Refused {
     fn receipt(receipt: Value) -> Self {
-        let summary = refusal_summary(&receipt);
+        let summary = solstone_core_retention::receipt::refusal_summary(&receipt)
+            .unwrap_or_else(|| "the retention tool refused without naming an entry.".to_owned());
         Self { receipt, summary }
     }
 
@@ -411,39 +412,6 @@ fn parse_receipt(bytes: &[u8]) -> Result<Value, ClientError> {
         Err(ClientError::OutcomeUnknown(
             "the retention tool receipt was not an object".to_owned(),
         ))
-    }
-}
-
-fn refusal_summary(receipt: &Value) -> String {
-    let entries = receipt
-        .get("outcome")
-        .and_then(|value| value.get("targets"))
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .flat_map(|target| {
-            target
-                .get("not_removed")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-        })
-        .map(|entry| {
-            format!(
-                "{}: {}",
-                entry.get("entry").and_then(Value::as_str).unwrap_or("?"),
-                entry.get("reason").and_then(Value::as_str).unwrap_or("?")
-            )
-        })
-        .collect::<Vec<_>>();
-    if entries.is_empty() {
-        receipt
-            .get("error")
-            .and_then(Value::as_str)
-            .unwrap_or("the retention tool refused without naming an entry.")
-            .to_owned()
-    } else {
-        entries.join("; ")
     }
 }
 
