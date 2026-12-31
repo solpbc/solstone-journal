@@ -335,7 +335,7 @@ fn own_memory_candidate_select_statement(
     if let OwnMemoryQueryMode::Terms(expression) = &query.mode {
         sql.push_str(&format!(
             "JOIN (SELECT DISTINCT path, stream FROM chunks WHERE {}) matched ON matched.path=mo.path AND matched.stream=mo.stream ",
-            matching::predicate(words),
+            matching::predicate(expression, words),
         ));
         values.extend(
             matching::bindings(expression, words)

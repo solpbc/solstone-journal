@@ -71,40 +71,47 @@ pub fn search_forms(term: &str) -> Option<Vec<Form>> {
     }
 }
 
-/// Where a searched word shows in `text`, as whole words.
-pub fn word_spans(text: &str, forms: &[Form]) -> Vec<(usize, usize)> {
-    let Some(script) = forms
-        .first()
-        .and_then(|form| WholeWords::of(form.spelling.chars().next()?))
-    else {
-        return Vec::new();
-    };
-    let forms: Vec<(String, bool)> = forms
-        .iter()
-        .flat_map(|form| {
-            let words = script.words(&form.spelling);
-            words.into_iter().map(|(_, word)| (word, form.beginning))
-        })
-        .collect();
-    let mut spans = Vec::new();
+/// The whole words in `text`: where each one is, and its one spelling.
+pub fn folded_words(text: &str) -> Vec<(usize, usize, String)> {
+    let mut found = Vec::new();
     let mut cursor = 0;
-    while let Some(offset) =
-        text[cursor..].find(|character| WholeWords::of(character) == Some(script))
-    {
+    while let Some(offset) = text[cursor..].find(is_whole_word_letter) {
         let start = cursor + offset;
+        let script = text[start..]
+            .chars()
+            .next()
+            .and_then(WholeWords::of)
+            .expect("found by this letter");
         let end = text[start..]
             .find(|character| !script.continues(character))
             .map_or(text.len(), |offset| start + offset);
         let mut at = start;
         for (word, folded) in script.words(&text[start..end]) {
-            if forms.iter().any(|(spelling, beginning)| {
-                folded == *spelling || *beginning && folded.starts_with(spelling)
-            }) {
-                spans.push((at, at + word.len()));
-            }
+            found.push((at, at + word.len(), folded));
             at += word.len();
         }
         cursor = end;
     }
-    spans
+    found
+}
+
+/// Where a searched word shows in `text`.
+#[cfg(test)]
+pub(super) fn word_spans(text: &str, forms: &[Form]) -> Vec<(usize, usize)> {
+    let forms: Vec<(String, bool)> = forms
+        .iter()
+        .flat_map(|form| {
+            let words = folded_words(&form.spelling);
+            words.into_iter().map(|(_, _, word)| (word, form.beginning))
+        })
+        .collect();
+    folded_words(text)
+        .into_iter()
+        .filter(|(_, _, folded)| {
+            forms.iter().any(|(spelling, beginning)| {
+                folded == spelling || *beginning && folded.starts_with(spelling)
+            })
+        })
+        .map(|(start, end, _)| (start, end))
+        .collect()
 }

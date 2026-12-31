@@ -20,11 +20,11 @@ use solstone_core_format::content::topics::{
 use solstone_core_indexer_query::{
     AdmittedCategory, ConnectionBoundary, ConnectionIndexReader, ConnectionScope,
     ConnectionSearchRequest, ConnectionStartAfter, EntryLocation, IndexedObservationStats,
-    IndexedObservationSummary, OwnMemoryOpenError, QueryBoundary, SpeechLineAdmission,
-    indexed_observation_stats_by_path, indexed_observation_summaries_by_path,
+    IndexedObservationSummary, OwnMemoryOpenError, QueryBoundary, SearchedWords,
+    SpeechLineAdmission, indexed_observation_stats_by_path, indexed_observation_summaries_by_path,
     indexed_path_has_later_chunk, locate_indexed_entry, memory_row_matches_original,
     open_own_memory_index, read_indexed_entry, read_indexed_path_entries, read_own_memory_row,
-    scan_indexed_observation_entries,
+    scan_indexed_observation_entries, whole_words_only,
 };
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 use solstone_core_journal_io::paths::{Segment, day_dirs};
@@ -2173,18 +2173,15 @@ pub(crate) fn entity_aka_matches_exact(identity: &Value, folded_target: &str) ->
         })
 }
 
-pub(crate) fn entity_aka_contains(identity: &Value, folded_needle: &str) -> bool {
-    if folded_needle.is_empty() {
-        return false;
-    }
+pub(crate) fn any_entity_aka(identity: &Value, matches: impl Fn(&str) -> bool) -> bool {
     identity
         .get("aka")
         .and_then(Value::as_array)
         .is_some_and(|aliases| {
-            aliases.iter().filter_map(Value::as_str).any(|alias| {
-                let folded = fold_literal(alias);
-                !folded.is_empty() && folded.contains(folded_needle)
-            })
+            aliases
+                .iter()
+                .filter_map(Value::as_str)
+                .any(|alias| !alias.trim().is_empty() && matches(alias))
         })
 }
 
@@ -6562,15 +6559,25 @@ fn list_entities(
         .map_or(&no_places, |identities| &identities.places);
 
     let allow_aka = allows_global_aka(snapshot);
-    let query_folded = request.query.as_deref().map(fold_literal);
+    // A name is found by what search would find it by, and by any part of it in
+    // a script where part of a word isn't another word.
+    let searched = request.query.as_deref().map(|query| {
+        let part = (!whole_words_only(query)).then(|| fold_literal(query));
+        (part, SearchedWords::of_name(query))
+    });
     let mut eligible: Vec<bool> = all_entities
         .iter()
-        .map(|(_, _, item)| match query_folded.as_deref() {
-            None => true,
-            Some(needle) => {
-                fold_literal(&entity_name(&item.identity)).contains(needle)
-                    || (allow_aka && entity_aka_contains(&item.identity, needle))
-            }
+        .map(|(_, _, item)| {
+            let Some((part, words)) = &searched else {
+                return true;
+            };
+            let matches = |name: &str| {
+                part.as_deref()
+                    .is_some_and(|part| fold_literal(name).contains(part))
+                    || words.all_show_in(name)
+            };
+            matches(&entity_name(&item.identity))
+                || (allow_aka && any_entity_aka(&item.identity, matches))
         })
         .collect();
     let any_matched = eligible.iter().any(|&matched| matched);

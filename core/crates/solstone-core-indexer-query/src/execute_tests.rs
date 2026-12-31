@@ -8286,3 +8286,243 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
     drop(upgraded);
     fs::remove_dir_all(root).unwrap();
 }
+
+/// Write `files` under the journal and index them.
+fn indexed(name: &str, files: &[(&str, &str)]) -> PathBuf {
+    let root = temp_root(name);
+    for (path, text) in files {
+        let path = root.join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+    scan_journal(&root, true).unwrap();
+    root
+}
+
+/// The words of each entry an owner's search finds, in order.
+fn found(root: &Path, query: &str) -> Vec<String> {
+    let request = SearchRequest {
+        limit: 50,
+        relax: true,
+        ..SearchRequest::new(query, Order::Relevance)
+    };
+    let mut texts: Vec<String> = search(root, &request, reference_date())
+        .unwrap()
+        .results
+        .into_iter()
+        .map(|hit| hit.text)
+        .collect();
+    texts.sort();
+    texts
+}
+
+/// What a search finds in a text that holds a name, in every language that reads
+/// words its own way. The Search page and an agent's list of people read the same
+/// table (`tests/fixtures/searched_names.json`). A `broader` row is found only by
+/// a retry.
+#[test]
+fn a_searched_name_is_found_by_the_shared_table() {
+    let table: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../tests/fixtures/searched_names.json")).unwrap();
+    for (at, row) in table.iter().enumerate() {
+        let [query, name] = ["query", "name"].map(|field| row[field].as_str().unwrap());
+        let text = format!("Met {name} there.");
+        let root = indexed(
+            &format!("name-{at}"),
+            &[("chronicle/20260102/desk/100000_300/talents/a.md", &text)],
+        );
+        let marked = !row["marks"].as_array().unwrap().is_empty();
+        assert_eq!(
+            found(&root, query).len(),
+            usize::from(marked),
+            "{query} in {text}"
+        );
+        let exact = SearchRequest::new(query, Order::Relevance);
+        let exact = search(&root, &exact, reference_date()).unwrap().results;
+        let broader = row["broader"].as_bool().unwrap_or(false);
+        assert_eq!(
+            exact.len(),
+            usize::from(marked && !broader),
+            "{query} alone in {text}"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+}
+
+/// The page marks the words a search comes with, so a day read out of it is
+/// never marked.
+#[test]
+fn a_day_read_out_of_a_search_is_not_one_of_its_words() {
+    let text = "As yesterday, dinner was late.";
+    let root = indexed(
+        "date-words",
+        &[("chronicle/20260102/desk/100000_300/talents/a.md", text)],
+    );
+    let mut index = open_owner_index(&root, OwnerBoundary).unwrap();
+    for (query, marked) in [
+        ("dinner yesterday", vec!["dinner"]),
+        ("dinner \"yesterday\"", vec!["yesterday", "dinner"]),
+    ] {
+        let request = SearchRequest::new(query, Order::Relevance);
+        let words = index
+            .resolve_counts(&request, reference_date())
+            .unwrap()
+            .words;
+        let shown: Vec<_> = (words.spans(text).into_iter())
+            .map(|(start, end)| &text[start..end])
+            .collect();
+        assert_eq!(shown, marked, "{query}");
+    }
+    drop(index);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_japanese_name_with_an_honorific_finds_the_person() {
+    let root = indexed(
+        "honorific",
+        &[
+            (
+                "chronicle/20260102/desk/100000_300/talents/a.md",
+                "田中と会議の予定",
+            ),
+            (
+                "chronicle/20260102/desk/110000_300/talents/b.md",
+                "佐藤花子が来た",
+            ),
+            (
+                "chronicle/20260102/desk/120000_300/talents/c.md",
+                "김민수 대리가 왔다",
+            ),
+            (
+                "chronicle/20260102/desk/130000_300/talents/d.md",
+                "奥の部屋を片付けた",
+            ),
+        ],
+    );
+    for (query, count) in [
+        ("田中さん", 1),
+        ("田中様", 1),
+        ("田中 さん", 1),
+        ("佐藤花子さん", 1),
+        ("김민수 씨", 1),
+        ("\"田中さん\"", 0),
+        ("奥さん", 0),
+    ] {
+        let request = SearchRequest {
+            relax: false,
+            ..SearchRequest::new(query, Order::Relevance)
+        };
+        let results = search(&root, &request, reference_date()).unwrap().results;
+        assert_eq!(results.len(), count, "{query}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_marked_vietnamese_word_finds_unmarked_text_and_not_other_languages() {
+    let root = indexed(
+        "vietnamese-retries",
+        &[
+            (
+                "chronicle/20260102/desk/100000_300/talents/a.md",
+                "Nguyen Van Duc called",
+            ),
+            (
+                "chronicle/20260102/desk/110000_300/talents/b.md",
+                "there is no more time than that",
+            ),
+            (
+                "chronicle/20260102/desk/120000_300/talents/c.md",
+                "the domain was renewed",
+            ),
+            (
+                "chronicle/20260102/desk/130000_300/talents/d.md",
+                "రమ్యకృష్ణ వచ్చింది",
+            ),
+        ],
+    );
+    assert_eq!(found(&root, "about Nguyễn"), ["Nguyen Van Duc called"]);
+    assert_eq!(found(&root, "Nguyễn Trần"), ["Nguyen Van Duc called"]);
+    assert_eq!(found(&root, "trả nợ"), [""; 0]);
+    assert_eq!(found(&root, "thần linh"), [""; 0]);
+    // Two letters and two marks aren't a word long enough to begin others.
+    assert_eq!(found(&root, "th??"), [""; 0]);
+    assert_eq!(found(&root, "do??"), [""; 0]);
+    // Four characters of Telugu are.
+    assert_eq!(found(&root, "రమ్య"), ["రమ్యకృష్ణ వచ్చింది"]);
+    assert_eq!(found(&root, "call"), ["Nguyen Van Duc called"]);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_two_script_entry_is_found_by_either_while_entries_are_read_again() {
+    let root = indexed(
+        "two-scripts",
+        &[
+            (
+                "chronicle/20260102/desk/100000_300/talents/a.md",
+                "पुणे में బ్యాంకు meeting",
+            ),
+            (
+                "chronicle/20260102/desk/110000_300/talents/b.md",
+                "预算 meeting బ్యాంకు",
+            ),
+        ],
+    );
+    // As an index left by the version before Telugu was added: every entry
+    // still has its other script's words, and is to be read again.
+    let connection = Connection::open(db_path(&root)).unwrap();
+    connection
+        .execute_batch("UPDATE word_search_state SET cursor=-9223372036854775808;")
+        .unwrap();
+    let projected: Vec<(i64, String)> = connection
+        .prepare("SELECT rowid, content FROM word_chunks")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(projected.len(), 2);
+    let telugu = solstone_core_indexer_store::word_search::project_expression("\"బ్యాంకు\"");
+    let telugu = telugu.trim_matches(['"', ' ']);
+    for (rowid, content) in projected {
+        assert!(content.contains(telugu), "{content}");
+        connection
+            .execute(
+                "INSERT OR REPLACE INTO word_chunks(rowid, content) VALUES (?1, ?2)",
+                params![rowid, content.replace(telugu, "బ య క")],
+            )
+            .unwrap();
+    }
+    drop(connection);
+    for (query, count) in [
+        ("బ్యాంకు", 2),
+        ("पुणे", 1),
+        ("预算", 1),
+        ("meeting బ్యాంకు", 2),
+        ("meeting NOT 预算", 1),
+        // Neither index alone can say that the first entry lacks the word.
+        ("బ్యాంకు NOT 预算", 0),
+    ] {
+        for order in [Order::Relevance, Order::Recency] {
+            let request = SearchRequest {
+                relax: false,
+                ..SearchRequest::new(query, order)
+            };
+            let found = search(&root, &request, reference_date()).unwrap().results;
+            assert_eq!(found.len(), count, "{query} {order:?}");
+        }
+        let counts = search_counts(
+            &root,
+            &SearchRequest {
+                relax: false,
+                ..SearchRequest::new(query, Order::Relevance)
+            },
+            reference_date(),
+        )
+        .unwrap();
+        assert_eq!(counts.total, count as u64, "{query}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}

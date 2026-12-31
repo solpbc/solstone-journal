@@ -15,6 +15,7 @@ mod ladder;
 mod matching;
 mod own_memory;
 mod predicate;
+mod searched_words;
 mod temporal;
 mod types;
 mod vietnamese;
@@ -23,7 +24,6 @@ mod visual_stills;
 #[cfg(test)]
 mod test_support;
 
-pub use atomize::{korean_highlight_stem, korean_particle_matches};
 pub use compile::{CompileOutcome, QueryCompilation, compile_query};
 pub use edges::{
     DirectedCounts, EdgeAliases, EdgeEvidenceRequest, EdgeEvidenceResponse, EdgeFilters,
@@ -48,7 +48,6 @@ pub use execute::{
     search_connection_with_admissions, search_connection_with_possible_names, search_counts,
     search_counts_connection,
 };
-pub use ladder::retries_whole_word_prefix;
 pub use own_memory::{
     MemoryOriginalRow, OwnMemoryDateFilters, OwnMemoryOpenError, OwnMemoryQuery,
     OwnMemoryQueryMode, compile_own_memory_query, inspect_own_memory_index,
@@ -57,11 +56,9 @@ pub use own_memory::{
     read_own_memory_row, report_memory_read_damage,
 };
 pub use predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
+pub use searched_words::{SearchedWords, whole_words_only};
 pub use solstone_core_indexer_store::calendar::IndexedCalendarDisplay;
 pub use solstone_core_indexer_store::screen_text_source_current;
-pub use solstone_core_indexer_store::word_search::{
-    is_whole_word_letter, search_forms, uses_word_search, word_spans,
-};
 pub use temporal::{TemporalExtraction, extract_temporal_references};
 pub use types::{
     AdmittedCategory, CalendarHit, CalendarVersion, ConnectionBoundary, ConnectionBoundaryError,
@@ -71,7 +68,6 @@ pub use types::{
     Order, OwnerBoundary, QueryBoundary, SearchHit, SearchMetadata, SearchRequest, SearchResponse,
     TransactionSearch,
 };
-pub use vietnamese::vietnamese_word_spans;
 pub use visual_stills::{VisualStillFtsHit, find_visual_still_token_hits};
 
 #[cfg(test)]

@@ -112,12 +112,26 @@ fn an_entry_not_read_yet_is_searched_without_prefixes_or_telugu_forms() {
     }
 }
 
+/// Whether an entry the word index has read may also match in the base index
+/// until it is read again. A version that adds a script reads every entry again,
+/// and an entry in two scripts has only the older one's words until then. The
+/// scripts added so far are the ones whose words are kept whole. A search with
+/// `NOT` can't take either index's word for it: one that lacks the unwanted word
+/// would let the entry through.
+fn reads_ahead(expression: &str) -> bool {
+    expression.contains(word_search::is_whole_word_letter)
+        && !expression
+            .split('"')
+            .step_by(2)
+            .any(|syntax| syntax.contains("NOT"))
+}
+
 /// Only rows covered by the new projection are matched with its vocabulary.
 /// This keeps legacy coverage while older content is being projected and
 /// preserves the legacy branch of mixed-language OR on monolingual rows.
 /// A saved day plan also checks the triggers in the query snapshot, since
 /// an older reset can replace the base rows and leave the side table behind.
-pub(super) fn word_matches(ranked: bool, passages: bool) -> String {
+fn matches(ranked: bool, passages: bool, ahead: bool) -> String {
     let (word_score, base_score) = if ranked {
         (", bm25(word_chunks) AS score", ", bm25(chunks)")
     } else {
@@ -128,9 +142,15 @@ pub(super) fn word_matches(ranked: bool, passages: bool) -> String {
     } else {
         ("", "")
     };
+    // The cursor is where the reading has got to, and NULL once it's done.
+    let read = if ahead {
+        " AND w.id<=(SELECT ifnull(cursor,9223372036854775807) FROM word_search_state WHERE id=1)"
+    } else {
+        ""
+    };
     let revision = word_search::REVISION;
     let tracking_triggers = word_search::TRACKING_TRIGGERS;
-    format!(
+    let matched = format!(
         "WITH projection(active) AS MATERIALIZED (
              SELECT ({tracking_triggers})
              AND EXISTS (SELECT 1 FROM word_search_state WHERE id=1 AND revision={revision})
@@ -139,24 +159,53 @@ pub(super) fn word_matches(ranked: bool, passages: bool) -> String {
          AND NOT EXISTS (SELECT 1 FROM word_search_pending p WHERE p.rowid=word_chunks.rowid)
          UNION ALL SELECT rowid{base_score}{base_kind} FROM chunks WHERE chunks MATCH ?
          AND CASE WHEN (SELECT active FROM projection) THEN NOT EXISTS (
-             SELECT 1 FROM word_chunks_docsize w WHERE w.id=chunks.rowid
+             SELECT 1 FROM word_chunks_docsize w WHERE w.id=chunks.rowid{read}
              AND NOT EXISTS (SELECT 1 FROM word_search_pending p WHERE p.rowid=chunks.rowid)
          ) ELSE 1 END"
-    )
+    );
+    if ahead && ranked {
+        // Both indexes can hold one entry, which is one result.
+        let kind = if passages { ", projected" } else { "" };
+        format!("SELECT rid, min(score) AS score{kind} FROM ({matched}) GROUP BY rid")
+    } else {
+        matched
+    }
 }
 
-pub(super) fn predicate(words: bool) -> String {
+pub(super) fn predicate(expression: &str, words: bool) -> String {
     if words {
-        format!(
-            "{WORD_MATCH_PREFIX}{}) AS word_matches)",
-            word_matches(false, false)
-        )
+        word_predicate(reads_ahead(expression))
     } else {
         BASE_MATCH.to_owned()
     }
 }
 
-pub(super) fn row_clause(clause: &str) -> Option<&str> {
-    clause.strip_prefix(WORD_MATCH_PREFIX)?;
-    clause.strip_prefix(&predicate(true))
+fn word_predicate(ahead: bool) -> String {
+    format!(
+        "{WORD_MATCH_PREFIX}{}) AS word_matches)",
+        matches(false, false, ahead)
+    )
+}
+
+/// A plan that matches in both indexes, taken apart.
+pub(super) struct WordClause<'a> {
+    /// The rest of its conditions.
+    pub(super) rest: &'a str,
+    ahead: bool,
+}
+
+impl<'a> WordClause<'a> {
+    pub(super) fn of(clause: &'a str) -> Option<Self> {
+        clause.strip_prefix(WORD_MATCH_PREFIX)?;
+        [false, true].into_iter().find_map(|ahead| {
+            let rest = clause.strip_prefix(&word_predicate(ahead))?;
+            Some(Self { rest, ahead })
+        })
+    }
+
+    /// Each row it matches once, with its rank, and which index a passage of it
+    /// is marked in.
+    pub(super) fn ranked(&self, passages: bool) -> String {
+        matches(true, passages, self.ahead)
+    }
 }

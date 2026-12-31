@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use solstone_core_entity_matching::{
+    normalize_resolution_query, strip_polite_honorific_normalized,
+};
 use solstone_core_indexer_store::word_search;
 use unicode_normalization::UnicodeNormalization;
 
@@ -29,44 +32,185 @@ impl Operator {
     }
 }
 
+/// One way an entry can write a searched term.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct Spelling {
+    pub(crate) text: String,
+    /// Whether the entry's word may go on after it.
+    pub(crate) beginning: bool,
+}
+
+impl Spelling {
+    fn whole(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            beginning: false,
+        }
+    }
+}
+
+/// One searched term and every way an entry can write it. The index is asked
+/// for these, and what it finds is marked and compared by them, so a script's
+/// rules are written once, in [`Term::of`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct Term {
+    /// The term without the punctuation around it, unless it was quoted.
+    pub(crate) typed: String,
+    pub(crate) spellings: Vec<Spelling>,
+    /// The part of a match that is the term, when what follows is grammar.
+    pub(crate) stem: Option<String>,
+    /// Whether the query lists the spellings in parentheses.
+    listed: bool,
+}
+
+impl Term {
+    fn of(atom: &Atom) -> Self {
+        number_term(atom)
+            .or_else(|| korean_term(atom))
+            .or_else(|| whole_word_term(atom))
+            .or_else(|| unmarked_term(atom))
+            .or_else(|| honorific_term(atom))
+            .unwrap_or_else(|| Self::as_typed(atom))
+    }
+
+    /// A term in a name. The name may be stored without the marks it was typed
+    /// with, so it stands for that spelling too.
+    fn of_name(atom: &Atom) -> Self {
+        let mut term = Self::of(atom);
+        if searched_as_word(atom)
+            && let Some(plain) = vietnamese::marked_syllable(&atom.text)
+        {
+            term.listed = true;
+            term.spellings.extend(
+                vietnamese::spellings(&plain)
+                    .into_iter()
+                    .map(Spelling::whole),
+            );
+        }
+        term
+    }
+
+    fn as_typed(atom: &Atom) -> Self {
+        let beginning = !atom.quoted && atom.text.ends_with('*');
+        let text = atom.text.strip_suffix('*').filter(|_| beginning);
+        Self {
+            typed: typed(atom),
+            spellings: vec![Spelling {
+                text: text.unwrap_or(&atom.text).to_owned(),
+                beginning,
+            }],
+            stem: None,
+            listed: false,
+        }
+    }
+
+    fn any_of(atom: &Atom, spellings: Vec<Spelling>) -> Self {
+        Self {
+            typed: typed(atom),
+            spellings,
+            stem: None,
+            listed: true,
+        }
+    }
+
+    pub(crate) fn expression(&self) -> String {
+        let spelled = self
+            .spellings
+            .iter()
+            .map(|Spelling { text, beginning }| {
+                let end = if *beginning { "*" } else { "" };
+                format!("\"{}\"{end}", text.replace('"', "\"\""))
+            })
+            .collect::<Vec<_>>()
+            .join(" OR ");
+        if self.listed {
+            format!("({spelled})")
+        } else {
+            spelled
+        }
+    }
+}
+
+fn typed(atom: &Atom) -> String {
+    const SENTENCE: &[char] = &[
+        '"', '*', '.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '\'', '\u{2018}', '\u{2019}',
+        '\u{201c}', '\u{201d}', '\u{2026}', '\u{3001}', '\u{3002}', '\u{ff01}', '\u{ff0c}',
+        '\u{ff1f}', '\u{0964}',
+    ];
+    if atom.quoted {
+        atom.text.trim().to_owned()
+    } else {
+        atom.text.trim_matches(SENTENCE).to_owned()
+    }
+}
+
+enum Part {
+    Operator(Operator),
+    Term(Term),
+}
+
+fn parts(text: &str) -> Vec<Part> {
+    let atoms = searched_atoms(&normalize_compile_text(text));
+    (0..atoms.len())
+        .filter_map(|index| match operator_at(&atoms, index) {
+            Some(operator) => Some(Part::Operator(operator)),
+            None => is_indexable(&atoms[index].text).then(|| Part::Term(Term::of(&atoms[index]))),
+        })
+        .collect()
+}
+
 pub(super) fn compile_expression(text: &str) -> Option<String> {
-    let normalized = normalize_compile_text(text);
-    let atoms = atoms(&normalized);
-    let valid_operators: Vec<Option<Operator>> = (0..atoms.len())
-        .map(|index| operator_at(&atoms, index))
-        .collect();
     let mut output = String::new();
     let mut previous_was_term = false;
     let mut has_term = false;
-
-    for (atom, operator) in atoms.iter().zip(valid_operators) {
-        if let Some(operator) = operator {
-            if !output.is_empty() {
-                output.push(' ');
+    for part in parts(text) {
+        match part {
+            Part::Operator(operator) => {
+                if !output.is_empty() {
+                    output.push(' ');
+                }
+                output.push_str(operator.as_str());
+                previous_was_term = false;
             }
-            output.push_str(operator.as_str());
-            previous_was_term = false;
-            continue;
+            Part::Term(term) => {
+                if previous_was_term {
+                    output.push_str(" AND ");
+                } else if !output.is_empty() {
+                    output.push(' ');
+                }
+                output.push_str(&term.expression());
+                previous_was_term = true;
+                has_term = true;
+            }
         }
-        if !is_indexable(&atom.text) {
-            continue;
-        }
-        if previous_was_term {
-            output.push_str(" AND ");
-        } else if !output.is_empty() {
-            output.push(' ');
-        }
-        let expression = number_expression(atom)
-            .or_else(|| korean_atom_expression(atom))
-            .or_else(|| whole_word_expression(atom))
-            .or_else(|| unmarked_expression(atom))
-            .unwrap_or_else(|| quote_atom(atom));
-        output.push_str(&expression);
-        previous_was_term = true;
-        has_term = true;
     }
-
     has_term.then_some(output)
+}
+
+/// The terms a query looks for: all but the ones after `NOT`.
+pub(crate) fn wanted_terms(text: &str) -> Vec<Term> {
+    let mut unwanted = false;
+    let mut wanted = Vec::new();
+    for part in parts(text) {
+        match part {
+            Part::Operator(operator) => unwanted = operator == Operator::Not,
+            Part::Term(term) => {
+                if !std::mem::take(&mut unwanted) {
+                    wanted.push(term);
+                }
+            }
+        }
+    }
+    wanted
+}
+
+/// The terms of a name, which has no operators or dates in it.
+pub(crate) fn name_terms(name: &str) -> Vec<Term> {
+    searched_atoms(&normalize_compile_text(name))
+        .iter()
+        .filter(|atom| is_indexable(&atom.text))
+        .map(Term::of_name)
+        .collect()
 }
 
 /// The original amount remains a constraint on typed rows on every rung.
@@ -97,7 +241,7 @@ pub(super) fn transaction_amount(text: &str, expression: &str) -> Option<(String
         Some((atom, value))
     })?;
     let spelling = if atom.quoted {
-        quote_atom(atom)
+        Term::as_typed(atom).expression()
     } else {
         compile_expression(&atom.text)?
     };
@@ -138,7 +282,7 @@ pub(super) fn relaxation_terms(text: &str) -> Option<Vec<String>> {
     if normalized.contains('"') {
         return None;
     }
-    let atoms = atoms(&normalized);
+    let atoms = searched_atoms(&normalized);
     if atoms
         .iter()
         .any(|atom| !atom.quoted && matches!(atom.text.as_str(), "AND" | "OR" | "NOT"))
@@ -204,6 +348,32 @@ fn atoms(text: &str) -> Vec<Atom> {
     atoms
 }
 
+/// The atoms of a search, without an honorific typed apart from its name
+/// (田中 さん, 김민수 씨).
+fn searched_atoms(text: &str) -> Vec<Atom> {
+    let mut kept: Vec<Atom> = Vec::new();
+    for atom in atoms(text) {
+        if !kept.last().is_some_and(|name| is_honorific_of(&atom, name)) {
+            kept.push(atom);
+        }
+    }
+    kept
+}
+
+fn is_honorific_of(atom: &Atom, name: &Atom) -> bool {
+    if atom.text.is_ascii()
+        || !searched_as_word(atom)
+        || !searched_as_word(name)
+        || matches!(name.text.as_str(), "AND" | "OR" | "NOT")
+    {
+        return false;
+    }
+    let name = normalize_resolution_query(&typed(name));
+    let honorific = normalize_resolution_query(&typed(atom));
+    !honorific.is_empty()
+        && strip_polite_honorific_normalized(&format!("{name}{honorific}")) == Some(name.as_str())
+}
+
 fn operator_at(atoms: &[Atom], index: usize) -> Option<Operator> {
     let atom = &atoms[index];
     if atom.quoted {
@@ -238,8 +408,8 @@ fn is_indexable(text: &str) -> bool {
 /// Searching each spelling finds every form without reindexing: plain
 /// (`1234567`), in thousands (`1 234 567`), in lakhs (`12 34 567`), and as typed
 /// in Devanagari digits.
-fn number_expression(atom: &Atom) -> Option<String> {
-    if atom.quoted || atom.text.ends_with('*') {
+fn number_term(atom: &Atom) -> Option<Term> {
+    if !searched_as_word(atom) {
         return None;
     }
     let typed = atom.text.trim_matches(|c: char| !c.is_alphanumeric());
@@ -270,7 +440,8 @@ fn number_expression(atom: &Atom) -> Option<String> {
     if core != typed {
         spellings.push(typed.to_owned());
     }
-    Some(format!("(\"{}\")", spellings.join("\" OR \"")))
+    let spellings = spellings.into_iter().map(Spelling::whole).collect();
+    Some(Term::any_of(atom, spellings))
 }
 
 /// Digits in space-separated groups: the last three, then groups of `size`.
@@ -287,60 +458,53 @@ fn grouped(digits: &str, size: usize) -> String {
 }
 
 /// A Devanagari or Telugu word with the forms its endings take, or a number in
-/// both kinds of digits.
-fn whole_word_expression(atom: &Atom) -> Option<String> {
-    let (before, forms) = followed_word(atom)?;
-    let spelled: Vec<String> = forms
-        .iter()
-        .map(|form| {
-            let end = if form.beginning { "*" } else { "" };
-            format!("\"{before}{}\"{end}", form.spelling)
-        })
-        .collect();
-    Some(format!("({})", spelled.join(" OR ")))
-}
-
-/// A word typed without marks, with the Vietnamese words it could stand for.
-fn unmarked_expression(atom: &Atom) -> Option<String> {
-    let spelled = vietnamese::spellings(&unmarked_word(atom)?);
-    (spelled.len() > 1).then(|| format!("(\"{}\")", spelled.join("\" OR \"")))
-}
-
-/// A quoted term or one ending in `*` is searched as typed.
-fn searched_as_word(atom: &Atom) -> bool {
-    !atom.quoted && !atom.text.ends_with('*')
-}
-
-fn unmarked_word(atom: &Atom) -> Option<String> {
-    searched_as_word(atom)
-        .then(|| vietnamese::unmarked_syllable(&atom.text))
-        .flatten()
-}
-
-/// The word of a term that search follows through its endings, after whatever
-/// is joined to its front. A quoted term or one ending in `*` is searched as
-/// typed, so it has none.
-fn followed_word(atom: &Atom) -> Option<(&str, Vec<word_search::Form>)> {
-    if atom.quoted || atom.text.ends_with('*') {
+/// both kinds of digits. Only the last part of a joined word (माता-पिता) takes
+/// endings.
+fn whole_word_term(atom: &Atom) -> Option<Term> {
+    if !searched_as_word(atom) {
         return None;
     }
-    // Only the last part of a joined word (माता-पिता) takes endings.
     let text = atom.text.trim_end_matches('-');
     let last = text.rfind('-').map_or(0, |hyphen| hyphen + 1);
     let (before, word) = text.split_at(last);
     if before.contains('"') {
         return None;
     }
-    Some((before, word_search::search_forms(word)?))
+    let spellings = word_search::search_forms(word)?
+        .into_iter()
+        .map(|form| Spelling {
+            text: format!("{before}{}", form.spelling),
+            beginning: form.beginning,
+        })
+        .collect();
+    Some(Term::any_of(atom, spellings))
 }
 
-fn quote_atom(atom: &Atom) -> String {
-    let (body, suffix) = if !atom.quoted && atom.text.ends_with('*') {
-        (&atom.text[..atom.text.len() - 1], "*")
-    } else {
-        (atom.text.as_str(), "")
-    };
-    format!("\"{}\"{suffix}", body.replace('"', "\"\""))
+/// A word typed without marks, with the Vietnamese words it could stand for.
+fn unmarked_term(atom: &Atom) -> Option<Term> {
+    if !searched_as_word(atom) {
+        return None;
+    }
+    let spelled = vietnamese::spellings(&vietnamese::unmarked_syllable(&atom.text)?);
+    (spelled.len() > 1)
+        .then(|| Term::any_of(atom, spelled.into_iter().map(Spelling::whole).collect()))
+}
+
+/// A name with an honorific, as typed and without it (田中さん, 田中).
+fn honorific_term(atom: &Atom) -> Option<Term> {
+    if atom.text.is_ascii() || !searched_as_word(atom) {
+        return None;
+    }
+    let typed = typed(atom);
+    let normal = normalize_resolution_query(&typed);
+    let name = strip_polite_honorific_normalized(&normal)?;
+    let spellings = [typed.as_str(), name].map(Spelling::whole).to_vec();
+    Some(Term::any_of(atom, spellings))
+}
+
+/// A quoted term or one ending in `*` is searched as typed.
+fn searched_as_word(atom: &Atom) -> bool {
+    !atom.quoted && !atom.text.ends_with('*')
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -497,40 +661,29 @@ fn strip_korean_particle(core: &str) -> &str {
     core
 }
 
-fn korean_atom_expression(atom: &Atom) -> Option<String> {
-    if atom.quoted || atom.text.ends_with('*') {
+fn korean_term(atom: &Atom) -> Option<Term> {
+    if !searched_as_word(atom) {
         return None;
     }
-    let core = korean_atom_core(&atom.text)?;
-    let stem = strip_korean_particle(core);
-    let stem_chars = stem.chars().count();
-    if stem_chars >= 2 {
-        return Some(format!("\"{stem}\"*"));
+    let stem = strip_korean_particle(korean_atom_core(&atom.text)?);
+    let mut spellings = vec![Spelling {
+        text: stem.to_owned(),
+        beginning: stem.chars().count() >= 2,
+    }];
+    let listed = !spellings[0].beginning;
+    if listed {
+        let syllable = stem.chars().next()?;
+        spellings.extend(
+            KOREAN_PARTICLES
+                .iter()
+                .filter(|(_, rule)| rule.matches(syllable))
+                .map(|(particle, _)| Spelling::whole(format!("{stem}{particle}"))),
+        );
     }
-    let syllable = stem.chars().next()?;
-    let mut forms = Vec::new();
-    forms.push(format!("\"{stem}\""));
-    for &(particle, rule) in KOREAN_PARTICLES {
-        if rule.matches(syllable) {
-            forms.push(format!("\"{stem}{particle}\""));
-        }
-    }
-    Some(format!("({})", forms.join(" OR ")))
-}
-
-/// Highlight stem for an unquoted, non-prefix pure-Hangul search term.
-pub fn korean_highlight_stem(term: &str) -> Option<&str> {
-    let core = korean_atom_core(term)?;
-    Some(strip_korean_particle(core))
-}
-
-/// Whether `suffix` is a valid Korean particle for `stem` (used to highlight
-/// 1-syllable Korean terms without matching unrelated longer words).
-pub fn korean_particle_matches(stem: &str, suffix: &str) -> bool {
-    let Some(last) = stem.chars().last() else {
-        return false;
-    };
-    KOREAN_PARTICLES
-        .iter()
-        .any(|&(particle, rule)| particle == suffix && rule.matches(last))
+    Some(Term {
+        typed: typed(atom),
+        spellings,
+        stem: Some(stem.to_owned()),
+        listed,
+    })
 }

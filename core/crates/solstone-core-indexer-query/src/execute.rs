@@ -17,9 +17,10 @@ use rusqlite::{
 use solstone_core_indexer_store::db::AUTHORED_CHAT_PATH_PREDICATE;
 
 use crate::compile::{CompileOutcome, QueryCompilation, compile_query};
-use crate::ladder::{Retry, relaxed_candidate_plans, relaxed_plan};
-use crate::matching::{self, BASE_MATCH as MATCH_CLAUSE, WordCoverage};
+use crate::ladder::{relaxed_candidate_plans, relaxed_plan};
+use crate::matching::{self, BASE_MATCH as MATCH_CLAUSE, WordClause, WordCoverage};
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
+use crate::searched_words::SearchedWords;
 use crate::temporal::TemporalExtraction;
 use crate::types::{
     AdmittedCategory, CalendarHit, CalendarVersion, ConnectionBoundary, ConnectionCorpusRefusal,
@@ -912,12 +913,13 @@ fn search_on_connection(
     })
 }
 
+/// The plan that answers a search, and the words it looked for if that took a retry.
 fn resolve_plan(
     connection: &mut QueryConnection,
     request: &SearchRequest,
     reference_date: Date,
     compilation: crate::QueryCompilation,
-) -> Result<(SqlPlan, Option<Retry>), IndexAccessError> {
+) -> Result<(SqlPlan, Option<String>), IndexAccessError> {
     connection.set_body_entries(if request.body_owner_words {
         BodyEntries::All
     } else {
@@ -1010,7 +1012,7 @@ fn resolve_plan_with_boundary(
     boundary: Option<&ConnectionBoundary>,
     speech_lines_only: bool,
     calendar_filter: Option<&CalendarQueryFilter>,
-) -> Result<(SqlPlan, Option<Retry>), IndexAccessError> {
+) -> Result<(SqlPlan, Option<String>), IndexAccessError> {
     let words =
         matching::words_available(&connection.connection, &compilation.temporal.remaining_text)
             .map_err(|error| connection.classify(error))?;
@@ -1026,19 +1028,19 @@ fn resolve_plan_with_boundary(
         request,
         options,
     );
-    let mut retry = None;
+    let mut retried = None;
     // A date browse has no words to relax. Probing it would run the same
     // scan again, including every live admission, before fetching the page.
     if request.relax
         && !compilation.temporal.remaining_text.trim().is_empty()
         && !connection.any_row(&plan)?
-        && let Some((found_by, candidate)) =
+        && let Some((words, candidate)) =
             relaxed_plan(connection, &compilation, request, reference_date, options)?
     {
         plan = candidate;
-        retry = Some(found_by);
+        retried = Some(words);
     }
-    Ok((plan, retry))
+    Ok((plan, retried))
 }
 
 /// Derive ordering only from the final plan's executable MATCH state.
@@ -1167,9 +1169,11 @@ pub(super) fn plan_with_options(
         );
     }
     if words {
-        plan.where_clause = plan
-            .where_clause
-            .replacen(MATCH_CLAUSE, &matching::predicate(true), 1);
+        plan.where_clause = plan.where_clause.replacen(
+            MATCH_CLAUSE,
+            &matching::predicate(&plan.params[0], true),
+            1,
+        );
         let bindings = matching::bindings(&plan.params[0], true);
         plan.params.splice(..1, bindings);
     } else if plan.has_live_match_expression {
@@ -1438,7 +1442,7 @@ fn append_transaction_filter(plan: &mut SqlPlan, query: &str, words: bool) {
                 key.match_expression = Some(expanded);
             }
             let original_predicate = if words {
-                matching::predicate(true)
+                matching::predicate(&original, true)
             } else {
                 "chunks.rowid IN (SELECT rowid FROM chunks WHERE chunks MATCH ?)".to_owned()
             };
@@ -1712,6 +1716,8 @@ pub struct SearchPlan(pub(crate) SqlPlan);
 pub struct ResolvedCounts {
     pub counts: CountsResponse,
     pub plan: SearchPlan,
+    /// The words that plan looks for, which a retry can leave some of out.
+    pub words: SearchedWords,
 }
 
 /// A shared reader session for owner index queries.
@@ -1858,17 +1864,18 @@ impl OwnerIndex {
             return Ok(ResolvedCounts {
                 counts: CountsResponse::default(),
                 plan: SearchPlan(plan),
+                words: SearchedWords::default(),
             });
         }
-        let word_coverage = self
-            .connection
-            .word_coverage(&compilation.temporal.remaining_text)?;
-        let (plan, retry) = resolve_plan(&mut self.connection, request, reference, compilation)?;
-        let mut counts = self.connection.aggregate_counts(&plan, retry.is_some())?;
+        let searched = compilation.temporal.remaining_text.clone();
+        let word_coverage = self.connection.word_coverage(&searched)?;
+        let (plan, retried) = resolve_plan(&mut self.connection, request, reference, compilation)?;
+        let mut counts = self.connection.aggregate_counts(&plan, retried.is_some())?;
         counts.degraded = self.connection.degraded_for_query(&word_coverage)?;
         Ok(ResolvedCounts {
             counts,
             plan: SearchPlan(plan),
+            words: SearchedWords::of(&retried.unwrap_or(searched)),
         })
     }
 
@@ -1922,17 +1929,21 @@ impl OwnerIndex {
             .fetch_day_hits(&plan.0, days, limit, true, localized, Some(said))
     }
 
-    /// The entities whose search entry holds `phrase`, each with the text of
-    /// one entry. Matches and entity entries are intersected by row id, so a
-    /// name found in thousands of ordinary entries reads none of their text.
+    /// The entities whose search entry holds every word of `name`, each with the
+    /// text of one entry. Matches and entity entries are intersected by row id,
+    /// so a name found in thousands of ordinary entries reads none of their text.
     pub fn entities_mentioning(
         &self,
-        phrase: &str,
+        name: &str,
     ) -> Result<BTreeMap<String, String>, IndexAccessError> {
-        if !self.connection.has_table("chunk_sources")? {
+        let expression = crate::atomize::name_terms(name)
+            .iter()
+            .map(crate::atomize::Term::expression)
+            .collect::<Vec<_>>()
+            .join(" AND ");
+        if expression.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let expression = format!("\"{}\"", phrase.replace('"', "\"\""));
         self.connection
             .entity_entries(&expression)
             .map_err(|error| self.connection.classify(error))
@@ -4147,11 +4158,11 @@ impl QueryConnection {
         if limit == 0 {
             return Ok(Vec::new());
         }
-        if let Some(rest) = matching::row_clause(&plan.where_clause) {
+        if let Some(words) = WordClause::of(&plan.where_clause) {
             return self.pick_relevance_hits(
                 plan,
-                rest,
-                &matching::word_matches(true, false),
+                words.rest,
+                &words.ranked(false),
                 plan.params[..2].iter().cloned().map(Value::Text).collect(),
                 limit,
                 start_after,
@@ -4895,8 +4906,8 @@ impl QueryConnection {
         ordering: &str,
     ) -> Result<Vec<SearchHit>, IndexAccessError> {
         let (extra_columns, joins) = self.hit_projection()?;
-        let sql = if let Some(rest) = matching::row_clause(&plan.where_clause) {
-            let matched = matching::word_matches(true, false);
+        let sql = if let Some(words) = WordClause::of(&plan.where_clause) {
+            let (rest, matched) = (words.rest, words.ranked(false));
             let ordering = ordering.replace("bm25(chunks)", "word_matches.score");
             format!(
                 "WITH word_matches AS MATERIALIZED ({matched})
@@ -4968,7 +4979,7 @@ impl QueryConnection {
         } else {
             "NULL"
         };
-        let word_clause = matching::row_clause(&plan.where_clause);
+        let word_clause = WordClause::of(&plan.where_clause);
         // Only selected passages need highlighting. Hold their match and
         // highlight statements in the same reader snapshot.
         let _snapshot = if passages && word_clause.is_some() {
@@ -4980,8 +4991,8 @@ impl QueryConnection {
         } else {
             None
         };
-        let sql = if let Some(rest) = word_clause {
-            let matched = matching::word_matches(true, true);
+        let sql = if let Some(words) = &word_clause {
+            let (rest, matched) = (words.rest, words.ranked(true));
             format!(
                 "WITH word_matches AS MATERIALIZED ({matched})
                  SELECT content, path, day, facet, agent, stream, idx, word_matches.score, chunks.rowid, {extra_columns}, NULL, {stamp}, word_matches.projected
@@ -5294,14 +5305,22 @@ impl QueryConnection {
     fn entity_entries(&self, expression: &str) -> rusqlite::Result<BTreeMap<String, String>> {
         let words = matching::words_available(&self.connection, expression)?;
         let bindings = matching::bindings(expression, words);
-        let rowids = self
-            .connection
-            .prepare(&format!(
+        let matched = matching::predicate(expression, words);
+        // While the lookup by path is still being filled, the entries say
+        // themselves which are an entity's.
+        let sql = if solstone_core_indexer_store::chunk_sources::path_lookup_ready(&self.connection)
+        {
+            format!(
                 "SELECT rowid FROM chunk_sources
                  WHERE path >= 'entity_search:' AND path < 'entity_search;'
-                 INTERSECT SELECT rowid FROM chunks WHERE {}",
-                matching::predicate(words),
-            ))?
+                 INTERSECT SELECT rowid FROM chunks WHERE {matched}"
+            )
+        } else {
+            format!("SELECT rowid FROM chunks WHERE {matched} AND path GLOB 'entity_search:*'")
+        };
+        let rowids = self
+            .connection
+            .prepare(&sql)?
             .query_map(params_from_iter(bindings.iter()), |row| {
                 row.get::<_, i64>(0)
             })?

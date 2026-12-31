@@ -122,6 +122,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, the list to choose a speaker could say there were no people in your journal yet while it was still loading them. it now waits until the names have loaded.
 - on the memories view, with the list to choose a speaker open, pressing escape could also close the recording you were looking at. now it closes only the list.
 - in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
+- in search, the marked words in a result could be ones your search didn't look for, and a word with an accent often wasn't marked. now the words your search matched are marked.
+- in search, you now see a person at the top of the results when you type a Vietnamese name without its marks, or a Japanese or Korean name with a polite ending like さん or 님. a Japanese name with an ending like さん also finds entries that have only the name. an agent can now look someone up by name the same way.
 - in search, a company's type now reads "organization", as it does elsewhere in your journal.
 - a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
 - in search, after a blank line, the rest of an activity's description or details could run into its story, and a line in the story that began with "Topics:" could be missing. now each part is in its place.

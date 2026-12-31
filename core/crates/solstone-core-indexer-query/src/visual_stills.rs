@@ -99,7 +99,7 @@ pub fn find_visual_still_token_hits(
                AND (stream IN ('photos', 'import.image', 'screenshots') OR stream LIKE '%\\_screenshots' ESCAPE '\\')
              ORDER BY day DESC, path ASC
              LIMIT ?",
-            matching::predicate(words),
+            matching::predicate(&expr, words),
         )).map_err(|err| format!("failed to prepare visual still FTS query: {err}"))?;
         let mut values = matching::bindings(&expr, words);
         values.push(per_token_limit.to_string());

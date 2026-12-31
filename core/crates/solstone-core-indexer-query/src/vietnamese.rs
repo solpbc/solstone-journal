@@ -99,37 +99,6 @@ pub(crate) fn spellings(syllable: &str) -> Vec<String> {
     spelled
 }
 
-/// Where an unquoted Vietnamese word shows in `text`, or `None` when it isn't one.
-/// Typed without marks it stands for every word it spells. Typed with them it is
-/// that word, or if that isn't there, the ones search falls back to.
-pub fn vietnamese_word_spans(text: &str, term: &str) -> Option<Vec<(usize, usize)>> {
-    let plain = without_marks(term)?;
-    let typed: String = bare(term).nfc().flat_map(char::to_lowercase).collect();
-    let in_word = |character: char| character.is_alphanumeric() || is_combining_mark(character);
-    let mut same = Vec::new();
-    let mut alike = Vec::new();
-    let mut cursor = 0;
-    while let Some(offset) = text[cursor..].find(in_word) {
-        let start = cursor + offset;
-        let end = text[start..]
-            .find(|character| !in_word(character))
-            .map_or(text.len(), |offset| start + offset);
-        let found = &text[start..end];
-        if without_marks(found).as_deref() == Some(plain.as_str()) {
-            alike.push((start, end));
-            if found.nfc().flat_map(char::to_lowercase).eq(typed.chars()) {
-                same.push((start, end));
-            }
-        }
-        cursor = end;
-    }
-    Some(if typed == plain || same.is_empty() {
-        alike
-    } else {
-        same
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,27 +144,5 @@ mod tests {
         assert_eq!(shown("di"), "di đi");
         assert_eq!(shown("mi"), "mi");
         assert!(spellings("duong").contains(&"đuờng".to_owned()));
-    }
-
-    #[test]
-    fn a_word_shows_where_search_would_find_it() {
-        let shown = |text: &str, term| {
-            vietnamese_word_spans(text, term).map(|spans| {
-                let words: Vec<&str> = spans
-                    .iter()
-                    .map(|&(start, end)| &text[start..end])
-                    .collect();
-                words.join(" ")
-            })
-        };
-        let text = "Đỗ Mai gặp Hà và Hạ, do Domai mời";
-        assert_eq!(shown(text, "do").unwrap(), "Đỗ do");
-        assert_eq!(shown(text, "ha").unwrap(), "Hà Hạ");
-        assert_eq!(shown(text, "hạ").unwrap(), "Hạ");
-        assert_eq!(shown(text, "Đô").unwrap(), "Đỗ do");
-        assert_eq!(shown(text, "an").unwrap(), "");
-        assert_eq!(shown(text, "Domai"), None);
-        let decomposed = "Nguye\u{302}\u{303}n Lan";
-        assert_eq!(shown(decomposed, "nguyễn").unwrap(), "Nguye\u{302}\u{303}n");
     }
 }

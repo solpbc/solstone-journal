@@ -20,6 +20,7 @@ jiff.workspace = true
 rusqlite = { workspace = true, features = ["functions"] }
 serde.workspace = true
 serde_json.workspace = true
+solstone-core-entity-matching.workspace = true
 solstone-core-facets.workspace = true
 solstone-core-format.workspace = true
 solstone-core-indexer.workspace = true

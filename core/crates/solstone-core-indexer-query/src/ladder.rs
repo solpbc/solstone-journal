@@ -3,6 +3,7 @@
 
 use jiff::civil::Date;
 use solstone_core_indexer_store::word_search;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::atomize::relaxation_terms;
 use crate::compile::compile_query;
@@ -11,6 +12,10 @@ use crate::vietnamese::marked_syllable;
 use crate::{IndexAccessError, QueryCompilation, SearchRequest};
 
 const MIN_PREFIX_CHARS: usize = 4;
+/// Where one word is enough to match, a Vietnamese word loses its marks only if
+/// this many letters are left. Shorter ones are everyday words of another
+/// language (nợ, no; thần, than).
+const MIN_UNMARKED_ALONE: usize = 5;
 
 const RELAX_STOPWORDS: &[&str] = &[
     "what", "who", "whom", "whose", "when", "where", "why", "how", "which", "did", "do", "does",
@@ -22,105 +27,79 @@ const RELAX_STOPWORDS: &[&str] = &[
     "could", "should", "shall", "may", "might", "must", "get", "got", "gets",
 ];
 
-/// Which retry found the results, in the order they are tried.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Retry {
-    /// Every word, and Vietnamese ones whatever their marks.
-    WithoutMarks,
-    /// Every word but the common ones.
-    FewerWords,
-    /// Any one of those.
-    AnyWord,
-    /// Any word that begins with one of those.
-    Beginnings,
-    /// No words, only the dates asked for.
-    DatesOnly,
-}
-
-/// Whether this try leaves out a word for being common.
-pub(crate) fn leaves_out(retry: Option<Retry>, word: &str) -> bool {
-    !matches!(retry, None | Some(Retry::WithoutMarks))
-        && RELAX_STOPWORDS.contains(&word.to_lowercase().as_str())
+fn is_common(word: &str) -> bool {
+    RELAX_STOPWORDS.contains(&word.to_lowercase().as_str())
 }
 
 /// Whether a word is long enough for the last resort to match words it begins.
-pub(crate) fn retries_prefix(word: &str) -> bool {
+/// Punctuation around it adds nothing to its length.
+fn retries_prefix(word: &str) -> bool {
+    let word = word.trim_matches(|c: char| !c.is_alphanumeric() && !is_combining_mark(c));
     word.chars().count() >= MIN_PREFIX_CHARS
 }
 
 /// Whether the last resort also matches the start of this whole word. Telugu is
 /// the one such script it does: verbs there take endings that search doesn't
 /// list (మాట్లాడ, మాట్లాడాను).
-pub fn retries_whole_word_prefix(word: &str) -> bool {
+fn retries_whole_word_prefix(word: &str) -> bool {
     word.contains(word_search::is_telugu) && retries_prefix(word)
 }
 
+/// A Vietnamese word without the marks it was typed with, which stands for all
+/// the words it spells, or the word itself.
+fn unmarked(word: &str, min_letters: usize) -> String {
+    (!word.ends_with('*'))
+        .then(|| marked_syllable(word))
+        .flatten()
+        .filter(|plain| plain.len() >= min_letters)
+        .unwrap_or_else(|| word.to_owned())
+}
+
 /// Build the ordered recall-relaxation candidate plans for `compilation`
-/// without executing any of them.
+/// without executing any of them. Each comes with the words it looks for.
 pub(super) fn relaxed_candidate_plans(
     compilation: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
     options: PlanOptions<'_>,
-) -> Vec<(Retry, SqlPlan)> {
+) -> Vec<(String, SqlPlan)> {
     let Some(words) = relaxation_terms(&compilation.temporal.remaining_text) else {
         return Vec::new();
     };
-    let content: Vec<String> = words
-        .iter()
-        .filter(|word| !leaves_out(Some(Retry::FewerWords), word))
-        .cloned()
-        .collect();
+    let content: Vec<&String> = words.iter().filter(|word| !is_common(word)).collect();
     let mut plans = Vec::new();
+    let mut candidate = |text: &str| {
+        let candidate = compile_query(text, reference_date);
+        let plan = plan_with_options(candidate.outcome, &compilation.temporal, request, options);
+        plans.push((candidate.temporal.remaining_text, plan));
+    };
 
     // A Vietnamese word searched with its marks may be written without some of
     // them, as text read from a screen often is. The words stay, so this comes first.
-    let unmarked: Vec<String> = words
+    let plain: Vec<String> = words.iter().map(|word| unmarked(word, 0)).collect();
+    if plain != words {
+        candidate(&plain.join(" "));
+    }
+
+    // Every word but the common ones.
+    if !content.is_empty() && content.len() != words.len() {
+        let content: Vec<String> = content.iter().map(|word| unmarked(word, 0)).collect();
+        candidate(&content.join(" "));
+    }
+
+    // Any one of those.
+    let alone: Vec<String> = content
         .iter()
-        .map(|word| {
-            (!word.ends_with('*'))
-                .then(|| marked_syllable(word))
-                .flatten()
-                .unwrap_or_else(|| word.clone())
-        })
+        .map(|word| unmarked(word, MIN_UNMARKED_ALONE))
         .collect();
-    if unmarked != words {
-        let plan = candidate_plan(
-            &unmarked.join(" "),
-            compilation,
-            request,
-            reference_date,
-            options,
-        );
-        plans.push((Retry::WithoutMarks, plan));
-    }
-
-    if !content.is_empty() && content != words {
-        let plan = candidate_plan(
-            &content.join(" "),
-            compilation,
-            request,
-            reference_date,
-            options,
-        );
-        plans.push((Retry::FewerWords, plan));
-    }
-
-    if content.len() > 1 {
-        let plan = candidate_plan(
-            &content.join(" OR "),
-            compilation,
-            request,
-            reference_date,
-            options,
-        );
-        plans.push((Retry::AnyWord, plan));
+    if alone.len() > 1 {
+        candidate(&alone.join(" OR "));
     }
 
     // Last word-level rung: let each content word match as a prefix, so
     // `commit` finds `commitment`. Short words are left out because a two- or
     // three-letter prefix matches too much of the index to mean anything.
-    let prefixes: Vec<String> = content
+    let prefixes: Vec<String> = alone
         .iter()
         .filter(|word| {
             retries_prefix(word)
@@ -131,50 +110,32 @@ pub(super) fn relaxed_candidate_plans(
         .map(|word| format!("{word}*"))
         .collect();
     if !prefixes.is_empty() {
-        let plan = candidate_plan(
-            &prefixes.join(" OR "),
-            compilation,
-            request,
-            reference_date,
-            options,
-        );
-        plans.push((Retry::Beginnings, plan));
+        candidate(&prefixes.join(" OR "));
     }
 
+    // No words, only the dates asked for.
     if content.is_empty() && plan_has_date_constraint(compilation, request) {
-        let candidate = compile_query("", reference_date);
-        let plan = plan_with_options(candidate.outcome, &compilation.temporal, request, options);
-        plans.push((Retry::DatesOnly, plan));
+        candidate("");
     }
 
     plans
 }
 
 /// Try Python-compatible recall relaxation without bypassing query compilation.
+/// The first retry that finds something comes with the words it looked for.
 pub(super) fn relaxed_plan(
     connection: &mut QueryConnection,
     compilation: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
     options: PlanOptions<'_>,
-) -> Result<Option<(Retry, SqlPlan)>, IndexAccessError> {
-    for (retry, plan) in relaxed_candidate_plans(compilation, request, reference_date, options) {
+) -> Result<Option<(String, SqlPlan)>, IndexAccessError> {
+    for (words, plan) in relaxed_candidate_plans(compilation, request, reference_date, options) {
         if connection.any_row(&plan)? {
-            return Ok(Some((retry, plan)));
+            return Ok(Some((words, plan)));
         }
     }
     Ok(None)
-}
-
-fn candidate_plan(
-    candidate_text: &str,
-    original: &QueryCompilation,
-    request: &SearchRequest,
-    reference_date: Date,
-    options: PlanOptions<'_>,
-) -> SqlPlan {
-    let candidate = compile_query(candidate_text, reference_date);
-    plan_with_options(candidate.outcome, &original.temporal, request, options)
 }
 
 fn plan_has_date_constraint(compilation: &QueryCompilation, request: &SearchRequest) -> bool {

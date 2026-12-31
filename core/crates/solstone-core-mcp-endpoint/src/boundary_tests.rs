@@ -33399,6 +33399,81 @@ fn list_activities_pagination_metadata_modes_byte_cap_and_privacy() {
 }
 
 #[test]
+fn list_entities_finds_the_names_that_search_finds() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let table: Vec<Value> = serde_json::from_str(include_str!(
+        "../../solstone-core-indexer-query/tests/fixtures/searched_names.json"
+    ))
+    .unwrap();
+    let named = |at: usize, name: &str, aka: &[&str]| {
+        let id = format!("ent-{at}");
+        for (path, record) in [
+            (
+                format!("entities/{id}"),
+                json!({"id": id, "name": name, "type": "Person", "aka": aka}),
+            ),
+            (
+                format!("facets/alpha/entities/{id}"),
+                json!({"entity_id": id, "detached": false}),
+            ),
+        ] {
+            fs::create_dir_all(root.join(&path)).unwrap();
+            fs::write(root.join(path).join("entity.json"), record.to_string()).unwrap();
+        }
+    };
+    let mut names: Vec<&str> = table
+        .iter()
+        .map(|row| row["name"].as_str().unwrap())
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    for (at, name) in names.iter().enumerate() {
+        named(at, name, &[]);
+    }
+    named(names.len(), "Alice", &["Phở Thìn Bát Đàn"]);
+    let listed = |arguments: Value| -> Vec<String> {
+        probe(&journal, "list_entities", arguments).unwrap()["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entity| entity["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    for row in &table {
+        let [query, name] = ["query", "name"].map(|field| row[field].as_str().unwrap());
+        assert_eq!(
+            listed(json!({"query": query, "limit": 100})).contains(&name.to_owned()),
+            row["listed"].as_bool().unwrap(),
+            "{query} for {name}"
+        );
+    }
+    // Part of a name still finds it, and words with none in them find nobody.
+    assert_eq!(listed(json!({"query": "ali", "limit": 100})), ["Alice"]);
+    for nobody in ["today", "??", "alice AND daniel"] {
+        assert!(
+            listed(json!({"query": nobody, "limit": 100})).is_empty(),
+            "{nobody}"
+        );
+    }
+    // Another name counts only for a connection that may see it.
+    let bat_dan = json!({"query": "pho thin bat dan", "limit": 100});
+    assert_eq!(listed(bat_dan.clone()), ["Alice"]);
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["entities".to_owned()].into(),
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+    assert!(listed(bat_dan).is_empty());
+}
+
+#[test]
 fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
     let journal = base_activity_journal();
     let root = journal.path();

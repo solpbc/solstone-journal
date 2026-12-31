@@ -24,7 +24,7 @@ mod whole_words;
 pub use devanagari::ascii_digits;
 pub use telugu::is_telugu;
 use whole_words::WholeWords;
-pub use whole_words::{Form, is_whole_word_letter, search_forms, word_spans};
+pub use whole_words::{Form, folded_words, is_whole_word_letter, search_forms};
 
 /// Revision of the separate word projection, independent of the base index.
 pub const REVISION: i64 = 4;

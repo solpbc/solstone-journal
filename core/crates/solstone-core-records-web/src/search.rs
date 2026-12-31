@@ -22,8 +22,8 @@ use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
 use solstone_core_indexer_query::{
     IndexAccessError, IndexedCalendarDisplay, IndexedEntry, OwnerBoundary, OwnerIndex,
-    QueryBoundary, Said, SaidAt, SearchHit, SearchMetadata, SearchRequest, open_owner_index,
-    read_indexed_entry, read_owner_entry_for_display,
+    QueryBoundary, Said, SaidAt, SearchHit, SearchMetadata, SearchRequest, SearchedWords,
+    open_owner_index, read_indexed_entry, read_owner_entry_for_display,
 };
 use solstone_core_indexer_query::{
     memory_row_matches_original, open_own_memory_index, read_own_memory_row,
@@ -283,6 +283,8 @@ fn search_response_with_index_in(
     };
 
     let filtered = filtered_resolved.counts;
+    // The words of the search that found these, which can be fewer than typed.
+    let words = filtered_resolved.words;
     let mut days = filtered
         .days
         .iter()
@@ -317,7 +319,7 @@ fn search_response_with_index_in(
                 &page_days,
                 request.limit + 3,
                 locale != ENGLISH,
-                &|hit: &SearchHit| said_by(hit, &request.query),
+                &|hit: &SearchHit| said_by(hit, &words),
             )
             .map(|days| {
                 days.into_iter()
@@ -421,7 +423,7 @@ fn search_response_with_index_in(
                     search_display_text(&hit.metadata.path, &hit.text)
                 };
                 let display_text = if owner_view {
-                    owner_excerpt(&hit.metadata.path, display_text, &request.query)
+                    owner_excerpt(&hit.metadata.path, display_text, &words)
                 } else {
                     display_text
                 };
@@ -459,13 +461,13 @@ fn search_response_with_index_in(
                 // the stored record becomes the excerpt, and sending it again
                 // as `record` printed the same JSON twice on one card.
                 let experience = (owner_view && hit.metadata.agent == "experience")
-                    .then(|| experience_excerpt(&display_text, &request.query)).flatten();
+                    .then(|| experience_excerpt(&display_text, &words)).flatten();
                 let activity = (owner_view && is_activity_path(&hit.metadata.path))
                     .then(|| owner_activity(shown_record, locale));
                 let (mut excerpt, excerpt_is_record, times) = if let Some((excerpt, times)) = experience {
                     (excerpt, true, times)
                 } else {
-                    let (excerpt, raw) = excerpt_html(&display_text, readable.as_ref(), &request.query, owner_view);
+                    let (excerpt, raw) = excerpt_html(&display_text, readable.as_ref(), &words, owner_view);
                     (excerpt, raw, None)
                 };
                 // Only a line stored beside the activity matched, so it says why.
@@ -474,7 +476,7 @@ fn search_response_with_index_in(
                     && let Some(line) = activity
                         .beside
                         .iter()
-                        .map(|line| highlight(line, &request.query))
+                        .map(|line| highlight(line, &words))
                         .find(|line| line.contains("<strong>"))
                 {
                     excerpt = format!("{excerpt} \u{b7} {line}");
@@ -567,7 +569,7 @@ fn search_response_with_index_in(
                     }
                 }
                 if hit.metadata.path.ends_with("/glow.json"){
-                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query,locale,owner_view)?;
+                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&words,locale,owner_view)?;
                 }
                 if let Some((creation_label, origin)) = memory {
                     hit_obj["creation_label"] = Value::String(creation_label);
@@ -641,7 +643,8 @@ fn search_response_with_index_in(
 }
 
 /// The entities whose name, or one of whose other names, is the whole query,
-/// case and accents aside. The index finds them and each entity's own record
+/// however plainly it is typed (Pho Thin for Phở Thìn) and with or without a
+/// polite ending (田中さん). The index finds them and each entity's own record
 /// decides, so one renamed, hidden or merged since it was indexed isn't
 /// offered. Without a readable index entry there is nothing to offer.
 fn named_entities(
@@ -649,22 +652,23 @@ fn named_entities(
     owner_index: &OwnerIndex,
     query: &str,
 ) -> Vec<Value> {
-    use solstone_core_entity_matching::name_spelling_key;
+    use solstone_core_entity_matching::{name_filter_key, polite_base_normalized};
     const SHOWN: usize = 3;
+    let key = |name: &str| polite_base_normalized(&name_filter_key(name)).to_owned();
     let query = query.trim_matches('"').trim();
-    let wanted = name_spelling_key(query);
+    let wanted = key(query);
     if wanted.is_empty() {
         return Vec::new();
     }
     // The name and other names lead an entry: `Name (Type)`, then all the others
     // on one line. A name can hold a comma, so it is compared part by part.
-    let parts = |names: &str| names.split(',').map(name_spelling_key).collect::<Vec<_>>();
+    let parts = |names: &str| names.split(',').map(key).collect::<Vec<_>>();
     let wanted_parts = parts(query);
     let leads = |entry: &str| {
         let mut lines = entry.lines();
         let name = lines.next().unwrap_or_default();
         let name = name.rsplit_once(" (").map_or(name, |(name, _)| name);
-        name_spelling_key(name) == wanted
+        key(name) == wanted
             || lines
                 .next()
                 .and_then(|line| line.strip_prefix("Also known as: "))
@@ -685,7 +689,7 @@ fn named_entities(
             if solstone_core_entity::entity_is_hidden(record) {
                 return None;
             }
-            let is_wanted = |name: &&str| name_spelling_key(name) == wanted;
+            let is_wanted = |name: &&str| key(name) == wanted;
             let name = record["name"].as_str()?;
             let other_name = if is_wanted(&name) {
                 None
@@ -712,7 +716,7 @@ fn glow_hit(
     hit: &mut Value,
     path: &str,
     line: &str,
-    query: &str,
+    words: &SearchedWords,
     locale: &str,
     owner_view: bool,
 ) -> Option<()> {
@@ -744,7 +748,7 @@ fn glow_hit(
     hit["segment"] = json!(key);
     hit["stream"] = json!(stream);
     hit["glow_url"] = json!(format!("/app/memories/{day}?stream={stream}#{key}"));
-    hit["text"] = json!(excerpt_html(content, None, query, owner_view).0);
+    hit["text"] = json!(excerpt_html(content, None, words, owner_view).0);
     hit["record"] = Value::Null;
     hit.as_object_mut()?.remove("minute");
     Some(())
@@ -757,7 +761,7 @@ fn glow_search_owner_hit() {
         &mut hit,
         "20261212/phone_glow/235958_7/glow.json",
         "[glow 00:00:02 +4000ms owner typed] café <script>",
-        "café",
+        &SearchedWords::of("café"),
         ENGLISH,
         true,
     );
@@ -793,7 +797,7 @@ fn glow_search_owner_hit() {
         &mut tapped_hit,
         "20261212/phone_watch_glow/235958_1/glow.json",
         "[glow 23:59:58 +0ms owner tapped from watch] i'm with Maya",
-        "Maya",
+        &SearchedWords::of("Maya"),
         ENGLISH,
         true,
     )
@@ -972,7 +976,10 @@ fn spoken_line<'a>(path: &str, text: &'a str) -> Option<(&'a str, &'a str)> {
 /// Leave the renderer's facet line and moment timestamps out of the excerpt.
 /// Keep the title even when the matching passage is late in the story.
 /// As on the Experiences page, use the wall clock in the stored timestamp.
-fn experience_excerpt(text: &str, query: &str) -> Option<(String, Option<[String; 2]>)> {
+fn experience_excerpt(
+    text: &str,
+    searched: &SearchedWords,
+) -> Option<(String, Option<[String; 2]>)> {
     let (heading, rest) = text.strip_prefix("# ")?.split_once('\n')?;
     let (meta, story) = rest.split_once('\n').unwrap_or((rest, ""));
     let span = if let Some(facet) = meta.strip_prefix("Facet: ") {
@@ -990,7 +997,7 @@ fn experience_excerpt(text: &str, query: &str) -> Option<(String, Option<[String
         let (start, end) = span.split_once(" to ").unwrap_or((span, ""));
         Some([clock(start)?, clock(end).unwrap_or_default()])
     });
-    let mut excerpt = highlight(heading, query);
+    let mut excerpt = highlight(heading, searched);
     if !story.trim().is_empty() {
         excerpt.push(' ');
         let mut words = story.to_owned();
@@ -1001,7 +1008,7 @@ fn experience_excerpt(text: &str, query: &str) -> Option<(String, Option<[String
                 words.push_str(moment_words(line).unwrap_or(line));
             }
         }
-        excerpt.push_str(&highlight(&words, query));
+        excerpt.push_str(&highlight(&words, searched));
     }
     Some((excerpt, times))
 }
@@ -1022,7 +1029,7 @@ fn moment_words(line: &str) -> Option<&str> {
 /// What a card shows of an entry, without what the card says beside it or the
 /// entry says twice: a topics list's own heading, and the facet lines of a
 /// summary that repeat it. A line that repeats stays when only it matched.
-fn owner_excerpt<'a>(path: &str, text: Cow<'a, str>, query: &str) -> Cow<'a, str> {
+fn owner_excerpt<'a>(path: &str, text: Cow<'a, str>, words: &SearchedWords) -> Cow<'a, str> {
     if path.ends_with("/talents/topics.md") {
         let topics = match text.split_once('\n') {
             Some((heading, rest)) if heading.starts_with('#') && !rest.trim().is_empty() => {
@@ -1036,7 +1043,7 @@ fn owner_excerpt<'a>(path: &str, text: Cow<'a, str>, query: &str) -> Cow<'a, str
         return text;
     }
     let once = without_facet_labels(&text, false);
-    let shown = |text: &str| highlight(text, query).contains("<strong>");
+    let shown = |text: &str| highlight(text, words).contains("<strong>");
     if once.is_empty() || (!shown(&once) && shown(&text)) {
         return Cow::Owned(without_facet_labels(&text, true));
     }
@@ -1074,7 +1081,7 @@ fn without_facet_labels(text: &str, repeats: bool) -> String {
 /// What a match says and when, to find the others on its day that say the same:
 /// from the same source at any time, or in the same moment. Only one with a time
 /// of its own can be told as another time, so one without stands for its moment.
-fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
+fn said_by(hit: &SearchHit, searched: &SearchedWords) -> Option<Said> {
     let SearchMetadata {
         path,
         agent,
@@ -1097,7 +1104,7 @@ fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
         || Cow::Owned(owner_entry_text(path, &hit.text, None, ENGLISH)),
         Cow::Owned,
     );
-    let words = said_words(&owner_excerpt(path, text, query));
+    let words = said_words(&owner_excerpt(path, text, searched));
     let mut keys = Vec::new();
     if time.is_some() && !words.is_empty() {
         keys.push(format!("{agent}\0{stream}\0{facet}\0{words}"));
@@ -1896,7 +1903,7 @@ fn cap_words(text: &str) -> String {
 fn excerpt_html(
     raw: &str,
     readable: Option<&ReadableRecord>,
-    query: &str,
+    words: &SearchedWords,
     owner_view: bool,
 ) -> (String, bool) {
     let highlight = if owner_view {
@@ -1905,13 +1912,13 @@ fn excerpt_html(
         highlight_opening
     };
     let Some(record) = readable else {
-        return (highlight(raw, query), true);
+        return (highlight(raw, words), true);
     };
-    let readable_excerpt = highlight(&record.text, query);
+    let readable_excerpt = highlight(&record.text, words);
     if readable_excerpt.contains("<strong>") {
         return (readable_excerpt, false);
     }
-    let raw_excerpt = highlight(raw, query);
+    let raw_excerpt = highlight(raw, words);
     if raw_excerpt.contains("<strong>") {
         (raw_excerpt, true)
     } else {
@@ -2196,24 +2203,23 @@ fn message_excerpt(original: &str, span: std::ops::Range<usize>) -> String {
     )
 }
 
-fn highlight(text: &str, query: &str) -> String {
+fn highlight(text: &str, words: &SearchedWords) -> String {
     let text = strip_line_markers(text)
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    marked(&excerpt_around(&text, &match_spans(&text, query)), query)
+    marked(&excerpt_around(&text, &match_spans(&text, words)), words)
 }
 
-fn highlight_opening(text: &str, query: &str) -> String {
-    marked(&cap_words(text), query)
+fn highlight_opening(text: &str, words: &SearchedWords) -> String {
+    marked(&cap_words(text), words)
 }
 
 /// The text as HTML, with the searched words marked.
-fn marked(text: &str, query: &str) -> String {
-    let spans = match_spans(text, query);
+fn marked(text: &str, words: &SearchedWords) -> String {
     let mut value = String::new();
     let mut cursor = 0;
-    for (start, end) in spans {
+    for (start, end) in match_spans(text, words) {
         value.push_str(&html_escape(&text[cursor..start]));
         value.push_str("<strong>");
         value.push_str(&html_escape(&text[start..end]));
@@ -2225,19 +2231,8 @@ fn marked(text: &str, query: &str) -> String {
 }
 
 /// Where the searched words show in the text, in order and never overlapping.
-fn match_spans(text: &str, query: &str) -> Vec<(usize, usize)> {
-    let lower = text.to_ascii_lowercase().replace(owner_text::CLOCK, ":");
-    let mut matches = Vec::new();
-    for term in highlight_terms(query) {
-        if term.text.len() >= 2 {
-            matches.extend(term_spans(
-                &lower,
-                &term.text.to_ascii_lowercase(),
-                term.quoted,
-                term.explicit_prefix,
-            ));
-        }
-    }
+fn match_spans(text: &str, words: &SearchedWords) -> Vec<(usize, usize)> {
+    let mut matches = words.spans(&text.replace(owner_text::CLOCK, ":"));
     owner_text::take_whole_times(text, &mut matches);
     matches.sort_unstable();
     let mut spans: Vec<(usize, usize)> = Vec::new();
@@ -2281,155 +2276,6 @@ fn excerpt_around(text: &str, spans: &[(usize, usize)]) -> String {
     } else {
         format!("\u{2026} {shown}")
     }
-}
-
-#[derive(Debug, PartialEq, Eq)]
-struct HighlightTerm {
-    text: String,
-    quoted: bool,
-    explicit_prefix: bool,
-}
-
-/// Where one searched word or phrase shows in the text, as whole words.
-///
-/// Search matches words, so a short word found inside a longer one is not why
-/// the entry is here. Its last resort does match the start of a word, so when
-/// no whole word shows, a term long enough for that marks the words it starts.
-/// Text that search splits into words itself, such as Chinese, Japanese, or Thai,
-/// keeps every occurrence; unquoted Korean terms match particle-bearing forms,
-/// Devanagari and Telugu terms mark the whole word search matched, and a word typed
-/// without marks marks each Vietnamese word it stands for.
-fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Vec<(usize, usize)> {
-    const MIN_START_CHARS: usize = 4;
-    let joins = |inner: Option<char>, outer: Option<char>| {
-        inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
-    };
-    if let Some(mut forms) = solstone_core_indexer_query::search_forms(term) {
-        if quoted || explicit_prefix {
-            forms.truncate(1);
-            forms[0].beginning = explicit_prefix;
-        }
-        let whole = solstone_core_indexer_query::word_spans(text, &forms);
-        if whole.is_empty()
-            && !quoted
-            && solstone_core_indexer_query::retries_whole_word_prefix(term)
-        {
-            forms[0].beginning = true;
-            return solstone_core_indexer_query::word_spans(text, &forms[..1]);
-        }
-        return whole;
-    }
-    if !quoted
-        && !explicit_prefix
-        && let Some(spans) = solstone_core_indexer_query::vietnamese_word_spans(text, term)
-        && !spans.is_empty()
-    {
-        return spans;
-    }
-    if !quoted
-        && !explicit_prefix
-        && let Some(stem) = solstone_core_indexer_query::korean_highlight_stem(term)
-    {
-        let starts: Vec<(usize, usize)> = text
-            .match_indices(stem)
-            .map(|(start, _)| (start, start + stem.len()))
-            .filter(|&(start, _)| !joins(stem.chars().next(), text[..start].chars().next_back()))
-            .collect();
-        if stem.chars().count() >= 2 {
-            return starts;
-        }
-        return starts
-            .into_iter()
-            .filter(|&(_, end)| {
-                let tail = &text[end..];
-                let token_end = tail
-                    .char_indices()
-                    .find(|&(_, ch)| !ch.is_alphanumeric())
-                    .map_or(tail.len(), |(offset, _)| offset);
-                let suffix = &tail[..token_end];
-                suffix.is_empty()
-                    || solstone_core_indexer_query::korean_particle_matches(stem, suffix)
-            })
-            .collect();
-    }
-    let spans = text
-        .match_indices(term)
-        .map(|(start, _)| (start, start + term.len()));
-    if solstone_core_indexer_query::uses_word_search(term)
-        && !term.contains(solstone_core_indexer_query::is_whole_word_letter)
-    {
-        return spans.collect();
-    }
-    let starts: Vec<(usize, usize)> = spans
-        .filter(|&(start, _)| !joins(term.chars().next(), text[..start].chars().next_back()))
-        .collect();
-    let whole: Vec<(usize, usize)> = starts
-        .iter()
-        .copied()
-        .filter(|&(_, end)| !joins(term.chars().next_back(), text[end..].chars().next()))
-        .collect();
-    if !quoted && whole.is_empty() && (explicit_prefix || term.chars().count() >= MIN_START_CHARS) {
-        starts
-    } else {
-        whole
-    }
-}
-
-/// Split a raw query into the literal strings the excerpt should bold.
-///
-/// G2-23: a quoted phrase (`"release burn"`) already compiles to a genuine adjacency
-/// requirement in `solstone-core-indexer-query::atomize` (see its
-/// `balanced_quoted_phrase` case) — the FTS layer does honor the phrase. This function
-/// used to undo that by splitting the raw query on whitespace and bolding each word of
-/// a phrase independently, which highlights an unrelated lone occurrence of one word
-/// (e.g. "burn" inside "vpe:burn") and reads as a phrase search that silently fell back
-/// to separate words. A quoted span here stays one highlight unit — the excerpt only
-/// bolds it where the literal phrase actually appears, matching what was searched.
-fn highlight_terms(query: &str) -> Vec<HighlightTerm> {
-    let mut terms = Vec::new();
-    let mut cursor = 0;
-    while cursor < query.len() {
-        while let Some(character) = query[cursor..].chars().next() {
-            if !character.is_whitespace() {
-                break;
-            }
-            cursor += character.len_utf8();
-        }
-        if cursor == query.len() {
-            break;
-        }
-        if query[cursor..].starts_with('"') {
-            let start = cursor + 1;
-            let end = query[start..]
-                .find('"')
-                .map_or(query.len(), |offset| start + offset);
-            let phrase = query[start..end].trim();
-            if !phrase.is_empty() {
-                terms.push(HighlightTerm {
-                    text: phrase.to_owned(),
-                    quoted: true,
-                    explicit_prefix: false,
-                });
-            }
-            cursor = if end == query.len() { end } else { end + 1 };
-            continue;
-        }
-        let end = query[cursor..]
-            .find(char::is_whitespace)
-            .map_or(query.len(), |offset| cursor + offset);
-        let raw = &query[cursor..end];
-        let explicit_prefix = raw.ends_with('*');
-        let word = raw.trim_matches(|character| character == '"' || character == '*');
-        if !word.is_empty() && !matches!(word.to_ascii_uppercase().as_str(), "AND" | "OR" | "NOT") {
-            terms.push(HighlightTerm {
-                text: word.to_owned(),
-                quoted: false,
-                explicit_prefix,
-            });
-        }
-        cursor = end;
-    }
-    terms
 }
 
 fn html_escape(value: &str) -> String {
@@ -2628,6 +2474,27 @@ mod search_failure_detail_tests {
 mod highlight_phrase_tests {
     use super::*;
 
+    fn highlight(text: &str, query: &str) -> String {
+        super::highlight(text, &SearchedWords::of(query))
+    }
+
+    fn excerpt_html(
+        raw: &str,
+        readable: Option<&ReadableRecord>,
+        query: &str,
+        owner_view: bool,
+    ) -> (String, bool) {
+        super::excerpt_html(raw, readable, &SearchedWords::of(query), owner_view)
+    }
+
+    fn experience_excerpt(text: &str, query: &str) -> Option<(String, Option<[String; 2]>)> {
+        super::experience_excerpt(text, &SearchedWords::of(query))
+    }
+
+    fn owner_excerpt<'a>(path: &str, text: Cow<'a, str>, query: &str) -> Cow<'a, str> {
+        super::owner_excerpt(path, text, &SearchedWords::of(query))
+    }
+
     #[test]
     fn a_message_excerpt_keeps_its_hit_and_trims_partial_context_words() {
         let text = format!(
@@ -2726,9 +2593,13 @@ mod highlight_phrase_tests {
             highlight("reports of the report, reporting", "report"),
             "reports of the <strong>report</strong>, reporting"
         );
-        // Search falls back to the start of a longer word, so that is marked.
+        // Search falls back to the start of a longer word, and then it is marked.
         assert_eq!(
             highlight("reports, not misreported", "report"),
+            "reports, not misreported"
+        );
+        assert_eq!(
+            highlight("reports, not misreported", "report*"),
             "<strong>report</strong>s, not misreported"
         );
         assert_eq!(highlight("castle", "cas"), "castle");
@@ -2909,71 +2780,46 @@ mod highlight_phrase_tests {
     }
 
     #[test]
-    fn highlight_terms_keeps_a_quoted_phrase_as_one_unit() {
+    fn marks_follow_what_was_searched_and_not_how_it_was_asked() {
+        // The operators aren't words, and a word asked to be left out never shows.
         assert_eq!(
-            highlight_terms("\"release burn\""),
-            vec![HighlightTerm {
-                text: "release burn".to_string(),
-                quoted: true,
-                explicit_prefix: false,
-            }]
+            highlight("release notes and a burnt burn", "release AND burn*"),
+            "<strong>release</strong> notes and a <strong>burn</strong>t <strong>burn</strong>"
         );
+        assert_eq!(
+            highlight("release the burn", "release NOT burn"),
+            "<strong>release</strong> the burn"
+        );
+        assert_eq!(
+            highlight(
+                "a release burn in the garden, then a burn",
+                "\"release burn\" garden"
+            ),
+            "a <strong>release burn</strong> in the <strong>garden</strong>, then a burn"
+        );
+        assert_eq!(highlight("Dinner.", "dinner?"), "<strong>Dinner</strong>.");
     }
 
     #[test]
-    fn highlight_terms_splits_unquoted_words_independently() {
+    fn marks_fold_letters_as_the_index_does_and_never_split_one() {
+        for (text, query, marked) in [
+            ("Übung", "übung", "<strong>Übung</strong>"),
+            ("über uns", "uber", "<strong>über</strong> uns"),
+            (
+                "cafe\u{301} noir",
+                "cafe",
+                "<strong>cafe\u{301}</strong> noir",
+            ),
+            ("12 pots", "\u{967}\u{968}", "<strong>12</strong> pots"),
+            ("Søren", "soren", "Søren"),
+            ("İzmir 🏺 kiln", "kiln", "İzmir 🏺 <strong>kiln</strong>"),
+            ("İİ izmir", "izmir", "İİ <strong>izmir</strong>"),
+        ] {
+            assert_eq!(highlight(text, query), marked, "{query} in {text}");
+        }
         assert_eq!(
-            highlight_terms("release burn"),
-            vec![
-                HighlightTerm {
-                    text: "release".to_string(),
-                    quoted: false,
-                    explicit_prefix: false,
-                },
-                HighlightTerm {
-                    text: "burn".to_string(),
-                    quoted: false,
-                    explicit_prefix: false,
-                },
-            ]
-        );
-    }
-
-    #[test]
-    fn highlight_terms_mixes_a_phrase_with_a_bare_word() {
-        assert_eq!(
-            highlight_terms("\"release burn\" garden"),
-            vec![
-                HighlightTerm {
-                    text: "release burn".to_string(),
-                    quoted: true,
-                    explicit_prefix: false,
-                },
-                HighlightTerm {
-                    text: "garden".to_string(),
-                    quoted: false,
-                    explicit_prefix: false,
-                },
-            ]
-        );
-    }
-
-    #[test]
-    fn highlight_terms_drops_bare_boolean_operators_and_star_wildcards() {
-        assert_eq!(
-            highlight_terms("release AND burn*"),
-            vec![
-                HighlightTerm {
-                    text: "release".to_string(),
-                    quoted: false,
-                    explicit_prefix: false,
-                },
-                HighlightTerm {
-                    text: "burn".to_string(),
-                    quoted: false,
-                    explicit_prefix: true,
-                },
-            ]
+            highlight("at 21\u{1}46 by the kiln", "kiln"),
+            "at 21\u{1}46 by the <strong>kiln</strong>"
         );
     }
 
@@ -3002,7 +2848,7 @@ mod highlight_phrase_tests {
             "<strong>Đỗ</strong> <strong>Mai</strong>, Domai, <strong>do</strong> <strong>đó</strong>"
         );
         assert_eq!(highlight("Hạ gặp Hà", "Hạ"), "<strong>Hạ</strong> gặp Hà");
-        assert_eq!(highlight("Mò têp", "mở"), "<strong>Mò</strong> têp");
+        assert_eq!(highlight("Mò têp", "mo"), "<strong>Mò</strong> têp");
         assert_eq!(highlight("Đỗ Mai", "\"do\""), "Đỗ Mai");
         assert_eq!(
             highlight("do it, redo", "do"),
@@ -3022,7 +2868,7 @@ mod highlight_phrase_tests {
         );
         assert_eq!(highlight("పాటలు, పాట", "\"పాట\""), "పాటలు, <strong>పాట</strong>");
         assert_eq!(
-            highlight("రేపు మాట్లాడాను", "మాట్లాడ"),
+            highlight("రేపు మాట్లాడాను", "మాట్లాడ*"),
             "రేపు <strong>మాట్లాడాను</strong>"
         );
         assert_eq!(
@@ -3281,6 +3127,14 @@ mod highlight_phrase_tests {
 mod facet_reader_tests {
     #![allow(clippy::disallowed_methods)]
     use super::*;
+
+    fn highlight(text: &str, query: &str) -> String {
+        super::highlight(text, &SearchedWords::of(query))
+    }
+
+    fn excerpt_html(text: &str, query: &str) -> String {
+        super::excerpt_html(text, None, &SearchedWords::of(query), true).0
+    }
 
     #[test]
     fn a_found_entity_or_experience_is_labelled_in_the_readers_language() {
@@ -4245,7 +4099,7 @@ mod facet_reader_tests {
         assert_eq!(search_display_text(path, line), line);
         let shown = |query| {
             let text = owner_entry_text(path, line, None, ENGLISH);
-            excerpt_html(&text, None, query, true).0
+            excerpt_html(&text, query)
         };
         assert!(shown("46").ends_with("arrived <strong>21\u{1}46</strong>, left 22\u{1}10."));
         assert!(shown("\"arrived 21:46\"").contains("<strong>arrived 21\u{1}46</strong>, left"));
@@ -4306,7 +4160,7 @@ mod facet_reader_tests {
             // A marked time is still taken whole.
             ("left 21\u{1}46.", "46", "left <strong>21\u{1}46</strong>."),
         ] {
-            match std::panic::catch_unwind(|| marked(text, query)) {
+            match std::panic::catch_unwind(|| marked(text, &SearchedWords::of(query))) {
                 Ok(got) if got == shown => {}
                 Ok(got) => wrong.push(format!("{text:?} for {query:?} gave {got:?}")),
                 Err(_) => wrong.push(format!("{text:?} for {query:?} panicked")),
@@ -4362,7 +4216,7 @@ mod facet_reader_tests {
         let stored = r#"\"Two <b>pies</b> for one\"\n\u2022 \"Ask about the cedar table\"\n\u2022 \"Closed on Monday\""#;
         let shown = owner_entry_text(path, stored, None, ENGLISH);
         assert_eq!(
-            excerpt_html(&shown, None, "cedar", true).0,
+            excerpt_html(&shown, "cedar"),
             "&quot;Two &lt;b&gt;pies&lt;/b&gt; for one&quot; \u{2022} &quot;Ask about the <strong>cedar</strong> table&quot; \u{2022} &quot;Closed on Monday&quot;"
         );
         assert_eq!(search_display_text(path, stored), stored);
@@ -4645,6 +4499,12 @@ mod facet_reader_tests {
         assert!(offered("addie", false, 0, false).await.is_empty());
         assert!(offered("addie", true, 20, false).await.is_empty());
         assert!(offered("addie", true, 0, true).await.is_empty());
+        // While an update is still filling the lookup by path, the card is the same.
+        rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root))
+            .unwrap()
+            .execute("UPDATE chunk_source_readiness SET ready = 0", [])
+            .unwrap();
+        assert_eq!(offered("zoe reyes", true, 0, false).await, ["ada"]);
 
         // An entry with no day is never listed for the owner, so it isn't counted.
         let total = |owner_view| {
@@ -4657,6 +4517,97 @@ mod facet_reader_tests {
         };
         assert_eq!(body_to_json(total(true)).await["total"], 0);
         assert_ne!(body_to_json(total(false)).await["total"], 0);
+    }
+
+    fn write(root: &std::path::Path, path: &str, text: &str) {
+        let path = root.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    async fn owner_search(root: &std::path::Path, q: &str, locale: &str) -> Value {
+        let query = SearchQuery {
+            q: Some(q.to_owned()),
+            owner_view: true,
+            ..Default::default()
+        };
+        body_to_json(search_response_in(root.to_path_buf(), query, locale)).await
+    }
+
+    #[tokio::test]
+    async fn a_searched_name_is_marked_and_offered_by_the_shared_table() {
+        let table: Vec<Value> = serde_json::from_str(include_str!(
+            "../../solstone-core-indexer-query/tests/fixtures/searched_names.json"
+        ))
+        .unwrap();
+        for row in table {
+            let [query, name] = ["query", "name"].map(|field| row[field].as_str().unwrap());
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            let entity = json!({"id": "one", "name": name, "type": "Person"});
+            write(root, "entities/one/entity.json", &entity.to_string());
+            let entry = format!("Met {name} there.");
+            write(
+                root,
+                "chronicle/20260102/desk/100000_300/talents/a.md",
+                &entry,
+            );
+            solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+            let found = owner_search(root, query, ENGLISH).await;
+            assert_eq!(
+                found["entities"].is_array(),
+                row["named"].as_bool().unwrap(),
+                "{query} for {name}"
+            );
+            let shown = found["days"][0]["results"][0]["text"].as_str();
+            let marks: Vec<&str> = shown
+                .unwrap_or_default()
+                .split("<strong>")
+                .skip(1)
+                .map(|rest| rest.split_once("</strong>").unwrap().0)
+                .collect();
+            let wanted = row["marks"].as_array().unwrap();
+            assert_eq!(&marks, wanted, "{query} in {shown:?}");
+            if !wanted.is_empty() {
+                assert_eq!(
+                    found["relaxed"].as_bool(),
+                    Some(row["broader"].as_bool().unwrap_or(false)),
+                    "{query}"
+                );
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn after_a_broader_search_only_the_words_it_used_are_marked() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let early = "reports ".to_owned() + &"plain words about nothing much ".repeat(20);
+        write(
+            root,
+            "chronicle/20260102/desk/100000_300/talents/a.md",
+            &format!("The burn is planned. {early} glazing the kiln at last."),
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let shown = async |q: &str| {
+            let found = owner_search(root, q, ENGLISH).await;
+            let text = found["days"][0]["results"][0]["text"].as_str();
+            (
+                found["relaxed"].as_bool().unwrap(),
+                text.unwrap_or_default().to_owned(),
+            )
+        };
+        // The journal has no "glazin", so the search is for how a word begins.
+        let (relaxed, text) = shown("glazin").await;
+        assert!(
+            relaxed && text.contains("<strong>glazin</strong>g the kiln"),
+            "{text}"
+        );
+        // A long entry opens where the search really matched.
+        let (relaxed, text) = shown("what about the kiln").await;
+        assert!(relaxed && text.starts_with('\u{2026}'), "{text}");
+        assert_eq!(text.matches("<strong>").count(), 1, "{text}");
+        assert!(text.contains("the <strong>kiln</strong> at last"), "{text}");
     }
 
     #[tokio::test]
