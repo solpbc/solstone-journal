@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when you set up a new journal, the suggested marks skip a short list of words that can be awkward to say aloud. your existing journal mark stays the same.
 - in the entities view, you can now delete more than 200 at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
 - in the terminal, `solstone call entities search` now finds entities by their label too.

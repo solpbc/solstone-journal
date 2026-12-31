@@ -492,8 +492,42 @@ fn load_candidate(candidate: &Path) -> Result<LocalCa, EstablishError> {
     Ok(load_ca(&certificate_pem, &private_key_pem)?)
 }
 
+// Only new suggestions are screened. A word in an existing mark must keep its
+// place in the frozen word table, including when a journal is restored.
+const SKIP_SUGGESTIONS: &str = "
+agonizing agony aneurism arousal bladder bloated bloating bonehead brownnose bucktooth
+carnage cesspool chokehold chump commode deceased defile defiling degrading demeaning
+depraved depravity deranged diaper dingbat disfigure douche enslave eskimo excretion
+excretory fascism fester filth flaccid flogging fondling gangrene gigolo gonad gore
+gory groin grope hatred humiliate humped idiocy imbecile impale impotence impotency
+impotent jockstrap junkie latrine laxative lustfully lustily lustiness lusty maggot
+maimed mammary moaner moaning mortuary mutilated mutilator neuter nutcase obituary
+parasite parasitic racism rancidity rectal repugnant repulsive rotten rotting scabbed
+scabby seduce seducing septic skinhead slain slobbery spew stank stench stinking
+stinky stool strangle suffocate thong twerp unclothed underage underwear undress
+unlovable unloved unwanted unworthy upchuck violate violator wimp zit
+";
+
+fn draw_suggestion<T>(
+    mut draw: impl FnMut() -> Result<(T, [String; 2]), EstablishError>,
+) -> Result<T, EstablishError> {
+    loop {
+        let (candidate, words) = draw()?;
+        if !SKIP_SUGGESTIONS
+            .split_ascii_whitespace()
+            .any(|word| word == words[0] || word == words[1])
+        {
+            return Ok(candidate);
+        }
+    }
+}
+
 fn generate_and_publish_candidate(candidate: &Path) -> Result<LocalCa, EstablishError> {
-    let ca = generate_ca()?;
+    let ca = draw_suggestion(|| {
+        let ca = generate_ca()?;
+        let words = candidate_mark(&ca)?.to_render_spec().words;
+        Ok((ca, words))
+    })?;
     publish_candidate(candidate, &ca)?;
     Ok(ca)
 }
@@ -714,6 +748,27 @@ fn now_ms() -> i64 {
         .as_millis()
         .try_into()
         .unwrap_or(i64::MAX)
+}
+
+#[cfg(test)]
+#[test]
+fn mark_suggestions_skip_either_word_until_the_first_acceptable_draw() {
+    for pairs in [
+        &[["lather", "rectangle"]][..],
+        &[
+            ["lather", "rectal"],
+            ["rectal", "lather"],
+            ["lather", "rectangle"],
+        ],
+    ] {
+        let mut draws = pairs.iter().enumerate();
+        let accepted = draw_suggestion(|| {
+            let (index, pair) = draws.next().expect("drew past the acceptable mark");
+            Ok((index, pair.map(String::from)))
+        })
+        .unwrap();
+        assert_eq!(accepted, pairs.len() - 1);
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]
