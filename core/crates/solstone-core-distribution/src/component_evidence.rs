@@ -379,18 +379,52 @@ fn parakeet_lib_source(checkout: &Path) -> Result<String, EvidenceError> {
     Ok(parts.join("+"))
 }
 
-fn speech_pack_dir_for_unit(unit: &str) -> Option<&'static str> {
-    match unit {
-        "speech-indic-600m-ext2" => Some("core/distribution/speech-packs/indic-600m-ext2-r1"),
-        "speech-x-asr-zh-en-ext2" => Some("core/distribution/speech-packs/x-asr-zh-en-ext2-r1"),
-        "speech-pathumma-0.6b-ext2" => Some("core/distribution/speech-packs/pathumma-0.6b-ext2-r1"),
-        "speech-nara-sar-ext2" => Some("core/distribution/speech-packs/nara-sar-ext2-r1"),
-        "speech-perkutut-0.6b-ext2" => Some("core/distribution/speech-packs/perkutut-0.6b-ext2-r1"),
-        "speech-ko-nano-ext" => Some("core/distribution/speech-packs/ko-nano-ext-r1"),
-        "speech-vi-nano-ext" => Some("core/distribution/speech-packs/vi-nano-ext-r1"),
-        "speech-ja-haas" => Some("core/distribution/speech-packs/ja-haas-r1"),
-        _ => None,
+const SPEECH_PACKS_DIR: &str = "core/distribution/speech-packs";
+
+fn recipe_str<'a>(
+    recipe: &'a toml_edit::DocumentMut,
+    recipe_rel: &str,
+    key: &str,
+) -> Result<&'a str, EvidenceError> {
+    recipe
+        .get(key)
+        .and_then(toml_edit::Item::as_str)
+        .ok_or_else(|| EvidenceError::new(format!("missing {key} in {recipe_rel}")))
+}
+
+/// Directory, bytes and content of the recipe that names `unit`. Each revision has
+/// a recipe of its own, so the one at `revision` comes first and any other is
+/// returned only for its disagreement to be reported.
+fn speech_pack_recipe(
+    checkout: &Path,
+    unit: &str,
+    revision: &str,
+) -> Result<(String, Vec<u8>, toml_edit::DocumentMut), EvidenceError> {
+    let entries = std::fs::read_dir(checkout.join(SPEECH_PACKS_DIR))
+        .and_then(|entries| entries.collect::<std::io::Result<Vec<_>>>())
+        .map_err(|e| EvidenceError::new(format!("read {SPEECH_PACKS_DIR}: {e}")))?;
+    let mut found = None;
+    for entry in entries {
+        let dir_rel = format!("{SPEECH_PACKS_DIR}/{}", entry.file_name().to_string_lossy());
+        let recipe_rel = format!("{dir_rel}/recipe.toml");
+        let bytes = std::fs::read(checkout.join(&recipe_rel))
+            .map_err(|e| EvidenceError::new(format!("read {recipe_rel}: {e}")))?;
+        let recipe = std::str::from_utf8(&bytes)
+            .map_err(|e| EvidenceError::new(format!("utf-8 {recipe_rel}: {e}")))?
+            .parse::<toml_edit::DocumentMut>()
+            .map_err(|e| EvidenceError::new(format!("parse {recipe_rel}: {e}")))?;
+        if recipe_str(&recipe, &recipe_rel, "unit")? != unit {
+            continue;
+        }
+        let matches = recipe_str(&recipe, &recipe_rel, "revision")? == revision;
+        if matches || found.is_none() {
+            found = Some((dir_rel, bytes, recipe));
+        }
+        if matches {
+            break;
+        }
     }
+    found.ok_or_else(|| EvidenceError::new(format!("unknown speech pack unit: {unit}")))
 }
 
 fn is_valid_lowercase_hex_revision(rev: &str) -> bool {
@@ -405,29 +439,10 @@ fn speech_pack_source(
     unit: &str,
     expected_revision: &str,
 ) -> Result<String, EvidenceError> {
-    let dir_rel = speech_pack_dir_for_unit(unit)
-        .ok_or_else(|| EvidenceError::new(format!("unknown speech pack unit: {unit}")))?;
+    let (dir_rel, recipe_bytes, doc) = speech_pack_recipe(checkout, unit, expected_revision)?;
     let recipe_rel = format!("{dir_rel}/recipe.toml");
     let notice_rel = format!("{dir_rel}/NOTICE.txt");
-    let recipe_bytes = std::fs::read(checkout.join(&recipe_rel))
-        .map_err(|e| EvidenceError::new(format!("read {recipe_rel}: {e}")))?;
-    let recipe_text = std::str::from_utf8(&recipe_bytes)
-        .map_err(|e| EvidenceError::new(format!("utf-8 {recipe_rel}: {e}")))?;
-    let doc = recipe_text
-        .parse::<toml_edit::DocumentMut>()
-        .map_err(|e| EvidenceError::new(format!("parse {recipe_rel}: {e}")))?;
-
-    let read_str = |key: &str| -> Result<&str, EvidenceError> {
-        doc.get(key)
-            .and_then(toml_edit::Item::as_str)
-            .ok_or_else(|| EvidenceError::new(format!("missing {key} in {recipe_rel}")))
-    };
-    let recipe_unit = read_str("unit")?;
-    if recipe_unit != unit {
-        return Err(EvidenceError::new(format!(
-            "{recipe_rel} unit {recipe_unit} disagrees with {unit}"
-        )));
-    }
+    let read_str = |key: &str| recipe_str(&doc, &recipe_rel, key);
     let recipe_revision = read_str("revision")?;
     if recipe_revision != expected_revision {
         return Err(EvidenceError::new(format!(
@@ -599,13 +614,6 @@ fn upsert_bundled_row(
 /// Apache-2.0 model repositories recorded in `core/screen-ocr-helper/packs.toml`,
 /// paired with per-pack `NOTICE.txt` and canonical `Apache-2.0.txt` under
 /// `core/distribution/ocr-packs/`.
-fn is_ocr_pack_unit(unit: &str) -> bool {
-    unit.starts_with("ocr-ppocrv5-")
-        || unit == "ocr-ppocrv6-japanese"
-        || unit == "ocr-solstone-burmese"
-        || unit == "ocr-solstone-vietnamese"
-}
-
 fn ocr_pack_source(
     checkout: &Path,
     unit: &str,
@@ -691,13 +699,14 @@ fn catalog_source(
         if id == "parakeet-lib" {
             return parakeet_lib_source(checkout);
         }
-        if speech_pack_dir_for_unit(id).is_some() {
-            return speech_pack_source(checkout, id, artifact.version);
-        }
         if matches!(id, "speech-worker" | "speech-worker-ko") {
             return speech_worker_source(checkout, id);
         }
-        if is_ocr_pack_unit(id) {
+        // Every other unit of these names is a pack, and has to be in its manifest.
+        if id.starts_with("speech-") {
+            return speech_pack_source(checkout, id, artifact.version);
+        }
+        if id.starts_with("ocr-") {
             return ocr_pack_source(checkout, id, artifact.version);
         }
         return Err(EvidenceError::new(format!("owner-origin-source: {id}")));
@@ -5787,6 +5796,71 @@ mod tests {
     }
 
     #[test]
+    fn the_catalog_offers_the_packs_the_manifests_do() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repo root");
+        let offered = |is_pack: fn(&str) -> bool| -> BTreeSet<String> {
+            solstone_core_assets::catalog()
+                .iter()
+                .filter(|row| is_pack(row.unit))
+                .map(|row| row.unit.to_owned())
+                .collect()
+        };
+
+        let mut speech = BTreeSet::new();
+        for entry in std::fs::read_dir(checkout.join(SPEECH_PACKS_DIR)).unwrap() {
+            let recipe = std::fs::read_to_string(entry.unwrap().path().join("recipe.toml"))
+                .unwrap()
+                .parse::<toml_edit::DocumentMut>()
+                .unwrap();
+            speech.insert(recipe["unit"].as_str().unwrap().to_owned());
+        }
+        // This one is downloaded from its upstream, not the owner origin.
+        assert!(speech.remove("cohere-nano-coreml"));
+        assert_eq!(speech, offered(solstone_core_assets::is_speech_pack_unit));
+
+        let manifest = std::fs::read(checkout.join(crate::screen_ocr::PACKS_MANIFEST)).unwrap();
+        let ocr: BTreeSet<String> = crate::screen_ocr::PacksManifest::load(&manifest)
+            .unwrap()
+            .packs
+            .into_iter()
+            .filter(|pack| pack.enabled)
+            .map(|pack| pack.unit)
+            .collect();
+        assert_eq!(ocr, offered(solstone_core_assets::is_ocr_pack_unit));
+    }
+
+    #[test]
+    fn a_speech_pack_with_two_revisions_is_read_from_its_own() {
+        let scratch = tempfile::tempdir().unwrap();
+        for revision in ["r1", "r2", "r3"] {
+            let dir = scratch.path().join(SPEECH_PACKS_DIR).join(revision);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(
+                dir.join("recipe.toml"),
+                format!("unit = \"speech-new\"\nrevision = \"{revision}\"\n"),
+            )
+            .unwrap();
+        }
+        for revision in ["r1", "r2", "r3"] {
+            let (dir, ..) = speech_pack_recipe(scratch.path(), "speech-new", revision).unwrap();
+            assert_eq!(dir, format!("{SPEECH_PACKS_DIR}/{revision}"));
+        }
+        let missing = speech_pack_source(scratch.path(), "speech-new", "r4").unwrap_err();
+        assert!(
+            missing.to_string().contains("disagrees with r4"),
+            "{missing}"
+        );
+        let unknown = speech_pack_source(scratch.path(), "speech-other", "r1").unwrap_err();
+        assert!(
+            unknown.to_string().contains("unknown speech pack"),
+            "{unknown}"
+        );
+    }
+
+    #[test]
     fn render_runtime_rows_resolves_all_speech_units_across_all_five_desktop_targets() {
         let expected_speech_ids = [
             "speech-indic-600m-ext2",
@@ -5955,8 +6029,8 @@ mod tests {
             .expect_err("tampered NOTICE.txt must fail closed");
         assert!(err.to_string().contains("disagrees"), "{err}");
 
-        // Dormant Arabic pack dispatches through is_ocr_pack_unit to
-        // ocr_pack_source and fails closed as dormant rather than owner-origin-source.
+        // The Arabic pack is in the manifest but not offered, so it is refused as
+        // dormant rather than as an unknown unit.
         let ar_art = solstone_core_assets::Artifact {
             unit: "ocr-ppocrv5-arabic",
             version: "r1",

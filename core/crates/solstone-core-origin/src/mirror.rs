@@ -20,27 +20,13 @@ use crate::gate::{GateError, GateTarget, verify_targets};
 
 pub const MULTIPART_THRESHOLD_BYTES: u64 = 300 * 1024 * 1024;
 pub(crate) const MAX_REDIRECT_HOPS: u8 = 5;
+/// The units built for the owner origin that aren't speech or OCR packs.
 const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "llama-server-cuda",
     "restic-erase",
     "parakeet-lib",
-    "speech-indic-600m-ext2",
-    "speech-x-asr-zh-en-ext2",
-    "speech-pathumma-0.6b-ext2",
-    "speech-nara-sar-ext2",
-    "speech-perkutut-0.6b-ext2",
-    "speech-ko-nano-ext",
-    "speech-vi-nano-ext",
-    "speech-ja-haas",
     "speech-worker",
     "speech-worker-ko",
-    "ocr-ppocrv5-devanagari",
-    "ocr-ppocrv5-korean",
-    "ocr-ppocrv5-te",
-    "ocr-ppocrv5-th",
-    "ocr-ppocrv6-japanese",
-    "ocr-solstone-burmese",
-    "ocr-solstone-vietnamese",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",
@@ -191,7 +177,9 @@ pub enum MirrorError {
 /// mirrored from an external upstream release.
 #[must_use]
 pub fn is_direct_publish_artifact(artifact: &solstone_core_assets::Artifact) -> bool {
-    DIRECT_PUBLISH_UNITS.contains(&artifact.unit)
+    (DIRECT_PUBLISH_UNITS.contains(&artifact.unit)
+        || solstone_core_assets::is_speech_pack_unit(artifact.unit)
+        || solstone_core_assets::is_ocr_pack_unit(artifact.unit))
         && artifact
             .upstream_url
             .strip_prefix("https://")

@@ -71,82 +71,12 @@ const ALLOWLIST: &[AllowlistRow] = &[
     },
     AllowlistRow {
         path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-indic-600m-ext2",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
+        marker: "/assets/speech-",
+        reason: "catalog optional speech pack and native speech worker upstream_url rows",
     },
     AllowlistRow {
         path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-x-asr-zh-en-ext2",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-pathumma-0.6b-ext2",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-nara-sar-ext2",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-perkutut-0.6b-ext2",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-ko-nano-ext",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-vi-nano-ext",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-ja-haas",
-        reason: "catalog optional speech pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "speech-worker",
-        reason: "catalog optional native speech worker archive upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-ppocrv5-devanagari",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-ppocrv5-te",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-ppocrv5-th",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-solstone-burmese",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-solstone-vietnamese",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-ppocrv5-korean",
-        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
-    },
-    AllowlistRow {
-        path: "core/crates/solstone-core-assets/src/lib.rs",
-        marker: "ocr-ppocrv6-japanese",
+        marker: "/assets/ocr-",
         reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
     },
     AllowlistRow {

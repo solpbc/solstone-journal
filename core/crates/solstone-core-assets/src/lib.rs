@@ -20,7 +20,8 @@ pub use fetch_mint::{
 #[cfg(test)]
 pub use fetch_set::with_bundled_ids_override;
 pub use fetch_set::{
-    FetchSetError, RuntimeFetch, bundled_ids, cmp_utf16_code_units, runtime_fetch_set, unit_id,
+    FetchSetError, RuntimeFetch, bundled_ids, cmp_utf16_code_units, is_ocr_pack_unit,
+    is_speech_pack_unit, runtime_fetch_set, unit_id,
 };
 pub use windows_predecessor::{
     PredecessorAsset, PredecessorGroup, PredecessorRelease, WindowsPredecessor, windows_predecessor,

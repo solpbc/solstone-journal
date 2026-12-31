@@ -58,76 +58,15 @@ impl std::error::Error for FetchSetError {}
 /// The only non-identity mapping is `llama-server-vulkan` -> `llama-server`.
 #[must_use]
 pub fn unit_id(unit: &str) -> Option<&'static str> {
-    match unit {
-        "llama-server" | "llama-server-vulkan" => Some("llama-server"),
-        "local-model"
-        | "local-model-mlx"
-        | "location-accuracy"
-        | "llama-server-cuda"
-        | "parakeet-server"
-        | "parakeet-lib"
-        | "parakeet-model"
-        | "parakeet-coreml"
-        | "cohere-nano-coreml"
-        | "ced-engine"
-        | "ced-model"
-        | "restic"
-        | "restic-erase"
-        | "rclone"
-        | "nvattest"
-        | "speech-indic-600m-ext2"
-        | "speech-x-asr-zh-en-ext2"
-        | "speech-pathumma-0.6b-ext2"
-        | "speech-nara-sar-ext2"
-        | "speech-perkutut-0.6b-ext2"
-        | "speech-ko-nano-ext"
-        | "speech-vi-nano-ext"
-        | "speech-ja-haas"
-        | "speech-worker"
-        | "speech-worker-ko"
-        | "ocr-ppocrv5-devanagari"
-        | "ocr-ppocrv5-korean"
-        | "ocr-ppocrv5-te"
-        | "ocr-ppocrv5-th"
-        | "ocr-ppocrv6-japanese"
-        | "ocr-solstone-burmese"
-        | "ocr-solstone-vietnamese" => Some(match unit {
-            "local-model" => "local-model",
-            "local-model-mlx" => "local-model-mlx",
-            "location-accuracy" => "location-accuracy",
-            "llama-server-cuda" => "llama-server-cuda",
-            "parakeet-server" => "parakeet-server",
-            "parakeet-lib" => "parakeet-lib",
-            "parakeet-model" => "parakeet-model",
-            "parakeet-coreml" => "parakeet-coreml",
-            "cohere-nano-coreml" => "cohere-nano-coreml",
-            "ced-engine" => "ced-engine",
-            "ced-model" => "ced-model",
-            "restic" => "restic",
-            "restic-erase" => "restic-erase",
-            "rclone" => "rclone",
-            "nvattest" => "nvattest",
-            "speech-indic-600m-ext2" => "speech-indic-600m-ext2",
-            "speech-x-asr-zh-en-ext2" => "speech-x-asr-zh-en-ext2",
-            "speech-pathumma-0.6b-ext2" => "speech-pathumma-0.6b-ext2",
-            "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
-            "speech-perkutut-0.6b-ext2" => "speech-perkutut-0.6b-ext2",
-            "speech-ko-nano-ext" => "speech-ko-nano-ext",
-            "speech-vi-nano-ext" => "speech-vi-nano-ext",
-            "speech-ja-haas" => "speech-ja-haas",
-            "speech-worker" => "speech-worker",
-            "speech-worker-ko" => "speech-worker-ko",
-            "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
-            "ocr-ppocrv5-korean" => "ocr-ppocrv5-korean",
-            "ocr-ppocrv5-te" => "ocr-ppocrv5-te",
-            "ocr-ppocrv5-th" => "ocr-ppocrv5-th",
-            "ocr-ppocrv6-japanese" => "ocr-ppocrv6-japanese",
-            "ocr-solstone-burmese" => "ocr-solstone-burmese",
-            "ocr-solstone-vietnamese" => "ocr-solstone-vietnamese",
-            _ => unreachable!(),
-        }),
-        _ => None,
+    // These three have an authority of their own and no catalog row.
+    const AUTHORITY_UNITS: [&str; 3] = ["llama-server", "parakeet-server", "nvattest"];
+    if unit == "llama-server-vulkan" {
+        return Some("llama-server");
     }
+    AUTHORITY_UNITS
+        .into_iter()
+        .chain(catalog().iter().map(|row| row.unit))
+        .find(|id| *id == unit)
 }
 
 const WINDOWS_BUNDLED_IDS: &[&str] = &[
@@ -244,32 +183,25 @@ pub fn cmp_utf16_code_units(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
-const SPEECH_PACK_UNITS: &[&str] = &[
-    "speech-indic-600m-ext2",
-    "speech-x-asr-zh-en-ext2",
-    "speech-pathumma-0.6b-ext2",
-    "speech-nara-sar-ext2",
-    "speech-perkutut-0.6b-ext2",
-    "speech-ko-nano-ext",
-    "speech-vi-nano-ext",
-    "speech-ja-haas",
-];
+const SPEECH_WORKER_UNITS: [&str; 2] = ["speech-worker", "speech-worker-ko"];
 
-const OCR_PACK_UNITS: &[&str] = &[
-    "ocr-ppocrv5-devanagari",
-    "ocr-ppocrv5-korean",
-    "ocr-ppocrv5-te",
-    "ocr-ppocrv5-th",
-    "ocr-ppocrv6-japanese",
-    "ocr-solstone-burmese",
-    "ocr-solstone-vietnamese",
-];
+/// Whether `unit` is a speech pack the owner origin serves. The packs are the
+/// catalog's `speech-` units, except the program that runs them.
+#[must_use]
+pub fn is_speech_pack_unit(unit: &str) -> bool {
+    unit.starts_with("speech-")
+        && !SPEECH_WORKER_UNITS.contains(&unit)
+        && catalog().iter().any(|row| row.unit == unit)
+}
+
+/// Whether `unit` is a pack that reads one more script on the screen.
+#[must_use]
+pub fn is_ocr_pack_unit(unit: &str) -> bool {
+    unit.starts_with("ocr-") && catalog().iter().any(|row| row.unit == unit)
+}
 
 fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
-    for a in catalog()
-        .iter()
-        .filter(|row| OCR_PACK_UNITS.contains(&row.unit))
-    {
+    for a in catalog().iter().filter(|row| is_ocr_pack_unit(row.unit)) {
         rows.push(RuntimeFetch {
             unit: a.unit,
             origin_key: a.origin_key,
@@ -292,7 +224,7 @@ fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
         |unit: &str| target == "macos-arm64" && MACOS_ARM64_REPLACED_SPEECH_UNITS.contains(&unit);
     for a in catalog()
         .iter()
-        .filter(|row| SPEECH_PACK_UNITS.contains(&row.unit) && !replaced(row.unit))
+        .filter(|row| is_speech_pack_unit(row.unit) && !replaced(row.unit))
     {
         rows.push(RuntimeFetch {
             unit: a.unit,
@@ -301,7 +233,7 @@ fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
             size_bytes: a.size_bytes,
         });
     }
-    for unit in ["speech-worker", "speech-worker-ko"] {
+    for unit in SPEECH_WORKER_UNITS {
         if replaced(unit) {
             continue;
         }
@@ -1190,6 +1122,16 @@ mod tests {
         "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
+    const OCR_PACK_UNITS: [&str; 7] = [
+        "ocr-ppocrv5-devanagari",
+        "ocr-ppocrv5-korean",
+        "ocr-ppocrv5-te",
+        "ocr-ppocrv5-th",
+        "ocr-ppocrv6-japanese",
+        "ocr-solstone-burmese",
+        "ocr-solstone-vietnamese",
+    ];
+
     #[test]
     fn oracle_equality_for_supported_targets() {
         for (target, oracle) in [
@@ -1465,6 +1407,54 @@ mod tests {
     }
 
     #[test]
+    fn a_unit_is_known_by_the_catalog_row_or_authority_that_offers_it() {
+        for unit in [
+            "local-model",
+            "parakeet-server",
+            "nvattest",
+            "speech-worker-ko",
+            "cohere-nano-coreml",
+        ] {
+            assert_eq!(unit_id(unit), Some(unit));
+        }
+        for llama in ["llama-server", "llama-server-vulkan"] {
+            assert_eq!(unit_id(llama), Some("llama-server"));
+        }
+        for unknown in ["", "mlx-snapshot", "ocr-ppocrv5-arabic", "speech-"] {
+            assert_eq!(unit_id(unknown), None, "{unknown}");
+        }
+    }
+
+    #[test]
+    fn the_speech_program_is_not_a_pack_and_neither_is_a_script_not_offered() {
+        for unit in ["speech-ja-haas", "speech-ko-nano-ext"] {
+            assert!(
+                is_speech_pack_unit(unit) && !is_ocr_pack_unit(unit),
+                "{unit}"
+            );
+        }
+        for unit in OCR_PACK_UNITS {
+            assert!(
+                is_ocr_pack_unit(unit) && !is_speech_pack_unit(unit),
+                "{unit}"
+            );
+        }
+        for unit in [
+            "speech-worker",
+            "speech-worker-ko",
+            "cohere-nano-coreml",
+            "parakeet-model",
+            "speech-new",
+            "ocr-ppocrv5-arabic",
+        ] {
+            assert!(
+                !is_speech_pack_unit(unit) && !is_ocr_pack_unit(unit),
+                "{unit}"
+            );
+        }
+    }
+
+    #[test]
     fn ocr_packs_fetch_set_allows_desktop_targets_and_denies_mobile() {
         for qualified in [
             "linux-x86_64",
@@ -1475,10 +1465,10 @@ mod tests {
         ] {
             let set = runtime_fetch_set(qualified).expect("qualified fetch set");
             for unit in OCR_PACK_UNITS {
-                let count = set.iter().filter(|f| f.unit() == *unit).count();
+                let count = set.iter().filter(|f| f.unit() == unit).count();
                 assert_eq!(count, 4, "{qualified} must admit all 4 {unit} members");
                 assert!(
-                    !bundled_ids(qualified).contains(unit),
+                    !bundled_ids(qualified).contains(&unit),
                     "{qualified} must not bundle {unit}"
                 );
             }
@@ -1487,7 +1477,7 @@ mod tests {
             let set = runtime_fetch_set(denied).expect("denied fetch set");
             for unit in OCR_PACK_UNITS {
                 assert!(
-                    !set.iter().any(|f| f.unit() == *unit),
+                    !set.iter().any(|f| f.unit() == unit),
                     "{denied} must deny {unit}"
                 );
             }
