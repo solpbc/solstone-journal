@@ -1112,9 +1112,27 @@ fn configured_local_selection(journal: &Path) -> (bool, LocalEndpointResolution)
         .unwrap_or((false, LocalEndpointResolution::Bundled))
 }
 
+/// Whether this run sizes a pool of segment workers: `--segments`, or a whole
+/// day. Every other mode has no use for the answer, and a dry run only shows it.
+fn runs_segment_workers(args: &args::ThinkArgs) -> bool {
+    !args.dry_run
+        && (args.segments
+            || !(args.cadence
+                || args.settle
+                || args.flush
+                || args.activity_media
+                || args.weekly
+                || args.daily_only
+                || args.repair_segment
+                || args.segment.is_some()
+                || args.activity.is_some()
+                || args.experience.is_some()
+                || args.retry_unit.is_some()))
+}
+
 /// Validate the arguments and return the default segment worker count. Only an
-/// active bundled engine is asked for its slots, and never for a cadence check:
-/// asking wakes an idle engine, and the check has no use for the answer.
+/// active bundled engine is asked for its slots, and only by a run that sizes
+/// segment workers with the answer: asking wakes an engine unloaded for idling.
 fn segment_worker_setup(
     args: &args::ThinkArgs,
     cpu_count: Option<usize>,
@@ -1122,12 +1140,17 @@ fn segment_worker_setup(
     endpoint: LocalEndpointResolution,
     bundled_slots: impl FnOnce() -> Option<u32>,
 ) -> Result<usize, CliError> {
-    let bundled_slots =
-        if uses_local && !args.cadence && matches!(endpoint, LocalEndpointResolution::Bundled) {
-            bundled_slots()
-        } else {
-            None
-        };
+    // What the engine itself answers with when nothing is loaded.
+    const UNLOADED_SLOTS: u32 = 1;
+    let bundled_slots = (uses_local && matches!(endpoint, LocalEndpointResolution::Bundled))
+        .then(|| {
+            if runs_segment_workers(args) {
+                bundled_slots()
+            } else {
+                Some(UNLOADED_SLOTS)
+            }
+        })
+        .flatten();
     let default_segment_workers =
         workers::default_segment_workers(cpu_count, uses_local, endpoint.clone(), bundled_slots);
     validate(args, cpu_count, uses_local, endpoint, bundled_slots)?;
@@ -6250,7 +6273,12 @@ mod tests {
                 "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"activity\",\"priority\":1,\"output\":\"md\",\"activities\":[\"work\"]\n}",
             )],
         );
-        fs::write(journal.path().join("awareness"), "not a directory").unwrap();
+        fs::create_dir_all(journal.path().join("awareness")).unwrap();
+        fs::write(
+            journal.path().join("awareness/activity_state"),
+            "not a directory",
+        )
+        .unwrap();
         let (context, recorder) = recorder_context(journal.path(), "20260813", 9);
         solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "", "", None)
             .unwrap();

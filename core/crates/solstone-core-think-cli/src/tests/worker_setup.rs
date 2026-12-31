@@ -98,11 +98,55 @@ fn only_the_bundled_engine_is_asked_for_slots() {
 
 /// Asking wakes an engine that was unloaded for idling.
 #[test]
-fn a_cadence_check_never_asks_for_slots() {
-    for arguments in [&["--cadence"][..], &["--cadence", "--dry-run"]] {
+fn only_a_run_with_segment_workers_asks_for_slots() {
+    let day = ["--day", "20260813"];
+    let segment = ["--segment", "120000_60"];
+    let asked = |arguments: &[&str]| {
         let (result, probes) = setup(BUNDLED, Some(16), arguments);
-        assert!(result.is_ok(), "{arguments:?}");
-        assert_eq!(probes, 0, "{arguments:?}");
+        assert_eq!(result, Ok(1), "{arguments:?}");
+        probes
+    };
+    for arguments in [
+        &["--cadence"][..],
+        &["--cadence", "--dry-run"],
+        &["--settle"],
+        &["--flush", segment[0], segment[1]],
+        &["--activity-media"],
+        &["--weekly"],
+        &[
+            "--activity",
+            "coding_120000_60",
+            "--facet",
+            "work",
+            day[0],
+            day[1],
+        ],
+        &["--experience", "exp_1", "--facet", "work", day[0], day[1]],
+        &[segment[0], segment[1]],
+        &["--repair-segment", day[0], day[1], segment[0], segment[1]],
+        &["--daily-only", day[0], day[1]],
+        &[
+            "--retry-unit",
+            "unit",
+            "--retry-cause",
+            "retry",
+            day[0],
+            day[1],
+        ],
+        &["--dry-run"],
+        &["--dry-run", "--segments"],
+        &["--dry-run", "--segments", "--jobs", "0"],
+    ] {
+        assert_eq!(asked(arguments), 0, "{arguments:?}");
+    }
+    for arguments in [
+        &[][..],
+        &day,
+        &["--refresh"],
+        &["--segments"],
+        &["--segments", "--jobs", "0"],
+    ] {
+        assert_eq!(asked(arguments), 1, "{arguments:?}");
     }
 }
 
@@ -169,7 +213,7 @@ fn runs_that_end_early_never_reach_the_setup() {
             "{arguments:?}"
         );
     }
-    assert_eq!(calls(&["--dry-run"], true), (0, [1, 1, 1]));
+    assert_eq!(calls(&["--dry-run"], true), (0, [1, 1, 0]));
 }
 
 /// The embedded command reads the host's CPU count itself.

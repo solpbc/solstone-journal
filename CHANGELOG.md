@@ -46,6 +46,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, a run that finished just as you opened it or its day could be missing until you looked again, and some runs didn't say which provider answered. new runs do.
 - `solstone call thinking local status`, `keys show` and four more commands now stop and tell you when you type something they don't take, instead of ignoring it.
 - on the thinking view, local thinking that's on and waiting to be confirmed now says "not ready" instead of "off", and a GPU check that failed no longer points you to the minimum requirements.
+- on linux, `solstone journal think --dry-run` could wake the built-in model just to show you what would run. the model now stays asleep.
 
 ## [2.0.126] - 2026-12-30
 
