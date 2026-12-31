@@ -1,9 +1,9 @@
 {
-  "cargo_lock_sha256": "80d558f3e64465b16c2afcedcdc657e86db65566dc3d9c7bc998b9d6aab85281",
+  "cargo_lock_sha256": "ba92fc9a51dc29e2cbf01a48a11e02d256e2f21ef2dc6e8750d4f876d5a163b2",
   "dependency_source_companion": {
-    "bytes": 132610388,
-    "filename": "windows-rust-dependencies-80d558f3e64465b1.tar.gz",
-    "sha256": "ea02c9a94055cb2b5af3a9408873333c8d3b1c59a0687f405f9550565c880e2c"
+    "bytes": 132610389,
+    "filename": "windows-rust-dependencies-ba92fc9a51dc29e2.tar.gz",
+    "sha256": "b85c1f17d8586bd108bc8fc94436f2c8c2b47ff9860aead6685e762386713103"
   },
   "notice_texts": [
     {
@@ -32261,7 +32261,7 @@
     "metadata_feature_scope": "workspace unified; conservative inclusion, not exact PE link graph",
     "notices": "non-dev dependency closure from Windows inventory binary roots in Windows-filtered Cargo metadata",
     "query": "cargo metadata --manifest-path core/Cargo.toml --locked --offline --format-version 1 --filter-platform x86_64-pc-windows-msvc --features solstone-core/journal-mcp-endpoint --features solstone-core/social-memory-dev --features solstone-core/tiles-dev --features solstone-core/tiles-mcp-dev --features solstone-core/glow-dev --features solstone-core/sealed-notice-links --features solstone-core/spl2; inventory roots; follow non-dev dependency edges",
-    "query_utc": "2026-12-31T07:26:16.473686+00:00",
+    "query_utc": "2026-12-31T17:14:28.348238+00:00",
     "shipped_feature_arguments": [
       "--features",
       "solstone-core/journal-mcp-endpoint",
