@@ -145,7 +145,8 @@ files that were saved together are in one folder, with a long name. in it:
   again   files and folders whose name was already taken. what's in them can
           be different, so look at these too
   parts   the parts of big files, before step 7 put them together
-  list    what was saved, and what couldn't be, as text
+  list    what was saved, and what couldn't be, as text. words from your files
+          and small copies of photos are here too, but not as separate pictures
 
 
 an example

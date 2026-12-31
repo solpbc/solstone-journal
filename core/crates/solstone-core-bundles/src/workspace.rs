@@ -8,13 +8,13 @@
 //! nothing. What must never happen is a list that's called finished and isn't
 //! whole.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::de::DeserializeOwned;
@@ -27,9 +27,10 @@ use solstone_core_journal_io::{JsonWriteOptions, remove_contained_tree, write_js
 
 use crate::disk::{Disks, ThisComputer};
 use crate::entry::{Entry, Kind, Problem, What};
+use crate::insides::{self, Lengths};
 use crate::intake::{Refused, Whereabouts, drives, look};
 use crate::limits::Limits;
-use crate::list::{Checkpoint, Finished, ListError, Options, Resume, Sink, Source, list};
+use crate::list::{Checkpoint, Finished, Insides, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
 use crate::place::{NotBound, Place, Recovery, Trouble};
 use crate::save::Sizes;
@@ -133,6 +134,9 @@ pub enum Pause {
     Stopped,
     /// This many bytes have to be freed first.
     NoRoom { free_up: u64 },
+    /// Several files took so long to read that nothing waits for them any
+    /// more. Going on leaves them be.
+    ReadersStuck,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -297,12 +301,13 @@ impl Counts {
     }
 }
 
-/// `mark.json`: how much of `entries.jsonl` counts.
+/// `mark.json`: how much of `entries.jsonl`, `insides` and `previews` counts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Mark {
     version: u32,
     /// The length the entries had at this checkpoint.
     length: u64,
+    insides: Lengths,
     counts: Counts,
     checkpoint: Checkpoint,
 }
@@ -723,9 +728,12 @@ impl<'a> Workspace<'a> {
     /// Whether a finished list still has its length, and a mark that says so.
     /// Something without a single file in it never gets one.
     fn is_all_there(&self, id: &str, length: u64) -> bool {
-        let entries = fs::metadata(self.folder.join(id).join("entries.jsonl"));
-        let marked = self.mark(id).map_or(0, |mark| mark.length);
-        marked == length && entries.is_ok_and(|entries| entries.len() == length)
+        let folder = self.folder.join(id);
+        let entries = fs::metadata(folder.join("entries.jsonl"));
+        let mark = self.mark(id);
+        let marked = mark.map_or((0, Lengths::default()), |mark| (mark.length, mark.insides));
+        marked == (length, Lengths::of(&folder))
+            && entries.is_ok_and(|entries| entries.len() == length)
     }
 
     fn mark(&self, id: &str) -> Option<Mark> {
@@ -766,7 +774,7 @@ impl<'a> Workspace<'a> {
         create_private(&scratch)?;
         // The list needs some of the room too.
         let limits = Limits::with_scratch(spare.unsigned_abs() / 4 * 3);
-        let (mut keeper, resume) = self.carry_on(id, &limits)?;
+        let (mut keeper, resume) = self.carry_on(id, &source, &limits)?;
         let options = Options {
             limits,
             scratch: scratch.clone(),
@@ -776,10 +784,19 @@ impl<'a> Workspace<'a> {
             resume,
         };
         let listed = list(&source, options, &mut keeper);
-        let short = keeper.short;
         // An entry after the last checkpoint is listed again another time.
-        let kept = keeper.settle();
+        let kept = keeper.settle(listed.is_ok());
+        let (short, are_stuck) = (keeper.short, keeper.insides.are_stuck());
+        drop(keeper);
         self.remove(&scratch)?;
+        if kept.is_err() || listed.is_err() {
+            if are_stuck {
+                return Ok(Rest::Paused(Pause::ReadersStuck));
+            }
+            if self.stop.load(Ordering::Relaxed) {
+                return Ok(Rest::Paused(Pause::Stopped));
+            }
+        }
         let rest = match listed {
             Ok(_) => Rest::Listed,
             Err(ListError::Stopped) => Rest::Paused(Pause::Stopped),
@@ -796,10 +813,20 @@ impl<'a> Workspace<'a> {
 
     /// The list so far, cut back to its mark. When it doesn't add up, an
     /// empty one.
-    fn carry_on(&self, id: &str, limits: &Limits) -> Done<(Keeper<'_>, Option<Resume>)> {
+    fn carry_on(
+        &self,
+        id: &str,
+        source: &Source,
+        limits: &Limits,
+    ) -> Done<(Keeper<'_>, Option<Resume>)> {
         let folder = self.folder.join(id);
         let path = folder.join("entries.jsonl");
         let so_far = self.mark(id).and_then(|mark| {
+            let there = Lengths::of(&folder);
+            let is_there = |at: fn(Lengths) -> u64| at(there) >= at(mark.insides);
+            if !is_there(|at| at.insides) || !is_there(|at| at.previews) {
+                return None;
+            }
             let finished = finished(&path, &mark, limits).ok()??;
             Some((mark, finished))
         });
@@ -819,6 +846,7 @@ impl<'a> Workspace<'a> {
         entries.set_len(length)?;
         entries.seek(SeekFrom::Start(length))?;
         let (mark, finished) = so_far.unzip();
+        let lengths = mark.as_ref().map(|mark| mark.insides).unwrap_or_default();
         let resume = mark.as_ref().zip(finished).map(|(mark, finished)| Resume {
             checkpoint: mark.checkpoint.clone(),
             finished,
@@ -828,14 +856,48 @@ impl<'a> Workspace<'a> {
             id: id.to_owned(),
             entries: BufWriter::with_capacity(MIB as usize, entries),
             length,
+            insides: insides::Writer::open(&folder, lengths, Arc::clone(&self.stop))?,
+            in_secret: InSecret::of(source),
             counts: mark.map(|mark| mark.counts).unwrap_or_default(),
-            unsaved: None,
             saved_at: Instant::now(),
             saved_entries: 0,
-            room_at: length,
+            room_at: length + lengths.sum(),
             short: None,
         };
         Ok((keeper, resume))
+    }
+}
+
+/// What's in a folder whose name says that it holds secrets, or in one below
+/// that. The names in the list only begin with what was given.
+enum InSecret {
+    All(bool),
+    /// The ones with these names.
+    Only(HashSet<String>),
+}
+
+impl InSecret {
+    fn of(source: &Source) -> Self {
+        let says_it = |folder: &Path| {
+            let mut names = folder.iter().map(|name| name.to_string_lossy());
+            names.any(|name| crate::secret::is_full_of_them(&name))
+        };
+        let files = match source {
+            Source::Folder(folder) => return Self::All(says_it(folder)),
+            Source::Files(files) => files.iter(),
+        };
+        let files = files.filter(|file| file.parent().is_some_and(says_it));
+        let names = files.filter_map(|file| file.file_name());
+        Self::Only(names.map(|name| name.to_string_lossy().into()).collect())
+    }
+
+    fn has(&self, file: &Insides<'_>) -> bool {
+        let outermost = file.around.first().copied();
+        let path = outermost.unwrap_or(&file.entry.path);
+        match self {
+            Self::All(all) => *all,
+            Self::Only(names) => names.contains(path.split('/').next().unwrap_or(path)),
+        }
     }
 }
 
@@ -905,9 +967,11 @@ struct Keeper<'a> {
     id: String,
     entries: BufWriter<File>,
     length: u64,
+    /// What's found in the files, and the checkpoints that `mark.json` doesn't
+    /// have yet.
+    insides: insides::Writer<Mark>,
+    in_secret: InSecret,
     counts: Counts,
-    /// The last checkpoint, when `mark.json` doesn't have it yet.
-    unsaved: Option<Mark>,
     saved_at: Instant,
     saved_entries: u64,
     room_at: u64,
@@ -919,20 +983,27 @@ impl Keeper<'_> {
     const EVERY_ENTRIES: u64 = 100_000;
 
     /// Entries first, and only then the mark that counts them.
-    fn save(&mut self) -> Done<()> {
-        let Some(mark) = self.unsaved.take() else {
-            return Ok(());
+    /// False when there's nothing new to save yet.
+    fn save(&mut self) -> Done<bool> {
+        let Some((insides, mark)) = self.insides.ready()? else {
+            return Ok(false);
         };
+        let mark = Mark { insides, ..mark };
         self.entries.flush()?;
         sync_file(self.entries.get_ref())?;
         self.workspace.write(&self.id, "mark.json", &mark)?;
         self.saved_at = Instant::now();
         self.saved_entries = mark.counts.entries;
-        Ok(())
+        Ok(true)
+    }
+
+    /// How much of the workspace it takes.
+    fn takes(&self) -> u64 {
+        self.length + self.insides.lengths().sum()
     }
 
     fn check_room(&mut self) -> io::Result<()> {
-        self.room_at = self.length;
+        self.room_at = self.takes();
         let spare = self.workspace.room.spare()?;
         if spare < 0 {
             self.short = Some(spare);
@@ -941,8 +1012,14 @@ impl Keeper<'_> {
         Ok(())
     }
 
-    fn settle(mut self) -> Done<()> {
-        self.save()
+    /// Waits for the readers when that's all that's left to do.
+    fn settle(&mut self, is_listed: bool) -> Done<()> {
+        let finished = match is_listed {
+            true => self.insides.finish(),
+            false => self.insides.catch_up(),
+        };
+        self.save()?;
+        Ok(finished?)
     }
 }
 
@@ -953,29 +1030,45 @@ impl Sink for Keeper<'_> {
         self.entries.write_all(&line)?;
         self.length += line.len() as u64;
         self.counts.add(entry);
-        if self.length - self.room_at >= 64 * MIB {
+        if self.takes() - self.room_at >= 64 * MIB {
             self.check_room()?;
         }
         Ok(())
     }
 
+    fn wants(&self, path: &str) -> u64 {
+        insides::wants(path)
+    }
+
+    fn file(&mut self, file: Insides<'_>) -> io::Result<()> {
+        let in_secret = self.in_secret.has(&file);
+        let mut task = insides::Task::new(file);
+        task.in_secret |= in_secret;
+        self.insides.add(task)
+    }
+
     fn checkpoint(&mut self, checkpoint: &Checkpoint) -> io::Result<()> {
-        self.unsaved = Some(Mark {
+        self.insides.mark(Mark {
             version: VERSION,
             length: self.length,
+            insides: Lengths::default(),
             counts: self.counts.clone(),
             checkpoint: checkpoint.clone(),
         });
+        self.insides.catch_up()?;
         if self.saved_at.elapsed() < self.workspace.every
             && self.counts.entries - self.saved_entries < Self::EVERY_ENTRIES
         {
             return Ok(());
         }
-        self.save().map_err(|error| match error {
+        let saved = self.save().map_err(|error| match error {
             WorkError::Workspace(error) => error,
             other => io::Error::other(other),
         })?;
-        self.check_room()
+        match saved {
+            true => self.check_room(),
+            false => Ok(()),
+        }
     }
 }
 

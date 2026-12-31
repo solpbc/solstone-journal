@@ -9,6 +9,9 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+full-tests = []
+
 [lints]
 workspace = true
 
@@ -22,10 +25,13 @@ age = { version = "=0.13.0", default-features = false }
 # The workspace's `bzip2-rs` and `lzma-rs` unpack our own downloads. They don't
 # read every file an owner can have, so they aren't used here.
 bzip2 = "=0.6.1"
+chardetng = "1.0.0"
 crc32fast = "1.5.0"
 deflate64 = "=0.1.12"
+encoding_rs = "0.8.35"
 flate2.workspace = true
 getrandom.workspace = true
+image.workspace = true
 jiff.workspace = true
 lzma-rust2 = { version = "=0.27.0", default-features = false, features = ["std", "xz"] }
 ruzstd.workspace = true
@@ -36,10 +42,12 @@ serde_json.workspace = true
 sha2 = "0.11.0"
 signal-hook = "0.3.18"
 solstone-core-backup.workspace = true
+solstone-core-doc-extract.workspace = true
 solstone-core-journal-io = { path = "../solstone-core-journal-io" }
 tar.workspace = true
 tempfile = "3.24.0"
 thiserror.workspace = true
+unicode-normalization.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 rustix.workspace = true
@@ -48,4 +56,5 @@ rustix.workspace = true
 plist.workspace = true
 
 [dev-dependencies]
+kamadak-exif.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

@@ -16,10 +16,12 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
 use solstone_core_bundles::{
-    Disks, DriveKind, NotBound, Pause, Problem, Recovered, Recovery, Rest, Room, Saved, Step, Wait,
-    WorkError, Workspace, recover,
+    Disks, DriveKind, Found, NotBound, Pause, Problem, Recovered, Recovery, Rest, Room, Saved,
+    Step, Wait, Why, WorkError, Workspace, recover,
 };
 use tempfile::TempDir;
+
+use crate::kit::read_fixture;
 
 mod rare;
 
@@ -686,6 +688,87 @@ enum Bad {
     Full,
 }
 
+/// What was found in the files is on the drive too, for the ones that are
+/// still what was read, and that are there.
+#[test]
+fn what_was_found_goes_along() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    desk.put("kinds.zip", read_fixture("kinds.zip"));
+    for name in ["a.txt", "gone.txt", "later.txt", "passwords.txt"] {
+        desk.put(name, format!("what {name} says"));
+    }
+    let place = desk.place(&drives);
+    let id = desk.list(&drives);
+    let found = json_lines(&workspace_file(&desk, &id, "insides"));
+    assert_eq!(found.len(), 4 + 26);
+    desk.put("later.txt", "something else");
+    fs::remove_file(desk.source.path().join("gone.txt")).unwrap();
+    let rest = desk.save(&drives, &id, &place);
+    assert_eq!(rest, Some(Rest::Waiting(Wait::CouldNotRead)));
+    let yes = desk.yes(&drives, &id);
+    assert_eq!(desk.save_without(&drives, &id, &place, &yes), None);
+
+    let contents = json_lines(&batch_file(&desk, &id, "contents"));
+    let path = |found: &Found| {
+        let entry = contents.iter().find(|entry| entry["id"] == found.id);
+        entry.unwrap()["path"].as_str().unwrap().to_owned()
+    };
+    let insides = fs::read_to_string(batch_file(&desk, &id, "insides")).unwrap();
+    let previews = fs::read(batch_file(&desk, &id, "previews")).unwrap();
+    let lines = insides.lines().map(serde_json::from_str);
+    let found: Vec<Found> = lines.collect::<Result<_, _>>().unwrap();
+    assert_eq!(found.len(), 2 + 26);
+    let (mut at, mut texts) = (0, 0);
+    for found in &found {
+        let path = path(found);
+        assert!(!["gone.txt", "later.txt"].contains(&path.as_str()));
+        texts += u64::from(found.text.is_some());
+        if let Some((start, length)) = found.preview {
+            assert_eq!(start, at, "{path}");
+            at += length;
+            let preview = &previews[usize::try_from(start).unwrap()..usize::try_from(at).unwrap()];
+            assert!(image::load_from_memory(preview).is_ok(), "{path}");
+        }
+    }
+    assert_eq!(at, previews.len() as u64);
+    assert!(!insides.contains("what passwords.txt says"));
+    let nothing = desk.saved(&drives, &id).nothing;
+    assert_eq!(
+        nothing.no_text,
+        [(Why::HeldBack, 1), (Why::NoReader, 1)].into()
+    );
+    assert_eq!(nothing.no_preview, [(Why::NoReader, 2)].into());
+    assert_eq!(texts, 1 + 18);
+
+    let whole = |out: &TempDir, name: &str| {
+        let list = out.path().join(&id).join("list/1");
+        let mut parts: Vec<_> = tree(&list).into_iter().collect();
+        parts.retain(|(path, _)| path.to_str().unwrap().starts_with(name));
+        let parts = parts.into_iter().map(|(_, is)| match is {
+            Is::File(contents, ..) => contents,
+            other => panic!("{other:?}"),
+        });
+        parts.collect::<Vec<_>>().concat()
+    };
+    let (out, back) = desk.back();
+    assert!(back.unlisted.is_empty() && back.damaged_pieces.is_empty());
+    assert!(whole(&out, "insides-") == insides.as_bytes());
+    assert!(whole(&out, "previews-") == previews);
+    // Any part of it that's lost is said.
+    let record = fs::read_to_string(batch_file(&desk, &id, "batch.json")).unwrap();
+    let record: serde_json::Value = serde_json::from_str(&record).unwrap();
+    for list in record["lists"].as_array().unwrap() {
+        let name = list["name"].as_str().unwrap();
+        let mut pieces = desk.pieces().into_iter();
+        let piece = pieces.find(|path| path.file_stem().unwrap() == name);
+        let piece = piece.unwrap();
+        let sealed = fs::read(&piece).unwrap();
+        fs::remove_file(&piece).unwrap();
+        assert_eq!(desk.back().1.unlisted, std::slice::from_ref(&id));
+        fs::write(&piece, sealed).unwrap();
+    }
+}
+
 #[test]
 fn a_drive_that_goes_wrong() {
     use Bad::{Flips, Forgets, Full, Goes, Refuses, Shortens};
@@ -762,6 +845,32 @@ fn a_drive_without_room_for_it() {
         .map(|path| fs::metadata(path).unwrap().len());
     let sizes: u64 = sizes.sum();
     assert!(sizes <= 100 * KIB as u64 + free_up, "{sizes} {free_up}");
+}
+
+/// The journal's own disk, with everything on the drive already.
+#[test]
+fn without_room_for_the_lists_it_waits() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    small_bundle(&desk);
+    let place = desk.place(&drives);
+    let id = desk.list(&drives);
+    desk.journal.spare.set(10 << 20);
+    let rest = desk.save(&drives, &id, &place);
+    let Some(Rest::Paused(Pause::NoRoom { free_up })) = rest else {
+        panic!("{rest:?}")
+    };
+    let pieces = desk.pieces();
+    assert!(!pieces.is_empty());
+    assert!(!workspace_file(&desk, &id, "done").exists());
+    desk.journal.spare.set((10 << 20) + free_up as i64 - 1);
+    let rest = desk.save(&drives, &id, &place);
+    let one = Pause::NoRoom { free_up: 1 };
+    assert_eq!(rest, Some(Rest::Paused(one)));
+    desk.journal.spare.set((10 << 20) + free_up as i64);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    desk.assert_saved(&drives, &id, &place);
+    let now = desk.pieces();
+    assert!(pieces.iter().all(|piece| now.contains(piece)));
 }
 
 #[test]

@@ -648,20 +648,21 @@ fn main() -> ExitCode {
             return ExitCode::from(EXIT_HOSTED_SERVICE_ADMISSION_REFUSED);
         }
     };
-    install_logger();
-    #[cfg(feature = "social-memory-dev")]
-    if args.first().is_some_and(|command| command == "__social") {
-        return run_social_dev(&args[1..]);
-    }
     // Without the setting it's a command like any other that doesn't exist.
+    // It has no logger: what reads the files would log pieces of them.
     if args.first().is_some_and(|command| command == "__bundles")
         && let Ok(journal) = resolve_process_journal_path()
         && bundles_released(&journal.path)
     {
-        return ExitCode::from(solstone_core_bundles::run_command(
+        return ExitCode::from(solstone_core_bundles_search::run_command(
             &args[1..],
             &journal.path,
         ));
+    }
+    install_logger();
+    #[cfg(feature = "social-memory-dev")]
+    if args.first().is_some_and(|command| command == "__social") {
+        return run_social_dev(&args[1..]);
     }
     let locale = host_locale();
     match solstone_core_cli::evaluate_args_for(locale, &args) {

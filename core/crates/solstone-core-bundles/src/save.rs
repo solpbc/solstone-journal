@@ -22,6 +22,7 @@ use crate::batch::Printed;
 use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
 use crate::entry::{Entry, Problem, What};
+use crate::insides::Lengths;
 use crate::intake::Sources;
 use crate::keys::Keys;
 use crate::list::Source;
@@ -603,7 +604,8 @@ fn needs(
         }
     }
     let lists = state.pieces.values().filter(|live| live.list);
-    let list = (3 * job.length).saturating_sub(lists.map(|live| live.length).sum());
+    let list = 3 * job.length + Lengths::of(folder).sum();
+    let list = list.saturating_sub(lists.map(|live| live.length).sum());
     let sealed = |bytes: u64| bytes + bytes / 1000;
     let pieces = (bytes + list) / (sizes.piece / 2) + 2;
     Ok(sealed(bytes + list) + pieces * 16 * 1024)

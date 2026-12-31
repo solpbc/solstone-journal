@@ -7,11 +7,11 @@ use crate::tarball;
 /// How much of a file's start [`format`] looks at.
 pub(crate) const HEAD: u64 = 512;
 
-fn name(path: &str) -> &str {
+pub(crate) fn name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-fn extension(path: &str) -> Option<String> {
+pub(crate) fn extension(path: &str) -> Option<String> {
     let (stem, extension) = name(path).rsplit_once('.')?;
     (!stem.is_empty() && extension.len() <= 12).then(|| extension.to_ascii_lowercase())
 }

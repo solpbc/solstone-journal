@@ -362,19 +362,12 @@ impl Target {
     fn compare(&mut self) -> io::Result<()> {
         for bundle in self.bundles.keys() {
             let folder = self.to.join(bundle).join("list").join("1");
-            let mut names: Vec<_> = fs::read_dir(&folder)
-                .into_iter()
-                .flatten()
-                .flatten()
-                .filter_map(|entry| entry.file_name().into_string().ok())
-                .filter(|name| name.starts_with("pieces-"))
-                .collect();
-            names.sort_unstable();
-            let wanted = names.first().and_then(|name| name.rsplit_once("-of-"));
-            let wanted = wanted.and_then(|(_, all)| all.parse().ok());
-            if wanted != Some(names.len()) {
+            let of_list = ["contents", "insides", "previews", "pieces"];
+            let mut of_list = of_list.map(|name| parts(&folder, name));
+            if of_list.iter().any(|(_, whole)| !whole) {
                 self.back.unlisted.push(bundle.clone());
             }
+            let names = std::mem::take(&mut of_list[3].0);
             let mut list: Box<dyn Read> = Box::new(io::empty());
             for name in names {
                 list = Box::new(list.chain(File::open(folder.join(name))?));
@@ -588,6 +581,23 @@ fn make_link(to: &[u8], path: &Path) -> io::Result<()> {
 #[cfg(not(unix))]
 fn make_link(_: &[u8], _: &Path) -> io::Result<()> {
     Err(io::ErrorKind::Unsupported.into())
+}
+
+/// The parts there are of something in a bundle's list, and whether that's all
+/// of them.
+fn parts(folder: &Path, name: &str) -> (Vec<String>, bool) {
+    let there = fs::read_dir(folder).into_iter().flatten().flatten();
+    let there = there.filter_map(|entry| entry.file_name().into_string().ok());
+    let is_part = |part: &String| {
+        let rest = part.strip_prefix(name);
+        rest.is_some_and(|rest| rest.starts_with('-'))
+    };
+    let mut there: Vec<_> = there.filter(is_part).collect();
+    there.sort_unstable();
+    let all = there.first().and_then(|part| part.rsplit_once("-of-"));
+    let all = all.and_then(|(_, all)| all.parse().ok());
+    let whole = all == Some(there.len());
+    (there, whole)
 }
 
 #[cfg(test)]

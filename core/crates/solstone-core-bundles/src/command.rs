@@ -75,16 +75,10 @@ pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
         answer(&json!({"error": {"code": "usage"}}));
         return USAGE;
     };
-    let stop = Arc::new(AtomicBool::new(false));
-    for signal in [SIGINT, SIGTERM] {
-        // The first one asks. The next one doesn't wait, in case a drive has
-        // stopped answering.
-        let asked = flag::register_conditional_shutdown(signal, INTERRUPTED, Arc::clone(&stop))
-            .and_then(|_| flag::register(signal, Arc::clone(&stop)));
-        if let Err(error) = asked {
-            return failed(&error.into());
-        }
-    }
+    let stop = match stop_when_asked() {
+        Ok(stop) => stop,
+        Err(error) => return failed(&error.into()),
+    };
     if let Command::Recover { from, to } = command {
         return match recover_from(&from, &to, &stop) {
             Ok(back) => {
@@ -109,6 +103,17 @@ pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
         }
         Err(error) => failed(&error),
     }
+}
+
+/// Is true from the first signal on that asks the program to end. The next one
+/// doesn't wait, in case a drive has stopped answering.
+pub fn stop_when_asked() -> io::Result<Arc<AtomicBool>> {
+    let stop = Arc::new(AtomicBool::new(false));
+    for signal in [SIGINT, SIGTERM] {
+        flag::register_conditional_shutdown(signal, INTERRUPTED, Arc::clone(&stop))?;
+        flag::register(signal, Arc::clone(&stop))?;
+    }
+    Ok(stop)
 }
 
 fn recover_from(from: &Path, to: &Path, stop: &AtomicBool) -> Result<Recovered, RecoverError> {
@@ -182,7 +187,8 @@ fn failed_with(error: &(dyn std::error::Error + 'static), why: Option<&io::Error
     FAILED
 }
 
-fn answer(answer: &Value) {
+/// Prints an answer.
+pub fn answer(answer: &Value) {
     // Nobody's listening any more when this fails.
     let _ = writeln!(io::stdout().lock(), "{answer}");
 }

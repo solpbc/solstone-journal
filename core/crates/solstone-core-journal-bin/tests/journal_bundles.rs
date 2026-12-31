@@ -121,6 +121,11 @@ fn it_isnt_there_until_the_journal_has_bundles() {
             &["place", "list"],
             &["check", id],
             &["recover", source, "--to", source],
+            &["find", "letter"],
+            &["copies"],
+            &["copies", id],
+            &["inside", id, "0"],
+            &["preview", id, "0", source],
             &["--help"],
         ] {
             for program in ["solstone-core-journal", "solstone-core"] {
@@ -189,6 +194,15 @@ fn bringing_a_bundle_in_and_clearing_it() {
     let again = json!({"error": {"code": "already_listed"}});
     assert_eq!(programs.bundles(&["resume", id]), (Some(1), again));
 
+    // It's only searched once it's saved.
+    let (code, hits) = programs.bundles(&["find", "canary"]);
+    assert_eq!((code, &hits["hits"]), (Some(0), &json!([])));
+    assert_eq!(hits["waiting"], 1);
+    let (code, copies) = programs.bundles(&["copies"]);
+    assert_eq!((code, &copies["pairs"]), (Some(0), &json!([])));
+    let no_such = json!({"error": {"code": "no_such_bundle"}});
+    assert_eq!(programs.bundles(&["copies", id]), (Some(1), no_such));
+
     // What's in a bundle is only ever in the bundle.
     for (path, contents) in everything_in(&programs.journal()) {
         if !path.starts_with(programs.journal().join("bundles/.workspace").join(id)) {
@@ -204,6 +218,111 @@ fn bringing_a_bundle_in_and_clearing_it() {
     let gone = json!({"error": {"code": "no_such_bundle"}});
     assert_eq!(programs.bundles(&["show", id]), (Some(1), gone));
     assert_eq!((everything_in(&source), dates()), before);
+}
+
+/// A saved bundle as the journal keeps it, with two files.
+fn put_a_bundle(journal: &Path) -> &'static str {
+    use sha2::{Digest, Sha256};
+
+    let id = "0123456789abcdef0123456789abcdef";
+    let batch = journal.join("bundles").join(id).join("batches/1");
+    fs::create_dir_all(&batch).unwrap();
+    let added = "2026-01-01T00:00:00Z";
+    let about = json!({
+        "version": 1, "id": id, "name": "canaryname", "added": added, "left_out_journal": false,
+        "as_is": [],
+    });
+    fs::write(batch.join("../../bundle.json"), about.to_string()).unwrap();
+    let mut record = json!({
+        "version": 1, "number": 1, "saved": added, "files": 2, "bytes": 2, "changed": 0,
+        "not_saved": 0, "counts": {"bytes": 2, "entries": 2, "files": {}, "problems": {}},
+        "nothing": {}, "shown": [], "lists": [],
+    });
+    let file = |id: u64, path: &str| {
+        let sha256 = "0".repeat(64);
+        json!({"id": id, "path": path, "what": "file", "size": 1, "kind": "document", "sha256": sha256})
+    };
+    let lines = |lines: [Value; 2]| lines.map(|line| format!("{line}\n")).concat();
+    let contents = lines([file(0, "canaryfile.md"), file(1, "chronicle/canary.md")]);
+    let words = "canaryword in the bundle";
+    let insides = lines([
+        json!({"id": 0, "text": words}),
+        json!({"id": 1, "text": words}),
+    ]);
+    for (name, bytes) in [
+        ("contents", contents),
+        ("insides", insides),
+        ("previews", String::new()),
+        ("pieces", String::new()),
+    ] {
+        let sha256 = Sha256::digest(&bytes);
+        let sha256: String = sha256.iter().map(|byte| format!("{byte:02x}")).collect();
+        record[name] = json!({"length": bytes.len(), "sha256": sha256});
+        fs::write(batch.join(name), bytes).unwrap();
+    }
+    fs::write(batch.join("batch.json"), record.to_string()).unwrap();
+    id
+}
+
+/// Whatever is in a bundle, the journal's own index and answers are the ones
+/// of a journal that has no bundles.
+#[test]
+fn the_journals_own_search_knows_nothing_of_it() {
+    let answers = [false, true].map(|with| {
+        let programs = Programs::new();
+        programs.set(r#"{"bundles":{"released":true}}"#);
+        let journal = programs.journal();
+        let day = journal.join("chronicle/20240101/default/123456_300/talents");
+        fs::create_dir_all(&day).unwrap();
+        fs::write(
+            day.join("audio.md"),
+            "# A walk\n\nWe saw a plainword there.\n",
+        )
+        .unwrap();
+        if with {
+            let id = put_a_bundle(&journal);
+            let (code, found) = programs.bundles(&["find", "canaryword"]);
+            assert_eq!(
+                (code, &found["bundles"]),
+                (Some(0), &json!([{"bundle": id, "files": 2}]))
+            );
+            assert_eq!(
+                programs.bundles(&["find", "plainword"]).1["hits"],
+                json!([])
+            );
+        }
+        let ask = |args: &[&str]| {
+            let output = programs.run("solstone-core", &[&["indexer"], args].concat());
+            assert_eq!(output.status.code(), Some(0), "{output:?}");
+            serde_json::from_slice::<Value>(&output.stdout).unwrap()
+        };
+        let scanned = ask(&["--rescan-full", "--json"]);
+        assert_eq!(scanned["indexed"], 1);
+        let own = ask(&["search", "plainword", "--json"]);
+        assert!(own.to_string().contains("plainword"));
+        let words = ["canaryword", "canaryname", "canaryfile"];
+        let others = words.map(|word| ask(&["search", word, "--json"]));
+        for (word, other) in words.iter().zip(&others) {
+            assert_eq!(
+                other["results"].as_array().map(Vec::len),
+                Some(0),
+                "{word} {other}"
+            );
+        }
+        // And nothing of it is in the journal's own index.
+        let index = rusqlite::Connection::open(journal.join("indexer/journal.sqlite")).unwrap();
+        let tables = "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name";
+        let mut tables = index.prepare(tables).unwrap();
+        let tables = tables.query_map([], |row| row.get::<_, String>(0)).unwrap();
+        let rows = |table: String| {
+            let count = format!("SELECT count(*) FROM \"{table}\"");
+            let count = index.query_row(&count, [], |row| row.get::<_, i64>(0));
+            (table, count.unwrap())
+        };
+        let rows: Vec<_> = tables.map(|table| rows(table.unwrap())).collect();
+        (scanned, own, others, rows)
+    });
+    assert_eq!(answers[0], answers[1]);
 }
 
 /// A real second drive isn't there in a test. That one on the journal's own
