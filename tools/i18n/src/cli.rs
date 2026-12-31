@@ -58,7 +58,7 @@ const SUBCOMMANDS: &[SubcommandSpec] = &[
     },
     SubcommandSpec {
         name: "lock",
-        synopsis: "lock <catalog> [--acknowledge <locale> [--id <id> | --ids-file <path>]]",
+        synopsis: "lock <catalog> [--split | --acknowledge <locale> [--id <id> | --ids-file <path>]]",
         summary: "Update source-lock.json and optionally acknowledge translations",
     },
     SubcommandSpec {
@@ -636,13 +636,17 @@ pub(crate) fn run_lock_with(
     stderr: &mut dyn Write,
 ) -> i32 {
     let mut catalog_dir = None;
+    let mut split = false;
     let mut ack_locale = None;
     let mut scoped_ids: Option<HashSet<String>> = None;
     let mut ids_files: Vec<PathBuf> = Vec::new();
 
     let mut i = 0;
     while i < args.len() {
-        if args[i] == "--acknowledge" && i + 1 < args.len() {
+        if args[i] == "--split" {
+            split = true;
+            i += 1;
+        } else if args[i] == "--acknowledge" && i + 1 < args.len() {
             ack_locale = Some(args[i + 1].clone());
             i += 2;
         } else if args[i] == "--id" && i + 1 < args.len() {
@@ -681,6 +685,22 @@ pub(crate) fn run_lock_with(
     if (scoped_ids.is_some() || !ids_files.is_empty()) && ack_locale.is_none() {
         let _ = writeln!(stderr, "--id and --ids-file require --acknowledge <locale>");
         return 1;
+    }
+
+    if split {
+        if ack_locale.is_some() {
+            let _ = writeln!(stderr, "--split cannot acknowledge translations");
+            return 1;
+        }
+        let path = catalog_dir.join("source-lock.json");
+        if let Err(f) = SourceLock::load_from_file(&path).and_then(|mut lock| {
+            lock.lock_version = 2;
+            lock.save_to_file(&path)
+        }) {
+            let _ = writeln!(stderr, "{f}");
+            return 1;
+        }
+        return 0;
     }
 
     if let Some(ref loc) = ack_locale {
@@ -761,7 +781,7 @@ pub(crate) fn run_lock_with(
     let meta_dir = catalog_dir.join("meta");
     let lock_path = catalog_dir.join("source-lock.json");
 
-    let existing_lock = if lock_path.exists() {
+    let existing_lock = if lock_path.exists() || catalog_dir.join("source-lock.d").exists() {
         match SourceLock::load_from_file(&lock_path) {
             Ok(lock) => Some(lock),
             Err(fault) => {
@@ -942,7 +962,7 @@ pub(crate) fn run_lock_with(
     new_messages.sort_by(|a, b| a.id.cmp(&b.id));
 
     let mut lock = SourceLock {
-        lock_version: 1,
+        lock_version: existing_lock.as_ref().map_or(1, |lock| lock.lock_version),
         messages: new_messages,
     };
 

@@ -126,12 +126,12 @@ impl serde_json::ser::Formatter for LockFormatter {
 
 impl SourceLock {
     pub fn load_from_file(path: &Path) -> Result<Self, Fault> {
-        let content = std::fs::read_to_string(path).map_err(|_| Fault::catalog("lock-missing"))?;
-        let lock: Self =
-            serde_json::from_str(&content).map_err(|_| Fault::catalog("lock-syntax"))?;
-        if lock.lock_version != 1 {
-            return Err(Fault::catalog("unsupported-version"));
-        }
+        Ok(Self::load_with_members(path)?.0)
+    }
+
+    pub(crate) fn load_with_members(path: &Path) -> Result<(Self, Vec<String>), Fault> {
+        let content = std::fs::read(path).map_err(|_| Fault::catalog("lock-missing"))?;
+        let (lock, members) = crate::split_lock::load(path, &content)?;
         let mut messages = HashSet::new();
         for message in &lock.messages {
             if !messages.insert(message.id.as_str()) {
@@ -144,13 +144,16 @@ impl SourceLock {
                 }
             }
         }
-        Ok(lock)
+        Ok((lock, members))
     }
 
     pub fn save_to_file(&mut self, path: &Path) -> Result<(), Fault> {
         self.messages.sort_by(|a, b| a.id.cmp(&b.id));
         for m in &mut self.messages {
             m.locales.sort_by(|a, b| a.locale.cmp(&b.locale));
+        }
+        if self.lock_version == 2 {
+            return crate::split_lock::save(self, path);
         }
         let mut content = Vec::new();
         self.serialize(&mut serde_json::Serializer::with_formatter(

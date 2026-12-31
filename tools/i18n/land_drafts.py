@@ -667,6 +667,14 @@ def git_changed_paths(repo: Path) -> list[str]:
     return sorted(set(paths))
 
 
+def ack_paths(repo: Path, catalog: str, locale: str) -> set[str]:
+    index = json.loads((repo / catalog / "source-lock.json").read_bytes())
+    return {
+        f"{catalog}/source-lock.d/{part['sha256']}.json"
+        for part in index.get("parts", []) if part["locale"] == locale
+    }
+
+
 def cmd_land(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     compiler = Path(args.compiler).resolve()
@@ -691,6 +699,9 @@ def cmd_land(args: argparse.Namespace) -> int:
         run_cmd(["git", "clean", "-fd"], cwd=repo)
 
         base_sha = run_cmd(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()
+        permitted = allowed_paths.copy()
+        for cat_rel in {e[0] for e in entries}:
+            permitted.update(ack_paths(repo, cat_rel, args.locale))
         results = []
         for cat_rel, manifest_path, ftl_path, drafts_path, shard in entries:
             cat_dir = repo / cat_rel
@@ -741,7 +752,9 @@ def cmd_land(args: argparse.Namespace) -> int:
                 )
 
         changed = git_changed_paths(repo)
-        unexpected = [p for p in changed if p not in allowed_paths]
+        for cat_rel in {e[0] for e in entries}:
+            permitted.update(ack_paths(repo, cat_rel, args.locale))
+        unexpected = [p for p in changed if p not in permitted]
         if unexpected:
             raise RuntimeError(
                 "Refusing to commit unexpected file changes (production outputs or "

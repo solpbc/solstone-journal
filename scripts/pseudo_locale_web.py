@@ -391,7 +391,7 @@ def check_web_slots_and_risk(root: Path, messages: dict[str, str]) -> tuple[list
     meta_dir = root / "i18n/catalog/meta"
     lock_path = root / "i18n/catalog/source-lock.json"
     lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
-    lock_map = {entry["id"]: entry["source"] for entry in lock_data.get("messages", [])}
+    lock_map = {entry["id"]: entry["source"] for entry in lock_data["sources" if lock_data["lock_version"] == 2 else "messages"]}
 
     slot_failures: list[str] = []
     risk_failures: list[str] = []

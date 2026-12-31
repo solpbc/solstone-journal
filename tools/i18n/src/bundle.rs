@@ -62,7 +62,11 @@ pub fn export_bundle(catalog_dir: &Path, out_dir: &Path) -> Result<(), Fault> {
     if catalog_dir.join("history.json").exists() {
         member_paths.push("history.json".to_string());
     }
-    if catalog_dir.join("source-lock.json").exists() {
+    if catalog_dir.join("source-lock.json").exists() || catalog_dir.join("source-lock.d").exists() {
+        member_paths.extend(
+            crate::freshness::SourceLock::load_with_members(&catalog_dir.join("source-lock.json"))?
+                .1,
+        );
         member_paths.push("source-lock.json".to_string());
     }
 
@@ -244,7 +248,9 @@ pub fn import_bundle(bundle_dir: &Path, dest_dir: &Path) -> Result<(), Fault> {
             return Err(Fault::catalog("import-refused"));
         }
 
-        expected_files.insert(rel.clone());
+        if !expected_files.insert(rel.clone()) {
+            return Err(Fault::catalog("import-refused"));
+        }
         files_to_write.push((rel.clone(), bytes));
     }
 
@@ -253,6 +259,19 @@ pub fn import_bundle(bundle_dir: &Path, dest_dir: &Path) -> Result<(), Fault> {
         return Err(Fault::catalog("import-refused"));
     }
 
+    let parts: HashSet<_> = actual_files
+        .iter()
+        .filter(|p| p.starts_with("source-lock.d/"))
+        .cloned()
+        .collect();
+    if actual_files.contains("source-lock.json") || !parts.is_empty() {
+        let (_, declared) =
+            crate::freshness::SourceLock::load_with_members(&bundle_dir.join("source-lock.json"))
+                .map_err(|_| Fault::catalog("import-refused"))?;
+        if parts != declared.into_iter().collect() {
+            return Err(Fault::catalog("import-refused"));
+        }
+    }
     // 2. Bundle is completely valid! Now check if dest_dir exists
     if dest_dir.exists() {
         return Err(Fault::catalog("destination-exists"));
