@@ -302,6 +302,29 @@ pub fn enqueue_token(journal: &Path, token: Token) -> io::Result<()> {
     enqueue(journal, token.key().to_owned(), &token.key()[1..])
 }
 
+/// Whether `token` is on the list, or can be put there, as an entry this build
+/// reads. A newer build's entry of that name is never replaced, so while one is
+/// there this build can't have its own.
+pub fn can_queue(journal: &Path, token: Token) -> io::Result<bool> {
+    let name = Entry {
+        key: token.key().to_owned(),
+        kind: token.key()[1..].to_owned(),
+        enqueued_ms: 0,
+        attempts: 0,
+        not_before_ms: 0,
+    }
+    .filename();
+    let path = root(journal).join(name);
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(true),
+        Err(error) => return Err(error),
+    };
+    let value = serde_json::from_slice(&bytes)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    Ok(decode(value, &path).is_some())
+}
+
 /// Queue `token` and clear any existing retry backoff or stuck failure count so
 /// the next drain processes it immediately.
 pub fn enqueue_token_now(journal: &Path, token: Token) -> io::Result<()> {

@@ -12,7 +12,7 @@ pub use solstone_core_indexer_todo::{
     inspect, listed_attempts, now_ms,
 };
 use solstone_core_indexer_todo::{
-    entry_paths, path_absent, publish_if_absent, read_entry, rewrite, root,
+    can_queue, entry_paths, path_absent, publish_if_absent, read_entry, rewrite, root,
 };
 use solstone_core_journal_io::append::append_jsonl;
 use solstone_core_journal_io::locking::{LockOptions, hold_lock_checked};
@@ -866,6 +866,7 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
         Err(error) => return Err(error.into()),
     }
     if listed_attempts(journal, Token::ScanFull)?.is_some()
+        || !can_queue(journal, Token::ScanFull)?
         || solstone_core_indexer::discovery::discover_indexable_files(journal)?.is_empty()
     {
         return Ok(false);
@@ -921,6 +922,7 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
             Ok(false)
         ) || matches!(crate::generation::older_files_found(&conn), Ok(false)))
         && !crate::generation::gone_days_kept(&conn)
+        && can_queue(journal, Token::ScanFull)?
         && !crate::scan::days_missing(
             &conn,
             journal,

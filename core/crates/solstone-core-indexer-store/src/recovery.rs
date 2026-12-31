@@ -28,7 +28,9 @@ use std::time::Duration;
 
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
-use solstone_core_indexer_todo::{Entry, Token, enqueue_token, read_entry, rewrite, root};
+use solstone_core_indexer_todo::{
+    Entry, Token, can_queue, enqueue_token, read_entry, rewrite, root,
+};
 use solstone_core_journal_io::append::append_jsonl;
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 use solstone_core_journal_io::durability::{ArtifactId, DurableRead, artifact, read_json_durable};
@@ -184,8 +186,9 @@ fn remove_rebuild_token(journal: &Path) {
 
 /// Process an explicit owner-requested search index rebuild (`@rebuild`) queued
 /// from Health or CLI. Runs under the drain lock before passive damage checks,
-/// refuses newer-generation indices, empties and recreates the database cleanly,
-/// queues a fresh `@scan-full`, and lets this drain immediately repopulate it.
+/// refuses newer-generation indices and a list whose full pass is a newer
+/// build's, empties and recreates the database cleanly, queues a fresh
+/// `@scan-full`, and lets this drain immediately repopulate it.
 pub(crate) fn process_owner_rebuild(
     journal: &Path,
     check: &dyn Fn() -> Result<(), String>,
@@ -235,10 +238,33 @@ pub(crate) fn process_owner_rebuild(
         remove_rebuild_token(journal);
         return AfterCheck::CarryOn;
     }
+    // Emptying comes before queueing here, so make sure first that a pass can
+    // be queued. While a newer version's is in the way this one can't fill the
+    // index again: it leaves it whole, and drops a request it can't meet.
+    match can_queue(journal, Token::ScanFull) {
+        Ok(true) => {}
+        Ok(false) => {
+            log::warn!(target: "solstone::indexer", "owner index rebuild refused: a newer version's full pass is waiting");
+            remove_rebuild_token(journal);
+            return AfterCheck::CarryOn;
+        }
+        Err(error) => {
+            log::warn!(target: "solstone::indexer", "owner index rebuild could not read the list: {error}");
+            return AfterCheck::CarryOn;
+        }
+    }
+    // The request goes last, so a stop or a failure at any step repeats the
+    // whole rebuild. Until the reset has worked, nothing else has changed.
+    if let Err(error) = reset_for_owner(journal, &admission) {
+        log::warn!(target: "solstone::indexer", "owner index rebuild reset failed: {error}");
+        return AfterCheck::CarryOn;
+    }
+    check_test_seam("rebuild-emptied");
     if let Err(error) = queue_fresh_full_pass(journal) {
         log::warn!(target: "solstone::indexer", "owner index rebuild could not queue scan-full: {error}");
         return AfterCheck::CarryOn;
     }
+    check_test_seam("rebuild-queued");
     for token in [Token::Reclassify, Token::EntitySearch, Token::Edges] {
         let name = Entry {
             key: token.key().to_owned(),
@@ -259,18 +285,24 @@ pub(crate) fn process_owner_rebuild(
     }
     // Owner explicitly asked for a rebuild now, superseding any passive check wait.
     remove_token(journal);
-    if let Err(error) = crate::db::reset_index_admitted(journal, &admission) {
-        log::warn!(target: "solstone::indexer", "owner index rebuild reset failed: {error}");
-        return AfterCheck::CarryOn;
-    }
+    check_test_seam("rebuild-check-cleared");
     let mut state = read_state(journal);
     state.last_clean_ms = None;
     write_state(journal, &state);
     if let Err(error) = crate::scan::update_entity_search_admitted(journal, &admission) {
         log::warn!(target: "solstone::indexer", "entity search not rebuilt after owner reset: {error}");
     }
+    check_test_seam("rebuild-searchable");
     remove_rebuild_token(journal);
     AfterCheck::CarryOn
+}
+
+fn reset_for_owner(journal: &Path, admission: &IndexAdmission) -> Result<(), StoreError> {
+    #[cfg(test)]
+    if TEST_RESET_FAULT.get() {
+        return Err(StoreError::Io(io::Error::other("no space left on device")));
+    }
+    crate::db::reset_index_admitted(journal, admission)
 }
 
 fn set_token(journal: &Path, entry: &Entry, attempts: u32, not_before_ms: u64) -> io::Result<()> {
@@ -661,8 +693,13 @@ fn recover(journal: &Path, entry: &Entry, path: &Path, admission: &IndexAdmissio
 
 /// `enqueue_token` is create-only, and a full pass may have been failing against
 /// this file. Left as it is, it could wait an hour, run as one blocking pass, or
-/// read as failed.
+/// read as failed. A newer build's entry is left alone, and is an error: this
+/// build can't run it, so nothing may be emptied on the strength of it.
 fn queue_fresh_full_pass(journal: &Path) -> io::Result<()> {
+    #[cfg(test)]
+    if TEST_TOKEN_WRITE_FAULT.get() {
+        return Err(io::Error::other("no space left on device"));
+    }
     enqueue_token(journal, Token::ScanFull)?;
     let name = Entry {
         key: Token::ScanFull.key().to_owned(),
@@ -673,12 +710,14 @@ fn queue_fresh_full_pass(journal: &Path) -> io::Result<()> {
     }
     .filename();
     let path = root(journal).join(name);
-    if let Some(mut entry) = read_entry(&path, false)? {
-        entry.attempts = 0;
-        entry.not_before_ms = 0;
-        rewrite(&path, &entry)?;
-    }
-    Ok(())
+    let Some(mut entry) = read_entry(&path, false)? else {
+        return Err(io::Error::other(
+            "the full pass on the list is not one this version can run",
+        ));
+    };
+    entry.attempts = 0;
+    entry.not_before_ms = 0;
+    rewrite(&path, &entry)
 }
 
 fn record_recovery(journal: &Path) {

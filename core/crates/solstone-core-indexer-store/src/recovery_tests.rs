@@ -1055,6 +1055,31 @@ impl Drop for Child {
     }
 }
 
+/// Run `test` in a child that drains `journal`, and kill it at `step`.
+fn kill_a_drain_at(journal: &Journal, test: &str, step: &str) {
+    let seam = journal.path().join("seam");
+    fs::create_dir_all(&seam).unwrap();
+    let mut child = Child(
+        std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", test, "--nocapture"])
+            .env("SOLSTONE_TEST_RECOVERY_CHILD", journal.path())
+            .env("SOLSTONE_TEST_INDEX_WRITER_SEAM", &seam)
+            .env("SOLSTONE_TEST_INDEX_WRITER_PAUSE", step)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    let ready = seam.join(format!("{step}.ready"));
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
+    while !ready.exists() {
+        assert!(std::time::Instant::now() < deadline, "{step} never reached");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    child.0.kill().unwrap();
+    child.0.wait().unwrap();
+}
+
 #[test]
 fn a_kill_at_each_step_of_recovery_ends_with_a_complete_index() {
     if let Some(journal) = std::env::var_os("SOLSTONE_TEST_RECOVERY_CHILD") {
@@ -1070,31 +1095,14 @@ fn a_kill_at_each_step_of_recovery_ends_with_a_complete_index() {
         let journal = Journal::indexed();
         journal.scribble(&[0]);
         journal.set_token(1, 0);
-        let seam = journal.path().join("seam");
-        fs::create_dir_all(&seam).unwrap();
-        let mut child = Child(
-            std::process::Command::new(std::env::current_exe().unwrap())
-                .args([
-                    "--exact",
-                    "recovery::tests::a_kill_at_each_step_of_recovery_ends_with_a_complete_index",
-                    "--nocapture",
-                ])
-                .env("SOLSTONE_TEST_RECOVERY_CHILD", journal.path())
-                .env("SOLSTONE_TEST_INDEX_WRITER_SEAM", &seam)
-                .env("SOLSTONE_TEST_INDEX_WRITER_PAUSE", step)
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .spawn()
-                .unwrap(),
+        kill_a_drain_at(
+            &journal,
+            "recovery::tests::a_kill_at_each_step_of_recovery_ends_with_a_complete_index",
+            step,
         );
-        let ready = seam.join(format!("{step}.ready"));
-        let deadline = std::time::Instant::now() + Duration::from_secs(60);
-        while !ready.exists() {
-            assert!(std::time::Instant::now() < deadline, "{step} never reached");
-            std::thread::sleep(Duration::from_millis(10));
-        }
-        child.0.kill().unwrap();
-        child.0.wait().unwrap();
+        // Whatever the index is like now, a pass to fill it can start at once.
+        let pass = full_pass(&journal).unwrap();
+        assert_eq!((pass.attempts, pass.not_before_ms), (0, 0), "{step}");
         // What's left runs its course, and any further wait passes.
         let turns = count_scan_turns();
         for _ in 0..6 {
@@ -1106,6 +1114,35 @@ fn a_kill_at_each_step_of_recovery_ends_with_a_complete_index() {
         assert!(journal.token().is_none(), "{step}");
         let rebuilds = read_state(journal.path()).rebuilds_ms.len();
         assert!(rebuilds <= 1, "{step}: {rebuilds} rebuilds recorded");
+    }
+}
+
+#[test]
+fn a_kill_at_each_step_of_an_owners_rebuild_ends_with_a_complete_index() {
+    if let Some(journal) = std::env::var_os("SOLSTONE_TEST_RECOVERY_CHILD") {
+        drain(Path::new(&journal), DrainOptions::default()).unwrap();
+        return;
+    }
+    for step in [
+        "rebuild-emptied",
+        "rebuild-queued",
+        "rebuild-check-cleared",
+        "rebuild-searchable",
+    ] {
+        let journal = Journal::indexed();
+        journal.set_token(0, now_ms() + HOUR as u64);
+        crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
+        kill_a_drain_at(
+            &journal,
+            "recovery::tests::a_kill_at_each_step_of_an_owners_rebuild_ends_with_a_complete_index",
+            step,
+        );
+        // The request is still there, so the next drain does it all again.
+        assert!(rebuild_asked(&journal), "{step}");
+        drain(journal.path(), DrainOptions::default()).unwrap();
+        assert!(!rebuild_asked(&journal), "{step}");
+        assert!(journal.token().is_none(), "{step}");
+        journal.assert_rebuilt(NOTES);
     }
 }
 
@@ -1196,4 +1233,145 @@ fn owner_rebuild_refuses_newer_generation_index() {
             .iter()
             .any(|key| key == Token::Rebuild.key())
     );
+}
+
+fn full_pass_path(journal: &Journal) -> PathBuf {
+    root(journal.path()).join(
+        Entry {
+            key: Token::ScanFull.key().to_owned(),
+            kind: Token::ScanFull.key()[1..].to_owned(),
+            enqueued_ms: 0,
+            attempts: 0,
+            not_before_ms: 0,
+        }
+        .filename(),
+    )
+}
+
+fn full_pass(journal: &Journal) -> Option<Entry> {
+    read_entry(&full_pass_path(journal), false).unwrap()
+}
+
+/// Put a full pass that only a newer build can read on the list.
+fn plant_a_newer_builds_full_pass(journal: &Journal) -> Vec<u8> {
+    let bytes = br#"{"key":"@scan-full","kind":"scan-full","enqueued_ms":1,"attempts":0,"not_before_ms":0,"lane":"slow"}"#;
+    let path = full_pass_path(journal);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, bytes).unwrap();
+    assert!(full_pass(journal).is_none(), "this build can't read it");
+    bytes.to_vec()
+}
+
+fn rebuild_asked(journal: &Journal) -> bool {
+    solstone_core_indexer_todo::listed_attempts(journal.path(), Token::Rebuild)
+        .unwrap()
+        .is_some()
+}
+
+#[test]
+fn recovery_empties_nothing_while_a_newer_builds_full_pass_is_in_the_way() {
+    let journal = Journal::indexed();
+    let newer = plant_a_newer_builds_full_pass(&journal);
+    for round in 0..3 {
+        journal.set_token(1, 0);
+        verdicts(&[damaged(), damaged()]);
+        drain(journal.path(), DrainOptions::default()).unwrap();
+        assert_eq!(verdicts_left(), 0, "round {round}");
+        assert_eq!(journal.kestrels(), NOTES as i64, "round {round}");
+        assert_eq!(fs::read(full_pass_path(&journal)).unwrap(), newer);
+        // The check waits its hour and is still there to come back to.
+        assert!(journal.token().unwrap().not_before_ms > now_ms());
+        assert!(read_state(journal.path()).rebuilds_ms.is_empty());
+        advance(HOUR + 1);
+    }
+}
+
+#[test]
+fn an_owners_rebuild_ends_without_emptying_while_a_newer_builds_full_pass_is_in_the_way() {
+    let journal = Journal::indexed();
+    let newer = plant_a_newer_builds_full_pass(&journal);
+    journal.set_token(0, now_ms() + HOUR as u64);
+    crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
+    assert!(rebuild_asked(&journal));
+    for round in 0..3 {
+        drain(journal.path(), DrainOptions::default()).unwrap();
+        assert!(!rebuild_asked(&journal), "round {round}");
+        assert_eq!(journal.kestrels(), NOTES as i64, "round {round}");
+        assert_eq!(fs::read(full_pass_path(&journal)).unwrap(), newer);
+        assert!(journal.token().is_some(), "round {round}");
+        // What runs every 30 seconds finds nothing it could start.
+        assert!(!crate::todo::queue_build_if_absent(journal.path()).unwrap());
+        assert!(!crate::todo::queue_upgrade_if_needed(journal.path()).unwrap());
+        assert!(!solstone_core_indexer_todo::has_due(journal.path(), now_ms()).unwrap());
+    }
+}
+
+#[test]
+fn a_newer_builds_full_pass_is_not_taken_for_one_this_build_queued() {
+    let journal = Journal::indexed();
+    plant_a_newer_builds_full_pass(&journal);
+    Connection::open(journal.db())
+        .unwrap()
+        .execute("DELETE FROM index_meta WHERE key='note_days'", [])
+        .unwrap();
+    assert!(!crate::todo::queue_upgrade_if_needed(journal.path()).unwrap());
+    fs::remove_file(journal.db()).unwrap();
+    assert!(!crate::todo::queue_build_if_absent(journal.path()).unwrap());
+}
+
+#[test]
+fn an_owners_rebuild_that_cant_reset_the_index_changes_nothing_and_is_tried_again() {
+    let journal = Journal::indexed();
+    let waiting = now_ms() + HOUR as u64;
+    journal.set_token(0, waiting);
+    crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
+    TEST_RESET_FAULT.set(true);
+    drain(journal.path(), DrainOptions::default()).unwrap();
+    assert!(rebuild_asked(&journal));
+    assert_eq!(journal.token().unwrap().not_before_ms, waiting);
+    assert!(full_pass(&journal).is_none());
+    assert_eq!(journal.kestrels(), NOTES as i64);
+
+    TEST_RESET_FAULT.set(false);
+    drain(journal.path(), DrainOptions::default()).unwrap();
+    assert!(!rebuild_asked(&journal));
+    journal.assert_rebuilt(NOTES);
+}
+
+#[test]
+fn an_owners_rebuild_that_cant_queue_its_pass_is_tried_again() {
+    let journal = Journal::indexed();
+    crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
+    TEST_TOKEN_WRITE_FAULT.set(true);
+    drain(journal.path(), DrainOptions::default()).unwrap();
+    assert!(rebuild_asked(&journal));
+
+    TEST_TOKEN_WRITE_FAULT.set(false);
+    drain(journal.path(), DrainOptions::default()).unwrap();
+    assert!(!rebuild_asked(&journal));
+    journal.assert_rebuilt(NOTES);
+}
+
+#[test]
+fn an_owners_rebuild_ends_with_a_full_pass_waiting_and_no_check() {
+    let journal = Journal::indexed();
+    // A pass that had been failing, and a check that was waiting its hour.
+    crate::todo::enqueue_token(journal.path(), Token::ScanFull).unwrap();
+    let mut stuck = full_pass(&journal).unwrap();
+    stuck.attempts = 3;
+    stuck.not_before_ms = u64::MAX;
+    rewrite(&full_pass_path(&journal), &stuck).unwrap();
+    journal.set_token(0, now_ms() + HOUR as u64);
+    crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
+
+    assert!(matches!(
+        process_owner_rebuild(journal.path(), &|| Ok(())),
+        AfterCheck::CarryOn
+    ));
+    assert_eq!(journal.kestrels(), 0);
+    let pass = full_pass(&journal).unwrap();
+    assert_eq!((pass.attempts, pass.not_before_ms), (0, 0));
+    assert!(journal.token().is_none());
+    assert!(!rebuild_asked(&journal));
+    journal.assert_rebuilt(NOTES);
 }
