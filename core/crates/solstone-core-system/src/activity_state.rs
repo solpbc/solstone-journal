@@ -1176,7 +1176,8 @@ fn append_segment(entry: &mut Map<String, Value>, segment: &str) {
 }
 
 pub use solstone_core_segment::{
-    effective_activity_stream, live_segment_dir, segment_live, stream_segment_dir as segment_dir,
+    activity::ActivityRecordings, effective_activity_stream, live_segment_dir, segment_live,
+    stream_segment_dir as segment_dir,
 };
 
 /// Fields a talent writes onto an activity record from every segment it read.

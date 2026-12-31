@@ -134,24 +134,32 @@ fn owner_only() -> Response {
     )
 }
 
-/// The activity's effective stream and segment keys.
+/// Keep the stream and key paired even when several devices recorded at once.
 fn activity_segments(
     root: &Path,
     day: &str,
     record: &ActivityRecord,
-) -> Option<(String, BTreeSet<String>)> {
-    let stream =
-        solstone_core_system::activity_state::effective_activity_stream(root, day, record)?
-            .to_owned();
-    let segments = record
+) -> BTreeSet<(String, String)> {
+    use solstone_core_system::activity_state::{ActivityRecordings, effective_activity_stream};
+    let stream = effective_activity_stream(root, day, record);
+    let mut recordings = ActivityRecordings::default();
+    let mut pairs = BTreeSet::new();
+    for key in record
         .get("segments")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
-        .map(str::to_owned)
-        .collect();
-    Some((stream, segments))
+    {
+        if let Some(stream) = stream {
+            pairs.insert((stream.to_owned(), key.to_owned()));
+        } else {
+            for name in recordings.unnamed_live_streams(root, day, record, key) {
+                pairs.insert((name, key.to_owned()));
+            }
+        }
+    }
+    pairs
 }
 
 /// Ask the journal to think again every activity, in any facet, over the
@@ -247,11 +255,10 @@ pub(super) fn set_lines_checked(
         Err(error) => return store_error(error),
     };
     let held = activity_segments(root, day, &record);
-    if let Some(line) = lines.iter().find(|line| {
-        !held.as_ref().is_some_and(|(stream, segments)| {
-            *stream == line.stream && segments.contains(&line.segment)
-        })
-    }) {
+    if let Some(line) = lines
+        .iter()
+        .find(|line| !held.contains(&(line.stream.clone(), line.segment.clone())))
+    {
         return refused(
             "owner_line_outside_activity",
             http::Detail::with_arg(

@@ -650,6 +650,59 @@ mod tests {
     }
 
     #[test]
+    fn unnamed_activity_share() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"identity":{"timezone":"UTC"}}"#,
+        )
+        .unwrap();
+        solstone_core_facets::create_facet(root, "work", "Work", "Work", "", "", None).unwrap();
+        let row = json!({"id":"social_180000_600","activity":"social","segments":["180000_300"],"start":"18:00","end":"18:10"});
+        let _ = solstone_core_facets::append_activity_record(
+            root,
+            "work",
+            "20260304",
+            row.as_object().unwrap().clone(),
+        )
+        .unwrap();
+        let exp = json!({"id":"exp_20260304_walk","primary_facet":"work","anchor_day":"20260304","started_at":"2026-03-04T18:00:00","ended_at":"2026-03-04T18:10:00",
+            "activities":[{"day":"20260304","stream":"","id":"social_180000_600"}]});
+        let share = || {
+            let h = solstone_core_facets::hydrate_experience(
+                root,
+                serde_json::from_value(exp.clone()).unwrap(),
+                None,
+            );
+            let value = super::project::<&'static str>(
+                root,
+                &h,
+                ShareDetailPolicy::FullHydratedDetail,
+                &Mask::default(),
+                Timestamp::UNIX_EPOCH,
+                Timestamp::UNIX_EPOCH,
+                |_| panic!(),
+            )
+            .unwrap()
+            .unwrap();
+            assert_eq!(value["activities"][0]["id"], "a1");
+            serde_json::to_string(&value).unwrap()
+        };
+        let original = share();
+        let dir = root.join("chronicle/20260304/watch/180000_300");
+        std::fs::create_dir_all(dir.join("talents")).unwrap();
+        std::fs::write(
+            dir.join("talents/sense.json"),
+            r#"{"activity_summary":"Dinner"}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("original.jpg"), b"image").unwrap();
+        assert_eq!(share(), original);
+    }
+
+    #[test]
     fn full_projection_respects_local_selection_and_text_rewrites() {
         let journal = tempfile::tempdir().unwrap();
         let dir = journal.path();

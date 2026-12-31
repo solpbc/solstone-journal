@@ -1059,7 +1059,7 @@ fn recheck_said(journal: &Path, said: &mut Said) {
             {
                 // A record that names no stream reads its recordings wherever
                 // the day holds them, as its story was written from.
-                use solstone_core_transcripts::derived_speech::{
+                use solstone_core_segment::activity::{
                     ActivitySegment, activity_segment_dir, named_stream_recordings,
                 };
                 let mut dirs = match activity_segment_dir(journal, &day, &activity, key) {

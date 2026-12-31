@@ -20,7 +20,7 @@ use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
 };
 use solstone_core_format::stored_markdown::imported_image_description_is_unavailable;
-use solstone_core_segment::{GoneSegments, effective_activity_stream, live_segment_dir};
+use solstone_core_segment::{GoneSegments, live_segment_dir};
 
 use crate::store::experiences::{activity_row_bounds_secs, format_hm, format_iso_day};
 use crate::{
@@ -45,6 +45,8 @@ pub struct HydratedSegmentEvidence {
     pub day: String,
     pub stream: String,
     pub segment: String,
+    #[serde(skip)]
+    photo_stream: Option<String>,
     pub transcript_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub photo_url: Option<String>,
@@ -318,6 +320,7 @@ struct HydrationBatchCache<'a> {
     /// Cached `load_activity_records_readable(..., include_hidden = true)` rows per `(facet, day)`.
     /// Never shared with `nearby_candidate_activities`, which needs `include_hidden = false`.
     day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>>,
+    recordings: solstone_core_segment::activity::ActivityRecordings,
     gone_by_day: HashMap<String, GoneSegments<'a>>,
     media_cache: HashMap<String, Option<HydratedMedia>>,
     merge_cache: HashMap<String, String>,
@@ -564,6 +567,7 @@ fn hydrate_experience_cached<'a>(
                     &facet,
                     row,
                     resolved_stream,
+                    &mut cache.recordings,
                     #[cfg(test)]
                     &mut cache.stats,
                 );
@@ -707,7 +711,8 @@ fn hydrate_experience_cached<'a>(
     for act in &activities {
         for seg in &act.segment_evidence {
             if seg.photo_url.is_some() {
-                let mref = format!("{}/{}/{}", seg.day, seg.stream, seg.segment);
+                let source = seg.photo_stream.as_ref().unwrap_or(&seg.stream);
+                let mref = format!("{}/{}/{}", seg.day, source, seg.segment);
                 if seen_avail.insert(mref.clone())
                     && let Some(item) = hydrate_media_ref_cached(journal_root, &mref, cache)
                     && item.live
@@ -909,6 +914,8 @@ pub fn nearby_candidate_activities(
     };
 
     let mut out = Vec::new();
+    let mut recordings = Default::default();
+    let mut defaults = std::collections::BTreeMap::new();
     for facet in target_facets {
         let is_cross = facet != experience.primary_facet;
         for day in &days {
@@ -932,7 +939,10 @@ pub fn nearby_candidate_activities(
                 if id.is_empty() {
                     continue;
                 }
-                let stream = effective_activity_stream(journal_root, day, &row)
+                let stream = defaults
+                    .entry(day)
+                    .or_insert_with(|| GoneSegments::new(journal_root, day))
+                    .effective_activity_stream(&row)
                     .unwrap_or("")
                     .to_owned();
                 // One that is in it without a stream named is in it all the same.
@@ -957,6 +967,7 @@ pub fn nearby_candidate_activities(
                     &facet,
                     &row,
                     stream,
+                    &mut recordings,
                     #[cfg(test)]
                     &mut ignored_stats,
                 );
@@ -1074,6 +1085,7 @@ fn hydrate_activity_row_with(
     facet: &str,
     row: &Map<String, Value>,
     stream: String,
+    recordings: &mut solstone_core_segment::activity::ActivityRecordings,
     #[cfg(test)] stats: &mut HydrationStats,
 ) -> HydratedActivity {
     let (started_at, ended_at, duration_min) = match activity_row_bounds_secs(row) {
@@ -1139,16 +1151,34 @@ fn hydrate_activity_row_with(
             {
                 stats.live_segment_dir_calls += 1;
             }
-            let live_dir = live_segment_dir(journal_root, &act_ref.day, &stream, seg);
+            // Local evidence can identify a source without changing participation or a share.
+            let inferred = if stream.is_empty() {
+                match recordings
+                    .unnamed_live_streams(journal_root, &act_ref.day, row, seg)
+                    .as_slice()
+                {
+                    [name] => Some(name.clone()),
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            let source = inferred.as_ref().unwrap_or(&stream);
+            let live_dir = if source.is_empty() {
+                None
+            } else {
+                live_segment_dir(journal_root, &act_ref.day, source, seg)
+            };
             let photo_url = live_dir
                 .as_deref()
-                .and_then(|dir| find_segment_image_url_in_dir(dir, &act_ref.day, &stream, seg));
+                .and_then(|dir| find_segment_image_url_in_dir(dir, &act_ref.day, source, seg));
             let summary = live_dir.as_deref().and_then(segment_summary_in_dir);
             HydratedSegmentEvidence {
                 day: act_ref.day.clone(),
                 stream: stream.clone(),
                 segment: seg.clone(),
-                transcript_url: transcript_segment_url(&act_ref.day, &stream, seg),
+                transcript_url: transcript_segment_url(&act_ref.day, source, seg),
+                photo_stream: inferred,
                 photo_url,
                 summary,
             }
@@ -1357,6 +1387,62 @@ mod tests {
         if let Some(sense) = sense {
             std::fs::write(talents.join("sense.json"), sense).expect("sense output");
         }
+    }
+
+    #[test]
+    fn unnamed_activity_evidence() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .unwrap();
+        let row = json!({"id":"social_180000_600","activity":"social","segments":["180000_300","180500_300"]});
+        let _ = append_activity_record(
+            root,
+            "personal",
+            "20260304",
+            row.as_object().unwrap().clone(),
+        )
+        .unwrap();
+        write_segment(root, "180000_300", Some(r#"{"activity_summary":"Dinner"}"#));
+        let day = root.join("chronicle/20260304");
+        std::fs::write(day.join("watch/180000_300/original.jpg"), b"image").unwrap();
+        let hydrate = || {
+            let mut exp = experience_over("social_180000_600");
+            exp.activities[0].stream.clear();
+            hydrate_experience(root, exp, None)
+        };
+        let h = hydrate();
+        let a = &h.hydrated.activities[0];
+        assert!(a.stream.is_empty());
+        assert_eq!(a.segment_evidence.len(), 2);
+        let ev = &a.segment_evidence[0];
+        assert!(ev.stream.is_empty());
+        assert_eq!(ev.summary.as_deref(), Some("Dinner"));
+        assert!(ev.transcript_url.contains("watch"));
+        assert_eq!(
+            ev.photo_url.as_deref(),
+            Some("/app/transcripts/api/serve_file/20260304/watch/180000_300/original.jpg")
+        );
+        assert_eq!(h.available_media[0].media_ref, "20260304/watch/180000_300");
+        std::fs::write(day.join("watch/180000_300/tombstone.json"), "{}").unwrap();
+        let deleted = hydrate();
+        assert!(deleted.available_media.is_empty());
+        assert!(
+            deleted.hydrated.activities[0]
+                .segment_evidence
+                .iter()
+                .all(|s| s.summary.is_none() && s.photo_url.is_none())
+        );
+        std::fs::remove_file(day.join("watch/180000_300/tombstone.json")).unwrap();
+        let other = day.join("desk/180000_300");
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(other.join("audio.jsonl"), b"{}").unwrap();
+        let h = hydrate();
+        let ev = &h.hydrated.activities[0].segment_evidence[0];
+        assert!(ev.summary.is_none() && ev.photo_url.is_none());
+        assert!(h.available_media.is_empty());
     }
 
     #[test]

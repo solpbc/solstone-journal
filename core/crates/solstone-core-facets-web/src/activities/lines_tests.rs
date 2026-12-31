@@ -758,3 +758,36 @@ async fn an_edit_that_cannot_be_written_keeps_what_the_lines_taught() {
     assert_eq!(kept(), before);
     assert_eq!(sample_count(root.path(), "bo"), 2);
 }
+
+#[tokio::test]
+async fn unnamed_activity_answers() {
+    let temp = journal();
+    let root = temp.path();
+    let path = root.join(format!("facets/work/activities/{DAY}.jsonl"));
+    let mut row: Value = serde_json::from_slice(&day_bytes(root)).unwrap();
+    row.as_object_mut().unwrap().remove("stream");
+    write(&path, &format!("{row}\n"));
+    answer(root, &[(A, 1)], ada()).await;
+    assert_eq!(entry(root, A, 1).unwrap().0.as_deref(), Some("ada"));
+    let other = segment(root, "phone", B);
+    let (status,body)=post(root,"lines",Some(ACTOR_OWNER),json!({"lines":[{"stream":"phone","segment":A,"source":"audio","sentence_id":1}],"speaker":ada()})).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "owner_line_outside_activity");
+    let mut both = lines(&[(B, 1), (B, 2)]);
+    both[1]["stream"] = json!("phone");
+    let (status, body) = post(
+        root,
+        "lines",
+        Some(ACTOR_OWNER),
+        json!({"lines":both,"speaker":ada()}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(entry(root, B, 1).unwrap().0.as_deref(), Some("ada"));
+    assert_eq!(
+        current_owner_line_entries(&other).unwrap()[0]
+            .speaker
+            .as_deref(),
+        Some("ada")
+    );
+}

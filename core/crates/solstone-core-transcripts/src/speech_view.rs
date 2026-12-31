@@ -32,7 +32,7 @@ pub fn speech_view(
     activity: &Map<String, Value>,
     voices: &VoiceNames,
 ) -> io::Result<Option<String>> {
-    let located = crate::derived_speech::activity_recordings(journal, day, activity)
+    let located = solstone_core_segment::activity::activity_recordings(journal, day, activity)
         .ok_or_else(|| io::Error::other("an activity recording can't be read"))?;
     if located.is_empty() {
         return Ok(None);
