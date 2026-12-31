@@ -415,3 +415,61 @@ fn a_table_check_stopped_partway_goes_on_from_there() {
         .unwrap();
     assert_eq!(left, 2);
 }
+
+/// A saved item and a document with a display receipt, both read again by
+/// their full path through `root`.
+fn read_again_by_full_path(journal: &Journal, root: &Path) {
+    use sha2::{Digest, Sha256};
+    let segment = "20260304/import.email/090000_300";
+    journal.write(
+        &format!("chronicle/{segment}/conversation_transcript.jsonl"),
+        "{\"start\":\"09:00:00\",\"text\":\"see attached\",\"speaker\":\"You\"}\n",
+    );
+    let item = format!("{segment}/items/{}/note_transcript.md", "a".repeat(64));
+    journal.write(&format!("chronicle/{item}"), "The itemneedle.\n");
+    let topics = "20260304/default/090000_300/talents/topics.md";
+    let text = "The topicneedle.\n";
+    journal.write(&format!("chronicle/{topics}"), text);
+    journal.json(
+        &format!("chronicle/{topics}.display"),
+        json!({
+            "version": 1,
+            "source_sha256": format!("{:x}", Sha256::digest(text)),
+            "spans": [],
+        }),
+    );
+    for rel in [item.as_str(), topics] {
+        let path = file(&root.join("chronicle"), rel);
+        let status = crate::scan::rescan_file(root, &path).unwrap();
+        assert!(
+            matches!(status, crate::scan::RescanFileStatus::Indexed { .. }),
+            "{rel}: {status:?}"
+        );
+    }
+    assert_eq!(journal.search("itemneedle"), [(item, 0)]);
+    let stamp: Option<String> = journal
+        .conn()
+        .query_row(
+            "SELECT display_stamp FROM files WHERE path=?",
+            [topics],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(stamp.is_some(), "its display receipt reads");
+}
+
+#[test]
+fn a_saved_file_is_read_again_by_its_full_path() {
+    let journal = denver("full-path");
+    read_again_by_full_path(&journal, journal.path());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_saved_file_is_read_again_by_its_full_path_when_the_journals_path_is_a_symlink() {
+    let journal = denver("full-path-linked");
+    let link = crate::test_support::reserve_temp_path("solstone-hide-full-path-link");
+    std::os::unix::fs::symlink(journal.path(), &link).unwrap();
+    read_again_by_full_path(&journal, &link);
+    fs::remove_file(link).unwrap();
+}

@@ -3946,7 +3946,13 @@ fn resolve_rescan_target(journal: &Path, input: &Path) -> Result<(String, PathBu
             .map_err(|_error| StoreError::MissingFile(input.to_path_buf()))?;
         let rel = relative_to_journal(&journal_abs, &abs)
             .ok_or_else(|| StoreError::OutsideJournal(abs.clone()))?;
-        Ok((rel, abs))
+        // Readers place a file by taking the journal off as it was given. The
+        // canonical path has another start when the journal is reached through
+        // a symlink, and always on Windows, where it begins `\\?\`.
+        let path = abs
+            .strip_prefix(&journal_abs)
+            .map_or_else(|_| abs.clone(), |inside| journal.join(inside));
+        Ok((rel, path))
     } else {
         let rel = input
             .to_str()
