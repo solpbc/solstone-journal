@@ -32,28 +32,21 @@
     return raw.replace(/["\\]/g, '\\$&');
   }
 
-  function dayKey(iso, locale) {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(locale || undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
-  }
-
   function groupKey(iso, now) {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return 'earlier';
-    const clockNow = now instanceof Date ? now : new Date();
-    const start = (value) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
-    const diff = Math.round((start(clockNow) - start(date)) / 86400000);
-    if (diff === 0) return 'today';
-    if (diff === 1) return 'yesterday';
+    const journal = global.JournalClock;
+    const today = journal.dayKey(now);
+    const day = journal.dayKey(date);
+    if (day === today) return 'today';
+    if (day === journal.addDaysKey(today, -1)) return 'yesterday';
     return 'earlier';
   }
 
-  function clock(iso, locale) {
-    const date = new Date(iso);
+  function clock(iso, options = { dateStyle: 'medium', timeStyle: 'short' }) {
+    const date = new Date(iso || '');
     if (Number.isNaN(date.getTime())) return '';
-    const loc = locale || (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
-    return global.JournalI18n.dateInSentence(new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(date));
+    return global.JournalI18n.dateInSentence(global.JournalClock.formatInstant(date, options));
   }
 
   // Kind is the source name. A word is shown as itself. weekly uses the
@@ -110,17 +103,10 @@
     return '';
   }
 
-  function dayOf(iso) {
-    const date = new Date(iso || '');
-    if (Number.isNaN(date.getTime())) return '';
-    const locale = (global.JournalI18n && global.JournalI18n.formatLocale) || undefined;
-    return global.JournalI18n.dateInSentence(new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date));
-  }
-
   // A notice whose cause is gone says so, rather than still asking for the fix.
   function bodyText(item) {
     if (!item.settled) return String(item.body || '');
-    const day = dayOf(item.resolved_at);
+    const day = clock(item.resolved_at, { dateStyle: 'medium' });
     return day
       ? text('journal.window.notifications.settled.day', [['day', day]])
       : text('journal.window.notifications.settled');
@@ -260,7 +246,7 @@
     function clockNow() {
       if (typeof env.now === 'function') return env.now();
       if (env.now instanceof Date) return env.now;
-      return new Date();
+      return global.JournalClock.now();
     }
 
     function locationPath() {
@@ -1999,7 +1985,7 @@
     });
   }
 
-  const api = { create, mount, classify, dayKey };
+  const api = { create, mount, classify };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
     global.SolViews.register('notifications', { needs, mount, ownsSubpaths: true });

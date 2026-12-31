@@ -76,7 +76,7 @@
     const doc = global.document;
     const ended = () => !!ctx.disposed;
     const nowFn = typeof ctx.now === 'function' ? ctx.now : () => Date.now();
-    const timeZone = ctx.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeZone = ctx.timeZone || global.JournalClock?.zone?.() || undefined;
 
     const state = {
       data: null,

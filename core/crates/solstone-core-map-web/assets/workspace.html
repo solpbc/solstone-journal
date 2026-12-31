@@ -2546,12 +2546,8 @@ button.map-month-row:hover { background: var(--cream); }
     return `${y}${m}${d}`;
   }
 
-  function defaultMapDay() {
-    return keyOf(new Date());
-  }
-
   function journalToday() {
-    return window.JournalClock?.today?.() || defaultMapDay();
+    return window.JournalClock?.today?.() || keyOf(new Date());
   }
 
   // The day `count` days after a day key, in the calendar.
@@ -2562,7 +2558,7 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function mapTabsNav(active, opts = {}) {
-    const dayRef = opts.day || dayShown || defaultMapDay();
+    const dayRef = opts.day || dayShown || journalToday();
     const monthRef = opts.month || String(dayRef).slice(0, 6);
     // From a week or a month, the day last looked at if it is one of its days, or
     // else its first. The one with today in it, and a page of no day, go to the
@@ -2735,7 +2731,7 @@ button.map-month-row:hover { background: var(--cream); }
 
   function renderPlace(place) {
     const stays = asArray(place.stays).slice().reverse();
-    const currentYear = String(new Date().getFullYear());
+    const currentYear = journalToday().slice(0, 4);
     const PLACE_STAYS_PAGE = 40;
     // A row says the day and time it began and how long it went on. It links to
     // the first day that lists it, which on a trip can be the next one here.
@@ -2767,7 +2763,7 @@ button.map-month-row:hover { background: var(--cream); }
     const whereText = [place.owner_name ? place.area?.label : null, place.words?.at && place.owner_name ? window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', String(place.words.at.name)]]) : null]
       .filter(Boolean).join(" · ");
     const alias = place.alias || "";
-    const firstDayRef = stays[0]?.day || defaultMapDay();
+    const firstDayRef = stays[0]?.day || journalToday();
     pageShell(place.label, `
       <section class="map-card"><p>${escapeHtml(recorded(place))}</p>${place.night_dates ? nightsCounted() : ""}
         ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</section>

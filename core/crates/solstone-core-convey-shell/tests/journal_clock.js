@@ -458,6 +458,9 @@ if (!isReverse) {
   zh.URLSearchParams = URLSearchParams;
   vm.runInContext(asset('sources', 'selective_sync_frame.js'), zh, { filename: 'selective_sync_frame.js' });
   const frame = zh.window.SolSelectiveSync;
+  zh.window.JournalClock.seed({ tz: 'America/Denver' });
+  assert.strictEqual(frame.relativeTime('2026-12-30T23:00Z', Date.parse('2027-01-01T01:00Z')),
+    zh.window.JournalI18n.render('journal.window.date.yesterday'));
   assert.strictEqual(frame.formatFullDate('2024-03-01T00:00:00Z', 'America/Denver'),
     calendarDay({ month: 'long', year: 'numeric' }).format(Date.UTC(2024, 1, 29)));
   assert.strictEqual(frame.formatFullDate('2024-03-01', 'America/Denver'),

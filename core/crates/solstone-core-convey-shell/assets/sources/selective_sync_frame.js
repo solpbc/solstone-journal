@@ -63,7 +63,7 @@
     }
   }
 
-  function formatMonthYear(value, timeZone) {
+  function formatMonthYear(value, timeZone = global.JournalClock?.zone?.() || undefined) {
     if (typeof value !== 'string' || !value.trim()) return '';
     const trimmed = value.trim();
     const ym = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(trimmed);
@@ -98,7 +98,7 @@
     return months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
   }
 
-  function formatFullDate(value, timeZone) {
+  function formatFullDate(value, timeZone = global.JournalClock?.zone?.() || undefined) {
     if (typeof value !== 'string' || !value.trim()) return '';
     const trimmed = value.trim();
     const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
@@ -163,7 +163,7 @@
     if (typeof iso !== 'string' || !iso.trim()) return '';
     const ms = Date.parse(iso);
     if (!Number.isFinite(ms)) return '';
-    const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const tz = timeZone || global.JournalClock?.zone?.() || undefined;
     const ref = typeof nowMs === 'number' && Number.isFinite(nowMs) ? nowMs : Date.now();
     try {
       const targetDay = ymd(ms, tz);
@@ -180,7 +180,7 @@
     }
   }
 
-  function formatShortDate(iso, timeZone) {
+  function formatShortDate(iso, timeZone = global.JournalClock?.zone?.() || undefined) {
     if (typeof iso !== 'string' || !iso.trim()) return '';
     const ms = Date.parse(iso);
     if (!Number.isFinite(ms)) return '';
@@ -195,7 +195,7 @@
     }
   }
 
-  function formatDateTime(value, timeZone) {
+  function formatDateTime(value, timeZone = global.JournalClock?.zone?.() || undefined) {
     const date = new Date(value);
     return global.JournalI18n.formatDate(date, {
       year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone,
@@ -227,7 +227,7 @@
     const then = typeof value === 'number' ? value : parseIsoMs(value);
     if (then === null) return '';
     const nowRef = typeof nowMs === 'number' ? nowMs : Date.now();
-    const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const tz = timeZone || global.JournalClock?.zone?.() || undefined;
     const delta = nowRef - then;
     if (delta < 60000) return t('journal.window.shared.status.pane.visible.text.just.now');
     const minutes = Math.floor(delta / 60000);

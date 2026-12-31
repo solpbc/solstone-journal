@@ -664,7 +664,7 @@
     let disposed = false;
     const ended = () => disposed || !!ctx.disposed;
     const nowFn = typeof ctx.now === 'function' ? ctx.now : () => Date.now();
-    const timeZone = ctx.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeZone = ctx.timeZone || global.JournalClock?.zone?.() || undefined;
 
     const state = {
       status: null,

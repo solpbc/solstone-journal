@@ -3255,7 +3255,7 @@
   function stateFor(fetchFn) {
     return {
       now: Date.now(),
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timeZone: global.JournalClock?.zone?.() || undefined,
       fetch: fetchFn,
       last: null,
       discoveryQuery: '',

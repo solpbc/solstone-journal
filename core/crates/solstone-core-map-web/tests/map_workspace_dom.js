@@ -580,7 +580,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, journalClock = null, journalFormat = null, lang, browser = undefined, intl = Intl }) {
+async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, browserDate = Date, journalClock = null, journalFormat = null, lang, browser = undefined, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-pin-offer': element('map-pin-offer'),
@@ -680,7 +680,7 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
     Number,
     String,
     Array,
-    Date,
+    Date: browserDate,
     Intl: intl,
     Promise,
     ResizeObserver,
@@ -1688,6 +1688,29 @@ test('spots that share a name are one row, which opens to each and is open again
   spots.open = true;
   const back = await open(leaves(page).state);
   assert.strictEqual(back.elements['map-view-root'].querySelector('.map-spots').open, true);
+});
+
+test('places and stays use the journal week, month and year across New Year', async () => {
+  const place = { id: '0123456789ab', label: 'room', hidden: false, area: null, words: null, dates: 0, night_dates: 0, stays: [] };
+  const open = async (route, answer) => (await run({
+    pathname: '/app/map/' + route, responses: { ['/app/map/api/' + route]: answer },
+    browserDate: class extends Date {
+      constructor(...args) { super(...(args.length ? args : [2027, 0, 1])); }
+    },
+    journalClock: { today: () => '20261231' },
+  })).elements['map-view-root'];
+  for (const view of [await open('places', { places: [place] }), await open('place/' + place.id, place)]) {
+    assert.ok(view.innerHTML.includes('/app/map/week/20261231'));
+    assert.ok(view.innerHTML.includes('/app/map/month/202612'));
+  }
+  const stays = ['20251231', '20261231'].map(day => ({
+    day, kind: 'reported', start: { day, clock: '14:00' }, end: { day, clock: '15:00' }, lasted: 3600,
+  }));
+  const view = await open('place/' + place.id, { ...place, dates: 2, first: '20251231', last: '20261231', stays });
+  const days = view.querySelectorAll('[data-place-part="day"]');
+  assert.strictEqual(days.length, 2);
+  assert.ok(days[0].textContent.includes('31') && !days[0].textContent.includes('2026'), days[0].textContent);
+  assert.ok(days[1].textContent.includes('2025'), days[1].textContent);
 });
 
 test('a place known in two years says the year at both ends', async () => {

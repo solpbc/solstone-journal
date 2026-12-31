@@ -168,6 +168,8 @@ function mountNotifications(opts = {}) {
   }
   let registered = null;
   env.window.SolViews = { register(_name, def) { registered = def; } };
+  env.runFile(path.join(staticDir, 'journal_clock.js'));
+  if (opts.clock) env.window.JournalClock.seed(opts.clock);
   env.runFile(noticesJsPath);
   if (opts.host) env.window.__solstoneNoticeHost = opts.host;
   registered.mount(ctx);
@@ -352,6 +354,20 @@ async function main() {
     await flush();
     assert.strictEqual(noticeCalls.length, 3);
     assert.ok(slot.textContent.length > 0 && !/\d/.test(slot.textContent), `unknown state is digit-free: ${slot.textContent}`);
+  });
+
+  await runner.test('notice groups and times follow the journal over New Year', async () => {
+    const clock = { tz: 'America/Denver', now_ms: Date.parse('2027-01-01T01:00Z') };
+    const items = [makeItem(ID1, { created_at: '2026-12-31T21:00Z' }), makeItem(ID2, { created_at: '2027-01-01T00:30Z' })];
+    const env = mountNotifications({ clock, fetch: async () => jsonResponse(200, {
+      protocol_version: 1, generation: 'g1', revision: 1, unread_total: 2, total: 2, items,
+    }) });
+    await flush();
+    const html = env.root.textContent;
+    assert.ok(html.includes(env.window.JournalI18n.render('journal.window.notifications.group.today')), html);
+    assert.ok(!html.includes(env.window.JournalI18n.render('journal.window.notifications.group.yesterday')), html);
+    assert.ok(html.includes('2026') && !html.includes('Jan 1, 2027'), html);
+    env.ctx.dispose();
   });
 
   await runner.test('storage adapter is instantiated once per mount using pageWin and preserves pending writes under blocked storage', async () => {
