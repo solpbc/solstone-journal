@@ -11,8 +11,10 @@ use serde_json::{Map, Value, json};
 use solstone_core_entity::hidden_participation_entity_ids;
 use solstone_core_facets::{
     ActivityRef, ExperienceHydrationContext, ExperienceRecord, HydratedActivity,
-    HydratedExperience, get_experience, hydrate_experience_with, list_experiences_in_range,
+    HydratedExperience, drop_unwritten_words, get_experience, hydrate_experience_with,
+    list_experiences_in_range,
 };
+use solstone_core_format::content::parse_jsonl_objects;
 use solstone_core_indexer_query::AdmittedCategory;
 use solstone_core_journal_io::is_day_key;
 
@@ -50,6 +52,18 @@ pub(crate) fn media_ref_allowed(media_ref: &str, snapshot: &ConnectionReadSnapsh
     }
 }
 
+/// A stored Experience as an agent reads it: not one the owner hid, and without
+/// what a delete left for the journal to write again. Take it before hydrating,
+/// which looks up the people this leaves out.
+fn readable(mut record: ExperienceRecord) -> Option<ExperienceRecord> {
+    if record.hidden {
+        return None;
+    }
+    let stored = record.clone();
+    drop_unwritten_words(&mut record, &stored);
+    Some(record)
+}
+
 /// Live-verify an indexed Experience hit at `(path, idx)` against the connection's
 /// `Facets` grant, admitted facet scope, and live `hidden: false` state.
 pub(crate) fn live_experience_for_indexed_hit(
@@ -72,17 +86,17 @@ pub(crate) fn live_experience_for_indexed_hit(
 
     let raw_bytes = crate::activity_admit::read_contained_source(journal, path)?;
     let text = String::from_utf8(raw_bytes).ok()?;
-    let target_idx = usize::try_from(idx).ok()?;
-    let line = text
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .nth(target_idx)?;
-    let record: ExperienceRecord = serde_json::from_str(line).ok()?;
-    if record.hidden || record.anchor_day != anchor_day {
+    // The index counts the lines that are records, so a damaged one has no entry.
+    let entry = parse_jsonl_objects(&text)
+        .into_iter()
+        .nth(usize::try_from(idx).ok()?)?;
+    // By its id, as one that came from a merged facet is read as this facet's.
+    let id = entry.get("id")?.as_str()?;
+    let record = get_experience(journal, &facet_dir, &anchor_day, id).ok()??;
+    if record.anchor_day != anchor_day {
         return None;
     }
-    Some((record, facet_id, facet_dir, facet_title))
+    Some((readable(record)?, facet_id, facet_dir, facet_title))
 }
 
 /// Admitted facet directory set for the current read snapshot.
@@ -122,18 +136,16 @@ pub(crate) fn live_experience_for_ref(
         &exp_ref.experience_id,
     )
     .ok()??;
-    if record.hidden {
-        return None;
-    }
-    Some((record, facet_title, admitted_dirs))
+    Some((readable(record)?, facet_title, admitted_dirs))
 }
 
 /// Filter a hydrated Experience payload strictly by every `AdmittedCategory`
 /// boundary (`Facets` + admitted facet scope, `Entities` +
 /// `hidden_participation_entity_ids`, `Places` + `places_precision`,
 /// `Photos` / `Screenshots`). An activity the owner hid is left out with its
-/// references. The Experience's own words stay: they are its record, and the owner
-/// still sees them there.
+/// references, and so are the people, photos and times that only it accounts for.
+/// The Experience's own words, places and moments stay: they are its record, and
+/// the owner still sees them there.
 pub(crate) fn filter_hydrated_experience(
     journal: &Path,
     snapshot: &ConnectionReadSnapshot,
@@ -200,6 +212,23 @@ fn filter_hydrated_experience_with(
         .flat_map(|act| &act.segment_evidence)
         .map(|seg| format!("{}/{}/{}", seg.day, seg.stream, seg.segment))
         .collect();
+    // Which activity named someone isn't always known. With every activity given,
+    // it doesn't matter.
+    let all_given = activities.len() == hydrated.hydrated.activities.len();
+    let person_given = |id: &str| {
+        let sources = hydrated.hydrated.name_sources.get(id);
+        let mut sources = sources.into_iter().flatten();
+        all_given || sources.any(|act| activity_keys.contains(&activity_key(act)))
+    };
+    let photos: BTreeSet<&str> = hydrated
+        .hydrated
+        .media
+        .iter()
+        .filter(|m| m.live && segments.contains(&m.media_ref))
+        .map(|m| m.media_ref.as_str())
+        .filter(|media_ref| media_ref_allowed(media_ref, snapshot))
+        .collect();
+    let (started_at, ended_at) = given_times(exp, &activities);
     let admitted_activities: Vec<Value> = activities
         .iter()
         .map(|act| {
@@ -235,7 +264,7 @@ fn filter_hydrated_experience_with(
             let filtered_mrefs: Vec<String> = m
                 .media_refs
                 .iter()
-                .filter(|mr| media_ref_allowed(mr, snapshot))
+                .filter(|mr| photos.contains(mr.as_str()))
                 .cloned()
                 .collect();
             let mut obj = Map::new();
@@ -259,8 +288,8 @@ fn filter_hydrated_experience_with(
     out.insert("facet".to_owned(), json!(facet_title));
     out.insert("primary_facet".to_owned(), json!(exp.primary_facet));
     out.insert("anchor_day".to_owned(), json!(exp.anchor_day));
-    out.insert("started_at".to_owned(), json!(exp.started_at));
-    out.insert("ended_at".to_owned(), json!(exp.ended_at));
+    out.insert("started_at".to_owned(), json!(started_at));
+    out.insert("ended_at".to_owned(), json!(ended_at));
     out.insert("membership_source".to_owned(), json!(exp.membership_source));
     out.insert(
         "content_kind".to_owned(),
@@ -274,7 +303,7 @@ fn filter_hydrated_experience_with(
             .hydrated
             .people
             .iter()
-            .filter(|p| !hidden_entities.contains(&p.entity_id))
+            .filter(|p| !hidden_entities.contains(&p.entity_id) && person_given(&p.entity_id))
             .map(|p| {
                 json!({
                     "entity_id": p.entity_id,
@@ -299,7 +328,7 @@ fn filter_hydrated_experience_with(
         .hydrated
         .media
         .iter()
-        .filter(|m| media_ref_allowed(&m.media_ref, snapshot))
+        .filter(|m| photos.contains(m.media_ref.as_str()))
         .map(|m| json!(m))
         .collect();
     if !allowed_media.is_empty() {
@@ -311,6 +340,39 @@ fn filter_hydrated_experience_with(
     }
 
     Value::Object(out)
+}
+
+/// When the activities and moments an agent is given began and ended, written as
+/// the store writes an activity's times: `2026-03-04T18:10:00`, local. With no time
+/// among them, the start is midnight on the Experience's day and there is no end:
+/// the stored times would tell when something it isn't given was.
+fn given_times(exp: &ExperienceRecord, activities: &[&HydratedActivity]) -> (String, String) {
+    let activities = activities
+        .iter()
+        .map(|act| (&act.started_at, &act.ended_at));
+    let moments = exp.moments.iter().map(|m| (&m.started_at, &m.ended_at));
+    let (starts, ends): (Vec<_>, Vec<_>) = activities
+        .chain(moments)
+        .map(|(start, end)| (local_minute(start), local_minute(end)))
+        .unzip();
+    let start = starts.into_iter().flatten().min().or_else(|| {
+        let day = solstone_core_time::parse_day(&exp.anchor_day)?;
+        Some(day.at(0, 0, 0, 0))
+    });
+    let end = ends.into_iter().flatten().max();
+    let written = |time: Option<jiff::civil::DateTime>| {
+        time.map_or_else(String::new, |time| {
+            time.strftime("%Y-%m-%dT%H:%M:%S").to_string()
+        })
+    };
+    (written(start), written(end))
+}
+
+/// A stored local time to the minute. A moment's is `2026-03-04 18:10`, which as
+/// text comes before any activity's of that day.
+fn local_minute(value: &str) -> Option<jiff::civil::DateTime> {
+    let minute = value.trim().get(..16)?.replace(' ', "T");
+    format!("{minute}:00").parse().ok()
 }
 
 /// Collect hydrated, category-filtered non-hidden Experiences for a week or day range.
@@ -332,22 +394,15 @@ pub(crate) fn collect_range_experiences(
         else {
             continue;
         };
-        for rec in list {
-            if !rec.hidden {
-                rows.push((
-                    rec,
-                    facet_id.clone(),
-                    facet_dir.clone(),
-                    facet_title.clone(),
-                ));
-            }
+        for rec in list.into_iter().filter_map(readable) {
+            rows.push((
+                rec,
+                facet_id.clone(),
+                facet_dir.clone(),
+                facet_title.clone(),
+            ));
         }
     }
-    rows.sort_by(|a, b| {
-        a.0.started_at
-            .cmp(&b.0.started_at)
-            .then_with(|| a.0.id.cmp(&b.0.id))
-    });
 
     if rows.is_empty() {
         return Vec::new();
@@ -378,6 +433,10 @@ pub(crate) fn collect_range_experiences(
             context.hidden_ids(),
         ));
     }
+    // By the times given. The stored ones would tell of what isn't.
+    out.sort_by_cached_key(|row| {
+        ["started_at", "id"].map(|field| row[field].as_str().unwrap_or_default().to_owned())
+    });
     out
 }
 
@@ -418,6 +477,21 @@ mod tests {
         std::fs::write(dir.join("entity.json"), Value::Object(obj).to_string()).unwrap();
     }
 
+    /// A photo and a screenshot, by stream and segment.
+    const PICTURES: [(&str, &str); 2] = [
+        ("import.image", "180500_0"),
+        ("ios_screenshots", "180600_0"),
+    ];
+
+    fn held_by((stream, segment): (&str, &str)) -> ActivityRef {
+        ActivityRef {
+            day: "20260304".to_owned(),
+            stream: stream.to_owned(),
+            id: segment.to_owned(),
+            facet: None,
+        }
+    }
+
     #[test]
     fn admitted_category_and_hidden_boundaries_are_enforced_strictly() {
         let dir = TempDir::new().unwrap();
@@ -441,7 +515,15 @@ mod tests {
         act1.insert("activity".to_owned(), json!("social"));
         act1.insert("description".to_owned(), json!("Dinner with Maya"));
         act1.insert("segments".to_owned(), json!(["180000_600"]));
+        act1.insert(
+            "participation".to_owned(),
+            json!([{"entity_id": "maya", "name": "Maya Lin", "role": "attendee", "source": "voice"}]),
+        );
         let _ = append_activity_record(dir.path(), "personal", "20260304", act1).unwrap();
+        for (stream, segment) in PICTURES {
+            seed_held(dir.path(), "personal", stream, segment, &[segment], &[]);
+            seed_picture(dir.path(), stream, segment);
+        }
 
         let mut act_work = Map::new();
         act_work.insert("id".to_owned(), json!("meeting_183000_300"));
@@ -467,6 +549,8 @@ mod tests {
                     id: "meeting_183000_300".to_owned(),
                     facet: Some("work".to_owned()),
                 },
+                held_by(PICTURES[0]),
+                held_by(PICTURES[1]),
             ],
             Some("Dinner".to_owned()),
             Some("Alex met Maya.".to_owned()),
@@ -578,8 +662,14 @@ mod tests {
             "Photos/Screenshots withheld must omit media_refs"
         );
         // Cross-facet `work` activity must be stripped when only `personal` is admitted!
-        assert_eq!(row["activities"].as_array().unwrap().len(), 1);
-        assert_eq!(row["activities"][0]["ref"]["id"], "social_180000_600");
+        let given = row["activities"].as_array().unwrap().iter();
+        let given: BTreeSet<_> = given
+            .map(|act| act["ref"]["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            given,
+            BTreeSet::from(["social_180000_600", "180500_0", "180600_0"])
+        );
 
         // 3. With Entities + Places (NamesOnly) + Photos (NO Screenshots):
         let rich_snap = snapshot_with(
@@ -891,6 +981,506 @@ mod tests {
             let segments = ["180000_600", "181000_300"];
             assert_tells(&experience, &["Dinner"], &[DINNER], &segments);
         }
+    }
+
+    /// One Experience row as the store writes it, over the activities at `segments`.
+    fn row(id: &str, title: &str, segments: &[&str]) -> Value {
+        let refs: Vec<Value> = segments
+            .iter()
+            .map(|seg| json!({"day": "20260304", "stream": "watch", "id": format!("social_{seg}")}))
+            .collect();
+        json!({
+            "id": id, "primary_facet": "personal", "anchor_day": "20260304",
+            "started_at": "2026-03-04 18:00", "ended_at": "2026-03-04 18:10",
+            "title": title, "summary": "Alex was out.", "activities": refs,
+            "revision": 1, "composed_at": "2026-03-04T20:05:00Z",
+        })
+    }
+
+    fn write_rows(root: &Path, facet: &str, lines: &[String]) {
+        let day = root.join(format!("facets/{facet}/experiences/20260304.jsonl"));
+        std::fs::create_dir_all(day.parent().unwrap()).unwrap();
+        std::fs::write(day, lines.concat()).unwrap();
+    }
+
+    /// An activity at `segment`, with `people` who took part.
+    fn seed_activity(root: &Path, segment: &str, people: &[(&str, &str)]) {
+        let id = format!("social_{segment}");
+        seed_held(root, "personal", "watch", &id, &[segment], people);
+    }
+
+    fn seed_held(
+        root: &Path,
+        facet: &str,
+        stream: &str,
+        id: &str,
+        segments: &[&str],
+        people: &[(&str, &str)],
+    ) {
+        let mut act = Map::new();
+        act.insert("id".to_owned(), json!(id));
+        act.insert("stream".to_owned(), json!(stream));
+        act.insert("activity".to_owned(), json!("meeting"));
+        act.insert("title".to_owned(), json!(format!("At {}", segments[0])));
+        let names: Vec<&str> = people.iter().map(|(_, name)| *name).collect();
+        act.insert(
+            "description".to_owned(),
+            json!(format!("With {}", names.join(" and "))),
+        );
+        act.insert("segments".to_owned(), json!(segments));
+        let part = |(id, name): &(&str, &str)| json!({"entity_id": id, "name": name, "role": "attendee", "source": "voice"});
+        act.insert(
+            "participation".to_owned(),
+            json!(people.iter().map(part).collect::<Vec<_>>()),
+        );
+        let _ = append_activity_record(root, facet, "20260304", act).unwrap();
+    }
+
+    fn seed_picture(root: &Path, stream: &str, segment: &str) {
+        let at = root.join("chronicle/20260304").join(stream).join(segment);
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::write(at.join("original.jpg"), b"jpeg").unwrap();
+    }
+
+    fn hide(root: &Path, id: &str) {
+        solstone_core_facets::set_activity_hidden(
+            root,
+            "personal",
+            "20260304",
+            id,
+            true,
+            "owner",
+            None,
+            "2026-03-04T21:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    /// Places are only ever given with the whole journal.
+    fn personal_with(
+        root: &Path,
+        categories: &[AdmittedCategory],
+    ) -> (ConnectionReadSnapshot, String) {
+        let id = solstone_core_facets::observe_facet_write_identity(root, "personal").unwrap();
+        if categories.contains(&AdmittedCategory::Places) {
+            let precision = Some(PlacesPrecision::NamesOnly);
+            let scope = ConnectionScope::WholeJournal;
+            return (snapshot_with(categories, precision, scope), id);
+        }
+        let scope = ConnectionScope::ChosenFacets {
+            ids: BTreeSet::from([id.clone()]),
+        };
+        (snapshot_with(categories, None, scope), id)
+    }
+
+    /// The week's Experiences, for a connection given Personal and `categories`.
+    fn week(root: &Path, categories: &[AdmittedCategory]) -> Vec<Value> {
+        let (snapshot, id) = personal_with(root, categories);
+        let principal = DispatchPrincipal {
+            connection: "bearer:test",
+            agent_identity: "test-agent",
+        };
+        let facets = [(id, "personal".to_owned(), "Personal".to_owned())];
+        collect_range_experiences(root, principal, &snapshot, &facets, "20260301", "20260307")
+    }
+
+    /// The day's one Experience each way it is read: in a week, from a search hit
+    /// and by its own reference.
+    fn each_way(root: &Path, categories: &[AdmittedCategory]) -> [Value; 3] {
+        let mut listed = week(root, categories);
+        assert_eq!(listed.len(), 1);
+        let mut listed = listed.remove(0);
+        listed.as_object_mut().unwrap().remove("reference");
+        let (snapshot, facet_id) = personal_with(root, categories);
+        let dirs = admitted_facet_dirs(root, &snapshot);
+        let read = |record: ExperienceRecord, title: &str| {
+            let hydrated = solstone_core_facets::hydrate_experience(root, record, None);
+            filter_hydrated_experience(root, &snapshot, &dirs, &hydrated, title, None)
+        };
+        let path = "facets/personal/experiences/20260304.jsonl";
+        let (found, _, _, title) =
+            live_experience_for_indexed_hit(root, &snapshot, path, 0).unwrap();
+        let hit = read(found, &title);
+        let reference = ExperienceReference {
+            facet_id,
+            facet_dir: "personal".to_owned(),
+            anchor_day: "20260304".to_owned(),
+            experience_id: listed["id"].as_str().unwrap().to_owned(),
+        };
+        let (record, title, _) = live_experience_for_ref(root, &snapshot, &reference).unwrap();
+        [listed, hit, read(record, &title)]
+    }
+
+    /// `field` of each item in `experience`'s `list`, which may be left out.
+    fn each<'a>(experience: &'a Value, list: &str, field: &str) -> Vec<&'a str> {
+        let items = experience[list].as_array().into_iter().flatten();
+        items.map(|item| item[field].as_str().unwrap()).collect()
+    }
+
+    fn personal() -> TempDir {
+        let dir = TempDir::new().unwrap();
+        for (name, title) in [("personal", "Personal"), ("health", "Health")] {
+            create_facet(dir.path(), name, title, "", "#6366f1", "✨", None).unwrap();
+        }
+        dir
+    }
+
+    fn assert_pictures(root: &Path, segments: &[&str]) {
+        let named: Vec<_> = segments
+            .iter()
+            .map(|segment| format!("20260304/import.image/{segment}"))
+            .collect();
+        for experience in each_way(root, &[AdmittedCategory::Facets, AdmittedCategory::Photos]) {
+            assert_eq!(each(&experience, "media", "media_ref"), named);
+            let moment = &experience["moments"][0];
+            assert_eq!(moment["media_refs"], json!(named));
+        }
+    }
+
+    #[test]
+    fn a_photo_that_was_deleted_or_is_private_isnt_named() {
+        let dir = personal();
+        let root = dir.path();
+        // The last one's folder went to the trash.
+        let pictures = [
+            ("import.image", "180500_0"),
+            ("photos", "180600_0"),
+            ("import.image", "180700_0"),
+        ];
+        let mut dinner = row("exp_dinner", "Dinner", &[]);
+        for (stream, segment) in pictures {
+            seed_held(root, "personal", stream, segment, &[segment], &[]);
+            seed_picture(root, stream, segment);
+        }
+        dinner["activities"] = json!(pictures.map(held_by));
+        dinner["moments"] = json!([{
+            "id": "m1", "started_at": "2026-03-04 18:00", "ended_at": "2026-03-04 18:10",
+            "summary": "Alex took photos.", "activity_refs": [], "segment_refs": [],
+            "media_refs": pictures.map(|(stream, segment)| format!("20260304/{stream}/{segment}")),
+        }]);
+        write_rows(root, "personal", &[format!("{dinner}\n")]);
+        std::fs::write(
+            root.join("chronicle/20260304/photos/180600_0/library_photo_result.json"),
+            r#"{"status":"private"}"#,
+        )
+        .unwrap();
+        std::fs::remove_dir_all(root.join("chronicle/20260304/import.image/180700_0")).unwrap();
+        assert_pictures(root, &["180500_0"]);
+    }
+
+    #[test]
+    fn a_photo_goes_with_an_activity_that_is_given() {
+        let dir = personal();
+        let root = dir.path();
+        for segment in ["180500_0", "180800_0", "180900_0"] {
+            seed_picture(root, "import.image", segment);
+        }
+        // The first picture is in both of Personal's activities.
+        for (facet, id, segments) in [
+            ("personal", "dinner", &["180500_0"][..]),
+            ("personal", "clinic", &["180500_0", "180800_0"][..]),
+            ("health", "checkup", &["180900_0"][..]),
+        ] {
+            seed_held(root, facet, "import.image", id, segments, &[]);
+        }
+        let mut evening = row("exp_evening", "Evening", &[]);
+        evening["activities"] = json!([
+            {"day": "20260304", "stream": "import.image", "id": "dinner"},
+            {"day": "20260304", "stream": "import.image", "id": "clinic"},
+            {"day": "20260304", "stream": "import.image", "id": "checkup", "facet": "health"},
+        ]);
+        evening["moments"] = json!([{
+            "id": "m1", "started_at": "2026-03-04 18:00", "ended_at": "2026-03-04 18:10",
+            "summary": "Alex took photos.", "activity_refs": [], "segment_refs": [],
+            "media_refs": [
+                "20260304/import.image/180500_0",
+                "20260304/import.image/180800_0",
+                "20260304/import.image/180900_0",
+            ],
+        }]);
+        write_rows(root, "personal", &[format!("{evening}\n")]);
+        assert_pictures(root, &["180500_0", "180800_0"]);
+        hide(root, "clinic");
+        assert_pictures(root, &["180500_0"]);
+    }
+
+    #[test]
+    fn a_person_is_listed_for_an_activity_that_is_given() {
+        const MAYA: (&str, &str) = ("maya", "Maya Lin");
+        const NOOR: (&str, &str) = ("noor", "Noor Haddad");
+        let categories = [AdmittedCategory::Facets, AdmittedCategory::Entities];
+        // The clinic in the same facet, then in one that isn't given.
+        for facet in ["personal", "health"] {
+            let dir = personal();
+            let root = dir.path();
+            for (id, name) in [MAYA, NOOR, ("ravi", "Ravi Sen")] {
+                seed_person(root, id, name, false);
+            }
+            seed_activity(root, "180000_600", &[MAYA]);
+            seed_held(
+                root,
+                facet,
+                "watch",
+                "clinic",
+                &["183000_300"],
+                &[MAYA, NOOR],
+            );
+            let mut evening = row("exp_evening", "Evening", &["180000_600"]);
+            let clinic =
+                json!({"day": "20260304", "stream": "watch", "id": "clinic", "facet": facet});
+            evening["activities"].as_array_mut().unwrap().push(clinic);
+            // Neither activity says Ravi was there, so which one it was from isn't known.
+            evening["entity_refs"] = json!(["maya", "noor", "ravi"]);
+            write_rows(root, "personal", &[format!("{evening}\n")]);
+            if facet == "personal" {
+                for experience in each_way(root, &categories) {
+                    let people = each(&experience, "people", "entity_id");
+                    assert_eq!(people, ["maya", "noor", "ravi"]);
+                }
+                hide(root, "clinic");
+            }
+            for experience in each_way(root, &categories) {
+                let people = each(&experience, "people", "entity_id");
+                assert_eq!(people, ["maya"], "the clinic in {facet}");
+            }
+        }
+    }
+
+    fn assert_times(root: &Path, started_at: &str, ended_at: &str) {
+        for experience in each_way(root, &[AdmittedCategory::Facets]) {
+            let times = (&experience["started_at"], &experience["ended_at"]);
+            assert_eq!(times, (&json!(started_at), &json!(ended_at)));
+        }
+    }
+
+    /// Dinner from 18:00 to 18:10, and the clinic from 17:00 to 19:00 in `facet`.
+    /// The stored times are those of both.
+    fn dinner_after_the_clinic(root: &Path, facet: &str, moments: Value) {
+        seed_activity(root, "180000_600", &[]);
+        seed_held(root, facet, "watch", "clinic", &["170000_7200"], &[]);
+        let mut evening = row("exp_evening", "Evening", &["180000_600"]);
+        let clinic = json!({"day": "20260304", "stream": "watch", "id": "clinic", "facet": facet});
+        evening["activities"].as_array_mut().unwrap().push(clinic);
+        evening["started_at"] = json!("2026-03-04T17:00:00");
+        evening["ended_at"] = json!("2026-03-04T19:00:00");
+        evening["moments"] = moments;
+        write_rows(root, "personal", &[format!("{evening}\n")]);
+    }
+
+    #[test]
+    fn the_times_of_an_experience_are_those_of_the_activities_that_are_given() {
+        let dir = personal();
+        let root = dir.path();
+        dinner_after_the_clinic(root, "personal", json!([]));
+        assert_times(root, "2026-03-04T17:00:00", "2026-03-04T19:00:00");
+        hide(root, "clinic");
+        assert_times(root, "2026-03-04T18:00:00", "2026-03-04T18:10:00");
+
+        let dir = personal();
+        dinner_after_the_clinic(dir.path(), "health", json!([]));
+        assert_times(dir.path(), "2026-03-04T18:00:00", "2026-03-04T18:10:00");
+    }
+
+    /// A moment's times are written another way, which as text comes before any
+    /// activity's.
+    #[test]
+    fn the_times_of_an_experience_take_in_its_moments() {
+        let dir = personal();
+        let root = dir.path();
+        let moments = json!([{
+            "id": "m1", "started_at": "2026-03-04 18:05", "ended_at": "2026-03-04 18:40",
+            "summary": "Alex walked home.",
+        }]);
+        dinner_after_the_clinic(root, "personal", moments);
+        hide(root, "clinic");
+        assert_times(root, "2026-03-04T18:00:00", "2026-03-04T18:40:00");
+    }
+
+    #[test]
+    fn an_experience_with_nothing_given_that_has_a_time_starts_at_midnight() {
+        let dir = personal();
+        let root = dir.path();
+        dinner_after_the_clinic(root, "personal", json!([]));
+        hide(root, "clinic");
+        hide(root, "social_180000_600");
+        assert_times(root, "2026-03-04T00:00:00", "");
+    }
+
+    /// By the times the agent is sent: the stored ones would tell that something
+    /// it isn't given came first.
+    #[test]
+    fn a_week_lists_its_experiences_by_the_times_it_gives() {
+        let dir = personal();
+        let root = dir.path();
+        dinner_after_the_clinic(root, "personal", json!([]));
+        seed_activity(root, "173000_600", &[]);
+        let day = root.join("facets/personal/experiences/20260304.jsonl");
+        let mut walk = row("exp_walk", "Walk", &["173000_600"]);
+        walk["started_at"] = json!("2026-03-04T17:30:00");
+        walk["ended_at"] = json!("2026-03-04T17:40:00");
+        let evening = std::fs::read_to_string(&day).unwrap();
+        std::fs::write(&day, format!("{evening}{walk}\n")).unwrap();
+        let order = || -> Vec<String> {
+            let listed = week(root, &[AdmittedCategory::Facets]);
+            let ids = listed.iter().map(|one| one["id"].as_str().unwrap());
+            ids.map(str::to_owned).collect()
+        };
+        assert_eq!(order(), ["exp_evening", "exp_walk"]);
+        hide(root, "clinic");
+        assert_eq!(order(), ["exp_walk", "exp_evening"]);
+    }
+
+    /// The real delete, on an Experience the journal wrote. A title the owner wrote
+    /// is theirs, and stays.
+    #[test]
+    fn what_a_delete_left_for_the_journal_to_write_again_isnt_told() {
+        const TITLE: &str = "Dinner, then the Grove Street clinic";
+        let all = [
+            AdmittedCategory::Facets,
+            AdmittedCategory::Entities,
+            AdmittedCategory::Places,
+        ];
+        for own_title in [false, true] {
+            let dir = personal();
+            let root = dir.path();
+            for (id, name) in [("maya", "Maya Lin"), ("noor", "Noor Haddad")] {
+                seed_person(root, id, name, false);
+            }
+            for segment in ["180000_600", "183000_300"] {
+                let at = root.join("chronicle/20260304/watch").join(segment);
+                std::fs::create_dir_all(&at).unwrap();
+                std::fs::write(at.join("stream.json"), "{}").unwrap();
+            }
+            seed_activity(root, "180000_600", &[("maya", "Maya Lin")]);
+            seed_activity(root, "183000_300", &[("noor", "Noor Haddad")]);
+            let mut evening = row("exp_evening", TITLE, &["180000_600", "183000_300"]);
+            evening["entity_refs"] = json!(["maya", "noor"]);
+            evening["locations"] = json!(["Grove Street"]);
+            evening["owner_holds"] = json!({"title": own_title});
+            write_rows(root, "personal", &[format!("{evening}\n")]);
+            for before in each_way(root, &all) {
+                assert_eq!(before["title"], TITLE);
+                assert_eq!(before["locations"], json!(["Grove Street"]));
+                assert_eq!(each(&before, "people", "entity_id"), ["maya", "noor"]);
+            }
+
+            std::fs::remove_dir_all(root.join("chronicle/20260304/watch/183000_300")).unwrap();
+            let [day, stream, segment] = ["20260304", "watch", "183000_300"].map(str::to_owned);
+            let acts = root.join("facets/personal/activities/20260304.jsonl");
+            let kept: String = std::fs::read_to_string(&acts)
+                .unwrap()
+                .lines()
+                .filter(|line| !line.contains("183000_300"))
+                .map(|line| format!("{line}\n"))
+                .collect();
+            std::fs::write(&acts, kept).unwrap();
+            let cut = solstone_core_facets::cascade_experiences_for_removed_segments(
+                root,
+                &[(day.clone(), stream.clone(), segment)],
+                &[(
+                    day,
+                    "personal".to_owned(),
+                    stream,
+                    "social_183000_300".to_owned(),
+                )],
+                &[],
+                solstone_core_facets::CutBy::Trash("t1"),
+                &mut solstone_core_facets::ExperienceDays::default(),
+                "2026-03-04T22:00:00Z",
+            )
+            .unwrap();
+            assert_eq!(cut.changed_files.len(), 1, "{cut:?}");
+            for after in each_way(root, &all) {
+                assert_eq!(after["title"], if own_title { TITLE } else { "" });
+                assert_eq!(after.get("locations"), None);
+                assert_eq!(after.get("people"), None);
+                assert!(!after.to_string().contains("Noor"), "{after}");
+                assert_eq!(after["activities"][0]["title"], "At 180000_600");
+            }
+        }
+    }
+
+    #[test]
+    fn a_line_that_cant_be_read_doesnt_shift_which_experience_a_hit_is() {
+        let dir = personal();
+        let root = dir.path();
+        let rows = [
+            row("exp_first", "First", &[]),
+            row("exp_second", "Second", &[]),
+        ];
+        let path = "facets/personal/experiences/20260304.jsonl";
+        let (snapshot, _) = personal_with(root, &[AdmittedCategory::Facets]);
+        for lines in [
+            vec![format!("{}\n", rows[0]), format!("{}\n", rows[1])],
+            vec![
+                "{\"id\": \"exp_torn\n".to_owned(),
+                format!("{}\n", rows[0]),
+                format!("{}\n", rows[1]),
+            ],
+            vec![
+                "\n".to_owned(),
+                "[1]\n".to_owned(),
+                format!("{}\n", rows[0]),
+                format!("{}\n", rows[1]),
+            ],
+        ] {
+            write_rows(root, "personal", &lines);
+            let text = lines.concat();
+            let indexed = solstone_core_format::content::produce_chunks(
+                solstone_core_format::content::Family::Experience,
+                path,
+                &text,
+            );
+            assert_eq!(indexed.chunks.len(), 2, "{text}");
+            let ids: Vec<Option<String>> = (0..2)
+                .map(|idx| {
+                    live_experience_for_indexed_hit(root, &snapshot, path, idx)
+                        .map(|(record, ..)| record.id)
+                })
+                .collect();
+            assert_eq!(
+                ids,
+                [Some("exp_first".to_owned()), Some("exp_second".to_owned())],
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_hit_on_an_experience_from_a_merged_facet_reads_it_where_it_is_now() {
+        let dir = personal();
+        let root = dir.path();
+        let merged = "123e4567-e89b-42d3-a456-426614174009";
+        let (snapshot, id) = personal_with(root, &[AdmittedCategory::Facets]);
+        std::fs::write(
+            root.join("facets/retired.json"),
+            json!({"names": {"old": {"state": "merged", "id": merged, "successor": id}}})
+                .to_string(),
+        )
+        .unwrap();
+        seed_activity(root, "180000_600", &[]);
+        let mut moved = row("exp_moved", "Beacon", &["180000_600"]);
+        moved["primary_facet"] = json!("old");
+        moved["destination_id"] = json!(merged);
+        write_rows(
+            root,
+            "personal",
+            &["{torn\n".to_owned(), format!("{moved}\n")],
+        );
+        let path = "facets/personal/experiences/20260304.jsonl";
+        // The torn line isn't counted, so the first entry is the moved one.
+        let record = [0, 1]
+            .into_iter()
+            .find_map(|idx| live_experience_for_indexed_hit(root, &snapshot, path, idx))
+            .unwrap()
+            .0;
+        assert_eq!(record.primary_facet, "personal");
+        let dirs = BTreeSet::from(["personal".to_owned()]);
+        let hydrated = solstone_core_facets::hydrate_experience(root, record, None);
+        let experience =
+            filter_hydrated_experience(root, &snapshot, &dirs, &hydrated, "Personal", None);
+        assert_eq!(experience["activities"][0]["title"], "At 180000_600");
     }
 
     fn seed_experience(root: &Path, day: &str, segment: &str, people: &[&str]) {
