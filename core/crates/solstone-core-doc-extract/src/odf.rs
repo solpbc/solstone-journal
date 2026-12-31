@@ -30,6 +30,7 @@ use crate::sniff::{
 use crate::{BackendOutcome, DocumentFormat, ExtractError, ExtractLimits, RawExtraction};
 
 const MAX_XML_DEPTH: usize = 256;
+const MAX_LIST_INDENT: usize = 16;
 const MAX_ODF_COLS: usize = 256;
 const MAX_TEXT_SPACE_RUN: usize = 256;
 
@@ -245,6 +246,7 @@ struct OdfParser<'a> {
     // Stop cleanly when sequential content already exceeds cell/output cap.
     stopped_early: bool,
     any_truncated: bool,
+    emitted: usize,
 }
 
 impl<'a> OdfParser<'a> {
@@ -271,6 +273,7 @@ impl<'a> OdfParser<'a> {
             skip_depth: 0,
             stopped_early: false,
             any_truncated: false,
+            emitted: 0,
         }
     }
 
@@ -309,8 +312,13 @@ impl<'a> OdfParser<'a> {
             self.notes_blocks.push(plain.trim().to_owned());
         } else {
             self.flush_pending_slide_heading();
+            self.emitted = self.emitted.saturating_add(plain.len() + 2);
             self.md_blocks.push(md);
             self.plain_blocks.push(plain);
+            if self.emitted > self.limits.max_output_chars.saturating_mul(4) {
+                self.stopped_early = true;
+                self.any_truncated = true;
+            }
         }
     }
 
@@ -343,7 +351,7 @@ impl<'a> OdfParser<'a> {
         }
 
         if let Some(is_first) = self.list_item_first_para.last_mut() {
-            let indent = "  ".repeat(self.list_depth.saturating_sub(1));
+            let indent = "  ".repeat(self.list_depth.saturating_sub(1).min(MAX_LIST_INDENT));
             if *is_first {
                 *is_first = false;
                 self.emit_block(format!("{indent}- {text}"), text);
@@ -489,9 +497,9 @@ impl<'a> OdfParser<'a> {
         Ok(())
     }
 
-    fn finish_table(&mut self) {
+    fn finish_table(&mut self) -> Result<(), ExtractError> {
         let Some(table) = self.tables.pop() else {
-            return;
+            return Ok(());
         };
         if table.truncated_cols {
             self.any_truncated = true;
@@ -511,19 +519,22 @@ impl<'a> OdfParser<'a> {
             }
         }
         if table.rows.is_empty() {
-            return;
+            return Ok(());
         }
 
         let (md_table, plain_table) = render_gfm_table(&table.rows);
 
         // If this was a nested table inside an outer table cell, fold its text
         // into the enclosing cell rather than corrupting outer table structure.
+        if !self.tables.is_empty() {
+            self.charge_expanded_chars(plain_table.len())?;
+        }
         if let Some(outer) = self.tables.last_mut()
             && let Some(row) = outer.current_row.as_mut()
             && let Some(cell) = row.current_cell.as_mut()
         {
             cell.paragraphs.push(plain_table.replace('\n', "; "));
-            return;
+            return Ok(());
         }
 
         if self.format == DocumentFormat::Ods
@@ -537,6 +548,7 @@ impl<'a> OdfParser<'a> {
         } else {
             self.emit_block(md_table, plain_table);
         }
+        Ok(())
     }
 
     fn finish_slide(&mut self) {
@@ -647,7 +659,7 @@ fn parse_odf_content(
     // Close any unclosed tables/blocks cleanly.
     parser.flush_block();
     while !parser.tables.is_empty() {
-        parser.finish_table();
+        parser.finish_table()?;
     }
     parser.finish_slide();
 
@@ -674,6 +686,7 @@ fn parse_odf_master_styles(
     let mut para_buf = String::new();
     let mut total_chars = 0usize;
     let mut blocks: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
 
     loop {
         buf.clear();
@@ -800,7 +813,7 @@ fn parse_odf_master_styles(
                     in_para = false;
                     if !para_has_dynamic_field {
                         let clean = normalize_odf_paragraph(&para_buf);
-                        if !clean.is_empty() && !blocks.contains(&clean) {
+                        if !clean.is_empty() && seen.insert(clean.clone()) {
                             blocks.push(clean);
                         }
                     }
@@ -1011,7 +1024,7 @@ fn handle_end_element(parser: &mut OdfParser<'_>, local: &[u8]) -> Result<(), Ex
     } else if local.eq_ignore_ascii_case(b"table-row") {
         parser.finish_row()?;
     } else if local.eq_ignore_ascii_case(b"table") {
-        parser.finish_table();
+        parser.finish_table()?;
     } else if local.eq_ignore_ascii_case(b"list-item") {
         parser.list_item_first_para.pop();
     } else if local.eq_ignore_ascii_case(b"list") {
@@ -1096,7 +1109,7 @@ fn local_name_eq(raw: &[u8], expected: &[u8]) -> bool {
 }
 
 fn attr_value_local(e: &BytesStart<'_>, expected_local: &[u8]) -> Option<String> {
-    for attr in e.attributes().flatten() {
+    for attr in e.attributes().with_checks(false).flatten() {
         if local_name_eq(attr.key.as_ref(), expected_local)
             && let Ok(val) = attr.normalized_value(quick_xml::XmlVersion::Implicit1_0)
         {

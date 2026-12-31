@@ -111,6 +111,14 @@ pub enum DocumentFormat {
 }
 
 impl DocumentFormat {
+    /// Whether `office_oxide` reads it.
+    fn is_office(self) -> bool {
+        matches!(
+            self,
+            Self::Docx | Self::Xlsx | Self::Xlsb | Self::Pptx | Self::Doc | Self::Xls | Self::Ppt
+        )
+    }
+
     /// Canonical lowercase file extension without a leading dot.
     #[must_use]
     pub const fn extension(self) -> &'static str {
@@ -521,10 +529,16 @@ pub(crate) fn extract_with_backend(
     }
 }
 
+/// Longest notice kept, and how many of them. Each one is searched and compared
+/// with the others, so a document can't be allowed to make up millions.
+const MAX_NOTICE_BYTES: usize = 512;
+const MAX_NOTICES: usize = 64;
+const MAX_TITLE_CHARS: usize = 1024;
+
 fn finalize_extraction(raw: RawExtraction, limits: &ExtractLimits) -> ExtractOutcome {
     let title = raw
         .title
-        .map(|value| value.trim().to_owned())
+        .map(|value| truncate_chars(value.trim(), MAX_TITLE_CHARS).0)
         .filter(|value| !value.is_empty());
 
     let mut warnings: Vec<String> = raw
@@ -533,9 +547,16 @@ fn finalize_extraction(raw: RawExtraction, limits: &ExtractLimits) -> ExtractOut
         .filter_map(|warning| sanitize_warning(&warning))
         .collect();
 
-    let (markdown_clean, md_notices) = strip_upstream_notices(&raw.markdown);
-    let (plain_clean, plain_notices) = strip_upstream_notices(&raw.plain_text);
-    for notice in md_notices.into_iter().chain(plain_notices) {
+    // Only the Office parser writes notices into its text. A line like one of
+    // them in any other document is that document's own text.
+    let clean = |text: String| match raw.format.is_office() {
+        true => strip_upstream_notices(&text),
+        false => (text, Vec::new()),
+    };
+    let (markdown_clean, md_notices) = clean(raw.markdown);
+    let (plain_clean, plain_notices) = clean(raw.plain_text);
+    let first = |notices: Vec<String>| notices.into_iter().take(MAX_NOTICES);
+    for notice in first(md_notices).chain(first(plain_notices)) {
         if let Some(clean) = sanitize_warning(&notice)
             && !warnings.contains(&clean)
         {
@@ -585,14 +606,14 @@ fn truncate_chars(text: &str, max_chars: usize) -> (String, bool) {
 }
 
 /// Strip in-band diagnostic bracket lines emitted by upstream parsers (such as
-/// lines referencing `office_oxide::`) so they never appear as document text or
+/// lines referencing `office_oxide::limits::`) so they never appear as document text or
 /// fake non-empty output.
 pub(crate) fn strip_upstream_notices(text: &str) -> (String, Vec<String>) {
     let mut kept = Vec::new();
     let mut notices = Vec::new();
     for line in text.lines() {
         let trimmed = line.trim();
-        let is_upstream_notice = trimmed.contains("office_oxide::")
+        let is_upstream_notice = trimmed.contains("office_oxide::limits::")
             || (trimmed.starts_with('[')
                 && trimmed.ends_with(']')
                 && (trimmed.contains("output truncated:")
@@ -614,6 +635,7 @@ pub(crate) fn sanitize_warning(raw: &str) -> Option<String> {
     if trimmed.is_empty() {
         return None;
     }
+    let trimmed = &trimmed[..trimmed.floor_char_boundary(MAX_NOTICE_BYTES)];
     let mut cleaned = trimmed.to_owned();
     while let Some(start) = cleaned.find("(office_oxide::") {
         if let Some(rel_end) = cleaned[start..].find(')') {

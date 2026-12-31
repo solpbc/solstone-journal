@@ -140,6 +140,20 @@ pub(crate) fn find_zip_entry_case_insensitive(
     None
 }
 
+/// Every entry's lookup name once, the first of equal names.
+pub(crate) fn zip_names(
+    archive: &zip::ZipArchive<Cursor<&[u8]>>,
+) -> std::collections::HashMap<String, usize> {
+    let mut names = std::collections::HashMap::new();
+    for idx in 0..archive.len() {
+        if let Some(Ok(name)) = archive.name_for_index(idx) {
+            let name = normalize_zip_path(&name).to_ascii_lowercase();
+            names.entry(name).or_insert(idx);
+        }
+    }
+    names
+}
+
 pub(crate) fn find_all_zip_entries_case_insensitive(
     archive: &zip::ZipArchive<Cursor<&[u8]>>,
     target_lower: &str,
@@ -354,7 +368,7 @@ fn check_manifest_root_entry(e: &BytesStart<'_>) -> Option<DocumentFormat> {
     }
     let mut full_path: Option<String> = None;
     let mut media_type: Option<String> = None;
-    for attr in e.attributes().flatten() {
+    for attr in e.attributes().with_checks(false).flatten() {
         let key = attr.key.as_ref();
         let attr_local = match key.iter().rposition(|&b| b == b':') {
             Some(idx) => &key[idx + 1..],
