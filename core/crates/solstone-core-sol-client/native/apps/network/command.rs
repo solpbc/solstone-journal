@@ -373,6 +373,11 @@ pub fn private_link_setup(ctx: CommandContext<'_>) -> CommandOutput {
         Ok(value) => value,
         Err(error) => return stderr(error, 1),
     };
+    // A wait of nothing between reads never waits at all.
+    if poll_interval <= 0.0 {
+        let number = render_for(locale, "journal.cli.client.network.option.float", &[]);
+        return stderr(format!("{number} --poll-interval > 0"), 1);
+    }
     let state = match request_json(
         locale,
         ctx,
@@ -1299,7 +1304,9 @@ fn parse_float_option(locale: &str, value: Option<&str>, default: f64) -> Result
     match value {
         Some(value) => value
             .parse::<f64>()
-            .map_err(|_error| render_for(locale, "journal.cli.client.network.option.float", &[])),
+            .ok()
+            .filter(|seconds| Duration::try_from_secs_f64(seconds.abs()).is_ok())
+            .ok_or_else(|| render_for(locale, "journal.cli.client.network.option.float", &[])),
         None => Ok(default),
     }
 }
@@ -2097,6 +2104,34 @@ mod pair_and_status_tests {
             },
             result: Ok(ok_json(body)),
         }
+    }
+
+    #[test]
+    fn private_link_setup_is_not_sent_with_a_poll_interval_that_never_waits() {
+        let env = BTreeMap::new();
+        for interval in ["0", "0.0", "-1", "-0", "nan", "inf", "1e300"] {
+            let args = ["--poll-interval".to_owned(), interval.to_owned()];
+            let transport = ScriptedHttpTransport::new(vec![]);
+            let output = private_link_setup(ctx(&args, &env, &transport, None));
+            assert_eq!(output.exit, 1, "{interval}");
+            assert_eq!(output.stdout, "", "{interval}");
+            assert_ne!(output.stderr, "", "{interval}");
+            transport.assert_done();
+        }
+
+        let args = ["--poll-interval".to_owned(), "0.5".to_owned()];
+        let seam = Rc::new(ScriptedConfirm {
+            is_tty: false,
+            reply: None,
+            events: Rc::default(),
+        });
+        let state = network_state_call(json!({"free_private_network": true}));
+        let transport = ScriptedHttpTransport::new(vec![state]);
+        let output = with_interactive_confirm_seam(seam, || {
+            private_link_setup(ctx(&args, &env, &transport, None))
+        });
+        assert_eq!(output.exit, 1);
+        transport.assert_done();
     }
 
     #[test]
