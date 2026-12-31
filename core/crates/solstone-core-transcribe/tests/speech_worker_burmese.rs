@@ -448,6 +448,7 @@ mod desktop {
                                 end_sample: req.samples_len,
                                 confidence: None,
                             }],
+                            suppression: None,
                         },
                         "v1-ctc-only" => DecodePayload {
                             precision: NativePrecision::TokenOnset,
@@ -458,6 +459,7 @@ mod desktop {
                                 end_sample: 8000,
                                 confidence: None,
                             }],
+                            suppression: None,
                         },
                         _ => normalized_omnilingual_payload(&[("မ", 0.20)], req.samples_len),
                     };

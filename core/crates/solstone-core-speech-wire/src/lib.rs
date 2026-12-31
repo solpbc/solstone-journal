@@ -48,8 +48,8 @@ pub use protocol::{
     AdapterKind, COHERE_LANGUAGE_TAGS, CloseAck, CloseRequest, DecodePayload, DecodeRequest,
     DecodeResponseHeader, DecodedFragment, ErrorCode, ErrorResponse, HelperProtocol,
     LOW_RAM_HOST_THRESHOLD_BYTES, MemoryProfile, ModelMember, ModelRole, NativePrecision,
-    OpenRequest, ReadyResponse, ValidationError, VerifiedMemberDigest, is_safe_plain_filename,
-    is_valid_cohere_language_tag, is_valid_profile_id, is_valid_sha256_hex,
+    OpenRequest, ReadyResponse, Suppression, ValidationError, VerifiedMemberDigest,
+    is_safe_plain_filename, is_valid_cohere_language_tag, is_valid_profile_id, is_valid_sha256_hex,
     max_fragments_for_window, resolve_memory_profile, validate_decode_payload,
     validate_open_request, validate_ready_response, validate_ready_response_with_cap,
 };
@@ -816,6 +816,7 @@ mod tests {
                     confidence: None,
                 },
             ],
+            suppression: None,
         };
         let err = validate_decode_payload(&blank_frag, 16_000).unwrap_err();
         assert!(!err.to_string().contains(sentinel));
@@ -829,6 +830,7 @@ mod tests {
                 end_sample: 0,
                 confidence: None,
             }],
+            suppression: None,
         };
         let err = validate_decode_payload(&untrimmed, 16_000).unwrap_err();
         assert!(!err.to_string().contains(sentinel));
@@ -842,6 +844,7 @@ mod tests {
                 end_sample: 0,
                 confidence: None,
             }],
+            suppression: None,
         };
         let err = validate_decode_payload(&non_nfc, 16_000).unwrap_err();
         assert!(!err.to_string().contains(sentinel));
@@ -855,6 +858,7 @@ mod tests {
                 end_sample: 0,
                 confidence: None,
             }],
+            suppression: None,
         };
         let err = validate_decode_payload(&mismatch, 16_000).unwrap_err();
         assert!(!err.to_string().contains(sentinel));
@@ -2288,5 +2292,51 @@ mod tests {
             td_req.language_tag = Some("en".to_owned());
             assert!(validate_open_request(&td_req).is_err());
         }
+    }
+
+    #[test]
+    fn suppression_is_optional_on_the_wire_and_only_rides_an_empty_window() {
+        // A published v1-v3 worker never sends the field.
+        let legacy: DecodePayload =
+            serde_json::from_str(r#"{"precision":"word_interval","text":"","fragments":[]}"#)
+                .unwrap();
+        assert_eq!(legacy.suppression, None);
+        // `None` serializes exactly as before.
+        assert_eq!(
+            serde_json::to_string(&legacy).unwrap(),
+            r#"{"precision":"word_interval","text":"","fragments":[]}"#
+        );
+        for (wire, value) in [
+            ("silence", Suppression::Silence),
+            ("runaway", Suppression::Runaway),
+            ("max_tokens", Suppression::MaxTokens),
+        ] {
+            let json = format!(
+                r#"{{"precision":"word_interval","text":"","fragments":[],"suppression":"{wire}"}}"#
+            );
+            let payload: DecodePayload = serde_json::from_str(&json).unwrap();
+            assert_eq!(payload.suppression, Some(value));
+            assert_eq!(serde_json::to_string(&payload).unwrap(), json);
+            validate_decode_payload(&payload, 16_000).unwrap();
+        }
+        assert!(
+            serde_json::from_str::<DecodePayload>(
+                r#"{"precision":"word_interval","text":"","fragments":[],"suppression":"loop"}"#
+            )
+            .is_err()
+        );
+
+        let with_text = DecodePayload {
+            precision: NativePrecision::WordInterval,
+            text: "hi".to_owned(),
+            fragments: vec![DecodedFragment {
+                join: "hi".to_owned(),
+                start_sample: 0,
+                end_sample: 1_600,
+                confidence: None,
+            }],
+            suppression: Some(Suppression::Runaway),
+        };
+        assert!(validate_decode_payload(&with_text, 16_000).is_err());
     }
 }

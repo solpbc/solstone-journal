@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Desktop-only recording-scoped `SPCH` v1 speech recognizer adapter.
+//! Desktop-only `SPCH` v1 speech recognizer adapter.
 //!
-//! Spawns one isolated `solstone-speech-worker` subprocess per recording via
+//! Runs an isolated `solstone-speech-worker` subprocess through
 //! `solstone-core-speech-wire::SpeechWorkerSession`, reuses it across every
-//! retained interval and bounded acoustic window, holds BOTH the model
-//! `GenerationLease` and optional `ComponentUseGuard` until strictly after child
-//! reap and I/O thread joins, and redacts all host/worker errors to fixed
-//! content-free ASCII reason codes.
+//! retained interval and bounded acoustic window of a recording, and, while
+//! idle reuse is on, keeps it warm for the next recording with an identical
+//! worker configuration for at most the idle timeout. The worker holds BOTH the
+//! model `GenerationLease` and optional `ComponentUseGuard` until strictly after
+//! child reap and I/O thread joins, and all host/worker errors are redacted to
+//! fixed content-free ASCII reason codes.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use solstone_core_journal_config::speech_language::{ReleaseCatalog, SpeechTimingPrecision};
 use solstone_core_speech_packs as sp;
@@ -37,6 +41,18 @@ use crate::speech::{
 
 /// Default window overlap (1.5 s at 16 kHz) for word/token-timed adapters.
 pub const DEFAULT_OVERLAP_SAMPLES: usize = 24_000;
+
+/// How long an idle worker stays warm for the next recording before it is closed and
+/// both of its leases are released.
+pub const DEFAULT_WARM_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Trailing audio dropped for the single retry of a window the decoder discarded as a
+/// runaway repetition (0.5 s at 16 kHz). The head stays put, so word offsets keep their
+/// meaning in the original window.
+const RUNAWAY_TAIL_TRIM_SAMPLES: usize = 8_000;
+
+/// Shortest audio the runaway retry still decodes after the trim (1.5 s at 16 kHz).
+const RUNAWAY_RETRY_MIN_SAMPLES: usize = 24_000;
 
 fn default_num_threads() -> u16 {
     let cpus = std::thread::available_parallelism()
@@ -121,7 +137,10 @@ fn map_decode_error(err: &wire::SpeechWorkerError) -> AdditionalRecognizeError {
     }
 }
 
-/// Recording-scoped factory opening one verified `SPCH` v1 worker subprocess per recording.
+/// Factory opening verified `SPCH` v1 worker sessions, one per recording, reusing a warm
+/// worker across consecutive recordings whose worker configuration is identical.
+///
+/// Clones share one warm slot. Dropping the last clone closes any warm worker.
 #[derive(Clone)]
 pub struct LiveAdditionalSpeechRecognizer {
     data_root: Option<PathBuf>,
@@ -132,6 +151,8 @@ pub struct LiveAdditionalSpeechRecognizer {
     limits: wire::SpeechWorkerLimits,
     num_threads: u16,
     overlap_samples: usize,
+    idle_timeout: Option<Duration>,
+    warm: Arc<WarmPool>,
 }
 
 impl LiveAdditionalSpeechRecognizer {
@@ -152,6 +173,8 @@ impl LiveAdditionalSpeechRecognizer {
             limits: wire::SpeechWorkerLimits::default(),
             num_threads: default_num_threads(),
             overlap_samples: DEFAULT_OVERLAP_SAMPLES,
+            idle_timeout: Some(DEFAULT_WARM_IDLE_TIMEOUT),
+            warm: Arc::new(WarmPool::default()),
         })
     }
 
@@ -176,6 +199,8 @@ impl LiveAdditionalSpeechRecognizer {
             limits: wire::SpeechWorkerLimits::default(),
             num_threads: default_num_threads(),
             overlap_samples: DEFAULT_OVERLAP_SAMPLES,
+            idle_timeout: Some(DEFAULT_WARM_IDLE_TIMEOUT),
+            warm: Arc::new(WarmPool::default()),
         }
     }
 
@@ -205,6 +230,229 @@ impl LiveAdditionalSpeechRecognizer {
         self.overlap_samples = overlap_samples;
         self
     }
+
+    /// How long a finished recording's worker stays warm for the next one. `None` closes
+    /// the worker as soon as its session drops.
+    #[must_use]
+    pub fn with_idle_timeout(mut self, idle_timeout: Option<Duration>) -> Self {
+        self.idle_timeout = idle_timeout;
+        self
+    }
+
+    /// Close any warm worker now. When this returns, no worker this recognizer parked is
+    /// still running, and the leases those workers held are released. A worker a session
+    /// is using right now is not affected.
+    pub fn flush(&self) {
+        self.warm.shared.flush();
+    }
+}
+
+type WorkerLease = (GenerationLease, Option<ComponentUseGuard>);
+type Worker = wire::SpeechWorkerSession<WorkerLease>;
+
+/// Everything that decides what a worker process loaded and how it is driven. A warm worker
+/// is reused only for an identical key.
+#[derive(Clone, PartialEq, Eq)]
+struct WarmKey {
+    pin: SpeechComponentPin,
+    data_root: PathBuf,
+    open: wire::OpenRequest,
+    limits: wire::SpeechWorkerLimits,
+    language_tag: String,
+    expected_precision: SpeechTimingPrecision,
+}
+
+#[derive(Default)]
+struct WarmSlot {
+    parked: Option<(WarmKey, Worker)>,
+    /// Bumped on every change to `parked`, so an idle timer only reaps the worker it was
+    /// started for.
+    epoch: u64,
+    /// Workers taken out of the slot and still closing, so `flush` can wait for them.
+    closing: usize,
+    shutdown: bool,
+}
+
+#[derive(Default)]
+struct WarmShared {
+    slot: Mutex<WarmSlot>,
+    changed: Condvar,
+}
+
+/// Owned by every clone of a recognizer; the last one to drop closes the warm worker.
+#[derive(Default)]
+struct WarmPool {
+    shared: Arc<WarmShared>,
+}
+
+impl Drop for WarmPool {
+    fn drop(&mut self) {
+        self.shared.shutdown();
+    }
+}
+
+fn close_worker(worker: Worker) {
+    if worker.is_terminated() {
+        drop(worker);
+    } else {
+        let _ = worker.close();
+    }
+}
+
+struct ClosingGuard<'a>(&'a WarmShared);
+
+impl Drop for ClosingGuard<'_> {
+    fn drop(&mut self) {
+        let mut slot = self.0.lock();
+        slot.closing -= 1;
+        self.0.changed.notify_all();
+    }
+}
+
+impl WarmShared {
+    fn lock(&self) -> MutexGuard<'_, WarmSlot> {
+        self.slot.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn take_locked(&self, slot: &mut WarmSlot) -> Option<(WarmKey, Worker)> {
+        let taken = slot.parked.take();
+        slot.epoch = slot.epoch.wrapping_add(1);
+        self.changed.notify_all();
+        taken
+    }
+
+    /// Take the warm worker when it was opened for `key` and is still running. A worker
+    /// opened for anything else is closed first, so two never hold memory at once.
+    fn checkout(&self, key: &WarmKey) -> Option<Worker> {
+        let mut slot = self.lock();
+        // Taking from an empty slot would bump the epoch for nothing.
+        slot.parked.as_ref()?;
+        let (parked_key, worker) = self.take_locked(&mut slot)?;
+        if parked_key == *key && !worker.is_terminated() {
+            return Some(worker);
+        }
+        self.close_taken(slot, worker);
+        None
+    }
+
+    /// Close a worker just taken out of the slot. It is counted in `closing`, under the same
+    /// lock that took it, until it has exited, so `flush` never misses it.
+    fn close_taken(&self, mut slot: MutexGuard<'_, WarmSlot>, worker: Worker) {
+        slot.closing += 1;
+        drop(slot);
+        // Rebalanced on drop, so a panic while closing can't leave `flush` waiting forever.
+        let _closing = ClosingGuard(self);
+        close_worker(worker);
+    }
+
+    /// Keep `worker` warm for `idle`, replacing (and closing) any worker already parked.
+    fn park(self: &Arc<Self>, key: WarmKey, worker: Worker, idle: Duration) {
+        let mut slot = self.lock();
+        if slot.shutdown {
+            self.close_taken(slot, worker);
+            return;
+        }
+        let displaced = self.take_locked(&mut slot);
+        slot.parked = Some((key, worker));
+        let epoch = slot.epoch;
+        match displaced {
+            Some((_, old)) => self.close_taken(slot, old),
+            None => drop(slot),
+        }
+        let shared = Arc::clone(self);
+        let timer = thread::Builder::new()
+            .name("speech-worker-idle".to_owned())
+            .spawn(move || shared.reap_when_idle(epoch, idle));
+        if timer.is_err() {
+            // Without a timer nothing would bound the idle leases: close now instead.
+            let mut slot = self.lock();
+            if slot.epoch == epoch
+                && let Some((_, parked)) = self.take_locked(&mut slot)
+            {
+                self.close_taken(slot, parked);
+            }
+        }
+    }
+
+    fn reap_when_idle(&self, epoch: u64, idle: Duration) {
+        let deadline = Instant::now() + idle;
+        let mut slot = self.lock();
+        loop {
+            if slot.shutdown || slot.epoch != epoch || slot.parked.is_none() {
+                return;
+            }
+            let now = Instant::now();
+            if now >= deadline {
+                break;
+            }
+            slot = self
+                .changed
+                .wait_timeout(slot, deadline - now)
+                .unwrap_or_else(PoisonError::into_inner)
+                .0;
+        }
+        if let Some((_, worker)) = self.take_locked(&mut slot) {
+            self.close_taken(slot, worker);
+        }
+    }
+
+    /// Close the warm worker, and wait for any other worker taken out of the slot that is
+    /// still closing.
+    fn flush(&self) {
+        let mut slot = self.lock();
+        let taken = self.take_locked(&mut slot);
+        if let Some((_, worker)) = taken {
+            self.close_taken(slot, worker);
+            slot = self.lock();
+        }
+        while slot.closing > 0 {
+            slot = self
+                .changed
+                .wait(slot)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
+    }
+
+    fn shutdown(&self) {
+        self.lock().shutdown = true;
+        self.flush();
+    }
+}
+
+/// Spawn and verify a fresh worker for `key`, acquiring the component use lease before the
+/// spawn and handing both leases to the worker, which drops them only after child reap.
+fn spawn_worker(
+    installer: Option<&Arc<dyn HostSpeechComponentInstaller>>,
+    key: &WarmKey,
+    lease: &GenerationLease,
+) -> Result<Worker, AdditionalRecognizeError> {
+    let component_use_guard: Option<ComponentUseGuard> = match installer {
+        Some(inst) => inst
+            .acquire_use_lease(
+                &key.pin,
+                &key.data_root,
+                Some(Path::new(&key.open.generation_dir)),
+            )
+            .map_err(|_| prereq_err("speech_pack_failed_runtime"))?,
+        None => None,
+    };
+
+    // Single-pass component verification: raw-byte manifest SHA-256 check only here,
+    // then `open_verified_with_cancel` runs the single full member + disjoint-root check.
+    let component_dir = key
+        .pin
+        .verify_manifest_bytes_only(&key.data_root)
+        .map_err(|_| prereq_err("speech_pack_failed_runtime"))?;
+
+    wire::SpeechWorkerSession::open_verified_with_cancel(
+        &component_dir,
+        key.pin.manifest(),
+        key.open.clone(),
+        (lease.clone(), component_use_guard),
+        key.limits,
+        &|| false,
+    )
+    .map_err(|err| map_open_error(&err))
 }
 
 fn prereq_err(reason: &'static str) -> AdditionalRecognizeError {
@@ -455,22 +703,7 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             .map(|entry| entry.timing_precision)
             .unwrap_or(SpeechTimingPrecision::TokenStarts);
 
-        // Acquire optional component use lease BEFORE spawning and hold it alongside
-        // `request.lease` inside `SpeechWorkerSession` until strictly after child reap.
-        let component_use_guard: Option<ComponentUseGuard> = match &self.installer {
-            Some(inst) => inst
-                .acquire_use_lease(pin, data_root, Some(Path::new(&generation_dir_utf8)))
-                .map_err(|_| prereq_err("speech_pack_failed_runtime"))?,
-            None => None,
-        };
-
-        // Single-pass component verification: raw-byte manifest SHA-256 check only here,
-        // then `open_verified_with_cancel` runs the single full member + disjoint-root check.
-        let component_dir = pin
-            .verify_manifest_bytes_only(data_root)
-            .map_err(|_| prereq_err("speech_pack_failed_runtime"))?;
-
-        let open_req = wire::OpenRequest {
+        let open = wire::OpenRequest {
             protocol_version: wire::PROTOCOL_VERSION,
             helper_protocol,
             profile_id: request.profile_id.to_owned(),
@@ -488,24 +721,37 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             memory_profile: None,
             language_tag: None,
         };
+        let key = WarmKey {
+            pin: pin.clone(),
+            data_root: data_root.to_path_buf(),
+            open,
+            limits: self.limits,
+            language_tag: request.language_tag.to_owned(),
+            expected_precision,
+        };
+        let lease = request.lease.clone();
 
-        let paired_lease = (request.lease, component_use_guard);
-        let session = wire::SpeechWorkerSession::open_verified_with_cancel(
-            &component_dir,
-            pin.manifest(),
-            open_req,
-            paired_lease,
-            self.limits,
-            &|| false,
-        )
-        .map_err(|err| map_open_error(&err))?;
+        let (worker, reused) = match self.warm.shared.checkout(&key) {
+            Some(warm) => (warm, true),
+            None => (spawn_worker(self.installer.as_ref(), &key, &lease)?, false),
+        };
 
-        let provider = session.ready().provider.clone();
+        let provider = worker.ready().provider.clone();
         let compute_type = format!("{}/{}", helper_protocol.as_str(), adapter.as_str());
-        let max_window_samples = session.ready().max_window_samples as usize;
+        let max_window_samples = worker.ready().max_window_samples as usize;
 
         Ok(Box::new(LiveAdditionalSpeechSession {
-            session: Some(session),
+            worker: ActiveWorker {
+                worker: Some(worker),
+                reused_untested: reused,
+                key,
+                lease,
+                installer: self.installer.clone(),
+            },
+            suppressed: SuppressionCounts::default(),
+            warm: self
+                .idle_timeout
+                .map(|idle| (Arc::clone(&self.warm.shared), idle)),
             spoken_tag: request.language_tag.to_owned(),
             profile_id: request.profile_id.to_owned(),
             adapter,
@@ -537,8 +783,93 @@ enum PassError {
     Fatal(AdditionalRecognizeError),
 }
 
-struct LiveAdditionalSpeechSession<'a> {
-    session: Option<wire::SpeechWorkerSession<(&'a GenerationLease, Option<ComponentUseGuard>)>>,
+/// The worker a session decodes on, and what it needs to replace a warm worker that died
+/// while it was idle.
+struct ActiveWorker {
+    worker: Option<Worker>,
+    /// The worker came warm from the slot and has not decoded on this session yet.
+    reused_untested: bool,
+    key: WarmKey,
+    lease: GenerationLease,
+    installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
+}
+
+impl ActiveWorker {
+    fn decode(
+        &mut self,
+        pcm: &[f32],
+        should_cancel: &dyn Fn() -> bool,
+    ) -> Result<wire::DecodeResult, AdditionalRecognizeError> {
+        let reused = std::mem::replace(&mut self.reused_untested, false);
+        let Some(worker) = self.worker.as_mut() else {
+            return Err(map_decode_error(&wire::SpeechWorkerError::SessionClosed));
+        };
+        match worker.decode_with_cancel(pcm, should_cancel) {
+            Ok(decoded) => Ok(decoded),
+            // A warm worker can be killed while idle (for example under memory pressure).
+            // Replace it once with a fresh one rather than failing the recording.
+            Err(
+                wire::SpeechWorkerError::ProcessExited
+                | wire::SpeechWorkerError::SessionClosed
+                | wire::SpeechWorkerError::Io(_),
+            ) if reused => {
+                drop(self.worker.take());
+                let fresh = spawn_worker(self.installer.as_ref(), &self.key, &self.lease)?;
+                self.worker
+                    .insert(fresh)
+                    .decode_with_cancel(pcm, should_cancel)
+                    .map_err(|err| map_decode_error(&err))
+            }
+            Err(err) => Err(map_decode_error(&err)),
+        }
+    }
+}
+
+/// Content-free counts of windows the worker returned empty on purpose, logged once per
+/// session so a blank stretch in a transcript can be traced to its reason.
+#[derive(Default)]
+struct SuppressionCounts {
+    silence: u32,
+    runaway: u32,
+    runaway_recovered: u32,
+    max_tokens: u32,
+}
+
+impl SuppressionCounts {
+    fn note(&mut self, suppression: Option<wire::Suppression>) {
+        match suppression {
+            Some(wire::Suppression::Silence) => self.silence += 1,
+            Some(wire::Suppression::Runaway) => self.runaway += 1,
+            Some(wire::Suppression::MaxTokens) => self.max_tokens += 1,
+            None => {}
+        }
+    }
+
+    fn log(&self) {
+        let lost = self.runaway - self.runaway_recovered + self.max_tokens;
+        if self.silence + self.runaway + self.max_tokens == 0 {
+            return;
+        }
+        let level = if lost > 0 {
+            log::Level::Warn
+        } else {
+            log::Level::Info
+        };
+        log::log!(
+            level,
+            "speech worker returned empty windows: runaway={} (recovered={}), max_tokens={}, silence={}",
+            self.runaway,
+            self.runaway_recovered,
+            self.max_tokens,
+            self.silence
+        );
+    }
+}
+
+struct LiveAdditionalSpeechSession {
+    worker: ActiveWorker,
+    suppressed: SuppressionCounts,
+    warm: Option<(Arc<WarmShared>, Duration)>,
     spoken_tag: String,
     profile_id: String,
     adapter: wire::AdapterKind,
@@ -552,19 +883,69 @@ struct LiveAdditionalSpeechSession<'a> {
     faulted_or_cancelled: bool,
 }
 
-impl Drop for LiveAdditionalSpeechSession<'_> {
+impl Drop for LiveAdditionalSpeechSession {
     fn drop(&mut self) {
-        if let Some(session) = self.session.take() {
-            if !self.faulted_or_cancelled && !session.is_terminated() {
-                let _ = session.close();
-            } else {
-                drop(session);
-            }
+        self.suppressed.log();
+        let Some(worker) = self.worker.worker.take() else {
+            return;
+        };
+        // A worker that chose its low-memory profile is on a machine where staying resident
+        // next to speaker analysis costs more than the next spawn saves.
+        let low_ram = worker
+            .ready()
+            .memory_profile
+            .is_some_and(wire::MemoryProfile::is_low_ram);
+        if self.faulted_or_cancelled || worker.is_terminated() {
+            drop(worker);
+        } else if let Some((shared, idle)) = &self.warm
+            && !low_ram
+        {
+            shared.park(self.worker.key.clone(), worker, *idle);
+        } else {
+            let _ = worker.close();
         }
     }
 }
 
-impl LiveAdditionalSpeechSession<'_> {
+/// Make stitched word intervals strictly increasing and non-overlapping, keeping every word.
+///
+/// Each window's intervals were already checked to be ordered and non-empty. Two overlapping
+/// windows can still place a seam boundary differently, leaving a word that starts inside,
+/// or lies entirely inside, the word before it. Returns `false` only for bounds no
+/// redistribution can repair (non-finite or empty).
+fn redistribute_seam_overlaps(spans: &mut [SpeechSpan]) -> bool {
+    if spans
+        .iter()
+        .any(|span| !span.start.is_finite() || !span.end.is_finite())
+    {
+        return false;
+    }
+    for i in 1..spans.len() {
+        let (left, right) = spans.split_at_mut(i);
+        let prev = &mut left[i - 1];
+        let cur = &mut right[0];
+        if cur.start >= prev.end {
+            continue;
+        }
+        if cur.end > prev.end {
+            cur.start = prev.end;
+            continue;
+        }
+        // `cur` ends at or before `prev` does: the two words share `prev`'s interval.
+        let prev_end = prev.end;
+        let boundary = if cur.start > prev.start {
+            cur.start
+        } else {
+            prev.start + (prev.end - prev.start) / 2.0
+        };
+        prev.end = boundary;
+        cur.start = boundary;
+        cur.end = cur.end.max(prev_end);
+    }
+    spans.iter().all(|span| span.start < span.end)
+}
+
+impl LiveAdditionalSpeechSession {
     fn decode_pass(
         &mut self,
         pcm_16k_mono: &[f32],
@@ -589,14 +970,9 @@ impl LiveAdditionalSpeechSession<'_> {
         let mut pass_precision = self.observed_native_precision;
         let rate = f64::from(wire::SAMPLE_RATE);
 
-        let session = self.session.as_mut().ok_or_else(|| {
-            self.faulted_or_cancelled = true;
-            PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
-                reason: "speech_worker_process_exited",
-                detail: "speech_worker_process_exited".to_owned(),
-            })
-        })?;
+        let active = &mut self.worker;
         let faulted = &mut self.faulted_or_cancelled;
+        let suppressed = &mut self.suppressed;
 
         let mut recognition = recognize_planned_windows_with_spacing(
             pcm_16k_mono,
@@ -608,12 +984,36 @@ impl LiveAdditionalSpeechSession<'_> {
                     *faulted = true;
                     return Err(PassError::Fatal(AdditionalRecognizeError::Cancelled));
                 }
-                let decoded = session
-                    .decode_with_cancel(window_pcm, &|| checkpoint().is_err())
+                let mut decoded = active
+                    .decode(window_pcm, &|| checkpoint().is_err())
                     .map_err(|err| {
                         *faulted = true;
-                        PassError::Fatal(map_decode_error(&err))
+                        PassError::Fatal(err)
                     })?;
+                // The decoder's runaway guard discards a whole window. One retry on the same
+                // window minus its last half second usually escapes the repetition, and
+                // keeps every word offset valid in the original window.
+                if decoded.payload.suppression == Some(wire::Suppression::Runaway)
+                    && window_pcm.len() >= RUNAWAY_TAIL_TRIM_SAMPLES + RUNAWAY_RETRY_MIN_SAMPLES
+                {
+                    if checkpoint().is_err() {
+                        *faulted = true;
+                        return Err(PassError::Fatal(AdditionalRecognizeError::Cancelled));
+                    }
+                    let trimmed = &window_pcm[..window_pcm.len() - RUNAWAY_TAIL_TRIM_SAMPLES];
+                    decoded = active
+                        .decode(trimmed, &|| checkpoint().is_err())
+                        .map_err(|err| {
+                            *faulted = true;
+                            PassError::Fatal(err)
+                        })?;
+                    suppressed.runaway += 1;
+                    if !decoded.payload.fragments.is_empty() {
+                        suppressed.runaway_recovered += 1;
+                    }
+                } else {
+                    suppressed.note(decoded.payload.suppression);
+                }
                 let payload = decoded.payload;
                 if !payload.fragments.is_empty() {
                     let win_timing = timing_precision_from_native(payload.precision);
@@ -676,25 +1076,20 @@ impl LiveAdditionalSpeechSession<'_> {
         )?;
 
         // Adjacent windows can disagree on a boundary even when each is ordered.
-        if pass_precision == Some(wire::NativePrecision::WordInterval) {
-            let mut previous_end = 0.0;
-            for span in &mut recognition.spans {
-                span.start = span.start.max(previous_end);
-                if span.start >= span.end {
-                    *faulted = true;
-                    return Err(PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
-                        reason: "speech_worker_invalid_word_interval",
-                        detail: "speech_worker_invalid_word_interval".to_owned(),
-                    }));
-                }
-                previous_end = span.end;
-            }
+        if pass_precision == Some(wire::NativePrecision::WordInterval)
+            && !redistribute_seam_overlaps(&mut recognition.spans)
+        {
+            *faulted = true;
+            return Err(PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
+                reason: "speech_worker_invalid_word_interval",
+                detail: "speech_worker_invalid_word_interval".to_owned(),
+            }));
         }
         Ok((recognition, pass_precision))
     }
 }
 
-impl AdditionalSpeechSession for LiveAdditionalSpeechSession<'_> {
+impl AdditionalSpeechSession for LiveAdditionalSpeechSession {
     fn recognize_window(
         &mut self,
         pcm_16k_mono: &[f32],
@@ -781,5 +1176,78 @@ impl AdditionalSpeechSession for LiveAdditionalSpeechSession<'_> {
             timing_precision,
             profile_id: self.profile_id.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn word(text: &str, start: f64, end: f64) -> SpeechSpan {
+        SpeechSpan {
+            text: text.to_owned(),
+            start,
+            end,
+            probability: None,
+            precision: Precision::Word,
+        }
+    }
+
+    fn bounds(spans: &[SpeechSpan]) -> Vec<(f64, f64)> {
+        spans.iter().map(|span| (span.start, span.end)).collect()
+    }
+
+    fn assert_strictly_ordered(spans: &[SpeechSpan]) {
+        for pair in spans.windows(2) {
+            assert!(pair[0].start < pair[0].end && pair[0].end <= pair[1].start);
+        }
+        assert!(spans.iter().all(|span| span.start < span.end));
+    }
+
+    #[test]
+    fn clean_seams_are_left_alone() {
+        let mut spans = vec![
+            word("a", 0.0, 0.5),
+            word(" b", 0.5, 0.9),
+            word(" c", 1.2, 1.4),
+        ];
+        assert!(redistribute_seam_overlaps(&mut spans));
+        assert_eq!(bounds(&spans), vec![(0.0, 0.5), (0.5, 0.9), (1.2, 1.4)]);
+    }
+
+    #[test]
+    fn a_word_starting_inside_the_previous_one_starts_where_it_ends() {
+        let mut spans = vec![word("a", 0.0, 0.5), word(" b", 0.45, 0.9)];
+        assert!(redistribute_seam_overlaps(&mut spans));
+        assert_eq!(bounds(&spans), vec![(0.0, 0.5), (0.5, 0.9)]);
+    }
+
+    #[test]
+    fn a_word_inside_the_previous_one_shares_its_interval() {
+        // The left window ran "a" past the seam; the right window put the short "b" inside it.
+        let mut spans = vec![
+            word("a", 10.0, 10.5),
+            word(" b", 10.3, 10.4),
+            word(" c", 10.45, 10.8),
+        ];
+        assert!(redistribute_seam_overlaps(&mut spans));
+        assert_strictly_ordered(&spans);
+        assert_eq!(spans.len(), 3);
+        assert_eq!(bounds(&spans)[..2], [(10.0, 10.3), (10.3, 10.5)]);
+        assert_eq!(spans[2].start, 10.5);
+    }
+
+    #[test]
+    fn a_word_starting_before_the_previous_one_splits_it_at_the_midpoint() {
+        let mut spans = vec![word("a", 2.0, 2.4), word(" b", 1.9, 2.2)];
+        assert!(redistribute_seam_overlaps(&mut spans));
+        assert_strictly_ordered(&spans);
+        assert_eq!(bounds(&spans), vec![(2.0, 2.2), (2.2, 2.4)]);
+    }
+
+    #[test]
+    fn non_finite_bounds_stay_fatal() {
+        let mut spans = vec![word("a", 0.0, f64::NAN), word(" b", 0.5, 0.9)];
+        assert!(!redistribute_seam_overlaps(&mut spans));
     }
 }

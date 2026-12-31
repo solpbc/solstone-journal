@@ -3,6 +3,7 @@
 
 use super::{RawDecodeOutput, RecognizerInstance};
 use serde::Deserialize;
+use solstone_core_speech_wire::Suppression;
 use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::Path;
@@ -215,6 +216,7 @@ impl RecognizerInstance for Recognizer {
             tokens: Vec::new(),
             timestamps: Vec::new(),
             durations: Vec::new(),
+            suppression: None,
         };
         // SAFETY: exclusive recognizer, bounded input, and initialized output slots.
         let frames = unsafe {
@@ -228,9 +230,16 @@ impl RecognizerInstance for Recognizer {
                 &mut len,
             )
         };
-        if (0..=2).contains(&frames) {
-            #[cfg(debug_assertions)]
-            eprintln!("Cohere suppression {frames}");
+        // The native decoder reports an intentionally empty window as 0 (silence),
+        // 1 (runaway repetition guard) or 2 (token limit without an end of sequence).
+        let suppression = match frames {
+            0 => Some(Suppression::Silence),
+            1 => Some(Suppression::Runaway),
+            2 => Some(Suppression::MaxTokens),
+            _ => None,
+        };
+        if suppression.is_some() {
+            output.suppression = suppression;
             return Ok(output);
         }
         if !(3..=3002).contains(&frames)

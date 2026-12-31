@@ -138,6 +138,7 @@ fn run_mock_helper(mode: &str) -> ! {
                             confidence: None,
                         },
                     ],
+                    suppression: None,
                 };
                 send(
                     &mut output,

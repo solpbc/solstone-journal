@@ -391,6 +391,7 @@ fn normalize_sherpa_output_inner(
             },
             text: String::new(),
             fragments: Vec::new(),
+            suppression: None,
         });
     }
     if trimmed_clean_text.is_empty() {
@@ -402,6 +403,7 @@ fn normalize_sherpa_output_inner(
             },
             text: String::new(),
             fragments: Vec::new(),
+            suppression: None,
         });
     }
 
@@ -497,6 +499,7 @@ fn normalize_sherpa_output_inner(
                 end_sample: samples_len,
                 confidence: None,
             }],
+            suppression: None,
         });
     }
 
@@ -504,6 +507,7 @@ fn normalize_sherpa_output_inner(
         precision,
         text: joined_nfc,
         fragments: nfc_fragments,
+        suppression: None,
     })
 }
 
@@ -568,6 +572,7 @@ pub fn normalize_sherpa_output_for_adapter(
                 precision: NativePrecision::WordInterval,
                 text: raw_text.to_owned(),
                 fragments,
+                suppression: None,
             })
         }
         AdapterKind::SherpaNemoCtcV1

@@ -291,6 +291,7 @@ pub fn coreml_get_model_info(
 mod speech_worker_hooks {
     use std::path::PathBuf;
     use std::sync::Arc;
+    use std::time::Duration;
 
     use serde_json::{Map, Value};
     use solstone_core_journal_config::speech_language::ReleaseCatalog;
@@ -420,6 +421,7 @@ mod speech_worker_hooks {
     }
 
     #[doc(hidden)]
+    #[derive(Clone)]
     pub struct SpeechAdapterRecognizer {
         inner: LiveAdditionalSpeechRecognizer,
     }
@@ -468,6 +470,18 @@ mod speech_worker_hooks {
             Self {
                 inner: self.inner.with_overlap_samples(overlap_samples),
             }
+        }
+
+        #[doc(hidden)]
+        pub fn with_idle_timeout(self, idle_timeout: Option<Duration>) -> Self {
+            Self {
+                inner: self.inner.with_idle_timeout(idle_timeout),
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn flush(&self) {
+            self.inner.flush();
         }
 
         #[doc(hidden)]

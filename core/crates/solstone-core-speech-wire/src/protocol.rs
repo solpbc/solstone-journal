@@ -309,12 +309,30 @@ pub struct DecodedFragment {
     pub confidence: Option<f32>,
 }
 
+/// Why a worker returned an empty window on purpose instead of a transcript.
+///
+/// Omitted on the wire when `None`, so payloads from published v1–v3 workers, which never
+/// send it, read as `None`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Suppression {
+    /// The window carried no signal worth decoding.
+    Silence,
+    /// The decoder started repeating itself and its runaway guard discarded the window.
+    Runaway,
+    /// The decoder hit its token limit without an end of sequence.
+    MaxTokens,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DecodePayload {
     pub precision: NativePrecision,
     pub text: String,
     pub fragments: Vec<DecodedFragment>,
+    /// Set only on an intentionally empty window; always paired with empty text and fragments.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suppression: Option<Suppression>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -661,6 +679,12 @@ pub fn validate_decode_payload(
             "fragment count {} exceeds bound {max_frags}",
             payload.fragments.len()
         )));
+    }
+    if payload.suppression.is_some() && (!payload.text.is_empty() || !payload.fragments.is_empty())
+    {
+        return Err(ValidationError::new(
+            "a suppressed decode must carry empty text and no fragments",
+        ));
     }
     if payload.text.trim().is_empty() {
         if !payload.text.is_empty() {

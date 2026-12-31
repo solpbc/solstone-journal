@@ -421,7 +421,17 @@ fn run_cli_in_with_policy(
         .ok();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let worker_additional_recognizer =
-        backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark().ok();
+        backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark()
+            .ok()
+            // Only a batch can reuse a warm worker. A single recording closes it at once
+            // rather than holding its memory through speaker analysis.
+            .map(|recognizer| {
+                if parsed.all {
+                    recognizer
+                } else {
+                    recognizer.with_idle_timeout(None)
+                }
+            });
     let mut speech_runtime = additional_recognizer::SpeechRuntime::dark_default();
     speech_runtime.named_backend = parsed.backend.as_deref();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]

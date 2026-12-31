@@ -100,6 +100,7 @@ mod desktop {
             precision,
             text,
             fragments: frags,
+            suppression: None,
         }
     }
 

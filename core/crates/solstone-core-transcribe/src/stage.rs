@@ -1329,8 +1329,10 @@ pub(crate) fn process_one_with_speech_runtime(
             lease,
             ..
         } => {
-            // Take the generation lease into this scope so both the recognizer session and
-            // its OS shared lease drop strictly BEFORE `analyze_speakers` runs.
+            // Take the generation lease into this scope so the recording's own hold on it
+            // drops strictly BEFORE `analyze_speakers` runs. A recognizer that keeps its
+            // worker warm for the next recording holds its own clone of the lease, with the
+            // component lease, until that worker exits (idle timeout, flush or drop).
             let lease_guard = lease.take();
             let result = match lease_guard.as_ref() {
                 None => Err(TranscribeError::SpeechPrerequisiteDeferred {
@@ -7761,7 +7763,7 @@ mod tests {
             assert_eq!(
                 leases_at_speakers.load(Ordering::SeqCst),
                 0,
-                "GenerationLease must be dropped BEFORE speakers-analyze runs"
+                "the recording's GenerationLease must be dropped BEFORE speakers-analyze runs"
             );
             assert_eq!(readiness.active_leases.load(Ordering::SeqCst), 0);
             assert!(!intent_path(dst_root, &unit_id).exists());

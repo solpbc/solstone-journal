@@ -23,7 +23,7 @@ use solstone_core_speech_wire::text::normalize_sherpa_output_for_adapter;
 use solstone_core_speech_wire::{
     AdapterKind, CloseAck, DEFAULT_MAX_OUTPUT_BYTES, DecodeRequest, DecodeResponseHeader,
     ErrorCode, ErrorResponse, Frame, MemoryProfile, MessageKind, ModelRole, OpenRequest,
-    PROTOCOL_VERSION, ReadyResponse, VerifiedMemberDigest, decode_pcm_f32le,
+    PROTOCOL_VERSION, ReadyResponse, Suppression, VerifiedMemberDigest, decode_pcm_f32le,
     read_worker_request_frame, resolve_memory_profile, validate_decode_payload,
     validate_open_request, write_frame,
 };
@@ -39,6 +39,8 @@ struct RawDecodeOutput {
     tokens: Vec<String>,
     timestamps: Vec<f32>,
     durations: Vec<f32>,
+    /// Why the recognizer returned no text on purpose, when it says.
+    suppression: Option<Suppression>,
 }
 
 struct RuntimeIdentity {
@@ -487,6 +489,7 @@ mod native_backend {
                     tokens,
                     timestamps,
                     durations,
+                    suppression: None,
                 }
             };
             Ok(out)
@@ -986,7 +989,7 @@ fn handle_decode(
         .decode(session.sample_rate, &samples)
         .map_err(|msg| (ErrorCode::InferenceFailed, msg))?;
 
-    let payload = normalize_sherpa_output_for_adapter(
+    let mut payload = normalize_sherpa_output_for_adapter(
         session.adapter,
         &raw.text,
         &raw.tokens,
@@ -995,6 +998,9 @@ fn handle_decode(
         req.samples_len,
     )
     .map_err(|e| (ErrorCode::InvalidOutput, e.to_string()))?;
+    if payload.text.is_empty() {
+        payload.suppression = raw.suppression;
+    }
     validate_decode_payload(&payload, req.samples_len)
         .map_err(|e| (ErrorCode::InvalidOutput, e.to_string()))?;
 
@@ -1294,6 +1300,7 @@ mod tests {
                 tokens: vec!["▁hello".to_owned(), "▁".to_owned(), "world".to_owned()],
                 timestamps: vec![0.02, 0.04, 0.06],
                 durations: Vec::new(),
+                suppression: None,
             })
         }
     }
@@ -2362,5 +2369,59 @@ mod tests {
             .unwrap();
         assert_eq!(err_bad.code, ErrorCode::BadRequest);
         assert!(bad_host.last_model_type.lock().unwrap().is_none());
+    }
+
+    struct SuppressingRecognizer(Option<Suppression>);
+
+    impl RecognizerInstance for SuppressingRecognizer {
+        fn decode(
+            &mut self,
+            _sample_rate: u32,
+            _samples: &[f32],
+        ) -> Result<RawDecodeOutput, String> {
+            Ok(RawDecodeOutput {
+                text: String::new(),
+                tokens: Vec::new(),
+                timestamps: Vec::new(),
+                durations: Vec::new(),
+                suppression: self.0,
+            })
+        }
+    }
+
+    #[test]
+    fn an_intentionally_empty_window_names_its_reason_on_the_wire() {
+        for reason in [
+            None,
+            Some(Suppression::Silence),
+            Some(Suppression::Runaway),
+            Some(Suppression::MaxTokens),
+        ] {
+            let mut session = OpenedSession {
+                profile_id: "cohere-test".to_owned(),
+                adapter: AdapterKind::SherpaCohereV1,
+                sample_rate: SAMPLE_RATE,
+                max_window_samples: 16_000,
+                last_request_id: 0,
+                recognizer: Box::new(SuppressingRecognizer(reason)),
+            };
+            let (pcm, sha) = encode_pcm_f32le(&[0.0; 1600], 16_000).unwrap();
+            let req = DecodeRequest {
+                request_id: 1,
+                profile_id: "cohere-test".to_owned(),
+                sample_rate: SAMPLE_RATE,
+                samples_len: 1600,
+                audio_sha256: sha,
+            };
+            let (_, body) = handle_decode(&mut session, &req, &pcm).unwrap();
+            let payload: DecodePayload = serde_json::from_slice(&body).unwrap();
+            assert_eq!(payload.suppression, reason);
+            assert!(payload.text.is_empty() && payload.fragments.is_empty());
+            // Without a reason the body stays byte-identical to what v1-v3 workers send.
+            assert_eq!(
+                reason.is_none(),
+                !String::from_utf8(body).unwrap().contains("suppression")
+            );
+        }
     }
 }

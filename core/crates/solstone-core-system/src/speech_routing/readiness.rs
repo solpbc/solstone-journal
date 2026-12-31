@@ -70,6 +70,9 @@ impl InstalledPackGeneration {
 /// Non-serializable RAII lease pinned to an admitted generation for the full lifetime of a
 /// recording decode session, preventing concurrent pack reclamation from unlinking files
 /// mid-inference.
+///
+/// A clone shares the same host guard: the generation stays leased until the last clone drops.
+#[derive(Clone)]
 pub struct GenerationLease {
     pub generation: InstalledPackGeneration,
     _guard: Arc<dyn Send + Sync>,

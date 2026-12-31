@@ -1607,6 +1607,7 @@ fn run_eval_session(
                 "elapsed_ms": hdr.elapsed_ms,
                 "precision": payload.precision,
                 "fragment_count": payload.fragments.len(),
+                "suppression": payload.suppression,
                 "text": payload.text,
                 "fragments": payload.fragments,
             }));

@@ -29,9 +29,9 @@ mod desktop {
         AdapterKind, COMPONENT_MANIFEST_FILENAME, COMPONENT_MANIFEST_SCHEMA, CloseAck,
         ComponentMember, ComponentMemberRole, DEFAULT_MAX_OUTPUT_BYTES, DecodePayload,
         DecodeRequest, DecodeResponseHeader, DecodedFragment, ErrorCode, ErrorResponse, Frame,
-        HelperProtocol, MessageKind, NativePrecision, OpenRequest, PROTOCOL_VERSION, ReadyResponse,
-        SAMPLE_RATE, SpeechComponentManifest, SpeechWorkerLimits, VerifiedMemberDigest,
-        read_worker_request_frame, sha256_hex, write_frame,
+        HelperProtocol, MemoryProfile, MessageKind, NativePrecision, OpenRequest, PROTOCOL_VERSION,
+        ReadyResponse, SAMPLE_RATE, SpeechComponentManifest, SpeechWorkerLimits, Suppression,
+        VerifiedMemberDigest, read_worker_request_frame, sha256_hex, write_frame,
     };
     use solstone_core_system::speech_routing::{
         ComponentInstallOutcome, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
@@ -107,6 +107,16 @@ mod desktop {
             precision,
             text,
             fragments: frags,
+            suppression: None,
+        }
+    }
+
+    fn suppressed(reason: Suppression) -> DecodePayload {
+        DecodePayload {
+            precision: NativePrecision::TokenOnset,
+            text: String::new(),
+            fragments: Vec::new(),
+            suppression: Some(reason),
         }
     }
 
@@ -193,7 +203,7 @@ mod desktop {
                         ort_version: manifest.onnxruntime_version.clone(),
                         ort_sha256: ort_sha.clone(),
                         provider: "cpu".to_owned(),
-                        memory_profile: None,
+                        memory_profile: (scenario == "low-ram").then_some(MemoryProfile::LowRam),
                         telemetry_disabled: true,
                         threads: open.num_threads,
                         sample_rate: open.sample_rate,
@@ -431,6 +441,35 @@ mod desktop {
                         "close-hang-precision" => {
                             payload(NativePrecision::WordInterval, vec![frag("నష్టం", 0.1, 0.5)])
                         }
+                        // 0: runaway, 1: its retry recovers. 2: runaway, 3: its retry runs away
+                        // again. 4: a window too short to retry. 5: token limit, never retried.
+                        "runaway-retry" => match call {
+                            0 | 2 | 3 | 4 => suppressed(Suppression::Runaway),
+                            1 => payload(
+                                NativePrecision::TokenOnset,
+                                vec![frag("నష్టం", 0.5, 0.5), frag(" మాట", 2.0, 2.0)],
+                            ),
+                            5 => suppressed(Suppression::MaxTokens),
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("మళ్ళీ", 0.4, 0.4)]),
+                        },
+                        "seam-nested" if call == 0 => payload(
+                            NativePrecision::WordInterval,
+                            vec![frag("오늘", 1., 1.4), frag(" 저녁", 28.8, 29.9)],
+                        ),
+                        "seam-nested" if call == 1 => payload(
+                            NativePrecision::WordInterval,
+                            vec![
+                                frag("저녁", 0.3, 0.6),
+                                frag(" 같이", 0.65, 1.1),
+                                frag(" 먹자", 2., 2.4),
+                            ],
+                        ),
+                        // Two words that overlap inside one window: the worker's own output is
+                        // malformed, and that stays fatal.
+                        "seam-nested" => payload(
+                            NativePrecision::WordInterval,
+                            vec![frag("오늘", 0.5, 1.0), frag(" 저녁", 0.8, 1.2)],
+                        ),
                         _ => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 0.2, 0.2)]),
                     };
 
@@ -445,6 +484,11 @@ mod desktop {
                     let rf = Frame::encode_json(MessageKind::DecodeResponse, &hdr, body).unwrap();
                     write_frame(&mut stdout, &rf, DEFAULT_MAX_OUTPUT_BYTES).unwrap();
                     let _ = stdout.flush();
+                    if scenario == "dies-after-decode" {
+                        // Stands in for a warm worker killed while idle.
+                        append_event(&active_gen_dir, "DIED");
+                        std::process::exit(0);
+                    }
                 }
                 MessageKind::CloseRequest => {
                     append_event(&active_gen_dir, "CLOSE_REQUEST");
@@ -457,7 +501,7 @@ mod desktop {
                         .unwrap();
                     let _ = write_frame(&mut stdout, &ack, 0);
                     let _ = stdout.flush();
-                    if scenario == "happy-slow-exit" {
+                    if matches!(scenario, "happy-slow-exit" | "same-every-call" | "low-ram") {
                         thread::sleep(Duration::from_millis(120));
                     }
                     append_event(&active_gen_dir, "EXITING");
@@ -595,7 +639,7 @@ mod desktop {
         fs::write(gen_dir.join("NOTICE.txt"), b"IndicConformer test notice\n").unwrap();
 
         let mut family = make_family("r1", graph_bytes, weights_bytes, tokens_bytes);
-        if scenario == "ko-words" {
+        if scenario == "ko-words" || scenario == "seam-nested" {
             family.adapter = PackAdapterKind::SherpaCohereV1;
             family.profiles[0].language_tag = "ko".into();
             family.profiles[0].profile_id = "cohere-ko".into();
@@ -632,7 +676,7 @@ mod desktop {
             target: host_speech_component_target().unwrap().to_owned(),
             helper_protocol: HelperProtocol::SpeechWorkerV1,
             protocol_version: PROTOCOL_VERSION,
-            adapters: vec![if scenario == "ko-words" {
+            adapters: vec![if scenario == "ko-words" || scenario == "seam-nested" {
                 AdapterKind::SherpaCohereV1
             } else {
                 AdapterKind::SherpaNemoCtcV1
@@ -860,47 +904,104 @@ mod desktop {
         );
     }
 
-    fn t02_single_process_reuse_close_request_and_paired_lease_release_after_exit() {
-        let fx = build_fixture("happy-slow-exit");
-        let gen_dropped = Arc::new(AtomicBool::new(false));
-        let gen_saw_exiting = Arc::new(AtomicBool::new(false));
-        let comp_dropped = Arc::new(AtomicBool::new(false));
-        let comp_saw_exiting = Arc::new(AtomicBool::new(false));
-        let acquire_calls = Arc::new(AtomicUsize::new(0));
+    struct LeaseFlags {
+        acquire_calls: Arc<AtomicUsize>,
+        comp_dropped: Arc<AtomicBool>,
+        comp_saw_exiting: Arc<AtomicBool>,
+        gen_dropped: Arc<AtomicBool>,
+        gen_saw_exiting: Arc<AtomicBool>,
+    }
 
-        let installer = Arc::new(TrackingLeaseInstaller {
-            acquire_calls: Arc::clone(&acquire_calls),
-            comp_dropped: Arc::clone(&comp_dropped),
-            comp_saw_exiting: Arc::clone(&comp_saw_exiting),
-            events_log: fx.events_log.clone(),
-        });
-        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+    impl LeaseFlags {
+        fn new() -> Self {
+            Self {
+                acquire_calls: Arc::new(AtomicUsize::new(0)),
+                comp_dropped: Arc::new(AtomicBool::new(false)),
+                comp_saw_exiting: Arc::new(AtomicBool::new(false)),
+                gen_dropped: Arc::new(AtomicBool::new(false)),
+                gen_saw_exiting: Arc::new(AtomicBool::new(false)),
+            }
+        }
+
+        fn installer(&self, fx: &TestFixture) -> Arc<TrackingLeaseInstaller> {
+            Arc::new(TrackingLeaseInstaller {
+                acquire_calls: Arc::clone(&self.acquire_calls),
+                comp_dropped: Arc::clone(&self.comp_dropped),
+                comp_saw_exiting: Arc::clone(&self.comp_saw_exiting),
+                events_log: fx.events_log.clone(),
+            })
+        }
+
+        fn lease(&self, fx: &TestFixture) -> GenerationLease {
+            make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                Arc::new(LeaseDropObserver {
+                    dropped: Arc::clone(&self.gen_dropped),
+                    saw_exiting_marker: Arc::clone(&self.gen_saw_exiting),
+                    events_log: fx.events_log.clone(),
+                }),
+            )
+        }
+
+        fn any_released(&self) -> bool {
+            self.comp_dropped.load(Ordering::SeqCst) || self.gen_dropped.load(Ordering::SeqCst)
+        }
+
+        /// Both leases released, each only after the worker wrote its EXITING marker.
+        fn assert_released_after_exit(&self, when: &str) {
+            assert!(
+                self.comp_dropped.load(Ordering::SeqCst) && self.gen_dropped.load(Ordering::SeqCst),
+                "{when}: both leases must be released"
+            );
+            assert!(
+                self.comp_saw_exiting.load(Ordering::SeqCst)
+                    && self.gen_saw_exiting.load(Ordering::SeqCst),
+                "{when}: both leases must stay held until strictly after child exit"
+            );
+        }
+    }
+
+    fn tracked_recognizer(fx: &TestFixture, flags: &LeaseFlags) -> SpeechAdapterRecognizer {
+        SpeechAdapterRecognizer::with_component_pin(
             fx.data_root.clone(),
             fx.pin.clone(),
             fx.catalog.clone(),
             ReleaseCatalog::default(),
         )
-        .with_installer(installer);
+        .with_installer(flags.installer(fx))
+    }
 
-        let lease = make_lease(
-            &fx.family,
-            Some(fx.gen_dir.clone()),
-            Some("r1".to_owned()),
-            true,
-            Arc::new(LeaseDropObserver {
-                dropped: Arc::clone(&gen_dropped),
-                saw_exiting_marker: Arc::clone(&gen_saw_exiting),
-                events_log: fx.events_log.clone(),
-            }),
-        );
+    fn count_lines(log: &str, line: &str) -> usize {
+        log.lines().filter(|l| *l == line).count()
+    }
 
+    fn decode_one_interval(
+        recognizer: &SpeechAdapterRecognizer,
+        lease: &GenerationLease,
+    ) -> String {
+        let mut session = recognizer
+            .open_session("te", "indic-600m-ext2-r1-te", lease)
+            .expect("open_session should succeed");
+        session
+            .recognize_window(&vec![0.0_f32; 2 * SAMPLE_RATE as usize], &|| false)
+            .expect("decode should succeed")
+            .text
+    }
+
+    fn t02_single_process_reuse_close_request_and_paired_lease_release_after_exit() {
+        // 1. One recording: one worker across a 2-window interval and a second interval.
+        let fx = build_fixture("happy-slow-exit");
+        let flags = LeaseFlags::new();
+        let recognizer = tracked_recognizer(&fx, &flags);
+        let lease = flags.lease(&fx);
         {
             let mut session = recognizer
                 .open_session("te", "indic-600m-ext2-r1-te", &lease)
                 .expect("open_session should succeed");
-            assert_eq!(acquire_calls.load(Ordering::SeqCst), 1);
-            assert!(!comp_dropped.load(Ordering::SeqCst));
-            assert!(!gen_dropped.load(Ordering::SeqCst));
+            assert_eq!(flags.acquire_calls.load(Ordering::SeqCst), 1);
 
             // Multi-window interval (20 s -> 2 overlapping windows)
             let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
@@ -928,41 +1029,86 @@ mod desktop {
             assert_eq!(prov.spoken_tag, "te");
             assert_eq!(prov.timing_precision, "token_starts");
             assert_eq!(prov.profile_id, "indic-600m-ext2-r1-te");
-
-            assert!(!comp_dropped.load(Ordering::SeqCst));
-            assert!(!gen_dropped.load(Ordering::SeqCst));
-            // Drop session -> sends CloseRequest, waits for slow-exit child, THEN drops ComponentUseGuard!
         }
 
-        // Component use lease dropped strictly after child exit.
-        assert!(comp_dropped.load(Ordering::SeqCst));
-        assert!(
-            comp_saw_exiting.load(Ordering::SeqCst),
-            "ComponentUseGuard must stay held until strictly after child exits"
-        );
-        // GenerationLease itself drops after session finishes holding `&lease`.
+        // 2. The finished recording's worker stays warm: nothing closed, nothing released, even
+        //    though the caller drops its own hold on the generation lease.
         drop(lease);
-        assert!(gen_dropped.load(Ordering::SeqCst));
-        assert!(
-            gen_saw_exiting.load(Ordering::SeqCst),
-            "GenerationLease must stay held until strictly after child exits"
-        );
+        assert!(!flags.any_released(), "a warm worker keeps both leases");
+        assert!(!read_events(&fx.events_log).contains("CLOSE_REQUEST"));
 
+        // 3. The next recording with the same worker configuration reuses it.
+        let lease2 = flags.lease(&fx);
+        assert_eq!(decode_one_interval(&recognizer, &lease2), "మళ్ళీ");
+        drop(lease2);
+        assert_eq!(flags.acquire_calls.load(Ordering::SeqCst), 1);
+
+        // 4. `flush` closes it and releases both leases strictly after the child exits.
+        recognizer.flush();
+        flags.assert_released_after_exit("flush");
         let log = read_events(&fx.events_log);
-        let spawns = log.lines().filter(|l| *l == "SPAWN").count();
-        assert_eq!(spawns, 1, "must spawn exactly 1 worker process: {log}");
-        assert!(
-            log.contains("CLOSE_REQUEST"),
-            "clean drop must send CloseRequest: {log}"
+        assert_eq!(
+            count_lines(&log, "SPAWN"),
+            1,
+            "one worker for both recordings: {log}"
         );
+        assert_eq!(count_lines(&log, "CLOSE_REQUEST"), 1, "{log}");
         assert_eq!(
             log.lines().filter(|l| l.starts_with("DECODE:")).count(),
-            3,
-            "2 windows + 1 interval = 3 decodes: {log}"
+            4,
+            "2 windows + 1 interval + the second recording's interval: {log}"
         );
 
-        // Verify default `with_component_pin` wires the real `SpeechComponentInstallerAdapter`
-        // and holds the OS shared C2 `.use.lock` continuously until worker exit/drop!
+        // 5. Idle teardown: released on its own, after the child exits.
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let recognizer =
+            tracked_recognizer(&fx, &flags).with_idle_timeout(Some(Duration::from_millis(200)));
+        let lease = flags.lease(&fx);
+        decode_one_interval(&recognizer, &lease);
+        drop(lease);
+        assert!(!flags.any_released());
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while !(flags.comp_dropped.load(Ordering::SeqCst)
+            && flags.gen_dropped.load(Ordering::SeqCst))
+            && Instant::now() < deadline
+        {
+            thread::sleep(Duration::from_millis(20));
+        }
+        flags.assert_released_after_exit("idle timeout");
+        assert!(read_events(&fx.events_log).contains("CLOSE_REQUEST"));
+        drop(recognizer);
+
+        // 6. Dropping the last recognizer clone closes the warm worker.
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let recognizer = tracked_recognizer(&fx, &flags);
+        let clone = recognizer.clone();
+        let lease = flags.lease(&fx);
+        decode_one_interval(&recognizer, &lease);
+        drop(lease);
+        drop(recognizer);
+        assert!(!flags.any_released(), "a live clone keeps the warm worker");
+        drop(clone);
+        flags.assert_released_after_exit("recognizer drop");
+
+        // 7. With reuse off, each session closes its worker as it drops.
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let recognizer = tracked_recognizer(&fx, &flags).with_idle_timeout(None);
+        let lease = flags.lease(&fx);
+        decode_one_interval(&recognizer, &lease);
+        assert!(flags.comp_dropped.load(Ordering::SeqCst));
+        assert!(flags.comp_saw_exiting.load(Ordering::SeqCst));
+        drop(lease);
+        flags.assert_released_after_exit("immediate close");
+        decode_one_interval(&recognizer, &flags.lease(&fx));
+        let log = read_events(&fx.events_log);
+        assert_eq!(count_lines(&log, "SPAWN"), 2, "{log}");
+        assert_eq!(count_lines(&log, "CLOSE_REQUEST"), 2, "{log}");
+
+        // 8. Default `with_component_pin` wires the real `SpeechComponentInstallerAdapter`: the
+        //    OS shared C2 `.use.lock` stays held while the worker is warm and is free after flush.
         let default_rec = SpeechAdapterRecognizer::with_component_pin(
             fx.data_root.clone(),
             fx.pin.clone(),
@@ -982,31 +1128,273 @@ mod desktop {
             .join("speech-worker")
             .join(".locks")
             .join(format!("{}.use", fx.pin.manifest_sha256()));
+        let try_exclusive = || {
+            solstone_core_journal_io::hold_lock(
+                &c2_lock_target,
+                solstone_core_journal_io::LockOptions {
+                    timeout: Duration::ZERO,
+                    ..solstone_core_journal_io::LockOptions::default()
+                },
+            )
+        };
         {
             let _session = default_rec
                 .open_session("te", "indic-600m-ext2-r1-te", &default_lease)
                 .expect("default real C2 open_session should succeed");
             assert!(
-                solstone_core_journal_io::hold_lock(
-                    &c2_lock_target,
-                    solstone_core_journal_io::LockOptions {
-                        timeout: Duration::ZERO,
-                        ..solstone_core_journal_io::LockOptions::default()
-                    },
-                )
-                .is_err(),
-                "exclusive C2 lock must fail while real SpeechComponentInstallerAdapter holds shared use lease"
+                try_exclusive().is_err(),
+                "exclusive C2 lock must fail while the real adapter holds the shared use lease"
             );
         }
-        let exclusive_after = solstone_core_journal_io::hold_lock(
-            &c2_lock_target,
-            solstone_core_journal_io::LockOptions {
-                timeout: Duration::ZERO,
-                ..solstone_core_journal_io::LockOptions::default()
-            },
-        )
-        .expect("exclusive C2 lock must succeed immediately after session drop and child exit");
+        assert!(
+            try_exclusive().is_err(),
+            "the warm worker keeps the shared C2 use lease"
+        );
+        default_rec.flush();
+        let exclusive_after =
+            try_exclusive().expect("exclusive C2 lock must succeed right after flush");
         drop(exclusive_after);
+    }
+
+    fn t09_warm_reuse_matches_cold_output_and_closes_on_key_change() {
+        // Same recordings through a warm and a cold recognizer give identical recognitions.
+        let decode_twice = |idle: Option<Duration>| {
+            // A mock whose answer doesn't depend on how many windows its process has decoded.
+            let fx = build_fixture("same-every-call");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            )
+            .with_idle_timeout(idle);
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut outputs = Vec::new();
+            for _ in 0..2 {
+                let mut session = recognizer
+                    .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                    .unwrap();
+                outputs.push(
+                    session
+                        .recognize_window(&vec![0.0_f32; 20 * SAMPLE_RATE as usize], &|| false)
+                        .unwrap(),
+                );
+            }
+            recognizer.flush();
+            (outputs, count_lines(&read_events(&fx.events_log), "SPAWN"))
+        };
+        let (warm, warm_spawns) = decode_twice(Some(Duration::from_secs(60)));
+        let (cold, cold_spawns) = decode_twice(None);
+        assert_eq!((warm_spawns, cold_spawns), (1, 2));
+        assert_eq!(
+            warm, cold,
+            "a reused worker must transcribe exactly like a fresh one"
+        );
+
+        // A different worker configuration closes the warm worker before the next spawn.
+        let fx = build_fixture("same-every-call");
+        let flags = LeaseFlags::new();
+        let recognizer = tracked_recognizer(&fx, &flags);
+        let lease = flags.lease(&fx);
+        decode_one_interval(&recognizer, &lease);
+        let other_limits = SpeechWorkerLimits {
+            decode_timeout: Duration::from_secs(91),
+            ..SpeechWorkerLimits::default()
+        };
+        decode_one_interval(&recognizer.clone().with_limits(other_limits), &lease);
+        let log = read_events(&fx.events_log);
+        let order: Vec<&str> = log
+            .lines()
+            .filter(|l| matches!(*l, "SPAWN" | "CLOSE_REQUEST" | "EXITING"))
+            .collect();
+        assert_eq!(
+            order,
+            vec!["SPAWN", "CLOSE_REQUEST", "EXITING", "SPAWN"],
+            "the mismatched warm worker must exit before another spawns: {log}"
+        );
+        assert_eq!(flags.acquire_calls.load(Ordering::SeqCst), 2);
+        recognizer.flush();
+    }
+
+    fn t10_runaway_window_is_retried_once_without_its_last_half_second() {
+        let fx = build_fixture("runaway-retry");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        )
+        .with_idle_timeout(None);
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let ten_s = vec![0.0_f32; 10 * SAMPLE_RATE as usize];
+        let mut session = recognizer
+            .open_session("te", "indic-600m-ext2-r1-te", &lease)
+            .unwrap();
+
+        // Recovered by the retry, with offsets unshifted.
+        let rec = session.recognize_window(&ten_s, &|| false).unwrap();
+        assert_eq!(rec.text, "నష్టం మాట");
+        assert_eq!(rec.spans.len(), 2);
+        assert!((rec.spans[0].start - 0.5).abs() < 1e-9);
+        assert!((rec.spans[1].start - 2.0).abs() < 1e-9);
+
+        // Runs away again: blank, after exactly one retry.
+        let rec = session.recognize_window(&ten_s, &|| false).unwrap();
+        assert!(rec.text.is_empty() && rec.spans.is_empty());
+
+        // Too short to retry, and a token-limit stop: one decode each.
+        let short = vec![0.0_f32; 3 * SAMPLE_RATE as usize / 2];
+        assert!(
+            session
+                .recognize_window(&short, &|| false)
+                .unwrap()
+                .text
+                .is_empty()
+        );
+        assert!(
+            session
+                .recognize_window(&ten_s, &|| false)
+                .unwrap()
+                .text
+                .is_empty()
+        );
+        drop(session);
+
+        let decodes: Vec<String> = read_events(&fx.events_log)
+            .lines()
+            .filter(|l| l.starts_with("DECODE:"))
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(
+            decodes,
+            vec![
+                "DECODE:0:160000",
+                "DECODE:1:152000",
+                "DECODE:2:160000",
+                "DECODE:3:152000",
+                "DECODE:4:24000",
+                "DECODE:5:160000",
+            ]
+        );
+    }
+
+    fn t11_a_warm_worker_that_died_idle_is_replaced_once() {
+        let fx = build_fixture("dies-after-decode");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        );
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        // Recording 1 decodes; its worker then dies while parked warm.
+        assert_eq!(decode_one_interval(&recognizer, &lease), "నష్టం");
+        // Recording 2 checks out the dead worker, replaces it, and still transcribes.
+        let mut session = recognizer
+            .open_session("te", "indic-600m-ext2-r1-te", &lease)
+            .unwrap();
+        let pcm = vec![0.0_f32; 2 * SAMPLE_RATE as usize];
+        assert_eq!(
+            session.recognize_window(&pcm, &|| false).unwrap().text,
+            "నష్టం"
+        );
+        // The replacement is a fresh worker: when it dies too, that stays fatal.
+        let err = session.recognize_window(&pcm, &|| false).unwrap_err();
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::DecodeFailed {
+                reason: "speech_worker_process_exited" | "speech_worker_io_failed",
+                ..
+            }
+        ));
+        drop(session);
+        recognizer.flush();
+        let log = read_events(&fx.events_log);
+        assert_eq!(count_lines(&log, "SPAWN"), 2, "{log}");
+        assert_eq!(count_lines(&log, "DIED"), 2, "{log}");
+    }
+
+    fn t12_a_word_nested_across_a_seam_keeps_the_recording_an_intra_window_overlap_does_not() {
+        let fx = build_fixture("seam-nested");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default().with_language_pack("ko", "indic-600m-ext2", "cohere-ko"),
+        )
+        .with_idle_timeout(None);
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let mut session = recognizer.open_session("ko", "cohere-ko", &lease).unwrap();
+        let rec = session
+            .recognize_window(&vec![0.0_f32; 33 * SAMPLE_RATE as usize], &|| false)
+            .expect("a seam disagreement must not fail the recording");
+        assert_eq!(rec.text, "오늘 저녁 같이 먹자");
+        assert_eq!(rec.spans.len(), 4);
+        // The left window's long "저녁" ends where the right window's "같이" starts, and
+        // "같이" takes the rest of that interval.
+        assert_eq!((rec.spans[1].start, rec.spans[1].end), (28.8, 29.15));
+        assert_eq!((rec.spans[2].start, rec.spans[2].end), (29.15, 29.9));
+        for pair in rec.spans.windows(2) {
+            assert!(pair[0].start < pair[0].end && pair[0].end <= pair[1].start);
+        }
+        assert!(rec.spans.iter().all(|span| span.start < span.end));
+        // An overlap inside a single window is still the worker's fault, and still fatal.
+        let err = session
+            .recognize_window(&vec![0.0_f32; 2 * SAMPLE_RATE as usize], &|| false)
+            .unwrap_err();
+        assert!(
+            matches!(
+                err,
+                SpeechAdapterErrorDto::DecodeFailed {
+                    reason: "speech_worker_protocol_violation",
+                    ..
+                }
+            ),
+            "{err:?}"
+        );
+    }
+
+    fn t13_a_low_memory_worker_is_never_kept_warm() {
+        let fx = build_fixture("low-ram");
+        let flags = LeaseFlags::new();
+        // Reuse is on by default; the worker reports a low-memory profile.
+        let recognizer = tracked_recognizer(&fx, &flags);
+        for recording in 1..=2 {
+            let lease = flags.lease(&fx);
+            assert_eq!(decode_one_interval(&recognizer, &lease), "నష్టం");
+            drop(lease);
+            flags.assert_released_after_exit(&format!("recording {recording}"));
+            assert_eq!(flags.acquire_calls.load(Ordering::SeqCst), recording);
+            flags.comp_dropped.store(false, Ordering::SeqCst);
+            flags.comp_saw_exiting.store(false, Ordering::SeqCst);
+            flags.gen_dropped.store(false, Ordering::SeqCst);
+            flags.gen_saw_exiting.store(false, Ordering::SeqCst);
+            fs::remove_file(&fx.events_log).ok();
+        }
     }
 
     fn t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows() {
@@ -1320,6 +1708,8 @@ mod desktop {
                 .expect("decode on retained r1");
             assert_eq!(out.text, "నష్టం ఉన్న మాట");
         }
+        // Close the warm worker now, so its teardown can't write to the log removed next.
+        drop(rec_r2_withdrawn);
 
         // 2. Withdrawn r1 by digest under admitted r2 fails closed without spawning.
         let _ = fs::remove_file(&fx.events_log);
@@ -1859,6 +2249,26 @@ mod desktop {
         (
             "t08_redaction_canary_strips_stderr_and_worker_messages",
             t08_redaction_canary_strips_stderr_and_worker_messages,
+        ),
+        (
+            "t09_warm_reuse_matches_cold_output_and_closes_on_key_change",
+            t09_warm_reuse_matches_cold_output_and_closes_on_key_change,
+        ),
+        (
+            "t10_runaway_window_is_retried_once_without_its_last_half_second",
+            t10_runaway_window_is_retried_once_without_its_last_half_second,
+        ),
+        (
+            "t11_a_warm_worker_that_died_idle_is_replaced_once",
+            t11_a_warm_worker_that_died_idle_is_replaced_once,
+        ),
+        (
+            "t12_a_word_nested_across_a_seam_keeps_the_recording_an_intra_window_overlap_does_not",
+            t12_a_word_nested_across_a_seam_keeps_the_recording_an_intra_window_overlap_does_not,
+        ),
+        (
+            "t13_a_low_memory_worker_is_never_kept_warm",
+            t13_a_low_memory_worker_is_never_kept_warm,
         ),
     ];
 

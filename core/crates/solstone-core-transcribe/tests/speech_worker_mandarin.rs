@@ -335,6 +335,7 @@ mod desktop {
                                 end_sample: req.samples_len,
                                 confidence: None,
                             }],
+                            suppression: None,
                         },
                         other => panic!("unexpected mock scenario: {other}"),
                     };

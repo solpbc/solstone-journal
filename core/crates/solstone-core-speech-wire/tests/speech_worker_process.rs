@@ -381,6 +381,7 @@ fn run_mock_worker(mode: &str) -> ! {
                             precision: NativePrecision::TokenOnset,
                             text: String::new(),
                             fragments: Vec::new(),
+                            suppression: None,
                         })
                         .unwrap();
                         let spam_frame =
@@ -413,6 +414,7 @@ fn run_mock_worker(mode: &str) -> ! {
                             precision: NativePrecision::TokenOnset,
                             text: String::new(),
                             fragments: Vec::new(),
+                            suppression: None,
                         })
                         .unwrap();
                         let resp =
@@ -432,6 +434,7 @@ fn run_mock_worker(mode: &str) -> ! {
                             precision: NativePrecision::TokenOnset,
                             text: String::new(),
                             fragments: Vec::new(),
+                            suppression: None,
                         })
                         .unwrap();
                         let resp =
@@ -458,6 +461,7 @@ fn run_mock_worker(mode: &str) -> ! {
                                 end_sample: 0,
                                 confidence: None,
                             }],
+                            suppression: None,
                         })
                         .unwrap();
                         assert!(body.len() > 256);
