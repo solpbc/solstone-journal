@@ -652,7 +652,13 @@ pub fn load_experiences(
     Ok(rows)
 }
 
-/// Load Experiences anchored on `day` OR anchored on `day - 1` whose activities/end span into `day`.
+/// How many days before the one asked for an Experience that is still going may have
+/// started.
+const LONGEST_EXPERIENCE_DAYS: usize = 31;
+
+/// Load the Experiences anchored on `day`, and those from the days before it that have
+/// an activity on `day` or end on it. A file from longer ago than the day before that
+/// can't be read is passed over.
 pub fn load_experiences_overlapping_day(
     root: &Path,
     facet: &str,
@@ -662,11 +668,19 @@ pub fn load_experiences_overlapping_day(
     validate_day(day)?;
     let mut out = load_experiences(root, facet, day, include_hidden)?;
     let mut seen_ids: BTreeSet<String> = out.iter().map(|row| row.id.clone()).collect();
-    if let Some(prev_day) = prev_day_key(day) {
-        let prev_iso = format_iso_day(day);
-        for row in load_experiences(root, facet, &prev_day, include_hidden)? {
+    let iso_day = format_iso_day(day);
+    let days_before = std::iter::successors(prev_day_key(day), |day| prev_day_key(day));
+    for (at, anchor) in days_before.take(LONGEST_EXPERIENCE_DAYS).enumerate() {
+        let rows = match load_experiences(root, facet, &anchor, include_hidden) {
+            Err(error) if at > 0 => {
+                log::warn!("experiences on {day}: skipping unreadable {facet}/{anchor}: {error}");
+                continue;
+            }
+            rows => rows?,
+        };
+        for row in rows {
             let touches_day = row.activities.iter().any(|act| act.day == day)
-                || row.ended_at.starts_with(&prev_iso);
+                || row.ended_at.starts_with(&iso_day);
             if touches_day && seen_ids.insert(row.id.clone()) {
                 out.push(row);
             }
@@ -994,11 +1008,7 @@ fn activities_span(
                 load_activity_records_readable(root, &facet, &act.day, include_hidden)
                     .unwrap_or_default()
             });
-        let found = rows.iter().find(|row| {
-            let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
-            let row_stream = effective_activity_stream(root, &act.day, row).unwrap_or("");
-            row_id == act.id && (act.stream.is_empty() || row_stream == act.stream)
-        });
+        let found = rows.iter().find(|row| is_row_of(root, act, row));
         // One a delete passed over still has the times of what was deleted.
         if let Some(row) = found
             && !GoneSegments::new(root, &act.day).record_names_removed_segment(row)
@@ -2988,6 +2998,14 @@ fn activity_composable(root: &Path, primary_facet: &str, act: &ActivityRef) -> b
     activity_on_disk(root, primary_facet, act, true).unwrap_or(true)
 }
 
+/// Whether `row` of `act`'s day is the activity `act` names. One that names no stream
+/// is the first by that id.
+fn is_row_of(root: &Path, act: &ActivityRef, row: &Map<String, Value>) -> bool {
+    text(row, "id") == act.id
+        && (act.stream.is_empty()
+            || effective_activity_stream(root, &act.day, row) == Some(act.stream.as_str()))
+}
+
 /// A rewrite waits if the composer could read a hidden activity or fall
 /// back by id to another stream that the share sheet cannot show.
 fn activity_may_be_hidden(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
@@ -3012,8 +3030,7 @@ fn activity_may_be_hidden(root: &Path, primary_facet: &str, act: &ActivityRef) -
             return true;
         }
         named = true;
-        matched |= act.stream.is_empty()
-            || effective_activity_stream(root, &act.day, row) == Some(act.stream.as_str());
+        matched |= is_row_of(root, act, row);
     }
     // A damaged line can be this activity until we find it.
     !matched && (named || unreadable)
@@ -3036,8 +3053,7 @@ fn activity_on_disk(
             return false;
         }
         named = true;
-        let row_stream = effective_activity_stream(root, &act.day, row).unwrap_or("");
-        if !act.stream.is_empty() && row_stream != act.stream {
+        if !is_row_of(root, act, row) {
             return false;
         }
         let segs = row
@@ -3196,6 +3212,50 @@ mod tests {
         )
         .expect("work facet");
         dir
+    }
+
+    #[test]
+    fn a_long_experience_is_on_each_day_it_has_an_activity() {
+        let dir = test_journal();
+        let on = |day: &str| ActivityRef {
+            day: day.to_owned(),
+            stream: "watch".to_owned(),
+            id: "walk_180000_300".to_owned(),
+            facet: None,
+        };
+        create_owner_experience(
+            dir.path(),
+            "personal",
+            vec![on("20260304"), on("20260305"), on("20260307")],
+            Some("A week away".to_owned()),
+            None,
+            "owner:create",
+            "2026-03-08T21:00:00Z",
+        )
+        .unwrap();
+        let titles = |day: &str| {
+            let rows = load_experiences_overlapping_day(dir.path(), "personal", day, false);
+            rows.map(|rows| rows.into_iter().map(|row| row.title).collect::<Vec<_>>())
+        };
+        for (day, listed) in [
+            ("20260304", true),
+            ("20260305", true),
+            ("20260306", false),
+            ("20260307", true),
+            ("20260308", false),
+        ] {
+            assert_eq!(titles(day).unwrap().len(), usize::from(listed), "{day}");
+        }
+
+        // An old day that can't be read hides nothing else. The day before still tells.
+        let unreadable = |day| {
+            let file = experience_day_path(dir.path(), "personal", day).unwrap();
+            std::fs::create_dir(file).unwrap();
+        };
+        unreadable("20260302");
+        assert_eq!(titles("20260307").unwrap(), ["A week away"]);
+        unreadable("20260306");
+        assert!(titles("20260307").is_err());
     }
 
     #[test]
