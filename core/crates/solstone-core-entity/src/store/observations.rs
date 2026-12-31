@@ -530,6 +530,32 @@ fn states_a_different_fact(note: &str, replacement: &str) -> bool {
     (shared as f64) < DIFFERENT_FACT_BELOW * shorter as f64
 }
 
+/// When a saved line was observed: a number, text, or the start of its
+/// `source_day` when it says neither.
+fn saved_observed_at(line: &Map<String, Value>) -> i64 {
+    match line.get("observed_at") {
+        Some(Value::Number(n)) => n
+            .as_i64()
+            .or_else(|| n.as_f64().map(|f| f as i64))
+            .unwrap_or(0),
+        Some(Value::String(s)) => s
+            .parse::<i64>()
+            .ok()
+            .or_else(|| day_start_utc_ms(s))
+            .or_else(|| {
+                solstone_core_time::parse_rfc3339(s)
+                    .ok()
+                    .map(|dt| dt.timestamp().as_millisecond())
+            })
+            .unwrap_or(0),
+        _ => line
+            .get("source_day")
+            .and_then(Value::as_str)
+            .and_then(day_start_utc_ms)
+            .unwrap_or(0),
+    }
+}
+
 /// Strictly parse JSONL observation records, deriving missing IDs and projecting §6 deduplication collapse.
 pub fn parse_observation_file(
     text: &str,
@@ -575,27 +601,7 @@ pub fn parse_observation_file(
             });
         }
 
-        let observed_at = match obj.get("observed_at") {
-            Some(Value::Number(n)) => n
-                .as_i64()
-                .or_else(|| n.as_f64().map(|f| f as i64))
-                .unwrap_or(0),
-            Some(Value::String(s)) => s
-                .parse::<i64>()
-                .ok()
-                .or_else(|| day_start_utc_ms(s))
-                .or_else(|| {
-                    solstone_core_time::parse_rfc3339(s)
-                        .ok()
-                        .map(|dt| dt.timestamp().as_millisecond())
-                })
-                .unwrap_or(0),
-            _ => obj
-                .get("source_day")
-                .and_then(Value::as_str)
-                .and_then(day_start_utc_ms)
-                .unwrap_or(0),
-        };
+        let observed_at = saved_observed_at(obj);
 
         let explicit_id = match obj.get("id") {
             Some(Value::Number(n)) => n.as_u64(),
@@ -755,6 +761,14 @@ pub fn serialize_observation_rows(rows: &[ObservationRow]) -> String {
                 );
             } else if m.contains_key("retired") {
                 m.remove("retired");
+            }
+            // Only a time this line wouldn't already be read as: a note that
+            // wasn't touched keeps its bytes, and gains no made-up time.
+            if saved_observed_at(&m) != row.observed_at {
+                m.insert(
+                    "observed_at".to_string(),
+                    Value::Number(row.observed_at.into()),
+                );
             }
             m
         } else {
@@ -2285,6 +2299,43 @@ mod tests {
         assert_eq!(counts.keep, 1);
         assert!(!changed);
         assert_eq!(rows.len(), 1);
+    }
+
+    #[test]
+    fn a_replaced_note_is_saved_with_its_new_time_and_no_other_line_changes() {
+        // The time as a number, as text, from the day alone, and not there.
+        let text: String = [
+            json!({"id": 1, "content": "Keeps bees", "observed_at": 1000}),
+            json!({"id": 2, "content": "Bakes bread", "observed_at": "2026-09-01"}),
+            json!({"id": 3, "content": "Plays chess", "source_day": "20260901"}),
+            json!({"id": 4, "content": "Likes tea"}),
+        ]
+        .iter()
+        .map(|line| format!("{line}\n"))
+        .collect();
+        let parsed =
+            parse_observation_file(&text, ObservationParseSource::CapturedSnapshot).unwrap();
+        assert_eq!(serialize_observation_rows(&parsed.full_rows), text);
+        let contents = ["Keeps bees", "Bakes bread", "Plays chess", "Likes tea"];
+        for (index, content) in contents.into_iter().enumerate() {
+            let ops = [json!({
+                "op": "replace", "target_id": index + 1, "target_quote": content,
+                "content": format!("{content} on weekends"),
+            })];
+            let (rows, counts, _) = apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+            assert_eq!(counts.replace, 1, "{content}");
+            let saved = serialize_observation_rows(&rows);
+            for (at, (was, now)) in text.lines().zip(saved.lines()).enumerate() {
+                assert_eq!(was == now, at != index, "{content}: line {at}");
+            }
+            let read =
+                parse_observation_file(&saved, ObservationParseSource::CapturedSnapshot).unwrap();
+            assert_eq!(
+                read.full_rows[index].observed_at, rows[index].observed_at,
+                "{content}"
+            );
+            assert_eq!(serialize_observation_rows(&read.full_rows), saved);
+        }
     }
 
     #[test]

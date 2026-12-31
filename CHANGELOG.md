@@ -24,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal replaced a note with a newer one, the note kept its old time. it now has the new time.
 - you could merge a place into a person by hand. now your journal tells you why you can't.
 - when you brought in a journal archive, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks who they're about. if you say they're the same person, bring the archive in again to add them.
 - when you brought in a journal archive, a person could be joined to a company, project or tool of the same name, or to someone you'd said is different. your journal now keeps them apart.

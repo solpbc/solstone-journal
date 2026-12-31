@@ -1145,14 +1145,13 @@ fn retained_batch_matches(
         return None;
     }
     let planned = parse_observation_content(&batch.after).ok()?.full_rows;
-    // Observation time is assigned during preparation. For new rows it
-    // cannot be reproduced by running the operation against the snapshot.
-    for (row, saved) in expected
-        .iter_mut()
-        .zip(&planned)
-        .skip(before.full_rows.len())
-    {
-        row.observed_at = saved.observed_at;
+    // Observation time is assigned during preparation. Where an operation gave
+    // one, running it against the snapshot again cannot reproduce it.
+    for (index, (row, saved)) in expected.iter_mut().zip(&planned).enumerate() {
+        let was = before.full_rows.get(index);
+        if was.is_none_or(|was| was.observed_at != row.observed_at) {
+            row.observed_at = saved.observed_at;
+        }
     }
     (serialize_observation_rows(&expected) == batch.after).then_some(())
 }
@@ -1655,6 +1654,61 @@ mod tests {
         assert_eq!(batches.len(), 1);
         assert_eq!(outcome["add"], 1);
         assert_eq!(outcome["unselected"], 1);
+    }
+
+    /// A batch prepared before a replaced note was saved with its new time,
+    /// and still to be written, matches as one prepared today does.
+    #[test]
+    fn a_waiting_batch_matches_with_a_replaced_notes_old_time_or_its_new_one() {
+        use solstone_core_entity::{parse_observation_content, serialize_observation_rows};
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let (ada, _) = two_people_in_work(journal);
+        for time in [Some(json!(1000)), Some(json!("2026-09-01")), None] {
+            let mut note = json!({"id": 1, "content": "Prefers tea"});
+            if let Some(time) = &time {
+                note["observed_at"] = time.clone();
+            }
+            solstone_core_facets::write_facet_entity_observations(
+                journal,
+                "work",
+                &ada,
+                &format!("{note}\n"),
+            )
+            .unwrap();
+            let clean = [json!({
+                "op": "replace", "target_id": 1, "target_quote": "Prefers tea",
+                "content": "Prefers green tea",
+            })];
+            let batch = solstone_core_facets::prepare_observation_batch(
+                journal,
+                "work",
+                &ada,
+                &clean,
+                Some("20260910"),
+            )
+            .unwrap();
+            let mut old = batch.clone();
+            let mut line: Map<String, Value> = serde_json::from_str(batch.after.trim()).unwrap();
+            match &time {
+                Some(time) => line.insert("observed_at".into(), time.clone()),
+                None => line.remove("observed_at"),
+            };
+            old.after = format!("{}\n", Value::Object(line));
+            assert_ne!(old.after, batch.after, "{time:?}");
+            for batch in [&batch, &old] {
+                let rows = parse_observation_content(&batch.after).unwrap().full_rows;
+                assert_eq!(serialize_observation_rows(&rows), batch.after, "{time:?}");
+                assert!(
+                    retained_batch_matches(batch, &clean, "20260910").is_some(),
+                    "{time:?}: {}",
+                    batch.after
+                );
+                let mut other = batch.clone();
+                other.after = other.after.replace("green", "black");
+                assert!(retained_batch_matches(&other, &clean, "20260910").is_none());
+            }
+        }
     }
 
     #[test]
