@@ -1,0 +1,174 @@
+schema = 1
+unit = "cohere-nano-coreml"
+family_id = "cohere-nano-coreml"
+revision = "e7abe35295a4d6e7cea3d8c81655f7223f10b31f"
+upstream_repo = "https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml"
+upstream_revision = "e7abe35295a4d6e7cea3d8c81655f7223f10b31f"
+adapter = "fluidaudio-cohere-v1"
+helper_protocol = "cohere-coreml-helper-v1"
+sample_rate_hz = 16000
+max_window_samples = 320000
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-ko"
+language_tag = "ko"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[profiles]]
+profile_id = "cohere-nano-coreml-vi"
+language_tag = "vi"
+graph_member = "cohere_encoder_v3.mlmodelc/model.mil"
+
+[[members]]
+filename = "alignment_tokenizer.json"
+role = "alignment"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/alignment_tokenizer.json"
+size_bytes = 1639617
+sha256 = "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587"
+
+[[members]]
+filename = "cohere_alignment_head.mlmodelc/analytics/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/analytics/coremldata.bin"
+size_bytes = 243
+sha256 = "80194757ad5bf93ade57a102ee9c1dd9af4537eb0d7090d47fcd88b0c2100f4f"
+
+[[members]]
+filename = "cohere_alignment_head.mlmodelc/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/coremldata.bin"
+size_bytes = 738
+sha256 = "3477c0b78200a83872070a506e9dd0ab75118866750d23a3dccd5e35e4960abe"
+
+[[members]]
+filename = "cohere_alignment_head.mlmodelc/metadata.json"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/metadata.json"
+size_bytes = 3485
+sha256 = "55194e468d8359eb432a81b07a4cabe459aeaac8b75d777457e10eb862c206b3"
+
+[[members]]
+filename = "cohere_alignment_head.mlmodelc/model.mil"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/model.mil"
+size_bytes = 55308
+sha256 = "7574ddbac4741b9bcd635998a5f2f1111e0d191db3e5e971de5c6fc900e54561"
+
+[[members]]
+filename = "cohere_alignment_head.mlmodelc/weights/weight.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/weights/weight.bin"
+size_bytes = 53796416
+sha256 = "f7d7d7f7b0554a406c1955d85b8a018df8e9460b08c18aae1d60f19a93540f2e"
+
+[[members]]
+filename = "cohere_cross_kv.mlmodelc/analytics/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/analytics/coremldata.bin"
+size_bytes = 243
+sha256 = "d0a57fa09e967b8dc6cf4c7eee3f18573851e5fad59f88ec8d9342c87e544393"
+
+[[members]]
+filename = "cohere_cross_kv.mlmodelc/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/coremldata.bin"
+size_bytes = 708
+sha256 = "31d91870cebca71a254aaac74d610a9bfb5255a69e35314b0c4acaf1979fdf56"
+
+[[members]]
+filename = "cohere_cross_kv.mlmodelc/metadata.json"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/metadata.json"
+size_bytes = 4245
+sha256 = "1a6b24a3e0a9061e104950c7cb67f4aba648f8318973b8477b7ed9abc6392bff"
+
+[[members]]
+filename = "cohere_cross_kv.mlmodelc/model.mil"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/model.mil"
+size_bytes = 22127
+sha256 = "3da561cffc85ae35d080fd3183a937de2d68f98b15a1b5904d47cc5bb928ed9f"
+
+[[members]]
+filename = "cohere_cross_kv.mlmodelc/weights/weight.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/weights/weight.bin"
+size_bytes = 16781184
+sha256 = "9bb78b81803bcbf2e4d194dfebf2e84a96359fc56d94404bab3a80b661d328d7"
+
+[[members]]
+filename = "cohere_decoder_cache_external_v5_int8.mlmodelc/analytics/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/analytics/coremldata.bin"
+size_bytes = 243
+sha256 = "d2db31cba9f1bce69328b494634b0e600c0d3edd6839821d4a143357711fafd3"
+
+[[members]]
+filename = "cohere_decoder_cache_external_v5_int8.mlmodelc/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/coremldata.bin"
+size_bytes = 1351
+sha256 = "a9135d4ea66cc3b0458b91426fd82e574e973ce25ffeb974c14db90043fe8725"
+
+[[members]]
+filename = "cohere_decoder_cache_external_v5_int8.mlmodelc/metadata.json"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/metadata.json"
+size_bytes = 11006
+sha256 = "2b476dae224f26b5ce2b997e81d6426283435165667e347132ac453c19870395"
+
+[[members]]
+filename = "cohere_decoder_cache_external_v5_int8.mlmodelc/model.mil"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/model.mil"
+size_bytes = 186523
+sha256 = "96d840cbd1117078d602cf2b6015b641f9369322c4acd78f0f2d3f693aed0f86"
+
+[[members]]
+filename = "cohere_decoder_cache_external_v5_int8.mlmodelc/weights/weight.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/weights/weight.bin"
+size_bytes = 75859328
+sha256 = "1151b9245a6a68e1fd2479805e6032943ba20e9903d53ec54442602010cf728b"
+
+[[members]]
+filename = "cohere_encoder_v3.mlmodelc/analytics/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/analytics/coremldata.bin"
+size_bytes = 243
+sha256 = "c467108ec9242bedfdc18019cd433fd7af1aeaeee579b1ca7282f7cb78cc0287"
+
+[[members]]
+filename = "cohere_encoder_v3.mlmodelc/coremldata.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/coremldata.bin"
+size_bytes = 758
+sha256 = "a8a91233101c67e7cf5b20651960075b78cb84ddfefe5ddcbf2ff364c1505192"
+
+[[members]]
+filename = "cohere_encoder_v3.mlmodelc/metadata.json"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/metadata.json"
+size_bytes = 3600
+sha256 = "35483b73da322692e7900ed793e8aa8430a89da6bc436f021fee4d32a2e4a5ab"
+
+[[members]]
+filename = "cohere_encoder_v3.mlmodelc/model.mil"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/model.mil"
+size_bytes = 1276775
+sha256 = "f3e39a468d1056b3aaab655dc1d4a56fc51052c50f5ca75c647e4e72e7b1461a"
+
+[[members]]
+filename = "cohere_encoder_v3.mlmodelc/weights/weight.bin"
+role = "core_ml_model"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/weights/weight.bin"
+size_bytes = 359977728
+sha256 = "6c7432dab450c7ada136c3b7efaceaac68cbddfba32c0cf664b07e79c8229475"
+
+[[members]]
+filename = "vocab.json"
+role = "tokenizer"
+origin_key = "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/vocab.json"
+size_bytes = 322131
+sha256 = "43439bf10b6818ed8df748a119abd0c8bd8d4d783baf5fa470d3a16903311076"

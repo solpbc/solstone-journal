@@ -5,10 +5,11 @@
 //! `cohere-coreml-helper` it runs in, reached through
 //! [`solstone_core_speech_wire::CoreMlWorkerSession`].
 //!
-//! Staged: no route selects this backend and no asset catalog installs the
-//! model yet. It compiles on Linux too, so its checks run in the routine gate.
+//! Korean and Vietnamese on Apple silicon use it, opened by
+//! [`super::speech_worker`]. It compiles on Linux too, so its checks run in the
+//! routine gate.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Duration;
 
 use solstone_core_speech_wire::{
@@ -21,12 +22,10 @@ use solstone_core_speech_wire::{
 pub const MODEL_REPOSITORY: &str = "FluidInference/cohere-transcribe-2.0-nano-coreml";
 /// Pinned revision of [`MODEL_REPOSITORY`]; files are its `q8/` folder.
 pub const MODEL_REVISION: &str = "e7abe35295a4d6e7cea3d8c81655f7223f10b31f";
-/// Profile the helper is opened under.
-pub const PROFILE_ID: &str = "cohere-nano-coreml";
-/// Environment override for the helper path (development and tests).
-pub const HELPER_ENV_KEY: &str = "SOLSTONE_COHERE_COREML_HELPER";
-const HELPER_NAME: &str = "cohere-coreml-helper";
-const HELPER_RELATIVE: &str = "cohere-coreml-helper";
+
+/// How transcripts record the engine, in the `helper protocol/adapter` form the
+/// downloaded workers use.
+pub(crate) const COMPUTE_TYPE: &str = "cohere-coreml-helper-v1/fluidaudio-cohere-v1";
 
 /// The `v5int8` set with word timestamps: `(relative path, bytes, sha256)`.
 pub const MODEL_FILES: [(&str, u64, &str); 22] = [
@@ -172,6 +171,7 @@ pub const fn session_limits() -> SpeechWorkerLimits {
 /// The open request for the pinned model in `model_dir`, spoken in `language_tag`.
 pub fn open_request(
     model_dir: &Path,
+    profile_id: &str,
     language_tag: &str,
 ) -> Result<CoreMlOpenRequest, SpeechWorkerError> {
     let model_dir = model_dir
@@ -181,7 +181,7 @@ pub fn open_request(
     Ok(CoreMlOpenRequest {
         protocol_version: PROTOCOL_VERSION,
         adapter: CoreMlAdapter::FluidaudioCohereV1,
-        profile_id: PROFILE_ID.to_owned(),
+        profile_id: profile_id.to_owned(),
         model_dir: model_dir.to_owned(),
         model_revision: MODEL_REVISION.to_owned(),
         decoder_variant: CoreMlDecoderVariant::V5int8,
@@ -191,6 +191,9 @@ pub fn open_request(
         language_tag: language_tag.to_owned(),
     })
 }
+
+/// Why [`open_session`] refuses a pack with a file missing or the wrong size.
+pub const MODEL_FILES_DAMAGED: &str = "model_files";
 
 /// Whether every pinned file is present in `model_dir` with its pinned size.
 /// A cheap pre-spawn check; the helper verifies every digest before loading.
@@ -202,89 +205,58 @@ pub fn model_dir_ready(model_dir: &Path) -> bool {
     })
 }
 
-/// Open the helper on the pinned model. The helper verifies every file and
-/// loads the model before it answers.
-pub fn open_session(
+/// Open the helper on the pinned model, holding `lease` until it has exited.
+/// The helper verifies every file and loads the model before it answers.
+pub fn open_session<L>(
     helper: &Path,
-    model_dir: &Path,
-    language_tag: &str,
+    request: CoreMlOpenRequest,
+    lease: L,
     should_cancel: &dyn Fn() -> bool,
-) -> Result<CoreMlWorkerSession<()>, SpeechWorkerError> {
-    if !model_dir_ready(model_dir) {
-        return Err(SpeechWorkerError::VerificationFailed("model_files"));
+) -> Result<CoreMlWorkerSession<L>, SpeechWorkerError> {
+    if !model_dir_ready(Path::new(&request.model_dir)) {
+        return Err(SpeechWorkerError::VerificationFailed(MODEL_FILES_DAMAGED));
     }
-    let request = open_request(model_dir, language_tag)?;
-    CoreMlWorkerSession::open(helper, request, (), session_limits(), should_cancel)
+    CoreMlWorkerSession::open(helper, request, lease, session_limits(), should_cancel)
 }
 
-/// Find the helper: the override, then beside the running executable
-/// (`bin/` in an installed runtime), then a source build in debug builds.
-#[must_use]
-pub fn resolve_helper_path() -> Option<PathBuf> {
-    let executable = std::env::current_exe().ok();
-    #[cfg(any(debug_assertions, test))]
-    let manifest_directory = Some(Path::new(env!("CARGO_MANIFEST_DIR")));
-    #[cfg(not(any(debug_assertions, test)))]
-    let manifest_directory: Option<&Path> = None;
-    resolve_helper_path_from(
-        std::env::var_os(HELPER_ENV_KEY),
-        executable.as_deref(),
-        manifest_directory,
-    )
-}
-
-fn resolve_helper_path_from(
-    override_value: Option<std::ffi::OsString>,
-    executable: Option<&Path>,
-    manifest_directory: Option<&Path>,
-) -> Option<PathBuf> {
-    if let Some(value) = override_value {
-        let path = PathBuf::from(value);
-        return path.is_absolute().then_some(path);
-    }
-    if let Some(parent) = executable.and_then(Path::parent) {
-        let candidates = [
-            parent.join(HELPER_NAME),
-            parent.join("bin").join(HELPER_NAME),
-            parent
-                .parent()
-                .map(|root| root.join("bin").join(HELPER_NAME))
-                .unwrap_or_default(),
-        ];
-        if let Some(found) = candidates.into_iter().find(|path| path.is_file()) {
-            return Some(found);
-        }
-    }
-    manifest_directory.and_then(|directory| {
-        directory
-            .ancestors()
-            .map(|ancestor| {
-                ancestor
-                    .join(HELPER_RELATIVE)
-                    .join(".build")
-                    .join("release")
-                    .join(HELPER_NAME)
-            })
-            .find(|path| path.is_file())
-    })
-}
-
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use std::collections::BTreeSet;
 
+    use solstone_core_speech_packs as sp;
     use solstone_core_speech_wire::validate_coreml_open_request;
 
     use super::*;
 
+    const PROFILE: &str = "cohere-nano-coreml";
+
     #[test]
     fn the_pinned_set_is_a_valid_open_request_in_every_language() {
         for tag in solstone_core_speech_wire::COHERE_LANGUAGE_TAGS {
-            let request = open_request(Path::new("/models/cohere"), tag).unwrap();
+            let request = open_request(Path::new("/models/cohere"), PROFILE, tag).unwrap();
             assert_eq!(validate_coreml_open_request(&request), Ok(()), "{tag}");
         }
-        let paths: BTreeSet<_> = MODEL_FILES.iter().map(|(path, _, _)| *path).collect();
-        assert_eq!(paths.len(), MODEL_FILES.len());
+    }
+
+    #[test]
+    fn the_pinned_set_is_exactly_the_pack_the_installer_downloads() {
+        let catalog = sp::SpeechPackCatalog::compiled().unwrap();
+        let family = catalog.family(sp::COHERE_NANO_COREML_FAMILY_ID).unwrap();
+        assert_eq!(family.revision, MODEL_REVISION);
+        assert!(family.upstream_repo.ends_with(MODEL_REPOSITORY));
+        assert_eq!(family.max_window_samples, COREML_MAX_WINDOW_SAMPLES);
+        let pinned: BTreeSet<_> = MODEL_FILES.into_iter().collect();
+        assert_eq!(pinned.len(), MODEL_FILES.len());
+        let packed: BTreeSet<_> = family
+            .members
+            .iter()
+            .map(|member| (&*member.filename, member.size_bytes, &*member.sha256))
+            .collect();
+        assert_eq!(packed, pinned);
+        assert_eq!(
+            MODEL_FILES.iter().map(|file| file.1).sum::<u64>(),
+            509_944_000
+        );
     }
 
     /// The open request the Swift helper's tests decode: the Rust side must
@@ -295,7 +267,7 @@ mod tests {
     #[test]
     fn open_request_matches_the_helper_contract_fixture() {
         let produced = serde_json::to_value(
-            open_request(Path::new("/models/cohere-nano-coreml"), "en").unwrap(),
+            open_request(Path::new("/models/cohere-nano-coreml"), PROFILE, "en").unwrap(),
         )
         .unwrap();
         let fixture: serde_json::Value = serde_json::from_str(OPEN_FIXTURE).unwrap();
@@ -321,7 +293,7 @@ mod tests {
 
     #[test]
     fn helper_ready_and_payload_fixtures_pass_the_host_checks() {
-        let request = open_request(Path::new("/models/cohere-nano-coreml"), "en").unwrap();
+        let request = open_request(Path::new("/models/cohere-nano-coreml"), PROFILE, "en").unwrap();
         let ready: solstone_core_speech_wire::CoreMlReadyResponse =
             serde_json::from_str(READY_FIXTURE).unwrap();
         assert_eq!(
@@ -347,8 +319,8 @@ mod tests {
 
     #[test]
     fn open_request_refuses_relative_dirs_and_other_languages() {
-        assert!(open_request(Path::new("models"), "en").is_err());
-        let request = open_request(Path::new("/models"), "xx").unwrap();
+        assert!(open_request(Path::new("models"), PROFILE, "en").is_err());
+        let request = open_request(Path::new("/models"), PROFILE, "xx").unwrap();
         assert!(validate_coreml_open_request(&request).is_err());
     }
 
@@ -362,40 +334,5 @@ mod tests {
             std::fs::write(&file, vec![0u8; usize::try_from(size).unwrap()]).unwrap();
         }
         assert!(!model_dir_ready(dir.path()));
-    }
-
-    #[test]
-    fn helper_resolution_prefers_override_then_installed_then_source() {
-        let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join("runtime").join("bin").join("solstone");
-        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-        assert_eq!(
-            resolve_helper_path_from(Some("/opt/helper".into()), Some(&exe), None),
-            Some(PathBuf::from("/opt/helper"))
-        );
-        assert_eq!(
-            resolve_helper_path_from(Some("relative".into()), Some(&exe), None),
-            None
-        );
-        assert_eq!(resolve_helper_path_from(None, Some(&exe), None), None);
-
-        let source = dir.path().join("crate");
-        let built = source
-            .join(HELPER_RELATIVE)
-            .join(".build/release")
-            .join(HELPER_NAME);
-        std::fs::create_dir_all(built.parent().unwrap()).unwrap();
-        std::fs::write(&built, b"").unwrap();
-        assert_eq!(
-            resolve_helper_path_from(None, Some(&exe), Some(&source)),
-            Some(built)
-        );
-
-        let installed = exe.parent().unwrap().join(HELPER_NAME);
-        std::fs::write(&installed, b"").unwrap();
-        assert_eq!(
-            resolve_helper_path_from(None, Some(&exe), Some(&source)),
-            Some(installed)
-        );
     }
 }

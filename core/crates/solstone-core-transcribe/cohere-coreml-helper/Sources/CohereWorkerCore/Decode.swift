@@ -144,12 +144,15 @@ public let unspacedLanguageTags: Set<String> = ["ja", "zh"]
 /// interval collapses merges into its neighbour. When the aligner left words
 /// untimed or its words don't match the text, the window is reported honestly
 /// as `window_only` (one fragment over the whole window) instead of guessing
-/// word times or failing the recording.
+/// word times or failing the recording. A window left with no text because a
+/// stretch was blanked at the token limit says so, so that it can't be taken
+/// for silence.
 public func buildPayload(leaves: [DecodedLeaf], samplesLen: Int, languageTag: String) -> DecodePayload {
-    if let payload = wordIntervalPayload(leaves: leaves, samplesLen: samplesLen, languageTag: languageTag) {
-        return payload
-    }
-    return windowOnlyPayload(leaves: leaves, samplesLen: samplesLen, languageTag: languageTag)
+    let payload =
+        wordIntervalPayload(leaves: leaves, samplesLen: samplesLen, languageTag: languageTag)
+        ?? windowOnlyPayload(leaves: leaves, samplesLen: samplesLen, languageTag: languageTag)
+    let blanked = leaves.contains { $0.result == nil }
+    return payload.text.isEmpty && blanked ? blankedPayload : payload
 }
 
 /// The whole window's text as one `window_only` fragment, or an empty payload.
@@ -172,6 +175,9 @@ public func windowOnlyPayload(leaves: [DecodedLeaf], samplesLen: Int, languageTa
 }
 
 public let emptyPayload = DecodePayload(precision: "word_interval", text: "", fragments: [])
+/// Empty because every retry of some stretch stayed at the token limit.
+public let blankedPayload = DecodePayload(
+    precision: "word_interval", text: "", fragments: [], suppression: "max_tokens")
 
 private func wordIntervalPayload(leaves: [DecodedLeaf], samplesLen: Int, languageTag: String) -> DecodePayload? {
     let spaced = !unspacedLanguageTags.contains(languageTag)
@@ -221,8 +227,8 @@ private func wordIntervalPayload(leaves: [DecodedLeaf], samplesLen: Int, languag
         attach(Array(text[cursor...]))
     }
     if fragments.isEmpty {
-        // Punctuation alone is dropped.
-        return emptyPayload
+        // Punctuation alone is dropped. Words the aligner gave no length keep their text.
+        return hasWordCharacters(carry[...]) ? nil : emptyPayload
     }
     let joined = fragments.flatMap(\.join)
     let text = string(trimmed(joined))

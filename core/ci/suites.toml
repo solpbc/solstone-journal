@@ -6234,6 +6234,19 @@ required_features = ["full-tests", "test-hooks"]
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-transcribe::speech_worker_coreml"
+package = "solstone-core-transcribe"
+target = "speech_worker_coreml"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests", "test-hooks"]
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-transcribe::speech_worker_burmese"
 package = "solstone-core-transcribe"
 target = "speech_worker_burmese"

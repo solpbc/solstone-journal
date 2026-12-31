@@ -246,7 +246,7 @@ pub(crate) fn compute_pack_plan_with_member_resumable(
 /// Fast O(members) read-only structural check for `probe()` / `plan()`.
 ///
 /// Verifies `.generation.json` matches the expected `Generation`, directory has
-/// exact flat entries with zero extra or symlink entries, and every member file
+/// exact entries with zero extra or symlink entries, and every member file
 /// has exact expected byte size. Does NOT hash hundreds of megabytes on HTTP
 /// GETs and NEVER authorizes native parsing (use `Generation::is_sealed` in
 /// `acquire_generation_lease` / `verify_generation` for full digest proof).
@@ -263,69 +263,5 @@ pub fn generation_structurally_complete_for_inventory(
     expected: &solstone_core_artifact_download::generation::Generation,
     directory: &Path,
 ) -> bool {
-    let Ok(dir_meta) = std::fs::symlink_metadata(directory) else {
-        return false;
-    };
-    if !is_plain_meta(&dir_meta) || !dir_meta.is_dir() {
-        return false;
-    }
-    let manifest_path = directory.join(".generation.json");
-    let Ok(manifest_meta) = std::fs::symlink_metadata(&manifest_path) else {
-        return false;
-    };
-    if !is_plain_meta(&manifest_meta) || !manifest_meta.is_file() || manifest_meta.len() > 65_536 {
-        return false;
-    }
-    let Ok(manifest_bytes) = std::fs::read(&manifest_path) else {
-        return false;
-    };
-    let Ok(parsed) = serde_json::from_slice::<
-        solstone_core_artifact_download::generation::Generation,
-    >(&manifest_bytes) else {
-        return false;
-    };
-    if &parsed != expected {
-        return false;
-    }
-
-    let Ok(entries) = std::fs::read_dir(directory) else {
-        return false;
-    };
-    let mut matched = 0_usize;
-    let mut saw_manifest = false;
-    for entry in entries {
-        let Ok(entry) = entry else {
-            return false;
-        };
-        let Ok(meta) = std::fs::symlink_metadata(entry.path()) else {
-            return false;
-        };
-        if !is_plain_meta(&meta) || !meta.is_file() {
-            return false;
-        }
-        let name = entry.file_name();
-        if name == ".generation.json" {
-            saw_manifest = true;
-            continue;
-        }
-        let Some(member) = expected.files.iter().find(|m| name == m.file.as_str()) else {
-            return false;
-        };
-        if meta.len() != member.size_bytes {
-            return false;
-        }
-        matched += 1;
-    }
-    saw_manifest && matched == expected.files.len()
-}
-
-fn is_plain_meta(meta: &std::fs::Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        if meta.file_attributes() & 0x400 != 0 {
-            return false;
-        }
-    }
-    !meta.file_type().is_symlink()
+    expected.is_structurally_sealed(directory)
 }

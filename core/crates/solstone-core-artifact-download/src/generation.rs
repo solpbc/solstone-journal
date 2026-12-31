@@ -8,8 +8,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::{
     AtomicWriteOptions, FileLock, LockOptions, atomic_replace, hold_lock, hold_shared_lock,
+    sync_dir,
 };
 use std::{
+    collections::BTreeSet,
     fs, io,
     path::{Path, PathBuf},
     time::Duration,
@@ -17,6 +19,8 @@ use std::{
 
 const MANIFEST: &str = ".generation.json";
 const RETIRING: &str = ".retiring.json";
+/// Most segments a nested member path may have.
+const MAX_SEGMENTS: usize = 4;
 
 fn io_error(error: super::ArchiveError) -> io::Error {
     match error {
@@ -61,13 +65,49 @@ fn segment(name: &str) -> bool {
         && !name.ends_with(['.', ' '])
 }
 
+fn nested_path(name: &str) -> bool {
+    name.split('/').count() <= MAX_SEGMENTS && name.split('/').all(segment)
+}
+
+/// The directories above a member, outermost first.
+fn parents(file: &str) -> impl Iterator<Item = &str> {
+    file.match_indices('/').map(|(at, _)| &file[..at])
+}
+
+/// Every directory between the generation and `file` is a real directory, so no
+/// link can lead a member's path out of it.
+fn parents_are_plain(directory: &Path, file: &str) -> bool {
+    parents(file).all(|parent| {
+        fs::symlink_metadata(directory.join(parent)).is_ok_and(|m| plain(&m) && m.is_dir())
+    })
+}
+
 impl Generation {
-    pub fn new(unit: &str, mut files: Vec<Member>) -> io::Result<Self> {
+    /// A flat inventory: every member sits directly in the generation directory.
+    pub fn new(unit: &str, files: Vec<Member>) -> io::Result<Self> {
+        Self::with_paths(unit, files, segment)
+    }
+
+    /// An inventory whose members may sit in subdirectories, named by `/`-joined
+    /// paths. For data sets whose consumer needs its own directory layout.
+    pub fn nested(unit: &str, files: Vec<Member>) -> io::Result<Self> {
+        Self::with_paths(unit, files, nested_path)
+    }
+
+    fn with_paths(
+        unit: &str,
+        mut files: Vec<Member>,
+        allowed: fn(&str) -> bool,
+    ) -> io::Result<Self> {
         files.sort_by(|a, b| a.file.cmp(&b.file));
+        let names: BTreeSet<&str> = files.iter().map(|m| m.file.as_str()).collect();
         if files.is_empty()
-            || files.windows(2).any(|p| p[0].file == p[1].file)
+            || names.len() != files.len()
+            || names
+                .iter()
+                .any(|name| parents(name).any(|parent| names.contains(parent)))
             || files.iter().any(|m| {
-                !(segment(&m.file) || m.file == ".gitattributes")
+                !(allowed(&m.file) || m.file == ".gitattributes")
                     || m.sha256.len() != 64
                     || !m.sha256.bytes().all(|b| b.is_ascii_hexdigit())
             })
@@ -83,6 +123,39 @@ impl Generation {
             identity: serde_json::Value::Null,
             files,
         })
+    }
+
+    /// Every directory a member needs, each before the directories inside it.
+    fn directories(&self) -> BTreeSet<&str> {
+        self.files.iter().flat_map(|m| parents(&m.file)).collect()
+    }
+
+    /// Every file present, by its `/`-joined path. A link, an unreadable name or a
+    /// directory no member needs is an error: this generation did not create it.
+    fn files_present(&self, directory: &Path) -> io::Result<Vec<(String, fs::Metadata)>> {
+        let unknown = || io::Error::other("unknown generation entry");
+        let directories = self.directories();
+        let mut found = Vec::new();
+        let mut pending = vec![(String::new(), directory.to_path_buf())];
+        while let Some((prefix, parent)) = pending.pop() {
+            for entry in fs::read_dir(parent)? {
+                let entry = entry?;
+                let name = entry.file_name().into_string().map_err(|_| unknown())?;
+                let name = format!("{prefix}{name}");
+                let metadata = fs::symlink_metadata(entry.path())?;
+                if plain(&metadata) && metadata.is_file() {
+                    found.push((name, metadata));
+                } else if plain(&metadata)
+                    && metadata.is_dir()
+                    && directories.contains(name.as_str())
+                {
+                    pending.push((format!("{name}/"), entry.path()));
+                } else {
+                    return Err(unknown());
+                }
+            }
+        }
+        Ok(found)
     }
 
     pub fn key(&self) -> String {
@@ -108,9 +181,11 @@ impl Generation {
         super::resume::checkpoint(cancelled)?;
         for m in &self.files {
             let path = directory.join(&m.file);
-            if !fs::symlink_metadata(&path).is_ok_and(|meta| {
-                plain(&meta) && meta.file_type().is_file() && meta.len() == m.size_bytes
-            }) || !super::resume::verified_or_mismatch(&path, &m.sha256, cancelled)?
+            if !parents_are_plain(directory, &m.file)
+                || !fs::symlink_metadata(&path).is_ok_and(|meta| {
+                    plain(&meta) && meta.file_type().is_file() && meta.len() == m.size_bytes
+                })
+                || !super::resume::verified_or_mismatch(&path, &m.sha256, cancelled)?
             {
                 return Ok(false);
             }
@@ -181,7 +256,7 @@ impl Generation {
             .map_err(io_error)
     }
 
-    /// Seal only an exact, verified flat inventory. The manifest is published last.
+    /// Seal only an exact, verified inventory. The manifest is published last.
     pub fn seal(&self, directory: &Path) -> io::Result<()> {
         self.seal_with_cancel(directory, None).map_err(io_error)
     }
@@ -210,6 +285,11 @@ impl Generation {
             .into());
         }
         super::resume::checkpoint(cancelled)?;
+        // Publishing the manifest syncs its own directory. The ones below hold members
+        // too, and must be durable before the manifest says they are there.
+        for nested in self.directories() {
+            sync_dir(directory, nested).map_err(io::Error::other)?;
+        }
         atomic_replace(
             directory.join(MANIFEST),
             &serde_json::to_vec(self).map_err(io::Error::other)?,
@@ -257,26 +337,24 @@ impl Generation {
             )
             .map_err(io::Error::other)?;
         }
-        for entry in fs::read_dir(directory)? {
+        for (name, metadata) in self.files_present(directory)? {
             super::resume::checkpoint(cancelled).map_err(io_error)?;
-            let entry = entry?;
-            let name = entry.file_name();
-            let metadata = fs::symlink_metadata(entry.path())?;
-            if !plain(&metadata) || !metadata.is_file() {
-                return Err(io::Error::other("unknown retirement entry"));
-            }
             if name == RETIRING
                 || name == MANIFEST
                 || (self.unit == "local-model" && name == ".solstone-provider-manifest.json")
             {
                 continue;
             }
-            let Some(member) = self.files.iter().find(|m| name == m.file.as_str()) else {
+            let Some(member) = self.files.iter().find(|m| m.file == name) else {
                 return Err(io::Error::other("unknown retirement entry"));
             };
             if metadata.len() != member.size_bytes
-                || !super::resume::verified_or_mismatch(&entry.path(), &member.sha256, cancelled)
-                    .map_err(io_error)?
+                || !super::resume::verified_or_mismatch(
+                    &directory.join(&name),
+                    &member.sha256,
+                    cancelled,
+                )
+                .map_err(io_error)?
             {
                 return Err(io::Error::other("retiring generation member changed"));
             }
@@ -286,6 +364,13 @@ impl Generation {
         super::resume::checkpoint(cancelled).map_err(io_error)?;
         for member in &self.files {
             match fs::remove_file(directory.join(&member.file)) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                result => result?,
+            }
+        }
+        // The marker goes last, so a stop at any point before it is resumed.
+        for nested in self.directories().into_iter().rev() {
+            match fs::remove_dir(directory.join(nested)) {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {}
                 result => result?,
             }
@@ -303,27 +388,60 @@ impl Generation {
         fs::remove_dir(directory)
     }
 
+    /// Published, with exactly these files at their pinned sizes. Reads no file's
+    /// contents, so it says nothing about their digests: see [`Self::is_sealed`].
+    pub fn is_structurally_sealed(&self, directory: &Path) -> bool {
+        read(directory).as_ref() == Some(self) && self.exact_entries(directory, true)
+    }
+
+    /// Whether everything here is a file this generation would write, in any state.
+    /// True only before sealing, since the published manifest is not a member.
+    pub fn holds_only_members(&self, directory: &Path) -> bool {
+        self.files_present(directory).is_ok_and(|present| {
+            present
+                .iter()
+                .all(|(name, _)| self.files.iter().any(|m| m.file == *name))
+        })
+    }
+
+    /// Delete this generation's files, and the directories that leaves empty, from a
+    /// directory that was never sealed. The caller holds its write lock. Returns what
+    /// was deleted, with sizes; anything else there stays.
+    pub fn discard_unsealed(&self, directory: &Path) -> Vec<(PathBuf, u64)> {
+        let mut removed = Vec::new();
+        for member in &self.files {
+            let path = directory.join(&member.file);
+            if parents_are_plain(directory, &member.file)
+                && let Ok(meta) = fs::symlink_metadata(&path)
+                && meta.is_file()
+                && fs::remove_file(&path).is_ok()
+            {
+                removed.push((path, meta.len()));
+            }
+        }
+        for nested in self.directories().into_iter().rev() {
+            let _ = fs::remove_dir(directory.join(nested));
+        }
+        let _ = fs::remove_dir(directory);
+        removed
+    }
+
     fn exact_entries(&self, directory: &Path, require_manifest: bool) -> bool {
-        let Ok(entries) = fs::read_dir(directory) else {
+        let Ok(present) = self.files_present(directory) else {
             return false;
         };
         let mut count = 0;
         let mut manifest = false;
-        for entry in entries {
-            let Ok(entry) = entry else {
-                return false;
-            };
-            if !fs::symlink_metadata(entry.path())
-                .is_ok_and(|m| plain(&m) && m.file_type().is_file())
-            {
-                return false;
-            }
-            let name = entry.file_name();
+        for (name, metadata) in present {
             if name == MANIFEST {
                 manifest = true;
             } else if self.unit == "local-model" && name == ".solstone-provider-manifest.json" {
                 // The provider owns this control record; it never becomes a model member.
-            } else if self.files.iter().any(|m| name == m.file.as_str()) {
+            } else if self
+                .files
+                .iter()
+                .any(|m| m.file == name && m.size_bytes == metadata.len())
+            {
                 count += 1;
             } else {
                 return false;
@@ -363,7 +481,7 @@ fn read_record(path: &Path) -> Option<Generation> {
         return None;
     }
     let parsed: Generation = serde_json::from_slice(&fs::read(path).ok()?).ok()?;
-    let mut normalized = Generation::new(&parsed.unit, parsed.files.clone()).ok()?;
+    let mut normalized = Generation::nested(&parsed.unit, parsed.files.clone()).ok()?;
     normalized.identity = parsed.identity.clone();
     (parsed == normalized).then_some(parsed)
 }
@@ -397,8 +515,9 @@ pub fn reusable_member_with_cancel(
         };
         if record.files.contains(member) {
             let candidate = path.join(&member.file);
-            if fs::symlink_metadata(&candidate)
-                .is_ok_and(|m| plain(&m) && m.is_file() && m.len() == member.size_bytes)
+            if parents_are_plain(&path, &member.file)
+                && fs::symlink_metadata(&candidate)
+                    .is_ok_and(|m| plain(&m) && m.is_file() && m.len() == member.size_bytes)
                 && super::resume::verified_or_mismatch(&candidate, &member.sha256, cancelled)?
             {
                 return Ok(Some(candidate));
@@ -592,6 +711,217 @@ mod tests {
         record.seal(&path).unwrap();
         (record, path)
     }
+    const NESTED: [&str; 4] = [
+        "model.mlmodelc/analytics/coremldata.bin",
+        "model.mlmodelc/coremldata.bin",
+        "model.mlmodelc/weights/weight.bin",
+        "vocab.json",
+    ];
+
+    fn nested_generation(root: &Path) -> (Generation, PathBuf) {
+        let files = NESTED
+            .iter()
+            .map(|file| Member {
+                file: (*file).into(),
+                sha256: format!("{:x}", Sha256::digest(file)),
+                size_bytes: file.len() as u64,
+            })
+            .collect();
+        let record = Generation::nested("nested", files).unwrap();
+        let path = record.directory(root);
+        for file in NESTED {
+            fs::create_dir_all(path.join(file).parent().unwrap()).unwrap();
+            fs::write(path.join(file), file).unwrap();
+        }
+        (record, path)
+    }
+
+    #[test]
+    fn nested_paths_are_opt_in_and_stay_inside_the_generation() {
+        let build = |names: &[&str]| {
+            Generation::nested(
+                "nested",
+                names
+                    .iter()
+                    .map(|name| Member {
+                        file: (*name).into(),
+                        sha256: "a".repeat(64),
+                        size_bytes: 1,
+                    })
+                    .collect(),
+            )
+        };
+        assert!(build(&["a/b/c/d", "a/b/e", "f"]).is_ok());
+        for name in [
+            "../x",
+            "/x",
+            "a//b",
+            "a/./b",
+            "a/../b",
+            "a/",
+            "a/b/c/d/e",
+            "a/.hidden",
+            ".generation.json",
+            "a\\b",
+            "",
+        ] {
+            assert!(build(&[name]).is_err(), "{name:?}");
+        }
+        // One name cannot be both a file and a directory.
+        assert!(build(&["a", "a/b"]).is_err());
+        assert!(build(&["a/b", "a/b/c", "a.b"]).is_err());
+    }
+
+    #[test]
+    fn nested_generation_seals_is_reused_and_retires_whole() {
+        let root = tempfile::tempdir().unwrap();
+        let (record, path) = nested_generation(root.path());
+        assert!(!record.is_sealed(&path));
+        record.seal(&path).unwrap();
+        assert!(record.is_sealed(&path));
+        assert_eq!(read(&path).as_ref(), Some(&record));
+        for member in &record.files {
+            assert_eq!(
+                reusable_member(root.path(), member),
+                Some(path.join(&member.file))
+            );
+        }
+        assert!(
+            collect(root.path(), "nested", std::slice::from_ref(&record), false)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            collect(root.path(), "nested", &[], false).unwrap(),
+            vec![path.clone()]
+        );
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn nested_generation_rejects_anything_it_did_not_write() {
+        type Damage = fn(&Path);
+        let cases: [(&str, Damage); 5] = [
+            ("extra nested file", |p| {
+                fs::write(p.join("model.mlmodelc/extra"), b"x").unwrap()
+            }),
+            ("extra empty directory", |p| {
+                fs::create_dir(p.join("model.mlmodelc/empty")).unwrap()
+            }),
+            ("missing file", |p| {
+                fs::remove_file(p.join(NESTED[0])).unwrap()
+            }),
+            ("changed byte", |p| {
+                let mut bytes = fs::read(p.join(NESTED[2])).unwrap();
+                bytes[0] ^= 1;
+                fs::write(p.join(NESTED[2]), bytes).unwrap();
+            }),
+            ("directory in a member's place", |p| {
+                fs::remove_file(p.join("vocab.json")).unwrap();
+                fs::create_dir(p.join("vocab.json")).unwrap();
+            }),
+        ];
+        for (name, damage) in cases {
+            let root = tempfile::tempdir().unwrap();
+            let (record, path) = nested_generation(root.path());
+            record.seal(&path).unwrap();
+            damage(&path);
+            assert!(!record.is_sealed(&path), "{name}");
+            assert!(record.seal(&path).is_err(), "{name}");
+            assert!(
+                collect(root.path(), "nested", &[], false)
+                    .unwrap()
+                    .is_empty(),
+                "{name}"
+            );
+            assert!(path.join(MANIFEST).exists(), "{name}");
+        }
+    }
+
+    #[test]
+    fn an_unsealed_nested_directory_is_discarded_unless_it_holds_something_else() {
+        let root = tempfile::tempdir().unwrap();
+        let (record, path) = nested_generation(root.path());
+        // A stopped install leaves some files, one of them short.
+        fs::remove_file(path.join(NESTED[0])).unwrap();
+        fs::write(path.join(NESTED[2]), b"x").unwrap();
+        assert!(record.holds_only_members(&path));
+        assert_eq!(record.discard_unsealed(&path).len(), 3);
+        assert!(!path.exists());
+
+        let (record, path) = nested_generation(root.path());
+        let other = path.join("model.mlmodelc/weights/other");
+        fs::write(&other, b"x").unwrap();
+        assert!(!record.holds_only_members(&path));
+        record.discard_unsealed(&path);
+        assert_eq!(fs::read(&other).unwrap(), b"x");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_directory_is_never_followed() {
+        let root = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let (record, path) = nested_generation(root.path());
+        record.seal(&path).unwrap();
+        let moved = outside.path().join("weights");
+        fs::rename(path.join("model.mlmodelc/weights"), &moved).unwrap();
+        std::os::unix::fs::symlink(&moved, path.join("model.mlmodelc/weights")).unwrap();
+        let weights = record
+            .files
+            .iter()
+            .find(|m| m.file == NESTED[2])
+            .unwrap()
+            .clone();
+        assert!(!record.verify(&path));
+        assert!(!record.is_sealed(&path));
+        assert_eq!(reusable_member(root.path(), &weights), None);
+        assert!(record.retire(&path).is_err());
+        // The same holds for a retirement that had already been admitted.
+        fs::write(path.join(RETIRING), serde_json::to_vec(&record).unwrap()).unwrap();
+        assert!(record.retire(&path).is_err());
+        assert!(!record.holds_only_members(&path));
+        record.discard_unsealed(&path);
+        assert_eq!(
+            fs::read(moved.join("weight.bin")).unwrap(),
+            NESTED[2].as_bytes()
+        );
+    }
+
+    #[test]
+    fn nested_retirement_resumes_after_every_step() {
+        // Files, then directories innermost first, then the manifest.
+        let steps: Vec<&str> = NESTED
+            .into_iter()
+            .chain([
+                "model.mlmodelc/weights",
+                "model.mlmodelc/analytics",
+                "model.mlmodelc",
+                MANIFEST,
+            ])
+            .collect();
+        for done in 0..=steps.len() {
+            let root = tempfile::tempdir().unwrap();
+            let (record, path) = nested_generation(root.path());
+            record.seal(&path).unwrap();
+            fs::write(path.join(RETIRING), serde_json::to_vec(&record).unwrap()).unwrap();
+            for step in &steps[..done] {
+                let target = path.join(step);
+                if target.is_dir() {
+                    fs::remove_dir(target).unwrap();
+                } else {
+                    fs::remove_file(target).unwrap();
+                }
+            }
+            assert_eq!(
+                collect(root.path(), "nested", &[], false).unwrap(),
+                vec![path.clone()],
+                "after {done} steps"
+            );
+            assert!(!path.exists());
+        }
+    }
+
     #[test]
     fn cancelled_seal_and_collection_keep_bytes_and_never_publish_partial_proof() {
         use std::cell::Cell;

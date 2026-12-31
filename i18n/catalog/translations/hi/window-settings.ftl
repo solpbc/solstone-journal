@@ -6316,7 +6316,7 @@ journal.window.settings.transcribe.language.name.mr = मराठी
 journal.window.settings.transcribe.language.name.vi = वियतनामी
 journal.window.settings.transcribe.language.name.ko = कोरियाई
 
-journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है: Parakeet अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं को संभालता है, और जब आप कोई दूसरी समर्थित भाषा चुनते हैं तो वैकल्पिक स्थानीय बोली पैक CPU पर चलते हैं।
+journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है: Parakeet अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं को संभालता है, और जब आप कोई दूसरी समर्थित भाषा चुनते हैं तो वैकल्पिक स्थानीय बोली पैक चलते हैं।
 
 journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
 
@@ -6563,7 +6563,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = अभी श�
 journal.window.settings.speech.packs.error.save.failed = अभी वह सेटिंग सहेजी नहीं जा सकी। थोड़ी देर में फिर कोशिश करें।
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।
 journal.window.settings.spoken.readiness.route.local.indic = आपके जर्नल के कंप्यूटर पर { $language } ट्रांसक्रिप्शन CPU पर IndicConformer 600M बोली पैक का उपयोग करता है, Parakeet का नहीं।
-journal.window.settings.spoken.readiness.route.local.pack = आपके जर्नल के कंप्यूटर पर { $language } ट्रांसक्रिप्शन CPU पर स्थानीय बोली पैक का उपयोग करता है, Parakeet का नहीं।
+journal.window.settings.spoken.readiness.route.local.pack = आपके जर्नल के कंप्यूटर पर { $language } ट्रांसक्रिप्शन स्थानीय बोली पैक का उपयोग करता है, Parakeet का नहीं।
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; { $other_languages } अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करती है)।

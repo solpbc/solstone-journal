@@ -1442,6 +1442,7 @@ pub(crate) fn process_one_with_speech_runtime(
                     spoken_tag: lang.to_owned(),
                     timing_precision,
                     profile_id: profile.to_owned(),
+                    allows_untimed_windows: false,
                 };
                 if let Err(detail) = provenance.validate_spans(&recognition.spans) {
                     return Err(TranscribeError::AdditionalSpeechFailure {
@@ -6825,6 +6826,7 @@ mod tests {
                     spoken_tag: self.language_tag.clone(),
                     timing_precision: SpeechTimingPrecision::TokenStarts,
                     profile_id: self.profile_id.clone(),
+                    allows_untimed_windows: false,
                 }
             }
         }

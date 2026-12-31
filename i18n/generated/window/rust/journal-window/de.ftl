@@ -23723,7 +23723,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = die Transkription von { $language } auf dem Computer deines Journals nutzt das Sprachpaket IndicConformer 600M auf der CPU, nicht Parakeet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = die Transkription von { $language } auf dem Computer deines Journals nutzt ein lokales Sprachpaket auf der CPU, nicht Parakeet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = die Transkription von { $language } auf dem Computer deines Journals nutzt ein lokales Sprachpaket, nicht Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = Sprachdateien für { $language } wurden für dieses Journal ausgeschaltet. ein Wechsel der gesprochenen Sprache installiert sie nicht. um { $language } wieder einzuschalten, installiere es unten unter Sprachpakete.
 
@@ -23895,7 +23895,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = Token anzeigen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen auf der CPU, wenn du eine andere unterstützte Sprache wählst.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen, wenn du eine andere unterstützte Sprache wählst.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = Spracherkennung auf dem Gerät über { "Parakeet TDT" }: ein { "Core ML" }-Hilfsprogramm auf dem Mac, das mitgelieferte { "parakeet.cpp" }-Hilfsprogramm unter Linux und Windows.
 

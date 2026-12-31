@@ -3344,7 +3344,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = ジャーナル�
 
 journal.window.settings.spoken.readiness.route.local.indic = ジャーナルのコンピューターでの{ $language }の文字起こしには、ParakeetではなくCPU上のIndicConformer 600M音声認識パックを使用します。
 
-journal.window.settings.spoken.readiness.route.local.pack = ジャーナルのコンピューターでの{ $language }の文字起こしには、ParakeetではなくCPU上のローカル音声認識パックを使用します。
+journal.window.settings.spoken.readiness.route.local.pack = ジャーナルのコンピューターでの{ $language }の文字起こしには、Parakeetではなくローカル音声認識パックを使用します。
 
 journal.window.settings.spoken.readiness.suppressed = { $language }の音声認識ファイルはこのジャーナルではオフになっています。話す言語を変更してもインストールされません。{ $language }をもう一度オンにするには、下の音声認識パックからインストールしてください。
 
@@ -3502,7 +3502,7 @@ journal.window.settings.tooltip.remove = 外す
 
 journal.window.settings.tooltip.show.token = トークンを表示
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ジャーナルのコンピューターで実行されます。Parakeetは英語とほかの24のヨーロッパ言語に対応し、ほかの対応言語を選んだ場合はオプションのローカル音声認識パックがCPU上で実行されます。
+journal.window.settings.transcribe.backend.description.local.multilingual = ジャーナルのコンピューターで実行されます。Parakeetは英語とほかの24のヨーロッパ言語に対応し、ほかの対応言語を選んだ場合はオプションのローカル音声認識パックが実行されます。
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 }を使ったデバイス上の音声認識です。Macでは{ $slot2 }ヘルパー、LinuxとWindowsでは同梱の{ $slot3 }ヘルパーを使用します。
 

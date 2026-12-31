@@ -3434,7 +3434,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = तुमच्�
 
 journal.window.settings.spoken.readiness.route.local.indic = तुमच्या जर्नलच्या कॉम्प्युटरवरील { $language } ट्रान्सक्रिप्शन Parakeet नाही, तर CPU वरील IndicConformer 600M स्पीच पॅक वापरते.
 
-journal.window.settings.spoken.readiness.route.local.pack = तुमच्या जर्नलच्या कॉम्प्युटरवरील { $language } ट्रान्सक्रिप्शन Parakeet नाही, तर CPU वरील लोकल स्पीच पॅक वापरते.
+journal.window.settings.spoken.readiness.route.local.pack = तुमच्या जर्नलच्या कॉम्प्युटरवरील { $language } ट्रान्सक्रिप्शन Parakeet नाही, तर लोकल स्पीच पॅक वापरते.
 
 journal.window.settings.spoken.readiness.suppressed = या जर्नलसाठी { $language } स्पीच फाइल बंद केल्या होत्या. बोलली जाणारी भाषा बदलल्याने त्या इंस्टॉल होणार नाहीत. { $language } पुन्हा चालू करण्यासाठी खालील "स्पीच पॅक" विभागात त्या स्पीच फाइल इंस्टॉल करा.
 
@@ -3606,7 +3606,7 @@ journal.window.settings.tooltip.remove = काढून टाका
 
 journal.window.settings.tooltip.show.token = टोकन दाखवा
 
-journal.window.settings.transcribe.backend.description.local.multilingual = तुमच्या जर्नलच्या कॉम्प्युटरवर चालते: Parakeet इंग्रजी आणि इतर 24 युरोपियन भाषा हाताळते आणि तुम्ही दुसरी सपोर्ट असलेली भाषा निवडल्यास ऐच्छिक लोकल स्पीच पॅक CPU वर चालतात.
+journal.window.settings.transcribe.backend.description.local.multilingual = तुमच्या जर्नलच्या कॉम्प्युटरवर चालते: Parakeet इंग्रजी आणि इतर 24 युरोपियन भाषा हाताळते आणि तुम्ही दुसरी सपोर्ट असलेली भाषा निवडल्यास ऐच्छिक लोकल स्पीच पॅक चालतात.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } वापरून डिव्हाइसवर स्पीच रेकग्निशन: mac वर { $slot2 } हेल्पर, linux आणि windows वर सोबत दिलेला { $slot3 } हेल्पर.
 

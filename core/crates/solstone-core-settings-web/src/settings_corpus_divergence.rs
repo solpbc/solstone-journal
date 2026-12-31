@@ -521,7 +521,7 @@ pub fn apply_permanent_journal_computer_copy_divergence(expected: &mut Value) {
 /// The capture has no language on beyond the engine's own.
 /// Applies only to the two `description` strings in the five frozen phases.
 pub fn apply_permanent_speech_pack_engine_description_divergence(expected: &mut Value) {
-    const DESCRIPTION: &str = "runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.";
+    const DESCRIPTION: &str = "runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run when you choose another supported language.";
     for phase in ["established", "malformed", "populated", "rich", "tokened"] {
         for backend in 0..2 {
             let description = expected

@@ -3474,7 +3474,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = pronto no computa
 
 journal.window.settings.spoken.readiness.route.local.indic = a transcrição em { $language } no computador do seu diário usa o pacote de fala IndicConformer 600M na CPU, não o Parakeet.
 
-journal.window.settings.spoken.readiness.route.local.pack = a transcrição em { $language } no computador do seu diário usa um pacote de fala local na CPU, não o Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = a transcrição em { $language } no computador do seu diário usa um pacote de fala local, não o Parakeet.
 
 journal.window.settings.spoken.readiness.suppressed = os arquivos de fala em { $language } foram desativados neste diário. mudar o idioma falado não os instala. para reativar { $language }, instale o idioma em pacotes de fala, abaixo.
 
@@ -3675,7 +3675,7 @@ journal.window.settings.tooltip.remove = remover
 
 journal.window.settings.tooltip.show.token = mostrar token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = roda no computador do seu diário: o Parakeet cuida do inglês e de outros 24 idiomas europeus, e pacotes de fala locais opcionais rodam na CPU quando você escolhe outro idioma compatível.
+journal.window.settings.transcribe.backend.description.local.multilingual = roda no computador do seu diário: o Parakeet cuida do inglês e de outros 24 idiomas europeus, e pacotes de fala locais opcionais rodam quando você escolhe outro idioma compatível.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconhecimento de fala no dispositivo com { $slot1 }: um auxiliar { $slot2 } no mac, o auxiliar { $slot3 } incluído no linux e no windows.
 

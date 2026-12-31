@@ -22616,7 +22616,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan IndicConformer 600M di CPU, bukan Parakeet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan lokal di CPU, bukan Parakeet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan lokal, bukan Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = file ucapan { $language } dinonaktifkan untuk jurnal ini. mengubah bahasa lisan tidak akan menginstalnya. untuk mengaktifkan { $language } lagi, instal di paket ucapan di bawah.
 
@@ -22766,7 +22766,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = tampilkan token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan di CPU saat Anda memilih bahasa lain yang didukung.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan saat Anda memilih bahasa lain yang didukung.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = pengenalan ucapan di perangkat melalui { "Parakeet TDT" }: helper { "Core ML" } di mac, helper { "parakeet.cpp" } bawaan di linux dan windows.
 

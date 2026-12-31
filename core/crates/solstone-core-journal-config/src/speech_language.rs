@@ -91,6 +91,12 @@ pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
 pub const VI_NANO_EXT_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
 /// Model and tokenizer bytes, excluding the notice.
 pub const VI_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
+/// One Core ML model for Korean and Vietnamese on Apple silicon.
+pub const COHERE_NANO_COREML_FAMILY_ID: &str = "cohere-nano-coreml";
+pub const COHERE_NANO_COREML_KO_PROFILE_ID: &str = "cohere-nano-coreml-ko";
+pub const COHERE_NANO_COREML_VI_PROFILE_ID: &str = "cohere-nano-coreml-vi";
+/// Every file of the model. Its notice ships with the app.
+pub const COHERE_NANO_COREML_MODEL_BYTES: u64 = 509_944_000;
 pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
 pub const JA_HAAS_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
 /// Model and tokenizer bytes, excluding the notice.
@@ -1087,6 +1093,17 @@ impl ReleaseCatalog {
         for offer in &mut catalog.offers {
             if offer.release_state == ReleaseOfferState::Available {
                 offer.qualified_local_targets = Some(SPEECH_PACK_QUALIFIED_TARGETS);
+            }
+        }
+        if desktop_local_target_id(os, arch) == Some("macos-arm64") {
+            for (tag, profile_id) in [
+                ("ko", COHERE_NANO_COREML_KO_PROFILE_ID),
+                ("vi", COHERE_NANO_COREML_VI_PROFILE_ID),
+            ] {
+                catalog = catalog.with_language_pack(tag, COHERE_NANO_COREML_FAMILY_ID, profile_id);
+                for offer in catalog.offers.iter_mut().filter(|offer| offer.tag == tag) {
+                    offer.model_bytes = Some(COHERE_NANO_COREML_MODEL_BYTES);
+                }
             }
         }
         catalog

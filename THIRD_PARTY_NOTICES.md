@@ -800,6 +800,33 @@ The shipped Core ML artifacts are a modified conversion of the source model.
 sol pbc redistributes this conversion under CC-BY-4.0 with the attribution,
 license URI, and modification indication above.
 
+## runtime-downloaded provider artifacts (Cohere Transcribe 2 Nano Core ML)
+
+sol pbc redistributes these artifacts from `updates.solstone.app` on demand
+into the journal provider cache when an owner installs Cohere Transcribe 2
+Nano on a mac with apple silicon. They are not bundled in this repository.
+
+### Cohere Transcribe 2 Nano Core ML conversion
+
+Attribution: Cohere Transcribe 2 Nano, by Cohere and Cohere Labs. Core ML
+conversion by FluidInference.
+Copyright (c) the Cohere Transcribe 2 Nano authors
+(https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano)
+
+Source:
+
+- Original model: https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+- Core ML conversion: https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml
+- Pinned revision: `e7abe35295a4d6e7cea3d8c81655f7223f10b31f`
+- Downloaded files: 22 files from the `q8/` folder
+
+License notice: Apache License 2.0.
+License text: https://www.apache.org/licenses/LICENSE-2.0.txt, and in macos
+packages `share/licenses/fluidaudio/LICENSE`.
+
+FluidInference converted Cohere's model to Core ML and quantized its encoder
+and decoder to INT8. sol pbc redistributes FluidInference's files unchanged.
+
 ## runtime-downloaded provider artifacts (local model)
 
 sol pbc redistributes these artifacts from `updates.solstone.app` on demand

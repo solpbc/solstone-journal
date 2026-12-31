@@ -24994,7 +24994,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = la transcripción de { $language } en la computadora de tu diario usa el paquete de habla IndicConformer 600M en la CPU, no Parakeet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcripción de { $language } en la computadora de tu diario usa un paquete de habla local en la CPU, no Parakeet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcripción de { $language } en la computadora de tu diario usa un paquete de habla local, no Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = los archivos de habla en { $language } se desactivaron para este diario. cambiar el idioma hablado no los instalará. para volver a activar { $language }, instálalo más abajo en paquetes de habla.
 
@@ -25194,7 +25194,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = mostrar el token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = se ejecuta en la computadora de tu diario: Parakeet maneja inglés y otros 24 idiomas europeos, y los paquetes de habla locales opcionales se ejecutan en la CPU cuando eliges otro idioma compatible.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = se ejecuta en la computadora de tu diario: Parakeet maneja inglés y otros 24 idiomas europeos, y los paquetes de habla locales opcionales se ejecutan cuando eliges otro idioma compatible.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = reconocimiento de voz en el dispositivo mediante { "Parakeet TDT" }: un auxiliar { "Core ML" } en mac y el auxiliar { "parakeet.cpp" } incluido en linux y windows.
 

@@ -5901,7 +5901,7 @@ journal.window.settings.transcribe.language.name.mr = မာရသီ
 journal.window.settings.transcribe.language.name.vi = ဗီယက်နမ်
 journal.window.settings.transcribe.language.name.ko = ကိုရီးယား
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ Parakeet က အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးကို ကိုင်တွယ်ပြီး ပံ့ပိုးထားသည့် အခြားဘာသာစကားတစ်ခု ရွေးသည့်အခါ ရွေးချယ်သုံးနိုင်သည့် စက်တွင်း စကားသံပက်ကေ့ချ်များက CPU ပေါ်တွင် လည်ပတ်သည်။
+journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ Parakeet က အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးကို ကိုင်တွယ်ပြီး ပံ့ပိုးထားသည့် အခြားဘာသာစကားတစ်ခု ရွေးသည့်အခါ ရွေးချယ်သုံးနိုင်သည့် စက်တွင်း စကားသံပက်ကေ့ချ်များက လည်ပတ်သည်။
 
 journal.window.settings.field.label.spoken.language = ပြောဆိုသည့် ဘာသာစကား
 
@@ -6144,7 +6144,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = ရည်ညွ
 journal.window.settings.speech.packs.error.save.failed = ထိုဆက်တင်ကို ယခု မသိမ်းနိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။
 journal.window.settings.spoken.readiness.route.local.indic = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စာသားပြောင်းခြင်းသည် Parakeet မဟုတ်ဘဲ CPU ပေါ်ရှိ IndicConformer 600M စကားသံပက်ကေ့ချ်ကို အသုံးပြုသည်။
-journal.window.settings.spoken.readiness.route.local.pack = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စာသားပြောင်းခြင်းသည် Parakeet မဟုတ်ဘဲ CPU ပေါ်ရှိ စက်တွင်း စကားသံပက်ကေ့ချ်ကို အသုံးပြုသည်။
+journal.window.settings.spoken.readiness.route.local.pack = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စာသားပြောင်းခြင်းသည် Parakeet မဟုတ်ဘဲ စက်တွင်း စကားသံပက်ကေ့ချ်ကို အသုံးပြုသည်။
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
    *[other] ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို { $other_languages } က ဆက်သုံးနေဆဲဖြစ်သည်)။

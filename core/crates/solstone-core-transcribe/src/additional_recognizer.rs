@@ -30,6 +30,9 @@ pub struct AdditionalProvenance {
     pub spoken_tag: String,
     pub timing_precision: SpeechTimingPrecision,
     pub profile_id: String,
+    /// The recognizer reports a window it couldn't time as one `segment` span among timed
+    /// words. Not persisted: each statement carries its own granularity.
+    pub allows_untimed_windows: bool,
 }
 
 impl AdditionalProvenance {
@@ -52,7 +55,8 @@ impl AdditionalProvenance {
             SpeechTimingPrecision::Segment => Precision::Segment,
         };
         for span in spans {
-            if span.precision != expected {
+            let untimed = self.allows_untimed_windows && span.precision == Precision::Segment;
+            if span.precision != expected && !untimed {
                 return Err(format!(
                     "speech provenance precision '{}' disagrees with emitted span precision '{:?}'",
                     self.timing_precision.as_str(),
@@ -176,6 +180,32 @@ mod tests {
         assert!(PRODUCTION_HOSTED_CAPS.is_offered_by_any_admitted_image("en-US"));
         assert!(PRODUCTION_HOSTED_CAPS.require_production_pin());
         assert!(PRODUCTION_HOSTED_CAPS.pins_enforced());
+    }
+
+    #[test]
+    fn only_a_recognizer_that_says_so_may_mix_in_an_untimed_window() {
+        let span = |precision| SpeechSpan {
+            text: "word".to_owned(),
+            start: 0.0,
+            end: 1.0,
+            probability: None,
+            precision,
+        };
+        let mixed = [span(Precision::Word), span(Precision::Segment)];
+        let mut provenance = AdditionalProvenance {
+            spoken_tag: "ko".to_owned(),
+            timing_precision: SpeechTimingPrecision::WordBounds,
+            profile_id: "profile".to_owned(),
+            allows_untimed_windows: false,
+        };
+        assert!(provenance.validate_spans(&mixed).is_err());
+        provenance.allows_untimed_windows = true;
+        assert!(provenance.validate_spans(&mixed).is_ok());
+        assert!(
+            provenance
+                .validate_spans(&[span(Precision::Token)])
+                .is_err()
+        );
     }
 
     #[test]

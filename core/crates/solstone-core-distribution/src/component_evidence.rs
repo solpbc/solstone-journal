@@ -5791,7 +5791,28 @@ mod tests {
             "windows-aarch64",
         ] {
             let rows = render_runtime_rows(target, &[]).expect("render_runtime_rows");
+            let coreml = rows.iter().find(|r| r.id == "cohere-nano-coreml");
+            assert_eq!(coreml.is_some(), target == "macos-arm64", "{target}");
+            if let Some(row) = coreml {
+                assert!(
+                    row.source
+                        .starts_with("FluidInference/cohere-transcribe-2.0-nano-coreml@"),
+                    "{}",
+                    row.source
+                );
+                assert_eq!(row.inputs.len(), 22);
+            }
             for id in expected_speech_ids {
+                // A Mac runs Korean and Vietnamese on Core ML instead.
+                if target == "macos-arm64"
+                    && matches!(
+                        id,
+                        "speech-ko-nano-ext" | "speech-vi-nano-ext" | "speech-worker-ko"
+                    )
+                {
+                    assert!(!rows.iter().any(|r| r.id == id), "{target}/{id}");
+                    continue;
+                }
                 let row = rows
                     .iter()
                     .find(|r| r.id == id)

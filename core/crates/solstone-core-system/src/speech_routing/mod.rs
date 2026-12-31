@@ -4,6 +4,8 @@
 //! Spoken-language routing, portable per-source bindings, host-pack readiness contracts,
 //! hosted capability gates, coalesced wakes, and read-only Convey projections.
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod bundled_helper;
 pub mod hosted_caps;
 pub mod intent;
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -66,13 +68,15 @@ pub use wake::{
 };
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use bundled_helper::{COHERE_COREML_HELPER_ENV_KEY, resolve_cohere_coreml_helper};
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub use native_runtime::{
     COMPONENT_DISK_HEADROOM_BYTES, ComponentInstallOutcome, ComponentInstallPhase,
     ComponentInstallProgress, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
     HostSpeechComponentInstaller, NativeSpeechRuntimeProbe, SpeechComponentInstallerAdapter,
     SpeechComponentPin, SpeechComponentPins, SpeechComponentStatus, SpeechRuntimeVerifyError,
     host_speech_component_target, is_repairable_component_integrity_code, map_adapter_kind,
-    map_helper_protocol, speech_component_data_root,
+    map_helper_protocol, runs_in_bundled_helper, speech_component_data_root,
 };
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]

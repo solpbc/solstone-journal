@@ -6011,9 +6011,8 @@ mod tests {
             .expect("compiled speech pack catalog");
         let mut checked_profiles = 0usize;
         for family in catalog.families() {
-            let local_spacing = crate::backend::speech_worker::seam_spacing_for_adapter(
-                solstone_core_system::speech_routing::map_adapter_kind(family.adapter),
-            );
+            let local_spacing =
+                crate::backend::speech_worker::seam_spacing_for_adapter(family.adapter);
             for profile in &family.profiles {
                 assert_eq!(
                     seam_spacing_for_hosted_language(&profile.language_tag),

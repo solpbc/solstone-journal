@@ -6557,7 +6557,7 @@ journal.window.settings.transcribe.language.name.mr = marathi
 journal.window.settings.transcribe.language.name.vi = vietnamien
 journal.window.settings.transcribe.language.name.ko = coréen
 
-journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent sur le processeur quand tu choisis une autre langue prise en charge.
+journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent quand tu choisis une autre langue prise en charge.
 
 journal.window.settings.field.label.spoken.language = langue parlée
 
@@ -6808,7 +6808,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = impossible de c
 journal.window.settings.speech.packs.error.save.failed = impossible d’enregistrer ce paramètre pour le moment. réessaie dans un instant.
 journal.window.settings.spoken.readiness.hindi.script.note = les mots anglais prononcés en { $language } apparaissent en devanagari tels qu’ils se prononcent.
 journal.window.settings.spoken.readiness.route.local.indic = la transcription en { $language } sur l’ordinateur de ton journal utilise le pack vocal IndicConformer 600M sur le processeur, pas Parakeet.
-journal.window.settings.spoken.readiness.route.local.pack = la transcription en { $language } sur l’ordinateur de ton journal utilise un pack vocal local sur le processeur, pas Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = la transcription en { $language } sur l’ordinateur de ton journal utilise un pack vocal local, pas Parakeet.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] { $language } désactivé pour ce journal (0 Mo libéré ; { $other_languages } utilise encore les fichiers de modèle partagés de { $family_size }).

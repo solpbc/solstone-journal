@@ -226,6 +226,16 @@ final class PayloadTests: XCTestCase {
         assertValidPayload(p, samplesLen: 32_000)
     }
 
+    func testWordsWithNoLengthKeepTheirText() {
+        for words in [[("yes", 0.5, 0.5)], [("yes", 2.0, 2.4), ("sir", 2.4, 2.8)]] {
+            let text = words.map { $0.0 }.joined(separator: " ")
+            let p = buildPayload(leaves: [leaf(text, words)], samplesLen: 32_000, languageTag: "en")
+            XCTAssertEqual(p.precision, "window_only")
+            XCTAssertEqual(p.fragments, [DecodedFragment(join: text, start_sample: 0, end_sample: 32_000)])
+            assertValidPayload(p, samplesLen: 32_000)
+        }
+    }
+
     func testDecomposedModelTextIsNormalized() {
         let decomposed = "Cafe\u{301} ole\u{301}"
         let p = buildPayload(leaves: [leaf(decomposed, [("Cafe\u{301}", 0.1, 0.3), ("olé", 0.4, 0.6)])], samplesLen: 32_000, languageTag: "fr")
@@ -257,9 +267,22 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(skipped.precision, "window_only")
     }
 
-    func testPunctuationOnlyAndBlankLeavesAreEmpty() {
-        XCTAssertEqual(buildPayload(leaves: [leaf(" . ", [])], samplesLen: 32_000, languageTag: "en"), emptyPayload)
-        XCTAssertEqual(buildPayload(leaves: [DecodedLeaf(offset: 0, length: 10, result: nil)], samplesLen: 10, languageTag: "en"), emptyPayload)
+    func testOnlyAWindowEmptiedByBlankingSaysWhy() throws {
+        let blank = DecodedLeaf(offset: 0, length: 16_000, result: nil)
+        let punctuation = leaf(" . ", [])
+        let spoken = leaf("two", [("two", 0.1, 0.3)], offset: 16_000, length: 16_000)
+        func payload(_ leaves: [DecodedLeaf]) -> DecodePayload {
+            buildPayload(leaves: leaves, samplesLen: 32_000, languageTag: "en")
+        }
+        XCTAssertEqual(payload([punctuation]), emptyPayload)
+        for leaves in [[blank], [blank, punctuation], [punctuation, blank]] {
+            XCTAssertEqual(payload(leaves), blankedPayload)
+        }
+        XCTAssertEqual(payload([blank, spoken]).text, "two")
+        XCTAssertNil(payload([blank, spoken]).suppression)
+        func json(_ payload: DecodePayload) -> String { String(decoding: encodeJSON(payload), as: UTF8.self) }
+        XCTAssertFalse(json(emptyPayload).contains("suppression"))
+        XCTAssertTrue(json(blankedPayload).contains(#""suppression":"max_tokens""#))
     }
 
     func testLeavesJoinWithASpaceAndOffset() {
@@ -314,7 +337,7 @@ final class CappedWindowTests: XCTestCase {
         XCTAssertEqual(leaves.count, 4)
         XCTAssertTrue(leaves.allSatisfy { $0.result == nil })
         XCTAssertEqual(t.calls.count, 14)
-        XCTAssertEqual(buildPayload(leaves: leaves, samplesLen: 320_000, languageTag: "en"), emptyPayload)
+        XCTAssertEqual(buildPayload(leaves: leaves, samplesLen: 320_000, languageTag: "en"), blankedPayload)
     }
 
     func testSplitLandsOnTheQuietestFrameInTheMiddleThird() {

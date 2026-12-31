@@ -7011,7 +7011,7 @@ journal.window.settings.transcribe.language.name.mr = marathi
 journal.window.settings.transcribe.language.name.vi = vietnamita
 journal.window.settings.transcribe.language.name.ko = coreano
 
-journal.window.settings.transcribe.backend.description.local.multilingual = funziona sul computer del tuo diario: Parakeet gestisce l'inglese e altre 24 lingue europee, mentre i pacchetti del parlato locali opzionali vengono eseguiti su CPU quando scegli un'altra lingua supportata.
+journal.window.settings.transcribe.backend.description.local.multilingual = funziona sul computer del tuo diario: Parakeet gestisce l'inglese e altre 24 lingue europee, mentre i pacchetti del parlato locali opzionali vengono eseguiti quando scegli un'altra lingua supportata.
 
 journal.window.settings.field.label.spoken.language = lingua parlata
 
@@ -7262,7 +7262,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = non è stato po
 journal.window.settings.speech.packs.error.save.failed = non è stato possibile salvare questa impostazione in questo momento. riprova tra un momento.
 journal.window.settings.spoken.readiness.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
 journal.window.settings.spoken.readiness.route.local.indic = la trascrizione di { $language } sul computer del tuo diario usa il pacchetto del parlato IndicConformer 600M su CPU, non Parakeet.
-journal.window.settings.spoken.readiness.route.local.pack = la trascrizione di { $language } sul computer del tuo diario usa un pacchetto del parlato locale su CPU, non Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = la trascrizione di { $language } sul computer del tuo diario usa un pacchetto del parlato locale, non Parakeet.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] { $language } disattivato per questo diario (0 MB liberati; { $other_languages } usa ancora i file condivisi del modello da { $family_size }).

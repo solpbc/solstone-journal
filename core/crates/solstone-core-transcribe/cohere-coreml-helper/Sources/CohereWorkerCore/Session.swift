@@ -26,7 +26,7 @@ public protocol HelperEngine: AnyObject {
     var transcriber: WindowTranscriber { get }
 }
 
-public let helperVersion = "1.0.0"
+public let helperVersion = "1.1.0"
 
 /// Counts model calls so the helper can report that a capped window was retried.
 final class CountingTranscriber: WindowTranscriber {

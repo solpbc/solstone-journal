@@ -22,16 +22,19 @@ use std::time::Instant;
 use solstone_core_speech_wire::{
     CoreMlWorkerSession, ErrorCode, NativePrecision, SpeechWorkerError, validate_decode_payload,
 };
+use solstone_core_system::speech_routing::resolve_cohere_coreml_helper;
 use solstone_core_transcribe::cohere_coreml::{
-    MODEL_FILES, open_request, open_session, resolve_helper_path, session_limits,
+    MODEL_FILES, open_request, open_session, session_limits,
 };
+
+const PROFILE: &str = "cohere-nano-coreml";
 
 fn model_dir() -> Option<PathBuf> {
     std::env::var_os("SOLSTONE_COHERE_COREML_MODEL_DIR").map(PathBuf::from)
 }
 
 fn helper() -> PathBuf {
-    resolve_helper_path().expect("build the helper or set SOLSTONE_COHERE_COREML_HELPER")
+    resolve_cohere_coreml_helper().expect("build the helper or set SOLSTONE_COHERE_COREML_HELPER")
 }
 
 /// Hard-link the model set into a scratch directory so one file can be swapped.
@@ -60,7 +63,7 @@ fn live_tampered_or_missing_files_fail_closed() {
     fs::remove_file(&victim).unwrap();
     bytes[0] ^= 0x20;
     fs::write(&victim, &bytes).unwrap();
-    let request = open_request(tampered.path(), "en").unwrap();
+    let request = open_request(tampered.path(), PROFILE, "en").unwrap();
     let refused = CoreMlWorkerSession::<()>::open(&helper, request, (), session_limits(), &cancel);
     assert_eq!(
         refused.err(),
@@ -82,8 +85,9 @@ fn live_tampered_or_missing_files_fail_closed() {
         .path()
         .join("cohere_alignment_head.mlmodelc/weights/weight.bin");
     fs::remove_file(&gone).unwrap();
-    let request = open_request(missing.path(), "en").unwrap();
-    let refused = CoreMlWorkerSession::<()>::open(&helper, request, (), session_limits(), &cancel);
+    let request = open_request(missing.path(), PROFILE, "en").unwrap();
+    let refused =
+        CoreMlWorkerSession::<()>::open(&helper, request.clone(), (), session_limits(), &cancel);
     assert_eq!(
         refused.err(),
         Some(SpeechWorkerError::WorkerFailed {
@@ -93,7 +97,7 @@ fn live_tampered_or_missing_files_fail_closed() {
     );
     assert!(!gone.exists());
     assert_eq!(
-        open_session(&helper, missing.path(), "en", &cancel).err(),
+        open_session(&helper, request, (), &cancel).err(),
         Some(SpeechWorkerError::VerificationFailed("model_files"))
     );
 }
@@ -101,7 +105,8 @@ fn live_tampered_or_missing_files_fail_closed() {
 #[test]
 fn live_unknown_language_is_refused() {
     let Some(model_dir) = model_dir() else { return };
-    assert!(open_session(&helper(), &model_dir, "xx", &|| false).is_err());
+    let request = open_request(&model_dir, PROFILE, "xx").unwrap();
+    assert!(open_session(&helper(), request, (), &|| false).is_err());
 }
 
 struct ReplayRow {
@@ -180,7 +185,8 @@ fn live_replay() {
                 assert_eq!(open.close().unwrap().exit_code, Some(0));
             }
             let started = Instant::now();
-            let mut opened = open_session(&helper, &model_dir, &row.language, &cancel).unwrap();
+            let request = open_request(&model_dir, PROFILE, &row.language).unwrap();
+            let mut opened = open_session(&helper, request, (), &cancel).unwrap();
             let open_ms = started.elapsed().as_millis();
             let ready = opened.ready().clone();
             let ready_file = out_dir.join("ready.json");

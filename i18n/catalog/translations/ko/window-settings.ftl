@@ -3346,7 +3346,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = 내 저널이 있
 
 journal.window.settings.spoken.readiness.route.local.indic = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet 엔진이 아니라 CPU에서 실행되는 IndicConformer 600M 음성 인식 팩을 사용합니다.
 
-journal.window.settings.spoken.readiness.route.local.pack = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet 엔진이 아니라 CPU에서 실행되는 로컬 음성 인식 팩을 사용합니다.
+journal.window.settings.spoken.readiness.route.local.pack = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet 엔진이 아니라 로컬 음성 인식 팩을 사용합니다.
 
 journal.window.settings.spoken.readiness.suppressed = 이 저널에서 { $language } 음성 인식 파일이 꺼졌습니다. 음성 언어를 바꿔도 다시 설치되지 않습니다. { $language } 언어를 다시 켜려면 아래 음성 인식 팩에서 설치하세요.
 
@@ -3504,7 +3504,7 @@ journal.window.settings.tooltip.remove = 제거
 
 journal.window.settings.tooltip.show.token = 토큰 표시
 
-journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet 엔진이 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 사항인 로컬 음성 인식 팩이 CPU에서 실행됩니다.
+journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet 엔진이 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 사항인 로컬 음성 인식 팩이 실행됩니다.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } 엔진으로 기기 내 음성 인식을 실행합니다. mac에서는 { $slot2 } 보조 프로그램, linux와 windows에서는 함께 제공되는 { $slot3 } 보조 프로그램을 사용합니다.
 

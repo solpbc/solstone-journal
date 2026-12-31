@@ -29,17 +29,19 @@ use solstone_core_journal_io::{
 };
 use thiserror::Error;
 
-use crate::catalog::{FamilyDescriptor, MemberRole, PackMember, SpeechPackCatalog};
+use crate::catalog::{
+    FamilyDescriptor, MemberRole, PackMember, SpeechPackCatalog, member_basename,
+};
 use crate::disk::{
     DEFAULT_HEADROOM_BYTES, DiskSpaceProvider, OsDiskSpaceProvider, PackPlan, compute_pack_plan,
     compute_pack_plan_with_member_resumable, generation_structurally_complete_for_inventory,
 };
 use crate::paths::SpeechPackPaths;
 use crate::policy::{
-    InstallFailureRecord, JobRecord, JournalFamilyRecord, LanguageClaim, PublishedGenerationRef,
-    RegistryState, RollbackActivationSnapshot, StoreError, UpgradeFailureRecord, lock_state,
-    read_job_read_only, read_state_read_only, remove_job, update_state, write_job,
-    write_state_locked,
+    InstallFailureRecord, JobRecord, JournalClaimRecord, JournalFamilyRecord, LanguageClaim,
+    PublishedGenerationRef, RegistryState, RollbackActivationSnapshot, StoreError,
+    UpgradeFailureRecord, lock_state, read_job_read_only, read_state_read_only, remove_job,
+    update_state, write_job, write_state_locked,
 };
 use crate::types::{
     ActiveOperation, CancelOutcome, CancelReceipt, GenerationUseLease, HostPackReadinessState,
@@ -69,6 +71,51 @@ fn resolve_claim_prior_activated_digest(
         return Some(pred.descriptor_digest.clone());
     }
     Some(active.descriptor_digest.clone())
+}
+
+/// Record on `journal` that `demand` waits for the generation `digest`, clearing the last
+/// cancellation and any earlier failure.
+fn insert_pending_claim<'a>(
+    journal: &'a mut JournalClaimRecord,
+    demand: &PackDemand,
+    digest: &str,
+    epoch: u64,
+    allow_metered_once: bool,
+) -> &'a mut JournalFamilyRecord {
+    let fam_snapshot = journal.families.get(&demand.family_id);
+    let prior_activated_digest = journal
+        .claims
+        .get(&demand.language_tag)
+        .filter(|c| c.family_id == demand.family_id)
+        .and_then(|c| resolve_claim_prior_activated_digest(fam_snapshot, c));
+    journal.claims.insert(
+        demand.language_tag.clone(),
+        LanguageClaim {
+            family_id: demand.family_id.clone(),
+            profile_id: demand.profile_id.clone(),
+            desired: true,
+            pending_target_digest: Some(digest.to_owned()),
+            operation_epoch: epoch,
+            pending_allow_metered_once: allow_metered_once,
+            claim_epoch: epoch,
+            activated_generation_digest: prior_activated_digest.clone(),
+            pending_rollback_activation: Some(RollbackActivationSnapshot {
+                for_claim_epoch: epoch,
+                prior_activated_digest,
+            }),
+        },
+    );
+    journal
+        .last_operation_epochs
+        .insert(demand.language_tag.clone(), epoch);
+    journal.last_cancel_receipts.remove(&demand.language_tag);
+    let fam = journal
+        .families
+        .entry(demand.family_id.clone())
+        .or_default();
+    fam.last_install_error = None;
+    fam.last_upgrade_error = None;
+    fam
 }
 
 const ABORT_NONE: u8 = 0;
@@ -383,6 +430,9 @@ impl PackReadinessProbe for StructuralNoticeProbe {
         descriptor: &FamilyDescriptor,
         staged_dir: &Path,
     ) -> Result<(), String> {
+        if descriptor.notice_is_compiled_in() {
+            return Ok(());
+        }
         let notice = descriptor
             .members
             .iter()
@@ -918,7 +968,8 @@ impl HostSpeechPackManager {
         let state = read_state_read_only(&self.shared.paths)?;
         let descriptor = self.resolve_descriptor(demand)?;
 
-        if let Some(journal) = state.journal(&self.scope)
+        if !descriptor.notice_is_compiled_in()
+            && let Some(journal) = state.journal(&self.scope)
             && journal.has_desired_claim_for_language(&demand.language_tag, &demand.family_id)
             && let Some(active) = journal
                 .families
@@ -969,13 +1020,6 @@ impl HostSpeechPackManager {
             });
         }
 
-        let notice_member = descriptor
-            .members
-            .iter()
-            .find(|m| m.role == MemberRole::Notice && m.filename == "NOTICE.txt")
-            .ok_or_else(|| {
-                SpeechPackError::Integrity("catalog descriptor missing NOTICE.txt".to_owned())
-            })?;
         let embedded = crate::catalog::SpeechPackCatalog::embedded_notice_bytes(&demand.family_id)
             .ok_or_else(|| {
                 SpeechPackError::Integrity(
@@ -992,8 +1036,14 @@ impl HostSpeechPackManager {
             }
             hex
         };
-        if embedded.len() as u64 != notice_member.size_bytes || embedded_sha != notice_member.sha256
-        {
+        let agrees = descriptor.notice_is_compiled_in()
+            || descriptor.members.iter().any(|m| {
+                m.role == MemberRole::Notice
+                    && m.filename == "NOTICE.txt"
+                    && m.size_bytes == embedded.len() as u64
+                    && m.sha256 == embedded_sha
+            });
+        if !agrees {
             return Err(SpeechPackError::Integrity(
                 "embedded catalog NOTICE.txt does not match descriptor pin".to_owned(),
             ));
@@ -1005,8 +1055,8 @@ impl HostSpeechPackManager {
             language_tag: demand.language_tag.clone(),
             family_id: demand.family_id.clone(),
             source: NoticeSource::CatalogEmbedded,
-            sha256: notice_member.sha256.clone(),
-            size_bytes: notice_member.size_bytes,
+            sha256: embedded_sha,
+            size_bytes: embedded.len() as u64,
             text,
         })
     }
@@ -1218,13 +1268,9 @@ impl HostSpeechPackManager {
         // All admission gates passed: register claimant idempotently, synchronously
         // commit THIS journal's durable claim + pending target digest BEFORE any transfer.
         self.register_claimant_in_memory(demand, claimant_id);
-        let Ok(_op_epoch) = self.commit_pending_claim(
-            demand,
-            descriptor,
-            &digest,
-            MeteredOverride::DeferOnMetered,
-            false,
-        ) else {
+        let Ok(_op_epoch) =
+            self.commit_pending_claim(demand, &digest, MeteredOverride::DeferOnMetered, false)
+        else {
             return self.probe(demand, intent);
         };
 
@@ -2031,6 +2077,47 @@ impl HostSpeechPackManager {
         })
     }
 
+    /// Take THIS journal off families it no longer uses, in one write of `state.json`: their
+    /// claims and family records go, and each of `requests` becomes a pending claim unless its
+    /// language already has one. Frees no files; the next startup reconcile does that for any
+    /// generation no journal still claims.
+    pub fn replace_families(
+        &self,
+        family_ids: &[String],
+        requests: &[PackDemand],
+    ) -> Result<(), SpeechPackError> {
+        let mut pending = Vec::with_capacity(requests.len());
+        for demand in requests {
+            let descriptor = self.resolve_descriptor(demand)?;
+            pending.push((demand, descriptor.descriptor_digest()));
+        }
+        update_state(&self.shared.paths, |state| {
+            let epoch = state.bump_epoch();
+            let journal = state.journal_mut(&self.scope);
+            let dropped: Vec<String> = journal
+                .claims
+                .iter()
+                .filter(|(_, claim)| family_ids.contains(&claim.family_id))
+                .map(|(language_tag, _)| language_tag.clone())
+                .collect();
+            for language_tag in dropped {
+                journal.claims.remove(&language_tag);
+                journal.last_cancel_receipts.remove(&language_tag);
+                journal.last_operation_epochs.insert(language_tag, epoch);
+            }
+            journal
+                .families
+                .retain(|family_id, _| !family_ids.contains(family_id));
+            for (demand, digest) in &pending {
+                if !journal.claims.contains_key(&demand.language_tag) {
+                    insert_pending_claim(journal, demand, digest, epoch, false);
+                }
+            }
+            Ok(())
+        })?;
+        Ok(())
+    }
+
     /// Acquire a non-serializable RAII use lease on the currently admitted,
     /// cryptographically verified generation for `demand` on THIS journal.
     ///
@@ -2551,7 +2638,7 @@ impl HostSpeechPackManager {
                     );
                 }
             } else if let Ok(generation) = family.to_artifact_generation() {
-                staging.insert(generation.key(), family);
+                staging.insert(generation.key(), generation);
             }
         }
         let fetch = self.shared.paths.fetch_root();
@@ -2567,7 +2654,10 @@ impl HostSpeechPackManager {
                 continue;
             }
             let sha_lower = member.sha256.to_ascii_lowercase();
-            let partial = parent.join(format!(".{}.{sha_lower}.part", member.filename));
+            let partial = parent.join(format!(
+                ".{}.{sha_lower}.part",
+                member_basename(&member.filename)
+            ));
             let partial_meta = partial.with_extension("part.json");
 
             for candidate in [&partial, &partial_meta, &dest] {
@@ -2592,7 +2682,7 @@ impl HostSpeechPackManager {
             for entry in entries.flatten() {
                 let dir = entry.path();
                 let name = entry.file_name();
-                let Some(family) = name.to_str().and_then(|key| staging.get(key)) else {
+                let Some(generation) = name.to_str().and_then(|key| staging.get(key)) else {
                     continue;
                 };
                 if !plain_directory(&dir) {
@@ -2604,42 +2694,11 @@ impl HostSpeechPackManager {
                 let Ok(_dir_write_lock) = hold_write(&dir) else {
                     continue;
                 };
-                let Ok(children) = fs::read_dir(&dir) else {
-                    continue;
-                };
-                let mut child_files = Vec::new();
-                let mut all_recognized = true;
-                for child in children {
-                    let Ok(child) = child else {
-                        all_recognized = false;
-                        break;
-                    };
-                    let Ok(cm) = fs::symlink_metadata(child.path()) else {
-                        all_recognized = false;
-                        break;
-                    };
-                    let cname = child.file_name();
-                    let Some(cname_str) = cname.to_str() else {
-                        all_recognized = false;
-                        break;
-                    };
-                    if !cm.is_file()
-                        || cm.file_type().is_symlink()
-                        || !family.members.iter().any(|m| m.filename == cname_str)
-                    {
-                        all_recognized = false;
-                        break;
+                if generation.holds_only_members(&dir) {
+                    for (file_path, len) in generation.discard_unsealed(&dir) {
+                        removed_files.push(file_path);
+                        reclaimed_bytes = reclaimed_bytes.saturating_add(len);
                     }
-                    child_files.push((child.path(), cm.len()));
-                }
-                if all_recognized {
-                    for (file_path, len) in child_files {
-                        if fs::remove_file(&file_path).is_ok() {
-                            removed_files.push(file_path);
-                            reclaimed_bytes = reclaimed_bytes.saturating_add(len);
-                        }
-                    }
-                    let _ = fs::remove_dir(&dir);
                 }
             }
         }
@@ -2865,7 +2924,6 @@ impl HostSpeechPackManager {
     fn commit_pending_claim(
         &self,
         demand: &PackDemand,
-        descriptor: &FamilyDescriptor,
         digest: &str,
         metered: MeteredOverride,
         clear_rollback_suppression: bool,
@@ -2874,40 +2932,7 @@ impl HostSpeechPackManager {
         let op_epoch = update_state(&self.shared.paths, |state| {
             let new_epoch = state.bump_epoch();
             let journal = state.journal_mut(&self.scope);
-            let fam_snapshot = journal.families.get(&descriptor.family_id);
-            let prior_activated_digest = journal
-                .claims
-                .get(&demand.language_tag)
-                .filter(|c| c.family_id == descriptor.family_id)
-                .and_then(|c| resolve_claim_prior_activated_digest(fam_snapshot, c));
-            journal.claims.insert(
-                demand.language_tag.clone(),
-                LanguageClaim {
-                    family_id: descriptor.family_id.clone(),
-                    profile_id: demand.profile_id.clone(),
-                    desired: true,
-                    pending_target_digest: Some(digest.to_owned()),
-                    operation_epoch: new_epoch,
-                    pending_allow_metered_once: allow_once,
-                    claim_epoch: new_epoch,
-                    activated_generation_digest: prior_activated_digest.clone(),
-                    pending_rollback_activation: Some(RollbackActivationSnapshot {
-                        for_claim_epoch: new_epoch,
-                        prior_activated_digest,
-                    }),
-                },
-            );
-            journal
-                .last_operation_epochs
-                .insert(demand.language_tag.clone(), new_epoch);
-            journal.last_cancel_receipts.remove(&demand.language_tag);
-
-            let fam = journal
-                .families
-                .entry(descriptor.family_id.clone())
-                .or_default();
-            fam.last_install_error = None;
-            fam.last_upgrade_error = None;
+            let fam = insert_pending_claim(journal, demand, digest, new_epoch, allow_once);
             if clear_rollback_suppression {
                 fam.rolled_back_from_digest = None;
             }
@@ -3025,7 +3050,7 @@ impl HostSpeechPackManager {
 
         // Synchronously persist durable claim + pending target + bumped operation_epoch
         // BEFORE spawning any worker so paired-phone disconnect and rapid cancel are safe.
-        let claim_epoch = self.commit_pending_claim(demand, &descriptor, &digest, metered, true)?;
+        let claim_epoch = self.commit_pending_claim(demand, &digest, metered, true)?;
 
         Ok((descriptor, digest, false, claim_epoch))
     }
@@ -3351,10 +3376,11 @@ impl HostSpeechPackManager {
         state: &RegistryState,
         plan: &PackPlan,
     ) -> PackStorageAccounting {
-        let notices_available = descriptor
-            .members
-            .iter()
-            .any(|m| m.role == MemberRole::Notice && m.filename == "NOTICE.txt");
+        let notices_available = descriptor.notice_is_compiled_in()
+            || descriptor
+                .members
+                .iter()
+                .any(|m| m.role == MemberRole::Notice && m.filename == "NOTICE.txt");
         let peak_install_bytes = plan.required_space_bytes;
 
         let Some(journal) = state.journal(&self.scope) else {
@@ -4279,6 +4305,9 @@ impl HostSpeechPackManager {
                             return Err(aborted_error());
                         }
                         let dst = gen_dir.join(&member.filename);
+                        if let Some(parent) = dst.parent() {
+                            fs::create_dir_all(parent)?;
+                        }
                         if dst.exists() {
                             if verify_sha256(&dst, &member.sha256).is_ok() {
                                 continue;
@@ -4357,10 +4386,7 @@ impl HostSpeechPackManager {
 
                 if let Err(err) = promote_res {
                     if !gen_dir.join(".generation.json").exists() {
-                        for member in &descriptor.members {
-                            let _ = fs::remove_file(gen_dir.join(&member.filename));
-                        }
-                        let _ = fs::remove_dir(&gen_dir);
+                        generation.discard_unsealed(&gen_dir);
                     }
                     return Err(err);
                 }

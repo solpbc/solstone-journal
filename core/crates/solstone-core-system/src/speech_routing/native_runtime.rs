@@ -102,17 +102,19 @@ pub fn is_repairable_component_integrity_code(code: &str) -> bool {
     )
 }
 
-/// Map 2A catalog adapter enum onto `solstone-core-speech-wire`.
+/// Map 2A catalog adapter enum onto `solstone-core-speech-wire`. `None` for an adapter the
+/// downloaded speech worker doesn't run.
 #[must_use]
-pub fn map_adapter_kind(adapter: sp::AdapterKind) -> wire::AdapterKind {
+pub fn map_adapter_kind(adapter: sp::AdapterKind) -> Option<wire::AdapterKind> {
     match adapter {
-        sp::AdapterKind::SherpaNemoCtcV1 => wire::AdapterKind::SherpaNemoCtcV1,
-        sp::AdapterKind::SherpaNemoTransducerV1 => wire::AdapterKind::SherpaNemoTransducerV1,
+        sp::AdapterKind::SherpaNemoCtcV1 => Some(wire::AdapterKind::SherpaNemoCtcV1),
+        sp::AdapterKind::SherpaNemoTransducerV1 => Some(wire::AdapterKind::SherpaNemoTransducerV1),
         sp::AdapterKind::SherpaZipformerTransducerV1 => {
-            wire::AdapterKind::SherpaZipformerTransducerV1
+            Some(wire::AdapterKind::SherpaZipformerTransducerV1)
         }
-        sp::AdapterKind::SherpaCohereV1 => wire::AdapterKind::SherpaCohereV1,
-        sp::AdapterKind::SherpaOmnilingualCtcV1 => wire::AdapterKind::SherpaOmnilingualCtcV1,
+        sp::AdapterKind::SherpaCohereV1 => Some(wire::AdapterKind::SherpaCohereV1),
+        sp::AdapterKind::SherpaOmnilingualCtcV1 => Some(wire::AdapterKind::SherpaOmnilingualCtcV1),
+        sp::AdapterKind::FluidAudioCohereV1 => None,
     }
 }
 
@@ -127,15 +129,28 @@ pub fn map_graph_member_role(role: sp::MemberRole) -> Option<wire::ModelRole> {
         sp::MemberRole::Alignment
         | sp::MemberRole::Weights
         | sp::MemberRole::Tokenizer
+        | sp::MemberRole::CoreMlModel
         | sp::MemberRole::Notice => None,
     }
 }
 
-/// Map 2A catalog helper protocol enum onto `solstone-core-speech-wire`.
+/// Map 2A catalog helper protocol enum onto `solstone-core-speech-wire`. `None` for the helper
+/// that ships with the app.
 #[must_use]
-pub fn map_helper_protocol(protocol: sp::HelperProtocol) -> wire::HelperProtocol {
+pub fn map_helper_protocol(protocol: sp::HelperProtocol) -> Option<wire::HelperProtocol> {
     match protocol {
-        sp::HelperProtocol::SpeechWorkerV1 => wire::HelperProtocol::SpeechWorkerV1,
+        sp::HelperProtocol::SpeechWorkerV1 => Some(wire::HelperProtocol::SpeechWorkerV1),
+        sp::HelperProtocol::CohereCoreMlHelperV1 => None,
+    }
+}
+
+/// Whether this family runs in the helper that ships with the app instead of the downloaded
+/// speech worker.
+#[must_use]
+pub fn runs_in_bundled_helper(descriptor: &sp::FamilyDescriptor) -> bool {
+    match descriptor.helper_protocol {
+        sp::HelperProtocol::SpeechWorkerV1 => false,
+        sp::HelperProtocol::CohereCoreMlHelperV1 => true,
     }
 }
 
@@ -359,9 +374,12 @@ impl SpeechComponentPins {
         }
     }
 
+    /// The program that runs this family, or `None` when there is none to download.
     #[must_use]
     pub fn for_family(&self, family_id: &str) -> Option<&SpeechComponentPin> {
-        if [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID].contains(&family_id) {
+        if family_id == sp::COHERE_NANO_COREML_FAMILY_ID {
+            None
+        } else if [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID].contains(&family_id) {
             self.cohere.as_ref()
         } else {
             self.standard.as_ref()
@@ -389,6 +407,18 @@ impl SpeechComponentPin {
     fn production_cohere() -> Option<Self> {
         let target = host_speech_component_target()?;
         Self::production_pin(target, cohere_manifest(target)?, "speech-worker-ko")
+    }
+
+    /// The program Korean and Vietnamese ran in on Apple silicon before the bundled helper. It
+    /// can't be downloaded there any more; this names it so that it can be removed.
+    pub(super) fn retired_macos_cohere() -> Option<Self> {
+        Self::from_manifest_json(cohere_manifest("macos-arm64")?)
+            .ok()?
+            .with_archive_pin(
+                8_213_234,
+                "66cc3415b0273fb1e9dd84ea22f2094a7eeb6fe839328ee85c40c4a53427524b",
+            )
+            .ok()
     }
 
     fn production_pin(target: &str, manifest_bytes: &[u8], unit: &str) -> Option<Self> {
@@ -617,9 +647,11 @@ impl SpeechComponentPin {
     }
 }
 
-/// Read-only four-state classification of the host speech-worker component.
+/// Read-only classification of the program a speech pack runs in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpeechComponentStatus {
+    /// The program ships with the app and is there: nothing to download, install or lease.
+    Bundled(PathBuf),
     /// Unqualified host target or absent `data_root` (`pin` or `data_root` unavailable).
     Unpinned(&'static str),
     /// Sealed component verified on disk (`0 B` incremental helper network or disk bytes).
@@ -636,6 +668,19 @@ pub enum SpeechComponentStatus {
         code: &'static str,
         repairable: bool,
     },
+}
+
+impl SpeechComponentStatus {
+    /// The verified component's root when the program can run now, with no root for a bundled
+    /// one, or why it can't.
+    pub fn runnable_root(&self) -> Result<Option<&Path>, &'static str> {
+        match self {
+            Self::Bundled(_) => Ok(None),
+            Self::Verified(verified) => Ok(Some(&verified.root)),
+            Self::EligibleMissing { .. } => Err("speech_runtime_missing"),
+            Self::Unpinned(code) | Self::IntegrityFailed { code, .. } => Err(*code),
+        }
+    }
 }
 
 /// Read-only inspection result for a missing or repairable component.
@@ -891,6 +936,31 @@ impl SpeechRuntimeVerifyError {
     }
 }
 
+/// Where a probe looks for the helper that ships with the app.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum BundledHelper {
+    /// Nowhere.
+    None,
+    /// In this installation, looked up each time.
+    Installed,
+    At(PathBuf),
+}
+
+impl BundledHelper {
+    fn path(&self) -> Result<PathBuf, &'static str> {
+        let path = match self {
+            Self::None => return Err("speech_runtime_not_pinned"),
+            Self::Installed if host_speech_component_target() != Some("macos-arm64") => {
+                return Err("speech_runtime_target_mismatch");
+            }
+            Self::Installed => super::bundled_helper::resolve_cohere_coreml_helper(),
+            Self::At(path) => Some(path.clone()),
+        };
+        path.filter(|path| path.is_file())
+            .ok_or("speech_runtime_helper_missing")
+    }
+}
+
 /// Desktop sealed runtime probe verifying `<data_root>/components/speech-worker/<manifest_sha256>/`,
 /// disjoint executable/model roots, and pre-ORT ONNX external-data graphs.
 #[derive(Clone)]
@@ -898,6 +968,9 @@ pub struct NativeSpeechRuntimeProbe {
     data_root: Option<PathBuf>,
     pins: SpeechComponentPins,
     installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
+    bundled_helper: BundledHelper,
+    /// A program no pack offered here runs in any more.
+    retired: Option<SpeechComponentPin>,
     #[cfg(test)]
     installed_verifications: Arc<AtomicUsize>,
 }
@@ -922,6 +995,10 @@ impl NativeSpeechRuntimeProbe {
             data_root,
             pins: SpeechComponentPins::production(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+            bundled_helper: BundledHelper::Installed,
+            retired: (host_speech_component_target() == Some("macos-arm64"))
+                .then(SpeechComponentPin::retired_macos_cohere)
+                .flatten(),
             #[cfg(test)]
             installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
@@ -934,6 +1011,8 @@ impl NativeSpeechRuntimeProbe {
             data_root,
             pins: SpeechComponentPins::default(),
             installer: None,
+            bundled_helper: BundledHelper::None,
+            retired: None,
             #[cfg(test)]
             installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
@@ -946,6 +1025,8 @@ impl NativeSpeechRuntimeProbe {
             data_root: Some(data_root),
             pins: SpeechComponentPins::fixed(pin),
             installer: None,
+            bundled_helper: BundledHelper::None,
+            retired: None,
             #[cfg(test)]
             installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
@@ -956,6 +1037,31 @@ impl NativeSpeechRuntimeProbe {
     pub fn with_installer(mut self, installer: Arc<dyn HostSpeechComponentInstaller>) -> Self {
         self.installer = Some(installer);
         self
+    }
+
+    /// Use this file as the helper that ships with the app.
+    #[must_use]
+    pub fn with_bundled_helper(mut self, helper: PathBuf) -> Self {
+        self.bundled_helper = BundledHelper::At(helper);
+        self
+    }
+
+    /// Name a program no pack offered here runs in any more.
+    #[must_use]
+    pub fn with_retired_component(mut self, pin: SpeechComponentPin) -> Self {
+        self.retired = Some(pin);
+        self
+    }
+
+    /// Remove the program no pack offered here runs in any more. `Ok(false)` when there is nothing
+    /// to remove, or it is in use and stays for a later call.
+    pub(super) fn remove_retired_component(&self) -> Result<bool, &'static str> {
+        let (Some(pin), Some(data_root)) = (self.retired.as_ref(), self.data_root.as_deref())
+        else {
+            return Ok(false);
+        };
+        comp::remove_component(data_root, pin.spec())
+            .map(|found| found == comp::ComponentRemoval::Removed)
     }
 
     #[must_use]
@@ -983,13 +1089,23 @@ impl NativeSpeechRuntimeProbe {
         self.installed_verifications.load(Ordering::Acquire)
     }
 
-    /// Read-only four-state inspection (`0` writes, `0` directory creation, `0` network I/O).
+    /// Read-only inspection (`0` writes, `0` directory creation, `0` network I/O).
     #[must_use]
     pub fn inspect_component_status(
         &self,
         descriptor: &sp::FamilyDescriptor,
         cache_root: Option<&Path>,
     ) -> SpeechComponentStatus {
+        if runs_in_bundled_helper(descriptor) {
+            // An app without its helper is a broken install that no download repairs.
+            return match self.bundled_helper.path() {
+                Ok(path) => SpeechComponentStatus::Bundled(path),
+                Err(code) => SpeechComponentStatus::IntegrityFailed {
+                    code,
+                    repairable: false,
+                },
+            };
+        }
         let (Some(pin), Some(data_root)) = (
             self.pins.for_family(&descriptor.family_id),
             self.data_root.as_deref(),
@@ -1012,8 +1128,8 @@ impl NativeSpeechRuntimeProbe {
         }
         let expected_proto = map_helper_protocol(descriptor.helper_protocol);
         let expected_adapter = map_adapter_kind(descriptor.adapter);
-        if pin.manifest().helper_protocol != expected_proto
-            || !pin.manifest().adapters.contains(&expected_adapter)
+        if expected_proto != Some(pin.manifest().helper_protocol)
+            || !expected_adapter.is_some_and(|kind| pin.manifest().adapters.contains(&kind))
         {
             return SpeechComponentStatus::IntegrityFailed {
                 code: "speech_runtime_adapter_unsupported",
@@ -1088,6 +1204,7 @@ impl NativeSpeechRuntimeProbe {
     ) -> Result<wire::VerifiedComponent, &'static str> {
         match self.inspect_component_status(descriptor, cache_root) {
             SpeechComponentStatus::Verified(verified) => Ok(*verified),
+            SpeechComponentStatus::Bundled(_) => Err("speech_runtime_not_pinned"),
             SpeechComponentStatus::EligibleMissing { .. } => Err("speech_runtime_missing"),
             SpeechComponentStatus::Unpinned(code)
             | SpeechComponentStatus::IntegrityFailed { code, .. } => Err(code),
@@ -1111,30 +1228,32 @@ impl NativeSpeechRuntimeProbe {
     }
 
     /// Verify `generation_dir` exists as a plain non-symlink directory strictly disjoint from
-    /// an already-verified executable component root (`verified.root`).
-    pub(super) fn verify_generation_for_verified_component(
-        verified: &wire::VerifiedComponent,
+    /// an already-verified executable component root. A bundled helper has no such root.
+    pub(super) fn verify_generation_beside(
+        component_root: Option<&Path>,
         generation_dir: &Path,
     ) -> Result<(), SpeechRuntimeVerifyError> {
         Self::verify_generation_dir_only(generation_dir)?;
-        wire::verify_disjoint_roots(&verified.root, generation_dir).map_err(|_| {
-            SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
-        })?;
+        if let Some(root) = component_root {
+            wire::verify_disjoint_roots(root, generation_dir).map_err(|_| {
+                SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
+            })?;
+        }
         Ok(())
     }
 
-    /// Verify the installed component FIRST, then verify `generation_dir` exists as a plain
-    /// non-symlink directory disjoint from the executable component root.
+    /// Verify the program FIRST, then verify `generation_dir` exists as a plain non-symlink
+    /// directory disjoint from the executable component root.
     pub fn verify_runtime_for_family(
         &self,
         descriptor: &sp::FamilyDescriptor,
         generation_dir: &Path,
-    ) -> Result<wire::VerifiedComponent, SpeechRuntimeVerifyError> {
-        let verified = self
-            .verify_component_for_descriptor(descriptor, None)
+    ) -> Result<(), SpeechRuntimeVerifyError> {
+        let status = self.inspect_component_status(descriptor, None);
+        let root = status
+            .runnable_root()
             .map_err(SpeechRuntimeVerifyError::RuntimeInvalid)?;
-        Self::verify_generation_for_verified_component(&verified, generation_dir)?;
-        Ok(verified)
+        Self::verify_generation_beside(root, generation_dir)
     }
 
     /// Acquire a shared component use lease (when an installer is wired) and return the
@@ -1181,8 +1300,11 @@ impl sp::PackReadinessProbe for NativeSpeechRuntimeProbe {
             .canonicalize()
             .map_err(|_| "staged_dir_canonicalize_failed".to_owned())?;
 
+        // The bundled helper checks every file's digest itself before it opens the model.
+        let Some(wire_adapter) = map_adapter_kind(descriptor.adapter) else {
+            return Ok(());
+        };
         // Pre-ORT staged ONNX graph external-data and adapter-routed metadata verification.
-        let wire_adapter = map_adapter_kind(descriptor.adapter);
         let mut external_sizes: BTreeMap<String, u64> = BTreeMap::new();
         for member in &descriptor.members {
             if member.role == sp::MemberRole::Weights {
@@ -1620,12 +1742,26 @@ sha256 = "{}"
                 let catalog =
                     solstone_core_journal_config::speech_language::ReleaseCatalog::default();
                 let ko = catalog.offer_for("ko").unwrap().family_id.unwrap();
-                assert_eq!(ko, sp::KO_NANO_EXT_FAMILY_ID);
                 let vi = catalog.offer_for("vi").unwrap().family_id.unwrap();
-                assert_eq!(vi, sp::VI_NANO_EXT_FAMILY_ID);
+                let downloads_cohere = host != "macos-arm64";
+                assert_eq!(
+                    [ko, vi],
+                    if downloads_cohere {
+                        [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID]
+                    } else {
+                        [sp::COHERE_NANO_COREML_FAMILY_ID; 2]
+                    }
+                );
                 for family in sp::SpeechPackCatalog::compiled().unwrap().families() {
-                    let selected = probe.pin_for_family(&family.family_id).unwrap();
-                    if [ko, vi].contains(&family.family_id.as_str()) {
+                    let selected = probe.pin_for_family(&family.family_id);
+                    let cohere = [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID]
+                        .contains(&family.family_id.as_str());
+                    if runs_in_bundled_helper(family) || (cohere && !downloads_cohere) {
+                        assert!(selected.is_none(), "{}", family.family_id);
+                        continue;
+                    }
+                    let selected = selected.unwrap();
+                    if cohere {
                         assert_eq!(selected.fetch_handle().unwrap().unit(), "speech-worker-ko");
                         assert_eq!(
                             selected.manifest().component_id,
@@ -1701,11 +1837,6 @@ sha256 = "{}"
                     "59306b1484443103722673ed7e28ff9bf7729a38530348c2d2a26bbccdbf7746",
                 ),
                 (
-                    "macos-arm64",
-                    "b610f1abdb9bf47a16d5d34668dd5318a04f88064c07ad76ed9699efe24d8278",
-                    "66cc3415b0273fb1e9dd84ea22f2094a7eeb6fe839328ee85c40c4a53427524b",
-                ),
-                (
                     "windows-x86_64",
                     "a2f2b191b9f352a096f10c930b56e0cc9fef3687b6a402c062bffeb8844a1955",
                     "1cb7521b2459f38d04703c1b08d5a72f235569d8372f24fa78fee710c505ce80",
@@ -1730,6 +1861,28 @@ sha256 = "{}"
                 );
                 assert_eq!(pin.fetch_handle().unwrap().sha256(), archive);
             }
+            // Apple silicon can only name that program, in order to remove it.
+            assert!(
+                SpeechComponentPin::test_pin(
+                    "macos-arm64",
+                    cohere_manifest("macos-arm64").unwrap(),
+                    "speech-worker-ko",
+                )
+                .is_none()
+            );
+            let retired = SpeechComponentPin::retired_macos_cohere().unwrap();
+            assert_eq!(
+                retired.manifest_sha256(),
+                "b610f1abdb9bf47a16d5d34668dd5318a04f88064c07ad76ed9699efe24d8278"
+            );
+            let row = solstone_core_assets::catalog()
+                .iter()
+                .find(|row| {
+                    row.unit == "speech-worker-ko" && row.artifact_key == Some("macos-arm64")
+                })
+                .unwrap();
+            assert_eq!(retired.archive_sha256(), Some(row.sha256));
+            assert_eq!(retired.archive_bytes(), Some(row.size_bytes));
             for denied in ["android-aarch64", "ios-aarch64"] {
                 assert!(cohere_manifest(denied).is_none());
                 assert!(
@@ -2451,21 +2604,16 @@ sha256 = "{}"
 
         // Reusing Verified performs 0 extra helper hashes while preserving generation & disjoint checks.
         let missing_gen = tmp.path().join("missing-gen");
-        NativeSpeechRuntimeProbe::verify_generation_for_verified_component(&verified, &staged_dir)
+        NativeSpeechRuntimeProbe::verify_generation_beside(Some(&verified.root), &staged_dir)
             .expect("valid disjoint generation dir");
         assert_eq!(
-            NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
-                &verified,
-                &missing_gen,
-            ),
+            NativeSpeechRuntimeProbe::verify_generation_beside(Some(&verified.root), &missing_gen),
             Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
                 "generation_dir_missing"
             ))
         );
         assert_eq!(
-            NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
-                &verified, &comp_dir,
-            ),
+            NativeSpeechRuntimeProbe::verify_generation_beside(Some(&verified.root), &comp_dir),
             Err(SpeechRuntimeVerifyError::RuntimeInvalid(
                 "speech_runtime_roots_overlap"
             ))

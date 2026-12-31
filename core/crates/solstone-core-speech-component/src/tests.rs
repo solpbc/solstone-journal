@@ -19,7 +19,7 @@ use solstone_core_speech_wire::{
 use tempfile::tempdir;
 
 use crate::extract::{ExtractError, extract_and_verify_archive};
-use crate::paths::{fetch_archive_path, use_lock_path};
+use crate::paths::{fetch_archive_path, install_lock_path, use_lock_path};
 use crate::*;
 
 struct SampleComponent {
@@ -788,6 +788,117 @@ fn acquire_use_lease_absent_shared_and_exclusive_contention() {
     // Once exclusive C2 drops, shared lease succeeds again.
     let (_v3, _lease3) = acquire_use_lease(&data_root, &sample.spec, Some(&cache_root))
         .expect("lease after excl drop");
+}
+
+#[test]
+fn removing_a_component_takes_every_trace_of_it_and_nothing_else() {
+    let tmp = tempdir().expect("tempdir");
+    let data_root = tmp.path().join("data");
+    let old = build_sample_component(host_target_str(), false, "old");
+    let old = SampleComponent {
+        spec: old
+            .spec
+            .clone()
+            .with_archive_pin(4_096, "a".repeat(64))
+            .expect("archive pin"),
+        ..old
+    };
+    let kept = build_sample_component(host_target_str(), false, "kept");
+    let root = components_root(&data_root);
+
+    assert_eq!(
+        remove_component(&data_root, &old.spec),
+        Ok(ComponentRemoval::Absent)
+    );
+    assert!(!data_root.exists(), "an absent component creates nothing");
+
+    write_installed_component(&data_root, &kept);
+    let kept_fetch = root.join(".fetch").join("b".repeat(16));
+    let kept_staging = root
+        .join(".staging")
+        .join(format!("{}-1", kept.spec.manifest_sha256()));
+    fs::create_dir_all(&kept_fetch).expect("kept fetch");
+    fs::create_dir_all(&kept_staging).expect("kept staging");
+
+    let archive = fetch_archive_path(&data_root, &"a".repeat(64), old.spec.archive_format());
+    let staged = root
+        .join(".staging")
+        .join(format!("{}-7-8-9", old.spec.manifest_sha256()));
+    let write_partial = || {
+        fs::create_dir_all(archive.parent().expect("parent")).expect("fetch dir");
+        fs::write(archive.with_extension("part"), b"half").expect("partial");
+    };
+    let write_staged = || {
+        fs::create_dir_all(staged.join("notices")).expect("staged dir");
+        fs::write(staged.join("notices/LICENSE.txt"), b"x").expect("staged file");
+    };
+    let write_installed = || write_installed_component(&data_root, &old);
+    // Each trace is enough on its own to be found and removed.
+    for write in [
+        &write_partial as &dyn Fn(),
+        &write_staged as &dyn Fn(),
+        &write_installed as &dyn Fn(),
+    ] {
+        write();
+        assert_eq!(
+            remove_component(&data_root, &old.spec),
+            Ok(ComponentRemoval::Removed)
+        );
+        assert!(!archive.parent().expect("parent").exists());
+        assert!(!staged.exists());
+        assert!(!old.spec.component_dir(&data_root).exists());
+    }
+
+    assert!(matches!(
+        inspect_component(&data_root, &kept.spec, None),
+        ComponentInspectStatus::Installed(_)
+    ));
+    assert!(kept_fetch.exists());
+    assert!(kept_staging.exists());
+}
+
+#[test]
+fn a_component_in_use_or_being_installed_is_not_removed() {
+    let tmp = tempdir().expect("tempdir");
+    let data_root = tmp.path().join("data");
+    let sample = build_sample_component(host_target_str(), false, "busy");
+    write_installed_component(&data_root, &sample);
+    let installed = || {
+        matches!(
+            inspect_component(&data_root, &sample.spec, None),
+            ComponentInspectStatus::Installed(_)
+        )
+    };
+
+    let (_verified, lease) =
+        acquire_use_lease(&data_root, &sample.spec, None).expect("shared lease");
+    assert_eq!(
+        remove_component(&data_root, &sample.spec),
+        Ok(ComponentRemoval::InUse)
+    );
+    assert!(installed());
+    drop(lease);
+
+    let install = hold_lock(
+        install_lock_path(&data_root),
+        LockOptions {
+            timeout: Duration::ZERO,
+            ..LockOptions::default()
+        },
+    )
+    .expect("install lock");
+    assert_eq!(
+        remove_component(&data_root, &sample.spec),
+        Ok(ComponentRemoval::InUse)
+    );
+    assert!(installed());
+    drop(install);
+
+    assert_eq!(
+        remove_component(&data_root, &sample.spec),
+        Ok(ComponentRemoval::Removed)
+    );
+    assert!(!installed());
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

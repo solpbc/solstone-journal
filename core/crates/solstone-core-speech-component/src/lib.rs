@@ -18,6 +18,8 @@ mod extract;
 mod inspect;
 mod installer;
 mod paths;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+mod removal;
 mod spec;
 
 #[cfg(test)]
@@ -41,6 +43,8 @@ pub use installer::{
     ComponentInstallRequest, ComponentProgressCallback, SpeechComponentInstaller,
 };
 pub use paths::{component_dir, components_root};
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+pub use removal::{ComponentRemoval, remove_component};
 pub use spec::{
     COMPONENT_DISK_HEADROOM_BYTES, COMPONENTS_SUBDIR, ComponentArchiveFormat,
     MAX_TAR_TRAILING_ZERO_BYTES, MAX_ZSTD_WINDOW_BYTES, SPEECH_WORKER_SUBDIR, SpeechComponentSpec,

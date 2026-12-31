@@ -88,6 +88,17 @@ pub const VI_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/vi-nano-ext-r1/NOTICE.txt");
 pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
 pub const VI_NANO_EXT_R1_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
+
+/// Korean and Vietnamese on Apple silicon: one Core ML model that serves both.
+pub const COHERE_NANO_COREML_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/cohere-nano-coreml/recipe.toml");
+/// This pack's files are mirrored unchanged from upstream, which has no notice file
+/// among them. The notice is compiled in instead, so it is there offline too.
+pub const COHERE_NANO_COREML_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/cohere-nano-coreml/NOTICE.txt");
+pub const COHERE_NANO_COREML_FAMILY_ID: &str = "cohere-nano-coreml";
+pub const COHERE_NANO_COREML_KO_PROFILE_ID: &str = "cohere-nano-coreml-ko";
+pub const COHERE_NANO_COREML_VI_PROFILE_ID: &str = "cohere-nano-coreml-vi";
 pub const JA_HAAS_R1_RECIPE_TOML: &str =
     include_str!("../../../distribution/speech-packs/ja-haas-r1/recipe.toml");
 pub const JA_HAAS_R1_NOTICE_BYTES: &[u8] =
@@ -108,6 +119,8 @@ pub enum AdapterKind {
     SherpaOmnilingualCtcV1,
     #[serde(rename = "sherpa-cohere-v1")]
     SherpaCohereV1,
+    #[serde(rename = "fluidaudio-cohere-v1")]
+    FluidAudioCohereV1,
 }
 
 impl AdapterKind {
@@ -119,11 +132,18 @@ impl AdapterKind {
         )
     }
 
+    /// Core ML opens a compiled model as a directory, so its members keep their paths.
+    #[must_use]
+    pub const fn has_nested_members(self) -> bool {
+        matches!(self, Self::FluidAudioCohereV1)
+    }
+
     /// Hard maximum audio window length in 16 kHz samples permitted for this adapter.
     #[must_use]
     pub const fn max_window_samples_upper_bound(self) -> u32 {
         match self {
             Self::SherpaOmnilingualCtcV1 => 160_000,
+            Self::FluidAudioCohereV1 => 320_000,
             Self::SherpaCohereV1
             | Self::SherpaNemoCtcV1
             | Self::SherpaNemoTransducerV1
@@ -135,11 +155,15 @@ impl AdapterKind {
 /// Closed worker protocol enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum HelperProtocol {
+    /// The downloaded ONNX `speech-worker` component.
     #[serde(rename = "speech-worker-v1")]
     SpeechWorkerV1,
+    /// The Core ML helper inside the macOS package. Nothing is downloaded to run it.
+    #[serde(rename = "cohere-coreml-helper-v1")]
+    CohereCoreMlHelperV1,
 }
 
-/// Closed flat-file roles permitted inside a data-only speech pack generation.
+/// Closed file roles permitted inside a data-only speech pack generation.
 ///
 /// Executable binaries and shared libraries are intentionally absent: writable
 /// model storage never carries executable payloads.
@@ -153,6 +177,7 @@ pub enum MemberRole {
     JoinerGraph,
     Tokenizer,
     Alignment,
+    CoreMlModel,
     Notice,
 }
 
@@ -179,7 +204,7 @@ pub struct ProfileDescriptor {
     pub joiner_member: Option<String>,
 }
 
-/// One flat, content-addressed member inside a sealed speech pack generation.
+/// One content-addressed member inside a sealed speech pack generation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackMember {
@@ -310,11 +335,19 @@ impl FamilyDescriptor {
         let mut tokenizer_count = 0usize;
         let mut alignment_count = 0usize;
         let mut weights_count = 0usize;
+        let mut core_ml_files = BTreeSet::new();
+        let mut fetch_names = BTreeSet::new();
+        let core_ml = self.adapter == AdapterKind::FluidAudioCohereV1;
 
         let expected_key_prefix = format!("assets/{}/{}/", self.unit, self.revision);
 
         for member in &self.members {
-            if !is_safe_flat_filename(&member.filename) {
+            let safe = if self.adapter.has_nested_members() {
+                member.filename.split('/').all(is_safe_flat_filename)
+            } else {
+                is_safe_flat_filename(&member.filename)
+            };
+            if !safe {
                 return Err(CatalogError::Invalid(format!(
                     "unsafe member filename: {:?}",
                     member.filename
@@ -345,6 +378,13 @@ impl FamilyDescriptor {
                     member.filename, member.sha256
                 )));
             }
+            // Both would download to one place: see `SpeechPackPaths::fetch_member_destination`.
+            if !fetch_names.insert((member.sha256.as_str(), member_basename(&member.filename))) {
+                return Err(CatalogError::Invalid(format!(
+                    "member repeats another's name and digest: {}",
+                    member.filename
+                )));
+            }
             let expected_key = format!("{expected_key_prefix}{}", member.filename);
             if member.origin_key != expected_key {
                 return Err(CatalogError::Invalid(format!(
@@ -373,10 +413,23 @@ impl FamilyDescriptor {
                     joiner_graphs.insert(member.filename.as_str());
                 }
                 MemberRole::Weights => weights_count += 1,
+                MemberRole::CoreMlModel => {
+                    core_ml_files.insert(member.filename.as_str());
+                }
             }
         }
 
-        if !has_notice {
+        if core_ml != (self.helper_protocol == HelperProtocol::CohereCoreMlHelperV1) {
+            return Err(CatalogError::Invalid(
+                "adapter and helper_protocol disagree".to_owned(),
+            ));
+        }
+        if core_ml == core_ml_files.is_empty() {
+            return Err(CatalogError::Invalid(
+                "core_ml_model members belong to a Core ML family, which needs them".to_owned(),
+            ));
+        }
+        if !has_notice && !self.notice_is_compiled_in() {
             return Err(CatalogError::Invalid(
                 "family descriptor must include a NOTICE.txt notice member".to_owned(),
             ));
@@ -392,12 +445,24 @@ impl FamilyDescriptor {
             )));
         }
 
-        if alignment_count != usize::from(self.adapter == AdapterKind::SherpaCohereV1) {
+        if alignment_count != usize::from(core_ml || self.adapter == AdapterKind::SherpaCohereV1) {
             return Err(CatalogError::Invalid(
                 "invalid alignment vocabulary count".to_owned(),
             ));
         }
         match self.adapter {
+            AdapterKind::FluidAudioCohereV1 => {
+                if !ctc_graphs.is_empty()
+                    || !encoder_graphs.is_empty()
+                    || !decoder_graphs.is_empty()
+                    || !joiner_graphs.is_empty()
+                    || weights_count != 0
+                {
+                    return Err(CatalogError::Invalid(
+                        "Core ML family must not declare ONNX graph or weights roles".to_owned(),
+                    ));
+                }
+            }
             AdapterKind::SherpaCohereV1 => {
                 if !ctc_graphs.is_empty()
                     || encoder_graphs.len() != 1
@@ -450,6 +515,15 @@ impl FamilyDescriptor {
                 )));
             }
             match self.adapter {
+                AdapterKind::FluidAudioCohereV1 => {
+                    if !["ko", "vi"].contains(&profile.language_tag.as_str())
+                        || !core_ml_files.contains(profile.graph_member.as_str())
+                        || profile.decoder_member.is_some()
+                        || profile.joiner_member.is_some()
+                    {
+                        return Err(CatalogError::Invalid("invalid Core ML profile".to_owned()));
+                    }
+                }
                 AdapterKind::SherpaCohereV1 => {
                     // The languages with a published pack for this adapter. The released helper
                     // always asks for `<|ko|>`, and the Vietnamese pack's token file puts
@@ -514,7 +588,9 @@ impl FamilyDescriptor {
                 }
             }
         }
-        Ok(())
+        self.to_artifact_generation()
+            .map(|_| ())
+            .map_err(|err| CatalogError::Invalid(err.to_string()))
     }
 
     /// Deterministic lowercase 64-hex SHA-256 of the canonical sorted descriptor.
@@ -566,7 +642,14 @@ impl FamilyDescriptor {
             .sum()
     }
 
-    /// Total bytes across all flat members (model + tokenizer + notices).
+    /// The pack has no notice file of its own, so [`SpeechPackCatalog::embedded_notice_bytes`]
+    /// is its notice, installed or not.
+    #[must_use]
+    pub const fn notice_is_compiled_in(&self) -> bool {
+        matches!(self.adapter, AdapterKind::FluidAudioCohereV1)
+    }
+
+    /// Total bytes across all members (model + tokenizer + notices).
     #[must_use]
     pub fn total_member_bytes(&self) -> u64 {
         self.model_bytes().saturating_add(self.notices_bytes())
@@ -585,7 +668,7 @@ impl FamilyDescriptor {
     }
 
     /// Build the exact `solstone_core_artifact_download::generation::Generation`
-    /// pinning both the flat member inventory and the canonical descriptor identity.
+    /// pinning both the member inventory and the canonical descriptor identity.
     pub fn to_artifact_generation(&self) -> io::Result<Generation> {
         let files = self
             .members
@@ -596,7 +679,11 @@ impl FamilyDescriptor {
                 size_bytes: m.size_bytes,
             })
             .collect();
-        let mut generation = Generation::new(&self.unit, files)?;
+        let mut generation = if self.adapter.has_nested_members() {
+            Generation::nested(&self.unit, files)?
+        } else {
+            Generation::new(&self.unit, files)?
+        };
         generation.identity = serde_json::json!({
             "family_id": self.family_id,
             "revision": self.revision,
@@ -662,8 +749,18 @@ impl SpeechPackCatalog {
         let vietnamese = FamilyDescriptor::from_toml_str(VI_NANO_EXT_R1_RECIPE_TOML)?;
         verify_notice(&vietnamese, VI_NANO_EXT_R1_NOTICE_BYTES)?;
 
+        let cohere_coreml = FamilyDescriptor::from_toml_str(COHERE_NANO_COREML_RECIPE_TOML)?;
+
         Self::from_families(vec![
-            indic, pathumma, x_asr_zh, nara, perkutut, korean, japanese, vietnamese,
+            indic,
+            pathumma,
+            x_asr_zh,
+            nara,
+            perkutut,
+            korean,
+            japanese,
+            vietnamese,
+            cohere_coreml,
         ])
     }
 
@@ -680,6 +777,7 @@ impl SpeechPackCatalog {
             KO_NANO_EXT_FAMILY_ID => Some(KO_NANO_EXT_R1_NOTICE_BYTES),
             VI_NANO_EXT_FAMILY_ID => Some(VI_NANO_EXT_R1_NOTICE_BYTES),
             JA_HAAS_FAMILY_ID => Some(JA_HAAS_R1_NOTICE_BYTES),
+            COHERE_NANO_COREML_FAMILY_ID => Some(COHERE_NANO_COREML_NOTICE_BYTES),
             _ => None,
         }
     }
@@ -761,6 +859,11 @@ pub(crate) fn is_safe_flat_filename(name: &str) -> bool {
         && !name.bytes().any(|b| b < 0x20 || b == 0x7f)
         && name != ".."
         && !name.contains("..")
+}
+
+/// A member's own name without the directories above it.
+pub(crate) fn member_basename(filename: &str) -> &str {
+    filename.rsplit('/').next().unwrap_or(filename)
 }
 
 pub(crate) fn is_lower_sha256(value: &str) -> bool {
@@ -893,6 +996,90 @@ mod thai_catalog_tests {
 
         assert!(!is_safe_flat_filename("bad\x07name.onnx"));
         assert!(!is_safe_flat_filename(&"a".repeat(256)));
+    }
+}
+
+#[cfg(test)]
+mod core_ml_catalog_tests {
+    use super::*;
+
+    fn family() -> FamilyDescriptor {
+        SpeechPackCatalog::compiled()
+            .unwrap()
+            .family(COHERE_NANO_COREML_FAMILY_ID)
+            .unwrap()
+            .clone()
+    }
+
+    #[test]
+    fn one_pack_serves_korean_and_vietnamese() {
+        let family = family();
+        assert_eq!(family.total_member_bytes(), 509_944_000);
+        assert_eq!(family.max_window_samples, 320_000);
+        for (profile, tag) in [
+            (COHERE_NANO_COREML_KO_PROFILE_ID, "ko"),
+            (COHERE_NANO_COREML_VI_PROFILE_ID, "vi"),
+        ] {
+            assert!(family.profile_for_demand(profile, tag).is_some());
+        }
+        let generation = family.to_artifact_generation().unwrap();
+        assert_eq!(generation.files.len(), 22);
+    }
+
+    /// The pack carries no notice file, so the compiled one has to be the text the
+    /// package's own notices give.
+    #[test]
+    fn the_compiled_notice_is_the_packages_notice() {
+        let notice = std::str::from_utf8(
+            SpeechPackCatalog::embedded_notice_bytes(COHERE_NANO_COREML_FAMILY_ID).unwrap(),
+        )
+        .unwrap();
+        assert!(notice.contains(&family().revision));
+        assert!(include_str!("../../../../THIRD_PARTY_NOTICES.md").contains(notice));
+    }
+
+    #[test]
+    fn core_ml_and_onnx_shapes_do_not_mix() {
+        type Damage = fn(&mut FamilyDescriptor);
+        let cases: [(&str, Damage); 8] = [
+            ("path out of the pack", |f| {
+                f.members[1].filename = "../x".to_owned()
+            }),
+            ("onnx helper", |f| {
+                f.helper_protocol = HelperProtocol::SpeechWorkerV1
+            }),
+            ("onnx role", |f| {
+                f.members[1].role = MemberRole::EncoderGraph
+            }),
+            ("no alignment vocabulary", |f| {
+                f.members.retain(|m| m.role != MemberRole::Alignment)
+            }),
+            ("undeclared graph", |f| {
+                f.profiles[0].graph_member = "missing".to_owned()
+            }),
+            ("another language", |f| {
+                f.profiles[0].language_tag = "th".to_owned()
+            }),
+            ("decoder member", |f| {
+                f.profiles[0].decoder_member = Some(f.profiles[0].graph_member.clone())
+            }),
+            ("long window", |f| f.max_window_samples = 320_001),
+        ];
+        for (name, damage) in cases {
+            let mut family = family();
+            damage(&mut family);
+            assert!(family.validate().is_err(), "{name}");
+        }
+
+        let mut onnx = SpeechPackCatalog::compiled()
+            .unwrap()
+            .family(KO_NANO_EXT_FAMILY_ID)
+            .unwrap()
+            .clone();
+        onnx.members[0].filename = "nested/encoder.onnx".to_owned();
+        onnx.members[0].origin_key =
+            format!("assets/{}/{}/nested/encoder.onnx", onnx.unit, onnx.revision);
+        assert!(onnx.validate().is_err());
     }
 }
 

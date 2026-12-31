@@ -31404,7 +31404,7 @@ journal.window.settings.transcribe.language.name.mr = Marathi
 
 journal.window.settings.transcribe.language.name.vi = Vietnamese
 
-journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.
+journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run when you choose another supported language.
 
 journal.window.settings.field.label.spoken.language = spoken language
 
@@ -31487,7 +31487,7 @@ journal.window.settings.spoken.readiness.hindi.script.note = English words in { 
 
 journal.window.settings.spoken.readiness.route.local.indic = { $language } transcription on your journal's computer uses the IndicConformer 600M speech pack on CPU, not Parakeet.
 
-journal.window.settings.spoken.readiness.route.local.pack = { $language } transcription on your journal's computer uses a local speech pack on CPU, not Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = { $language } transcription on your journal's computer uses a local speech pack, not Parakeet.
 
 journal.window.settings.speech.packs.heading = speech packs
 

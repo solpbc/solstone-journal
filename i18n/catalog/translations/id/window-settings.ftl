@@ -3341,7 +3341,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = siap di komputer 
 
 journal.window.settings.spoken.readiness.route.local.indic = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan IndicConformer 600M di CPU, bukan Parakeet.
 
-journal.window.settings.spoken.readiness.route.local.pack = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan lokal di CPU, bukan Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = transkripsi { $language } di komputer jurnal Anda menggunakan paket ucapan lokal, bukan Parakeet.
 
 journal.window.settings.spoken.readiness.suppressed = file ucapan { $language } dinonaktifkan untuk jurnal ini. mengubah bahasa lisan tidak akan menginstalnya. untuk mengaktifkan { $language } lagi, instal di paket ucapan di bawah.
 
@@ -3493,7 +3493,7 @@ journal.window.settings.tooltip.remove = keluarkan
 
 journal.window.settings.tooltip.show.token = tampilkan token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan di CPU saat Anda memilih bahasa lain yang didukung.
+journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan saat Anda memilih bahasa lain yang didukung.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = pengenalan ucapan di perangkat melalui { $slot1 }: helper { $slot2 } di mac, helper { $slot3 } bawaan di linux dan windows.
 

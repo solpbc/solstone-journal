@@ -3442,7 +3442,7 @@ journal.window.settings.spoken.readiness.ready.update.failed = đã sẵn sàng 
 
 journal.window.settings.spoken.readiness.route.local.indic = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói IndicConformer 600M trên CPU, không dùng Parakeet.
 
-journal.window.settings.spoken.readiness.route.local.pack = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy, chạy bằng CPU, không dùng Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy, không dùng Parakeet.
 
 journal.window.settings.spoken.readiness.suppressed = tệp nhận dạng lời nói { $language } đã tắt cho nhật ký này. đổi ngôn ngữ nói sẽ không cài lại gói. để bật lại { $language }, hãy cài ở mục gói nhận dạng lời nói bên dưới.
 
@@ -3602,7 +3602,7 @@ journal.window.settings.tooltip.remove = gỡ
 
 journal.window.settings.tooltip.show.token = hiện token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy bằng CPU khi bạn chọn ngôn ngữ khác được hỗ trợ.
+journal.window.settings.transcribe.backend.description.local.multilingual = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy khi bạn chọn ngôn ngữ khác được hỗ trợ.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = nhận dạng lời nói trên thiết bị bằng { $slot1 }: trình trợ giúp { $slot2 } trên mac, trình trợ giúp { $slot3 } đi kèm trên linux và windows.
 

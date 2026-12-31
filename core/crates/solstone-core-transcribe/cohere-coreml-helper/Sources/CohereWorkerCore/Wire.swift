@@ -271,6 +271,15 @@ public struct DecodePayload: Codable, Equatable, Sendable {
     public let precision: String
     public let text: String
     public let fragments: [DecodedFragment]
+    /// Why an empty payload is empty on purpose; left out of the JSON otherwise.
+    public let suppression: String?
+
+    public init(precision: String, text: String, fragments: [DecodedFragment], suppression: String? = nil) {
+        self.precision = precision
+        self.text = text
+        self.fragments = fragments
+        self.suppression = suppression
+    }
 }
 
 public struct ErrorResponse: Codable, Equatable, Sendable {

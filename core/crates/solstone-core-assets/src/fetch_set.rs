@@ -68,6 +68,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "parakeet-lib"
         | "parakeet-model"
         | "parakeet-coreml"
+        | "cohere-nano-coreml"
         | "ced-engine"
         | "ced-model"
         | "restic"
@@ -99,6 +100,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "parakeet-lib" => "parakeet-lib",
             "parakeet-model" => "parakeet-model",
             "parakeet-coreml" => "parakeet-coreml",
+            "cohere-nano-coreml" => "cohere-nano-coreml",
             "ced-engine" => "ced-engine",
             "ced-model" => "ced-model",
             "restic" => "restic",
@@ -277,10 +279,20 @@ fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
     }
 }
 
+/// Units an Apple silicon Mac never downloads: Korean and Vietnamese run there on
+/// `cohere-nano-coreml` with the helper in the package.
+const MACOS_ARM64_REPLACED_SPEECH_UNITS: &[&str] = &[
+    "speech-ko-nano-ext",
+    "speech-vi-nano-ext",
+    "speech-worker-ko",
+];
+
 fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
+    let replaced =
+        |unit: &str| target == "macos-arm64" && MACOS_ARM64_REPLACED_SPEECH_UNITS.contains(&unit);
     for a in catalog()
         .iter()
-        .filter(|row| SPEECH_PACK_UNITS.contains(&row.unit))
+        .filter(|row| SPEECH_PACK_UNITS.contains(&row.unit) && !replaced(row.unit))
     {
         rows.push(RuntimeFetch {
             unit: a.unit,
@@ -290,6 +302,9 @@ fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
         });
     }
     for unit in ["speech-worker", "speech-worker-ko"] {
+        if replaced(unit) {
+            continue;
+        }
         let a = find_runtime_catalog_row(unit, target);
         rows.push(RuntimeFetch {
             unit: a.unit,
@@ -604,8 +619,11 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 });
             }
 
-            // all 23 parakeet-coreml rows from catalog
-            for a in catalog().iter().filter(|a| a.unit == "parakeet-coreml") {
+            // Every Core ML transcription row from the catalog.
+            for a in catalog()
+                .iter()
+                .filter(|a| matches!(a.unit, "parakeet-coreml" | "cohere-nano-coreml"))
+            {
                 rows.push(RuntimeFetch {
                     unit: a.unit,
                     origin_key: a.origin_key,
@@ -897,6 +915,28 @@ mod tests {
     ];
 
     const ORACLE_MACOS_ARM64: &[&str] = &[
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/alignment_tokenizer.json",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/analytics/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/metadata.json",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/model.mil",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_alignment_head.mlmodelc/weights/weight.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/analytics/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/metadata.json",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/model.mil",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_cross_kv.mlmodelc/weights/weight.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/analytics/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/metadata.json",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/model.mil",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_decoder_cache_external_v5_int8.mlmodelc/weights/weight.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/analytics/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/coremldata.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/metadata.json",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/model.mil",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/cohere_encoder_v3.mlmodelc/weights/weight.bin",
+        "assets/cohere-nano-coreml/e7abe35295a4d6e7cea3d8c81655f7223f10b31f/vocab.json",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
         "assets/ocr-ppocrv5-devanagari/r1/Apache-2.0.txt",
@@ -971,25 +1011,12 @@ mod tests {
         "assets/speech-ja-haas/r1/encoder.weights",
         "assets/speech-ja-haas/r1/joiner.onnx",
         "assets/speech-ja-haas/r1/tokens.txt",
-        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
-        "assets/speech-ko-nano-ext/r1/alignment.json",
-        "assets/speech-ko-nano-ext/r1/decoder.onnx",
-        "assets/speech-ko-nano-ext/r1/encoder.onnx",
-        "assets/speech-ko-nano-ext/r1/model.weights",
-        "assets/speech-ko-nano-ext/r1/tokens.txt",
-        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
-        "assets/speech-vi-nano-ext/r1/alignment.json",
-        "assets/speech-vi-nano-ext/r1/decoder.onnx",
-        "assets/speech-vi-nano-ext/r1/encoder.onnx",
-        "assets/speech-vi-nano-ext/r1/model.weights",
-        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
-        "assets/speech-worker-ko/66cc3415b0273fb1e9dd84ea22f2094a7eeb6fe839328ee85c40c4a53427524b/speech-worker-v3-macos-arm64.tar.zst",
         "assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1279,6 +1306,7 @@ mod tests {
             "local-model-mlx",
             "parakeet-model",
             "parakeet-coreml",
+            "cohere-nano-coreml",
         ];
         let backup_units = ["restic", "rclone"];
         let nvattest_units = ["nvattest"];
@@ -1373,15 +1401,37 @@ mod tests {
             "windows-aarch64",
         ] {
             let set = runtime_fetch_set(qualified).expect("qualified fetch set");
+            // Korean and Vietnamese run on Core ML on a Mac, so nothing else serves them there.
+            let on_coreml = |unit: &str| {
+                qualified == "macos-arm64"
+                    && matches!(
+                        unit,
+                        "speech-ko-nano-ext" | "speech-vi-nano-ext" | "speech-worker-ko"
+                    )
+            };
+            let coreml_count = set
+                .iter()
+                .filter(|f| f.unit() == "cohere-nano-coreml")
+                .count();
+            assert_eq!(
+                coreml_count,
+                if qualified == "macos-arm64" { 22 } else { 0 },
+                "{qualified} cohere-nano-coreml members"
+            );
             for (unit, expected_count) in expected_packs {
+                let expected_count = if on_coreml(unit) { 0 } else { expected_count };
                 let pack_count = set.iter().filter(|f| f.unit() == unit).count();
                 assert_eq!(
                     pack_count, expected_count,
-                    "{qualified} must admit all {expected_count} {unit} members"
+                    "{qualified} must admit exactly {expected_count} {unit} members"
                 );
             }
             for (unit, version) in [("speech-worker", "v2"), ("speech-worker-ko", "v3")] {
                 let workers: Vec<_> = set.iter().filter(|f| f.unit() == unit).collect();
+                if on_coreml(unit) {
+                    assert!(workers.is_empty(), "{qualified} must not admit {unit}");
+                    continue;
+                }
                 assert_eq!(
                     workers.len(),
                     1,
@@ -1405,9 +1455,11 @@ mod tests {
                 );
             }
             assert!(
-                !set.iter()
-                    .any(|f| matches!(f.unit(), "speech-worker" | "speech-worker-ko")),
-                "{denied} must deny speech-worker"
+                !set.iter().any(|f| matches!(
+                    f.unit(),
+                    "speech-worker" | "speech-worker-ko" | "cohere-nano-coreml"
+                )),
+                "{denied} must deny speech-worker and cohere-nano-coreml"
             );
         }
     }
@@ -1455,19 +1507,21 @@ mod tests {
     #[test]
     fn macos_coreml_origin_keys_match_catalog_exact_rows() {
         let set = runtime_fetch_set("macos-arm64").unwrap();
-        let coreml_set_keys: BTreeSet<_> = set
-            .iter()
-            .filter(|f| f.unit() == "parakeet-coreml")
-            .map(RuntimeFetch::origin_key)
-            .collect();
+        for unit in ["parakeet-coreml", "cohere-nano-coreml"] {
+            let coreml_set_keys: BTreeSet<_> = set
+                .iter()
+                .filter(|f| f.unit() == unit)
+                .map(RuntimeFetch::origin_key)
+                .collect();
 
-        let catalog_keys: BTreeSet<_> = catalog()
-            .iter()
-            .filter(|a| a.unit == "parakeet-coreml")
-            .map(|a| a.origin_key)
-            .collect();
+            let catalog_keys: BTreeSet<_> = catalog()
+                .iter()
+                .filter(|a| a.unit == unit)
+                .map(|a| a.origin_key)
+                .collect();
 
-        assert_eq!(coreml_set_keys, catalog_keys);
+            assert_eq!(coreml_set_keys, catalog_keys, "{unit}");
+        }
     }
 
     #[test]

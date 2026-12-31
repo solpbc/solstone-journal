@@ -105,7 +105,8 @@ impl PublishedGenerationRef {
     }
 
     pub fn to_artifact_generation(&self) -> io::Result<Generation> {
-        let mut generation = Generation::new(&self.unit, self.members.clone())?;
+        // Accepts flat packs too, and gives them the same key as the flat constructor.
+        let mut generation = Generation::nested(&self.unit, self.members.clone())?;
         generation.identity = serde_json::json!({
             "family_id": self.family_id,
             "revision": self.revision,

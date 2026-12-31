@@ -179,11 +179,14 @@ impl SpeechPackPaths {
     ///
     /// Uses the first 12 hex characters of the pinned SHA-256 so sibling revisions
     /// with identical filenames (`tokens.txt`, `NOTICE.txt`) never collide while
-    /// keeping `resume.rs`'s `.<name>.<64-hex>.part.json` sidecars short.
+    /// keeping `resume.rs`'s `.<name>.<64-hex>.part.json` sidecars short. A nested
+    /// member is fetched under its own name, without the directories above it.
     #[must_use]
     pub fn fetch_member_destination(&self, sha256: &str, filename: &str) -> PathBuf {
         let prefix_len = sha256.len().min(12);
         let prefix = &sha256[..prefix_len];
-        self.fetch_root().join(prefix).join(filename)
+        self.fetch_root()
+            .join(prefix)
+            .join(crate::catalog::member_basename(filename))
     }
 }

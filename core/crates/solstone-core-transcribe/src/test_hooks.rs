@@ -459,6 +459,13 @@ mod speech_worker_hooks {
         }
 
         #[doc(hidden)]
+        pub fn with_bundled_helper(self, helper: PathBuf) -> Self {
+            Self {
+                inner: self.inner.with_bundled_helper(helper),
+            }
+        }
+
+        #[doc(hidden)]
         pub fn with_limits(self, limits: SpeechWorkerLimits) -> Self {
             Self {
                 inner: self.inner.with_limits(limits),
@@ -546,11 +553,18 @@ mod speech_worker_hooks {
                 profile_id: prov.profile_id,
             }
         }
+
+        /// The check a finished recording passes before its transcript is written.
+        #[doc(hidden)]
+        pub fn check_publishable(&self, spans: &[SpeechSpanDto]) -> Result<(), String> {
+            self.inner
+                .provenance()
+                .validate_spans(&from_span_dtos(spans))
+        }
     }
 
-    #[doc(hidden)]
-    pub fn statements_from_span_dtos(spans: &[SpeechSpanDto]) -> Vec<Map<String, Value>> {
-        let converted: Vec<SpeechSpan> = spans
+    fn from_span_dtos(spans: &[SpeechSpanDto]) -> Vec<SpeechSpan> {
+        spans
             .iter()
             .map(|s| SpeechSpan {
                 text: s.text.clone(),
@@ -559,8 +573,12 @@ mod speech_worker_hooks {
                 probability: s.probability,
                 precision: precision_from_str(&s.precision),
             })
-            .collect();
-        statements_from_spans(&converted, None)
+            .collect()
+    }
+
+    #[doc(hidden)]
+    pub fn statements_from_span_dtos(spans: &[SpeechSpanDto]) -> Vec<Map<String, Value>> {
+        statements_from_spans(&from_span_dtos(spans), None)
     }
 
     #[doc(hidden)]

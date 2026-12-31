@@ -2339,21 +2339,33 @@ async fn speech_pack_coordinator_task(
     use solstone_core_system::speech_routing::{
         SPEECH_PACK_DEMAND_EVENT, SPEECH_PACK_DEMAND_TRACT, reconcile_journal_speech_state,
     };
+    use std::sync::{Mutex, PoisonError};
 
     if *stop.borrow() || service.is_read_only() {
         return;
     }
 
+    // Retries can repeat every few seconds, so a failure is named once until it changes.
+    let last_error = Arc::new(Mutex::new(None::<String>));
     let run_reconcile =
         |svc: &Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>| {
             let svc = Arc::clone(svc);
+            let last_error = Arc::clone(&last_error);
             async move {
                 let _ = tokio::task::spawn_blocking(move || {
-                    let _ = reconcile_journal_speech_state(
+                    let error = match reconcile_journal_speech_state(
                         &svc,
                         None,
                         solstone_core_journal_io::LockOptions::default(),
-                    );
+                    ) {
+                        Ok(report) => report.superseded_pack_error.map(str::to_owned),
+                        Err(code) => Some(code),
+                    };
+                    let mut last = last_error.lock().unwrap_or_else(PoisonError::into_inner);
+                    if let Some(code) = error.as_deref().filter(|_| *last != error) {
+                        log::warn!("speech pack upkeep did not finish and will be retried: {code}");
+                    }
+                    *last = error;
                 })
                 .await;
             }

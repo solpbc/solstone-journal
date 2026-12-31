@@ -5,8 +5,9 @@ Apple silicon. It speaks the journal's `SPCH` v1 speech-worker framing on
 stdin and stdout, so the host drives it through
 `solstone_core_speech_wire::CoreMlWorkerSession`.
 
-It is staged: nothing routes speech to it and no installer places the model
-yet.
+The journal uses it for Korean and Vietnamese. The helper ships inside the
+macOS package, and the `cohere-nano-coreml` speech pack brings the model, one
+download for both languages.
 
 The helper pins upstream FluidAudio 0.18.8 by commit in `Package.swift`, with
 no package traits and no patches. It depends on nothing else.
@@ -57,7 +58,9 @@ a path, a transcript or library error text.
   third and decodes each half the same way, at most two levels deep. A
   stretch still capped after that is left blank, never emitted cut short with
   stretched times. A window costs at most 14 model calls. One stderr line
-  reports a recovery, and it contains counts only.
+  reports a recovery, and it contains counts only. When blanking leaves the
+  whole window empty, the payload says `suppression: "max_tokens"`, so the
+  host doesn't take it for silence. The host never retries it.
 - **Quiet windows stay cheap.** A window under 100 ms, or one that is
   digitally silent, returns an empty payload without reaching the model.
 - **Window-level fallback.** When the aligner leaves words untimed or its words

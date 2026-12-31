@@ -6836,7 +6836,7 @@ journal.window.settings.transcribe.language.name.mr = Marathi
 journal.window.settings.transcribe.language.name.vi = Vietnamesisch
 journal.window.settings.transcribe.language.name.ko = Koreanisch
 
-journal.window.settings.transcribe.backend.description.local.multilingual = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen auf der CPU, wenn du eine andere unterstützte Sprache wählst.
+journal.window.settings.transcribe.backend.description.local.multilingual = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen, wenn du eine andere unterstützte Sprache wählst.
 
 journal.window.settings.field.label.spoken.language = gesprochene Sprache
 
@@ -7083,7 +7083,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = Namensnennung u
 journal.window.settings.speech.packs.error.save.failed = diese Einstellung konnte gerade nicht gespeichert werden. versuch es in einem Moment noch einmal.
 journal.window.settings.spoken.readiness.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.
 journal.window.settings.spoken.readiness.route.local.indic = die Transkription von { $language } auf dem Computer deines Journals nutzt das Sprachpaket IndicConformer 600M auf der CPU, nicht Parakeet.
-journal.window.settings.spoken.readiness.route.local.pack = die Transkription von { $language } auf dem Computer deines Journals nutzt ein lokales Sprachpaket auf der CPU, nicht Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = die Transkription von { $language } auf dem Computer deines Journals nutzt ein lokales Sprachpaket, nicht Parakeet.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; { $other_languages } nutzt die gemeinsam genutzten Modelldateien von { $family_size } noch).

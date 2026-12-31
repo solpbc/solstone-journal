@@ -77,7 +77,7 @@ pub fn select_publish_mode(size_bytes: u64) -> PublishMode {
 
 /// HuggingFace serves a 64-hex SHA-256 in `x-linked-etag` for LFS-tracked
 /// objects and a 40-hex git blob SHA-1 for non-LFS objects. Both forms are
-/// corroborated by their respective digest; 11 parakeet-coreml rows are non-LFS.
+/// corroborated by their respective digest; the small Core ML files are non-LFS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum UpstreamVerification {

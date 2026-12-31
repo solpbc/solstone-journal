@@ -24994,7 +24994,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = la transcription en { $language } sur l’ordinateur de ton journal utilise le pack vocal IndicConformer 600M sur le processeur, pas Parakeet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcription en { $language } sur l’ordinateur de ton journal utilise un pack vocal local sur le processeur, pas Parakeet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcription en { $language } sur l’ordinateur de ton journal utilise un pack vocal local, pas Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = les fichiers vocaux en { $language } ont été désactivés pour ce journal. changer la langue parlée ne les installera pas. pour réactiver { $language }, installe-le dans les packs vocaux ci-dessous.
 
@@ -25194,7 +25194,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = afficher le jeton
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent sur le processeur quand tu choisis une autre langue prise en charge.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent quand tu choisis une autre langue prise en charge.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = reconnaissance vocale sur l’appareil via { "Parakeet TDT" } : un programme auxiliaire { "Core ML" } sur mac, l’auxiliaire { "parakeet.cpp" } intégré sur linux et windows.
 

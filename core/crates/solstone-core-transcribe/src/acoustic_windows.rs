@@ -112,9 +112,130 @@ impl AcousticWindows {
     }
 }
 
+/// Samples in the 10 ms frame a quiet cut lands on.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+const FRAME: usize = 160;
+
+/// Cut an interval into calls of at most `cap` samples that share no audio, each cut at the
+/// start of the quietest 10 ms frame in the second half of the call. Once two calls can hold
+/// what remains, the cut also leaves no more than `cap` for the last one.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn cut_at_quiet_points(samples: &[f32], cap: usize) -> Vec<BoundedWindow> {
+    let total = samples.len();
+    if total == 0 || cap < 2 * FRAME {
+        return Vec::new();
+    }
+    let mut windows = Vec::new();
+    let mut start = 0;
+    while start < total {
+        let left = total - start;
+        let end = if left <= cap {
+            total
+        } else {
+            let earliest = if left <= 2 * cap {
+                (cap / 2).max(left - cap)
+            } else {
+                cap / 2
+            };
+            start + quietest_frame(&samples[start..], earliest.div_ceil(FRAME), cap / FRAME) * FRAME
+        };
+        windows.push(BoundedWindow {
+            slice_start: start,
+            slice_end: end,
+            committed_start: start,
+            committed_end: end,
+            is_last: end == total,
+        });
+        start = end;
+    }
+    windows
+}
+
+/// The first of the frames `first..=last` with the least energy.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn quietest_frame(samples: &[f32], first: usize, last: usize) -> usize {
+    let mut best = (first, f64::INFINITY);
+    for frame in first..=last {
+        let from = frame * FRAME;
+        let energy: f64 = samples[from..samples.len().min(from + FRAME)]
+            .iter()
+            .map(|&sample| f64::from(sample).powi(2))
+            .sum();
+        if energy < best.1 {
+            best = (frame, energy);
+        }
+    }
+    best.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const CAP: usize = 20 * SECOND;
+
+    /// Loud everywhere except one 10 ms frame at each of `quiet`.
+    fn audio(total: usize, quiet: &[usize]) -> Vec<f32> {
+        let mut samples: Vec<f32> = (0..total)
+            .map(|i| if i % 2 == 0 { 0.25 } else { -0.25 })
+            .collect();
+        for &at in quiet {
+            samples[at..at + FRAME].fill(0.0);
+        }
+        samples
+    }
+
+    fn cuts(samples: &[f32]) -> Vec<usize> {
+        let windows = cut_at_quiet_points(samples, CAP);
+        let mut next = 0;
+        for (idx, window) in windows.iter().enumerate() {
+            assert_eq!(window.slice_start, next);
+            assert!(window.slice_end > next && window.slice_end - next <= CAP);
+            assert_eq!(
+                (window.committed_start, window.committed_end),
+                (window.slice_start, window.slice_end)
+            );
+            assert_eq!(window.is_last, idx + 1 == windows.len());
+            next = window.slice_end;
+        }
+        assert_eq!(next, samples.len());
+        windows[1..].iter().map(|w| w.slice_start).collect()
+    }
+
+    #[test]
+    fn quiet_cuts_cover_every_sample_once_and_land_on_the_pause() {
+        assert!(cut_at_quiet_points(&[], CAP).is_empty());
+        for total in [1, 10 * SECOND, CAP] {
+            assert_eq!(cuts(&audio(total, &[])), [0usize; 0]);
+        }
+        // Between 20 and 40 s there is one cut, never so early that the rest is too long.
+        assert_eq!(cuts(&audio(25 * SECOND, &[13 * SECOND])), [13 * SECOND]);
+        assert_eq!(
+            cuts(&audio(25 * SECOND, &[4 * SECOND, 17 * SECOND])),
+            [17 * SECOND]
+        );
+        assert_eq!(
+            cuts(&audio(36 * SECOND, &[13 * SECOND, 18 * SECOND])),
+            [18 * SECOND]
+        );
+        assert_eq!(cuts(&audio(2 * CAP, &[13 * SECOND])), [CAP]);
+        // Just over 40 s takes a third call, and the first cut may come early again.
+        assert_eq!(
+            cuts(&audio(2 * CAP + 1, &[13 * SECOND, 30 * SECOND])),
+            [13 * SECOND, 30 * SECOND]
+        );
+        // Several minutes: every planted pause within reach is used.
+        let pauses: Vec<usize> = (1..20).map(|i| i * 15 * SECOND).collect();
+        assert_eq!(cuts(&audio(300 * SECOND + 7, &pauses)), pauses);
+    }
+
+    #[test]
+    fn a_quiet_cut_still_happens_without_a_pause() {
+        // Equal energy everywhere takes the first allowed frame, and so do bad samples.
+        assert_eq!(cuts(&vec![0.0; 25 * SECOND]), [10 * SECOND]);
+        assert_eq!(cuts(&vec![f32::NAN; 25 * SECOND]), [10 * SECOND]);
+        assert_eq!(cuts(&vec![0.5; CAP + 1]).len(), 1);
+    }
 
     const SECOND: usize = SAMPLE_RATE as usize;
 

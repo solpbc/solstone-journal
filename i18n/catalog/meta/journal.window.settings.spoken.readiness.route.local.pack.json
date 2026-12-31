@@ -1,6 +1,6 @@
 {
   "description": "Settings view. Generic local recognizer and route note on the readiness card when a non-Indic local speech pack language is active locally.",
-  "context": "Journal window, settings view. Spoken-language readiness note identifying a local speech pack on CPU (not Parakeet) for non-baseline speech pack families other than IndicConformer 600M. $language is rendered as an untranslated autonym span.",
+  "context": "Journal window, settings view. Spoken-language readiness note identifying a local speech pack (not Parakeet) for non-baseline speech pack families other than IndicConformer 600M. $language is rendered as an untranslated autonym span.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "2100524b32fca90456691a1cb2ce3723bfbc70b2ef8da092049271ce9aab26f9",
+  "source_revision": "a09a951d692ee52326214346aab64653f98493f90fc04026ec4f9b74f038021a",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -5873,7 +5873,7 @@ journal.window.settings.transcribe.language.name.mr = มราฐี
 journal.window.settings.transcribe.language.name.vi = เวียดนาม
 journal.window.settings.transcribe.language.name.ko = เกาหลี
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: Parakeet รองรับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา และแพ็กเสียงพูดบนเครื่องแบบเลือกติดตั้งจะทำงานบน CPU เมื่อคุณเลือกภาษาอื่นที่รองรับ
+journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: Parakeet รองรับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา และแพ็กเสียงพูดบนเครื่องแบบเลือกติดตั้งจะทำงานเมื่อคุณเลือกภาษาอื่นที่รองรับ
 
 journal.window.settings.field.label.spoken.language = ภาษาที่พูด
 
@@ -6116,7 +6116,7 @@ journal.window.settings.speech.packs.error.notices.unavailable = ขณะนี
 journal.window.settings.speech.packs.error.save.failed = ขณะนี้บันทึกการตั้งค่านั้นไม่ได้ ลองอีกครั้งในอีกสักครู่
 journal.window.settings.spoken.readiness.hindi.script.note = คำภาษาอังกฤษที่พูดในภาษา{ $language }จะปรากฏเป็นอักษรเทวนาครีตามเสียงที่พูด
 journal.window.settings.spoken.readiness.route.local.indic = การถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้แพ็กเสียงพูด IndicConformer 600M บน CPU ไม่ใช่ Parakeet
-journal.window.settings.spoken.readiness.route.local.pack = การถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้แพ็กเสียงพูดบนเครื่องบน CPU ไม่ใช่ Parakeet
+journal.window.settings.spoken.readiness.route.local.pack = การถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้แพ็กเสียงพูดบนเครื่อง ไม่ใช่ Parakeet
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
    *[other] ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB เนื่องจากภาษา{ $other_languages }ยังคงใช้ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } อยู่)

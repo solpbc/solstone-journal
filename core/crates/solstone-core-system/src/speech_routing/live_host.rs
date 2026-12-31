@@ -26,8 +26,8 @@ use solstone_core_installation_identity::{
 use solstone_core_journal::resolve_identity_root_from_executable_dir;
 use solstone_core_journal_config::speech_language::{
     ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
-    SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy,
-    canonicalize_speech_language, resolve_speech_language,
+    ReleaseOfferState, SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY,
+    apply_journal_speech_pack_policy, canonicalize_speech_language, resolve_speech_language,
 };
 use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
@@ -48,7 +48,8 @@ use super::intent::{
 use super::native_runtime::{
     ComponentInstallOutcome, ComponentInstallPhase, ComponentInstallProgress,
     ComponentInstallRequest, NativeSpeechRuntimeProbe, SpeechComponentStatus,
-    SpeechRuntimeVerifyError, is_reparse_or_symlink, speech_component_data_root,
+    SpeechRuntimeVerifyError, is_reparse_or_symlink, runs_in_bundled_helper,
+    speech_component_data_root,
 };
 use super::readiness::{
     GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechPackControl,
@@ -59,7 +60,7 @@ use super::readiness::{
 use super::wake::{CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeSink, WakeReport};
 use super::{
     HostedSpeechCapabilities, SpeechRouteDecision, active_speech_lane_from_config,
-    evaluate_speech_route, hold_speech_pack_policy_lock_bound,
+    evaluate_speech_route, hold_speech_pack_policy_lock_bound, pack_demand_for_language,
     read_journal_speech_pack_policy_strict,
 };
 
@@ -213,21 +214,29 @@ fn component_intents_lock_target(state_root: &Path) -> PathBuf {
     state_root.join(COMPONENT_INTENTS_LOCK_NAME)
 }
 
+/// A store that can't be read counts as empty.
 fn read_component_intent_store_read_only(state_root: &Path) -> ComponentIntentStore {
-    let path = component_intents_path(state_root);
-    let Ok(bytes) = fs::read(&path) else {
-        return ComponentIntentStore {
-            schema: COMPONENT_INTENTS_SCHEMA,
-            ..Default::default()
-        };
-    };
-    serde_json::from_slice::<ComponentIntentStore>(&bytes)
-        .ok()
-        .filter(|st| st.schema == COMPONENT_INTENTS_SCHEMA)
-        .unwrap_or_else(|| ComponentIntentStore {
-            schema: COMPONENT_INTENTS_SCHEMA,
-            ..Default::default()
-        })
+    read_component_intent_store_strict(state_root).unwrap_or_else(|_| empty_component_intents())
+}
+
+fn read_component_intent_store_strict(
+    state_root: &Path,
+) -> Result<ComponentIntentStore, &'static str> {
+    match fs::read(component_intents_path(state_root)) {
+        Ok(bytes) => serde_json::from_slice::<ComponentIntentStore>(&bytes)
+            .ok()
+            .filter(|st| st.schema == COMPONENT_INTENTS_SCHEMA)
+            .ok_or("component_intent_store_corrupt"),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(empty_component_intents()),
+        Err(_) => Err("component_intent_store_io"),
+    }
+}
+
+fn empty_component_intents() -> ComponentIntentStore {
+    ComponentIntentStore {
+        schema: COMPONENT_INTENTS_SCHEMA,
+        ..Default::default()
+    }
 }
 
 fn mutate_component_intent_store<T>(
@@ -651,6 +660,12 @@ pub struct SpeechPackReconcileReport {
     pub aborted_corrupt_config: bool,
     pub materialized_cold_cancels: usize,
     pub removed_suppressed_claims: usize,
+    /// Whether this journal came off a speech pack another one has replaced.
+    pub left_superseded_pack: bool,
+    /// Whether the speech program only replaced packs ran in was removed.
+    pub removed_retired_program: bool,
+    /// Why one of those two didn't finish. The next reconcile tries again.
+    pub superseded_pack_error: Option<&'static str>,
     pub startup_reconcile_wakes: usize,
     pub resumed_pending_transfers: usize,
     pub started_waiting_intents: usize,
@@ -992,10 +1007,9 @@ impl LiveHostSpeechPackService {
                                     .catalog()
                                     .family(&f.family_id)
                                     .is_some_and(|desc| {
-                                        matches!(
-                                            p.inspect_component_status(desc, Some(cache_root)),
-                                            SpeechComponentStatus::Verified(_)
-                                        )
+                                        p.inspect_component_status(desc, Some(cache_root))
+                                            .runnable_root()
+                                            .is_ok()
                                     })
                             });
                             if f.wake_pending {
@@ -1656,8 +1670,8 @@ impl LiveHostSpeechPackService {
         if let Some(probe) = self.runtime_probe.as_ref() {
             let cache_root = &self.manager.paths().cache_root;
             match probe.inspect_component_status(&family, Some(cache_root)) {
-                SpeechComponentStatus::Verified(_) => {
-                    // Verified cached helper contributes 0 B network and 0 B extra disk!
+                SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {
+                    // A helper already here contributes 0 B network and 0 B extra disk!
                     if !already_sealed && !model_plan.has_enough_disk_space() {
                         return Err(SpeechPackControlError::LowDisk {
                             free_space_bytes: model_plan.free_space_bytes,
@@ -2012,7 +2026,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
             {
                 let cache_root = &self.manager.paths().cache_root;
                 match probe.inspect_component_status(&family, Some(cache_root)) {
-                    SpeechComponentStatus::Verified(_) => {}
+                    SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {}
                     SpeechComponentStatus::EligibleMissing {
                         archive_bytes,
                         resumable_bytes,
@@ -2534,8 +2548,10 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
             let Some(descriptor) = self.manager.catalog().family(&demand.family_id) else {
                 return Err(SpeechPackControlError::UnsupportedLanguage);
             };
-            let verified = probe
-                .verify_component_for_descriptor(descriptor, Some(&self.manager.paths().cache_root))
+            let status =
+                probe.inspect_component_status(descriptor, Some(&self.manager.paths().cache_root));
+            let component_root = status
+                .runnable_root()
                 .map_err(|code| SpeechPackControlError::Unavailable(code.to_owned()))?;
             let pred_dir = self
                 .manager
@@ -2545,8 +2561,9 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
             // If sealed predecessor dir exists on disk, check disjointness; if deleted/missing on
             // disk, delegate to `manager.rollback_family` so it returns integrity/unavailable
             // rather than misclassifying a missing model dir as `speech_runtime_roots_overlap`.
-            if fs::symlink_metadata(&pred_dir).is_ok()
-                && wire::verify_disjoint_roots(&verified.root, &pred_dir).is_err()
+            if let Some(root) = component_root
+                && fs::symlink_metadata(&pred_dir).is_ok()
+                && wire::verify_disjoint_roots(root, &pred_dir).is_err()
             {
                 return Err(SpeechPackControlError::Unavailable(
                     "speech_runtime_roots_overlap".to_owned(),
@@ -2919,13 +2936,170 @@ fn materialize_pending_cold_cancel_receipts_locked(
     Ok(acked)
 }
 
+/// Speech pack families this computer's catalog has replaced: every language they serve is now
+/// offered from another family.
+fn superseded_families(service: &LiveHostSpeechPackService) -> Vec<String> {
+    service
+        .manager
+        .catalog()
+        .families()
+        .filter(|family| {
+            !family.profiles.is_empty()
+                && family.profiles.iter().all(|profile| {
+                    service
+                        .catalog
+                        .offer_for(&profile.language_tag)
+                        .is_some_and(|offer| {
+                            offer.release_state == ReleaseOfferState::Available
+                                && offer.family_id.is_some_and(|id| id != family.family_id)
+                        })
+                })
+        })
+        .map(|family| family.family_id.clone())
+        .collect()
+}
+
+/// Take this journal off `superseded` families, keeping a request that still stands.
+///
+/// Claims and family records go in one write of `state.json`, and the same write claims the
+/// replacing pack. Component intents go in a second one, so a stop between the two leaves an
+/// intent the next start finds. Only a claim or an unfinished intent is a request, and with
+/// automatic downloads off only an install the owner started and never got.
+///
+/// `Ok(false)` when there was nothing to do. A failed write is left for the next reconcile.
+fn leave_superseded_families(
+    service: &LiveHostSpeechPackService,
+    superseded: &[String],
+    policy: &JournalSpeechPackPolicy,
+    active_lane: ActiveSpeechLane,
+) -> Result<bool, &'static str> {
+    let paths = service.manager.paths();
+    let state = read_speech_pack_state(paths)?;
+    let journal = state.journal(&service.scope);
+    let scope_key = scope_intent_key(&service.scope);
+    let intents: Vec<DurableComponentIntent> =
+        read_component_intent_store_read_only(&paths.state_root)
+            .journals
+            .get(&scope_key)
+            .map(|j| {
+                j.families
+                    .values()
+                    .filter(|intent| superseded.contains(&intent.family_id))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+    let named = journal.is_some_and(|j| names_family(j, superseded));
+    if !named && intents.is_empty() {
+        return Ok(false);
+    }
+
+    // Language to whether the owner's own install of it had not finished. A claim still pending
+    // with automatic downloads off is one: turning them off drops the automatic ones.
+    let mut requested: BTreeMap<&str, bool> = BTreeMap::new();
+    for (language_tag, claim) in journal.into_iter().flat_map(|j| &j.claims) {
+        if claim.desired && superseded.contains(&claim.family_id) {
+            *requested.entry(language_tag).or_default() |= claim.pending_target_digest.is_some();
+        }
+    }
+    for intent in &intents {
+        if !intent.cancelled && !intent.completed {
+            *requested.entry(&intent.language_tag).or_default() |= intent.explicit_install;
+        }
+    }
+    let has_other_claim = |language_tag: &str| {
+        journal
+            .and_then(|j| j.claims.get(language_tag))
+            .is_some_and(|claim| !superseded.contains(&claim.family_id))
+    };
+    // A pending claim nothing consumes would keep the retry loop running, so none is made while
+    // recordings are processed elsewhere.
+    let requests: Vec<sp::PackDemand> = requested
+        .into_iter()
+        .filter(|(language_tag, unfinished)| {
+            active_lane == ActiveSpeechLane::Local
+                && (policy.auto_download || *unfinished)
+                && !policy.is_suppressed(language_tag)
+                && !has_other_claim(language_tag)
+        })
+        .filter_map(|(language_tag, _)| pack_demand_for_language(&service.catalog, language_tag))
+        .map(|demand| to_2a_demand(&demand))
+        .collect();
+
+    if named || !requests.is_empty() {
+        service
+            .manager
+            .replace_families(superseded, &requests)
+            .map_err(|error| error.error_code())?;
+    }
+    if !intents.is_empty() {
+        mutate_component_intent_store(&paths.state_root, |st| {
+            if let Some(j) = st.journals.get_mut(&scope_key) {
+                j.families
+                    .retain(|_, intent| !superseded.contains(&intent.family_id));
+            }
+        })?;
+    }
+    Ok(true)
+}
+
+fn read_speech_pack_state(
+    paths: &sp::SpeechPackPaths,
+) -> Result<sp::policy::RegistryState, &'static str> {
+    sp::policy::read_state_read_only(paths)
+        .map_err(|error| sp::SpeechPackError::from(error).error_code())
+}
+
+fn names_family(journal: &sp::policy::JournalClaimRecord, families: &[String]) -> bool {
+    journal
+        .claims
+        .values()
+        .map(|claim| &claim.family_id)
+        .chain(journal.families.keys())
+        .any(|family_id| families.contains(family_id))
+}
+
+/// Remove the speech program only `superseded` families ran in, once no journal on this computer
+/// names one. One in use, or that a record too damaged to read might name, stays for a later
+/// reconcile.
+fn remove_retired_program(
+    service: &LiveHostSpeechPackService,
+    superseded: &[String],
+) -> Result<bool, &'static str> {
+    let Some(probe) = service.runtime_probe.as_deref() else {
+        return Ok(false);
+    };
+    // A replaced pack that ran in the bundled helper is no reason to remove it.
+    let packs = service.manager.catalog();
+    if !superseded
+        .iter()
+        .filter_map(|family_id| packs.family(family_id))
+        .any(|family| !runs_in_bundled_helper(family))
+    {
+        return Ok(false);
+    }
+    let paths = service.manager.paths();
+    if read_speech_pack_state(paths)?
+        .all_journals()
+        .any(|(_, journal)| names_family(journal, superseded))
+        || read_component_intent_store_strict(&paths.state_root)?
+            .journals
+            .values()
+            .flat_map(|journal| journal.families.values())
+            .any(|intent| superseded.contains(&intent.family_id))
+    {
+        return Ok(false);
+    }
+    probe.remove_retired_component()
+}
+
 /// Lock-ordered bidirectional startup & coordinator convergence for one bound journal:
 ///
 /// - Skips unconditionally on `--read-only` or active whole-journal restore.
 /// - **Step A (L1 + L2):** Validates `config/journal.json` strictly FIRST (aborting fail-closed
 ///   before touching `state.json` or `job.json`), materializes pending cold-cancel receipts, and
 ///   removes lingering host `desired: true` claims for languages already suppressed in portable
-///   config.
+///   config. Then takes the journal off speech packs another one has replaced.
 /// - **Step B (L1 only — L2 dropped):** Runs `manager.reconcile_startup()` so stale `job.json` and
 ///   stale `pending_allow_metered_once` clear and pending published wakes run without holding L2.
 /// - **Step C (L1 + L2):** Resumes interrupted upgrades / manual installs via `start_install`
@@ -2967,8 +3141,11 @@ pub fn reconcile_journal_speech_state(
         return Ok(report);
     }
 
+    let superseded = superseded_families(service);
+
     // -------------------------------------------------------------------------
     // Step A (L1 + L2): fail-closed config validation -> outbox -> suppressed-claim cleanup
+    // -> off replaced packs
     // -------------------------------------------------------------------------
     {
         let _policy_lock = hold_speech_pack_policy_lock_bound(&root, lock_options)
@@ -3065,6 +3242,16 @@ pub fn reconcile_journal_speech_state(
                 let _ = service.component_jobs.cancel_matching(&fid, &lang, &op_id);
             }
         }
+
+        let active_lane = active_speech_lane_from_config(
+            post_outbox_read.config.as_ref(),
+            service.os,
+            service.arch,
+        );
+        match leave_superseded_families(service, &superseded, &policy, active_lane) {
+            Ok(left) => report.left_superseded_pack = left,
+            Err(code) => report.superseded_pack_error = Some(code),
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -3075,6 +3262,12 @@ pub fn reconcile_journal_speech_state(
         .reconcile_startup()
         .map_err(|err| err.error_code().to_owned())?;
     report.startup_reconcile_wakes = startup.wakes_emitted.len();
+    match remove_retired_program(service, &superseded) {
+        Ok(removed) => report.removed_retired_program = removed,
+        Err(code) => {
+            report.superseded_pack_error.get_or_insert(code);
+        }
+    }
 
     // -------------------------------------------------------------------------
     // Step C (L1 + L2): resume interrupted transfers / upgrades and waiting auto intents
@@ -3156,7 +3349,7 @@ pub fn reconcile_journal_speech_state(
                 if let Some(probe) = service.runtime_probe.as_ref() {
                     let cache_root = &service.manager.paths().cache_root;
                     match probe.inspect_component_status(&family, Some(cache_root)) {
-                        SpeechComponentStatus::Verified(_) => {
+                        SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {
                             let _ = mutate_component_intent_store(
                                 &service.manager.paths().state_root,
                                 |st| {
@@ -3322,7 +3515,8 @@ pub fn reconcile_journal_speech_state(
                         };
                         let cache_root = &service.manager.paths().cache_root;
                         match probe.inspect_component_status(&family, Some(cache_root)) {
-                            SpeechComponentStatus::Verified(_) => {}
+                            SpeechComponentStatus::Verified(_)
+                            | SpeechComponentStatus::Bundled(_) => {}
                             SpeechComponentStatus::EligibleMissing {
                                 archive_bytes,
                                 resumable_bytes,
@@ -3480,7 +3674,8 @@ pub fn reconcile_journal_speech_state(
                             };
                             let cache_root = &service.manager.paths().cache_root;
                             match probe.inspect_component_status(&family, Some(cache_root)) {
-                                SpeechComponentStatus::Verified(_) => {}
+                                SpeechComponentStatus::Verified(_)
+                                | SpeechComponentStatus::Bundled(_) => {}
                                 SpeechComponentStatus::EligibleMissing {
                                     archive_bytes,
                                     resumable_bytes,
@@ -3812,8 +4007,8 @@ fn apply_component_transfer_and_disk(
             transfer.bytes_total = None;
             transfer.total_bytes_complete = false;
         }
-        SpeechComponentStatus::Verified(_) => {
-            // Verified cached helper contributes 0 B incremental network bytes and 0 B extra disk.
+        SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {
+            // A helper already here contributes 0 B incremental network bytes and 0 B extra disk.
             transfer.runtime_bytes = Some(0);
             transfer.incremental_bytes = Some(model_remaining);
             transfer.bytes_total = Some(model_and_notice);
@@ -3945,9 +4140,11 @@ fn finalize_host_snapshot(
                 Some(dir) => {
                     let status = probe.inspect_component_status(desc, Some(cache_root));
                     match status {
-                        SpeechComponentStatus::Verified(ref verified) => {
-                            match NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
-                                verified, dir,
+                        SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {
+                            let component_root = status.runnable_root().ok().flatten();
+                            match NativeSpeechRuntimeProbe::verify_generation_beside(
+                                component_root,
+                                dir,
                             ) {
                                 Ok(()) => {
                                     apply_component_transfer_and_disk(
@@ -4028,6 +4225,13 @@ fn finalize_host_snapshot(
         } else {
             // Uninstalled pack: project transfer vs disk truthfully without failing clean journals.
             let status = probe.inspect_component_status(desc, Some(cache_root));
+            // The one exception: the app lacks the helper it ships with, so no download would do.
+            if runs_in_bundled_helper(desc)
+                && !policy.is_suppressed(&demand.language_tag)
+                && let SpeechComponentStatus::IntegrityFailed { code, .. } = status
+            {
+                return failed_runtime_snapshot(snap, code);
+            }
             apply_component_transfer_and_disk(
                 &mut snap.transfer,
                 desc,
@@ -5119,6 +5323,8 @@ mod tests {
     #[cfg(all(test, feature = "full-tests"))]
     #[cfg(feature = "runtime-fetch-test")]
     mod loopback_tests {
+        mod cohere_coreml;
+
         use super::*;
         use std::collections::BTreeMap;
         use std::io::{Read, Write};
@@ -5133,7 +5339,11 @@ mod tests {
         struct MiniOriginServer {
             base_url: String,
             request_count: Arc<AtomicUsize>,
+            requested: Arc<Mutex<Vec<String>>>,
             stalled: Arc<AtomicBool>,
+            /// Send a held download one byte at a time, never the last, so it neither ends nor
+            /// goes idle and only a cancel stops it.
+            dripping: Arc<AtomicBool>,
             stop: Arc<AtomicBool>,
             handle: Option<thread::JoinHandle<()>>,
         }
@@ -5144,11 +5354,15 @@ mod tests {
                 listener.set_nonblocking(true).expect("nonblocking");
                 let addr = listener.local_addr().expect("local addr");
                 let request_count = Arc::new(AtomicUsize::new(0));
+                let requested = Arc::new(Mutex::new(Vec::new()));
                 let stalled_flag = Arc::new(AtomicBool::new(stalled));
+                let dripping = Arc::new(AtomicBool::new(false));
                 let stop = Arc::new(AtomicBool::new(false));
 
                 let rc = Arc::clone(&request_count);
+                let rq = Arc::clone(&requested);
                 let sf = Arc::clone(&stalled_flag);
+                let dr = Arc::clone(&dripping);
                 let st = Arc::clone(&stop);
                 let handle = thread::spawn(move || {
                     while !st.load(Ordering::Acquire) {
@@ -5159,7 +5373,9 @@ mod tests {
                                 let _ = stream.set_nonblocking(false);
                                 let files_clone = files.clone();
                                 let rc_c = Arc::clone(&rc);
+                                let rq_c = Arc::clone(&rq);
                                 let sf_c = Arc::clone(&sf);
+                                let dr_c = Arc::clone(&dr);
                                 let st_c = Arc::clone(&st);
                                 thread::spawn(move || {
                                     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
@@ -5185,6 +5401,7 @@ mod tests {
                                                 .and_then(|s| s.trim().parse::<usize>().ok())
                                         })
                                         .unwrap_or(0);
+                                    rq_c.lock().expect("lock requests").push(path.clone());
                                     rc_c.fetch_add(1, Ordering::AcqRel);
                                     let Some(body) = files_clone.get(&path) else {
                                         let _ = stream.write_all(
@@ -5202,9 +5419,17 @@ mod tests {
                                         let _ = stream.write_all(header.as_bytes());
                                         let _ = stream.write_all(&body[..partial_len]);
                                         let _ = stream.flush();
+                                        let rest =
+                                            body.get(partial_len..body.len().saturating_sub(1));
+                                        let mut rest = rest.unwrap_or_default().chunks(1);
                                         while sf_c.load(Ordering::Acquire)
                                             && !st_c.load(Ordering::Acquire)
                                         {
+                                            if dr_c.load(Ordering::Acquire)
+                                                && let Some(byte) = rest.next()
+                                            {
+                                                let _ = stream.write_all(byte);
+                                            }
                                             thread::sleep(Duration::from_millis(20));
                                         }
                                         return;
@@ -5242,7 +5467,9 @@ mod tests {
                 Self {
                     base_url: format!("http://127.0.0.1:{}", addr.port()),
                     request_count,
+                    requested,
                     stalled: stalled_flag,
+                    dripping,
                     stop,
                     handle: Some(handle),
                 }
@@ -5250,6 +5477,11 @@ mod tests {
 
             fn requests(&self) -> usize {
                 self.request_count.load(Ordering::Acquire)
+            }
+
+            /// The path of every request so far, in order.
+            fn requested(&self) -> Vec<String> {
+                self.requested.lock().expect("lock requests").clone()
             }
         }
 

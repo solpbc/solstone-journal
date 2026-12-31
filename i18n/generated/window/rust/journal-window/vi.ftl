@@ -22616,7 +22616,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói IndicConformer 600M trên CPU, không dùng Parakeet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy, chạy bằng CPU, không dùng Parakeet.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = chép lời { $language } trên máy chạy nhật ký dùng gói nhận dạng lời nói trên máy, không dùng Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = tệp nhận dạng lời nói { $language } đã tắt cho nhật ký này. đổi ngôn ngữ nói sẽ không cài lại gói. để bật lại { $language }, hãy cài ở mục gói nhận dạng lời nói bên dưới.
 
@@ -22766,7 +22766,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = hiện token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy bằng CPU khi bạn chọn ngôn ngữ khác được hỗ trợ.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy khi bạn chọn ngôn ngữ khác được hỗ trợ.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = nhận dạng lời nói trên thiết bị bằng { "Parakeet TDT" }: trình trợ giúp { "Core ML" } trên mac, trình trợ giúp { "parakeet.cpp" } đi kèm trên linux và windows.
 

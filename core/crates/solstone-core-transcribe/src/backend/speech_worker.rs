@@ -3,14 +3,15 @@
 
 //! Desktop-only `SPCH` v1 speech recognizer adapter.
 //!
-//! Runs an isolated `solstone-speech-worker` subprocess through
-//! `solstone-core-speech-wire::SpeechWorkerSession`, reuses it across every
-//! retained interval and bounded acoustic window of a recording, and, while
-//! idle reuse is on, keeps it warm for the next recording with an identical
-//! worker configuration for at most the idle timeout. The worker holds BOTH the
-//! model `GenerationLease` and optional `ComponentUseGuard` until strictly after
-//! child reap and I/O thread joins, and all host/worker errors are redacted to
-//! fixed content-free ASCII reason codes.
+//! Runs an isolated subprocess, either the downloaded `solstone-speech-worker`
+//! or, for the Core ML family, the `cohere-coreml-helper` that ships with the
+//! app. It reuses the process across every retained interval and bounded
+//! acoustic window of a recording, and, while idle reuse is on, keeps it warm
+//! for the next recording with an identical worker configuration for at most the
+//! idle timeout. The worker holds the model `GenerationLease`, and for a
+//! downloaded one the optional `ComponentUseGuard`, until strictly after child
+//! reap and I/O thread joins, and all host/worker errors are redacted to fixed
+//! content-free ASCII reason codes.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -25,15 +26,16 @@ use solstone_core_system::speech_routing::{
     ComponentUseGuard, GenerationLease, HostSpeechComponentInstaller,
     SpeechComponentInstallerAdapter, SpeechComponentPin, SpeechComponentPins,
     host_speech_component_target, map_adapter_kind, map_helper_protocol,
-    speech_component_data_root,
+    resolve_cohere_coreml_helper, runs_in_bundled_helper, speech_component_data_root,
 };
 
 use crate::TranscribeError;
-use crate::acoustic_windows::AcousticWindows;
+use crate::acoustic_windows::{AcousticWindows, cut_at_quiet_points};
 use crate::additional_recognizer::{
     AdditionalProvenance, AdditionalRecognizeError, AdditionalSessionRequest,
     AdditionalSpeechRecognizer, AdditionalSpeechSession,
 };
+use crate::backend::cohere_coreml;
 use crate::speech::{
     ModelInfo, Precision, Recognition, SeamSpacing, SpeechSpan, needs_seam_space,
     recognize_planned_windows_with_spacing,
@@ -87,10 +89,13 @@ fn map_open_error(err: &wire::SpeechWorkerError) -> AdditionalRecognizeError {
         wire::SpeechWorkerError::WorkerFailed {
             code: wire::ErrorCode::VerificationFailed | wire::ErrorCode::ModelLoadFailed,
             ..
-        } => AdditionalRecognizeError::PrerequisiteUnavailable {
-            reason: "speech_pack_failed_integrity",
-            detail: "speech_pack_failed_integrity".to_owned(),
-        },
+        }
+        | wire::SpeechWorkerError::VerificationFailed(cohere_coreml::MODEL_FILES_DAMAGED) => {
+            AdditionalRecognizeError::PrerequisiteUnavailable {
+                reason: "speech_pack_failed_integrity",
+                detail: "speech_pack_failed_integrity".to_owned(),
+            }
+        }
         wire::SpeechWorkerError::InvalidPath(_)
         | wire::SpeechWorkerError::VerificationFailed(_)
         | wire::SpeechWorkerError::SpawnFailed
@@ -146,6 +151,8 @@ pub struct LiveAdditionalSpeechRecognizer {
     data_root: Option<PathBuf>,
     pins: SpeechComponentPins,
     installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
+    /// Where the bundled Core ML helper is, when not where the app ships it.
+    bundled_helper: Option<PathBuf>,
     pack_catalog: sp::SpeechPackCatalog,
     release_catalog: ReleaseCatalog,
     limits: wire::SpeechWorkerLimits,
@@ -168,6 +175,7 @@ impl LiveAdditionalSpeechRecognizer {
             data_root,
             pins: SpeechComponentPins::production(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+            bundled_helper: None,
             pack_catalog,
             release_catalog: ReleaseCatalog::default(),
             limits: wire::SpeechWorkerLimits::default(),
@@ -194,6 +202,7 @@ impl LiveAdditionalSpeechRecognizer {
             data_root: Some(data_root),
             pins: SpeechComponentPins::fixed(pin),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+            bundled_helper: None,
             pack_catalog,
             release_catalog,
             limits: wire::SpeechWorkerLimits::default(),
@@ -212,6 +221,14 @@ impl LiveAdditionalSpeechRecognizer {
         self
     }
 
+    /// Run the Core ML family in this helper instead of the one the app ships.
+    #[must_use]
+    pub fn with_bundled_helper(mut self, helper: PathBuf) -> Self {
+        self.bundled_helper = Some(helper);
+        self
+    }
+
+    /// Limits for the downloaded worker. The bundled helper has its own.
     #[must_use]
     pub fn with_limits(mut self, limits: wire::SpeechWorkerLimits) -> Self {
         self.limits = limits;
@@ -248,16 +265,92 @@ impl LiveAdditionalSpeechRecognizer {
 }
 
 type WorkerLease = (GenerationLease, Option<ComponentUseGuard>);
-type Worker = wire::SpeechWorkerSession<WorkerLease>;
+
+/// A running worker process. Either kind drops its leases only after the process exits.
+enum Worker {
+    Downloaded(wire::SpeechWorkerSession<WorkerLease>),
+    Bundled(wire::CoreMlWorkerSession<GenerationLease>),
+}
+
+impl Worker {
+    fn is_terminated(&self) -> bool {
+        match self {
+            Self::Downloaded(session) => session.is_terminated(),
+            Self::Bundled(session) => session.is_terminated(),
+        }
+    }
+
+    fn decode_with_cancel(
+        &mut self,
+        pcm: &[f32],
+        should_cancel: &dyn Fn() -> bool,
+    ) -> Result<wire::DecodeResult, wire::SpeechWorkerError> {
+        match self {
+            Self::Downloaded(session) => session.decode_with_cancel(pcm, should_cancel),
+            Self::Bundled(session) => session.decode_with_cancel(pcm, should_cancel),
+        }
+    }
+
+    /// Wait for the process to exit. A terminated one has been reaped already.
+    fn close(self) {
+        if self.is_terminated() {
+            return;
+        }
+        let _ = match self {
+            Self::Downloaded(session) => session.close(),
+            Self::Bundled(session) => session.close(),
+        };
+    }
+
+    fn provider(&self) -> &str {
+        match self {
+            Self::Downloaded(session) => &session.ready().provider,
+            Self::Bundled(session) => &session.ready().provider,
+        }
+    }
+
+    fn max_window_samples(&self) -> usize {
+        let samples = match self {
+            Self::Downloaded(session) => session.ready().max_window_samples,
+            Self::Bundled(session) => session.ready().max_window_samples,
+        };
+        samples as usize
+    }
+
+    /// A worker that chose its low-memory profile is on a machine where staying resident
+    /// next to speaker analysis costs more than the next spawn saves. The bundled helper is
+    /// small and slow to open, so it stays.
+    fn may_stay_warm(&self) -> bool {
+        match self {
+            Self::Downloaded(session) => !session
+                .ready()
+                .memory_profile
+                .is_some_and(wire::MemoryProfile::is_low_ram),
+            Self::Bundled(_) => true,
+        }
+    }
+}
+
+/// What to start, and what to have it load.
+#[derive(Clone, PartialEq, Eq)]
+enum Launch {
+    Downloaded {
+        pin: Box<SpeechComponentPin>,
+        data_root: PathBuf,
+        open: wire::OpenRequest,
+        limits: wire::SpeechWorkerLimits,
+    },
+    Bundled {
+        helper: PathBuf,
+        open: wire::CoreMlOpenRequest,
+    },
+}
 
 /// Everything that decides what a worker process loaded and how it is driven. A warm worker
 /// is reused only for an identical key.
 #[derive(Clone, PartialEq, Eq)]
 struct WarmKey {
-    pin: SpeechComponentPin,
-    data_root: PathBuf,
-    open: wire::OpenRequest,
-    limits: wire::SpeechWorkerLimits,
+    launch: Launch,
     language_tag: String,
     expected_precision: SpeechTimingPrecision,
 }
@@ -288,14 +381,6 @@ struct WarmPool {
 impl Drop for WarmPool {
     fn drop(&mut self) {
         self.shared.shutdown();
-    }
-}
-
-fn close_worker(worker: Worker) {
-    if worker.is_terminated() {
-        drop(worker);
-    } else {
-        let _ = worker.close();
     }
 }
 
@@ -342,7 +427,7 @@ impl WarmShared {
         drop(slot);
         // Rebalanced on drop, so a panic while closing can't leave `flush` waiting forever.
         let _closing = ClosingGuard(self);
-        close_worker(worker);
+        worker.close();
     }
 
     /// Keep `worker` warm for `idle`, replacing (and closing) any worker already parked.
@@ -419,39 +504,48 @@ impl WarmShared {
     }
 }
 
-/// Spawn and verify a fresh worker for `key`, acquiring the component use lease before the
-/// spawn and handing both leases to the worker, which drops them only after child reap.
+/// Spawn and verify a fresh worker for `launch`, acquiring the component use lease before the
+/// spawn and handing every lease to the worker, which drops them only after child reap.
 fn spawn_worker(
     installer: Option<&Arc<dyn HostSpeechComponentInstaller>>,
-    key: &WarmKey,
+    launch: &Launch,
     lease: &GenerationLease,
 ) -> Result<Worker, AdditionalRecognizeError> {
+    let (pin, data_root, open, limits) = match launch {
+        Launch::Downloaded {
+            pin,
+            data_root,
+            open,
+            limits,
+        } => (pin, data_root, open, limits),
+        Launch::Bundled { helper, open } => {
+            return cohere_coreml::open_session(helper, open.clone(), lease.clone(), &|| false)
+                .map(Worker::Bundled)
+                .map_err(|err| map_open_error(&err));
+        }
+    };
     let component_use_guard: Option<ComponentUseGuard> = match installer {
         Some(inst) => inst
-            .acquire_use_lease(
-                &key.pin,
-                &key.data_root,
-                Some(Path::new(&key.open.generation_dir)),
-            )
+            .acquire_use_lease(pin, data_root, Some(Path::new(&open.generation_dir)))
             .map_err(|_| prereq_err("speech_pack_failed_runtime"))?,
         None => None,
     };
 
     // Single-pass component verification: raw-byte manifest SHA-256 check only here,
     // then `open_verified_with_cancel` runs the single full member + disjoint-root check.
-    let component_dir = key
-        .pin
-        .verify_manifest_bytes_only(&key.data_root)
+    let component_dir = pin
+        .verify_manifest_bytes_only(data_root)
         .map_err(|_| prereq_err("speech_pack_failed_runtime"))?;
 
     wire::SpeechWorkerSession::open_verified_with_cancel(
         &component_dir,
-        key.pin.manifest(),
-        key.open.clone(),
+        pin.manifest(),
+        open.clone(),
         (lease.clone(), component_use_guard),
-        key.limits,
+        *limits,
         &|| false,
     )
+    .map(Worker::Downloaded)
     .map_err(|err| map_open_error(&err))
 }
 
@@ -562,6 +656,8 @@ fn resolve_open_members(
                 && has_role(wire::ModelRole::DecoderGraph)
                 && has_role(wire::ModelRole::JoinerGraph)
         }
+        // Runs in the bundled helper, which has its own open request.
+        sp::AdapterKind::FluidAudioCohereV1 => false,
     };
     if required_roles.is_empty() || !graphs_complete || !has_role(wire::ModelRole::Tokens) {
         return Err(prereq_err("speech_pack_unknown_profile"));
@@ -622,15 +718,24 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
         &self,
         request: AdditionalSessionRequest<'a>,
     ) -> Result<Box<dyn AdditionalSpeechSession + 'a>, AdditionalRecognizeError> {
-        let (Some(pin), Some(data_root)) = (
-            self.pins.for_family(&request.lease.generation.family_id),
-            self.data_root.as_deref(),
-        ) else {
-            return Err(prereq_err("speech_pack_failed_runtime"));
+        let bundled = self
+            .pack_catalog
+            .family(&request.lease.generation.family_id)
+            .is_some_and(runs_in_bundled_helper);
+        let component = if bundled {
+            None
+        } else {
+            let (Some(pin), Some(data_root)) = (
+                self.pins.for_family(&request.lease.generation.family_id),
+                self.data_root.as_deref(),
+            ) else {
+                return Err(prereq_err("speech_pack_failed_runtime"));
+            };
+            if host_speech_component_target() != Some(pin.manifest().target.as_str()) {
+                return Err(prereq_err("speech_pack_failed_runtime"));
+            }
+            Some((pin, data_root))
         };
-        if host_speech_component_target() != Some(pin.manifest().target.as_str()) {
-            return Err(prereq_err("speech_pack_failed_runtime"));
-        }
         if request.lease.generation.profile_id != request.profile_id {
             return Err(prereq_err("speech_pack_profile_mismatch"));
         }
@@ -681,21 +786,71 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             return Err(prereq_err("speech_pack_withdrawn"));
         }
 
-        let adapter = map_adapter_kind(family.adapter);
-        let helper_protocol = map_helper_protocol(family.helper_protocol);
-        if pin.manifest().helper_protocol != helper_protocol
-            || !pin.manifest().adapters.contains(&adapter)
-        {
-            return Err(prereq_err("speech_pack_unsupported_adapter"));
-        }
-        if family.sample_rate_hz != wire::SAMPLE_RATE
-            || family.max_window_samples == 0
-            || family.max_window_samples > adapter.max_window_samples_upper_bound()
-        {
-            return Err(prereq_err("speech_pack_unknown_profile"));
-        }
-
-        let members = resolve_open_members(family, profile, request.lease)?;
+        let launch = match component {
+            Some((pin, data_root)) => {
+                let (Some(adapter), Some(helper_protocol)) = (
+                    map_adapter_kind(family.adapter),
+                    map_helper_protocol(family.helper_protocol),
+                ) else {
+                    return Err(prereq_err("speech_pack_unsupported_adapter"));
+                };
+                if pin.manifest().helper_protocol != helper_protocol
+                    || !pin.manifest().adapters.contains(&adapter)
+                {
+                    return Err(prereq_err("speech_pack_unsupported_adapter"));
+                }
+                if family.sample_rate_hz != wire::SAMPLE_RATE
+                    || family.max_window_samples == 0
+                    || family.max_window_samples > adapter.max_window_samples_upper_bound()
+                {
+                    return Err(prereq_err("speech_pack_unknown_profile"));
+                }
+                Launch::Downloaded {
+                    pin: Box::new(pin.clone()),
+                    data_root: data_root.to_path_buf(),
+                    open: wire::OpenRequest {
+                        protocol_version: wire::PROTOCOL_VERSION,
+                        helper_protocol,
+                        profile_id: request.profile_id.to_owned(),
+                        generation_id: Some(request.lease.generation.generation_id.clone()),
+                        adapter,
+                        generation_dir: generation_dir_utf8,
+                        members: resolve_open_members(family, profile, request.lease)?,
+                        num_threads: self.num_threads,
+                        sample_rate: family.sample_rate_hz,
+                        max_window_samples: family.max_window_samples,
+                        expected_vocab_size: family.expected_vocab_size,
+                        expected_subsampling_factor: family.expected_subsampling_factor,
+                        // Published v1-v3 component binaries enforce deny_unknown_fields on
+                        // OpenRequest. Keep both optional fields omitted until a newer
+                        // component manifest is pinned.
+                        memory_profile: None,
+                        language_tag: None,
+                    },
+                    limits: self.limits,
+                }
+            }
+            None => {
+                // The helper is opened on the one pinned set, so only that generation will do.
+                if request.lease.generation.generation_id != family.descriptor_digest() {
+                    return Err(prereq_err("speech_pack_generation_digest_mismatch"));
+                }
+                let helper = self
+                    .bundled_helper
+                    .clone()
+                    .or_else(resolve_cohere_coreml_helper)
+                    .ok_or_else(|| prereq_err("speech_pack_failed_runtime"))?;
+                Launch::Bundled {
+                    helper,
+                    open: cohere_coreml::open_request(
+                        Path::new(&generation_dir_utf8),
+                        request.profile_id,
+                        request.language_tag,
+                    )
+                    .map_err(|err| map_open_error(&err))?,
+                }
+            }
+        };
 
         let expected_precision = self
             .release_catalog
@@ -703,29 +858,8 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             .map(|entry| entry.timing_precision)
             .unwrap_or(SpeechTimingPrecision::TokenStarts);
 
-        let open = wire::OpenRequest {
-            protocol_version: wire::PROTOCOL_VERSION,
-            helper_protocol,
-            profile_id: request.profile_id.to_owned(),
-            generation_id: Some(request.lease.generation.generation_id.clone()),
-            adapter,
-            generation_dir: generation_dir_utf8,
-            members,
-            num_threads: self.num_threads,
-            sample_rate: family.sample_rate_hz,
-            max_window_samples: family.max_window_samples,
-            expected_vocab_size: family.expected_vocab_size,
-            expected_subsampling_factor: family.expected_subsampling_factor,
-            // Published v1-v3 component binaries enforce deny_unknown_fields on OpenRequest.
-            // Keep both optional fields omitted until a newer component manifest is pinned.
-            memory_profile: None,
-            language_tag: None,
-        };
         let key = WarmKey {
-            pin: pin.clone(),
-            data_root: data_root.to_path_buf(),
-            open,
-            limits: self.limits,
+            launch,
             language_tag: request.language_tag.to_owned(),
             expected_precision,
         };
@@ -733,12 +867,24 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
 
         let (worker, reused) = match self.warm.shared.checkout(&key) {
             Some(warm) => (warm, true),
-            None => (spawn_worker(self.installer.as_ref(), &key, &lease)?, false),
+            None => (
+                spawn_worker(self.installer.as_ref(), &key.launch, &lease)?,
+                false,
+            ),
         };
 
-        let provider = worker.ready().provider.clone();
-        let compute_type = format!("{}/{}", helper_protocol.as_str(), adapter.as_str());
-        let max_window_samples = worker.ready().max_window_samples as usize;
+        let provider = worker.provider().to_owned();
+        let compute_type = match &key.launch {
+            Launch::Downloaded { open, .. } => {
+                format!(
+                    "{}/{}",
+                    open.helper_protocol.as_str(),
+                    open.adapter.as_str()
+                )
+            }
+            Launch::Bundled { .. } => cohere_coreml::COMPUTE_TYPE.to_owned(),
+        };
+        let max_window_samples = worker.max_window_samples();
 
         Ok(Box::new(LiveAdditionalSpeechSession {
             worker: ActiveWorker {
@@ -754,11 +900,12 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                 .map(|idle| (Arc::clone(&self.warm.shared), idle)),
             spoken_tag: request.language_tag.to_owned(),
             profile_id: request.profile_id.to_owned(),
-            adapter,
+            adapter: family.adapter,
             provider,
             compute_type,
             expected_precision,
             observed_native_precision: None,
+            untimed_windows: false,
             max_window_samples,
             overlap_samples: self.overlap_samples,
             last_emitted_char: None,
@@ -767,14 +914,14 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
     }
 }
 
-pub(crate) fn seam_spacing_for_adapter(adapter: wire::AdapterKind) -> SeamSpacing {
+pub(crate) fn seam_spacing_for_adapter(adapter: sp::AdapterKind) -> SeamSpacing {
     match adapter {
-        wire::AdapterKind::SherpaCohereV1 | wire::AdapterKind::SherpaNemoCtcV1 => {
-            SeamSpacing::AlwaysSpace
-        }
-        wire::AdapterKind::SherpaNemoTransducerV1
-        | wire::AdapterKind::SherpaZipformerTransducerV1
-        | wire::AdapterKind::SherpaOmnilingualCtcV1 => SeamSpacing::MixedLatinWordBoundary,
+        sp::AdapterKind::SherpaCohereV1
+        | sp::AdapterKind::SherpaNemoCtcV1
+        | sp::AdapterKind::FluidAudioCohereV1 => SeamSpacing::AlwaysSpace,
+        sp::AdapterKind::SherpaNemoTransducerV1
+        | sp::AdapterKind::SherpaZipformerTransducerV1
+        | sp::AdapterKind::SherpaOmnilingualCtcV1 => SeamSpacing::MixedLatinWordBoundary,
     }
 }
 
@@ -814,7 +961,7 @@ impl ActiveWorker {
                 | wire::SpeechWorkerError::Io(_),
             ) if reused => {
                 drop(self.worker.take());
-                let fresh = spawn_worker(self.installer.as_ref(), &self.key, &self.lease)?;
+                let fresh = spawn_worker(self.installer.as_ref(), &self.key.launch, &self.lease)?;
                 self.worker
                     .insert(fresh)
                     .decode_with_cancel(pcm, should_cancel)
@@ -872,11 +1019,13 @@ struct LiveAdditionalSpeechSession {
     warm: Option<(Arc<WarmShared>, Duration)>,
     spoken_tag: String,
     profile_id: String,
-    adapter: wire::AdapterKind,
+    adapter: sp::AdapterKind,
     provider: String,
     compute_type: String,
     expected_precision: SpeechTimingPrecision,
     observed_native_precision: Option<wire::NativePrecision>,
+    /// The Core ML helper couldn't time some window and sent it whole.
+    untimed_windows: bool,
     max_window_samples: usize,
     overlap_samples: usize,
     last_emitted_char: Option<char>,
@@ -889,20 +1038,14 @@ impl Drop for LiveAdditionalSpeechSession {
         let Some(worker) = self.worker.worker.take() else {
             return;
         };
-        // A worker that chose its low-memory profile is on a machine where staying resident
-        // next to speaker analysis costs more than the next spawn saves.
-        let low_ram = worker
-            .ready()
-            .memory_profile
-            .is_some_and(wire::MemoryProfile::is_low_ram);
         if self.faulted_or_cancelled || worker.is_terminated() {
             drop(worker);
         } else if let Some((shared, idle)) = &self.warm
-            && !low_ram
+            && worker.may_stay_warm()
         {
             shared.park(self.worker.key.clone(), worker, *idle);
         } else {
-            let _ = worker.close();
+            worker.close();
         }
     }
 }
@@ -954,18 +1097,25 @@ impl LiveAdditionalSpeechSession {
         require_window_only: bool,
         checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
     ) -> Result<(Recognition, Option<wire::NativePrecision>), PassError> {
-        let Some(policy) = AcousticWindows::bounded(self.max_window_samples, overlap_samples)
-        else {
+        let coreml = self.adapter == sp::AdapterKind::FluidAudioCohereV1;
+        let windows = if coreml {
+            cut_at_quiet_points(pcm_16k_mono, self.max_window_samples)
+        } else {
+            AcousticWindows::bounded(self.max_window_samples, overlap_samples)
+                .map(|policy| policy.plan(pcm_16k_mono.len()))
+                .unwrap_or_default()
+        };
+        if windows.is_empty() {
             self.faulted_or_cancelled = true;
             return Err(PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
                 reason: "speech_worker_protocol_violation",
                 detail: "speech_worker_protocol_violation".to_owned(),
             }));
-        };
-        let windows = policy.plan(pcm_16k_mono.len());
+        }
         let multi_window = windows.len() > 1;
         let seam_spacing = seam_spacing_for_adapter(self.adapter);
-        let allow_window_only_downgrade = self.adapter.allows_window_only_downgrade();
+        let allow_window_only_downgrade = map_adapter_kind(self.adapter)
+            .is_some_and(wire::AdapterKind::allows_window_only_downgrade);
         let expected_precision = self.expected_precision;
         let mut pass_precision = self.observed_native_precision;
         let rate = f64::from(wire::SAMPLE_RATE);
@@ -973,6 +1123,7 @@ impl LiveAdditionalSpeechSession {
         let active = &mut self.worker;
         let faulted = &mut self.faulted_or_cancelled;
         let suppressed = &mut self.suppressed;
+        let untimed_windows = &mut self.untimed_windows;
 
         let mut recognition = recognize_planned_windows_with_spacing(
             pcm_16k_mono,
@@ -1015,7 +1166,10 @@ impl LiveAdditionalSpeechSession {
                     suppressed.note(decoded.payload.suppression);
                 }
                 let payload = decoded.payload;
-                if !payload.fragments.is_empty() {
+                if coreml && payload.precision == wire::NativePrecision::WindowOnly {
+                    // Kept as one `segment` span beside the timed words around it.
+                    *untimed_windows |= !payload.fragments.is_empty();
+                } else if !payload.fragments.is_empty() {
                     let win_timing = timing_precision_from_native(payload.precision);
                     if require_window_only && payload.precision != wire::NativePrecision::WindowOnly
                     {
@@ -1076,7 +1230,7 @@ impl LiveAdditionalSpeechSession {
         )?;
 
         // Adjacent windows can disagree on a boundary even when each is ordered.
-        if pass_precision == Some(wire::NativePrecision::WordInterval)
+        if (coreml || pass_precision == Some(wire::NativePrecision::WordInterval))
             && !redistribute_seam_overlaps(&mut recognition.spans)
         {
             *faulted = true;
@@ -1167,14 +1321,16 @@ impl AdditionalSpeechSession for LiveAdditionalSpeechSession {
     }
 
     fn provenance(&self) -> AdditionalProvenance {
-        let timing_precision = self
-            .observed_native_precision
-            .map(timing_precision_from_native)
-            .unwrap_or(self.expected_precision);
+        let timing_precision = match self.observed_native_precision {
+            Some(precision) => timing_precision_from_native(precision),
+            None if self.untimed_windows => SpeechTimingPrecision::Segment,
+            None => self.expected_precision,
+        };
         AdditionalProvenance {
             spoken_tag: self.spoken_tag.clone(),
             timing_precision,
             profile_id: self.profile_id.clone(),
+            allows_untimed_windows: self.untimed_windows,
         }
     }
 }
