@@ -20,7 +20,10 @@ use solstone_core_facets::{
     load_experiences, read_facet_declaration,
 };
 use solstone_core_format::segment::{segment_key, segment_start_and_end_seconds};
-use solstone_core_segment::{effective_activity_stream, live_segment_dir};
+use solstone_core_segment::photo_observation::library_photo_is_private;
+use solstone_core_segment::{
+    PHOTOS_SOURCE, effective_activity_stream, is_photos_stream, live_segment_dir,
+};
 
 use crate::{JournalOwner, fold_name};
 
@@ -418,6 +421,23 @@ pub fn is_photo_stream(stream: &str) -> bool {
         || low.ends_with("_screenshots")
 }
 
+/// Whether a stream holds photos from the owner's photo library: it is named
+/// for them, or its record says so.
+fn is_library_stream(journal: &Path, stream: &str) -> bool {
+    stream == PHOTOS_SOURCE || is_photos_stream(journal, stream)
+}
+
+/// Whether a segment is a library photo that waits to be kept or was left out,
+/// so nothing it shows is used.
+fn is_withheld_photo(journal: &Path, segment_dir: &Path) -> bool {
+    segment_dir
+        .parent()
+        .and_then(Path::file_name)
+        .and_then(std::ffi::OsStr::to_str)
+        .is_some_and(|stream| is_library_stream(journal, stream))
+        && library_photo_is_private(segment_dir)
+}
+
 /// Strip leading prepositions (`"at "`, `"near "`, `"in "`) from a `DayBeside`
 /// display phrase when checking grounding or comparing place tokens.
 pub fn strip_location_preposition(raw: &str) -> &str {
@@ -539,7 +559,7 @@ pub fn read_segment_artifacts(
             }
         }
     }
-    if !solstone_core_segment::photo_observation::private_library_photo_segment(&sdir) {
+    if !is_withheld_photo(journal, &sdir) {
         let img_p = sdir.join("image_transcript.md");
         if let Ok(text) = fs::read_to_string(&img_p) {
             let trimmed = text.trim();
@@ -964,12 +984,12 @@ pub fn extract_row_fallback_summary(
 
     let stream = row_stream(journal, day, row);
     let segs = row_segments(row);
-    let all_private_photos = if stream == solstone_core_segment::PHOTOS_SOURCE {
+    let all_private_photos = if is_library_stream(journal, &stream) {
         let mut saw_private = false;
         let mut saw_public = false;
         for seg in &segs {
             if let Some(sdir) = live_segment_dir(journal, day, &stream, seg) {
-                if solstone_core_segment::photo_observation::private_library_photo_segment(&sdir) {
+                if is_withheld_photo(journal, &sdir) {
                     saw_private = true;
                 } else {
                     saw_public = true;
@@ -987,7 +1007,7 @@ pub fn extract_row_fallback_summary(
         if !has_media
             && let Some(first_seg) = segs.first()
             && let Some(sdir) = live_segment_dir(journal, day, &stream, first_seg)
-            && !solstone_core_segment::photo_observation::private_library_photo_segment(&sdir)
+            && !is_withheld_photo(journal, &sdir)
             && (sdir.join("image_transcript.md").is_file()
                 || sdir.join("original.jpg").is_file()
                 || sdir.join("original.jpeg").is_file()
@@ -2176,6 +2196,51 @@ mod tests {
         .unwrap()
         .clone();
         assert!(extract_row_fallback_summary(root, &multi_mixed, day, "personal", 200).2);
+    }
+
+    /// A photo library's stream can have another name, and its record says what
+    /// it is. A photo there that isn't kept is withheld all the same.
+    #[test]
+    fn a_waiting_photo_in_a_library_stream_of_another_name_is_withheld() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let day = "20261201";
+        fs::create_dir_all(root.join("streams")).unwrap();
+        for (stream, source) in [("mina_library", "photos"), ("mina_camera", "folder")] {
+            let record = json!({
+                "name": stream, "kind": "observer", "host": null, "platform": null,
+                "created_at": 1, "last_day": null, "last_segment": null, "seq": 1,
+                "source": source,
+            });
+            fs::write(
+                root.join(format!("streams/{stream}.json")),
+                record.to_string(),
+            )
+            .unwrap();
+            for (segment, status) in [("100000_0", "pending"), ("100100_0", "kept")] {
+                let dir = root.join("chronicle").join(day).join(stream).join(segment);
+                fs::create_dir_all(&dir).unwrap();
+                fs::write(dir.join("original.jpg"), b"jpg").unwrap();
+                fs::write(dir.join("image_transcript.md"), "> Beach snapshot.\n").unwrap();
+                fs::write(
+                    dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+                    json!({"status": status}).to_string(),
+                )
+                .unwrap();
+                let withheld = source == "photos" && status == "pending";
+                let seen = read_segment_artifacts(root, day, stream, segment, "personal");
+                assert_eq!(seen.image_caption.is_empty(), withheld, "{stream} {status}");
+                assert_eq!(seen.has_media, !withheld, "{stream} {status}");
+                for story in [json!(null), json!({"body": "Morning walk."})] {
+                    let row = json!({"stream": stream, "segments": [segment], "story": story});
+                    let row = row.as_object().unwrap();
+                    let (text, _, has_media) =
+                        extract_row_fallback_summary(root, row, day, "personal", 200);
+                    assert_eq!(has_media, !withheld, "{stream} {status} {story}");
+                    assert!(!withheld || !text.contains("Beach"), "{text}");
+                }
+            }
+        }
     }
 
     #[test]
