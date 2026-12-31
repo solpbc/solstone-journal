@@ -2655,6 +2655,13 @@
     let left = ctx.place?.entry || null;
     let leftPicks = ctx.place?.picks || null;
     const audioUrl = audio => audio.dataset.audioUrl || audio.dataset.src || '';
+    const tabSeconds = new Map();
+
+    function setPausedSecond(audio, second) {
+      audio._keptSecond = second;
+      if (audio._probingFrom != null) audio._probingFrom = second;
+      else audio.currentTime = second;
+    }
 
     function entryNow() {
       const pane = selectedSegment && tabPanes[activeTab];
@@ -2679,9 +2686,7 @@
       was.outputs.forEach(i => outputs[i]?.click());
       pane.querySelectorAll('audio').forEach(audio => {
         const heard = was.heard.find(({ url }) => url === audioUrl(audio));
-        if (!heard) return;
-        audio._keptSecond = heard.at;
-        audio.currentTime = heard.at;
+        if (heard) setPausedSecond(audio, heard.at);
       });
     }
 
@@ -3334,10 +3339,19 @@
       });
 
       let pane = tabPanes[tabId];
-      Object.values(tabPanes).forEach(existingPane => {
-        if (existingPane !== pane) stopAllAudioIn(existingPane);
-        existingPane.classList.remove('active');
-      });
+      // Only the tab being left knows the latest position. Keep it through
+      // tabs without sound, until this entry's panes are replaced.
+      const leaving = tabPanes[activeTab];
+      if (!leaving) tabSeconds.clear();
+      else {
+        leaving.querySelectorAll('audio').forEach(audio => {
+          audio._cancelPendingSeek?.();
+          audio.pause();
+          const url = audioUrl(audio);
+          if (url) tabSeconds.set(url, audio._probingFrom ?? audio.currentTime);
+        });
+        leaving.classList.remove('active');
+      }
       if (!pane) {
         pane = document.createElement('div');
         pane.className = 'tr-tab-pane';
@@ -3442,6 +3456,10 @@
         }
       }
 
+      pane.querySelectorAll('audio').forEach(audio => {
+        const second = tabSeconds.get(audioUrl(audio));
+        if (second != null) setPausedSecond(audio, second);
+      });
       pane.classList.add('active');
       collapseLongPreBlocks(pane);
       // A link's moment was cued while this pane was still hidden.
@@ -4741,7 +4759,6 @@
 
     function createGlowAudioController(audioEl, paneEl) {
       let seekSeq = 0;
-      let pendingMetaCleanup = null;
       let currentSrc = audioEl.dataset.src || audioEl.src || '';
 
       const setActiveEntry = (activeEntry) => {
@@ -4773,10 +4790,7 @@
         seekTo(url, seekMs, activeEntry) {
           if (!url || !audioEl) return;
           const seq = ++seekSeq;
-          if (pendingMetaCleanup) {
-            pendingMetaCleanup();
-            pendingMetaCleanup = null;
-          }
+          audioEl._cancelPendingSeek?.();
           panel.querySelectorAll('audio').forEach(other => {
             if (other !== audioEl && !other.paused && typeof other.pause === 'function') {
               other.pause();
@@ -4814,11 +4828,14 @@
           } else {
             const onMeta = () => {
               audioEl.removeEventListener('loadedmetadata', onMeta);
-              pendingMetaCleanup = null;
+              audioEl._cancelPendingSeek = null;
               applySeek();
             };
             audioEl.addEventListener('loadedmetadata', onMeta, { once: true });
-            pendingMetaCleanup = () => audioEl.removeEventListener('loadedmetadata', onMeta);
+            audioEl._cancelPendingSeek = () => {
+              audioEl.removeEventListener('loadedmetadata', onMeta);
+              audioEl._cancelPendingSeek = null;
+            };
           }
         },
       };
@@ -5504,7 +5521,7 @@
         }
         next.currentTime = playing.at;
         // Finding the length of a file without one seeks, then returns here.
-        tabPanes[activeTab]._speechCueSeconds = playing.at;
+        next._speechCueSeconds = playing.at;
         next.playbackRate = playing.rate;
         next.play()?.catch?.(() => {});
       }
@@ -7213,7 +7230,7 @@
         + '</div></div>';
     }
 
-    function wireAudioLoadedMetadata(audioEl, targetEl) {
+    function wireAudioLoadedMetadata(audioEl) {
       if (!audioEl || audioEl.dataset.speechMetaWired === 'true') return;
       audioEl.dataset.speechMetaWired = 'true';
       audioEl.addEventListener('loadedmetadata', () => {
@@ -7224,10 +7241,12 @@
           if (!Number.isFinite(audioEl.duration) || audioEl.duration === 0) {
             return;
           }
-          audioEl.currentTime = audioEl._keptSecond ?? targetEl?._speechCueSeconds ?? 0;
+          audioEl.currentTime = audioEl._probingFrom;
+          audioEl._probingFrom = null;
           audioEl.removeEventListener('durationchange', handleDurationChange);
         };
         audioEl.addEventListener('durationchange', handleDurationChange);
+        audioEl._probingFrom = audioEl._keptSecond ?? audioEl._speechCueSeconds ?? audioEl.currentTime;
         audioEl.currentTime = 1e7;
       }, { once: true });
     }
@@ -7235,7 +7254,7 @@
     function wireSegmentAudioPlayer(audioEl, targetEl) {
       if (!audioEl || audioEl.dataset.speechWired === 'true') return;
       audioEl.dataset.speechWired = 'true';
-      wireAudioLoadedMetadata(audioEl, targetEl);
+      wireAudioLoadedMetadata(audioEl);
 
       audioEl.addEventListener('timeupdate', () => {
         const currentSrc = audioEl.getAttribute('src')
@@ -8322,7 +8341,7 @@
         const legacyPlayerHtml = (showAudio && isLegacyAudioPlayable(data)) ? formatLegacyAudioPlayerHtml(data) : '';
         if (showAudio && !showScreen && !showImage && dataState.audio && dataState.audio !== 'analyzed') {
           targetEl.innerHTML = legacyPlayerHtml + renderDataStateAffordance('audio', dataState.audio, data);
-          if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
+          if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'));
           return;
         }
         if (!showAudio && showScreen && !showImage && dataState.screen && dataState.screen !== 'analyzed') {
@@ -8340,7 +8359,7 @@
             .filter(Boolean);
           if (states.length > 0) {
             targetEl.innerHTML = legacyPlayerHtml + `<div class="tr-state-stack">${states.join('')}</div>`;
-            if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
+            if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'));
             return;
           }
         }
@@ -8354,7 +8373,7 @@
         };
         const emptyInfo = tabEmptyMap[tabType] || tabEmptyMap.transcript;
         targetEl.innerHTML = legacyPlayerHtml + window.SurfaceState.empty(emptyInfo);
-        if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
+        if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'));
         return;
       }
 
@@ -8374,7 +8393,6 @@
       targetEl._speechBaseTimestamp = chunks[0]?.timestamp || 0;
       targetEl._activeAudioEntry = null;
       targetEl._activeAudioPlayer = null;
-      targetEl._speechCueSeconds = null;
 
       const conversationHead = selectedSegment && showAudio && showScreen
         ? renderUnresolvedNotice(selectedSegment) + renderAlsoAtThisTime(selectedSegment)
@@ -8570,7 +8588,8 @@
         }
         targetAudio._keptSecond = undefined;
         targetAudio.currentTime = offsetSec;
-        targetEl._speechCueSeconds = play ? null : offsetSec;
+        targetAudio._speechCueSeconds = play ? null : offsetSec;
+        if (targetAudio._probingFrom != null) targetAudio._probingFrom = offsetSec;
         if (targetEl._activeAudioEntry && targetEl._activeAudioEntry !== entry) {
           targetEl._activeAudioEntry.classList.remove('tr-entry-active');
         }

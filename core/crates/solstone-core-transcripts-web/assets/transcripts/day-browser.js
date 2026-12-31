@@ -508,6 +508,10 @@
       const row = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
       row?.scrollIntoView({ block: 'nearest' });
       (row || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources') || root.querySelector('.tr-b-partial-retry'))?.focus({ preventScroll: true });
+      if (row) {
+        row._returnedAt = row.closest('.tr-b-scroll').scrollTop;
+        row.addEventListener('blur', () => { delete row._returnedAt; }, { once: true });
+      }
     }
 
     function focusFirst(...selectors) {
@@ -957,6 +961,7 @@
             const whole = wholeRow();
             for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
             whole?.scrollIntoView({ block: 'nearest' });
+            if (whole?._returnedAt != null) whole._returnedAt = whole.closest('.tr-b-scroll').scrollTop;
             lineControls();
           }
         } catch (err) {
@@ -1303,12 +1308,15 @@
         } else focusFirst('.tr-b-picks', '.tr-b-time');
       };
     }
-    // The row the keyboard is on, if all of it can be seen in the list. Rows get
-    // taller as their words arrive, and it is to stay whole.
+    // Keep a whole row in view as its words arrive, for keyboard focus and
+    // also on return by touch. Let go as soon as the owner scrolls on.
     function wholeRow() {
       const list = root.querySelector('.tr-b-scroll');
       const row = document.activeElement;
-      if (!list?.contains(row) || !row.matches('[data-row]:focus-visible')) return null;
+      if (!list?.contains(row)) return null;
+      if (row._returnedAt != null && row._returnedAt !== list.scrollTop) row._returnedAt = null;
+      if (row._returnedAt === null) return null;
+      if (row._returnedAt == null && !row.matches('[data-row]:focus-visible')) return null;
       const at = row.getBoundingClientRect();
       const { top } = list.getBoundingClientRect();
       return at.top >= top - 1 && at.bottom <= top + list.clientHeight + 1 ? row : null;

@@ -29,6 +29,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the memories view, switching between the transcript and audio tabs used to send you back to the start of a recording. now the recording pauses and keeps your place.
+- on a phone, when you went back to the list on the memories view, the photo you just closed could slide out of view as previews loaded. now it stays in view until you scroll.
 - when you open a place from search, the map now highlights the matching stop or readings when it can. if it can't tell which one you meant, it shows the day and tells you why. location results also leave out the repeated date unless it helps explain the match.
 - in the stats view, when you pick a day below a bar chart, the chart now outlines that day's bar.
 - when a saved week shows your agent a day with a memory, your journal no longer tells your agent the page is empty.

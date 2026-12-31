@@ -3221,6 +3221,47 @@ async function loadAtMoment(moment) {
   return { env, audio, entries, cued };
 }
 
+test('changing tabs keeps the latest second of the same recording, paused', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
+  const open = async key => {
+    click(findBrowseRow(env.doc, 'room', key));
+    await env.releasePendingSegmentGets('analyzed', {
+      audio_file: MOMENT_AUDIO, chunks: MOMENT_CHUNKS, md_files: { topics: 'notes' },
+    });
+    return env.doc.querySelector('#tr-tabpanel-transcript audio');
+  };
+  const choose = name => click(env.doc.querySelector(`#trTabs .tr-tab[data-tab="${name}"]`));
+  const transcript = await open('114500_300');
+  transcript.currentTime = 5.75;
+  choose('md-topics');
+  choose('audio');
+  const audio = env.doc.querySelector('#tr-tabpanel-audio audio');
+  assert.strictEqual(audio.currentTime, 5.75);
+  audio.dispatchEvent({ type: 'loadedmetadata' });
+  choose('transcript');
+  assert.strictEqual(transcript.currentTime, 5.75, 'the duration probe is not a position');
+  choose('audio');
+  audio.duration = 300;
+  audio.dispatchEvent({ type: 'durationchange' });
+  assert.strictEqual(audio.currentTime, 5.75);
+  assert.ok(!audio._playing);
+  audio.currentTime = 23;
+  choose('transcript');
+  assert.strictEqual(transcript.currentTime, 23);
+  assert.ok(!transcript._playing);
+  transcript.currentTime = 0;
+  choose('audio');
+  assert.strictEqual(audio.currentTime, 0);
+  audio.currentTime = 9;
+  audio.dataset.audioUrl = 'different.wav';
+  choose('transcript');
+  assert.strictEqual(transcript.currentTime, 0);
+  transcript.currentTime = 17;
+  choose('md-topics');
+  click(env.doc.querySelector('.tr-b-back'));
+  assert.strictEqual((await open('115500_300')).currentTime, 0);
+});
+
 test('a linked moment cues its line without playing and stays in the address', async () => {
   // The second a line starts on.
   let page = await openAtMoment('/114730');
@@ -3297,6 +3338,14 @@ test('coming back to a recording opens what was open in it, its player set where
   state.entry.key = '101500_300';
   const other = await open(state);
   assert.strictEqual(other.audio.currentTime, 0);
+});
+
+test('leaving a linked recording during its first duration probe keeps the cue', async () => {
+  const { env, audio } = await openAtMoment('/114730');
+  audio.dispatchEvent({ type: 'loadedmetadata' });
+  assert.strictEqual(audio.currentTime, 1e7);
+  click(env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]'));
+  assert.strictEqual(env.doc.querySelector('#tr-tabpanel-audio audio').currentTime, 140);
 });
 
 test('a linked moment survives the duration fix-up, and another moment cues again', async () => {
@@ -6738,6 +6787,39 @@ test('an hour beside the list is brought into view when the keyboard reaches it,
   }
 });
 
+test('returning by touch keeps the row whole as previews arrive until the owner scrolls on', async () => {
+  for (const [scrollOn, byKey] of [[false, false], [true, false], [true, true]]) {
+    let answer;
+    const live = { segments: [recordingAt('091000_300', '09:10', '09:15')] };
+    const env = await memoriesOf(live, '?view=list&from=540', {
+      visibleTiles: true,
+      previewAnswer: picks => new Promise(done => {
+        answer = () => done(picks.map(([stream, key]) => ({ stream, key, lines: [{ text: 'words' }] })));
+      }),
+    });
+    click(memoryRows(env)[0]);
+    await env.releasePendingSegmentGets('analyzed');
+    answer = null;
+    click(env.doc.querySelector('.tr-b-back'));
+    const row = memoryRows(env)[0];
+    assert.strictEqual(env.doc.activeElement, row);
+    const list = env.doc.querySelector('.tr-b-scroll');
+    list.clientHeight = 120;
+    list.getBoundingClientRect = () => ({ top: 100, bottom: 220 });
+    row.getBoundingClientRect = () => ({ top: 150, bottom: 210 });
+    const matches = row.matches;
+    row.matches = function (selector) { return (byKey || !selector.includes(':focus-visible')) && matches.call(this, selector); };
+    if (scrollOn) list.scrollTop += 10;
+    const brought = [];
+    row.scrollIntoView = how => brought.push(how.block);
+    for (let i = 0; i < 100 && !answer; i++) await new Promise(r => setTimeout(r, 10));
+    answer();
+    for (let i = 0; i < 100 && !row.textContent.includes('words'); i++) await new Promise(r => setTimeout(r, 10));
+    assert.ok(row.textContent.includes('words'));
+    assert.deepStrictEqual(brought, scrollOn ? [] : ['nearest']);
+  }
+});
+
 test('the row the keyboard is on stays whole in the list as the rows are filled in', async () => {
   // How it stands in a list from 100 to 220 before the words arrive, and whether the keyboard put focus there.
   for (const [what, top, bottom, byKey, stays] of [
@@ -8263,12 +8345,9 @@ test('playing audio stops cleanly when source disappears, moves to Trash/purged,
   assert.strictEqual(audio3._playing, false, 'disposing view pauses active audio');
 });
 
-test('multi-source independence, statement seek, timeupdate isolation, wait states, and dark baseline zero optional fetches', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
-  const pills = [findBrowseRow(env.doc, 'room', '114500_300'), findBrowseRow(env.doc, 'room', '115500_300')];
-  pills[0].dispatchEvent({ type: 'click' });
+function micAndLoopback() {
   const loopbackUrl = '/app/transcripts/api/serve_file/20200115/room/114500_300/loopback_audio.wav';
-  env.segmentGetRequests.at(-1).resolve('analyzed', {
+  return {
     chunks: [
       { type: 'audio', time: '11:45:02', timestamp: 2000, audio_url: loopbackUrl, audio_origin: 0, text: 'hello' },
       { type: 'audio', time: '11:45:28', timestamp: 28090, audio_url: loopbackUrl, audio_origin: 0, text: 'నష్టం' },
@@ -8295,7 +8374,29 @@ test('multi-source independence, statement seek, timeupdate isolation, wait stat
       ],
       retarget_options: sampleRetargetOptions(),
     },
-  });
+  };
+}
+
+test('a linked line in one source never moves the other player during a tab change', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660&stream=room#114500_300/transcript/114528');
+  await env.releasePendingSegmentGets('analyzed', micAndLoopback());
+  const player = (tab, id) => env.doc.querySelectorAll('#tr-tabpanel-' + tab + ' audio').find(a => a.dataset.sourceId === id);
+  const mic = player('transcript', 'mic_audio.wav');
+  assert.strictEqual(player('transcript', 'loopback_audio.wav').currentTime, 28.09);
+  mic.dispatchEvent({ type: 'loadedmetadata' });
+  click(env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]'));
+  assert.strictEqual(player('audio', 'mic_audio.wav').currentTime, 0);
+  assert.strictEqual(player('audio', 'loopback_audio.wav').currentTime, 28.09);
+  mic.duration = 300;
+  mic.dispatchEvent({ type: 'durationchange' });
+  assert.strictEqual(mic.currentTime, 0);
+});
+
+test('multi-source independence, statement seek, timeupdate isolation, wait states, and dark baseline zero optional fetches', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
+  const pills = [findBrowseRow(env.doc, 'room', '114500_300'), findBrowseRow(env.doc, 'room', '115500_300')];
+  pills[0].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('analyzed', micAndLoopback());
   await new Promise((r) => setTimeout(r, 15));
 
   const pane = env.doc.querySelector('#tr-tabpanel-transcript');
@@ -9297,6 +9398,18 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   audioEl.dispatchEvent({ type: 'loadedmetadata' });
   await new Promise(setImmediate);
   assert.strictEqual(playCalls, 1, 'late loadedmetadata on inactive tab never starts ghost playback');
+
+  const glowTab = env.doc.getElementById('trTabs').querySelector('[data-tab="glow"]');
+  click(glowTab);
+  audioEl.readyState = 0;
+  click(entries[1]);
+  click(audioTab);
+  click(glowTab);
+  audioEl.readyState = 1;
+  audioEl.dispatchEvent({ type: 'loadedmetadata' });
+  await new Promise(setImmediate);
+  assert.strictEqual(playCalls, 1, 'returning before metadata arrives does not restart playback');
+  click(audioTab);
 
   // Audio tab renders one player per distinct clip with audio.clip.at labels.
   const audioPane = panel.querySelector('#tr-tabpanel-audio');
