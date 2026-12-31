@@ -14,6 +14,7 @@ use jiff::civil::Time;
 use jiff::tz::TimeZone;
 use serde_json::Value;
 use solstone_core_entity::read_named_identity_groups;
+use solstone_core_facets::activity_people::ActivityPeople;
 use solstone_core_facets::{
     ActivityMediaCorrectionAction, ActivityMediaLink, ActivityMediaOrigin, ActivityMediaRelation,
     ActivityRecord, is_eligible_non_media_activity, list_admissible_activity_facets,
@@ -84,6 +85,8 @@ pub struct CandidateActivity {
     pub segment_text: Option<String>,
     pub location_hint: Option<String>,
     pub people_names: Vec<String>,
+    /// Those of `people_names` that must stay out of a prompt.
+    pub withheld_names: BTreeSet<String>,
     pub people_entity_ids: BTreeSet<String>,
     pub segments: Vec<String>,
     /// UTC half-open intervals `[start, end)` for resolved segments with unambiguous clock.
@@ -121,6 +124,9 @@ pub struct DayDiscovery {
     pub active_stills: Vec<VisualStillObservation>,
     /// Indexes into `active_stills` whose location hint must stay out of a prompt.
     pub withheld_locations: BTreeSet<usize>,
+    /// The people seen in a photo, by id, and the names noted for one that must
+    /// stay out of a prompt.
+    pub withheld_people: BTreeSet<String>,
     /// Map from `active_stills` index to sorted candidate pairs requiring talent judgment.
     pub talent_candidates: BTreeMap<usize, Vec<CandidatePair>>,
     /// Zero-thought deterministic links (`D1`, and `D2` when `d2_enabled`).
@@ -131,7 +137,8 @@ pub struct DayDiscovery {
     pub all_eligible_still_keys: BTreeSet<VisualStillKey>,
     /// Stills skipped now because they are `Pending`/`TransientFailure`/`ThinkingOff` w/o caption.
     pub deferred_still_keys: BTreeSet<VisualStillKey>,
-    /// Non-blocked entity display names used to annotate depicted profile-pic matches.
+    /// Entity display names used to annotate depicted profile-pic matches, those
+    /// of hidden people too: `withheld_people` says which to leave out.
     pub entity_names: BTreeMap<String, String>,
     /// False when `indexer/journal.sqlite` existed but failed/was busy during FTS5 lookup.
     pub fts_complete: bool,
@@ -436,6 +443,7 @@ fn local_clock_label(segments: &[String]) -> String {
 fn build_candidate_activity(
     journal_root: &Path,
     owner_tz: &TimeZone,
+    people: &ActivityPeople,
     facet: &str,
     day: &str,
     row: &ActivityRecord,
@@ -492,19 +500,26 @@ fn build_candidate_activity(
     };
 
     let mut people_names = Vec::new();
+    let mut shown_names = BTreeSet::new();
     let mut people_entity_ids = BTreeSet::new();
     if let Some(arr) = row.get("participation").and_then(Value::as_array) {
         for p in arr.iter().filter_map(Value::as_object) {
-            if let Some(eid) = clean_opt(p.get("entity_id").and_then(Value::as_str)) {
-                people_entity_ids.insert(eid);
+            let eid = clean_opt(p.get("entity_id").and_then(Value::as_str));
+            if let Some(name) = clean_opt(p.get("name").and_then(Value::as_str)) {
+                if !people.hides_person(Some(facet), &name, eid.as_deref()) {
+                    shown_names.insert(name.clone());
+                }
+                if !people_names.contains(&name) {
+                    people_names.push(name);
+                }
             }
-            if let Some(name) = clean_opt(p.get("name").and_then(Value::as_str))
-                && !people_names.contains(&name)
-            {
-                people_names.push(name);
-            }
+            people_entity_ids.extend(eid);
         }
     }
+    let withheld_names = (people_names.iter())
+        .filter(|name| !shown_names.contains(*name))
+        .cloned()
+        .collect();
 
     let (sense_summary, segment_text, location_hint) =
         read_activity_segment_context(journal_root, day, stream.as_deref(), &segments);
@@ -555,6 +570,7 @@ fn build_candidate_activity(
         segment_text,
         location_hint,
         people_names,
+        withheld_names,
         people_entity_ids,
         segments,
         segment_intervals_utc: intervals,
@@ -596,6 +612,22 @@ fn withheld_locations(journal_root: &Path, stills: &[VisualStillObservation]) ->
         })
         .map(|(index, _)| index)
         .collect()
+}
+
+/// The people seen in these photos, by id, and the names noted for them that
+/// must not be told to a model: whoever the owner hid, or everyone when that
+/// can't be read. A photo is in no one facet, so what any facet hides counts.
+/// Whoever is seen is a person; what was noted can be a thing.
+fn withheld_people(people: &ActivityPeople, stills: &[VisualStillObservation]) -> BTreeSet<String> {
+    let seen = stills
+        .iter()
+        .flat_map(|still| &still.depicted_face_entity_ids)
+        .filter(|id| people.hides_person(None, "", Some(id)));
+    let noted = stills
+        .iter()
+        .flat_map(|still| &still.sense_entities)
+        .filter(|name| people.hides(None, name, None));
+    seen.chain(noted).cloned().collect()
 }
 
 fn shared_literal_tokens(
@@ -750,6 +782,7 @@ pub fn discover_day(
 ) -> Result<DayDiscovery, String> {
     let owner_tz = solstone_core_journal_config::owner_zone(journal_root);
     let entity_names = load_entity_names(journal_root);
+    let people = ActivityPeople::load(journal_root);
     let window_secs = i64::from(window_min).saturating_mul(60);
 
     // 1. Load live eligible non-media activities on `day` from declared admissible facets.
@@ -767,7 +800,8 @@ pub fn discover_day(
             }
         };
         for row in &rows {
-            if let Some(cand) = build_candidate_activity(journal_root, &owner_tz, &facet, day, row)
+            if let Some(cand) =
+                build_candidate_activity(journal_root, &owner_tz, &people, &facet, day, row)
             {
                 activities.push(cand);
             }
@@ -861,6 +895,7 @@ pub fn discover_day(
     }
 
     let withheld_locations = withheld_locations(journal_root, &active_stills);
+    let withheld_people = withheld_people(&people, &active_stills);
 
     // 5. Pair discovery + conservative deterministic rules D1 and D2.
     let mut deterministic_links = BTreeMap::<(String, String), Vec<ActivityMediaLink>>::new();
@@ -1013,6 +1048,7 @@ pub fn discover_day(
         activities,
         active_stills,
         withheld_locations,
+        withheld_people,
         talent_candidates,
         deterministic_links,
         deterministic_still_keys,

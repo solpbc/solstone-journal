@@ -218,9 +218,31 @@ impl ActivityPeople {
 
     /// Whether a name on an activity in `facet` is, or may be, of someone or
     /// something the owner hid. The owner, a company and somebody deleted aren't.
+    /// A name that something visible has too isn't: nothing says which it's of.
     ///
     /// Without a facet, what any facet hides counts.
     pub fn hides(&self, facet: Option<&str>, written: &str, entity_id: Option<&str>) -> bool {
+        self.hides_as(facet, written, entity_id, None)
+    }
+
+    /// [`Self::hides`] for the name of someone, such as who took part. A visible
+    /// place of that name says nothing about them.
+    pub fn hides_person(
+        &self,
+        facet: Option<&str>,
+        written: &str,
+        entity_id: Option<&str>,
+    ) -> bool {
+        self.hides_as(facet, written, entity_id, Some("Person"))
+    }
+
+    fn hides_as(
+        &self,
+        facet: Option<&str>,
+        written: &str,
+        entity_id: Option<&str>,
+        entity_type: Option<&str>,
+    ) -> bool {
         let (written, entity_id) = trimmed(written, entity_id);
         let Some(entities) = &self.entities else {
             return true;
@@ -231,7 +253,7 @@ impl ActivityPeople {
             Some(Whose::Place | Whose::NoRecord) | None => [Some(written), entity_id]
                 .into_iter()
                 .flatten()
-                .any(|name| self.withholds(entities, facet, name, None)),
+                .any(|name| self.withholds(entities, facet, name, entity_type)),
         }
     }
 

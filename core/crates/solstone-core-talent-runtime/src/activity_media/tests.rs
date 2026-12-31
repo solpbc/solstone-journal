@@ -3268,3 +3268,162 @@ mod hidden_places {
         assert!(!sent.contains("39.75"), "{sent}");
     }
 }
+
+/// Which people a prompt names, by who the owner hid.
+mod hidden_people {
+    use super::super::cluster::PlannedCluster;
+    use super::*;
+
+    const DAY: &str = "20261115";
+
+    fn entity(root: &Path, id: &str, name: &str, aka: &[&str], hidden: bool) {
+        let folder = root.join("entities").join(id);
+        fs::create_dir_all(&folder).unwrap();
+        let value =
+            json!({"id": id, "name": name, "aka": aka, "type": "Person", "blocked": hidden});
+        fs::write(folder.join("entity.json"), value.to_string()).unwrap();
+    }
+
+    /// A meeting with Ada and Bob in it, and a photo of both taken during it.
+    /// Someone else the photo shows has no record left, only their id.
+    fn journal(root: &Path) {
+        init_journal(root, "UTC");
+        entity(root, "ada_lark", "Ada Lark", &[], false);
+        entity(root, "bob_finch", "Bob Finch", &["Finchy"], false);
+        entity(root, "cleo", "Cleo Reed", &["cleo_r"], false);
+        let visit = json!({
+            "id": "a_visit", "title": "site visit", "stream": "watch",
+            "activity": "meeting", "segments": ["140000_1800"],
+            "participation": [
+                {"name": "Ada Lark", "entity_id": "ada_lark", "role": "attendee"},
+                {"name": "Robbie", "entity_id": "bob_finch", "role": "attendee"},
+                {"name": "Finchy", "role": "mentioned"},
+            ],
+        });
+        write_activity_rows(root, "work", DAY, &[visit]);
+        write_photo(
+            root,
+            DAY,
+            "import.image",
+            "140500_1",
+            b"three of them",
+            Some("2026-11-15T14:05:00Z"),
+            Some(0),
+            "capture",
+            PhotoTimeProvenance::Exif,
+            PhotoObservationState::Ready,
+            Some("Three people at a doorway"),
+            None,
+            Some("the doorway"),
+            &["bob_finch", "cleo_r"],
+            true,
+        );
+        let talents = root.join("chronicle").join(DAY).join("import.image");
+        let talents = talents.join("140500_1").join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        let noted = json!({"entities": [{"name": "Bob Finch"}, {"name": "Ada Lark"}]});
+        fs::write(talents.join("sense.json"), noted.to_string()).unwrap();
+    }
+
+    fn group(root: &Path) -> PlannedCluster {
+        let at = "2026-11-15T15:00:00Z";
+        let plan = plan_day_media(root, DAY, DEFAULT_WINDOW_MIN, None, None, D2_ENABLED, at);
+        let mut plan = plan.unwrap();
+        assert_eq!(plan.clusters.len(), 1);
+        plan.clusters.remove(0)
+    }
+
+    const BOB: [&str; 4] = ["Bob Finch", "bob_finch", "Robbie", "Finchy"];
+
+    #[test]
+    fn nobody_hidden_is_named_to_the_model_and_no_settled_day_is_matched_again() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        let open = group(root);
+        for shown in ["Robbie", "Finchy", "Bob Finch", "cleo_r"] {
+            assert!(open.packet_text.contains(shown), "{}", open.packet_text);
+        }
+        assert!(open.packet_text.contains("depicted_person_overlap"));
+
+        entity(root, "bob_finch", "Bob Finch", &["Finchy"], true);
+        entity(root, "cleo", "Cleo Reed", &["cleo_r"], true);
+        let shut = group(root);
+        for hidden in BOB.iter().chain(&["cleo_r", "depicted_person"]) {
+            assert!(
+                !shut.packet_text.contains(hidden),
+                "{hidden}: {}",
+                shut.packet_text
+            );
+        }
+        // The rest is still there to match.
+        assert!(shut.packet_text.contains("participants: Ada Lark\n"));
+        assert!(shut.packet_text.contains("entities=Ada Lark\n"));
+        assert!(shut.packet_text.contains("the doorway"));
+        assert_eq!(shut.fingerprint, open.fingerprint);
+        assert_eq!(shut.cluster_key, open.cluster_key);
+    }
+
+    #[test]
+    fn someone_hidden_isnt_shown_for_a_place_that_has_their_name() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        entity(root, "austin", "Austin", &[], true);
+        let place = json!({"id": "austin_tx", "name": "Austin", "type": "Place"});
+        let folder = root.join("entities").join("austin_tx");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("entity.json"), place.to_string()).unwrap();
+        let visit = json!({
+            "id": "a_visit", "title": "site visit", "stream": "watch",
+            "activity": "meeting", "segments": ["140000_1800"],
+            "participation": [
+                {"name": "Ada Lark", "entity_id": "ada_lark", "role": "attendee"},
+                {"name": "Austin", "role": "mentioned"},
+            ],
+        });
+        write_activity_rows(root, "work", DAY, &[visit]);
+        let packet = group(root).packet_text;
+        assert!(packet.contains("participants: Ada Lark\n"), "{packet}");
+        // Noted for the photo, it can be the place.
+        let sense = "chronicle/20261115/import.image/140500_1/talents/sense.json";
+        let noted = json!({"entities": [{"name": "Austin"}]});
+        fs::write(root.join(sense), noted.to_string()).unwrap();
+        let packet = group(root).packet_text;
+        assert!(packet.contains("entities=Austin\n"), "{packet}");
+        assert!(packet.contains("participants: Ada Lark\n"), "{packet}");
+    }
+
+    #[test]
+    fn no_one_is_named_to_the_model_while_nobody_can_say_who_is_hidden() {
+        let tmp = tempdir().unwrap();
+        let root = tmp.path();
+        journal(root);
+        fs::write(
+            root.join("entities").join("bob_finch").join("entity.json"),
+            "{",
+        )
+        .unwrap();
+        let one = group(root);
+        for unknown in ["bob_finch", "Robbie", "Bob Finch"] {
+            assert!(
+                !one.packet_text.contains(unknown),
+                "{unknown}: {}",
+                one.packet_text
+            );
+        }
+        assert!(one.packet_text.contains("participants: Ada Lark"));
+
+        fs::remove_dir_all(root.join("entities")).unwrap();
+        fs::write(root.join("entities"), "not a folder").unwrap();
+        let none = group(root);
+        for unknown in BOB.iter().chain(&["Ada Lark", "cleo_r"]) {
+            assert!(
+                !none.packet_text.contains(unknown),
+                "{unknown}: {}",
+                none.packet_text
+            );
+        }
+        assert!(none.packet_text.contains("the doorway"));
+    }
+}

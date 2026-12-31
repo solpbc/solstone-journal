@@ -289,6 +289,20 @@ fn only_what_the_owner_hid_is_hidden_from_a_list_of_names() {
     ] {
         assert!(!hides(name), "{name}");
     }
+    // A person isn't the visible place that has their name.
+    entity(
+        root.path(),
+        "austin",
+        json!({"name": "Austin", "blocked": true}),
+    );
+    entity(
+        root.path(),
+        "austin_tx",
+        json!({"name": "Austin", "type": "Place"}),
+    );
+    let people = ActivityPeople::load(root.path());
+    assert!(!people.hides(Some("work"), "Austin", None));
+    assert!(people.hides_person(Some("work"), "Austin", None));
     assert!(people.hides(Some("work"), "Robert", Some("bob_finch")));
     assert!(!people.hides(Some("work"), "Bob Finch", Some("ada")));
     // A place the owner hid doesn't hide a person of that name.

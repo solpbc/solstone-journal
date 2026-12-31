@@ -169,7 +169,8 @@ fn compute_cluster_fingerprint(
                 "cat": s.content_category,
                 "belonging": s.belonging_class,
                 // As recorded, even when the prompt leaves it out: hiding or
-                // showing a place must not match settled days again.
+                // showing a place or a person must not match settled days
+                // again. So are the names here and on the activities.
                 "loc": s.location_hint,
             })
         })
@@ -303,6 +304,11 @@ fn render_packet(
                 let Some(ah) = act_handle_map.get(&p.activity_idx) else {
                     continue;
                 };
+                // Someone hidden is no reason to match the two.
+                let shared_face_ids: Vec<String> = (p.shared_face_ids.iter())
+                    .filter(|id| !discovery.withheld_people.contains(*id))
+                    .cloned()
+                    .collect();
                 let delta_s = format_delta(p.signed_delta_secs, p.tier.as_str());
                 let mut flags = Vec::new();
                 if p.same_device_prefix {
@@ -314,7 +320,7 @@ fn render_packet(
                 if !p.shared_tokens.is_empty() {
                     flags.push("shared_token");
                 }
-                if !p.shared_face_ids.is_empty() {
+                if !shared_face_ids.is_empty() {
                     flags.push("depicted_person_overlap");
                 }
                 let flag_str = if flags.is_empty() {
@@ -332,7 +338,7 @@ fn render_packet(
                     same_device_prefix: p.same_device_prefix,
                     shared_facet: p.shared_facet,
                     shared_tokens: p.shared_tokens.clone(),
-                    shared_face_ids: p.shared_face_ids.clone(),
+                    shared_face_ids,
                 });
             }
         }
@@ -375,29 +381,25 @@ fn render_packet(
         if !s.sense_topics.is_empty() {
             hints.push(format!("topics={}", s.sense_topics.join(", ")));
         }
-        if !s.sense_entities.is_empty() {
-            hints.push(format!("entities={}", s.sense_entities.join(", ")));
+        let shown = |name: &&String| !discovery.withheld_people.contains(*name);
+        let noted: Vec<&str> = (s.sense_entities.iter().filter(shown))
+            .map(String::as_str)
+            .collect();
+        if !noted.is_empty() {
+            hints.push(format!("entities={}", noted.join(", ")));
         }
         if !hints.is_empty() {
             push_anchor("sense", "still.sense", "sense_hints", &hints.join("; "));
         }
-        if !s.depicted_face_entity_ids.is_empty() {
-            let names: Vec<String> = s
-                .depicted_face_entity_ids
-                .iter()
-                .map(|id| {
-                    discovery
-                        .entity_names
-                        .get(id)
-                        .cloned()
-                        .unwrap_or_else(|| id.clone())
-                })
-                .collect();
+        let depicted: Vec<&str> = (s.depicted_face_entity_ids.iter().filter(shown))
+            .map(|id| discovery.entity_names.get(id).unwrap_or(id).as_str())
+            .collect();
+        if !depicted.is_empty() {
             push_anchor(
                 "face",
                 "still.depicted_person",
                 "depicted_person (visual match, not attendance)",
-                &names.join(", "),
+                &depicted.join(", "),
             );
         }
         if let Some(loc) = s.location_hint.as_deref()
@@ -453,12 +455,16 @@ fn render_packet(
         if let Some(sense) = a.sense_summary.as_deref() {
             push_anchor("sense", "activity.sense", "sense_summary", sense);
         }
-        if !a.people_names.is_empty() {
+        let people: Vec<&str> = (a.people_names.iter())
+            .filter(|name| !a.withheld_names.contains(*name))
+            .map(String::as_str)
+            .collect();
+        if !people.is_empty() {
             push_anchor(
                 "people",
                 "activity.people",
                 "participants",
-                &a.people_names.join(", "),
+                &people.join(", "),
             );
         }
         if let Some(loc) = a.location_hint.as_deref() {
