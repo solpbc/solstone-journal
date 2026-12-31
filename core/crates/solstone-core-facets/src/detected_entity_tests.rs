@@ -13,10 +13,10 @@ use crate::store_tests::{
     TempDir, create_test_facet, write_facet_relationship, write_journal_entity,
 };
 use crate::{
-    DetectedEntityInput, FacetEntityWriteError, iter_detected_entity_names_since,
-    iter_detected_entity_names_since_strict, load_detected_entities_recent, read_detected_entities,
-    read_detected_entity_names_strict, save_detected_entity, update_detected_entity,
-    upsert_detection_segment,
+    DetectedEntityInput, FacetEntityWriteError, forget_segment_detections,
+    iter_detected_entity_names_since, iter_detected_entity_names_since_strict,
+    load_detected_entities_recent, read_detected_entities, read_detected_entity_names_strict,
+    save_detected_entity, update_detected_entity, upsert_detection_segment,
 };
 
 fn write_detected(root: &std::path::Path, facet: &str, day: &str, rows: &[Value]) {
@@ -830,5 +830,125 @@ fn names_since_does_not_deduplicate_rows_within_one_day() {
                 "20260101".to_owned()
             ),
         ]
+    );
+}
+
+/// The owner added one row and wrote the description of the other.
+#[test]
+fn upsert_keeps_the_owners_words() {
+    for row in [
+        json!({"id":"mina_okafor","type":"Person","name":"Mina Okafor","description":"My neighbour."}),
+        json!({"id":"mina_okafor","type":"Person","name":"Mina Okafor","description":"My neighbour.",
+            "described_by":"owner","segments":["a"]}),
+    ] {
+        let temporary = TempDir::new();
+        create_test_facet(temporary.path(), "scope");
+        write_detected(temporary.path(), "scope", "20260101", &[row]);
+        let mina = [input("Person", "Mina Okafor", "Spoke in the call.")];
+        upsert_detection_segment(temporary.path(), "scope", "20260101", "b", &mina).unwrap();
+        let rows = read_detected_entities(temporary.path(), "scope", "20260101").unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["description"], "My neighbour.");
+        // Nor do they go with a recording that no longer finds her.
+        for origin in ["a", "b"] {
+            forget_segment_detections(temporary.path(), "20260101", origin, &[], true).unwrap();
+        }
+        let rows = read_detected_entities(temporary.path(), "scope", "20260101").unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["description"], "My neighbour.");
+        assert!(rows[0].get("segments").is_none());
+    }
+}
+
+#[test]
+fn forgetting_a_recording_takes_it_out_of_each_row_its_new_look_does_not_list() {
+    let row = |kind: &str, name: &str, by: Option<&str>, segments: Value| {
+        let mut row = json!({"id":solstone_core_entity_matching::entity_slug(name),"type":kind,
+            "name":name,"description":"As it was."});
+        for (key, value) in [("described_by", json!(by)), ("segments", segments)] {
+            if !value.is_null() {
+                row[key] = value;
+            }
+        }
+        row
+    };
+    let gone = [
+        row("Person", "Tobias Fenn", Some("a"), json!(["a"])),
+        row("Tool", "Quill", None, json!([{"segment":"a"}])),
+        // The new look has the town, not the person.
+        row("Person", "Marlow", Some("a"), json!(["a"])),
+    ];
+    let same = [
+        row("Person", "Mina Okafor", Some("a"), json!(["a"])),
+        // Detection spelled it its own way.
+        row("Person", "Lena-Marsh", Some("a"), json!(["a"])),
+        row("Place", "Marlow", Some("a"), json!(["a"])),
+        row("Person", "Ines Vale", Some("b"), json!(["b"])),
+        row("Person", "Added By Hand", None, Value::Null),
+    ];
+    let narrowed = [
+        row("Company", "Cedar", Some("a"), json!(["a", "b"])),
+        row("Company", "Fox", Some("b"), json!(["a", "b"])),
+        row("Company", "Heron", Some("owner"), json!(["a", "b"])),
+        row("Company", "Lark", Some("owner"), json!(["a"])),
+    ];
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    let all: Vec<Value> = [&gone[..], &same[..], &narrowed[..]].concat();
+    for facet in ["scope", "other"] {
+        create_test_facet(root, facet);
+        write_detected(root, facet, "20260101", &all);
+    }
+    write_detected(root, "scope", "20260102", &all);
+    let listed = [
+        ("Person", "mina okafor"),
+        ("Person", "Lena Marsh"),
+        ("Place", "Marlow"),
+    ];
+    forget_segment_detections(root, "20260101", "a", &listed, true).unwrap();
+
+    let mut expected = same.to_vec();
+    let mut left = narrowed;
+    left[0]["description"] = json!("");
+    left[0].as_object_mut().unwrap().remove("described_by");
+    for row in &mut left[..3] {
+        row["segments"] = json!(["b"]);
+    }
+    left[3].as_object_mut().unwrap().remove("segments");
+    expected.extend(left);
+    for facet in ["scope", "other"] {
+        let rows = read_detected_entities(root, facet, "20260101").unwrap();
+        assert_eq!(rows.len(), expected.len(), "{rows:?}");
+        for row in &expected {
+            assert!(rows.contains(row), "{row} in {rows:?}");
+        }
+    }
+    assert_eq!(
+        read_detected_entities(root, "scope", "20260102").unwrap(),
+        all
+    );
+}
+
+/// While the day can't be locked, nothing is changed and the next try finishes.
+#[test]
+fn forgetting_a_recording_waits_for_a_day_it_cannot_lock() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    create_test_facet(root, "scope");
+    let row = json!({"id":"tobias_fenn","type":"Person","name":"Tobias Fenn","description":"","segments":["a"]});
+    write_detected(root, "scope", "20260101", &[row]);
+    let path = root.join("facets/scope/entities/20260101.jsonl");
+    let before = fs::read(&path).unwrap();
+    let lock = root.join("health/locks/facet-trust.lock");
+    let _ = fs::remove_file(&lock);
+    fs::create_dir_all(&lock).unwrap();
+    assert!(forget_segment_detections(root, "20260101", "a", &[], true).is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+    fs::remove_dir(&lock).unwrap();
+    forget_segment_detections(root, "20260101", "a", &[], true).unwrap();
+    assert!(
+        read_detected_entities(root, "scope", "20260101")
+            .unwrap()
+            .is_empty()
     );
 }

@@ -92,9 +92,10 @@ pub use declaration::{
 };
 pub use detected_entities::{
     DESCRIBED_BY, DetectedEntityInput, DetectionUpsertReport, detected_row_for,
-    detected_written_name, detections_naming, narrow_detections, prune_removed_detections,
-    read_detected_entities, read_detected_entities_strict, restore_detections, same_detected_rows,
-    save_detected_entity, update_detected_entity, upsert_detection_segment,
+    detected_written_name, detections_naming, forget_segment_detections, narrow_detections,
+    prune_removed_detections, read_detected_entities, read_detected_entities_strict,
+    restore_detections, same_detected_rows, save_detected_entity, update_detected_entity,
+    upsert_detection_segment,
 };
 pub use detected_entity_activity::{
     DetectedLinkRef, DetectedRecent, Namesakes, detected_days,

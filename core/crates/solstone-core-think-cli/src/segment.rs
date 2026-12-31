@@ -6759,8 +6759,8 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
 }
 
 /// Remove what an earlier result listed and `sense` says is no longer there: the
-/// people and things in `sense.md`, and the meeting's speakers. A result without
-/// those fields says nothing about them.
+/// people and things in `sense.md`, those detected from it, and the meeting's
+/// speakers. A result without those fields says nothing about them.
 fn remove_ended_lists<W: std::io::Write>(
     context: &ThinkContext,
     log: &mut RunLogWriter<W>,
@@ -6815,6 +6815,32 @@ fn remove_ended_lists<W: std::io::Write>(
     {
         context.checkpoint()?;
         remove(&talents.join("speakers.json"))?;
+    }
+    // A result carried over, or made from part of what was recorded, doesn't say
+    // who is no longer there.
+    if let Some(entities) = sense.get("entities").and_then(Value::as_array)
+        && !sense.contains_key("continuation_of")
+        && !sense.contains_key("partial_input")
+    {
+        fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
+            row.get(key).and_then(Value::as_str)
+        }
+        let listed: Vec<_> = entities
+            .iter()
+            .filter_map(|row| Some((text(row, "type").unwrap_or_default(), text(row, "name")?)))
+            .collect();
+        // A look is saved with its change record last, and only then does a
+        // detection start from it.
+        let looked_before = talents.join("change.json").exists();
+        context.checkpoint()?;
+        solstone_core_facets::forget_segment_detections(
+            &context.journal,
+            &context.day,
+            &solstone_core_journal_io::segment_origin(segment),
+            &listed,
+            looked_before,
+        )
+        .map_err(|error| error.to_string())?;
     }
     Ok(())
 }

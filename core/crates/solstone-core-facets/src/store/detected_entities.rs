@@ -283,7 +283,8 @@ fn strict_row_error(
 /// the other's, and so do a person and a place of one name. The shared slug
 /// stays their `id`, which is how entity review still weighs names together. A
 /// row whose stored id is not its name's slug also matches a detection of that
-/// id, as a renamed row always has. No row takes two detections.
+/// id, as a renamed row always has. No row takes two detections. What the owner
+/// wrote of a row stays.
 pub fn upsert_detection_segment(
     journal_root: &Path,
     facet_dir: &str,
@@ -355,6 +356,7 @@ pub fn upsert_detection_segment(
                 new.push(detection);
                 continue;
             };
+            let by_owner = described_by_owner(&rows[row_index]);
             let object = rows[row_index]
                 .as_object_mut()
                 .expect("detected reader returns objects");
@@ -363,11 +365,19 @@ pub fn upsert_detection_segment(
                 Value::String(detection.entity_type.clone()),
             );
             object.insert("name".to_owned(), Value::String(detection.name.clone()));
+            let described_by = if by_owner {
+                DESCRIBED_BY_OWNER
+            } else {
+                object.insert(
+                    "description".to_owned(),
+                    Value::String(detection.description.clone()),
+                );
+                segment
+            };
             object.insert(
-                "description".to_owned(),
-                Value::String(detection.description.clone()),
+                DESCRIBED_BY.to_owned(),
+                Value::String(described_by.to_owned()),
             );
-            object.insert(DESCRIBED_BY.to_owned(), Value::String(segment.to_owned()));
             object.insert(
                 "segments".to_owned(),
                 Value::Array(
@@ -441,6 +451,33 @@ fn row_origins(row: &Value) -> Vec<String> {
         .collect()
 }
 
+/// Whether a row's description is the owner's: they wrote it, or added the row,
+/// which then has no recordings.
+fn described_by_owner(row: &Value) -> bool {
+    row.get(DESCRIBED_BY).and_then(Value::as_str) == Some(DESCRIBED_BY_OWNER)
+        || row_origins(row).is_empty()
+}
+
+/// Leave a row only the recordings `left`. Its description goes too, unless one
+/// of them or the owner wrote it, since it may quote what went.
+fn keep_origins(row: &mut Value, left: Vec<String>) {
+    let object = row
+        .as_object_mut()
+        .expect("detected reader returns objects");
+    let described_by_left = object
+        .get(DESCRIBED_BY)
+        .and_then(Value::as_str)
+        .is_some_and(|by| by == DESCRIBED_BY_OWNER || left.iter().any(|origin| origin == by));
+    if !described_by_left {
+        object.insert("description".to_owned(), Value::String(String::new()));
+        object.remove(DESCRIBED_BY);
+    }
+    object.insert(
+        "segments".to_owned(),
+        Value::Array(left.into_iter().map(Value::String).collect()),
+    );
+}
+
 /// Take the recordings `gone` (chronicle-relative origins) out of one facet
 /// and day's detections, for the trash: each row loses them, and a row left
 /// with none goes. A row that keeps other recordings loses its description
@@ -463,7 +500,8 @@ pub fn narrow_detections(
     }
     let mut before = Vec::new();
     let mut changed = false;
-    let path = write_detected_entities(journal_root, facet_dir, day, |rows| {
+    let mode = DetectedEntityReadMode::Tolerant;
+    let path = write_detected_entities(journal_root, facet_dir, day, mode, |rows| {
         let mut next = Vec::with_capacity(rows.len());
         for row in rows.drain(..) {
             let origins = row_origins(&row);
@@ -481,23 +519,7 @@ pub fn narrow_detections(
                 continue;
             }
             let mut row = row;
-            let object = row
-                .as_object_mut()
-                .expect("detected reader returns objects");
-            let described_by_left = object
-                .get(DESCRIBED_BY)
-                .and_then(Value::as_str)
-                .is_some_and(|by| {
-                    by == DESCRIBED_BY_OWNER || left.iter().any(|origin| origin == by)
-                });
-            if !described_by_left {
-                object.insert("description".to_owned(), Value::String(String::new()));
-                object.remove(DESCRIBED_BY);
-            }
-            object.insert(
-                "segments".to_owned(),
-                Value::Array(left.into_iter().map(Value::String).collect()),
-            );
+            keep_origins(&mut row, left);
             next.push(row);
         }
         *rows = next;
@@ -507,6 +529,84 @@ pub fn narrow_detections(
         super::publication::publish_saved(journal_root, &path);
     }
     Ok(before)
+}
+
+/// Take the recording `origin` out of the rows its latest look doesn't list, in
+/// every facet's detections of `day`. `listed` has the type and name of each
+/// person and thing that look found. A row left with no recording goes, unless
+/// its description is the owner's: then it is as one they added.
+///
+/// `looked_before` says whether an earlier look at it was saved. Detections
+/// from that look may still be on their way, so this waits for them. Without
+/// one there can be none, and a busy lock holds nothing up.
+///
+/// A file that can't be read whole is left as it is, since a write would drop
+/// the lines that can't be read. Its error comes back after the other facets.
+pub fn forget_segment_detections(
+    journal_root: &Path,
+    day: &str,
+    origin: &str,
+    listed: &[(&str, &str)],
+    looked_before: bool,
+) -> Result<(), FacetEntityWriteError> {
+    // A detection may respell a listed name, and its row has that spelling.
+    let listed: Vec<_> = listed
+        .iter()
+        .map(|(kind, name)| (*kind, normalize_resolution_query(name), entity_slug(name)))
+        .collect();
+    let ended = |row: &Value| {
+        let (name, id) = (row_name_key(row), row.get("id").and_then(Value::as_str));
+        row_origins(row).iter().any(|from| from == origin)
+            && !listed.iter().any(|(kind, listed_name, slug)| {
+                (*listed_name == name || id == Some(slug.as_str()))
+                    && !types_apart(Some(kind), row_type(row))
+            })
+    };
+    // A detection reads its look and files its rows under this lock. Once it is
+    // held, the rows of an earlier look are all here or never will be.
+    let _filed = looked_before
+        .then(|| hold_facet_trust_lock(journal_root))
+        .transpose()?;
+    let mut result = Ok(());
+    let mut holding = Vec::new();
+    for facet_dir in super::list_facet_directories(journal_root)? {
+        match read_detected_entities(journal_root, &facet_dir, day) {
+            Ok(rows) if rows.iter().any(ended) => holding.push(facet_dir),
+            Ok(_) => {}
+            Err(error) => result = Err(error),
+        }
+    }
+    if holding.is_empty() {
+        return result;
+    }
+    let _trust = hold_facet_trust_lock(journal_root)?;
+    for facet_dir in holding {
+        let mode = DetectedEntityReadMode::Strict;
+        let written = write_detected_entities(journal_root, &facet_dir, day, mode, |rows| {
+            rows.retain_mut(|row| {
+                if !ended(row) {
+                    return true;
+                }
+                let mut left = row_origins(row);
+                left.retain(|from| from != origin);
+                if !left.is_empty() {
+                    keep_origins(row, left);
+                    return true;
+                }
+                let stays = described_by_owner(row);
+                if let Some(row) = row.as_object_mut().filter(|_| stays) {
+                    row.remove("segments");
+                }
+                stays
+            });
+            Ok(())
+        });
+        match written {
+            Ok(path) => super::publication::publish_saved(journal_root, &path),
+            Err(error) => result = Err(error),
+        }
+    }
+    result
 }
 
 /// Take the recordings the owner removed out of every day of `facet_dir`'s
@@ -725,7 +825,8 @@ fn modify_detected_entities<F>(
 where
     F: FnOnce(&mut Vec<Value>) -> Result<(), FacetEntityWriteError>,
 {
-    let path = write_detected_entities(journal_root, facet_dir, day, modify)?;
+    let mode = DetectedEntityReadMode::Tolerant;
+    let path = write_detected_entities(journal_root, facet_dir, day, mode, modify)?;
     super::publication::publish_saved(journal_root, &path);
     Ok(())
 }
@@ -734,13 +835,14 @@ fn write_detected_entities<F>(
     journal_root: &Path,
     facet_dir: &str,
     day: &str,
+    mode: DetectedEntityReadMode,
     modify: F,
 ) -> Result<std::path::PathBuf, FacetEntityWriteError>
 where
     F: FnOnce(&mut Vec<Value>) -> Result<(), FacetEntityWriteError>,
 {
     let _trust = hold_facet_trust_lock(journal_root)?;
-    let mut rows = read_detected_entities(journal_root, facet_dir, day)?;
+    let mut rows = read_detected_entities_with_mode(journal_root, facet_dir, day, mode)?;
     modify(&mut rows)?;
     for row in &mut rows {
         let object = row

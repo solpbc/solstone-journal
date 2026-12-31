@@ -602,6 +602,320 @@ fn search_drops_a_removed_list_even_when_the_run_stops_right_after() {
     assert!(!listed(&context));
 }
 
+/// A look at `segment` that lists `found`, each a `(facet, type, name)`.
+fn look(found: &[(&str, &str, &str)]) -> Value {
+    serde_json::json!({"density":"active","content_type":"work","activity_summary":"Talked.",
+        "facets":found.iter().map(|(facet, _, _)| serde_json::json!({"facet":facet,"level":"high"})).collect::<Vec<_>>(),
+        "entities":found.iter().map(|(facet, kind, name)| serde_json::json!({"facet":facet,"type":kind,"name":name})).collect::<Vec<_>>()})
+}
+
+fn save_look(context: &ThinkContext, segment: &Path, sense: &Value) -> Result<Value, String> {
+    let stream = segment.parent().unwrap().file_name().unwrap();
+    write_sense_and_change(
+        context,
+        &mut RunLogWriter::open(&context.journal, DAY, "segment"),
+        segment.file_name().unwrap().to_str().unwrap(),
+        stream.to_str(),
+        segment,
+        sense.as_object().unwrap(),
+    )
+}
+
+/// What detection files from a look at `segment`.
+fn file_look(context: &ThinkContext, segment: &Path, found: &[(&str, &str, &str)]) {
+    for (facet, kind, name) in found {
+        solstone_core_facets::upsert_detection_segment(
+            &context.journal,
+            facet,
+            DAY,
+            &solstone_core_journal_io::segment_origin(segment),
+            &[solstone_core_facets::DetectedEntityInput {
+                entity_type: (*kind).to_owned(),
+                name: (*name).to_owned(),
+                description: format!("{name} came up."),
+            }],
+        )
+        .unwrap();
+    }
+}
+
+/// A journal with two facets, and two segments whose first looks both found
+/// Tobias at work. The first also found him at home.
+fn journal_with_tobias() -> (tempfile::TempDir, ThinkContext, [std::path::PathBuf; 2]) {
+    let (journal, context) = fixture_journal();
+    for (facet, title) in [("work", "Work"), ("home", "Home")] {
+        solstone_core_facets::create_facet(&context.journal, facet, title, "", "", "", None)
+            .unwrap();
+    }
+    let segments =
+        ["120000_60", "130000_60"].map(|name| context.day_dir.join("default").join(name));
+    let first = [TOBIAS, ("home", "Person", "Tobias Fenn")];
+    for (segment, found) in segments.iter().zip([&first[..], &first[..1]]) {
+        save_look(&context, segment, &look(found)).unwrap();
+        file_look(&context, segment, found);
+    }
+    (journal, context, segments)
+}
+
+const TOBIAS: (&str, &str, &str) = ("work", "Person", "Tobias Fenn");
+const MINA: (&str, &str, &str) = ("home", "Person", "Mina Okafor");
+
+fn detected(context: &ThinkContext, facet: &str) -> Vec<Value> {
+    solstone_core_facets::read_detected_entities(&context.journal, facet, DAY).unwrap()
+}
+
+fn detected_names(context: &ThinkContext, facet: &str) -> Vec<String> {
+    detected(context, facet)
+        .iter()
+        .map(|row| row["name"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+fn search_finds(context: &ThinkContext, facet: &str, words: &str) -> bool {
+    solstone_core_indexer_store::todo::drain(&context.journal, Default::default()).unwrap();
+    open_index(&context.journal)
+        .unwrap()
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM chunks WHERE path=? AND instr(content, ?))",
+            [&format!("facets/{facet}/entities/{DAY}.jsonl"), words],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+/// Who an earlier look found and the new one doesn't goes, from every facet and from
+/// search. Another segment that found them keeps them.
+#[test]
+fn who_a_new_look_no_longer_finds_goes_with_the_earlier_one() {
+    for found in [&[][..], &[MINA][..]] {
+        let (_journal, context, segments) = journal_with_tobias();
+        assert!(search_finds(&context, "home", "Tobias Fenn"));
+        save_look(&context, &segments[0], &look(found)).unwrap();
+        file_look(&context, &segments[0], found);
+        let left: Vec<_> = found.iter().map(|(_, _, name)| *name).collect();
+        assert_eq!(detected_names(&context, "home"), left);
+        assert!(!search_finds(&context, "home", "Tobias Fenn"));
+        assert_eq!(
+            search_finds(&context, "home", "Mina Okafor"),
+            !left.is_empty()
+        );
+        // The other segment found him too.
+        let work = detected(&context, "work");
+        assert_eq!(work.len(), 1);
+        let other = solstone_core_journal_io::segment_origin(&segments[1]);
+        assert_eq!(work[0]["segments"], serde_json::json!([other]));
+        assert!(search_finds(&context, "work", "Tobias Fenn"));
+        save_look(&context, &segments[1], &look(found)).unwrap();
+        assert!(detected(&context, "work").is_empty());
+        assert!(!search_finds(&context, "work", "Tobias Fenn"));
+    }
+}
+
+/// A detection can still be filing what the earlier look found while the new one is
+/// saved. What it files goes too.
+#[test]
+fn who_is_filed_from_the_earlier_look_while_the_new_one_is_saved_goes_too() {
+    let (_journal, context) = fixture_journal();
+    solstone_core_facets::create_facet(&context.journal, "work", "Work", "", "", "", None).unwrap();
+    let segment = context.day_dir.join("default/120000_60");
+    save_look(&context, &segment, &look(&[TOBIAS])).unwrap();
+    std::thread::scope(|scope| {
+        let filing = solstone_core_facets::hold_facet_trust_lock(&context.journal).unwrap();
+        let (saved, new_look) = std::sync::mpsc::channel();
+        let (context, segment) = (&context, &segment);
+        scope.spawn(move || {
+            let _ = saved.send(save_look(context, segment, &look(&[])).map(drop));
+        });
+        // Long enough to get as far as it can without the lock.
+        let early = new_look.recv_timeout(std::time::Duration::from_millis(500));
+        file_look(context, segment, &[TOBIAS]);
+        drop(filing);
+        early.unwrap_or_else(|_| new_look.recv().unwrap()).unwrap();
+    });
+    assert!(detected_names(&context, "work").is_empty());
+}
+
+/// A segment looked at for the first time has nobody to take out, so it is saved
+/// however long another detection takes, and what others found is left alone.
+#[test]
+fn a_first_look_is_saved_while_detections_are_busy() {
+    let (_journal, context, segments) = journal_with_tobias();
+    let first = segments[0].with_file_name("140000_60");
+    std::thread::scope(|scope| {
+        let _busy = solstone_core_facets::hold_facet_trust_lock(&context.journal).unwrap();
+        let (saved, look_saved) = std::sync::mpsc::channel();
+        let (context, first) = (&context, &first);
+        scope.spawn(move || {
+            let _ = saved.send(save_look(context, first, &look(&[MINA])).map(drop));
+        });
+        look_saved
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("the first look waited")
+            .unwrap();
+    });
+    assert_eq!(detected_names(&context, "work"), ["Tobias Fenn"]);
+}
+
+/// What the owner wrote of someone stays whether or not a new look finds them.
+#[test]
+fn a_new_look_keeps_what_the_owner_wrote() {
+    for found in [&[TOBIAS][..], &[][..]] {
+        let (_journal, context, segments) = journal_with_tobias();
+        let before = detected(&context, "work");
+        let words = "Met him at the harbour.";
+        solstone_core_facets::update_detected_entity(
+            &context.journal,
+            "work",
+            DAY,
+            None,
+            TOBIAS.2,
+            words,
+        )
+        .unwrap();
+        for segment in &segments {
+            save_look(&context, segment, &look(found)).unwrap();
+            file_look(&context, segment, found);
+        }
+        let after = detected(&context, "work");
+        assert_eq!(after.len(), 1, "{after:?}");
+        assert_eq!(after[0]["id"], before[0]["id"]);
+        assert_eq!(after[0]["description"], words);
+        assert_eq!(after[0].get("segments").is_some(), !found.is_empty());
+        assert!(search_finds(&context, "work", words));
+    }
+}
+
+/// Only a whole, new look says who is no longer there.
+#[test]
+fn a_look_that_is_partial_or_carried_over_takes_nobody_out() {
+    let (_journal, context, segments) = journal_with_tobias();
+    let read = |facet: &str| {
+        fs::read(
+            context
+                .journal
+                .join(format!("facets/{facet}/entities/{DAY}.jsonl")),
+        )
+        .unwrap()
+    };
+    let before = ["work", "home"].map(read);
+    let mut unsaid = look(&[]);
+    unsaid.as_object_mut().unwrap().remove("entities");
+    let mut partial = look(&[MINA]);
+    partial["partial_input"] = serde_json::json!({"dropped_entries": 2});
+    let mut carried = look(&[]);
+    carried["continuation_of"] = serde_json::json!("115900_60");
+    for sense in [unsaid, partial, carried] {
+        save_look(&context, &segments[0], &sense).unwrap();
+        assert_eq!(["work", "home"].map(read), before, "{sense}");
+    }
+}
+
+/// A day's file that can't be read whole is left as it is, and the next run finishes.
+#[test]
+fn a_damaged_day_of_detections_is_left_as_it_is_until_it_can_be_read() {
+    let (_journal, context, segments) = journal_with_tobias();
+    let path = context
+        .journal
+        .join(format!("facets/work/entities/{DAY}.jsonl"));
+    let whole = fs::read_to_string(&path).unwrap();
+    let damaged = format!("{whole}{{\"type\":\"Person\",\"na");
+    fs::write(&path, &damaged).unwrap();
+    assert!(save_look(&context, &segments[0], &look(&[])).is_err());
+    assert_eq!(fs::read_to_string(&path).unwrap(), damaged);
+    // Nothing is wrong with the other facet's.
+    assert!(detected(&context, "home").is_empty());
+    fs::write(&path, whole).unwrap();
+    save_look(&context, &segments[0], &look(&[])).unwrap();
+    let other = solstone_core_journal_io::segment_origin(&segments[1]);
+    assert_eq!(
+        detected(&context, "work")[0]["segments"],
+        serde_json::json!([other])
+    );
+}
+
+/// A purchase whose shop was renamed, seen again.
+#[test]
+fn a_purchase_seen_again_loses_only_the_name_it_no_longer_has() {
+    let (_journal, context) = fixture_journal();
+    solstone_core_facets::create_facet(&context.journal, "work", "Work", "", "", "", None).unwrap();
+    let segment = context.day_dir.join("lunchmoney.123").join("120000_300");
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    fs::write(segment.join("transaction_rows.jsonl"), "{}").unwrap();
+    fs::write(segment.join("transaction_summary.md"), "Cedar Cafe").unwrap();
+    for (found, names) in [
+        (["Cedar Cafe", "Fox"], ["Cedar Cafe", "Fox"]),
+        (["Cedar Cafe", "Fox Books"], ["Cedar Cafe", "Fox Books"]),
+    ] {
+        let found = found.map(|name| ("work", "Company", name));
+        let mut sense = look(&found);
+        sense["content_type"] = serde_json::json!("transactions");
+        fs::write(segment.join("talents/sense.json"), sense.to_string()).unwrap();
+        save_look(&context, &segment, &sense).unwrap();
+        file_look(&context, &segment, &found);
+        assert_eq!(detected_names(&context, "work"), names);
+    }
+}
+
+/// A look that ends the segment's thinking files nobody, and one that failed or was
+/// left out says nothing.
+#[test]
+fn a_segment_run_takes_out_who_its_new_look_does_not_find() {
+    let sense_talent = "{\n\"type\": \"generate\", \"max_output_tokens\": 1024, \"schedule\": \"segment\", \"priority\": 1, \"output\": \"json\"\n}\n";
+    let screen = || serde_json::json!({"frame_id": 1, "timestamp": 0, "analysis": {}});
+    for (ending, stays) in [
+        ("redundant", false),
+        ("idle", false),
+        ("failed", true),
+        ("skipped", true),
+    ] {
+        let journal = tempdir().unwrap();
+        let roots = tempdir().unwrap();
+        let (context, _) = segment_context(journal.path(), roots.path(), sense_talent);
+        solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        thought_predecessor(journal.path(), "090500_300");
+        let segment = segment_dir(journal.path(), DAY, "091000_300");
+        if ending == "redundant" {
+            write_screen(&segment, screen());
+        } else {
+            fs::write(segment.join("imported.md"), "a few new words").unwrap();
+        }
+        file_look(&context, &segment, &[TOBIAS]);
+        let mut sense = look(&[("work", "Person", "Mina Okafor")]);
+        match ending {
+            "idle" => sense["density"] = serde_json::json!("idle"),
+            "failed" => {
+                sense.as_object_mut().unwrap().remove("density");
+            }
+            _ => {}
+        }
+        write_sense_output(&context, "091000_300", sense);
+        let skip = if ending == "skipped" {
+            vec!["sense".to_owned()]
+        } else {
+            Vec::new()
+        };
+        let result = run_segment_with(
+            &context,
+            journal.path(),
+            "091000_300",
+            false,
+            false,
+            2,
+            Some(std::time::Duration::from_secs(610)),
+            &skip,
+        );
+        assert_eq!(result.failed, usize::from(ending == "failed"), "{ending}");
+        if ending == "redundant" {
+            let change: Value =
+                serde_json::from_slice(&fs::read(segment.join("talents/change.json")).unwrap())
+                    .unwrap();
+            assert_eq!(change["change_class"], ending);
+        }
+        assert_eq!(!detected(&context, "work").is_empty(), stays, "{ending}");
+    }
+}
+
 #[test]
 fn no_input_and_retained_retry_paths_reach_write_sense_and_change() {
     // Confirmed call sites reaching write_sense_and_change: segment.rs:225 (retained routing retry) and segment.rs:240 (no-input).

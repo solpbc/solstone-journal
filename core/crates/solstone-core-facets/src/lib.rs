@@ -87,6 +87,7 @@ pub use store::{
 };
 
 pub use store::description;
+pub use store::forget_segment_detections;
 pub use store::stretch;
 pub use store::{
     ActivityCoord, ActivityMediaStoreError, ActivityRecord, ActivityRecordStoreError,
