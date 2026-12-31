@@ -296,6 +296,12 @@ impl ScheduleEngine {
         report
     }
 
+    /// A deferred admission transfers its occurrence to the queue only now.
+    pub fn accepted_deferred(&mut self, name: &str) {
+        self.pending_retry.remove(name);
+        self.note_failure_retry(name);
+    }
+
     /// A failed run's single retry is due and not already submitted.
     fn failure_retry_due(
         &self,
@@ -426,10 +432,10 @@ impl ScheduleEngine {
         let reference_for_log = reference.clone();
         let mut request = ScheduledRequest::new(command, reference, name);
         request.max_runtime = entry.max_runtime;
-        let accepted = sink.submit(request);
+        let accepted = sink.submit_entry(request, entry);
         if accepted && calendar {
             log::debug!("schedule: {name} submitted as {reference_for_log}");
-        } else if !accepted && first_refusal {
+        } else if !accepted && first_refusal && !sink.has_active_schedule(name) {
             log::warn!("schedule: {name} not submitted: the task queue refused it");
         }
         accepted

@@ -3,6 +3,7 @@
 
 //! Journal importer argv parsing and dispatch.
 
+use solstone_core_import::dedupe::SourceCheck;
 use std::fs;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
@@ -20,7 +21,7 @@ use solstone_core_import::connect::{
 use solstone_core_import::contract::{SyncPreviewRequest, SyncSaveRequest};
 use solstone_core_import::detect::{
     ManifestSummary, RegistrySource, ResolutionOptions, ResolutionOutcome, ResolutionSeams,
-    ResolvedSource, resolve_import,
+    ResolvedSource, resolve_import_checked,
 };
 use solstone_core_import::sync_plaud::{
     FilesystemPlaudStateWriter, ImportPipeline, PipelineAuto, PipelineImportRequest,
@@ -350,6 +351,24 @@ pub(crate) fn revoke_saved_for_args(args: &[String], journal: &Path) -> Result<(
 }
 
 fn revoke_saved_for_parsed(parsed: &ParsedCommand, journal: &Path) -> Result<(), String> {
+    revoke_checked(parsed, journal, &|| true, &|| true)
+}
+
+pub(crate) fn revoke_command(
+    args: &[String],
+    journal: &Path,
+    current: &dyn Fn() -> bool,
+    keep_reading: &dyn Fn() -> bool,
+) -> Result<(), String> {
+    revoke_checked(&parse_arguments(args)?, journal, current, keep_reading)
+}
+
+fn revoke_checked(
+    parsed: &ParsedCommand,
+    journal: &Path,
+    current: &dyn Fn() -> bool,
+    keep_reading: &dyn Fn() -> bool,
+) -> Result<(), String> {
     let ParsedCommand::Import(options) = parsed else {
         return Ok(());
     };
@@ -370,23 +389,48 @@ fn revoke_saved_for_parsed(parsed: &ParsedCommand, journal: &Path) -> Result<(),
         return Ok(());
     };
     if let Some(id) = verify_staged_bulk_start(&options, journal, Path::new(media))? {
-        return solstone_core_import::saved_start::revoke_saved_start(journal, &id)
-            .map_err(|e| e.to_string());
+        if !current() {
+            return Err("submission cancelled".into());
+        }
+        return solstone_core_import::saved_start::revoke_checked(journal, &id, |_| {
+            current()
+                && verify_staged_bulk_start(&options, journal, Path::new(media))
+                    .is_ok_and(|found| found.as_ref() == Some(&id))
+        })
+        .map_err(|e| e.to_string());
     }
     // Use the same source/time resolution and read-only record lookup as the
     // eventual binder, including collision-shifted ids and preview snapshots.
-    let outcome = resolve(options_ref(&options, media), journal)?;
+    let mut check = SourceCheck::new(keep_reading);
+    let outcome = resolve_checked(options_ref(&options, media), journal, &mut check)?;
+    check
+        .validate(Path::new(media))
+        .map_err(|error| error.to_string())?;
     let ResolutionOutcome::Resolved { timestamp, .. } = outcome else {
         return Ok(());
     };
-    if let Some(id) =
-        solstone_core_import::existing_import_record(journal, &timestamp, Path::new(media))
-            .map_err(|error| error.to_string())?
+    let hash = check
+        .hash(Path::new(media))
+        .map_err(|error| error.to_string())?;
+    if let Some(id) = solstone_core_import::allocate::matching_record_id(journal, &timestamp, &hash)
+        .map_err(|error| error.to_string())?
     {
-        solstone_core_import::saved_start::revoke_saved_start(journal, id.as_str())
-            .map_err(|error| error.to_string())?;
+        solstone_core_import::saved_start::revoke_checked(journal, id.as_str(), |metadata| {
+            current()
+                && check.validate(Path::new(media)).is_ok()
+                && match metadata.get("source_hash").and_then(Value::as_str) {
+                    Some(stored) => stored == hash.as_str(),
+                    None => solstone_core_import::allocate::matching_record_id(
+                        journal, &timestamp, &hash,
+                    )
+                    .is_ok_and(|found| found.as_ref() == Some(&id)),
+                }
+        })
+        .map_err(|error| error.to_string())?;
     }
-    Ok(())
+    check
+        .validate(Path::new(media))
+        .map_err(|error| error.to_string())
 }
 
 pub(crate) enum Dispatch<'a> {
@@ -2007,8 +2051,16 @@ fn options_ref<'a>(options: &'a Options, media: &'a str) -> ResolutionOptions<'a
 }
 
 fn resolve(
+    options: ResolutionOptions<'_>,
+    journal_path: &Path,
+) -> Result<ResolutionOutcome, String> {
+    resolve_checked(options, journal_path, &mut SourceCheck::new(&|| true))
+}
+
+fn resolve_checked(
     mut options: ResolutionOptions<'_>,
     journal_path: &Path,
+    check: &mut SourceCheck<'_>,
 ) -> Result<ResolutionOutcome, String> {
     if let Some(source) = options.source
         && solstone_core_import::RegistrySource::from_name(source).is_none()
@@ -2045,7 +2097,7 @@ fn resolve(
     if options.source.is_none()
         && (is_generic_media(options.media) || admitted_structured)
         && !options.force
-        && let Some(manifest) = generic_manifest_summary(journal_path, options.media)?
+        && let Some(manifest) = generic_manifest_summary(journal_path, options.media, check)?
         && manifest.entry_count > 0
     {
         return Ok(ResolutionOutcome::Skipped {
@@ -2078,7 +2130,8 @@ fn resolve(
             .expect("current local timestamp is valid")
         },
     };
-    resolve_import(&options, &mut seams).map_err(|error| error.message().into_owned())
+    resolve_import_checked(&options, &mut seams, check)
+        .map_err(|error| error.message().into_owned())
 }
 
 /// Extensions the reference classifies as audio, plus the video containers its own classifier
@@ -2128,9 +2181,9 @@ fn is_generic_media(path: &Path) -> bool {
 fn generic_manifest_summary(
     journal_path: &Path,
     media: &Path,
+    check: &mut SourceCheck<'_>,
 ) -> Result<Option<ManifestSummary>, String> {
-    let source_hash =
-        solstone_core_import::hash_source(media).map_err(|error| error.to_string())?;
+    let source_hash = check.hash(media).map_err(|error| error.to_string())?;
     let scan = solstone_core_import::find_manifest_by_hash(journal_path, &source_hash)
         .map_err(|error| error.to_string())?;
     Ok(scan.found.and_then(|found| {

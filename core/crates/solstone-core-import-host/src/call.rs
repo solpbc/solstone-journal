@@ -183,31 +183,46 @@ pub fn revoke_saved_first_start(args: &[String], journal: &Path) -> Result<(), S
 
 /// Admission hook for the existing queue's canonical journal commands.
 pub fn revoke_saved_first_start_command(args: &[String], journal: &Path) -> Result<(), String> {
-    let args = if args.first().is_some_and(|arg| {
-        Path::new(arg)
-            .file_name()
-            .and_then(|name| name.to_str())
-            .is_some_and(|name| {
-                name == "solstone-core-journal"
-                    || (name.eq_ignore_ascii_case("solstone.exe")
-                        && args.get(1).is_some_and(|arg| arg == "journal"))
-            })
-    }) {
-        &args[1..]
-    } else {
-        args
-    };
-    let prefix = args
-        .iter()
-        .take_while(|arg| matches!(arg.as_str(), "solstone" | "journal"))
-        .count();
-    let args = &args[prefix..];
+    admit_command(args, journal, &|| true, &|| true)
+}
+
+pub fn admit_command(
+    args: &[String],
+    journal: &Path,
+    current: &dyn Fn() -> bool,
+    keep_reading: &dyn Fn() -> bool,
+) -> Result<(), String> {
+    if let Some(rest) = import_arguments(args) {
+        crate::cli_argv::revoke_command(rest, journal, current, keep_reading)?;
+    }
+    Ok(())
+}
+
+pub fn import_arguments(args: &[String]) -> Option<&[String]> {
+    let mut args = args;
+    if let Some(program) = args.first() {
+        let name = program.rsplit(['/', '\\']).next()?;
+        if name == "solstone-core-journal"
+            || name.eq_ignore_ascii_case("journal.exe")
+            || name.eq_ignore_ascii_case("journal")
+            || ((name.eq_ignore_ascii_case("solstone.exe")
+                || name.eq_ignore_ascii_case("solstone"))
+                && args.get(1).is_some_and(|arg| arg == "journal"))
+        {
+            args = &args[1..];
+        }
+    }
+    while let Some((prefix, rest)) = args.split_first()
+        && matches!(prefix.as_str(), "journal" | "solstone" | "-v" | "--verbose")
+    {
+        args = rest;
+    }
     if let [command, rest @ ..] = args
         && command == "importer"
     {
-        revoke_saved_first_start(rest, journal)?;
+        return Some(rest);
     }
-    Ok(())
+    None
 }
 
 #[cfg(test)]
@@ -273,6 +288,66 @@ mod tests {
         )
     }
 
+    #[test]
+    fn import_admission_recognises_native_launchers() {
+        for command in [
+            "JOURNAL.EXE importer file",
+            r"C:\bin\journal.exe importer file",
+            "/bin/solstone-core-journal importer file",
+            "solstone journal -v importer file",
+            "solstone.exe journal --verbose importer file",
+        ] {
+            let argv = command
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            assert_eq!(import_arguments(&argv).unwrap(), ["file"]);
+        }
+    }
+    #[test]
+    fn admission_refuses_a_replaced_file() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("changed.mp3");
+        std::fs::write(&path, b"old").unwrap();
+        let mut check = solstone_core_import::dedupe::SourceCheck::new(&|| true);
+        let first = check.hash(&path).unwrap();
+        std::fs::rename(&path, root.path().join("old")).unwrap();
+        std::fs::write(&path, b"replacement").unwrap();
+        assert!(check.validate(&path).is_err());
+        assert!(check.hash(&path).is_err());
+        assert_ne!(solstone_core_import::hash_source(&path).unwrap(), first);
+    }
+
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    #[test]
+    fn generic_admission_reads_the_source_once() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("example.mp3");
+        let size = 4 * 1024 * 1024;
+        std::fs::write(&path, vec![0u8; size]).unwrap();
+        let bytes = || {
+            std::fs::read_to_string("/proc/thread-self/io")
+                .unwrap()
+                .lines()
+                .find_map(|line| line.strip_prefix("rchar: "))
+                .unwrap()
+                .parse::<usize>()
+                .unwrap()
+        };
+        let before = bytes();
+        revoke_saved_first_start(
+            &[
+                path.to_string_lossy().into_owned(),
+                "20261029_120000".into(),
+            ],
+            root.path(),
+        )
+        .unwrap();
+        let reads = bytes() - before;
+        eprintln!("source {size} bytes, thread read {reads}");
+        assert!((size..size + size / 2).contains(&reads));
+    }
+
     #[cfg(feature = "full-tests")]
     fn state(root: &Path) -> solstone_core_import::saved_start::SavedStartState {
         let id = "20261029_120000";
@@ -280,6 +355,19 @@ mod tests {
             &solstone_core_import::read_import_metadata(root, id).unwrap(),
             id,
         )
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn cancelled_admission_preserves_the_saved_start() {
+        let (root, args) = witnessed_calendar();
+        let mut cmd = vec!["journal".to_owned(), "importer".to_owned()];
+        cmd.extend(args);
+        assert!(admit_command(&cmd, root.path(), &|| false, &|| true).is_err());
+        assert_eq!(
+            state(root.path()),
+            solstone_core_import::saved_start::SavedStartState::Eligible
+        );
     }
 
     #[cfg(feature = "full-tests")]

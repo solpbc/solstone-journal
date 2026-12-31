@@ -32,7 +32,7 @@ use tempfile::NamedTempFile;
 
 use crate::{
     AppState,
-    callosum::{BusError, TaskWatch, request_required},
+    callosum::{BusError, TaskWatch},
     for_journal,
     http::{error, import_not_found, json as json_response, refusal},
     mobile_import_contract::{
@@ -3231,6 +3231,22 @@ async fn run_start_localized(
     let Some(import_id) = resolved_id.as_deref() else {
         return invalid_state("saved import first start is not available", None);
     };
+    // A saved first Start cannot be replayed after consumption. Only
+    // consume it if we can follow the queued job through to its exit.
+    let watch = if embedded.is_some() || seams.send.is_some() {
+        None
+    } else {
+        let watch = TaskWatch::subscribe(root).await;
+        if watch.is_none()
+            && read_import_metadata(root, import_id).is_ok_and(|metadata| {
+                detect_inprocess_source(&metadata, &text_value(&validated, "path")).is_none()
+            })
+        {
+            return queue_error();
+        }
+        watch
+    };
+
     let consumed = if let Some(consume) = &seams.consume {
         (*consume.lock().unwrap())(root, import_id, first_only)
     } else {
@@ -3242,12 +3258,6 @@ async fn run_start_localized(
         }
         return metadata_failed(error.to_string());
     }
-
-    let watch = if embedded.is_some() || seams.send.is_some() {
-        None
-    } else {
-        TaskWatch::subscribe(root).await
-    };
 
     let root_path = root.to_path_buf();
     tokio::task::spawn_blocking(move || {
@@ -3266,7 +3276,7 @@ async fn run_start_localized(
                 } else {
                     match watch.borrow().as_ref() {
                         Some(w) => w.request(task_id, cmd),
-                        None => request_required(r, task_id, cmd),
+                        None => Err(BusError::Unavailable),
                     }
                 }
             },
@@ -3363,7 +3373,17 @@ fn settle_on_exit(watch: TaskWatch, root: PathBuf, task_id: &str, timestamp: &st
             return;
         };
         let _ = tokio::task::spawn_blocking(move || {
-            settle_exit_record(&root, &timestamp, exit_code, apple);
+            if !read_import_metadata(&root, &timestamp).is_ok_and(|m| {
+                solstone_core_import::metadata::task_matches(&m, &task_id, &timestamp)
+            }) {
+                return;
+            }
+            settle_watched_exit(&root, &timestamp, exit_code, apple, Some(&task_id));
+            if !read_import_metadata(&root, &timestamp).is_ok_and(|m| {
+                solstone_core_import::metadata::task_matches(&m, &task_id, &timestamp)
+            }) {
+                return;
+            }
             announce_exit(&root, &timestamp, None);
         })
         .await;
@@ -3378,7 +3398,18 @@ pub(crate) enum ExitEvent {
 /// Send the terminal event an exited queued import is owed, whether the importer recorded its
 /// own outcome or the settle recorded one for it.
 /// Settle a start's import once its importer has exited.
+#[cfg(test)]
 fn settle_exit_record(root: &Path, timestamp: &str, exit_code: i32, apple: bool) {
+    settle_watched_exit(root, timestamp, exit_code, apple, None)
+}
+
+fn settle_watched_exit(
+    root: &Path,
+    timestamp: &str,
+    exit_code: i32,
+    apple: bool,
+    task: Option<&str>,
+) {
     if apple {
         // An Apple Health import a live run holds (a command-line run that
         // bound it while this one waited) isn't this exit's to settle.
@@ -3395,15 +3426,31 @@ fn settle_exit_record(root: &Path, timestamp: &str, exit_code: i32, apple: bool)
                 solstone_core_import::metadata::read_attempt_facts(&metadata)
             && facts.state != solstone_core_import::metadata::AttemptState::Running
         {
-            let _ = solstone_core_import::metadata::record_queued_task(root, timestamp, timestamp);
+            // Keep a completed importer's begun reference for its terminal event.
+            // Only clear the still-queued start, under the metadata lock.
+            if let Some(queued) = metadata.get("task_id").and_then(Value::as_str)
+                && !queued.starts_with("begun:")
+                && task.is_none_or(|task| task == queued)
+            {
+                let _ = exchange_task_id(
+                    root,
+                    timestamp,
+                    &TaskIdOp::Restore {
+                        recorded_id: queued.to_owned(),
+                        previous: Some(timestamp.to_owned()),
+                    },
+                    None,
+                );
+            }
             return;
         }
     }
-    let _ = solstone_core_import::settle_exited_import(
+    let _ = solstone_core_import::metadata::settle_task(
         root,
         timestamp,
         exit_code,
         u64::try_from(now_ms()).unwrap_or_default(),
+        task,
     );
 }
 
@@ -3931,6 +3978,8 @@ where
         );
     }
 
+    let task_id =
+        solstone_core_import::metadata::web_task_id(root, &plan.record_id, now_ms() as u64);
     let mut cmd = command(&plan.command_path, timestamp, &plan.metadata, force);
     cmd.extend(apple_card_arguments(data, &plan.metadata, &plan.record_id));
     let previous_task_id = plan
@@ -3949,6 +3998,9 @@ where
         },
         hook_ref,
     ) {
+        if matches!(error, ImportError::InvalidAttemptState { .. }) {
+            return invalid_state("import already started or processed", None);
+        }
         return metadata_failed(format!("Failed to record queued task: {error}"));
     }
 
@@ -8490,6 +8542,38 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn web_start_cannot_replace_a_native_attempt_that_won_the_record_lock() {
+        use solstone_core_import::metadata::{admit_running_attempt, record_completed_attempt};
+        let (root, data) = composition_fixture();
+        let id = data["import_id"].as_str().unwrap().to_owned();
+        let native = id.clone();
+        let path = root.path().to_owned();
+        let hook: std::sync::Arc<TaskIdHook> = std::sync::Arc::new(move |op| {
+            if let TaskIdOp::Record { .. } = op {
+                admit_running_attempt(&path, &native, 100, None)?;
+            }
+            Ok(())
+        });
+        let seams = StartSeams {
+            send: Some(mock_send(|_, _, _| {
+                panic!("web start replaced a live import")
+            })),
+            task_id_hook: Some(hook),
+            ..Default::default()
+        };
+        let response = run_start(root.path(), data, immediate_plan(1), seams).await;
+        assert_eq!(
+            response.status(),
+            super::ImportReasonCode::InvalidOperationForState.status()
+        );
+        assert_eq!(
+            read_import_metadata(root.path(), &id).unwrap()["task_id"],
+            id
+        );
+        record_completed_attempt(root.path(), &id, 1, 200, None, None).unwrap();
+    }
+
+    #[tokio::test]
     async fn composition_pre_send_record_hook_error_returns_500() {
         let (root, data) = composition_fixture();
         let plan = immediate_plan(1);
@@ -8522,6 +8606,22 @@ mod tests {
         assert_eq!(body["reason_code"], "import_metadata_failed");
         assert!(body.get("task_id").is_none());
         assert_eq!(send_count.load(std::sync::atomic::Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test]
+    async fn missing_listener_leaves_a_saved_first_start_available() {
+        let (root, mut data) = composition_fixture();
+        data["first_start_only"] = json!(true);
+        let response = run_start(
+            root.path(),
+            data.clone(),
+            immediate_plan(1),
+            StartSeams::default(),
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let retry = run_start(root.path(), data, immediate_plan(1), noop_send_seams()).await;
+        assert_eq!(retry.status(), StatusCode::OK);
     }
 
     #[tokio::test]

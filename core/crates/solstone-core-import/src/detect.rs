@@ -7,7 +7,7 @@ use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use crate::SourceHash;
-use crate::dedupe::hash_source;
+
 use crate::stream_name::{StreamNameError, import_stream_name};
 use crate::timestamp::{
     AutoTimestamp, DetectedTimestamp, Timestamp, TimestampError, validate_timestamp,
@@ -297,6 +297,26 @@ where
     L: FnMut(&SourceHash) -> Option<ManifestSummary>,
     T: FnMut() -> Timestamp,
 {
+    resolve_import_checked(
+        options,
+        seams,
+        &mut crate::dedupe::SourceCheck::new(&|| true),
+    )
+}
+
+pub fn resolve_import_checked<A, C, D, M, L, T, AE, CE, ME>(
+    options: &ResolutionOptions<'_>,
+    seams: &mut ResolutionSeams<A, C, D, M, L, T>,
+    check: &mut crate::dedupe::SourceCheck<'_>,
+) -> Result<ResolutionOutcome, ResolutionError<AE, ME>>
+where
+    A: FnMut(&Path) -> Result<bool, AE>,
+    C: FnMut(RegistrySource, &Path) -> Result<bool, CE>,
+    D: FnMut(&Path, Option<&str>) -> Option<DetectedTimestamp>,
+    M: FnMut(&Path, Option<&str>) -> Result<Option<DetectedTimestamp>, ModelDetectionError<ME>>,
+    L: FnMut(&SourceHash) -> Option<ManifestSummary>,
+    T: FnMut() -> Timestamp,
+{
     if !options.media.exists() {
         return Err(ResolutionError::MissingPath);
     }
@@ -347,7 +367,7 @@ where
         false
     };
     if selected.is_none() && !options.dry_run {
-        let hash = hash_source(options.media).map_err(ResolutionError::Hash)?;
+        let hash = check.hash(options.media).map_err(ResolutionError::Hash)?;
         if !options.force
             && (seams.manifest_lookup)(&hash).is_some_and(|manifest| manifest.entry_count > 0)
         {

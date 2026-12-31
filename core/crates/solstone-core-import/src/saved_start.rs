@@ -155,11 +155,23 @@ pub fn consume_saved_start(
 /// native/desktop request is accepted. This is not a Start grant or retry check:
 /// a consumed witness is idempotent, and legacy absence is never upgraded.
 pub fn revoke_saved_start(journal_root: &Path, import_id: &str) -> Result<(), ImportError> {
+    revoke_checked(journal_root, import_id, |_| true)
+}
+
+/// Revalidate while holding the same metadata lock as the durable write.
+pub fn revoke_checked(
+    journal_root: &Path,
+    import_id: &str,
+    current: impl FnOnce(&ImportMetadata) -> bool,
+) -> Result<(), ImportError> {
     let _target_use =
         solstone_core_journal_io::whole_journal_restore::begin_target_use(journal_root)
             .map_err(|_| unavailable())?;
     let _lock = hold_import_lock(journal_root, import_id)?;
     let mut metadata = read_import_metadata(journal_root, import_id)?;
+    if !current(&metadata) {
+        return Err(unavailable());
+    }
     if !metadata.contains_key(SAVED_START_KEY) {
         return Ok(());
     }

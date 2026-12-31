@@ -389,10 +389,28 @@ pub fn admit_running_attempt(
 
 /// Take hold of a `Running` attempt another invocation admitted, to carry on with it.
 pub fn resume_running_attempt(journal_root: &Path, import_id: &str) -> Result<(), ImportError> {
+    resume_with_reference(journal_root, import_id, dispatch_reference().as_deref())
+}
+
+fn dispatch_reference() -> Option<String> {
+    std::env::var(solstone_core_system::queue::IMPORT_REFERENCE).ok()
+}
+
+fn resume_with_reference(
+    journal_root: &Path,
+    import_id: &str,
+    reference: Option<&str>,
+) -> Result<(), ImportError> {
     hold_attempt(journal_root, import_id)?;
     // A queued start carrying on with this attempt has begun. Left queued, it would read as
     // newer than the outcome the attempt is about to record.
-    let begun = record_queued_task(journal_root, import_id, import_id);
+    let begun = (|| {
+        let _lock = hold_import_lock(journal_root, import_id)?;
+        let mut metadata = read_import_metadata(journal_root, import_id)?;
+        mark_begun(&mut metadata, import_id, reference);
+        crate::saved_start::consume_with_attempt(&mut metadata, import_id);
+        write_import_metadata_unlocked(journal_root, import_id, &metadata)
+    })();
     if begun.is_err() {
         release_attempt(journal_root, import_id);
     }
@@ -440,7 +458,7 @@ fn admit_held_attempt(
     })?;
     metadata.insert("attempt".to_owned(), value);
     crate::saved_start::consume_with_attempt(&mut metadata, import_id);
-    metadata.insert("task_id".to_owned(), serde_json::json!(import_id));
+    mark_begun(&mut metadata, import_id, dispatch_reference().as_deref());
     if let Some(hint) = source_hint {
         metadata.insert("source_hint".to_owned(), serde_json::json!(hint));
     }
@@ -763,7 +781,24 @@ pub fn settle_exited_import(
     exit_code: i32,
     finished_at_ms: u64,
 ) -> Result<bool, ImportError> {
+    settle_task(journal_root, import_id, exit_code, finished_at_ms, None)
+}
+
+/// Ignore a delayed exit after another Start, including a resumed attempt.
+pub fn settle_task(
+    journal_root: &Path,
+    import_id: &str,
+    exit_code: i32,
+    finished_at_ms: u64,
+    expected: Option<&str>,
+) -> Result<bool, ImportError> {
     let _lock = hold_import_lock(journal_root, import_id)?;
+    let mut metadata = read_import_metadata(journal_root, import_id)?;
+    if let Some(task) = expected
+        && !task_matches(&metadata, task, import_id)
+    {
+        return Ok(false);
+    }
     // The record as written, not whether its producer still holds it: the importer has just
     // exited, so it never does, and its exit code is the better account of how it ended.
     if crate::projection::project_recorded_import(journal_root, import_id).status
@@ -772,9 +807,10 @@ pub fn settle_exited_import(
         return Ok(false);
     }
     let failure_reason = (exit_code != 0).then(|| IMPORT_FAILED_REASON.to_owned());
-    let mut metadata = read_import_metadata(journal_root, import_id)?;
+    let queued =
+        expected.is_some_and(|task| metadata.get("task_id").and_then(Value::as_str) == Some(task));
     let previous_generation = match read_attempt_facts(&metadata) {
-        AttemptRead::Present(facts) if facts.state == AttemptState::Running => {
+        AttemptRead::Present(facts) if !queued && facts.state == AttemptState::Running => {
             record_unconfirmed_attempt_unlocked(
                 journal_root,
                 import_id,
@@ -818,14 +854,69 @@ pub fn settle_exited_import(
     Ok(true)
 }
 
-/// The queue time of a start sent to the supervisor, which is its task id. An attempt's
-/// admission replaces the task id with the import id, which is not a number.
+/// Bus references are unique across records started in the same millisecond.
+/// The queue time remains readable alongside legacy numeric references.
+pub fn web_task_id(root: &Path, id: &str, ms: u64) -> String {
+    let pid = solstone_core_system::lifecycle::recorded_supervisor_pid(root).unwrap_or_default();
+    static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("import:{ms}:{pid}:{id}:{serial}")
+}
+
+fn web_task(task: &str) -> Option<(u64, u32, &str, u64)> {
+    let mut parts = task.strip_prefix("import:")?.split(':');
+    let fields = (
+        parts.next()?.parse().ok()?,
+        parts.next()?.parse().ok()?,
+        parts.next()?,
+        parts.next()?.parse().ok()?,
+    );
+    parts.next().is_none().then_some(fields)
+}
+
+pub(crate) fn lost_queued_start(root: &Path, task: &str) -> bool {
+    web_task(task).is_some_and(|(_, pid, _, _)| {
+        pid != 0
+            && solstone_core_system::lifecycle::recorded_supervisor_pid(root)
+                .is_some_and(|current| current != pid)
+    })
+}
+
+/// Bind the start that actually obtained the attempt lock. A resumption
+/// can keep the same generation. Neither a timestamp nor a predicted
+/// generation alone distinguishes it from the old watch.
+fn mark_begun(metadata: &mut ImportMetadata, id: &str, reference: Option<&str>) {
+    let stored = metadata.get("task_id").and_then(Value::as_str);
+    let begun = reference
+        .filter(|task| {
+            stored == Some(*task) || stored.and_then(|s| s.strip_prefix("begun:")) == Some(*task)
+        })
+        .filter(|task| web_task(task).is_some_and(|(_, _, record, _)| record == id))
+        .map_or_else(|| id.to_owned(), |task| format!("begun:{task}"));
+    metadata.insert("task_id".into(), Value::String(begun));
+}
+
+pub fn task_matches(metadata: &ImportMetadata, task: &str, id: &str) -> bool {
+    let Some(stored) = metadata.get("task_id").and_then(Value::as_str) else {
+        return false;
+    };
+    stored == task
+        || (stored.strip_prefix("begun:") == Some(task)
+            && web_task(task).is_some_and(|(_, _, record, _)| record == id))
+}
+
+/// A queued start encodes its time. A begun attempt is no longer queued.
 #[must_use]
 pub fn queued_task_ms(metadata: &ImportMetadata) -> Option<u64> {
     metadata
         .get("task_id")
         .and_then(Value::as_str)
-        .and_then(|task_id| task_id.parse().ok())
+        .and_then(|task_id| {
+            task_id
+                .parse()
+                .ok()
+                .or_else(|| web_task(task_id).map(|(ms, ..)| ms))
+        })
 }
 
 /// Record the task id a queued start was sent under.
@@ -841,6 +932,14 @@ pub fn record_queued_task(
 ) -> Result<PathBuf, ImportError> {
     let _lock = hold_import_lock(journal_root, import_id)?;
     let mut metadata = read_import_metadata(journal_root, import_id)?;
+    // A native producer can acquire the attempt after the page's status
+    // check. Never give its record to a queued Start or that Start's watcher.
+    if web_task(task_id).is_some() && attempt_holder(journal_root, import_id) == AttemptHolder::Held
+    {
+        return Err(ImportError::InvalidAttemptState {
+            message: format!("import {import_id} already running"),
+        });
+    }
     metadata.insert("task_id".to_owned(), serde_json::json!(task_id));
     crate::saved_start::consume_with_attempt(&mut metadata, import_id);
     write_import_metadata_unlocked(journal_root, import_id, &metadata)
@@ -1149,6 +1248,101 @@ mod tests {
         ]);
         write_import_metadata(root, id, &metadata).unwrap();
         started
+    }
+
+    #[test]
+    fn web_exit_cannot_settle_an_independent_admission_or_resume() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let id = "20261020_180000";
+        let started = queued_start(root, id);
+        for resumed in [false, true] {
+            let task = web_task_id(root, id, started);
+            record_queued_task(root, id, &task).unwrap();
+            if resumed {
+                resume_running_attempt(root, id).unwrap();
+            } else {
+                admit_running_attempt(root, id, started, None).unwrap();
+            }
+            assert!(!settle_task(root, id, 1, started + 1, Some(&task)).unwrap());
+            release_attempt(root, id);
+        }
+    }
+
+    #[test]
+    fn web_resume_keeps_only_the_watch_that_started_it() {
+        for resumed in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            let id = "20261020_180000";
+            let started = queued_start(root, id);
+            let first = web_task_id(root, id, started);
+            record_queued_task(root, id, &first).unwrap();
+            let attempt = admit_running_attempt(root, id, started, None).unwrap();
+            release_attempt(root, id);
+            let next = web_task_id(root, id, started + 1);
+            record_queued_task(root, id, &next).unwrap();
+            if resumed {
+                resume_with_reference(root, id, Some(&next)).unwrap();
+                release_attempt(root, id);
+            }
+            assert!(!settle_task(root, id, 1, started + 2, Some(&first)).unwrap());
+            assert!(settle_task(root, id, 1, started + 3, Some(&next)).unwrap());
+            let AttemptRead::Present(ended) =
+                read_attempt_facts(&read_import_metadata(root, id).unwrap())
+            else {
+                panic!()
+            };
+            assert_eq!(ended.generation, attempt.generation + u64::from(!resumed));
+            assert_ne!(
+                crate::project_import_result(root, id).status,
+                crate::ProjectionStatus::Running
+            );
+        }
+    }
+
+    #[test]
+    fn web_exits_cannot_settle_another_record_or_a_newer_start() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        let id = "20261020_180000";
+        let started = queued_start(root, id);
+        let first = web_task_id(root, id, started);
+        let other = web_task_id(root, "20261020_180001", started);
+        assert_ne!(first, other);
+        record_queued_task(root, id, &first).unwrap();
+        let second = web_task_id(root, id, started + 1);
+        record_queued_task(root, id, &second).unwrap();
+        assert!(!settle_task(root, id, 1, started + 2, Some(&first)).unwrap());
+        assert!(!settle_task(root, id, 1, started + 2, Some(&other)).unwrap());
+        assert_eq!(
+            queued_task_ms(&read_import_metadata(root, id).unwrap()),
+            Some(started + 1)
+        );
+        assert!(settle_task(root, id, 1, started + 2, Some(&second)).unwrap());
+        assert!(!settle_task(root, id, 1, started + 2, Some(&second)).unwrap());
+    }
+
+    #[test]
+    fn a_start_left_in_a_previous_supervisors_queue_is_retryable() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        let id = "20261020_180000";
+        let started = queued_start(root, id);
+        let health = root.join("health");
+        std::fs::create_dir_all(&health).unwrap();
+        std::fs::write(health.join("supervisor.pid"), "123").unwrap();
+        let first = web_task_id(root, id, started);
+        record_queued_task(root, id, &first).unwrap();
+        assert_eq!(
+            crate::project_import_result(root, id).status,
+            crate::ProjectionStatus::Running
+        );
+        std::fs::write(health.join("supervisor.pid"), "456").unwrap();
+        assert_eq!(
+            crate::project_import_result(root, id).status,
+            crate::ProjectionStatus::Failed
+        );
     }
 
     #[test]

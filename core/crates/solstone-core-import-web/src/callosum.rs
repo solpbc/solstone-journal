@@ -40,10 +40,6 @@ fn request(task_id: &str, cmd: &[String]) -> Value {
     })
 }
 
-pub(crate) fn request_required(root: &Path, task_id: &str, cmd: &[String]) -> Result<(), BusError> {
-    send(root, request(task_id, cmd))
-}
-
 /// Best-effort Callosum emission on the `importer` tract for live upload events.
 pub(crate) fn emit_importer_event(root: &Path, event: &str, mut fields: Map<String, Value>) {
     fields.insert("tract".to_owned(), json!("importer"));

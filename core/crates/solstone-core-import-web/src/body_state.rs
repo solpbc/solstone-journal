@@ -59,10 +59,7 @@ pub(crate) fn apple_imports(root: &Path) -> Vec<Seen> {
             let attempt = read_attempt_facts(&metadata);
             let started_ms = match &attempt {
                 AttemptRead::Present(facts) => Some(facts.started_at_ms),
-                _ => metadata
-                    .get("task_id")
-                    .and_then(Value::as_str)
-                    .and_then(|task| task.parse::<u64>().ok()),
+                _ => solstone_core_import::metadata::queued_task_ms(&metadata),
             };
             let running =
                 solstone_core_import::project_import_result(root, &id).status == ProjectionStatus::Running;

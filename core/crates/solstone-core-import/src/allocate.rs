@@ -417,7 +417,8 @@ enum AddressedRecord {
     Hash(String),
 }
 
-fn matching_record_id(
+/// Match a hash computed by this admission, including a displaced id.
+pub fn matching_record_id(
     journal_root: &Path,
     requested: &Timestamp,
     source_hash: &SourceHash,

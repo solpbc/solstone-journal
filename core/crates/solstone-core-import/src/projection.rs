@@ -761,6 +761,18 @@ fn project(
         .is_some_and(|at| attempt.as_ref().is_none_or(|att| at > att.started_at_ms));
     let (status, error, error_stage) = if ask_holder
         && queued
+        && status == ProjectionStatus::Running
+        && task_id
+            .as_deref()
+            .is_some_and(|task| crate::metadata::lost_queued_start(journal_root, task))
+    {
+        (
+            ProjectionStatus::Failed,
+            Some(IMPORT_FAILED_REASON.to_owned()),
+            Some("interrupted".into()),
+        )
+    } else if ask_holder
+        && queued
         && error_stage.as_deref() == Some("timeout")
         && crate::metadata::an_attempt_ran_since(journal_root, now_ms.saturating_sub(bound_ms))
     {

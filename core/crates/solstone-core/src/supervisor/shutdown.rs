@@ -48,6 +48,7 @@ pub(crate) struct SupervisorShutdownDriver {
 impl ShutdownDriver for SupervisorShutdownDriver {
     fn reap_managed(&mut self, cap: Duration) -> ShutdownDisposition {
         self.state.server.clear_retained_status();
+        self.state.imports.stop();
         self.state.discovery.stop();
         if self.parent_loss_bounded {
             let deadline = Instant::now() + cap;
@@ -200,6 +201,7 @@ impl ShutdownDriver for SupervisorShutdownDriver {
         // add an unbounded join after the final shutdown phase.
         finish_workers_until(deadline, || {
             self.state.discovery.is_finished()
+                && self.state.imports.finished()
                 && self.state.review.finished()
                 && self
                     .state
@@ -504,6 +506,7 @@ mod tests {
             stale_heartbeats: Vec::new(),
             shutdown_started: AtomicBool::new(false),
             started: Instant::now(),
+            imports: Default::default(),
             scheduler: None,
             recorded_schedule_completions: BTreeSet::new(),
             app_processes,

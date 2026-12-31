@@ -410,8 +410,11 @@ pub(crate) async fn run(
             state.daily.last_day = Some(wall.date());
             state.discovery.request();
         }
+        state.imports.collect(state.scheduler.as_mut());
         if let Some(scheduler) = state.scheduler.as_mut() {
             let schedule_sink = SupervisorScheduleSink {
+                imports: &state.imports,
+                journal: &state.journal,
                 queue: state.queue.clone(),
                 server: state.server.clone(),
             };
@@ -1181,6 +1184,16 @@ fn handle_supervisor_request(state: &mut SupervisorState, message: &CallosumEnve
             return;
         }
     };
+    if solstone_core_import_host::call::import_arguments(request.cmd.as_wire()).is_some() {
+        state.imports.submit(
+            &state.queue,
+            &state.server,
+            &state.journal,
+            ExecutionRequest::Bus(request),
+            None,
+        );
+        return;
+    }
     if state.queue.submit(ExecutionRequest::Bus(request)) == SubmitOutcome::Rejected {
         log::warn!("supervisor: request rejected");
     }
@@ -1659,6 +1672,7 @@ mod tests {
             stale_heartbeats: Vec::new(),
             shutdown_started: std::sync::atomic::AtomicBool::new(false),
             started: Instant::now(),
+            imports: Default::default(),
             scheduler: None,
             recorded_schedule_completions: std::collections::BTreeSet::new(),
             app_processes: Vec::new(),
@@ -1814,7 +1828,152 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_blocked_import_does_not_admit_after_stop_or_hold_the_queue() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let dir = TempDir::new().unwrap();
+        let mut state = queue_only_state(dir.path()).await;
+        let source = dir.path().join("file.mp3");
+        fs::write(&source, vec![1; 256 * 1024]).unwrap();
+        let root = dir.path().to_owned();
+        let (entered, started) = std::sync::mpsc::channel();
+        let stop = state.imports.stopped.clone();
+        let reads = AtomicUsize::new(0);
+        state
+            .queue
+            .install_submission_admission(Arc::new(move |cmd, current| {
+                solstone_core_import_host::call::admit_command(cmd, &root, current, &|| {
+                    if reads.fetch_add(1, Ordering::Relaxed) == 2 {
+                        entered.send(()).unwrap();
+                        let until = Instant::now() + Duration::from_secs(4);
+                        while !stop.load(Ordering::Acquire) && Instant::now() < until {
+                            std::thread::sleep(Duration::from_millis(10));
+                        }
+                    }
+                    !stop.load(Ordering::Acquire)
+                })
+                .is_ok()
+            }))
+            .unwrap();
+        let request=CallosumEnvelope{tract:"supervisor".into(),event:"request".into(),ts:None,
+            extra:serde_json::from_value(serde_json::json!({"cmd":["solstone","journal","importer",source,"20261231_120000"],"ref":"blocked-import"})).unwrap()};
+        handle_supervisor_request(&mut state, &request);
+        started.recv_timeout(Duration::from_secs(2)).unwrap();
+        handle_supervisor_request(&mut state, &request);
+        assert!(!state.queue.contains_reference("blocked-import"));
+        assert_eq!(
+            submit_task(
+                &state.queue,
+                canonical_journal_command(["journal-stats", "--refresh-health"]),
+                "other".into(),
+                None,
+                None
+            ),
+            SubmitOutcome::Pending
+        );
+        state.imports.stop();
+        let until = Instant::now() + Duration::from_secs(2);
+        while !state.imports.finished() && Instant::now() < until {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert!(state.imports.finished());
+        assert!(!state.queue.contains_reference("blocked-import"));
+        state.server.stop().await;
+    }
+
     #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn an_edited_import_schedule_and_a_panicking_reader_do_not_lose_the_next_start() {
+        use solstone_core_system::schedule::ScheduleEngine;
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let mut state = queue_only_state(root).await;
+        let config = root.join("config/schedules.json");
+        let write = |source: &str| {
+            fs::write(&config,serde_json::json!({
+                "source":{"every":"hourly","cmd":["journal","importer",source,"20261231_120000"]}
+            }).to_string()).unwrap();
+        };
+        write("old.mp3");
+        let now = |time: &str| ScheduleNow::in_zone(time.parse().unwrap(), jiff::tz::TimeZone::UTC);
+        let (mut engine, _) = ScheduleEngine::init(
+            &config,
+            root.join("state.json"),
+            now("2026-12-31T12:59:00Z"),
+        )
+        .unwrap();
+        let (entered, started) = std::sync::mpsc::channel();
+        let (release, proceed) = std::sync::mpsc::channel();
+        let proceed = std::sync::Mutex::new(proceed);
+        let attempts = AtomicUsize::new(0);
+        state
+            .queue
+            .install_submission_admission(Arc::new(move |cmd, current| {
+                entered.send(cmd.to_vec()).unwrap();
+                match attempts.fetch_add(1, Ordering::Relaxed) {
+                    0 => {
+                        proceed
+                            .lock()
+                            .unwrap()
+                            .recv_timeout(Duration::from_secs(5))
+                            .unwrap();
+                        current()
+                    }
+                    1 => panic!("injected admission panic"),
+                    _ => current(),
+                }
+            }))
+            .unwrap();
+        let imports = &state.imports;
+        let sink = SupervisorScheduleSink {
+            imports,
+            journal: root,
+            queue: state.queue.clone(),
+            server: state.server.clone(),
+        };
+        engine.check(now("2026-12-31T13:00:00Z"), &sink).unwrap();
+        let timeout = Duration::from_secs(3);
+        assert!(
+            started
+                .recv_timeout(timeout)
+                .unwrap()
+                .iter()
+                .any(|s| s == "old.mp3")
+        );
+        write("new.mp3");
+        release.send(()).unwrap();
+        for minute in 1..=3 {
+            tokio::time::timeout(timeout, async {
+                while imports.active("source") {
+                    imports.collect(Some(&mut engine));
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+            })
+            .await
+            .unwrap();
+            assert_eq!(state.queue.has_active_schedule("source"), minute == 3);
+            engine
+                .check(now(&format!("2026-12-31T13:0{minute}:00Z")), &sink)
+                .unwrap();
+            if minute < 3 {
+                assert!(
+                    started
+                        .recv_timeout(timeout)
+                        .unwrap()
+                        .iter()
+                        .any(|s| s == "new.mp3")
+                );
+            }
+        }
+        assert!(!imports.active("source"));
+        state.imports.stop();
+        state.server.stop().await;
+    }
+
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
     #[tokio::test(flavor = "multi_thread")]
     async fn blocked_discovery_cannot_keep_the_supervisor_process_alive() {
         use solstone_core_system::lifecycle::{ShutdownRegime, WriterId};
@@ -1908,7 +2067,8 @@ mod tests {
 
     /// While a walk of the journal goes on for as long as it likes, the loop
     /// sends its status and stops when told to.
-    #[cfg(all(unix, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
     #[tokio::test(flavor = "multi_thread")]
     async fn a_walk_of_the_journal_holds_up_neither_status_nor_stop() {
         use solstone_core_indexer_store::{db::open_index, scan::scan_journal, walk_hook};
@@ -3244,7 +3404,8 @@ mod tests {
         assert!(input.sense_pending_received);
     }
 
-    #[cfg(all(unix, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
     #[tokio::test(flavor = "current_thread")]
     async fn supervisor_tick_replays_retained_status_immediately_and_clears_on_exit() {
         let dir = TempDir::new().expect("tempdir");
@@ -3363,7 +3524,8 @@ mod tests {
         server.stop().await;
     }
 
-    #[cfg(all(unix, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
     #[tokio::test(flavor = "current_thread")]
     async fn reconcile_app_processes_clears_retained_status_on_live_recovery_at_threshold() {
         use nix::sys::signal::{Signal, kill};

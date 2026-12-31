@@ -1094,6 +1094,8 @@ impl CallableTaskContext {
 }
 pub type CallableQueueWorker = Arc<dyn Fn(&[String], CallableTaskContext) -> i32 + Send + Sync>;
 
+pub type SubmissionAdmission = Arc<dyn Fn(&[String], &dyn Fn() -> bool) -> bool + Send + Sync>;
+
 pub type CallableAdmission = Arc<dyn Fn(&[String]) -> bool + Send + Sync>;
 
 struct CallableTaskHandle {
@@ -1130,7 +1132,7 @@ struct QueueInner {
     held_persist_hook: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
     callable_worker: Option<CallableQueueWorker>,
     callable_admission: Option<CallableAdmission>,
-    submission_admission: std::sync::OnceLock<CallableAdmission>,
+    submission_admission: std::sync::OnceLock<SubmissionAdmission>,
     discovered_preflight: Mutex<Option<DiscoveredPreflight>>,
     daily_talent_roots: Option<(PathBuf, PathBuf)>,
     callable_workers: Mutex<Vec<CallableTaskHandle>>,
@@ -1231,6 +1233,8 @@ struct QueueState {
     callable_paused: bool,
     callable_generation: u64,
     callable_dispatch_frames: usize,
+    desktop_launches: usize,
+    stop_deadline: Option<Instant>,
     local_analysis_pauses: usize,
     thinking_pauses: usize,
     running: BTreeMap<Partition, RunningSlot>,
@@ -1404,6 +1408,19 @@ struct WorkerLease {
     inner: Arc<QueueInner>,
     partition: Partition,
     reference: String,
+}
+
+/// Between a worker taking its reservation and publishing its exact child
+/// identity, a shutdown snapshot would otherwise miss a live process.
+struct DesktopLaunch(Arc<QueueInner>);
+
+pub const IMPORT_REFERENCE: &str = "SOLSTONE_IMPORT_TASK_REF";
+impl Drop for DesktopLaunch {
+    fn drop(&mut self) {
+        let mut state = self.0.state.lock().unwrap();
+        state.desktop_launches -= 1;
+        self.0.reaped.notify_all();
+    }
 }
 
 struct CallableDispatchFrame(Arc<QueueInner>);
@@ -1876,6 +1893,8 @@ impl TaskQueue {
                     callable_paused: false,
                     callable_generation: 0,
                     callable_dispatch_frames: 0,
+                    desktop_launches: 0,
+                    stop_deadline: None,
                     local_analysis_pauses: 0,
                     thinking_pauses: 0,
                     running: BTreeMap::new(),
@@ -1944,7 +1963,7 @@ impl TaskQueue {
     /// invoke it, before retaining pending work or handing off execution.
     pub fn install_submission_admission(
         &self,
-        admission: CallableAdmission,
+        admission: SubmissionAdmission,
     ) -> Result<(), &'static str> {
         self.inner
             .submission_admission
@@ -1963,6 +1982,31 @@ impl TaskQueue {
         let Some(generation) = self.admission_generation() else {
             return SubmitOutcome::Rejected;
         };
+        self.submit_at(request, generation, &|| true)
+    }
+
+    /// Capture the generation before transferring a submission to a worker.
+    /// No entry has been accepted yet. Only invoking the returned job can do so.
+    pub fn defer_submission(
+        &self,
+        request: ExecutionRequest,
+    ) -> impl FnOnce(&dyn Fn() -> bool) -> SubmitOutcome + Send + 'static {
+        let generation = self.admission_generation();
+        let queue = self.clone();
+        move |current| match generation {
+            Some(generation) if current() && queue.admission_generation() == Some(generation) => {
+                queue.submit_at(request, generation, current)
+            }
+            _ => SubmitOutcome::Rejected,
+        }
+    }
+
+    fn submit_at(
+        &self,
+        request: ExecutionRequest,
+        generation: u64,
+        current: &dyn Fn() -> bool,
+    ) -> SubmitOutcome {
         let selection = Selection::read(&self.inner);
         let submission = normalize_request(request, self.inner.options.cap_resolver.as_ref());
         if self
@@ -1974,11 +2018,11 @@ impl TaskQueue {
             return SubmitOutcome::Rejected;
         }
         let partition = submission.partition.clone();
-        if self
-            .inner
-            .submission_admission
-            .get()
-            .is_some_and(|admit| !admit(&submission.command))
+        if self.inner.submission_admission.get().is_some_and(|admit| {
+            !admit(&submission.command, &|| {
+                current() && self.admission_generation() == Some(generation)
+            })
+        }) || !current()
         {
             return SubmitOutcome::Rejected;
         }
@@ -3366,6 +3410,7 @@ impl TaskQueue {
         let (active_count, snapshot, initial_forced): (usize, Vec<ShutdownSnapshot>, bool) = {
             let mut state = self.inner.state.lock().expect("queue state lock poisoned");
             state.shutdown = true;
+            state.stop_deadline = Some(deadline);
             let mut active = state
                 .active
                 .iter()
@@ -3439,9 +3484,10 @@ impl TaskQueue {
         }
 
         let mut state = self.inner.state.lock().expect("queue state lock poisoned");
-        while references
-            .iter()
-            .any(|reference| state.active.contains_key(reference))
+        while state.desktop_launches != 0
+            || references
+                .iter()
+                .any(|reference| state.active.contains_key(reference))
         {
             let remaining = deadline.saturating_duration_since(Instant::now());
             if remaining.is_zero() {
@@ -3459,7 +3505,8 @@ impl TaskQueue {
                 break;
             }
         }
-        forced |= holds_any(&state, &references);
+        // A child still launching at the snapshot can leave a new hold.
+        forced |= !state.held.is_empty() || state.queue_hold.is_some();
         TaskQueueShutdownReport {
             active_count,
             forced,
@@ -5466,6 +5513,16 @@ fn handle_worker_exit(
 }
 
 fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
+    let launching = {
+        let mut state = inner.state.lock().unwrap();
+        if state.shutdown {
+            drop(state);
+            record_completion(&inner, &dispatch, -1, "error".to_owned());
+            return;
+        }
+        state.desktop_launches += 1;
+        DesktopLaunch(inner.clone())
+    };
     let primary = dispatch.submission.reference.clone();
     let task_uid = current_task_uid();
     let durable = inner.options.journal_root.is_absolute();
@@ -5536,39 +5593,49 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
             .expect("queue worker spawner lock poisoned"),
     );
     let timeout = dispatch.submission.cap;
-    let spawn_res = spawner(
-        exec_command(
-            inner.options.task_binary.as_deref(),
-            &worker_argv(&dispatch),
-        ),
-        SpawnOptions {
-            journal_root: inner.options.journal_root.clone(),
-            reference: primary.clone(),
-            day: dispatch.submission.day.clone(),
-            sink: inner.options.process_sink.clone(),
-            environment: {
-                let mut environment = inner.options.child_environment.clone();
-                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-                {
-                    environment.remove(std::ffi::OsStr::new("SOLSTONE_CONVEY_PORT"));
-                    environment.extend(solstone_core_local_endpoint::internal_environment(
-                        &inner.options.journal_root,
-                    ));
-                }
-                if is_analysis_command(&dispatch.submission.command) {
-                    environment.insert(
-                        WORK_PRIORITY_ENV.into(),
-                        dispatch.priority.to_string().into(),
-                    );
-                }
-                if let Some(scheduler_name) = &dispatch.submission.scheduler_name {
-                    environment.insert(SCHEDULED_TASK_ENV.into(), scheduler_name.into());
-                }
-                environment
+    let spawn_res = if inner.state.lock().unwrap().shutdown {
+        Err(QueueSpawnFailure::Clean(SpawnError::Spawn(io::Error::new(
+            io::ErrorKind::Interrupted,
+            "shutdown",
+        ))))
+    } else {
+        spawner(
+            exec_command(
+                inner.options.task_binary.as_deref(),
+                &worker_argv(&dispatch),
+            ),
+            SpawnOptions {
+                journal_root: inner.options.journal_root.clone(),
+                reference: primary.clone(),
+                day: dispatch.submission.day.clone(),
+                sink: inner.options.process_sink.clone(),
+                environment: {
+                    let mut environment = inner.options.child_environment.clone();
+                    if primary.starts_with("import:") {
+                        environment.insert(IMPORT_REFERENCE.into(), primary.clone().into());
+                    }
+                    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                    {
+                        environment.remove(std::ffi::OsStr::new("SOLSTONE_CONVEY_PORT"));
+                        environment.extend(solstone_core_local_endpoint::internal_environment(
+                            &inner.options.journal_root,
+                        ));
+                    }
+                    if is_analysis_command(&dispatch.submission.command) {
+                        environment.insert(
+                            WORK_PRIORITY_ENV.into(),
+                            dispatch.priority.to_string().into(),
+                        );
+                    }
+                    if let Some(scheduler_name) = &dispatch.submission.scheduler_name {
+                        environment.insert(SCHEDULED_TASK_ENV.into(), scheduler_name.into());
+                    }
+                    environment
+                },
             },
-        },
-        timeout,
-    );
+            timeout,
+        )
+    };
 
     let (process, live_failure) = match spawn_res {
         Ok(proc) => (proc, false),
@@ -5591,11 +5658,45 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
         }
     };
 
-    if live_failure {
-        let term_evidence = process
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .terminate_exact_evidence(CAP_TERMINATION_TIMEOUT);
+    let (pid, root_identity) = {
+        let proc = process.lock().unwrap_or_else(|p| p.into_inner());
+        (proc.pid(), proc.exact_identity().map(|i| i.instance))
+    };
+
+    // Publish the child before the next disk write. Either shutdown
+    // snapshots it or this worker takes responsibility for termination.
+    let started_at = Instant::now();
+    let retire = {
+        let mut state = inner.state.lock().expect("queue state lock poisoned");
+        if live_failure || state.shutdown {
+            Some(state.stop_deadline)
+        } else {
+            state.active.insert(
+                primary.clone(),
+                ActiveEntry {
+                    cap: timeout,
+                    partition: dispatch.submission.partition.clone(),
+                    command: dispatch.submission.command.clone(),
+                    started_at,
+                    pid,
+                    owner_uid: task_uid,
+                    process: Arc::clone(&process),
+                    termination_error: None,
+                    snapshot_unavailable: false,
+                    bound_identities: Vec::new(),
+                },
+            );
+            None
+        }
+    };
+    if let Some(deadline) = retire {
+        let term_evidence = {
+            let mut child = process.lock().unwrap_or_else(|p| p.into_inner());
+            match deadline {
+                Some(deadline) => child.terminate_exact_until_evidence(deadline),
+                None => child.terminate_exact_evidence(CAP_TERMINATION_TIMEOUT),
+            }
+        };
         let term_err = match term_evidence.result {
             Ok(_) => None,
             Err(e) => Some(e.to_string()),
@@ -5623,7 +5724,16 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        process.lock().unwrap_or_else(|p| p.into_inner()).cleanup();
+        {
+            let mut child = process.lock().unwrap_or_else(|p| p.into_inner());
+            if let Some(deadline) = deadline {
+                if !child.cleanup_until(deadline) {
+                    child.detach_after_bounded_shutdown();
+                }
+            } else {
+                child.cleanup();
+            }
+        }
         handle_worker_exit(
             &inner,
             &dispatch,
@@ -5636,16 +5746,12 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
             snap_unavail,
             scope.as_deref(),
             hold_id.as_deref(),
-            None,
+            root_identity,
         );
         return;
     }
 
-    let (pid, root_identity) = {
-        let proc = process.lock().unwrap_or_else(|p| p.into_inner());
-        (proc.pid(), proc.exact_identity().map(|i| i.instance))
-    };
-
+    drop(launching);
     if let (Some(scope), Some(hold_id), true) = (&scope, &hold_id, durable) {
         let record = crate::queue_hold_store::InFlightRecord {
             phase: "running".to_owned(),
@@ -5674,25 +5780,6 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
         let _ = crate::queue_hold_store::write_in_flight_record(&record_path, &record);
     }
 
-    let started_at = Instant::now();
-    {
-        let mut state = inner.state.lock().expect("queue state lock poisoned");
-        state.active.insert(
-            primary.clone(),
-            ActiveEntry {
-                cap: timeout,
-                partition: dispatch.submission.partition.clone(),
-                command: dispatch.submission.command.clone(),
-                started_at,
-                pid,
-                owner_uid: task_uid,
-                process: Arc::clone(&process),
-                termination_error: None,
-                snapshot_unavailable: false,
-                bound_identities: Vec::new(),
-            },
-        );
-    }
     emit_queue_event(
         &inner.options.queue_sink,
         Some(TaskQueueEvent::Started {
@@ -9563,6 +9650,88 @@ mod tests {
         state.shutdown = true;
         drop(state);
         assert_eq!(queue.submit(request(first)), SubmitOutcome::Rejected);
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn stop_signals_active_children_while_another_is_being_registered() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let queue = queue(true, 10, VecDeque::new());
+        let observer = Arc::new(FakeTreeObserver::default());
+        *observer.job_quiescent.lock().unwrap() = Some(Ok(false));
+        observer.verdicts.lock().unwrap().insert(
+            2,
+            InstanceVerdict::SameLive {
+                execution: ExecutionState::Running,
+            },
+        );
+        queue.set_tree_observer(observer);
+        let old = Arc::new(AtomicUsize::new(0));
+        let new = Arc::new(AtomicUsize::new(0));
+        let observed = new.clone();
+        let (started, wait) = std::sync::mpsc::channel();
+        let (release, resume) = std::sync::mpsc::channel();
+        let resume = Mutex::new(resume);
+        queue.set_worker_spawner(Arc::new(move |_, options, _| {
+            assert_eq!(
+                options.environment[std::ffi::OsStr::new(IMPORT_REFERENCE)],
+                "import:launching"
+            );
+            let mut child = FakeProcess::idle(2, observed.clone());
+            child.terminate_error = true;
+            started.send(()).unwrap();
+            resume
+                .lock()
+                .unwrap()
+                .recv_timeout(Duration::from_secs(5))
+                .unwrap();
+            Ok(Arc::new(Mutex::new(Box::new(child))))
+        }));
+        queue.submit(request("import:launching"));
+        wait.recv_timeout(Duration::from_secs(3)).unwrap();
+        add_active_process(
+            &queue,
+            "old",
+            Arc::new(Mutex::new(Box::new(FakeProcess::idle(1, old.clone())))),
+        );
+        let deadline = Instant::now() + Duration::from_secs(2);
+        let stopping = queue.clone();
+        let stop = thread::spawn(move || stopping.shutdown_until(deadline));
+        while old.load(Ordering::Acquire) == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(2));
+        }
+        let signalled = old.load(Ordering::Acquire) > 0;
+        queue.inner.state.lock().unwrap().active.remove("old");
+        queue.inner.reaped.notify_all();
+        release.send(()).unwrap();
+        assert!(stop.join().unwrap().forced);
+        queue.join_test_workers(1, TEST_TRANSITION_TIMEOUT).unwrap();
+        let state = queue.inner.state.lock().unwrap();
+        let held = state.held.values().next().unwrap();
+        assert_eq!(held.records[0].root.unwrap().pid, 2);
+        assert!(signalled);
+        assert_eq!(new.load(Ordering::Acquire), 1);
+        assert!(state.active.is_empty());
+    }
+
+    #[test]
+    fn shutdown_prevents_a_reserved_spawn_and_a_deferred_admission() {
+        let queue = queue(true, 10, VecDeque::new());
+        let deferred = queue.defer_submission(request("deferred"));
+        let selection = Selection::read(&queue.inner);
+        let reserved = {
+            let mut state = queue.inner.state.lock().unwrap();
+            let submission = normalize_request(
+                request("reserved"),
+                queue.inner.options.cap_resolver.as_ref(),
+            );
+            enqueue_locked(&mut state, submission);
+            take_ready(&mut state, selection).pop().unwrap()
+        };
+        queue.set_worker_spawner(Arc::new(|_, _, _| panic!("spawned after stop")));
+        queue.shutdown_until(Instant::now() + Duration::from_secs(1));
+        run_worker(queue.inner.clone(), reserved);
+        assert_eq!(deferred(&|| true), SubmitOutcome::Rejected);
     }
 
     #[test]

@@ -26,4 +26,8 @@ pub trait ScheduleSubmissionSink: Send + Sync {
     }
 
     fn submit(&self, request: ScheduledRequest) -> bool;
+
+    fn submit_entry(&self, request: ScheduledRequest, _entry: &super::ScheduleEntry) -> bool {
+        self.submit(request)
+    }
 }

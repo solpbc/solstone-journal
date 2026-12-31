@@ -178,14 +178,40 @@ impl ProcessEventSink for SupervisorProcessSink {
     }
 }
 
-pub(crate) struct SupervisorScheduleSink {
+pub(crate) struct SupervisorScheduleSink<'a> {
+    pub imports: &'a super::imports::Imports,
+    pub journal: &'a std::path::Path,
     pub queue: TaskQueue,
     pub server: Arc<CallosumSocketServer>,
 }
 
-impl ScheduleSubmissionSink for SupervisorScheduleSink {
+impl ScheduleSubmissionSink for SupervisorScheduleSink<'_> {
     fn has_active_schedule(&self, name: &str) -> bool {
-        self.queue.has_active_schedule(name)
+        self.imports.active(name) || self.queue.has_active_schedule(name)
+    }
+
+    fn submit_entry(
+        &self,
+        request: ScheduledRequest,
+        entry: &solstone_core_system::schedule::ScheduleEntry,
+    ) -> bool {
+        if solstone_core_import_host::call::import_arguments(request.cmd.as_wire()).is_some() {
+            if !solstone_core_maintenance::schedule_sync::is_retired_audio_sync_command(
+                request.cmd.as_wire(),
+            ) {
+                self.imports.submit(
+                    &self.queue,
+                    &self.server,
+                    self.journal,
+                    ExecutionRequest::Scheduled(request),
+                    Some(entry.clone()),
+                );
+            }
+            // A pending check is not an acceptance. collect() consumes the
+            // calendar retry only after the queue has accepted this occurrence.
+            return false;
+        }
+        self.submit(request)
     }
 
     fn submit(&self, request: ScheduledRequest) -> bool {

@@ -187,6 +187,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "supervisor",
+        "imports",
+        include_str!("../../../solstone-core/src/supervisor/imports.rs"),
+    ),
+    (
+        "supervisor",
         "receipt",
         include_str!("../../../solstone-core/src/supervisor/receipt.rs"),
     ),

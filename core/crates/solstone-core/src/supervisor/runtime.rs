@@ -217,6 +217,7 @@ pub(crate) struct SupervisorState {
     pub stale_heartbeats: Vec<SyncPeerObservation>,
     pub shutdown_started: AtomicBool,
     pub started: Instant,
+    pub imports: super::imports::Imports,
     pub scheduler: Option<ScheduleEngine>,
     pub recorded_schedule_completions: BTreeSet<String>,
     pub app_processes: Vec<ManagedAppProcess>,
@@ -2037,16 +2038,20 @@ pub(crate) async fn boot_and_tick(
             );
         }
     };
+    let imports = super::imports::Imports::default();
+    let stopped = imports.stopped.clone();
     queue
-        .install_submission_admission(Arc::new(move |command| {
+        .install_submission_admission(Arc::new(move |command, current| {
             let Ok(_use) = solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(
                 Arc::clone(&admission_root),
             ) else {
                 return false;
             };
-            solstone_core_import_host::call::revoke_saved_first_start_command(
+            solstone_core_import_host::call::admit_command(
                 command,
                 admission_root.canonical_path(),
+                &|| current() && admission_root.revalidate_canonical_binding().is_ok(),
+                &|| !stopped.load(std::sync::atomic::Ordering::Acquire),
             )
             .is_ok()
         }))
@@ -2222,6 +2227,8 @@ pub(crate) async fn boot_and_tick(
             }
         };
         let schedule_sink = SupervisorScheduleSink {
+            imports: &imports,
+            journal: &journal,
             queue: queue.clone(),
             server: server.clone(),
         };
@@ -2316,6 +2323,7 @@ pub(crate) async fn boot_and_tick(
         stale_heartbeats: Vec::new(),
         shutdown_started: AtomicBool::new(false),
         started: Instant::now(),
+        imports,
         scheduler,
         recorded_schedule_completions: BTreeSet::new(),
         app_processes,
@@ -2978,7 +2986,13 @@ mod tests {
                 .await
                 .unwrap(),
         );
-        let sink = SupervisorScheduleSink { queue, server };
+        let imports = super::super::imports::Imports::default();
+        let sink = SupervisorScheduleSink {
+            imports: &imports,
+            journal: root.path(),
+            queue,
+            server,
+        };
         fs::write(
             &config,
             json!({
@@ -2991,7 +3005,9 @@ mod tests {
         let report = scheduler
             .check(now(start + jiff::SignedDuration::from_mins(1)), &sink)
             .unwrap();
-        assert_eq!(report.submitted, ["plaud"]);
+        assert!(report.submitted.is_empty());
+        assert!(imports.active("plaud"));
+        assert!(!imports.active("retired"));
         sink.server.stop().await;
     }
 

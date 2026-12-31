@@ -117,7 +117,7 @@ pub struct ManifestScan {
 pub fn hash_source(path: &Path) -> Result<SourceHash, ImportError> {
     let metadata = fs::metadata(path).map_err(|error| source_error(path, error))?;
     if metadata.is_file() {
-        return hash_file(path);
+        return hash_file(path, &|| true);
     }
     if metadata.is_dir() {
         return hash_directory(path);
@@ -283,11 +283,80 @@ pub fn find_manifest_by_hash_where(
     })
 }
 
-fn hash_file(path: &Path) -> Result<SourceHash, ImportError> {
+/// One read-only resolution. Never persisted or supplied by argv. A
+/// directory's metadata cannot vouch for its contents, so keep listing it.
+pub struct SourceCheck<'a> {
+    current: &'a dyn Fn() -> bool,
+    file: Option<(std::path::PathBuf, fs::Metadata, SourceHash)>,
+}
+
+impl<'a> SourceCheck<'a> {
+    pub fn new(current: &'a dyn Fn() -> bool) -> Self {
+        Self {
+            current,
+            file: None,
+        }
+    }
+
+    pub fn validate(&self, path: &Path) -> Result<(), ImportError> {
+        if !(self.current)() {
+            return Err(source_error(path, io::ErrorKind::Interrupted.into()));
+        }
+        let Some((original, before, _)) = &self.file else {
+            return Ok(());
+        };
+        let now = fs::metadata(path).map_err(|error| source_error(path, error))?;
+        let same = original == path
+            && before.len() == now.len()
+            && before
+                .modified()
+                .is_ok_and(|stamp| now.modified().ok() == Some(stamp));
+        #[cfg(unix)]
+        let same = {
+            use std::os::unix::fs::MetadataExt;
+            same && before.dev() == now.dev()
+                && before.ino() == now.ino()
+                && before.ctime() == now.ctime()
+                && before.ctime_nsec() == now.ctime_nsec()
+        };
+        #[cfg(windows)]
+        let same = same
+            && before
+                .created()
+                .is_ok_and(|time| now.created().ok() == Some(time));
+        if !same {
+            return Err(source_error(
+                path,
+                io::Error::other("import source changed during admission"),
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn hash(&mut self, path: &Path) -> Result<SourceHash, ImportError> {
+        self.validate(path)?;
+        if let Some((_, _, hash)) = &self.file {
+            return Ok(hash.clone());
+        }
+        let meta = fs::metadata(path).map_err(|error| source_error(path, error))?;
+        if !meta.is_file() {
+            return hash_source(path);
+        }
+        let hash = hash_file(path, self.current)?;
+        self.file = Some((path.to_owned(), meta, hash.clone()));
+        self.validate(path)?;
+        Ok(hash)
+    }
+}
+
+fn hash_file(path: &Path, current: &dyn Fn() -> bool) -> Result<SourceHash, ImportError> {
     let mut file = File::open(path).map_err(|error| source_error(path, error))?;
     let mut hasher = Sha256::new();
     let mut buffer = [0_u8; 65_536];
     loop {
+        if !current() {
+            return Err(source_error(path, io::ErrorKind::Interrupted.into()));
+        }
         let read = file
             .read(&mut buffer)
             .map_err(|error| source_error(path, error))?;

@@ -6,6 +6,7 @@ mod bus;
 mod config;
 mod disk_space;
 mod host;
+mod imports;
 pub mod receipt;
 mod runtime;
 /// Every hosted app service the supervisor can own, regardless of optional
