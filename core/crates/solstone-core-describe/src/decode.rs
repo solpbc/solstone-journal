@@ -293,13 +293,21 @@ impl FramePull {
     #[allow(clippy::result_large_err)]
     fn open_still(path: &Path, config: WinnowConfig, encode: bool) -> Result<Self, DescribeResult> {
         let mut result = DescribeResult::default();
-        let Some(image) = std::fs::read(path)
-            .ok()
-            .and_then(|bytes| image::load_from_memory(&bytes).ok())
-        else {
+        use image::ImageDecoder;
+        let decoded = || -> image::ImageResult<_> {
+            let mut decoder = image::ImageReader::open(path)?
+                .with_guessed_format()?
+                .into_decoder()?;
+            let turn = decoder
+                .orientation()
+                .unwrap_or(image::metadata::Orientation::NoTransforms);
+            let mut image = image::DynamicImage::from_decoder(decoder)?;
+            image.apply_orientation(turn);
+            Ok(image.into_rgb8())
+        };
+        let Ok(image) = decoded() else {
             return Err(decode_failed(result));
         };
-        let image = image.into_rgb8();
         let (width, height) = image.dimensions();
         let Some(frame) = RgbFrame::new(width, height, image.into_raw()) else {
             return Err(decode_failed(result));
@@ -812,6 +820,35 @@ mod image_tests {
     fn pixels(dimensions: Option<(u32, u32)>, original: (u32, u32)) -> u64 {
         let (width, height) = dimensions.unwrap_or(original);
         u64::from(width) * u64::from(height)
+    }
+
+    #[test]
+    fn tagged_still_pixels() {
+        use image::ImageEncoder;
+        let upright = image::RgbImage::from_fn(7, 13, |x, y| image::Rgb([x as u8, y as u8, 99]));
+        let sideways = image::imageops::rotate270(&upright);
+        let mut bytes = Vec::new();
+        let mut encoder = image::codecs::png::PngEncoder::new(&mut bytes);
+        encoder
+            .set_exif_metadata(
+                b"II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0".to_vec(),
+            )
+            .unwrap();
+        encoder
+            .write_image(&sideways, 13, 7, image::ExtendedColorType::Rgb8)
+            .unwrap();
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("screenshot_screen.png");
+        std::fs::write(&path, &bytes).unwrap();
+        let result = super::process_video(&path, crate::WinnowConfig::default());
+        assert_eq!((result.width, result.height), (Some(7), Some(13)));
+        assert_eq!(
+            image::load_from_memory(&result.qualified_frames[0].png)
+                .unwrap()
+                .into_rgb8(),
+            upright
+        );
     }
 
     #[test]

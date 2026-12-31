@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal now turns sideways photos and screenshots the right way up before describing them when the file says which way is up.
 - when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.
 - when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches. you can also save who spoke, even when your journal has recordings of the conversation from two devices.
 - if you removed a speech language while it was in use, its files could stay on disk. your journal now checks for those files when it starts and frees the space when it can.

@@ -870,7 +870,7 @@ fn run_depict(
     }
     // A missing read has no bytes to size a processing record against.
     let source = fs::read(image_path).map_err(|error| DepictError::Image(error.to_string()))?;
-    let image = match image::load_from_memory(&source) {
+    let image = match decode_picture(&source) {
         Ok(image) => image,
         Err(error) => {
             return publish_failed_analysis(
@@ -1167,6 +1167,19 @@ fn join_persistence(error: DepictError, persist: &str) -> DepictError {
         },
         other => other,
     }
+}
+
+fn decode_picture(bytes: &[u8]) -> image::ImageResult<DynamicImage> {
+    use image::ImageDecoder;
+    let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()?
+        .into_decoder()?;
+    let turn = decoder
+        .orientation()
+        .unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut image = DynamicImage::from_decoder(decoder)?;
+    image.apply_orientation(turn);
+    Ok(image)
 }
 
 pub fn resize_for_vlm(image: DynamicImage) -> DynamicImage {
@@ -1979,6 +1992,49 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn tagged_still_pixels() {
+        use image::ImageEncoder;
+        let upright = image::RgbImage::from_fn(7, 13, |x, y| image::Rgb([x as u8, y as u8, 99]));
+        let sideways = image::imageops::rotate270(&upright);
+        let mut bytes = Vec::new();
+        let mut encoder = image::codecs::png::PngEncoder::new(&mut bytes);
+        encoder
+            .set_exif_metadata(
+                b"II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0".to_vec(),
+            )
+            .unwrap();
+        encoder
+            .write_image(&sideways, 13, 7, image::ExtendedColorType::Rgb8)
+            .unwrap();
+
+        struct Check(image::RgbImage);
+        impl WireClient for Check {
+            fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                let ContentPart::Image { data, .. } = &req.contents[1] else {
+                    panic!()
+                };
+                let bytes = base64::engine::general_purpose::STANDARD
+                    .decode(data)
+                    .unwrap();
+                assert_eq!(image::load_from_memory(&bytes).unwrap().into_rgb8(), self.0);
+                SuccessWire.execute(req)
+            }
+        }
+        impl Detector for Check {
+            fn detect(&self, png: &[u8]) -> Result<Option<Value>, String> {
+                assert_eq!(image::load_from_memory(png).unwrap().into_rgb8(), self.0);
+                Ok(None)
+            }
+        }
+        let _env = lock_depict_env();
+        let (_dir, path) = fixture_image();
+        fs::write(&path, &bytes).unwrap();
+        let check = Check(upright);
+        run_with_clients(&path, false, &check, &check).unwrap();
+        assert_eq!(fs::read(path).unwrap(), bytes);
     }
 
     #[test]
