@@ -2228,6 +2228,7 @@ async fn ocr_pack_coordinator_task(
     use solstone_core_system::ocr_packs::{
         OCR_PACK_DEMAND_EVENT, OCR_PACK_DEMAND_TRACT, OcrPackReconcileStepOutcome,
     };
+    use tokio::time::Instant;
 
     if *stop.borrow() || service.is_read_only() {
         return;
@@ -2268,61 +2269,84 @@ async fn ocr_pack_coordinator_task(
         conn
     });
     let mut backoff_secs: u64 = 5;
+    let mut last_step = Instant::now();
 
     loop {
         if *stop.borrow() {
             break;
         }
         let reconnect_wait = connection.is_none();
+        // A deadline, not a wait: every message on the bus comes back around this loop, so a
+        // wait started here would begin again every few seconds.
+        let retry_at = last_step + Duration::from_secs(backoff_secs);
 
-        tokio::select! {
-            _ = stop.changed() => {
-                if *stop.borrow() {
-                    break;
-                }
-            }
+        let run_now = tokio::select! {
+            _ = stop.changed() => false,
             _ = wake.notified() => {
                 backoff_secs = 5;
-                needs_retry = run_step(&service).await;
+                true
             }
             message = async {
                 match connection.as_mut() {
                     Some(conn) => conn.next_event().await,
                     None => std::future::pending().await,
                 }
-            } => {
-                match message {
-                    Some(CallosumReceiveEvent::Continuity {
-                        phase: CallosumConnectionPhase::Connected,
-                        ..
-                    }) => {
-                        backoff_secs = 5;
-                        needs_retry = run_step(&service).await;
-                    }
-                    Some(CallosumReceiveEvent::Envelope { envelope, .. })
-                        if envelope.tract == OCR_PACK_DEMAND_TRACT
-                            && envelope.event == OCR_PACK_DEMAND_EVENT =>
-                    {
-                        backoff_secs = 5;
-                        needs_retry = run_step(&service).await;
-                    }
-                    Some(_) => {}
-                    None => {
-                        connection = None;
-                    }
+            } => match message {
+                Some(CallosumReceiveEvent::Continuity {
+                    phase: CallosumConnectionPhase::Connected,
+                    ..
+                }) => {
+                    backoff_secs = 5;
+                    true
                 }
-            }
+                Some(CallosumReceiveEvent::Envelope { envelope, .. })
+                    if envelope.tract == OCR_PACK_DEMAND_TRACT
+                        && envelope.event == OCR_PACK_DEMAND_EVENT =>
+                {
+                    backoff_secs = 5;
+                    true
+                }
+                Some(_) => false,
+                None => {
+                    connection = None;
+                    false
+                }
+            },
             _ = tokio::time::sleep(Duration::from_secs(2)), if reconnect_wait => {
                 let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
                 conn.start();
                 connection = Some(conn);
+                false
             }
-            _ = tokio::time::sleep(Duration::from_secs(backoff_secs)), if needs_retry => {
-                needs_retry = run_step(&service).await;
+            _ = tokio::time::sleep_until(retry_at), if needs_retry => {
                 backoff_secs = (backoff_secs.saturating_mul(2)).min(60);
+                true
             }
+        };
+        if run_now && !*stop.borrow() {
+            needs_retry = run_step(&service).await;
+            last_step = Instant::now();
         }
     }
+}
+
+/// When to next look for recordings waiting for words, if nothing asks sooner: when a wake is due
+/// again, and otherwise every ten minutes for a wake nobody here sent or saw lost. A pass can end
+/// early and leave its wake due, so passes keep half a minute apart.
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+fn next_wake_pass(
+    last: tokio::time::Instant,
+    repeat_at: Option<std::time::Instant>,
+) -> tokio::time::Instant {
+    let steady = last + Duration::from_secs(10 * 60);
+    repeat_at.map_or(steady, |due| {
+        tokio::time::Instant::from_std(due)
+            .max(last + Duration::from_secs(30))
+            .min(steady)
+    })
 }
 
 #[cfg(all(
@@ -2340,6 +2364,7 @@ async fn speech_pack_coordinator_task(
         SPEECH_PACK_DEMAND_EVENT, SPEECH_PACK_DEMAND_TRACT, reconcile_journal_speech_state,
     };
     use std::sync::{Mutex, PoisonError};
+    use tokio::time::Instant;
 
     if *stop.borrow() || service.is_read_only() {
         return;
@@ -2373,6 +2398,9 @@ async fn speech_pack_coordinator_task(
 
     // Boot convergence before entering steady-state Callosum event loop.
     run_reconcile(&service).await;
+    let mut last_reconcile = Instant::now();
+    let mut last_wake = last_reconcile;
+    let mut looked_before = true;
 
     let wake_retry = service.wake_retry_notify();
     let socket_path = service.journal_root().join("health").join("callosum.sock");
@@ -2389,53 +2417,70 @@ async fn speech_pack_coordinator_task(
         }
         let needs_retry = service.has_pending_retry_or_wake();
         let reconnect_wait = connection.is_none();
+        // Deadlines, not waits: every message on the bus comes back around this loop, and one
+        // arrives every few seconds, so a longer wait started here would never finish.
+        let retry_at = last_reconcile + Duration::from_secs(backoff_secs);
+        let wake_at = next_wake_pass(last_wake, service.wake_coordinator().next_repeat_at());
 
-        tokio::select! {
-            _ = stop.changed() => {
-                if *stop.borrow() {
-                    break;
-                }
-            }
+        let reconcile = tokio::select! {
+            _ = stop.changed() => false,
             _ = wake_retry.notified() => {
                 backoff_secs = 5;
-                run_reconcile(&service).await;
+                true
             }
             message = async {
                 match connection.as_mut() {
                     Some(conn) => conn.next_event().await,
                     None => std::future::pending().await,
                 }
-            } => {
-                match message {
-                    Some(CallosumReceiveEvent::Continuity {
-                        phase: CallosumConnectionPhase::Connected,
-                        ..
-                    }) => {
-                        backoff_secs = 5;
-                        run_reconcile(&service).await;
-                    }
-                    Some(CallosumReceiveEvent::Envelope { envelope, .. })
-                        if envelope.tract == SPEECH_PACK_DEMAND_TRACT
-                            && envelope.event == SPEECH_PACK_DEMAND_EVENT =>
-                    {
-                        backoff_secs = 5;
-                        run_reconcile(&service).await;
-                    }
-                    Some(_) => {}
-                    None => {
-                        connection = None;
-                    }
+            } => match message {
+                Some(CallosumReceiveEvent::Continuity {
+                    phase: CallosumConnectionPhase::Connected,
+                    ..
+                }) => {
+                    backoff_secs = 5;
+                    true
                 }
-            }
+                Some(CallosumReceiveEvent::Envelope { envelope, .. })
+                    if envelope.tract == SPEECH_PACK_DEMAND_TRACT
+                        && envelope.event == SPEECH_PACK_DEMAND_EVENT =>
+                {
+                    backoff_secs = 5;
+                    true
+                }
+                Some(_) => false,
+                None => {
+                    connection = None;
+                    false
+                }
+            },
             _ = tokio::time::sleep(Duration::from_secs(2)), if reconnect_wait => {
                 let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
                 conn.start();
                 connection = Some(conn);
+                false
             }
-            _ = tokio::time::sleep(Duration::from_secs(backoff_secs)), if needs_retry => {
-                run_reconcile(&service).await;
+            _ = tokio::time::sleep_until(retry_at), if needs_retry => {
                 backoff_secs = (backoff_secs.saturating_mul(2)).min(60);
+                true
             }
+            _ = tokio::time::sleep_until(wake_at) => {
+                let svc = Arc::clone(&service);
+                let looked = tokio::task::spawn_blocking(move || svc.wake_waiting_recordings())
+                    .await
+                    .unwrap_or(false);
+                if looked_before && !looked {
+                    log::warn!("the look for recordings waiting for words did not finish and will be tried again");
+                }
+                looked_before = looked;
+                last_wake = Instant::now();
+                false
+            }
+        };
+        if reconcile && !*stop.borrow() {
+            run_reconcile(&service).await;
+            last_reconcile = Instant::now();
+            last_wake = last_reconcile;
         }
     }
 }
@@ -3974,6 +4019,27 @@ mod tests {
 
     use super::{prepare_read_only, read_only_router, router};
     use crate::registry::APP_REGISTRY;
+
+    #[cfg(all(
+        feature = "host",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    #[test]
+    fn waiting_recordings_are_looked_for_when_a_wake_is_due_and_every_ten_minutes() {
+        use std::time::{Duration, Instant};
+
+        let last = Instant::now();
+        let seconds = |repeat_after: Option<u64>| {
+            let last_pass = tokio::time::Instant::from_std(last);
+            let due = repeat_after.map(|after| last + Duration::from_secs(after));
+            (super::next_wake_pass(last_pass, due) - last_pass).as_secs()
+        };
+        assert_eq!(seconds(None), 600);
+        assert_eq!(seconds(Some(120)), 120);
+        // Left due by a pass that ended early.
+        assert_eq!(seconds(Some(0)), 30);
+        assert_eq!(seconds(Some(6 * 60 * 60)), 600);
+    }
 
     #[cfg(pseudo_locale_window)]
     #[test]

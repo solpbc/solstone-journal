@@ -3,12 +3,13 @@
 
 //! Coalesced, Sense-compatible non-destructive wake coordinator for pending spoken-language work.
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::Path;
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
@@ -18,8 +19,8 @@ use solstone_core_journal_config::speech_language::{
 
 use super::intent::{
     RawFileDigest, SpeechIntentRecord, claimant_id_for, hash_raw_file, hold_intent_shard_lock,
-    list_intents, read_intent_strict, remove_intent_locked, segment_dir_for_unit,
-    segment_is_tombstoned, source_is_analyzed, source_is_exhausted_failed,
+    intent_path, list_intents, read_intent_strict, remove_intent_locked, segment_dir_for_unit,
+    segment_is_tombstoned, source_has_failed, source_is_analyzed, source_is_exhausted_failed,
 };
 use super::readiness::HostSpeechReadiness;
 use super::{
@@ -132,11 +133,44 @@ type SegmentGroupKey = (String, Option<String>, String);
 /// alone would take its first wake for one already sent.
 type CoalesceKey = (String, Option<String>, String, String, (u64, String));
 
+/// How long a recording that was woken and still waits goes before it is woken again. The wait
+/// doubles each time, so a lost wake costs seconds and a recording that can't finish costs one
+/// run every few hours.
+const FIRST_REPEAT: Duration = Duration::from_secs(30);
+const LONGEST_REPEAT: Duration = Duration::from_secs(6 * 60 * 60);
+
+/// A wake that was sent for a recording still waiting for its words.
+struct SentWake {
+    unit_id: String,
+    /// When to send it again. `None` once a run has failed: that run used one of the recording's
+    /// few tries, so the wake arrived and the next try isn't this coordinator's to spend.
+    again_at: Option<Instant>,
+    wait: Duration,
+}
+
+impl SentWake {
+    fn is_due(&self, now: Instant) -> bool {
+        self.again_at.is_some_and(|due| due <= now)
+    }
+
+    /// If it is due, leave it for twice as long as last time.
+    fn put_off(&mut self, now: Instant) {
+        if self.is_due(now) {
+            self.wait = (self.wait * 2).min(LONGEST_REPEAT);
+            self.again_at = Some(now + self.wait);
+        }
+    }
+}
+
 /// Coalesces duplicate readiness wakeups and prunes stale speech-intent records without inventing
 /// a second generic queue.
+///
+/// A sent wake proves nothing: Sense may not have been listening, may have restarted since, or may
+/// have been stopped mid-run. The saved intent is what says a recording is still owed, so a wake
+/// is sent again until the intent is gone or a run has failed.
 #[derive(Default)]
 pub struct SpeechWakeCoordinator {
-    active: Mutex<BTreeSet<CoalesceKey>>,
+    active: Mutex<BTreeMap<CoalesceKey, SentWake>>,
 }
 
 impl SpeechWakeCoordinator {
@@ -144,8 +178,7 @@ impl SpeechWakeCoordinator {
         Self::default()
     }
 
-    /// Release one coalesced key after a unit settles (publishes or defers with exit 69) so a
-    /// future readiness change can wake it again.
+    /// Forget the wakes sent for one binding, so the next pass can wake it again.
     pub fn mark_settled(
         &self,
         day: &str,
@@ -155,7 +188,7 @@ impl SpeechWakeCoordinator {
         correction_revision: u64,
     ) {
         let mut active = self.active.lock().expect("speech wake active lock");
-        active.retain(|(d, s, seg, raw, (revision, _))| {
+        active.retain(|(d, s, seg, raw, (revision, _)), _| {
             !(d == day
                 && s.as_deref() == stream
                 && seg == segment
@@ -173,14 +206,81 @@ impl SpeechWakeCoordinator {
         raw_name: &str,
     ) {
         let mut active = self.active.lock().expect("speech wake active lock");
-        active.retain(|(d, s, seg, raw, _)| {
+        active.retain(|(d, s, seg, raw, _), _| {
             !(d == day && s.as_deref() == stream && seg == segment && raw == raw_name)
         });
     }
 
-    /// Clear all coalesced wake keys (for example after a host restart or readiness reset).
-    pub fn clear_active(&self) {
-        self.active.lock().expect("speech wake active lock").clear();
+    /// When the first recording that was woken and still waits is due to be woken again.
+    pub fn next_repeat_at(&self) -> Option<Instant> {
+        self.active
+            .lock()
+            .expect("speech wake active lock")
+            .values()
+            .filter_map(|sent| sent.again_at)
+            .min()
+    }
+
+    fn update(&self, key: &CoalesceKey, change: impl FnOnce(&mut SentWake)) {
+        let mut active = self.active.lock().expect("speech wake active lock");
+        if let Some(sent) = active.get_mut(key) {
+            change(sent);
+        }
+    }
+
+    /// Whether a wake should go now: none was sent, or its repeat is due.
+    fn is_due(&self, key: &CoalesceKey) -> bool {
+        let active = self.active.lock().expect("speech wake active lock");
+        active
+            .get(key)
+            .is_none_or(|sent| sent.is_due(Instant::now()))
+    }
+
+    /// Claim this wake if it should go now, setting when the next one is due.
+    fn take_wake(&self, key: CoalesceKey, unit_id: &str, has_failed: bool) -> bool {
+        let now = Instant::now();
+        let mut active = self.active.lock().expect("speech wake active lock");
+        match active.entry(key) {
+            Entry::Vacant(entry) => {
+                entry.insert(SentWake {
+                    unit_id: unit_id.to_owned(),
+                    again_at: (!has_failed).then(|| now + FIRST_REPEAT),
+                    wait: FIRST_REPEAT,
+                });
+                true
+            }
+            Entry::Occupied(mut entry) => {
+                let due = entry.get().is_due(now);
+                entry.get_mut().put_off(now);
+                due
+            }
+        }
+    }
+
+    /// Forget the wakes a pass did not confirm. A recording this pass could not look at says
+    /// nothing, so its wake stays and is put off.
+    fn forget(
+        &self,
+        journal_root: &Path,
+        unconfirmed: &BTreeSet<CoalesceKey>,
+        listed: &BTreeSet<String>,
+    ) {
+        let now = Instant::now();
+        let mut active = self.active.lock().expect("speech wake active lock");
+        active.retain(|key, sent| {
+            if !unconfirmed.contains(key) {
+                return true;
+            }
+            if listed.contains(&sent.unit_id) {
+                return sent.again_at.is_none();
+            }
+            let gone = matches!(
+                intent_path(journal_root, &sent.unit_id).try_exists(),
+                Ok(false)
+            );
+            sent.put_off(now);
+            !gone
+        });
     }
 
     /// Scan portable speech-intent records, prune stale entries (deleted, tombstoned, already
@@ -189,8 +289,8 @@ impl SpeechWakeCoordinator {
     /// cannot be read proves nothing, so its intent stays.
     ///
     /// Avoids hashing raw audio files on unchanged wait states: checks file presence, tombstone,
-    /// terminal proof, and exact byte length first, hashing only when a source is runnable or its
-    /// size diverged.
+    /// terminal proof, and exact byte length first, hashing only when a source is runnable and due
+    /// a wake.
     #[allow(clippy::too_many_arguments)]
     pub fn wake_runnable(
         &self,
@@ -203,14 +303,21 @@ impl SpeechWakeCoordinator {
         os: &str,
         arch: &str,
     ) -> WakeReport {
+        let mut listed = BTreeSet::new();
+        // Wakes sent before this pass. The ones whose recording it finds finished, or waiting for
+        // its language again, are forgotten.
+        let mut unconfirmed: BTreeSet<CoalesceKey> = self
+            .active
+            .lock()
+            .expect("speech wake active lock")
+            .keys()
+            .cloned()
+            .collect();
         let (records, errors) = list_intents(journal_root);
         let mut report = WakeReport {
             errors,
             ..WakeReport::default()
         };
-        if records.is_empty() {
-            return report;
-        }
         let active_lane = active_speech_lane_from_config(config, os, arch);
         let policy = config
             .map(read_journal_speech_pack_policy)
@@ -224,10 +331,30 @@ impl SpeechWakeCoordinator {
                     .push("skipped speech intent with invalid unit id".to_owned());
                 continue;
             };
+            listed.insert(unit_id.clone());
             let Some(segment_dir) = segment_dir_for_unit(journal_root, &record.unit) else {
                 continue;
             };
             let raw_path = segment_dir.join(&record.raw_name);
+            let Unit::Raw {
+                day,
+                stream,
+                segment,
+                direct,
+                ..
+            } = &record.unit
+            else {
+                continue;
+            };
+            let wire_stream = (!*direct).then(|| stream.clone());
+            let coalesce_key = (
+                day.clone(),
+                wire_stream.clone(),
+                segment.clone(),
+                record.raw_name.clone(),
+                (record.correction_revision, record.input_sha256.clone()),
+            );
+            let mut has_failed = false;
 
             // 1. Cheap metadata/proof check before any hashing or readiness dispatch.
             let stale = match source_state(&segment_dir, &record) {
@@ -235,6 +362,7 @@ impl SpeechWakeCoordinator {
                 Ok(SourceState::Present {
                     modified,
                     attempts_used_up: true,
+                    ..
                 }) => match classify_owner_retry_state(
                     journal_root,
                     &segment_dir,
@@ -242,7 +370,10 @@ impl SpeechWakeCoordinator {
                     &unit_id,
                     &record.input_sha256,
                 ) {
-                    OwnerRetryState::Active => None,
+                    OwnerRetryState::Active => {
+                        has_failed = true;
+                        None
+                    }
                     OwnerRetryState::Inactive(retry) => {
                         Some(StaleReason::Unretried { modified, retry })
                     }
@@ -250,16 +381,25 @@ impl SpeechWakeCoordinator {
                         report.errors.push(format!(
                             "skipped speech intent pruning on retry read error: {detail}"
                         ));
+                        unconfirmed.remove(&coalesce_key);
+                        self.update(&coalesce_key, |sent| sent.put_off(Instant::now()));
                         continue;
                     }
                     OwnerRetryState::Unreadable(detail) => {
                         report.keep_unreadable(&unit_id, &detail);
+                        unconfirmed.remove(&coalesce_key);
+                        self.update(&coalesce_key, |sent| sent.put_off(Instant::now()));
                         continue;
                     }
                 },
-                Ok(SourceState::Present { .. }) => None,
+                Ok(SourceState::Present { failed, .. }) => {
+                    has_failed = failed;
+                    None
+                }
                 Err(error) => {
                     report.keep_unreadable(&unit_id, &error);
+                    unconfirmed.remove(&coalesce_key);
+                    self.update(&coalesce_key, |sent| sent.put_off(Instant::now()));
                     continue;
                 }
             };
@@ -277,6 +417,20 @@ impl SpeechWakeCoordinator {
                 }
                 continue;
             }
+
+            // Doing it over removes the failed record. One that only can't be read still counts.
+            self.update(&coalesce_key, |sent| {
+                if has_failed {
+                    sent.again_at = None;
+                } else if sent.again_at.is_none()
+                    && matches!(
+                        solstone_core_segment::glow::output(&raw_path).try_exists(),
+                        Ok(false)
+                    )
+                {
+                    sent.again_at = Some(Instant::now());
+                }
+            });
 
             // 2. Evaluate readiness via read-only probe before hashing the raw file.
             let resolved = resolve_speech_language(SpeechSelectionInput {
@@ -306,11 +460,18 @@ impl SpeechWakeCoordinator {
                 continue;
             }
 
-            // 3. Only hash the raw file once the unit is actually runnable.
+            // 3. Only hash the raw file once the unit is actually runnable and due a wake.
+            if !self.is_due(&coalesce_key) {
+                unconfirmed.remove(&coalesce_key);
+                report.coalesced_files += 1;
+                continue;
+            }
             let digest = match hash_raw_file(&raw_path) {
                 Ok(digest) => digest,
                 Err(error) => {
                     report.keep_unreadable(&unit_id, &error);
+                    unconfirmed.remove(&coalesce_key);
+                    self.update(&coalesce_key, |sent| sent.put_off(Instant::now()));
                     continue;
                 }
             };
@@ -328,29 +489,8 @@ impl SpeechWakeCoordinator {
                 continue;
             }
 
-            let Unit::Raw {
-                day,
-                stream,
-                segment,
-                direct,
-                ..
-            } = &record.unit
-            else {
-                continue;
-            };
-            let wire_stream = (!*direct).then(|| stream.clone());
-            let coalesce_key = (
-                day.clone(),
-                wire_stream.clone(),
-                segment.clone(),
-                record.raw_name.clone(),
-                (record.correction_revision, record.input_sha256.clone()),
-            );
-            let inserted = {
-                let mut active = self.active.lock().expect("speech wake active lock");
-                active.insert(coalesce_key)
-            };
-            if !inserted {
+            unconfirmed.remove(&coalesce_key);
+            if !self.take_wake(coalesce_key, &unit_id, has_failed) {
                 report.coalesced_files += 1;
                 continue;
             }
@@ -359,6 +499,8 @@ impl SpeechWakeCoordinator {
                 .or_default()
                 .push((record.raw_name.clone(), record.correction_revision));
         }
+
+        self.forget(journal_root, &unconfirmed, &listed);
 
         for ((day, stream, segment), entries) in grouped {
             let files: Vec<String> = entries.iter().map(|(f, _)| f.clone()).collect();
@@ -456,11 +598,8 @@ impl SpeechWakeCoordinator {
             record.raw_name.clone(),
             (record.correction_revision, record.input_sha256.clone()),
         );
-        let inserted = {
-            let mut active = self.active.lock().expect("speech wake active lock");
-            active.insert(coalesce_key)
-        };
-        if !inserted {
+        let unit_id = record.unit_id().map_err(|error| error.to_string())?;
+        if !self.take_wake(coalesce_key, &unit_id, false) {
             return Ok(false);
         }
         let envelope = SpeechWakeEnvelope {
@@ -492,6 +631,8 @@ enum SourceState {
     /// A file of the bound size. Its bytes are unchecked.
     Present {
         modified: Option<SystemTime>,
+        /// At least one run has failed on it.
+        failed: bool,
         attempts_used_up: bool,
     },
 }
@@ -514,6 +655,7 @@ fn source_state(segment_dir: &Path, record: &SpeechIntentRecord) -> io::Result<S
     }
     Ok(SourceState::Present {
         modified: meta.modified().ok(),
+        failed: source_has_failed(segment_dir, &record.raw_name, meta.len()),
         attempts_used_up: source_is_exhausted_failed(segment_dir, &record.raw_name, meta.len()),
     })
 }
@@ -546,6 +688,7 @@ impl StaleReason {
                 Ok(SourceState::Present {
                     modified,
                     attempts_used_up: true,
+                    ..
                 }),
                 Self::Unretried {
                     modified: seen,

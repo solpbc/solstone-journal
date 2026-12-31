@@ -958,6 +958,30 @@ impl LiveHostSpeechPackService {
         &self.wake_sink
     }
 
+    /// Wake the recordings that wait for words and can have them now. Unlike
+    /// [`reconcile_journal_speech_state`], this starts no download. `false` means the look did not
+    /// finish, and what it missed is still waiting at the next one.
+    pub fn wake_waiting_recordings(&self) -> bool {
+        if self.read_only {
+            return true;
+        }
+        let outcome = deliver_post_component_wake(
+            &self.manager,
+            &self.journal_root,
+            &self.scope,
+            &self.catalog,
+            &self.hosted_caps,
+            &self.disk_provider,
+            self.runtime_probe.as_ref(),
+            Some(&self.component_jobs),
+            &self.wake_coordinator,
+            self.wake_sink.as_ref(),
+            self.os,
+            self.arch,
+        );
+        matches!(outcome, PostComponentWakeOutcome::Delivered)
+    }
+
     #[must_use]
     pub fn wake_retry_notify(&self) -> Arc<Notify> {
         Arc::clone(&self.wake_retry_notify)
@@ -1509,7 +1533,8 @@ impl LiveHostSpeechPackService {
                                         &bg_catalog,
                                         &bg_hosted_caps,
                                         &bg_disk_provider,
-                                        &bg_probe,
+                                        Some(&bg_probe),
+                                        None,
                                         &bg_wake_coordinator,
                                         bg_wake_sink.as_ref(),
                                         bg_os,
@@ -3935,7 +3960,8 @@ fn deliver_post_component_wake(
     catalog: &ReleaseCatalog,
     hosted_caps: &HostedSpeechCapabilities,
     disk_provider: &Arc<dyn sp::DiskSpaceProvider>,
-    runtime_probe: &Arc<NativeSpeechRuntimeProbe>,
+    runtime_probe: Option<&Arc<NativeSpeechRuntimeProbe>>,
+    component_jobs: Option<&Arc<ComponentJobCoordinator>>,
     wake_coordinator: &Arc<SpeechWakeCoordinator>,
     wake_sink: &dyn SpeechWakeSink,
     os: &'static str,
@@ -3969,8 +3995,8 @@ fn deliver_post_component_wake(
         policy,
         corrupt_config: false,
         disk_provider: Arc::clone(disk_provider),
-        runtime_probe: Some(Arc::clone(runtime_probe)),
-        component_jobs: None,
+        runtime_probe: runtime_probe.cloned(),
+        component_jobs: component_jobs.cloned(),
     };
     let report = wake_coordinator.wake_runnable(
         journal_root,

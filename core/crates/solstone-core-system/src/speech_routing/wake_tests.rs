@@ -225,6 +225,19 @@ impl Waiting {
         self.wake.active.lock().unwrap().len()
     }
 
+    /// One failed attempt on the bytes on disk.
+    fn write_failed_run(&self) {
+        let header = json!({"raw": RAW, "_solstone_processing": {
+            "schema": vocab::SCHEMA,
+            "handler": vocab::HANDLER_TRANSCRIBE,
+            "state": vocab::STATE_FAILED,
+            "reason_code": "hosted_transcribe_unreachable",
+            "attempts": 1,
+            "input_size": BYTES.len(),
+        }});
+        fs::write(self.output(), format!("{header}\n")).unwrap();
+    }
+
     /// Three failed attempts on the bytes on disk.
     fn use_up_attempts(&self) {
         let header = json!({
@@ -260,6 +273,7 @@ impl Waiting {
         let Ok(SourceState::Present {
             modified,
             attempts_used_up: true,
+            ..
         }) = source_state(&self.segment(), observed)
         else {
             panic!("the recording should be present with its attempts used up");
@@ -517,6 +531,168 @@ fn a_replacement_bound_at_the_first_revision_gets_its_own_wake() {
     assert_eq!(waiting.pass().dispatched_files, 1);
 }
 
+/// Bring every repeat still ahead to now.
+fn make_repeats_due(wake: &SpeechWakeCoordinator) {
+    for sent in wake.active.lock().unwrap().values_mut() {
+        if let Some(again_at) = sent.again_at.as_mut() {
+            *again_at = Instant::now();
+        }
+    }
+}
+
+#[test]
+fn a_recording_still_waiting_after_its_wake_is_woken_again_when_due() {
+    let waiting = Waiting::new(true);
+    assert!(waiting.wake.next_repeat_at().is_none());
+    // Nobody may have been listening, so a sent wake is not the end of it.
+    assert_eq!(waiting.pass().dispatched_files, 1);
+
+    for wait in [
+        30, 60, 120, 240, 480, 960, 1920, 3840, 7680, 15360, 21600, 21600,
+    ] {
+        let due = waiting.wake.next_repeat_at().expect("a repeat is due");
+        let left = due.saturating_duration_since(Instant::now()).as_secs();
+        assert!((wait - 20..=wait).contains(&left), "{left} of {wait}");
+
+        let early = waiting.pass();
+        assert_eq!((early.dispatched_files, early.coalesced_files), (0, 1));
+        make_repeats_due(&waiting.wake);
+        assert_eq!(waiting.pass().dispatched_files, 1, "after {wait}");
+    }
+}
+
+#[test]
+fn nothing_is_due_once_a_recording_has_its_words_or_its_language_is_gone() {
+    type Change = fn(&Waiting);
+    let changes: [(&str, Change); 2] = [
+        ("transcribed", |w| {
+            let header = json!({"raw": RAW, "_solstone_processing": {
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": BYTES.len(),
+            }});
+            fs::write(w.output(), format!("{header}\n")).unwrap();
+        }),
+        ("published by the run", |w| {
+            fs::remove_file(intent_path(w.root.path(), &w.unit_id)).unwrap();
+        }),
+    ];
+    for (name, change) in changes {
+        let waiting = Waiting::new(true);
+        assert_eq!(waiting.pass().dispatched_files, 1);
+        change(&waiting);
+        make_repeats_due(&waiting.wake);
+        assert_eq!(waiting.pass().dispatched_files, 0, "{name}");
+        assert!(waiting.wake.next_repeat_at().is_none(), "{name}");
+    }
+}
+
+#[test]
+fn a_pack_that_goes_away_and_comes_back_wakes_the_recording_at_once() {
+    let waiting = Waiting::new(true);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    waiting.host.ready.store(false, Ordering::SeqCst);
+    assert_eq!(waiting.pass().waiting_files, 1);
+    assert!(waiting.wake.next_repeat_at().is_none());
+    waiting.host.ready.store(true, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+}
+
+/// A repeat would spend another of the recording's few tries, and the last one costs it the
+/// language the owner chose.
+#[test]
+fn a_recording_whose_run_failed_is_not_woken_again_and_keeps_its_language() {
+    let waiting = Waiting::new(true);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    waiting.write_failed_run();
+    make_repeats_due(&waiting.wake);
+    assert_eq!(waiting.pass().dispatched_files, 0);
+    assert!(waiting.wake.next_repeat_at().is_none());
+
+    waiting.host.ready.store(false, Ordering::SeqCst);
+    waiting.pass();
+    waiting.host.ready.store(true, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 0);
+    assert_eq!(waiting.stored().unwrap().language, "te");
+}
+
+#[test]
+fn a_file_that_cannot_be_read_for_a_moment_does_not_cost_a_recording_its_place() {
+    // The administrator account reads a file whatever its mode.
+    #[cfg(unix)]
+    if nix::unistd::geteuid().is_root() {
+        return;
+    }
+    let raw: fn(&Waiting) -> PathBuf = |w| w.raw();
+    let language: fn(&Waiting) -> PathBuf = |w| intent_path(w.root.path(), &w.unit_id);
+    for file in [raw, language] {
+        let waiting = Waiting::new(true);
+        assert_eq!(waiting.pass().dispatched_files, 1);
+        make_repeats_due(&waiting.wake);
+        let blocked = Blocked::new(file(&waiting));
+        assert_eq!(waiting.pass().dispatched_files, 0);
+        // Not tried again at once, however long this lasts.
+        let due = waiting.wake.next_repeat_at().expect("a repeat is due");
+        assert!(due > Instant::now() + Duration::from_secs(30));
+
+        drop(blocked);
+        let report = waiting.pass();
+        assert_eq!((report.dispatched_files, report.coalesced_files), (0, 1));
+    }
+
+    #[cfg(unix)]
+    {
+        let waiting = Waiting::new(true);
+        assert_eq!(waiting.pass().dispatched_files, 1);
+        make_repeats_due(&waiting.wake);
+        break_path(&waiting.segment());
+        assert_eq!(waiting.pass().unreadable_files, 1);
+        mend_path(&waiting.segment());
+        let report = waiting.pass();
+        assert_eq!((report.dispatched_files, report.coalesced_files), (0, 1));
+    }
+
+    let waiting = Waiting::new(true);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    waiting.write_failed_run();
+    waiting.pass();
+    let _blocked = Blocked::new(waiting.output());
+    waiting.host.ready.store(false, Ordering::SeqCst);
+    waiting.pass();
+    waiting.host.ready.store(true, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 0, "its run still failed");
+}
+
+#[test]
+fn a_failed_recording_that_is_done_over_is_woken_again() {
+    let waiting = Waiting::new(true);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    waiting.write_failed_run();
+    assert_eq!(waiting.pass().dispatched_files, 0);
+
+    // The new run removes the failed record first, and then waits for the pack.
+    fs::remove_file(waiting.output()).unwrap();
+    waiting.host.ready.store(false, Ordering::SeqCst);
+    assert_eq!(waiting.pass().waiting_files, 1);
+    waiting.host.ready.store(true, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    assert!(waiting.wake.next_repeat_at().is_some());
+}
+
+#[test]
+fn a_recording_is_not_read_again_until_its_next_wake_is_due() {
+    let waiting = Waiting::new(true);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    // Only reading the whole file can tell that these bytes are different.
+    fs::write(waiting.raw(), vec![7; BYTES.len()]).unwrap();
+    let early = waiting.pass();
+    assert_eq!((early.coalesced_files, early.pruned_intents), (1, 0));
+    make_repeats_due(&waiting.wake);
+    let due = waiting.pass();
+    assert_eq!((due.dispatched_files, due.pruned_intents), (0, 1));
+}
+
 #[test]
 fn a_finished_or_replaced_recording_still_retires_its_language() {
     type Change = fn(&Waiting);
@@ -714,6 +890,7 @@ fn a_binding_made_during_cleanup_keeps_its_pack_and_is_woken_once() {
     let waiting = Waiting::new(true);
     assert_eq!(waiting.pass().dispatched_files, 1);
     fs::write(waiting.raw(), SAME_SIZE).unwrap();
+    make_repeats_due(&waiting.wake);
 
     let woken = AtomicBool::new(false);
     let rebind = || {

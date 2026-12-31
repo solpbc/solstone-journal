@@ -907,6 +907,7 @@ pub(crate) fn process_one_with_speech_runtime(
                 None,
                 None,
                 commit,
+                false,
             )?;
             let terminal = decode_failure(&facts, redo, &error, context_attempt.as_ref())?;
             let is_terminal_settled = terminal == TerminalOutcome::Preserved
@@ -1047,6 +1048,7 @@ pub(crate) fn process_one_with_speech_runtime(
                         None,
                         Some(&vad),
                         commit,
+                        false,
                     )?;
                     let processing = crate::processing::outdated_helper_record(facts.input_size);
                     write_failed_record(&facts, redo, processing, context_attempt.as_ref())?;
@@ -1168,6 +1170,7 @@ pub(crate) fn process_one_with_speech_runtime(
             reduced_seconds,
             Some(&vad),
             commit,
+            false,
         )?;
         write_empty(
             &facts,
@@ -1501,6 +1504,7 @@ pub(crate) fn process_one_with_speech_runtime(
                 reduced_seconds,
                 Some(&vad),
                 commit,
+                false,
             )?;
             backend_failure(&facts, redo, &error, context_attempt.as_ref())?;
             let is_exhausted = source_output_is_exhausted_failed(audio_path, facts.input_size);
@@ -1633,6 +1637,7 @@ pub(crate) fn process_one_with_speech_runtime(
         reduced_seconds,
         Some(&vad),
         commit,
+        true,
     )?;
     write_full_transcript_with_provenance(
         FullTranscriptWrite {
@@ -1716,6 +1721,16 @@ pub(crate) fn process_one_with_speech_runtime(
     Ok(ProcessOutcome::Transcribed)
 }
 
+fn already_has_words(audio_path: &Path, input_size: u64) -> bool {
+    let (Some(segment_dir), Some(raw_name)) = (
+        audio_path.parent(),
+        audio_path.file_name().and_then(|name| name.to_str()),
+    ) else {
+        return false;
+    };
+    solstone_core_system::speech_routing::source_is_analyzed(segment_dir, raw_name, input_size)
+}
+
 struct SpeechPublicationGuard {
     unit_id: Option<String>,
     /// `(correction_revision, language, input_sha256, input_size)` expected at publication.
@@ -1742,6 +1757,7 @@ impl SpeechPublicationGuard {
         &self,
         journal_path: &Path,
         audio_path: &Path,
+        writes_words: bool,
     ) -> Result<Option<(solstone_core_journal_io::FileLock, bool)>, TranscribeError> {
         let Some(unit_id) = self.unit_id.as_deref() else {
             return Ok(None);
@@ -1772,6 +1788,13 @@ impl SpeechPublicationGuard {
                     && record.input_size == *exp_size =>
             {
                 Ok(Some((lock, true)))
+            }
+            // A wake pass clears the saved language of a recording that already has words, and
+            // this run may be doing one over. It can't be a change by the owner: a change is
+            // saved, and a recording with words refuses one. A run that ends without words
+            // stops here instead, so it can't replace the ones already there.
+            (Some(_), None) if writes_words && already_has_words(audio_path, self.input_size) => {
+                Ok(Some((lock, false)))
             }
             (Some(_), _) => Err(TranscribeError::SpeechPrerequisiteDeferred {
                 reason: "speech_intent_superseded".to_owned(),
@@ -2314,6 +2337,7 @@ fn lock_speech_for_commit<'a>(
     reduced_seconds: Option<f64>,
     vad: Option<&solstone_core_observe_audio::VadResult>,
     commit: solstone_core_segment::output_attempt::SegmentCommit<'a>,
+    writes_words: bool,
 ) -> Result<
     (
         solstone_core_segment::output_attempt::SegmentCommit<'a>,
@@ -2321,7 +2345,7 @@ fn lock_speech_for_commit<'a>(
     ),
     TranscribeError,
 > {
-    match guard.lock_and_verify_for_commit(journal_path, audio_path) {
+    match guard.lock_and_verify_for_commit(journal_path, audio_path, writes_words) {
         Ok(intent_lock) => Ok((commit, intent_lock)),
         Err(error @ TranscribeError::SpeechPrerequisiteDeferred { .. }) => {
             drop(commit);
@@ -7467,6 +7491,97 @@ mod tests {
                     assert!(list_intents(root).0.is_empty(), "{label} redo={redo}");
                 }
             }
+        }
+
+        #[test]
+        fn a_redo_keeps_its_new_words_when_a_wake_pass_clears_its_saved_language() {
+            use solstone_core_system::speech_routing::{intent_dir, list_intents};
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path().to_path_buf();
+            let wav = field_recording(&root);
+            let transcript = wav.with_extension("jsonl");
+            let catalog = ReleaseCatalog::for_target("linux", "x86_64");
+            let config = journal_language_config(Some("hi"), false);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("shared"));
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::TokenStarts,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let runtime = SpeechRuntime {
+                catalog: &catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+                named_backend: None,
+            };
+            let run = |redo: bool, speech: bool, before_commit: Box<dyn FnOnce()>| {
+                install_vad(if speech {
+                    VadResult {
+                        speech_duration_s: 0.8,
+                        speech_segments: vec![(0.0, 0.8)],
+                        has_speech: true,
+                        ..silent_vad()
+                    }
+                } else {
+                    silent_vad()
+                });
+                install_passthrough_speakers(|| {});
+                set_before_processing_commit(Some(before_commit));
+                run_stage_with_redo(redo, &wav, &root, None, &config, None, &runtime)
+            };
+            let superseded = |outcome: Result<ProcessOutcome, TranscribeError>| {
+                matches!(
+                    outcome,
+                    Err(TranscribeError::SpeechPrerequisiteDeferred { reason, .. })
+                        if reason == "speech_intent_superseded"
+                )
+            };
+            let wake_pass = || -> Box<dyn FnOnce()> {
+                let (root, catalog, config) = (root.clone(), catalog.clone(), config.clone());
+                Box::new(move || {
+                    let report = SpeechWakeCoordinator::new().wake_runnable(
+                        &root,
+                        config.config.as_ref(),
+                        &catalog,
+                        &FakeReadiness::new(HostPackReadinessState::Ready, Some("shared")),
+                        &HostedSpeechCapabilities::production_default(),
+                        &Woken::default(),
+                        "linux",
+                        "x86_64",
+                    );
+                    assert_eq!(report.pruned_intents, 1);
+                })
+            };
+
+            // With no words yet, a language that is gone stops the run.
+            let saved = intent_dir(&root);
+            let outcome = run(
+                false,
+                true,
+                Box::new(move || fs::remove_dir_all(saved).unwrap()),
+            );
+            assert!(superseded(outcome));
+            assert!(!transcript.exists());
+
+            let outcome = run(false, true, Box::new(|| {}));
+            assert_eq!(outcome.unwrap(), ProcessOutcome::Transcribed);
+
+            let outcome = run(true, true, wake_pass());
+            assert_eq!(outcome.unwrap(), ProcessOutcome::Transcribed);
+            assert_eq!(recognizer.open_calls.load(Ordering::SeqCst), 3);
+            assert!(list_intents(&root).0.is_empty());
+
+            // A redo that ends without words leaves the ones already there.
+            let words = fs::read(&transcript).unwrap();
+            assert!(superseded(run(true, false, wake_pass())));
+            assert_eq!(fs::read(&transcript).unwrap(), words);
         }
 
         #[test]

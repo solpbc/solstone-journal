@@ -624,14 +624,23 @@ pub fn source_is_analyzed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> 
 
 /// Check whether a raw audio file has an exhausted failed processing header matching `raw_size`.
 pub fn source_is_exhausted_failed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> bool {
+    failed_record(segment_dir, raw_name, raw_size)
+        .is_some_and(|record| is_failure_exhausted(&record))
+}
+
+/// Check whether the last run on a raw audio file of `raw_size` bytes failed.
+pub(super) fn source_has_failed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> bool {
+    failed_record(segment_dir, raw_name, raw_size).is_some()
+}
+
+fn failed_record(segment_dir: &Path, raw_name: &str, raw_size: u64) -> Option<serde_json::Value> {
     let output = solstone_core_segment::glow::output(segment_dir.join(raw_name));
-    let Some(record) = read_processing_record_header(&output) else {
-        return false;
-    };
-    record.get("schema").and_then(|v| v.as_str()) == Some(vocab::SCHEMA)
-        && record.get("handler").and_then(|v| v.as_str()) == Some(vocab::HANDLER_TRANSCRIBE)
-        && record.get("input_size").and_then(|v| v.as_u64()) == Some(raw_size)
-        && is_failure_exhausted(&record)
+    read_processing_record_header(&output).filter(|record| {
+        record.get("schema").and_then(|v| v.as_str()) == Some(vocab::SCHEMA)
+            && record.get("handler").and_then(|v| v.as_str()) == Some(vocab::HANDLER_TRANSCRIBE)
+            && record.get("input_size").and_then(|v| v.as_u64()) == Some(raw_size)
+            && record.get("state").and_then(|v| v.as_str()) == Some(vocab::STATE_FAILED)
+    })
 }
 
 /// Whether the segment directory carries a deletion tombstone.
