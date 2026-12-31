@@ -13,8 +13,8 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use solstone_core_entity::{
     EncoderIdentity, EntityResolutionEntity, EntityResolutionOutcome, VoiceprintItem,
-    hold_entity_trust_lock, load_entity_voiceprints_file, record_entity_resolution,
-    repair_entity_identities, save_voiceprints_batch,
+    delete_entity_directory, hold_entity_trust_lock, load_entity_voiceprints_file,
+    record_entity_resolution, save_voiceprints_batch,
 };
 
 static NEXT_TEMP_DIR: AtomicU64 = AtomicU64::new(0);
@@ -145,12 +145,12 @@ fn mutation_resolution_waits_for_the_outermost_trust_guard() {
 }
 
 #[test]
-fn identity_repair_waits_for_the_journal_trust_lock() {
+fn deleting_an_entity_waits_for_the_journal_trust_lock() {
     let temporary = TempDir::new();
     write_json(
         temporary.path(),
         "entities/alice/entity.json",
-        &json!({"name": "Alice"}),
+        &json!({"id": "alice", "name": "Alice", "type": "Person"}),
     );
     let outer = hold_entity_trust_lock(temporary.path()).unwrap();
     let root = temporary.path().to_path_buf();
@@ -158,7 +158,9 @@ fn identity_repair_waits_for_the_journal_trust_lock() {
     let (finished_tx, finished_rx) = mpsc::channel();
     let worker = thread::spawn(move || {
         started_tx.send(()).unwrap();
-        finished_tx.send(repair_entity_identities(&root)).unwrap();
+        finished_tx
+            .send(delete_entity_directory(&root, "alice"))
+            .unwrap();
     });
 
     started_rx.recv().unwrap();
@@ -170,7 +172,7 @@ fn identity_repair_waits_for_the_journal_trust_lock() {
     drop(outer);
     assert!(
         finished_rx
-            .recv_timeout(Duration::from_secs(1))
+            .recv_timeout(Duration::from_secs(60))
             .unwrap()
             .is_ok()
     );

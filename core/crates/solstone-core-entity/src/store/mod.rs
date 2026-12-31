@@ -30,7 +30,6 @@ pub mod observations;
 pub mod pair_refusals;
 mod paths;
 mod reconcile;
-mod repair;
 pub(crate) mod retired;
 pub(crate) mod review_candidates;
 pub mod review_policy;
@@ -116,11 +115,6 @@ pub use observations::{
     set_observation_hidden_by_owner,
 };
 pub use reconcile::{PreparedHistoryOutcome, classify_prepared_history};
-pub use repair::{
-    EntityIdentityRepairError, EntityIdentityRepairGuard, EntityIdentityRepairRefusal,
-    EntityIdentityRepairReport, EntityIdentityRepairSkip, EntityIdentityRepairSkipReason,
-    repair_entity_identities,
-};
 pub use retired::{
     ConfirmedMerges, EntityEdgeAlias, MergeLogRow, MergedEntity, RETIRED_ENTITIES_FILE,
     RetiredEntities, RetiredState, damaged_record_detail, entity_edge_aliases, fresh_entity_id,
@@ -170,8 +164,6 @@ pub use write::{
     save_entity_identity_with_map,
 };
 
-#[cfg(test)]
-pub(crate) use repair::set_repair_identity_write_failure_on_attempt;
 #[cfg(test)]
 #[cfg(test)]
 pub(crate) use write::{

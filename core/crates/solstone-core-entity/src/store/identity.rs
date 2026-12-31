@@ -4,10 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use solstone_core_journal_io::durability::{
-    ArtifactId, DurableObservation, DurableRead, observe_json_durable, read_json_durable, set_aside,
-};
-use solstone_core_journal_io::{ReadError, contained_path, path_lexists};
+use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
+use solstone_core_journal_io::{contained_path, path_lexists};
 
 use super::error::EntityStoreError;
 use super::paths::identity_path;
@@ -116,25 +114,6 @@ pub(super) fn read_entity_identity_at(
     })
 }
 
-pub(super) fn read_entity_identity_repairing(
-    journal_root: &Path,
-    entity_dir: &str,
-) -> Result<Option<IdentitySnapshot>, EntityStoreError> {
-    let path = identity_path(journal_root, entity_dir)?;
-    let value: Value = match read_json_durable(ArtifactId::Entity, &path).map_err(|source| {
-        EntityStoreError::from(ReadError::Io {
-            path: path.clone(),
-            source,
-        })
-    })? {
-        DurableRead::Present(value) => value,
-        DurableRead::Absent | DurableRead::SetAside(_) | DurableRead::Unreadable { .. } => {
-            return Ok(None);
-        }
-    };
-    identity_snapshot_repairing(path, entity_dir, value)
-}
-
 fn identity_snapshot(
     entity_dir: &str,
     mut value: Value,
@@ -159,26 +138,6 @@ fn identity_snapshot(
         value,
         stray_principal_flag,
     }))
-}
-
-fn identity_snapshot_repairing(
-    path: PathBuf,
-    entity_dir: &str,
-    value: Value,
-) -> Result<Option<IdentitySnapshot>, EntityStoreError> {
-    if value.is_null() {
-        return Ok(None);
-    }
-    if !value.is_object() {
-        set_aside(&path).map_err(|source| {
-            EntityStoreError::from(ReadError::Io {
-                path: path.clone(),
-                source,
-            })
-        })?;
-        return Ok(None);
-    }
-    identity_snapshot(entity_dir, value)
 }
 
 /// Return whether the literal identity destination exists, including an empty

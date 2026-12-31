@@ -1144,43 +1144,6 @@ pub fn record_ambiguity_group_choice(
                 .find(|r| r.get("ambiguity_id").and_then(Value::as_str) == Some(member_id))
                 .expect("verified present");
 
-            let previous_id = row
-                .get("resolved_entity_id")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
-            if row.get("status").and_then(Value::as_str) == Some("resolved")
-                && previous_id
-                    .as_deref()
-                    .is_some_and(|id| id != request.entity_id)
-            {
-                let previous_at = row
-                    .get("resolved_at")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
-                let audit = row
-                    .get_mut("audit")
-                    .and_then(Value::as_object_mut)
-                    .ok_or_else(|| EntityWriteError::AmbiguityRowInvalid {
-                        detail: "ambiguity row has invalid audit".to_owned(),
-                    })?;
-                let priors = audit
-                    .get_mut("prior_choices")
-                    .and_then(Value::as_array_mut)
-                    .ok_or_else(|| EntityWriteError::AmbiguityRowInvalid {
-                        detail: "ambiguity row has invalid audit.prior_choices".to_owned(),
-                    })?;
-                priors.push(json!({
-                    "resolved_entity_id": previous_id.unwrap(),
-                    "resolved_at": previous_at,
-                    "replaced_at": now.clone(),
-                    "replaced_by_origin": {
-                        "lane": "apps.entities.resolve_ambiguity_group",
-                        "field": "entity_id",
-                    }
-                }));
-            }
-
             row.insert("status".to_owned(), Value::String("resolved".to_owned()));
             row.insert(
                 "resolved_entity_id".to_owned(),
