@@ -3,7 +3,7 @@
 
 use jiff::tz::Offset;
 use serde_json::Value;
-use solstone_core_window_catalog::{ENGLISH, strings, text};
+use solstone_core_window_catalog::{ENGLISH, entity_type_label, strings, text};
 
 use super::{
     IndexChunk, JsonObject, OccurrenceTimeMs, ProducedChunks, display_value, json_truthy, titleize,
@@ -184,11 +184,33 @@ fn owner_lines<'a>(content: &'a str, locale: &str) -> (Vec<&'a str>, Vec<&'a str
     (said, fields.into_iter().filter(|line| kept(line)).collect())
 }
 
+/// An entity's heading, `### Company: Acme`, as its owner reads it: what it is
+/// in their own words, then its name. The index keeps the stored type.
+fn owner_heading(heading: &str, locale: &str) -> String {
+    let heading = heading.trim_start_matches('#').trim_start();
+    match heading.split_once(": ") {
+        Some((stored_type, name)) => {
+            format!("{}: {name}", entity_type_label(locale, stored_type))
+        }
+        None => heading.to_owned(),
+    }
+}
+
 /// A facet entity's indexed text for its owner, still Markdown.
 pub fn owner_facet_entity_text(content: &str, locale: &str) -> String {
-    let (mut lines, fields) = owner_lines(content, locale);
-    lines.extend(fields);
-    lines.join("\n").trim_end().to_owned()
+    let (lines, fields) = owner_lines(content, locale);
+    let mut lines = lines.into_iter();
+    let heading = format!(
+        "### {}",
+        owner_heading(lines.next().unwrap_or_default(), locale)
+    );
+    std::iter::once(heading.as_str())
+        .chain(lines)
+        .chain(fields)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim_end()
+        .to_owned()
 }
 
 /// The same, as the plain line a search result shows.
@@ -197,12 +219,12 @@ pub fn owner_facet_entity_excerpt(content: &str, locale: &str) -> String {
     let nothing_said = [locale, ENGLISH]
         .map(|locale| text(locale, "journal.window.content.entity.description.none"));
     let mut lines = lines.into_iter();
-    let name = lines.next().unwrap_or_default();
+    let heading = owner_heading(lines.next().unwrap_or_default(), locale);
     let said = lines
         .filter(|line| !line.is_empty() && nothing_said.iter().all(|nothing| line != nothing))
         .collect::<Vec<_>>()
         .join("\n");
-    [name.trim_start_matches('#').trim_start().to_owned(), said]
+    [heading, said]
         .into_iter()
         .chain(fields.iter().map(|line| line.replacen("**", "", 2)))
         .filter(|part| !part.is_empty())
@@ -338,12 +360,12 @@ mod tests {
             let indexed = render_record(&quiet, Some("20260101"), written).content;
             assert_eq!(
                 owner_facet_entity_excerpt(indexed.trim(), read),
-                "Project: Shed"
+                format!("{}: Shed", entity_type_label(read, "Project"))
             );
         }
         assert_eq!(
             owner_facet_entity_excerpt("### Person: Ada Reyes\n\nPaints.", ENGLISH),
-            "Person: Ada Reyes · Paints."
+            "person: Ada Reyes · Paints."
         );
     }
 
@@ -394,6 +416,36 @@ mod tests {
                 assert!(!text.contains(stored), "{locale}: {text}");
                 assert!(!excerpt.contains(stored), "{locale}: {excerpt}");
             }
+        }
+    }
+
+    #[test]
+    fn an_owner_reads_a_type_in_their_own_words_and_the_index_keeps_the_stored_one() {
+        for (stored, locale, word) in [
+            ("Company", ENGLISH, "organization"),
+            ("Organization", ENGLISH, "organization"),
+            ("Company", "fr", "organisation"),
+            ("Organization", "fr", "organisation"),
+            // A type the owner made up has no word to translate it with.
+            ("Book Club", ENGLISH, "book club"),
+            ("Book Club", "fr", "book club"),
+        ] {
+            let row = record(json!({
+                "type": stored, "name": "Acme: Hinges", "description": "Makes hinges.",
+            }));
+            let indexed = render_record(&row, Some("20260101"), locale).content;
+            assert_eq!(
+                indexed.trim(),
+                format!("### {stored}: Acme: Hinges\n\nMakes hinges.")
+            );
+            assert_eq!(
+                owner_facet_entity_text(indexed.trim(), locale),
+                format!("### {word}: Acme: Hinges\n\nMakes hinges.")
+            );
+            assert_eq!(
+                owner_facet_entity_excerpt(indexed.trim(), locale),
+                format!("{word}: Acme: Hinges \u{b7} Makes hinges.")
+            );
         }
     }
 

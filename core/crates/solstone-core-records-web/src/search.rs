@@ -4685,7 +4685,7 @@ mod facet_reader_tests {
         let hit = &owner["days"][0]["results"][0];
         assert_eq!(
             hit["text"],
-            "Person: Ada Reyes · Painted the <strong>porch</strong>."
+            "person: Ada Reyes · Painted the <strong>porch</strong>."
         );
         let entry = body_to_json(
             entry_api(
@@ -4702,7 +4702,7 @@ mod facet_reader_tests {
         .await;
         assert_eq!(
             entry["content"],
-            "### Person: Ada Reyes\n\nPainted the porch."
+            "### person: Ada Reyes\n\nPainted the porch."
         );
         // An agent still reads where the note came from.
         let agent = body_to_json(search(false)).await;
