@@ -20,54 +20,6 @@ journal.window.automatic.update.notice.paused.body = 내 저널이 업데이트�
 
 journal.window.automatic.update.notice.paused.title = 자동 업데이트 중지됨
 
-journal.window.briefing.coverage.activities =
-    { $count ->
-       *[other] 활동 { $count }개
-    }
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location =
-    { $count ->
-       *[other] 위치 항목 { $count }개
-    }
-
-journal.window.briefing.coverage.note = 이 브리핑에 포함되지 않은 내용: { $items }.
-
-journal.window.briefing.coverage.pulse = 가장 최근 현황 요약
-
-journal.window.briefing.coverage.stories =
-    { $count ->
-       *[other] 활동 { $count }개의 이야기
-    }
-
-journal.window.briefing.gap.activities =
-    { $count ->
-       *[other] 생략된 활동: { $count }개.
-    }
-
-journal.window.briefing.gap.facets = 활성 패싯
-
-journal.window.briefing.gap.file = { $facet } 활동(읽지 못함)
-
-journal.window.briefing.gap.id = { $facet } 활동 중 활동 ID가 없는 항목
-
-journal.window.briefing.gap.line = { $facet } 활동 중 읽지 못한 줄
-
-journal.window.briefing.gap.location =
-    { $count ->
-       *[other] 생략된 위치 항목: { $count }개.
-    }
-
-journal.window.briefing.gap.pulse = 가장 최근 하루 현황
-
-journal.window.briefing.gap.stories =
-    { $count ->
-       *[other] 생략된 활동 이야기: { $count }개.
-    }
-
-journal.window.briefing.section.attention = 확인 필요
-
 journal.window.briefing.section.empty = 보고할 내용이 없습니다.
 
 journal.window.briefing.section.yesterday = 어제

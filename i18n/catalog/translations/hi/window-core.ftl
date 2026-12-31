@@ -2706,7 +2706,7 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.navigation.today = आज
 
-journal.window.home.week.peek.briefing = { $day }{ $slot1 }के सुबह के सार से
+journal.window.home.week.peek.briefing = { $day }{ $slot1 }के दैनिक सार से
 
 journal.window.home.week.peek.moment = वह पल खोलें →
 
@@ -3175,7 +3175,7 @@ journal.window.search.agent.location = स्थान
 
 journal.window.search.agent.memory = याद
 
-journal.window.search.agent.morning.briefing = सुबह का सार
+journal.window.search.agent.morning.briefing = दैनिक सार
 
 journal.window.search.agent.note.transcript = नोट का टेक्स्ट
 
@@ -5084,7 +5084,7 @@ journal.window.view.export.keywords = एक्सपोर्ट, ZIP, डा�
 
 journal.window.view.health.keywords = सिस्टम की स्थिति, स्थिति, त्रुटि, त्रुटियाँ, गड़बड़ी, प्रोसेसिंग, समस्या, खराब, धीमा, अपडेट, वर्शन, लॉग
 
-journal.window.view.home.keywords = आज, होम, बीता कल, सुबह का सार, हफ़्ता
+journal.window.view.home.keywords = आज, होम, बीता कल, दैनिक सार, सार, हफ़्ता
 
 journal.window.view.import.keywords = इंपोर्ट, अपलोड, ChatGPT, Claude, Gemini, कैलेंडर, नोट, Strava, फ़ाइल, जोड़ें
 
@@ -5378,9 +5378,9 @@ journal.window.home.originals.copy.card.subhead.retention = आपकी { $sett
 
 journal.window.home.shape.suggestions.review = समीक्षा के लिए सुझाव
 
-journal.window.home.week.peek.open.briefing = सार खोलें →
+journal.window.home.week.peek.open.briefing = दैनिक सार खोलें →
 
-journal.window.home.week.peek.open.briefing.accessible.name = { $day } का सार खोलें
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } का दैनिक सार खोलें
 
 journal.window.search.hit.also.matched = यहाँ यह भी मिला: { $kinds }
 

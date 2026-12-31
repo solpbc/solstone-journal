@@ -1,5 +1,5 @@
 {
-  "description": "Link to incomplete daily briefing work. count is the number of runs.",
+  "description": "Link to incomplete daily summary work. count is the number of runs.",
   "context": "Journal window. Link to incomplete daily briefing work. count is the number of runs.",
   "bundles": [
     "journal-window"
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "7711aa83318a299b3e66fed657481253bef366c53d0087a11ecaa31d71b8d364",
+  "source_revision": "0f83c39ab8c1bcab111ebd3eaa7e06e042544f8bcd7d4f9c5bab272cb835d2d0",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

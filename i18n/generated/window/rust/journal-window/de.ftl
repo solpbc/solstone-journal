@@ -4800,54 +4800,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] eine Aktivität
-   *[other] { NUMBER($count, useGrouping: 0) } Aktivitäten
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] ein Ortseintrag
-   *[other] { NUMBER($count, useGrouping: 0) } Ortseinträge
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Nicht in diesem Briefing: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = die zuletzt aktualisierte Zusammenfassung
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] die Geschichte einer Aktivität
-   *[other] die Geschichten von { NUMBER($count, useGrouping: 0) } Aktivitäten
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] ausgelassene Aktivität: { NUMBER($count, useGrouping: 0) }.
-   *[other] ausgelassene Aktivitäten: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = aktive Facetten
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = Aktivitäten aus { $facet }, die nicht gelesen werden konnten
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = Aktivitäten aus { $facet } enthalten einen Datensatz ohne Aktivitäts-ID
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = Aktivitäten aus { $facet } enthalten eine Zeile, die nicht gelesen werden konnte
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] ausgelassener Ortseintrag: { NUMBER($count, useGrouping: 0) }.
-   *[other] ausgelassene Ortseinträge: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = der neueste Puls
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] ausgelassene Aktivitätsgeschichte: { NUMBER($count, useGrouping: 0) }.
-   *[other] ausgelassene Aktivitätsgeschichten: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = Braucht Aufmerksamkeit
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Nichts zu berichten.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = Gestern
@@ -12746,8 +12698,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c65642e6272696566696e67 = { $i18nCategory ->
-    [one] der tägliche Briefing-Lauf wurde nicht abgeschlossen.
-   *[other] { $count } tägliche Briefing-Läufe wurden nicht abgeschlossen.
+    [one] der Lauf für die Tagesübersicht wurde nicht abgeschlossen.
+   *[other] { $count } Läufe für die Tagesübersicht wurden nicht abgeschlossen.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c65642e646f63756d656e7473 = { $i18nCategory ->
@@ -12761,8 +12713,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f7374 
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f73742e6272696566696e67 = { $i18nCategory ->
-    [one] der tägliche Briefing-Lauf konnte nicht starten.
-   *[other] { $count } tägliche Briefing-Läufe konnten nicht starten.
+    [one] der Lauf für die Tagesübersicht konnte nicht starten.
+   *[other] { $count } Läufe für die Tagesübersicht konnten nicht starten.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f73742e646f63756d656e7473 = { $i18nCategory ->
@@ -13623,13 +13575,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7072657
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e746f646179 = Heute
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = aus dem Tagesbriefing für{ " " }{ $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = aus der Tagesübersicht für{ " " }{ $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = diesen Moment öffnen →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = Briefing öffnen →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = Tagesübersicht öffnen →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = Briefing für { $day } öffnen
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = Tagesübersicht für { $day } öffnen
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = es in Denken öffnen →
 
@@ -17639,7 +17591,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c = bis { $end }
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = bis { $end }
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = ein ausgeblendeter Ort erscheint nicht auf der Karte. dein Journal lässt ihn aus, wenn es festhält, wo du an einem Tag warst: in der Suche, für verbundene Agenten und in Aktivitäten. auch neue Tagesbriefings lassen ihn aus.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = ein ausgeblendeter Ort erscheint nicht auf der Karte. dein Journal lässt ihn aus, wenn es festhält, wo du an einem Tag warst: in der Suche, für verbundene Agenten und in Aktivitäten. auch neue Tagesübersichten lassen ihn aus.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e6e696768742e636f756e7473 = eine Nacht zählt, wenn ein Besuch oder Aufenthalt an einem Ort mindestens zwei Stunden zwischen { $from } und { $to } umfasst.
 
@@ -19354,7 +19306,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = Ort
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = Erinnerung
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = Morgenbriefing
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = Tagesübersicht
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = Notiz-Transkript
 
@@ -30045,11 +29997,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = so lassen
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt. das kann bei deinem Anbieter zusätzliche Kosten verursachen.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt. das kann bei deinem Anbieter zusätzliche Kosten verursachen.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } Schritt übrig
@@ -35554,7 +35506,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = die eigene
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = was heute und gestern passiert ist und was dein Journal von dir braucht
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = Heute, Start, gestern, Überblick, Briefing, Woche
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = Heute, Start, gestern, Tagesübersicht, Zusammenfassung, Woche
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = Heute
 

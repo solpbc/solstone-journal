@@ -950,7 +950,7 @@ async fn week_peek_moment_and_caption_resolution() {
         rows[0]["peek_href"],
         "/source?ref=sol%3A%2F%2F20260308%2F100000_300"
     );
-    assert_eq!(rows[0]["peek_caption"], "from the daily briefing for sun 8");
+    assert_eq!(rows[0]["peek_caption"], "from the daily summary for sun 8");
     // No activity holds the moment, so "this isn't right" opens the day's
     // activities, where each one can be corrected.
     assert_eq!(rows[0]["menu_href"], "/app/activities/20260308");
@@ -961,7 +961,7 @@ async fn week_peek_moment_and_caption_resolution() {
         rows[1]["peek_href"],
         "/app/activities/20260309?facet=work#work/act1"
     );
-    assert_eq!(rows[1]["peek_caption"], "from the daily briefing for mon 9");
+    assert_eq!(rows[1]["peek_caption"], "from the daily summary for mon 9");
     // "this isn't right" opens the cited activity with its corrections open.
     assert_eq!(
         rows[1]["menu_href"],

@@ -1365,60 +1365,6 @@ journal.window.agents.window.state.text.unknown.ending = esito sconosciuto
 
 journal.window.agents.window.state.text.your.server = il tuo server
 
-journal.window.briefing.coverage.activities = { $count ->
-    [one] un'attività
-    [many] { $count } di attività
-   *[other] { $count } attività
-}
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] un elemento di posizione
-    [many] { $count } di elementi di posizione
-   *[other] { $count } elementi di posizione
-}
-
-journal.window.briefing.coverage.note = Questo riepilogo non include quanto segue: { $items }.
-
-journal.window.briefing.coverage.pulse = l'ultimo riepilogo aggiornato
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] il racconto di un'attività
-    [many] i racconti di { $count } di attività
-   *[other] i racconti di { $count } attività
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] attività omessa: { $count }.
-    [many] attività omesse: { $count }.
-   *[other] attività omesse: { $count }.
-}
-
-journal.window.briefing.gap.facets = faccette attive
-
-journal.window.briefing.gap.file = attività di { $facet }, che non è stato possibile leggere
-
-journal.window.briefing.gap.id = le attività di { $facet } includono una voce senza id di attività
-
-journal.window.briefing.gap.line = le attività di { $facet } includono una riga che non è stato possibile leggere
-
-journal.window.briefing.gap.location = { $count ->
-    [one] elemento di posizione omesso: { $count }.
-    [many] elementi di posizione omessi: { $count }.
-   *[other] elementi di posizione omessi: { $count }.
-}
-
-journal.window.briefing.gap.pulse = l'ultimo pulse
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] racconto di attività omesso: { $count }.
-    [many] racconti di attività omessi: { $count }.
-   *[other] racconti di attività omessi: { $count }.
-}
-
-journal.window.briefing.section.attention = Richiede attenzione
-
 journal.window.briefing.section.yesterday = Ieri
 
 journal.window.briefing.section.empty = Niente da segnalare.
@@ -1571,7 +1517,7 @@ journal.window.stats.backlog.reason.sensed = acquisito, ancora in attesa di ragi
 
 journal.window.stats.backlog.reason.unattempted = non ancora visto
 
-journal.window.stats.backlog.redo.confirm = vuoi rifare i resoconti di questa giornata? le registrazioni, le trascrizioni, le etichette dei parlanti e le modifiche salvate restano intatte. il modello che hai scelto riscrive le attività, le esperienze, i riepiloghi e il riepilogo quotidiano di quella giornata.
+journal.window.stats.backlog.redo.confirm = vuoi rifare i resoconti di questa giornata? le registrazioni, le trascrizioni, le etichette dei parlanti e le modifiche salvate restano intatte. il modello che hai scelto riscrive le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } passo rimasto
@@ -3363,9 +3309,9 @@ journal.window.stats.backlog.action.contrast = "elabora ora" completa il lavoro 
 
 journal.window.stats.backlog.redo.cancel = lascia così
 
-journal.window.stats.backlog.redo.confirm.day = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno.
+journal.window.stats.backlog.redo.confirm.day = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno. il fornitore potrebbe applicare altri addebiti.
+journal.window.stats.backlog.redo.confirm.day.own.key = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno. il fornitore potrebbe applicare altri addebiti.
 
 journal.window.thinking.byo.clear.key.confirm.action = cancella la chiave
 

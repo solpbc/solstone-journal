@@ -37,7 +37,7 @@ Each talent's frontmatter `schedule` decides when it runs. Within one trigger, l
 | `segment` | each segment, after its media is processed | `sense`; `screen`, `documents`; `detection`, `possible_names`; `speaker_attribution` | Sense's activity line, possible-name labels beside the transcript, voice labels |
 | `activity` | when an activity ends | `participation`; `work` or `conversation`, whichever the activity record selects | the story (its first sentence becomes the title), topics, participation |
 | `cadence` | every `cadence_minutes` (5), only if a segment or activity finished since its last run | `pulse` | Home's pulse, including `needs_you` |
-| `daily` | once a day at the scheduler's daily time (02:00 in the journal’s time zone by default) | `morning_briefing`; `entities_review`; `entity_suggest`; `entity_observer` | the daily briefing (`morning_briefing`) and entity notes |
+| `daily` | once a day at the scheduler's daily time (02:00 in the journal’s time zone by default) | `morning_briefing`; `entities_review`; `entity_suggest`; `entity_observer` | the daily summary (`morning_briefing`) and entity notes |
 | `weekly` | once a week (Sunday `03:15` for a new configuration), for the week that just ended | `weekly_reflection` | the weekly reflection on Home, a weekly notification, and in search |
 | none | when a feature asks | `entity_describe`; `linked_presence`, `linked_share`, `linked_share_activity` | entity descriptions, the sharing flow |
 
@@ -47,7 +47,7 @@ five minutes. Pulse skips a run, logging `talent.skip`, when its interval has no
 pre-hook gathers the segments and activities completed since then, and its output carries
 `title`, `one_sentence`, `full_details` and `needs_you`.
 
-Pulse, the daily briefing and the weekly reflection are written to be read. Stories, entity
+Pulse, the daily summary and the weekly reflection are written to be read. Stories, entity
 notes and labels are records kept current in place. `entities_review` promotes recurring
 entities to attached by itself, and `entity_observer` adds or corrects notes from
 `entity_suggest`'s candidates without asking the owner.
@@ -115,7 +115,7 @@ are dropped until the packet fits the floor.
 ## Daily date coordinates
 
 `--day` selects the analysis day. Daily artifacts, including `morning_briefing.json`,
-remain under that day. A morning briefing presents the following local calendar
+remain under that day. A daily summary (`morning_briefing`) presents the following local calendar
 morning: its sources use the analysis day, and it does not forecast the
 presentation day or anything after it. Home reads exactly the preceding analysis day's briefing and links that generating run.
 Late execution and retries do not change either coordinate.

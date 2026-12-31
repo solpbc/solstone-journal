@@ -949,8 +949,8 @@ talent_rung() {
 	wait "$SERVER_PID" 2>/dev/null || true
 	[ -f "$JOURNAL/chronicle/20990101/talents/morning_briefing.json" ] \
 		|| refuse "morning_briefing output missing"
-	grep -F '"needs_attention"' "$JOURNAL/chronicle/20990101/talents/morning_briefing.json" >/dev/null \
-        || refuse "morning briefing is missing the attention list"
+	grep -F '"yesterday"' "$JOURNAL/chronicle/20990101/talents/morning_briefing.json" >/dev/null \
+		|| refuse "morning briefing is missing the yesterday list"
 	grep -Fq '"event":"finish"' "$JOURNAL/talent.out" \
 		|| refuse "morning_briefing worker did not reach a terminal finish event"
 	printf 'rung=talent ok\n'

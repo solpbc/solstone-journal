@@ -74,29 +74,7 @@ pub fn render_sections(briefing: &Value) -> Value {
     if !yesterday.is_empty() {
         sections.insert("yesterday".to_owned(), yesterday.into());
     }
-    let needs = needs_items(briefing)
-        .iter()
-        .filter_map(|item| {
-            item.get("text")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|text| !text.is_empty())
-                .map(|text| format!("- {text}"))
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-    if !needs.is_empty() {
-        sections.insert("needs_attention".to_owned(), needs.into());
-    }
     Value::Object(sections)
-}
-
-pub fn needs_items(briefing: &Value) -> Vec<Value> {
-    briefing
-        .get("needs_attention")
-        .and_then(Value::as_array)
-        .map(|rows| rows.iter().filter(|row| row.is_object()).cloned().collect())
-        .unwrap_or_default()
 }
 
 fn value_text(value: &Value) -> String {
@@ -114,6 +92,7 @@ mod tests {
     fn render_sections_omits_retired_sections_even_when_present() {
         let briefing = json!({
             "yesterday": ["shipped"],
+            "needs_attention": [{"text": "reply to sam"}],
             "your_day": [{"start": "09:00", "end": "09:30", "text": "standup"}],
             "forward_look": ["plan the week"],
             "reading": [{"facet": "work", "summary": "important items"}]

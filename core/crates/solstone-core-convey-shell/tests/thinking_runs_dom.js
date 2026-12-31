@@ -265,6 +265,7 @@ async function main() {
     renderThinkingRunLog,
     renderThinkingRunOutcome,
     thinkingRunWords,
+    talentLabel,
     byoKeyCheckResult,
     renderThinkingUpdatedDays,
     loadThinkingRuns,
@@ -1849,7 +1850,9 @@ async function main() {
   for (const [stored, shown] of [
     ['', ''], ['plain words', 'plain words'], ['[a note](/x) and more', '[a note](/x) and more'],
     ['{"title":"cut sho', ''], ['[{"id":1}]', ''], ['{"decisions":[]}', ''],
+    ['{"yesterday":["Met Alice."],"needs_attention":[{"text":"Old retired item."}]}', '#### yesterday\n\n- Met Alice.'],
   ]) assert.strictEqual(thinking.thinkingRunWords(stored), shown);
+  assert.strictEqual(thinking.talentLabel('morning_briefing'), 'daily summary');
 
   // A saved text that arrives after another run opened belongs to neither.
   const lateOutput = deferred();

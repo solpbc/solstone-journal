@@ -2230,7 +2230,7 @@ journal.window.entities.window.explanation.look.like.an.id = look like an ID
 
 journal.window.facets.activities.calendar.scheduled.title = on your calendar then: { $meeting_title }
 
-journal.window.facets.activities.edit.scope.helper = what you write here stays as you wrote it. saving updates this day's briefing. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
+journal.window.facets.activities.edit.scope.helper = what you write here stays as you wrote it. saving updates the daily summary for this day. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
 
 journal.window.facets.activities.edit.scope.helper.body = what you write here stays as you wrote it.
 
@@ -2312,7 +2312,7 @@ journal.window.facets.activities.history.remove.description = remove: { $recorde
 
 journal.window.facets.activities.history.suggested.agent = suggested by { $agent }
 
-journal.window.facets.activities.history.undo.receipt = edit undone. this day's daily briefing is updating.
+journal.window.facets.activities.history.undo.receipt = edit undone. the daily summary for this day is updating.
 
 journal.window.facets.activities.history.undo.receipt.body = edit undone.
 
@@ -3499,8 +3499,8 @@ journal.window.home.night.gap.runs.failed = { $quantity ->
     }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-        [one] the daily briefing run didn't finish.
-       *[other] { $count } daily briefing runs didn't finish.
+        [one] the daily summary run didn't finish.
+       *[other] { $count } daily summary runs didn't finish.
     }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
@@ -3514,8 +3514,8 @@ journal.window.home.night.gap.runs.lost = { $quantity ->
     }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
-        [one] the daily briefing run couldn't start.
-       *[other] { $count } daily briefing runs couldn't start.
+        [one] the daily summary run couldn't start.
+       *[other] { $count } daily summary runs couldn't start.
     }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
@@ -12285,13 +12285,13 @@ journal.window.home.week.month.october = october
 
 journal.window.home.week.month.september = september
 
-journal.window.home.week.peek.briefing = from the daily briefing for{ $slot1 }{ $day }
+journal.window.home.week.peek.briefing = from the daily summary for{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = open that moment →
 
-journal.window.home.week.peek.open.briefing = open the briefing →
+journal.window.home.week.peek.open.briefing = open the daily summary →
 
-journal.window.home.week.peek.open.briefing.accessible.name = open the briefing for { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = open the daily summary for { $day }
 
 journal.window.home.week.peek.thinking = open it in thinking →
 
@@ -12689,7 +12689,7 @@ journal.window.map.text.loading.this.day.s.location = loading this day's locatio
 
 journal.window.map.text.loading.your.journal.s.location = loading your journal's location…
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily briefings leave it out too.
+journal.window.map.visible.text.a.hidden.place.is.off.the = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily summaries leave it out too.
 
 journal.window.map.visible.text.a.night.counts = a night counts when a visit or stay at a place covers at least two hours between { $from } and { $to }.
 
@@ -14914,9 +14914,9 @@ journal.window.stats.backlog.older.waiting.count = { $quantity ->
 
 journal.window.stats.backlog.redo.cancel = leave as is
 
-journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
+journal.window.stats.backlog.redo.confirm.day = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model, which may add charges from your provider.
+journal.window.stats.backlog.redo.confirm.day.own.key = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model, which may add charges from your provider.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } step left
@@ -17311,7 +17311,7 @@ journal.window.view.health.source = your journal's own checks
 
 journal.window.view.home.description = today and yesterday, written up, and anything your journal needs from you
 
-journal.window.view.home.keywords = today, home, yesterday, briefing, week
+journal.window.view.home.keywords = today, home, yesterday, daily summary, summary, week
 
 journal.window.view.home.label = today
 
@@ -17614,7 +17614,7 @@ journal.window.stats.backlog.reason.sensed = taken in, not yet thought through
 
 journal.window.stats.backlog.reason.unattempted = not looked at yet
 
-journal.window.stats.backlog.redo.confirm = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
+journal.window.stats.backlog.redo.confirm = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model.
 
 journal.window.stats.backlog.repair.fallback = a processing step keeps failing. try again
 
@@ -22420,54 +22420,6 @@ journal.window.notes.transcript.renamed = renamed from { $path }
 
 journal.window.notes.transcript.source = Source: { $path }
 
-journal.window.briefing.coverage.activities = { $count ->
-    [one] one activity
-   *[other] { $count } activities
-}
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] one location entry
-   *[other] { $count } location entries
-}
-
-journal.window.briefing.coverage.note = Not in this briefing: { $items }.
-
-journal.window.briefing.coverage.pulse = the latest running summary
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] the story of one activity
-   *[other] the stories of { $count } activities
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] activities omitted: { $count }.
-   *[other] activities omitted: { $count }.
-}
-
-journal.window.briefing.gap.facets = active facets
-
-journal.window.briefing.gap.file = activities from { $facet }, which couldn't be read
-
-journal.window.briefing.gap.id = activities from { $facet } include a record with no activity id
-
-journal.window.briefing.gap.line = activities from { $facet } include a line that could not be read
-
-journal.window.briefing.gap.location = { $count ->
-    [one] location entries omitted: { $count }.
-   *[other] location entries omitted: { $count }.
-}
-
-journal.window.briefing.gap.pulse = the latest pulse
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] activity stories omitted: { $count }.
-   *[other] activity stories omitted: { $count }.
-}
-
-journal.window.briefing.section.attention = Needs Attention
-
 journal.window.briefing.section.yesterday = Yesterday
 
 journal.window.briefing.section.empty = Nothing to report.
@@ -23745,7 +23697,7 @@ journal.window.search.agent.location = location
 
 journal.window.search.agent.memory = memory
 
-journal.window.search.agent.morning.briefing = morning briefing
+journal.window.search.agent.morning.briefing = daily summary
 
 journal.window.search.agent.note.transcript = note transcript
 

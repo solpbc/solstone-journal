@@ -20,48 +20,6 @@ journal.window.automatic.update.notice.paused.body = jurnal Anda gagal menginsta
 
 journal.window.automatic.update.notice.paused.title = pembaruan otomatis berhenti
 
-journal.window.briefing.coverage.activities = { $count ->
-       *[other] { $count } aktivitas
-    }
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-       *[other] { $count } entri lokasi
-    }
-
-journal.window.briefing.coverage.note = Tidak ada di ringkasan ini: { $items }.
-
-journal.window.briefing.coverage.pulse = ringkasan berjalan terbaru
-
-journal.window.briefing.coverage.stories = { $count ->
-       *[other] cerita dari { $count } aktivitas
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-       *[other] aktivitas yang tidak disertakan: { $count }.
-    }
-
-journal.window.briefing.gap.facets = faset aktif
-
-journal.window.briefing.gap.file = aktivitas dari { $facet }, yang tidak dapat dibaca
-
-journal.window.briefing.gap.id = aktivitas dari { $facet } mencakup item tanpa ID aktivitas
-
-journal.window.briefing.gap.line = aktivitas dari { $facet } mencakup baris yang tidak dapat dibaca
-
-journal.window.briefing.gap.location = { $count ->
-       *[other] entri lokasi yang tidak disertakan: { $count }.
-    }
-
-journal.window.briefing.gap.pulse = pulse terbaru
-
-journal.window.briefing.gap.stories = { $count ->
-       *[other] cerita aktivitas yang tidak disertakan: { $count }.
-    }
-
-journal.window.briefing.section.attention = Perlu Perhatian
-
 journal.window.briefing.section.empty = Tidak ada yang perlu dilaporkan.
 
 journal.window.briefing.section.yesterday = Kemarin

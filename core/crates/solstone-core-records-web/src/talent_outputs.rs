@@ -66,14 +66,21 @@ pub fn find(
         journal_root.join("chronicle").join(day)
     };
     let talents = folder.join("talents");
-    for extension in [".md", ".json", ".jsonl"] {
-        let candidate = talents.join(format!("{agent}{extension}"));
-        if candidate.is_file() {
-            return Ok(candidate
-                .strip_prefix(journal_root.join("chronicle"))
-                .expect("talent output is beneath chronicle")
-                .to_string_lossy()
-                .replace('\\', "/"));
+    let candidates: &[&str] = if segment.is_none() && agent == "briefing" {
+        &["briefing", "morning_briefing"]
+    } else {
+        std::slice::from_ref(&agent)
+    };
+    for name in candidates {
+        for extension in [".md", ".json", ".jsonl"] {
+            let candidate = talents.join(format!("{name}{extension}"));
+            if candidate.is_file() {
+                return Ok(candidate
+                    .strip_prefix(journal_root.join("chronicle"))
+                    .expect("talent output is beneath chronicle")
+                    .to_string_lossy()
+                    .replace('\\', "/"));
+            }
         }
     }
     Err(Refusal::NotFound)

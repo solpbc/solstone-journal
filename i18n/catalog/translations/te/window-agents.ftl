@@ -1415,54 +1415,6 @@ journal.window.agents.window.state.text.unknown.ending = తెలియని �
 
 journal.window.agents.window.state.text.your.server = మీ సర్వర్
 
-journal.window.briefing.coverage.activities = { $count ->
-    [one] ఒక కార్యకలాపం
-   *[other] { $count } కార్యకలాపాలు
-}
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] ఒక లొకేషన్ ఎంట్రీ
-   *[other] { $count } లొకేషన్ ఎంట్రీలు
-}
-
-journal.window.briefing.coverage.note = ఈ బ్రీఫింగ్‌లో లేదు: { $items }.
-
-journal.window.briefing.coverage.pulse = చివరిగా అప్‌డేట్ చేసిన సారాంశం
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] ఒక కార్యకలాపం కథ
-   *[other] { $count } కార్యకలాపాల కథలు
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] కార్యకలాపాలు మినహాయించబడ్డాయి: { $count }.
-   *[other] కార్యకలాపాలు మినహాయించబడ్డాయి: { $count }.
-}
-
-journal.window.briefing.gap.facets = యాక్టివ్ ఫాసెట్‌లు
-
-journal.window.briefing.gap.file = { $facet } నుంచి చదవలేకపోయిన కార్యకలాపాలు
-
-journal.window.briefing.gap.id = { $facet } నుండి కార్యకలాపాల్లో కార్యకలాప ఐడి లేని నమోదు ఒకటి ఉంది
-
-journal.window.briefing.gap.line = { $facet } నుండి కార్యకలాపాల్లో చదవలేని పంక్తి ఒకటి ఉంది
-
-journal.window.briefing.gap.location = { $count ->
-    [one] లొకేషన్ ఎంట్రీలు మినహాయించబడ్డాయి: { $count }.
-   *[other] లొకేషన్ ఎంట్రీలు మినహాయించబడ్డాయి: { $count }.
-}
-
-journal.window.briefing.gap.pulse = ఇటీవలి పల్స్
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] కార్యకలాప కథలు మినహాయించబడ్డాయి: { $count }.
-   *[other] కార్యకలాప కథలు మినహాయించబడ్డాయి: { $count }.
-}
-
-journal.window.briefing.section.attention = దృష్టి పెట్టాల్సినవి
-
 journal.window.briefing.section.yesterday = నిన్న
 
 journal.window.briefing.section.empty = నివేదించడానికి ఏమీ లేదు.
@@ -1634,11 +1586,11 @@ journal.window.stats.backlog.reason.unattempted = ఇంకా పరిశీ�
 
 journal.window.stats.backlog.redo.cancel = అలాగే ఉంచండి
 
-journal.window.stats.backlog.redo.confirm = ఈ రోజు రాతలను మళ్ళీ తయారు చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన మార్పులు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ మళ్ళీ రాయబడతాయి.
+journal.window.stats.backlog.redo.confirm = ఈ రోజు రాతలను మళ్ళీ తయారు చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన మార్పులు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, ఇతర సారాంశాలు, రోజువారీ సారాంశం మళ్ళీ రాయబడతాయి.
 
-journal.window.stats.backlog.redo.confirm.day = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి.
+journal.window.stats.backlog.redo.confirm.day = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, ఇతర సారాంశాలు, రోజువారీ సారాంశం తిరిగి రాయబడతాయి.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు.
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, ఇతర సారాంశాలు, రోజువారీ సారాంశం తిరిగి రాయబడతాయి. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } స్టెప్ మిగిలి ఉంది

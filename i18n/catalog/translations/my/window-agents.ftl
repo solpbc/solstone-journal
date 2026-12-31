@@ -1392,48 +1392,6 @@ journal.window.agents.window.state.text.unknown.ending = မည်သို့ �
 
 journal.window.agents.window.state.text.your.server = သင့်ဆာဗာ
 
-journal.window.briefing.coverage.activities = { $count ->
-   *[other] လုပ်ဆောင်ချက် { $count } ခု
-    }
-
-journal.window.briefing.coverage.list = { $items }၊ { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-   *[other] တည်နေရာ ထည့်သွင်းချက် { $count } ခု
-    }
-
-journal.window.briefing.coverage.note = ဤမနက်ခင်းအနှစ်ချုပ်တွင် မပါသည့်အရာများက { $items } ဖြစ်သည်။
-
-journal.window.briefing.coverage.pulse = နောက်ဆုံး စုစည်းထားသည့် အနှစ်ချုပ်
-
-journal.window.briefing.coverage.stories = { $count ->
-   *[other] လုပ်ဆောင်ချက် { $count } ခု၏ ဇာတ်ကြောင်းများ
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-   *[other] မပါသည့် လုပ်ဆောင်ချက် { $count } ခု။
-    }
-
-journal.window.briefing.gap.facets = အသုံးပြုနေသည့် ကဏ္ဍများ
-
-journal.window.briefing.gap.file = ဖတ်မရခဲ့သည့် { $facet } မှ လုပ်ဆောင်ချက်များ
-
-journal.window.briefing.gap.id = { $facet } မှ လုပ်ဆောင်ချက်များထဲတွင် လုပ်ဆောင်ချက် ID မပါသည့် အချက်အလက်တစ်ခု ရှိသည်
-
-journal.window.briefing.gap.line = { $facet } မှ လုပ်ဆောင်ချက်များထဲတွင် ဖတ်မရခဲ့သည့် စာကြောင်းတစ်ကြောင်း ရှိသည်
-
-journal.window.briefing.gap.location = { $count ->
-   *[other] မပါသည့် တည်နေရာ ထည့်သွင်းချက် { $count } ခု။
-    }
-
-journal.window.briefing.gap.pulse = နောက်ဆုံး pulse
-
-journal.window.briefing.gap.stories = { $count ->
-   *[other] မပါသည့် လုပ်ဆောင်ချက် ဇာတ်ကြောင်း { $count } ခု။
-    }
-
-journal.window.briefing.section.attention = စစ်ဆေးရန်လိုသည်
-
 journal.window.briefing.section.yesterday = မနေ့က
 
 journal.window.briefing.section.empty = ဖော်ပြရန် မရှိပါ။
@@ -2240,11 +2198,11 @@ journal.window.stats.backlog.reason.unattempted = မကြည့်ရသေး
 
 journal.window.stats.backlog.redo.cancel = ဤအတိုင်းထား
 
-journal.window.stats.backlog.redo.confirm = ဤနေ့ရက်၏ ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။
+journal.window.stats.backlog.redo.confirm = ဤနေ့ရက်၏ ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အခြားအနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။
 
-journal.window.stats.backlog.redo.confirm.day = { $day } အတွက် ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။
+journal.window.stats.backlog.redo.confirm.day = { $day } အတွက် ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အခြားအနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day } အတွက် ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။ ဝန်ဆောင်မှုပေးသူက ထပ်ဆောင်းငွေ ကောက်ခံနိုင်သည်။
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day } အတွက် ရေးသားချက်များကို ပြန်ရေးမည်လား။ အသံမှတ်တမ်းများ၊ အသံမှ ကူးထားသည့်စာများ၊ ပြောသူ အညွှန်းများနှင့် သိမ်းထားသည့် တည်းဖြတ်ချက်များ မပြောင်းပါ။ ရွေးထားသည့် မော်ဒယ်ဖြင့် ထိုရက်၏ လုပ်ဆောင်ချက်များ၊ အတွေ့အကြုံများ၊ အခြားအနှစ်ချုပ်များနှင့် နေ့စဉ်အနှစ်ချုပ်ကို ပြန်ရေးမည်။ ဝန်ဆောင်မှုပေးသူက ထပ်ဆောင်းငွေ ကောက်ခံနိုင်သည်။
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
    *[other] အဆင့် { $count } ဆင့် ကျန်သည်

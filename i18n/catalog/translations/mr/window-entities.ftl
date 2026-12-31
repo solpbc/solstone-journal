@@ -20,54 +20,6 @@ journal.window.automatic.update.notice.paused.body = तुमच्या ज�
 
 journal.window.automatic.update.notice.paused.title = आपोआप होणारे अपडेट थांबले
 
-journal.window.briefing.coverage.activities = { $count ->
-    [one] 1 ॲक्टिव्हिटी
-   *[other] { $count } ॲक्टिव्हिटी
-}
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] स्थानाची 1 नोंद
-   *[other] स्थानाच्या { $count } नोंदी
-}
-
-journal.window.briefing.coverage.note = या गोषवाऱ्यात नाही: { $items }.
-
-journal.window.briefing.coverage.pulse = ताजा चालू सारांश
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] 1 ॲक्टिव्हिटीची गोष्ट
-   *[other] { $count } ॲक्टिव्हिटींच्या गोष्टी
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] वगळलेल्या ॲक्टिव्हिटी: { $count }.
-   *[other] वगळलेल्या ॲक्टिव्हिटी: { $count }.
-}
-
-journal.window.briefing.gap.facets = सक्रिय पैलू
-
-journal.window.briefing.gap.file = { $facet } मधून आलेल्या ॲक्टिव्हिटी, ज्या वाचता आल्या नाहीत
-
-journal.window.briefing.gap.id = { $facet } मधील ॲक्टिव्हिटींमध्ये ॲक्टिव्हिटी ID नसलेली एक नोंद आहे
-
-journal.window.briefing.gap.line = { $facet } मधील ॲक्टिव्हिटींमध्ये वाचता न येणारी एक ओळ आहे
-
-journal.window.briefing.gap.location = { $count ->
-    [one] वगळलेल्या स्थानाच्या नोंदी: { $count }.
-   *[other] वगळलेल्या स्थानाच्या नोंदी: { $count }.
-}
-
-journal.window.briefing.gap.pulse = ताजा pulse
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] वगळलेल्या ॲक्टिव्हिटीच्या गोष्टी: { $count }.
-   *[other] वगळलेल्या ॲक्टिव्हिटीच्या गोष्टी: { $count }.
-}
-
-journal.window.briefing.section.attention = लक्ष देण्याची गरज आहे
-
 journal.window.briefing.section.empty = कळवण्यासारखे काहीही नाही.
 
 journal.window.briefing.section.yesterday = काल

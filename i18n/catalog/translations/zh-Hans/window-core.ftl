@@ -1963,8 +1963,7 @@ journal.window.home.night.gap.runs.failed = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-   *[other] 有 { $count } 次每日简报运行没有完成。
-
+   *[other] 有 { $count } 次每日摘要运行没有完成。
 }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
@@ -1978,8 +1977,7 @@ journal.window.home.night.gap.runs.lost = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
-   *[other] 有 { $count } 次每日简报运行未能启动。
-
+   *[other] 有 { $count } 次每日摘要运行未能启动。
 }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
@@ -2658,7 +2656,7 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.navigation.today = 今天
 
-journal.window.home.week.peek.briefing = 来自{ $slot1 }{ $day }的每日简报
+journal.window.home.week.peek.briefing = 来自{ $slot1 }{ $day }的每日摘要
 
 journal.window.home.week.peek.moment = 打开那个时刻 →
 
@@ -3116,7 +3114,7 @@ journal.window.search.agent.location = 位置
 
 journal.window.search.agent.memory = 记忆
 
-journal.window.search.agent.morning.briefing = 晨间简报
+journal.window.search.agent.morning.briefing = 每日摘要
 
 journal.window.search.agent.note.transcript = 笔记转写
 
@@ -4973,7 +4971,7 @@ journal.window.view.export.keywords = 导出, zip, 下载, 移动, 迁移, 可�
 
 journal.window.view.health.keywords = 运行状况, 状态, 健康, 错误, 处理, 运行, 问题, 故障, 慢, 更新, 版本
 
-journal.window.view.home.keywords = 今天, 主页, 昨天, 简报, 晨间简报, 本周, 周
+journal.window.view.home.keywords = 今天, 主页, 昨天, 每日摘要, 摘要, 本周, 周
 
 journal.window.view.import.keywords = 导入, 上传, chatgpt, claude, gemini, 日历, 笔记, strava, 文件, 添加
 
@@ -5264,9 +5262,9 @@ journal.window.home.originals.copy.card.subhead.retention = 你的{ $settings_st
 
 journal.window.home.shape.suggestions.review = 待检查的建议
 
-journal.window.home.week.peek.open.briefing = 打开简报 →
+journal.window.home.week.peek.open.briefing = 打开每日摘要 →
 
-journal.window.home.week.peek.open.briefing.accessible.name = 打开 { $day } 的简报
+journal.window.home.week.peek.open.briefing.accessible.name = 打开 { $day } 的每日摘要
 
 journal.window.search.hit.also.matched = 此处还匹配了：{ $kinds }
 

@@ -4939,60 +4939,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = viene cancellato { $erase_day }, a meno che tu non lo recuperi.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] un'attività
-    [many] { NUMBER($count, useGrouping: 0) } di attività
-   *[other] { NUMBER($count, useGrouping: 0) } attività
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] un elemento di posizione
-    [many] { NUMBER($count, useGrouping: 0) } di elementi di posizione
-   *[other] { NUMBER($count, useGrouping: 0) } elementi di posizione
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Questo riepilogo non include quanto segue: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = l'ultimo riepilogo aggiornato
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] il racconto di un'attività
-    [many] i racconti di { NUMBER($count, useGrouping: 0) } di attività
-   *[other] i racconti di { NUMBER($count, useGrouping: 0) } attività
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] attività omessa: { NUMBER($count, useGrouping: 0) }.
-    [many] attività omesse: { NUMBER($count, useGrouping: 0) }.
-   *[other] attività omesse: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = faccette attive
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = attività di { $facet }, che non è stato possibile leggere
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = le attività di { $facet } includono una voce senza id di attività
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = le attività di { $facet } includono una riga che non è stato possibile leggere
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] elemento di posizione omesso: { NUMBER($count, useGrouping: 0) }.
-    [many] elementi di posizione omessi: { NUMBER($count, useGrouping: 0) }.
-   *[other] elementi di posizione omessi: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = l'ultimo pulse
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] racconto di attività omesso: { NUMBER($count, useGrouping: 0) }.
-    [many] racconti di attività omessi: { NUMBER($count, useGrouping: 0) }.
-   *[other] racconti di attività omessi: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = Richiede attenzione
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Niente da segnalare.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = Ieri
@@ -14534,9 +14480,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = apri quel momento →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = apri il riepilogo →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = apri il riepilogo del giorno →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = apri il riepilogo per { $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = apri il riepilogo del giorno per { $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = aprilo nel ragionamento →
 
@@ -20532,7 +20478,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = posi
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = ricordo
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = riepilogo del mattino
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = riepilogo del giorno
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = trascrizione della nota
 
@@ -31809,11 +31755,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = lascia così
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = vuoi rifare i resoconti di questa giornata? le registrazioni, le trascrizioni, le etichette dei parlanti e le modifiche salvate restano intatte. il modello che hai scelto riscrive le attività, le esperienze, i riepiloghi e il riepilogo quotidiano di quella giornata.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = vuoi rifare i resoconti di questa giornata? le registrazioni, le trascrizioni, le etichette dei parlanti e le modifiche salvate restano intatte. il modello che hai scelto riscrive le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, i riepiloghi e il riepilogo del mattino di quel giorno. il fornitore potrebbe applicare altri addebiti.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = vuoi rifare i resoconti per { $day }? registrazioni, trascrizioni, etichette dei parlanti e modifiche salvate restano intatte. il modello che hai scelto riscriverà le attività, le esperienze, gli altri riepiloghi e il riepilogo del giorno. il fornitore potrebbe applicare altri addebiti.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } passo rimasto
@@ -37611,7 +37557,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = i controll
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = il resoconto di oggi e ieri e tutto ciò che il tuo diario ti chiede
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = oggi, inizio, ieri, riepilogo, settimana
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = oggi, inizio, ieri, riepilogo del giorno, riepilogo, settimana
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = oggi
 

@@ -2795,7 +2795,7 @@ journal.window.search.agent.location = posizione
 
 journal.window.search.agent.memory = ricordo
 
-journal.window.search.agent.morning.briefing = riepilogo del mattino
+journal.window.search.agent.morning.briefing = riepilogo del giorno
 
 journal.window.search.agent.note.transcript = trascrizione della nota
 
@@ -5615,7 +5615,7 @@ journal.window.view.export.keywords = esportazione, esporta, zip, scarica, spost
 
 journal.window.view.health.keywords = stato, errori, elaborazione, funzionamento, problema, guasto, lento, aggiornamento, versione
 
-journal.window.view.home.keywords = oggi, inizio, ieri, riepilogo, settimana
+journal.window.view.home.keywords = oggi, inizio, ieri, riepilogo del giorno, riepilogo, settimana
 
 journal.window.view.import.keywords = importazione, importa, carica, chatgpt, claude, gemini, calendario, note, strava, file, aggiungi
 
@@ -5923,9 +5923,9 @@ journal.window.home.originals.copy.card.subhead.retention = le tue { $settings_s
 
 journal.window.home.shape.suggestions.review = suggerimenti da rivedere
 
-journal.window.home.week.peek.open.briefing = apri il riepilogo →
+journal.window.home.week.peek.open.briefing = apri il riepilogo del giorno →
 
-journal.window.home.week.peek.open.briefing.accessible.name = apri il riepilogo per { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = apri il riepilogo del giorno per { $day }
 
 journal.window.search.hit.also.matched = trovato anche qui: { $kinds }
 

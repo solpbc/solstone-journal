@@ -252,7 +252,7 @@ solstone call journal read [AGENT] [-d DAY] [-s SEGMENT] [--stream STREAM] [--pa
 Read full content of an agent output or a journal-relative file path.
 
 - `AGENT`: agent name, e.g. `briefing`, `activity`, `screen` (positional argument).
-- `-d, --day`: day in `YYYYMMDD` (default: today).
+- `-d, --day`: day in `YYYYMMDD` (default: today, or the latest daily summary for `briefing` / `morning_briefing`).
 - `-s, --segment`: optional segment key.
 - `--stream`: stream name, for when more than one has that segment key. Needs `--segment`. `_default` means the segments directly under the day.
 - `--path`: journal-relative file path. For a search result, also pass `--idx` and `--entry-id` as shown above.
@@ -266,6 +266,6 @@ Examples:
 solstone call journal read briefing -d 20260115
 solstone call journal read briefing
 solstone call journal read activity -d 20260115 -s 091500_300
-solstone call journal read --path 20260115/talents/briefing.md
+solstone call journal read --path 20260115/talents/morning_briefing.json
 solstone call journal read --path 20260115/laptop/091500_300_summary/talents/activity.md
 ```

@@ -12,6 +12,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
 - when you delete something, the confirmation now says how many days the trash is set to keep it.
 - on the today view, the line quoted under "your week" now says which day it's from.
+- the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
+- on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and the today view, the thinking view, and search no longer show their retired sections.
 
 ### Fixed
 
@@ -105,6 +107,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, with TalkBack on android, opening the list to choose a speaker read every name in it aloud. it no longer does: you hear each name as you move to it.
 - on the memories view, the list to choose a speaker could say there were no people in your journal yet while it was still loading them. it now waits until the names have loaded.
 - on the memories view, with the list to choose a speaker open, pressing escape could also close the recording you were looking at. now it closes only the list.
+- in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
 
 ## [2.0.126] - 2026-12-30
 

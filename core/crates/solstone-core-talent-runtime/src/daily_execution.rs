@@ -997,19 +997,53 @@ mod tests {
     }
 
     #[test]
-    fn a_new_briefing_is_asked_with_one_name_and_saved_with_its_own() {
+    fn a_new_briefing_stamps_metadata_in_code_and_reads_back_through_home() {
         use solstone_core_generate::{ClientError, ContentPart, GenerateRequest, GenerateResponse};
         let root = tempfile::tempdir().unwrap();
         let (context, identity, request) = fixture(root.path(), false);
-        let config = json!({
-            "day":"20260101", "type":"generate", "max_output_tokens":1024, "output":"json",
-            "output_path":context.journal.join(BRIEFING), "hook":{"pre":"morning_briefing"},
-            "model":"prepared-model", "provider":"test", "prompt":"$briefing_metadata",
-        });
-        let prepared = PreparedTalent::new(
-            "morning_briefing".to_owned(),
-            config.as_object().unwrap().clone(),
-        );
+        solstone_core_facets::create_facet(&context.journal, "work", "Work", "", "", "", None)
+            .unwrap();
+        fs::create_dir_all(context.journal.join("facets/work/activities")).unwrap();
+        fs::write(
+            context.journal.join("facets/work/activities/20260101.jsonl"),
+            format!(
+                "{}\n{}\n",
+                json!({"id":"a1","title":"Design chat","segments":["090000_600"],"story":{"body":"You met with Alice to review designs."}}),
+                json!({"id":"a2","title":"Quick note","segments":["110000_300"]}),
+            ),
+        )
+        .unwrap();
+        let src_talent =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone/talent");
+        let talent_root = root.path().join("talent");
+        let apps_root = root.path().join("apps");
+        let templates_dir = root.path().join("templates");
+        for dir in [&talent_root, &apps_root, &templates_dir] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        for file in ["morning_briefing.md", "morning_briefing.schema.json"] {
+            fs::copy(src_talent.join(file), talent_root.join(file)).unwrap();
+        }
+        fs::create_dir_all(context.journal.join("config")).unwrap();
+        fs::write(
+            context.journal.join("config/journal.json"),
+            r#"{"identity":{"timezone":"UTC"},"providers":{"active":{"provider":"local","model":"prepared-model"}}}"#,
+        )
+        .unwrap();
+        let prepared = crate::prepare::prepare(
+            json!({"name":"morning_briefing","day":"20260101"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &crate::prepare::RuntimePaths {
+                talent_root,
+                apps_root,
+                templates_dir,
+            },
+            &context,
+            crate::prepare::PrepareMode::Execute,
+        )
+        .unwrap();
         let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
         let mut record = load_daily_unit_record(&context.journal, &identity)
             .unwrap()
@@ -1017,14 +1051,25 @@ mod tests {
         record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
         record.frozen_packet = Some(packet);
         save_daily_unit_record(&context.journal, &record).unwrap();
-        // Copies the metadata it was sent, as the prompt asks.
+
         let generate = |asked: &GenerateRequest| -> Result<GenerateResponse, ClientError> {
-            let Some(ContentPart::Text { text }) = asked.contents.last() else {
-                panic!("{:?}", asked.contents)
-            };
-            let metadata: Value = serde_json::from_str(text).unwrap();
-            assert_eq!(metadata["model"], "solstone");
-            let reply = json!({"metadata":metadata,"yesterday":[],"needs_attention":[]});
+            let text = asked
+                .contents
+                .iter()
+                .filter_map(|part| match part {
+                    ContentPart::Text { text } => Some(text.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(text.contains("Thursday, January 1, 2026"), "{text}");
+            assert!(
+                text.contains("You met with Alice to review designs."),
+                "{text}"
+            );
+            assert!(!text.contains("needs_attention"), "{text}");
+            assert!(!text.contains("coverage_preamble"), "{text}");
+            let reply = json!({"yesterday": ["You met with Alice to review designs."]});
             let response =
                 crate::test_support::generated_response_value(&reply.to_string(), Value::Null);
             Ok(solstone_core_generate::decode_one_shot_response(&response.to_string()).unwrap())
@@ -1032,12 +1077,45 @@ mod tests {
         let RuntimeOutcome::Finished { output, .. } =
             execute(request, &context, &generate, &mut Vec::new())
         else {
-            panic!("the briefing was not published")
+            panic!("the daily summary was not published")
         };
         let saved = fs::read_to_string(context.journal.join(BRIEFING)).unwrap();
         assert_eq!(saved, output);
         let saved: Value = serde_json::from_str(&saved).unwrap();
         assert_eq!(saved["metadata"]["model"], "prepared-model");
+        assert!(saved["metadata"]["generated"].as_str().is_some());
+        assert_eq!(
+            saved["yesterday"],
+            json!(["You met with Alice to review designs."])
+        );
+        assert!(saved.get("needs_attention").is_none());
+
+        // End-to-end read-back through Home + "how this was written" counts.
+        let home = solstone_core_home::HomeContext::with_zone(
+            &context.journal,
+            "2026-01-02T09:00:00Z".parse().unwrap(),
+            jiff::tz::TimeZone::UTC,
+        );
+        let loaded = solstone_core_home::readers::load_briefing(&home, "20260102")
+            .expect("Home loads new schema daily summary");
+        assert_eq!(loaded["yesterday"], saved["yesterday"]);
+        let payload = solstone_core_home::pulse::briefing_payload(&home);
+        assert_eq!(payload["exists"], json!(true));
+        assert_eq!(
+            payload["sections"]["yesterday"],
+            json!("- You met with Alice to review designs.")
+        );
+        assert!(payload["sections"].get("needs_attention").is_none());
+        let read = solstone_core_home::account_run::run_read(
+            &context.journal,
+            "morning_briefing",
+            "20260101",
+            "attempt-1",
+        )
+        .expect("how-this-was-written counts available");
+        assert_eq!(read["activities"], json!(2));
+        assert_eq!(read["stories"], json!(1));
+        assert_eq!(read["incomplete"], json!(false));
     }
 
     #[test]

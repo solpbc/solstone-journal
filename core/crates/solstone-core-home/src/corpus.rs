@@ -131,12 +131,7 @@ fn replay_convey_home_corpus() {
             &case["sections"],
             "briefing sections",
         );
-        eq(
-            &json!(briefing::needs_items(&case["input"]["briefing"])),
-            &case["needs_items"],
-            "briefing needs",
-        );
-        asserted += 2;
+        asserted += 1;
     }
     for case in groups["gap_links"].as_array().unwrap() {
         let mut expected = case["output"].clone();
@@ -305,7 +300,7 @@ fn replay_convey_home_corpus() {
         );
         asserted += 1;
     }
-    assert_eq!(asserted, 1234);
+    assert_eq!(asserted, 1231);
 }
 
 fn rewrite_sol_urls_in_value(value: &mut Value) {

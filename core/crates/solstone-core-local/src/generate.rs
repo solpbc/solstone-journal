@@ -3123,7 +3123,7 @@ mod tests {
     }
 
     #[test]
-    fn morning_briefing_optional_patterns_keep_their_language() {
+    fn morning_briefing_schema_and_optional_patterns_prepare_cleanly() {
         let repository_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()
             .nth(3)
@@ -3133,43 +3133,44 @@ mod tests {
         )
         .expect("read morning briefing schema");
         let schema: Value = serde_json::from_str(&contents).expect("schema is valid JSON");
-        let cases = [(
-            "/properties/needs_attention/items/properties/source_id/pattern",
-            &["", "sol://facet/day/item"][..],
-            &[
-                "http://facet/day/item",
-                "sol://has space",
-                "sol://ends)here",
-            ][..],
-        )];
-        for (pointer, accepted, rejected) in &cases {
-            let pattern = schema
-                .pointer(pointer)
-                .and_then(Value::as_str)
-                .unwrap_or_else(|| panic!("missing pattern at {pointer}"));
-            let expression = regex::Regex::new(pattern).expect("shipped pattern compiles");
-            for value in *accepted {
-                assert!(
-                    expression.is_match(value),
-                    "{pointer} must accept {value:?} via {pattern:?}"
-                );
-            }
-            for value in *rejected {
-                assert!(
-                    !expression.is_match(value),
-                    "{pointer} must reject {value:?} via {pattern:?}"
-                );
-            }
-        }
+        assert_eq!(schema["required"], json!(["yesterday"]));
+        assert!(schema["properties"].get("needs_attention").is_none());
+        let prepared_briefing = prepare_local_schema(&schema);
+        assert_eq!(
+            prepared_briefing.pointer("/properties/yesterday/maxItems"),
+            Some(&json!(5))
+        );
 
-        let prepared = prepare_local_schema(&schema);
-        for (pointer, _, _) in &cases {
-            assert_eq!(
-                prepared.pointer(pointer),
-                schema.pointer(pointer),
-                "schema preparation must preserve {pointer}"
-            );
+        let pattern_schema = json!({
+            "type": "object",
+            "properties": {
+                "source_id": {
+                    "type": "string",
+                    "pattern": "^(sol://[^ )]+)?$",
+                    "maxLength": 240
+                }
+            }
+        });
+        let pattern = pattern_schema
+            .pointer("/properties/source_id/pattern")
+            .and_then(Value::as_str)
+            .unwrap();
+        let expression = regex::Regex::new(pattern).expect("pattern compiles");
+        for value in ["", "sol://facet/day/item"] {
+            assert!(expression.is_match(value), "must accept {value:?}");
         }
+        for value in [
+            "http://facet/day/item",
+            "sol://has space",
+            "sol://ends)here",
+        ] {
+            assert!(!expression.is_match(value), "must reject {value:?}");
+        }
+        let prepared = prepare_local_schema(&pattern_schema);
+        assert_eq!(
+            prepared.pointer("/properties/source_id/pattern"),
+            pattern_schema.pointer("/properties/source_id/pattern"),
+        );
     }
 
     #[test]

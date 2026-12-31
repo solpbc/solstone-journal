@@ -4056,7 +4056,7 @@ journal.window.view.health.source = तुमच्या जर्नलच्�
 
 journal.window.view.home.description = आज आणि कालचा दिवस, त्यांचे वर्णन आणि तुमच्या जर्नलला तुमच्याकडून हवे असलेले काहीही
 
-journal.window.view.home.keywords = आज, होम, काल, गोषवारा, आठवडा
+journal.window.view.home.keywords = आज, होम, काल, दिवसाचा गोषवारा, गोषवारा, आठवडा
 
 journal.window.view.home.label = आज
 
@@ -4238,9 +4238,9 @@ journal.window.home.originals.copy.card.subhead.retention = तुमच्य�
 
 journal.window.home.shape.suggestions.review = तपासण्यासाठी सुचवलेले बदल
 
-journal.window.home.week.peek.open.briefing = गोषवारा उघडा →
+journal.window.home.week.peek.open.briefing = दिवसाचा गोषवारा उघडा →
 
-journal.window.home.week.peek.open.briefing.accessible.name = { $day } साठी गोषवारा उघडा
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } साठी दिवसाचा गोषवारा उघडा
 
 journal.window.home.proof.transcribing = { $time } चा भाग अजून लिहून काढलेला नाही.
 

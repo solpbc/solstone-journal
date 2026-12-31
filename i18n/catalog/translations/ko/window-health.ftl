@@ -2736,7 +2736,7 @@ journal.window.home.night.gap.runs.failed = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-    *[other] 일일 브리핑 실행 { $count }건이 끝나지 않았습니다.
+    *[other] 일일 요약 실행 { $count }건이 끝나지 않았습니다.
 }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
@@ -2748,7 +2748,7 @@ journal.window.home.night.gap.runs.lost = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
-    *[other] 일일 브리핑 실행 { $count }건을 시작하지 못했습니다.
+    *[other] 일일 요약 실행 { $count }건을 시작하지 못했습니다.
 }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
@@ -3523,13 +3523,13 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.navigation.today = 오늘
 
-journal.window.home.week.peek.briefing = { $day }{ $slot1 }일일 브리핑에서
+journal.window.home.week.peek.briefing = { $day }{ $slot1 }일일 요약에서
 
 journal.window.home.week.peek.moment = 그 순간 열기 →
 
-journal.window.home.week.peek.open.briefing = 브리핑 열기 →
+journal.window.home.week.peek.open.briefing = 일일 요약 열기 →
 
-journal.window.home.week.peek.open.briefing.accessible.name = { $day } 브리핑 열기
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } 일일 요약 열기
 
 journal.window.home.week.peek.thinking = 생각 페이지에서 열기 →
 
@@ -3735,7 +3735,7 @@ journal.window.view.health.source = 내 저널의 자체 점검
 
 journal.window.view.home.description = 오늘과 어제의 정리 글, 그리고 내 저널이 확인을 요청하는 항목
 
-journal.window.view.home.keywords = 오늘, 홈, 어제, 브리핑, 주, 주간
+journal.window.view.home.keywords = 오늘, 홈, 어제, 일일 요약, 요약, 주, 주간
 
 journal.window.view.home.label = 오늘
 

@@ -1439,11 +1439,11 @@ journal.window.stats.backlog.reason.unattempted = 아직 살펴보지 않음
 
 journal.window.stats.backlog.redo.cancel = 그대로 두기
 
-journal.window.stats.backlog.redo.confirm = 이날의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 요약, 일일 브리핑을 다시 씁니다.
+journal.window.stats.backlog.redo.confirm = 이날의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 다른 요약, 일일 요약을 다시 씁니다.
 
-journal.window.stats.backlog.redo.confirm.day = { $day }의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 요약, 일일 브리핑을 다시 씁니다.
+journal.window.stats.backlog.redo.confirm.day = { $day }의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 다른 요약, 일일 요약을 다시 씁니다.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day }의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 요약, 일일 브리핑을 다시 쓰며, 제공업체 요금이 추가될 수 있습니다.
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day }의 정리 글을 다시 작성하시겠습니까? 녹음·녹화 파일, 전사문, 화자 이름표, 저장한 수정 내용은 그대로 남습니다. 선택한 모델을 사용해 그날의 활동, 경험, 다른 요약, 일일 요약을 다시 쓰며, 제공업체 요금이 추가될 수 있습니다.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
    *[other] { $count }단계 남음

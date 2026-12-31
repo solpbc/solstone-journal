@@ -1,12 +1,12 @@
 {
-  "description": "Link under a day's memory on the week page that opens the daily briefing the memory came from.",
+  "description": "Link under a day's memory on the week page that opens the daily summary the memory came from.",
   "context": "Journal window, home view, week page. The card's heading already shows the day.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "7aef4dd1825feb886688a7af364535e29c221f40e5e89720bcc70cf7830a0a6b",
+  "source_revision": "26c1bd4de845a5e4d0d1db16147740ac94d25378f62d4e0c0f2bafbd8322a26b",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

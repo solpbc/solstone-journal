@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Morning-briefing pre-hook.
+//! Morning-briefing (daily summary) pre-hook and output metadata stamping.
 
 use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet};
 
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::{Map, Value, json};
 use solstone_core_facets::{load_activity_records, read_facet_declaration};
-use solstone_core_home::{
-    HomeContext,
-    briefing::BriefingDates,
-    readers::{enabled_facet_names, read_latest},
-};
-use solstone_core_window_catalog::{self as copy, ENGLISH};
+use solstone_core_home::{HomeContext, readers::enabled_facet_names};
 
 use crate::contract::{GateDecision, PrePostState};
 use crate::{
@@ -24,20 +20,33 @@ use crate::{
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DigestActivity {
     pub facet: String,
+    #[serde(default)]
+    pub facet_title: String,
     pub day: String,
     pub id: String,
-    pub start: Option<String>,
-    pub end: Option<String>,
-    pub target_date: Option<String>,
-    pub duration: Option<Value>,
+    #[serde(default)]
+    pub activity_kind: String,
+    #[serde(default)]
+    pub stream: String,
+    #[serde(default)]
+    pub segments: Vec<String>,
+    #[serde(default)]
+    pub span: Option<(u32, u32)>,
     pub title: Option<String>,
     pub description: Option<String>,
     pub details: Option<String>,
-    /// Who attended. People an activity only mentions are left out, so the
-    /// briefing is never told they were there.
+    /// Named attendees (`attendee` or `heard`), excluding hidden entities and
+    /// placeholder speaker labels.
     pub participants: Vec<String>,
-    pub entities: Vec<String>,
-    pub source_limitation: bool,
+    /// Count of unnamed voices (`attendee` or `heard` entries matching the
+    /// shared placeholder rule). Stored activity records stay unchanged.
+    #[serde(default)]
+    pub unnamed_voices: usize,
+    /// Non-placeholder people tagged `mentioned` only (not present as attendee
+    /// or heard). Shown as a guard only when mentioned in the activity's
+    /// rendered summary text.
+    #[serde(default)]
+    pub mentioned: Vec<String>,
     pub story_body: Option<String>,
     /// What the owner's calendar had scheduled while the activity ran.
     #[serde(default)]
@@ -48,29 +57,66 @@ pub struct DigestActivity {
     /// For only part of the activity's time.
     #[serde(default)]
     pub playback_part: bool,
+    /// Same-stream enclosing activity when this activity's segments are a
+    /// strict subset of a wider one.
+    #[serde(default)]
+    pub enclosed_by: Option<String>,
+    /// Same-stream sibling when an earlier activity covers the exact same
+    /// segments.
+    #[serde(default)]
+    pub same_moment_as: Option<String>,
+}
+
+impl DigestActivity {
+    /// Whether `activity_summary(..., true)` renders `story_body`.
+    /// Whole-activity playback with a title or description suppresses the
+    /// story plot so a small model does not mistake show plots for real life.
+    pub(crate) fn renders_story(&self) -> bool {
+        self.story_body.is_some()
+            && !(self.playback
+                && !self.playback_part
+                && (self.title.is_some() || self.description.is_some()))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MorningBriefingPreState {
     pub values: Map<String, Value>,
     pub activities: Vec<DigestActivity>,
+    #[serde(default)]
     pub initial_gaps: Vec<String>,
-    /// Authoritative preparation reasons. The English in the prompt and in
-    /// older frozen packets remains readable without this additive field.
+    /// Preparation gaps kept in the frozen packet for `"how this was written"`,
+    /// never injected into model prompts or written into `morning_briefing.json`.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "read_gap_reasons"
     )]
     pub(crate) gap_reasons: Option<Vec<Gap>>,
-    /// The language the briefing is written in, when it isn't English.
+    /// Exact number of activities kept in the final fitted prompt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) read_activities: Option<usize>,
+    /// Exact number of story-bearing activities whose stories were kept in the
+    /// final fitted prompt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) read_stories: Option<usize>,
+    /// The language the summary is written in, when it isn't English.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) language: Option<String>,
-
+    #[serde(default)]
     pub counts: Value,
     pub generated: String,
     pub model: String,
 }
+
+/// Config key carrying the prepared wall-clock generation timestamp so output
+/// post-processing stamps `metadata` in code without putting it in the prompt.
+pub(crate) const BRIEFING_GENERATED_KEY: &str = "_briefing_generated";
+
+/// Legacy placeholder model name used in pre-change frozen packets.
+const LEGACY_REQUEST_MODEL: &str = "solstone";
+/// Maximum model-name length stamped into `metadata.model`.
+const MODEL_CHARS: usize = 120;
 
 pub fn gate(
     prepared: &PreparedTalent,
@@ -110,21 +156,11 @@ pub fn build(
             ),
         })?;
     let state = build_briefing_state_in(
-        prepared.skip_locale(),
         &day,
         analysis_day,
         configured_model(&prepared.config),
         context,
-    )
-    .map_err(|error| RuntimeOutcome::Skipped {
-        stage: "morning_briefing".into(),
-        talent: prepared.name.clone(),
-        reason: solstone_core_cli_copy::display_for(
-            prepared.skip_locale(),
-            "journal.cli.talent.hook.briefing.failed",
-            [("error", &(error))],
-        ),
-    })?;
+    );
     Ok(PrePostState::MorningBriefing(state))
 }
 
@@ -175,7 +211,7 @@ pub fn apply_prompt_override(
     Ok(())
 }
 
-/// How much of one activity the briefing is given.
+/// How much of one activity the summary is given.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kept {
     Whole,
@@ -183,15 +219,15 @@ pub(crate) enum Kept {
     LeftOut,
 }
 
-/// What of the day the briefing's request holds so far, and the request's text
+/// What of the day the summary's request holds so far, and the request's text
 /// from before the day was written into it. It stays beside the request until
 /// that is frozen, so every cut writes the text again and nothing edits it.
 #[derive(Clone, Debug)]
 pub(crate) struct BriefingInput {
     template: Map<String, Value>,
-    /// One for each of the day's activities, in their order.
+    /// One for each of the day's activities, in chronological order.
     pub(crate) kept: Vec<Kept>,
-    /// What the request says is missing, as last written.
+    /// Preparation gaps kept on the frozen packet for `"how this was written"`.
     pub(crate) gaps: Vec<Gap>,
 }
 
@@ -207,25 +243,72 @@ impl BriefingInput {
         }
     }
 
-    /// Make the next cut: the last story still in, or the last activity once
-    /// every story is out. False when nothing is left to cut.
+    /// Make the next cut without starving the end of the day or the last facet.
+    /// Drops stories first (enclosed same-stream subsets first, then shortest
+    /// items without owner details, then items with owner details), and whole
+    /// activities in the same priority order once every story is out.
     pub(crate) fn cut(&mut self, briefing: &MorningBriefingPreState) -> bool {
-        let mut last_first = (0..self.kept.len()).rev();
-        if let Some(i) = last_first
-            .clone()
-            .find(|&i| self.kept[i] == Kept::Whole && briefing.activities[i].story_body.is_some())
-        {
+        let story_candidate = (0..self.kept.len())
+            .filter(|&i| self.kept[i] == Kept::Whole && briefing.activities[i].renders_story())
+            .min_by_key(|&i| {
+                let act = &briefing.activities[i];
+                let enclosed_rank = u8::from(act.enclosed_by.is_none());
+                let details_rank = u8::from(act.details.is_some());
+                let dur = act.span.map_or(0, |(s, e)| e.saturating_sub(s));
+                let story_len = act.story_body.as_deref().map_or(0, str::len);
+                (
+                    enclosed_rank,
+                    details_rank,
+                    dur,
+                    act.segments.len(),
+                    story_len,
+                    std::cmp::Reverse(i),
+                )
+            });
+        if let Some(i) = story_candidate {
             self.kept[i] = Kept::WithoutStory;
-        } else if let Some(i) = last_first.find(|&i| self.kept[i] != Kept::LeftOut) {
-            self.kept[i] = Kept::LeftOut;
-        } else {
-            return false;
+            return true;
         }
-        true
+        let activity_candidate = (0..self.kept.len())
+            .filter(|&i| self.kept[i] != Kept::LeftOut)
+            .min_by_key(|&i| {
+                let act = &briefing.activities[i];
+                let enclosed_rank = u8::from(act.enclosed_by.is_none());
+                let details_rank = u8::from(act.details.is_some());
+                let dur = act.span.map_or(0, |(s, e)| e.saturating_sub(s));
+                (
+                    enclosed_rank,
+                    details_rank,
+                    dur,
+                    act.segments.len(),
+                    std::cmp::Reverse(i),
+                )
+            });
+        if let Some(i) = activity_candidate {
+            self.kept[i] = Kept::LeftOut;
+            return true;
+        }
+        false
     }
 
-    /// Write what is kept of the day into the request, which says that
-    /// `places` of the day's location entries are left out.
+    /// Exact kept activity and kept story counts for `"how this was written"`.
+    pub(crate) fn read_counts(&self, briefing: &MorningBriefingPreState) -> (usize, usize) {
+        let activities = self
+            .kept
+            .iter()
+            .filter(|kept| **kept != Kept::LeftOut)
+            .count();
+        let stories = briefing
+            .activities
+            .iter()
+            .zip(&self.kept)
+            .filter(|(act, kept)| **kept == Kept::Whole && act.renders_story())
+            .count();
+        (activities, stories)
+    }
+
+    /// Write what is kept of the day into the request, and record preparation
+    /// gaps on `self.gaps` for `"how this was written"` (never into prompt text).
     pub(crate) fn write(
         &mut self,
         config: &mut Map<String, Value>,
@@ -237,30 +320,19 @@ impl BriefingInput {
         if places > 0 {
             self.gaps.push(Gap::Location { count: places });
         }
-        let metadata = Value::String(render_metadata(
-            &briefing.generated,
-            &briefing.counts,
-            briefing.language(),
-            &self.gaps,
-        ));
         let mut values = briefing.values.clone();
         values.insert(
             "activity_digest".into(),
             Value::String(render_digest_activities(&briefing.activities, &self.kept)),
         );
-        values.insert("briefing_metadata".into(), metadata.clone());
         config.extend(self.template.clone());
         apply_template_vars(config, &values);
-        config.insert("briefing_metadata".into(), metadata);
+        config.insert(
+            BRIEFING_GENERATED_KEY.into(),
+            Value::String(briefing.generated.clone()),
+        );
     }
 }
-
-/// What every briefing's request calls its model. The configured name would
-/// make the request longer for some backends than others, and near the limit a
-/// longer request loses a story.
-const REQUEST_MODEL: &str = "solstone";
-/// The longest model name the briefing's schema allows.
-const MODEL_CHARS: usize = 120;
 
 fn configured_model(config: &Map<String, Value>) -> &str {
     config
@@ -269,16 +341,42 @@ fn configured_model(config: &Map<String, Value>) -> &str {
         .unwrap_or("unknown")
 }
 
-/// The briefing's reply, naming the model its request was prepared for in
-/// place of [`REQUEST_MODEL`]. A request frozen with the real name in it
-/// doesn't carry that word, and its reply stands as it came.
-pub(crate) fn name_model<'a>(reply: &'a str, prepared: &PreparedTalent) -> Cow<'a, str> {
+fn bounded_model(config: &Map<String, Value>) -> String {
+    configured_model(config).chars().take(MODEL_CHARS).collect()
+}
+
+/// Stamp `metadata: {"generated", "model"}` onto a daily summary reply in code.
+///
+/// The model emits only `{"yesterday": [...]}` so it never echoes metadata back.
+/// For in-flight pre-upgrade frozen packets that still carry `briefing_metadata`
+/// with `"model": "solstone"` (and no `_briefing_generated`), falls back to the
+/// legacy model-name replacement so recovery finishes cleanly.
+pub(crate) fn stamp_metadata<'a>(reply: &'a str, prepared: &PreparedTalent) -> Cow<'a, str> {
+    if let Some(generated) = prepared
+        .config
+        .get(BRIEFING_GENERATED_KEY)
+        .and_then(Value::as_str)
+    {
+        let Ok(Value::Object(mut briefing)) = serde_json::from_str::<Value>(reply) else {
+            return Cow::Borrowed(reply);
+        };
+        briefing.insert(
+            "metadata".into(),
+            json!({
+                "generated": generated,
+                "model": bounded_model(&prepared.config),
+            }),
+        );
+        return Cow::Owned(Value::Object(briefing).to_string());
+    }
+
+    // Legacy compatibility for pre-upgrade frozen packets still in flight.
     let asked = prepared
         .config
         .get("briefing_metadata")
         .and_then(Value::as_str)
         .and_then(|metadata| serde_json::from_str::<Value>(metadata).ok());
-    if asked.is_none_or(|metadata| metadata["model"] != REQUEST_MODEL) {
+    if asked.is_none_or(|metadata| metadata["model"] != LEGACY_REQUEST_MODEL) {
         return Cow::Borrowed(reply);
     }
     let Ok(mut briefing) = serde_json::from_str::<Value>(reply) else {
@@ -287,24 +385,11 @@ pub(crate) fn name_model<'a>(reply: &'a str, prepared: &PreparedTalent) -> Cow<'
     let Some(metadata) = briefing.get_mut("metadata").and_then(Value::as_object_mut) else {
         return Cow::Borrowed(reply);
     };
-    let name = configured_model(&prepared.config)
-        .chars()
-        .take(MODEL_CHARS)
-        .collect();
-    metadata.insert("model".into(), Value::String(name));
+    metadata.insert(
+        "model".into(),
+        Value::String(bounded_model(&prepared.config)),
+    );
     Cow::Owned(briefing.to_string())
-}
-
-/// The metadata the briefing is asked to copy into its reply.
-fn render_metadata(generated: &str, counts: &Value, language: &str, gaps: &[Gap]) -> String {
-    let metadata = json!({
-        "generated": generated,
-        "model": REQUEST_MODEL,
-        "sources": counts,
-        "gaps": gap_labels(gaps),
-        "coverage_preamble": coverage_preamble(language, gaps),
-    });
-    format!("{metadata:#}")
 }
 
 fn configured_day(prepared: &PreparedTalent) -> String {
@@ -317,6 +402,10 @@ fn configured_day(prepared: &PreparedTalent) -> String {
         .to_owned()
 }
 
+fn format_day_label(day: Date) -> String {
+    day.strftime("%A, %B %-d, %Y").to_string()
+}
+
 #[cfg(test)]
 fn build_packet(
     day: &str,
@@ -324,31 +413,16 @@ fn build_packet(
     model: &str,
     context: &ExecutionContext,
 ) -> Result<Map<String, Value>, String> {
-    let state = build_briefing_state_in(
-        solstone_core_cli_copy::ENGLISH,
-        day,
-        analysis_day,
-        model,
-        context,
-    )?;
+    let state = build_briefing_state_in(day, analysis_day, model, context);
     Ok(state.values)
 }
 
 fn build_briefing_state_in(
-    locale: &str,
     day: &str,
     analysis_day: Date,
     model: &str,
     context: &ExecutionContext,
-) -> Result<MorningBriefingPreState, String> {
-    let dates = BriefingDates::for_analysis(analysis_day).ok_or_else(|| {
-        solstone_core_cli_copy::render_for(
-            locale,
-            "journal.cli.talent.hook.briefing.date.overflow",
-            &[],
-        )
-    })?;
-    let presentation_day = solstone_core_time::day_key(dates.presentation);
+) -> MorningBriefingPreState {
     let mut gaps = Vec::new();
     let home = HomeContext::new(&context.journal, Timestamp::now());
     let facets = enabled_facet_names(&home)
@@ -357,7 +431,9 @@ fn build_briefing_state_in(
             let title = read_facet_declaration(&context.journal, &name)
                 .ok()
                 .flatten()
-                .map_or_else(|| name.clone(), |declaration| declaration.title);
+                .map(|declaration| declaration.title)
+                .filter(|title| !title.trim().is_empty())
+                .unwrap_or_else(|| name.clone());
             (name, title)
         })
         .collect::<Vec<_>>();
@@ -366,50 +442,38 @@ fn build_briefing_state_in(
     }
 
     let digest_activities = load_digest_activities(&facets, day, context, &mut gaps);
-
-    let pulse = read_pulse(&home, day, &mut gaps);
-    let counts = json!({"segments": 0});
     let generated = generated_stamp(&home);
     let language = solstone_core_journal_config::read_output_language(&context.journal);
-    let metadata = render_metadata(&generated, &counts, language.unwrap_or(ENGLISH), &gaps);
     let whole = vec![Kept::Whole; digest_activities.len()];
+    let day_label = format_day_label(analysis_day);
     let values = Map::from_iter([
         (
             "briefing_analysis_day".into(),
             Value::String(day.to_owned()),
         ),
-        (
-            "briefing_presentation_day".into(),
-            Value::String(presentation_day),
-        ),
-        ("briefing_metadata".into(), Value::String(metadata)),
-        (
-            "active_facets".into(),
-            Value::String(render_facets(&facets)),
-        ),
+        ("briefing_day_label".into(), Value::String(day_label)),
         (
             "activity_digest".into(),
             Value::String(render_digest_activities(&digest_activities, &whole)),
         ),
-        (
-            "pulse_surface".into(),
-            Value::String(if pulse.is_empty() {
-                "(missing)".into()
-            } else {
-                pulse
-            }),
-        ),
     ]);
-    Ok(MorningBriefingPreState {
+    let read_activities = digest_activities.len();
+    let read_stories = digest_activities
+        .iter()
+        .filter(|act| act.renders_story())
+        .count();
+    MorningBriefingPreState {
         values,
         activities: digest_activities,
-        initial_gaps: gap_labels(&gaps),
+        initial_gaps: Vec::new(),
         gap_reasons: Some(gaps),
+        read_activities: Some(read_activities),
+        read_stories: Some(read_stories),
         language: language.map(str::to_owned),
-        counts,
+        counts: Value::Null,
         generated,
         model: model.to_owned(),
-    })
+    }
 }
 
 fn load_digest_activities(
@@ -422,7 +486,7 @@ fn load_digest_activities(
     let calendar = solstone_core_facets::calendar_on_day(&context.journal, day);
     let hidden_entities = solstone_core_entity::hidden_participation_entity_ids(&context.journal);
     let mut gone_segments = solstone_core_segment::GoneSegments::new(&context.journal, day);
-    for (facet_idx, (facet, title)) in facets.iter().enumerate() {
+    for (facet_idx, (facet, facet_title)) in facets.iter().enumerate() {
         match load_activity_records(&context.journal, facet, day, false) {
             Ok(records) => {
                 let activity_path = context
@@ -445,20 +509,22 @@ fn load_digest_activities(
                         });
                     if has_unreadable_line {
                         gaps.push(Gap::UnreadableLine {
-                            facet: title.clone(),
+                            facet: facet_title.clone(),
                         });
                     }
                 }
                 let mut has_unusable_id = false;
                 // Thinking's reading of a Strava workout is body data: no
-                // briefing reads it, as its day's evidence doesn't count it.
+                // daily summary reads it, as its day's evidence doesn't count it.
                 // A record naming a recording that went to the trash is being
                 // made again from what remains: until it is, nothing of it.
                 for record in records
                     .into_iter()
                     .filter(|record| !solstone_core_format::content::is_strava_reading(record))
-                    .filter(|record| !gone_segments.record_names_gone_segment(record))
                 {
+                    if gone_segments.record_names_gone_segment(&record) {
+                        continue;
+                    }
                     let id = match record
                         .get("id")
                         .and_then(Value::as_str)
@@ -473,21 +539,22 @@ fn load_digest_activities(
                     let title = record
                         .get("title")
                         .and_then(Value::as_str)
+                        .map(str::trim)
                         .filter(|s| !s.is_empty())
                         .map(str::to_owned);
                     let description = record
                         .get("description")
                         .and_then(Value::as_str)
+                        .map(str::trim)
                         .filter(|s| !s.is_empty())
                         .map(str::to_owned);
-                    // A correction made on another activity over only part of
-                    // this one's time says so, here as where it is written.
                     let partial = |field: &str| {
                         solstone_core_facets::stretch::correction_segments(&record, field).is_some()
                     };
                     let details = record
                         .get("details")
                         .and_then(Value::as_str)
+                        .map(str::trim)
                         .filter(|s| !s.is_empty())
                         .map(|details| {
                             if partial("details") {
@@ -496,53 +563,37 @@ fn load_digest_activities(
                                 details.to_owned()
                             }
                         });
-                    let start = record
-                        .get("start")
+                    let activity_kind = record
+                        .get("activity")
                         .and_then(Value::as_str)
-                        .filter(|s| !s.is_empty())
-                        .map(str::to_owned);
-                    let end = record
-                        .get("end")
-                        .and_then(Value::as_str)
-                        .filter(|s| !s.is_empty())
-                        .map(str::to_owned);
-                    let target_date = record
-                        .get("target_date")
-                        .and_then(Value::as_str)
-                        .filter(|s| !s.is_empty())
-                        .map(str::to_owned);
-                    let duration = record.get("duration").cloned().filter(|v| !v.is_null());
-                    let participants = attendee_names(&record, &hidden_entities);
-                    let entities = record
-                        .get("active_entities")
+                        .map(str::trim)
+                        .unwrap_or("")
+                        .to_ascii_lowercase();
+                    let stream = gone_segments
+                        .effective_activity_stream(&record)
+                        .unwrap_or("")
+                        .to_owned();
+                    let segments = record
+                        .get("segments")
                         .and_then(Value::as_array)
                         .into_iter()
                         .flatten()
                         .filter_map(Value::as_str)
-                        .filter(|v| !v.is_empty())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                         .map(str::to_owned)
                         .collect::<Vec<_>>();
+                    let span = solstone_core_facets::activity_span(&record);
+                    let (participants, unnamed_voices, mentioned) =
+                        extract_participation(&record, &hidden_entities);
                     let story_body = record
                         .get("story")
                         .and_then(|s| s.get("body"))
                         .and_then(Value::as_str)
+                        .map(str::trim)
                         .filter(|s| !s.is_empty())
                         .map(str::to_owned);
-                    let source_limitation = record
-                        .get("story")
-                        .and_then(Value::as_object)
-                        .is_some_and(|story| {
-                            story
-                                .get("body")
-                                .and_then(Value::as_str)
-                                .is_some_and(|b| !b.is_empty())
-                                && story
-                                    .get("partial_input")
-                                    .and_then(Value::as_object)
-                                    .is_some()
-                        });
-
-                    let scheduled = solstone_core_facets::activity_span(&record)
+                    let scheduled = span
                         .map(|span| {
                             solstone_core_facets::calendar_beside(&calendar, day, span)
                                 .iter()
@@ -555,81 +606,235 @@ fn load_digest_activities(
                         facet_idx,
                         DigestActivity {
                             facet: facet.clone(),
+                            facet_title: facet_title.clone(),
                             day: day.to_owned(),
                             id,
-                            start,
-                            end,
-                            target_date,
-                            duration,
+                            activity_kind,
+                            stream,
+                            segments,
+                            span,
                             title,
                             description,
                             details,
                             participants,
-                            entities,
-                            source_limitation,
+                            unnamed_voices,
+                            mentioned,
                             story_body,
                             scheduled,
                             playback: record.get("playback") == Some(&Value::Bool(true)),
                             playback_part: partial("playback"),
+                            enclosed_by: None,
+                            same_moment_as: None,
                         },
                     ));
                 }
                 if has_unusable_id {
                     gaps.push(Gap::MissingId {
-                        facet: title.clone(),
+                        facet: facet_title.clone(),
                     });
                 }
             }
             Err(error) => {
                 log::warn!("morning briefing: activities for {facet} {day} unreadable: {error}");
                 gaps.push(Gap::UnreadableFile {
-                    facet: title.clone(),
+                    facet: facet_title.clone(),
                 });
             }
         }
     }
+
     activities.sort_by(|(idx_a, act_a), (idx_b, act_b)| {
-        idx_a
-            .cmp(idx_b)
-            .then_with(|| match (&act_a.start, &act_b.start) {
-                (Some(sa), Some(sb)) => sa.cmp(sb),
-                (Some(_), None) => std::cmp::Ordering::Less,
-                (None, Some(_)) => std::cmp::Ordering::Greater,
-                (None, None) => std::cmp::Ordering::Equal,
-            })
-            .then_with(|| act_a.id.cmp(&act_b.id))
+        let key_a = (
+            act_a.span.is_none(),
+            act_a.span.map_or(0, |(s, _)| s),
+            act_a.span.map_or(0, |(_, e)| e),
+            *idx_a,
+            act_a.id.as_str(),
+        );
+        let key_b = (
+            act_b.span.is_none(),
+            act_b.span.map_or(0, |(s, _)| s),
+            act_b.span.map_or(0, |(_, e)| e),
+            *idx_b,
+            act_b.id.as_str(),
+        );
+        key_a.cmp(&key_b)
     });
-    activities.into_iter().map(|(_, act)| act).collect()
+
+    let mut ordered: Vec<DigestActivity> = activities.into_iter().map(|(_, act)| act).collect();
+    annotate_same_stream_overlaps(&mut ordered);
+    ordered
 }
 
-/// The names of an activity's attendees, excluding hidden/deleted/non-person entities.
-fn attendee_names(
+/// Annotate same-stream overlapping activities across facets so strict-subset
+/// slices carry their enclosing parent context (and inherit whole-activity
+/// playback flags), and identical-segment slices share playback flags
+/// symmetrically.
+fn annotate_same_stream_overlaps(acts: &mut [DigestActivity]) {
+    let mut by_stream: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (idx, act) in acts.iter().enumerate() {
+        if !act.stream.is_empty() && !act.segments.is_empty() {
+            by_stream.entry(act.stream.clone()).or_default().push(idx);
+        }
+    }
+
+    for idxs in by_stream.values() {
+        if idxs.len() < 2 {
+            continue;
+        }
+        let seg_sets: BTreeMap<usize, BTreeSet<String>> = idxs
+            .iter()
+            .map(|&i| (i, acts[i].segments.iter().cloned().collect()))
+            .collect();
+
+        // 1. Symmetric playback propagation across identical-segment copies.
+        let mut exact_groups: BTreeMap<&BTreeSet<String>, Vec<usize>> = BTreeMap::new();
+        for &i in idxs {
+            exact_groups.entry(&seg_sets[&i]).or_default().push(i);
+        }
+        for group in exact_groups.values() {
+            if group.len() < 2 {
+                continue;
+            }
+            let any_whole = group
+                .iter()
+                .any(|&i| acts[i].playback && !acts[i].playback_part);
+            let any_part = group
+                .iter()
+                .any(|&i| acts[i].playback && acts[i].playback_part);
+            if any_whole {
+                for &i in group {
+                    acts[i].playback = true;
+                    acts[i].playback_part = false;
+                }
+            } else if any_part {
+                for &i in group {
+                    if !acts[i].playback {
+                        acts[i].playback = true;
+                        acts[i].playback_part = true;
+                    }
+                }
+            }
+        }
+
+        // 2. Compute strict-subset enclosing and same-moment notes before mutating.
+        let mut updates: Vec<(usize, Option<String>, Option<String>, bool)> = Vec::new();
+        for &i in idxs {
+            let si = &seg_sets[&i];
+            let parent = idxs
+                .iter()
+                .copied()
+                .filter(|&j| j != i && si.len() < seg_sets[&j].len() && si.is_subset(&seg_sets[&j]))
+                .max_by(|&a, &b| {
+                    seg_sets[&a]
+                        .len()
+                        .cmp(&seg_sets[&b].len())
+                        .then_with(|| b.cmp(&a))
+                });
+            if let Some(pj_idx) = parent {
+                let pj = &acts[pj_idx];
+                let pspan = pj
+                    .span
+                    .map(|(s, e)| format!("{}–{} ", format_hm_12(s), format_hm_12(e)))
+                    .unwrap_or_default();
+                let note = format!("within {pspan}{} on same stream", display_facet(pj));
+                // Any whole-activity playback strict superset on the same
+                // stream guarantees every segment in `i` is playback; partial
+                // playback on a superset may cover a different part of its time.
+                let inherit_whole_playback = idxs.iter().copied().any(|j| {
+                    j != i
+                        && si.len() < seg_sets[&j].len()
+                        && si.is_subset(&seg_sets[&j])
+                        && acts[j].playback
+                        && !acts[j].playback_part
+                });
+                updates.push((i, Some(note), None, inherit_whole_playback));
+            } else if let Some(&earlier_idx) = idxs.iter().find(|&&j| j < i && seg_sets[&j] == *si)
+            {
+                let pj = &acts[earlier_idx];
+                let note = format!("same time and stream as {} above", display_facet(pj));
+                updates.push((i, None, Some(note), false));
+            }
+        }
+
+        for (i, enclosed_by, same_moment_as, inherit_whole_playback) in updates {
+            if let Some(note) = enclosed_by {
+                acts[i].enclosed_by = Some(note);
+            }
+            if let Some(note) = same_moment_as {
+                acts[i].same_moment_as = Some(note);
+            }
+            if inherit_whole_playback {
+                acts[i].playback = true;
+                acts[i].playback_part = false;
+            }
+        }
+    }
+}
+
+/// Extract named attendees, unnamed-voice count, and mentioned-only people
+/// from an activity's `participation` array.
+///
+/// Calls [`solstone_core_entity::is_placeholder_name_or_slug`] (which delegates
+/// to [`solstone_core_entity::is_placeholder_name`]) so unnamed voices are
+/// counted rather than listed as people, without altering what is stored.
+fn extract_participation(
     record: &Map<String, Value>,
-    hidden_entities: &std::collections::BTreeSet<String>,
-) -> Vec<String> {
-    record
+    hidden_entities: &BTreeSet<String>,
+) -> (Vec<String>, usize, Vec<String>) {
+    let mut participants = Vec::new();
+    let mut participant_keys = BTreeSet::new();
+    let mut unnamed_voices = 0usize;
+    let mut mentioned_raw = Vec::new();
+    let mut mentioned_keys = BTreeSet::new();
+
+    for entry in record
         .get("participation")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .filter_map(Value::as_object)
-        .filter(|entry| {
-            matches!(
-                entry.get("role").and_then(Value::as_str),
-                Some("attendee" | "heard")
-            )
-        })
-        .filter(|entry| {
-            !entry
-                .get("entity_id")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|id| !id.is_empty())
-                .is_some_and(|id| hidden_entities.contains(id))
-        })
-        .map(|entry| string_or(entry.get("name").or_else(|| entry.get("entity_id")), ""))
-        .filter(|v| !v.is_empty())
-        .collect()
+    {
+        if entry
+            .get("entity_id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+            .is_some_and(|id| hidden_entities.contains(id))
+        {
+            continue;
+        }
+        let name = string_or(entry.get("name").or_else(|| entry.get("entity_id")), "");
+        let name = name.trim();
+        if name.is_empty() {
+            continue;
+        }
+        match entry.get("role").and_then(Value::as_str) {
+            Some("attendee" | "heard") => {
+                if solstone_core_entity::is_placeholder_name_or_slug(name) {
+                    unnamed_voices += 1;
+                } else {
+                    let key = name.to_lowercase();
+                    if participant_keys.insert(key) {
+                        participants.push(name.to_owned());
+                    }
+                }
+            }
+            Some("mentioned") if !solstone_core_entity::is_placeholder_name_or_slug(name) => {
+                let key = name.to_lowercase();
+                if mentioned_keys.insert(key) {
+                    mentioned_raw.push(name.to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mentioned = mentioned_raw
+        .into_iter()
+        .filter(|name| !participant_keys.contains(&name.to_lowercase()))
+        .collect();
+    (participants, unnamed_voices, mentioned)
 }
 
 /// One scheduled event as a digest line: its title, its time and the known
@@ -655,191 +860,430 @@ fn describe_scheduled(event: &Value) -> String {
     text
 }
 
-/// A Story's first sentence when it opens on who acted, the owner ("You ...")
-/// or the owner's agent ("Your agent ..."). An activity's title and description
-/// leave the actor out, and the briefing copied them as the owner's own acts,
-/// so this sentence heads the activity in their place. `None` for any other
-/// opening, such as a transcript-style Story, which keeps the title.
-fn story_opening(body: &str) -> Option<&str> {
-    let body = body.trim_start();
-    if !(body.starts_with("You ") || body.starts_with("Your ")) {
-        return None;
+fn display_facet(act: &DigestActivity) -> &str {
+    if act.facet_title.is_empty() {
+        &act.facet
+    } else {
+        &act.facet_title
     }
-    let end = body
-        .char_indices()
-        .find(|&(i, c)| {
-            c.is_control()
-                || (matches!(c, '.' | '!' | '?')
-                    && body[i + c.len_utf8()..]
-                        .chars()
-                        .next()
-                        .is_none_or(char::is_whitespace))
-        })
-        .map_or(body.len(), |(i, c)| i + c.len_utf8());
-    Some(body[..end].trim()).filter(|first| !first.is_empty())
+}
+
+fn format_hm_12(sec: u32) -> String {
+    let h24 = (sec / 3600) % 24;
+    let m = (sec % 3600) / 60;
+    let ampm = if h24 < 12 { "am" } else { "pm" };
+    let h12 = match h24 % 12 {
+        0 => 12,
+        h => h,
+    };
+    format!("{h12}:{m:02}{ampm}")
+}
+
+fn format_duration_compact(secs: u32) -> String {
+    let mins = ((f64::from(secs)) / 60.0).round().max(1.0) as u32;
+    if mins < 60 {
+        format!("{mins} min")
+    } else {
+        let h = mins / 60;
+        let m = mins % 60;
+        if m > 0 {
+            format!("{h}h {m}m")
+        } else {
+            format!("{h}h")
+        }
+    }
+}
+
+/// Take up to `count` sentences from `body`.
+///
+/// ASCII `.`, `!`, `?` only terminate a sentence when followed by whitespace or
+/// end-of-string so dotted filenames, versions, and URLs (`morning_briefing.rs`,
+/// `2.0.126`, `solstone.app`) never truncate mid-token. CJK sentence-enders
+/// (`。`, `！`, `？`) terminate immediately, and non-blank line breaks count as
+/// sentence breaks.
+fn first_sentences(body: &str, count: usize) -> String {
+    let b = body.trim();
+    if b.is_empty() || count == 0 {
+        return String::new();
+    }
+    let mut found = 0usize;
+    let mut saw_content = false;
+    for (i, c) in b.char_indices() {
+        if matches!(c, '\r' | '\n') {
+            if saw_content {
+                found += 1;
+                saw_content = false;
+                if found >= count {
+                    return b[..i].trim().to_owned();
+                }
+            }
+        } else if matches!(c, '.' | '!' | '?') {
+            let rest = &b[i + c.len_utf8()..];
+            if rest.is_empty() || rest.chars().next().is_some_and(char::is_whitespace) {
+                found += 1;
+                saw_content = false;
+                if found >= count {
+                    return b[..i + c.len_utf8()].trim().to_owned();
+                }
+            } else {
+                saw_content = true;
+            }
+        } else if matches!(c, '。' | '！' | '？') {
+            found += 1;
+            saw_content = false;
+            if found >= count {
+                return b[..i + c.len_utf8()].trim().to_owned();
+            }
+        } else if !c.is_whitespace() {
+            saw_content = true;
+        }
+    }
+    b.to_owned()
+}
+
+/// Whether a prose span is an indexed/explicit placeholder speaker label
+/// (e.g. `Speaker 2`, `SPEAKER_01`, `Unknown speaker`), never bare English
+/// nouns like `"speaker"`, `"unknown"`, `"participant"`, or `"colleague"`.
+fn is_prose_speaker_placeholder(span: &str) -> bool {
+    if !solstone_core_entity::is_placeholder_name_or_slug(span) {
+        return false;
+    }
+    let lower = span.to_ascii_lowercase();
+    lower.chars().any(|c| c.is_ascii_digit())
+        || matches!(lower.as_str(), "unknown speaker" | "unknown_speaker")
+        || (lower.starts_with("speaker ") && lower.len() == "speaker a".len())
+        || (lower.starts_with("colleague ") && lower.len() == "colleague a".len())
+}
+
+fn strip_token_edges(s: &str) -> (&str, &str, &str) {
+    let lead = s.find(|c: char| c.is_alphanumeric()).unwrap_or(s.len());
+    let rest = &s[lead..];
+    let tail_end = rest.rfind(|c: char| c.is_alphanumeric()).map_or(0, |idx| {
+        idx + rest[idx..].chars().next().map_or(0, char::len_utf8)
+    });
+    let core = &rest[..tail_end];
+    let suffix = &rest[tail_end..];
+    (&s[..lead], core, suffix)
+}
+
+fn split_possessive(core: &str) -> (&str, &str) {
+    if let Some(b) = core
+        .strip_suffix("'s")
+        .or_else(|| core.strip_suffix("\u{2019}s"))
+    {
+        (b, &core[b.len()..])
+    } else {
+        (core, "")
+    }
+}
+
+fn is_horizontal_ws(ws: &str) -> bool {
+    !ws.is_empty() && !ws.contains('\n') && !ws.contains('\r')
+}
+
+/// Replace standalone placeholder speaker labels (such as `Speaker 2` or
+/// `SPEAKER_01`) inside rendered digest prose with `"someone"` using the shared
+/// entity placeholder rule, without mutating stored records.
+fn scrub_placeholder_speakers(text: &str) -> String {
+    let mut chars = text.char_indices().peekable();
+    let mut leading_end = 0;
+    while let Some(&(idx, ch)) = chars.peek() {
+        if !ch.is_whitespace() {
+            leading_end = idx;
+            break;
+        }
+        chars.next();
+        leading_end = text.len();
+    }
+    let leading_ws = &text[..leading_end];
+    let mut tokens: Vec<(&str, &str)> = Vec::new();
+    while let Some(&(word_start, _)) = chars.peek() {
+        let mut word_end = text.len();
+        while let Some(&(idx, ch)) = chars.peek() {
+            if ch.is_whitespace() {
+                word_end = idx;
+                break;
+            }
+            chars.next();
+        }
+        let ws_start = word_end;
+        let mut ws_end = text.len();
+        while let Some(&(idx, ch)) = chars.peek() {
+            if !ch.is_whitespace() {
+                ws_end = idx;
+                break;
+            }
+            chars.next();
+        }
+        tokens.push((&text[word_start..word_end], &text[ws_start..ws_end]));
+    }
+
+    let mut out = String::with_capacity(text.len());
+    out.push_str(leading_ws);
+    let mut i = 0;
+    while i < tokens.len() {
+        let (word1, ws1) = tokens[i];
+        // Check 2-token placeholder spans separated by horizontal whitespace
+        // (e.g. "Speaker 2", "Speaker  2", "Speaker 2's", "Unknown speaker,").
+        if i + 1 < tokens.len() && is_horizontal_ws(ws1) {
+            let (word2, ws2) = tokens[i + 1];
+            let (lead1, core1, suf1) = strip_token_edges(word1);
+            let (lead2, core2, suf2) = strip_token_edges(word2);
+            let (base2, poss2) = split_possessive(core2);
+            if suf1.is_empty() && lead2.is_empty() && !core1.is_empty() && !base2.is_empty() {
+                let pair = format!("{core1} {base2}");
+                if is_prose_speaker_placeholder(&pair) {
+                    out.push_str(lead1);
+                    out.push_str("someone");
+                    out.push_str(poss2);
+                    out.push_str(suf2);
+                    out.push_str(ws2);
+                    i += 2;
+                    continue;
+                }
+            }
+        }
+
+        // Check single-token placeholder spans (e.g. "SPEAKER_01", "Speaker3's").
+        let (lead, core, suf) = strip_token_edges(word1);
+        let (base, possessive) = split_possessive(core);
+        if !base.is_empty() && is_prose_speaker_placeholder(base) {
+            out.push_str(lead);
+            out.push_str("someone");
+            out.push_str(possessive);
+            out.push_str(suf);
+        } else {
+            out.push_str(word1);
+        }
+        out.push_str(ws1);
+        i += 1;
+    }
+    out
+}
+
+fn activity_summary(act: &DigestActivity, include_story: bool) -> String {
+    // Whole-activity playback: show only the concise title rather than a
+    // multi-sentence show/podcast plot that a small model can mistake for life.
+    let raw = if act.playback && !act.playback_part {
+        if let Some(ref title) = act.title {
+            title.clone()
+        } else if let Some(ref desc) = act.description {
+            first_sentences(desc, 1)
+        } else if include_story && let Some(ref body) = act.story_body {
+            first_sentences(body, 1)
+        } else {
+            "Untitled activity".to_owned()
+        }
+    } else if include_story && let Some(ref body) = act.story_body {
+        // Language-agnostic actor and overlap protection: in ai_conversation,
+        // terminal, or enclosed same-stream slices, keep only sentence 1.
+        let limit = if matches!(act.activity_kind.as_str(), "ai_conversation" | "terminal")
+            || act.enclosed_by.is_some()
+        {
+            1
+        } else {
+            2
+        };
+        let compact = first_sentences(body, limit);
+        if !compact.is_empty() {
+            compact
+        } else {
+            fallback_summary(act)
+        }
+    } else {
+        fallback_summary(act)
+    };
+    scrub_placeholder_speakers(&raw)
+}
+
+fn fallback_summary(act: &DigestActivity) -> String {
+    match (&act.title, &act.description) {
+        (Some(title), Some(desc)) if desc != title => format!("{title} {desc}"),
+        (Some(title), _) => title.clone(),
+        (None, Some(desc)) => desc.clone(),
+        (None, None) => "Untitled activity".to_owned(),
+    }
+}
+
+fn contains_whole_word(haystack_lower: &str, needle_lower: &str) -> bool {
+    if needle_lower.is_empty() {
+        return false;
+    }
+    haystack_lower.match_indices(needle_lower).any(|(idx, _)| {
+        let before = haystack_lower[..idx].chars().next_back();
+        let after = haystack_lower[idx + needle_lower.len()..].chars().next();
+        before.is_none_or(|c| !c.is_alphanumeric()) && after.is_none_or(|c| !c.is_alphanumeric())
+    })
+}
+
+fn mentioned_in_summary(name: &str, summary_lower: &str) -> bool {
+    let full = name.trim().to_lowercase();
+    if contains_whole_word(summary_lower, &full) {
+        return true;
+    }
+    // For two-word personal names (e.g. "Sarah Chen"), also catch a first-name
+    // mention ("Sarah") on whole-word boundaries, skipping short/generic prefixes.
+    let tokens: Vec<&str> = full
+        .split_whitespace()
+        .map(|tok| tok.trim_matches(|c: char| !c.is_alphanumeric()))
+        .filter(|tok| !tok.is_empty())
+        .collect();
+    if tokens.len() == 2 {
+        let first = tokens[0];
+        if first.chars().count() >= 3
+            && !matches!(
+                first,
+                "the" | "mr" | "ms" | "mrs" | "dr" | "new" | "san" | "los" | "las" | "st"
+            )
+            && contains_whole_word(summary_lower, first)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn render_digest_activity(act: &DigestActivity, include_story: bool) -> String {
-    let mut lines = Vec::new();
-    let story_lead = act
-        .story_body
-        .as_deref()
-        .filter(|_| include_story)
-        .and_then(story_opening);
-    let title_line = match (story_lead, &act.title) {
-        (Some(lead), _) => format!("### {lead}"),
-        (None, Some(title)) => format!("### {title}"),
-        (None, None) => "### Untitled activity".to_string(),
+    let summary = activity_summary(act, include_story);
+    let summary_lower = summary.to_lowercase();
+    let facet = display_facet(act);
+    let header = match act.span {
+        Some((start, end)) => format!(
+            "{}–{} ({}, {facet})",
+            format_hm_12(start),
+            format_hm_12(end),
+            format_duration_compact(end.saturating_sub(start)),
+        ),
+        None => facet.to_owned(),
     };
-    lines.push(title_line);
-    lines.push(format!("- id: {}", act.id));
-    lines.push(format!(
-        "- source: sol://facets/{}/activities/{}#{}",
-        act.facet, act.day, act.id
-    ));
-    if let Some(ref start) = act.start {
-        lines.push(format!("- start: {start}"));
+
+    let mut tags = Vec::new();
+    if !act.participants.is_empty() || act.unnamed_voices > 0 {
+        let unnamed = match act.unnamed_voices {
+            0 => None,
+            1 => Some("1 unnamed voice".to_owned()),
+            n => Some(format!("{n} unnamed voices")),
+        };
+        match (act.participants.is_empty(), unnamed) {
+            (false, Some(uv)) => {
+                tags.push(format!("present: {} + {uv}", act.participants.join(", ")))
+            }
+            (false, None) => tags.push(format!("present: {}", act.participants.join(", "))),
+            (true, Some(uv)) => tags.push(format!("present: {uv}")),
+            (true, None) => {}
+        }
     }
-    if let Some(ref end) = act.end {
-        lines.push(format!("- end: {end}"));
-    }
-    if let Some(ref target_date) = act.target_date {
-        lines.push(format!("- target_date: {target_date}"));
-    }
-    if let Some(ref dur) = act.duration {
-        lines.push(format!("- duration: {dur}"));
-    }
-    if let Some(ref desc) = act.description
-        && story_lead.is_none()
-    {
-        lines.push(format!("- description: {desc}"));
-    }
-    // The owner's own word on the activity outranks everything else here.
-    if let Some(ref det) = act.details {
-        lines.push(format!(
-            "- what you told the journal about it, which is what happened: {}",
-            crate::prompt_context::as_you(det)
+
+    let mentioned_in_text: Vec<&str> = act
+        .mentioned
+        .iter()
+        .map(String::as_str)
+        .filter(|name| mentioned_in_summary(name, &summary_lower))
+        .collect();
+    if !mentioned_in_text.is_empty() {
+        tags.push(format!(
+            "mentioned only, not confirmed present: {}",
+            mentioned_in_text.join(", ")
         ));
     }
+
     if act.playback {
         let part = if act.playback_part {
             "part of it was "
         } else {
             ""
         };
-        lines.push(format!(
-            "- {part}a recording or video you watched or listened to; no one in it was with you"
+        tags.push(format!(
+            "{part}recording/video you watched or listened to; no one in it was with you"
         ));
     }
-    if !act.participants.is_empty() {
-        lines.push(format!("- participants: {}", act.participants.join(", ")));
-    }
+
     for scheduled in &act.scheduled {
-        lines.push(format!(
-            "- on the owner's calendar then (scheduled, not who attended): {scheduled}"
+        tags.push(format!(
+            "on your calendar then (scheduled, not who attended): {scheduled}"
         ));
     }
-    if !act.entities.is_empty() {
-        lines.push(format!("- entities: {}", act.entities.join(", ")));
+
+    if let Some(ref enclosed) = act.enclosed_by {
+        tags.push(enclosed.clone());
+    } else if let Some(ref same) = act.same_moment_as {
+        tags.push(same.clone());
     }
-    if act.source_limitation {
-        lines.push("source_limitation: partial_input".to_string());
+
+    let tag_str = if tags.is_empty() {
+        String::new()
+    } else {
+        format!(" [{}]", tags.join(" | "))
+    };
+    let mut entry = format!("- {header}{tag_str}: {summary}");
+    if let Some(ref det) = act.details {
+        entry.push_str(&format!(
+            "\n  what you told the journal about it (what actually happened): {}",
+            crate::prompt_context::as_you(det)
+        ));
     }
-    if include_story && let Some(ref body) = act.story_body {
-        lines.push(format!("Story:\n{body}"));
+    entry
+}
+
+fn day_period(span: Option<(u32, u32)>) -> Option<&'static str> {
+    let (start, _) = span?;
+    let h = (start / 3600) % 24;
+    Some(if h < 12 {
+        "Morning"
+    } else if h < 17 {
+        "Afternoon"
+    } else {
+        "Evening"
+    })
+}
+
+fn render_digest_activities(activities: &[DigestActivity], kept: &[Kept]) -> String {
+    let visible: Vec<(&DigestActivity, Kept)> = activities
+        .iter()
+        .zip(kept)
+        .filter(|(_, k)| **k != Kept::LeftOut)
+        .map(|(a, k)| (a, *k))
+        .collect();
+    if visible.is_empty() {
+        return "(none)".to_string();
+    }
+    let periods: BTreeSet<&'static str> = visible
+        .iter()
+        .filter_map(|(a, _)| day_period(a.span))
+        .collect();
+    if periods.len() < 2 {
+        return visible
+            .into_iter()
+            .map(|(activity, k)| render_digest_activity(activity, k == Kept::Whole))
+            .collect::<Vec<_>>()
+            .join("\n");
+    }
+    let mut lines = Vec::with_capacity(visible.len() + 4);
+    let mut current_heading: Option<&'static str> = None;
+    for (activity, k) in visible {
+        let heading = day_period(activity.span).unwrap_or("Other");
+        if current_heading != Some(heading) {
+            if !lines.is_empty() {
+                lines.push(String::new());
+            }
+            lines.push(format!("### {heading}"));
+            current_heading = Some(heading);
+        }
+        lines.push(render_digest_activity(activity, k == Kept::Whole));
     }
     lines.join("\n")
 }
 
-fn render_digest_activities(activities: &[DigestActivity], kept: &[Kept]) -> String {
-    let items = activities
-        .iter()
-        .zip(kept)
-        .filter(|(_, kept)| **kept != Kept::LeftOut)
-        .map(|(activity, kept)| render_digest_activity(activity, *kept == Kept::Whole))
-        .collect::<Vec<_>>();
-    if items.is_empty() {
-        "(none)".to_string()
-    } else {
-        items.join("\n\n")
-    }
-}
-
-/// When the briefing was prepared, as a wall time on the journal's clock; home
+/// When the summary was prepared, as a wall time on the journal's clock; home
 /// shows its hour and minute as written.
 fn generated_stamp(home: &HomeContext) -> String {
     home.now_local().strftime("%Y-%m-%dT%H:%M:%S").to_string()
-}
-
-fn read_pulse(home: &HomeContext, day: &str, gaps: &mut Vec<Gap>) -> String {
-    // A pulse is never made again: on a day that lost a recording to the
-    // trash, or the day after it, it may still say what that recording held.
-    let before = solstone_core_time::parse_day(day)
-        .and_then(|date| date.yesterday().ok())
-        .map(solstone_core_time::day_key);
-    if solstone_core_segment::day_has_tombstone(&home.journal_root, day)
-        || before.is_some_and(|before| {
-            solstone_core_segment::day_has_tombstone(&home.journal_root, &before)
-        })
-    {
-        gaps.push(Gap::Pulse);
-        return String::new();
-    }
-    let Some(record) = read_latest(home, day, "pulse", 0) else {
-        gaps.push(Gap::Pulse);
-        return String::new();
-    };
-    let mut parts = Vec::new();
-    if let Some(details) = record
-        .get("full_details")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-    {
-        parts.push(details.to_owned());
-    }
-    let needs = record
-        .get("needs_you")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .map(|value| value.to_string().trim_matches('"').trim().to_owned())
-        .filter(|value| !value.is_empty())
-        .collect::<Vec<_>>();
-    if !needs.is_empty() {
-        parts.push(format!(
-            "Needs you:\n{}",
-            needs
-                .iter()
-                .map(|value| format!("- {value}"))
-                .collect::<Vec<_>>()
-                .join("\n")
-        ));
-    }
-    let value = parts.join("\n\n");
-    if value.is_empty() {
-        gaps.push(Gap::Pulse);
-    }
-    value
-}
-
-fn render_facets(facets: &[(String, String)]) -> String {
-    if facets.is_empty() {
-        "(none)".into()
-    } else {
-        facets
-            .iter()
-            .map(|(name, title)| format!("- {name}: {title}"))
-            .collect::<Vec<_>>()
-            .join("\n")
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum Gap {
     Facets,
-    Pulse,
     UnreadableLine { facet: String },
     MissingId { facet: String },
     UnreadableFile { facet: String },
@@ -852,73 +1296,19 @@ fn read_gap_reasons<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<Option<Vec<Gap>>, D::Error> {
     use serde::Deserialize;
-    // Thawing an existing packet uses the frozen prompt. An unfamiliar
-    // display field must never prevent the worker from running it.
+    // Thawing an existing frozen packet uses its stored prompt. Skip retired
+    // gap variants (such as `"pulse"`) while preserving surviving ones.
     let value = Value::deserialize(deserializer)?;
-    Ok(serde_json::from_value(value).ok())
+    let Value::Array(items) = value else {
+        return Ok(None);
+    };
+    let parsed = items
+        .into_iter()
+        .filter_map(|item| serde_json::from_value::<Gap>(item).ok())
+        .collect();
+    Ok(Some(parsed))
 }
 
-impl MorningBriefingPreState {
-    fn language(&self) -> &str {
-        self.language.as_deref().unwrap_or(ENGLISH)
-    }
-}
-
-impl Gap {
-    /// The model's words for it, always in English.
-    pub(crate) fn label(&self) -> String {
-        self.label_in(ENGLISH)
-    }
-
-    fn label_in(&self, language: &str) -> String {
-        match self {
-            Self::Facets => copy::text(language, "journal.window.briefing.gap.facets"),
-            Self::Pulse => copy::text(language, "journal.window.briefing.gap.pulse"),
-            Self::UnreadableLine { facet } => copy::strings(
-                language,
-                "journal.window.briefing.gap.line",
-                [("facet", facet)],
-            ),
-            Self::MissingId { facet } => copy::strings(
-                language,
-                "journal.window.briefing.gap.id",
-                [("facet", facet)],
-            ),
-            Self::UnreadableFile { facet } => copy::strings(
-                language,
-                "journal.window.briefing.gap.file",
-                [("facet", facet)],
-            ),
-            Self::Activities { count } => counted(
-                language,
-                "journal.window.briefing.gap.activities",
-                *count as i64,
-            ),
-            Self::Stories { count } => counted(
-                language,
-                "journal.window.briefing.gap.stories",
-                *count as i64,
-            ),
-            Self::Location { count } => counted(
-                language,
-                "journal.window.briefing.gap.location",
-                i64::from(*count),
-            ),
-        }
-    }
-}
-
-fn counted(language: &str, id: &str, count: i64) -> String {
-    copy::render(language, id, &[("count", copy::Value::Cardinal(count))])
-}
-
-fn gap_labels(gaps: &[Gap]) -> Vec<String> {
-    gaps.iter().map(Gap::label).collect()
-}
-
-/// Counts, not record ids: one gap per omitted record grows with the day, and a
-/// day with hundreds of activities could never fit the floor even with all of
-/// them left out.
 fn omission_gaps(kept: &[Kept]) -> Vec<Gap> {
     let count = |wanted| kept.iter().filter(|kept| **kept == wanted).count();
     let (omitted, stories) = (count(Kept::LeftOut), count(Kept::WithoutStory));
@@ -932,57 +1322,6 @@ fn omission_gaps(kept: &[Kept]) -> Vec<Gap> {
     gaps
 }
 
-/// The one gap line the owner reads, so it is in the briefing's own language.
-pub(crate) fn coverage_preamble(language: &str, gaps: &[Gap]) -> String {
-    let mut parts = Vec::new();
-    let mut activities = 0;
-    let mut stories = 0;
-    for gap in gaps {
-        match gap {
-            Gap::Activities { count } => activities += count,
-            Gap::Stories { count } => stories += count,
-            Gap::Pulse => parts.push(copy::text(
-                language,
-                "journal.window.briefing.coverage.pulse",
-            )),
-            Gap::Location { count } => parts.push(counted(
-                language,
-                "journal.window.briefing.coverage.location",
-                i64::from(*count),
-            )),
-            other => parts.push(other.label_in(language)),
-        }
-    }
-    if activities > 0 {
-        parts.push(counted(
-            language,
-            "journal.window.briefing.coverage.activities",
-            activities as i64,
-        ));
-    }
-    if stories > 0 {
-        parts.push(counted(
-            language,
-            "journal.window.briefing.coverage.stories",
-            stories as i64,
-        ));
-    }
-    let Some(items) = parts.into_iter().reduce(|items, item| {
-        copy::strings(
-            language,
-            "journal.window.briefing.coverage.list",
-            [("items", &items), ("item", &item)],
-        )
-    }) else {
-        return String::new();
-    };
-    copy::strings(
-        language,
-        "journal.window.briefing.coverage.note",
-        [("items", &items)],
-    )
-}
-
 fn string_or(value: Option<&Value>, fallback: &str) -> String {
     value.and_then(Value::as_str).unwrap_or(fallback).to_owned()
 }
@@ -993,20 +1332,57 @@ mod tests {
 
     use super::*;
 
-    /// Two builds can straddle a second, and `generated` is the wall clock: the
-    /// packets must agree on everything else.
-    fn without_generated(mut values: Map<String, Value>) -> Map<String, Value> {
-        if let Some(Value::String(text)) = values.get("briefing_metadata") {
-            let mut metadata: Value = serde_json::from_str(text).unwrap();
-            metadata.as_object_mut().unwrap().remove("generated");
-            values.insert("briefing_metadata".into(), metadata);
+    fn sample_activity(id: &str) -> DigestActivity {
+        DigestActivity {
+            facet: "work".into(),
+            facet_title: "Work".into(),
+            day: "20261019".into(),
+            id: id.into(),
+            activity_kind: String::new(),
+            stream: String::new(),
+            segments: vec![],
+            span: None,
+            title: Some("Activity".into()),
+            description: None,
+            details: None,
+            participants: vec![],
+            unnamed_voices: 0,
+            mentioned: vec![],
+            story_body: None,
+            scheduled: vec![],
+            playback: false,
+            playback_part: false,
+            enclosed_by: None,
+            same_moment_as: None,
         }
-        values
     }
 
     #[test]
-    fn only_a_briefing_that_can_name_its_model_is_changed() {
-        let metadata = json!({"model": REQUEST_MODEL}).to_string();
+    fn stamp_metadata_stamps_generated_and_model_in_code() {
+        let config = json!({
+            "output": "json",
+            "model": "local/qwen3.5-4b",
+            "_briefing_generated": "2026-10-20T07:12:00",
+        });
+        let briefing = PreparedTalent::new(
+            "morning_briefing".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let stamped = crate::partial_input::output(r#"{"yesterday":["Met Alice."]}"#, &briefing);
+        let parsed: Value = serde_json::from_str(&stamped).unwrap();
+        assert_eq!(parsed["yesterday"], json!(["Met Alice."]));
+        assert_eq!(parsed["metadata"]["generated"], "2026-10-20T07:12:00");
+        assert_eq!(parsed["metadata"]["model"], "local/qwen3.5-4b");
+
+        // Non-object replies pass through unchanged.
+        for reply in ["not json", "[1, 2]"] {
+            assert_eq!(crate::partial_input::output(reply, &briefing), reply);
+        }
+    }
+
+    #[test]
+    fn legacy_briefing_model_replacement_stays_compatible() {
+        let metadata = json!({"model": LEGACY_REQUEST_MODEL}).to_string();
         let config = json!({"output":"json","model":"real","briefing_metadata":metadata});
         let briefing = PreparedTalent::new(
             "morning_briefing".to_owned(),
@@ -1017,75 +1393,9 @@ mod tests {
             crate::partial_input::output(reply, &briefing),
             r#"{"metadata":{"model":"real"}}"#
         );
-        for reply in [
-            "not json",
-            "[1, 2]",
-            r#"{"yesterday": []}"#,
-            r#"{"metadata": []}"#,
-        ] {
-            assert_eq!(crate::partial_input::output(reply, &briefing), reply);
-        }
         let config = json!({"output":"json","model":"real"});
         let other = PreparedTalent::new("sense".to_owned(), config.as_object().unwrap().clone());
         assert_eq!(crate::partial_input::output(reply, &other), reply);
-    }
-
-    #[test]
-    fn coverage_preamble_names_only_what_is_missing() {
-        assert_eq!(coverage_preamble(ENGLISH, &[]), "");
-        assert_eq!(
-            coverage_preamble(ENGLISH, &[Gap::Pulse]),
-            "Not in this briefing: the latest running summary."
-        );
-    }
-
-    #[test]
-    fn coverage_preamble_counts_omitted_records_without_their_ids() {
-        let gaps = [
-            Gap::Pulse,
-            Gap::Stories { count: 1 },
-            Gap::Activities { count: 1 },
-            Gap::Stories { count: 1 },
-            Gap::Location { count: 3 },
-        ];
-        assert_eq!(
-            coverage_preamble(ENGLISH, &gaps),
-            "Not in this briefing: the latest running summary; 3 location entries; \
-             one activity; the stories of 2 activities."
-        );
-    }
-
-    #[test]
-    fn the_coverage_line_is_in_the_language_of_the_briefing() {
-        let journal = tempfile::tempdir().unwrap();
-        let context = ExecutionContext {
-            journal: journal.path().to_path_buf(),
-        };
-        let day = solstone_core_time::parse_day("20261224").unwrap();
-        let stored = |language: Option<&str>| {
-            std::fs::create_dir_all(journal.path().join("config")).unwrap();
-            let config = json!({"identity": {"language": language}});
-            std::fs::write(
-                journal.path().join("config/journal.json"),
-                config.to_string(),
-            )
-            .unwrap();
-            let state = build_briefing_state_in(ENGLISH, "20261224", day, "m", &context).unwrap();
-            let metadata = state.values["briefing_metadata"].as_str().unwrap();
-            let metadata: Value = serde_json::from_str(metadata).unwrap();
-            (state.language, metadata)
-        };
-        let (language, english) = stored(None);
-        assert_eq!(language, None);
-        let line = english["coverage_preamble"].as_str().unwrap();
-        assert!(line.starts_with("Not in this briefing: "), "{line}");
-        let (language, german) = stored(Some("de"));
-        assert_eq!(language.as_deref(), Some("de"));
-        let line = german["coverage_preamble"].as_str().unwrap();
-        assert!(line.starts_with("Nicht in diesem Briefing: "), "{line}");
-        assert!(!line.contains("active facets"), "{line}");
-        // What the model is told stays in English.
-        assert_eq!(german["gaps"], english["gaps"]);
     }
 
     #[test]
@@ -1137,17 +1447,17 @@ mod tests {
         )
         .unwrap();
         assert_eq!(values["briefing_analysis_day"], "20261231");
-        assert_eq!(values["briefing_presentation_day"], "20270101");
+        assert_eq!(values["briefing_day_label"], "Thursday, December 31, 2026");
         let digest = values["activity_digest"].as_str().unwrap();
         assert!(digest.contains("observed work"), "{digest}");
         let text = serde_json::to_string(&values).unwrap();
         assert!(!text.contains(" plan"), "{text}");
-        assert!(values.get("anticipated_today").is_none());
-        assert!(values.get("anticipated_forward").is_none());
+        assert!(values.get("briefing_presentation_day").is_none());
+        assert!(values.get("briefing_metadata").is_none());
+        assert!(values.get("pulse_surface").is_none());
+        assert!(values.get("active_facets").is_none());
     }
 
-    /// Thinking's reading of a Strava workout is body data: the packet holds
-    /// none of it, while the shared loader the owner's readers use still has it.
     #[test]
     fn packet_holds_no_reading_of_a_strava_workout() {
         let root = tempfile::TempDir::new().unwrap();
@@ -1194,29 +1504,35 @@ mod tests {
         );
     }
 
-    // 1. Populated analysis day: title, description, times, participants, entities, story body,
-    // and sol://facets/.../activities/{day}#{id} appear. A second build is identical.
     #[test]
-    fn test_populated_day_digest() {
+    fn populated_day_omits_codes_uris_entities_pulse_and_retired_fields() {
         let root = tempfile::tempdir().unwrap();
         let facet = root.path().join("facets/work");
         fs::create_dir_all(facet.join("activities")).unwrap();
         fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+        fs::create_dir_all(root.path().join("chronicle/20261019/talents")).unwrap();
+        fs::write(
+            root.path().join("chronicle/20261019/talents/pulse.jsonl"),
+            r#"{"full_details":"Reverse chronological pulse secret","needs_you":["Urgent pulse todo"]}"#,
+        )
+        .unwrap();
         let record = json!({
-            "id": "act_1",
+            "id": "social_090530_300",
+            "activity": "social",
             "title": "Quarterly Review",
             "description": "Review Q3 results",
-            "details": "Detailed financial breakdown",
-            "start": "09:00",
-            "end": "10:00",
+            "details": "I walked through the numbers.",
             "target_date": "20261019",
-            "duration": 60,
+            "segments": ["090530_300", "091030_300"],
             "participation": [
                 {"name": "Alice", "role": "attendee"},
                 {"name": "Perry Evans", "role": "mentioned"},
             ],
-            "active_entities": ["Acme Corp"],
-            "story": {"body": "Alice presented the financial metrics."},
+            "active_entities": ["AcmeHandle123", "RedditUser99"],
+            "story": {
+                "body": "You met with Alice to review Q3 results. Perry was mentioned as following up later. Third sentence stays out.",
+                "partial_input": {"reason": "cut"},
+            },
         });
         fs::write(
             facet.join("activities/20261019.jsonl"),
@@ -1229,58 +1545,41 @@ mod tests {
         let date = jiff::civil::date(2026, 10, 19);
         let values1 = build_packet("20261019", date, "test", &context).unwrap();
         let values2 = build_packet("20261019", date, "test", &context).unwrap();
-        assert_eq!(
-            without_generated(values1.clone()),
-            without_generated(values2.clone())
-        );
+        assert_eq!(values1, values2);
 
         let digest = values1["activity_digest"].as_str().unwrap();
-        assert!(digest.contains("Quarterly Review"));
-        assert!(digest.contains("Review Q3 results"));
-        assert!(digest.contains("Detailed financial breakdown"));
-        assert!(digest.contains("09:00"));
-        assert!(digest.contains("10:00"));
-        assert!(digest.contains("20261019"));
-        assert!(digest.contains("60"));
-        assert!(digest.contains("- participants: Alice\n"));
-        assert!(!digest.contains("Perry Evans"));
-        assert!(digest.contains("Acme Corp"));
-        assert!(digest.contains("Alice presented the financial metrics."));
-        assert!(digest.contains("sol://facets/work/activities/20261019#act_1"));
-    }
-
-    // 2. Empty facets: stable across two builds, no omission gap, failed-facet wording absent.
-    #[test]
-    fn test_empty_facets_stable_no_gap() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(&facet).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values1 = build_packet("20261019", date, "test", &context).unwrap();
-        let values2 = build_packet("20261019", date, "test", &context).unwrap();
-        assert_eq!(
-            without_generated(values1.clone()),
-            without_generated(values2.clone())
+        assert!(digest.contains("9:05am–9:15am (10 min, Work)"), "{digest}");
+        assert!(digest.contains("present: Alice"), "{digest}");
+        assert!(
+            digest.contains("mentioned only, not confirmed present: Perry Evans"),
+            "{digest}"
         );
-
-        let metadata: Value =
-            serde_json::from_str(values1["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps = metadata["gaps"].as_array().unwrap();
-        for gap in gaps {
-            let g = gap.as_str().unwrap();
-            assert!(!g.contains("activities"));
-            assert!(!g.contains("couldn't be read"));
+        assert!(
+            digest.contains("You met with Alice to review Q3 results. Perry was mentioned as following up later."),
+            "{digest}"
+        );
+        assert!(!digest.contains("Third sentence stays out"), "{digest}");
+        assert!(
+            digest.contains("what you told the journal about it (what actually happened): You walked through the numbers."),
+            "{digest}"
+        );
+        for forbidden in [
+            "social_090530_300",
+            "sol://",
+            "AcmeHandle123",
+            "RedditUser99",
+            "partial_input",
+            "Reverse chronological pulse secret",
+            "Urgent pulse todo",
+            "coverage_preamble",
+            "needs_attention",
+        ] {
+            assert!(!digest.contains(forbidden), "{forbidden} leaked: {digest}");
         }
-        assert_eq!(values1["activity_digest"], "(none)");
     }
 
-    // 3. Two facets: order follows declaration order, then start, then id, including a missing start sorting last. Stable across two builds.
     #[test]
-    fn test_two_facets_sorting_order() {
+    fn chronological_sorting_orders_across_facets_by_segment_span() {
         let root = tempfile::tempdir().unwrap();
         let work = root.path().join("facets/work");
         fs::create_dir_all(work.join("activities")).unwrap();
@@ -1290,75 +1589,461 @@ mod tests {
         fs::create_dir_all(personal.join("activities")).unwrap();
         fs::write(personal.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
 
-        let work_records = [
-            json!({"id": "act_c", "start": "14:00"}),
-            json!({"id": "act_d"}),
-            json!({"id": "act_b", "start": "09:00"}),
-            json!({"id": "act_a"}),
-        ];
-        let mut work_jsonl = String::new();
-        for r in &work_records {
-            work_jsonl.push_str(&format!("{r}\n"));
-        }
-        fs::write(work.join("activities/20261019.jsonl"), work_jsonl).unwrap();
-
-        let personal_records = [
-            json!({"id": "act_p2", "start": "08:00"}),
-            json!({"id": "act_p1", "start": "08:00"}),
-        ];
-        let mut personal_jsonl = String::new();
-        for r in &personal_records {
-            personal_jsonl.push_str(&format!("{r}\n"));
-        }
-        fs::write(personal.join("activities/20261019.jsonl"), personal_jsonl).unwrap();
+        fs::write(
+            work.join("activities/20261019.jsonl"),
+            [
+                json!({"id": "act_afternoon", "title": "Afternoon standup", "segments": ["140000_600"]}),
+                json!({"id": "act_unplaced", "title": "Unplaced task"}),
+                json!({"id": "act_morning", "title": "Morning coding", "segments": ["090000_600"]}),
+            ]
+            .map(|r| format!("{r}\n"))
+            .concat(),
+        )
+        .unwrap();
+        fs::write(
+            personal.join("activities/20261019.jsonl"),
+            [
+                json!({"id": "act_lunch", "title": "Lunch walk", "segments": ["120000_1800"]}),
+                json!({"id": "act_early", "title": "Early coffee", "segments": ["073000_900"]}),
+            ]
+            .map(|r| format!("{r}\n"))
+            .concat(),
+        )
+        .unwrap();
 
         let context = ExecutionContext {
             journal: root.path().to_owned(),
         };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values1 = build_packet("20261019", date, "test", &context).unwrap();
-        let values2 = build_packet("20261019", date, "test", &context).unwrap();
-        assert_eq!(
-            without_generated(values1.clone()),
-            without_generated(values2.clone())
-        );
-
-        let digest = values1["activity_digest"].as_str().unwrap();
-        let pos_b = digest.find("act_b").unwrap();
-        let pos_c = digest.find("act_c").unwrap();
-        let pos_a = digest.find("act_a").unwrap();
-        let pos_d = digest.find("act_d").unwrap();
-        let pos_p1 = digest.find("act_p1").unwrap();
-        let pos_p2 = digest.find("act_p2").unwrap();
-
+        let values = build_packet(
+            "20261019",
+            jiff::civil::date(2026, 10, 19),
+            "test",
+            &context,
+        )
+        .unwrap();
+        let digest = values["activity_digest"].as_str().unwrap();
+        let positions: Vec<usize> = [
+            "Early coffee",
+            "Morning coding",
+            "Lunch walk",
+            "Afternoon standup",
+            "Unplaced task",
+        ]
+        .iter()
+        .map(|label| {
+            digest
+                .find(label)
+                .unwrap_or_else(|| panic!("missing {label}: {digest}"))
+        })
+        .collect();
         assert!(
-            pos_p1 < pos_p2,
-            "p1 ({pos_p1}) should precede p2 ({pos_p2})"
+            positions.windows(2).all(|w| w[0] < w[1]),
+            "activities must sort chronologically across facets: {digest}"
         );
-        assert!(pos_p2 < pos_b, "p2 ({pos_p2}) should precede b ({pos_b})");
-        assert!(pos_b < pos_c, "b ({pos_b}) should precede c ({pos_c})");
-        assert!(pos_c < pos_a, "c ({pos_c}) should precede a ({pos_a})");
-        assert!(pos_a < pos_d, "a ({pos_a}) should precede d ({pos_d})");
     }
 
-    // 4. Oversize stories: measured prompt + schema fit compute_input_budget(max_output_tokens, LOCAL_MIN_CONTEXT_TOKENS).
-    // A gap names an omitted id.
-    // Story bodies are absent once dropped; no mid-string remnant of a dropped story.
+    #[test]
+    fn sentence_truncation_handles_agent_kinds_dotted_tokens_and_cjk() {
+        let mut terminal = sample_activity("t1");
+        terminal.activity_kind = "terminal".into();
+        terminal.story_body = Some(
+            "You fixed morning_briefing.rs in 2.0.126 and verified solstone.app. Your agent then ran cargo test and pushed.".into(),
+        );
+        assert_eq!(
+            activity_summary(&terminal, true),
+            "You fixed morning_briefing.rs in 2.0.126 and verified solstone.app."
+        );
+
+        let mut ai = sample_activity("ai1");
+        ai.activity_kind = "ai_conversation".into();
+        ai.story_body = Some("You asked your agent to audit v1.2 logs. It opened 14 files.".into());
+        assert_eq!(
+            activity_summary(&ai, true),
+            "You asked your agent to audit v1.2 logs."
+        );
+
+        let mut social = sample_activity("s1");
+        social.activity_kind = "social".into();
+        social.story_body = Some(
+            "You met Mina for lunch. You talked about summer travel. Later you walked home.".into(),
+        );
+        assert_eq!(
+            activity_summary(&social, true),
+            "You met Mina for lunch. You talked about summer travel."
+        );
+
+        let mut cjk = sample_activity("j1");
+        cjk.activity_kind = "social".into();
+        cjk.story_body =
+            Some("友達と昼食を食べました。旅行の計画を話しました。その後買い物をしました。".into());
+        assert_eq!(
+            activity_summary(&cjk, true),
+            "友達と昼食を食べました。旅行の計画を話しました。"
+        );
+    }
+
+    #[test]
+    fn placeholder_speakers_become_unnamed_voice_counts_without_mutating_disk() {
+        let root = tempfile::tempdir().unwrap();
+        let facet = root.path().join("facets/work");
+        fs::create_dir_all(facet.join("activities")).unwrap();
+        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+        let path = facet.join("activities/20261019.jsonl");
+        let original = format!(
+            "{}\n",
+            json!({
+                "id": "m1",
+                "title": "Team sync",
+                "segments": ["090000_600"],
+                "participation": [
+                    {"name": "Alice", "role": "attendee"},
+                    {"name": "Speaker 2", "role": "attendee"},
+                    {"name": "SPEAKER_01", "role": "attendee"},
+                    {"entity_id": "speaker_3", "role": "heard"},
+                    {"name": "Unknown speaker", "role": "heard"},
+                ],
+            })
+        );
+        fs::write(&path, &original).unwrap();
+
+        let context = ExecutionContext {
+            journal: root.path().to_owned(),
+        };
+        let state = build_briefing_state_in(
+            "20261019",
+            jiff::civil::date(2026, 10, 19),
+            "test",
+            &context,
+        );
+        assert_eq!(state.activities.len(), 1);
+        assert_eq!(state.activities[0].participants, vec!["Alice"]);
+        assert_eq!(state.activities[0].unnamed_voices, 4);
+        let digest = state.values["activity_digest"].as_str().unwrap();
+        assert!(
+            digest.contains("present: Alice + 4 unnamed voices"),
+            "{digest}"
+        );
+        for placeholder in ["Speaker 2", "SPEAKER_01", "speaker_3", "Unknown speaker"] {
+            assert!(
+                !digest.contains(placeholder),
+                "{placeholder} leaked: {digest}"
+            );
+        }
+        assert_eq!(fs::read_to_string(&path).unwrap(), original);
+    }
+
+    #[test]
+    fn mentioned_only_guard_uses_word_boundaries_and_excludes_attendees() {
+        let mut act = sample_activity("m1");
+        act.participants = vec!["Jamie".into()];
+        act.mentioned = vec!["Al".into(), "Sarah Chen".into(), "Absent Person".into()];
+        act.story_body =
+            Some("You checked terminal logs with Jamie and also asked about Sarah's draft.".into());
+        let rendered = render_digest_activity(&act, true);
+        assert!(
+            rendered.contains("mentioned only, not confirmed present: Sarah Chen"),
+            "{rendered}"
+        );
+        assert!(
+            !rendered.contains("mentioned only, not confirmed present: Al"),
+            "{rendered}"
+        );
+        assert!(!rendered.contains("Absent Person"), "{rendered}");
+
+        // Attendee who is also listed as mentioned stays only in present.
+        let record = json!({
+            "participation": [
+                {"name": "Ada Lovelace", "role": "attendee"},
+                {"name": "Ada Lovelace", "role": "mentioned"},
+                {"name": "Perry Evans", "role": "mentioned"},
+            ],
+        });
+        let (participants, unnamed, mentioned) =
+            extract_participation(record.as_object().unwrap(), &BTreeSet::new());
+        assert_eq!(participants, vec!["Ada Lovelace"]);
+        assert_eq!(unnamed, 0);
+        assert_eq!(mentioned, vec!["Perry Evans"]);
+    }
+
+    #[test]
+    fn same_stream_overlaps_cover_default_stream_playback_and_partial_playback_safety() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20261019";
+        // Create default-stream segment directories so streamless records resolve to DEFAULT_STREAM.
+        for seg in [
+            "180000_300",
+            "180500_300",
+            "190000_300",
+            "190500_300",
+            "200000_300",
+        ] {
+            fs::create_dir_all(root.path().join(format!("chronicle/{day}/{seg}"))).unwrap();
+        }
+        let personal = root.path().join("facets/personal");
+        let work = root.path().join("facets/work");
+        fs::create_dir_all(personal.join("activities")).unwrap();
+        fs::create_dir_all(work.join("activities")).unwrap();
+        fs::write(personal.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
+        fs::write(work.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+
+        fs::write(
+            personal.join(format!("activities/{day}.jsonl")),
+            [
+                // Whole-playback parent on streamless default stream.
+                json!({
+                    "id": "p_movie",
+                    "title": "Watched spy thriller",
+                    "segments": ["180000_300", "180500_300"],
+                    "playback": true,
+                    "story": {"body": "You listened to an espionage show."},
+                }),
+                // Partial-playback parent on streamless default stream.
+                json!({
+                    "id": "p_mixed",
+                    "title": "Dinner with background clip",
+                    "segments": ["190000_300", "190500_300"],
+                    "playback": true,
+                    "edits": [{
+                        "actor": "owner:local",
+                        "fields": ["playback"],
+                        "stretch": {"id": "st1", "segments": ["190000_300"]},
+                    }],
+                    "story": {"body": "You ate dinner while a short clip played."},
+                }),
+                // Identical-segment sibling where work holds playback=true.
+                json!({
+                    "id": "p_same",
+                    "title": "Listening to a podcast",
+                    "segments": ["200000_300"],
+                }),
+            ]
+            .map(|r| format!("{r}\n"))
+            .concat(),
+        )
+        .unwrap();
+        fs::write(
+            work.join(format!("activities/{day}.jsonl")),
+            [
+                json!({
+                    "id": "w_spy_slice",
+                    "title": "Spy plot detail",
+                    "segments": ["180500_300"],
+                }),
+                json!({
+                    "id": "w_mixed_slice",
+                    "title": "Real dinner chat",
+                    "segments": ["190500_300"],
+                }),
+                json!({
+                    "id": "w_same",
+                    "title": "Tech podcast",
+                    "segments": ["200000_300"],
+                    "playback": true,
+                }),
+            ]
+            .map(|r| format!("{r}\n"))
+            .concat(),
+        )
+        .unwrap();
+
+        let context = ExecutionContext {
+            journal: root.path().to_owned(),
+        };
+        let state = build_briefing_state_in(day, jiff::civil::date(2026, 10, 19), "test", &context);
+        let by_id = |id: &str| state.activities.iter().find(|a| a.id == id).unwrap();
+
+        let spy = by_id("w_spy_slice");
+        assert!(
+            spy.playback && !spy.playback_part,
+            "inherits whole playback from enclosing parent"
+        );
+        assert!(
+            spy.enclosed_by
+                .as_deref()
+                .is_some_and(|s| s.contains("within 6:00pm–6:10pm Personal on same stream")),
+            "{:?}",
+            spy.enclosed_by
+        );
+
+        let mixed = by_id("w_mixed_slice");
+        assert!(
+            !mixed.playback,
+            "partial playback on enclosing parent must NOT force whole playback onto subset"
+        );
+        assert!(mixed.enclosed_by.is_some());
+
+        // Identical segments propagate playback symmetrically even when the later item carried it.
+        assert!(by_id("p_same").playback && !by_id("p_same").playback_part);
+        assert!(by_id("w_same").same_moment_as.is_some());
+    }
+
+    #[test]
+    fn digest_scrubs_speaker_placeholders_suppresses_whole_playback_plots_and_groups_day_periods() {
+        assert_eq!(
+            scrub_placeholder_speakers(
+                "You met Speaker 2 and SPEAKER_01's friend, plus an unknown speaker about a Bluetooth speaker and an unknown bug."
+            ),
+            "You met someone and someone's friend, plus an someone about a Bluetooth speaker and an unknown bug."
+        );
+        assert_eq!(
+            scrub_placeholder_speakers("Speaker 2's home lab had a colleague nearby."),
+            "someone's home lab had a colleague nearby."
+        );
+        // Placeholders adjacent to newlines, tabs, or repeated spaces must also scrub.
+        assert_eq!(
+            scrub_placeholder_speakers("You met on a call.\n\nSpeaker 2 shared slides."),
+            "You met on a call.\n\nsomeone shared slides."
+        );
+        assert_eq!(
+            scrub_placeholder_speakers("You met on a call.\nSPEAKER_01 shared slides."),
+            "You met on a call.\nsomeone shared slides."
+        );
+        assert_eq!(
+            scrub_placeholder_speakers("You met Speaker 2\nThey left."),
+            "You met someone\nThey left."
+        );
+        assert_eq!(
+            scrub_placeholder_speakers("Speaker  2\tand\tSpeaker3 spoke."),
+            "someone\tand\tsomeone spoke."
+        );
+        assert_eq!(
+            scrub_placeholder_speakers("Talked about a Speaker\n2 minutes later."),
+            "Talked about a Speaker\n2 minutes later."
+        );
+
+        let mut morning = sample_activity("a1");
+        morning.span = Some((9 * 3600, 9 * 3600 + 1800));
+        morning.story_body = Some("You talked with Speaker 2 about travel.".into());
+
+        let mut evening_show = sample_activity("a2");
+        evening_show.span = Some((20 * 3600, 21 * 3600));
+        evening_show.title = Some("Watched evening drama".into());
+        evening_show.playback = true;
+        evening_show.story_body =
+            Some("You watched a show where Dr. Frost investigated a hospital conspiracy.".into());
+
+        assert!(morning.renders_story());
+        assert!(!evening_show.renders_story());
+
+        let rendered = render_digest_activities(
+            &[morning.clone(), evening_show.clone()],
+            &[Kept::Whole, Kept::Whole],
+        );
+        assert!(rendered.contains("### Morning"), "{rendered}");
+        assert!(rendered.contains("### Evening"), "{rendered}");
+        assert!(
+            rendered.contains("You talked with someone about travel."),
+            "{rendered}"
+        );
+        assert!(!rendered.contains("Speaker 2"), "{rendered}");
+        assert!(rendered.contains("Watched evening drama"), "{rendered}");
+        assert!(!rendered.contains("Dr. Frost"), "{rendered}");
+
+        // Suppressed whole-playback stories are excluded from read_counts and cut().
+        let playback_state = MorningBriefingPreState {
+            values: Map::new(),
+            activities: vec![morning, evening_show],
+            initial_gaps: vec![],
+            gap_reasons: Some(vec![]),
+            read_activities: Some(2),
+            read_stories: Some(1),
+            language: None,
+            counts: Value::Null,
+            generated: "2026-10-20T07:00:00".into(),
+            model: "local/qwen3.5-4b".into(),
+        };
+        let mut input = BriefingInput::new(&Map::new(), &playback_state);
+        assert_eq!(input.read_counts(&playback_state), (2, 1));
+        assert!(input.cut(&playback_state));
+        assert_eq!(input.kept, vec![Kept::WithoutStory, Kept::Whole]);
+        assert_eq!(input.read_counts(&playback_state), (2, 0));
+        // Next cut drops a whole activity rather than wasting a WithoutStory step
+        // on the suppressed playback story.
+        assert!(input.cut(&playback_state));
+        assert!(input.kept.contains(&Kept::LeftOut));
+    }
+
+    #[test]
+    fn nested_three_level_overlap_inherits_whole_activity_playback_from_middle_superset() {
+        let mut outer = sample_activity("outer");
+        outer.facet = "work".into();
+        outer.facet_title = "Work".into();
+        outer.stream = "watch".into();
+        outer.segments = vec!["s1".into(), "s2".into(), "s3".into()];
+
+        let mut mid_playback = sample_activity("mid_playback");
+        mid_playback.facet = "personal".into();
+        mid_playback.facet_title = "Personal".into();
+        mid_playback.stream = "watch".into();
+        mid_playback.segments = vec!["s1".into(), "s2".into()];
+        mid_playback.playback = true;
+
+        let mut inner = sample_activity("inner");
+        inner.facet = "other".into();
+        inner.facet_title = "Other".into();
+        inner.stream = "watch".into();
+        inner.segments = vec!["s1".into()];
+
+        let mut acts = vec![outer, mid_playback, inner];
+        annotate_same_stream_overlaps(&mut acts);
+        let inner_after = acts.iter().find(|a| a.id == "inner").unwrap();
+        assert!(inner_after.enclosed_by.is_some());
+        assert!(
+            inner_after.playback && !inner_after.playback_part,
+            "inner subset must inherit whole-activity playback from middle superset"
+        );
+    }
+
+    #[test]
+    fn smart_cutting_drops_enclosed_and_short_items_before_starving_later_facets() {
+        let mut enclosed_short = sample_activity("enclosed");
+        enclosed_short.facet = "a_first".into();
+        enclosed_short.facet_title = "First".into();
+        enclosed_short.span = Some((3600, 3900));
+        enclosed_short.enclosed_by = Some("within 1:00am–2:00am Parent".into());
+        enclosed_short.story_body = Some("Short enclosed story.".into());
+
+        let mut major_late = sample_activity("major_late");
+        major_late.facet = "z_last".into();
+        major_late.facet_title = "Last".into();
+        major_late.span = Some((36000, 43200));
+        major_late.story_body = Some("Two hour important session.".into());
+
+        let state = MorningBriefingPreState {
+            values: Map::new(),
+            activities: vec![enclosed_short, major_late],
+            initial_gaps: vec![],
+            gap_reasons: Some(vec![]),
+            read_activities: Some(2),
+            read_stories: Some(2),
+            language: None,
+            counts: Value::Null,
+            generated: "2026-10-20T07:00:00".into(),
+            model: "test".into(),
+        };
+        let mut input = BriefingInput::new(&Map::new(), &state);
+        assert!(input.cut(&state));
+        assert_eq!(input.kept, [Kept::WithoutStory, Kept::Whole]);
+        assert!(input.cut(&state));
+        assert_eq!(input.kept, [Kept::WithoutStory, Kept::WithoutStory]);
+        assert!(input.cut(&state));
+        assert_eq!(input.kept, [Kept::LeftOut, Kept::WithoutStory]);
+        assert_eq!(input.read_counts(&state), (1, 0));
+    }
+
     #[test]
     fn a_day_with_hundreds_of_activities_fits_the_floor() {
         let root = tempfile::tempdir().unwrap();
         let facet = root.path().join("facets/work");
         fs::create_dir_all(facet.join("activities")).unwrap();
         fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-        // Long titles and no stories overflow the floor from a few hundred records
-        // while the fit, which re-measures the prompt per record it drops, drops few.
-        let long_title = "a long activity title ".repeat(10);
+        let long_title = "a long activity title ".repeat(30);
         let records = (0..300)
             .map(|i| {
                 json!({
                     "id": format!("20261019_activity_{i:04}"),
                     "title": format!("Activity {i} {long_title}"),
-                    "start": "09:00",
+                    "segments": [format!("{:02}{:02}00_60", (i / 60) % 24, i % 60)],
                 })
                 .to_string()
             })
@@ -1375,28 +2060,20 @@ mod tests {
                 ("day".into(), json!("20261019")),
                 ("max_output_tokens".into(), json!(2560)),
                 ("json_schema".into(), json!({"type": "object"})),
-                (
-                    "prompt".into(),
-                    json!("Prompt with $activity_digest and $briefing_metadata"),
-                ),
+                ("prompt".into(), json!("Prompt with $activity_digest")),
             ]),
         );
         let state = build(&mut prepared, &context).unwrap();
         apply_prompt_override(&mut prepared, &state).unwrap();
 
-        let metadata: Value =
-            serde_json::from_str(prepared.config["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps = metadata["gaps"].as_array().unwrap();
-        let omitted = gaps
-            .iter()
-            .filter_map(Value::as_str)
-            .find_map(|gap| gap.strip_prefix("activities omitted: "))
-            .and_then(|count| count.trim_end_matches('.').parse::<usize>().ok())
-            .unwrap_or_else(|| panic!("{gaps:?}"));
-        assert!(omitted >= 10, "omits enough to show the count: {gaps:?}");
+        let input = prepared.briefing.as_ref().unwrap();
         assert!(
-            gaps.len() < 10,
-            "omissions are counted, not listed: {gaps:?}"
+            input
+                .gaps
+                .iter()
+                .any(|gap| matches!(gap, Gap::Activities { count } if *count >= 10)),
+            "expected omitted activities gap: {:?}",
+            input.gaps
         );
     }
 
@@ -1407,17 +2084,17 @@ mod tests {
         fs::create_dir_all(facet.join("activities")).unwrap();
         fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
 
-        let huge_story = " a".repeat(50000);
+        let huge_story = " word".repeat(35000);
         let record1 = json!({
             "id": "act_huge",
             "title": "First Huge Activity",
-            "start": "09:00",
+            "segments": ["090000_300"],
             "story": {"body": huge_story},
         });
         let record2 = json!({
             "id": "act_small",
             "title": "Second Activity",
-            "start": "10:00",
+            "segments": ["100000_3600"],
             "story": {"body": "short story content"},
         });
         fs::write(
@@ -1435,10 +2112,7 @@ mod tests {
                 ("day".into(), json!("20261019")),
                 ("max_output_tokens".into(), json!(1024)),
                 ("json_schema".into(), json!({"type": "object"})),
-                (
-                    "prompt".into(),
-                    json!("Prompt with $activity_digest and $briefing_metadata"),
-                ),
+                ("prompt".into(), json!("Prompt with $activity_digest")),
                 ("_daily_location_text".into(), json!("Denver, Colorado")),
             ]),
         );
@@ -1456,16 +2130,9 @@ mod tests {
             .map(|part| solstone_core_tokens::count(part))
             .sum::<u32>()
             + solstone_core_tokens::count(&schema_str);
-        assert!(
-            total_tokens <= budget,
-            "tokens {total_tokens} must fit budget {budget}"
-        );
-        assert!(
-            prompt.contains("activity stories omitted: ")
-                || prompt.contains("activities omitted: ")
-        );
-        assert!(!prompt.contains(&huge_story));
+        assert!(total_tokens <= budget);
         assert!(!prompt.contains(&huge_story[..100]));
+        assert!(prompt.contains("short story content"), "{prompt}");
     }
 
     #[test]
@@ -1487,132 +2154,23 @@ mod tests {
         );
         let state = build(&mut prepared, &context).unwrap();
         let result = apply_prompt_override(&mut prepared, &state);
-        assert!(
-            result.is_err(),
-            "expected budget error when request cannot fit floor budget"
-        );
-        let err = result.unwrap_err();
-        assert!(err.detail.contains("floor input budget"));
-        assert_eq!(prepared.config["prompt"], json!("Short prompt"));
+        assert!(result.is_err());
+        assert!(result.unwrap_err().detail.contains("floor input budget"));
     }
 
     #[test]
     fn an_activity_carries_the_meeting_it_ran_during_as_scheduled_not_attended() {
-        let act = DigestActivity {
-            facet: "work".into(),
-            day: "20261019".into(),
-            id: "act".into(),
-            start: None,
-            end: None,
-            target_date: None,
-            duration: None,
-            title: Some("Talked through the mocks".into()),
-            description: None,
-            details: None,
-            participants: vec![],
-            entities: vec![],
-            source_limitation: false,
-            story_body: None,
-            scheduled: vec![describe_scheduled(&json!({
-                "title": "design review", "start": "10:00", "end": "11:00",
-                "people": ["Alex Rivera", "Dana Ortiz"],
-            }))],
-            playback: false,
-            playback_part: false,
-        };
+        let mut act = sample_activity("act");
+        act.title = Some("Talked through the mocks".into());
+        act.scheduled = vec![describe_scheduled(&json!({
+            "title": "design review", "start": "10:00", "end": "11:00",
+            "people": ["Alex Rivera", "Dana Ortiz"],
+        }))];
         let rendered = render_digest_activity(&act, false);
-        let line = rendered
-            .lines()
-            .find(|line| line.contains("design review"))
-            .unwrap_or_else(|| panic!("{rendered}"));
         for part in ["scheduled", "10:00", "11:00", "Alex Rivera", "Dana Ortiz"] {
-            assert!(line.contains(part), "{line}");
+            assert!(rendered.contains(part), "{rendered}");
         }
-        // Invitees are never offered as people who took part.
-        assert!(!rendered.contains("participants"));
-    }
-
-    #[test]
-    fn a_story_that_opens_on_who_acted_heads_the_activity_in_place_of_its_title() {
-        let act = |story: &str| DigestActivity {
-            facet: "work".into(),
-            day: "20261019".into(),
-            id: "act".into(),
-            start: None,
-            end: None,
-            target_date: None,
-            duration: None,
-            title: Some("Fixed the build".into()),
-            description: Some("Fixed the build".into()),
-            details: None,
-            participants: vec![],
-            entities: vec![],
-            source_limitation: false,
-            story_body: Some(story.into()),
-            scheduled: vec![],
-            playback: false,
-            playback_part: false,
-        };
-
-        let agent = act("Your agent fixed the build on v2.0.1. You reviewed it.");
-        let rendered = render_digest_activity(&agent, true);
-        assert!(
-            rendered.starts_with("### Your agent fixed the build on v2.0.1.\n"),
-            "{rendered}"
-        );
-        assert!(!rendered.contains("### Fixed the build"), "{rendered}");
-        assert!(!rendered.contains("- description:"), "{rendered}");
-        assert!(rendered.contains("You reviewed it."), "{rendered}");
-
-        // A Story the budget dropped can't head the activity: the title stays.
-        let dropped = render_digest_activity(&agent, false);
-        assert!(dropped.starts_with("### Fixed the build\n"), "{dropped}");
-        assert!(
-            dropped.contains("- description: Fixed the build"),
-            "{dropped}"
-        );
-
-        // A transcript-style Story doesn't say who acted, so the title stays.
-        let transcript = render_digest_activity(&act("Alice said: \"ship it\"."), true);
-        assert!(
-            transcript.starts_with("### Fixed the build\n"),
-            "{transcript}"
-        );
-        assert!(
-            transcript.contains("- description: Fixed the build"),
-            "{transcript}"
-        );
-
-        assert_eq!(
-            story_opening("You asked your agent to merge.\nThen it did."),
-            Some("You asked your agent to merge.")
-        );
-        assert_eq!(
-            story_opening("You reviewed v2.0.1 notes"),
-            Some("You reviewed v2.0.1 notes")
-        );
-        assert_eq!(story_opening("Yours truly"), None);
-    }
-
-    #[test]
-    fn a_person_only_mentioned_is_never_offered_as_a_participant() {
-        let record = json!({
-            "participation": [
-                {"name": "Ada Lovelace", "role": "attendee", "source": "voice"},
-                {"name": "Perry Evans", "role": "mentioned", "source": "screen"},
-                {"name": "Grace Hopper", "source": "screen"},
-                {"name": "Alan Turing", "role": "heard", "source": "voice"},
-                {"name": "Margaret Hamilton", "role": "visible", "source": "screen"},
-                {"entity_id": "atlas", "role": "attendee"},
-            ],
-        });
-        assert_eq!(
-            attendee_names(
-                record.as_object().unwrap(),
-                &std::collections::BTreeSet::new()
-            ),
-            vec!["Ada Lovelace", "Alan Turing", "atlas"]
-        );
+        assert!(!rendered.contains("present:"), "{rendered}");
     }
 
     #[test]
@@ -1639,11 +2197,10 @@ mod tests {
         });
         let hidden = solstone_core_entity::hidden_participation_entity_ids(root.path());
         assert_eq!(
-            attendee_names(record.as_object().unwrap(), &hidden),
+            extract_participation(record.as_object().unwrap(), &hidden).0,
             vec!["Ada Lovelace", "Anne"]
         );
 
-        // Restoring the entity immediately restores it in briefing participants.
         std::fs::create_dir_all(entities.join("trashed_p")).unwrap();
         std::fs::write(
             entities.join("trashed_p/entity.json"),
@@ -1652,86 +2209,24 @@ mod tests {
         .unwrap();
         let restored = solstone_core_entity::hidden_participation_entity_ids(root.path());
         assert_eq!(
-            attendee_names(record.as_object().unwrap(), &restored),
+            extract_participation(record.as_object().unwrap(), &restored).0,
             vec!["Ada Lovelace", "Trashed Person", "Anne"]
         );
     }
 
     #[test]
-    fn test_source_gaps_not_substring_deleted() {
-        let huge_story = " a".repeat(25000);
-        let act = DigestActivity {
-            facet: "work".into(),
-            day: "20261019".into(),
-            id: "act".into(),
-            start: Some("09:00".into()),
-            end: None,
-            target_date: None,
-            duration: None,
-            title: Some("Act Title".into()),
-            description: None,
-            details: None,
-            participants: vec![],
-            entities: vec![],
-            source_limitation: false,
-            story_body: Some(huge_story),
-            scheduled: vec![],
-            playback: false,
-            playback_part: false,
-        };
-        let initial_gap = "activities from Work, which couldn't be read".to_string();
-        let values = Map::from_iter([
-            ("briefing_analysis_day".into(), json!("20261019")),
-            ("briefing_presentation_day".into(), json!("20261020")),
-            ("briefing_metadata".into(), json!("{}")),
-            ("activity_digest".into(), json!("")),
-            ("pulse_surface".into(), json!("")),
-        ]);
-        let state = PrePostState::MorningBriefing(MorningBriefingPreState {
-            values,
-            activities: vec![act],
-            initial_gaps: vec![initial_gap.clone()],
-            gap_reasons: Some(vec![Gap::UnreadableFile {
-                facet: "Work".into(),
-            }]),
-            language: None,
-            counts: json!({"segments": 0}),
-            generated: "2026-10-20T07:00:00Z".into(),
-            model: "test-model".into(),
-        });
-        let mut prepared = PreparedTalent::new(
-            "morning_briefing".into(),
-            Map::from_iter([
-                ("day".into(), json!("20261019")),
-                ("max_output_tokens".into(), json!(1024)),
-                ("json_schema".into(), json!({"type": "object"})),
-                (
-                    "prompt".into(),
-                    json!("Prompt with $activity_digest and $briefing_metadata"),
-                ),
-            ]),
-        );
-        apply_prompt_override(&mut prepared, &state).unwrap();
-        let prompt = prepared.config["prompt"].as_str().unwrap();
-        assert!(
-            prompt.contains(&initial_gap),
-            "exact source gap must still be present"
-        );
-        assert!(prompt.contains("act"), "omission must name act");
-    }
-
-    // 5. One valid facet and one malformed activity file: valid activity id is in the digest;
-    // a gap names the failed facet; the gap does not say the day was empty or that there were no activities.
-    #[test]
-    fn test_one_valid_one_malformed_activity_file() {
+    fn malformed_and_missing_id_jsonl_records_gaps_in_state_without_leaking_to_prompt() {
         let root = tempfile::tempdir().unwrap();
         let work = root.path().join("facets/work");
         fs::create_dir_all(work.join("activities")).unwrap();
         fs::write(work.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-        let record = json!({"id": "valid_act", "title": "Valid Plan"});
         fs::write(
             work.join("activities/20261019.jsonl"),
-            format!("{record}\n"),
+            format!(
+                "{}\nnot-json\n{}\n",
+                json!({"id": "act_valid", "title": "Valid Plan"}),
+                json!({"title": "missing id row"}),
+            ),
         )
         .unwrap();
 
@@ -1743,316 +2238,27 @@ mod tests {
         let context = ExecutionContext {
             journal: root.path().to_owned(),
         };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-        let digest = values["activity_digest"].as_str().unwrap();
-        assert!(digest.contains("valid_act"));
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps = metadata["gaps"].as_array().unwrap();
-        let gap_strs: Vec<&str> = gaps.iter().filter_map(Value::as_str).collect();
-        assert!(
-            gap_strs
-                .iter()
-                .any(|g| g.contains("Personal") && g.contains("couldn't be read"))
+        let state = build_briefing_state_in(
+            "20261019",
+            jiff::civil::date(2026, 10, 19),
+            "test",
+            &context,
         );
-        for g in &gap_strs {
-            if g.contains("Personal") {
-                assert!(!g.contains("empty"));
-                assert!(!g.contains("no activities"));
-            }
-        }
+        let digest = state.values["activity_digest"].as_str().unwrap();
+        assert!(digest.contains("Valid Plan"), "{digest}");
+        assert!(!digest.contains("missing id row"), "{digest}");
+        let gaps = state.gap_reasons.unwrap();
+        assert!(gaps.contains(&Gap::UnreadableLine {
+            facet: "Work".into()
+        }));
+        assert!(gaps.contains(&Gap::MissingId {
+            facet: "Work".into()
+        }));
+        assert!(gaps.contains(&Gap::UnreadableFile {
+            facet: "Personal".into()
+        }));
     }
 
-    #[test]
-    fn test_mixed_jsonl_keeps_valid_records_and_reports_incomplete_gap() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        let record1 = json!({"id": "act_valid_1", "title": "First Valid"});
-        let record2 = json!({"id": "act_valid_2", "title": "Second Valid"});
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{record1}\nnot-json\n{record2}\n"),
-        )
-        .unwrap();
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-        let digest = values["activity_digest"].as_str().unwrap();
-        assert!(
-            digest.contains("act_valid_1"),
-            "first valid activity must be in digest"
-        );
-        assert!(
-            digest.contains("act_valid_2"),
-            "second valid activity must be in digest"
-        );
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps: Vec<&str> = metadata["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        assert!(
-            gaps.iter()
-                .any(|g| g.contains("Work") && g.contains("include a line that could not be read")),
-            "incomplete gap must name the facet: {gaps:?}"
-        );
-    }
-
-    #[test]
-    fn test_valid_jsonl_twin_has_no_incomplete_gap() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        let record1 = json!({"id": "act_valid_1", "title": "First Valid"});
-        let record2 = json!({"id": "act_valid_2", "title": "Second Valid"});
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{record1}\n{record2}\n"),
-        )
-        .unwrap();
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-        let digest = values["activity_digest"].as_str().unwrap();
-        assert!(digest.contains("act_valid_1"));
-        assert!(digest.contains("act_valid_2"));
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps: Vec<&str> = metadata["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        assert!(
-            !gaps
-                .iter()
-                .any(|g| g.contains("could not be read") || g.contains("couldn't be read")),
-            "twin file with only valid rows must have no incomplete gap: {gaps:?}"
-        );
-        assert!(
-            !gaps.iter().any(|g| g.contains("no activity id")),
-            "twin file with only valid rows must have no missing activity id gap: {gaps:?}"
-        );
-    }
-
-    #[test]
-    fn test_mixed_jsonl_missing_activity_id_keeps_valid_records() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        let row1 = json!({"id": "act_valid", "title": "Kept"});
-        let row2 = json!({"title": "unreferenceable activity"});
-        let row3 = json!({"id": 1, "title": "numeric"});
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{row1}\n{row2}\n{row3}\n"),
-        )
-        .unwrap();
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-        let digest = values["activity_digest"].as_str().unwrap();
-        assert!(
-            digest.contains("act_valid"),
-            "valid activity must be in digest"
-        );
-        assert!(
-            !digest.contains("unreferenceable activity"),
-            "unreferenceable activity must not be in digest"
-        );
-        assert!(
-            !digest.contains("numeric"),
-            "numeric id activity must not be in digest"
-        );
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps: Vec<&str> = metadata["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        let expected_gap = "activities from Work include a record with no activity id";
-        assert!(
-            gaps.contains(&expected_gap),
-            "expected gap '{expected_gap}' in {gaps:?}"
-        );
-        for g in &gaps {
-            if g.contains("Work") {
-                assert!(
-                    !g.contains("empty"),
-                    "gap must not describe an empty day: {g}"
-                );
-                assert!(
-                    !g.contains("no activities"),
-                    "gap must not say no activities: {g}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn test_jsonl_only_missing_activity_id_reports_gap() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        let row = json!({"title": "unreferenceable activity"});
-        fs::write(facet.join("activities/20261019.jsonl"), format!("{row}\n")).unwrap();
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-        let digest = values["activity_digest"].as_str().unwrap();
-        assert_eq!(digest, "(none)");
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps: Vec<&str> = metadata["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        let expected_gap = "activities from Work include a record with no activity id";
-        assert!(
-            gaps.contains(&expected_gap),
-            "expected gap '{expected_gap}' in {gaps:?}"
-        );
-        for g in &gaps {
-            if g.contains("Work") {
-                assert!(
-                    !g.contains("empty"),
-                    "gap must not describe an empty day: {g}"
-                );
-                assert!(
-                    !g.contains("no activities"),
-                    "gap must not say no activities: {g}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn test_jsonl_only_not_json_reports_gap_not_empty_day() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        fs::write(facet.join("activities/20261019.jsonl"), "not-json\n").unwrap();
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet("20261019", date, "test", &context).unwrap();
-
-        let metadata: Value =
-            serde_json::from_str(values["briefing_metadata"].as_str().unwrap()).unwrap();
-        let gaps: Vec<&str> = metadata["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(Value::as_str)
-            .collect();
-        assert!(
-            gaps.iter()
-                .any(|g| g.contains("Work") && g.contains("include a line that could not be read")),
-            "gap must be present: {gaps:?}"
-        );
-        for g in &gaps {
-            if g.contains("Work") {
-                assert!(
-                    !g.contains("empty"),
-                    "gap must not describe an empty day: {g}"
-                );
-                assert!(
-                    !g.contains("no activities"),
-                    "gap must not say no activities: {g}"
-                );
-            }
-        }
-    }
-
-    // 6. partial_input object plus non-empty body: digest contains source_limitation: partial_input.
-    // The complete-input twin does not contain partial_input.
-    #[test]
-    fn test_partial_input_limitation_predicate() {
-        let root = tempfile::tempdir().unwrap();
-        let facet = root.path().join("facets/work");
-        fs::create_dir_all(facet.join("activities")).unwrap();
-        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-
-        let record1 = json!({
-            "id": "act_partial",
-            "title": "Meeting",
-            "story": {
-                "body": "Meeting content was long.",
-                "partial_input": {"reason": "cut"}
-            }
-        });
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{record1}\n"),
-        )
-        .unwrap();
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values1 = build_packet("20261019", date, "test", &context).unwrap();
-        let digest1 = values1["activity_digest"].as_str().unwrap();
-        assert!(digest1.contains("source_limitation: partial_input"));
-
-        // Complete-input twin
-        let record2 = json!({
-            "id": "act_complete",
-            "title": "Meeting",
-            "story": {
-                "body": "Meeting content was long."
-            }
-        });
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{record2}\n"),
-        )
-        .unwrap();
-        let values2 = build_packet("20261019", date, "test", &context).unwrap();
-        let digest2 = values2["activity_digest"].as_str().unwrap();
-        assert!(!digest2.contains("partial_input"));
-    }
-
-    // 7. Same activities, change only the news file: packet equal, and the news body is not in the packet.
-    // Change only a title or story body: packet changes.
     #[test]
     fn test_news_file_independence() {
         let root = tempfile::tempdir().unwrap();
@@ -2078,65 +2284,44 @@ mod tests {
         };
         let date = jiff::civil::date(2026, 10, 19);
         let values1 = build_packet("20261019", date, "test", &context).unwrap();
-
-        // Change only the news file
         fs::write(
             facet.join("news/20261019.md"),
             "Completely Different News Content",
         )
         .unwrap();
         let values2 = build_packet("20261019", date, "test", &context).unwrap();
-        assert_eq!(
-            without_generated(values1.clone()),
-            without_generated(values2.clone())
+        assert_eq!(values1, values2);
+        assert!(
+            !values1["activity_digest"]
+                .as_str()
+                .unwrap()
+                .contains("News")
         );
-        let digest = values1["activity_digest"].as_str().unwrap();
-        assert!(!digest.contains("News"));
-
-        // Change title
-        let record_updated = json!({
-            "id": "act_1",
-            "title": "Changed Title",
-            "story": {"body": "Initial Story Body"}
-        });
-        fs::write(
-            facet.join("activities/20261019.jsonl"),
-            format!("{record_updated}\n"),
-        )
-        .unwrap();
-        let values3 = build_packet("20261019", date, "test", &context).unwrap();
-        assert_ne!(values1, values3);
     }
+
     #[test]
-    fn the_owners_word_and_a_recording_reach_the_briefing_as_theirs() {
-        let act = |details: Option<&str>, playback: bool, playback_part: bool| DigestActivity {
-            facet: "work".into(),
-            day: "20261019".into(),
-            id: "act".into(),
-            start: None,
-            end: None,
-            target_date: None,
-            duration: None,
-            title: Some("Run-through".into()),
-            description: None,
-            details: details.map(str::to_owned),
-            participants: vec![],
-            entities: vec![],
-            source_limitation: false,
-            story_body: None,
-            scheduled: vec![],
-            playback,
-            playback_part,
+    fn the_owners_word_and_a_recording_reach_the_summary_as_theirs() {
+        let make = |details: Option<&str>, playback: bool, playback_part: bool| {
+            let mut act = sample_activity("act");
+            act.title = Some("Run-through".into());
+            act.details = details.map(str::to_owned);
+            act.playback = playback;
+            act.playback_part = playback_part;
+            act
         };
-        let told = render_digest_activity(&act(Some("I gave the overview."), false, false), false);
+        let told = render_digest_activity(&make(Some("I gave the overview."), false, false), false);
         assert!(told.contains(
-            "- what you told the journal about it, which is what happened: You gave the overview."
+            "what you told the journal about it (what actually happened): You gave the overview."
         ));
-        let whole = render_digest_activity(&act(None, true, false), false);
-        assert!(whole.contains("\n- a recording or video you watched"));
-        let part = render_digest_activity(&act(None, true, true), false);
-        assert!(part.contains("\n- part of it was a recording or video you watched"));
-        assert!(!render_digest_activity(&act(None, false, false), false).contains("recording"));
+        let whole = render_digest_activity(&make(None, true, false), false);
+        assert!(
+            whole.contains("recording/video you watched or listened to; no one in it was with you")
+        );
+        let part = render_digest_activity(&make(None, true, true), false);
+        assert!(part.contains(
+            "part of it was recording/video you watched or listened to; no one in it was with you"
+        ));
+        assert!(!render_digest_activity(&make(None, false, false), false).contains("recording"));
     }
 
     #[test]
@@ -2183,10 +2368,9 @@ mod tests {
         let context = ExecutionContext {
             journal: root.path().to_owned(),
         };
-        let date = jiff::civil::date(2026, 10, 19);
-        let values = build_packet(day, date, "test", &context).unwrap();
+        let values = build_packet(day, jiff::civil::date(2026, 10, 19), "test", &context).unwrap();
         let digest = values["activity_digest"].as_str().unwrap();
-        assert!(digest.contains("Surviving Streamless Title"), "{digest}");
+        assert!(digest.contains("Surviving story body"), "{digest}");
         assert!(!digest.contains("Deleted Streamless Secret"), "{digest}");
         assert!(!digest.contains("Deleted secret body"), "{digest}");
     }

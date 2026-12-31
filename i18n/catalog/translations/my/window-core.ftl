@@ -2981,7 +2981,7 @@ journal.window.search.agent.location = တည်နေရာ
 
 journal.window.search.agent.memory = အမှတ်တရ
 
-journal.window.search.agent.morning.briefing = မနက်ခင်းအနှစ်ချုပ်
+journal.window.search.agent.morning.briefing = နေ့စဉ်အနှစ်ချုပ်
 
 journal.window.search.agent.note.transcript = မှတ်စုမှ ကူးထားသည့်စာ
 
@@ -4800,7 +4800,7 @@ journal.window.view.export.keywords = ထုတ်ယူခြင်း, ထု�
 
 journal.window.view.health.keywords = စနစ်ကျန်းမာရေး, အခြေအနေ, အမှား, စီမံလုပ်ဆောင်မှု, လည်ပတ်မှု, ပြဿနာ, ပျက်, နှေး, အပ်ဒိတ်, ဗားရှင်း
 
-journal.window.view.home.keywords = ယနေ့, ပင်မ, မနေ့က, မနက်ခင်းအနှစ်ချုပ်, အပတ်, ရက်
+journal.window.view.home.keywords = ယနေ့, ပင်မ, မနေ့က, နေ့စဉ်အနှစ်ချုပ်, အနှစ်ချုပ်, အပတ်, ရက်
 
 journal.window.view.import.keywords = ထည့်သွင်းခြင်း, အပ်လုဒ်, chatgpt, claude, gemini, ပြက္ခဒိန်, မှတ်စု, strava, ဖိုင်, ထည့်
 
@@ -5092,9 +5092,9 @@ journal.window.home.originals.copy.card.subhead.retention = သင့် { $sett
 
 journal.window.home.shape.suggestions.review = ပြန်စစ်ရန် အကြံပြုချက်များ
 
-journal.window.home.week.peek.open.briefing = အနှစ်ချုပ်ကို ဖွင့် →
+journal.window.home.week.peek.open.briefing = နေ့စဉ်အနှစ်ချုပ်ကို ဖွင့် →
 
-journal.window.home.week.peek.open.briefing.accessible.name = { $day } အတွက် အနှစ်ချုပ်ကို ဖွင့်
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } အတွက် နေ့စဉ်အနှစ်ချုပ်ကို ဖွင့်
 
 journal.window.search.hit.also.matched = ဤနေရာတွင်လည်း ကိုက်ညီသည်: { $kinds }
 

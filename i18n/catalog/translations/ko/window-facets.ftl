@@ -652,7 +652,7 @@ journal.window.facets.activities.copy.untimed.heading = 시간 정보 없음
 
 journal.window.facets.activities.copy.updating = 업데이트 중…
 
-journal.window.facets.activities.edit.scope.helper = 여기에 적은 내용은 적은 그대로 유지됩니다. 저장하면 이날의 브리핑이 업데이트됩니다. "내 이야기"는 다른 패싯의 겹치는 활동에도 반영되며, 그 활동의 정리 글도 이에 맞게 업데이트됩니다.
+journal.window.facets.activities.edit.scope.helper = 여기에 적은 내용은 적은 그대로 유지됩니다. 저장하면 이날의 일일 요약이 업데이트됩니다. "내 이야기"는 다른 패싯의 겹치는 활동에도 반영되며, 그 활동의 정리 글도 이에 맞게 업데이트됩니다.
 
 journal.window.facets.activities.edit.scope.helper.body = 여기에 적은 내용은 적은 그대로 유지됩니다.
 
@@ -741,7 +741,7 @@ journal.window.facets.activities.history.remove.description = 수정 되돌리�
 
 journal.window.facets.activities.history.suggested.agent = 제안한 에이전트: { $agent }
 
-journal.window.facets.activities.history.undo.receipt = 수정을 되돌렸습니다. 이날의 일일 브리핑을 업데이트하고 있습니다.
+journal.window.facets.activities.history.undo.receipt = 수정을 되돌렸습니다. 이날의 일일 요약을 업데이트하고 있습니다.
 
 journal.window.facets.activities.history.undo.receipt.body = 수정을 되돌렸습니다.
 

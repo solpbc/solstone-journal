@@ -2978,7 +2978,7 @@ journal.window.search.agent.location = ตำแหน่ง
 
 journal.window.search.agent.memory = ความทรงจำ
 
-journal.window.search.agent.morning.briefing = สรุปตอนเช้า
+journal.window.search.agent.morning.briefing = สรุปรายวัน
 
 journal.window.search.agent.note.transcript = ข้อความจากโน้ต
 
@@ -4796,7 +4796,7 @@ journal.window.view.export.keywords = ส่งออก, zip, ดาวน์�
 
 journal.window.view.health.keywords = สถานะ, สถานะระบบ, ข้อผิดพลาด, กำลังประมวลผล, ทำงาน, ปัญหา, เสีย, ช้า, อัปเดต, เวอร์ชัน
 
-journal.window.view.home.keywords = วันนี้, หน้าหลัก, เมื่อวาน, สรุป, สรุปตอนเช้า, สัปดาห์
+journal.window.view.home.keywords = วันนี้, หน้าหลัก, เมื่อวาน, สรุปรายวัน, สรุป, สัปดาห์
 
 journal.window.view.import.keywords = นำเข้า, อัปโหลด, chatgpt, claude, gemini, ปฏิทิน, โน้ต, strava, ไฟล์, เพิ่ม
 
@@ -5087,9 +5087,9 @@ journal.window.home.originals.copy.card.subhead.retention = { $settings_start }�
 
 journal.window.home.shape.suggestions.review = ข้อเสนอแนะให้ตรวจทาน
 
-journal.window.home.week.peek.open.briefing = เปิดสรุป →
+journal.window.home.week.peek.open.briefing = เปิดสรุปรายวัน →
 
-journal.window.home.week.peek.open.briefing.accessible.name = เปิดสรุปของ { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = เปิดสรุปรายวันของ { $day }
 
 journal.window.search.hit.also.matched = ที่ตรงกันเพิ่มเติมตรงนี้: { $kinds }
 

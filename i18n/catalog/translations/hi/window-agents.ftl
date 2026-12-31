@@ -1415,54 +1415,6 @@ journal.window.agents.window.state.text.unknown.ending = कैसे खत्�
 
 journal.window.agents.window.state.text.your.server = आपका सर्वर
 
-journal.window.briefing.coverage.activities = { $count ->
-        [one] एक गतिविधि
-       *[other] { $count } गतिविधियाँ
-    }
-
-journal.window.briefing.coverage.list = { $items }, { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-        [one] स्थान की एक प्रविष्टि
-       *[other] स्थान की { $count } प्रविष्टियाँ
-    }
-
-journal.window.briefing.coverage.note = इस सार में शामिल नहीं है: { $items }।
-
-journal.window.briefing.coverage.pulse = अब तक की गतिविधियों का सबसे नया सार
-
-journal.window.briefing.coverage.stories = { $count ->
-        [one] एक गतिविधि की कहानी
-       *[other] { $count } गतिविधियों की कहानियाँ
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-        [one] शामिल न की गई गतिविधियाँ: { $count }।
-       *[other] शामिल न की गई गतिविधियाँ: { $count }।
-    }
-
-journal.window.briefing.gap.facets = सक्रिय पहलू
-
-journal.window.briefing.gap.file = { $facet } की गतिविधियाँ, जिन्हें पढ़ा नहीं जा सका
-
-journal.window.briefing.gap.id = { $facet } की गतिविधियों में एक रिकॉर्ड है जिसकी गतिविधि ID मौजूद नहीं है
-
-journal.window.briefing.gap.line = { $facet } की गतिविधियों में एक लाइन है जिसे पढ़ा नहीं जा सका
-
-journal.window.briefing.gap.location = { $count ->
-        [one] शामिल न की गई स्थान प्रविष्टियाँ: { $count }।
-       *[other] शामिल न की गई स्थान प्रविष्टियाँ: { $count }।
-    }
-
-journal.window.briefing.gap.pulse = सबसे नया गतिविधि सार
-
-journal.window.briefing.gap.stories = { $count ->
-        [one] शामिल न की गई गतिविधियों की कहानियाँ: { $count }।
-       *[other] शामिल न की गई गतिविधियों की कहानियाँ: { $count }।
-    }
-
-journal.window.briefing.section.attention = ध्यान देने की ज़रूरत
-
 journal.window.briefing.section.yesterday = बीता कल
 
 journal.window.briefing.section.empty = बताने के लिए कुछ नहीं है।
@@ -2272,11 +2224,11 @@ journal.window.stats.backlog.reason.unattempted = अभी देखा नह�
 
 journal.window.stats.backlog.redo.cancel = जैसा है वैसा रहने दें
 
-journal.window.stats.backlog.redo.confirm = इस दिन के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से इस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
+journal.window.stats.backlog.redo.confirm = इस दिन के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से इस दिन की गतिविधियाँ, अनुभव, अन्य सार और दैनिक सार फिर लिखे जाएँगे।
 
-journal.window.stats.backlog.redo.confirm.day = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
+journal.window.stats.backlog.redo.confirm.day = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, अन्य सार और दैनिक सार फिर लिखे जाएँगे।
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे। इसके लिए आपका प्रदाता शुल्क लगा सकता है।
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, अन्य सार और दैनिक सार फिर लिखे जाएँगे। इसके लिए आपका प्रदाता शुल्क लगा सकता है।
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } चरण बाकी

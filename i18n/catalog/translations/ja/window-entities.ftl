@@ -20,48 +20,6 @@ journal.window.automatic.update.notice.paused.body = アップデートを2回�
 
 journal.window.automatic.update.notice.paused.title = 自動アップデートが停止しました
 
-journal.window.briefing.coverage.activities = { $count ->
-   *[other] アクティビティ{ $count }件
-}
-
-journal.window.briefing.coverage.list = { $items }、{ $item }
-
-journal.window.briefing.coverage.location = { $count ->
-   *[other] 位置情報の項目{ $count }件
-}
-
-journal.window.briefing.coverage.note = このまとめに含まれていないもの: { $items }。
-
-journal.window.briefing.coverage.pulse = 最新の経過まとめ
-
-journal.window.briefing.coverage.stories = { $count ->
-   *[other] アクティビティ{ $count }件のまとめの文章
-}
-
-journal.window.briefing.gap.activities = { $count ->
-   *[other] 含まれていないアクティビティ: { $count }件。
-}
-
-journal.window.briefing.gap.facets = アクティブな分野
-
-journal.window.briefing.gap.file = { $facet }のアクティビティ（読み取れませんでした）
-
-journal.window.briefing.gap.id = { $facet }のアクティビティに、アクティビティIDのない項目があります
-
-journal.window.briefing.gap.line = { $facet }のアクティビティに、読み取れなかった行があります
-
-journal.window.briefing.gap.location = { $count ->
-   *[other] 含まれていない位置情報の項目: { $count }件。
-}
-
-journal.window.briefing.gap.pulse = 最新のpulse
-
-journal.window.briefing.gap.stories = { $count ->
-   *[other] 含まれていないアクティビティのまとめの文章: { $count }件。
-}
-
-journal.window.briefing.section.attention = 確認が必要な項目
-
 journal.window.briefing.section.empty = 報告することはありません。
 
 journal.window.briefing.section.yesterday = 昨日

@@ -4939,60 +4939,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = se borra el { $erase_day } a menos que lo recuperes.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] una actividad
-    [many] { NUMBER($count, useGrouping: 0) } actividades
-   *[other] { NUMBER($count, useGrouping: 0) } actividades
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] una entrada de ubicación
-    [many] { NUMBER($count, useGrouping: 0) } entradas de ubicación
-   *[other] { NUMBER($count, useGrouping: 0) } entradas de ubicación
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Este resumen no incluye lo siguiente: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = el último resumen actualizado
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] la historia de una actividad
-    [many] las historias de { NUMBER($count, useGrouping: 0) } actividades
-   *[other] las historias de { NUMBER($count, useGrouping: 0) } actividades
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] actividades omitidas: { NUMBER($count, useGrouping: 0) }.
-    [many] actividades omitidas: { NUMBER($count, useGrouping: 0) }.
-   *[other] actividades omitidas: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = facetas activas
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = actividades de { $facet }, que no se pudieron leer
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = las actividades de { $facet } incluyen un registro sin id de actividad
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = las actividades de { $facet } incluyen una línea que no se pudo leer
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] entradas de ubicación omitidas: { NUMBER($count, useGrouping: 0) }.
-    [many] entradas de ubicación omitidas: { NUMBER($count, useGrouping: 0) }.
-   *[other] entradas de ubicación omitidas: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = el pulso más reciente
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] historias de actividad omitidas: { NUMBER($count, useGrouping: 0) }.
-    [many] historias de actividad omitidas: { NUMBER($count, useGrouping: 0) }.
-   *[other] historias de actividad omitidas: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = Necesita atención
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Nada que informar.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = ayer
@@ -14534,9 +14480,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = abrir ese momento →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = abrir el resumen →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = abrir el resumen diario →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = abrir el resumen de { $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = abrir el resumen diario de { $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = abrirlo en razonamiento →
 
@@ -20532,7 +20478,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = ubic
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = recuerdo
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = resumen de la mañana
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = resumen diario
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = transcripción de nota
 
@@ -31737,11 +31683,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = dejar como está
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = ¿rehacer los textos de este día? tus grabaciones, transcripciones, etiquetas de hablantes y cambios guardados se mantienen. se vuelven a escribir las actividades, experiencias, resúmenes y el informe diario con el modelo que elegiste.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = ¿rehacer los textos de este día? tus grabaciones, transcripciones, etiquetas de hablantes y cambios guardados se mantienen. se vuelven a escribir las actividades, experiencias, otros resúmenes y el resumen diario con el modelo que elegiste.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, otros resúmenes y el resumen diario de ese día con el modelo que elegiste.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, otros resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } paso restante
@@ -37539,7 +37485,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = las revisi
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = el resumen de hoy y ayer, y lo que tu diario necesita de ti
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hoy, inicio, ayer, resumen, semana
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hoy, inicio, ayer, resumen diario, resumen, semana
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = hoy
 

@@ -6,14 +6,6 @@ use solstone_core_window_catalog::{ENGLISH, text};
 
 use super::{JsonObject, ProducedChunks, clean_value, recorded_chunk_for_locale};
 
-const SECTION_KEYS: [(&str, &str); 2] = [
-    ("yesterday", "journal.window.briefing.section.yesterday"),
-    (
-        "needs_attention",
-        "journal.window.briefing.section.attention",
-    ),
-];
-
 #[allow(dead_code)]
 pub(super) fn render(records: &[JsonObject]) -> ProducedChunks {
     render_for_locale(records, ENGLISH)
@@ -39,46 +31,14 @@ pub(super) fn render_for_locale(records: &[JsonObject], locale: &str) -> Produce
 }
 
 fn render_briefing(briefing: &JsonObject, locale: &str) -> String {
-    let mut lines = Vec::new();
-    let preamble = briefing
-        .get("metadata")
-        .and_then(Value::as_object)
-        .map(|metadata| clean_value(metadata.get("coverage_preamble")))
-        .unwrap_or_default();
-    if !preamble.is_empty() {
-        lines.extend(preamble.lines().map(|line| {
-            if line.is_empty() {
-                ">".to_string()
-            } else {
-                format!("> {line}")
-            }
-        }));
-    }
-
-    for (key, heading_id) in SECTION_KEYS {
-        let heading = text(locale, heading_id);
-        if !lines.is_empty() {
-            lines.push(String::new());
-        }
-        lines.push(format!("## {heading}"));
-        lines.push(String::new());
-        let body = section_body(briefing, key);
-        if body.is_empty() {
-            lines.push(text(locale, "journal.window.briefing.section.empty"));
-        } else {
-            lines.push(body);
-        }
-    }
-
-    lines.join("\n").trim().to_string()
-}
-
-fn section_body(briefing: &JsonObject, key: &str) -> String {
-    match key {
-        "yesterday" => string_items(briefing.get("yesterday")),
-        "needs_attention" => needs_attention(briefing),
-        _ => String::new(),
-    }
+    let heading = text(locale, "journal.window.briefing.section.yesterday");
+    let body = string_items(briefing.get("yesterday"));
+    let body = if body.is_empty() {
+        text(locale, "journal.window.briefing.section.empty")
+    } else {
+        body
+    };
+    format!("## {heading}\n\n{body}").trim().to_string()
 }
 
 fn string_items(value: Option<&Value>) -> String {
@@ -94,24 +54,6 @@ fn string_items(value: Option<&Value>) -> String {
         .join("\n")
 }
 
-fn needs_attention(briefing: &JsonObject) -> String {
-    let mut lines = Vec::new();
-    let Some(Value::Array(items)) = briefing.get("needs_attention") else {
-        return String::new();
-    };
-
-    for item in items {
-        let Value::Object(item) = item else {
-            continue;
-        };
-        let text = clean_value(item.get("text"));
-        if !text.is_empty() {
-            lines.push(format!("- {text}"));
-        }
-    }
-    lines.join("\n")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,64 +64,47 @@ mod tests {
     }
 
     #[test]
-    fn renders_sections_in_order_and_agent_override() {
+    fn renders_yesterday_section_and_omits_retired_fields_and_preamble() {
         let produced = render_one(
             r#"{"metadata":{"coverage_preamble":"Built from test sources. No gaps."},"yesterday":["Shipped the formatter."],"needs_attention":[{"text":"Review the report.","source_id":"sol://20260327/default/090000_300"}]}"#,
         );
         assert_eq!(produced.agent_override.as_deref(), Some("morning_briefing"));
         assert_eq!(produced.chunks.len(), 1);
         let rendered = &produced.chunks[0].content;
-        let headings = ["Yesterday", "Needs Attention"];
-        let positions: Vec<_> = headings
-            .iter()
-            .map(|heading| rendered.find(&format!("## {heading}")).expect("heading"))
-            .collect();
-        assert!(positions.windows(2).all(|window| window[0] < window[1]));
-        assert!(rendered.contains("> Built from test sources. No gaps."));
-        assert!(rendered.contains("- Shipped the formatter."));
-        assert!(rendered.contains("- Review the report."));
+        assert_eq!(rendered, "## Yesterday\n\n- Shipped the formatter.");
+        assert!(!rendered.contains("Built from test sources"));
+        assert!(!rendered.contains("Needs Attention"));
+        assert!(!rendered.contains("Review the report."));
     }
 
     #[test]
-    fn stored_forecast_sections_are_not_rendered() {
+    fn stored_retired_sections_are_not_rendered() {
         let produced = render_one(
-            r#"{"your_day":[{"start":"09:00","end":"09:30","text":"Meet Sarah."}],"yesterday":["Shipped the formatter."],"needs_attention":[],"forward_look":["Prepare for Monday."]}"#,
+            r#"{"your_day":[{"start":"09:00","end":"09:30","text":"Meet Sarah."}],"yesterday":["Shipped the formatter."],"needs_attention":[{"text":"Act on this."}],"forward_look":["Prepare for Monday."],"reading":[{"facet":"work","summary":"Newsletter."}]}"#,
         );
         let rendered = &produced.chunks[0].content;
         assert!(rendered.contains("- Shipped the formatter."));
-        assert_eq!(rendered.matches("## ").count(), 2);
-        for stored in ["Meet Sarah.", "09:00", "Prepare for Monday."] {
+        assert_eq!(rendered.matches("## ").count(), 1);
+        for stored in [
+            "Meet Sarah.",
+            "09:00",
+            "Prepare for Monday.",
+            "Act on this.",
+            "Newsletter.",
+        ] {
             assert!(!rendered.contains(stored), "{stored} must not render");
         }
     }
 
     #[test]
-    fn quotes_preamble_blank_lines_with_bare_blockquote_marker() {
-        let produced = render_one(
-            r#"{"metadata":{"coverage_preamble":"Line one.\n\nLine three."},"yesterday":[],"needs_attention":[]}"#,
-        );
-        let rendered = &produced.chunks[0].content;
-        assert!(rendered.starts_with("> Line one.\n>\n> Line three.\n\n## Yesterday"));
-    }
-
-    #[test]
-    fn empty_object_renders_all_sections_with_absent_text() {
+    fn empty_object_renders_yesterday_with_absent_text() {
         let produced = render_one("{}");
         assert_eq!(produced.agent_override.as_deref(), Some("morning_briefing"));
         assert_eq!(produced.chunks.len(), 1);
-        let rendered = &produced.chunks[0].content;
-        assert_eq!(rendered.matches("## ").count(), 2);
-        assert_eq!(rendered.matches("Nothing to report.").count(), 2);
-    }
-
-    #[test]
-    fn reading_heading_is_not_rendered_when_key_is_present_or_absent() {
-        let with_reading = render_one(
-            r#"{"reading":[{"facet":"work","summary":"Newsletter summary."},{"facet":"personal"},{"summary":"Loose item."}]}"#,
+        assert_eq!(
+            produced.chunks[0].content,
+            "## Yesterday\n\nNothing to report."
         );
-        assert!(!with_reading.chunks[0].content.contains("Reading"));
-        let without_reading = render_one("{}");
-        assert!(!without_reading.chunks[0].content.contains("Reading"));
     }
 
     #[test]

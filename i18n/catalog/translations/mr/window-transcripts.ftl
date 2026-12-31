@@ -1377,7 +1377,7 @@ journal.window.search.agent.location = स्थान
 
 journal.window.search.agent.memory = स्मृती
 
-journal.window.search.agent.morning.briefing = सकाळचा गोषवारा
+journal.window.search.agent.morning.briefing = दिवसाचा गोषवारा
 
 journal.window.search.agent.note.transcript = नोटचा ट्रान्सक्रिप्ट
 

@@ -4722,7 +4722,7 @@ journal.window.view.export.keywords = exportação, exportar, zip, baixar, downl
 
 journal.window.view.health.keywords = estado, saúde, erros, processamento, funcionando, problema, quebrado, lento, atualização, versão
 
-journal.window.view.home.keywords = hoje, início, ontem, resumo, semana
+journal.window.view.home.keywords = hoje, início, ontem, resumo diário, resumo, semana
 
 journal.window.view.import.keywords = importação, importar, enviar, upload, chatgpt, claude, gemini, calendário, notas, strava, arquivo, adicionar
 

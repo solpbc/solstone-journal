@@ -1440,11 +1440,11 @@ journal.window.stats.backlog.reason.unattempted = chưa xem tới
 
 journal.window.stats.backlog.redo.cancel = giữ nguyên
 
-journal.window.stats.backlog.redo.confirm = làm lại bài tổng hợp cho ngày này? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
+journal.window.stats.backlog.redo.confirm = làm lại bài tổng hợp cho ngày này? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
 
-journal.window.stats.backlog.redo.confirm.day = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
+journal.window.stats.backlog.redo.confirm.day = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn, có thể phát sinh phí từ nhà cung cấp.
+journal.window.stats.backlog.redo.confirm.day.own.key = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn, có thể phát sinh phí từ nhà cung cấp.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
    *[other] còn { $count } bước

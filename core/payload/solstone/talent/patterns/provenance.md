@@ -1,22 +1,17 @@
 # Provenance Pattern
 
-How Generate talents communicate the basis and reliability of their claims. Briefings and reports distinguish sourced facts from inferences using the evidence Rust supplies.
-
-Canonical implementation: `core/payload/solstone/talent/morning_briefing.md` emitting `chronicle/<day>/talents/morning_briefing.json`.
+How Generate talents communicate the basis and reliability of their claims when a report or structured view needs explicit attribution.
 
 ## Four Mechanisms
 
 ### 1. Coverage Statement
 
-A structured preamble summarizing what data sources were consulted and what gaps exist. Appears at the top of the output so the reader knows the briefing's evidence base before reading any claims.
+A structured preamble summarizing what data sources were consulted and what gaps exist, when a talent surfaces evidence coverage alongside its output.
 
 **What it includes:**
-- A coverage preamble, `Not in this briefing: <what was left out>.`, when real gaps exist, and empty otherwise. It counts omitted activities, stories and location entries rather than naming records
+- A short coverage note naming omitted inputs or failed reads rather than raw record identifiers
 - Gaps — sources that returned zero results or errored
-- Structured metadata with machine-readable `sources` (`segments`, which is always 0)
-
-**Example:**
-> Not in this briefing: 3 location entries; the story of one activity.
+- Structured metadata with machine-readable source counts when the talent tracks them
 
 ### 2. Source Attribution
 
@@ -48,15 +43,15 @@ Claims read differently based on evidence strength. The agent expresses confiden
 
 **Bidirectional rule:** Strong evidence must NOT get hedging language. Weak evidence must NOT get assertive language. Both directions must be enforced.
 
-**Upstream confidence scores:** Some upstream sources emit a `Confidence: 0.0–1.0` field per item or row. When consuming this output, use the score to inform language grading. The briefing expresses confidence through language, not by forwarding the numeric score.
+**Upstream confidence scores:** Some upstream sources emit a `Confidence: 0.0–1.0` field per item or row. When consuming this output, use the score to inform language grading. The talent expresses confidence through language, not by forwarding the numeric score.
 
 ### 4. Missing Evidence
 
 When preparation reports unavailable evidence, preserve that gap in the result:
 
 1. Record the error as a gap — never treat error message text as data
-2. Note the gap in the coverage preamble
-3. Continue the briefing using whatever data succeeded
+2. Note the gap in the coverage statement when the talent publishes one
+3. Continue using whatever data succeeded
 4. For entity intelligence failures: still mention the person using available data (calendar, attendee list) and append "(entity context unavailable)"
 5. Never omit a person solely because their entity intelligence failed
 6. Never fabricate context to fill a gap
@@ -67,7 +62,7 @@ To add provenance to a Generate talent:
 
 1. **Record coverage during Rust preparation.** Count supplied sources and identify missing or failed reads. Supply those counts and gaps with the source packet.
 
-2. **Add source attribution rules** to your synthesis instructions. Define which claims need `sol://` links and which are self-evident. Use the URI construction rules from the morning briefing as a template.
+2. **Add source attribution rules** to your synthesis instructions. Define which claims need `sol://` links and which are self-evident.
 
 3. **Add confidence-graded language rules** inline within each output section's instructions. Tailor the high/medium/low examples to that section's data sources — entity context grades differently than action items. State both directions (assert strong evidence, hedge weak evidence).
 
@@ -79,5 +74,5 @@ To add provenance to a Generate talent:
 
 - **Visual differentiation** — UI-level styling (bold, color, icons) to distinguish confidence levels. That belongs in the convey layer.
 - **Automated confidence scoring** — Computing numeric confidence as metadata fields. Confidence is expressed through language only.
-- **Retroactive provenance** — Applying provenance to historical briefings already generated. The pattern applies going forward.
-- **Cross-agent provenance chains** — Tracing a claim through multiple agent hops (e.g., transcript → briefing). Each agent applies provenance to its own output independently.
+- **Retroactive provenance** — Applying provenance to historical outputs already generated. The pattern applies going forward.
+- **Cross-agent provenance chains** — Tracing a claim through multiple agent hops. Each agent applies provenance to its own output independently.

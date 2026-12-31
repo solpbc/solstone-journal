@@ -2059,7 +2059,8 @@ fn mark_once_reindexes(
     } else {
         0
     };
-    if hidden.is_some() || markdown.is_some() || left > 0 {
+    let briefings = reindex_briefing_summary_once(&tx)?;
+    if hidden.is_some() || markdown.is_some() || left > 0 || briefings.is_some() {
         commit_scanned(tx, checkpoint)?;
     } else {
         tx.rollback()?;
@@ -2067,7 +2068,8 @@ fn mark_once_reindexes(
     // Too many for one light scan to carry: a full pass takes turns with
     // saves instead.
     if queue_full_pass
-        && hidden.unwrap_or(0) + markdown.unwrap_or(0) + left > crate::todo::scan_turns_min()
+        && hidden.unwrap_or(0) + markdown.unwrap_or(0) + left + briefings.unwrap_or(0)
+            > crate::todo::scan_turns_min()
         && let Err(error) = solstone_core_indexer_todo::enqueue_token(
             journal,
             solstone_core_indexer_todo::Token::ScanFull,
@@ -2076,6 +2078,36 @@ fn mark_once_reindexes(
         log::warn!(target: "solstone::indexer", "full search pass not queued: {error}");
     }
     Ok(())
+}
+
+const BRIEFING_SUMMARY_META: &str = "briefing_summary_plain";
+
+/// An index built before the daily summary dropped `needs_attention` and
+/// `coverage_preamble` still carries those strings for historical briefing
+/// files that never change on disk. Mark every indexed `morning_briefing.json`
+/// once so the next scan indexes them through the current plain-summary
+/// formatter.
+fn reindex_briefing_summary_once(conn: &Connection) -> Result<Option<usize>, StoreError> {
+    if conn
+        .query_row(
+            "SELECT 1 FROM index_meta WHERE key=?",
+            [BRIEFING_SUMMARY_META],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some()
+    {
+        return Ok(None);
+    }
+    let marked = conn.execute(
+        "UPDATE files SET mtime=-1 WHERE path GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/talents/morning_briefing.json' AND mtime != -1",
+        [],
+    )?;
+    conn.execute(
+        "INSERT INTO index_meta(key, value) VALUES (?, '1')",
+        [BRIEFING_SUMMARY_META],
+    )?;
+    Ok(Some(marked))
 }
 
 const LONG_MARKDOWN_META: &str = "long_markdown_split";
@@ -9566,11 +9598,143 @@ mod tests {
         assert_eq!(morning_row.3, None);
         assert_eq!(morning_row.4, "");
         assert!(morning_row.5.contains("- Shipped."));
-        // A stored briefing's retired forecast sections are not indexed.
+        // Stored briefings' retired sections and coverage preamble are not indexed.
         assert!(!morning_row.5.contains("Meet Alice."));
+        assert!(!morning_row.5.contains("Review."));
+        assert!(!morning_row.5.contains("Daily briefing."));
         assert!(!morning_row.5.contains("Prepare."));
         drop(conn);
         fs::remove_dir_all(root).expect("cleanup talent json root");
+    }
+
+    #[test]
+    fn existing_briefing_index_drops_needs_attention_and_preamble_once_on_rescan() {
+        let root = temp_root("briefing-reindex-once");
+        let rel = "20260717/talents/morning_briefing.json";
+        write(
+            &root,
+            &format!("chronicle/{rel}"),
+            r#"{"metadata":{"coverage_preamble":"Legacy preamble needle."},"yesterday":["Shipped the kestrel."],"needs_attention":[{"text":"Legacy todo needle."}]}"#,
+        );
+
+        // Initial scan creates schema and indexes through the current formatter.
+        scan_journal(&root, true).unwrap();
+
+        // Simulate a pre-upgrade index that still holds needs_attention and
+        // coverage_preamble chunks, with the migration mark absent.
+        {
+            let conn = Connection::open(db_path(&root)).unwrap();
+            conn.execute(
+                "DELETE FROM index_meta WHERE key=?",
+                [BRIEFING_SUMMARY_META],
+            )
+            .unwrap();
+            conn.execute(
+                "UPDATE chunks SET content=? WHERE path=?",
+                [
+                    "> Legacy preamble needle.\n\n## Yesterday\n\n- Shipped the kestrel.\n\n## Needs Attention\n\n- Legacy todo needle.",
+                    rel,
+                ],
+            )
+            .unwrap();
+            let pre_todo: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM chunks WHERE chunks MATCH '\"Legacy todo needle\"'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            let pre_preamble: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM chunks WHERE chunks MATCH '\"Legacy preamble needle\"'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(
+                pre_todo, 1,
+                "fixture must start with indexed needs_attention"
+            );
+            assert_eq!(pre_preamble, 1, "fixture must start with indexed preamble");
+        }
+
+        // First scan after upgrade reindexes the file once and drops retired text.
+        let report = scan_journal(&root, true).unwrap();
+        assert_eq!(report.indexed, 1);
+        {
+            let conn = Connection::open(db_path(&root)).unwrap();
+            let after_todo: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM chunks WHERE chunks MATCH '\"Legacy todo needle\"'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            let after_preamble: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM chunks WHERE chunks MATCH '\"Legacy preamble needle\"'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            let after_kept: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM chunks WHERE chunks MATCH '\"Shipped the kestrel\"'",
+                    [],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(after_todo, 0);
+            assert_eq!(after_preamble, 0);
+            assert_eq!(after_kept, 1);
+            let marked: i64 = conn
+                .query_row(
+                    "SELECT count(*) FROM index_meta WHERE key=?",
+                    [BRIEFING_SUMMARY_META],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(marked, 1);
+        }
+
+        // A second scan is a no-op once the mark is set.
+        let second = scan_journal(&root, true).unwrap();
+        assert_eq!(second.indexed, 0);
+        fs::remove_dir_all(root).expect("cleanup briefing reindex root");
+    }
+
+    #[test]
+    fn briefing_reindex_queues_full_pass_when_marked_count_exceeds_light_turn_threshold() {
+        let root = temp_root("briefing-reindex-full-pass");
+        let count_needed = crate::todo::scan_turns_min() + 2;
+        for i in 0..count_needed {
+            let day = format!("2026{:02}{:02}", 1 + (i / 28), 1 + (i % 28));
+            write(
+                &root,
+                &format!("chronicle/{day}/talents/morning_briefing.json"),
+                r#"{"metadata":{},"yesterday":["Kept item."]}"#,
+            );
+        }
+        scan_journal(&root, true).unwrap();
+        {
+            let conn = Connection::open(db_path(&root)).unwrap();
+            conn.execute(
+                "DELETE FROM index_meta WHERE key=?",
+                [BRIEFING_SUMMARY_META],
+            )
+            .unwrap();
+        }
+        // Incremental scan (`full = false`) marks all briefings and queues ScanFull.
+        let _ = scan_journal(&root, false).unwrap();
+        let pending = crate::todo::inspect(&root).unwrap();
+        assert!(
+            pending
+                .keys
+                .iter()
+                .any(|key| key == solstone_core_indexer_todo::Token::ScanFull.key()),
+            "expected ScanFull queued when briefing reindex count ({count_needed}) exceeds scan_turns_min(): {pending:?}"
+        );
+        fs::remove_dir_all(root).expect("cleanup briefing full-pass root");
     }
 
     #[test]

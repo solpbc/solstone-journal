@@ -3550,7 +3550,7 @@
 
     function renderYesterdaySideHtml(data, pulseContext) {
       if (!data) return '';
-      let body = renderYesterdayExperiencesHtml(data, pulseContext);
+      let body = '';
       if (data.exists) {
         const raw = typeof data.sections.yesterday === 'string' ? data.sections.yesterday : '';
         // An empty section carries no time: "written at" beside "nothing was
@@ -3573,6 +3573,7 @@
         body += '<p class="pulse-briefing-waiting">' + esc(line).split(name).join(
           '<span lang="' + esc(data.waiting_speech.tag) + '">' + esc(data.waiting_speech.language) + '</span>') + '</p>';
       }
+      body += renderYesterdayExperiencesHtml(data, pulseContext);
       body += bodyLinesHtml(data.body);
       body += '<div class="pulse-yesterday-activities" data-yesterday-activities-host hidden></div>';
       return '<div class="pulse-briefing" id="pulse-briefing" data-phase="' + esc(data.phase) + '">' + body + '</div>';

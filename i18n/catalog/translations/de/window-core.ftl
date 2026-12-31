@@ -2006,8 +2006,8 @@ journal.window.home.night.gap.runs.failed = { $quantity ->
     }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-        [one] der tägliche Briefing-Lauf wurde nicht abgeschlossen.
-       *[other] { $count } tägliche Briefing-Läufe wurden nicht abgeschlossen.
+        [one] der Lauf für die Tagesübersicht wurde nicht abgeschlossen.
+       *[other] { $count } Läufe für die Tagesübersicht wurden nicht abgeschlossen.
     }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
@@ -2021,8 +2021,8 @@ journal.window.home.night.gap.runs.lost = { $quantity ->
     }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
-        [one] der tägliche Briefing-Lauf konnte nicht starten.
-       *[other] { $count } tägliche Briefing-Läufe konnten nicht starten.
+        [one] der Lauf für die Tagesübersicht konnte nicht starten.
+       *[other] { $count } Läufe für die Tagesübersicht konnten nicht starten.
     }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
@@ -2732,7 +2732,7 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.navigation.today = Heute
 
-journal.window.home.week.peek.briefing = aus dem Tagesbriefing für{ $slot1 }{ $day }
+journal.window.home.week.peek.briefing = aus der Tagesübersicht für{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = diesen Moment öffnen →
 
@@ -3200,7 +3200,7 @@ journal.window.search.agent.location = Ort
 
 journal.window.search.agent.memory = Erinnerung
 
-journal.window.search.agent.morning.briefing = Morgenbriefing
+journal.window.search.agent.morning.briefing = Tagesübersicht
 
 journal.window.search.agent.note.transcript = Notiz-Transkript
 
@@ -5112,7 +5112,7 @@ journal.window.view.export.keywords = Export, exportieren, ZIP, herunterladen, u
 
 journal.window.view.health.keywords = Zustand, Status, Fehler, Verarbeitung, läuft, Problem, kaputt, langsam, Aktualisierung, Update, Version
 
-journal.window.view.home.keywords = Heute, Start, gestern, Überblick, Briefing, Woche
+journal.window.view.home.keywords = Heute, Start, gestern, Tagesübersicht, Zusammenfassung, Woche
 
 journal.window.view.import.keywords = Import, importieren, hochladen, ChatGPT, Claude, Gemini, Kalender, Notizen, Strava, Datei, hinzufügen
 
@@ -5406,9 +5406,9 @@ journal.window.home.originals.copy.card.subhead.retention = deine { $settings_st
 
 journal.window.home.shape.suggestions.review = Vorschläge zu prüfen
 
-journal.window.home.week.peek.open.briefing = Briefing öffnen →
+journal.window.home.week.peek.open.briefing = Tagesübersicht öffnen →
 
-journal.window.home.week.peek.open.briefing.accessible.name = Briefing für { $day } öffnen
+journal.window.home.week.peek.open.briefing.accessible.name = Tagesübersicht für { $day } öffnen
 
 journal.window.search.hit.also.matched = hier ebenfalls gefunden: { $kinds }
 

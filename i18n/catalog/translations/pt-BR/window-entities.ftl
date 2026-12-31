@@ -20,60 +20,6 @@ journal.window.automatic.update.notice.paused.body = seu diário não conseguiu 
 
 journal.window.automatic.update.notice.paused.title = as atualizações automáticas pararam
 
-journal.window.briefing.coverage.activities = { $count ->
-        [one] { $count } atividade
-        [many] { $count } de atividades
-       *[other] { $count } atividades
-    }
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-        [one] { $count } entrada de localização
-        [many] { $count } de entradas de localização
-       *[other] { $count } entradas de localização
-    }
-
-journal.window.briefing.coverage.note = Não está neste resumo: { $items }.
-
-journal.window.briefing.coverage.pulse = o resumo em andamento mais recente
-
-journal.window.briefing.coverage.stories = { $count ->
-        [one] o relato de { $count } atividade
-        [many] os relatos de { $count } de atividades
-       *[other] os relatos de { $count } atividades
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-        [one] atividades omitidas: { $count }.
-        [many] atividades omitidas: { $count }.
-       *[other] atividades omitidas: { $count }.
-    }
-
-journal.window.briefing.gap.facets = facetas ativas
-
-journal.window.briefing.gap.file = atividades de { $facet }, que não puderam ser lidas
-
-journal.window.briefing.gap.id = as atividades de { $facet } incluem um item sem ID de atividade
-
-journal.window.briefing.gap.line = as atividades de { $facet } incluem uma linha que não pôde ser lida
-
-journal.window.briefing.gap.location = { $count ->
-        [one] entradas de localização omitidas: { $count }.
-        [many] entradas de localização omitidas: { $count }.
-       *[other] entradas de localização omitidas: { $count }.
-    }
-
-journal.window.briefing.gap.pulse = o pulso mais recente
-
-journal.window.briefing.gap.stories = { $count ->
-        [one] relatos de atividades omitidos: { $count }.
-        [many] relatos de atividades omitidos: { $count }.
-       *[other] relatos de atividades omitidos: { $count }.
-    }
-
-journal.window.briefing.section.attention = Precisa de Atenção
-
 journal.window.briefing.section.empty = Nada a relatar.
 
 journal.window.briefing.section.yesterday = Ontem

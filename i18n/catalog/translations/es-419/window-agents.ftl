@@ -1263,9 +1263,9 @@ journal.window.stats.backlog.older.audio.count = { $quantity ->
 
 journal.window.stats.backlog.redo.cancel = dejar como está
 
-journal.window.stats.backlog.redo.confirm.day = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste.
+journal.window.stats.backlog.redo.confirm.day = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, otros resúmenes y el resumen diario de ese día con el modelo que elegiste.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
+journal.window.stats.backlog.redo.confirm.day.own.key = ¿rehacer los textos de este día ({ $day })? tus grabaciones, transcripciones, etiquetas de hablantes y ediciones guardadas quedan intactas. esto reescribe las actividades, experiencias, otros resúmenes y el resumen diario de ese día con el modelo que elegiste, lo que puede generar cargos de tu proveedor.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } paso restante
@@ -2929,7 +2929,7 @@ journal.window.stats.backlog.reason.sensed = se recibió, todavía sin razonar
 
 journal.window.stats.backlog.reason.unattempted = todavía no se miró
 
-journal.window.stats.backlog.redo.confirm = ¿rehacer los textos de este día? tus grabaciones, transcripciones, etiquetas de hablantes y cambios guardados se mantienen. se vuelven a escribir las actividades, experiencias, resúmenes y el informe diario con el modelo que elegiste.
+journal.window.stats.backlog.redo.confirm = ¿rehacer los textos de este día? tus grabaciones, transcripciones, etiquetas de hablantes y cambios guardados se mantienen. se vuelven a escribir las actividades, experiencias, otros resúmenes y el resumen diario con el modelo que elegiste.
 
 journal.window.stats.backlog.repair.fallback = un paso del procesamiento sigue fallando. vuelve a intentarlo
 
@@ -3342,60 +3342,6 @@ journal.window.oauth.scope.whole = tu diario completo
 journal.window.oauth.scope.whole.detail = todo lo que hay en tu diario ahora, y todo lo que se agregue después, incluidas las facetas que crees después.
 
 journal.window.oauth.wrong.code = ese código no coincidió. ingrésalo de nuevo, o crea uno nuevo en la vista de agentes y luego conecta de nuevo desde tu agente.
-
-journal.window.briefing.coverage.activities = { $count ->
-    [one] una actividad
-    [many] { $count } actividades
-   *[other] { $count } actividades
-    }
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] una entrada de ubicación
-    [many] { $count } entradas de ubicación
-   *[other] { $count } entradas de ubicación
-    }
-
-journal.window.briefing.coverage.note = Este resumen no incluye lo siguiente: { $items }.
-
-journal.window.briefing.coverage.pulse = el último resumen actualizado
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] la historia de una actividad
-    [many] las historias de { $count } actividades
-   *[other] las historias de { $count } actividades
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] actividades omitidas: { $count }.
-    [many] actividades omitidas: { $count }.
-   *[other] actividades omitidas: { $count }.
-    }
-
-journal.window.briefing.gap.facets = facetas activas
-
-journal.window.briefing.gap.file = actividades de { $facet }, que no se pudieron leer
-
-journal.window.briefing.gap.id = las actividades de { $facet } incluyen un registro sin id de actividad
-
-journal.window.briefing.gap.line = las actividades de { $facet } incluyen una línea que no se pudo leer
-
-journal.window.briefing.gap.location = { $count ->
-    [one] entradas de ubicación omitidas: { $count }.
-    [many] entradas de ubicación omitidas: { $count }.
-   *[other] entradas de ubicación omitidas: { $count }.
-    }
-
-journal.window.briefing.gap.pulse = el pulso más reciente
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] historias de actividad omitidas: { $count }.
-    [many] historias de actividad omitidas: { $count }.
-   *[other] historias de actividad omitidas: { $count }.
-    }
-
-journal.window.briefing.section.attention = Necesita atención
 
 journal.window.briefing.section.yesterday = ayer
 

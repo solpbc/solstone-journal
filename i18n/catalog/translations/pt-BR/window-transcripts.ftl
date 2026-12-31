@@ -1407,7 +1407,7 @@ journal.window.search.agent.location = localização
 
 journal.window.search.agent.memory = lembrança
 
-journal.window.search.agent.morning.briefing = resumo da manhã
+journal.window.search.agent.morning.briefing = resumo diário
 
 journal.window.search.agent.note.transcript = transcrição de nota
 

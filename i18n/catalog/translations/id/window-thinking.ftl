@@ -1438,11 +1438,11 @@ journal.window.stats.backlog.reason.unattempted = belum diperiksa
 
 journal.window.stats.backlog.redo.cancel = biarkan seperti semula
 
-journal.window.stats.backlog.redo.confirm = buat ulang tulisan untuk tanggal ini? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan, dan ringkasan harian untuk hari itu menggunakan model pilihan Anda.
+journal.window.stats.backlog.redo.confirm = buat ulang tulisan untuk tanggal ini? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan lainnya, dan ringkasan harian untuk hari itu menggunakan model pilihan Anda.
 
-journal.window.stats.backlog.redo.confirm.day = buat ulang tulisan untuk { $day }? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan, dan ringkasan harian untuk tanggal itu menggunakan model pilihan Anda.
+journal.window.stats.backlog.redo.confirm.day = buat ulang tulisan untuk { $day }? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan lainnya, dan ringkasan harian untuk tanggal itu menggunakan model pilihan Anda.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = buat ulang tulisan untuk { $day }? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan, dan ringkasan harian untuk tanggal itu menggunakan model pilihan Anda, yang dapat menambah biaya dari penyedia Anda.
+journal.window.stats.backlog.redo.confirm.day.own.key = buat ulang tulisan untuk { $day }? rekaman, transkrip, label pembicara, dan suntingan tersimpan Anda tetap tidak tersentuh. ini menulis ulang aktivitas, pengalaman, ringkasan lainnya, dan ringkasan harian untuk tanggal itu menggunakan model pilihan Anda, yang dapat menambah biaya dari penyedia Anda.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
        *[other] { $count } langkah tersisa

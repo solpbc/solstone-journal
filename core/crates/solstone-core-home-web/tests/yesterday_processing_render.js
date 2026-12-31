@@ -74,7 +74,7 @@ assert.deepStrictEqual(
 
 // The briefing's own failed run is the same event as the missing account:
 // one row, never both.
-const failedBriefing = { text: "the daily briefing run didn't finish.", href: runs + '/morning_briefing/u9' };
+const failedBriefing = { text: "the daily summary run didn't finish.", href: runs + '/morning_briefing/u9' };
 assert.deepStrictEqual(
   hrefs(nightRows(night('degraded', [failedBriefing, account], ['pipeline_warning', 'briefing_missing']))),
   [account.href],

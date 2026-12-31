@@ -1902,7 +1902,7 @@ journal.window.facets.activities.copy.untimed.heading = 未注明时间
 
 journal.window.facets.activities.copy.updating = 正在更新…
 
-journal.window.facets.activities.edit.scope.helper = 你在这里写的内容会保留原样。保存会更新当天的简报。“你的记述”也会沿用到其他分面中时间重叠的活动，并同步更新这些活动的文稿。
+journal.window.facets.activities.edit.scope.helper = 你在这里写的内容会保留原样。保存会更新这一天的每日摘要。“你的记述”也会沿用到其他分面中时间重叠的活动，并同步更新这些活动的文稿。
 
 journal.window.facets.activities.edit.scope.helper.body = 你在这里写的内容会保持原样。
 
@@ -1978,7 +1978,7 @@ journal.window.facets.activities.history.remove.description = 移除：{ $record
 
 journal.window.facets.activities.history.suggested.agent = 由 { $agent } 建议
 
-journal.window.facets.activities.history.undo.receipt = 编辑已撤销。这一天的每日简报正在更新。
+journal.window.facets.activities.history.undo.receipt = 编辑已撤销。这一天的每日摘要正在更新。
 
 journal.window.facets.activities.history.undo.receipt.body = 编辑已撤销。
 
@@ -4348,7 +4348,7 @@ journal.window.map.time.since = 从 { $start } 开始
 
 journal.window.map.time.until = 直到 { $end }
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点不会显示在地图上。你的 journal 每天写下你去过哪里时会略去该地点，搜索结果、已连接的智能体和活动都不会显示这部分信息。此后生成的每日简报也会略去该地点。
+journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点不会显示在地图上。你的 journal 每天写下你去过哪里时会略去该地点，搜索结果、已连接的智能体和活动都不会显示这部分信息。此后生成的每日摘要也会略去该地点。
 
 journal.window.map.visible.text.a.place.is.a.spot.your = 根据手机报告的经过或 journal 推算的停留，若至少两个不同日期的位置相近到可视为同一点，就会形成一个地点。大致位置不会形成地点。
 

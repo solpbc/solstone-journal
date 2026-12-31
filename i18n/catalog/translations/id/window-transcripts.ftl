@@ -1354,7 +1354,7 @@ journal.window.search.agent.location = lokasi
 
 journal.window.search.agent.memory = kenangan
 
-journal.window.search.agent.morning.briefing = ringkasan pagi
+journal.window.search.agent.morning.briefing = ringkasan harian
 
 journal.window.search.agent.note.transcript = transkrip catatan
 

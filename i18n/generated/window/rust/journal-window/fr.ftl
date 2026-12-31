@@ -4939,60 +4939,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = s’efface le { $erase_day } sauf si tu le récupères.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } activité
-    [many] { NUMBER($count, useGrouping: 0) } d’activités
-   *[other] { NUMBER($count, useGrouping: 0) } activités
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items } ; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } entrée de localisation
-    [many] { NUMBER($count, useGrouping: 0) } d’entrées de localisation
-   *[other] { NUMBER($count, useGrouping: 0) } entrées de localisation
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Éléments absents de ce résumé : { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = le dernier pouls
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] le récit de { NUMBER($count, useGrouping: 0) } activité
-    [many] les récits de { NUMBER($count, useGrouping: 0) } d’activités
-   *[other] les récits de { NUMBER($count, useGrouping: 0) } activités
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] activité omise : { NUMBER($count, useGrouping: 0) }.
-    [many] activités omises : { NUMBER($count, useGrouping: 0) }.
-   *[other] activités omises : { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = facettes actives
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = activités de { $facet } dont la lecture a échoué
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = les activités de { $facet } comprennent une entrée sans identifiant d’activité
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = les activités de { $facet } comprennent une ligne illisible
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] entrée de localisation omise : { NUMBER($count, useGrouping: 0) }.
-    [many] entrées de localisation omises : { NUMBER($count, useGrouping: 0) }.
-   *[other] entrées de localisation omises : { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = le dernier pouls
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] récit d’activité omis : { NUMBER($count, useGrouping: 0) }.
-    [many] récits d’activité omis : { NUMBER($count, useGrouping: 0) }.
-   *[other] récits d’activité omis : { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = À vérifier
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Rien à signaler.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = Hier
@@ -14534,9 +14480,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = ouvrir ce moment →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = ouvrir le résumé →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = ouvrir le résumé quotidien →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = ouvrir le résumé pour { $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = ouvrir le résumé quotidien pour { $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = l’ouvrir dans la réflexion →
 
@@ -20532,7 +20478,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = loca
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = souvenir
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = résumé du matin
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = résumé quotidien
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = transcription de note
 
@@ -31737,11 +31683,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = laisser tel quel
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = refaire les synthèses de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = refaire les synthèses de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } étape restante
@@ -37539,7 +37485,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = les vérif
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = les résumés d’aujourd’hui et d’hier, et ce que ton journal attend de toi
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = aujourd’hui, accueil, hier, résumé, résumé du matin, semaine
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = aujourd’hui, accueil, hier, résumé quotidien, résumé, semaine
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = aujourd’hui
 

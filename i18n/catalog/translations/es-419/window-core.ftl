@@ -4321,7 +4321,7 @@ journal.window.search.agent.location = ubicación
 
 journal.window.search.agent.memory = recuerdo
 
-journal.window.search.agent.morning.briefing = resumen de la mañana
+journal.window.search.agent.morning.briefing = resumen diario
 
 journal.window.search.agent.note.transcript = transcripción de nota
 
@@ -5377,7 +5377,7 @@ journal.window.view.export.keywords = exportación, exportar, zip, descargar, mo
 
 journal.window.view.health.keywords = estado, salud, errores, procesamiento, funcionando, problema, fallo, lento, actualización, versión
 
-journal.window.view.home.keywords = hoy, inicio, ayer, resumen, semana
+journal.window.view.home.keywords = hoy, inicio, ayer, resumen diario, resumen, semana
 
 journal.window.view.import.keywords = importación, importar, subir, chatgpt, claude, gemini, calendario, notas, strava, archivo, agregar
 
@@ -5675,9 +5675,9 @@ journal.window.home.originals.copy.card.subhead.retention = tu { $settings_start
 
 journal.window.home.shape.suggestions.review = sugerencias por revisar
 
-journal.window.home.week.peek.open.briefing = abrir el resumen →
+journal.window.home.week.peek.open.briefing = abrir el resumen diario →
 
-journal.window.home.week.peek.open.briefing.accessible.name = abrir el resumen de { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = abrir el resumen diario de { $day }
 
 journal.window.search.hit.also.matched = también coincidió aquí: { $kinds }
 

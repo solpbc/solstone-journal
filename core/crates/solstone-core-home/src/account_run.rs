@@ -104,7 +104,7 @@ fn pulse_read(journal: &Path, day: &str, run: &str) -> Option<Value> {
     }))
 }
 
-/// The packet a briefing was made from is kept with its unit.
+/// The packet a daily summary was made from is kept with its unit.
 fn briefing_read(journal: &Path, day: &str, run: &str) -> Option<Value> {
     let identity = DailyUnitIdentity::new(day, BRIEFING, None);
     let record = observe_daily_unit_record(journal, &identity).ok()??;
@@ -115,16 +115,26 @@ fn briefing_read(journal: &Path, day: &str, run: &str) -> Option<Value> {
         .frozen_packet
         .as_ref()?
         .pointer("/state/MorningBriefing")?;
-    let activities = state["activities"].as_array()?;
     let gaps = state["gap_reasons"].as_array()?;
+    if let (Some(read_activities), Some(read_stories)) = (
+        state.get("read_activities").and_then(Value::as_u64),
+        state.get("read_stories").and_then(Value::as_u64),
+    ) {
+        return Some(json!({
+            "activities": read_activities,
+            "stories": read_stories,
+            "incomplete": !gaps.is_empty(),
+        }));
+    }
+    // Legacy fallback for pre-upgrade frozen packets where cuts were always
+    // from the tail and explicit read counts were not stored.
+    let activities = state["activities"].as_array()?;
     let omitted = |kind: &str| {
         gaps.iter()
             .filter(|gap| gap["kind"] == kind)
             .filter_map(|gap| gap["count"].as_u64())
             .sum::<u64>()
     };
-    // Whole activities are dropped from the end of the list, and only once every
-    // story has been, so what was read is the front of it.
     let read = (activities.len() as u64).checked_sub(omitted("activities"))?;
     let stories = activities
         .iter()
@@ -283,5 +293,46 @@ mod tests {
         committed(root.path(), &[RUN]);
         write(root.path(), FILE, "{\"written\":\"since\"}");
         assert_eq!(briefing_run(&context, "20260602"), None, "changed since");
+    }
+
+    #[test]
+    fn briefing_read_prefers_explicit_non_tail_counts_when_present() {
+        let root = TempDir::new().unwrap();
+        write(root.path(), FILE, "{\"written\":true}");
+        committed(root.path(), &[RUN]);
+        let identity = DailyUnitIdentity::new("20260601", BRIEFING, None);
+        let mut record = observe_daily_unit_record(root.path(), &identity)
+            .unwrap()
+            .unwrap();
+        // Non-tail cut: item 0 (no story) was dropped while item 2 (with story)
+        // stayed. The legacy tail-only fallback would inspect only take(2)
+        // ([null, null]) and report stories=0 instead of 1.
+        record.frozen_packet = Some(json!({"state":{"MorningBriefing":{
+            "activities":[{"story_body":null},{"story_body":null},{"story_body":"c"}],
+            "gap_reasons":[{"kind":"activities","count":1}],
+            "read_activities":2,
+            "read_stories":1,
+        }}}));
+        save_daily_unit_record(root.path(), &record).unwrap();
+        assert_eq!(
+            run_read(root.path(), BRIEFING, "20260601", RUN).unwrap(),
+            json!({"activities":2,"stories":1,"incomplete":true})
+        );
+
+        // Non-tail cut with 2 omitted activities and a dropped story while the
+        // first 2 items have no story: legacy tail-only fallback inspects
+        // take(2) ([null, null]), underflows `0usize.checked_sub(1)`, and
+        // returns None.
+        record.frozen_packet = Some(json!({"state":{"MorningBriefing":{
+            "activities":[{"story_body":null},{"story_body":null},{"story_body":"c"},{"story_body":"d"}],
+            "gap_reasons":[{"kind":"activities","count":2},{"kind":"stories","count":1}],
+            "read_activities":2,
+            "read_stories":1,
+        }}}));
+        save_daily_unit_record(root.path(), &record).unwrap();
+        assert_eq!(
+            run_read(root.path(), BRIEFING, "20260601", RUN).unwrap(),
+            json!({"activities":2,"stories":1,"incomplete":true})
+        );
     }
 }

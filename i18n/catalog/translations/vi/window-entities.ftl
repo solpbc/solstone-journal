@@ -20,48 +20,6 @@ journal.window.automatic.update.notice.paused.body = nhật ký không cài đư
 
 journal.window.automatic.update.notice.paused.title = đã dừng cập nhật tự động
 
-journal.window.briefing.coverage.activities = { $count ->
-   *[other] { $count } hoạt động
-}
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-   *[other] { $count } mục vị trí
-}
-
-journal.window.briefing.coverage.note = không có trong bản tóm tắt này: { $items }.
-
-journal.window.briefing.coverage.pulse = bản tổng hợp mới nhất
-
-journal.window.briefing.coverage.stories = { $count ->
-   *[other] lời kể của { $count } hoạt động
-}
-
-journal.window.briefing.gap.activities = { $count ->
-   *[other] hoạt động không đưa vào: { $count }.
-}
-
-journal.window.briefing.gap.facets = các khía cạnh đang hoạt động
-
-journal.window.briefing.gap.file = hoạt động từ { $facet }, không đọc được
-
-journal.window.briefing.gap.id = hoạt động từ { $facet } có một bản ghi không có id hoạt động
-
-journal.window.briefing.gap.line = hoạt động từ { $facet } có một dòng không đọc được
-
-journal.window.briefing.gap.location = { $count ->
-   *[other] mục vị trí không đưa vào: { $count }.
-}
-
-journal.window.briefing.gap.pulse = pulse mới nhất
-
-journal.window.briefing.gap.stories = { $count ->
-   *[other] lời kể hoạt động không đưa vào: { $count }.
-}
-
-journal.window.briefing.section.attention = cần bạn xem
-
 journal.window.briefing.section.empty = chưa có gì để báo cáo.
 
 journal.window.briefing.section.yesterday = hôm qua

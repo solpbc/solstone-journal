@@ -15040,9 +15040,8 @@ fn a_chosen_facet_connection_reaches_neither_the_briefing_nor_the_weekly_page() 
         journal.path(),
         &format!("chronicle/{briefing}"),
         &json!({
-            "metadata": {"coverage_preamble": "Daily briefing."},
-            "yesterday": ["Sleep from 22:10 to 06:20 briefingbodyneedle."],
-            "forward_look": ["Prepare."]
+            "metadata": {"generated": "2026-03-09T07:00:00", "model": "local/qwen3.5-4b"},
+            "yesterday": ["Sleep from 22:10 to 06:20 briefingbodyneedle."]
         })
         .to_string(),
     );

@@ -4800,54 +4800,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = erases { $erase_day } unless you recover it.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] one activity
-   *[other] { NUMBER($count, useGrouping: 0) } activities
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] one location entry
-   *[other] { NUMBER($count, useGrouping: 0) } location entries
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Not in this briefing: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = the latest running summary
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] the story of one activity
-   *[other] the stories of { NUMBER($count, useGrouping: 0) } activities
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] activities omitted: { NUMBER($count, useGrouping: 0) }.
-   *[other] activities omitted: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = active facets
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = activities from { $facet }, which couldn't be read
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = activities from { $facet } include a record with no activity id
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = activities from { $facet } include a line that could not be read
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] location entries omitted: { NUMBER($count, useGrouping: 0) }.
-   *[other] location entries omitted: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = the latest pulse
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] activity stories omitted: { NUMBER($count, useGrouping: 0) }.
-   *[other] activity stories omitted: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = Needs Attention
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Nothing to report.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = Yesterday
@@ -8150,7 +8102,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e756
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e7570646174696e67 = updating…
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = what you write here stays as you wrote it. saving updates this day's briefing. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = what you write here stays as you wrote it. saving updates the daily summary for this day. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479 = what you write here stays as you wrote it.
 
@@ -8242,7 +8194,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f727
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e7375676765737465642e6167656e74 = suggested by { $agent }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074 = edit undone. this day's daily briefing is updating.
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e72656365697074 = edit undone. the daily summary for this day is updating.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e686973746f72792e756e646f2e726563656970742e626f6479 = edit undone.
 
@@ -12746,8 +12698,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c6
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c65642e6272696566696e67 = { $i18nCategory ->
-    [one] the daily briefing run didn't finish.
-   *[other] { $count } daily briefing runs didn't finish.
+    [one] the daily summary run didn't finish.
+   *[other] { $count } daily summary runs didn't finish.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6661696c65642e646f63756d656e7473 = { $i18nCategory ->
@@ -12761,8 +12713,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f7374 
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f73742e6272696566696e67 = { $i18nCategory ->
-    [one] the daily briefing run couldn't start.
-   *[other] { $count } daily briefing runs couldn't start.
+    [one] the daily summary run couldn't start.
+   *[other] { $count } daily summary runs couldn't start.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e696768742e6761702e72756e732e6c6f73742e646f63756d656e7473 = { $i18nCategory ->
@@ -13623,13 +13575,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7072657
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e746f646179 = today
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = from the daily briefing for{ " " }{ $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = from the daily summary for{ " " }{ $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = open that moment →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = open the briefing →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = open the daily summary →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = open the briefing for { $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = open the daily summary for { $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = open it in thinking →
 
@@ -17639,7 +17591,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c = until { $end }
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = until { $end }
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily briefings leave it out too.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = a hidden place is off the map, and what your journal writes about where you were each day leaves it out: in search, for connected agents and in activities. new daily summaries leave it out too.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e6e696768742e636f756e7473 = a night counts when a visit or stay at a place covers at least two hours between { $from } and { $to }.
 
@@ -19354,7 +19306,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = loca
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = memory
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = morning briefing
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = daily summary
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = note transcript
 
@@ -30045,11 +29997,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = leave as is
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = redo the write-ups for this day? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, summaries, and daily briefing using your chosen model, which may add charges from your provider.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = redo the write-ups for { $day }? your recordings, transcripts, speaker labels, and saved edits stay untouched. this rewrites that day's activities, experiences, other summaries, and the daily summary using your chosen model, which may add charges from your provider.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } step left
@@ -35554,7 +35506,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = your journ
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = today and yesterday, written up, and anything your journal needs from you
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = today, home, yesterday, briefing, week
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = today, home, yesterday, daily summary, summary, week
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = today
 

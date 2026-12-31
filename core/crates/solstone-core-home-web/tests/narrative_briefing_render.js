@@ -376,8 +376,51 @@ const withExperiences = renderYesterdaySideHtml(
 assert(withExperiences.includes('data-yesterday-experiences'), withExperiences);
 assert(withExperiences.includes(`${writtenAtTime('2026-09-05T19:15:00').replace(/\s?PM$/, '')}–${writtenAtTime('2026-09-05T21:45:00')}`), withExperiences);
 assert(withExperiences.includes('/app/experiences/20260905#household/exp-1'), withExperiences);
-assert(withExperiences.indexOf('data-yesterday-experiences') < withExperiences.indexOf('pulse-briefing-body'), 'experiences lead yesterday');
+assert(withExperiences.indexOf('pulse-briefing-body') < withExperiences.indexOf('data-yesterday-experiences'), 'daily summary sits above experiences on yesterday');
 assert(!withExperiences.includes('pulse-briefing-waiting'), 'a day that lacks no words says nothing about them');
+const quietWithExperiences = renderYesterdaySideHtml(
+  {
+    phase: 'active',
+    exists: true,
+    analysis_day: '20260905',
+    meta: null,
+    sections: {},
+    experiences: [{
+      id: 'exp-1',
+      primary_facet: 'household',
+      anchor_day: '20260905',
+      title: 'Dinner with neighbors',
+      summary: 'Two hours over stew.',
+      started_at: '2026-09-05T19:15:00',
+      ended_at: '2026-09-05T21:45:00',
+      href: '/app/experiences/20260905#household/exp-1',
+    }],
+  },
+  { briefing_analysis_day: '20260905', facets: { household: { title: 'Household', color: '#e8913a' } } },
+);
+assert(quietWithExperiences.indexOf('pulse-briefing-placeholder') < quietWithExperiences.indexOf('data-yesterday-experiences'), 'empty daily summary placeholder and link sit above experiences');
+assert(quietWithExperiences.includes('pulse-tell-more'), quietWithExperiences);
+const noneOwedWithExperiences = renderYesterdaySideHtml(
+  {
+    phase: 'none_owed',
+    exists: false,
+    analysis_day: '20260905',
+    meta: null,
+    sections: {},
+    experiences: [{
+      id: 'exp-1',
+      primary_facet: 'household',
+      anchor_day: '20260905',
+      title: 'Dinner with neighbors',
+      summary: 'Two hours over stew.',
+      started_at: '2026-09-05T19:15:00',
+      ended_at: '2026-09-05T21:45:00',
+      href: '/app/experiences/20260905#household/exp-1',
+    }],
+  },
+  { briefing_analysis_day: '20260905', facets: { household: { title: 'Household', color: '#e8913a' } } },
+);
+assert(noneOwedWithExperiences.includes('<div class="pulse-briefing" id="pulse-briefing" data-phase="none_owed"><div class="pulse-yesterday-experiences"'), 'none_owed with experiences renders experiences as first child');
 const withoutWords = renderYesterdaySideHtml(
   {
     phase: 'morning', exists: true, analysis_day: '20260905', meta: null,

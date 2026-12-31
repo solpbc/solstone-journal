@@ -1415,54 +1415,6 @@ journal.window.agents.window.state.text.unknown.ending = unbekannt, wie es geend
 
 journal.window.agents.window.state.text.your.server = dein Server
 
-journal.window.briefing.coverage.activities = { $count ->
-        [one] eine Aktivität
-       *[other] { $count } Aktivitäten
-    }
-
-journal.window.briefing.coverage.list = { $items }; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-        [one] ein Ortseintrag
-       *[other] { $count } Ortseinträge
-    }
-
-journal.window.briefing.coverage.note = Nicht in diesem Briefing: { $items }.
-
-journal.window.briefing.coverage.pulse = die zuletzt aktualisierte Zusammenfassung
-
-journal.window.briefing.coverage.stories = { $count ->
-        [one] die Geschichte einer Aktivität
-       *[other] die Geschichten von { $count } Aktivitäten
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-        [one] ausgelassene Aktivität: { $count }.
-       *[other] ausgelassene Aktivitäten: { $count }.
-    }
-
-journal.window.briefing.gap.facets = aktive Facetten
-
-journal.window.briefing.gap.file = Aktivitäten aus { $facet }, die nicht gelesen werden konnten
-
-journal.window.briefing.gap.id = Aktivitäten aus { $facet } enthalten einen Datensatz ohne Aktivitäts-ID
-
-journal.window.briefing.gap.line = Aktivitäten aus { $facet } enthalten eine Zeile, die nicht gelesen werden konnte
-
-journal.window.briefing.gap.location = { $count ->
-        [one] ausgelassener Ortseintrag: { $count }.
-       *[other] ausgelassene Ortseinträge: { $count }.
-    }
-
-journal.window.briefing.gap.pulse = der neueste Puls
-
-journal.window.briefing.gap.stories = { $count ->
-        [one] ausgelassene Aktivitätsgeschichte: { $count }.
-       *[other] ausgelassene Aktivitätsgeschichten: { $count }.
-    }
-
-journal.window.briefing.section.attention = Braucht Aufmerksamkeit
-
 journal.window.briefing.section.yesterday = Gestern
 
 journal.window.briefing.section.empty = Nichts zu berichten.
@@ -1634,11 +1586,11 @@ journal.window.stats.backlog.reason.unattempted = noch nicht angesehen
 
 journal.window.stats.backlog.redo.cancel = so lassen
 
-journal.window.stats.backlog.redo.confirm = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
+journal.window.stats.backlog.redo.confirm = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
 
-journal.window.stats.backlog.redo.confirm.day = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt.
+journal.window.stats.backlog.redo.confirm.day = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt. das kann bei deinem Anbieter zusätzliche Kosten verursachen.
+journal.window.stats.backlog.redo.confirm.day.own.key = Zusammenfassungen für { $day } neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben unverändert. die Aktivitäten, Erlebnisse, andere Zusammenfassungen und die Tagesübersicht für diesen Tag werden mit deinem gewählten Modell neu erstellt. das kann bei deinem Anbieter zusätzliche Kosten verursachen.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } Schritt übrig

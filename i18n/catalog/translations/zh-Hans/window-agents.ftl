@@ -1391,48 +1391,6 @@ journal.window.agents.window.state.text.unknown.ending = 未知结果
 
 journal.window.agents.window.state.text.your.server = 你的服务器
 
-journal.window.briefing.coverage.activities = { $count ->
-    *[other] { $count } 个活动
-}
-
-journal.window.briefing.coverage.list = { $items }；{ $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    *[other] { $count } 条位置条目
-}
-
-journal.window.briefing.coverage.note = 这份简报未包含：{ $items }。
-
-journal.window.briefing.coverage.pulse = 最新的滚动摘要
-
-journal.window.briefing.coverage.stories = { $count ->
-    *[other] { $count } 个活动的故事
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    *[other] 已省略的活动：{ $count }。
-}
-
-journal.window.briefing.gap.facets = 活跃分面
-
-journal.window.briefing.gap.file = 无法读取 { $facet } 的活动
-
-journal.window.briefing.gap.id = 来自 { $facet } 的活动包含一条没有活动 ID 的记录
-
-journal.window.briefing.gap.line = 来自 { $facet } 的活动包含一行无法读取的内容
-
-journal.window.briefing.gap.location = { $count ->
-    *[other] 已省略的位置条目：{ $count }。
-}
-
-journal.window.briefing.gap.pulse = 最新的 pulse
-
-journal.window.briefing.gap.stories = { $count ->
-    *[other] 已省略的活动故事：{ $count }。
-}
-
-journal.window.briefing.section.attention = 需要处理
-
 journal.window.briefing.section.yesterday = 昨天
 
 journal.window.briefing.section.empty = 没有可报告的内容。
@@ -2239,11 +2197,11 @@ journal.window.stats.backlog.reason.unattempted = 尚未查看
 
 journal.window.stats.backlog.redo.cancel = 保持原样
 
-journal.window.stats.backlog.redo.confirm = 重做这一天的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、摘要和每日简报。
+journal.window.stats.backlog.redo.confirm = 重做这一天的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、其他摘要和每日摘要。
 
-journal.window.stats.backlog.redo.confirm.day = 重做 { $day } 的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、摘要和每日简报。
+journal.window.stats.backlog.redo.confirm.day = 重做 { $day } 的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、其他摘要和每日摘要。
 
-journal.window.stats.backlog.redo.confirm.day.own.key = 重做 { $day } 的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、摘要和每日简报。你的提供商可能会为此收费。
+journal.window.stats.backlog.redo.confirm.day.own.key = 重做 { $day } 的文稿？你的录音、转写、说话人标签和已保存的编辑都不会改动。这会用你选择的模型重写这一天的活动、经历、其他摘要和每日摘要。你的提供商可能会为此收费。
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     *[other] 还剩 { $count } 步

@@ -298,14 +298,8 @@ fn generation_completion(prompt: &str) -> Result<(&'static str, &'static str), &
             r#"{"density":"active","content_type":"planning","activity_summary":"Held a synthetic cleanroom interval.","entities":[],"places":[],"facets":[{"facet":"personal","activity":"Cleanroom interval","level":"low"}],"speculative_facet":null,"meeting_detected":false,"speakers":[],"recommend":{"screen_record":false,"speaker_attribution":false},"topics":[],"quotes":[]}"#,
         ));
     }
-    if prompt.contains("You are generating the morning briefing")
-        && prompt.contains("coverage_preamble")
-        && prompt.contains("needs_attention")
-    {
-        return Ok((
-            "morning_briefing",
-            r#"{"metadata":{"generated":"2099-01-01T00:00:00Z","model":"cleanroom","sources":{"segments":0},"gaps":[],"coverage_preamble":""},"yesterday":[],"needs_attention":[]}"#,
-        ));
+    if prompt.contains("Summarize this finished day") && prompt.contains("## Record for") {
+        return Ok(("morning_briefing", r#"{"yesterday":[]}"#));
     }
     if prompt.contains("Propose candidate durable factoids about attached entities")
         && prompt.contains("No active entities found in today's content.")
@@ -585,8 +579,7 @@ mod tests {
             (
                 "morning_briefing",
                 "talent/morning_briefing.md",
-                r#"
-{"coverage_preamble":""}"#,
+                "",
                 Some("talent/morning_briefing.schema.json"),
             ),
             (

@@ -2008,8 +2008,8 @@ journal.window.home.night.gap.runs.failed = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
-    [one] రోజువారీ బ్రీఫింగ్ రన్ పూర్తి కాలేదు.
-    *[other] { $count } రోజువారీ బ్రీఫింగ్ రన్‌లు పూర్తి కాలేదు.
+    [one] రోజువారీ సారాంశం రన్ పూర్తి కాలేదు.
+    *[other] { $count } రోజువారీ సారాంశం రన్‌లు పూర్తి కాలేదు.
 }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
@@ -2023,8 +2023,8 @@ journal.window.home.night.gap.runs.lost = { $quantity ->
 }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
-    [one] రోజువారీ బ్రీఫింగ్ రన్ స్టార్ట్ కాలేదు.
-    *[other] { $count } రోజువారీ బ్రీఫింగ్ రన్‌లు స్టార్ట్ కాలేదు.
+    [one] రోజువారీ సారాంశం రన్ స్టార్ట్ కాలేదు.
+    *[other] { $count } రోజువారీ సారాంశం రన్‌లు స్టార్ట్ కాలేదు.
 }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
@@ -2734,7 +2734,7 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.navigation.today = ఈ రోజు
 
-journal.window.home.week.peek.briefing = { $day }{ $slot1 } కోసం రోజు బ్రీఫింగ్ నుండి
+journal.window.home.week.peek.briefing = { $day }{ $slot1 } కోసం రోజువారీ సారాంశం నుండి
 
 journal.window.home.week.peek.moment = ఆ క్షణం తెరవండి →
 
@@ -3204,7 +3204,7 @@ journal.window.search.agent.location = లొకేషన్
 
 journal.window.search.agent.memory = జ్ఞాపకం
 
-journal.window.search.agent.morning.briefing = ఉదయం బ్రీఫింగ్
+journal.window.search.agent.morning.briefing = రోజువారీ సారాంశం
 
 journal.window.search.agent.note.transcript = నోట్ ట్రాన్స్క్రిప్ట్
 
@@ -5117,7 +5117,7 @@ journal.window.view.export.keywords = ఎగుమతి, export, zip, డౌన
 
 journal.window.view.health.keywords = స్థితి, లోపాలు, ప్రాసెసింగ్, పని, సమస్య, చెడిపోయింది, నెమ్మదిగా, అప్‌డేట్, వెర్షన్
 
-journal.window.view.home.keywords = ఈ రోజు, హోమ్, నిన్న, సారాంశం, వారం
+journal.window.view.home.keywords = ఈ రోజు, హోమ్, నిన్న, రోజువారీ సారాంశం, సారాంశం, వారం
 
 journal.window.view.import.keywords = దిగుమతి, అప్‌లోడ్, chatgpt, claude, gemini, క్యాలెండర్, నోట్‌లు, strava, ఫైల్, చేర్చండి
 
@@ -5411,9 +5411,9 @@ journal.window.home.originals.copy.card.subhead.retention = మీ { $settings_s
 
 journal.window.home.shape.suggestions.review = సమీక్షించడానికి సూచనలు
 
-journal.window.home.week.peek.open.briefing = బ్రీఫింగ్ తెరవండి →
+journal.window.home.week.peek.open.briefing = రోజువారీ సారాంశం తెరవండి →
 
-journal.window.home.week.peek.open.briefing.accessible.name = { $day } కోసం బ్రీఫింగ్ తెరవండి
+journal.window.home.week.peek.open.briefing.accessible.name = { $day } కోసం రోజువారీ సారాంశం తెరవండి
 
 journal.window.search.hit.also.matched = ఇక్కడ ఇవి కూడా సరిపోలాయి: { $kinds }
 

@@ -2682,7 +2682,6 @@
           }
         ],
         "sections": {
-          "needs_attention": "- reply to sam",
           "yesterday": "- shipped the thing\n- 7"
         }
       },
@@ -3143,7 +3142,7 @@
         "output": [
           {
             "href": "/app/sol/20260513#morning_briefing",
-            "text": "2 daily briefing runs didn't finish."
+            "text": "2 daily summary runs didn't finish."
           }
         ]
       },

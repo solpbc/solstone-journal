@@ -1,5 +1,5 @@
 {
-  "description": "Weekly reflection peek briefing in the journal's home view.",
+  "description": "Weekly reflection peek caption naming the daily summary in the journal's home view.",
   "context": "Journal window, home view. Weekly reflection peek briefing.",
   "bundles": [
     "journal-window"
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "4ad8ad7a270d63a6015c55395bd03a54bb2db15d77e26121334d75e292635cab",
+  "source_revision": "db5814b5bed84eb8f96661afad83ab0d9b3403d5db9a66cceca334670699cd41",
   "max_length": 66,
   "risk": "routine",
   "auto_merge": true,

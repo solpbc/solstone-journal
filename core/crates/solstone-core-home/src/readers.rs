@@ -576,17 +576,17 @@ pub fn morning_briefing_path(context: &HomeContext, day: &str) -> Option<std::pa
     )
 }
 
-/// Load only a briefing document with the required root keys.
+/// Load only a daily summary document with the required root keys.
 pub fn load_briefing(context: &HomeContext, day: &str) -> Option<Value> {
     let briefing = read_json_value(&morning_briefing_path(context, day)?)?;
     let object = briefing.as_object()?;
-    ["metadata", "yesterday", "needs_attention"]
+    ["metadata", "yesterday"]
         .iter()
         .all(|key| object.contains_key(*key))
         .then_some(briefing)
 }
 
-/// Render the non-empty briefing sections without reading the filesystem.
+/// Render the non-empty daily summary sections without reading the filesystem.
 pub fn render_briefing_sections(briefing: &Value) -> BTreeMap<String, String> {
     let mut sections = BTreeMap::new();
     let yesterday = briefing
@@ -603,32 +603,7 @@ pub fn render_briefing_sections(briefing: &Value) -> BTreeMap<String, String> {
     if !yesterday.is_empty() {
         sections.insert("yesterday".to_owned(), yesterday);
     }
-    let needs = briefing_needs_items(briefing)
-        .into_iter()
-        .filter_map(|item| {
-            item.get("text")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|text| !text.is_empty())
-                .map(|text| format!("- {text}"))
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-    if !needs.is_empty() {
-        sections.insert("needs_attention".to_owned(), needs);
-    }
     sections
-}
-
-pub fn briefing_needs_items(briefing: &Value) -> Vec<Value> {
-    briefing
-        .get("needs_attention")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter(|value| value.is_object())
-        .cloned()
-        .collect()
 }
 /// Report briefing existence, validity, and optional generated label.
 pub fn briefing_freshness(context: &HomeContext, day: &str) -> Value {
@@ -2125,7 +2100,7 @@ mod tests {
         write(
             root.path(),
             "chronicle/20260601/talents/morning_briefing.json",
-            r#"{"metadata":{"generated":"current_shape"},"yesterday":[],"needs_attention":[]}"#,
+            r#"{"metadata":{"generated":"current_shape"},"yesterday":[]}"#,
         );
         assert_eq!(
             load_briefing(&context, "20260602").unwrap()["metadata"]["generated"],
@@ -2138,21 +2113,17 @@ mod tests {
         write(
             root.path(),
             "chronicle/20260601/talents/morning_briefing.json",
-            r#"{"metadata":{"generated":"2026-06-02T07:05:00-06:00"},"yesterday":[],"needs_attention":[]}"#,
+            r#"{"metadata":{"generated":"2026-06-02T07:05:00-06:00"},"yesterday":[]}"#,
         );
         assert_eq!(
             briefing_freshness(&context, "20260602"),
             json!({"exists":true,"valid":true,"generated_label":"1:05pm"})
         );
         assert_eq!(
-            briefing_needs_items(&json!({"needs_attention":[{},"bad"]})),
-            vec![json!({})]
-        );
-        assert_eq!(
             render_briefing_sections(
                 &json!({"yesterday":["done"],"needs_attention":[{"text":"act"}]})
-            )["yesterday"],
-            "- done"
+            ),
+            BTreeMap::from([("yesterday".to_owned(), "- done".to_owned())])
         );
     }
 
@@ -2694,10 +2665,7 @@ mod tests {
         let rendered = render_briefing_sections(
             &json!({"yesterday":[""],"forward_look":["next"],"your_day":[{"start":"9:00","end":"9:00","text":"meeting"}],"reading":[{"facet":"work","summary":"read"}],"needs_attention":[{"text":"act"}]}),
         );
-        assert_eq!(
-            rendered.into_iter().collect::<Vec<_>>(),
-            vec![("needs_attention".to_owned(), "- act".to_owned())]
-        );
+        assert!(rendered.is_empty(), "{rendered:?}");
     }
 
     #[test]

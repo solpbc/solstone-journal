@@ -964,7 +964,7 @@
       "agent": "morning_briefing",
       "chunks": [
         {
-          "markdown": "## Yesterday\n\nNothing to report.\n\n## Needs Attention\n\nNothing to report.",
+          "markdown": "## Yesterday\n\nNothing to report.",
           "source": {
             "greeting": "Morning",
             "sections": [

@@ -4726,7 +4726,7 @@ journal.window.map.time.since = ab { $start }
 
 journal.window.map.time.until = bis { $end }
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = ein ausgeblendeter Ort erscheint nicht auf der Karte. dein Journal lässt ihn aus, wenn es festhält, wo du an einem Tag warst: in der Suche, für verbundene Agenten und in Aktivitäten. auch neue Tagesbriefings lassen ihn aus.
+journal.window.map.visible.text.a.hidden.place.is.off.the = ein ausgeblendeter Ort erscheint nicht auf der Karte. dein Journal lässt ihn aus, wenn es festhält, wo du an einem Tag warst: in der Suche, für verbundene Agenten und in Aktivitäten. auch neue Tagesübersichten lassen ihn aus.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = ein Ort fasst gemeldete Besuche oder Aufenthalte an zwei verschiedenen Tagen zusammen, wenn sie nah genug beieinanderliegen. ungefähre Ortsdaten ergeben nie einen Ort.
 

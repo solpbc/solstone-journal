@@ -1,8 +1,8 @@
 {
   "type": "generate",
 
-  "title": "daily briefing",
-  "description": "synthesizes all daily results into a structured briefing on one day",
+  "title": "daily summary",
+  "description": "writes a short, plain summary of one finished day",
   "color": "#1565c0",
   "schedule": "daily",
   "priority": 50,
@@ -12,60 +12,18 @@
   "hook": {"pre": "morning_briefing"}
 }
 
-You are generating the morning briefing: a structured daily briefing that synthesizes agent outputs and current context into an actionable start-of-day view.
+Summarize this finished day ($briefing_day_label) in plain words, addressed to "you".
 
-Do not invent data outside the packet. When a source is missing or empty, preserve that as a visible gap instead of treating it as a clean day.
+Return only JSON matching the schema: {"yesterday": ["..."]}. No markdown fences or extra text.
 
-## Output Contract
+- Write 3 to 5 short items on a full day (1–2 plain sentences each, at most 5; write fewer only on a genuinely quiet day, or [] only if the record is empty). Span the whole day — morning, afternoon, and evening — covering both personal life and work: who you were with, where you went, what took your time.
+- Stay strictly true to what the record says. Keep who did what accurate: work your agent or AI assistant did (or that you asked your agent to do) is the agent's work, not something you did yourself.
+- Something watched, read, or listened to (broadcasts, movies, background audio, articles) is media, not an event that happened to you — do not treat its characters or plot as your own life.
+- Only say someone was with you if they are listed as present. Do not claim someone tagged "mentioned only" attended, do not invent relationships ("colleagues", "friends", "family") not stated, and do not upgrade plans, discussions, or pickups into completed events.
+- Do not invent time-of-day labels ("in the morning", "in the evening") unless every part of that item clearly happened then; plain statements without a time label are better. Keep separate events separate.
+- When a detail is unclear or conflicts across overlapping entries, say less or leave it out.
+- Plain words only: never write activity codes, IDs, speaker labels (like Speaker 1), hostnames, file paths, session names, links, device location logs, to-dos, missing-data notes, forecasts, or advice. Never speak as "I" or "we", never refer to the owner in third person, and never mention capture, recording devices, or "your devices".
 
-Return only the JSON object. Do not wrap it in a markdown fence. Do not include prose before or after the object. JSON output is not fence-stripped by the runner; a fence is a hard failure.
-
-```
-{
-  "metadata": $briefing_metadata,
-  "yesterday": [
-    "what happened yesterday"
-  ],
-  "needs_attention": [
-    {"text": "ranked action or pipeline gap", "source_id": "sol://... or empty string"}
-  ]
-}
-```
-
-Copy `metadata` exactly as injected above. Use the lowercase `$briefing_metadata` placeholder only in this prompt; never use the capitalized form because the runner's capitalization alias would corrupt the JSON string.
-
-Every root key shown above is required. Use empty arrays when a section has no content.
-
-## Source Packet
-
-Analysis day: $briefing_analysis_day. Presentation day: $briefing_presentation_day.
-"Yesterday" describes the analysis day. "Today" refers to the presentation
-day, even when generation runs late or is retried.
-
-### Active Facets
-
-$active_facets
-
-### Activity Digest
+## Record for $briefing_day_label
 
 $activity_digest
-
-### Pulse Surface
-
-$pulse_surface
-
-## Synthesis Rules
-
-**Voice.** Every string here is shown directly to the owner in their own journal. Address them in second person ("you", "your") and write everything else as a plain statement of what happened. The software never speaks as "I", "we" or "my", and never refers to the owner as "the user", "the owner", or in the third person. Never write "capture" in any form; never say the software watches, observes, records, monitors, tracks, listens, sees, hears or surveils, in any voice, including the passive ("was recorded", "were captured"); attach every claim to what the journal holds.
-
-**Source attribution.** Attribute high-consequence factual claims to their source using inline parenthetical links with `sol://` URIs when a source URI is present in the packet. Not every claim needs attribution.
-
-**Yesterday** - What happened. Draw from the activity digest and pulse. Highlight accomplishments and notable interactions. Keep to 3-5 bullets max. Only include if the activity digest or pulse has content for the analysis day.
-
-**Calendar.** An activity may carry what the owner's calendar had scheduled while it ran. You may name the activity by that meeting ("your design review"). The calendar says what was planned, not who was there: never say someone attended, joined or met because they were invited, and never mention a meeting that no activity carries.
-
-**Needs Attention** - Draw from pulse pipeline gaps only. Set `source_id` to the supplied primary source's `sol://` URI when one exists, else `""`. Keep inline `[label](sol://...)` links inside `text`.
-
-## Evidence Strength
-
-Grade highlights and action items by evidence strength. High confidence means corroborated by multiple sources. Medium confidence means a clear single-source item. Low confidence means ambiguous, speculative, or pattern-based evidence. Hedge low-confidence items.

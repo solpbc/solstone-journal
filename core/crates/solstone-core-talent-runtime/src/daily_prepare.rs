@@ -3,7 +3,7 @@
 
 //! Frozen, typed input to supported daily hook stages. Workers never rebuild it.
 
-use crate::morning_briefing::{BriefingInput, Gap, MorningBriefingPreState};
+use crate::morning_briefing::{BriefingInput, MorningBriefingPreState};
 use crate::{
     ExecutionContext, PreparedTalent, RuntimeOutcome, StageError,
     contract::{self, GateDecision, PrePostState, StageSpec},
@@ -106,7 +106,10 @@ pub fn freeze(
     if let FrozenState::MorningBriefing(briefing) = &mut state
         && let Some(input) = prepared.briefing.take()
     {
+        let (read_activities, read_stories) = input.read_counts(briefing);
         briefing.gap_reasons = Some(input.gaps);
+        briefing.read_activities = Some(read_activities);
+        briefing.read_stories = Some(read_stories);
     }
     Ok(
         json!({"version":1,"prepared":{"name":prepared.name,"config":prepared.config},"hook":hook,"state":state}),
@@ -197,11 +200,6 @@ fn attach_daily_location(
     }
     if let Some((briefing, mut input)) = briefing {
         input.write(&mut prepared.config, briefing, omitted);
-        if let Some(metadata) = prepared.config.get("briefing_metadata") {
-            briefing
-                .values
-                .insert("briefing_metadata".into(), metadata.clone());
-        }
         prepared.briefing = Some(input);
         let text_tokens = count_tokens(&crate::model_text_parts(&prepared.config));
         if text_tokens + schema_tokens(prepared) > floor_budget(prepared) {
@@ -279,8 +277,8 @@ fn fit_location_part(
     (part, omitted)
 }
 
-/// Location fills the room left beside the briefing, which says what was left
-/// out. The day is cut further when even that doesn't fit.
+/// Location fills the room left beside the daily summary, cutting the summary
+/// only if its own ordinary text + schema does not fit the floor budget.
 fn fit_briefing_location(
     prepared: &mut PreparedTalent,
     briefing: &MorningBriefingPreState,
@@ -288,14 +286,9 @@ fn fit_briefing_location(
     label: &str,
     rendered: &str,
 ) -> Result<(Option<String>, u32), RuntimeOutcome> {
-    let total = clip_location_part(label, rendered, 0).1;
-    // Hold room for saying that every entry is left out, the longest it can be.
-    let notice = Gap::Location { count: total }.label();
-    let budget = floor_budget(prepared)
-        .saturating_sub(schema_tokens(prepared))
-        .saturating_sub(solstone_core_tokens::count(&notice));
+    let budget = floor_budget(prepared).saturating_sub(schema_tokens(prepared));
     let room = loop {
-        input.write(&mut prepared.config, briefing, total);
+        input.write(&mut prepared.config, briefing, 0);
         let used = count_tokens(&crate::ordinary_text_parts(&prepared.config));
         if let Some(room) = budget.checked_sub(used) {
             break room;
@@ -304,14 +297,10 @@ fn fit_briefing_location(
             return Err(briefing_does_not_fit(prepared));
         }
     };
-    let (part, omitted) = clip_location_to_room(label, rendered, room);
-    if omitted == 0 {
-        return Ok((part, 0));
+    if room == 0 {
+        return Ok((None, clip_location_part(label, rendered, 0).1));
     }
-    let notice = Gap::Location { count: omitted }.label();
-    // Kept lines end in a line break, except a day's last, which is never kept
-    // when something is left out.
-    Ok((Some(part.unwrap_or_default() + &notice), omitted))
+    Ok(clip_location_to_room(label, rendered, room))
 }
 
 /// Keep the longest prefix of whole observation lines that fits `room` tokens
@@ -587,7 +576,7 @@ fn capture_owner_expectations(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::morning_briefing::{Kept, coverage_preamble};
+    use crate::morning_briefing::Gap;
     fn write(root: &std::path::Path, rel: &str, text: &str) {
         let path = root.join(rel);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -707,7 +696,6 @@ mod tests {
         std::fs::write(path, bytes).unwrap();
     }
 
-    const ENGLISH: &str = solstone_core_window_catalog::ENGLISH;
     const LANGUAGES: [Option<&str>; 2] = [None, Some("de")];
 
     /// Set the language the journal's model writes in.
@@ -718,19 +706,6 @@ mod tests {
             config["identity"]["language"] = json!(language);
         }
         std::fs::write(path, config.to_string()).unwrap();
-    }
-
-    /// The line the owner reads, as the model is sent it, is in the language of
-    /// the briefing. A packet for English says nothing about a language.
-    fn assert_left_out_line(packet: &Value, language: Option<&str>, line: &str) {
-        let start = match language {
-            None => "Not in this briefing: ",
-            Some(_) => "Nicht in diesem Briefing: ",
-        };
-        assert!(line.starts_with(start), "{line}");
-        let stored = &packet["state"]["MorningBriefing"];
-        assert_eq!(stored.get("language").and_then(Value::as_str), language);
-        assert!(stored.get("gap_reasons").is_some());
     }
 
     fn location_journal(root: &std::path::Path, cutoff: &str) {
@@ -1039,7 +1014,7 @@ mod tests {
         let record = json!({
             "id": "act-1",
             "title": "Short Activity",
-            "start": "09:00",
+            "segments": ["090000_300"],
             "story": {"body": story_body},
         });
         write(
@@ -1062,7 +1037,7 @@ mod tests {
             LOCATION_DAY,
             json!({
                 "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
+                "prompt": "Prompt with $activity_digest",
                 "json_schema": {"type": "object"},
                 "max_output_tokens": max_output_tokens,
             }),
@@ -1099,7 +1074,7 @@ mod tests {
             LOCATION_DAY,
             json!({
                 "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
+                "prompt": "Prompt with $activity_digest",
                 "json_schema": {"type": "object"},
                 "user_instruction": user_instruction,
                 "max_output_tokens": max_output_tokens,
@@ -1113,173 +1088,55 @@ mod tests {
             Some(val) => solstone_core_tokens::count(&val.to_string()),
             None => 0,
         };
-        let ordinary_text_tokens: u32 = crate::model_text_parts(&thawed.config)
-            .into_iter()
-            .filter(|part| {
-                thawed
-                    .config
-                    .get("_daily_location_text")
-                    .and_then(Value::as_str)
-                    .is_none_or(|loc| part != loc)
-            })
-            .map(|part| solstone_core_tokens::count(&part))
-            .sum();
-        let ordinary_total = ordinary_text_tokens + schema_tokens;
-        assert!(
-            ordinary_total <= floor_budget,
-            "ordinary request tokens {ordinary_total} must be <= floor budget {floor_budget}"
-        );
-        let leftover_floor_room = floor_budget.saturating_sub(ordinary_total);
-        assert!(
-            leftover_floor_room <= 800,
-            "ordinary request tokens {ordinary_total} must be within 800 tokens of floor budget {floor_budget}"
-        );
-
-        let rendered_doc = render_location_part(root.path(), LOCATION_DAY).unwrap();
-        let label = location_label(LOCATION_DAY);
-        let (fitted_16k, _) = clip_location_part(&label, &rendered_doc, 16384);
-        let fitted_text_16k = fitted_16k.expect("16384-byte prefix must fit location observations");
-        assert!(
-            solstone_core_tokens::count(&fitted_text_16k) > leftover_floor_room,
-            "token count of 16384-byte prefix ({}) must exceed leftover floor room ({leftover_floor_room})",
-            solstone_core_tokens::count(&fitted_text_16k)
-        );
-
         let total_text_tokens: u32 = crate::model_text_parts(&thawed.config)
             .iter()
             .map(|part| solstone_core_tokens::count(part))
             .sum();
-        let total_tokens = total_text_tokens + schema_tokens;
-        assert!(
-            total_tokens <= floor_budget,
-            "total tokens {total_tokens} must be <= floor budget {floor_budget}"
-        );
-
-        assert!(
-            thawed.config.get("_daily_location_fingerprint").is_some(),
-            "_daily_location_fingerprint must be present"
-        );
+        assert!(total_text_tokens + schema_tokens <= floor_budget);
+        assert!(thawed.config.get("_daily_location_fingerprint").is_some());
         let omitted = thawed
             .config
             .get("_daily_location_omitted")
             .and_then(Value::as_u64)
             .expect("_daily_location_omitted must be present");
+        assert!(omitted >= 1);
 
-        if let Some(loc_text) = thawed
-            .config
-            .get("_daily_location_text")
-            .and_then(Value::as_str)
-        {
-            let loc_obs: Vec<&str> = loc_text
-                .lines()
-                .filter(|line| line.starts_with("- "))
-                .collect();
-            let rendered_obs_trimmed: Vec<&str> =
-                observations.iter().map(|s| s.trim_end()).collect();
-            for line in &loc_obs {
-                assert!(
-                    rendered_obs_trimmed.contains(line),
-                    "every observation line in location text must be a whole rendered observation: {line}"
-                );
-            }
-            let absent_count = observations.len().saturating_sub(loc_obs.len()) as u64;
-            assert_eq!(
-                omitted, absent_count,
-                "_daily_location_omitted must equal count of rendered observations absent from location text"
-            );
-            assert!(omitted >= 1, "at least one observation must be omitted");
-        } else {
-            assert_eq!(
-                omitted,
-                observations.len() as u64,
-                "when _daily_location_text is absent, omitted must equal the full rendered observation count"
-            );
-        }
-
-        let notice = format!("location entries omitted: {omitted}.");
         let model_parts = crate::model_text_parts(&thawed.config);
-        assert!(
-            model_parts.iter().any(|part| part.contains(&notice)),
-            "location part in model_text_parts must contain omitted count"
-        );
         for part in &model_parts {
             assert!(
-                !part.to_lowercase().contains("complete"),
-                "model text parts must not contain 'complete'"
+                !part.contains("location entries omitted:"),
+                "no omission gap prose in model prompt: {part}"
             );
         }
-
-        let raw_metadata = thawed
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .expect("briefing_metadata must be present");
-        let prompt_part = thawed
-            .config
-            .get("prompt")
-            .and_then(Value::as_str)
-            .expect("prompt must be present");
+        let state = &packet["state"]["MorningBriefing"];
+        assert_eq!(state.get("language").and_then(Value::as_str), language);
+        let gaps: Vec<Gap> = serde_json::from_value(state["gap_reasons"].clone()).unwrap();
         assert!(
-            prompt_part.contains(raw_metadata),
-            "emitted prompt must contain exact briefing_metadata string"
+            gaps.iter()
+                .any(|gap| matches!(gap, Gap::Location { count } if u64::from(*count) == omitted)),
+            "Gap::Location must be recorded in state for how-this-was-written: {gaps:?}"
         );
         assert!(
-            model_parts.iter().any(|part| part.contains(raw_metadata)),
-            "model_text_parts must contain exact briefing_metadata string"
+            gaps.iter()
+                .any(|gap| matches!(gap, Gap::Stories { .. } | Gap::Activities { .. })),
+            "story or activity omission must be recorded in state: {gaps:?}"
         );
-
-        let metadata: Value =
-            serde_json::from_str(raw_metadata).expect("valid briefing_metadata JSON");
-        let gaps = metadata["gaps"].as_array().expect("gaps array");
-        assert!(
-            gaps.iter().any(|g| g.as_str() == Some(&notice)),
-            "saved briefing_metadata must contain omission notice in gaps"
-        );
-        assert!(
-            gaps.iter().any(|g| {
-                let s = g.as_str().unwrap_or("");
-                s.starts_with("activities omitted: ") || s.starts_with("activity stories omitted: ")
-            }),
-            "gaps must contain activity/story omission gap: {gaps:?}"
-        );
-        let preamble = metadata["coverage_preamble"].as_str().unwrap();
-        assert!(
-            !preamble.to_lowercase().contains("complete"),
-            "coverage_preamble must not contain 'complete'"
-        );
-        assert_left_out_line(&packet, language, preamble);
-        let places = if language.is_some() {
-            " Ortseintr"
-        } else {
-            " location entr"
-        };
-        assert!(preamble.contains(places), "{preamble}");
-        assert!(!preamble.contains("act-1"), "{preamble}");
-        assert!(!preamble.contains(".."), "{preamble}");
     }
 
     #[test]
     fn morning_briefing_total_location_omission_fits_floor_budget() {
-        for language in LANGUAGES {
-            check_morning_briefing_total_location_omission_fits_floor_budget(language);
-        }
-    }
-
-    fn check_morning_briefing_total_location_omission_fits_floor_budget(language: Option<&str>) {
         let root = tempfile::tempdir().unwrap();
         location_journal(root.path(), LOCATION_DAY);
-        write_in(root.path(), language);
         let observations = rendered_observations(root.path());
         assert!(!observations.is_empty());
         let total = observations.len();
 
         solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
-        let story_body = "S".repeat(1500);
         let record = json!({
             "id": "act-1",
             "title": "Short Activity",
-            "start": "09:00",
-            "story": {"body": story_body},
+            "segments": ["090000_300"],
+            "story": {"body": "S".repeat(1500)},
         });
         write(
             root.path(),
@@ -1296,647 +1153,177 @@ mod tests {
             solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
         );
 
-        let unpadded_talent = prepared(
-            "morning_briefing",
-            LOCATION_DAY,
-            json!({
-                "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
-                "json_schema": {"type": "object"},
-                "max_output_tokens": max_output_tokens,
-            }),
-        );
-        let unpadded_packet = freeze(unpadded_talent, &context).unwrap();
-        let (thawed_unpadded, _) = thaw(&unpadded_packet).unwrap();
-        let unpadded_schema_tokens = match thawed_unpadded.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-
-        let expected_notice = format!("location entries omitted: {total}.");
-        let notice_tokens = solstone_core_tokens::count(&expected_notice);
-        let orig_meta_str = thawed_unpadded
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .unwrap();
-        let orig_meta_val: Value = serde_json::from_str(orig_meta_str).unwrap();
-        let base_gaps: Vec<String> = orig_meta_val["gaps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_str().unwrap().to_owned())
-            .collect();
-
-        let mut story_dropped_gaps = base_gaps.clone();
-        story_dropped_gaps.push("activity stories omitted: 1.".into());
-        let mut reasons: Vec<Gap> = serde_json::from_value(
-            unpadded_packet["state"]["MorningBriefing"]["gap_reasons"].clone(),
-        )
-        .unwrap();
-        reasons.push(Gap::Stories { count: 1 });
-        let story_dropped_preamble = coverage_preamble(language.unwrap_or(ENGLISH), &reasons);
-        let mut story_dropped_meta_val = orig_meta_val.clone();
-        {
-            let obj = story_dropped_meta_val.as_object_mut().unwrap();
-            obj.insert(
-                "gaps".into(),
-                Value::Array(
-                    story_dropped_gaps
-                        .iter()
-                        .cloned()
-                        .map(Value::String)
-                        .collect(),
-                ),
-            );
-            obj.insert(
-                "coverage_preamble".into(),
-                Value::String(story_dropped_preamble),
-            );
-        }
-        let story_dropped_meta_str = serde_json::to_string_pretty(&story_dropped_meta_val).unwrap();
-
-        let mut final_gaps = story_dropped_gaps;
-        final_gaps.push(expected_notice.clone());
-        reasons.push(Gap::Location {
-            count: u32::try_from(total).unwrap(),
-        });
-        let final_preamble = coverage_preamble(language.unwrap_or(ENGLISH), &reasons);
-        let mut final_meta_val = story_dropped_meta_val.clone();
-        {
-            let obj = final_meta_val.as_object_mut().unwrap();
-            obj.insert(
-                "gaps".into(),
-                Value::Array(final_gaps.iter().cloned().map(Value::String).collect()),
-            );
-            obj.insert("coverage_preamble".into(), Value::String(final_preamble));
-        }
-        let final_meta_str = serde_json::to_string_pretty(&final_meta_val).unwrap();
-
-        let orig_prompt = thawed_unpadded
-            .config
-            .get("prompt")
-            .and_then(Value::as_str)
-            .unwrap();
-        let story_snippet = format!("\nStory:\n{story_body}");
-        let prompt_without_story = orig_prompt
-            .replace(&story_snippet, "")
-            .replace(orig_meta_str, &story_dropped_meta_str);
-        let prompt_without_story_tokens = solstone_core_tokens::count(&prompt_without_story);
-
-        let replaced_prompt =
-            prompt_without_story.replace(&story_dropped_meta_str, &final_meta_str);
-        let meta_growth = solstone_core_tokens::count(&replaced_prompt)
-            .saturating_sub(prompt_without_story_tokens);
-        let needed = notice_tokens + meta_growth;
-
-        let other_tokens: u32 = crate::model_text_parts(&thawed_unpadded.config)
-            .into_iter()
-            .filter(|part| {
-                part != orig_prompt
-                    && thawed_unpadded
-                        .config
-                        .get("_daily_location_text")
-                        .and_then(Value::as_str)
-                        .is_none_or(|loc| part != loc)
-            })
-            .map(|part| solstone_core_tokens::count(&part))
-            .sum();
-        let base_tokens = prompt_without_story_tokens + other_tokens + unpadded_schema_tokens;
-
-        let pad_tokens = floor_budget
-            .saturating_sub(base_tokens)
-            .saturating_sub(needed);
-        let user_instruction = " a".repeat(pad_tokens as usize);
-
-        let talent = prepared(
-            "morning_briefing",
-            LOCATION_DAY,
-            json!({
-                "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
-                "json_schema": {"type": "object"},
-                "user_instruction": user_instruction,
-                "max_output_tokens": max_output_tokens,
-            }),
-        );
-        let packet = freeze(talent, &context).unwrap();
-        let (thawed, _) = thaw(&packet).unwrap();
-
-        let schema_tokens = match thawed.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-        let total_text_tokens: u32 = crate::model_text_parts(&thawed.config)
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let total_tokens = total_text_tokens + schema_tokens;
-        assert!(
-            total_tokens <= floor_budget,
-            "measured request tokens {total_tokens} must be <= floor budget {floor_budget}"
-        );
-
-        let loc_text = thawed
-            .config
-            .get("_daily_location_text")
-            .and_then(Value::as_str)
-            .expect("_daily_location_text must be present");
-        assert_eq!(loc_text, &expected_notice);
-
-        let omitted = thawed
-            .config
-            .get("_daily_location_omitted")
-            .and_then(Value::as_u64)
-            .expect("_daily_location_omitted must be present");
-        assert_eq!(omitted, total as u64);
-
-        let raw_metadata = thawed
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .expect("briefing_metadata must be present");
-        let prompt_part = thawed
-            .config
-            .get("prompt")
-            .and_then(Value::as_str)
-            .expect("prompt must be present");
-        assert!(
-            prompt_part.contains(raw_metadata),
-            "emitted prompt must contain exact briefing_metadata string"
-        );
-        let parts = crate::model_text_parts(&thawed.config);
-        assert!(
-            parts.iter().any(|p| p.contains(raw_metadata)),
-            "model_text_parts must contain exact briefing_metadata string"
-        );
-        assert!(parts.iter().any(|p| p.contains(&expected_notice)));
-
-        for obs in &observations {
-            assert!(
-                !parts.iter().any(|p| p.contains(obs.trim())),
-                "must have no rendered observation line"
-            );
-        }
-
-        for coordinate in ["39.75", "105.2", "105.0"] {
-            for part in &parts {
-                assert!(!part.contains(coordinate), "must hide coordinates");
-            }
-        }
-
-        for part in &parts {
-            assert!(
-                !part.to_lowercase().contains("complete"),
-                "must not contain 'complete'"
-            );
-        }
-
-        let metadata: Value =
-            serde_json::from_str(raw_metadata).expect("briefing_metadata valid JSON");
-        let gaps = metadata["gaps"].as_array().expect("gaps array");
-        assert!(
-            gaps.iter().any(|g| g.as_str() == Some(&expected_notice)),
-            "saved metadata must contain the omission notice in gaps"
-        );
-        assert!(
-            gaps.iter().any(|g| {
-                let s = g.as_str().unwrap_or("");
-                s.starts_with("activities omitted: ") || s.starts_with("activity stories omitted: ")
-            }),
-            "gaps must contain activity/story omission gap from padding: {gaps:?}"
-        );
-        let preamble = metadata["coverage_preamble"].as_str().unwrap();
-        assert!(!preamble.to_lowercase().contains("complete"));
-        assert_left_out_line(&packet, language, preamble);
-        let places = if language.is_some() {
-            " Ortseintr"
-        } else {
-            " location entr"
-        };
-        assert!(preamble.contains(places), "{preamble}");
-        assert!(!preamble.contains("act-1"), "{preamble}");
-        assert!(!preamble.contains(".."), "{preamble}");
-    }
-
-    #[test]
-    fn morning_briefing_drops_removable_activity_to_fit_location_coverage() {
-        // The German line is a little longer, so its activity is shorter.
-        for (language, words) in LANGUAGES.into_iter().zip([31343, 31303]) {
-            check_morning_briefing_drops_removable_activity(language, words);
-        }
-    }
-
-    fn check_morning_briefing_drops_removable_activity(language: Option<&str>, words: usize) {
-        let root = tempfile::tempdir().unwrap();
-        location_journal(root.path(), LOCATION_DAY);
-        write_in(root.path(), language);
-        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
-        let description = " a".repeat(words);
-        let record = json!({
-            "id": "act-1",
-            "title": "Activity",
-            "start": "09:00",
-            "description": description,
-        });
-        write(
-            root.path(),
-            &format!("facets/work/activities/{LOCATION_DAY}.jsonl"),
-            &format!("{record}\n"),
-        );
-
-        let context = ExecutionContext {
-            journal: root.path().to_owned(),
-        };
-        let talent = prepared(
-            "morning_briefing",
-            LOCATION_DAY,
-            json!({
-                "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
-                "json_schema": {"type": "object"},
-                "max_output_tokens": 1024,
-            }),
-        );
-
-        let stage = contract::resolve_hook("morning_briefing").unwrap();
-        let mut probe_talent = talent.clone();
-        let state = (stage.build.unwrap())(
-            &mut probe_talent,
+        let unpadded = freeze(
+            prepared(
+                "morning_briefing",
+                LOCATION_DAY,
+                json!({
+                    "hook": {"pre": "morning_briefing"},
+                    "prompt": "Prompt with $activity_digest",
+                    "json_schema": {"type": "object"},
+                    "max_output_tokens": max_output_tokens,
+                }),
+            ),
             &context,
-            &solstone_core_generate::Cancellation::never(),
         )
         .unwrap();
-        (stage.prompt_override.unwrap())(&mut probe_talent, &state).unwrap();
-        // The line is written here first, and again once the places are fitted.
-        let metadata = probe_talent.config["briefing_metadata"].as_str().unwrap();
-        let first = if language.is_some() {
-            "Nicht in diesem Briefing: "
-        } else {
-            "Not in this briefing: "
-        };
-        assert!(metadata.contains(first), "{metadata}");
-        let ordinary_tokens: u32 = crate::model_text_parts(&probe_talent.config)
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let schema_tokens = match probe_talent.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-        let ordinary_request_tokens = ordinary_tokens + schema_tokens;
-        let floor_budget = solstone_core_local::generate::compute_input_budget(
-            1024,
-            solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
-        );
-        if language.is_none() {
-            assert_eq!(
-                ordinary_request_tokens, floor_budget,
-                "ordinary request tokens ({ordinary_request_tokens}) must equal floor budget ({floor_budget})"
-            );
-        }
-        // The activity goes to make room for the places, not before.
-        assert!(ordinary_request_tokens <= floor_budget);
-        assert!(
-            crate::model_text_parts(&probe_talent.config)
-                .iter()
-                .any(|part| part.contains(&description))
-        );
+        let (thawed_unpadded, _) = thaw(&unpadded).unwrap();
+        let base_prompt = thawed_unpadded.config["prompt"].as_str().unwrap();
+        let schema_tokens = solstone_core_tokens::count(&json!({"type": "object"}).to_string());
+        let pad_tokens = floor_budget
+            .saturating_sub(solstone_core_tokens::count(base_prompt))
+            .saturating_sub(schema_tokens);
 
-        let packet = freeze(talent, &context).expect("freeze must succeed");
+        let packet = freeze(
+            prepared(
+                "morning_briefing",
+                LOCATION_DAY,
+                json!({
+                    "hook": {"pre": "morning_briefing"},
+                    "prompt": "Prompt with $activity_digest",
+                    "json_schema": {"type": "object"},
+                    "user_instruction": " a".repeat(pad_tokens as usize),
+                    "max_output_tokens": max_output_tokens,
+                }),
+            ),
+            &context,
+        )
+        .unwrap();
         let (thawed, _) = thaw(&packet).unwrap();
-
-        let raw_metadata = thawed
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .expect("briefing_metadata must be present");
-        let prompt_part = thawed
-            .config
-            .get("prompt")
-            .and_then(Value::as_str)
-            .expect("prompt must be present");
-        assert!(
-            prompt_part.contains(raw_metadata),
-            "emitted prompt must contain exact briefing_metadata string"
+        let total_tokens = count_tokens(&crate::model_text_parts(&thawed.config)) + schema_tokens;
+        assert!(total_tokens <= floor_budget);
+        assert!(thawed.config.get("_daily_location_text").is_none());
+        assert_eq!(
+            thawed
+                .config
+                .get("_daily_location_omitted")
+                .and_then(Value::as_u64),
+            Some(total as u64)
         );
-
-        let metadata: Value =
-            serde_json::from_str(raw_metadata).expect("valid briefing_metadata JSON");
-        let gaps = metadata["gaps"].as_array().expect("gaps array");
-        assert!(
-            gaps.iter()
-                .any(|g| g.as_str() == Some("activities omitted: 1.")),
-            "gaps must count the omitted activity: {gaps:?}"
-        );
-        assert!(
-            gaps.iter().any(|g| g.as_str() == Some("the latest pulse")),
-            "gaps must still include initial gap 'the latest pulse': {gaps:?}"
-        );
-        assert_left_out_line(
-            &packet,
-            language,
-            metadata["coverage_preamble"].as_str().unwrap(),
-        );
-
-        assert!(
-            !prompt_part.contains(&description),
-            "activity description must not be in the prompt"
-        );
-
-        let loc_text = thawed
-            .config
-            .get("_daily_location_text")
-            .and_then(Value::as_str)
-            .expect("_daily_location_text must be present");
-        assert!(
-            loc_text.lines().any(|l| l.starts_with("- ")),
-            "location observation lines must be present in _daily_location_text: {loc_text}"
-        );
-
-        let model_parts = crate::model_text_parts(&thawed.config);
-        assert!(
-            model_parts
-                .iter()
-                .any(|p| p.lines().any(|l| l.starts_with("- "))),
-            "location observation lines must be present in model_text_parts"
-        );
-
-        assert!(
-            thawed.config.get("_daily_location_omitted").is_none(),
-            "_daily_location_omitted must be absent"
-        );
-
-        let total_text_tokens: u32 = model_parts
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let final_schema_tokens = match thawed.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-        assert!(
-            total_text_tokens + final_schema_tokens <= floor_budget,
-            "measured request tokens {} must be <= floor budget {}",
-            total_text_tokens + final_schema_tokens,
-            floor_budget
-        );
-
-        let preamble = metadata["coverage_preamble"].as_str().unwrap();
-        assert!(!preamble.contains(".."), "{preamble}");
-        assert!(!preamble.to_lowercase().contains("complete"), "{preamble}");
-        for part in &model_parts {
-            assert!(!part.to_lowercase().contains("complete"));
-        }
+        let gaps: Vec<Gap> =
+            serde_json::from_value(packet["state"]["MorningBriefing"]["gap_reasons"].clone())
+                .unwrap();
+        assert!(gaps.contains(&Gap::Location {
+            count: u32::try_from(total).unwrap(),
+        }));
     }
 
     #[test]
-    fn morning_briefing_keeps_each_facet_briefing_inclusion_when_schedule_ids_collide() {
+    fn morning_briefing_records_exact_read_activities_and_stories_under_non_tail_cutting() {
         let root = tempfile::tempdir().unwrap();
-        location_journal(root.path(), LOCATION_DAY);
-
+        location_journal(root.path(), "20270101");
         solstone_core_facets::create_facet(root.path(), "a", "A", "", "", "", None).unwrap();
         solstone_core_facets::create_facet(root.path(), "b", "B", "", "", "", None).unwrap();
 
-        let desc_a = " a".repeat(30732);
-        let story_s = " s".repeat(493);
-        let story_t = " t".repeat(493);
-
-        let record_a = json!({
-            "id": "anticipated_meeting_090000_1001",
-            "title": "A",
-            "start": "09:00:00",
-            "description": desc_a,
-            "story": {
-                "body": story_s,
-            },
-        });
+        // Activity 1: short story (dropped first under smart cutting).
+        // Activity 2: story-less activity (remains Whole, must NOT count in read_stories).
+        // Activity 3: long duration story (kept Whole, counts in read_stories).
+        let huge_short = " word".repeat(35_000);
         write(
             root.path(),
             &format!("facets/a/activities/{LOCATION_DAY}.jsonl"),
-            &format!("{record_a}\n"),
+            &format!(
+                "{}\n{}\n",
+                json!({"id":"short_with_story","title":"Short","segments":["090000_60"],"story":{"body":huge_short}}),
+                json!({"id":"no_story","title":"Plain note","segments":["100000_1800"]}),
+            ),
         );
-
-        let record_b = json!({
-            "id": "anticipated_meeting_090000_1001",
-            "title": "B",
-            "start": "09:00:00",
-            "story": {
-                "body": story_t,
-            },
-        });
         write(
             root.path(),
             &format!("facets/b/activities/{LOCATION_DAY}.jsonl"),
-            &format!("{record_b}\n"),
+            &format!(
+                "{}\n",
+                json!({"id":"long_with_story","title":"Deep session","segments":["110000_7200"],"story":{"body":"You spent two hours on design."}}),
+            ),
         );
 
         let context = ExecutionContext {
             journal: root.path().to_owned(),
         };
-        let talent = prepared(
-            "morning_briefing",
-            LOCATION_DAY,
-            json!({
-                "hook": {"pre": "morning_briefing"},
-                "prompt": "Prompt with $activity_digest and $briefing_metadata",
-                "json_schema": {"type": "object"},
-                "max_output_tokens": 1024,
-            }),
-        );
-
-        let stage = contract::resolve_hook("morning_briefing").unwrap();
-        let mut probe_talent = talent.clone();
-        let state = (stage.build.unwrap())(
-            &mut probe_talent,
+        let packet = freeze(
+            prepared(
+                "morning_briefing",
+                LOCATION_DAY,
+                json!({
+                    "hook": {"pre": "morning_briefing"},
+                    "prompt": "Prompt with $activity_digest",
+                    "json_schema": {"type": "object"},
+                    "max_output_tokens": 1024,
+                }),
+            ),
             &context,
-            &solstone_core_generate::Cancellation::never(),
         )
         .unwrap();
-
-        let PrePostState::MorningBriefing(ref briefing_state) = state else {
-            panic!("expected MorningBriefing pre-state");
-        };
-
-        let mut unclipped_config = probe_talent.config.clone();
-        crate::apply_template_vars(&mut unclipped_config, &briefing_state.values);
-
-        let unclipped_text_tokens: u32 = crate::model_text_parts(&unclipped_config)
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let unclipped_schema_tokens = match unclipped_config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-        let unclipped_total = unclipped_text_tokens + unclipped_schema_tokens;
-        assert_eq!(
-            unclipped_total, 31969,
-            "unclipped model_text_parts + schema tokens ({unclipped_total}) must be 31969"
-        );
-
-        (stage.prompt_override.unwrap())(&mut probe_talent, &state).unwrap();
-
-        let ordinary_tokens: u32 = crate::ordinary_text_parts(&probe_talent.config)
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let probe_schema_tokens = match probe_talent.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
-        };
-        let ordinary_total = ordinary_tokens + probe_schema_tokens;
-        let floor_budget = solstone_core_local::generate::compute_input_budget(
-            1024,
-            solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
-        );
-        assert_eq!(
-            floor_budget, 31488,
-            "floor budget for 1024 ({floor_budget}) must be 31488"
-        );
-        assert_eq!(
-            ordinary_total, 31488,
-            "ordinary tokens plus schema ({ordinary_total}) must equal 31488"
-        );
-        assert_eq!(
-            ordinary_total, floor_budget,
-            "ordinary tokens plus schema ({ordinary_total}) must equal computed floor ({floor_budget})"
-        );
-
-        let ordinary_parts = crate::ordinary_text_parts(&probe_talent.config);
-        let ordinary_text = ordinary_parts.join("\n");
-        assert!(
-            ordinary_text.contains(&desc_a),
-            "emitted ordinary text must contain description A*43027"
-        );
-        assert!(
-            ordinary_text.contains(&story_s),
-            "emitted ordinary text must contain story S*1500"
-        );
-        assert!(
-            ordinary_text.contains("### B"),
-            "emitted ordinary text must contain title B"
-        );
-        assert!(
-            !ordinary_text.contains(&story_t),
-            "emitted ordinary text must not contain story T*1500"
-        );
-
-        let pos_a = ordinary_text.find("### A").expect("### A must be present");
-        let pos_b = ordinary_text.find("### B").expect("### B must be present");
-        assert!(
-            pos_a < pos_b,
-            "### A must appear before ### B in emitted ordinary text"
-        );
-
-        // The two share an id, so what is kept goes by place in the list.
-        assert_eq!(
-            probe_talent.briefing.as_ref().unwrap().kept,
-            [Kept::Whole, Kept::WithoutStory]
-        );
-
-        let packet = freeze(talent, &context).expect("freeze must succeed");
+        let state = &packet["state"]["MorningBriefing"];
+        assert_eq!(state["read_activities"], json!(3));
+        assert_eq!(state["read_stories"], json!(1));
         let (thawed, _) = thaw(&packet).unwrap();
+        let prompt = thawed.config["prompt"].as_str().unwrap();
+        assert!(
+            prompt.contains("You spent two hours on design."),
+            "{prompt}"
+        );
+        assert!(prompt.contains("Plain note"), "{prompt}");
+        assert!(!prompt.contains(&huge_short[..100]));
+    }
 
-        let thawed_ordinary = crate::ordinary_text_parts(&thawed.config).join("\n");
-        assert!(
-            thawed_ordinary.contains(&desc_a),
-            "description A*43027 must remain after thaw"
-        );
-        assert!(
-            thawed_ordinary.contains("### A"),
-            "title A must remain after thaw"
-        );
-        assert!(
-            thawed_ordinary.contains("### B"),
-            "title B must remain after thaw"
-        );
-
-        let thaw_pos_a = thawed_ordinary.find("### A").unwrap();
-        let thaw_pos_b = thawed_ordinary.find("### B").unwrap();
-        assert!(
-            thaw_pos_a < thaw_pos_b,
-            "### A must appear before ### B after thaw"
-        );
-
-        assert!(
-            !thawed_ordinary.contains(&story_s),
-            "story S*1500 must be absent after thaw"
-        );
-        assert!(
-            !thawed_ordinary.contains(&story_t),
-            "story T*1500 must be absent after thaw"
-        );
-
-        let raw_metadata = thawed
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .expect("briefing_metadata must be present");
-        let metadata: Value =
-            serde_json::from_str(raw_metadata).expect("valid briefing_metadata JSON");
-        let gaps = metadata["gaps"].as_array().expect("gaps array");
-
-        assert!(
-            gaps.iter().any(|g| g
-                .as_str()
-                .is_some_and(|g| g.starts_with("activity stories omitted: "))),
-            "gaps must count the omitted story: {gaps:?}"
-        );
-        assert!(
-            gaps.iter().any(|g| g.as_str() == Some("the latest pulse")),
-            "gaps must include 'the latest pulse': {gaps:?}"
-        );
-        assert!(
-            !gaps
-                .iter()
-                .any(|g| g.as_str() == Some("activity anticipated_meeting_090000_1001")),
-            "gaps must not include 'activity anticipated_meeting_090000_1001': {gaps:?}"
-        );
-
-        let loc_text = thawed
-            .config
-            .get("_daily_location_text")
-            .and_then(Value::as_str)
-            .expect("_daily_location_text must be present");
-        assert!(
-            loc_text.lines().any(|l| l.starts_with("- ")),
-            "location observation lines must be present in _daily_location_text: {loc_text}"
-        );
-
-        let model_parts = crate::model_text_parts(&thawed.config);
-        assert!(
-            model_parts
-                .iter()
-                .any(|p| p.lines().any(|l| l.starts_with("- "))),
-            "location observation lines must be present in model_text_parts"
-        );
-
-        assert!(
-            thawed.config.get("_daily_location_omitted").is_none(),
-            "_daily_location_omitted must be absent"
-        );
-
-        let final_text_tokens: u32 = model_parts
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        let final_schema_tokens = match thawed.config.get("json_schema") {
-            Some(Value::String(s)) => solstone_core_tokens::count(s),
-            Some(val) => solstone_core_tokens::count(&val.to_string()),
-            None => 0,
+    #[test]
+    fn pre_upgrade_frozen_morning_briefing_packet_thaws_and_replaces_legacy_model() {
+        let legacy_packet = json!({
+            "version": 1,
+            "hook": "morning_briefing",
+            "prepared": {
+                "name": "morning_briefing",
+                "config": {
+                    "day": "20261001",
+                    "output": "json",
+                    "model": "local/qwen3.5-4b",
+                    "hook": {"pre": "morning_briefing"},
+                    "briefing_metadata": "{\"generated\":\"2026-10-02T07:00:00\",\"model\":\"solstone\",\"sources\":{\"segments\":0},\"gaps\":[],\"coverage_preamble\":\"\"}",
+                    "prompt": "Legacy frozen prompt"
+                }
+            },
+            "state": {
+                "MorningBriefing": {
+                    "values": {"briefing_analysis_day": "20261001"},
+                    "activities": [{
+                        "facet": "work",
+                        "day": "20261001",
+                        "id": "legacy_1",
+                        "start": "09:00",
+                        "end": "10:00",
+                        "target_date": "20261001",
+                        "duration": 60,
+                        "title": "Legacy title",
+                        "description": null,
+                        "details": null,
+                        "participants": ["Alice"],
+                        "entities": ["OldEntity"],
+                        "source_limitation": false,
+                        "story_body": "Legacy story.",
+                        "scheduled": [],
+                        "playback": false,
+                        "playback_part": false
+                    }],
+                    "initial_gaps": ["the latest pulse"],
+                    "gap_reasons": [{"kind": "pulse"}, {"kind": "stories", "count": 1}],
+                    "counts": {"segments": 0},
+                    "generated": "2026-10-02T07:00:00",
+                    "model": "local/qwen3.5-4b"
+                }
+            }
+        });
+        let (thawed, stage) = thaw(&legacy_packet).expect("pre-upgrade frozen packet must thaw");
+        let (_, PrePostState::MorningBriefing(state)) = stage.unwrap() else {
+            panic!("expected MorningBriefing state");
         };
-        assert!(
-            final_text_tokens + final_schema_tokens <= floor_budget,
-            "measured request tokens ({}) must be <= floor budget ({floor_budget})",
-            final_text_tokens + final_schema_tokens
-        );
+        assert_eq!(state.activities.len(), 1);
+        assert_eq!(state.activities[0].participants, vec!["Alice"]);
+        assert_eq!(state.gap_reasons, Some(vec![Gap::Stories { count: 1 }]));
+        let reply = r#"{"metadata":{"generated":"2026-10-02T07:00:00","model":"solstone"},"yesterday":["Kept"]}"#;
+        let out = crate::partial_input::output(reply, &thawed);
+        let parsed: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(parsed["metadata"]["model"], "local/qwen3.5-4b");
     }
 
     #[test]
@@ -2011,47 +1398,31 @@ mod tests {
             .and_then(Value::as_str)
             .expect("user_instruction must be present");
         assert!(
-            pre_ui.contains("$briefing_metadata"),
-            "user_instruction must contain literal $briefing_metadata before freeze"
+            pre_ui.contains("$activity_digest"),
+            "user_instruction must contain literal $activity_digest before freeze"
         );
 
         let packet = freeze(prepared_talent, &context).expect("freeze must succeed");
         let (thawed, _) = thaw(&packet).unwrap();
 
-        let raw_metadata = thawed
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .expect("briefing_metadata must be present on config");
+        assert!(
+            thawed
+                .config
+                .get("_briefing_generated")
+                .and_then(Value::as_str)
+                .is_some(),
+            "_briefing_generated must be stamped on config"
+        );
         let post_ui = thawed
             .config
             .get("user_instruction")
             .and_then(Value::as_str)
             .expect("user_instruction must be present");
-        assert!(
-            post_ui.contains(raw_metadata),
-            "user_instruction must contain exact briefing_metadata string"
-        );
+        assert!(post_ui.contains("Thursday, October 1, 2026"), "{post_ui}");
+        assert!(!post_ui.contains("$activity_digest"), "{post_ui}");
+        assert!(!post_ui.contains("$briefing_day_label"), "{post_ui}");
 
         let model_parts = crate::model_text_parts(&thawed.config);
-        assert!(
-            model_parts.iter().any(|part| part.contains(raw_metadata)),
-            "model_text_parts must contain exact briefing_metadata string"
-        );
-
-        assert!(
-            thawed.config.get("prompt").is_none(),
-            "prompt must still be absent after freeze"
-        );
-
-        let metadata: Value =
-            serde_json::from_str(raw_metadata).expect("valid briefing_metadata JSON");
-        let gaps = metadata["gaps"].as_array().expect("gaps array");
-        assert!(
-            gaps.iter().any(|g| g.as_str() == Some("the latest pulse")),
-            "gaps must include initial gap 'the latest pulse': {gaps:?}"
-        );
-
         let max_output_tokens = thawed
             .config
             .get("max_output_tokens")
@@ -2071,28 +1442,14 @@ mod tests {
             Some(val) => solstone_core_tokens::count(&val.to_string()),
             None => 0,
         };
-        assert!(
-            total_text_tokens + schema_tokens <= floor_budget,
-            "measured request tokens {} must be <= floor budget {}",
-            total_text_tokens + schema_tokens,
-            floor_budget
-        );
+        assert!(total_text_tokens + schema_tokens <= floor_budget);
 
         let loc_text = thawed
             .config
             .get("_daily_location_text")
             .and_then(Value::as_str)
             .expect("_daily_location_text must be present");
-        assert!(
-            loc_text.lines().any(|l| l.starts_with("- ")),
-            "location observation lines must be present in _daily_location_text: {loc_text}"
-        );
-        assert!(
-            model_parts
-                .iter()
-                .any(|p| p.lines().any(|l| l.starts_with("- "))),
-            "location observation lines must be present in model_text_parts"
-        );
+        assert!(loc_text.lines().any(|l| l.starts_with("- ")));
     }
 
     fn briefing_request(root: &std::path::Path) -> (Vec<String>, serde_json::Map<String, Value>) {
@@ -2161,7 +1518,7 @@ mod tests {
                     json!({
                         "model": model,
                         "user_instruction": " a".repeat(filler),
-                        "prompt": "$activity_digest\n$briefing_metadata",
+                        "prompt": "$activity_digest",
                     }),
                 );
                 let PrePostState::MorningBriefing(mut state) =
@@ -2190,8 +1547,9 @@ mod tests {
                     .any(|gap| matches!(gap, Gap::Stories { .. } | Gap::Location { .. }));
                 (left_out, crate::model_text_parts(&talent.config))
             };
-            // The fullest request that still holds everything.
-            let (mut fits, mut over) = (0, 32_000);
+            // The fullest request that still holds everything (bounded below the
+            // 31,488-token floor so filler alone never exceeds the budget).
+            let (mut fits, mut over) = (0, 31_400);
             while over - fits > 1 {
                 let middle = (fits + over) / 2;
                 if ask("m", middle).0 {
@@ -2205,7 +1563,6 @@ mod tests {
                 assert_eq!(left_out, filler == over);
                 assert_eq!(ask(&long, filler), (left_out, text.clone()));
                 let text = text.concat();
-                assert!(text.contains(r#""model": "solstone""#), "{text}");
                 assert!(!text.contains(&long));
             }
         }

@@ -1572,11 +1572,11 @@ journal.window.stats.backlog.reason.unattempted = ainda não examinado
 
 journal.window.stats.backlog.redo.cancel = deixar como está
 
-journal.window.stats.backlog.redo.confirm = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
+journal.window.stats.backlog.redo.confirm = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-journal.window.stats.backlog.redo.confirm.day = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
+journal.window.stats.backlog.redo.confirm.day = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
+journal.window.stats.backlog.redo.confirm.day.own.key = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] falta { $count } etapa

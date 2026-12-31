@@ -1307,7 +1307,7 @@ journal.window.search.agent.location = 位置情報
 
 journal.window.search.agent.memory = 記憶
 
-journal.window.search.agent.morning.briefing = 朝のまとめ
+journal.window.search.agent.morning.briefing = 1日のまとめ
 
 journal.window.search.agent.note.transcript = メモの文字起こし
 

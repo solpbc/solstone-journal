@@ -3675,7 +3675,7 @@ journal.window.view.health.source = ジャーナル自身のチェック
 
 journal.window.view.home.description = 今日と昨日のまとめ、およびジャーナルから確認をお願いしたいこと
 
-journal.window.view.home.keywords = 今日, ホーム, 昨日, まとめ, 週, today, home
+journal.window.view.home.keywords = 今日, ホーム, 昨日, 1日のまとめ, まとめ, 週, today, home
 
 journal.window.view.home.label = 今日
 

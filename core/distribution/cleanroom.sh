@@ -425,8 +425,8 @@ talent_direct_rung() {
 	stop_server
 	[ -f "$journal/chronicle/20990101/talents/morning_briefing.json" ] \
 		|| refuse "morning_briefing output missing"
-	grep -F '"needs_attention"' "$journal/chronicle/20990101/talents/morning_briefing.json" >/dev/null \
-        || refuse "morning briefing is missing the attention list"
+	grep -F '"yesterday"' "$journal/chronicle/20990101/talents/morning_briefing.json" >/dev/null \
+		|| refuse "morning briefing is missing the yesterday list"
 	sorted=$(LC_ALL=C sort "$journal/generation-evidence")
 	[ "$sorted" = "morning_briefing" ] || {
 		cat "$journal/generation-evidence" >&2

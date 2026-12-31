@@ -5920,7 +5920,16 @@ mod tests {
             panic!("briefing did not finish")
         };
         let result: Value = serde_json::from_str(&output).unwrap();
-        assert_eq!(result, briefing("prepared-model"));
+        assert_eq!(result["metadata"]["model"], json!("prepared-model"));
+        assert!(
+            result["metadata"]["generated"]
+                .as_str()
+                .is_some_and(|stamp| !stamp.is_empty()),
+            "expected stamped metadata.generated in {result}"
+        );
+        assert_eq!(result["yesterday"], json!([]));
+        assert_eq!(result["needs_attention"], attention);
+        assert_eq!(result["reading"], json!([]));
         assert_eq!(fs::read_to_string(output_path).unwrap(), output);
         assert_eq!(fs::read(&historical_path).unwrap(), historical.as_bytes());
     }

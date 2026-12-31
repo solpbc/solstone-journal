@@ -1313,7 +1313,7 @@ journal.window.search.agent.location = vị trí
 
 journal.window.search.agent.memory = ký ức
 
-journal.window.search.agent.morning.briefing = bản tóm tắt buổi sáng
+journal.window.search.agent.morning.briefing = bản tóm tắt hàng ngày
 
 journal.window.search.agent.note.transcript = bản chép lời ghi chú
 

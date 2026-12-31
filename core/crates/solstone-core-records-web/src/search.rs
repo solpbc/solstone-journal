@@ -1408,7 +1408,15 @@ async fn read_api(
                 text(locale, "journal.window.search.response.read.required"),
             );
         };
-        let day = query.day.unwrap_or_else(|| today_day(&journal_root));
+        let day = match query.day {
+            Some(day) => day,
+            None if segment.is_none()
+                && matches!(agent.as_str(), "briefing" | "morning_briefing") =>
+            {
+                default_briefing_day(&journal_root, &today_day(&journal_root))
+            }
+            None => today_day(&journal_root),
+        };
         if !is_day_key(&day) {
             return invalid_day(
                 locale,
@@ -1441,6 +1449,33 @@ async fn read_api(
             text(locale, "journal.window.search.response.read.failed"),
         ),
     }
+}
+
+fn default_briefing_day(journal_root: &std::path::Path, today: &str) -> String {
+    if let Ok(days) = solstone_core_journal_io::day_dirs(journal_root) {
+        let mut keys: Vec<String> = days
+            .into_keys()
+            .filter(|day| day.as_str() <= today)
+            .collect();
+        keys.sort_unstable();
+        if let Some(day) = keys.into_iter().rev().find(|day| {
+            solstone_core_format::briefing::load_morning_briefing(journal_root, day).is_some()
+        }) {
+            return day;
+        }
+    }
+    let yesterday = solstone_core_time::parse_day(today)
+        .and_then(|date| date.yesterday().ok())
+        .map(solstone_core_time::day_key);
+    for candidate in [Some(today.to_owned()), yesterday.clone()]
+        .into_iter()
+        .flatten()
+    {
+        if talent_outputs::find(journal_root, "briefing", &candidate, None, None, ENGLISH).is_ok() {
+            return candidate;
+        }
+    }
+    yesterday.unwrap_or_else(|| today.to_owned())
 }
 
 fn day_range(
@@ -3502,6 +3537,130 @@ mod facet_reader_tests {
         assert!(stale.contains(&heading(ENGLISH)), "{stale}");
         assert!(stale.contains(&notice(ENGLISH)), "{stale}");
         assert!(stale.contains("Shipped the kestrel."), "{stale}");
+    }
+
+    #[tokio::test]
+    async fn read_briefing_aliases_morning_briefing_and_resolves_latest_day_without_falling_back_on_explicit_day()
+     {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = today_day(root);
+        let yesterday = solstone_core_time::day_key(
+            solstone_core_time::parse_day(&today)
+                .unwrap()
+                .yesterday()
+                .unwrap(),
+        );
+        let two_days_ago = solstone_core_time::day_key(
+            solstone_core_time::parse_day(&yesterday)
+                .unwrap()
+                .yesterday()
+                .unwrap(),
+        );
+        let future_day = "20990101";
+
+        let write_briefing = |day: &str, body: &str| {
+            let p = root.join(format!("chronicle/{day}/talents/morning_briefing.json"));
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, body).unwrap();
+        };
+        write_briefing(
+            &yesterday,
+            r#"{"metadata":{"generated":"2026-01-02T07:00:00","model":"m"},"yesterday":["Yesterday item."]}"#,
+        );
+        // A future-dated directory must never win over today/yesterday.
+        write_briefing(
+            future_day,
+            r#"{"metadata":{"generated":"2099-01-02T07:00:00","model":"m"},"yesterday":["Future item."]}"#,
+        );
+        // Segment-level `morning_briefing.json` must NOT be returned via `briefing` alias.
+        let seg_dir = root.join(format!("chronicle/{yesterday}/default/090000_300/talents"));
+        std::fs::create_dir_all(&seg_dir).unwrap();
+        std::fs::write(
+            seg_dir.join("morning_briefing.json"),
+            r#"{"yesterday":["seg"]}"#,
+        )
+        .unwrap();
+
+        let call_read = |query: ReadQuery| {
+            let root = root.to_path_buf();
+            async move {
+                let resp = read_api(root, Query(query), ENGLISH).await;
+                let status = resp.status();
+                let bytes = axum::body::to_bytes(resp.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                let json: Value = serde_json::from_slice(&bytes).unwrap();
+                (status, json)
+            }
+        };
+
+        // 1. Omitted day picks yesterday (latest <= today), ignoring future_day.
+        let (status, body) = call_read(ReadQuery {
+            agent: Some("briefing".into()),
+            ..Default::default()
+        })
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(
+            body["path"],
+            format!("{yesterday}/talents/morning_briefing.json")
+        );
+        assert!(
+            body["content"]
+                .as_str()
+                .unwrap()
+                .contains("Yesterday item.")
+        );
+
+        // 2. Explicit day with a briefing returns that exact day.
+        let (status, body) = call_read(ReadQuery {
+            agent: Some("briefing".into()),
+            day: Some(yesterday.clone()),
+            ..Default::default()
+        })
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(
+            body["path"],
+            format!("{yesterday}/talents/morning_briefing.json")
+        );
+
+        // 3. Explicit day with NO briefing returns 404 (never silently falls back).
+        let (status, _) = call_read(ReadQuery {
+            agent: Some("briefing".into()),
+            day: Some(two_days_ago),
+            ..Default::default()
+        })
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        // 4. Segment-scoped `agent=briefing` does NOT alias to `morning_briefing`.
+        let (status, _) = call_read(ReadQuery {
+            agent: Some("briefing".into()),
+            day: Some(yesterday.clone()),
+            segment: Some("090000_300".into()),
+            ..Default::default()
+        })
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        // 5. Today beats yesterday once today has a valid daily summary.
+        write_briefing(
+            &today,
+            r#"{"metadata":{"generated":"2026-01-03T07:00:00","model":"m"},"yesterday":["Today item."]}"#,
+        );
+        let (status, body) = call_read(ReadQuery {
+            agent: Some("briefing".into()),
+            ..Default::default()
+        })
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(
+            body["path"],
+            format!("{today}/talents/morning_briefing.json")
+        );
+        assert!(body["content"].as_str().unwrap().contains("Today item."));
     }
 
     #[tokio::test]

@@ -1391,48 +1391,6 @@ journal.window.agents.window.state.text.unknown.ending = ไม่ทราบ�
 
 journal.window.agents.window.state.text.your.server = เซิร์ฟเวอร์ของคุณ
 
-journal.window.briefing.coverage.activities = { $count ->
-    *[other] กิจกรรม { $count } รายการ
-}
-
-journal.window.briefing.coverage.list = { $items } และ { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    *[other] รายการตำแหน่ง { $count } รายการ
-}
-
-journal.window.briefing.coverage.note = สิ่งที่ไม่ได้รวมในสรุปนี้ ได้แก่ { $items }
-
-journal.window.briefing.coverage.pulse = สรุปสะสมล่าสุด
-
-journal.window.briefing.coverage.stories = { $count ->
-    *[other] เรื่องราวของกิจกรรม { $count } รายการ
-}
-
-journal.window.briefing.gap.activities = { $count ->
-    *[other] ไม่ได้รวมกิจกรรม { $count } รายการ
-}
-
-journal.window.briefing.gap.facets = facet ที่ใช้งานอยู่
-
-journal.window.briefing.gap.file = กิจกรรมจาก { $facet } ที่อ่านไม่ได้
-
-journal.window.briefing.gap.id = กิจกรรมจาก { $facet } มีรายการที่ไม่มี ID กิจกรรม
-
-journal.window.briefing.gap.line = กิจกรรมจาก { $facet } มีบรรทัดที่อ่านไม่ได้
-
-journal.window.briefing.gap.location = { $count ->
-    *[other] ไม่ได้รวมข้อมูลตำแหน่ง { $count } รายการ
-}
-
-journal.window.briefing.gap.pulse = pulse ล่าสุด
-
-journal.window.briefing.gap.stories = { $count ->
-    *[other] ไม่ได้รวมเรื่องราวกิจกรรม { $count } รายการ
-}
-
-journal.window.briefing.section.attention = ต้องตรวจสอบ
-
 journal.window.briefing.section.yesterday = เมื่อวาน
 
 journal.window.briefing.section.empty = ไม่มีรายการให้รายงาน
@@ -2239,11 +2197,11 @@ journal.window.stats.backlog.reason.unattempted = ยังไม่ได้ต
 
 journal.window.stats.backlog.redo.cancel = คงไว้ตามเดิม
 
-journal.window.stats.backlog.redo.confirm = เขียนสรุปของวันนั้นใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่
+journal.window.stats.backlog.redo.confirm = เขียนสรุปของวันนั้นใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุปอื่นๆ และสรุปรายวันของวันนั้นใหม่
 
-journal.window.stats.backlog.redo.confirm.day = เขียนสรุปสำหรับ { $day } ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่
+journal.window.stats.backlog.redo.confirm.day = เขียนสรุปสำหรับ { $day } ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุปอื่นๆ และสรุปรายวันของวันนั้นใหม่
 
-journal.window.stats.backlog.redo.confirm.day.own.key = เขียนสรุปสำหรับ { $day } ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่ ผู้ให้บริการอาจคิดค่าใช้จ่ายเพิ่ม
+journal.window.stats.backlog.redo.confirm.day.own.key = เขียนสรุปสำหรับ { $day } ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุปอื่นๆ และสรุปรายวันของวันนั้นใหม่ ผู้ให้บริการอาจคิดค่าใช้จ่ายเพิ่ม
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     *[other] เหลือ { $count } ขั้นตอน

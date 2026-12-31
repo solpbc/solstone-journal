@@ -36,7 +36,7 @@ use solstone_core_talent_config::get_output_path;
 use crate::content::JsonObject;
 use crate::paths::CHRONICLE_DIR;
 
-const REQUIRED_ROOT_KEYS: [&str; 3] = ["metadata", "yesterday", "needs_attention"];
+const REQUIRED_ROOT_KEYS: [&str; 2] = ["metadata", "yesterday"];
 
 /// Load one day's morning briefing when it has the required root shape.
 pub fn load_morning_briefing(journal: &Path, day: &str) -> Option<JsonObject> {
@@ -80,7 +80,7 @@ mod tests {
     use crate::content::render_morning_briefing_text;
     use crate::test_support::reserve_temp_path;
 
-    const COMPLETE_BRIEFING: &str = r#"{"metadata":{},"yesterday":[],"needs_attention":[]}"#;
+    const COMPLETE_BRIEFING: &str = r#"{"metadata":{},"yesterday":[]}"#;
 
     struct TempDir {
         path: PathBuf,
@@ -217,12 +217,12 @@ mod tests {
         let temporary = TempDir::new("briefing-key-presence");
         write(
             &briefing_path(&temporary.path, "20260717"),
-            r#"{"metadata":null,"yesterday":"nope","needs_attention":[]}"#,
+            r#"{"metadata":null,"yesterday":"nope"}"#,
         );
         let briefing = load_morning_briefing(&temporary.path, "20260717")
             .expect("all root keys load regardless of value shape");
         let rendered = render_morning_briefing_text(&briefing);
-        assert_eq!(rendered.matches("Nothing to report.").count(), 2);
+        assert_eq!(rendered.matches("Nothing to report.").count(), 1);
     }
 
     #[test]
@@ -238,17 +238,18 @@ mod tests {
     }
 
     #[test]
-    fn preamble_leading_blank_lines_are_trimmed_before_quoting() {
+    fn preamble_and_needs_attention_are_not_rendered() {
         let briefing: JsonObject = serde_json::from_str(
-            r#"{"metadata":{"coverage_preamble":"\n\nFirst line\n\nSecond line\n\n"},"yesterday":[],"needs_attention":[]}"#,
+            r#"{"metadata":{"coverage_preamble":"\n\nFirst line\n\nSecond line\n\n"},"yesterday":["Met Alice."],"needs_attention":[{"text":"Old item"}]}"#,
         )
         .expect("briefing object parses");
         let rendered = render_morning_briefing_text(&briefing);
-        let (preamble, _) = rendered
-            .split_once("\n\n## Yesterday")
-            .expect("preamble precedes first section");
-        assert_eq!(preamble.lines().next(), Some("> First line"));
-        assert_ne!(preamble.lines().last(), Some(">"));
+        assert!(
+            rendered.starts_with("## Yesterday\n\n- Met Alice."),
+            "{rendered}"
+        );
+        assert!(!rendered.contains("First line"), "{rendered}");
+        assert!(!rendered.contains("Old item"), "{rendered}");
     }
 
     #[test]
@@ -260,7 +261,7 @@ mod tests {
         );
         write(
             &briefing_path(&temporary.path, "20260718"),
-            r#"{"metadata":{},"yesterday":[]}"#,
+            r#"{"metadata":{}}"#,
         );
         assert_eq!(
             most_recent_morning_briefing_day(&temporary.path),

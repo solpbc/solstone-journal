@@ -2103,7 +2103,7 @@ journal.window.facets.activities.copy.untimed.heading = సమయం లేన�
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
-journal.window.facets.activities.edit.scope.helper = ఇక్కడ రాసినవి రాసినట్టే ఉంటాయి. సేవ్ చేస్తే ఆ రోజు బ్రీఫింగ్ అప్‌డేట్ అవుతుంది. "దాని గురించి మీ వృత్తాంతం" ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకూ వర్తిస్తుంది, వాటి వ్రాతలూ అప్‌డేట్ అవుతాయి.
+journal.window.facets.activities.edit.scope.helper = ఇక్కడ రాసినవి రాసినట్టే ఉంటాయి. సేవ్ చేస్తే ఆ రోజు రోజువారీ సారాంశం అప్‌డేట్ అవుతుంది. "దాని గురించి మీ వృత్తాంతం" ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకూ వర్తిస్తుంది, వాటి వ్రాతలూ అప్‌డేట్ అవుతాయి.
 
 journal.window.facets.activities.edit.scope.helper.body = మీరు ఇక్కడ రాసినవి మీరు రాసినట్టే ఉంటాయి.
 
@@ -2191,7 +2191,7 @@ journal.window.facets.activities.history.remove.description = తీసివే
 
 journal.window.facets.activities.history.suggested.agent = { $agent } సూచించారు
 
-journal.window.facets.activities.history.undo.receipt = ఎడిట్ అన్‌డూ అయింది. ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతోంది.
+journal.window.facets.activities.history.undo.receipt = ఎడిట్ అన్‌డూ అయింది. ఈ రోజు రోజువారీ సారాంశం అప్‌డేట్ అవుతోంది.
 
 journal.window.facets.activities.history.undo.receipt.body = ఎడిట్ అన్‌డూ అయింది.
 
@@ -4731,7 +4731,7 @@ journal.window.map.time.since = { $start } నుండి
 
 journal.window.map.time.until = { $end } వరకు
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ బ్రీఫింగ్‌లలోనూ మినహాయిస్తుంది.
+journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ సారాంశాలలోనూ మినహాయిస్తుంది.
 
 journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వేర్వేరు తేదీల్లో ఫోన్ నివేదించిన సందర్శనలు లేదా ఆగిన చోట్లు ఒకే చోటుగా పరిగణించేంత దగ్గరగా ఉంటే అది ఒక ప్రదేశం. ఉజ్జాయింపు లొకేషన్‌తో ప్రదేశం ఏర్పడదు.
 

@@ -366,6 +366,7 @@ window.SolViews.register('thinking', (() => {
   };
   const talentLabels = {
     ...taskPhrases,
+    morning_briefing: window.JournalI18n.render('journal.window.search.agent.morning.briefing'),
     'entities:detection': window.JournalI18n.render('journal.window.thinking.window.state.text.entity.detection'),
     'entities:entity_observer': window.JournalI18n.render('journal.window.thinking.window.state.text.entity.facts'),
     'entities:possible_names': window.JournalI18n.render('journal.window.thinking.window.state.text.possible.names'),
@@ -3165,11 +3166,10 @@ window.SolViews.register('thinking', (() => {
 
   // A structured answer's own words, in reading order. The rest of it, such as
   // scores and the ids it chose, stays in the stored text.
-  const RUN_WORD_FIELDS = ['title', 'one_sentence', 'summary', 'activity_summary', 'overview', 'narrative', 'body', 'full_details', 'points', 'yesterday', 'needs_you', 'needs_attention'];
+  const RUN_WORD_FIELDS = ['title', 'one_sentence', 'summary', 'activity_summary', 'overview', 'narrative', 'body', 'full_details', 'points', 'yesterday', 'needs_you'];
   const RUN_WORD_HEADINGS = {
     yesterday: 'journal.window.date.yesterday',
     needs_you: 'journal.window.thinking.copy.needs.attention',
-    needs_attention: 'journal.window.thinking.copy.needs.attention',
   };
 
   function thinkingRunWords(stored) {

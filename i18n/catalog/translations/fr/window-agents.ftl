@@ -1439,60 +1439,6 @@ journal.window.agents.window.state.text.unknown.ending = résultat inconnu
 
 journal.window.agents.window.state.text.your.server = ton serveur
 
-journal.window.briefing.coverage.activities = { $count ->
-    [one] { $count } activité
-    [many] { $count } d’activités
-   *[other] { $count } activités
-    }
-
-journal.window.briefing.coverage.list = { $items } ; { $item }
-
-journal.window.briefing.coverage.location = { $count ->
-    [one] { $count } entrée de localisation
-    [many] { $count } d’entrées de localisation
-   *[other] { $count } entrées de localisation
-    }
-
-journal.window.briefing.coverage.note = Éléments absents de ce résumé : { $items }.
-
-journal.window.briefing.coverage.pulse = le dernier pouls
-
-journal.window.briefing.coverage.stories = { $count ->
-    [one] le récit de { $count } activité
-    [many] les récits de { $count } d’activités
-   *[other] les récits de { $count } activités
-    }
-
-journal.window.briefing.gap.activities = { $count ->
-    [one] activité omise : { $count }.
-    [many] activités omises : { $count }.
-   *[other] activités omises : { $count }.
-    }
-
-journal.window.briefing.gap.facets = facettes actives
-
-journal.window.briefing.gap.file = activités de { $facet } dont la lecture a échoué
-
-journal.window.briefing.gap.id = les activités de { $facet } comprennent une entrée sans identifiant d’activité
-
-journal.window.briefing.gap.line = les activités de { $facet } comprennent une ligne illisible
-
-journal.window.briefing.gap.location = { $count ->
-    [one] entrée de localisation omise : { $count }.
-    [many] entrées de localisation omises : { $count }.
-   *[other] entrées de localisation omises : { $count }.
-    }
-
-journal.window.briefing.gap.pulse = le dernier pouls
-
-journal.window.briefing.gap.stories = { $count ->
-    [one] récit d’activité omis : { $count }.
-    [many] récits d’activité omis : { $count }.
-   *[other] récits d’activité omis : { $count }.
-    }
-
-journal.window.briefing.section.attention = À vérifier
-
 journal.window.briefing.section.yesterday = Hier
 
 journal.window.briefing.section.empty = Rien à signaler.
@@ -2305,11 +2251,11 @@ journal.window.stats.backlog.reason.unattempted = pas encore examiné
 
 journal.window.stats.backlog.redo.cancel = laisser tel quel
 
-journal.window.stats.backlog.redo.confirm = refaire les synthèses de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+journal.window.stats.backlog.redo.confirm = refaire les synthèses de ce jour ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-journal.window.stats.backlog.redo.confirm.day = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
+journal.window.stats.backlog.redo.confirm.day = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
+journal.window.stats.backlog.redo.confirm.day.own.key = refaire les synthèses de ce jour ({ $day }) ? tes enregistrements, transcriptions, libellés des personnes qui parlent et modifications enregistrées restent intacts. les activités, expériences, autres résumés et le résumé quotidien de ce jour sont réécrits avec le modèle choisi, ce qui peut entraîner des frais chez ton fournisseur.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } étape restante

@@ -3529,9 +3529,9 @@ journal.window.home.week.peek.briefing = từ bản tóm tắt hàng ngày cho{ 
 
 journal.window.home.week.peek.moment = mở khoảnh khắc đó →
 
-journal.window.home.week.peek.open.briefing = mở bản tóm tắt →
+journal.window.home.week.peek.open.briefing = mở bản tóm tắt hàng ngày →
 
-journal.window.home.week.peek.open.briefing.accessible.name = mở bản tóm tắt cho { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = mở bản tóm tắt hàng ngày cho { $day }
 
 journal.window.home.week.peek.thinking = mở trong trang suy nghĩ →
 
@@ -3737,7 +3737,7 @@ journal.window.view.health.source = các kiểm tra của chính nhật ký
 
 journal.window.view.home.description = bài tổng hợp hôm nay và hôm qua, cùng bất cứ điều gì nhật ký cần ở bạn
 
-journal.window.view.home.keywords = hôm nay, trang chính, hôm qua, bản tóm tắt, tuần
+journal.window.view.home.keywords = hôm nay, trang chính, hôm qua, bản tóm tắt hàng ngày, bản tóm tắt, tuần
 
 journal.window.view.home.label = hôm nay
 

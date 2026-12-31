@@ -139,19 +139,7 @@ impl CortexBoundary for HistoryCortex {
                     "topics":["garden"],"confidence":0.8,"relations":[]}),
                 "entities:detection" => serde_json::json!({"detections":[]}),
                 "daily_schedule" => serde_json::json!({"primary":"03:00","fallback":"04:00"}),
-                "morning_briefing" => {
-                    let identity = solstone_core_journal_io::DailyUnitIdentity::new(
-                        DAY,
-                        "morning_briefing",
-                        None,
-                    );
-                    let owner =
-                        solstone_core_journal_io::observe_daily_unit_record(&self.root, &identity)
-                            .unwrap()
-                            .unwrap();
-                    let metadata:Value = serde_json::from_str(owner.frozen_packet.as_ref().unwrap()["prepared"]["config"]["briefing_metadata"].as_str().unwrap()).unwrap();
-                    serde_json::json!({"metadata":metadata,"yesterday":[],"needs_attention":[]})
-                }
+                "morning_briefing" => serde_json::json!({"yesterday": []}),
                 "entities:entities_review" => serde_json::json!({"promotions":[],"merges":[]}),
                 "entities:entity_suggest" | "entities:entity_observer" => {
                     serde_json::json!({"entities":[]})

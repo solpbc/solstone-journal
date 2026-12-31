@@ -4939,60 +4939,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = será apagado em { $erase_day } a menos que você o recupere.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } atividade
-    [many] { NUMBER($count, useGrouping: 0) } de atividades
-   *[other] { NUMBER($count, useGrouping: 0) } atividades
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } entrada de localização
-    [many] { NUMBER($count, useGrouping: 0) } de entradas de localização
-   *[other] { NUMBER($count, useGrouping: 0) } entradas de localização
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = Não está neste resumo: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = o resumo em andamento mais recente
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-    [one] o relato de { NUMBER($count, useGrouping: 0) } atividade
-    [many] os relatos de { NUMBER($count, useGrouping: 0) } de atividades
-   *[other] os relatos de { NUMBER($count, useGrouping: 0) } atividades
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-    [one] atividades omitidas: { NUMBER($count, useGrouping: 0) }.
-    [many] atividades omitidas: { NUMBER($count, useGrouping: 0) }.
-   *[other] atividades omitidas: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = facetas ativas
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = atividades de { $facet }, que não puderam ser lidas
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = as atividades de { $facet } incluem um item sem ID de atividade
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = as atividades de { $facet } incluem uma linha que não pôde ser lida
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-    [one] entradas de localização omitidas: { NUMBER($count, useGrouping: 0) }.
-    [many] entradas de localização omitidas: { NUMBER($count, useGrouping: 0) }.
-   *[other] entradas de localização omitidas: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = o pulso mais recente
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-    [one] relatos de atividades omitidos: { NUMBER($count, useGrouping: 0) }.
-    [many] relatos de atividades omitidos: { NUMBER($count, useGrouping: 0) }.
-   *[other] relatos de atividades omitidos: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = Precisa de Atenção
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = Nada a relatar.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = Ontem
@@ -20532,7 +20478,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = loca
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = lembrança
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = resumo da manhã
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = resumo diário
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = transcrição de nota
 
@@ -31737,11 +31683,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = deixar como está
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os outros resumos e o resumo diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
     [one] falta { $count } etapa
@@ -37539,7 +37485,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = as verific
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = hoje e ontem, em texto gerado, e tudo o que seu diário precisa de você
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hoje, início, ontem, resumo, semana
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hoje, início, ontem, resumo diário, resumo, semana
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = hoje
 

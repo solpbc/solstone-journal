@@ -2430,7 +2430,7 @@ mod tests {
         let apps = root.join("payload/apps");
         std::fs::create_dir_all(&talent).unwrap();
         std::fs::create_dir_all(&apps).unwrap();
-        std::fs::write(talent.join("morning_briefing.md"),"{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",\"priority\":10,\"output\":\"json\",\"hook\":{\"pre\":\"morning_briefing\"},\"load\":{\"transcripts\":true}\n}\nWrite the morning briefing. $briefing_metadata $activity_digest").unwrap();
+        std::fs::write(talent.join("morning_briefing.md"),"{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",\"priority\":10,\"output\":\"json\",\"hook\":{\"pre\":\"morning_briefing\"},\"load\":{\"transcripts\":true}\n}\nWrite the daily summary. $activity_digest").unwrap();
         let source = root.join(format!(
             "chronicle/{day}/default/090000_60/note_transcript.md"
         ));

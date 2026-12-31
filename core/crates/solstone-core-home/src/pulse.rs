@@ -683,12 +683,10 @@ impl Briefing {
     ) -> Self {
         let briefing = load_briefing(account_context, today);
         let briefing_document = briefing.clone().unwrap_or(Value::Null);
-        let mut rendered_sections = render_briefing_sections(&briefing_document);
-        // A briefing whose only content is its needs-attention section is still a
-        // briefing: home no longer shows that section, but a quiet day's briefing
-        // must not read as one that was never written.
-        let briefing_exists = !rendered_sections.is_empty();
-        rendered_sections.remove("needs_attention");
+        let rendered_sections = render_briefing_sections(&briefing_document);
+        // A valid quiet-day summary (`"yesterday": []`) is still a written
+        // summary and must not read as missing or failed.
+        let briefing_exists = briefing.is_some();
         let briefing_sections = Value::Object(
             rendered_sections
                 .into_iter()
@@ -1638,29 +1636,32 @@ mod tests {
     }
 
     #[test]
-    fn a_briefing_with_only_needs_attention_is_still_a_briefing() {
-        // Home no longer shows the needs-attention section, but a quiet day's
-        // briefing that holds only that section must not read as missing.
+    fn a_quiet_day_summary_with_empty_yesterday_is_still_a_written_summary() {
         for hour in [11, 21] {
-            let (fixture, context) = fixture_context(
-                "convey_home_seeded_journal",
-                crate::test_time::utc_at(2026, 8, 14, hour, 0, 0),
-            );
-            fs::write(
-                fixture
-                    .path()
-                    .join("chronicle/20260813/talents/morning_briefing.json"),
+            for doc in [
+                r#"{"metadata":{"generated":"2026-08-14T07:12:00","model":"local/qwen3.5-4b"},"yesterday":[]}"#,
                 r#"{"metadata":{"generated":"2026-08-14T07:12:00"},"yesterday":[],"needs_attention":[{"text":"Confirm the next step"}]}"#,
-            )
-            .unwrap();
-            let payload = pulse_payload(&context);
-            assert_eq!(payload["briefing_exists"], true, "hour {hour}");
-            assert_ne!(payload["briefing_phase"], "missing", "hour {hour}");
-            assert_eq!(payload["briefing_sections"], json!({}), "hour {hour}");
-            assert_eq!(payload["home_state"], "active", "hour {hour}");
-            let briefing = briefing_payload(&context);
-            assert_eq!(briefing["exists"], true, "hour {hour}");
-            assert_eq!(briefing["analysis_day"], "20260813", "hour {hour}");
+            ] {
+                let (fixture, context) = fixture_context(
+                    "convey_home_seeded_journal",
+                    crate::test_time::utc_at(2026, 8, 14, hour, 0, 0),
+                );
+                fs::write(
+                    fixture
+                        .path()
+                        .join("chronicle/20260813/talents/morning_briefing.json"),
+                    doc,
+                )
+                .unwrap();
+                let payload = pulse_payload(&context);
+                assert_eq!(payload["briefing_exists"], true, "hour {hour}");
+                assert_ne!(payload["briefing_phase"], "missing", "hour {hour}");
+                assert_eq!(payload["briefing_sections"], json!({}), "hour {hour}");
+                assert_eq!(payload["home_state"], "active", "hour {hour}");
+                let briefing = briefing_payload(&context);
+                assert_eq!(briefing["exists"], true, "hour {hour}");
+                assert_eq!(briefing["analysis_day"], "20260813", "hour {hour}");
+            }
         }
     }
 

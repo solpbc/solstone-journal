@@ -3665,7 +3665,7 @@ journal.window.view.health.source = pemeriksaan milik jurnal Anda sendiri
 
 journal.window.view.home.description = hari ini dan kemarin, sudah dituliskan, serta apa pun yang jurnal Anda perlukan dari Anda
 
-journal.window.view.home.keywords = hari ini, beranda, kemarin, ringkasan, minggu
+journal.window.view.home.keywords = hari ini, beranda, kemarin, ringkasan harian, ringkasan, minggu
 
 journal.window.view.home.label = hari ini
 
@@ -3964,9 +3964,9 @@ journal.window.home.originals.copy.card.subhead.retention = { $settings_start }p
 
 journal.window.home.shape.suggestions.review = saran untuk ditinjau
 
-journal.window.home.week.peek.open.briefing = buka ringkasan →
+journal.window.home.week.peek.open.briefing = buka ringkasan harian →
 
-journal.window.home.week.peek.open.briefing.accessible.name = buka ringkasan untuk { $day }
+journal.window.home.week.peek.open.briefing.accessible.name = buka ringkasan harian untuk { $day }
 
 journal.window.home.proof.transcribing = segmen dari { $time } belum dituliskan.
 

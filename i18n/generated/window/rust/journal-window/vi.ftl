@@ -4665,48 +4665,6 @@ m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766
 
 m6a6f75726e616c2e77696e646f772e626f64792e776f726b6f75742e74726173682e7265636f766572732e756e74696c2e7768656e_v64617465 = sẽ bị xóa hẳn vào { $erase_day } nếu bạn không lấy lại.
 
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e61637469766974696573 = { $i18nCategory ->
-   *[other] { NUMBER($count, useGrouping: 0) } hoạt động
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c697374 = { $items }; { $item }
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6c6f636174696f6e = { $i18nCategory ->
-   *[other] { NUMBER($count, useGrouping: 0) } mục vị trí
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e6e6f7465 = không có trong bản tóm tắt này: { $items }.
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e70756c7365 = bản tổng hợp mới nhất
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e636f7665726167652e73746f72696573 = { $i18nCategory ->
-   *[other] lời kể của { NUMBER($count, useGrouping: 0) } hoạt động
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e61637469766974696573 = { $i18nCategory ->
-   *[other] hoạt động không đưa vào: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e666163657473 = các khía cạnh đang hoạt động
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e66696c65 = hoạt động từ { $facet }, không đọc được
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6964 = hoạt động từ { $facet } có một bản ghi không có id hoạt động
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c696e65 = hoạt động từ { $facet } có một dòng không đọc được
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e6c6f636174696f6e = { $i18nCategory ->
-   *[other] mục vị trí không đưa vào: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e70756c7365 = pulse mới nhất
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e6761702e73746f72696573 = { $i18nCategory ->
-   *[other] lời kể hoạt động không đưa vào: { NUMBER($count, useGrouping: 0) }.
-}
-
-m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e617474656e74696f6e = cần bạn xem
-
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e656d707479 = chưa có gì để báo cáo.
 
 m6a6f75726e616c2e77696e646f772e6272696566696e672e73656374696f6e2e796573746572646179 = hôm qua
@@ -12856,9 +12814,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6272696566696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6d6f6d656e74 = mở khoảnh khắc đó →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = mở bản tóm tắt →
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e67 = mở bản tóm tắt hàng ngày →
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = mở bản tóm tắt cho { $day }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e6f70656e2e6272696566696e672e61636365737369626c652e6e616d65 = mở bản tóm tắt hàng ngày cho { $day }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = mở trong trang suy nghĩ →
 
@@ -18330,7 +18288,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6c6f636174696f6e = vị
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d656d6f7279 = ký ức
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = bản tóm tắt buổi sáng
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6d6f726e696e672e6272696566696e67 = bản tóm tắt hàng ngày
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e736372697074 = bản chép lời ghi chú
 
@@ -28567,11 +28525,11 @@ m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e726561736f6e2e756e617
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e63616e63656c = giữ nguyên
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = làm lại bài tổng hợp cho ngày này? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d = làm lại bài tổng hợp cho ngày này? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e646179 = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, bản tóm tắt và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn, có thể phát sinh phí từ nhà cung cấp.
+m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e7265646f2e636f6e6669726d2e6461792e6f776e2e6b6579 = làm lại bài tổng hợp cho { $day }? bản ghi âm, bản chép lời, nhãn người nói và các chỉnh sửa đã lưu vẫn giữ nguyên. thao tác này viết lại hoạt động, trải nghiệm, các bản tóm tắt khác và bản tóm tắt hàng ngày của ngày đó bằng mô hình bạn đã chọn, có thể phát sinh phí từ nhà cung cấp.
 
 m6a6f75726e616c2e77696e646f772e73746174732e6261636b6c6f672e72656d61696e696e672e636f756e74 = { $i18nCategory ->
    *[other] còn { $count } bước
@@ -33815,7 +33773,7 @@ m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = các kiể
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = bài tổng hợp hôm nay và hôm qua, cùng bất cứ điều gì nhật ký cần ở bạn
 
-m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hôm nay, trang chính, hôm qua, bản tóm tắt, tuần
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = hôm nay, trang chính, hôm qua, bản tóm tắt hàng ngày, bản tóm tắt, tuần
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = hôm nay
 
