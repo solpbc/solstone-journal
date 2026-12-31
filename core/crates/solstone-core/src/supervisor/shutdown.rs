@@ -183,6 +183,7 @@ impl ShutdownDriver for SupervisorShutdownDriver {
         disposition
     }
     fn join_bus(&mut self, cap: Duration) -> ShutdownDisposition {
+        let deadline = Instant::now() + cap;
         // Bounded in every regime; the standard regime used to wait without
         // limit here, past its own stated five-second cap.
         let result = tokio::task::block_in_place(|| {
@@ -194,11 +195,38 @@ impl ShutdownDriver for SupervisorShutdownDriver {
                 .await
             })
         });
+        // The singleton lease still belongs to this process. Do not let a
+        // blocked writer escape into a replacement supervisor, or let Drop
+        // add an unbounded join after the final shutdown phase.
+        finish_workers_until(deadline, || {
+            self.state.discovery.is_finished()
+                && self
+                    .state
+                    .index_checks
+                    .as_ref()
+                    .is_none_or(std::thread::JoinHandle::is_finished)
+        });
         if result.is_ok() {
             ShutdownDisposition::Orderly
         } else {
             ShutdownDisposition::ForcedAfterGraceTimeout
         }
+    }
+}
+
+pub(super) fn finish_workers_until(deadline: Instant, finished: impl Fn() -> bool) {
+    while !finished() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            // This driver is only used by the standalone supervisor. The
+            // operating system releases its singleton lease at process exit.
+            let _ = writeln!(
+                io::stderr(),
+                "supervisor: forced shutdown, a journal worker did not stop"
+            );
+            std::process::exit(1);
+        }
+        std::thread::sleep(remaining.min(Duration::from_millis(10)));
     }
 }
 

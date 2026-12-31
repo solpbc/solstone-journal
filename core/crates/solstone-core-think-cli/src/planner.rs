@@ -524,6 +524,13 @@ impl WorkDiscovery {
         self.stopped.store(true, Ordering::Release);
         self.request();
     }
+    /// Desktop shutdown waits inside the supervisor's remaining budget.
+    /// Embedded callers still join unconditionally before returning ownership.
+    pub fn is_finished(&self) -> bool {
+        self.handle
+            .as_ref()
+            .is_none_or(std::thread::JoinHandle::is_finished)
+    }
     pub fn shutdown_checked(&mut self) -> Result<(), String> {
         self.stop();
         if let Some(handle) = self.handle.take() {

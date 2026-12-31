@@ -1797,6 +1797,98 @@ mod tests {
         );
     }
 
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn blocked_discovery_cannot_keep_the_supervisor_process_alive() {
+        use solstone_core_system::lifecycle::{ShutdownRegime, WriterId};
+        const ROOT: &str = "TEST_DISCOVERY_SUPERVISOR_ROOT";
+        if let Some(path) = std::env::var_os(ROOT) {
+            let root = std::path::PathBuf::from(path);
+            let mut state = queue_only_state(&root).await;
+            let mut lifecycle = SupervisorLifecycle::boot(
+                &root,
+                WriterId::parse("0123456789abcdef0123456789abcdef").unwrap(),
+            )
+            .unwrap();
+            let mut signals = ShutdownSignals::install().unwrap();
+            let entered = root.join("entered");
+            state.discovery = super::super::WorkDiscovery::new_with_checkpoint(
+                root.clone(),
+                state.queue.clone(),
+                false,
+                Arc::new(move || {
+                    fs::write(&entered, "").unwrap();
+                    loop {
+                        std::thread::park();
+                    }
+                }),
+            );
+            state.discovery.request();
+            let reason = run(&mut state, &mut lifecycle, &mut signals, None).await;
+            assert!(matches!(
+                reason,
+                SupervisorStopReason::Signal(SupervisorSignal::SigTerm)
+            ));
+            let regime = ShutdownRegime::ParentLossBounded;
+            let mut driver = state.into_shutdown_driver(regime);
+            lifecycle.shutdown(&mut driver, regime, false);
+            drop(driver);
+            return;
+        }
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("blocked_discovery_cannot_keep_the_supervisor_process_alive")
+            .env(ROOT, root)
+            .spawn()
+            .unwrap();
+        let started = Instant::now();
+        let fresh = tokio::time::timeout(Duration::from_secs(22), async {
+            while !root.join("entered").exists() {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            let mut observer =
+                CallosumSocketConnection::new(root.join("callosum.sock"), Map::new());
+            observer.start();
+            let mut last = Instant::now();
+            let mut gaps = Vec::new();
+            while gaps.len() < 3 {
+                let msg = observer.next_message().await.unwrap();
+                if msg.tract == "supervisor" && msg.event == "status" {
+                    gaps.push(last.elapsed());
+                    last = Instant::now();
+                }
+            }
+            observer.stop().await;
+            gaps
+        })
+        .await;
+        let stopping = Instant::now();
+        let pid = nix::unistd::Pid::from_raw(child.id() as i32);
+        nix::sys::signal::kill(pid, nix::sys::signal::Signal::SIGTERM).unwrap();
+        let mut wait = tokio::task::spawn_blocking(move || child.wait().unwrap());
+        let exit = tokio::time::timeout(Duration::from_secs(5), &mut wait).await;
+        if exit.is_err() {
+            let _ = nix::sys::signal::kill(pid, nix::sys::signal::Signal::SIGKILL);
+            let _ = wait.await;
+            panic!("discovery still held the process after shutdown");
+        }
+        let gaps = fresh.unwrap();
+        eprintln!(
+            "elapsed {:?}, status gaps {gaps:?}, stop {:?}",
+            started.elapsed(),
+            stopping.elapsed()
+        );
+        assert!(gaps.iter().all(|gap| *gap < Duration::from_secs(7)));
+        assert_eq!(exit.unwrap().unwrap().code(), Some(1));
+        // The next process can acquire the same journal.
+        SupervisorLifecycle::boot(
+            root,
+            WriterId::parse("0123456789abcdef0123456789abcdef").unwrap(),
+        )
+        .unwrap();
+    }
+
     /// While a walk of the journal goes on for as long as it likes, the loop
     /// sends its status and stops when told to.
     #[cfg(all(unix, feature = "full-tests"))]
@@ -1824,7 +1916,9 @@ mod tests {
             // Every walk from here on waits until the test is over.
             let gate = Arc::new((Mutex::new(false), Condvar::new()));
             let held = Arc::clone(&gate);
+            let (entered, walking) = tokio::sync::watch::channel(false);
             let _walks = walk_hook::install(journal, move |_| {
+                entered.send_replace(true);
                 let (open, opened) = &*held;
                 let _open = opened
                     .wait_while(open.lock().unwrap(), |open| !*open)
@@ -1871,7 +1965,13 @@ mod tests {
             observer.start();
             // Generous: these limits only end a loop that is stuck.
             let limit = Duration::from_secs(20);
+            let mut walking = walking;
             let status = tokio::time::timeout(limit, async {
+                // Only a missing index walks the journal. An upgrade
+                // inspects the existing database instead.
+                if missing {
+                    walking.wait_for(|entered| *entered).await.unwrap();
+                }
                 for _ in 0..3 {
                     loop {
                         let message = observer.next_message().await.unwrap();
