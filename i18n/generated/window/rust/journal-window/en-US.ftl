@@ -7760,7 +7760,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726d65642e7469746c65 = couldn't confirm this prepared copy
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = the drive disconnected or rejected the write. your progress couldn't be saved there. reconnect the drive or choose another location.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = the drive disconnected or rejected the write. reconnect it and save there again, or choose another location.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = couldn't finish writing to the chosen drive
 

@@ -1249,7 +1249,7 @@ journal.window.export.err.copy.unconfirmed.body = es ließ sich nicht bestätige
 
 journal.window.export.err.copy.unconfirmed.title = diese vorbereitete Kopie konnte nicht bestätigt werden
 
-journal.window.export.err.dest.write.body = das Laufwerk wurde getrennt oder hat den Schreibvorgang abgelehnt. Dein Fortschritt konnte dort nicht gespeichert werden. Verbinde das Laufwerk erneut oder wähle einen anderen Speicherort.
+journal.window.export.err.dest.write.body = das Laufwerk wurde getrennt oder hat den Schreibvorgang abgelehnt. Verbinde es erneut und speichere noch einmal dort, oder wähle einen anderen Speicherort.
 
 journal.window.export.err.dest.write.title = Schreiben auf das gewählte Laufwerk nicht abgeschlossen
 

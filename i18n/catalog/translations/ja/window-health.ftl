@@ -182,7 +182,7 @@ journal.window.export.err.copy.unconfirmed.body = これがまだ同じ準備済
 
 journal.window.export.err.copy.unconfirmed.title = この準備済みのコピーを確認できませんでした
 
-journal.window.export.err.dest.write.body = ドライブの接続が切れたか、書き込みが拒否されました。進行状況をそこへ保存できませんでした。ドライブを再接続するか、別の場所を選んでください。
+journal.window.export.err.dest.write.body = ドライブの接続が切れたか、書き込みが拒否されました。再接続してもう一度そこに保存するか、別の場所を選んでください。
 
 journal.window.export.err.dest.write.title = 選択したドライブへの書き込みを完了できませんでした
 

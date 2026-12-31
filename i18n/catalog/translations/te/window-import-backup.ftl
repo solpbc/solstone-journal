@@ -1280,7 +1280,7 @@ journal.window.export.err.copy.unconfirmed.body = సిద్ధం చేస�
 
 journal.window.export.err.copy.unconfirmed.title = సిద్ధం చేసిన ఈ కాపీని నిర్ధారించలేకపోయింది
 
-journal.window.export.err.dest.write.body = డ్రైవ్ డిస్‌కనెక్ట్ అయింది లేదా రాయడానికి నిరాకరించింది. మీ ప్రోగ్రెస్ అక్కడ సేవ్ కాలేదు. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేయండి లేదా మరో స్థానాన్ని ఎంచుకోండి.
+journal.window.export.err.dest.write.body = డ్రైవ్ డిస్‌కనెక్ట్ అయింది లేదా రాయడానికి నిరాకరించింది. దాన్ని మళ్ళీ కనెక్ట్ చేసి అక్కడే మళ్ళీ సేవ్ చేయండి, లేదా మరో స్థానాన్ని ఎంచుకోండి.
 
 journal.window.export.err.dest.write.title = ఎంచుకున్న డ్రైవ్‌కు రాయడం పూర్తి చేయలేకపోయింది
 

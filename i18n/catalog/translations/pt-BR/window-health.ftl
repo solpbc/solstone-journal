@@ -183,7 +183,7 @@ journal.window.export.err.copy.unconfirmed.body = não foi possível confirmar q
 
 journal.window.export.err.copy.unconfirmed.title = não foi possível confirmar esta cópia preparada
 
-journal.window.export.err.dest.write.body = o disco foi desconectado ou recusou a gravação. não foi possível salvar seu progresso nele. reconecte o disco ou escolha outro local.
+journal.window.export.err.dest.write.body = o disco foi desconectado ou recusou a gravação. reconecte-o e salve novamente no mesmo lugar ou escolha outro local.
 
 journal.window.export.err.dest.write.title = não foi possível terminar de gravar no disco escolhido
 

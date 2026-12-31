@@ -1248,7 +1248,7 @@ journal.window.export.err.copy.unconfirmed.body = पुष्टि नही�
 
 journal.window.export.err.copy.unconfirmed.title = इस तैयार कॉपी की पुष्टि नहीं हो सकी
 
-journal.window.export.err.dest.write.body = ड्राइव का कनेक्शन टूट गया या उसने लिखना स्वीकार नहीं किया। अब तक का काम वहाँ सहेजा नहीं जा सका। ड्राइव फिर जोड़ें या दूसरी जगह चुनें।
+journal.window.export.err.dest.write.body = ड्राइव का कनेक्शन टूट गया या उसने लिखना स्वीकार नहीं किया। उसे फिर जोड़कर वहीं दोबारा सहेजें, या दूसरी जगह चुनें।
 
 journal.window.export.err.dest.write.title = चुनी गई ड्राइव पर लिखने का काम पूरा नहीं हो सका
 

@@ -226,7 +226,7 @@ journal.window.export.err.copy.unconfirmed.body = không xác nhận được đ
 
 journal.window.export.err.copy.unconfirmed.title = không xác nhận được bản sao đã chuẩn bị này
 
-journal.window.export.err.dest.write.body = ổ đĩa đã ngắt kết nối hoặc từ chối ghi nên không lưu được tiến độ ở đó. kết nối lại ổ đĩa hoặc chọn vị trí khác.
+journal.window.export.err.dest.write.body = ổ đĩa đã ngắt kết nối hoặc từ chối ghi. kết nối lại rồi lưu lại ở đó, hoặc chọn vị trí khác.
 
 journal.window.export.err.dest.write.title = không ghi xong vào ổ đĩa đã chọn
 

@@ -1674,6 +1674,8 @@
     let stopPoll = null;
     let pollEvery = 0;
     let reqCounter = 0;
+    // A refresh can clear the displayed error before the discard is confirmed.
+    let unfinishedNativeId = null;
     let stateReqSeq = 0;
     let latestAppliedStateSeq = 0;
     let minAcceptedStateSeq = 0;
@@ -1740,6 +1742,7 @@
     function applyNativeStatus(detail) {
       if (ctx.disposed || !detail || typeof detail !== 'object') return;
       ui.savingNative = false;
+      unfinishedNativeId = ['error', 'failed', 'paused'].includes(detail.phase) ? detail.export_id : null;
       if (detail.phase === 'idle' || detail.phase === 'cancelled') {
         ui.nativeState = null;
       } else {
@@ -2109,10 +2112,17 @@
         const sizeBytes = typeof expectedSizeBytes === 'number' ? expectedSizeBytes : ready.size_bytes;
         ui.notice = '';
         let read = null;
-        const shown = (state) => state.ready?.export_id !== targetId;
+        const shown = (state) => state.ready
+          ? Boolean(state.ready.export_id) && state.ready.export_id !== targetId
+          : ['idle', 'preparing', 'cancelled', 'expired', 'failed', 'erased_invalidated'].includes(state.status);
         // Another copy may be ready by now, with a question or a save of its own.
         const onAnother = () => Boolean(ui.state?.ready) && ui.state.ready.export_id !== targetId;
         const discarded = (state) => {
+          const pair = getNativeExportHost();
+          if (targetId && unfinishedNativeId === targetId && pair?.host.types.includes(pair.contract.cancel)) {
+            unfinishedNativeId = null;
+            sendNative(pair.contract.cancel, { export_id: targetId });
+          }
           if (onAnother()) return;
           ui.confirmDiscard = false;
           ui.discardConflict = false;
@@ -2249,6 +2259,7 @@
         if (!contract || ui.savingNative) return;
         ui.dismissedSavedCleanup = false;
         // Until the app says how it stands, a second press would start a second save.
+        unfinishedNativeId = null;
         ui.savingNative = true;
         ctx.setTimeout(nativeAnswered, 10000);
         draw();

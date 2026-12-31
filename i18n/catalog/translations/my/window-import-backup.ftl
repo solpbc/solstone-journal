@@ -1223,7 +1223,7 @@ journal.window.export.err.copy.unconfirmed.body = ပြင်ဆင်ထား
 
 journal.window.export.err.copy.unconfirmed.title = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို အတည်မပြုနိုင်ခဲ့ပါ
 
-journal.window.export.err.dest.write.body = ဒရိုက်ဗ်နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည် သို့မဟုတ် ရေးရန် လက်မခံပါ။ လုပ်ပြီးသမျှကို ထိုနေရာတွင် မသိမ်းနိုင်ခဲ့ပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ပါ သို့မဟုတ် အခြားနေရာ ရွေးပါ။
+journal.window.export.err.dest.write.body = ဒရိုက်ဗ်နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည် သို့မဟုတ် ရေးရန် လက်မခံပါ။ ပြန်ချိတ်ပြီး ထိုနေရာတွင် ထပ်သိမ်းပါ သို့မဟုတ် အခြားနေရာ ရွေးပါ။
 
 journal.window.export.err.dest.write.title = ရွေးထားသည့် ဒရိုက်ဗ်သို့ အပြီး မရေးနိုင်ခဲ့ပါ
 

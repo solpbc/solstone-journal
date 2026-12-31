@@ -26,6 +26,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if you discard an export after the app paused or couldn't save it, your journal now asks the app to remove its unfinished copy too. a copy you've already saved stays where you put it.
 - in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
 - if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
 - if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.

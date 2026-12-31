@@ -1223,7 +1223,7 @@ journal.window.export.err.copy.unconfirmed.body = 无法确认这仍是同一份
 
 journal.window.export.err.copy.unconfirmed.title = 无法确认这份准备好的副本
 
-journal.window.export.err.dest.write.body = 磁盘已断开或拒绝写入。进度未能保存到那里。重新连接磁盘，或选择其他位置。
+journal.window.export.err.dest.write.body = 磁盘已断开或拒绝写入。重新连接磁盘并再次保存到那里，或选择其他位置。
 
 journal.window.export.err.dest.write.title = 未能完成写入所选磁盘
 

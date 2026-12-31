@@ -7412,7 +7412,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726d65642e7469746c65 = tidak dapat mengonfirmasi salinan yang disiapkan ini
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = drive terputus atau menolak penulisan. progres Anda tidak dapat disimpan di sana. hubungkan kembali drive atau pilih lokasi lain.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = drive terputus atau menolak penulisan. hubungkan kembali dan simpan lagi di sana, atau pilih lokasi lain.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = tidak dapat menyelesaikan penulisan ke drive yang dipilih
 

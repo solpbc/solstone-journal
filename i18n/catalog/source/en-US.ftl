@@ -28560,7 +28560,7 @@ journal.window.export.err.revoked.body = your journal stopped accepting this dev
 
 journal.window.export.err.dest.write.title = couldn't finish writing to the chosen drive
 
-journal.window.export.err.dest.write.body = the drive disconnected or rejected the write. your progress couldn't be saved there. reconnect the drive or choose another location.
+journal.window.export.err.dest.write.body = the drive disconnected or rejected the write. reconnect it and save there again, or choose another location.
 
 journal.window.export.err.generic.title = couldn't prepare this copy
 

@@ -4644,7 +4644,7 @@ journal.window.export.err.revoked.body = tu diario dejó de aceptar este disposi
 
 journal.window.export.err.dest.write.title = no se pudo terminar de escribir en la unidad elegida
 
-journal.window.export.err.dest.write.body = la unidad se desconectó o rechazó la escritura. no se pudo guardar tu avance ahí. vuelve a conectar la unidad o elige otra ubicación.
+journal.window.export.err.dest.write.body = la unidad se desconectó o rechazó la escritura. vuelve a conectarla y guarda ahí de nuevo, o elige otra ubicación.
 
 journal.window.export.err.generic.title = no se pudo preparar esta copia
 

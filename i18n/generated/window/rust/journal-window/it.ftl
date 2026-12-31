@@ -8172,7 +8172,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726d65642e7469746c65 = non è stato possibile confermare questa copia preparata
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = l'unità si è disconnessa o ha rifiutato la scrittura. non è stato possibile salvare lì i progressi. riconnetti l'unità o scegli un'altra posizione.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = l'unità si è disconnessa o ha rifiutato la scrittura. riconnettila e salva di nuovo lì, o scegli un'altra posizione.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = non è stato possibile terminare la scrittura sull'unità scelta
 

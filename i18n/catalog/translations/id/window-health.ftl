@@ -178,7 +178,7 @@ journal.window.export.err.copy.unconfirmed.body = tidak dapat memastikan salinan
 
 journal.window.export.err.copy.unconfirmed.title = tidak dapat mengonfirmasi salinan yang disiapkan ini
 
-journal.window.export.err.dest.write.body = drive terputus atau menolak penulisan. progres Anda tidak dapat disimpan di sana. hubungkan kembali drive atau pilih lokasi lain.
+journal.window.export.err.dest.write.body = drive terputus atau menolak penulisan. hubungkan kembali dan simpan lagi di sana, atau pilih lokasi lain.
 
 journal.window.export.err.dest.write.title = tidak dapat menyelesaikan penulisan ke drive yang dipilih
 

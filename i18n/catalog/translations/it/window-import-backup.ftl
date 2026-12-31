@@ -4428,7 +4428,7 @@ journal.window.export.err.revoked.body = il diario non accetta più questo dispo
 
 journal.window.export.err.dest.write.title = non è stato possibile terminare la scrittura sull'unità scelta
 
-journal.window.export.err.dest.write.body = l'unità si è disconnessa o ha rifiutato la scrittura. non è stato possibile salvare lì i progressi. riconnetti l'unità o scegli un'altra posizione.
+journal.window.export.err.dest.write.body = l'unità si è disconnessa o ha rifiutato la scrittura. riconnettila e salva di nuovo lì, o scegli un'altra posizione.
 
 journal.window.export.err.generic.title = non è stato possibile preparare questa copia
 

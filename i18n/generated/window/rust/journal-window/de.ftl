@@ -7760,7 +7760,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636f70792e756e636f6e6669726d65642e7469746c65 = diese vorbereitete Kopie konnte nicht bestätigt werden
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = das Laufwerk wurde getrennt oder hat den Schreibvorgang abgelehnt. Dein Fortschritt konnte dort nicht gespeichert werden. Verbinde das Laufwerk erneut oder wähle einen anderen Speicherort.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6479 = das Laufwerk wurde getrennt oder hat den Schreibvorgang abgelehnt. Verbinde es erneut und speichere noch einmal dort, oder wähle einen anderen Speicherort.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = Schreiben auf das gewählte Laufwerk nicht abgeschlossen
 

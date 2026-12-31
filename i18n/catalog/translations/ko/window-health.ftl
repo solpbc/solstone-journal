@@ -226,7 +226,7 @@ journal.window.export.err.copy.unconfirmed.body = 준비된 사본이 여전히 
 
 journal.window.export.err.copy.unconfirmed.title = 이 준비된 사본을 확인하지 못했습니다
 
-journal.window.export.err.dest.write.body = 드라이브 연결이 끊겼거나 쓰기를 거부했습니다. 진행 상황을 거기에 저장하지 못했습니다. 드라이브를 다시 연결하거나 다른 위치를 선택하세요.
+journal.window.export.err.dest.write.body = 드라이브 연결이 끊겼거나 쓰기를 거부했습니다. 드라이브를 다시 연결한 뒤 같은 위치에 다시 저장하거나 다른 위치를 선택하세요.
 
 journal.window.export.err.dest.write.title = 선택한 드라이브에 쓰기를 마치지 못했습니다
 

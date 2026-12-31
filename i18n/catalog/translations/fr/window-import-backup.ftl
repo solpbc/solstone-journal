@@ -1267,7 +1267,7 @@ journal.window.export.err.copy.unconfirmed.body = impossible de confirmer que c�
 
 journal.window.export.err.copy.unconfirmed.title = impossible de confirmer cette copie préparée
 
-journal.window.export.err.dest.write.body = le disque s’est déconnecté ou a refusé l’écriture. impossible d’y enregistrer la progression. reconnecte-le ou choisis un autre emplacement.
+journal.window.export.err.dest.write.body = le disque s’est déconnecté ou a refusé l’écriture. reconnecte-le et enregistre à nouveau au même endroit, ou choisis un autre emplacement.
 
 journal.window.export.err.dest.write.title = impossible de terminer l’écriture sur le disque choisi
 

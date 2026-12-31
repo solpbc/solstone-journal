@@ -230,7 +230,7 @@ journal.window.export.err.copy.unconfirmed.body = ही तीच तयार 
 
 journal.window.export.err.copy.unconfirmed.title = या तयार केलेल्या कॉपीची खात्री करता आली नाही
 
-journal.window.export.err.dest.write.body = ड्राइव्ह डिस्कनेक्ट झाला किंवा त्याने लेखन स्वीकारले नाही. तुमची प्रगती तिथे सेव्ह करता आली नाही. ड्राइव्ह पुन्हा कनेक्ट करा किंवा दुसरे स्थान निवडा.
+journal.window.export.err.dest.write.body = ड्राइव्ह डिस्कनेक्ट झाला किंवा त्याने लेखन स्वीकारले नाही. तो पुन्हा कनेक्ट करून तिथेच पुन्हा सेव्ह करा, किंवा दुसरे स्थान निवडा.
 
 journal.window.export.err.dest.write.title = निवडलेल्या ड्राइव्हवर लिहिण्याचे काम पूर्ण करता आले नाही
 

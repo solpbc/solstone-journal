@@ -1223,7 +1223,7 @@ journal.window.export.err.copy.unconfirmed.body = ยืนยันไม่ไ
 
 journal.window.export.err.copy.unconfirmed.title = ยืนยันสำเนาที่เตรียมไว้นี้ไม่ได้
 
-journal.window.export.err.dest.write.body = ไดรฟ์หลุดการเชื่อมต่อหรือปฏิเสธการเขียน จึงบันทึกความคืบหน้าที่นั่นไม่ได้ เชื่อมต่อไดรฟ์อีกครั้งหรือเลือกตำแหน่งอื่น
+journal.window.export.err.dest.write.body = ไดรฟ์หลุดการเชื่อมต่อหรือปฏิเสธการเขียน เชื่อมต่ออีกครั้งแล้วบันทึกที่เดิม หรือเลือกตำแหน่งอื่น
 
 journal.window.export.err.dest.write.title = เขียนลงไดรฟ์ที่เลือกไม่เสร็จ
 
